@@ -8,11 +8,11 @@
   },
   "dependencies": {
     "@alejoamiras/private-fee-juice": "6.0.0",
-    "@aztec-labs/accounts": "6.0.0",
-    "@aztec-labs/aztec.js": "6.0.0",
-    "@aztec-labs/foundation": "6.0.0",
-    "@aztec-labs/wallet-sdk": "6.0.0",
-    "@aztec-labs/wallets": "6.0.0"
+    "@aztec-labs/accounts": "6.1.0",
+    "@aztec-labs/aztec.js": "6.1.0",
+    "@aztec-labs/foundation": "6.1.0",
+    "@aztec-labs/wallet-sdk": "6.1.0",
+    "@aztec-labs/wallets": "6.1.0"
   },
   "devDependencies": {
     "vite": "7.1.12",
@@ -23,6 +23,11 @@
     "glob": "14.0.2",
     "minimatch": "11.0.1",
     "@opentelemetry/propagator-jaeger": "2.9.0",
-    "@opentelemetry/core": "2.8.0"
+    "@opentelemetry/core": "2.8.0",
+    "@alejoamiras/private-fee-juice": {
+      "@aztec-labs/aztec.js": "$@aztec-labs/aztec.js",
+      "@aztec-labs/stdlib": "6.1.0",
+      "@aztec-labs/protocol-contracts": "6.1.0"
+    }
   }
 }

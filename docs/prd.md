@@ -75828,3 +75828,12 @@ v5 → v6 moved the network under the engine, and we found it from someone else'
 - **A weekly Claude task** (`casberi-aztec-weekly`, Monday 09:00) runs the check, reads Aztec's releases and announcements, and says what in Casberi has to change and by when. It reports; it changes nothing.
 
 First run (2026-11-28): in step on the network (node 6.0.0, rollup 2070860440); `@aztec-labs/*` 6.1.0 is out, the engine pins 6.0.0.
+
+## §2014 — The Aztec engine takes 6.1.0 (extends §2012) (user, 2026-11-28, of the first drift run's "6.1.0 is out": "Yes, update it")
+
+Aztec 6.1.0 is a security release with no protocol change: same rollup (2070860440), same contracts, interoperable with 6.0.0. Taken for what it gives a wallet: the browser PXE's store survives a reload mid-commit and a first open interrupted (the `SQLITE_CORRUPT`/`CANTOPEN` that `storeBroken` recycles around, §1753), lower prover memory on the phone, the right expiration from simulation, and apps on 6.1.0 can read what we return (a 6.0.0 wallet's tagged logs they cannot parse).
+
+- Every `@aztec-labs` package and the native iOS prover (`scripts/aztec-engine.sh` `VERSION`) at 6.1.0. None of the breaking changes reach the engine (no tagging-secret hook, no `generateSimulatedProvingResult`, no `rollupManaLimit`); Node is 25 here, the floor 24.
+- `@alejoamiras/private-fee-juice` has no 6.1.0 and pins its peers at 6.0.0 exactly, which `npm ci` refuses: an `overrides` entry gives it ours. Its contract is unchanged in 6.1.0.
+- The audit drops from 23 high and 5 moderate to 0 high and 22 moderate (all inside Aztec's own packages); the five security overrides stay.
+- Measured on the simulator: native prover, the store 6.0.0 wrote opens to the same account, chain 1 / 2070860440, private fees planned, holdings read, and `appgas` simulates through the private circuits to the token's own "Balance too low" on an empty account. A real send on the phone is not yet measured.

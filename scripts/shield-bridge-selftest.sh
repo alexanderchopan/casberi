@@ -139,7 +139,7 @@ grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true }
 # §1963: Receive says Aztec's real wait; pay many declares gas for its
 # payments; a send out ready to finish is said.
 grep -q 'Fact(label: ready, value: String(localized: "In about 20 seconds")),' Casberi/Casberi/Model/ReceiveWords.swift \
-  && grep -q 'sendOwn(wallet, interaction, gasJSON, undefined, pays.length)' "$ENGJS" \
+  && grep -q 'sendOwn(wallet, interaction, gasJSON, undefined, pays.length, key)' "$ENGJS" \
   && grep -q 'const limits = Gas.from(limitsFor(payments));' "$ENGJS" \
   && grep -q 'await AztecArrivals.tellReadyExits()' "$STORE" \
   && grep -q 'guard case .ready = await ShieldBridge.state(of: exit) else { continue }' Casberi/Casberi/Model/Aztec/AztecArrivals.swift \

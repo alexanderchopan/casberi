@@ -10,7 +10,7 @@
 #   scripts/aztec-engine.sh --self-test
 set -euo pipefail
 cd "${0:A:h}/.."
-VERSION=v6.0.0
+VERSION=v6.1.0
 BASE="https://github.com/AztecProtocol/aztec-packages/releases/download/$VERSION"
 VENDOR=Casberi/vendor/aztec
 ENGINE=Casberi/AztecEngine
