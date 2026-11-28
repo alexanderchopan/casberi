@@ -75,6 +75,12 @@ SHA=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)
 # quietly cached.
 export VERIFY_NO_CACHE=1
 
+# THE MAC IS OFF BY DEFAULT (user, 2026-11-28: "stop checking mac as part of
+# the nightly"; the Mac no longer ships, 2026-11-23). NIGHTLY_MAC=1 runs
+# verify-mac.sh, its ledger row and its issues as before; otherwise this is the
+# journeys runner alone, and the ledger gets no row.
+STATUS=0
+if [[ -n "${NIGHTLY_MAC:-}" ]]; then
 LAUNCH_CYCLES=${LAUNCH_CYCLES:-10} "$ROOT/scripts/verify-mac.sh" > /tmp/nightly-mac-run.log 2>&1
 STATUS=$?
 
@@ -176,6 +182,7 @@ Run dir on the Mac: \`${RUN_DIR:-none}\`. Re-run with \`scripts/verify-mac.sh\`.
   fi
   python3 "$ROOT/scripts/file-findings.py" --source nightly-mac --sha "$SHA" "${MFIND[@]}"
 fi
+fi  # NIGHTLY_MAC
 
 # Journeys (2026-10-14): how many taps, characters and seconds each job takes
 # a person, walked on the iOS simulator (scripts/journeys.sh). They run after

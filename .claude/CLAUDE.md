@@ -62,7 +62,7 @@ Or just run `scripts/verify.sh` (build + install + screen sweep + answer probe).
   a different commit, and staleness is reported apart from failure.
 - `scripts/live-integrations.sh` stays **separate and warn-only** (keyless third-party
   liveness, always `exit 0`). Do not fold it in and do not add a keyed check to it.
-- Knobs: `--build-only`, `LAUNCH_CYCLES=0`, `SKIP_CATALYST=1`, `SKIP_MAC=1`, `SKIP_LIVE=1`,
+- Knobs: `--build-only`, `--ios-only` (no Mac verify, no Catalyst; the nightly's, since 2026-11-28), `LAUNCH_CYCLES=0`, `SKIP_CATALYST=1`, `SKIP_MAC=1`, `SKIP_LIVE=1`,
   `VERIFY_NO_CACHE=1`. (`SKIP_LOGIC=1` is verify-mac.sh's; verify.sh always runs the harnesses.)
 - **Read `$OUT/step-times.tsv` (slowest ten, printed by the EXIT trap) before aiming any
   work at this suite.** Three separate passes have found that "verifying is slow" was not

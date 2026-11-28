@@ -2,8 +2,12 @@
 # Casberi deterministic verify: build → install → screen sweep → answer probe.
 # Exit 0 = everything green. Screenshots land in scripts/output/<timestamp>/.
 #
-# Usage: scripts/verify.sh [--build-only]
+# Usage: scripts/verify.sh [--build-only | --ios-only]
+#   --ios-only   SKIP_MAC=1 SKIP_CATALYST=1 as one flag: no Mac verify, no
+#                Catalyst compile. The Mac no longer ships (2026-11-23), and the
+#                nightly stopped checking it (user, 2026-11-28).
 set -euo pipefail
+if [[ "${1:-}" == "--ios-only" ]]; then export SKIP_MAC=1 SKIP_CATALYST=1; shift; fi
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 DD="$HOME/Library/Developer/CasberiDD"          # NEVER build inside iCloud Drive (codesign xattr failure)
