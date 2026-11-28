@@ -133,7 +133,7 @@ enum TacitEngineProbe {
                         var refused = false
                         do { try await TacitEngine.shared.payCheck(to: "tc1" + String(repeating: "0", count: 40)) } catch { refused = true }
                         let q = try await TacitEngine.shared.payQuote(units: 100_000_000)
-                        log("pay", ms(t), "own tc1 accepted · malformed refused \(refused) · isTacitAddress \(TacitOut.isTacitAddress(mine.chainAddress)) · fee \(q.fee) · holders \(q.holders) · most \(q.most)")
+                        log("pay", ms(t), "own tc1 accepted · malformed refused \(refused) · isTacitAddress \(TacitOut.isTacitAddress(mine.chainAddress)) · fee \(q.fee) · holders \(q.holders) · most \(q.most ?? "unread")")
                     case "out":
                         // Back to public (prd §1977), read only: the notes
                         // scanned, the quote for 1 TAC, the most that can go,
@@ -143,7 +143,7 @@ enum TacitEngineProbe {
                         let t = Date()
                         let q = try await TacitEngine.shared.outQuote(units: 100_000_000)
                         let owed = try await TacitEngine.shared.owed("0x000000000000000000000000000000000000dEaD")
-                        log("out", ms(t), "fee \(q.fee) · holders \(q.holders) · most \(q.most) · owed to 0x…dEaD \(owed.wei)")
+                        log("out", ms(t), "fee \(q.fee) · holders \(q.holders) · most \(q.most ?? "unread") · owed to 0x…dEaD \(owed.wei)")
                     case "defi":
                         guard key != nil else { throw TacitEngineWire.Failure(name: "NotOpen", message: "open first") }
                         let t = Date()

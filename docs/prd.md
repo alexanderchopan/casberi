@@ -75783,6 +75783,17 @@ Measured first, on the user's phone (`perf.readings.v1`, 13 landed sends, builds
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
+## §2013 — Make private proves while you read the fee; back to public shows its fee before your account opens (extends §2008) (user, 2026-11-28: "how else can we improve our tacit experience", then "lets do all")
+
+1. **Proved while you read the fee.** Once a quote stands and your Tacit account is open, Make private proves the deposit for that amount and reads the inbox it names (`TacitShield.proveAhead`). Hold then goes straight to your co-signer: no Proving, no trip behind the sheet, no "Ready to sign" (§2008 item 3 stays for a proof still being made). A proof sends nothing, so one for an amount you then change is simply not used; every proof starts after the last one ends, because the engine keeps one proved deposit and the newest must be the one Hold hands. A proof older than half an hour is made again (the permit's deadline is an hour). The permit's nonce and your TAC are read at once, not one after the other.
+2. **Back to public's fee before your account opens.** As Make private's (§2008 item 1): the withdrawal's and a private send's fee and the holders' cut need no notes, so they are read through the keyless quoter (`outQuote`/`payQuote` with no account open; `most` is then null and the amount is held to what you hold). "Connect" is gone from the foot; Hold opens the account ("Your co-signer signs"), reads the most that can go from your notes, and stops before any proof if the amount is more ("More than can go now").
+
+**Asked, not built:** unwrapping wTAC and a private swap inside Tacit (see the session's findings: Tacit's own redeem leaves the pool publicly and needs a gas-paid send; Tacit's swap moves the pool's public reserves and reaches only the DeFi pool). Left for the user's ruling.
+
+**Not seen:** either change on a real deposit or withdrawal.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
 ## §2010 — Earn's rows wear Olla's mark and never clip their dollars; a position shows dollars or nothing (user, 2026-11-28: "in earn / ready to earn the olla icon isn't showing", "it shows 264... then $2 … i'd like it to be accurate and also never use ...")
 
 1. **Olla's mark ships** as `brand-olla` (the user's file, 2026-11-28), so `AssetMark("Olla")` draws it in Ready to earn, and `ProtocolMark` names Olla as a venue.

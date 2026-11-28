@@ -29,6 +29,8 @@ final class TacitOut {
         case idle
         case quoting
         case ready
+        /// Your wallet signs Tacit's message: the account opens at the hold.
+        case opening
         case proving
         case handing
         /// Handed; waiting for a Tacit block to take it.
@@ -117,11 +119,13 @@ final class TacitOut {
         return "0x" + withdrawSelector + String(repeating: "0", count: 24) + hex
     }
 
-    /// The most that can go and what it costs, for `tac`. The account must
-    /// be open; the first quote reads the account's notes (about half a
-    /// minute through Tor).
+    /// What `tac` costs and, once the account is open, the most that can go
+    /// (the first open quote reads the account's notes, about half a minute
+    /// through Tor). **NO ACCOUNT NEED BE OPEN (prd §2013):** the fee is the
+    /// chain's, read before any signature, as Make private's is (§2008); the
+    /// account opens at the hold.
     func quote(tac: Double) async {
-        guard let u = TacitShield.units(tac), TacitEngine.shared.isOpen else { quote = nil; step = .idle; return }
+        guard let u = TacitShield.units(tac) else { quote = nil; step = .idle; return }
         units = u
         step = .quoting
         let asked = Date()
@@ -147,8 +151,25 @@ final class TacitOut {
 
     /// Proves, hands, waits for the block, then collects to `to`.
     func send(to: String) async {
-        guard case .ready = step, units > 0, TacitEngine.shared.isOpen else { return }
+        guard case .ready = step, units > 0 else { return }
         do {
+            // **THE ACCOUNT OPENS AT THE HOLD (prd §2013):** you read the fee
+            // first; then your co-signer signs Tacit's message, and the most
+            // that can go is read from your notes before anything is proved.
+            if !TacitEngine.shared.isOpen {
+                guard let coSigner = YourAccountFacts.coSigners.first else { throw Stop.notOpen }
+                step = .opening
+                await TacitAccount.shared.open(coSigner: coSigner)
+                for _ in 0..<360 where !TacitEngine.shared.isOpen {
+                    try await Task.sleep(for: .milliseconds(500))
+                }
+                guard TacitEngine.shared.isOpen else { throw Stop.notOpen }
+                let u = units
+                let q = payTo == nil ? try await TacitEngine.shared.outQuote(units: u)
+                    : try await TacitEngine.shared.payQuote(units: u)
+                quote = q
+                if let most = q.most.flatMap(TacitEngineWire.tac), Decimal(u) / 100_000_000 > most { throw Stop.moreThanCanGo }
+            }
             step = .proving
             provingSince = .now
             do {
@@ -309,7 +330,7 @@ final class TacitOut {
     /// Proved, handed, landing or collecting: Holdings shows it on its way.
     var inFlight: Bool {
         switch step {
-        case .proving, .handing, .landing, .collecting: true
+        case .opening, .proving, .handing, .landing, .collecting: true
         default: false
         }
     }
@@ -347,7 +368,7 @@ final class TacitOut {
     #endif
 
     enum Stop: Error {
-        case refused, slow, nothingOwed, badAddress, tooLong
+        case refused, slow, nothingOwed, badAddress, tooLong, notOpen, moreThanCanGo
 
         var words: String {
             switch self {
@@ -356,6 +377,8 @@ final class TacitOut {
             case .nothingOwed: return String(localized: "Tacit owes nothing to claim yet. Claim it later from here")
             case .badAddress: return String(localized: "That isn't an Ethereum address")
             case .tooLong: return String(localized: "Tacit took too long. Your TAC stays private. Try again")
+            case .notOpen: return String(localized: "Your Tacit account didn't open. Try again")
+            case .moreThanCanGo: return String(localized: "More than can go now. Your TAC stays private")
             }
         }
     }

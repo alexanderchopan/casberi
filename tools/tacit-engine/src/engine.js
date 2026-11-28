@@ -458,7 +458,12 @@ const methods = {
   //
   // What a withdrawal of `units` costs now, and the most that can go, after
   // the account's notes are read (the client keeps its own, in memory).
+  // **BEFORE THE ACCOUNT OPENS (prd §2013):** the fee and the holders' cut
+  // are the chain's, the same for everyone, so with no account open they
+  // are asked through the keyless quoter; `most`, which needs your notes,
+  // is then null and the app holds the amount to what you hold.
   async outQuote({ rpcUrl, blocks, leader, units }) {
+    if (!identity) return keylessOut('withdraw', { rpcUrl, blocks, leader, units });
     const c = await chainClient({ rpcUrl, blocks, leader });
     await c.scan();
     const q = await c.quote('withdraw', BigInt(units || 0));
@@ -497,6 +502,7 @@ const methods = {
   // to the leader like a withdrawal (`outHand`), and nothing to collect: the
   // note is theirs once a block takes it.
   async payQuote({ rpcUrl, blocks, leader, units }) {
+    if (!identity) return keylessOut('pay', { rpcUrl, blocks, leader, units });
     const c = await chainClient({ rpcUrl, blocks, leader });
     await c.scan();
     const q = await c.quote('pay', BigInt(units || 0));
@@ -582,6 +588,13 @@ function quoteClient({ rpcUrl, blocks, leader }) {
   const system = () => { throw new Error('a quote proves nothing'); };
   quoter = makeChainClient({ cfg: { blocks, leader }, rpcCall, priv: secp.utils.randomPrivateKey(), system, storage });
   return quoter;
+}
+
+// A withdrawal's or a pay's fee with no account open: the chain's fee and
+// the holders' cut, which need no notes; never `most`, which does.
+async function keylessOut(kind, { rpcUrl, blocks, leader, units }) {
+  const q = await quoteClient({ rpcUrl, blocks, leader }).quote(kind, BigInt(units || 0));
+  return { fee: hex(q.fee), holders: hex(q.holders ?? 0n), most: null };
 }
 
 // The DeFi read itself (`defi`), in passes until the library says it has

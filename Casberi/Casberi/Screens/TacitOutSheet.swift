@@ -30,7 +30,7 @@ struct TacitOutSheet: View {
     private var held: Double { account.reading?.privateTAC ?? 0 }
     /// What can go: held, and no more than the quote's most once read.
     private var most: Double {
-        guard let m = out.quote.flatMap({ TacitEngineWire.tac($0.most) }) else { return held }
+        guard let m = out.quote?.most.flatMap(TacitEngineWire.tac) else { return held }
         return min(held, NSDecimalNumber(decimal: m).doubleValue)
     }
     private var tac: Double? { Double(amount.replacingOccurrences(of: ",", with: ".")) }
@@ -127,7 +127,7 @@ struct TacitOutSheet: View {
 
     private var sending: Bool {
         switch out.step {
-        case .proving, .handing, .landing, .collecting, .done: return true
+        case .opening, .proving, .handing, .landing, .collecting, .done: return true
         default: return false
         }
     }
@@ -371,6 +371,10 @@ struct TacitOutSheet: View {
                         if let tac { Task { await out.quote(tac: tac) } }
                     }
                 }
+            case .opening:
+                // Your wallet signs Tacit's message: the account opens here,
+                // after you have read the fee (prd §2013).
+                MoveFootWord(word: String(localized: "Your co-signer signs"), ink: DS.textSecondary)
             case .proving:
                 MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
             case .handing, .landing:
@@ -381,16 +385,6 @@ struct TacitOutSheet: View {
                 if payTo == nil, out.owedWei > 0 {
                     // Owed from an earlier try: collected before anything new.
                     MoveFootWord(word: String(localized: "Claim")) { Task { await out.collectOwed() } }
-                } else if !TacitEngine.shared.isOpen, !DemoMode.isActive, let coSigner {
-                    MoveFootWord(word: String(localized: "Connect")) {
-                        Task { await account.open(coSigner: coSigner) }
-                        Task {
-                            for _ in 0..<360 where !TacitEngine.shared.isOpen {
-                                try? await Task.sleep(for: .milliseconds(500))
-                            }
-                            if TacitEngine.shared.isOpen, let tac { await out.quote(tac: tac) }
-                        }
-                    }
                 } else {
                     MoveFootWord(word: footWaiting, ink: DS.textSecondary)
                 }
@@ -399,9 +393,10 @@ struct TacitOutSheet: View {
     }
 
     private var canSend: Bool {
-        guard !DemoMode.isActive, to != nil, yourAccount != nil, let tac, tac > 0, tac <= most,
+        // Open or not: the account opens at the hold (prd §2013).
+        guard !DemoMode.isActive, to != nil, yourAccount != nil, coSigner != nil, let tac, tac > 0, tac <= most,
               out.quote != nil else { return false }
-        return TacitEngine.shared.isOpen
+        return true
     }
 
     private var footWaiting: String {

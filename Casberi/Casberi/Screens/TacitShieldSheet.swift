@@ -316,8 +316,11 @@ struct TacitShieldSheet: View {
             }
         case .readyToSign:
             DSHaptic.success()
-        case .signing: steps.mark(.signing)
+        case .signing:
+            beginIfAhead()
+            steps.mark(.signing)
         case .handing:
+            beginIfAhead()
             steps.mark(.sent)
             // The co-signer has signed: nothing more asks you (prd §2003).
             if let onAway = shield.onAway, steps.sendAway(from: .tacitIn, landed: String(localized: "Made private on Tacit")) {
@@ -327,6 +330,15 @@ struct TacitShieldSheet: View {
         case .failed(let why): steps.fail(why)
         default: break
         }
+    }
+
+    /// A proof made while you read the fee (prd §2013) never says Proving:
+    /// the run begins at the first step after the hold instead.
+    private func beginIfAhead() {
+        let steps = PrivateSendSteps.shared
+        guard stepsRun?.isRunning != true, !(steps.awayFrom == .tacitIn && steps.away?.isRunning == true) else { return }
+        steps.forget(.move)
+        steps.begin(.move, plan: Self.plan, quiet: true)
     }
 
     // MARK: - The foot

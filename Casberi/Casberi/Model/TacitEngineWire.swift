@@ -147,8 +147,9 @@ enum TacitEngineWire {
         let fee: String
         /// What the pool's holders keep of it, 8 decimals.
         let holders: String
-        /// The most that can go back now, 8 decimals.
-        let most: String
+        /// The most that can go back now, 8 decimals; nil before the
+        /// account is open (prd §2013), when only the fee can be read.
+        let most: String?
     }
 
     struct OutProved: Decodable, Equatable {

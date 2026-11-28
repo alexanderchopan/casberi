@@ -140,7 +140,10 @@ final class TacitShield {
         step = .quoting
         do {
             quote = try await TacitEngine.shared.shieldQuote(units: u)
-            if units == u { step = .ready }
+            if units == u {
+                step = .ready
+                proveAhead()
+            }
         } catch {
             step = .failed(String(localized: "Tacit could not be reached"))
         }
@@ -171,17 +174,15 @@ final class TacitShield {
         let alikeDone = UserDefaults.standard.bool(forKey: Self.alikeKey(coSigner))
         let signatures = alikeDone ? 1 : 2
         do {
-            // 1. Proved on this phone.
-            step = .proving
-            let proved = try await prove()
+            // 1. Proved on this phone, most often already while you read the fee.
+            let (proved, chainInbox) = try await provedNow()
             proveMs = proved.proveMs
-            // 2. Checked against the chain itself, before the wallet is asked.
-            let chainInbox = try await Self.inbox(proved)
-            guard let nonceData = TacitPermit.noncesCall(coSigner),
-                  let nonceWord = await Self.ethCall(to: TacitPermit.token, data: nonceData),
-                  let nonce = TacitPermit.number(nonceWord)
-            else { throw Stop.notRead(.contract) }
-            let balance = try await Self.balance(of: coSigner)
+            // 2. Checked against the chain itself, before the wallet is asked:
+            // the permit's nonce and your TAC, read at once.
+            async let nonceRead = Self.nonce(of: coSigner)
+            async let balanceRead = Self.balance(of: coSigner)
+            let nonce = try await nonceRead
+            let balance = try await balanceRead
             if let problem = TacitPermit.check(proved: proved, quote: quote, coSigner: coSigner, owner: coSigner,
                                                units: units, chainInbox: chainInbox, balance: balance, now: .now) {
                 throw Stop.refused(problem)
@@ -240,10 +241,8 @@ final class TacitShield {
         guard let account = YourAccountKey.address else { step = .failed(Stop.unreadable.words); return }
         let alikeDone = UserDefaults.standard.bool(forKey: Self.alikeKey(coSigner))
         do {
-            step = .proving
-            let proved = try await prove()
+            let (proved, chainInbox) = try await provedNow()
             proveMs = proved.proveMs
-            let chainInbox = try await Self.inbox(proved)
             let balance = try await Self.balance(of: account)
             if let problem = TacitPermit.checkTransfer(proved: proved, quote: quote, units: units,
                                                        chainInbox: chainInbox, balance: balance) {
@@ -295,27 +294,96 @@ final class TacitShield {
     /// When the proof began, for the seconds the sheet counts.
     private(set) var provingSince: Date?
 
-    private func prove() async throws -> TacitEngineWire.ShieldProved {
-        let units = self.units
-        provingSince = .now
+    /// **PROVED WHILE YOU READ THE FEE (prd §2013; user, 2026-11-28: "lets
+    /// do all", of "cut the wait after you sign").** Once a quote stands and
+    /// the account is open, the deposit is proved for that amount; Hold then
+    /// goes straight to your co-signer. A proof sends nothing (reads only),
+    /// so one for an amount you change is simply not used. Every proof runs
+    /// after the last one ends: the engine keeps one proved deposit, and the
+    /// newest asked for must be the one it keeps when Hold hands it.
+    @MainActor private final class Ahead {
+        let units: UInt64
+        let at = Date()
+        var task: Task<(TacitEngineWire.ShieldProved, String), Error>?
+        var proved: (TacitEngineWire.ShieldProved, String)?
+        init(units: UInt64) { self.units = units }
+        /// Asked within half an hour: the deposit's permit stands an hour.
+        var fresh: Bool { Date().timeIntervalSince(at) < 30 * 60 }
+    }
+    @ObservationIgnored private var ahead: Ahead?
+    /// The last proof asked for, kept apart from `ahead` (which a reset or a
+    /// send clears): the next one waits for it whatever became of it.
+    @ObservationIgnored private var lastProof: Task<(TacitEngineWire.ShieldProved, String), Error>?
+
+    /// Starts the proof for the amount quoted, if none stands for it.
+    func proveAhead() {
+        guard !DemoMode.isActive, TacitEngine.shared.isOpen, case .ready = step, units > 0 else { return }
+        if let a = ahead, a.units == units, a.fresh { return }
+        _ = startProof(units: units)
+    }
+
+    @discardableResult
+    private func startProof(units: UInt64) -> Ahead {
+        let previous = lastProof
+        let a = Ahead(units: units)
+        a.task = Task { @MainActor in
+            _ = try? await previous?.value
+            let t = Date()
+            let p = try await TacitEngine.shared.shieldProve(units: units)
+            let inbox = try await Self.inbox(p)
+            NSLog("tacitShield| proved %@ in %.1f s", a === self.ahead ? "ahead" : "(replaced)", Date().timeIntervalSince(t))
+            a.proved = (p, inbox)
+            return (p, inbox)
+        }
+        ahead = a
+        lastProof = a.task
+        return a
+    }
+
+    /// The proof for the amount being sent and the inbox it names: the one
+    /// made ahead when it stands, else made now, never past `proveLimit`.
+    /// Only a proof still to be waited on says Proving (and goes behind the
+    /// sheet); one already made goes straight to your co-signer.
+    private func provedNow() async throws -> (TacitEngineWire.ShieldProved, String) {
+        let a: Ahead
+        if let made = ahead, made.units == units, made.fresh { a = made } else { a = startProof(units: units) }
+        defer { if ahead === a { ahead = nil } }
+        if let done = a.proved {
+            NSLog("tacitShield| proof was ready at the hold")
+            return done
+        }
+        guard let task = a.task else { throw Stop.proofFailed }
+        step = .proving
+        provingSince = a.at
         defer { provingSince = nil }
         let once = Once()
+        let limit = max(5, Self.proveLimit - Date().timeIntervalSince(a.at))
         return try await withCheckedThrowingContinuation { cont in
             Task { @MainActor in
                 do {
-                    let p = try await TacitEngine.shared.shieldProve(units: units)
+                    let p = try await task.value
                     if once.take() { cont.resume(returning: p) }
                 } catch is CancellationError {
                     if once.take() { cont.resume(throwing: CancellationError()) }
+                } catch let stop as Stop {
+                    if once.take() { cont.resume(throwing: stop) }
                 } catch {
                     if once.take() { cont.resume(throwing: Stop.proofFailed) }
                 }
             }
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(Self.proveLimit))
+                try? await Task.sleep(for: .seconds(limit))
                 if once.take() { cont.resume(throwing: Stop.tooLong) }
             }
         }
+    }
+
+    /// The permit's nonce for `owner` on TAC's contract.
+    private static func nonce(of owner: String) async throws -> Decimal {
+        guard let data = TacitPermit.noncesCall(owner),
+              let word = await ethCall(to: TacitPermit.token, data: data),
+              let nonce = TacitPermit.number(word) else { throw Stop.notRead(.contract) }
+        return nonce
     }
 
     @MainActor private final class Once {
@@ -369,6 +437,7 @@ final class TacitShield {
         quote = nil
         units = 0
         proveMs = nil
+        ahead = nil
     }
 
     private func finish(_ id: String) {
