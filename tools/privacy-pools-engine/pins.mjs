@@ -10,7 +10,8 @@
 // from that exact published tarball.
 //
 // Ethereum's verifiers hold the CEREMONY keys (prd §1563): 1.0.2's manifest,
-// the version the engine bundles. Proven by `mainnet-sim.mjs`: a deposit and
+// identical byte for byte to 1.1.0's, the version the engine bundles since
+// 2026-11-28. Proven by `mainnet-sim.mjs`: a deposit and
 // a ragequit proved with these files verify against mainnet's own verifiers
 // in simulation, and the same deposit proved with Sepolia's dev keys reverts.
 //   node pins.mjs

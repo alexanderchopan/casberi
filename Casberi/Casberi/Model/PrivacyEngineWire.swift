@@ -96,6 +96,8 @@ enum PrivacyEngineWire {
         /// Max: the engine sends up to `amount`, as much as the notes hold
         /// once the fee is quoted (2026-11-26). Nil is left out of the JSON.
         var upTo: Bool? = nil
+        /// Max's fallback: the largest note alone, one per send.
+        var oneNote: Bool? = nil
     }
 
     /// Into a yield pool (prd §1563): the most of the token the deposit may

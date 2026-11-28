@@ -92,6 +92,12 @@ final class PrivateMove {
     /// (its fee is gas, quoted in shares at today's price, prd §1563), and
     /// the pool's smallest deposit.
     private(set) var quotedFee: String?
+    /// The relayer's fee for Max: every note `maxSpend` takes, priced on its
+    /// counts (2026-11-28). Nil until read; `fee` stands in.
+    private(set) var maxFee: String?
+    private(set) var usdcMaxFee: String?
+    /// The SDK's `MAX_INPUTS`: the most notes one proof spends.
+    static let maxInputs = 5
     /// The relayer was reached directly for this quote, Tor refused
     /// (`TorFallback`): the foot says "not through Tor".
     private(set) var relayerDirect = false
@@ -150,8 +156,9 @@ final class PrivateMove {
             return PrivateMoney.choices(balance: usdcBalance, reserve: "0", decimals: 6, ladder: usdcLadder, minimum: usdcMinimum)
         case .send:
             guard let usdcFee else { return [] }
-            return PrivateMoney.choices(balance: PrivateMoneyStore.shared.largestNote(chainId: network.chainId, symbol: "USDC"),
-                                        reserve: usdcFee, decimals: 6, ladder: PrivateMoney.usdcLadder)
+            return PrivateMoney.choices(balance: PrivateMoney.plain(PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "USDC",
+                                                                                                      limit: Self.maxInputs).worths.reduce(0, +)),
+                                        reserve: usdcMaxFee ?? usdcFee, decimals: 6, ladder: PrivateMoney.usdcLadder)
         }
     }
 
@@ -227,11 +234,13 @@ final class PrivateMove {
         let units: Decimal?
         switch mode {
         case .send:
-            // **MAX IS EVERY NOTE (2026-11-27, user: "max should be all
-            // notes"):** one send per note, as the relayer takes them, each
-            // less its own fee (`maxParts`).
-            guard let fee = fee.flatMap({ Decimal(string: $0) }) else { return nil }
-            units = maxParts.reduce(Decimal(0)) { $0 + $1 - fee }
+            // **MAX IS EVERY NOTE, IN ONE SEND (2026-11-28; user, 2026-11-27:
+            // "max should be all notes").** 0xBow prices a send by the notes
+            // it spends: the largest `maxInputs` notes less one fee for them.
+            guard let fee = (symbol == "USDC" ? usdcMaxFee : maxFee).flatMap({ Decimal(string: $0) })
+                    ?? fee.flatMap({ Decimal(string: $0) }) else { return nil }
+            let held = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: symbol, limit: Self.maxInputs).worths
+            units = held.reduce(Decimal(0), +) - fee
         case .deposit:
             if symbol == "USDC" { units = usdcBalance.flatMap { Decimal(string: $0) } }
             else { units = balance.flatMap { b in reserve.map { (Decimal(string: b) ?? 0) - (Decimal(string: $0) ?? 0) } } }
@@ -240,25 +249,12 @@ final class PrivateMove {
         return PrivateMoney.plain(units)
     }
 
-    /// **ONE NOTE PER SEND (2026-11-27).** 0xBow's relayer prices a
-    /// withdrawal at one note's gas and refuses two (`largestNote`), so your
-    /// private ETH, held in a note per deposit and per send's change, goes
-    /// one note per send. The notes Max sends: each worth more than its fee.
+    /// **MAX'S FALLBACK, ONE NOTE PER SEND (2026-11-27).** Should 0xBow's
+    /// relayer refuse a multi-note send, Max sends a note at a time: the
+    /// notes worth more than a send's fee.
     var maxParts: [Decimal] {
         guard mode == .send, onEthereum, let fee = fee.flatMap({ Decimal(string: $0) }) else { return [] }
         return PrivateMoneyStore.shared.noteWorths(chainId: network.chainId, symbol: symbol).filter { $0 > fee }
-    }
-
-    /// The most one send moves: the largest note less its fee.
-    var oneSend: Decimal? {
-        guard mode == .send, let fee = fee.flatMap({ Decimal(string: $0) }) else { return nil }
-        return (Decimal(string: PrivateMoneyStore.shared.largestNote(chainId: network.chainId, symbol: symbol)) ?? 0) - fee
-    }
-
-    /// The sends the typed amount takes: Max's notes, else one.
-    var sends: Int {
-        guard let units = PrivateMoney.baseUnits(amount, decimals: decimals), isMax(units) else { return 1 }
-        return max(maxParts.count, 1)
     }
 
     /// The capsule's first step: Face ID, opening the account, reading the pool.
@@ -342,7 +338,6 @@ final class PrivateMove {
         guard let units = PrivateMoney.baseUnits(amount, decimals: decimals).flatMap({ Decimal(string: $0) }), units > 0,
               let top = most.flatMap({ Decimal(string: $0) }) else { return false }
         // Over one note, only Max: it alone sends a note per send.
-        if mode == .send, onEthereum, let one = oneSend, units > one, !isMax(PrivateMoney.plain(units)) { return false }
         return units <= top && units >= (Decimal(string: least) ?? 1)
     }
 
@@ -389,13 +384,14 @@ final class PrivateMove {
             }
             return PrivateMoney.choices(balance: balance, reserve: reserve)
         case .send:
-            // The largest approved note, less the relayer's fee on all of it
-            // (the fee is paid from the note, beside the amount): one note per
-            // send, as the relayer prices it (`largestNote`).
-            let held = PrivateMoneyStore.shared.largestNote(chainId: network.chainId, symbol: "ETH")
+            // What one send can spend (`maxSpend`), less the relayer's fee on
+            // all of it (the fee is paid from the notes, beside the amount).
+            let held = onEthereum
+                ? PrivateMoney.plain(PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "ETH", limit: Self.maxInputs).worths.reduce(0, +))
+                : PrivateMoneyStore.shared.spendable(chainId: network.chainId)
             if onEthereum {
-                guard let quotedFee else { return [] }
-                return PrivateMoney.choices(balance: held, reserve: quotedFee, ladder: PrivateMoney.mainnetLadder)
+                guard let reserve = maxFee ?? quotedFee else { return [] }
+                return PrivateMoney.choices(balance: held, reserve: reserve, ladder: PrivateMoney.mainnetLadder)
             }
             return PrivateMoney.choices(balance: held,
                                         reserve: PrivateMoney.relayFee(held, terms: terms ?? PrivateMoney.measuredTerms))
@@ -532,12 +528,21 @@ final class PrivateMove {
                 ? network.yield.first(where: { !$0.native }) : nil
             let net = network
             async let rates: Void = PrivateMoneyStore.shared.readYield()
+            // Max's fee is priced on the notes it spends (2026-11-28); a quote
+            // for one note prices a send that fits one.
+            let ethMax = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "ETH", limit: Self.maxInputs)
+            let usdcMax = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "USDC", limit: Self.maxInputs)
             async let ethQuote: Quote = pool != nil ? Self.relayerQuote(pool!, network: net, to: to) : .noPool
+            async let ethMaxQuote: Quote = pool != nil && ethMax.inputs > 1
+                ? Self.relayerQuote(pool!, network: net, to: to, inputs: ethMax.inputs, outputs: ethMax.outputs) : .noPool
             async let usdcQuote: String? = usdcPool != nil ? Self.relayerFee(usdcPool!, network: net, to: to) : nil
-            let (quote, usdcAnswer, _) = await (ethQuote, usdcQuote, rates)
+            async let usdcMaxQuote: String? = usdcPool != nil && usdcMax.inputs > 1
+                ? Self.relayerFee(usdcPool!, network: net, to: to, inputs: usdcMax.inputs, outputs: usdcMax.outputs) : nil
+            let (quote, maxQuote, usdcAnswer, usdcMaxAnswer, _) = await (ethQuote, ethMaxQuote, usdcQuote, usdcMaxQuote, rates)
             relayerDirect = URL(string: network.relayerUrl)?.host().map { TorFallback.shared.happened($0, since: asked) } ?? false
             if case .fee(let fee) = quote { quotedFee = fee } else { quotedFee = nil }
-            if usdcPool != nil { usdcFee = usdcAnswer }
+            if case .fee(let fee) = maxQuote { maxFee = fee } else { maxFee = nil }
+            if usdcPool != nil { usdcFee = usdcAnswer; usdcMaxFee = usdcMaxAnswer }
             guard mine == reads else { return }
             let options = self.options
             // A tag is paid in private USDC alone (prd §1874).
@@ -603,8 +608,9 @@ final class PrivateMove {
     /// its own quote (uncommitted: nothing is signed), in shares, at the
     /// share's rate. The fee is the relayer's gas at today's price, so one
     /// quote serves every amount.
-    static func relayerFee(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork, to recipient: String) async -> String? {
-        if case .fee(let fee) = await relayerQuote(pool, network: network, to: recipient) { return fee }
+    static func relayerFee(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork, to recipient: String,
+                           inputs: Int = 1, outputs: Int = 1) async -> String? {
+        if case .fee(let fee) = await relayerQuote(pool, network: network, to: recipient, inputs: inputs, outputs: outputs) { return fee }
         return nil
     }
 
@@ -631,13 +637,15 @@ final class PrivateMove {
     /// The quote, through Tor. The relayer's front end answers some Tor
     /// exits with nothing (prd §1554), so no answer gets two more circuits
     /// before it is an outage, as the engine's own relayer requests do.
-    static func relayerQuote(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork, to recipient: String) async -> Quote {
+    static func relayerQuote(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork, to recipient: String,
+                             inputs: Int = 1, outputs: Int = 1) async -> Quote {
         guard let url = URL(string: network.relayerUrl + "/v1/quote/evm/\(network.chainId)/receive") else { return .unanswered }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        // The notes it spends and makes, as 0xBow prices since 2026-11-20.
         let body: [String: Any] = ["asset": pool.share, "commit": false, "recipient": recipient, "extraGas": false,
-                                   "amount": "0x2386f26fc10000"]
+                                   "amount": "0x2386f26fc10000", "inputs": inputs, "outputs": outputs]
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         var answer: (Data, HTTPURLResponse)?
         for _ in 0..<3 where answer == nil {
@@ -728,7 +736,8 @@ final class PrivateMove {
                 // Waiting on the engine (a background read may hold it) says so.
                 stage = .preparing
                 let maxing = tag == nil && balanceToBalance != true && isMax(value)
-                let parts = maxing ? max(maxParts.count, 1) : 1
+                // One send; Max falls back to a note per send only if refused.
+                let parts = 1
                 part = nil
                 defer { part = nil }
                 // **ONE CAPSULE FOR EVERY PRIVATE SEND (2026-11-27, user: "go
@@ -970,6 +979,15 @@ final class PrivateMove {
     static func staleFee(_ f: PrivacyEngineWire.Failure) -> Bool {
         RelayerRefusal.kind(f.message) == .budgetShort ? false
             : f.name == "FeeCommitmentExpired" || (f.name == "RelayerRejected" && RelayerRefusal.kind(f.message) == .staleFee)
+    }
+
+    /// The relayer would not price several notes in one send (its gas budget,
+    /// or a proof spending more notes than it quoted): Max's cue to send one
+    /// note at a time (2026-11-28).
+    static func multiNoteRefused(_ f: PrivacyEngineWire.Failure) -> Bool {
+        guard f.name == "RelayerRejected" else { return false }
+        return RelayerRefusal.kind(f.message) == .budgetShort
+            || f.message.range(of: #"input(s| notes?)\b.{0,60}(quote|priced)|spends more"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
     /// The relayer asked us to slow down (HTTP 429): nothing went.

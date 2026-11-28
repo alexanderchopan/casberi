@@ -286,10 +286,14 @@ enum PrivateOnEthereum {
             // The relayer's fee holds a short while, and proving on the phone
             // can outlast it (measured 2026-11-18: "FeeCommitmentExpired", 11 s
             // late): prove and quote once more, then relay; nothing went out.
-            // **MAX IS EVERY NOTE, ONE PER SEND (2026-11-27):** the relayer
-            // takes one note a send, so Max sends `parts` in a row, each the
-            // largest note the engine has not handed over yet (`upTo` fits it).
+            // **MAX IS EVERY NOTE IN ONE SEND (2026-11-28):** 0xBow's relayer
+            // prices a send by the notes it spends since 2026-11-20, so Max
+            // spends them all in one proof (`upTo`). If it still refuses a
+            // multi-note send, Max falls back to one note per send, `parts`
+            // in a row, each the largest not handed over yet (2026-11-27).
             var relayed: PrivacyEngineWire.Relayed? = nil
+            var oneNote = false
+            outer: while true {
             for k in 1...max(parts, 1) {
             if parts > 1 { await step?(.part(k, parts)) }
             // Max's sends a breath apart: the relayer limits how fast one
@@ -301,7 +305,7 @@ enum PrivateOnEthereum {
                 tries += 1
                 await step?(.proving)
                 let spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)
-                    : try await engine.prepareWithdraw(tokenId: token, amount: hex, to: to, upTo: upTo)
+                    : try await engine.prepareWithdraw(tokenId: token, amount: hex, to: to, upTo: upTo, oneNote: oneNote)
                 do {
                     await step?(.sending)
                     relayed = try await engine.relay(handle: spend.handle)
@@ -320,6 +324,12 @@ enum PrivateOnEthereum {
                     try await Task.sleep(for: .seconds(15 * tries))
                 }
             }
+            } catch let f as PrivacyEngineWire.Failure where upTo && !oneNote && relayed == nil && PrivateMove.multiNoteRefused(f) {
+                // The relayer would not take several notes at once: one per send.
+                oneNote = true
+                parts = max(await recount?() ?? 1, 1)
+                NSLog("privateEthereum| max | multi-note send refused | one note per send, %d sends", parts)
+                continue outer
             } catch let f as PrivacyEngineWire.Failure where f.name == "NoteTooSmall" && relayed != nil {
                 // What is left is worth less than a fee: Max is done.
                 NSLog("privateEthereum| max | stopped at %d of %d: the rest is under a fee", k - 1, parts)
@@ -329,6 +339,8 @@ enum PrivateOnEthereum {
                 throw Failure.partly(sent: k - 1, of: parts, why: PrivateMove.words(error, network: network))
             }
             if parts > 1, let relayed { NSLog("privateEthereum| max | %d of %d relayed | %@", k, parts, relayed.tx) }
+            }
+            break outer
             }
             guard let relayed else { throw Failure.noPool }
             NSLog("privateEthereum| relayed | %@ | %@ | %@ to %@", balanceToBalance ? "balance to balance" : "paid out", relayed.tx, amount, YourAccount.short(to))

@@ -517,7 +517,7 @@ struct MovePrivateSentence<Head: View>: View {
                                     // "0." and "0.000" drew "0" and the keys looked dead.
                                     : (move.amount.isEmpty ? (typing ? "0 \(move.symbol)" : nil)
                                         : typing ? "\(MoveSentence.grouped(move.amount)) \(move.symbol)" : figure),
-                                note: typing ? nil : ((move.symbol == "USDC" ? move.usdcShort : nil) ?? depositNote ?? maxWhy),
+                                note: typing ? nil : ((move.symbol == "USDC" ? move.usdcShort : nil) ?? depositNote),
                                 accessory: flips ? AnyView(MoveUnitSwitch(symbol: move.symbol, dollars: inDollars) { setDollars($0) }) : nil,
                                 fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil) { if !fixed { toggle(.amount) } })
         return out
@@ -735,28 +735,6 @@ struct MovePrivateSentence<Head: View>: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
-    /// **WHY MAX IS SEVERAL SENDS (2026-11-27, user: "user needs to know
-    /// tho why it is 5 sends").** Your private ETH is held in parts, one per
-    /// deposit and per send's change; 0xBow's relayer moves one a send, each
-    /// paying its fee. Said under the amount whenever Max is several.
-    private var maxWhy: String? {
-        guard move.mode == .send, let units = PrivateMoney.baseUnits(move.amount, decimals: move.decimals),
-              move.isMax(units), move.sends > 1 else { return nil }
-        let n = move.sends
-        let fees: String? = {
-            guard let f = move.fee.flatMap({ Decimal(string: $0) }) else { return nil }
-            let all = f * Decimal(n)
-            if move.symbol == "USDC" { return PrivateMoney.figure(PrivateMoney.plain(all), decimals: 6, symbol: "USDC") }
-            guard let price else { return PrivateMoney.figure(PrivateMoney.plain(all), decimals: 18, symbol: "ETH") }
-            var d = all, one = Decimal(1)
-            for _ in 0..<18 { one *= 10 }
-            d /= one
-            return "$" + (d * Decimal(price)).formatted(.number.precision(.fractionLength(2)))
-        }()
-        let fee = fees.map { String(localized: " · fees \($0)") } ?? ""
-        return String(localized: "Held in \(n) parts, and the relayer sends one at a time\(fee)")
-    }
-
     private var amountLine: (words: String, ink: Color) {
         if move.symbol == "USDC", let short = move.usdcShort { return (short, DS.attentionInk) }
         let typedFigure = inDollars ? "$\(dollars.isEmpty ? "0" : dollars)" : "\(move.amount.isEmpty ? "0" : move.amount) \(move.symbol)"
@@ -770,14 +748,6 @@ struct MovePrivateSentence<Head: View>: View {
             if let most = move.most.flatMap({ Decimal(string: $0) }), units > most {
                 return (String(localized: "More than you can send · up to \(top ?? "0") \(move.symbol)"), DS.attentionInk)
             }
-            // Over one note and short of Max: the relayer takes one note a
-            // send, so it is one note's worth, or Max for every note.
-            if move.mode == .send, move.onEthereum, let one = move.oneSend, units > one,
-               !move.isMax(PrivateMoney.plain(units)) {
-                let oneShown = PrivateMoney.number(PrivateMoney.plain(one), decimals: move.decimals, places: tokenPlaces) ?? "0"
-                return (String(localized: "One send moves up to \(oneShown) \(move.symbol). Choose Max to move it all."), DS.attentionInk)
-            }
-            if let why = maxWhy { return (why, DS.textSecondary) }
             if units < (Decimal(string: move.least) ?? 1) {
                 let least = PrivateMoney.number(move.least, decimals: move.decimals, places: tokenPlaces) ?? move.least
                 return (String(localized: "At least \(least) \(move.symbol)"), DS.attentionInk)

@@ -372,20 +372,9 @@ final class PrivateMoneyStore {
             .compactMap { Decimal(string: $0.amount) }.max().map(PrivateMoney.plain) ?? "0"
     }
 
-    /// **ONE NOTE PER RELAYED SEND (2026-11-27, user: "0xBow's relayer
-    /// refused it … no longer covers the transaction cost").** 0xBow's relayer
-    /// prices every withdrawal at one input note's gas (1.1M for the yield
-    /// router, `relay_gas_budget.ts`), and each further note adds ~200k, so a
-    /// send spending two notes is refused however fresh the quote. The most
-    /// one send moves is the largest approved note, in the token.
-    func largestNote(chainId: Int, symbol: String) -> String {
-        notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol }
-            .compactMap { Decimal(string: PrivateMoney.worth($0, rates: rates).amount) }.max().map(PrivateMoney.plain) ?? "0"
-    }
-
     /// What each approved note of the token is worth, in the token, in the
-    /// account a send opens (the current root's, else every one's): Max sends
-    /// them one per send (2026-11-27, user: "max should be all notes").
+    /// account a send opens (the current root's, else every one's): Max's
+    /// one-note-per-send fallback counts them (`PrivateMove.maxParts`).
     func noteWorths(chainId: Int, symbol: String) -> [Decimal] {
         let mine = notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol }
         let current = PrivateRootKey.currentID
@@ -393,9 +382,18 @@ final class PrivateMoneyStore {
         return ours.compactMap { Decimal(string: PrivateMoney.worth($0, rates: rates).amount) }
     }
 
-    /// How many approved notes the token is held in.
-    func noteCount(chainId: Int, symbol: String) -> Int {
-        notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol }.count
+    /// **WHAT ONE MAX SPENDS (2026-11-28).** The approved notes of the token
+    /// in the account a send opens, largest first, at most `limit` (the
+    /// SDK's `MAX_INPUTS`): what each is worth, and the counts a quote is
+    /// priced on (inputs; one change note per distinct label, 0xBow's
+    /// `quote-note-counts.ts`).
+    func maxSpend(chainId: Int, symbol: String, limit: Int) -> (worths: [Decimal], inputs: Int, outputs: Int) {
+        let mine = notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol }
+        let current = PrivateRootKey.currentID
+        let ours = mine.contains { $0.root == current } ? mine.filter { $0.root == current } : mine
+        let ranked = ours.compactMap { n in Decimal(string: PrivateMoney.worth(n, rates: rates).amount).map { (n, $0) } }
+            .filter { $0.1 > 0 }.sorted { $0.1 > $1.1 }.prefix(limit)
+        return (ranked.map(\.1), ranked.count, Set(ranked.map { $0.0.label.lowercased() }).count)
     }
 
     /// The account a send of `value` (base units) and its relayer's fee
@@ -403,10 +401,10 @@ final class PrivateMoneyStore {
     /// that does (`PrivateRoot.legacy` for the device-only one).
     func account(toSpend value: String, fee: String, chainId: Int, symbol: String = "ETH") -> String? {
         guard let need = Decimal(string: value).map({ $0 + (Decimal(string: fee) ?? 0) }) else { return nil }
-        // One note covers it (`largestNote`): the relayer refuses a send of two.
-        let held = notes.filter { $0.status == .approved && $0.chainId == chainId && $0.symbol == symbol
-                && (Decimal(string: PrivateMoney.worth($0, rates: rates).amount) ?? 0) >= need }
-            .map(\.root).reduce(into: [String?]()) { if !$0.contains($1) { $0.append($1) } }
+        // An account whose notes cover it: a send may spend several (0xBow
+        // prices them since 2026-11-20).
+        let held = PrivateMoney.spendableByAccount(notes, chainId: chainId, symbol: symbol, rates: rates)
+            .filter { (Decimal(string: $0.amount) ?? 0) >= need }.map(\.root)
         let current = PrivateRootKey.currentID
         if let current, held.contains(current) { return current }
         return held.first.map { $0 ?? PrivateRoot.legacy }

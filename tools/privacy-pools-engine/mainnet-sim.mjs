@@ -165,6 +165,8 @@ class SimFork {
 
 let fork;
 const relayCaptured = [];
+// Every quote asked of the relayer, its body kept (the counts it carries).
+const quoteCaptured = [];
 const FAKE_HASH = `0x${'5'.repeat(64)}`;
 
 function matches(log, filter) {
@@ -264,6 +266,10 @@ async function engineNetText({ url, method, headers, body }) {
     }
     return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify(answer) };
   }
+  if (u.hostname === new URL(ETHEREUM.relayerUrl).hostname && u.pathname.startsWith('/v1/quote') && body) {
+    // Asked of the REAL relayer (a quote posts nothing), its body kept.
+    try { quoteCaptured.push(JSON.parse(body)); } catch {}
+  }
   if (u.hostname === new URL(ETHEREUM.relayerUrl).hostname && u.pathname.startsWith('/v1/relay')) {
     // NEVER to the relayer: it would post. Kept, and simulated below.
     relayCaptured.push({ ...JSON.parse(body), kind: u.pathname.endsWith('/transfer') ? 'transfer' : 'withdrawal' });
@@ -353,6 +359,14 @@ if (MUTATION === 'openclears') {
   const anchor = "addressSchema: AddressSchema }, { logger: logger('relayer') });\n";
   if (!src.includes(anchor)) throw new Error('the openclears mutation found nothing to change');
   writeFileSync(join(here, 'src/.engine-mutated.js'), src.replace(anchor, anchor + '    prepared.clear();\n'));
+  await import('./src/.engine-mutated.js');
+} else if (MUTATION === 'nocounts') {
+  // The engine as it was before 2026-11-28: a yield withdrawal's quote with
+  // no note counts, priced by the relayer as one note whatever it spends.
+  const src = readFileSync(join(here, 'src/engine.js'), 'utf8');
+  const cut = '    inputs: c.inputs, outputs: c.outputs,\n';
+  if (!src.includes(cut)) throw new Error('the nocounts mutation found nothing to change');
+  writeFileSync(join(here, 'src/.engine-mutated.js'), src.replace(cut, ''));
   await import('./src/.engine-mutated.js');
 } else if (MUTATION === 'relayedagain') {
   // The engine as it was before 2026-11-27: a note handed to the relayer
@@ -765,12 +779,13 @@ for (const name of SCENARIOS) {
     }
 
     if (name === 'maxnotes') {
-      // MAX IS EVERY NOTE, ONE PER SEND (2026-11-27, on the phone: 0xBow's
-      // relayer prices a withdrawal at one input note's gas and refuses two).
-      // Three deposits make three notes; Max (`upTo`, the whole balance
-      // asked) must spend exactly one note a send, the largest not yet handed
-      // to the relayer, never one already relayed before discover sees it
-      // spent, and with nothing left it must say NoteTooSmall.
+      // MAX IS EVERY NOTE, IN ONE SEND (2026-11-28: 0xBow's relayer prices a
+      // send by the notes it spends since 2026-11-20, when the quote says
+      // how many). Three deposits make three notes. First Max's fallback
+      // (`oneNote`): the largest note alone. Then Max: the two left, in ONE
+      // proof, its quote carrying inputs 2, never the note already relayed
+      // (`relayedHere`, before discover sees it spent). Then nothing is left:
+      // NoteTooSmall. The relay is stubbed; the quotes are the real relayer's.
       await newFork([A]);
       const reg = await openAndRegister();
       const sizes = [12n * 10n ** 15n, 8n * 10n ** 15n, 5n * 10n ** 15n];
@@ -795,31 +810,32 @@ for (const name of SCENARIOS) {
       const recipient = getAddress(toHex(crypto.getRandomValues(new Uint8Array(20))));
       const spent = [];
       const checks = [];
-      for (let k = 0; k < 3; k++) {
-        // A quote can expire while the proof is made: quoted and proved
-        // again, once, as the app does (`PrivateMove.staleFee`).
+      // One Max send: proved, relayed (stubbed), its proof and quote read.
+      const maxSend = async (label, oneNote, want, ceiling) => {
         let w;
         for (let tries = 0; ; tries++) {
-          w = await engine('prepareWithdraw', { tokenId: ETH, amount: toHex(whole), recipient, upTo: true });
+          w = await engine('prepareWithdraw', { tokenId: ETH, amount: toHex(whole), recipient, upTo: true, oneNote });
           try { await engine('relay', { handle: w.handle }); break; } catch (e) {
             if (tries > 0 || e.engine?.name !== 'FeeCommitmentExpired') throw e;
-            say(`  send ${k + 1}: the quote expired before the relay, proved again`);
+            say(`  ${label}: the quote expired before the relay, proved again`);
           }
         }
         const sent = relayCaptured.at(-1);
         const nIn = sent.inputNullifierNumber;
-        const nullifier = String(sent.proof.publicSignals[0]);
+        const quote = quoteCaptured.at(-1) ?? {};
         const amountSent = BigInt(w.fee.amountSent);
-        // One input; at most the k-th largest note; more than the next one
-        // (so it is the largest left, not a smaller one).
-        if (nIn !== 1) throw new Error(`send ${k + 1}: ${nIn} input notes, the relayer takes one`);
-        if (amountSent > values[k]) throw new Error(`send ${k + 1}: releases ${amountSent} shares from a note of ${values[k]}`);
-        if (k + 1 < values.length && amountSent <= values[k + 1]) throw new Error(`send ${k + 1}: ${amountSent} shares fits a smaller note than the largest left (${values[k]})`);
-        if (spent.includes(nullifier)) throw new Error(`send ${k + 1}: spends a note already handed to the relayer`);
-        spent.push(nullifier);
-        checks.push({ send: k + 1, inputs: nIn, amountSent: amountSent.toString(), note: values[k].toString(), feeShares: BigInt(w.fee.feeAmount).toString() });
-        say(`  send ${k + 1} of 3: one note (${values[k]} shares), ${amountSent} released, fee ${BigInt(w.fee.feeAmount)}`);
-      }
+        const nullifiers = sent.proof.publicSignals.slice(0, nIn).map(String);
+        if (nIn !== want) throw new Error(`${label}: ${nIn} input notes, wanted ${want}`);
+        if (quote.inputs !== want) throw new Error(`${label}: its quote priced ${quote.inputs ?? 'no'} input notes, the proof spends ${want}`);
+        if (quote.outputs !== want) throw new Error(`${label}: its quote priced ${quote.outputs ?? 'no'} output notes, wanted one change note per label (${want})`);
+        if (amountSent > ceiling) throw new Error(`${label}: releases ${amountSent} shares from notes holding ${ceiling}`);
+        if (nullifiers.some((x) => spent.includes(x))) throw new Error(`${label}: spends a note already handed to the relayer`);
+        spent.push(...nullifiers);
+        checks.push({ send: label, inputs: nIn, quoted: { inputs: quote.inputs, outputs: quote.outputs }, amountSent: amountSent.toString(), feeShares: BigInt(w.fee.feeAmount).toString() });
+        say(`  ${label}: ${nIn} note(s) in one proof, quote priced ${quote.inputs} in / ${quote.outputs} out, ${amountSent} released, fee ${BigInt(w.fee.feeAmount)}`);
+      };
+      await maxSend('the fallback (one note)', true, 1, values[0]);
+      await maxSend('Max (every note left)', false, 2, values[1] + values[2]);
       // Nothing left: Max says so, never a send of nothing.
       let left;
       try {

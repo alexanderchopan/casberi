@@ -17,14 +17,14 @@
 import './net.js';
 import {
   AddressSchema, CryptoService, HTTPClient, KeystoreManager, NoteManager, NoteStatus, PoolSessionBuilder, PoseidonHashService,
-  ProofService, RelayerInteractor, ViemRPCInteractor, APP_IDENTIFIER, prepareYieldSwapDeposit,
+  ProofService, RelayerInteractor, ViemRPCInteractor, APP_IDENTIFIER, prepareYieldSwapDeposit, MAX_INPUTS,
 } from '@0xbow/privacy-pools-v2-sdk';
 import { syntheticInputs } from './synthetic.js';
 import { checkTrees, verifyHoldings } from './verified.js';
 import * as snarkjs from 'snarkjs';
 import { getAddress } from 'viem';
 
-const SDK_VERSION = '1.0.2';
+const SDK_VERSION = '1.1.0';
 const SNARKJS_VERSION = '0.7.5';
 const NETWORKS = new Set([11155111, 1]);
 const enc = new TextEncoder();
@@ -186,13 +186,29 @@ function publicTx(tx) {
 // A note's token id is compared without case: the SDK keeps whatever case
 // the chain's event carried, and the app names ETH in its checksum case.
 // Notes this engine handed the relayer, kept out of the next send before
-// Ethereum has the transaction (Max sends one note per send, in a row,
-// 2026-11-27): a note relayed and not yet seen spent would be picked again.
+// Ethereum has the transaction (a send right after a send, or Max's per-note
+// fallback): a note relayed and not yet seen spent would be picked again.
 const relayedHere = new Set();
 
 function activeNotes(tokenId) {
   return account.notes.getNotes({ status: NoteStatus.ACTIVE })
     .filter((n) => n.tokenId.toLowerCase() === tokenId.toLowerCase() && !relayedHere.has(String(n.commitment)));
+}
+
+// **THE COUNTS A QUOTE IS PRICED ON (2026-11-28; 0xBow's relayer since
+// 2026-11-20, v2-monorepo#539).** The relayer charges gas per input note
+// spent and per output note created, and refuses a relay whose proof spends
+// more than its quote priced. A withdrawal spends its inputs and makes one
+// change note per distinct input label (0xBow's site,
+// services/quote-note-counts.ts). Quotes asked straight of the relayer carry
+// them; the SDK's session quotes carry their own.
+function withdrawCounts(notes) {
+  return { inputs: notes.length, outputs: new Set(notes.map((n) => String(n.label))).size };
+}
+
+function notesFor(tokenId, commitments) {
+  const want = new Set(commitments.map(String));
+  return activeNotes(tokenId).filter((n) => want.has(String(n.commitment)));
 }
 
 // Picks the fewest ACTIVE notes, largest first, that cover `amount`.
@@ -214,7 +230,7 @@ function inputsFor(tokenId, amount) {
 // the payout, and the proof binds the router as the processor, so the router
 // unwraps the shares and pays the recipient the token (native ETH for
 // ppETH). The relayer posts it and pays the gas; `relay` hands it over.
-async function prepareYieldWithdraw({ tokenId, amount, recipient, upTo = false }) {
+async function prepareYieldWithdraw({ tokenId, amount, recipient, upTo = false, oneNote = false }) {
   proofs = [];
   const t = now();
   const pool = yieldPool(tokenId);
@@ -225,27 +241,44 @@ async function prepareYieldWithdraw({ tokenId, amount, recipient, upTo = false }
   // never a wei short of what the sentence said.
   let shares = (await y.deposit.sharesForUnderlying(BigInt(amount))) + 1n;
   const relayer = relayerInfo('withdraw');
-  const ask = (s) => account.relayer.getWithdrawalQuote(relayer, {
+  const ask = (s, c) => account.relayer.getWithdrawalQuote(relayer, {
     asset: pool.share, commit: true, recipient: getAddress(recipient.toLowerCase()), extraGas: false, amount: hex(s),
+    inputs: c.inputs, outputs: c.outputs,
   });
-  let quote = await ask(shares);
-  // **MAX IS WHAT THE NOTES HOLD (2026-11-26, user: "i tried to send my max
-  // amount … it says your approved private balance does not cover it").** The
-  // app's Max is the balance less the fee it read; the share rounded up and a
-  // fee re-quoted now (gas moved) put the release a few wei over the notes.
-  // `upTo`: the release shrinks by exactly what it is over, quoted again.
+  // **MAX IS EVERY NOTE, IN ONE SEND (2026-11-28, 0xBow pricing by note
+  // count).** `upTo`: the largest MAX_INPUTS notes not yet relayed, spent in
+  // one proof, the release shrunk by exactly what the quote puts it over
+  // their sum. `oneNote` is the fallback when the relayer still refuses a
+  // multi-note send: the largest note alone, one per send (2026-11-27).
+  let chosen = null;
   if (upTo) {
-    // One note per send: the relayer prices a withdrawal at one input's gas
-    // and refuses two (2026-11-27), so Max is the largest note's.
-    const have = activeNotes(pool.share).reduce((t, n) => (BigInt(n.value) > t ? BigInt(n.value) : t), 0n);
+    const ranked = [...activeNotes(pool.share)].sort((a, b) => (BigInt(b.value) > BigInt(a.value) ? 1 : -1));
+    chosen = ranked.slice(0, oneNote ? 1 : MAX_INPUTS);
+    if (!chosen.length) throw Object.assign(new Error('the note left is worth less than the relayer\'s fee'), { name: 'NoteTooSmall' });
+  }
+  const counts = () => withdrawCounts(chosen ?? notesFor(pool.share, inputsFor(pool.share, shares)));
+  let priced = counts();
+  let quote = await ask(shares, priced);
+  if (upTo) {
+    const have = chosen.reduce((t, n) => t + BigInt(n.value), 0n);
     for (let i = 0; i < 3 && BigInt(quote.amountSent) > have; i++) {
       shares -= BigInt(quote.amountSent) - have;
       if (shares <= 0n) throw Object.assign(new Error('the note left is worth less than the relayer\'s fee'), { name: 'NoteTooSmall' });
-      quote = await ask(shares);
+      quote = await ask(shares, priced);
     }
   }
-  const amountSent = BigInt(quote.amountSent);
-  const inputs = inputsFor(pool.share, amountSent);
+  // The fee can take the release over a note: quoted again on the notes it
+  // spends, until the notes and the price agree (they settle in one or two).
+  let amountSent = BigInt(quote.amountSent);
+  let inputs = chosen ? chosen.map((n) => n.commitment) : inputsFor(pool.share, amountSent);
+  for (let i = 0; i < 3 && !chosen; i++) {
+    const spent = withdrawCounts(notesFor(pool.share, inputs));
+    if (spent.inputs === priced.inputs && spent.outputs === priced.outputs) break;
+    priced = spent;
+    quote = await ask(shares, priced);
+    amountSent = BigInt(quote.amountSent);
+    inputs = inputsFor(pool.share, amountSent);
+  }
   const r = await y.withdraw.prepareYieldWithdrawRelay({
     inputCommitments: inputs,
     // The whole release, the relayer's fee in it: the router pays the fee
@@ -464,8 +497,8 @@ const methods = {
     return { handle: keep({ kind: 'transfer', result: r }), fee: option ? JSON.parse(JSON.stringify(option.selectedQuote.quote, (_, v) => (typeof v === 'bigint' ? hex(v) : v))) : null, ms: Math.round(now() - t), proofs };
   },
 
-  async prepareWithdraw({ tokenId, amount, recipient, upTo = false }) {
-    if (yieldPool(tokenId)) return prepareYieldWithdraw({ tokenId, amount, recipient, upTo });
+  async prepareWithdraw({ tokenId, amount, recipient, upTo = false, oneNote = false }) {
+    if (yieldPool(tokenId)) return prepareYieldWithdraw({ tokenId, amount, recipient, upTo, oneNote });
     proofs = [];
     const t = now();
     const s = await session('withdraw');
