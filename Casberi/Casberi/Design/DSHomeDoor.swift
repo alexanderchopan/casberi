@@ -38,7 +38,10 @@ struct DSHomeDoor: View {
         .fontWeight(.bold)
         .foregroundStyle(tone == .attention ? DS.attentionInk : DS.textPrimary)
         .lineLimit(1)
-        .minimumScaleFactor(0.75)
+        // **A DOOR IS NEVER SHRUNK OR CUT (2026-11-28, #563).** At the largest
+        // text sizes the doors shrank by different amounts and then cut
+        // ("Accou…"); the row wraps instead (`homeAccountLine`).
+        .fixedSize()
         .frame(minHeight: DS.Hit.min)
         .contentShape(Rectangle())
         .animation(DS.Motion.standard, value: tone)

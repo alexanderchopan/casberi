@@ -725,63 +725,87 @@ extension FeedScreen {
     /// Apps, each a word and a chevron (`DSHomeDoor`), then the address's
     /// tail and its copy. Risks takes the attention ink and a count while a
     /// finding is unseen; the copy says "Copied" in its own place.
+    ///
+    /// **NOTHING IN IT IS CUT (2026-11-28, #563; §1553).** One line while it
+    /// fits; then the doors on one line and the address under them; at the
+    /// largest text sizes, a door a line.
     @ViewBuilder
     func homeAccountLine(apps: Bool, bare: Bool) -> some View {
         let yours = YourAccountDemo.shownAddress
-        let pending = homeSetupPending
-        let risks = homeRisksUnseen
-        HStack(alignment: .center, spacing: DS.Space.s4) {
-            if !bare {
-                Button {
-                    DSHaptic.selection()
-                    if yours == nil {
-                        chrome.moveTray = true
-                    } else if pending {
-                        chrome.moveWalk = true
-                        chrome.moveTray = true
-                    } else {
-                        homeOpen(.yourAccount)
-                    }
-                } label: {
-                    DSHomeDoor(name: yours == nil ? String(localized: "Create account")
-                                  : pending ? String(localized: "Finish setup") : WalletSection.yourAccount.label,
-                               tone: pending ? .attention : .rest)
-                }
-                .buttonStyle(RowPress())
-                // **RISKS IS ALWAYS HERE (prd §1847, user: "if i dismiss all
-                // the 'needs you' items then i can no longer see my privacy
-                // score").** Its ask in Needs you leaves once seen; the door
-                // stays, and says how many are unseen.
-                if !walletAccountSlots.allSatisfy(\.id.isEmpty) {
-                    Button {
-                        ActivitySeen.shared.leavingForPage()
-                        homeOpen(.threats)
-                    } label: {
-                        DSHomeDoor(name: WalletSection.threats.label,
-                                   tone: risks > 0 ? .attention : .rest, count: risks > 0 ? risks : nil)
-                    }
-                    .buttonStyle(RowPress())
-                }
+        let copy = !bare && !homeSetupPending ? yours : nil
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: DS.Space.s4) {
+                homeDoors(apps: apps, bare: bare)
+                if let copy { HomeCopyAction(address: copy) }
             }
-            // **APPS IS A DOOR AT THE HEAD (prd §1848).** Its panel stood at
-            // the foot of the feed, a slab you scrolled into.
-            if apps {
-                Button {
-                    DSHaptic.selection()
-                    ActivitySeen.shared.leavingForPage()
-                    route.present(.apps)
-                } label: {
-                    DSHomeDoor(name: PlaceTab.library.label)
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(alignment: .center, spacing: DS.Space.s4) {
+                    homeDoors(apps: apps, bare: bare)
                 }
-                .buttonStyle(RowPress())
+                if let copy { HomeCopyAction(address: copy) }
             }
-            // **THE COPY IS BACK ON HOME (prd §1868, over §1862; user: "add
-            // the copy button back there too").** Account keeps its own.
-            if !bare, let yours, !pending {
-                HomeCopyAction(address: yours)
+            VStack(alignment: .leading, spacing: 0) {
+                homeDoors(apps: apps, bare: bare)
+                if let copy { HomeCopyAction(address: copy) }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Account (or its verb), Risks and Apps: the doors alone, laid out by
+    /// the stack `homeAccountLine` puts them in.
+    @ViewBuilder
+    private func homeDoors(apps: Bool, bare: Bool) -> some View {
+        let yours = YourAccountDemo.shownAddress
+        let pending = homeSetupPending
+        let risks = homeRisksUnseen
+        if !bare {
+            Button {
+                DSHaptic.selection()
+                if yours == nil {
+                    chrome.moveTray = true
+                } else if pending {
+                    chrome.moveWalk = true
+                    chrome.moveTray = true
+                } else {
+                    homeOpen(.yourAccount)
+                }
+            } label: {
+                DSHomeDoor(name: yours == nil ? String(localized: "Create account")
+                              : pending ? String(localized: "Finish setup") : WalletSection.yourAccount.label,
+                           tone: pending ? .attention : .rest)
+            }
+            .buttonStyle(RowPress())
+            // **RISKS IS ALWAYS HERE (prd §1847, user: "if i dismiss all
+            // the 'needs you' items then i can no longer see my privacy
+            // score").** Its ask in Needs you leaves once seen; the door
+            // stays, and says how many are unseen.
+            if !walletAccountSlots.allSatisfy(\.id.isEmpty) {
+                Button {
+                    ActivitySeen.shared.leavingForPage()
+                    homeOpen(.threats)
+                } label: {
+                    DSHomeDoor(name: WalletSection.threats.label,
+                               tone: risks > 0 ? .attention : .rest, count: risks > 0 ? risks : nil)
+                }
+                .buttonStyle(RowPress())
+            }
+        }
+        // **APPS IS A DOOR AT THE HEAD (prd §1848).** Its panel stood at
+        // the foot of the feed, a slab you scrolled into.
+        if apps {
+            Button {
+                DSHaptic.selection()
+                ActivitySeen.shared.leavingForPage()
+                route.present(.apps)
+            } label: {
+                DSHomeDoor(name: PlaceTab.library.label)
+            }
+            .buttonStyle(RowPress())
+        }
+        // **THE COPY IS BACK ON HOME (prd §1868, over §1862; user: "add
+        // the copy button back there too").** Account keeps its own;
+        // `homeAccountLine` places it.
     }
 
     // MARK: - The jumps
@@ -927,6 +951,7 @@ private struct HomeCopyAction: View {
                     .monospacedDigit()
                     .foregroundStyle(copied ? DS.confirmInk : DS.textSecondary)
                     .lineLimit(1)
+                    .fixedSize()  // the tail is whole, never "…8…" (§1553)
                     .contentTransition(.opacity)
                 Image(systemName: copied ? "checkmark" : "doc.on.doc")
                     .dsGlyph(.subhead)

@@ -722,11 +722,18 @@ private struct ReachCard: View {
                 // frame grew to its content and the cell drew over the one under
                 // it. The count goes first, then the pad; the readout still
                 // names both (`UnitTreemap`'s own rule for its small cells).
-                ViewThatFits(in: .vertical) {
+                //
+                // **A NAME IS NEVER CUT (2026-11-28, #551; prd §917, a word
+                // tiles).** Measured across as well as down, so a name too
+                // wide for its cell steps to the 12pt rung, then wraps onto
+                // two lines (a host breaks after its dots) — never "Your a…".
+                ViewThatFits(in: [.horizontal, .vertical]) {
                     tailFace(cell, count: true).padding(DS.Space.s3)
                     tailFace(cell, count: false).padding(DS.Space.s3)
-                    tailFace(cell, count: false)
-                        .padding(.horizontal, DS.Space.s3).padding(.vertical, DS.Space.s1)
+                    tailFace(cell, count: false, small: true)
+                        .padding(.horizontal, DS.Space.s2).padding(.vertical, DS.Space.s1)
+                    tailFace(cell, count: false, small: true, wraps: true)
+                        .padding(.horizontal, DS.Space.s2).padding(.vertical, DS.Space.s1)
                 }
             }
         }
@@ -747,12 +754,15 @@ private struct ReachCard: View {
                             : "\(cell.label), \(cell.count) requests\(cell.declared ? "" : ", not on the list")")
     }
 
-    private func tailFace(_ cell: NetworkReceiptsInsight.Cell, count: Bool) -> some View {
+    private func tailFace(_ cell: NetworkReceiptsInsight.Cell, count: Bool,
+                          small: Bool = false, wraps: Bool = false) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(cell.label)
-                .dsText(.body17)
+            // A host has no spaces to wrap at: a zero-width space after each
+            // dot lets the last face break it there instead of cutting it.
+            Text(verbatim: wraps ? cell.label.replacingOccurrences(of: ".", with: ".\u{200B}") : cell.label)
+                .dsText(small ? .label12 : .body17)
                 .foregroundStyle(cell.isTail ? DS.textSecondary : DS.textPrimary)
-                .lineLimit(count ? 2 : 1).minimumScaleFactor(0.8)
+                .lineLimit(wraps ? 2 : 1)
             // The tail is a sum, not a service — printing its count beside a
             // name would read as one thing that made that many requests.
             if count, !cell.isTail {

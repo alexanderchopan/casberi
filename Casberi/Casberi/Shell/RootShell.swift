@@ -235,12 +235,16 @@ struct RootShell: View {
                 // A verb tile is never a page (prd §1039); the wallet family
                 // has none since §1107 and §1108.
                 if let s = WalletSection(rawValue: raw) {
-                    chrome.landWallet(on: s)
-                    // On the phone the Wallet's Home is the feed's page (prd
-                    // §1843), so `-openRoom Wallet` came to rest there before
-                    // the section was named: ask for the room again, now that
-                    // it has a page to stand on.
-                    if s != .home, room == CategoryFold.walletRoom { chrome.sourceRequest = room }
+                    if PhoneHome.isOn, s != .home, room == CategoryFold.walletRoom {
+                        // On the phone (prd §1843) a Wallet page is opened from
+                        // Home exactly as Home's own rows open it
+                        // (`homeOpen`), never by asking for the room a second
+                        // time: that walk is no person's, and a capture of it
+                        // showed defects no tap could reach (2026-11-28).
+                        chrome.openWalletPage(s, fromActivity: nil, keepingScope: true)
+                    } else {
+                        chrome.landWallet(on: s)
+                    }
                 }
                 // `-watchedToken <id>`: which token `watchedToken` shows (prd §1632).
                 if raw == WalletSection.watchedToken.rawValue {
