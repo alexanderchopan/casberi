@@ -1067,6 +1067,8 @@ print -P "%F{green}✓ walletbeat snapshot generator self-test%f"
 step "Uniswap v4 pool list self-test"
 python3 -I "$ROOT/scripts/uniswap-v4-pools.py" --self-test >/dev/null \
   || fail "the Uniswap v4 pool measurer's self-test failed — run scripts/uniswap-v4-pools.py --self-test"
+python3 -I "$ROOT/scripts/aztec-drift.py" --self-test >/dev/null \
+  || fail "the Aztec drift check's self-test failed — run scripts/aztec-drift.py --self-test"
 print -P "%F{green}✓ uniswap v4 pool list self-test%f"
 
 # The v4 swap fixtures' RECORDER (prd §1680): re-quotes and re-simulates

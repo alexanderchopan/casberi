@@ -75808,3 +75808,12 @@ Measured first, on the user's phone (`perf.readings.v1`, 13 landed sends, builds
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
 **Checks.** `railgun-selftest.sh`: by when, the hour's start, the search and its list-only rule, the sweep's threshold, nonce and allowlist, all three moves sweeping, the task's power rule and permitted id.
+
+## §2012 — Aztec, in step: a nightly row and a weekly read of what Aztec changed (user, 2026-11-28: "can we make a weekly check or something so we stay in sync w/ changes aztec makes?")
+
+v5 → v6 moved the network under the engine, and we found it from someone else's post. Now two things watch it.
+
+- **`scripts/aztec-drift.py`** (keyless, `--self-test` in verify.sh) asks Aztec's mainnet node for its rollupVersion and every L1 and protocol contract, compared with `private-fees.js`'s pin and `scripts/aztec-drift.json`, and asks npm for the newest `@aztec-labs` release, compared with `tools/aztec-engine/package.json`. Lines: `network:` (the chain moved, sends stop until the engine is rebuilt: a ✗ row), `upgrade:` (a new major, Aztec's warning before an upgrade), `sdk:` (a release worth taking). It runs nightly as a row of `live-integrations.sh`, warn-only like every row there.
+- **A weekly Claude task** (`casberi-aztec-weekly`, Monday 09:00) runs the check, reads Aztec's releases and announcements, and says what in Casberi has to change and by when. It reports; it changes nothing.
+
+First run (2026-11-28): in step on the network (node 6.0.0, rollup 2070860440); `@aztec-labs/*` 6.1.0 is out, the engine pins 6.0.0.

@@ -655,6 +655,24 @@ case $v4rc in
   *) warn "Uniswap v4 — the pool list could not be checked (GeckoTerminal or the nodes did not answer)" ;;
 esac
 
+# ── Aztec, in step (prd §2012) ──────────────────────────────────────────────
+# The engine pins Aztec's SDK and one rollup version; v5 → v6 moved both under
+# it (2026-11). aztec-drift.py asks the node and npm: a `network:` line means
+# the chain moved and sends stop until the engine is rebuilt; `upgrade:` is a
+# new major, the warning before it; `sdk:` a release worth taking.
+print -P "%BAztec%b  (node_getNodeInfo · npm @aztec-labs)"
+azout=$(python3 -I "${0:A:h}/aztec-drift.py" 2>&1); azrc=$?
+case $azrc in
+  0) pass "Aztec — $(print -r -- "$azout" | tail -1 | sed 's/^aztec-drift: //')" ;;
+  1) if print -r -- "$azout" | grep -q '^network:'; then
+       fail "Aztec — the network moved under the engine:"
+     else
+       warn "Aztec — a newer SDK is out:"
+     fi
+     print -r -- "$azout" | grep -v '^aztec-drift:' | sed 's/^/      /' ;;
+  *) warn "Aztec — not checked: $(print -r -- "$azout" | tail -1)" ;;
+esac
+
 # ── zk.money's resolver (prd §1746) ──────────────────────────────────────────
 # Move's Send pays a tag through the resolver ENS names for zk.money, pinned in
 # ZkMoneyWire.swift. zk.money moved it once (2026-11-03's pin was refused by the

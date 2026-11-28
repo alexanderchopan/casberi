@@ -1,0 +1,24 @@
+{
+  "note": "What the Aztec node named on 2026-11-28 (v6, rollup 2070860440). scripts/aztec-drift.py fails a node that names anything else: the network moved under the engine.",
+  "l1ChainId": 1,
+  "l1ContractAddresses": {
+    "rollupAddress": "0xe37a2663cc9c119ba41572c40fab0bbb23a5402f",
+    "registryAddress": "0x35b22e09ee0390539439e24f06da43d83f90e298",
+    "inboxAddress": "0x603b06cecc1d537aad83f1d46651e32014c5b6ad",
+    "outboxAddress": "0xfd2a12658a82d7156da56c7a8d49a69fc966c8d1",
+    "feeJuiceAddress": "0xa27ec0006e59f245217ff08cd52a7e8b169e62d2",
+    "feeJuicePortalAddress": "0x534361be805ca30bdb6404ec5e6cdaffb3e9f3b3",
+    "coinIssuerAddress": "0x02fadf157d551aa6d761b2a2237d03af68e41ca6",
+    "rewardDistributorAddress": "0x555baac4757a89f1ce0c84fa35afe9dd7aa8e1d3",
+    "governanceProposerAddress": "0x06ef1dcf87e419c48b94a331b252819fadbd63ef",
+    "governanceAddress": "0x1102471eb3378fee427121c9efcea452e4b6b75e",
+    "stakingAssetAddress": "0xa27ec0006e59f245217ff08cd52a7e8b169e62d2",
+    "gseAddress": "0xa92ecfd0e70c9cd5e5cd76c50af0f7da93567a4f"
+  },
+  "protocolContractAddresses": {
+    "classRegistry": "0x0000000000000000000000000000000000000000000000000000000000000001",
+    "feeJuice": "0x0000000000000000000000000000000000000000000000000000000000000003",
+    "instanceRegistry": "0x0000000000000000000000000000000000000000000000000000000000000002",
+    "multiCallEntrypoint": "0x2d464e835406c6057bf147843d1541e0b338a13f8fedd5cba697629172dd8105"
+  }
+}
