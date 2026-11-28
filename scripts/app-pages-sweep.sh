@@ -163,8 +163,14 @@ for name, group in re.findall(r'Offer\(name: "([^"]+)",\s*tagline: "[^"]*",\s*gr
     if name in no_pick:
         continue
     if group == "Wallet":
-        for tile in ("home", "holdings", "activity", "spending"):
-            print(f"wallet\t{name}|{tile}")
+        # NO WALLET APP HAS A PAGE OF ITS OWN ON THE PHONE (prd §1807, §1843;
+        # user, 2026-11-28: the app-page failures were the test, not the app).
+        # Apps pushes a connected app's own page (`SettingsHome.openOffer`),
+        # and an Activity door opens the whole Wallet's Activity
+        # (`ShellChrome.openAppPage`). The four tiles narrowed to one app that
+        # this sweep walked through `-walletScope seat:` are no person's walk,
+        # so they are not swept; the `wallet` verdict stays for the day one is.
+        continue
     else:
         print(f"app\t{name}")
 EOF
