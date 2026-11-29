@@ -72,13 +72,14 @@ final class JourneyTests: XCTestCase {
     /// note page with its title focused; Done keeps it.
     @MainActor func testNote() {
         let w = Walk("note", launch: Walk.demo, test: self)
-        // Notes is a section of the home Feed (prd §1347): scroll to it, as
-        // a person would, rather than take the tile that scrolls there.
-        w.scrollUntil(w.el(.button, "label == %@", "Add to Notes"), "Notes section")
-        // Tap, never hold: a hold of 0.45s records a voice note instead.
-        // The section's + menu (prd §1348): New note, Voice note, All notes.
-        w.tap(w.visible(.button, "label == %@", "Add to Notes"), "Notes plus")
-        w.tap(w.el(.button, "label == %@", "New note"), "New note")
+        // Notes lives in its folder on Apps (prd §1839): Home draws no Notes
+        // section and no + since Activity left it. Apps, the Notes folder,
+        // its Your notes cell, then the Notes page's New tile (§1099).
+        w.openApps()
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Notes"), "Notes folder")
+        w.tap(w.visible(.button, "label == %@", "Your notes"), "Your notes")
+        // Tap, never hold: a hold records a voice note instead.
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "New, "), "New")
         w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Title", "Title"), "note page")
         w.type("Buy film", "type title")   // the title is focused on open
         w.tap(w.el(.button, "label == %@", "Done"), "Done")
