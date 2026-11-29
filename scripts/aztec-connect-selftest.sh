@@ -206,9 +206,16 @@ grep -q 'let aztecMove = (aztec == .send ? AztecMove.kept : nil) ?? AztecMove()'
   || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet (prd §1777)"; exit 1; }
 grep -q 'MoveStepCapsule()' Casberi/Casberi/Shell/RootShell.swift \
   || { echo "✗ the shell no longer draws a send behind its sheet (prd §1777)"; exit 1; }
-grep -q 'if let run = steps.away, run.ok != true {' $ROWS_SWIFT \
-  || { echo "✗ the shell's capsule ticks with nothing to draw, or draws the sheet's own run (prd §1777)"; exit 1; }
-# Landed, the toast says it and the capsule is gone (prd §1806).
+grep -q 'if let run = steps.away {' $ROWS_SWIFT \
+  || { echo "✗ the shell's card ticks with nothing to draw, or draws the sheet's own run (prd §1777)"; exit 1; }
+# Landed, the card says it in place, holds, then goes (prd §2026); under
+# Move's sheet, where the card is covered, the toast still says it (§1806).
+grep -q 'guard steps.away?.started == started, steps.away?.ok == true else { return }' $ROWS_SWIFT \
+  || { echo "✗ a landed card never goes, or takes a newer send with it (prd §2026)"; exit 1; }
+grep -q 'StepCardLabel(run: run, now: now, subject: subject, expanded: open, landed: steps.awayLanded)' $ROWS_SWIFT \
+  || { echo "✗ the card no longer says where a send landed, or never rests small (prd §2026)"; exit 1; }
+grep -q 'if chrome.moveTray {' $ROWS_SWIFT \
+  || { echo "✗ a send that lands under Move's sheet says nothing (prd §1806, §2026)"; exit 1; }
 awk '/guard ok == true, let run = steps.away else/{g=NR} /steps.clearAway\(\)/{if(g && !c)c=NR} /chrome.flash\(words\)/{f=NR} END{exit !(g && c && f && g<c && c<f)}' $ROWS_SWIFT \
   || { echo "✗ a send behind its sheet lands with no toast, or its capsule stays (prd §1806)"; exit 1; }
 # Railgun's send to someone goes behind its sheet after Face ID, and only it.

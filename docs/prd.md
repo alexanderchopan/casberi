@@ -75948,3 +75948,14 @@ A Wallet move's line under its name (`walletMoveRow`, `walletOwnMoveRow`, and th
 3. **The line is the verb and one fact.** "Received · 12.40 USDC", "Sent · £820 → €961", "Swapped on Uniswap · 0.5 ETH", "Moved · 0.5 ETH", "Made private", "Registered · until Nov 2027". A card's or a bank's row keeps its account ("Chase · Sapphire"). A transfer still under way ("Sending") draws its line in the attention ink.
 4. **The right is the money.** − out, + in (green), unsigned grey when it stayed yours. Every spend is signed, a card's sentence figure and a title's price included. A move whose amount lives only in its title draws that amount.
 5. Not built: a sign-free buy figure in dollars (a buy shows the asset bought), ".com" dropped from Privacy.com's merchants, a capital on a name you gave, and one type size for the right-hand figure across the three row paths (17 on a move, 15 on the rest). `WalletRowWords` holds the rule (`wallet-row-words-selftest.sh`).
+
+## §2026 — A send behind its sheet is one card: a ring for its steps, resting small, landing in place (amends §1777's capsule, §1806's toast, §1779's Aztec ink on the capsule) (user, 2026-11-29: "how would you improve the design of our Move toasts … the little banners on the screen that say proving sending etc during a transaction"; of the second pass, "Build the card")
+
+1. **The card is a row of Activity** (§2025): who the send is to (the kept sentence's recipient, a swap's pair, else the place: "Aztec", "Railgun", "Tacit"), the step under way on the line, the money over the seconds (`StepSubject`, `StepCardLabel`). The words are white on every network.
+2. **The ring is the progress** (`StepRing`): one arc per step around the destination's mark, a disc's ring round and an app's a squircle. A step done is drawn, the one under way breathes (still under Reduce Motion), one to come is faint. Landed, every arc is green; failed, its step is amber; waiting on you, pink. Never a percentage.
+3. **The seconds stand apart** in fixed digits under the money, so the line does not change width as they tick.
+4. **It rests small.** Open for two seconds when a step begins, while it waits on you, and once it ends; otherwise the ring and the seconds. A tap opens it for four.
+5. **It lands in place.** The same card says where it went, holds two seconds and goes; a tap then opens Activity. The separate toast is kept only where Move's sheet covers the card.
+6. **A failure says why, whole,** in the attention ink, and "Try again" is a word (§746): the card is the button, opening the send it came from as before.
+7. **On the phone it stands in Move's row,** at the left, clear of the button (`overBand`, `moveColumn`); iPad and Mac keep it over the band, centred.
+8. Not built: the Live Activity (Lock Screen, Dynamic Island), and the landed card opening that send's own sheet (it opens Activity; the row may not have landed yet). `-privateStepsPreview away|awayfail` plays it.
