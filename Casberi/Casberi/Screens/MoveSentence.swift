@@ -2911,6 +2911,9 @@ struct MoveSentence: View {
     static let choiceRung: DSTextStyle = .heading17
     /// A choice's mark: the Wallet's list size (prd §1681, was 44).
     static let listMark: CGFloat = MoveDeck.lead
+    /// How many of your book To lists before you type (prd §2016): the list
+    /// fits its screen, and the field finds everyone else.
+    static let toRestContacts = 2
     /// A choice's row, at least: the word and its line with air (prd §1681).
     /// Move's list rows, the Wallet's 40pt pitch (prd §1984).
     static let listRowHeight: CGFloat = MoveDeck.rowHeight
@@ -4488,35 +4491,44 @@ struct MoveSentence: View {
             // choose aztec if you already entered a zkmoney tag").** Your
             // Aztec account cannot pay zk.money: a tag takes a deposit on
             // Ethereum, or 0xDAI from a zk.money account.
-            if sendsFromAztec, aztecCanPay {
-                listRow("Aztec", sub: "Aztec", trailing: figure(places[FeedScreen.homeAztecPlace]), image: "brand-aztec") {
-                    let typed = to.trimmingCharacters(in: .whitespaces)
-                    // An Ethereum address read goes along too (prd §1988), so a
-                    // kept send to someone else never opens in its place.
-                    goAztec(.send, recipient: AztecAddressText.isAztec(typed) ? typed.lowercased() : resolved?.address)
-                }
-            }
-            if sendsPrivately {
-                listRow("Privacy Pools", sub: (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name,
-                        trailing: figure(places[FeedScreen.homePoolsPlace]), image: "brand-privacy-pools") {
-                    goPrivate(.send)
-                }
-            }
-            // **ONE RULE FOR ALL FOUR (prd §1984):** a place you have shows,
-            // empty or not.
-            if sendsFromRailgun {
-                listRow("Railgun", sub: Op.ethereum.name, trailing: figure(places[FeedScreen.homeRailgunPlace]), image: "brand-railgun") {
-                    goRailgun(.takeBack, contract: nil, recipient: railgunPayee)
-                }
-            }
-            if sendsFromTacit {
-                listRow("Tacit", sub: String(localized: "Tacit chain"), trailing: figure(places[FeedScreen.homeTacitPlace]), image: "brand-tacit") {
-                    DSHaptic.selection()
-                    let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
-                    withAnimation(DS.Motion.standard) {
-                        open = nil
-                        if TacitOut.isTacitAddress(typed) { tacitPayTo = typed }
-                        tacitOutOpen = true
+            // **PRIVATE BY WORTH (prd §2016, user, 2026-11-28: "yes switch From
+            // to worth too", amending §1985's A–Z):** richest first, as Home
+            // and Token list them; a place with no reading yet stands last.
+            let order = [(FeedScreen.homeAztecPlace, sendsFromAztec && aztecCanPay),
+                         (FeedScreen.homePoolsPlace, sendsPrivately),
+                         (FeedScreen.homeRailgunPlace, sendsFromRailgun),
+                         (FeedScreen.homeTacitPlace, sendsFromTacit)]
+                .filter(\.1).map(\.0)
+                .sorted { ((places[$0] ?? nil) ?? -1) > ((places[$1] ?? nil) ?? -1) }
+            ForEach(order, id: \.self) { id in
+                switch id {
+                case FeedScreen.homeAztecPlace:
+                    listRow("Aztec", sub: "Aztec", trailing: figure(places[FeedScreen.homeAztecPlace]), image: "brand-aztec") {
+                        let typed = to.trimmingCharacters(in: .whitespaces)
+                        // An Ethereum address read goes along too (prd §1988), so a
+                        // kept send to someone else never opens in its place.
+                        goAztec(.send, recipient: AztecAddressText.isAztec(typed) ? typed.lowercased() : resolved?.address)
+                    }
+                case FeedScreen.homePoolsPlace:
+                    listRow("Privacy Pools", sub: (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name,
+                            trailing: figure(places[FeedScreen.homePoolsPlace]), image: "brand-privacy-pools") {
+                        goPrivate(.send)
+                    }
+                case FeedScreen.homeRailgunPlace:
+                    // **ONE RULE FOR ALL FOUR (prd §1984):** a place you have shows,
+                    // empty or not.
+                    listRow("Railgun", sub: Op.ethereum.name, trailing: figure(places[FeedScreen.homeRailgunPlace]), image: "brand-railgun") {
+                        goRailgun(.takeBack, contract: nil, recipient: railgunPayee)
+                    }
+                default:
+                    listRow("Tacit", sub: String(localized: "Tacit chain"), trailing: figure(places[FeedScreen.homeTacitPlace]), image: "brand-tacit") {
+                        DSHaptic.selection()
+                        let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
+                        withAnimation(DS.Motion.standard) {
+                            open = nil
+                            if TacitOut.isTacitAddress(typed) { tacitPayTo = typed }
+                            tacitOutOpen = true
+                        }
                     }
                 }
             }
@@ -5987,6 +5999,10 @@ struct MoveSentence: View {
         let publicPlaces = netOrder.compactMap { id -> MoveTokenPlace? in
             let here = rows.filter { $0.net.chainId == id }
             guard let net = here.first?.net else { return nil }
+            // What the place's line says when the list folds (prd §2016): how
+            // many tokens are there, and what they are worth.
+            let worth = here.reduce(0.0) { $0 + ($1.held.usd ?? 0) }
+            let count = here.count == 1 ? String(localized: "1 token") : String(localized: "\(here.count) tokens")
             return MoveTokenPlace(id: "public|\(id)", title: net.name, group: String(localized: "Public"), choices: here.map { row in
                 let h = row.held
                 return MoveTokenChoice(id: row.key, symbol: h.token.symbol, network: row.net.name, badge: Self.networkMark(row.net),
@@ -5996,7 +6012,7 @@ struct MoveSentence: View {
                                        picked: with?.id == h.id && networkPicked && row.net == network) {
                     pick { takeToken(h, on: row.net) }
                 }
-            })
+            }, mark: Self.networkMark(net), word: count, total: worth > 0 ? Self.money(worth, whole: true) : nil)
         }
         // **TWO PRIVATE PLACES, TWO TITLES (prd §1908):** your private balance
         // (Privacy Pools, Railgun) by network, then your private account on
@@ -6019,17 +6035,38 @@ struct MoveSentence: View {
         let railgunHeld = privateRows.filter { !$0.key.hasPrefix("pools|") && !$0.key.hasPrefix("aztec|") }
         let aztec = aztecCanPay ? privateRows.filter { $0.key.hasPrefix("aztec|") } : []
         let badge: (String) -> String? = { name in Op.networks.first { $0.name == name }.flatMap { Self.networkMark($0) } }
-        let places = publicPlaces + [
+        // Each private place's line as From draws it: its mark, its network
+        // and Home's own sum for it (`FeedScreen.privatePlaces`).
+        let held = Dictionary(uniqueKeysWithValues: FeedScreen.privatePlaces.map { ($0.id, $0.usd) })
+        let sum: (String) -> String? = { id in (held[id] ?? nil).map { Self.money($0, whole: true) } }
+        let privateNet = (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name
+        let privatePlaces: [MoveTokenPlace] = [
             MoveTokenPlace(id: "aztec", title: "Aztec", group: String(localized: "Private"),
-                           choices: privateChoices(aztec) { _ in "brand-aztec" }),
-            MoveTokenPlace(id: "pools", title: "Privacy Pools", group: String(localized: "Private"), choices: privateChoices(pools, badge: badge)),
-            MoveTokenPlace(id: "railgun", title: "Railgun", group: String(localized: "Private"), choices: privateChoices(railgunHeld, badge: badge)),
+                           choices: privateChoices(aztec) { _ in "brand-aztec" },
+                           mark: "brand-aztec", word: "Aztec", total: sum(FeedScreen.homeAztecPlace)),
+            MoveTokenPlace(id: "pools", title: "Privacy Pools", group: String(localized: "Private"), choices: privateChoices(pools, badge: badge),
+                           mark: "brand-privacy-pools", word: privateNet, total: sum(FeedScreen.homePoolsPlace)),
+            MoveTokenPlace(id: "railgun", title: "Railgun", group: String(localized: "Private"), choices: privateChoices(railgunHeld, badge: badge),
+                           mark: "brand-railgun", word: Op.ethereum.name, total: sum(FeedScreen.homeRailgunPlace)),
             // **TACIT, A PLACE OF ITS OWN (prd §1977):** its private TAC on
             // the Tacit chain, sent back to public by Tacit's other Send.
-            MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitFromChoices),
+            MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitFromChoices,
+                           mark: "brand-tacit", word: String(localized: "Tacit chain"), total: sum(FeedScreen.homeTacitPlace)),
         ]
+        // **PRIVATE BY WORTH, AS PUBLIC (prd §2016, user, 2026-11-28: "private
+        // should be ordered by amount just like public is"):** richest first,
+        // as Home lists them; a place with no reading yet stands last.
+        let worthOf: [String: Double] = [
+            "aztec": (held[FeedScreen.homeAztecPlace] ?? nil) ?? -1, "pools": (held[FeedScreen.homePoolsPlace] ?? nil) ?? -1,
+            "railgun": (held[FeedScreen.homeRailgunPlace] ?? nil) ?? -1, "tacit": (held[FeedScreen.homeTacitPlace] ?? nil) ?? -1,
+        ]
+        let places = publicPlaces + privatePlaces.sorted { (worthOf[$0.id] ?? -1) > (worthOf[$1.id] ?? -1) }
+        // **EVERY PLACE ARRIVES FOLDED (prd §2016, user, 2026-11-28: "it
+        // should show under public Base, Ethereum, Robinhood collapsible like
+        // Aztec, Privacy Pools, Railgun and Tacit are").** Public's networks
+        // fold as Private's places do; typing opens them all.
         return VStack(alignment: .leading, spacing: 0) {
-            MoveTokenGrid(places: places)
+            MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
             if places.allSatisfy({ $0.choices.isEmpty }) {
                 Text(verbatim: !heldEverywhere && (!networkPicked || heldBy[network.chainId] == nil) ? String(localized: "Reading…")
                      : !q.isEmpty ? String(localized: "You have no \(search.trimmingCharacters(in: .whitespaces).uppercased())")
@@ -6369,9 +6406,18 @@ struct MoveSentence: View {
             // **RECENT (prd §1752):** the last people Send sent to from here,
             // above your book; typing searches the book, so they stand only
             // while the field is blank.
-            if !recent.isEmpty {
+            // **TO FITS THE SCREEN (prd §2016, user, 2026-11-28: "i don't like
+            // that the screen has to scroll … it should have most recent.
+            // private accounts. and one or two contacts but not scroll").**
+            // With the field blank: Again is the most recent; Recent is one
+            // row and only where there is no Again; Contacts is two. Typing
+            // finds everyone else.
+            let atRest = q.isEmpty
+            let againShows = atRest && items.isEmpty && verb == .send && again != nil
+            let recentShown = atRest ? Array(recent.prefix(againShows ? 0 : 1)) : recent
+            if !recentShown.isEmpty {
                 listHeader(String(localized: "Recent"))
-                ForEach(recent, id: \.self) { entry in
+                ForEach(recentShown, id: \.self) { entry in
                     if ZkMoneyWire.tag(entry) != nil {
                         // A tag is resolved as a typed one is: To looks it up.
                         // One you saved wears the name you gave it (prd §1767).
@@ -6414,24 +6460,43 @@ struct MoveSentence: View {
             if !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
                 listHeader(String(localized: "Contacts"))
             }
-            ForEach(Array(tacitSaved.prefix(8)), id: \.address) { e in
+            // At rest the book's rows share one small budget, in the order
+            // they are drawn (prd §2016); a search keeps each list's own cap.
+            // One fewer where Again and all four private places already
+            // stand above them, so the last row still clears the foot.
+            let full = againShows && [aztecHere, poolsHere, railgunHere, takesTacit].filter { $0 }.count >= 4
+            let cap = atRest ? Self.toRestContacts - (full ? 1 : 0) : Int.max
+            let tacitShown = Array(tacitSaved.prefix(min(8, cap)))
+            let afterTacit = cap - tacitShown.count
+            let railgunShown = Array(railgunSaved.prefix(min(8, afterTacit)))
+            let afterRailgun = afterTacit - railgunShown.count
+            let tagsShown = Array(tags.prefix(min(8, afterRailgun)))
+            let afterTags = afterRailgun - tagsShown.count
+            let aboveShown = afterTags > 0 ? above : nil
+            let afterAbove = afterTags - (aboveShown == nil || !q.isEmpty ? 0 : 1)
+            let bookShown = Array(book.filter { e in
+                (above.map { !(q.isEmpty && WalletWatch.sameAddress($0.to, e.address)) } ?? true)
+                    && !recent.contains { WalletWatch.sameAddress($0, e.address) }
+            }.prefix(min(20, afterAbove)))
+            let foundShown = Array(found.prefix(min(8, afterAbove - bookShown.count)))
+            ForEach(tacitShown, id: \.address) { e in
                 toRow(e.name, sub: "Tacit · " + AddressTail.short(e.address), image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = e.address; tacitOutOpen = true }
                 }
             }
-            ForEach(Array(railgunSaved.prefix(8)), id: \.address) { e in
+            ForEach(railgunShown, id: \.address) { e in
                 toRow(e.name, sub: "Railgun · " + AddressTail.short(e.address), image: "brand-railgun") {
                     goRailgun(.takeBack, contract: nil, recipient: e.address)
                 }
             }
-            ForEach(Array(tags.prefix(8)), id: \.tag) { saved in
+            ForEach(tagsShown, id: \.tag) { saved in
                 toRow(saved.name, sub: saved.name.lowercased() == saved.tag ? "zk.money" : saved.tag, mark: saved.tag) {
                     to = saved.tag
                     pick {}
                 }
             }
-            if let above, q.isEmpty {
+            if let above = aboveShown, q.isEmpty {
                 toRow(above.toName ?? YourAccount.short(above.to), sub: String(localized: "Same as above"),
                       face: above.to) {
                     to = above.toName ?? above.to
@@ -6448,10 +6513,7 @@ struct MoveSentence: View {
                     pick {}
                 }
             }
-            ForEach(Array(book.filter { e in
-                (above.map { !(q.isEmpty && WalletWatch.sameAddress($0.to, e.address)) } ?? true)
-                    && !recent.contains { WalletWatch.sameAddress($0, e.address) }
-            }.prefix(20)), id: \.address) { e in
+            ForEach(bookShown, id: \.address) { e in
                 // A company in the book (Uniswap, Coinbase) wears its logo; a
                 // person, their face (prd §1534). Its place and tail under the
                 // name: one Ana can be on Ethereum, Aztec and Railgun (§1965a).
@@ -6462,7 +6524,7 @@ struct MoveSentence: View {
                     pick {}
                 }
             }
-            ForEach(Array(found.prefix(8))) { p in
+            ForEach(foundShown) { p in
                 // The line is the name the book has for the address, when it
                 // is another word than the person's; else its tail.
                 let bookName = AddressBook.shared.name(for: p.address)

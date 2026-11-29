@@ -75857,3 +75857,13 @@ Holdings was one long list. It stays by place, because people want Public agains
 **Not done:** an exchange's own tokens are inside the Accounts row, not under their asset (the token's sheet lists them). **Not seen:** either lens on a real account; the simulator's demo only.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2016 — Move's Token folds by place, To fits its screen, private by worth (amends §1985's A–Z, §1916's one list) (user, 2026-11-28: "for choosing token its that i have a long list", "it should show under public Base, Ethereum, Robinhood collapsible like Aztec, Privacy Pools, Railgun and Tacit are", "i don't like that the screen has to scroll … it should have most recent. private accounts. and one or two contacts but not scroll", "private should be ordered by amount just like public is", "yes switch From to worth too")
+
+Worked out on a design canvas over several passes (a sideways deck, a beat between picks, dimming and "N more" were each tried and declined as slower or jarring; a row per asset was declined because people pick a token by where it is).
+
+1. **Token folds by place.** Send's token list is Home's shape: Public over each network, Private over each place, each one line drawn as From's row — its mark, its name, a grey word ("5 tokens", "Ethereum", "Tacit chain") and its total. A tap opens its tokens under it; opening another closes the first and the rest recede. Every place arrives folded; typing in Search opens them all, so a search never hides a result (`MoveTokenGrid(folds:allOpen:)`, `MoveTokenPlace.mark/word/total`). Earn's and Swap's grouped lists keep their open grouping.
+2. **To fits its screen.** With the field blank, To lists the last send (Again), the private places, and two of your book; Recent is one row and only where there is no Again; with Again and all four private places it is one contact (`MoveSentence.toRestContacts`). Typing finds everyone, each list at its own cap as before.
+3. **Private by worth, as Public.** Token and From list the private places richest first, as Home does, a place with no reading last; To's private rows, which draw no figure, stay A–Z.
+
+**Not seen:** To with Again and all four private places on one screen (the demo shows Privacy Pools alone). **Mac half (§1402).** None: the Mac carries no wallet (§1893).

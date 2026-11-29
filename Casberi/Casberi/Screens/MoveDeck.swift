@@ -839,6 +839,12 @@ struct MoveTokenPlace: Identifiable {
     let choices: [MoveTokenChoice]
     /// "3 more pools": the rest of a long place, shown on a tap (prd §2000).
     var more: (words: String, act: () -> Void)? = nil
+    /// **A PLACE THAT FOLDS (prd §2016):** its mark (an asset's name), the
+    /// grey word beside its name and what it holds, as From's row draws a
+    /// place. Read only by a grid that `folds`.
+    var mark: String? = nil
+    var word: String? = nil
+    var total: String? = nil
 }
 
 /// **EVERY TOKEN LIST IN MOVE IS THIS ONE (prd §1910, user, 2026-11-19: "make
@@ -848,6 +854,21 @@ struct MoveTokenPlace: Identifiable {
 /// token list out by hand (`move-token-grid-audit.py`).
 struct MoveTokenGrid: View {
     let places: [MoveTokenPlace]
+    /// **PLACES FOLD (prd §2016, user, 2026-11-28: "for choosing token its
+    /// that i have a long list", "like it is on our home page. public title
+    /// then base ethereum robinhood then private title and those places which
+    /// are tap to open").** Each place is From's row — its mark, name, word
+    /// and total — and a tap opens its tokens under it, one place at a time.
+    var folds = false
+    /// The place open on arrival; none by default, every place folded.
+    var opens: String? = nil
+    /// Every place open: a search's results are never behind a fold.
+    var allOpen = false
+    @State private var opened: String?
+    @State private var touched = false
+
+    /// The place open now: yours once you have tapped one, else `opens`.
+    private var openPlace: String? { touched ? opened : opens }
 
     var body: some View {
         let shown = places.filter { !$0.choices.isEmpty }
@@ -866,6 +887,8 @@ struct MoveTokenGrid: View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(shown.enumerated()), id: \.element.id) { n, place in
                 let grouped = shown.contains { $0.group != nil }
+                let folding = folds && titled && grouped && !allOpen
+                let isOpen = !folding || openPlace == place.id
                 // Home's side head (prd §1917): bold, a label; the group's
                 // word when places are grouped (prd §1985), else the place's.
                 let head: (String, Color)? = !titled ? nil
@@ -880,7 +903,9 @@ struct MoveTokenGrid: View {
                         .frame(minHeight: DS.Hit.min, alignment: .bottomLeading)
                         .accessibilityAddTraits(.isHeader)
                 }
-                if titled, grouped, let title = place.title {
+                if folding, let title = place.title {
+                    placeRow(place, title: title, open: isOpen)
+                } else if titled, grouped, let title = place.title {
                     // A place under its group: Holdings' grey side head.
                     Text(verbatim: title)
                         .dsText(.body17)
@@ -892,10 +917,10 @@ struct MoveTokenGrid: View {
                         .padding(.bottom, DS.Space.s2)
                         .accessibilityAddTraits(.isHeader)
                 }
-                if let rule = place.rule {
+                if isOpen, let rule = place.rule {
                     Text(verbatim: rule).dsText(.body17).foregroundStyle(place.ink.opacity(0.75))
                 }
-                ForEach(place.choices) { c in
+                ForEach(isOpen ? place.choices : []) { c in
                     Button {
                         c.act()
                         DSHaptic.selection()
@@ -909,7 +934,7 @@ struct MoveTokenGrid: View {
                     .accessibilityLabel(Text(verbatim: [String(localized: "\(c.symbol) on \(c.network)"), c.sub, c.rate.map { String(localized: "Earns \($0) today") }, c.place].compactMap { $0 }.joined(separator: ". ")))
                     .accessibilityAddTraits(c.picked ? [.isButton, .isSelected] : .isButton)
                 }
-                if let more = place.more {
+                if isOpen, let more = place.more {
                     Button {
                         withAnimation(DS.Motion.standard) { more.act() }
                         DSHaptic.selection()
@@ -924,6 +949,52 @@ struct MoveTokenGrid: View {
                 }
             }
         }
+    }
+
+    /// A folding place's line: From's row (`listRow`), on the receipt's grid.
+    /// The others recede while one is open, as the mockup the user played.
+    private func placeRow(_ place: MoveTokenPlace, title: String, open: Bool) -> some View {
+        Button {
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) {
+                opened = open ? nil : place.id
+                touched = true
+            }
+        } label: {
+            HStack(alignment: .center, spacing: 0) {
+                Group {
+                    if let mark = place.mark {
+                        Image(mark).resizable().scaledToFill()
+                            .frame(width: MoveDeck.lead, height: MoveDeck.lead)
+                            .clipShape(Circle())
+                    }
+                }
+                .frame(width: MoveReceipt.labelWidth, alignment: .leading)
+                .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                    if let word = place.word {
+                        Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    }
+                }
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .layoutPriority(1)
+                Spacer(minLength: DS.Space.s2)
+                if let total = place.total {
+                    Text(verbatim: total).dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                        .lineLimit(1).fixedSize().layoutPriority(2)
+                }
+            }
+            .walletRowPitch()
+            .contentShape(Rectangle())
+            .opacity(openPlace != nil && !open ? 0.5 : 1)
+        }
+        .buttonStyle(RowPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [title, place.word, place.total].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityValue(Text(open ? "Open" : "Folded"))
+        .accessibilityAddTraits(.isButton)
     }
 
     /// **HOME'S ROW, NOT A TILE (prd §1917, amending §1904 item 11 and
