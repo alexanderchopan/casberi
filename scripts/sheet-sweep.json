@@ -663,10 +663,13 @@
      "wait": 2
     },
     {
-     "swipeLeftOn": "button:^Day, "
+     "tap": "button:^Accounts"
     },
     {
-     "tap": "button:^Reorder,"
+     "swipeUp": 3
+    },
+    {
+     "tap": "button:^Activity, Section order"
     }
    ],
    "anchor": "text:=Feed order"
