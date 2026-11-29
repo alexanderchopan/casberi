@@ -116,10 +116,13 @@ final class JourneyTests: XCTestCase {
         // deleted (§1612).
         // The Feed's section tiles (prd §1328) take you to Day's section,
         // whose header carries the + (`SectionAddControl`).
-        // Day is a section of the home Feed with no page (prd §1344): scroll
-        // to its +, as a person would.
-        w.scrollUntil(w.el(.button, "label == %@", "Add to Day"), "Day section")
-        w.tap(w.visible(.button, "label == %@", "Add to Day"), "Day plus")
+        // Home draws no Day section and no + since categories became words
+        // on Activity (prd §1813). The Wallet's Subscriptions list adds from
+        // its header (§1386): Home's Spending row (§1870), Subscriptions,
+        // then its +.
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Spending"), "Spending row on Home")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Spending"), "Spending row")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
         w.focus(w.el(.textField, "placeholderValue == %@", "Search, or type any name"), "tray search field")
         w.type("Hulu\n", "type Hulu, Return")
