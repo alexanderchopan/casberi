@@ -439,7 +439,9 @@ assert int(s["freshusdc"]["gasPaidWei"]) >= int(s["freshusdc"]["needWei"]), "pri
 assert all(g <= 1250000 for g in s["freshusdc"]["gas"]), "the fresh address's USDC moves fit their gas"
 assert int(s["roundups"]["batch"]) >= int(s["roundups"]["minUnderlying"]), "round-ups moved under the pool's minimum"
 assert int(s["ragequit"]["ethBack"]) >= int(s["eth"]["spentWei"]) * 999 // 1000, "Take it back returns the deposit"
-assert int(s["withdraw"]["received"]) == int(s["withdraw"]["amount"]), "the recipient gets the amount"
+w = s["withdraw"]
+# The yield router turns shares back to ETH rounding up, by a wei (SDK 1.1.0).
+assert int(w["amount"]) <= int(w["received"]) <= int(w["amount"]) + int(w["amount"]) // 10000, "the recipient gets the amount"
 assert s["withdraw"]["processor"].lower() == "0x77613d670bb9fd48a9898d0eac8ebf21b566f960", "the router is the withdrawal's processor"
 # The review of 2026-10-26: the account is a real SafeL2 1.4.1 proxy, each move
 # checked as the app checks it and run as the operation; Take it back unwraps

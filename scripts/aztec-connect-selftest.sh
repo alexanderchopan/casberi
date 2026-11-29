@@ -274,7 +274,7 @@ fees_mutant "a send that reached Aztec is sent again" 's/    if \(reached\(\) !=
 fees_mutant "the second failure hides the first" 's/    \} catch \{\n      throw first;/    } catch (second) {\n      throw second;/'
 fees_mutant "the pinned address is not the one the bytecode derives" 's/0x0516ebb4/0x0516ebb5/' address
 fees_mutant "two sends choose how to pay at once" 's/    const mine = last\.then\(run\);/    const mine = Promise.resolve().then(run);/'
-(( $(grep -c "return ownTurn(() => sendPaying({" $MAIN) == 2 )) \
+(( $(grep -c "ownTurn(() => sendPaying({" $MAIN) == 2 )) \
   || { echo "✗ Casberi's sends, or an app's, no longer take turns: two can be offered the same gas deposit"; exit 1; }
 
 # ── An app's transaction pays as Casberi's own do (prd §1759) ────────────
