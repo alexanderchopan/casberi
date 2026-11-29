@@ -75936,3 +75936,7 @@ A move into Aztec is three waits: Ethereum mines the deposit (~12 s, asked every
 
 - `AztecArrivals.follow()` starts when a deposit is recorded (`addShield`, `addGas`): Aztec is asked every 3 s whether its message is there (one node call), and the claim starts on the first yes. Ten minutes at most; a pass that tried a claim and did not land waits 30 s, never a proof every 3 s. The 30 s loops and the Wallet's open stay as they were.
 - Expected: about 15 s off on average, up to 30. Not yet measured on the phone; the next deposit's `aztecEngine|` lines will say.
+
+## §2024 — Activity's grey line is Holdings' 15 (amends §2020's Activity half) (user, 2026-11-29, of the 12pt "Chase · Sapphire" beside Holdings' 15pt "5.1% · Aave": "sync them")
+
+A Wallet move's line under its name (`walletMoveRow`, `walletOwnMoveRow`, and the swap and offer rows Activity draws through `DSFeedRow` with `dsFeedLine` set to `.fact15`) draws `fact15` in secondary ink, as Holdings' ledger line does. The Feed's rows keep their 12pt line (`DSFeedRow`'s default): the user likes Home's Feed as it is.

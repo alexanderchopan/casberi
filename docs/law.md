@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2208 of 2282 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2209 of 2283 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2474,6 +2474,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2021 — A send from Aztec names where it went, and one hold sends once (amends §1953 item 1)
 - §2022 — A Wallet move's sheet is Move's receipt: its title, its lines in plain words, its facts and fees (amends §1394's one…
 - §2023 — A deposit into Aztec is claimed the moment Aztec carries it (amends §1700ac's half-minute ask)
+- §2024 — Activity's grey line is Holdings' 15 (amends §2020's Activity half)
 
 ## Dead rulings → what replaced them (generated)
 

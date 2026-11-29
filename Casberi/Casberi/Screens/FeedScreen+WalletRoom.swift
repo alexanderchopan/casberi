@@ -1514,6 +1514,8 @@ extension FeedScreen {
                                               position: positions[i], air: Self.rowAir)
                                     // The heading says it waits on you (prd §1378).
                                     .environment(\.dsUnderNeedsYou, label == Self.needsYouGroup)
+                                    // Holdings' 15pt line, as every move row here (prd §2024).
+                                    .environment(\.dsFeedLine, .fact15)
                             }
                         }
                     default:
@@ -1551,7 +1553,7 @@ extension FeedScreen {
                         .dsText(.body17).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Text(route)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: DS.Space.s2)
@@ -1710,9 +1712,9 @@ extension FeedScreen {
                         .dsText(.body17).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if !line.isEmpty {
-                        // 12, the Feed row's own line: Activity's rows share it.
+                        // 15 in secondary ink, Holdings' line (prd §2024).
                         Text(line)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.fact15).foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                     }
                 }

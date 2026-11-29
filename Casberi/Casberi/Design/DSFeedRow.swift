@@ -99,6 +99,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// (prd §1497, user: "it should just be the title and the app icons so
     /// it is cleaner"): the line is dropped wherever this is set.
     @Environment(\.dsTitleOnly) private var titleOnly
+    @Environment(\.dsFeedLine) private var lineStyle
 
     /// The line this row draws, nil on the Feed (prd §1497).
     private var shownLine: Text? { titleOnly ? nil : line }
@@ -183,7 +184,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
 
     private func styledLine(_ line: Text) -> some View {
         line
-            .dsText(.subhead12)
+            .dsText(lineStyle)
             .environment(\.dsYourWords, yourWords)
             .foregroundStyle(done ? DS.textTertiary : DS.textSecondary)
             .lineLimit(lineLines)
@@ -228,6 +229,8 @@ extension EnvironmentValues {
     /// Rows in this subtree draw their title and lead only, no line under
     /// the title (the Feed, prd §1497).
     @Entry var dsTitleOnly = false
+    /// The line under a row's name: the Feed's 12, Activity's 15 (prd §2024).
+    @Entry var dsFeedLine: DSTextStyle = .subhead12
 }
 
 /// The feed row's plain helpers, outside the generic so a call site names no
