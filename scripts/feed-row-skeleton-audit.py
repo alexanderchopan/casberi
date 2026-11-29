@@ -157,9 +157,16 @@ def check_template(src: str) -> list[str]:
         ("DS.Mark.row", "the lead is not the 26pt row mark — the column loses its one edge"),
         (".frame(width: Self.leadSize, height: Self.leadSize)",
          "the lead is not framed — a 28pt face or a 38pt mark would push the column right"),
-        (".dsText(.subhead12)", "the line is not at subhead12 — every row's second line is 12 (prd §764)"),
+        # The line is 12 by default; Activity alone sets 15 through
+        # `dsFeedLine` (prd §2024), so its DEFAULT must be 12 and the line read it.
+        ((".dsText(.subhead12)", "@Entry var dsFeedLine: DSTextStyle = .subhead12"),
+         "the line is not at subhead12 — every row's second line is 12 (prd §764)"),
     ]:
-        if needle not in b:
+        if isinstance(needle, tuple):
+            ok = needle[0] in b or (needle[1] in b and ".dsText(lineStyle)" in b)
+        else:
+            ok = needle in b
+        if not ok:
             bad.append(f"DSFeedRow: {why}")
     if "AnyView" in b:
         bad.append("DSFeedRow: erases through AnyView — the template draws for every "
@@ -290,6 +297,10 @@ def self_test() -> None:
             ".frame(width: Self.leadSize, height: Self.leadSize) .dsText(.subhead12) }")
     for label, src, should_fail in [
         ("the template's facts pass", tmpl, False),
+        ("a line read from dsFeedLine, defaulting to 12, passes",
+         tmpl.replace(".dsText(.subhead12)", "@Entry var dsFeedLine: DSTextStyle = .subhead12 .dsText(lineStyle)"), False),
+        ("a dsFeedLine defaulting to 15 is flagged",
+         tmpl.replace(".dsText(.subhead12)", "@Entry var dsFeedLine: DSTextStyle = .fact15 .dsText(lineStyle)"), True),
         ("a template whose lead is unframed is flagged",
          tmpl.replace(".frame(width: Self.leadSize, height: Self.leadSize)", ""), True),
         ("a template off the reading rung is flagged", tmpl.replace("body17", "heading24"), True),
