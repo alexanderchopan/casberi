@@ -54,9 +54,11 @@ extension FeedScreen {
                 // one place's header.
                 walletSavingsGoalRow(mask: mask)
                 // Empty, a place is its header at $0 (§769: what would fill
-                // it, empty); Add money, last, is the way in.
+                // it, empty); Move is the way in (prd §2017).
                 ForEach(places) { place in
-                    walletPlaceHead(place, mask: mask)
+                    walletPlaceHead(place, mask: mask,
+                                    // Air over the first place too when the goal stands above it.
+                                    first: place.id == places.first?.id && SavingsGoalStore.shared.shown == nil)
                     walletPrivateGroupRows(place, rows: rows, mask: mask)
                 }
                 // Privacy Pools' notes in a build that cannot move to private
@@ -149,7 +151,7 @@ extension FeedScreen {
     /// opens its page, as on Home; Privacy Pools' and Aztec's open a send to
     /// them, as their empty rows did; Railgun's is words.
     @ViewBuilder
-    func walletPlaceHead(_ place: HomePlace, mask: String?) -> some View {
+    func walletPlaceHead(_ place: HomePlace, mask: String?, first: Bool = false) -> some View {
         let figure = place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) } ?? ""
         let label = HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: place.name).dsText(.fact15)
@@ -164,7 +166,10 @@ extension FeedScreen {
         // reads as one block under its name (prd §1973 item 11).
         // More of it since §2015 (user: "i like the air separating"): the
         // air is what parts one place from the next, never a card.
-        .padding(.top, DS.Space.s4)
+        // **THE FIRST PLACE SITS UNDER ITS SECTION'S NAME (user, 2026-11-28:
+        // "close the gap between title and its rows"):** the air parts one
+        // place from the next, never the section's name from its first.
+        .padding(.top, first ? 0 : DS.Space.s4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [place.name, figure].joined(separator: ". ")))
@@ -473,42 +478,6 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **ADD MONEY, THE LAST ROW UNDER PRIVATE (prd §1776, user: "i have a
-    /// hard time getting money into my aztec account", then "'send to your
-    /// private balance' is fine but need a 'add money'").** A verb, so a row
-    /// (§746), last (§995), and it stays whether or not anything is held:
-    /// the empty place's row went once money was in, and the only way back
-    /// was a recipient in Send. The sentence it opens is Send's, unchanged.
-    /// Which balance: the one you have; with both, Send's To list, which
-    /// leads with the two and is told apart by network (§1719).
-    @ViewBuilder
-    var walletAddMoneyRow: some View {
-        if selectedSeat == nil, !walletOnFollowing,
-           selectedWallet.map(YourAccountDemo.isYours) ?? true,
-           PrivateMove.available || Self.aztecTakesMoney {
-            Button { walletAddMoney() } label: {
-                HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                    Image(systemName: "plus")
-                        .dsGlyph(.body)
-                        .foregroundStyle(DS.pickInk)
-                        .frame(width: DSRoomChassis.headGlyph)
-                        .accessibilityHidden(true)
-                    Text("Add money")
-                        .dsText(.body17)
-                        .foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                    Spacer(minLength: DS.Space.s2)
-                }
-                .frame(minHeight: WalletCardStyle.ledgerHead)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
-            .dsHover()
-            .accessibilityHint(Text("Sends to Privacy Pools"))
-            .walletListRow()
-        }
-    }
-
     /// **THE SAVINGS GOAL'S STATUS, IN HOLDINGS (prd §1835, user: "agree
     /// roundups and savings goal move there. not the settings, just the
     /// status").** The goal counts both private balances (`savedNow`), so its
@@ -546,16 +515,6 @@ extension FeedScreen {
     /// rule, so the door never promises a row the list will not draw.
     static var aztecTakesMoney: Bool {
         (YourAccountKey.address != nil || DemoMode.isActive) && AztecProver.isAvailable
-    }
-
-    func walletAddMoney() {
-        DSHaptic.selection()
-        switch (PrivateMove.available, Self.aztecTakesMoney) {
-        case (true, true): chrome.moveDraft = MoveSentence.privateDraft()
-        case (false, true): chrome.moveAztec = .deposit
-        default: chrome.movePrivately = .deposit
-        }
-        chrome.moveTray = true
     }
 
     /// The private dollars the balance counts: Privacy Pools' held rows, your
@@ -668,7 +627,7 @@ extension FeedScreen {
     /// private sentence.
     private func walletPrivateHead(total: String?) -> some View {
         // **THE HEAD FOLDS PRIVATE (prd §2015).** It opened a send to Privacy
-        // Pools; Add money, the section's last row, is the way in.
+        // Pools; Move is the way in (prd §2017).
         Button {
             DSHaptic.selection()
             withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggle(HoldingsFold.privateSection) }
@@ -688,6 +647,10 @@ extension FeedScreen {
                 }
             }
             .walletRowPitch()
+            // **AIR OVER PRIVATE (user, 2026-11-28: "create some space between
+            // private and the row above it"):** a section parts from the last
+            // row of the one above as a place parts from the place above it.
+            .padding(.top, DS.Space.s4)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// What Holdings has folded and which lens it shows (prd §2015). One reading
-/// for the page, the band and the rows; only the lens is remembered across
+/// for the page and its rows; only the lens is remembered across
 /// launches: a fold is for now.
 @MainActor @Observable
 final class HoldingsFold {
@@ -45,27 +45,22 @@ final class HoldingsFold {
         if shut.contains(section) { shut.remove(section) } else { shut.insert(section) }
     }
 
-    /// A band tap: that section alone, or all of them again.
-    func solo(_ section: String, of sections: [String]) {
-        shut = HoldingsAssets.solo(section, of: sections, shut: shut)
-    }
-
     func toggleAsset(_ id: String) { openAsset = openAsset == id ? nil : id }
 
     func openSmallRows(_ id: String) { openSmall.insert(id) }
 }
 
 extension FeedScreen {
-    /// The lens and the band are your own money's (prd §2015): never an
-    /// app's pick nor a followed wallet's, which hold one kind of thing.
+    /// The lens is your own money's (prd §2015): never an app's pick nor a
+    /// followed wallet's, which hold one kind of thing.
     var walletHoldingsLensOn: Bool { walletShowsPrivatePlaces }
 
-    /// The band over the switch, one row under the figure (prd §752: a
-    /// picker sits in the content).
-    func walletHoldingsLensRow(_ segments: [HoldingsBand.Segment]) -> some View {
+    /// The switch, one row under the figure (prd §752: a picker sits in the
+    /// content). **NO BAND (user, 2026-11-28: "get rid of this bar on
+    /// holdings"):** the heads fold their sections themselves.
+    func walletHoldingsLensRow() -> some View {
         let fold = HoldingsFold.shared
         return VStack(alignment: .leading, spacing: 0) {
-            if segments.count > 1 { HoldingsBand(segments: segments) }
             DSRangeChips(ranges: HoldingsLens.allCases, range: fold.lens, label: \.label, slim: true, reads: true) { picked in
                 withAnimation(DS.Motion.standard) { fold.pick(picked) }
             }
@@ -74,30 +69,6 @@ extension FeedScreen {
             .accessibilityLabel(Text("Holdings by"))
         }
         .walletListRow()
-    }
-
-    /// The band on Places: the sections that stand, each by its dollars.
-    func walletPlaceSegments(_ sections: [(id: String, name: String, usd: Double)], mask: String?) -> [HoldingsBand.Segment] {
-        let fold = HoldingsFold.shared
-        let ids = sections.map(\.id)
-        let open = ids.filter { !fold.shut.contains($0) }
-        return sections.map { s in
-            HoldingsBand.Segment(id: s.id, name: s.name, figure: mask ?? WalletValue.exactMoney(s.usd), usd: s.usd,
-                                 lit: open == [s.id] && ids.count > 1, dim: fold.shut.contains(s.id)) {
-                fold.solo(s.id, of: ids)
-            }
-        }
-    }
-
-    /// The band on Assets: the biggest six, a tap opening that asset.
-    func walletAssetSegments(_ assets: [HoldingsAssets.Asset], mask: String?) -> [HoldingsBand.Segment] {
-        let fold = HoldingsFold.shared
-        return assets.filter { $0.usd > 0 }.prefix(6).map { a in
-            HoldingsBand.Segment(id: a.id, name: a.symbol, figure: mask ?? WalletValue.exactMoney(a.usd), usd: a.usd,
-                                 lit: fold.openAsset == a.id, dim: fold.openAsset != nil && fold.openAsset != a.id) {
-                fold.toggleAsset(a.id)
-            }
-        }
     }
 
     /// Whole tokens from base units.
@@ -410,14 +381,14 @@ extension FeedScreen {
     /// its header, its rows over $10 up to the cap, then its small rows
     /// folded into one line that opens them in place.
     @ViewBuilder
-    func walletPublicNetworkRows(_ group: PublicNetwork,
+    func walletPublicNetworkRows(_ group: PublicNetwork, first: Bool = false,
                                  lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?,
                                  mask: String?) -> some View {
         let fold = HoldingsFold.shared
         let at = HoldingsAssets.foldIndex(group.usds)
         let smallOpen = fold.openSmall.contains(group.id)
         let big = Array(group.rows.prefix(min(at ?? group.rows.count, Self.publicNetworkCap)))
-        if !group.place.id.isEmpty { walletPlaceHead(group.place, mask: mask) }
+        if !group.place.id.isEmpty { walletPlaceHead(group.place, mask: mask, first: first) }
         ForEach(big) { row in walletPublicRow(row, lent: lent, mask: mask) }
         if let at {
             if smallOpen {

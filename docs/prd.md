@@ -75867,3 +75867,12 @@ Worked out on a design canvas over several passes (a sideways deck, a beat betwe
 3. **Private by worth, as Public.** Token and From list the private places richest first, as Home does, a place with no reading last; To's private rows, which draw no figure, stay A–Z.
 
 **Not seen:** To with Again and all four private places on one screen (the demo shows Privacy Pools alone). **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2017 — Holdings drops the band and Add money; Move offers no dust (amends §2015, retires §1776's Add money) (user, 2026-11-28: "get rid of this bar on holdings", "close the gap between title and its rows and create some space between private and the row above it", "tac is showing all those decimals, not good", "i don't think we need 'add money' now that we have the move button")
+
+1. **No band.** The share band under Holdings' figure is deleted, view and model (`HoldingsBand`, `bandWidths`, `solo`): the section heads fold their sections themselves. The Places · Assets switch stays.
+2. **The first place sits under its section's name;** the air parts one place from the next (`walletPlaceHead(first:)`), and Private stands a step clear of the last row above it. Under a savings goal the first private place keeps its air.
+3. **No Add money.** Holdings' last Private row, its action and the draft it wrote (`walletAddMoneyRow`, `walletAddMoney`, `MoveSentence.privateDraft`) are deleted: Move is the way in, on every page.
+4. **No dust in Move's token list.** A token priced under a cent is not offered ("TAC 0.00000000201 · $0.0000000013"); one with no price yet still is.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

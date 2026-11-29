@@ -679,22 +679,13 @@ struct MoveSentence: View {
         /// Again (prd §1752): the token a sent row names, by its symbol; it
         /// is matched to one you hold once the holdings land.
         var symbol: String? = nil
-        /// The blank that stands open when the sentence appears: Add money's
-        /// To, where your private balances lead (prd §1776).
+        /// The blank that stands open when the sentence appears (a door's
+        /// Token, prd §1776).
         var opens: Blank? = nil
         /// The sentence Move itself kept when its sheet closed, as against
-        /// one a door wrote (Pay, Again, Add money): it comes back under the
+        /// one a door wrote (Pay, Again): it comes back under the
         /// verbs, never in place of them (prd §1779).
         var kept = false
-    }
-
-    /// **ADD MONEY (prd §1776).** Send with To open, for someone with two
-    /// private balances: the list leads with both, told apart by network
-    /// (§1719), and one tap picks. With one balance the door goes straight
-    /// to its sentence and no draft is written.
-    static func privateDraft() -> Draft {
-        Draft(verb: .send, network: Op.ethereum, networkPicked: true, amount: "", inDollars: true,
-              withID: nil, buy: nil, buyOn: nil, to: "", at: Date(), opens: .to)
     }
 
     /// **PAY A zk.money REQUEST (prd §1745).** The saved row Pay opened Send
@@ -5984,6 +5975,11 @@ struct MoveSentence: View {
         .filter { row in lockedBuy.map { row.held.token != $0 || verb != .swap } ?? true }
         // Spend pays with ETH or USDC on Base or Ethereum (prd §1666).
         .filter { row in verb != .buy || SpendTopUp.pays(row.held.token, on: row.net) }
+        // **NO DUST (prd §2017, user, 2026-11-28, of "TAC 0.00000000201
+        // $0.0000000013": "tac is showing all those decimals, not good"):**
+        // a token priced under a cent is nothing to move; one with no price
+        // yet stays.
+        .filter { row in row.held.usd.map { $0 >= 0.01 } ?? true }
         // Biggest first, whichever network it is on.
         .sorted { ($0.held.usd ?? -1) > ($1.held.usd ?? -1) }
         // **BY WORTH, NOT BY NETWORK (prd §1916, user, 2026-11-19: "do you

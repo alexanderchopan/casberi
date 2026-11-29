@@ -92,35 +92,4 @@ enum HoldingsAssets {
         guard usd > 0, amount > 0 else { return false }
         return abs(amount - usd) / usd < 0.005
     }
-
-    /// The band's segment widths: each its share of `width` less the gaps,
-    /// none thinner than `floor`, summing to what the gaps leave.
-    static func bandWidths(_ usds: [Double], width: Double, gap: Double = 4, floor: Double = 14) -> [Double] {
-        let n = usds.count
-        guard n > 0 else { return [] }
-        let room = max(0, width - gap * Double(n - 1))
-        let total = usds.reduce(0) { $0 + max(0, $1) }
-        guard total > 0, room > floor * Double(n) else { return Array(repeating: room / Double(n), count: n) }
-        // Floors first, then what is left by share among those above it.
-        var widths = usds.map { max(0, $0) / total * room }
-        for _ in 0..<n {
-            let low = widths.indices.filter { widths[$0] < floor }
-            guard !low.isEmpty else { break }
-            let high = widths.indices.filter { widths[$0] > floor }
-            let need = low.reduce(0) { $0 + (floor - widths[$1]) }
-            let spare = high.reduce(0) { $0 + (widths[$1] - floor) }
-            guard spare > 0 else { break }
-            for i in low { widths[i] = floor }
-            for i in high { widths[i] -= need * (widths[i] - floor) / spare }
-        }
-        return widths
-    }
-
-    /// What a band tap does to the shut sections: a tap on the one section
-    /// standing alone opens them all; any other leaves it alone.
-    static func solo(_ id: String, of sections: [String], shut: Set<String>) -> Set<String> {
-        let open = sections.filter { !shut.contains($0) }
-        if open == [id] { return [] }
-        return Set(sections.filter { $0 != id })
-    }
 }

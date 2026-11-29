@@ -559,8 +559,8 @@ extension FeedScreen {
         let hasApps = !groups.apps.isEmpty || !appAccounts.isEmpty
         // **PLACES · ASSETS (prd §2015).** Your own money reads two ways:
         // where it is (the sections below, each folding in place) or what
-        // it is (one row per token). The band under the figure is cut the
-        // same way; an app's pick and a followed wallet keep the one list.
+        // it is (one row per token); an app's pick and a followed wallet
+        // keep the one list.
         let fold = HoldingsFold.shared
         let lensOn = walletHoldingsLensOn
         let byAsset = lensOn && fold.lens == .assets
@@ -569,12 +569,6 @@ extension FeedScreen {
         let showsPublic = !tokens.isEmpty || anyHidden || lent.map({ !$0.rows.isEmpty || $0.roundUps != nil }) == true
         let privatePlaces = lensOn ? homePrivatePlaces : []
         let assets = byAsset ? walletAssets(tokens: tokens, lent: lent, apps: showsAccounts ? groups.apps : []) : []
-        let sections: [(id: String, name: String, usd: Double)] = !lensOn || byAsset ? [] : [
-            showsAccounts ? (HoldingsFold.accounts, WalletSection.apps.label, groups.apps.reduce(0) { $0 + $1.usd }) : nil,
-            showsPublic ? (HoldingsFold.publicSection, String(localized: "Public"), walletPublicUSD) : nil,
-            privatePlaces.isEmpty ? nil : (HoldingsFold.privateSection, String(localized: "Private"),
-                                           privatePlaces.reduce(0) { $0 + ($1.usd ?? 0) }),
-        ].compactMap { $0 }
         let shut = { (id: String) in lensOn && fold.shut.contains(id) }
         let toggle = { (id: String) in withAnimation(DS.Motion.standard) { fold.toggle(id) } }
         // **NO WHOSE ROWS (prd §1536, user: "i think yours following all
@@ -585,8 +579,7 @@ extension FeedScreen {
         // (an app's money is in All and in neither of the others).
         walletDoorsSection {
             if lensOn {
-                walletHoldingsLensRow(byAsset ? walletAssetSegments(assets, mask: mask)
-                                      : walletPlaceSegments(sections, mask: mask))
+                walletHoldingsLensRow()
                     // Assets draws no Public or Private head, so their reads
                     // start here (prd §2015).
                     .task(id: byAsset) {
@@ -649,7 +642,7 @@ extension FeedScreen {
                 // folds the small ones (prd §2015).
                 let networks = shut(HoldingsFold.publicSection) ? [] : walletPublicNetworks(tokens: tokens, lent: lent, cap: nil)
                 ForEach(networks) { group in
-                    walletPublicNetworkRows(group, lent: lent, mask: mask)
+                    walletPublicNetworkRows(group, first: group.id == networks.first?.id, lent: lent, mask: mask)
                 }
                 if !shut(HoldingsFold.publicSection), networks.contains(where: Self.publicNetworkCut) || anyHidden {
                     DSMoreRow(title: Text("See all \(tokens.count) tokens")) { feedSheet = .walletTokens }
@@ -676,8 +669,9 @@ extension FeedScreen {
             // Your Aztec account's holdings stand under its own header there
             // (prd §1700 item 4, §1973 item 7).
             if !byAsset { walletPrivateRows }
-            // The section's one verb, last (prd §1776).
-            walletAddMoneyRow
+            // **NO ADD MONEY (prd §2017, user, 2026-11-28: "i don't think we
+            // need 'add money' now that we have the move button"):** Move
+            // is the way in, on every page.
             if positions > 0 {
                 walletDoor(.positions)
                 ForEach(Array(walletPositionPreview.prefix(Self.holdingsPreviewCount)), id: \.name) { row in

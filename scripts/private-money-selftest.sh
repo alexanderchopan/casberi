@@ -139,12 +139,12 @@ use "$MPRIV" 'action: { if move.stage == .ready { leave(.switchOff) } },' "the p
 use "$MSCREEN" 'privately: chrome.movePrivately,' "Move no longer opens Send privately when asked"
 use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil;' "a closed Move keeps opening privately"
 # A private row opens its holding's page, and Send is on the page (prd §1939).
-# Private's head folds the section since prd §2015; Add money, the section's
-# last row, is the way in it used to be.
+# Private's head folds the section since prd §2015; Move is the way in
+# since Add money went (prd §2017).
 grep -q 'withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggle(HoldingsFold.privateSection) }' "$HOLD" \
-  && grep -q 'Button { walletAddMoney() } label:' "$HOLD" && grep -q '                walletOpenHolding(holding)' "$HOLD" \
+  && ! grep -q 'Text("Add money")' "$HOLD" && grep -q '                walletOpenHolding(holding)' "$HOLD" \
   && grep -q '            walletOpenPrivate(.send)' "Casberi/Casberi/Screens/WalletHoldingSheet.swift" \
-    || { echo "✗ Private's head no longer folds it, Add money is gone, or a private row's page no longer sends from it (prd §1939, §2015)"; exit 1; }
+    || { echo "✗ Private's head no longer folds it, Add money is back, or a private row's page no longer sends from it (prd §1939, §2015, §2017)"; exit 1; }
 # The savings goal's sheet is the section's own (prd §1667); any other sheet
 # would be a private flow outside Move.
 # On its way's steps (prd §1779) are a read: the sheet moves nothing, and its
@@ -1277,20 +1277,9 @@ use "$FRESHM" 'switch FreshAddress.lookOrder(eth: balance, usdc: usdc, usdcPool:
 awk '/static func move\(account: String\) async throws -> Move \{/,/^    }$/' "Casberi/Casberi/Model/RoundUpsPot+Chain.swift" | grep -q 'PrivateMove.available && PrivateOnEthereum.owner != nil' \
     || { echo "✗ Round-ups moves where private money is not available (finding 7, prd §1690)"; exit 1; }
 echo "  ok   the review's fixes in use: kept before sent, followed past two minutes, reserved, the gas paid once, ETH apart from USDC, never public"
-# Add money (prd §1776): the Private section's one verb, last, and it stays;
-# which balance is the one you have, or Send's To list when you have both.
-use "$HOLD" 'Text("Add money")' "Holdings' Private lost its Add money row (prd §1776)"
-use "$HOLD" 'PrivateMove.available || Self.aztecTakesMoney {' "Add money's gate changed: it stands wherever a private balance takes money, held or not (prd §1776)"
-use "$HOLD" 'case (true, true): chrome.moveDraft = MoveSentence.privateDraft()' "Add money picks a balance for someone who has two (prd §1776, §1719)"
-use "$HOLD" 'case (false, true): chrome.moveAztec = .deposit' "Add money with Aztec alone no longer opens its sentence (prd §1776)"
-use "$HOLD" '(YourAccountKey.address != nil || DemoMode.isActive) && AztecProver.isAvailable' "Add money's Aztec rule left the To list's own (prd §1776)"
-use "$SENT" '(YourAccountKey.address != nil || DemoMode.isActive) && AztecProver.isAvailable' "Send's To list changed when it offers Aztec: Add money's rule must follow (prd §1776)"
-use "$SENT" 'if let which = d.opens { open = which }' "a draft no longer opens its blank: Add money lands on a closed sentence (prd §1776)"
-use "$SENT" 'withID: nil, buy: nil, buyOn: nil, to: "", at: Date(), opens: .to)' "Add money's draft no longer opens To (prd §1776)"
-# Aztec's rows stand inside Private's block (prd §1973 item 7), so Add
-# money follows the block.
-awk '/^            if !byAsset . walletPrivateRows .$/{a=NR} /^            walletAddMoneyRow$/{m=NR} END{exit !(a && m && a<m)}' "$PAGES" \
-    || { echo "✗ Add money is not the Private section's last row (prd §1776, §995)"; exit 1; }
+# Add money is deleted (prd §2017): Move is the way in. The draft that
+# opened its blank stays for the doors that still write one.
+use "$SENT" 'if let which = d.opens { open = which }' "a draft no longer opens its blank (prd §1776)"
 # No slider anywhere in Move (prd §1776, finishing §1754).
 [[ ! -e Casberi/Casberi/Design/DSShareSlider.swift ]] || { echo "✗ Move's slider is back (prd §1776)"; exit 1; }
 ! grep -rqE 'DSShareSlider|[^A-Za-z]Slider\(' Casberi/Casberi/Screens Casberi/Casberi/Design Casberi/Casberi/Shell \
@@ -1298,7 +1287,7 @@ awk '/^            if !byAsset . walletPrivateRows .$/{a=NR} /^            walle
 # prd §1892: the amount's row raises the keys, and its sums stand under the figure.
 use "$SENT" 'if typing { amountChips.padding(.top, DS.Space.s2).transition(.opacity) }' "a verb's amount no longer offers its sums under the typed figure (prd §1776, §1892)"
 ! grep -q 'Another amount' "$SENT" || { echo "✗ Send's amount is a list with Another amount again (prd §1892)"; exit 1; }
-echo "  ok   Add money: the last row under Private, the balance you have or the two to pick from; no slider anywhere"
+echo "  ok   no Add money (Move is the way in); no slider anywhere"
 # prd §1778: the wiring. The token's turn is decided before the ETH's, the
 # rows are drawn in Holdings, and the empty place yields to them.
 awk '/FreshAddress.tokenGoesFirst\(eth: balance, token: usdc, tokenMinimum: least, maxFee: String\(cap\)\)/{t=NR} /let moved = await lookEthereum\(entry, balance: balance, network: network, context: context\)/{e=NR} END{exit !(t && e && t<e)}' "$FRESHM" \

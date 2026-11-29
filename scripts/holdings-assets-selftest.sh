@@ -9,7 +9,7 @@
 # reads as a row with dollars beside it, money that is being checked summed
 # into an asset still reads as a total, a fold that hides a whole network
 # still reads as a tidy page. So the fold, the split under $10, the repeated
-# amount and the band's widths are asserted on the demo's own shape, then
+# amount are asserted on the demo's own shape, then
 # each rule is broken on purpose and the run must notice.
 #
 # Pure, local, deterministic. Exit non-zero on failure.
@@ -72,21 +72,6 @@ check(HoldingsAssets.repeatsDollars(amount: 248, usd: 248.9), "within half a per
 check(!HoldingsAssets.repeatsDollars(amount: 248, usd: 252), "a stable off its peg by 1.6% does not")
 check(!HoldingsAssets.repeatsDollars(amount: 0.125, usd: 324), "ETH 0.125 beside $324 does not")
 check(!HoldingsAssets.repeatsDollars(amount: 5, usd: 0), "no price, nothing repeated")
-
-// The band: by share, none too thin to press, never wider than its room.
-let widths = HoldingsAssets.bandWidths([33000, 1256, 4028], width: 342)
-check(abs(widths.reduce(0, +) - (342 - 8)) < 0.001, "the segments fill the width less the gaps (\(widths))")
-check(widths.allSatisfy { $0 >= 14 - 0.001 }, "none thinner than its floor")
-check(widths[0] > widths[2] && widths[2] > widths[1], "wider for more money")
-check(HoldingsAssets.bandWidths([1, 1], width: 100) == [48, 48], "equal money, equal widths")
-check(HoldingsAssets.bandWidths([], width: 100).isEmpty, "no segments, no widths")
-check(HoldingsAssets.bandWidths([0, 0, 0], width: 100).allSatisfy { abs($0 - 92.0 / 3) < 0.001 }, "nothing priced yet draws even")
-
-// The band's tap on Places.
-let all = ["accounts", "public", "private"]
-check(HoldingsAssets.solo("public", of: all, shut: []) == ["accounts", "private"], "a tap shows that section alone")
-check(HoldingsAssets.solo("public", of: all, shut: ["accounts", "private"]).isEmpty, "a tap on the one standing opens them all")
-check(HoldingsAssets.solo("private", of: all, shut: ["accounts", "private"]) == ["accounts", "public"], "a tap on a folded one moves there")
 
 check(HoldingsLens.allCases.first == .places, "Places leads the switch")
 
@@ -155,18 +140,6 @@ mutate "a depegged stable called the same" \
 mutate "every amount dropped" \
   'return abs(amount - usd) / usd < 0.005' \
   'return true'
-mutate "the band's floor gone" \
-  'let low = widths.indices.filter { widths[$0] < floor }' \
-  'let low = widths.indices.filter { widths[$0] < 0 }'
-mutate "the band wider than its room" \
-  'let room = max(0, width - gap * Double(n - 1))' \
-  'let room = max(0, width)'
-mutate "a second tap that opens nothing" \
-  'if open == [id] { return [] }' \
-  ''
-mutate "a tap that folds the one tapped" \
-  'return Set(sections.filter { $0 != id })' \
-  'return Set(sections.filter { $0 == id })'
 mutate "Assets leading the switch" \
   'case places, assets' \
   'case assets, places'
