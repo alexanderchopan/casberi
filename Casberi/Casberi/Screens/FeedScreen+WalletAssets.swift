@@ -211,7 +211,7 @@ extension FeedScreen {
         let shown = at.map { smallOpen ? assets : Array(assets.prefix($0)) } ?? assets
         ForEach(shown) { asset in
             let accounts = isAccounts(asset, hasApps: hasApps)
-            walletAssetRow(asset, accounts: accounts, mask: mask)
+            walletAssetRow(asset, accounts: accounts, first: asset.id == shown.first?.id, mask: mask)
             if fold.openAsset == asset.id {
                 let position = accounts ? nil : tokens.first { $0.symbol.caseInsensitiveCompare(asset.symbol) == .orderedSame }
                 ForEach(Array(asset.entries.enumerated()), id: \.offset) { _, entry in
@@ -226,7 +226,7 @@ extension FeedScreen {
         }
     }
 
-    private func walletAssetRow(_ asset: HoldingsAssets.Asset, accounts: Bool, mask: String?) -> some View {
+    private func walletAssetRow(_ asset: HoldingsAssets.Asset, accounts: Bool, first: Bool = false, mask: String?) -> some View {
         let fold = HoldingsFold.shared
         let open = fold.openAsset == asset.id
         let figure = mask ?? WalletValue.exactMoney(asset.usd)
@@ -257,6 +257,11 @@ extension FeedScreen {
                 walletFigureOverDay(figure, move: accounts ? nil : walletHoldingMoves[HoldingMoves.key(asset.symbol)])
             }
             .walletTwoLineHead()
+            // **THE LIST STARTS WHERE PLACES' DOES (user, 2026-11-28: "the
+            // assets list is at a different height and spacing from the
+            // title above it than public is"):** the first row stands as far
+            // under the switch as Public's name does.
+            .padding(.top, first ? DS.Space.s2 : 0)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

@@ -75876,3 +75876,7 @@ Worked out on a design canvas over several passes (a sideways deck, a beat betwe
 4. **No dust in Move's token list.** A token priced under a cent is not offered ("TAC 0.00000000201 · $0.0000000013"); one with no price yet still is.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2018 — Assets' list starts where Places' does (amends §2015) (user, 2026-11-28: "the assets list is at a different height and spacing from the title above it than public is")
+
+The first Assets row stands as far under the Places · Assets switch as Public's name does on Places (8pt more air, measured on the demo: the two now start within 2pt). **Mac half (§1402).** None: the Mac carries no wallet (§1893).
