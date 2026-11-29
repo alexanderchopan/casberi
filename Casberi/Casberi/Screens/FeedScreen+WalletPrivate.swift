@@ -929,8 +929,9 @@ extension FeedScreen {
                 }
             }
             if let fact, !fact.isEmpty {
+                // 15, as Move's grey line (prd §2020): it carries a fact.
                 Text(verbatim: fact)
-                    .dsText(.subhead12)
+                    .dsText(.fact15)
                     .foregroundStyle(factInk == DS.textTertiary ? DS.textSecondary : factInk)
                     .lineLimit(1)
             }
@@ -942,19 +943,33 @@ extension FeedScreen {
     /// **THE RIGHT SIDE OF A ROW (prd §1973 item 1):** the dollars over the
     /// day's move. No figure, nothing; a move that rounds to zero draws
     /// nothing (§83); the move never stands beside the dollars.
-    func walletFigureOverDay(_ figure: String?, tone: Color = DS.textPrimary, move: Double?) -> some View {
+    /// `hangs`: the row's name stands alone on its line, so the dollars stay
+    /// level with it and the move hangs under them (prd §2020: "$324" stood
+    /// above the line "ETH" was on).
+    func walletFigureOverDay(_ figure: String?, tone: Color = DS.textPrimary, move: Double?, hangs: Bool = false) -> some View {
         let day = move.map { WatchlistRules.change($0 * 100) }
         let moved = day.map { $0.tone == .up || $0.tone == .down } ?? false
-        return VStack(alignment: .trailing, spacing: 2) {
-            if let figure {
-                walletRowFigure(figure, tone: tone)
-            }
-            if let day, moved, figure != nil {
-                Text(verbatim: day.words)
-                    .dsText(.subhead12)
-                    .monospacedDigit()
-                    .foregroundStyle(day.tone == .up ? DS.confirmInk : DS.destructiveInk)
-                    .lineLimit(1)
+        let dayText = day.flatMap { day in moved && figure != nil ? day : nil }.map { day in
+            Text(verbatim: day.words)
+                .dsText(.subhead12)
+                .monospacedDigit()
+                .foregroundStyle(day.tone == .up ? DS.confirmInk : DS.destructiveInk)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        return Group {
+            if hangs {
+                if let figure {
+                    walletRowFigure(figure, tone: tone)
+                        .overlay(alignment: .bottomTrailing) {
+                            dayText.alignmentGuide(.bottom) { $0[.top] - 1 }
+                        }
+                }
+            } else {
+                VStack(alignment: .trailing, spacing: 2) {
+                    if let figure { walletRowFigure(figure, tone: tone) }
+                    dayText
+                }
             }
         }
     }

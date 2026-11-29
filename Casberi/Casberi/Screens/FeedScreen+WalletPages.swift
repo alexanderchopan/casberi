@@ -32,9 +32,9 @@ extension FeedScreen {
     @ViewBuilder
     func walletDoor(_ section: WalletSection, name: String? = nil, figure: String? = nil,
                     figureTone: Color = DS.textPrimary, word: String? = nil,
-                    wordTone: Color = DS.textSecondary, act: (() -> Void)? = nil) -> some View {
+                    wordTone: Color = DS.textSecondary, air: CGFloat = 0, act: (() -> Void)? = nil) -> some View {
         walletDoorRow(name: name ?? section.label, figure: figure,
-                      figureTone: figureTone, word: word, wordTone: wordTone, opens: act == nil) {
+                      figureTone: figureTone, word: word, wordTone: wordTone, opens: act == nil, air: air) {
             if let act { act() } else { chrome.walletSection = section }
         }
         // Where back from this door's page lands (prd §1587).
@@ -50,6 +50,7 @@ extension FeedScreen {
     func walletDoorRow(name: String, figure: String? = nil,
                        figureTone: Color = DS.textPrimary, word: String? = nil,
                        wordTone: Color = DS.textSecondary, opens: Bool = false,
+                       air: CGFloat = 0,
                        act: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
@@ -88,6 +89,8 @@ extension FeedScreen {
                 }
             }
             .walletRowPitch()
+            // The air over a section's name (prd §2020), inside the press.
+            .padding(.top, air)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -554,7 +557,9 @@ extension FeedScreen {
         let anyHidden = !(portfolioUnhidden?.hiddenItems(walletHidden).isEmpty ?? true)
         let positions = walletPositionCount
         let money = { (holders: [WalletPortfolio.Holder]) in
-            mask ?? WalletValue.money(holders.reduce(0) { $0 + $1.usd })
+            // Whole dollars, as Public, Private and Assets spell them (prd
+            // §2020: "$33K" here and "$32,892" on Assets were one number).
+            mask ?? WalletValue.exactMoney(holders.reduce(0) { $0 + $1.usd })
         }
         let hasApps = !groups.apps.isEmpty || !appAccounts.isEmpty
         // **PLACES · ASSETS (prd §2015).** Your own money reads two ways:
@@ -600,10 +605,12 @@ extension FeedScreen {
                 // No chevron on a section's total (prd §1862): Accounts
                 // reads as Public and Private do. Its head folds it (prd
                 // §2015); a row under it opens Accounts.
-                walletDoor(.apps, figure: money(groups.apps),
+                // One air over every section's name (prd §2020): a step
+                // under the switch for the first, `s4` under a section's rows.
+                walletDoor(.apps, figure: money(groups.apps), air: lensOn ? DS.Space.s2 : 0,
                            act: { if lensOn { toggle(HoldingsFold.accounts) } else { chrome.walletSection = .apps } })
                 ForEach(shut(HoldingsFold.accounts) ? [] : Array(groups.apps.sorted { $0.usd > $1.usd }.prefix(Self.holdingsPreviewCount))) { app in
-                    walletPreviewRow(app.label, figure: mask ?? WalletValue.money(app.usd),
+                    walletPreviewRow(app.label, figure: mask ?? WalletValue.exactMoney(app.usd),
                                      act: { chrome.walletSection = .apps }) {
                         if let bank = SimpleFINShape.connID(fromHolder: app.address) {
                             BankMark(connID: bank, size: DS.Mark.row)
@@ -627,6 +634,7 @@ extension FeedScreen {
                            // Whole dollars, as Home's Public (prd §1973 item 7),
                            // and every row it heads counted.
                            figure: mask ?? WalletValue.exactMoney(walletPublicUSD),
+                           air: !lensOn ? 0 : walletOnAll && hasApps ? DS.Space.s4 : DS.Space.s2,
                            // The head folds Public (prd §2015); See all is
                            // the door to the tokens list.
                            act: { if lensOn { toggle(HoldingsFold.publicSection) } else { feedSheet = .walletTokens } })
@@ -780,7 +788,7 @@ extension FeedScreen {
                     }
                     if let line {
                         Text(verbatim: line)
-                            .dsText(.subhead12)
+                            .dsText(.fact15)
                             .foregroundStyle(lineInk)
                             .lineLimit(1)
                     }
@@ -790,7 +798,7 @@ extension FeedScreen {
                 // a day that rounds to zero draws nothing (§83).
                 // The move under the dollars, never beside them (prd §1973
                 // item 1, retiring §1954's one-line day).
-                walletFigureOverDay(figure, tone: tone, move: move)
+                walletFigureOverDay(figure, tone: tone, move: move, hangs: line == nil)
             }
             // **HOLDINGS IS A LEDGER (prd §1954, amending §1482 and §1862):**
             // a one-line row stands at the ledger's 40pt pitch so the whole

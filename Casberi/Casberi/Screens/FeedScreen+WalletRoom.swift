@@ -1682,16 +1682,18 @@ extension FeedScreen {
                     // and a Tether mark beside "Plasma One" reads as Tether's
                     // row. The token stays on the subline.
                     BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
-                               size: DS.Face.list, circular: true)
+                               size: DS.Face.list)
                 } else if thing.source == SimpleFINShape.source {
                     // A bank account's row wears its bank (prd §1663).
+                    // **APPS ARE SQUIRCLES, TOKENS AND PEOPLE CIRCLES (prd §2020):**
+                    // a bank, a card and a folded app wear the app's shape.
                     BankMark(connID: SimpleFINShape.connID(fromRef: thing.sourceRef),
-                             size: DS.Face.list, circular: true)
+                             size: DS.Face.list)
                 } else if symbol.isEmpty, thing.source != "Wallet" {
                     // A folded app's row with no token (a Wise transfer, prd
                     // §1067) wears its app's mark, not a "?" monogram.
                     BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
-                               size: DS.Face.list, circular: true)
+                               size: DS.Face.list)
                 } else if symbol.isEmpty {
                     // No address and no token (a transfer named only in its
                     // title, "from sam.eth"): the way it moved, never
@@ -1708,6 +1710,7 @@ extension FeedScreen {
                         .dsText(.body17).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if !line.isEmpty {
+                        // 12, the Feed row's own line: Activity's rows share it.
                         Text(line)
                             .dsText(.subhead12).foregroundStyle(DS.textTertiary)
                             .lineLimit(1)

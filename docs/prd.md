@@ -75893,3 +75893,15 @@ Measured on the demo, in points, against a canvas of the built screens and a pro
 6. **The point is centred** like a digit, drawn as a dot, and **delete** is drawn at the digits' stroke.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2020 — Holdings' polish pass: even section air, dollars level with the name, a 15pt line, one money format; Activity's apps are squircles (amends §1973 item 1, §2015) (user, 2026-11-28: "do all except 3. re the shapes of the icons previously it was suggested to make tokens circles and apps squircles")
+
+Measured on the demo, in points, on a canvas of the built screens.
+
+1. **One air over every section's name.** Accounts, Public and Private stand 39, 38 and 36pt under what is above them (were 29, 20 and 36): `walletDoor(air:)`, a step under the switch for the first, `s4` under a section's rows.
+2. **The dollars stay level with the name.** A token row whose name stands alone keeps its figure on the name's line and the day's move hangs under it (`walletFigureOverDay(hangs:)`); a row with a line under its name keeps the figure over the move.
+3. **Holdings' grey line is 15pt**, as Move's (`walletLedgerWords`, `walletPreviewRow`). Activity's stays 12: its rows share the Feed row's line, and that is every room's.
+4. **Whole dollars for Accounts** on Places, as Assets, Public and Private spell them ("$32,892", not "$33K").
+5. **Apps are squircles, tokens and people circles.** In the Wallet's activity rows a bank, a card and a folded app wear the app's shape (`walletMoveRow`).
+
+**Not done (declined):** the Move button over the dollars column. **Left for a ruling:** the Feed row's 12pt line and its merchant marks (a circle, a bare logo), which are app-wide. **Mac half (§1402).** None: the Mac carries no wallet (§1893).
