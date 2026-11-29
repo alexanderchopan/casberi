@@ -122,6 +122,11 @@ grep -q 'want += paysUnits' "$MOVE" \
 (( $(grep -c 'PrivateActivity.landAztec(hash:' "$MOVE") == 2 )) \
   && grep -q '"https://aztecscan.xyz/tx-effects/' Casberi/Casberi/Model/FreshReceive.swift \
   || { echo "✗ a send from Aztec, or out of it, no longer lands an Activity row (prd §1953)"; exit 1; }
+# Its row names where it went, and one hold sends once (user, 2026-11-29).
+grep -q 'activityTitle(figure: figure, to: who, on: "Aztec")' "$MOVE" && grep -q 'on: "Ethereum"),' "$MOVE" \
+  || { echo "✗ a send from Aztec no longer names where it went in its Activity row"; exit 1; }
+awk '/guard let recipient, toAztec \|\| toEthereum else/{s=1} s&&/stage = .working\(String\(localized: "Confirm with Face ID"\)\)/{ok=1} s&&/PrivateRootKey.unlock/{exit} END{exit !ok}' "$MOVE" \
+  || { echo "✗ a send from Aztec leaves Hold to send live through Face ID: a second hold sends again"; exit 1; }
 # A payment in on Aztec is told and landed; your own claim is not one (prd §1961).
 STORE="Casberi/Casberi/Model/Aztec/AztecAccountStore.swift"
 grep -q 'AztecAccountStore.shared.expect(symbol: d.symbol, units: d.amountUnits)' "$APP" \

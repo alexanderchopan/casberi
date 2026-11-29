@@ -75905,3 +75905,13 @@ Measured on the demo, in points, on a canvas of the built screens.
 5. **Apps are squircles, tokens and people circles.** In the Wallet's activity rows a bank, a card and a folded app wear the app's shape (`walletMoveRow`).
 
 **Not done (declined):** the Move button over the dollars column. **Left for a ruling:** the Feed row's 12pt line and its merchant marks (a circle, a bare logo), which are app-wide. **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2021 — A send from Aztec names where it went, and one hold sends once (amends §1953 item 1) (user, 2026-11-29, of two rows "1 USDC to ...ebf6": "can we do better on some of our activity rows like this one was to aztec? Couldn't it say that in some way. also, it repeats")
+
+1. **The row names the network.** A private send within Aztec lands "<total> to <...tail> on Aztec"; a send out through Shield lands "<amount> to <...tail> on Ethereum" (`PrivateMoney.activityTitle(figure:to:on:)`). A recipient in the address book is named by its name, not its tail.
+2. **One hold, one send.** The send left the stage at `.ready` through Face ID and the co-signer's read, so "Hold to send" stayed live and a second hold sent the payment again: two transactions, two rows, each a real send. The stage leaves `.ready` before the first await, as Railgun's sends already did.
+3. **Rows landed before this build keep their words.** A send within Aztec and a send out both opened Aztecscan and named a tail, so an old row cannot be told apart: none is renamed.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+**Checks.** `private-money-selftest.sh` holds the title; `shield-bridge-selftest.sh` holds both callers' network and the stage leaving `.ready` before Face ID.

@@ -552,6 +552,7 @@ check(P.isAddress("0xEB3e3961008952348445513e418ad6F43C23ca9a") && !P.isAddress(
 check(P.decimal(hex: "0x38d7ea4c68000") == "1000000000000000" && P.decimal(hex: "0x0") == "0" && P.decimal(hex: "12") == "0", "hex to decimal")
 check(P.activityTitle(figure: "0.001 ETH", to: nil) == "0.001 ETH to Privacy Pools", "moving in, with no verb, names the place (prd §1929)")
 check(P.activityTitle(figure: "0.001 ETH", to: "...ca9a") == "0.001 ETH to ...ca9a", "a private send, with no verb")
+check(P.activityTitle(figure: "1 USDC", to: "...ebf6", on: "Aztec") == "1 USDC to ...ebf6 on Aztec", "a send from Aztec names where it went")
 check(P.isActivity("private:0xab") && !P.isActivity("privacypools:dep:1") && !P.isActivity(nil), "an Activity row is its own ref")
 
 // Amounts.

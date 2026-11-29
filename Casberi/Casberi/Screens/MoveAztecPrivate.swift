@@ -770,7 +770,13 @@ final class AztecMove {
                 steps.finish()
                 stage = .done(sent.transaction)
             case .send:
-                guard let recipient else { return }
+                guard let recipient, toAztec || toEthereum else { return }
+                // **ONE HOLD, ONE SEND (user, 2026-11-29: "it repeats").** The
+                // stage left `.ready` through Face ID and the co-signer's read,
+                // so "Hold to send" stayed on the foot and a second hold sent
+                // the same payment again: two transactions, two rows. Off
+                // `.ready` before the first await, a second hold finds no word.
+                stage = .working(String(localized: "Confirm with Face ID"))
                 if toAztec {
                     try await PrivateRootKey.unlock(reason: String(localized: "Send privately on Aztec"))
                     // Your co-signer reads every payment (prd §1952).
@@ -809,8 +815,9 @@ final class AztecMove {
                     if let tx = out?["tx"] as? String, !tx.isEmpty, let context = SharedStore.live?.mainContext {
                         let total = every.reduce(Decimal(0)) { $0 + (Decimal(string: $1.units) ?? 0) }
                         let figure = PrivateMoney.figure(NSDecimalNumber(decimal: total).stringValue, decimals: decimals, symbol: symbol)
-                        let who = every.count > 1 ? String(localized: "\(every.count) people") : AddressTail.short(recipient)
-                        PrivateActivity.landAztec(hash: tx, title: PrivateMoney.activityTitle(figure: figure, to: who), context: context)
+                        let who = every.count > 1 ? String(localized: "\(every.count) people")
+                            : AddressBook.shared.entry(for: recipient)?.name ?? AddressTail.short(recipient)
+                        PrivateActivity.landAztec(hash: tx, title: PrivateMoney.activityTitle(figure: figure, to: who, on: "Aztec"), context: context)
                     }
                     stage = .done(out?["tx"] as? String ?? "")
                 } else if toEthereum {
@@ -832,7 +839,8 @@ final class AztecMove {
                     if !exit.transaction.isEmpty, let context = SharedStore.live?.mainContext {
                         PrivateActivity.landAztec(hash: exit.transaction,
                                                   title: PrivateMoney.activityTitle(figure: PrivateMoney.figure(Self.afterShield(units), decimals: decimals, symbol: symbol),
-                                                                                    to: AddressTail.short(recipient)),
+                                                                                    to: AddressBook.shared.entry(for: recipient)?.name ?? AddressTail.short(recipient),
+                                                                                    on: "Ethereum"),
                                                   context: context)
                     }
                     if Self.kept === self, steps.away != nil { steps.finishAway(); Self.kept = nil } else { steps.finish() }

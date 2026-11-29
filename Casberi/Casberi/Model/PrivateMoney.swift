@@ -507,9 +507,13 @@ enum PrivateMoney {
 
     /// The row's words, with no verb (the Activity rule): "0.001 ETH to your
     /// private balance" moving in, "0.001 ETH to ...a3f1" sent from it.
-    static func activityTitle(figure: String, to recipient: String?) -> String {
+    /// A send from Aztec names where it went, since the tail alone does not:
+    /// "1 USDC to ...ebf6 on Aztec", "0.995 USDC to ...a3f1 on Ethereum"
+    /// (user, 2026-11-29: "this one was to aztec. Couldn't it say that").
+    static func activityTitle(figure: String, to recipient: String?, on network: String? = nil) -> String {
         guard let recipient else { return String(localized: "\(figure) to Privacy Pools") }
-        return String(localized: "\(figure) to \(recipient)")
+        guard let network else { return String(localized: "\(figure) to \(recipient)") }
+        return String(localized: "\(figure) to \(recipient) on \(network)")
     }
 
     /// A plain EVM address: 0x and forty hex digits.
