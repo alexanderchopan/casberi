@@ -75880,3 +75880,16 @@ Worked out on a design canvas over several passes (a sideways deck, a beat betwe
 ## §2018 — Assets' list starts where Places' does (amends §2015) (user, 2026-11-28: "the assets list is at a different height and spacing from the title above it than public is")
 
 The first Assets row stands as far under the Places · Assets switch as Public's name does on Places (8pt more air, measured on the demo: the two now start within 2pt). **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2019 — Move's polish pass: one row shape, even section air, the keys under their sums (amends §1923, §1931, §1985) (user, 2026-11-28: "anything else you would do to improve move design in terms of polish, like line heights are they even spacing etc", then "ok make all the changes")
+
+Measured on the demo, in points, against a canvas of the built screens and a proposed one.
+
+1. **Every Move row is one shape:** the name over its grey line, always (`listRow`), where a short name kept its line beside it and a long one wrapped, so one list stood at two heights (53pt and 40pt).
+2. **One air over every section, one gap under its name** (`MoveDeck.sectionAir` 24, `headGap` 2, through `listHeader` and `MoveTokenGrid`'s head): the list's first head stands on its top. Measured after: 28pt under the receipt to the first head, 33pt between sections, 13pt from every head to its first row (was 66, 39, and 18 or 12).
+3. **Paste an address is a row:** its glyph in the mark column, its words where every row's words start (it began in the label column).
+4. **The keys belong to the amount:** the sums and keys sit under the amount's line and the air goes above the foot (64pt of nothing stood between them).
+5. **One grid for sums and keys:** the keypad's columns part by the sums' gap, so each key stands under its sum (centres 4pt apart).
+6. **The point is centred** like a digit, drawn as a dot, and **delete** is drawn at the digits' stroke.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

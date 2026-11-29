@@ -46,6 +46,11 @@ enum MoveDeck {
     static let rowHeight: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
     /// A row's lead: a mark, a face or a glyph.
     static let lead: CGFloat = 30
+    /// Over every section's name in a Move list, the first included (prd
+    /// §2019): one step, so sections part evenly.
+    static let sectionAir: CGFloat = 24
+    /// Under a section's name, before its first row (prd §2019).
+    static let headGap: CGFloat = 2
     /// Between a row's lead and its words.
     static let leadGap: CGFloat = 14
     /// How long the act's word is held before it acts (prd §1897 item 7).
@@ -493,7 +498,10 @@ struct MoveKeypad: View {
     static func fit(_ h: CGFloat, _ f: CGFloat) -> CGFloat { max(DS.Hit.min, (h * f).rounded()) }
 
     private func grid(_ keyHeight: CGFloat) -> some View {
-        let columns = Array(repeating: GridItem(.flexible(), spacing: 0), count: 3)
+        // **ONE GRID WITH THE SUMS (prd §2019, the polish pass):** the
+        // columns part by the sums' own gap, so each key stands under its
+        // sum (they sat 4pt inside them).
+        let columns = Array(repeating: GridItem(.flexible(), spacing: MoveReceipt.gap), count: 3)
         return LazyVGrid(columns: columns, spacing: 0) {
             ForEach(Self.digits, id: \.self) { key($0, height: keyHeight) }
             key(".", height: keyHeight)
@@ -510,8 +518,13 @@ struct MoveKeypad: View {
         } label: {
             Group {
                 if delete {
-                    Image(systemName: "delete.backward").dsGlyph(.feature, weight: big ? .medium : .regular)
-                        .scaleEffect(big ? 1.2 : 1)
+                    // At the digits' stroke, not heavier (prd §2019).
+                    Image(systemName: "delete.backward").dsGlyph(.feature, weight: .light)
+                        .scaleEffect(big ? 1.15 : 1)
+                } else if label == "." {
+                    // **THE POINT STANDS IN THE MIDDLE (prd §2019):** drawn
+                    // as a dot, centred like a digit, never on the baseline.
+                    Circle().frame(width: big ? 7 : 6, height: big ? 7 : 6)
                 } else if big {
                     Text(verbatim: label).dsText(.heading40).fontWeight(.semibold)
                 } else {
@@ -895,12 +908,14 @@ struct MoveTokenGrid: View {
                     : grouped ? place.group.flatMap { g in n == 0 || shown[n - 1].group != g ? (g, DS.textPrimary) : nil }
                     : place.title.map { ($0, place.ink) }
                 if let head {
+                    // The list's head, as `listHeader` draws it (prd §2019).
                     Text(verbatim: head.0)
                         .dsText(.heading17)
                         .fontWeight(.bold)
                         .foregroundStyle(head.1)
-                        .padding(.top, n == 0 ? 0 : DS.Space.s4)
-                        .frame(minHeight: DS.Hit.min, alignment: .bottomLeading)
+                        .padding(.top, n == 0 ? 0 : MoveDeck.sectionAir)
+                        .padding(.bottom, MoveDeck.headGap)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                 }
                 if folding, let title = place.title {

@@ -4467,7 +4467,7 @@ struct MoveSentence: View {
             // **PUBLIC, THEN PRIVATE (prd §1985), as Home, Holdings and
             // Receive group money;** each place under its group, A–Z, its
             // network beside it.
-            listHeader(String(localized: "Public"))
+            listHeader(String(localized: "Public"), first: true)
             // Every network it is on, as Receive names them (user, 2026-11-26:
             // "why does this say Base, when it is Base Ethereum and Robinhood").
             listRow(String(localized: "Your public account"), sub: Op.networks.map(\.name).joined(separator: ", "),
@@ -5917,17 +5917,15 @@ struct MoveSentence: View {
                 let name = Text(verbatim: title).dsText(home ? .heading17 : rung)
                     .foregroundStyle(picked ? DS.pickInk : titleInk)
                 let subInk = subInk ?? sub.map { Self.aztecRules.contains($0) ? DS.aztecInk : DS.textSecondary } ?? DS.textSecondary
-                ViewThatFits(in: .horizontal) {
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        name.lineLimit(1)
-                        if let sub { Text(verbatim: sub).dsText(.body17).foregroundStyle(subInk).lineLimit(1) }
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        name.lineLimit(2).fixedSize(horizontal: false, vertical: true)
-                        if let sub {
-                            Text(verbatim: sub).dsText(.fact15).foregroundStyle(subInk)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
+                // **ONE SHAPE PER ROW (prd §2019, the polish pass: Household
+                // Safe wrapped its line and Bitrefill kept it beside, so one
+                // list stood at two heights, 53pt and 40pt):** the name over
+                // its grey line, always, whatever the name's length.
+                VStack(alignment: .leading, spacing: 2) {
+                    name.lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    if let sub {
+                        Text(verbatim: sub).dsText(.fact15).foregroundStyle(subInk)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .layoutPriority(1)
@@ -6374,7 +6372,11 @@ struct MoveSentence: View {
             // ever picked: on Ethereum the token decides (ETH and USDC to
             // Privacy Pools, any other token to Railgun). One tap, never typed.
             // Grouped as Home and Holdings group money (prd §1985).
-            if poolsHere || railgunHere || aztecHere || takesTacit { listHeader(String(localized: "Private")) }
+            // The first head in the list stands on the list's top (prd §2019):
+            // no row above it but Again, the last send whole.
+            let privateShown = poolsHere || railgunHere || aztecHere || takesTacit
+            let againAbove = q.isEmpty && items.isEmpty && verb == .send && again != nil
+            if privateShown { listHeader(String(localized: "Private"), first: !againAbove) }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
@@ -6412,7 +6414,7 @@ struct MoveSentence: View {
             let againShows = atRest && items.isEmpty && verb == .send && again != nil
             let recentShown = atRest ? Array(recent.prefix(againShows ? 0 : 1)) : recent
             if !recentShown.isEmpty {
-                listHeader(String(localized: "Recent"))
+                listHeader(String(localized: "Recent"), first: !privateShown && !againAbove)
                 ForEach(recentShown, id: \.self) { entry in
                     if ZkMoneyWire.tag(entry) != nil {
                         // A tag is resolved as a typed one is: To looks it up.
@@ -6454,7 +6456,7 @@ struct MoveSentence: View {
                 ? AddressBook.shared.tacitAccounts.filter { q.isEmpty || $0.name.lowercased().contains(q) || $0.address.lowercased().hasPrefix(q) }
                 : []
             if !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
-                listHeader(String(localized: "Contacts"))
+                listHeader(String(localized: "Contacts"), first: !privateShown && !againAbove && recentShown.isEmpty)
             }
             // At rest the book's rows share one small budget, in the order
             // they are drawn (prd §2016); a search keeps each list's own cap.
@@ -6759,7 +6761,7 @@ struct MoveSentence: View {
         VStack(alignment: .leading, spacing: 0) {
             // Before a token is picked the list is just the networks; For then
             // opens on the one picked (prd §1600).
-            listHeader(buy.map { String(localized: "Get \($0.token.symbol) on") } ?? String(localized: "Get it on"))
+            listHeader(buy.map { String(localized: "Get \($0.token.symbol) on") } ?? String(localized: "Get it on"), first: true)
             ForEach(destinations) { n in
                 // The same token there, or none: For then opens on that
                 // network's list (prd §1566).
@@ -6827,10 +6829,22 @@ struct MoveSentence: View {
             }
             put(text)
         } label: {
-            Text("Paste an address")
-                .dsText(.body17)
-                .foregroundStyle(DS.pickInk)
-                .frame(minHeight: MoveDeck.rowHeight, alignment: .leading)
+            // **A ROW LIKE THE OTHERS (prd §2019):** its glyph in the mark
+            // column, its words where every row's words start.
+            HStack(spacing: 0) {
+                Image(systemName: "doc.on.clipboard")
+                    .dsGlyph(.title, weight: .regular)
+                    .foregroundStyle(DS.pickInk)
+                    .frame(width: Self.listMark, height: Self.listMark)
+                    .frame(width: MoveReceipt.labelWidth, alignment: .leading)
+                    .accessibilityHidden(true)
+                Text("Paste an address")
+                    .dsText(.heading17)
+                    .foregroundStyle(DS.pickInk)
+                Spacer(minLength: 0)
+            }
+            .walletRowPitch()
+            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
     }
@@ -8041,14 +8055,18 @@ struct MoveSentence: View {
             // **BIG KEYS, ONE PLACE ON EVERY VERB (prd §1931, user: "it
             // should feel the same"):** the keypad stands on the foot at
             // one height whatever the receipt above it holds.
+            // **THE KEYS BELONG TO THE AMOUNT (prd §2019, the polish pass:
+            // 64pt of nothing stood between "of 248.4 USDC" and the sums):**
+            // the sums sit under the amount's line, the air goes above the
+            // foot.
             VStack(spacing: MoveReceipt.gap) {
-                Spacer(minLength: 0)
                 let quick = quickKeys
                 if !quick.isEmpty { MoveQuickKeys(keys: quick, disabled: stage != nil) }
                 MoveKeypad(text: $amount,
                            places: amountInDollars ? 2 : min(with?.token.decimals ?? 18, 18),
                            disabled: stage != nil,
                            keyHeight: Self.bigKeyHeight, big: true)
+                Spacer(minLength: 0)
             }
             .transition(.opacity)
         } else if receivePlacesUp {
@@ -10331,7 +10349,7 @@ struct MoveSentence: View {
             .filter { p in !spend.contains { $0.id == p.id } }
         return VStack(alignment: .leading, spacing: 0) {
             if !spend.isEmpty {
-                listHeader(String(localized: "Where you spend"))
+                listHeader(String(localized: "Where you spend"), first: true)
                 MoveDeckGrid { ForEach(spend) { merchantTile($0) } }
                 listHeader(buyGroup.map { String(localized: "\($0.title) · popular") } ?? String(localized: "Popular"))
             }
@@ -10376,14 +10394,20 @@ struct MoveSentence: View {
 
     /// A section's title in a deck list (prd §1916): 17 semibold, white,
     /// 24 above it.
-    private func listHeader(_ text: String) -> some View {
+    private func listHeader(_ text: String, first: Bool = false) -> some View {
         // One head for every Move list: the token list's (prd §1985).
+        // **ONE AIR OVER EVERY SECTION, ONE GAP UNDER ITS NAME (prd §2019,
+        // the polish pass: 66pt over the first, 39pt between, and 18pt or
+        // 12pt to the first row):** `MoveDeck.sectionAir` and `headGap`.
         Text(verbatim: text)
             .dsText(.heading17)
             .fontWeight(.bold)
             .foregroundStyle(DS.textPrimary)
-            .padding(.top, DS.Space.s4)
-            .frame(minHeight: DS.Hit.min, alignment: .bottomLeading)
+            // The list's first head stands on its top: the deck's own gap
+            // under the receipt is its air.
+            .padding(.top, first ? 0 : MoveDeck.sectionAir)
+            .padding(.bottom, MoveDeck.headGap)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
     }
 
