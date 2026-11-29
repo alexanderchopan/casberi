@@ -321,8 +321,8 @@ grep -q 'foregroundStyle(words?.received == true && !thing.hasSecurityFlag("symb
     || fail "BandRow draws money that did not come in in the received green (prd §1550, §1987)"
 grep -q 'moneyColumn ? WalletRowWords.read(titleText)?.act : nil' "$ROWS" && grep -q 'return .act(act)' "$ROWS" \
     || fail "BandRow no longer leads an own act with its glyph — the verb left the name and nothing says it (prd §1987)"
-grep -qF 'Received \(figure) privately on Aztec' "Casberi/Casberi/Model/Aztec/AztecAccountStore.swift" \
-    || fail "AztecAccountStore no longer titles a private receive \"Received <figure> privately on Aztec\" — WalletRowWords.acted must follow it"
+grep -qF 'Received \(figure) privately on Aztec' "Casberi/Casberi/Model/PrivateMoney.swift" \
+    || fail "PrivateMoney no longer titles a private receive \"Received <figure> privately on Aztec\" — WalletRowWords.acted must follow it"
 grep -qF 'Approved \(spender) to spend \(amount) \(asset)\(via)' "Casberi/Casberi/Model/WalletApprovals.swift" \
     || fail "WalletApprovals no longer titles a grant \"Approved <spender> to spend <amount> <asset>\" — WalletRowWords.granted must follow it"
 

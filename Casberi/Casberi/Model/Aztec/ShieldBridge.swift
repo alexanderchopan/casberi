@@ -378,7 +378,7 @@ extension ShieldBridge {
                 // Etherscan its door (prd §1700ac).
                 if let context = SharedStore.live?.mainContext {
                     PrivateActivity.land(hash: d.transaction,
-                                         title: PrivateMoney.activityTitle(figure: AztecAccountStore.figure(d), to: nil),
+                                         title: PrivateMoney.activityTitle(figure: AztecAccountStore.figure(d), to: "Aztec"),
                                          chainId: PrivacyNetwork.ethereum.chainId, context: context)
                 }
                 await AztecAccountStore.shared.refresh()

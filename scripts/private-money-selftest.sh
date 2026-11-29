@@ -553,6 +553,20 @@ check(P.decimal(hex: "0x38d7ea4c68000") == "1000000000000000" && P.decimal(hex: 
 check(P.activityTitle(figure: "0.001 ETH", to: nil) == "0.001 ETH to Privacy Pools", "moving in, with no verb, names the place (prd §1929)")
 check(P.activityTitle(figure: "0.001 ETH", to: "...ca9a") == "0.001 ETH to ...ca9a", "a private send, with no verb")
 check(P.activityTitle(figure: "1 USDC", to: "...ebf6", on: "Aztec") == "1 USDC to ...ebf6 on Aztec", "a send from Aztec names where it went")
+// A private row's parts, read back by its writer (prd §2022).
+check(P.activityParts("1 USDC to ...ebf6 on Aztec") == P.ActivityParts(kind: .sent, figure: "1 USDC", party: "...ebf6", network: "Aztec"), "a send on Aztec: who, what and where")
+check(P.activityParts("1 USDC to ...ebf6") == P.ActivityParts(kind: .sent, figure: "1 USDC", party: "...ebf6"), "a send before §2021 names no network")
+check(P.activityParts("2 USDC to Bob on Mars") == P.ActivityParts(kind: .sent, figure: "2 USDC", party: "Bob on Mars"), "an unknown network is part of the name")
+check(P.activityParts("0.001 ETH to Privacy Pools") == P.ActivityParts(kind: .movedIn, figure: "0.001 ETH", party: "Privacy Pools"), "moving in to Privacy Pools")
+check(P.activityParts("5 USDC to Aztec") == P.ActivityParts(kind: .movedIn, figure: "5 USDC", party: "Aztec"), "a place is moving in, never a person")
+check(P.activityParts("Received 5.21 USDC privately on Aztec") == P.ActivityParts(kind: .received, figure: "5.21 USDC", network: "Aztec"), "paid on Aztec")
+check(P.activityParts("0.002 ETH round-ups to private") == P.ActivityParts(kind: .roundUps, figure: "0.002 ETH"), "round-ups")
+check(P.activityParts("0.01 ETH back to ...a3f1") == P.ActivityParts(kind: .back, figure: "0.01 ETH", party: "...a3f1"), "taken back")
+check(P.activityParts("Swapped 1 ETH → 3,000 USDC") == nil && P.activityParts("") == nil, "a shape this file never writes is not read")
+check(P.activityNetwork(content: "https://aztecscan.xyz/tx-effects/0xab") == "Aztec"
+      && P.activityNetwork(content: "https://sepolia.etherscan.io/tx/0x1") == "Sepolia"
+      && P.activityNetwork(content: "https://etherscan.io/tx/0x1") == "Ethereum"
+      && P.activityNetwork(content: "") == nil, "a row's network is its door's")
 check(P.isActivity("private:0xab") && !P.isActivity("privacypools:dep:1") && !P.isActivity(nil), "an Activity row is its own ref")
 
 // Amounts.
@@ -1063,6 +1077,15 @@ compile_and_run() {
 }
 compile_and_run "$PM" "$TX" "$WIRE" "$FRESH" "$ROOT" || { echo "✗ Move to private's rules fail their own self-test"; exit 1; }
 echo "  ok   the ASP's answer, the rows, amounts, viem's bytes and the node routes"
+# The sheet reads a private row as Move's receipt (prd §2022).
+SHEET="Casberi/Casberi/Screens/ThingSheetView.swift"
+grep -q 'guard let p = PrivateMoney.activityParts(thing.title) else {' "$SHEET" \
+  && grep -q '} else if let move = moneyMoveReceipt(moneyReceipt) {' "$SHEET" \
+  && grep -q '?? (PrivateMoney.isActivity(thing.sourceRef)' "$SHEET" \
+  || { echo "✗ a private move's sheet is no longer Move's receipt (prd §2022)"; exit 1; }
+grep -q 'title: PrivateMoney.activityTitle(figure: AztecAccountStore.figure(d), to: "Aztec"),' Casberi/Casberi/Model/Aztec/ShieldBridge.swift \
+  || { echo "✗ money arriving in Aztec is titled as Privacy Pools again (prd §2022)"; exit 1; }
+echo "  ok   a private row's sheet is Move's receipt, its parts read by their writer"
 
 mutate() {
     local name="$1" file="$2" perl_expr="$3"
@@ -1093,6 +1116,7 @@ mutate "an older wait says only its time" "$PM" 's/let shown = calendar\.isDate\
 mutate "poi_required is never asked again" "$PM" 's/status == \.waiting \|\| status == \.needsProof/status == .waiting/'
 mutate "a waiting note is spendable" "$PM" 's/notes\.filter \{ \$0\.status == \.approved && \$0\.chainId == chainId/notes.filter { $0.chainId == chainId/'
 mutate "the relayer's share rounds down" "$PM" 's/NSDecimalRound\(&up, &share, 0, \.up\)/NSDecimalRound(\&up, \&share, 0, .down)/'
+mutate "a send reads any network" "$PM" 's/net = m\[n\], rowNetworks\.contains\(net\)/net = m[n]/'
 mutate "a waiting deposit counts in the total" "$PM" 's/guard note\.status == \.approved, !testnets/guard !testnets/'
 mutate "test money counts in the total" "$PM" 's/guard note\.status == \.approved, !testnets\.contains\(note\.chainId\),/guard note.status == .approved,/'
 mutate "two networks share a row" "$PM" 's/let key = "\\\(k\.rawValue\):\\\(note\.symbol\):\\\(note\.chainId\)"/let key = "\\(k.rawValue):\\(note.symbol)"/'

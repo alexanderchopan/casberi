@@ -516,6 +516,92 @@ enum PrivateMoney {
         return String(localized: "\(figure) to \(recipient) on \(network)")
     }
 
+    /// A payment in on Aztec (prd §1961): known only as the balance rising.
+    static func receivedTitle(figure: String) -> String {
+        String(localized: "Received \(figure) privately on Aztec")
+    }
+
+    /// Where money moved in lands, named in a row's "to" (prd §2022): a
+    /// row "1 USDC to Aztec" is money moved in, never a send to someone.
+    static let places: Set<String> = ["Aztec", "Privacy Pools", "Railgun"]
+    /// The networks a send's " on <network>" names (§2021).
+    static let rowNetworks: Set<String> = ["Aztec", "Ethereum", "Sepolia", "Base"]
+
+    /// **A PRIVATE ROW'S PARTS, READ BACK BY ITS OWN WRITER (prd §2022).**
+    /// A private move's row is a title and a door, nothing stamped beside
+    /// them, so its receipt reads the title, and only the shapes this file
+    /// writes: each template is the writer's own string, filled with marks
+    /// that stand for the parts, so a translated title reads as well as an
+    /// English one. Anything else is nil, and the sheet draws the title.
+    enum ActivityKind: Equatable { case sent, movedIn, received, roundUps, back }
+
+    struct ActivityParts: Equatable {
+        let kind: ActivityKind
+        let figure: String
+        var party: String? = nil
+        var network: String? = nil
+    }
+
+    static func activityParts(_ title: String) -> ActivityParts? {
+        let f = "\u{F8F0}", p = "\u{F8F1}", n = "\u{F8F2}"
+        if let m = read(title, activityTitle(figure: f, to: p, on: n)), let fig = m[f], let to = m[p],
+           let net = m[n], rowNetworks.contains(net) {
+            return ActivityParts(kind: .sent, figure: fig, party: to, network: net)
+        }
+        if let m = read(title, receivedTitle(figure: f)), let fig = m[f] {
+            return ActivityParts(kind: .received, figure: fig, network: "Aztec")
+        }
+        if let m = read(title, roundUpsTitle(figure: f)), let fig = m[f] {
+            return ActivityParts(kind: .roundUps, figure: fig)
+        }
+        if let m = read(title, takenBackTitle(figure: f, to: p)), let fig = m[f], let to = m[p] {
+            return ActivityParts(kind: .back, figure: fig, party: to)
+        }
+        if let m = read(title, activityTitle(figure: f, to: nil)), let fig = m[f] {
+            return ActivityParts(kind: .movedIn, figure: fig, party: "Privacy Pools")
+        }
+        if let m = read(title, activityTitle(figure: f, to: p)), let fig = m[f], let to = m[p] {
+            return ActivityParts(kind: places.contains(to) ? .movedIn : .sent, figure: fig, party: to)
+        }
+        return nil
+    }
+
+    /// The parts of `title` the template's marks stand for, or nil when it
+    /// is not that shape. Each mark matches the fewest characters it can.
+    private static func read(_ title: String, _ template: String) -> [String: String]? {
+        let marks: Set<Character> = ["\u{F8F0}", "\u{F8F1}", "\u{F8F2}"]
+        var pattern = "^"
+        var order: [String] = []
+        for ch in template {
+            if marks.contains(ch) {
+                pattern += "(.+?)"
+                order.append(String(ch))
+            } else {
+                pattern += NSRegularExpression.escapedPattern(for: String(ch))
+            }
+        }
+        pattern += "$"
+        guard let re = try? NSRegularExpression(pattern: pattern),
+              let m = re.firstMatch(in: title, range: NSRange(title.startIndex..., in: title)) else { return nil }
+        var out: [String: String] = [:]
+        for (i, mark) in order.enumerated() {
+            guard let r = Range(m.range(at: i + 1), in: title) else { return nil }
+            out[mark] = String(title[r])
+        }
+        return out
+    }
+
+    /// The network a private row's door names: Aztecscan is Aztec, and an
+    /// explorer is its chain's.
+    static func activityNetwork(content: String) -> String? {
+        guard let host = URL(string: content)?.host?.lowercased() else { return nil }
+        if host.hasSuffix("aztecscan.xyz") { return "Aztec" }
+        if host == "sepolia.etherscan.io" { return "Sepolia" }
+        if host.hasSuffix("etherscan.io") { return "Ethereum" }
+        if host.hasSuffix("basescan.org") { return "Base" }
+        return nil
+    }
+
     /// A plain EVM address: 0x and forty hex digits.
     static func isAddress(_ s: String) -> Bool {
         s.range(of: #"^0x[0-9a-fA-F]{40}$"#, options: .regularExpression) != nil

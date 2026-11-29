@@ -647,6 +647,10 @@ struct ThingSheetView: View {
                                               happened: flaggedHappened,
                                               priced: (thing.transferUSD ?? 0) > 0)
                                 .dsRoomBox()
+                        } else if let move = moneyMoveReceipt(moneyReceipt) {
+                            // A MOVE READS AS MOVE'S RECEIPT (prd §2022): its
+                            // title, its lines, its facts, then the tiles.
+                            move
                         } else {
                             // ONE HEAD FOR EVERY MONEY SHEET (prd §1394): the
                             // party row, the figure, its line, its state —
@@ -3194,6 +3198,10 @@ struct ThingSheetView: View {
     private func loadReceipt() {
         guard thing.isLive else { return }
         let next = MoneyReceiptSource.receipt(for: thing, safe: safeCheck)
+            // A private move's row is a link carrying its words (prd §2022):
+            // it opens a receipt as every other move does, never a bare link.
+            ?? (PrivateMoney.isActivity(thing.sourceRef)
+                ? MoneyReceipt.compose(MoneyReceiptSource.facts(for: thing, safe: safeCheck)) : nil)
         // A RE-compose is a moment; the first one is just the sheet opening
         // (prd §369 amendment). Animating only the second is what lets the
         // figure's `.numericText` roll to a settled amount and the teeth cut
@@ -4199,7 +4207,8 @@ struct ThingSheetView: View {
     /// with them, a bill's day. Never the state: the head says it once.
     @ViewBuilder
     private func moneyFactRows(_ r: MoneyReceipt) -> some View {
-        if moneyFlag == nil {
+        // A move's facts stand in its receipt, over the tiles (prd §2022).
+        if moneyFlag == nil, moneyMoveReceipt(r) == nil {
             let cells = moneyCells(r)
             if !cells.isEmpty {
                 DSSpecTable {
@@ -4213,6 +4222,142 @@ struct ThingSheetView: View {
                 .settleIn(delay: 0.1)
             }
         }
+    }
+
+    // MARK: - A move's receipt (prd §2022)
+
+    /// **THE WALLET'S MOVES READ AS MOVE'S RECEIPT (prd §2022).** A send, a
+    /// receive, a move between your own accounts, a swap, and a private
+    /// move: its title, its lines, its facts. Nil for everything else (a card
+    /// charge, a bank row, a bill, a balance, an approval, a Safe proposal),
+    /// which keeps `MoneySheetHead`.
+    private func moneyMoveReceipt(_ r: MoneyReceipt) -> MoneyMoveReceipt? {
+        guard r.form == .record, moneyFlag == nil, moneyCard == nil,
+              thing.sourceRef?.hasPrefix("wallet:approval:") != true,
+              thing.sourceRef?.hasPrefix("wallet:safeconfig:") != true else { return nil }
+        let network = WalletIngest.chainName(forContent: thing.content).flatMap { $0.isEmpty ? nil : $0 }
+        var facts: [MoveDeckFacts.Fact] = []
+        func common(network: String?) {
+            if let state = moneyMoveState(r) { facts.append(state) }
+            if let network { facts.append(.init(name: String(localized: "Network"), value: network)) }
+            if let fee = SpendingSource.fee(of: thing) {
+                facts.append(.init(name: String(localized: "Network fee"), value: MoneyMoveReceipt.dollars(fee.usd)))
+            }
+            if let usd = thing.transferUSD, usd > 0 {
+                facts.append(.init(name: String(localized: "Worth"), value: MoneyMoveReceipt.dollars(usd)))
+            }
+            facts.append(MoneyMoveReceipt.when(thing.capturedAt))
+        }
+
+        // A private move: its row's own words, read by their writer.
+        if PrivateMoney.isActivity(thing.sourceRef) {
+            let net = PrivateMoney.activityNetwork(content: thing.content)
+            guard let p = PrivateMoney.activityParts(thing.title) else {
+                common(network: net)
+                return MoneyMoveReceipt(title: thing.title, lines: [], facts: facts)
+            }
+            let onAztec = (p.network ?? net) == "Aztec"
+            let mine = onAztec ? "Aztec" : String(localized: "Private")
+            var lines: [MoneyMoveReceipt.Line] = []
+            let title: String
+            switch p.kind {
+            case .sent:
+                title = String(localized: "Sent privately")
+                lines.append(onAztec ? MoneyMoveReceipt.placeLine(String(localized: "From"), "Aztec")
+                                     : .init(label: String(localized: "From"), value: mine))
+                if let to = p.party { lines.append(.init(label: String(localized: "To"), value: to)) }
+            case .movedIn:
+                title = String(localized: "Moved to private")
+                if let to = p.party { lines.append(MoneyMoveReceipt.placeLine(String(localized: "To"), to)) }
+            case .received:
+                title = String(localized: "Received privately")
+                lines.append(MoneyMoveReceipt.placeLine(String(localized: "To"), "Aztec"))
+            case .roundUps:
+                title = String(localized: "Round-ups")
+                lines.append(.init(label: String(localized: "To"), value: String(localized: "Private")))
+            case .back:
+                title = String(localized: "Moved back")
+                lines.append(.init(label: String(localized: "From"), value: String(localized: "Private")))
+                if let to = p.party { lines.append(.init(label: String(localized: "To"), value: to)) }
+            }
+            lines.append(MoneyMoveReceipt.amountLine(String(localized: "Amount"), p.figure))
+            common(network: p.network ?? net)
+            return MoneyMoveReceipt(title: title, lines: lines, facts: facts)
+        }
+
+        // A swap: what you paid and what you got (prd §1351).
+        if thing.source == "Wallet", let swap = SwapStage(thing) {
+            var lines = [MoneyMoveReceipt.amountLine(String(localized: "Paid"), swap.outAmount),
+                         MoneyMoveReceipt.amountLine(String(localized: "Got"), swap.inAmount)]
+            if let wallet = MoneyReceiptSource.walletLabel(thing.walletAddress) {
+                lines.append(.init(label: String(localized: "Account"), value: wallet))
+            }
+            if case .rate(let rate, _)? = MoneyCommentary.rate(out: swap.outAmount, into: swap.inAmount) {
+                facts.append(.init(name: String(localized: "Rate"), value: rate))
+            }
+            if let venue = swap.venue, !venue.isEmpty {
+                facts.append(.init(name: String(localized: "Through"), value: venue))
+            }
+            common(network: network)
+            return MoneyMoveReceipt(title: String(localized: "Swapped"), lines: lines, facts: facts)
+        }
+
+        // Between two of your own accounts (prd §1349).
+        if let moved = MovedStage(thing) {
+            let lines = [MoneyMoveReceipt.Line(label: String(localized: "From"), value: moved.fromLabel, mark: .address(moved.fromAddress)),
+                         MoneyMoveReceipt.Line(label: String(localized: "To"), value: moved.toLabel, mark: .address(moved.toAddress)),
+                         MoneyMoveReceipt.amountLine(String(localized: "Amount"), moved.amount)]
+            common(network: network)
+            return MoneyMoveReceipt(title: String(localized: "Moved"), lines: lines, facts: facts)
+        }
+
+        // A send or a receive, with someone on the other side.
+        if let t = moneyTransfer(r) {
+            let mine = MoneyMoveReceipt.Line(label: t.sent ? String(localized: "From") : String(localized: "To"),
+                                             value: t.mineLabel, mark: .address(t.mineAddress))
+            let theirs = MoneyMoveReceipt.Line(label: t.sent ? String(localized: "To") : String(localized: "From"),
+                                               value: t.theirName, mark: .address(t.theirAddress),
+                                               open: { openAddressCard(t.theirAddress) })
+            var lines = t.sent ? [mine, theirs] : [theirs, mine]
+            let figure = thing.transferAmount ?? t.said.map { "\($0.number) \($0.unit ?? "")" }
+            if let figure, !figure.trimmingCharacters(in: .whitespaces).isEmpty {
+                lines.append(MoneyMoveReceipt.amountLine(String(localized: "Amount"), figure))
+            }
+            common(network: t.network ?? network)
+            return MoneyMoveReceipt(title: t.sent ? String(localized: "Sent") : String(localized: "Received"),
+                                    lines: lines, facts: facts)
+        }
+
+        // Into or out of a private pool, read off its own seat (prd §1341).
+        if thing.source == "Privacy Pools" || thing.source == "Railgun" {
+            let out = thing.source == "Railgun" && thing.transferDirection == "received"
+            var lines = [MoneyMoveReceipt.placeLine(out ? String(localized: "From") : String(localized: "To"), thing.source)]
+            if let amount = r.amount {
+                lines.append(MoneyMoveReceipt.amountLine(String(localized: "Amount"),
+                                                         [amount.number, amount.unit ?? ""].joined(separator: " ")))
+            }
+            if let wallet = MoneyReceiptSource.walletLabel(thing.walletAddress) {
+                lines.append(.init(label: out ? String(localized: "To") : String(localized: "From"), value: wallet))
+            }
+            common(network: network)
+            return MoneyMoveReceipt(title: out ? String(localized: "Moved out of private") : String(localized: "Moved to private"),
+                                    lines: lines, facts: facts)
+        }
+        return nil
+    }
+
+    /// Where a move stands, when it is not over: its stamp's word in the
+    /// stamp's ink, or Waiting for a record still open (`MoneySheetHead`'s
+    /// note, one word). Nothing for a settled move (prd §83: never a default
+    /// "Settled").
+    private func moneyMoveState(_ r: MoneyReceipt) -> MoveDeckFacts.Fact? {
+        if let stamp = r.stamp {
+            switch stamp {
+            case .settled, .filled: return nil
+            default: return .init(name: String(localized: "Status"), value: stamp.word, ink: stamp.weight.stampWeight.ink)
+            }
+        }
+        return r.finality == .open ? .init(name: String(localized: "Status"), value: String(localized: "Waiting"), ink: DS.attentionInk) : nil
     }
 
     /// The plain frame's tiles: a link door is named for where it lands

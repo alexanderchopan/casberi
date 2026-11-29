@@ -315,7 +315,7 @@ final class AztecAccountStore {
         guard !DemoMode.isActive else { return }
         for r in found {
             let figure = PrivateMoney.figure(NSDecimalNumber(decimal: r.units).stringValue, decimals: r.decimals, symbol: r.name)
-            let title = String(localized: "Received \(figure) privately on Aztec")
+            let title = PrivateMoney.receivedTitle(figure: figure)
             NSLog("aztecEngine| paid | %@", figure)
             if let context = SharedStore.live?.mainContext {
                 PrivateActivity.landAztecReceived(title: title, context: context)

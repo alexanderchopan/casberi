@@ -75915,3 +75915,17 @@ Measured on the demo, in points, on a canvas of the built screens.
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
 **Checks.** `private-money-selftest.sh` holds the title; `shield-bridge-selftest.sh` holds both callers' network and the stage leaving `.ready` before Face ID.
+
+## §2022 — A Wallet move's sheet is Move's receipt: its title, its lines in plain words, its facts and fees (amends §1394's one head for the Wallet's moves, §1351, §1349) (user, 2026-11-29: "can we make our activity sheets when you open one of the rows look like our receipt pages that we used to have? like the page right before you hit send, where it lists all the categories and fees"; of the scope, "Wallet moves"; of the answers, "Plain words")
+
+1. **The layout is Move's Ready page** (`Screens/MoneyMoveReceipt.swift`): what happened at `heading34` ("Sent", "Received", "Moved", "Swapped", "Sent privately", "Moved to private", "Received privately", "Round-ups", "Moved back", "Moved out of private"), then one line per part in Move's label column (`MoveReceiptLine`), then the facts at the page's edge (`MoveDeckFacts`), then the tiles and the history as before.
+2. **The answers are plain words with their marks, never chips:** nothing on a finished move changes. The other side's line presses as a row and opens its address card, the door the face carried.
+3. **The lines:** a send or receive, From · To · Amount; between your own accounts the same; a swap, Paid · Got · Account; a private move, From (Aztec's diamond, or Private) · To · Amount, or To (the place) · Amount moving in; Privacy Pools and Railgun, the pool · Amount · your account.
+4. **The facts:** Status only while it is not over (the stamp's word in its ink, never a default "Settled", §83), Rate and Through for a swap, Network, Network fee (the sent leg's `.fee`, §1476), Worth (what it was worth when it moved), When. A fact the row does not carry is not drawn.
+5. **A private move's row opens a receipt, never a bare link.** Its row carries only its words and its door, so the sheet reads the title with `PrivateMoney.activityParts`, which matches only the shapes `PrivateMoney` writes, by its own templates (a translated title reads as well as an English one); a title it cannot read is the receipt's title, with Network and When. Nothing is stamped on the row: the transfer fields feed Spending, notifications and the flow, and a private move is none of those.
+6. **Money arriving in Aztec is titled "to Aztec"** (`ShieldBridge.settle`); it read "to Privacy Pools".
+7. **Card charges, bank rows, bills, balances, approvals and Safe proposals keep `MoneySheetHead`.**
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+**Checks.** `private-money-selftest.sh` reads every private shape back, an unknown network and a shape never written, with a mutation; it holds the sheet's three uses and the Aztec title. **Unproven:** built and viewed on no device in this session (no Xcode reachable); the CI app build compiles it.
