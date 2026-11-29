@@ -1663,6 +1663,12 @@ harness "Address-safety self-test" "address-safety self-test" "scripts/address-s
 # it; eight mutations, each caught.
 harness "Address-tail self-test" "address-tail self-test" "scripts/address-tail-selftest.sh" "the address-tail self-test failed — run scripts/address-tail-selftest.sh"
 
+# Holdings' two lenses (`Model/HoldingsAssets.swift`, prd §2015): a token's
+# rows across places folded to one asset, uncounted money never summed, the
+# fold under $10, the amount the dollars repeat, the band's widths and taps;
+# sixteen mutations, each caught.
+harness "Holdings-assets self-test" "holdings-assets self-test" "scripts/holdings-assets-selftest.sh" "the holdings-assets self-test failed — run scripts/holdings-assets-selftest.sh"
+
 # The price surface's honesty rails (2026-08-16). Every failure it catches
 # renders as a perfectly good-looking chart made of real numbers that are about
 # something other than what the label beside them says: a breathing "live"

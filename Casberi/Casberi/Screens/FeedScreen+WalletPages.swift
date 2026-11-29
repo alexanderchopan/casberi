@@ -557,6 +557,26 @@ extension FeedScreen {
             mask ?? WalletValue.money(holders.reduce(0) { $0 + $1.usd })
         }
         let hasApps = !groups.apps.isEmpty || !appAccounts.isEmpty
+        // **PLACES · ASSETS (prd §2015).** Your own money reads two ways:
+        // where it is (the sections below, each folding in place) or what
+        // it is (one row per token). The band under the figure is cut the
+        // same way; an app's pick and a followed wallet keep the one list.
+        let fold = HoldingsFold.shared
+        let lensOn = walletHoldingsLensOn
+        let byAsset = lensOn && fold.lens == .assets
+        let lent = walletLentStanding
+        let showsAccounts = walletOnAll && hasApps
+        let showsPublic = !tokens.isEmpty || anyHidden || lent.map({ !$0.rows.isEmpty || $0.roundUps != nil }) == true
+        let privatePlaces = lensOn ? homePrivatePlaces : []
+        let assets = byAsset ? walletAssets(tokens: tokens, lent: lent, apps: showsAccounts ? groups.apps : []) : []
+        let sections: [(id: String, name: String, usd: Double)] = !lensOn || byAsset ? [] : [
+            showsAccounts ? (HoldingsFold.accounts, WalletSection.apps.label, groups.apps.reduce(0) { $0 + $1.usd }) : nil,
+            showsPublic ? (HoldingsFold.publicSection, String(localized: "Public"), walletPublicUSD) : nil,
+            privatePlaces.isEmpty ? nil : (HoldingsFold.privateSection, String(localized: "Private"),
+                                           privatePlaces.reduce(0) { $0 + ($1.usd ?? 0) }),
+        ].compactMap { $0 }
+        let shut = { (id: String) in lensOn && fold.shut.contains(id) }
+        let toggle = { (id: String) in withAnimation(DS.Motion.standard) { fold.toggle(id) } }
         // **NO WHOSE ROWS (prd §1536, user: "i think yours following all
         // switch is most sensible").** You and Following were rows here that
         // picked an account, the same choice the box's switch makes, under
@@ -564,11 +584,32 @@ extension FeedScreen {
         // picked: one token list, its top three, and the apps on All only
         // (an app's money is in All and in neither of the others).
         walletDoorsSection {
-            if walletOnAll, hasApps {
+            if lensOn {
+                walletHoldingsLensRow(byAsset ? walletAssetSegments(assets, mask: mask)
+                                      : walletPlaceSegments(sections, mask: mask))
+                    // Assets draws no Public or Private head, so their reads
+                    // start here (prd §2015).
+                    .task(id: byAsset) {
+                        guard byAsset else { return }
+                        if let lent { await lent.lend.read(account: lent.account) }
+                        await walletPrivateRefresh()
+                    }
+            }
+            if byAsset {
+                walletAssetRows(assets, tokens: tokens, hasApps: showsAccounts, mask: mask)
+                // The tokens list, and the Hidden row in it, keep a door here.
+                if anyHidden {
+                    DSMoreRow(title: Text("See all \(tokens.count) tokens")) { feedSheet = .walletTokens }
+                        .walletListRow()
+                }
+            }
+            if !byAsset, showsAccounts {
                 // No chevron on a section's total (prd §1862): Accounts
-                // reads as Public and Private do; its row still opens Accounts.
-                walletDoor(.apps, figure: money(groups.apps), act: { chrome.walletSection = .apps })
-                ForEach(Array(groups.apps.sorted { $0.usd > $1.usd }.prefix(Self.holdingsPreviewCount))) { app in
+                // reads as Public and Private do. Its head folds it (prd
+                // §2015); a row under it opens Accounts.
+                walletDoor(.apps, figure: money(groups.apps),
+                           act: { if lensOn { toggle(HoldingsFold.accounts) } else { chrome.walletSection = .apps } })
+                ForEach(shut(HoldingsFold.accounts) ? [] : Array(groups.apps.sorted { $0.usd > $1.usd }.prefix(Self.holdingsPreviewCount))) { app in
                     walletPreviewRow(app.label, figure: mask ?? WalletValue.money(app.usd),
                                      act: { chrome.walletSection = .apps }) {
                         if let bank = SimpleFINShape.connID(fromHolder: app.address) {
@@ -588,13 +629,14 @@ extension FeedScreen {
             // whose dollars add up to the number above (prd §1695, §1696;
             // the lent standing, a last reading included, §1697). Lent is
             // no longer a section: private money is lent too.
-            let lent = walletLentStanding
-            if !tokens.isEmpty || anyHidden || lent.map({ !$0.rows.isEmpty || $0.roundUps != nil }) == true {
+            if !byAsset, showsPublic {
                 walletDoor(.holdings, name: String(localized: "Public"),
                            // Whole dollars, as Home's Public (prd §1973 item 7),
                            // and every row it heads counted.
                            figure: mask ?? WalletValue.exactMoney(walletPublicUSD),
-                           act: { feedSheet = .walletTokens })
+                           // The head folds Public (prd §2015); See all is
+                           // the door to the tokens list.
+                           act: { if lensOn { toggle(HoldingsFold.publicSection) } else { feedSheet = .walletTokens } })
                     .task(id: lent?.account) {
                         if let lent { await lent.lend.read(account: lent.account) }
                     }
@@ -603,23 +645,13 @@ extension FeedScreen {
                 // tokens list.
                 // **BY NETWORK (prd §1973 item 4):** Home's networks, each
                 // its line as a header, what you hold there under it.
-                let networks = walletPublicNetworks(tokens: tokens, lent: lent)
+                // Uncapped: each network caps its own rows over $10 and
+                // folds the small ones (prd §2015).
+                let networks = shut(HoldingsFold.publicSection) ? [] : walletPublicNetworks(tokens: tokens, lent: lent, cap: nil)
                 ForEach(networks) { group in
-                    if !group.place.id.isEmpty { walletPlaceHead(group.place, mask: mask) }
-                    ForEach(group.rows) { row in
-                        switch row {
-                        case .held(let token, let network, let usd, let amount):
-                            walletHeldRow(token, network: network, usd: usd, amount: amount, mask: mask)
-                        case .lent(let m):
-                            if let lent { walletLentRow(m, lend: lent.lend, mask: mask, prices: lent.lend.prices) }
-                        case .roundUps(let units):
-                            walletRoundUpsRow(units, mask: mask)
-                        case .ollaBack(let units, let ready):
-                            if let lent { walletOllaBackRow(units, ready: ready, lend: lent.lend, mask: mask) }
-                        }
-                    }
+                    walletPublicNetworkRows(group, lent: lent, mask: mask)
                 }
-                if networks.contains(where: \.cut) || anyHidden {
+                if !shut(HoldingsFold.publicSection), networks.contains(where: Self.publicNetworkCut) || anyHidden {
                     DSMoreRow(title: Text("See all \(tokens.count) tokens")) { feedSheet = .walletTokens }
                         .walletListRow()
                 }
@@ -643,7 +675,7 @@ extension FeedScreen {
             // stand in Public since option B).
             // Your Aztec account's holdings stand under its own header there
             // (prd §1700 item 4, §1973 item 7).
-            walletPrivateRows
+            if !byAsset { walletPrivateRows }
             // The section's one verb, last (prd §1776).
             walletAddMoneyRow
             if positions > 0 {
@@ -792,7 +824,8 @@ extension FeedScreen {
         return walletPreviewRow(token.symbol,
                                 line: differs ? String(localized: "Doesn't match Ethereum") : nil,
                                 lineInk: DS.attentionInk,
-                                held: amount.map { WalletValue.held($0) },
+                                // Not where the dollars already say it (prd §2015).
+                                held: amount.flatMap { HoldingsAssets.repeatsDollars(amount: $0, usd: usd) ? nil : WalletValue.held($0) },
                                 figure: mask ?? WalletValue.exactMoney(usd),
                                 move: walletHoldingMoves[HoldingMoves.key(token.symbol)],
                                 twoLine: true, act: { walletOpenToken(token) }) {

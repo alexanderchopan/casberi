@@ -51,6 +51,9 @@ extension FeedScreen {
     struct PublicNetwork: Identifiable {
         let place: HomePlace
         let rows: [PublicRow]
+        /// Each row's dollars, beside `rows`: what folds is the small ones
+        /// (`HoldingsAssets.foldIndex`, prd §2015).
+        let usds: [Double]
         /// Tokens left to "See all" (the cap, `publicNetworkCap`).
         let cut: Bool
         var id: String { place.id }
@@ -71,7 +74,8 @@ extension FeedScreen {
     /// the token, whole. A token read by no contract and no route stands
     /// last under no header, never left out.
     func walletPublicNetworks(tokens: [WalletPortfolio.Position],
-                              lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?) -> [PublicNetwork] {
+                              lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?,
+                              cap: Int? = FeedScreen.publicNetworkCap) -> [PublicNetwork] {
         var by: [String: [(usd: Double, row: PublicRow)]] = [:]
         for p in tokens where p.usd > 0 {
             let partsUSD = p.parts.reduce(0) { $0 + $1.usd }
@@ -97,8 +101,11 @@ extension FeedScreen {
         var cut: Set<String> = []
         for (network, rows) in by {
             let sorted = rows.sorted { $0.usd > $1.usd }
-            if sorted.count > Self.publicNetworkCap { cut.insert(network) }
-            by[network] = Array(sorted.prefix(Self.publicNetworkCap))
+            // Uncapped (prd §2015): Holdings caps the rows over $10 itself
+            // and folds the rest; the Assets lens counts every one.
+            guard let cap else { by[network] = sorted; continue }
+            if sorted.count > cap { cut.insert(network) }
+            by[network] = Array(sorted.prefix(cap))
         }
         if let lent {
             for m in lent.rows {
@@ -124,8 +131,9 @@ extension FeedScreen {
         }
         if by[""] != nil { places.append(HomePlace(id: "", name: "", usd: nil)) }
         return places.map { place in
-            PublicNetwork(place: place, rows: (by[place.id] ?? []).sorted { $0.usd > $1.usd }.map(\.row),
-                          cut: cut.contains(place.id))
+            let sorted = (by[place.id] ?? []).sorted { $0.usd > $1.usd }
+            return PublicNetwork(place: place, rows: sorted.map(\.row), usds: sorted.map(\.usd),
+                                 cut: cut.contains(place.id))
         }
     }
 
@@ -151,7 +159,7 @@ extension FeedScreen {
         let holding = WalletHolding(id: "roundups", symbol: "USDC", title: String(localized: "Round-ups"),
                                     figure: figure, usd: mask == nil ? usd : nil, line: full, verbs: [])
         return Button { walletOpenHolding(holding) } label: {
-            walletRoundUpsLabel(figure: figure, held: FeedScreen.heldWords(units, decimals: RoundUpsPot.decimals), state: state)
+            walletRoundUpsLabel(figure: figure, held: FeedScreen.heldWords(units, decimals: RoundUpsPot.decimals, unlessDollars: usd), state: state)
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -161,7 +169,7 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    private func walletRoundUpsLabel(figure: String, held: String, state: String) -> some View {
+    private func walletRoundUpsLabel(figure: String, held: String?, state: String) -> some View {
         HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
             AssetMark(name: "USDC", size: DS.Mark.row)
                 .frame(width: DSRoomChassis.headGlyph)
@@ -244,7 +252,7 @@ extension FeedScreen {
         let figure = mask ?? usd.map(WalletValue.exactMoney)
             ?? PrivateMoney.figure(units, decimals: m.decimals, symbol: m.symbol)
         let title = m.symbol
-        let held = Self.heldWords(units, decimals: m.decimals)
+        let held = Self.heldWords(units, decimals: m.decimals, unlessDollars: usd)
         // Network · fact · place (prd §1718): "Base · 5.1% · Aave"; the rate
         // unread, "Base · Aave".
         let fact = [AaveLend.rateOnly(lend.rates[LendMove.key(m)]), m.placeName].compactMap { $0 }
@@ -277,7 +285,7 @@ extension FeedScreen {
         .contextMenu { walletHoldingMenu(holding) }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: [title, held, line, figure].joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [title, held, line, figure].compactMap { $0 }.joined(separator: ". ")))
         .walletListRow()
     }
 }

@@ -570,7 +570,9 @@ import re, sys
 src = open(sys.argv[1]).read()
 m = re.search(r"func walletHoldingsDoors\(.*?\n    }\n", src, re.S)
 body = m.group(0) if m else ""
-order = [body.find(k) for k in ("walletDoor(.apps", "feedSheet = .walletTokens",
+# Public is the head its door names (prd §1718); Assets' own See all stands
+# earlier and is not the order's (prd §2015).
+order = [body.find(k) for k in ("walletDoor(.apps", 'walletDoor(.holdings, name: String(localized: "Public")',
                                 "walletDoor(.positions", "walletDoor(.nfts")]
 # Whose money it is says money, never a count (user: "i don't care that i
 # have 90 apps. i care about the total of tokens in those apps").
@@ -589,7 +591,7 @@ m = re.search(r"func walletHoldingsDoors\(.*?\n    }\n", src, re.S)
 body = m.group(0) if m else ""
 bad = "walletDoor(.yourAccount" in body or "walletDoor(.holdingAccounts" in body \
     or "chrome.walletScope =" in body or "All tokens" in body
-sys.exit(0 if not bad and "if walletOnAll, hasApps" in body else 1)
+sys.exit(0 if not bad and "let showsAccounts = walletOnAll && hasApps" in body else 1)
 PY
 # Tokens is a door on Holdings since prd §1480, opening every token in its
 # sheet; Holdings itself never lists them, or Positions sink under forty rows.

@@ -54,7 +54,7 @@ ALLOWED = {
     "Casberi/Casberi/Screens/MoveExportKey.swift": 4,
     "Casberi/Casberi/Screens/MoveLend.swift": 1,
     "Casberi/Casberi/Screens/MovePrivate.swift": 3,
-    "Casberi/Casberi/Screens/MoveRailgunPrivate.swift": 1,
+    "Casberi/Casberi/Screens/MoveRailgunPrivate.swift": 2,  # + Send's note field (prd §2009), a control
     "Casberi/Casberi/Screens/MoveScreen.swift": 2,
     "Casberi/Casberi/Screens/MoveSecurity.swift": 3,
     "Casberi/Casberi/Screens/MoveSentence.swift": 21,

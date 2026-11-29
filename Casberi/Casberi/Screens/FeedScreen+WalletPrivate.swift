@@ -33,30 +33,9 @@ extension FeedScreen {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
             Group {
                 walletPrivateHead(total: mask ?? walletPrivateTotal(rows, prices: store.shownPrices, places: places))
-                    .task(id: rows.map(\.id)) {
-                        await store.refresh()
-                        await store.readPrices()
-                        await store.readYield()
-                        await RailgunHoldings.shared.refresh()
-                        // A new phone finds its private money again here
-                        // (prd §1562, every build since §1567): each root's
-                        // notes from the pool, its fresh addresses walked
-                        // back. Once per root; the line says so meanwhile.
-                        // Every root's notes again on a cadence, and what was
-                        // sent and not seen asked about (the review of
-                        // 2026-10-26, finding 2).
-                        await PrivateWatch.findNotes(context: modelContext)
-                        await FreshReceive.shared.restore()
-                        // What a fresh address was paid moves in from here
-                        // too (prd §1560): its row appears as "moving in".
-                        await FreshReceive.shared.check(context: modelContext)
-                        // A note waiting on the ASP is asked again while the
-                        // section shows (the store spaces the asks 20 s).
-                        while PrivateMoney.anyWaiting(store.notes), !Task.isCancelled {
-                            try? await Task.sleep(for: .seconds(20))
-                            await store.refresh()
-                        }
-                    }
+                    .task(id: rows.map(\.id)) { await walletPrivateRefresh() }
+                // Folded (prd §2015): the head and its total stand alone.
+                if !HoldingsFold.shared.shut.contains(HoldingsFold.privateSection) {
                 // One line while a new phone rebuilds it (prd §1567): never
                 // a spinner page, gone when done.
                 // The savings goal moved to Your account › Spending (prd
@@ -86,7 +65,36 @@ extension FeedScreen {
                     walletPrivateGroupRows(HomePlace(id: Self.homePoolsPlace, name: "Privacy Pools", usd: nil),
                                     rows: rows, mask: mask)
                 }
+                }
             }
+        }
+    }
+
+    /// What Private reads while it shows: the notes, their prices and yield,
+    /// Railgun, and what a new phone has to find again. Holdings' Private
+    /// head starts it; so does the Assets lens, which draws no head (prd
+    /// §2015).
+    func walletPrivateRefresh() async {
+        let store = PrivateMoneyStore.shared
+        await store.refresh()
+        await store.readPrices()
+        await store.readYield()
+        await RailgunHoldings.shared.refresh()
+        // A new phone finds its private money again here (prd §1562, every
+        // build since §1567): each root's notes from the pool, its fresh
+        // addresses walked back. Once per root; the line says so meanwhile.
+        // Every root's notes again on a cadence, and what was sent and not
+        // seen asked about (the review of 2026-10-26, finding 2).
+        await PrivateWatch.findNotes(context: modelContext)
+        await FreshReceive.shared.restore()
+        // What a fresh address was paid moves in from here too (prd §1560):
+        // its row appears as "moving in".
+        await FreshReceive.shared.check(context: modelContext)
+        // A note waiting on the ASP is asked again while the section shows
+        // (the store spaces the asks 20 s).
+        while PrivateMoney.anyWaiting(store.notes), !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(20))
+            await store.refresh()
         }
     }
 
@@ -154,7 +162,9 @@ extension FeedScreen {
         }
         // The header's own words and a little air above them, so a group
         // reads as one block under its name (prd §1973 item 11).
-        .padding(.top, DS.Space.s2)
+        // More of it since §2015 (user: "i like the air separating"): the
+        // air is what parts one place from the next, never a card.
+        .padding(.top, DS.Space.s4)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [place.name, figure].joined(separator: ". ")))
@@ -418,7 +428,7 @@ extension FeedScreen {
         // Its page, Send and Swap on it (user, 2026-11-21); Send opens with
         // your account in To, as the row's tap did (§1721 item 3).
         let usd = store.usd(h, units: units)
-        let held = pending ? nil : Self.heldWords(units, decimals: h.decimals)
+        let held = pending ? nil : Self.heldWords(units, decimals: h.decimals, unlessDollars: usd)
         let holding = WalletHolding(id: "railgun:" + h.id, symbol: h.symbol, figure: figure,
                                     usd: mask == nil ? usd : nil,
                                     line: pending ? line : String(localized: "Ethereum · Railgun"),
@@ -657,7 +667,12 @@ extension FeedScreen {
     /// The head: the door anatomy (`walletDoor`), whose page is Move's
     /// private sentence.
     private func walletPrivateHead(total: String?) -> some View {
-        Button { walletOpenPrivate(.deposit) } label: {
+        // **THE HEAD FOLDS PRIVATE (prd §2015).** It opened a send to Privacy
+        // Pools; Add money, the section's last row, is the way in.
+        Button {
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggle(HoldingsFold.privateSection) }
+        } label: {
             HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
                 Text("Private")
                     .dsText(.heading24)
@@ -678,12 +693,16 @@ extension FeedScreen {
         .buttonStyle(RowPress())
         .dsHover()
         .accessibilityLabel(Text(verbatim: [String(localized: "Private"), total].compactMap { $0 }.joined(separator: ". ")))
-        .accessibilityHint(Text("Sends to Privacy Pools"))
+        .accessibilityValue(HoldingsFold.shared.shut.contains(HoldingsFold.privateSection) ? Text("Folded") : Text("Open"))
         .walletListRow()
         // Where Privacy Pools' and Railgun's Library tiles land (prd §1738).
         .id(ShellChrome.privateAnchor)
         .task(id: chrome.walletScrollRequest) {
             guard chrome.walletScrollRequest == ShellChrome.privateAnchor else { return }
+            // A tile that lands here lands on Private open (prd §2015).
+            if HoldingsFold.shared.shut.contains(HoldingsFold.privateSection) {
+                HoldingsFold.shared.toggle(HoldingsFold.privateSection)
+            }
             try? await Task.sleep(for: .milliseconds(300))
             cardScrollTarget = ShellChrome.privateAnchor
             chrome.walletScrollRequest = nil
@@ -721,7 +740,7 @@ extension FeedScreen {
                                         ? PrivateMoneyStore.shared.heldLine(row) : state,
                                     verbs: [.privateSend])
         let usd = PrivateMoney.rowUSD(row, prices: prices)
-        let held = row.kind == .held ? Self.heldWords(row.amount, decimals: row.decimals) : nil
+        let held = row.kind == .held ? Self.heldWords(row.amount, decimals: row.decimals, unlessDollars: usd) : nil
         let move = row.kind == .held && usd != nil ? walletHoldingMoves[HoldingMoves.key(row.symbol)] : nil
         return Button {
             // Being checked: its steps (prd §1787), nothing to send yet, and

@@ -139,9 +139,12 @@ use "$MPRIV" 'action: { if move.stage == .ready { leave(.switchOff) } },' "the p
 use "$MSCREEN" 'privately: chrome.movePrivately,' "Move no longer opens Send privately when asked"
 use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil;' "a closed Move keeps opening privately"
 # A private row opens its holding's page, and Send is on the page (prd §1939).
-grep -q 'Button { walletOpenPrivate(.deposit) } label:' "$HOLD" && grep -q '                walletOpenHolding(holding)' "$HOLD" \
+# Private's head folds the section since prd §2015; Add money, the section's
+# last row, is the way in it used to be.
+grep -q 'withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggle(HoldingsFold.privateSection) }' "$HOLD" \
+  && grep -q 'Button { walletAddMoney() } label:' "$HOLD" && grep -q '                walletOpenHolding(holding)' "$HOLD" \
   && grep -q '            walletOpenPrivate(.send)' "Casberi/Casberi/Screens/WalletHoldingSheet.swift" \
-    || { echo "✗ Holdings' header no longer sends to your private balance, or a private row's page no longer sends from it (prd §1939)"; exit 1; }
+    || { echo "✗ Private's head no longer folds it, Add money is gone, or a private row's page no longer sends from it (prd §1939, §2015)"; exit 1; }
 # The savings goal's sheet is the section's own (prd §1667); any other sheet
 # would be a private flow outside Move.
 # On its way's steps (prd §1779) are a read: the sheet moves nothing, and its
@@ -195,7 +198,7 @@ use "Casberi/Casberi/Model/WalletIngest.swift" 'portfolio.sectionCells(appsApart
 use "Casberi/Casberi/Model/WalletIngest.swift" 'return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt:' "All's box keeps an app's money in its tokens' tiles (prd §1698)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" 'if let symbol, WalletPortfolio.appCell(symbol) != nil {' "an app's tile opens a token sheet, or nothing (prd §1698)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" '} else if symbol == WalletPortfolio.lentSymbol {' "Lent's tile opens a token sheet named Lent (prd §1698)"
-awk '/walletDoor\(.holdings, name: String\(localized: "Public"\)/{l=NR} /walletPrivateRows$/{p=NR} END{exit !(l && p && l<p)}' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" || { echo "✗ Private stands over Public (prd §1718)"; exit 1; }
+awk '/walletDoor\(.holdings, name: String\(localized: "Public"\)/{l=NR} /if !byAsset . walletPrivateRows/{p=NR} END{exit !(l && p && l<p)}' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" || { echo "✗ Private stands over Public (prd §1718)"; exit 1; }
 use "Casberi/Casberi/Design/HoldingsTreemap.swift" 'if tile.id == PrivateMoney.walletSymbol {' "the box's Private block lost its eye"
 # Needs you and Take it back (prd §1561): the rows stand on Needs you's page
 # and in its count, the act is a word in a push row behind a dialog, the
@@ -1286,7 +1289,7 @@ use "$SENT" 'if let which = d.opens { open = which }' "a draft no longer opens i
 use "$SENT" 'withID: nil, buy: nil, buyOn: nil, to: "", at: Date(), opens: .to)' "Add money's draft no longer opens To (prd §1776)"
 # Aztec's rows stand inside Private's block (prd §1973 item 7), so Add
 # money follows the block.
-awk '/^            walletPrivateRows$/{a=NR} /^            walletAddMoneyRow$/{m=NR} END{exit !(a && m && a<m)}' "$PAGES" \
+awk '/^            if !byAsset . walletPrivateRows .$/{a=NR} /^            walletAddMoneyRow$/{m=NR} END{exit !(a && m && a<m)}' "$PAGES" \
     || { echo "✗ Add money is not the Private section's last row (prd §1776, §995)"; exit 1; }
 # No slider anywhere in Move (prd §1776, finishing §1754).
 [[ ! -e Casberi/Casberi/Design/DSShareSlider.swift ]] || { echo "✗ Move's slider is back (prd §1776)"; exit 1; }

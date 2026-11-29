@@ -75837,3 +75837,23 @@ Aztec 6.1.0 is a security release with no protocol change: same rollup (20708604
 - `@alejoamiras/private-fee-juice` has no 6.1.0 and pins its peers at 6.0.0 exactly, which `npm ci` refuses: an `overrides` entry gives it ours. Its contract is unchanged in 6.1.0.
 - The audit drops from 23 high and 5 moderate to 0 high and 22 moderate (all inside Aztec's own packages); the five security overrides stay.
 - Measured on the simulator: native prover, the store 6.0.0 wrote opens to the same account, chain 1 / 2070860440, private fees planned, holdings read, and `appgas` simulates through the private circuits to the token's own "Balance too low" on an empty account. A real send on the phone is not yet measured.
+
+## §2015 — Holdings reads two ways, Places and Assets, and folds in place (amends §1718, §1973 item 4) (user, 2026-11-28: "oh my god yes! places vs assets", "i like the air separating and no repeated numbers", "i like the small balances folded", "i like heads and bands being able to fold")
+
+Holdings was one long list. It stays by place, because people want Public against Private, and gains a second reading.
+
+1. **Places · Assets.** One switch in the content under the figure (`DSRangeChips`, §752), opening on Places and remembering the last pick (`HoldingsLens`). Your own money only: an app's pick and a followed wallet keep the one list.
+2. **Places is §1718 and §1973, quieter.**
+   - **Heads fold.** Accounts, Public and Private each fold in place on a tap of their head (`HoldingsFold`). Public's head opened the tokens list and Private's a send to Privacy Pools; See all and Add money are those doors now.
+   - **A share band under the figure** (`Design/HoldingsBand.swift`): one bar cut by each section's dollars, ink only. A tap on a segment shows that section alone; a tap on it again opens them all.
+   - **Air, not cards.** A place's header stands further from the rows above it (`walletPlaceHead`).
+   - **No repeated numbers.** A row drops its amount where the dollars say the same within half a percent ("USDC" and "$248", never "USDC 248 … $248"; `HoldingsAssets.repeatsDollars`).
+   - **Small balances fold.** A network's rows under $10 fold into "N under $10" with their sum, opening in place; only when two or more fold and one row stays (`HoldingsAssets.foldIndex`). §1973 item 4's cap of five now counts the rows over $10.
+   - **Kept on purpose (user):** every network and place keeps its header, one token or many; the day's move stays under the dollars.
+3. **Assets.** One row per token across every place (`HoldingsAssets.fold`, `walletAssetEntries`): the token, how many, "N places" or the one place, the dollars over the day's move, biggest first. A row opens in place to where it sits (the place, one grey fact, how many, dollars), one at a time, the rest at half ink. What apps and banks hold is one Accounts row. Assets under $10 fold as rows do. The band's segments are the assets, and a tap opens that one.
+4. **Never summed twice or wrongly.** Money the total does not count (being checked or not approved in Privacy Pools, a token held in the open on Aztec) is listed under its asset in grey and left out of its sum; Aztec's gas is not an asset.
+5. **Checked by** `scripts/holdings-assets-selftest.sh` (30 assertions, 16 mutations); `-holdingsLens places|assets` lands on a lens.
+
+**Not done:** an exchange's own tokens are inside the Accounts row, not under their asset (the token's sheet lists them). **Not seen:** either lens on a real account; the simulator's demo only.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
