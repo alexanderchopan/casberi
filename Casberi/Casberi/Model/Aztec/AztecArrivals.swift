@@ -36,6 +36,36 @@ enum AztecArrivals {
         await ShieldBridge.settle()
     }
 
+    /// **CLAIMED THE MOMENT AZTEC HAS IT (prd §2023, user, 2026-11-29: "i did
+    /// a transaction sending usdc to aztec and it took 60 seconds total. any
+    /// way we can speed that up?").** The claim was asked only every 30 s
+    /// (Move's sentence, the arriving row) or when the Wallet opened, so a
+    /// deposit whose message Aztec had carried waited up to half a minute
+    /// for its claim to start. A deposit just landed on Ethereum is now
+    /// FOLLOWED: Aztec is asked every `followSeconds` whether its message is
+    /// there (one node call), and the claim starts on the first yes. Ten
+    /// minutes at most; the 30 s loops and the Wallet's open carry on after.
+    static let followSeconds: Double = 3
+    private static var following = false
+
+    static func follow() {
+        guard !following, AztecProver.isAvailable, !DemoMode.isActive else { return }
+        following = true
+        Task { @MainActor in
+            defer { following = false }
+            let until = Date().addingTimeInterval(600)
+            while waiting, Date() < until, !Task.isCancelled {
+                let asked = Date()
+                await settle()
+                guard waiting else { break }
+                // A pass that ran long tried a claim (a proof) and it did not
+                // land: back to the old half minute, never a proof every 3 s.
+                let tried = Date().timeIntervalSince(asked) > 10
+                try? await Task.sleep(for: .seconds(tried ? 30 : followSeconds))
+            }
+        }
+    }
+
     /// **READY TO FINISH, SAID (prd §1963).** About an hour after a send out
     /// of Aztec, Aztec's proof reaches Ethereum and Needs you offers Finish;
     /// nothing said so. Each exit is told once, when it first reads ready.

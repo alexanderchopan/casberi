@@ -262,12 +262,16 @@ final class AztecAccountStore {
         snapshot.gas = (snapshot.gas ?? []) + [deposit]
         snapshot.used = true
         save()
+        // Claimed the moment Aztec carries it, not at the next 30 s ask (prd §2023).
+        AztecArrivals.follow()
     }
 
     func addShield(_ deposit: ShieldDeposit) {
         snapshot.shield = (snapshot.shield ?? []) + [deposit]
         snapshot.used = true
         save()
+        // Claimed the moment Aztec carries it, not at the next 30 s ask (prd §2023).
+        AztecArrivals.follow()
     }
 
     // MARK: - Paid on Aztec (prd §1961)
@@ -315,7 +319,7 @@ final class AztecAccountStore {
         guard !DemoMode.isActive else { return }
         for r in found {
             let figure = PrivateMoney.figure(NSDecimalNumber(decimal: r.units).stringValue, decimals: r.decimals, symbol: r.name)
-            let title = PrivateMoney.receivedTitle(figure: figure)
+            let title = String(localized: "Received \(figure) privately on Aztec")
             NSLog("aztecEngine| paid | %@", figure)
             if let context = SharedStore.live?.mainContext {
                 PrivateActivity.landAztecReceived(title: title, context: context)

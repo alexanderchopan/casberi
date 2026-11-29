@@ -75929,3 +75929,10 @@ Measured on the demo, in points, on a canvas of the built screens.
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
 **Checks.** `private-money-selftest.sh` reads every private shape back, an unknown network and a shape never written, with a mutation; it holds the sheet's three uses and the Aztec title. **Unproven:** built and viewed on no device in this session (no Xcode reachable); the CI app build compiles it.
+
+## §2023 — A deposit into Aztec is claimed the moment Aztec carries it (amends §1700ac's half-minute ask) (user, 2026-11-29: "i did a transaction sending usdc to aztec and it took 60 seconds total. any way we can speed that up?")
+
+A move into Aztec is three waits: Ethereum mines the deposit (~12 s, asked every 4 s), Aztec carries its message, and the claim is proved and proposed on Aztec (~15 s). Between the second and the third the claim was asked only every 30 s (Move's sentence, the arriving row) or when the Wallet opened, so up to half a minute was lost doing nothing.
+
+- `AztecArrivals.follow()` starts when a deposit is recorded (`addShield`, `addGas`): Aztec is asked every 3 s whether its message is there (one node call), and the claim starts on the first yes. Ten minutes at most; a pass that tried a claim and did not land waits 30 s, never a proof every 3 s. The 30 s loops and the Wallet's open stay as they were.
+- Expected: about 15 s off on average, up to 30. Not yet measured on the phone; the next deposit's `aztecEngine|` lines will say.
