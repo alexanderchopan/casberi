@@ -814,7 +814,12 @@ struct BandRow: View {
         // label reads both again. One read and one classify now.
         let isNew = newSinceLastSeen
         let isAlarm = isAlarmClass(isNew: isNew)
-        let titleFigure = titleMoney?.amount
+        // A price in a money row's title is what a card paid ("Whole Foods ·
+        // $84.20"): money out, signed as every spend is (prd §2025).
+        let titleFigure: String? = titleMoney.map { $0.amount }.map { amount in
+            moneyColumn && !(amount.hasPrefix("−") || amount.hasPrefix("-") || amount.hasPrefix("+"))
+                ? "−" + amount : amount
+        }
         // ONE ANATOMY (prd §744). The title leads; the line says who and
         // where. `sourceBadge` still means "this room mixes sources" — what it
         // used to draw as a 17pt badge over the lead is now the line's first
@@ -882,7 +887,11 @@ struct BandRow: View {
                     Text(figure)
                         .dsText(.fact15).fontWeight(.semibold)
                         .monospacedDigit()
-                        .foregroundStyle(words?.received == true && !thing.hasSecurityFlag("symbol") ? DS.confirmInk : DS.textPrimary)
+                        // What stayed yours (a swap, a buy, a move) is grey
+                        // and unsigned (prd §2025).
+                        .foregroundStyle(words?.received == true && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
+                                         : words?.stayed == true && words?.spent != true ? DS.textSecondary
+                                         : DS.textPrimary)
                         .lineLimit(1)
                 } else if let money = moneyAmount {
                     Text(money.text)

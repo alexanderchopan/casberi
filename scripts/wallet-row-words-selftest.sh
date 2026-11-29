@@ -44,25 +44,27 @@ typealias W = WalletRowWords.Words
 // A swap: the pair is the name, its verb left to the lead's two-way arrow
 // and kept for VoiceOver, the amounts and venue on the line (prd §1987).
 check(WalletRowWords.read("Swapped 0.0136 ETH → 32.55 USDC on Uniswap")
-      == W(name: "ETH → USDC", clause: "0.0136 ETH → 32.55 USDC on Uniswap",
-           spoken: "Swapped 0.0136 ETH for 32.55 USDC on Uniswap", act: .exchanged),
-      "an EVM swap names the pair, the amounts and venue on the line, the whole sentence spoken (prd §1863)")
-check(WalletRowWords.read("Swapped 1,240 USDC → 0.4962 ETH on Uniswap")?.clause == "1,240 USDC → 0.4962 ETH on Uniswap",
+      == W(name: "ETH → USDC", figure: "32.55 USDC", clause: "Swapped on Uniswap · 0.0136 ETH",
+           spoken: "Swapped 0.0136 ETH for 32.55 USDC on Uniswap", stayed: true, act: .exchanged),
+      "an EVM swap names the pair, the verb, venue and what went on the line, what came in on the right, grey (prd §2025)")
+check(WalletRowWords.read("Swapped 1,240 USDC → 0.4962 ETH on Uniswap")?.clause == "Swapped on Uniswap · 1,240 USDC",
       "a grouped amount stays whole")
 check(WalletRowWords.read("Swapped 0.5 ETH → 1,240 USDC")
-      == W(name: "ETH → USDC", clause: "0.5 ETH → 1,240 USDC", spoken: "Swapped 0.5 ETH for 1,240 USDC", act: .exchanged),
-      "no venue: the amounts alone on the line")
+      == W(name: "ETH → USDC", figure: "1,240 USDC", clause: "Swapped · 0.5 ETH", spoken: "Swapped 0.5 ETH for 1,240 USDC",
+           stayed: true, act: .exchanged),
+      "no venue: the verb and what went on the line")
 check(WalletRowWords.read("Swapped ETH → USDC")
-      == W(name: "ETH → USDC", spoken: "Swapped ETH for USDC", act: .exchanged),
-      "bare symbols, no line clause")
+      == W(name: "ETH → USDC", clause: "Swapped", spoken: "Swapped ETH for USDC", stayed: true, act: .exchanged),
+      "bare symbols: the verb alone on the line")
 check(WalletRowWords.read("Swapped 2 SOL → 310 USDC on Jupiter")
-      == W(name: "SOL → USDC", clause: "2 SOL → 310 USDC on Jupiter", spoken: "Swapped 2 SOL for 310 USDC on Jupiter", act: .exchanged),
+      == W(name: "SOL → USDC", figure: "310 USDC", clause: "Swapped on Jupiter · 2 SOL", spoken: "Swapped 2 SOL for 310 USDC on Jupiter",
+           stayed: true, act: .exchanged),
       "a Solana swap reads the same")
 check(WalletRowWords.read("Swapped 0.05 ETH → 160 ÚЅDС")?.name == "ETH → ÚЅDС",
       "a look-alike symbol is drawn as it is; the row's flag picks the ink")
 check(WalletRowWords.read("Swapped 0.5 ETH → 1,240 USDC — on Base")
-      == W(name: "ETH → USDC", clause: "0.5 ETH → 1,240 USDC", qualifier: "on Base",
-           spoken: "Swapped 0.5 ETH for 1,240 USDC", act: .exchanged),
+      == W(name: "ETH → USDC", figure: "1,240 USDC", clause: "Swapped · 0.5 ETH", qualifier: "on Base",
+           spoken: "Swapped 0.5 ETH for 1,240 USDC", stayed: true, act: .exchanged),
       "a seam after a swap rides as the qualifier")
 check(WalletRowWords.read("Swapped 0.5 ETH → 1,240 USDC")?.name.hasPrefix("Swapped ") == false,
       "the drawn name leaves its verb to the glyph (prd §1987)")
@@ -70,7 +72,7 @@ check(WalletRowWords.read("Swapped 0.5 ETH → 1,240 USDC")?.name.hasPrefix("Swa
 // An own act (prd §1987): the verb is the lead's glyph, where or who the
 // name, the amount on the right, signed only when it left you or came in.
 check(WalletRowWords.read("Received 5.214713 USDC privately on Aztec")
-      == W(name: "Aztec", figure: "+5.214713 USDC", clause: "Privately",
+      == W(name: "Aztec", figure: "+5.214713 USDC", clause: "Received privately",
            spoken: "Received 5.214713 USDC privately on Aztec", act: .received, received: true),
       "a private receive names where it landed, privately on the line, the amount in")
 // Railgun's and Privacy Pools' own rows (2026-11-27): the place is the name.
@@ -78,33 +80,39 @@ check(WalletRowWords.read("Received 8 USDC from Railgun")?.name == "Railgun"
       && WalletRowWords.read("Received 8 USDC from Railgun")?.act == .received,
       "Railgun's unshield row: the received glyph, Railgun, the amount")
 check(WalletRowWords.read("Shielded 10 USDC into Railgun")?.act == .deposited
-      && WalletRowWords.read("Shielded 10 USDC into Railgun")?.name == "Railgun",
-      "Railgun's shield row: the deposit glyph, Railgun")
-check(WalletRowWords.read("Put 0.01 ETH into Privacy Pools")?.name == "Privacy Pools",
-      "Privacy Pools' deposit row names the pool")
+      && WalletRowWords.read("Shielded 10 USDC into Railgun")?.name == "Public → Railgun"
+      && WalletRowWords.read("Shielded 10 USDC into Railgun")?.clause == "Made private",
+      "Railgun's shield row: the deposit glyph, Public → Railgun, made private (prd §2025)")
+check(WalletRowWords.read("Put 0.01 ETH into Privacy Pools")?.name == "Public → Privacy Pools"
+      && WalletRowWords.read("Put 0.01 ETH into Privacy Pools")?.figure == "0.01 ETH",
+      "Privacy Pools' deposit row is the pair, the amount unsigned: still yours")
+check(WalletRowWords.read("Reclaimed 0.01 ETH from Privacy Pools")?.name == "Privacy Pools → Public",
+      "a reclaim is the pair the other way")
 check(WalletRowWords.read("Reclaimed 0.01 ETH from Privacy Pools")?.act == .withdrew,
       "Privacy Pools' reclaim row: the withdraw glyph")
 check(WalletRowWords.read("Received 0.4 ETH from vitalik.eth")
-      == W(name: "vitalik.eth", figure: "+0.4 ETH", spoken: "Received 0.4 ETH from vitalik.eth",
+      == W(name: "vitalik.eth", figure: "+0.4 ETH", clause: "Received", spoken: "Received 0.4 ETH from vitalik.eth",
            act: .received, received: true),
       "a receive names who it came from")
 check(WalletRowWords.read("Sent 1,200 USDC to payroll.eth")
-      == W(name: "payroll.eth", figure: "−1,200 USDC", spoken: "Sent 1,200 USDC to payroll.eth", act: .sent),
+      == W(name: "payroll.eth", figure: "−1,200 USDC", clause: "Sent", spoken: "Sent 1,200 USDC to payroll.eth", act: .sent),
       "a send names who it went to, the amount out in the primary ink")
 check(WalletRowWords.read("Deposited 0.5 ETH into Aave")
-      == W(name: "Aave", figure: "0.5 ETH", spoken: "Deposited 0.5 ETH into Aave", stayed: true, act: .deposited),
+      == W(name: "Aave", figure: "0.5 ETH", clause: "Deposited", spoken: "Deposited 0.5 ETH into Aave", stayed: true, act: .deposited),
       "a deposit names where it went, the amount unsigned: still yours")
 check(WalletRowWords.read("Deposited 132.23 AZTEC")
-      == W(name: "AZTEC", figure: "132.23 AZTEC", spoken: "Deposited 132.23 AZTEC", stayed: true, act: .deposited),
+      == W(name: "AZTEC", figure: "132.23 AZTEC", clause: "Deposited", spoken: "Deposited 132.23 AZTEC", stayed: true, act: .deposited,
+           nameIsAsset: true),
       "no venue: the asset is the name")
 check(WalletRowWords.read("Withdrew 2 ETH from Morpho")
-      == W(name: "Morpho", figure: "2 ETH", spoken: "Withdrew 2 ETH from Morpho", stayed: true, act: .withdrew),
+      == W(name: "Morpho", figure: "2 ETH", clause: "Withdrew", spoken: "Withdrew 2 ETH from Morpho", stayed: true, act: .withdrew),
       "a withdrawal names where it came back from")
 check(WalletRowWords.read("Burned 121.18 stAZTEC")
-      == W(name: "stAZTEC", figure: "−121.18 stAZTEC", spoken: "Burned 121.18 stAZTEC", act: .burned),
+      == W(name: "stAZTEC", figure: "−121.18 stAZTEC", clause: "Burned", spoken: "Burned 121.18 stAZTEC", act: .burned,
+           nameIsAsset: true),
       "a burn names the asset, the amount gone")
 check(WalletRowWords.read("Burned an NFT")
-      == W(name: "NFT", spoken: "Burned an NFT", act: .burned),
+      == W(name: "NFT", clause: "Burned", spoken: "Burned an NFT", act: .burned),
       "a burn with no amount names the thing")
 check(WalletRowWords.read("Minted 40 OP on Optimism")?.figure == "+40 OP",
       "a mint is money in")
@@ -130,14 +138,35 @@ check(WalletRowWords.read("Revoked 1inch's USDC approval")
 check(WalletRowWords.read("Revoked OpenSea's access to all Doodles")?.clause == "All Doodles",
       "a collection revoke")
 
-// A Wise row (prd §1863): the stage and amounts are the name, the reference
-// the line; "Needs attention · " stays for the Needs-you trim.
+// A Wise row (prd §2025): the reference is the name, the stage and amounts
+// the line, the pounds out on the right; "Needs attention · " stays for the
+// Needs-you trim.
 check(WalletRowWords.read("Sending · £120.00 → €141.00 · Invoice 204")
-      == W(name: "Sending £120.00 → €141.00", clause: "Invoice 204", spoken: "Sending · £120.00 → €141.00 · Invoice 204"),
-      "a Wise send names its amounts, the reference on the line")
+      == W(name: "Invoice 204", figure: "−£120.00", clause: "Sending · £120.00 → €141.00",
+           spoken: "Sending · £120.00 → €141.00 · Invoice 204", waits: true),
+      "a Wise send is named by its reference, still waiting in the attention ink")
 check(WalletRowWords.read("Sent · £50.00")
-      == W(name: "Sent £50.00", spoken: "Sent · £50.00"),
-      "no reference, no line clause")
+      == W(name: "Wise", figure: "−£50.00", clause: "Sent · £50.00", spoken: "Sent · £50.00"),
+      "no reference: Wise names it")
+check(WalletRowWords.read("Returned · £300 → €351")
+      == W(name: "Wise", figure: "+£300", clause: "Came back · £300 → €351", spoken: "Returned · £300 → €351", received: true),
+      "a return came back in")
+
+// A buy is a swap from money; a refill is Bitrefill's; a name is the name
+// (prd §2025).
+check(WalletRowWords.read("Bought 25 USDC with Venmo on Peer")
+      == W(name: "Venmo → USDC", figure: "25 USDC", clause: "Bought on Peer",
+           spoken: "Bought 25 USDC with Venmo on Peer", stayed: true, act: .exchanged),
+      "a Peer buy is the pair, the venue on the line")
+check(WalletRowWords.read("Bought SOL")?.name == "Cash → SOL", "a bare buy is from cash")
+check(WalletRowWords.read("Bought crypto on Peer") == nil, "nothing named: the sentence stays")
+check(WalletRowWords.read("Balance refill · €100 in bitcoin")
+      == W(name: "Bitrefill", figure: "−€100", clause: "Balance refill · in bitcoin",
+           spoken: "Balance refill · €100 in bitcoin", spent: true),
+      "a refill is Bitrefill's, the money out")
+check(WalletRowWords.read("uma.eth was registered — it expires Nov 2027")
+      == W(name: "uma.eth", clause: "Registered · until Nov 2027", spoken: "uma.eth was registered — it expires Nov 2027"),
+      "a registration names the name")
 check(WalletRowWords.read("Needs attention · £200.00 → €235.00 · Deposit")?.name == "Needs attention · £200.00 → €235.00",
       "a stuck transfer keeps the seam the Needs-you trim reads")
 check(WalletRowWords.read("Sending · love") == nil, "a word is not an amount")
@@ -165,27 +194,27 @@ check(WalletRowWords.read("Fully signed — a rejection is behind 2 earlier tran
 // A move between your own accounts (prd §1550): the accounts as the name,
 // the amount on the right, unsigned.
 check(WalletRowWords.read("Moved 0.0002 ETH · accountless.eth → You")
-      == W(name: "accountless.eth → You", figure: "0.0002 ETH", stayed: true),
+      == W(name: "accountless.eth → You", figure: "0.0002 ETH", clause: "Moved", stayed: true),
       "a move names the two accounts, the amount on the right")
 check(WalletRowWords.read("Moved 14.22 DAI · You → Cold")
-      == W(name: "You → Cold", figure: "14.22 DAI", stayed: true),
+      == W(name: "You → Cold", figure: "14.22 DAI", clause: "Moved", stayed: true),
       "either direction reads the same")
 check(WalletRowWords.read("Moved ETH · Main → Cold")
-      == W(name: "Main → Cold", clause: "ETH", stayed: true),
+      == W(name: "Main → Cold", clause: "Moved · ETH", stayed: true),
       "no amount: the symbol goes on the line")
 check(WalletRowWords.read("Moved to Archive")  == nil, "a Moved with no accounts is left alone")
 
 // A card's row says its amount once (prd §1810): the card is the name, the
 // sentence's figure stands on the right in the primary ink.
 check(WalletRowWords.read("Spent $12.40 with MetaMask Card")
-      == W(name: "MetaMask Card", figure: "$12.40", spoken: "Spent $12.40 with MetaMask Card", spent: true),
+      == W(name: "MetaMask Card", figure: "−$12.40", spoken: "Spent $12.40 with MetaMask Card", spent: true),
       "a card spend names the card, the figure on the right")
 check(WalletRowWords.read("Spent $4.20 with ether.fi Cash — on credit")
-      == W(name: "ether.fi Cash", figure: "$4.20", qualifier: "on credit",
+      == W(name: "ether.fi Cash", figure: "−$4.20", qualifier: "on credit",
            spoken: "Spent $4.20 with ether.fi Cash", spent: true),
       "the seam rides as the qualifier")
 check(WalletRowWords.read("Settled $246.31 of card spending")
-      == W(name: "Card spending", figure: "$246.31", spoken: "Settled $246.31 of card spending", spent: true),
+      == W(name: "Card spending", figure: "−$246.31", spoken: "Settled $246.31 of card spending", spent: true),
       "a settlement names what it settled")
 check(WalletRowWords.read("Spent with care") == nil, "no figure, no rewrite")
 check(WalletRowWords.read("Spent a lot with Visa") == nil, "a word is not a figure")
@@ -241,17 +270,17 @@ mutate "the amounts back in the name, the row cut again (prd §1863)" \
     'let name = "\(out.symbol) → \(inn.symbol)"' \
     'let name = "\(Self.amounted(out)) → \(Self.amounted(inn))"'
 mutate "an own act keeps its sentence (prd §1987)" \
-    '?? wise(title) ?? acted(title)' \
-    '?? wise(title)'
+    '?? registered(title) ?? acted(title)' \
+    '?? registered(title)'
 mutate "a deposit signed as though it left you" \
-    '("Deposited ", " into ", .deposited, "")' \
-    '("Deposited ", " into ", .deposited, "−")'
+    '("Deposited ", " into ", .deposited, "",' \
+    '("Deposited ", " into ", .deposited, "−",'
 mutate "a private receive loses where it landed" \
     'v.act == .received ? " on " : nil' \
     'nil'
 mutate "a send in the received green" \
-    'received: v.sign == "+")' \
-    'received: true)'
+    'received: v.sign == "+",' \
+    'received: true,'
 mutate "a Wise stage read as an act (\"· £820 → €961\")" \
     'what.amount != nil || place != nil || v.act == .minted || v.act == .burned' \
     'true'
@@ -268,8 +297,8 @@ mutate "a Wise row keeps its sentence (prd §1863)" \
     '?? spent(title) ?? wise(title)' \
     '?? spent(title)'
 mutate "a stuck Wise row loses the seam the Needs-you trim reads" \
-    'let name = stage == "Needs attention" ? lead + amounts : "\(stage) \(amounts)"' \
-    'let name = "\(stage) \(amounts)"'
+    'if stage == "Needs attention" {' \
+    'if false {'
 mutate "a move keeps its sentence" \
     'swap(title) ?? safe(title) ?? moved(title)' \
     'swap(title) ?? safe(title)'
@@ -282,6 +311,18 @@ mutate "a card spend keeps its sentence and says the amount twice (prd §1810)" 
 mutate "a card's figure in the received green" \
     'spoken: seam.name, spent: true)' \
     'spoken: seam.name, spent: false)'
+mutate "a spend unsigned again (prd §2025)" \
+    'figure: figure.hasPrefix("−") || figure.hasPrefix("-") ? figure : "−" + figure,' \
+    'figure: figure,'
+mutate "a private deposit named as the place alone (prd §2025)" \
+    'if hidden, v.act == .deposited, let place { name = "\(publicSide) → \(place)" }' \
+    ''
+mutate "a Wise row named by its stage again (prd §2025)" \
+    'return Words(name: reference.isEmpty ? "Wise" : reference,' \
+    'return Words(name: stage,'
+mutate "a buy keeps its sentence (prd §2025)" \
+    '?? bought(title) ?? refill(title)' \
+    '?? refill(title)'
 mutate "the article stays" \
     'act = String(act.dropFirst(article.count))' \
     'act = String(act)'
@@ -317,7 +358,7 @@ grep -q 'if let figure = words?.figure {' "$ROWS" \
     || fail "BandRow no longer draws the words' figure on the right"
 grep -q '?? words?.spoken' "$ROWS" \
     || fail "BandRow no longer speaks a swap's verb (prd §1555)"
-grep -q 'foregroundStyle(words?.received == true && !thing.hasSecurityFlag("symbol") ? DS.confirmInk : DS.textPrimary)' "$ROWS" \
+grep -qF 'foregroundStyle(words?.received == true && !thing.hasSecurityFlag("symbol") ? DS.confirmInk' "$ROWS" \
     || fail "BandRow draws money that did not come in in the received green (prd §1550, §1987)"
 grep -q 'moneyColumn ? WalletRowWords.read(titleText)?.act : nil' "$ROWS" && grep -q 'return .act(act)' "$ROWS" \
     || fail "BandRow no longer leads an own act with its glyph — the verb left the name and nothing says it (prd §1987)"

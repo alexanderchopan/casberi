@@ -135,7 +135,16 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // Wallet, the word Activity names it by (prd §1828, amending §1812
         // item 5; ruled twice the same day, also §1832): "Money" since §1808
         // stood under Activity's "Wallet".
-        case .activity:        return String(localized: "Wallet")
+        // **ACTIVITY, THE WORD ITS DOOR SAYS (prd §2025, user, 2026-11-29: "on
+        // home it's listed as Activity, but when you open it the title is
+        // Wallet. probably they should be the same").** The Mac's rail names
+        // the Feed Activity, so the Mac keeps Wallet.
+        case .activity:
+            #if targetEnvironment(macCatalyst)
+            return String(localized: "Wallet")
+            #else
+            return String(localized: "Activity")
+            #endif
         case .holdings:        return String(localized: "Holdings")
         case .spending:        return String(localized: "Spending")
         // Plural (user, 2026-11-23: "on home it says Account w/ a chevron,

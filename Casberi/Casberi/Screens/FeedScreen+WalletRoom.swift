@@ -1549,10 +1549,12 @@ extension FeedScreen {
                 WalletMarkView(mark: .symbol("arrow.left.arrow.right", tint: DS.textSecondary),
                                size: DS.Face.list)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(amount.isEmpty ? String(localized: "Moved") : String(localized: "Moved \(amount)"))
+                    // The pair is the name, the verb and the quantity the
+                    // line (prd §2025), as the ingest's own "Moved" row reads.
+                    Text(route)
                         .dsText(.body17).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
-                    Text(route)
+                    Text(amount.isEmpty ? String(localized: "Moved") : String(localized: "Moved · \(amount)"))
                         .dsText(.fact15).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -1570,7 +1572,7 @@ extension FeedScreen {
         .buttonStyle(RowPress())
         .dsHover()
         .modifier(rowEntrance(index))
-        .accessibilityLabel(Text("Moved \(amount), \(route)"))
+        .accessibilityLabel(Text("\(route), moved \(amount)"))
         .walletListRow()
     }
 
@@ -1605,12 +1607,18 @@ extension FeedScreen {
         // A move named only in its title ("Received 12.40 USDC", "Received
         // $12,000 (12,000 USDC) from Acme Labs") drops its verb as every
         // own act does (prd §1987): the sign on the right says which way.
+        // **ONE RULE (prd §2025):** the name is the other side, the line the
+        // verb and one fact, the right the money. A title the words can read
+        // (a Wise stage, a private place, a receive) gives its name and verb.
         let acted = thing.transferCounterparty?.isEmpty == false || thing.counterpartyAddress != nil
-            || WalletCards.isSpend(thing) ? nil : WalletRowWords.acted(thing.title)
+            || WalletCards.isSpend(thing) ? nil : WalletRowWords.read(thing.title)
+        // An asset is not who sent it: the app names the other side, unless
+        // the app is the Wallet itself, where the asset is all we know.
+        let seat = BridgeCatalog.seatName(forSource: thing.source)
+        let actedName = acted.map { $0.nameIsAsset && thing.source != "Wallet" ? seat : $0.name }
         let named = thing.transferCounterparty.flatMap { $0.isEmpty ? nil : $0 }
             ?? thing.counterpartyAddress.map(WalletStore.shortAddress)
-            ?? (WalletCards.isSpend(thing) ? BridgeCatalog.seatName(forSource: thing.source)
-                : acted?.name ?? thing.title)
+            ?? (WalletCards.isSpend(thing) ? seat : actedName ?? thing.title)
         // Under "Needs you" a stuck Wise transfer leads with its amounts, not
         // the heading's own words (prd §1378).
         let who = underNeedsYou ? NeedsYouWords.name(named) : named
@@ -1643,12 +1651,28 @@ extension FeedScreen {
         // otherwise it IS the right side, and saying it twice is the defect.
         let quantity = amount.dollars && (thing.transferAmount ?? "").contains(where: { ("1"..."9").contains($0) })
             ? WalletValue.transferAmount(thing) : nil
-        let line = [account, quantity].compactMap { $0 }.joined(separator: " · ")
+        // The verb leads the line (prd §2025): the words' own ("Made
+        // private", "Sent · £820 → €961"), else a token's direction; a card's
+        // or a bank's row needs none, its name is the shop.
+        let tokenMove = !WalletFlow.tokenSymbol(thing.transferAmount ?? "").isEmpty
+            && !WalletCards.isSpend(thing)
+        let verb = acted?.clause
+            ?? (tokenMove ? (received ? String(localized: "Received") : String(localized: "Sent")) : nil)
+        let line = [verb, account, quantity].compactMap { $0 }.joined(separator: " · ")
+        // Money that stayed yours (into a private place, a move) is unsigned
+        // and grey (prd §2025): it did not leave you.
+        let stays = acted?.stayed == true && acted?.spent != true
         // A title that carries the figure keeps it (prd §1386): "Put 0.3000
         // ETH into Privacy Pools" beside "−0.3000 ETH" said it twice and
         // truncated the title to do so. The column stays for dollars.
-        let trailing = !amount.dollars && amount.known && who.contains(thing.transferAmount ?? "\u{0}")
-            ? "" : amount.text
+        let trailing: String = {
+            var text = !amount.dollars && amount.known && who.contains(thing.transferAmount ?? "\u{0}")
+                ? "" : amount.text
+            // A move with no stamped amount still says the one its title held.
+            if text.isEmpty, let figure = acted?.figure { text = figure }
+            if stays, let first = text.first, first == "−" || first == "+" { text.removeFirst() }
+            return text
+        }()
         // A folded app's row (a Wise transfer, prd §1067): no address, no
         // card, no token, so its title is the fact and names no counterparty.
         let folded = (thing.counterpartyAddress ?? "").isEmpty && !WalletCards.isSpend(thing)
@@ -1704,6 +1728,10 @@ extension FeedScreen {
                                                     ? "arrow.up.right" : "arrow.down.left",
                                                  tint: DS.textSecondary),
                                    size: DS.Face.list)
+                } else if acted?.nameIsAsset == true, thing.source != "Wallet" {
+                    // The app names the other side, so its mark leads, an
+                    // app's squircle (prd §2025), never the token's coin.
+                    BridgeIcon(name: seat, size: DS.Face.list)
                 } else {
                     AssetMark(name: symbol, size: DS.Face.list)
                 }
@@ -1712,16 +1740,22 @@ extension FeedScreen {
                         .dsText(.body17).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if !line.isEmpty {
-                        // 15 in secondary ink, Holdings' line (prd §2024).
+                        // 15 in secondary ink, Holdings' line (prd §2024); a
+                        // state still waiting takes the attention ink (§2025).
                         Text(line)
-                            .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                            .dsText(.fact15)
+                            .foregroundStyle(acted?.waits == true ? DS.attentionInk : DS.textSecondary)
                             .lineLimit(1)
                     }
                 }
                 Spacer(minLength: DS.Space.s2)
+                // − out in the primary ink, + in green, what stayed yours grey
+                // (prd §2025); a look-alike token never wears the green.
                 Text(trailing)
                     .dsText(.price17)
-                    .foregroundStyle(amount.known ? DS.textPrimary : DS.textTertiary)
+                    .foregroundStyle(stays ? DS.textSecondary
+                                     : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
+                                     : amount.known || acted?.figure != nil ? DS.textPrimary : DS.textTertiary)
                     .monospacedDigit()
                     .lineLimit(1)
             }

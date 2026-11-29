@@ -23,6 +23,15 @@ import Foundation
 /// and `SafeBridge.rowFace`'s; any other title reads nil and the row draws
 /// the seam as before. Foundation-only; `wallet-row-words-selftest.sh`
 /// compiles it whole.
+///
+/// **ONE RULE FOR EVERY ACTIVITY ROW (prd §2025, user, 2026-11-29: "i'd also
+/// like to better standardize how our wallet activity rows are titled").**
+/// The NAME is who or where: the other side. When the money stayed yours (a
+/// move between your places, a swap, a buy, making it private) it is the
+/// pair "A → B". Never a verb, an amount or a sentence. The LINE is what
+/// happened, one verb and one fact ("Received · 500 USDC", "Sent · £820 →
+/// €961"). The RIGHT is the money: − out, + in, unsigned grey when it stayed
+/// yours.
 enum WalletRowWords {
     struct Words: Equatable {
         /// The row's name.
@@ -48,11 +57,18 @@ enum WalletRowWords {
         var act: WalletActionMark.Action? = nil
         /// The figure is money that came in: signed, in the received green.
         var received = false
+        /// The line says a state still waiting on someone ("Sending · …"):
+        /// drawn in the attention ink (prd §2025).
+        var waits = false
+        /// The name is only the asset ("USDC"): nobody and nowhere was named,
+        /// so the row names the other side itself (its tail, else its app).
+        var nameIsAsset = false
     }
 
     /// The row's words off a stored title; nil for a title in another shape.
     static func read(_ title: String) -> Words? {
-        swap(title) ?? safe(title) ?? moved(title) ?? spent(title) ?? wise(title) ?? acted(title)
+        swap(title) ?? safe(title) ?? moved(title) ?? spent(title) ?? wise(title)
+            ?? bought(title) ?? refill(title) ?? registered(title) ?? acted(title)
     }
 
     // MARK: - The verb is the glyph
@@ -72,14 +88,18 @@ enum WalletRowWords {
         if s.hasPrefix("Approved ") { return granted(seam) }
         if s.hasPrefix("Revoked ") { return revoked(seam) }
         // The verb, the clause that names where or who, and the sign.
-        let verbs: [(verb: String, joint: String?, act: WalletActionMark.Action, sign: String)] = [
-            ("Received ", " from ", .received, "+"), ("Sent ", " to ", .sent, "−"),
-            ("Deposited ", " into ", .deposited, ""), ("Withdrew ", " from ", .withdrew, ""),
+        let verbs: [(verb: String, joint: String?, act: WalletActionMark.Action, sign: String, said: String)] = [
+            ("Received ", " from ", .received, "+", String(localized: "Received")),
+            ("Sent ", " to ", .sent, "−", String(localized: "Sent")),
+            ("Deposited ", " into ", .deposited, "", String(localized: "Deposited")),
+            ("Withdrew ", " from ", .withdrew, "", String(localized: "Withdrew")),
             // Into and back out of a private place (Railgun's, Privacy Pools'
             // own rows, 2026-11-27): your money, moved, unsigned.
-            ("Shielded ", " into ", .deposited, ""), ("Put ", " into ", .deposited, ""),
-            ("Reclaimed ", " from ", .withdrew, ""),
-            ("Minted ", " on ", .minted, "+"), ("Burned ", nil, .burned, "−"),
+            ("Shielded ", " into ", .deposited, "", String(localized: "Made private")),
+            ("Put ", " into ", .deposited, "", String(localized: "Made private")),
+            ("Reclaimed ", " from ", .withdrew, "", String(localized: "Made public")),
+            ("Minted ", " on ", .minted, "+", String(localized: "Minted")),
+            ("Burned ", nil, .burned, "−", String(localized: "Burned")),
         ]
         guard let v = verbs.first(where: { s.hasPrefix($0.verb) }) else { return nil }
         var rest = String(s.dropFirst(v.verb.count))
@@ -107,15 +127,33 @@ enum WalletRowWords {
         else { return nil }
         // "Burned an NFT": no amount, the thing itself is the name.
         let thing = what.amount == nil ? actName(what.symbol) : what.symbol
-        return Words(name: place ?? thing,
+        // Into or out of a private place is your money moving between your
+        // own two places: the pair names it (prd §2025).
+        let hidden = place.map { privatePlaces.contains($0) } ?? false
+        var name = place ?? thing
+        if hidden, v.act == .deposited, let place { name = "\(publicSide) → \(place)" }
+        if hidden, v.act == .withdrew, let place { name = "\(place) → \(publicSide)" }
+        var said = v.said
+        if hidden, v.act == .deposited { said = String(localized: "Made private") }
+        if hidden, v.act == .withdrew { said = String(localized: "Made public") }
+        if privately, v.act == .received { said = String(localized: "Received privately") }
+        if privately, v.act == .sent { said = String(localized: "Sent privately") }
+        return Words(name: name,
                      figure: what.amount.map { "\(v.sign)\($0) \(what.symbol)" },
-                     clause: privately ? String(localized: "Privately") : nil,
+                     clause: said,
                      qualifier: seam.line,
                      spoken: s,
                      stayed: v.sign.isEmpty,
                      act: v.act,
-                     received: v.sign == "+")
+                     received: v.sign == "+",
+                     nameIsAsset: place == nil && what.amount != nil)
     }
+
+    /// The places that hold money privately: going in or out of one is a
+    /// move between your own places, named as a pair.
+    static let privatePlaces: Set<String> = ["Privacy Pools", "Railgun", "Aztec", "Tacit", "zk.money"]
+    /// The other end of that pair.
+    static var publicSide: String { String(localized: "Public") }
 
     /// "Approved <spender> to spend <amount | unlimited> <asset>[ through
     /// Permit2]" and "Approved <spender> to manage all <asset>"
@@ -189,8 +227,10 @@ enum WalletRowWords {
             guard let first = figure.first, first.isNumber || first.isCurrencySymbol,
                   figure.contains(where: \.isNumber), !figure.contains(" "),
                   let initial = who.first else { return nil }
+            // Money that left you is signed, as every spend is (prd §2025).
             return Words(name: noun ? initial.uppercased() + who.dropFirst() : who,
-                         figure: figure, qualifier: seam.line,
+                         figure: figure.hasPrefix("−") || figure.hasPrefix("-") ? figure : "−" + figure,
+                         qualifier: seam.line,
                          spoken: seam.name, spent: true)
         }
         return nil
@@ -217,7 +257,8 @@ enum WalletRowWords {
         // No amount: the symbol alone goes on the line, so the asset is said.
         return Words(name: "\(from) → \(to)",
                      figure: what.amount.map { "\($0) \(what.symbol)" },
-                     clause: what.amount == nil ? what.symbol : nil,
+                     clause: what.amount == nil ? "\(String(localized: "Moved")) · \(what.symbol)"
+                         : String(localized: "Moved"),
                      qualifier: seam.line,
                      stayed: true)
     }
@@ -261,13 +302,17 @@ enum WalletRowWords {
         let name = "\(out.symbol) → \(inn.symbol)"
         let said = "Swapped \(Self.amounted(out)) for \(Self.amounted(inn))"
         let on = venue.flatMap { $0.isEmpty ? nil : $0 }
-        let amounts = out.amount == nil && inn.amount == nil
-            ? nil : "\(Self.amounted(out)) → \(Self.amounted(inn))"
-        let clause = amounts.map { a in on.map { "\(a) on \($0)" } ?? a } ?? on.map { "On \($0)" }
+        // **THE LINE IS THE VERB, THE RIGHT WHAT CAME IN (prd §2025):** the
+        // line says "Swapped on Uniswap · 0.5 ETH", what went; the right
+        // stands what came in, unsigned grey, because it stayed yours.
+        let verb = on.map { String(localized: "Swapped on \($0)") } ?? String(localized: "Swapped")
+        let clause = out.amount == nil ? verb : "\(verb) · \(Self.amounted(out))"
         return Words(name: name,
+                     figure: inn.amount.map { "\($0) \(inn.symbol)" },
                      clause: clause,
                      qualifier: seam.line,
                      spoken: said + (on.map { " on \($0)" } ?? ""),
+                     stayed: true,
                      act: .exchanged)
     }
 
@@ -289,11 +334,95 @@ enum WalletRowWords {
             let parts = rest.components(separatedBy: " · ")
             guard let amounts = parts.first, !amounts.isEmpty else { return nil }
             let reference = parts.dropFirst().joined(separator: " · ")
-            let name = stage == "Needs attention" ? lead + amounts : "\(stage) \(amounts)"
-            return Words(name: name, clause: reference.isEmpty ? nil : reference,
-                         qualifier: seam.line, spoken: seam.name)
+            // "Needs attention · " keeps its seam: the Needs-you trim reads it.
+            if stage == "Needs attention" {
+                return Words(name: lead + amounts, clause: reference.isEmpty ? nil : reference,
+                             qualifier: seam.line, spoken: seam.name)
+            }
+            // **THE REFERENCE NAMES IT, THE STAGE IS THE LINE (prd §2025):**
+            // "Rent" over "Sent · £820 → €961", the pounds that left on the
+            // right; a transfer with no reference is Wise's.
+            let said = stage == "Returned" ? String(localized: "Came back") : stage
+            let first = amounts.components(separatedBy: " → ").first?
+                .trimmingCharacters(in: .whitespaces)
+            let back = stage == "Returned"
+            return Words(name: reference.isEmpty ? "Wise" : reference,
+                         figure: first.flatMap { $0.contains(where: \.isNumber) ? (back ? "+" : "−") + $0 : nil },
+                         clause: "\(said) · \(amounts)",
+                         qualifier: seam.line, spoken: seam.name,
+                         received: back,
+                         waits: stage == "Sending")
         }
         return nil
+    }
+
+    // MARK: - Buying, refills, names
+
+    /// "Bought <what>[ with <method>] on <venue>" (`PeerBridge.title`) and
+    /// "Bought <SYMBOL>": a buy is a swap from money, so it reads as one —
+    /// "Venmo → USDC" over "Bought on Peer · 25 USDC" (prd §2025).
+    static func bought(_ title: String) -> Words? {
+        let seam = TitleSeam.split(title)
+        guard seam.name.hasPrefix("Bought ") else { return nil }
+        var rest = String(seam.name.dropFirst("Bought ".count))
+        var venue: String?
+        if let on = rest.range(of: " on ", options: .backwards) {
+            venue = String(rest[on.upperBound...]).trimmingCharacters(in: .whitespaces)
+            rest = String(rest[..<on.lowerBound])
+        }
+        var method: String?
+        if let with = rest.range(of: " with ") {
+            method = String(rest[with.upperBound...]).trimmingCharacters(in: .whitespaces)
+            rest = String(rest[..<with.lowerBound])
+        }
+        let what = leg(rest)
+        guard !what.symbol.isEmpty, what.symbol != "crypto" else { return nil }
+        let from = method.flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Cash")
+        let verb = venue.map { String(localized: "Bought on \($0)") } ?? String(localized: "Bought")
+        return Words(name: "\(from) → \(what.symbol)",
+                     figure: what.amount.map { "\($0) \(what.symbol)" },
+                     clause: verb,
+                     qualifier: seam.line, spoken: seam.name,
+                     stayed: true, act: .exchanged)
+    }
+
+    /// "Balance refill · €100 in bitcoin" (`BitrefillBridge.depositThing`):
+    /// Bitrefill is the other side, the refill the line, the money out.
+    static func refill(_ title: String) -> Words? {
+        let seam = TitleSeam.split(title)
+        let lead = "Balance refill"
+        guard seam.name.hasPrefix(lead) else { return nil }
+        var rest = String(seam.name.dropFirst(lead.count))
+        guard rest.isEmpty || rest.hasPrefix(" · ") || rest.hasPrefix(" in ") else { return nil }
+        if rest.hasPrefix(" · ") { rest = String(rest.dropFirst(3)) }
+        var rail: String?
+        if let r = rest.range(of: " in ", options: .backwards) {
+            rail = String(rest[r.upperBound...])
+            rest = String(rest[..<r.lowerBound])
+        } else if rest.hasPrefix("in ") {
+            rail = String(rest.dropFirst(3)); rest = ""
+        }
+        let figure = rest.trimmingCharacters(in: .whitespaces)
+        return Words(name: "Bitrefill",
+                     figure: figure.contains(where: \.isNumber) ? "−" + figure : nil,
+                     clause: [String(localized: "Balance refill"), rail.map { String(localized: "in \($0)") }]
+                         .compactMap { $0 }.joined(separator: " · "),
+                     spoken: seam.name, stayed: false, spent: true)
+    }
+
+    /// "<name> was registered — it expires <when>" (`ENSBridge`): the name,
+    /// then what happened (prd §2025).
+    static func registered(_ title: String) -> Words? {
+        let seam = TitleSeam.split(title)
+        let tail = " was registered"
+        guard seam.name.hasSuffix(tail) else { return nil }
+        let name = String(seam.name.dropLast(tail.count)).trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty, !name.contains(" ") else { return nil }
+        var said = String(localized: "Registered")
+        if let line = seam.line, line.hasPrefix("it expires ") {
+            said += " · " + String(localized: "until \(line.dropFirst("it expires ".count))")
+        }
+        return Words(name: name, clause: said, spoken: title)
     }
 
     /// "0.5 ETH", or the bare symbol when the title carries no amount.

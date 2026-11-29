@@ -845,7 +845,8 @@ extension FeedScreen {
     /// The Wallet's moves on Home, as their section says it: Activity
     /// (prd §1857, was "Wallet" under §1812). The rail's Activity page keeps
     /// "Wallet", where Activity is the page itself.
-    static var homeWalletName: String { String(localized: "Activity") }
+    /// The door and the page it opens say one word (prd §2025).
+    static var homeWalletName: String { WalletSection.activity.label }
 
     /// The risks found and not yet seen: Home's ask (prd §1843), the count
     /// Home's Risks card wore.
