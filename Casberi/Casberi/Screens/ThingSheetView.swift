@@ -2802,15 +2802,18 @@ struct ThingSheetView: View {
         return handle
     }
 
-    /// Where a chat is answered (prd §1635): a live Telegram one-to-one with
-    /// a public username opens it in Telegram. Anything else draws no pill —
-    /// a group's chat has no public link, and the demo's people are made up.
+    /// Where a chat is answered (prd §1635, §2032): a live Telegram
+    /// one-to-one opens in Telegram's app when it is on this phone, with or
+    /// without a public username; without the app a username opens on the
+    /// web. Anything else draws no pill — a group's chat has no link, your
+    /// Saved Messages need no reply, and the demo's people are made up.
     static func chatReplyURL(_ thing: Thing) -> URL? {
-        guard !DemoMode.isActive,
-              thing.sourceRef?.hasPrefix(TelegramMessages.refPrefix) == true,
-              let handle = chatHandle(thing), TelegramChannel.isValidHandle(handle)
+        guard !DemoMode.isActive, ChatFace.isPersonChat(thing),
+              let ref = thing.sourceRef, thing.title != String(localized: "Saved Messages")
         else { return nil }
-        return URL(string: "https://t.me/\(handle)")
+        let handle = chatHandle(thing).flatMap { TelegramChannel.isValidHandle($0) ? $0 : nil }
+        return TelegramMessages.replyURL(ref: ref, handle: handle,
+                                         appInstalled: HandOffState.installedSchemes.contains("tg"))
     }
 
     /// "Piranesi — Susanna Clarke" as its two parts — the app's one seam

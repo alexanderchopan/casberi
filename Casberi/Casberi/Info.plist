@@ -79,6 +79,7 @@
 		<string>okex</string>
 		<string>safe</string>
 		<string>worldapp</string>
+		<string>tg</string>
 	</array>
 	<key>LSSupportsOpeningDocumentsInPlace</key>
 	<true/>

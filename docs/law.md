@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2216 of 2290 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2217 of 2291 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2037,7 +2037,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1632 — The Wallet keeps a watchlist: tokens you watch, one door on Home trailing the day's biggest mover, apart from Followi… (amended by §1634, §1652, §1968)
 - §1633 — Permissions' box leads with the worst permission and a strip of what each app reaches; Threats' box is this month aga…
 - §1634 — The Watchlist's box draws every watched token side by side: each window as the percent from where it began, one line… (amended by §1652)
-- §1635 — A chat's sheet keeps when each message was sent: a day and time over a new day or a pause, one sender's run joined, "…
+- §1635 — A chat's sheet keeps when each message was sent: a day and time over a new day or a pause, one sender's run joined, "… (amended by §2032)
 - §1636 — A post's sheet reads like the post: the person on one line, the words, the pictures at their own shape, the quote, ho…
 - §1637 — A Telegram channel post's sheet: the channel's real @handle, "Forwarded from" over a forward's words, its views as th…
 - §1638 — The mark is one octopus arm curled into a lowercase c, leaning −9°; the octopus becomes the website's illustration; t… (amended by §1639, §1708)
@@ -2482,6 +2482,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2029 — A rate is said one way on Holdings: "5.1% on Aave"
 - §2030 — Swap's second Token list is Send's: Public over a line per network, Private over Railgun's
 - §2031 — Tacit: pay a .wei name privately; every coin in Tacit's pool counts
+- §2032 — Reply in Telegram opens Telegram's app
 
 ## Dead rulings → what replaced them (generated)
 

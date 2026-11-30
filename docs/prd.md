@@ -76006,3 +76006,13 @@ A Wallet move's line under its name (`walletMoveRow`, `walletOwnMoveRow`, and th
 4. **Fixed in passing: Tacit's private ETH was never priced.** `MainnetPrices` answers by lowercase mainnet symbol; Tacit asked for "ETH" and read `["ETH"]`, which is always empty, so private ETH stood out of the total unless a price had been kept from a DEBUG sample.
 5. **Notes on a payment: not built.** Tacit Chain's memo is a fixed 1,152 bytes with no text field; the only room is 7 random pad bytes (about six letters), and using them means changing Tacit's vendored crypto, read by Casberi alone. Asked of Tacit instead, if wanted.
 6. Not seen on a device: a real .wei payment, and a pool holding USDC or wstETH.
+
+## §2032 — Reply in Telegram opens Telegram's app (amends §1635's "opens `https://t.me/<handle>`") (user, 2026-11-30, of four proposed Telegram changes: "do 4") — BUILT, UNMEASURED ON A PHONE
+
+A chat's pill opened the web link, and only for a person with a public username. Now (`TelegramMessages.replyURL`, read by `ThingSheetView.chatReplyURL`):
+
+1. Telegram on this phone (`tg` in `HandOffState`'s candidates and `LSApplicationQueriesSchemes`): a username opens `tg://resolve?domain=<handle>`; a person with none opens `tg://user?id=<id>`, the id a one-to-one's `telegram:dm:` ref already is.
+2. No Telegram here: a username opens `https://t.me/<handle>` as before; a person with none draws no pill.
+3. A group (a negative id), Saved Messages and the demo draw no pill, as before.
+
+Casberi still sends nothing and marks nothing read. No footnote was added under the pill: the pill says where it goes. UNMEASURED: `tg://user?id=` on a real phone (the simulator has neither Telegram nor a TDLib session). `telegram-messages-selftest.sh` holds the six cases.

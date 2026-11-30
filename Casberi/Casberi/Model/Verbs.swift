@@ -1023,12 +1023,15 @@ enum HandOffState {
     /// `metamask` joined 2026-10-28 with the delegation sheet's Revoke (prd
     /// §1594), for the same reason: a delegation to MetaMask's contract says
     /// nothing about whether MetaMask is on this phone.
+    /// `tg` joined 2026-11-30 with the chat sheet's Reply (prd §2032): reading
+    /// your chats through TDLib says nothing about whether Telegram's own app
+    /// is on this phone.
     private static let candidates = ["todoist", "googlegmail", "photos-redirect",
                                      "youtube", "obsidian",
                                      "calshow", "x-apple-reminderkit",
                                      "chatgpt", "music", "spotify", "mobilenotes",
                                      "shareddocuments", "message", "duolingo",
-                                     "worldapp", "metamask"]
+                                     "worldapp", "metamask", "tg"]
 
     #if DEBUG
     /// The same list, for `-photoVerbProbe`'s census. Exposed rather than

@@ -35,6 +35,21 @@ enum TelegramMessages {
         "https://t.me/i/userpic/320/\(handle).jpg"
     }
 
+    /// Where a conversation is answered (prd §2032): in Telegram's own app
+    /// when it is on this phone, by username or, for somebody with none, by
+    /// the id a one-to-one's chat already is (TDLib: a private chat's id is
+    /// the user's, positive; a group's is negative and has no door). Without
+    /// the app a username still opens on the web and nobody else has a link.
+    /// `handle` arrives validated; `tg://user?id=` is UNMEASURED on a phone.
+    static func replyURL(ref: String, handle: String?, appInstalled: Bool) -> URL? {
+        guard ref.hasPrefix(refPrefix) else { return nil }
+        if let handle, !handle.isEmpty {
+            return URL(string: appInstalled ? "tg://resolve?domain=\(handle)" : "https://t.me/\(handle)")
+        }
+        guard appInstalled, let id = Int64(ref.dropFirst(refPrefix.count)), id > 0 else { return nil }
+        return URL(string: "tg://user?id=\(id)")
+    }
+
     /// A public supergroup's username, off TDLib's `supergroup` object
     /// (`getSupergroup`): the same keyless photo a person's is (prd §1643).
     /// A basic group, or a supergroup with none, has no public face.

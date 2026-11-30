@@ -149,6 +149,20 @@ for service in ["messageChatSetMessageAutoDeleteTime", "messageChatAddMembers", 
     check(TelegramMessages.text(obj(#"{"@type":"\#(service)"}"#)) == nil, "\(service) lands nothing")
 }
 
+// ── Where a chat is answered (prd §2032) ──────────────────────────────
+check(TelegramMessages.replyURL(ref: "telegram:dm:20", handle: "analima", appInstalled: true)?.absoluteString == "tg://resolve?domain=analima",
+      "a username opens in Telegram's app when it is here")
+check(TelegramMessages.replyURL(ref: "telegram:dm:20", handle: "analima", appInstalled: false)?.absoluteString == "https://t.me/analima",
+      "a username opens on the web without the app")
+check(TelegramMessages.replyURL(ref: "telegram:dm:30", handle: nil, appInstalled: true)?.absoluteString == "tg://user?id=30",
+      "somebody with no username opens by id in the app")
+check(TelegramMessages.replyURL(ref: "telegram:dm:30", handle: nil, appInstalled: false) == nil,
+      "no username and no app is no door")
+check(TelegramMessages.replyURL(ref: "telegram:dm:-1002", handle: nil, appInstalled: true) == nil,
+      "a group has no door")
+check(TelegramMessages.replyURL(ref: "x:dm:30", handle: "analima", appInstalled: true) == nil,
+      "another network's chat is not Telegram's")
+
 // ── Conversations ─────────────────────────────────────────────────────
 let one = TelegramMessages.conversation(chat: ana, messages: [
     message(3, 1_757_890_120, from: 10, out: true, text("see you at 8")),
