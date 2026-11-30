@@ -17,7 +17,7 @@ enum PrivacyEngineWire {
         case info, open, close, isRegistered, prepareRegister, prepareDeposit
         case discover, check, prepareTransfer, prepareWithdraw, bench, labelHash, relay
         case prepareRagequit, prepareYieldDeposit, prepareBridgedYieldDeposit
-        case verifyHoldings
+        case verifyHoldings, release
     }
 
     struct Failure: Error, Equatable, Decodable {
@@ -288,6 +288,28 @@ enum PrivacyEngineWire {
     struct Relayed: Decodable, Equatable {
         let tx: String
         let ms: Int
+    }
+
+    /// A relayed transaction, by its hash (`release`).
+    struct RelayedTx: Codable, Equatable {
+        let tx: String
+    }
+
+    /// How many notes a reverted relay gave back.
+    struct Released: Decodable, Equatable {
+        let released: Int
+    }
+
+    /// **WHAT ETHEREUM DID WITH A RELAYED SEND (0xBow, website-v2 #125).**
+    /// An `eth_getTransactionReceipt` answer: true it went, false it was
+    /// mined and reverted (nothing spent), nil not mined yet or unreadable.
+    static func relayOutcome(receipt: Any?) -> Bool? {
+        guard let r = receipt as? [String: Any], let status = (r["status"] as? String)?.lowercased() else { return nil }
+        switch status {
+        case "0x1": return true
+        case "0x0": return false
+        default: return nil
+        }
     }
 
     /// A ragequit, proved (prd §1561): the transaction for the account's

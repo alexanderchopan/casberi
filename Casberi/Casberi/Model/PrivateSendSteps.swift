@@ -324,6 +324,17 @@ final class PrivateSendSteps {
 
     /// The person put a failure away.
     func clear() { run = nil }
+
+    /// **A SEND THAT SAID SENT, THEN REVERTED ON ETHEREUM (0xBow website-v2
+    /// #125).** `source`'s finished run, behind the sheet or in it, turns to
+    /// a failure with `reason`; a run already put away stays away.
+    func reverted(_ reason: String, from source: Source) {
+        if source == awayFrom, var behind = away, behind.ended != nil, behind.ok == true {
+            behind.ok = false; behind.reason = reason; away = behind
+        } else if var current = run, current.kind == .move, current.ended != nil, current.ok == true {
+            current.ok = false; current.reason = reason; run = current
+        }
+    }
 }
 
 /// **THIS DEVICE, BY NAME (prd §1700x).** "Proving on this iPhone" is wrong on

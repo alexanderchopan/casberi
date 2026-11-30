@@ -210854,6 +210854,34 @@
         }
       }
     },
+    "The approved set just updated. Nothing was sent: try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El conjunto aprobado acaba de actualizarse. No se envió nada: inténtalo de nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "承認済みセットが更新されました。何も送金されていません。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "승인된 세트가 방금 업데이트되었습니다. 아무것도 보내지지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已批准集合刚刚更新。没有发送任何内容：请重试。"
+          }
+        }
+      }
+    },
     "The apps that made you a wallet" : {
       "localizations" : {
         "es" : {
@@ -213994,6 +214022,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你截取的屏幕截图会流入你的订阅流，可按其中的内容搜索 — 无需翻找相册。"
+          }
+        }
+      }
+    },
+    "The send didn't go through on Ethereum. Nothing was spent: try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El envío no se completó en Ethereum. No se gastó nada: inténtalo de nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereumで送金が完了しませんでした。何も使われていません。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum에서 송금이 완료되지 않았습니다. 아무것도 사용되지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这笔发送未能在 Ethereum 上完成。没有花费任何资金：请重试。"
           }
         }
       }

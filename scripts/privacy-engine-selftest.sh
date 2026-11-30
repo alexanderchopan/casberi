@@ -130,7 +130,7 @@ use /tmp/pe-hold.$$ "new URL(url).host === node ? { isolate: owner } : {}" "a ho
 use /tmp/pe-hold.$$ "purpose: 'holdings'" "the holdings check's requests are no longer filed under their own service"
 if grep -q "prover_mode: 'remote'" /tmp/pe-hold.$$; then echo "✗ the holdings check runs in remote mode"; rm -f /tmp/pe-hold.$$; exit 1; fi
 rm -f /tmp/pe-hold.$$
-use "$ENGINE" "static let accountFree: Set<Wire.Method> = [.info, .close, .bench, .labelHash, .check, .verifyHoldings]" "the holdings check waits on the engine's one-flow queue"
+use "$ENGINE" "static let accountFree: Set<Wire.Method> = [.info, .close, .bench, .labelHash, .check, .verifyHoldings, .release]" "the holdings check waits on the engine's one-flow queue"
 use "$VERIFIED" "functionName: 'isKnownRoot', args: [BigInt(root)]" "the check no longer asks whether a root is known"
 for host in $(grep -oE "https://[a-z0-9.-]+" "$VERIFIED" | sed 's#https://##' | sort -u); do
     awk '/service: "Privacy Pools engine"/,/directWhenRefused/' "$REACH" | grep -qF "\"$host\"" || { echo "✗ the verified provider reaches $host, which the engine does not declare"; exit 1; }
@@ -146,7 +146,7 @@ use /tmp/pe-watch.$$ "await check(found, root: root, on: network)" "the watch no
 [[ $(grep -n 'PrivacyEngine.shared.discover()' /tmp/pe-watch.$$ | cut -d: -f1) -lt $(grep -n 'await check(found, root: root, on: network)' /tmp/pe-watch.$$ | cut -d: -f1) ]] || { echo "✗ the watch checks before it discovers"; rm -f /tmp/pe-watch.$$; exit 1; }
 awk '/PrivacyEngine.exclusive \{/{d=1} d&&/^            \}$/{d=0} d' /tmp/pe-watch.$$ | grep -q 'check(' && { echo "✗ the check runs inside PrivacyEngine.exclusive, where a Move waits on it"; rm -f /tmp/pe-watch.$$; exit 1; }
 rm -f /tmp/pe-watch.$$
-grep -qF '.labelHash, .check, .verifyHoldings]' "$ENGINE" || { echo "✗ check is not account-free, so it must run inside the queue"; exit 1; }
+grep -qF '.labelHash, .check, .verifyHoldings, .release]' "$ENGINE" || { echo "✗ check is not account-free, so it must run inside the queue"; exit 1; }
 grep -q 'account\.' "$VERIFIED" && { echo "✗ verified.js reads the open account, so the check cannot leave the queue"; exit 1; }
 use "$BUNDLE" "isKnownRoot" "the shipped bundle has no Ethereum check — rebuild"
 # A note's leaf is Poseidon(COMMITMENT_LEAF_TAG, commitment, its block's
@@ -182,8 +182,13 @@ check((try? W.decode(W.Registered.self, from: "not json")) == nil, "a reply that
 let openJSON = (try? W.encode(W.Open(seed: "0x" + String(repeating: "ab", count: 32), revocableKeyIndex: "0x0", owner: "0x01", network: .sepolia))) ?? ""
 check(openJSON.contains(#""chainId":11155111"#) && openJSON.contains(#""withdrawProcessor":"0x7430cc030d7eb8C83E76cD983996982C8C054204""#),
       "open carries the network the page checks")
-check(Set(W.Method.allCases.map(\.rawValue)) == ["info", "open", "close", "isRegistered", "prepareRegister", "prepareDeposit", "discover", "check", "prepareTransfer", "prepareWithdraw", "bench", "labelHash", "relay", "prepareRagequit", "prepareYieldDeposit", "prepareBridgedYieldDeposit", "verifyHoldings"],
+check(Set(W.Method.allCases.map(\.rawValue)) == ["info", "open", "close", "isRegistered", "prepareRegister", "prepareDeposit", "discover", "check", "prepareTransfer", "prepareWithdraw", "bench", "labelHash", "relay", "prepareRagequit", "prepareYieldDeposit", "prepareBridgedYieldDeposit", "verifyHoldings", "release"],
       "the methods are the page's")
+// A relayed send's receipt (0xBow website-v2 #125): reverted is false, never nil.
+check(W.relayOutcome(receipt: ["status": "0x1"]) == true, "a mined send went")
+check(W.relayOutcome(receipt: ["status": "0x0"]) == false, "a mined revert is a revert")
+check(W.relayOutcome(receipt: NSNull()) == nil && W.relayOutcome(receipt: nil) == nil, "not mined yet is unknown, never a revert")
+check(W.relayOutcome(receipt: ["blockNumber": "0x1"]) == nil, "a receipt without a status is unknown")
 // The holdings check's door (prd §1825): a circuit is an address or nothing,
 // and only `holdings` is a purpose.
 check(W.isolation("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045") == "0xd8da6bf26964af9d7eed9e03e53415d37aa96045", "a wallet's address names its circuit, lowercased")

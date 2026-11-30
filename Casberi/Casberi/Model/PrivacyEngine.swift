@@ -152,7 +152,9 @@ final class PrivacyEngine: NSObject {
     /// `exclusive`, or it is refused before it reaches the page.
     /// `check` is one (prd §1569a): it reads no open account, so it never
     /// holds the queue a Move waits on.
-    static let accountFree: Set<Wire.Method> = [.info, .close, .bench, .labelHash, .check, .verifyHoldings]
+    /// `release` too (website-v2 #125): it gives a reverted relay's notes
+    /// back to the engine's own list, reading no account.
+    static let accountFree: Set<Wire.Method> = [.info, .close, .bench, .labelHash, .check, .verifyHoldings, .release]
 
     func call<Params: Encodable, Value: Decodable>(_ method: Wire.Method, _ params: Params,
                                                   as type: Value.Type) async throws -> Value {
@@ -246,6 +248,11 @@ final class PrivacyEngine: NSObject {
     /// gas (prd §1554); the handle is spent either way.
     func relay(handle: String) async throws -> Wire.Relayed {
         try await call(.relay, Wire.Handle(handle: handle), as: Wire.Relayed.self)
+    }
+
+    /// A relayed send Ethereum reverted: its notes may be spent again.
+    func release(tx: String) async throws -> Wire.Released {
+        try await call(.release, Wire.RelayedTx(tx: tx), as: Wire.Released.self)
     }
 
     /// Take it back (prd §1561): a ragequit of one whole note to the account's

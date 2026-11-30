@@ -71,6 +71,14 @@ enum WeiNamesSource {
     /// or no answer. The owner is the authority, so no forward check; the
     /// leader still checks the key behind the address when you pay (prd §2031).
     static func tacitAddress(_ raw: String) async -> String? {
+        #if DEBUG
+        // `-tacitNameSample "<name>=<tacit1…>"`: the demo, which reaches
+        // nothing, answers one name with the address given (a reel's capture).
+        if DemoMode.isActive, let sample = UserDefaults.standard.string(forKey: "tacitNameSample"),
+           let eq = sample.firstIndex(of: "="), WeiNames.canonical(String(sample[..<eq])) == WeiNames.canonical(raw) {
+            return String(sample[sample.index(after: eq)...])
+        }
+        #endif
         guard !DemoMode.isActive,
               let registry = WeiNames.registry(claiming: raw),
               let idReturn = await ethCall(to: registry.contract,
@@ -188,6 +196,12 @@ enum WeiNamesSource {
             // The zero address is the ONLY unregistered signal — said out
             // loud, because a real id above it looks like a real name.
             lines.append("  → \(WeiNames.address(from: returned) ?? "nobody (zero address — unregistered)")")
+            // Tacit's record on the name (prd §2031), raw then as read.
+            if let textData = WeiNames.textCalldata(idWord: idWord, key: WeiNames.tacitKey) {
+                let raw = await ethCall(to: registry.contract, data: textData)
+                let text = raw.flatMap(WeiNames.string(from:))
+                lines.append("  tacit raw=\(raw.map { "\($0.prefix(10))…(\($0.count))" } ?? "UNREACHABLE") text=\(text.map { "\($0.prefix(12))…(\($0.count))" } ?? "none") isTacit=\(text.map(TacitOut.isTacitAddress) ?? false)")
+            }
             return lines
         }
 

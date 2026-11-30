@@ -180,6 +180,7 @@ enum PrivateOnEthereum {
                      upTo: Bool = false,
                      parts: Int = 1,
                      recount: (@MainActor () -> Int)? = nil,
+                     reverted: (@MainActor (_ tx: String, _ words: String) -> Void)? = nil,
                      step: (@Sendable (SendStep) async -> Void)? = nil) async throws -> String {
         guard network.yieldPool(for: token) != nil, PrivateMoney.isAddress(to), let hex = PrivateMoney.hex(amount) else { throw Failure.noPool }
         guard let account = PrivateRootKey.currentID else { throw Failure.noRoot }
@@ -192,13 +193,13 @@ enum PrivateOnEthereum {
         guard announce else {
             let tx = try await relayedSend(account: account, token: token, hex: hex, to: to,
                                            balanceToBalance: balanceToBalance, reason: reason, amount: amount, upTo: upTo, parts: parts, recount: recount, step: step)
-            settle(account: account, to: to)
+            settle(account: account, to: to, tx: tx, reverted: reverted)
             return tx
         }
         do {
             let tx = try await relayedSend(account: account, token: token, hex: hex, to: to,
                                            balanceToBalance: balanceToBalance, reason: reason, amount: amount, upTo: upTo, parts: parts, recount: recount, step: step)
-            settle(account: account, to: to)
+            settle(account: account, to: to, tx: tx, reverted: reverted, announce: true)
             Task { await Notifications.outcome(.moveSent, id: "pools:" + tx, place: "Privacy Pools",
                                                body: String(localized: "Sent on Ethereum"), mark: "Privacy Pools") }
             return tx
@@ -216,15 +217,57 @@ enum PrivateOnEthereum {
     /// holdings stand on their window. Twice, at a block or so and at three:
     /// your notes as the pool holds them (no prompt: nothing spends), and the
     /// recipient's holdings dropped.
-    private static func settle(account: String, to: String) {
+    ///
+    /// **AND ASK WHETHER IT WENT (0xBow, privacy-pools-website-v2 #125, a
+    /// mainnet send of 2026-11-21).** The relayer's hash is not a landing:
+    /// mined after the approved set moved, the send reverts and nothing is
+    /// spent, while this said Sent. Each read asks Ethereum for its receipt,
+    /// through the same Tor door as every private read (`PrivateRPC`; the
+    /// relayer, not you, sent it). Reverted: the notes go back to the engine,
+    /// the Activity row goes, and the send says so in its sheet, the capsule
+    /// and, while you are away, a notification.
+    private static func settle(account: String, to: String, tx: String,
+                               reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool = false) {
         Task { @MainActor in
+            var mined = false
             for wait in [30, 150] {
                 try? await Task.sleep(for: .seconds(wait))
+                // Asked until it is seen mined; the reads go on twice either way.
+                let outcome = mined ? true : PrivacyEngineWire.relayOutcome(receipt: try? await PrivateRPC.call(network, "eth_getTransactionReceipt", [tx]))
+                mined = outcome == true
+                NSLog("privateEthereum| settle | after %d s | %@", wait, outcome.map { $0 ? "mined" : "REVERTED" } ?? "not mined yet")
+                if outcome == false {
+                    await unsend(tx: tx, reverted: reverted, announce: announce)
+                    return
+                }
                 await PrivateWatch.findNotes(of: account, on: network)
                 await WalletIngest.invalidateHoldings(addresses: [to])
-                NSLog("privateEthereum| settle | read again after %d s", wait)
             }
         }
+    }
+
+    static var revertedWords: String {
+        String(localized: "The send didn't go through on Ethereum. Nothing was spent: try again.")
+    }
+
+    /// A relayed send Ethereum reverted: undo what saying Sent did.
+    private static func unsend(tx: String, reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool) async {
+        let words = revertedWords
+        let back = try? await PrivacyEngine.shared.release(tx: tx)
+        NSLog("privateEthereum| reverted | %@ | %d notes back", tx, back?.released ?? -1)
+        if let context = SharedStore.live?.mainContext {
+            let ref = PrivateMoney.activityPrefix + tx.lowercased()
+            for row in (try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? [] {
+                context.delete(row)
+            }
+            try? context.save()
+        }
+        PrivateSendSteps.shared.reverted(words, from: .privacyPools)
+        reverted?(tx, words)
+        if announce {
+            await Notifications.outcome(.moveFailed, id: "pools:" + tx, place: "Privacy Pools", body: words, mark: "Privacy Pools")
+        }
+        if let root = PrivateRootKey.currentID { await PrivateWatch.findNotes(of: root, on: network) }
     }
 
     // MARK: - Warm before the hold (2026-11-27)

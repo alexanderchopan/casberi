@@ -755,6 +755,10 @@ final class PrivateMove {
                                                             upTo: maxing,
                                                             parts: parts,
                                                             recount: { [weak self] in self?.maxParts.count ?? 1 },
+                                                            // Said Sent, then reverted on Ethereum (website-v2 #125).
+                                                            reverted: { [weak self] tx, words in
+                    if self?.stage == .done(tx) { self?.stage = .failed(words) }
+                },
                                                             step: { [weak self] s in
                     await MainActor.run {
                         switch s {

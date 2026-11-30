@@ -189,6 +189,9 @@ function publicTx(tx) {
 // Ethereum has the transaction (a send right after a send, or Max's per-note
 // fallback): a note relayed and not yet seen spent would be picked again.
 const relayedHere = new Set();
+// Each relayed transaction's notes, so one Ethereum reverted gives them back
+// (`release`; 0xBow, privacy-pools-website-v2 #125).
+const relayedBy = new Map();
 
 function activeNotes(tokenId) {
   return account.notes.getNotes({ status: NoteStatus.ACTIVE })
@@ -530,6 +533,17 @@ const methods = {
     };
   },
 
+  // **A RELAYED SEND ETHEREUM REVERTED (0xBow, privacy-pools-website-v2
+  // #125: the approved set moved before it was mined).** Nothing was spent,
+  // so its notes may be picked again. Returns how many came back.
+  async release({ tx }) {
+    const key = String(tx ?? '').toLowerCase();
+    const inputs = relayedBy.get(key) ?? [];
+    for (const c of inputs) relayedHere.delete(c);
+    relayedBy.delete(key);
+    return { released: inputs.length };
+  },
+
   // Hands a prepared withdrawal or transfer to the relayer, which posts it
   // and pays its gas (prd §1554): the handle is spent either way, so a second
   // tap cannot post one proof twice. Returns the transaction's hash.
@@ -543,6 +557,7 @@ const methods = {
     if (p.kind === 'yieldWithdraw') {
       const tx = await p.acct.relayer.relayWithdrawal(p.relayer, p.result.relayParams);
       for (const c of p.inputs ?? []) relayedHere.add(String(c));
+      relayedBy.set(String(tx).toLowerCase(), (p.inputs ?? []).map(String));
       return { tx, ms: Math.round(now() - t) };
     }
     const s = await session(p.kind, p.acct);
