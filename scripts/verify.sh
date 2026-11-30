@@ -3541,9 +3541,12 @@ fi
 # `#if targetEnvironment(macCatalyst)` branch no iOS build ever compiles, so an
 # iOS-only run cannot see the Mac-only strings — that is exactly how five MCP
 # settings strings stayed untranslated through the 2026-08-13 sweep until a
-# Catalyst pass was added. Under `SKIP_CATALYST=1` the Catalyst dir simply
-# isn't there; the audit skips missing dirs and NAMES what it checked, so a
-# narrower run can never read as a complete one.
+# Catalyst pass was added. Under `SKIP_CATALYST=1` the Catalyst dir is NOT
+# passed: it is not rebuilt, so it is not "simply not there" but STALE, and
+# a stale config dir is exactly the false finding below (2026-11-30: the
+# nightly stopped compiling Catalyst on 11-28, and its 11-28 stringsdata failed
+# every --ios-only run on two strings since rewritten). The audit NAMES what it
+# checked, so a narrower run can never read as a complete one.
 #
 # Why it caught nothing for nine days before it existed: Xcode's IDE syncs a
 # String Catalog on build, `xcodebuild` from the CLI does NOT. Every session
@@ -3566,9 +3569,12 @@ python3 "$ROOT/scripts/localization-coverage-audit.py" --self-test >/dev/null \
 # edited since that configuration was last built. Within a single config dir
 # the data is exact, because an incremental build rewrites the stringsdata of
 # every file it recompiles.
-python3 "$ROOT/scripts/localization-coverage-audit.py" --stringsdata \
-    "$DD/Build/Intermediates.noindex/Casberi.build/Debug-iphonesimulator" \
-    "${CATDD:-$HOME/Library/Developer/CasberiCatalystDD}/Build/Intermediates.noindex/Casberi.build/Debug-maccatalyst" \
+COVERAGE_DIRS=("$DD/Build/Intermediates.noindex/Casberi.build/Debug-iphonesimulator")
+if [[ -z "${SKIP_CATALYST:-}" ]]; then
+  COVERAGE_DIRS+=(
+    "${CATDD:-$HOME/Library/Developer/CasberiCatalystDD}/Build/Intermediates.noindex/Casberi.build/Debug-maccatalyst")
+fi
+python3 "$ROOT/scripts/localization-coverage-audit.py" --stringsdata "${COVERAGE_DIRS[@]}" \
   || fail "a string never reached the catalog, or is missing a shipped translation — see the output above"
 print -P "%F{green}✓ localization coverage%f"
 
