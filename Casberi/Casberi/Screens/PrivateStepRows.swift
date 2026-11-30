@@ -232,8 +232,16 @@ struct StepCardLabel: View {
                         .foregroundStyle(failed ? DS.attentionInk : waiting != nil ? DS.pickInk : DS.textSecondary)
                         // Never cut off with "…": a step shrinks first (the
                         // review of 2026-11-27), a reason wraps to say it all.
-                        .lineLimit(failed ? 4 : 1).minimumScaleFactor(failed ? 1 : 0.75)
+                        .lineLimit(failed ? nil : 1).minimumScaleFactor(failed ? 1 : 0.75)
                         .fixedSize(horizontal: false, vertical: true)
+                    if failed {
+                        // A verb is a word (prd §746): the card is the button.
+                        // Under the reason, never beside it: a column of its
+                        // own squeezed the reason to a word a line and cut it
+                        // at four (2026-11-30).
+                        Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.pickInk)
+                            .padding(.top, DS.Space.s1)
+                    }
                 }
                 Spacer(minLength: DS.Space.s2)
             }
@@ -243,10 +251,7 @@ struct StepCardLabel: View {
                         .dsText(.price17).foregroundStyle(DS.textPrimary)
                         .monospacedDigit().lineLimit(1)
                 }
-                if failed {
-                    // A verb is a word (prd §746): the card is the button.
-                    Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.pickInk)
-                } else if waiting == nil || !expanded {
+                if !failed, waiting == nil || !expanded {
                     // The seconds stand apart in fixed digits, so the line
                     // never changes width as they tick.
                     Text(verbatim: PrivateStepRows.seconds(run.started, run.ended ?? now))
