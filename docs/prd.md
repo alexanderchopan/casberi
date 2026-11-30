@@ -75995,3 +75995,14 @@ A Wallet move's line under its name (`walletMoveRow`, `walletOwnMoveRow`, and th
 4. **A folding list names its one place** (`MoveTokenGrid.titled`): one network is still Public over that network's line.
 5. **Fixed in passing:** the token you sell is listed again in the second list so the swap can turn round (§1915); it shared the chip's flight key, and the chip above flew onto that row and stayed. That row takes no flight now (`MoveTokenChoice.flies`).
 6. Seen on the simulator's demo: Base open over Ethereum and Robinhood, and Railgun's list. Not seen: a swap that arrives on another network, and a search.
+
+## §2031 — Tacit: pay a .wei name privately; every coin in Tacit's pool counts (2026-11-30)
+
+*User: "i like the notes on a payment idea. i like the send to a name too. i like 5 too" (5: Tacit's Ethereum pools in Holdings)* — BUILT, except notes
+
+1. **Send to a name.** A .wei name whose owner published a Tacit address on it (Tacit's own `finance.tacit` text record on WNS, mainnet) pays that address privately: type `ross.wei` in To and Tacit is offered beside the name's Ethereum address (`WeiNamesSource.tacitAddress`, `WeiNames.textCalldata`, `MoveSentence.typedTacit`). Two keyless reads; the owner is the authority, and the leader still checks the key behind the address. The sheet says the name with the tail, and Save offers it as the name. Measured: `ross.wei` and `z0r0z.wei` carry one; `vitalik.wei` none. A name with a Tacit address and no Ethereum one is no longer "not found".
+2. **Tacit's pools were already read** (§1971, §2006), with two gaps: USDC and wstETH are registered on the DeFi pool but not in its asset list, so a note in either was read and dropped. The engine names them first (`OUTSIDE_TOKENS`, two RPC reads per page).
+3. **Every coin with a price counts.** USDC and USDT at a dollar beside Tacit's USD; cBTC at Bitcoin's and wstETH at its own mainnet price; SPX and anything unnamed stay amounts (amends §2006 item 4).
+4. **Fixed in passing: Tacit's private ETH was never priced.** `MainnetPrices` answers by lowercase mainnet symbol; Tacit asked for "ETH" and read `["ETH"]`, which is always empty, so private ETH stood out of the total unless a price had been kept from a DEBUG sample.
+5. **Notes on a payment: not built.** Tacit Chain's memo is a fixed 1,152 bytes with no text field; the only room is 7 random pad bytes (about six letters), and using them means changing Tacit's vendored crypto, read by Casberi alone. Asked of Tacit instead, if wanted.
+6. Not seen on a device: a real .wei payment, and a pool holding USDC or wstETH.

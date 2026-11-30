@@ -163,6 +163,9 @@ final class TacitAccount {
     private var liveReading: Reading?
     private var livePrice: Double?
     private var liveTacPrice: Double?
+    /// BTC and wstETH, by mainnet symbol, what the DeFi pool's cBTC and
+    /// wstETH are counted at.
+    private var liveCoinPrices: [String: Double] = [:]
     private var liveTacMove: Double?
 
     // MARK: - The Tacit chain's rate (prd §2002)
@@ -246,6 +249,7 @@ final class TacitAccount {
     private static let readingKey = "tacit.reading.v1"
     private static let priceKey = "tacit.ethPrice.v1"
     private static let tacPriceKey = "tacit.tacPrice.v1"
+    private static let coinPricesKey = "tacit.coinPrices.v1"
     private static let farmsKey = "tacit.farms.v1"
     private var liveFarms: TacitFarms.Reading?
 
@@ -301,6 +305,9 @@ final class TacitAccount {
         if price > 0 { livePrice = price }
         let tac = UserDefaults.standard.double(forKey: Self.tacPriceKey)
         if tac > 0 { liveTacPrice = tac }
+        if let coins = UserDefaults.standard.dictionary(forKey: Self.coinPricesKey) as? [String: Double] {
+            liveCoinPrices = coins
+        }
         if let data = UserDefaults.standard.data(forKey: Self.farmsKey),
            let kept = try? JSONDecoder().decode(TacitFarms.Reading.self, from: data) {
             liveFarms = kept
@@ -346,15 +353,25 @@ final class TacitAccount {
         return (usd ?? 0) + (privateTacUSD ?? 0) + (farmUSD ?? 0) + (reading?.defiOthers.compactMap { usd(coin: $0.name, $0.amount) }.reduce(0, +) ?? 0)
     }
 
-    /// A DeFi pool coin in dollars: Tacit's USD at a dollar, wTAC at TAC's
-    /// price (it unwraps one for one); BTC and SPX stand as amounts, never a
-    /// guess (prd §2006).
+    /// A DeFi pool coin in dollars: Tacit's USD, USDC and USDT at a dollar,
+    /// wTAC at TAC's price (it unwraps one for one), cBTC at Bitcoin's and
+    /// wstETH at its own, both from the wallet's mainnet prices; SPX and any
+    /// other coin stand as amounts, never a guess (prd §2006, §2031).
     func usd(coin: String, _ amount: Double) -> Double? {
         switch coin {
-        case "USD": amount
+        case "USD", "USDC", "USDT": amount
         case "wTAC": tacPrice.map { amount * $0 }
+        case "BTC", "wstETH": coinPrice(coin.lowercased()).map { amount * $0 }
         default: nil
         }
+    }
+
+    /// A mainnet price by lowercase symbol: the demo's invented one, or the
+    /// last one read.
+    private func coinPrice(_ symbol: String) -> Double? {
+        DemoMode.isActive
+            ? MainnetPrices.ids[symbol].flatMap { MainnetPrices.demoPrices[$0] }
+            : liveCoinPrices[symbol]
     }
 
     /// The account's private ETH in dollars at the last reading; nil with no
@@ -655,9 +672,18 @@ final class TacitAccount {
     }
 
     func readPrice() async {
-        if let price = await MainnetPrices.prices(for: ["ETH"])["ETH"], price > 0 {
+        // `MainnetPrices` answers by LOWERCASE mainnet symbol: asking for
+        // "ETH" and reading ["ETH"] found nothing, so private ETH was never
+        // priced (prd §2031).
+        let mainnet = await MainnetPrices.prices(for: ["eth", "btc", "wsteth"])
+        if let price = mainnet["eth"], price > 0 {
             livePrice = price
             UserDefaults.standard.set(price, forKey: Self.priceKey)
+        }
+        let coins = mainnet.filter { $0.key != "eth" && $0.value > 0 }
+        if !coins.isEmpty {
+            liveCoinPrices.merge(coins) { $1 }
+            UserDefaults.standard.set(liveCoinPrices, forKey: Self.coinPricesKey)
         }
         // TAC by its contract, at DeFiLlama, and only a price it stands behind.
         let mint = (network: "eth-mainnet", contract: TacitPocket.tacToken)

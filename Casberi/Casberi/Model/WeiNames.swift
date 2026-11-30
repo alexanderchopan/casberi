@@ -174,6 +174,19 @@ enum WeiNames {
         return "0x" + selector("resolve(uint256)") + word
     }
 
+    /// `text(uint256 tokenId, string key)`: a record the name's owner set.
+    /// The id word comes first, so the string's head offset is 0x40, not
+    /// `encodeString`'s 0x20.
+    static func textCalldata(idWord: String, key: String) -> String? {
+        guard let word = normalizedWord(idWord) else { return nil }
+        let tail = String(encodeString(key).dropFirst(64))
+        return "0x" + selector("text(uint256,string)") + word + pad(String(64, radix: 16)) + tail
+    }
+
+    /// The record Tacit's own page writes to a .wei name: its owner's Tacit
+    /// address, so anyone can pay them privately by the name (prd §2031).
+    static let tacitKey = "finance.tacit"
+
     /// `reverseResolve(address addr)` — the primary name an address chose,
     /// which is at most one per registry and usually none.
     static func reverseCalldata(address: String) -> String? {

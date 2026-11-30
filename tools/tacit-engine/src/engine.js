@@ -605,6 +605,13 @@ async function readDefi() {
   pool ||= makeConfidentialPoolUx({ secp, keccak256: keccak_256, sha256, network: 'mainnet', logStore });
   const key = Uint8Array.from(identity);
   try {
+    // USDC and wstETH are registered on the pool but not in its asset list,
+    // so a note in either was read and dropped: name them first (two RPC
+    // reads, once per page). A failed read leaves them unnamed, as before.
+    if (!pool._casberiOutside) {
+      pool._casberiOutside = true;
+      await pool.externalAssets(OUTSIDE_TOKENS).catch(() => {});
+    }
     let r = await pool.balance(key, { spent: true, positions: false, recent: 150 });
     let passes = 1;
     while (r.reading && passes < 6) { r = await pool.balance(key, { spent: true, positions: false, recent: 0 }); passes++; }
@@ -629,8 +636,21 @@ function heldRow(asset, value) {
   if (farm?.rewardAsset && id === String(farm.rewardAsset).toLowerCase()) return { ticker: 'wTAC', value: hex(value), decimals: 8 };
   const ticker = pool?.tickerOf?.(id);
   if (!ticker) return null;
-  return { ticker: String(ticker), value: hex(value), decimals: Number(pool.assetByTicker?.[ticker]?.tacitDecimals ?? 8) };
+  const row = pool.assetByTicker?.[ticker];
+  // An outside token the pool lists as `x:0x…` goes by its own symbol, and
+  // only the ones named in OUTSIDE_TOKENS: a symbol is the token's to claim.
+  const name = String(ticker).startsWith('x:') ? OUTSIDE_TOKENS_NAMES[String(row?.underlying || '').toLowerCase()] : String(ticker);
+  if (!name) return null;
+  return { ticker: name, value: hex(value), decimals: Number(row?.tacitDecimals ?? 8) };
 }
+
+// The outside tokens Tacit's DeFi pool registered that its asset list leaves
+// out, by their Ethereum contract.
+const OUTSIDE_TOKENS_NAMES = {
+  '0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': 'USDC',
+  '0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0': 'wstETH',
+};
+const OUTSIDE_TOKENS = Object.keys(OUTSIDE_TOKENS_NAMES);
 
 // Your farm position in the pool `lpAsset` names, as the farm reads it now.
 async function farmPosition(key, lpAsset) {

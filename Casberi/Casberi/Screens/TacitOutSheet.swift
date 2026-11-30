@@ -11,6 +11,8 @@ struct TacitOutSheet: View {
     var leave: () -> Void
     /// Another Tacit account (prd §1982): a private send, not back to public.
     var payTo: String? = nil
+    /// The .wei name `payTo` was found by (prd §2031).
+    var payName: String? = nil
     /// The amount Again fills in (prd §1983).
     var startAmount: String? = nil
     /// Opened from Earn: Earn · Deposit · Withdraw in the title's place (prd §2005).
@@ -141,7 +143,7 @@ struct TacitOutSheet: View {
         ]
         if let payTo {
             // A saved name keeps its tail, to check by (as Railgun's §1965a).
-            let name = AddressBook.shared.name(for: payTo).map { "\($0) · \(AddressTail.short(payTo))" } ?? AddressTail.short(payTo)
+            let name = (AddressBook.shared.name(for: payTo) ?? payName).map { "\($0) · \(AddressTail.short(payTo))" } ?? AddressTail.short(payTo)
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: name) { leave() })
         } else {
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
@@ -319,7 +321,7 @@ struct TacitOutSheet: View {
                 // field, the address under it; the book files it as Tacit's.
                 if AddressBook.shared.name(for: payTo) == nil {
                     Button {
-                        savingName = ""
+                        savingName = payName ?? ""
                         saving = payTo
                     } label: {
                         HStack(spacing: DS.Space.s2) {

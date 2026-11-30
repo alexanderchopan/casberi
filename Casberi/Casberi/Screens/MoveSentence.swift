@@ -123,6 +123,10 @@ struct MoveSentence: View {
     @State private var tacitFarm: String?
     /// A Tacit address typed in To (prd §1982): the private send's recipient.
     @State private var tacitPayTo: String?
+    /// .wei names whose owner published a Tacit address on them (prd §2031),
+    /// by lowercased name: kept by name, so an old answer never stands for a
+    /// different name in the field.
+    @State private var tacitByName: [String: String] = [:]
     @State private var tacitAgainAmount: String?
     @State private var railgunMove: RailgunMove
 
@@ -1568,7 +1572,7 @@ struct MoveSentence: View {
             }
             if tacitOutOpen, privateMode == nil, open != .verb {
                 TacitOutSheet(leave: { withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitPayTo = nil; tacitAgainAmount = nil; tacitFromEarn = false } },
-                              payTo: tacitPayTo, startAmount: tacitAgainAmount,
+                              payTo: tacitPayTo, payName: tacitName(tacitPayTo), startAmount: tacitAgainAmount,
                               header: tacitFromEarn && tacitPayTo == nil ? earnKinds(.takeBack) : nil)
                     .transition(.opacity)
             }
@@ -4442,11 +4446,22 @@ struct MoveSentence: View {
     private var sendsFromTacit: Bool {
         guard verb == .send, YourAccountKey.address != nil || DemoMode.isActive, TacitAccount.shared.connected, !toIsTag else { return false }
         let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
-        if TacitOut.isTacitAddress(typed) || typed.isEmpty { return true }
+        if typedTacit != nil || typed.isEmpty { return true }
         // Anything else must be you: a name not yet read, a 0zk or an Aztec
         // address would quietly go back to your own account (prd §1988).
         guard let someone = resolved?.address ?? (PrivateMoney.isAddress(typed) ? typed : nil) else { return false }
         return PrivateMove.isYours(someone)
+    }
+    /// The Tacit address To names: one typed, or a .wei name's published one
+    /// (prd §2031).
+    private var typedTacit: String? {
+        let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
+        return TacitOut.isTacitAddress(typed) ? typed : tacitByName[typed.lowercased()]
+    }
+    /// The .wei name `address` was found by, to say it by on Tacit's sheet.
+    private func tacitName(_ address: String?) -> String? {
+        guard let address else { return nil }
+        return tacitByName.first { $0.value == address }?.key
     }
     private var sendsFromAztec: Bool { AztecProver.isAvailable && AztecAccountStore.shared.shown.address != nil }
 
@@ -4514,10 +4529,9 @@ struct MoveSentence: View {
                 default:
                     listRow("Tacit", sub: String(localized: "Tacit chain"), trailing: figure(places[FeedScreen.homeTacitPlace]), image: "brand-tacit") {
                         DSHaptic.selection()
-                        let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
                         withAnimation(DS.Motion.standard) {
                             open = nil
-                            if TacitOut.isTacitAddress(typed) { tacitPayTo = typed }
+                            if let typed = typedTacit { tacitPayTo = typed }
                             tacitOutOpen = true
                         }
                     }
@@ -6375,9 +6389,9 @@ struct MoveSentence: View {
             }
             // A Tacit address typed: a private send of TAC on the Tacit chain
             // (prd §1982), while the last reading holds some.
-            if TacitOut.isTacitAddress(to), (TacitAccount.shared.reading?.privateTAC ?? 0) > 0 || DemoMode.isActive {
-                let address = to.trimmingCharacters(in: .whitespacesAndNewlines)
-                toRow(AddressBook.shared.name(for: address) ?? String(localized: "Their Tacit account"),
+            // A .wei name with a Tacit address on it is the same (prd §2031).
+            if let address = typedTacit, (TacitAccount.shared.reading?.privateTAC ?? 0) > 0 || DemoMode.isActive {
+                toRow(AddressBook.shared.name(for: address) ?? tacitName(address) ?? String(localized: "Their Tacit account"),
                       sub: "Tacit · " + AddressTail.short(address), image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = address; tacitOutOpen = true }
@@ -10145,12 +10159,16 @@ struct MoveSentence: View {
         try? await Task.sleep(for: .milliseconds(400))
         guard !Task.isCancelled else { return }
         withAnimation(DS.Motion.standard) { lookup = .looking(text) }
+        // A .wei name may also carry a Tacit address (prd §2031), read beside it.
+        async let tacitAnswer = WeiNamesSource.tacitAddress(text)
         let answer = await NameResolve.resolve(text)
+        let tacit = await tacitAnswer
         // The field may have changed while the resolver answered: an old
         // name's address must never stand for what the field says now.
         guard !Task.isCancelled, text == to.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
+        if let tacit { tacitByName[text.lowercased()] = tacit }
         guard let address = answer, ENS.isHexAddress(address) else {
-            withAnimation(DS.Motion.standard) { lookup = .missing(text) }
+            withAnimation(DS.Motion.standard) { lookup = tacit == nil ? .missing(text) : nil }
             return
         }
         withAnimation(DS.Motion.standard) {

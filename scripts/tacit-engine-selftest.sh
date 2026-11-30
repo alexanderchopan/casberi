@@ -168,9 +168,11 @@ has "Casberi/Casberi/Model/NetworkReach.swift" 'Endpoint(service: "Tacit engine"
 # contract and server Tacit's own config names.
 has "$JS" "makeChainWallet({ poseidon, prover: null," "the chain wallet is handed a prover: with one it could spend"
 has "$JS" "keep: false, known:" "the chain scan keeps a tree it has no use for"
-# The DeFi pool: Tacit's pool library, its balance read and nothing else.
+# The DeFi pool: Tacit's pool library, its balance read and the outside
+# tokens it names first (USDC, wstETH; reads only, prd §2031), nothing else.
 has "$JS" "pool.balance(key, { spent: true, positions: false" "the DeFi pool is no longer read by its balance"
-[[ "$(grep -o "pool\.[a-zA-Z]*(" "$JS" | sort -u | tr -d '\n')" == "pool.balance(" ]] || fail "the engine calls the DeFi pool library for something other than its balance"
+has "$JS" "'0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48': 'USDC'" "USDC in the DeFi pool is read and dropped"
+[[ "$(grep -o "pool\.[a-zA-Z]*(" "$JS" | sort -u | tr -d '\n')" == "pool.balance(pool.externalAssets(" ]] || fail "the engine calls the DeFi pool library for something other than its balance"
 grep -A4 'Endpoint(service: "Tacit engine",' Casberi/Casberi/Model/NetworkReach.swift | grep -qE '"(mempool\.space|blockstream\.info|mempool\.emzy\.de)"' \
   && fail "a Bitcoin explorer is declared for the engine: the DeFi read waited minutes on it through Tor"
 has "$M/TacitEngineWire.swift" 'static let blocks = "0x00000000000a9147ffd8d41d152d730ca5f84e6c"' "the Tacit chain's contract moved"

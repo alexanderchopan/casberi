@@ -152,6 +152,10 @@ eq(WeiNames.computeIdCalldata("VITALIK.WEI"), vitalikWeiCalldata, "computeId can
 eq(WeiNames.resolveCalldata(idWord: vitalikID), resolveCalldata, "resolve calldata")
 eq(WeiNames.resolveCalldata(idWord: "0x" + vitalikID), resolveCalldata, "resolve takes a 0x id")
 eq(WeiNames.resolveCalldata(idWord: "abc"), nil, "a short id is refused, never padded")
+// Tacit's record (prd §2031): text(uint256,string), the key's head at 0x40.
+eq(WeiNames.textCalldata(idWord: vitalikID, key: WeiNames.tacitKey),
+   "0x308e33864c2c7a515beeb81799099653a046698c54e575ec43be9ec53ca9d5f6cf13d2630000000000000000000000000000000000000000000000000000000000000040000000000000000000000000000000000000000000000000000000000000000d66696e616e63652e746163697400000000000000000000000000000000000000", "text calldata for Tacit's finance.tacit record")
+eq(WeiNames.textCalldata(idWord: "abc", key: "k"), nil, "text refuses a short id")
 eq(WeiNames.reverseCalldata(address: "0x1c0aa8ccd568d90d61659f060d1bfb1e6f855a20"),
    reverseCalldata, "reverseResolve calldata")
 eq(WeiNames.reverseCalldata(address: "0x1C0AA8CCD568D90D61659F060D1BFB1E6F855A20"),

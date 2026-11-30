@@ -66,6 +66,24 @@ enum WeiNamesSource {
         return WeiNames.address(from: addressReturn)
     }
 
+    /// `alice.wei` → the Tacit address its owner published on it (Tacit's
+    /// `finance.tacit` record), or nil: no such record, not a Tacit address,
+    /// or no answer. The owner is the authority, so no forward check; the
+    /// leader still checks the key behind the address when you pay (prd §2031).
+    static func tacitAddress(_ raw: String) async -> String? {
+        guard !DemoMode.isActive,
+              let registry = WeiNames.registry(claiming: raw),
+              let idReturn = await ethCall(to: registry.contract,
+                                           data: WeiNames.computeIdCalldata(WeiNames.canonical(raw))),
+              let idWord = WeiNames.tokenIdWord(from: idReturn),
+              let data = WeiNames.textCalldata(idWord: idWord, key: WeiNames.tacitKey),
+              let textReturn = await ethCall(to: registry.contract, data: data),
+              let text = WeiNames.string(from: textReturn)?.trimmingCharacters(in: .whitespacesAndNewlines),
+              TacitOut.isTacitAddress(text)
+        else { return nil }
+        return text
+    }
+
     // MARK: - Reverse
 
     /// The primary name this address chose on one registry, or nil.
