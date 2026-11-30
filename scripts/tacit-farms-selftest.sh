@@ -93,10 +93,10 @@ check(F.payout(spx, in: r).map(\.name) == ["SPX", "TAC"], "a side with no ticker
 // Needs you: a week before the end, and after it, only for a farm you are in.
 let soon = F.Reading(pools: r.pools, active: true, endsAt: now.addingTimeInterval(3 * 86_400), asOf: now)
 let far = F.Reading(pools: r.pools, active: true, endsAt: now.addingTimeInterval(20 * 86_400), asOf: now)
-check(F.asks([mine], in: soon).count == 1 && F.asks([mine], in: soon).first?.ended == false, "a farm ending in three days is not said")
-check(F.asks([mine], in: far).isEmpty, "a farm ending in twenty days is said")
-check(F.asks([mine], in: ended).first?.ended == true, "an ended farm you are in is not said")
-check(F.asks([], in: ended).isEmpty, "a farm you are not in is said")
+check(F.asks([mine], in: soon, now: now).count == 1 && F.asks([mine], in: soon, now: now).first?.ended == false, "a farm ending in three days is not said")
+check(F.asks([mine], in: far, now: now).isEmpty, "a farm ending in twenty days is said")
+check(F.asks([mine], in: ended, now: now).first?.ended == true, "an ended farm you are in is not said")
+check(F.asks([], in: ended, now: now).isEmpty, "a farm you are not in is said")
 
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
 print("  ok   the wire, ETH in TAC, every rate, a position's worth, and the words")
