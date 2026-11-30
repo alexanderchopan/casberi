@@ -1450,13 +1450,15 @@ struct MoveRailgunSentence<Head: View>: View {
                 .frame(minHeight: DS.Hit.min)
                 .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
                 .task(id: buySearch) { await findBuys() }
-            MoveTokenGrid(places: [MoveTokenPlace(id: "railgun", choices: shownBuys.map { b in
+            MoveTokenGrid(places: [MoveTokenPlace(id: "railgun", title: "Railgun", group: String(localized: "Private"), choices: shownBuys.map { b in
                 MoveTokenChoice(id: b.contract, symbol: b.symbol, network: "Ethereum", badge: MoveSentence.networkMark(chainId: 1),
-                                picked: b == move.buy) {
+                                // Railgun's line above names the network.
+                                line: "", picked: b == move.buy) {
                     withAnimation(DS.Motion.standard) { move.buy = b; open = .amount }
                     move.amountChanged()
                 }
-            })])
+            // Private over Railgun's line, as Send's Token list (prd §2030).
+            }, mark: "brand-railgun", word: "Ethereum")], folds: true, opens: "railgun", allOpen: !buySearch.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

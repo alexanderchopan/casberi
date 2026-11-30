@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2214 of 2288 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2215 of 2289 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2019,7 +2019,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1614a — Your Safes stands under Home while the box is the queue, and the demo's Safe figure counts the demo's account (closes… (amended by §1738)
 - §1615 — The rooms after the merge: an app's own page draws its own shape again, Telegram's chats lead with who they're with,…
 - §1616 — Move's choices stand on the tray: no glass card, the rest of the sentence steps back, the pick wears pink (retires th… (amended by §1754, §1755, §1888)
-- §1617 — A coin list offers what you hold, then ETH and USDC on each network, until you type (retires §1532's "stablecoins and… (amended by §1665)
+- §1617 — A coin list offers what you hold, then ETH and USDC on each network, until you type (retires §1532's "stablecoins and… (amended by §1665, §2030)
 - §1618 — A Wallet app's pages are its own again: an account row and Needs you on Home, what it holds in Holdings and the box,… (amended by §1729)
 - §1619 — Muse signs in on muse.ai, as Beeper connects it, and answers in your own Muse chat; an agent seat may send what you t…
 - §1620 — Every Feed section's + ends with "More <category> apps"
@@ -2355,7 +2355,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1907 — With a zk.money tag in To, From offers no Aztec account (amended by §1908)
 - §1908 — Send's tokens: your private account on Aztec is its own heading, apart from your private balance, and only where Azte… (amended by §1924)
 - §1909 — Send's network and token are one step, With: To · With · Amount (amended by §1910, §1913)
-- §1910 — Every token list in Move is one template, and a token and its network are one pick on every verb (amended by §1916)
+- §1910 — Every token list in Move is one template, and a token and its network are one pick on every verb (amended by §1916, §2030)
 - §1911 — A verb's kinds are chips over its steps, back is the menu, and Move's lists run to the home indicator (amended by §1931)
 - §1912 — Move's menu words are an act's size and one width
 - §1913 — Send and Swap open on their tokens, Send's step is Token, and Swap's sides flip (amended by §1914, §1915)
@@ -2480,6 +2480,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2027 — The first run is the cover, one page, and Home at $0; your account arrives set up (amends §1741's lift into the Feed…
 - §2028 — Holdings' box is its number alone until there is a line
 - §2029 — A rate is said one way on Holdings: "5.1% on Aave"
+- §2030 — Swap's second Token list is Send's: Public over a line per network, Private over Railgun's
 
 ## Dead rulings → what replaced them (generated)
 

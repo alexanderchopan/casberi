@@ -75986,3 +75986,12 @@ A Wallet move's line under its name (`walletMoveRow`, `walletOwnMoveRow`, and th
 2. Round-ups' row keeps "Round-ups, $6.20 of $10 · Aave": it states no rate. Earn's own lists are not Holdings and are unchanged.
 3. `PrivateMoneyStore.heldFact`, which nothing called, is deleted.
 4. Declined the same day, with reasons: Swap's two rows stay "Token" and "Token" ("token / token is common for a user, and sell / buy isn't"); Receive keeps every line of every place ("these details matter and user needs to be able to compare them").
+
+## §2030 — Swap's second Token list is Send's: Public over a line per network, Private over Railgun's (amends §1617's flat For list, §1910's "this one first, each other under its title", §1916's no titles for one place) (user, 2026-11-30, of the second list on a phone: "it's list is confusing and unclear why it is showing what it is showing"; of a first mock: "you have it saying 'you have' where others dont", "tokens per network indented but on other screens we do not", "i need you proposal to be aligned w/ how it is in send", "one other thing Send does is split Public and Private"; "Yes, build it") — BUILT
+
+1. **The list was every network's list run together under no head:** what you hold on each, then its ETH and USDC, with your balances as bare figures. It read as the first list again.
+2. **Now it is Send's Token list** (`MoveSentence.buyPlaces`, `MoveTokenGrid(folds:)`): "Public", then a line per network with its mark, its count and what you hold there; the network you are selling on arrives open, the rest folded; typing opens them all. A row is Send's: the amount beside the name, its dollars trailing. A token you hold none of is its name alone; one off the list says "Unlisted" in amber.
+3. **Public and Private, by what you sell.** A public swap lists Public only: nothing can arrive in a private place from it, and an empty Private head would be a dead control (§83). A swap inside Railgun lists "Private" over Railgun's line (`MoveRailgunPrivate`).
+4. **A folding list names its one place** (`MoveTokenGrid.titled`): one network is still Public over that network's line.
+5. **Fixed in passing:** the token you sell is listed again in the second list so the swap can turn round (§1915); it shared the chip's flight key, and the chip above flew onto that row and stayed. That row takes no flight now (`MoveTokenChoice.flies`).
+6. Seen on the simulator's demo: Base open over Ethereum and Robinhood, and Railgun's list. Not seen: a swap that arrives on another network, and a search.

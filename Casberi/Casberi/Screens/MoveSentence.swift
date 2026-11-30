@@ -6220,35 +6220,63 @@ struct MoveSentence: View {
         return out
     }
 
-    private var buyList: some View {
-        let choices = buyRows.map { row in
-            let l = row.listed
-            let mine = (heldBy[row.net.chainId] ?? []).first { $0.id == l.id }
-            return MoveTokenChoice(id: row.key, symbol: l.token.symbol, network: row.net.name, badge: Self.networkMark(row.net),
-                                   sub: l.onList ? mine.map { Op.spoken($0.units, decimals: $0.token.decimals) } : String(localized: "Unlisted"),
-                                   subInk: l.onList ? DS.textSecondary : DS.attentionInk,
-                                   picked: buy?.id == l.id && buyHome == row.net) {
-                // Your sold token, picked as the other side: the swap turns
-                // round (prd §1915).
-                if row.net == network, l.token == with?.token, flipHeld != nil {
-                    pick { flipSides() }
-                    return
-                }
-                pick {
-                    if crossesInFor {
-                        // Picked on another network: it arrives there, and
-                        // what is sold stays where it is (prd §1566).
-                        buyOn = row.net == network ? nil : row.net
-                    } else if row.net != buyHome || !networkPicked {
-                        switchNetwork(row.net)
+    /// **THE SECOND LIST IS SEND'S (prd §2030, user, 2026-11-30: "it's list
+    /// is confusing and unclear why it is showing what it is showing", "i
+    /// need you proposal to be aligned w/ how it is in send").** Public, a
+    /// line per network with its count and what you hold there, its tokens
+    /// under it; it was every network's list run together under no head.
+    private var buyPlaces: [MoveTokenPlace] {
+        let rows = buyRows
+        var order: [Op.Network] = []
+        for r in rows where !order.contains(r.net) { order.append(r.net) }
+        return order.map { net in
+            let held = heldBy[net.chainId] ?? []
+            let here = rows.filter { $0.net == net }
+            let worth = here.reduce(0.0) { sum, row in sum + (held.first { $0.id == row.listed.id }?.usd ?? 0) }
+            let count = here.count == 1 ? String(localized: "1 token") : String(localized: "\(here.count) tokens")
+            let choices = here.map { row -> MoveTokenChoice in
+                let l = row.listed
+                let mine = held.first { $0.id == l.id }
+                let amount = mine.map { Op.spoken($0.units, decimals: $0.token.decimals) }
+                // Send's row: the amount beside the name, its dollars
+                // trailing; a token you hold none of is its name alone, and
+                // one off the list says so in amber.
+                let unlisted = String(localized: "Unlisted")
+                return MoveTokenChoice(id: row.key, symbol: l.token.symbol, network: row.net.name, badge: Self.networkMark(row.net),
+                                       sub: l.onList ? (mine?.usd.map { Self.money($0, whole: true) } ?? amount) : unlisted,
+                                       subInk: l.onList ? DS.textSecondary : DS.attentionInk,
+                                       line: l.onList ? (mine?.usd == nil ? "" : amount) : unlisted,
+                                       picked: buy?.id == l.id && buyHome == row.net,
+                                       flies: !(row.net == network && l.token == with?.token)) {
+                    // Your sold token, picked as the other side: the swap turns
+                    // round (prd §1915).
+                    if row.net == network, l.token == with?.token, flipHeld != nil {
+                        pick { flipSides() }
+                        return
                     }
-                    buy = l
-                    destinationPicked = true
+                    pick {
+                        if crossesInFor {
+                            // Picked on another network: it arrives there, and
+                            // what is sold stays where it is (prd §1566).
+                            buyOn = row.net == network ? nil : row.net
+                        } else if row.net != buyHome || !networkPicked {
+                            switchNetwork(row.net)
+                        }
+                        buy = l
+                        destinationPicked = true
+                    }
                 }
             }
+            return MoveTokenPlace(id: "for|\(net.chainId)", title: net.name, group: String(localized: "Public"), choices: choices,
+                                  mark: Self.networkMark(net), word: count, total: worth > 0 ? Self.money(worth, whole: true) : nil)
         }
+    }
+
+    private var buyList: some View {
+        let typed = !search.trimmingCharacters(in: .whitespaces).isEmpty
         return VStack(alignment: .leading, spacing: 0) {
-            MoveTokenGrid(places: [MoveTokenPlace(id: "for", choices: choices)])
+            // The network you are selling on opens; typing opens them all.
+            MoveTokenGrid(places: buyPlaces, folds: true, opens: networkPicked ? "for|\(network.chainId)" : nil, allOpen: typed)
             if networkPicked, !YourAccountSwap.supported(network) {
                 Text("Swaps are not on \(network.name)").dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
             }

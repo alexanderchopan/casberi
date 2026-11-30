@@ -832,6 +832,10 @@ struct MoveTokenChoice: Identifiable {
     /// move, the trailing word says the way in ("Swap for it"), grey, and
     /// the row is that door.
     var door: String? = nil
+    /// False for a row whose token already stands in a chip above (what you
+    /// sell, listed again so the swap can turn round): it shares the chip's
+    /// flight key, and the chip flew down onto the row and stayed.
+    var flies = true
     let act: () -> Void
 }
 
@@ -888,7 +892,9 @@ struct MoveTokenGrid: View {
         // **NO NETWORK TITLES (prd §1916):** a face's badge says its network,
         // so a place is one grid in the order its caller gives (by worth).
         // A place's title only where there are two places.
-        let titled = shown.count > 1
+        // A folding list names its one place too (prd §2030): Swap's second
+        // list on one network is still "Public" over that network's line.
+        let titled = shown.count > 1 || (folds && shown.contains { $0.group != nil })
         // **ONE FLIGHT KEY, ONE ROW (2026-11-25, user: "some of the tokens
         // are also not showing").** ETH on Ethereum stands under your public
         // account AND under Privacy Pools; two marks under one matched key
@@ -940,7 +946,7 @@ struct MoveTokenGrid: View {
                         c.act()
                         DSHaptic.selection()
                     } label: {
-                        Self.row(c, flies: flies.contains(c.id))
+                        Self.row(c, flies: c.flies && flies.contains(c.id))
                     }
                     .buttonStyle(RowPress())
                     .disabled(c.dim)
