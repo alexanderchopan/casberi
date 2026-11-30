@@ -21158,6 +21158,40 @@
         }
       }
     },
+    "%@, moved %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, moved %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, movido %2$@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@，已转移 %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@、%2$@ を移動"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@, %2$@ 이동"
+          }
+        }
+      }
+    },
     "%@, moving in" : {
       "localizations" : {
         "es" : {
@@ -49088,6 +49122,34 @@
         }
       }
     },
+    "A wallet with public and private accounts, and a feed of what is new in your apps." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una cartera con cuentas públicas y privadas, y un feed de lo nuevo en tus apps."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一个拥有公开与私密账户的钱包，以及你的应用里的最新动态。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "公開と非公開のアカウントを持つウォレットと、アプリの新着をまとめたフィード。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공개 및 비공개 계정이 있는 지갑, 그리고 내 앱의 새 소식 피드."
+          }
+        }
+      }
+    },
     "A wallet you follow" : {
       "localizations" : {
         "es" : {
@@ -68195,6 +68257,34 @@
         }
       }
     },
+    "Bought on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprado en %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 %@ 购买"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ で購入"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에서 구매"
+          }
+        }
+      }
+    },
     "Bought with" : {
       "localizations" : {
         "es" : {
@@ -68696,6 +68786,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "随应用打包，截至 %@。"
+          }
+        }
+      }
+    },
+    "Burned" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quemado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已销毁"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "バーン"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "소각됨"
           }
         }
       }
@@ -72060,6 +72178,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Casberi，设置"
+          }
+        }
+      }
+    },
+    "Cash" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Efectivo"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "现金"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "現金"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "현금"
           }
         }
       }
@@ -86476,6 +86622,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "创建于 %@"
+          }
+        }
+      }
+    },
+    "Creating account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Creando cuenta"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在创建账户"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アカウントを作成中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "계정 만드는 중"
           }
         }
       }
@@ -123184,6 +123358,34 @@
         }
       }
     },
+    "Made private" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hecho privado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已转为私密"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開にしました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개로 전환"
+          }
+        }
+      }
+    },
     "Made private on Tacit" : {
       "localizations" : {
         "es" : {
@@ -123208,6 +123410,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已在 Tacit 转为私密"
+          }
+        }
+      }
+    },
+    "Made public" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hecho público"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已转为公开"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "公開にしました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공개로 전환"
           }
         }
       }
@@ -125746,6 +125976,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "挖矿 · 此网络不支付奖励"
+          }
+        }
+      }
+    },
+    "Minted" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Acuñado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已铸造"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ミント"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "발행됨"
           }
         }
       }
@@ -128598,6 +128856,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已转入私密"
+          }
+        }
+      }
+    },
+    "Moved · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Movido · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已转移 · %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "移動 · %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이동 · %@"
           }
         }
       }
@@ -153897,6 +154183,34 @@
         }
       }
     },
+    "Opens Activity" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre Actividad"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开动态"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アクティビティを開く"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "활동 열기"
+          }
+        }
+      }
+    },
     "Opens Calendar" : {
       "localizations" : {
         "es" : {
@@ -165405,6 +165719,34 @@
         }
       }
     },
+    "Private, with Aztec, Privacy Pools, Railgun." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privada, con Aztec, Privacy Pools, Railgun."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "私密：Aztec、Privacy Pools、Railgun。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開：Aztec、Privacy Pools、Railgun。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개: Aztec, Privacy Pools, Railgun."
+          }
+        }
+      }
+    },
     "Private. Nobody is followed or notified." : {
       "localizations" : {
         "es" : {
@@ -166701,6 +167043,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "公开 · 未读取"
+          }
+        }
+      }
+    },
+    "Public, on %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pública, en %@."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "公开：%@。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "公開：%@。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "공개: %@."
           }
         }
       }
@@ -181075,6 +181445,34 @@
         }
       }
     },
+    "Round up," : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondea,"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "凑整，"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数を切り上げ、"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "반올림하고,"
+          }
+        }
+      }
+    },
     "Round-up" : {
       "localizations" : {
         "es" : {
@@ -181183,6 +181581,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "零钱买入 %2$@ 中的 %1$@"
+          }
+        }
+      }
+    },
+    "Round-ups are on: your change is saved privately. Turn it off in Account." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El redondeo está activado: tu cambio se ahorra en privado. Desactívalo en Cuenta."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "凑整已开启：零钱会被私密存起来。可在账户中关闭。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数積立がオン：おつりは非公開で貯まります。アカウントでオフにできます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기가 켜져 있어요: 잔돈이 비공개로 저축됩니다. 계정에서 끌 수 있어요."
           }
         }
       }
@@ -193767,6 +194193,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "显示此类别中的其他来源"
+          }
+        }
+      }
+    },
+    "Shows the send" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Muestra el envío"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "显示该转账"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "送金を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "송금 보기"
           }
         }
       }
@@ -226798,6 +227252,34 @@
         }
       }
     },
+    "Use another wallet to approve every transaction. It also serves as the external wallet Aztec requires." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa otra cartera para aprobar cada transacción. También sirve como la cartera externa que Aztec requiere."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用另一个钱包批准每笔交易。它也可作为 Aztec 所需的外部钱包。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "別のウォレットですべての取引を承認します。Aztec が必要とする外部ウォレットにもなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다른 지갑으로 모든 거래를 승인하세요. Aztec에 필요한 외부 지갑 역할도 합니다."
+          }
+        }
+      }
+    },
     "Use multiple signatures to approve sensitive actions." : {
       "localizations" : {
         "es" : {
@@ -239278,6 +239760,34 @@
         }
       }
     },
+    "Withdrew" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retirado"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已提取"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "引き出し"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "인출함"
+          }
+        }
+      }
+    },
     "Withdrew %@" : {
       "localizations" : {
         "es" : {
@@ -249749,6 +250259,34 @@
         }
       }
     },
+    "Your key," : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu clave,"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的密钥，"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたの鍵を"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 키,"
+          }
+        }
+      }
+    },
     "Your longest ran %@ turns" : {
       "localizations" : {
         "es" : {
@@ -253318,6 +253856,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "与其有过往来的钱包"
+          }
+        }
+      }
+    },
+    "Your wallets," : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tus carteras,"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的钱包，"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたのウォレット、"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 지갑,"
           }
         }
       }
@@ -258497,6 +259063,34 @@
         }
       }
     },
+    "backed up" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "con copia"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已备份"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "バックアップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "백업됨"
+          }
+        }
+      }
+    },
     "banked by you" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -260448,6 +261042,34 @@
         }
       }
     },
+    "earn on it," : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "gana con ello,"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "赚取收益，"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "利息を得る、"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이자를 받고,"
+          }
+        }
+      }
+    },
     "earned %@%@" : {
       "localizations" : {
         "es" : {
@@ -261452,6 +262074,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "换得 %1$@ %2$@"
+          }
+        }
+      }
+    },
+    "for every" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "para cada"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用于每一笔"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "すべての"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든"
           }
         }
       }
@@ -262612,6 +263262,34 @@
         }
       }
     },
+    "iCloud." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "en iCloud."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 iCloud。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud に。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud에."
+          }
+        }
+      }
+    },
     "iPad" : {
       "localizations" : {
         "es" : {
@@ -263627,6 +264305,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "存入%@"
+          }
+        }
+      }
+    },
+    "is ready." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "está lista."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已就绪。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "準備完了。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "준비됐어요."
           }
         }
       }
@@ -277135,6 +277841,34 @@
         }
       }
     },
+    "transaction." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "transacción."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "交易。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "取引に。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "거래에."
+          }
+        }
+      }
+    },
     "transactions" : {
       "localizations" : {
         "es" : {
@@ -280170,6 +280904,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的代理"
+          }
+        }
+      }
+    },
+    "your apps," : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "tus apps,"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的应用，"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたのアプリ、"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 앱,"
           }
         }
       }

@@ -28,9 +28,17 @@ struct MoveKeysWalk: View {
     @State private var choice = YourAccountSetup.Choice()
     @State private var connecting = false
     @State private var note: String?
-    /// What a copy says, in place: a toast draws under the tray (§1442c).
-    @State private var said: String?
     @State private var roundUps = RoundUps.Setting(on: true)
+    /// The recovery key was made with the account (prd §2027): its page is
+    /// skipped and the count is of two. Read once, so it never changes midway.
+    private let backedUp: Bool
+    /// Round-ups were turned on with the account (prd §2027): no page asks.
+    private let roundedUp: Bool
+    /// An account made for you on this install (prd §2027, user: "cosigner
+    /// can just be something in their account they do but we just let them
+    /// find"): the walk is the opening page and the end. A co-signer is
+    /// Account's; a page here asks only for what could not be done for you.
+    private let brief: Bool
     /// Aave's USDC rate on Base for the round-ups words, read on that step.
     @State private var roundUpsBaseRate: Double?
 
@@ -41,6 +49,9 @@ struct MoveKeysWalk: View {
         self.inert = inert
         self.done = done
         _step = State(initialValue: step)
+        backedUp = !inert && (YourAccountSetup.choice(for: account)?.recovery ?? false)
+        roundedUp = !inert && YourAccountFirstOpen.madeHere(account) && RoundUps.setting.on
+        brief = !inert && YourAccountFirstOpen.madeHere(account)
         // Picked up where it was left (DEBUG's `-keysWalk YES` reopens it).
         if !inert, let kept = YourAccountSetup.choice(for: account) { _choice = State(initialValue: kept) }
         #if DEBUG
@@ -58,12 +69,19 @@ struct MoveKeysWalk: View {
     /// "1 of 3", and it never changes midway (user, 2026-11-13: it read
     /// "of 4" then "of 3"): the limit is the co-signer's second half, so
     /// it keeps the co-signer's number.
-    private var stepCount: Int { 3 }
+    /// Nothing is left to ask (prd §2027, user: "we don't even need to say
+    /// 'create account' we can make it say 'creating account'"): the
+    /// opening page says what is happening and leaves by itself.
+    private var auto: Bool { brief && backedUp && roundedUp }
+    /// Long enough to read the page's three lines.
+    private static let autoHold: Duration = .seconds(3)
+
+    private var stepCount: Int { 3 - (backedUp ? 1 : 0) - (brief ? 1 : 0) - (roundedUp ? 1 : 0) }
     private var stepNumber: Int {
         switch step {
         case .intro, .recovery: 1
-        case .signer, .limit: 2
-        case .roundUps, .created: 3
+        case .signer, .limit: backedUp ? 1 : 2
+        case .roundUps, .created: stepCount
         }
     }
 
@@ -71,7 +89,8 @@ struct MoveKeysWalk: View {
         ScrollView {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 // The opening page and the end are not steps: no counter.
-                if step != .created, step != .intro {
+                // One step is not counted ("1 of 1").
+                if step != .created, step != .intro, stepCount > 1 {
                     Text("\(stepNumber) of \(stepCount)")
                         .dsText(.body17).foregroundStyle(DS.textSecondary)
                         // The Round-ups step holds a headline, two rows and
@@ -86,12 +105,6 @@ struct MoveKeysWalk: View {
                         .dsText(.body17).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s3)
-                } else if let said {
-                    Text(verbatim: said)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.top, DS.Space.s3)
-                        .transition(.opacity)
                 }
             }
             .padding(.horizontal, inTray ? DSRoomChassis.leadInset - DS.Space.s4 : DSRoomChassis.leadInset)
@@ -101,6 +114,12 @@ struct MoveKeysWalk: View {
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) { foot }
+        .task {
+            guard auto, step == .intro else { return }
+            try? await Task.sleep(for: Self.autoHold)
+            guard !Task.isCancelled, step == .intro else { return }
+            done(.close)
+        }
         .onAppear {
             #if DEBUG
             NSLog("keysWalk: step %d", step.rawValue)
@@ -115,35 +134,24 @@ struct MoveKeysWalk: View {
         // pick pink, and one line of small print at most.
         switch step {
         case .intro:
-            // **WHAT YOU HAVE, BEFORE WHAT TO SET (prd §1741a, user: "it
-            // likely isn't clear they have private balance that is railgun
-            // and privacy pools or what aztec is for").** The walk never said
-            // the wallet has a private side. Three places, each under its
-            // app's own mark, in the names §1700g settled.
+            // **BOTH HALVES, THEN ONE BUTTON (prd §2027, user: "if i landed on
+            // this i would think it was just about apps"; "your wallets and
+            // your apps, privately").** The cover lifts into this page. It
+            // names no protocol: a new person has no account yet, and the
+            // last page and Home say where Public and Private live.
             MoveFlow {
-                MoveWord(String(localized: "Your wallet,"))
+                MoveWord(String(localized: "Your wallets,"))
+                MoveWord(String(localized: "your apps,"))
                 MoveWord(String(localized: "privately."), ink: DS.pickInk)
             }
-            // **ONE LINE EACH, AND THE WHOLE PAGE IN VIEW (prd §1803, user:
-            // "look better; the Aztec line says Aztec to Aztec").** The
-            // paragraphs ran past the tray's foot. Each place says the one
-            // fact its address carries everywhere else, and wears the marks
-            // of the networks it is good on.
-            VStack(alignment: .leading, spacing: DS.Space.s4) {
-                place(["Safe"], String(localized: "Public account"),
-                      networks.map(\.name).joined(separator: ", "),
-                      marks: networks.compactMap { MoveSentence.networkMark($0) })
-                place(["Privacy Pools", "Railgun"], String(localized: "Private balance"),
-                      String(localized: "A new address each time"),
-                      marks: [MoveSentence.networkMark(chainId: 1)].compactMap { $0 })
-                place(["Aztec"], String(localized: "Private account"),
-                      String(localized: "On Aztec, out to Ethereum"), ink: DS.aztecInk)
-            }
-            .padding(.top, DS.Space.s6)
+            small(String(localized: "A wallet with public and private accounts, and a feed of what is new in your apps."))
         case .recovery:
             MoveFlow {
-                MoveWord(String(localized: "A recovery key"))
-                MoveClause(glue: String(localized: "in")) { MoveWord(String(localized: "iCloud Keychain."), ink: DS.pickInk) }
+                // No line of one word (prd §2027, user: "these single words
+                // on a row look weird"): each page's words break as phrases.
+                MoveWord(String(localized: "Your key,"))
+                MoveWord(String(localized: "backed up"))
+                MoveClause(glue: String(localized: "in")) { MoveWord(String(localized: "iCloud."), ink: DS.pickInk) }
             }
             // "Device", not "iPhone": the key opens it on an iPad or a Mac on
             // the same Apple Account too. No "sign in": there is no Casberi
@@ -152,7 +160,9 @@ struct MoveKeysWalk: View {
         case .signer:
             MoveFlow {
                 MoveWord(String(localized: "A co-signer"))
-                MoveClause(glue: String(localized: "in")) { MoveWord(String(localized: "another wallet."), ink: DS.pickInk) }
+                // Everything, not sends alone (prd §2027, user: "its not 'for
+                // sends' its for all things. so say transactions").
+                MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.pickInk) }
             }
             // **RECOMMENDED, AND WHY (prd §1741a, user: "it really makes
             // aztec easier to use. how can we somehow say its good to turn
@@ -168,7 +178,7 @@ struct MoveKeysWalk: View {
             // One switch, never an amount (prd §1570): required or not.
             MoveFlow {
                 MoveWord(String(localized: "Require your co-signer"))
-                MoveClause(glue: String(localized: "for")) { MoveWord(String(localized: "every send and swap."), ink: DS.pickInk) }
+                MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.pickInk) }
             }
             small(String(localized: "Activates on your first move. You can turn it off later in Account. Getting your account back needs it too."))
         case .roundUps:
@@ -179,8 +189,8 @@ struct MoveKeysWalk: View {
             // when the change turns private and that it earns at both stages;
             // the step is $1 or $5, and the example follows the pick.
             MoveFlow {
-                MoveWord(String(localized: "Save your change,"))
-                MoveWord(String(localized: "earn interest,"))
+                MoveWord(String(localized: "Round up,"))
+                MoveWord(String(localized: "earn on it,"))
                 MoveWord(String(localized: "privately."), ink: DS.pickInk)
             }
             // One control under the headline, then one paragraph in one size
@@ -207,49 +217,23 @@ struct MoveKeysWalk: View {
                     }
                 }
         case .created:
-            // **WHAT "READY" MEANT (prd §1803, user: "what Ready means; a
-            // clearer line about which networks the address works on").**
-            // The headline says what you can do now; the whole address
-            // stands under its name, then each network by mark and name.
+            // **READY, AND WHERE (prd §2027, over §1803's address):** the
+            // two sides Home draws next, each with its places A–Z. The
+            // address is Home's and Receive's.
             MoveFlow {
-                MoveWord(String(localized: "Your account can"))
-                MoveWord(String(localized: "receive now."), ink: DS.pickInk)
+                MoveWord(String(localized: "Your account"))
+                MoveWord(String(localized: "is ready."), ink: DS.pickInk)
             }
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                Text("Public address").dsText(.body17).foregroundStyle(DS.textSecondary)
-                Button { copyAddress() } label: { AddressLine(address: account) }
-                    .buttonStyle(RowPress())
-                    .accessibilityLabel(Text("Your address, \(account)"))
-                    .accessibilityHint(Text("Copies your address"))
-                HStack(spacing: DS.Space.s3) {
-                    ForEach(networks, id: \.chainId) { net in
-                        HStack(spacing: DS.Space.s1) {
-                            if let mark = MoveSentence.networkMark(net) { MoveRowMark(network: mark, size: 22) }
-                            Text(verbatim: net.name).dsText(.body17).foregroundStyle(DS.textPrimary)
-                        }
-                    }
-                }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .padding(.top, DS.Space.s1)
+            // Plain commas, so each side is one line (user: "if we got rid
+            // of 'and' before railgun would it fit on the second line").
+            small(String(localized: "Public, on \(networks.map(\.name).sorted().joined(separator: ", "))."))
+            Text("Private, with Aztec, Privacy Pools, Railgun.")
+                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
+            // Money it will move is said, with the way out (§83).
+            if roundedUp {
+                small(String(localized: "Round-ups are on: your change is saved privately. Turn it off in Account."))
             }
-            .padding(.top, DS.Space.s4)
-            small(String(localized: "On another network, Receive gives you a deposit address."))
-        }
-    }
-
-    private func copyAddress() {
-        // The demo's address holds no key: never copied (§1475).
-        let words = YourAccountDemo.isDemo(account) ? YourAccountDemo.actsLater
-            : String(localized: "Copied · only on \(networks.map(\.name).formatted(.list(type: .or)))")
-        if !YourAccountDemo.isDemo(account) {
-            DSPasteboard.copy(account)
-            DSHaptic.tap()
-        }
-        withAnimation(DS.Motion.standard) { said = words }
-        Task {
-            try? await Task.sleep(for: .seconds(3))
-            if said == words { withAnimation(DS.Motion.standard) { said = nil } }
         }
     }
 
@@ -257,38 +241,7 @@ struct MoveKeysWalk: View {
     private static var signerWords: AttributedString {
         var lead = AttributedString(String(localized: "Recommended."))
         lead.foregroundColor = DS.textPrimary
-        return lead + AttributedString(" " + String(localized: "Use another wallet to approve every send and swap. It also serves as the external wallet Aztec requires."))
-    }
-
-    /// One place on the opening page: its app's mark (two for the private
-    /// balances), its name at the section rung, one line under it.
-    private func place(_ apps: [String], _ name: String, _ words: String, ink: Color = DS.textSecondary,
-                       marks: [String] = []) -> some View {
-        HStack(spacing: DS.Space.s4) {
-            ZStack {
-                if apps.count == 1 {
-                    BridgeIcon(name: apps[0], size: DS.Mark.tile)
-                } else {
-                    BridgeIcon(name: apps[0], size: DS.Mark.row)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                    BridgeIcon(name: apps[1], size: DS.Mark.row)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-                }
-            }
-            .frame(width: DS.Mark.tile, height: DS.Mark.tile)
-            .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: name).dsText(.heading24).foregroundStyle(DS.headInk)
-                Text(verbatim: words).dsText(.subhead12).foregroundStyle(ink).lineLimit(1)
-            }
-            Spacer(minLength: DS.Space.s2)
-            // The words name the networks; the marks are for the eye.
-            HStack(spacing: DS.Space.s1) {
-                ForEach(marks, id: \.self) { MoveRowMark(network: $0, size: 22) }
-            }
-            .accessibilityHidden(true)
-        }
-        .accessibilityElement(children: .combine)
+        return lead + AttributedString(" " + String(localized: "Use another wallet to approve every transaction. It also serves as the external wallet Aztec requires."))
     }
 
     private func small(_ words: String) -> some View {
@@ -330,7 +283,7 @@ struct MoveKeysWalk: View {
 
     private var verb: String {
         switch step {
-        case .intro: String(localized: "Next")
+        case .intro: auto ? String(localized: "Creating account") : String(localized: "Create account")
         case .recovery: String(localized: "Add")
         case .signer: connecting ? String(localized: "Connecting…") : String(localized: "Connect")
         case .limit: String(localized: "Require")
@@ -341,6 +294,7 @@ struct MoveKeysWalk: View {
 
     private var verbEnabled: Bool {
         switch step {
+        case .intro: !auto
         case .signer: !connecting
         case .limit: true
         default: true
@@ -351,6 +305,15 @@ struct MoveKeysWalk: View {
         note = nil
         switch step {
         case .intro:
+            // Everything was done for you (prd §2027, user: "rain tiles
+            // then the wallet and apps privately onboarding screen then
+            // land on the new home"): one page, and Home. A send's own page
+            // shows its round-up before you confirm it.
+            if brief, backedUp, roundedUp {
+                DSHaptic.success()
+                done(.close)
+                return
+            }
             advance()
         case .recovery:
             if !inert {
@@ -408,10 +371,10 @@ struct MoveKeysWalk: View {
         if !inert { YourAccountSetup.save(choice, for: account) }
         let next: Step
         switch step {
-        case .intro: next = .recovery
-        case .recovery: next = .signer
-        case .signer: next = choice.signer == nil ? .roundUps : .limit
-        case .limit: next = .roundUps
+        case .intro: next = !backedUp ? .recovery : !brief ? .signer : roundedUp ? .created : .roundUps
+        case .recovery: next = !brief ? .signer : roundedUp ? .created : .roundUps
+        case .signer: next = choice.signer != nil ? .limit : roundedUp ? .created : .roundUps
+        case .limit: next = roundedUp ? .created : .roundUps
         case .roundUps, .created: next = .created
         }
         #if DEBUG

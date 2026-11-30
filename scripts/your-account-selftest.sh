@@ -608,7 +608,10 @@ grep -rq 'dsText(.heading28)\|dsText(.heading52)\|dsText(.heading44)' "$SENTENCE
   && { echo "✗ a Move view names a sentence size itself instead of reading the flow's (prd §1501)"; exit 1; }
 # The walk (prd §1501): the limit only with a co-signer, round-ups always,
 # Created last; Done closes Move, Receive opens it on Receive.
-grep -q 'case .signer: next = choice.signer == nil ? .roundUps : .limit' "$WALK" || { echo "✗ the walk's order drifted: the limit needs a co-signer, round-ups always follow (prd §1501)"; exit 1; }
+# Round-ups follow unless they were turned on with the account (prd §2027).
+grep -q 'case .signer: next = choice.signer != nil ? .limit : roundedUp ? .created : .roundUps' "$WALK" || { echo "✗ the walk's order drifted: the limit needs a co-signer, round-ups follow unless already on (prd §1501, §2027)"; exit 1; }
+grep -q 'if brief, backedUp, roundedUp {' "$WALK" && grep -q 'private var auto: Bool { brief && backedUp && roundedUp }' "$WALK" \
+  || { echo "✗ an account made for you no longer ends its walk on the opening page (prd §2027)"; exit 1; }
 grep -q 'case .created: String(localized: "Done")' "$WALK" && grep -q 'done(.close)' "$WALK" && grep -q 'done(.receive)' "$WALK" \
   || { echo "✗ Created no longer ends the walk with Done and Receive (prd §1501)"; exit 1; }
 grep -q 'if ending == .close, inTray { chrome.moveTray = false }' Casberi/Casberi/Screens/MoveScreen.swift \

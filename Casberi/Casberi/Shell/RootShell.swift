@@ -2750,6 +2750,24 @@ struct RootShell: View {
                     withAnimation(DS.Motion.standard) { onboarded = true }
                     sceneState.filter.source = "All"
                     sceneState.filter.tag = "All"
+                    // **THE COVER LIFTS INTO THE WALLET (prd §2027, user: "we
+                    // need to put user in the wallet create account flow").**
+                    // A new person landed on Home under a grey card and six
+                    // app icons, and took Casberi for an apps app. The account
+                    // is made here and its walk rises at once; put away, Home
+                    // is under it. Nobody with an account to bring back, and
+                    // never the demo (`makeIfFresh`'s own guards).
+                    // Home mounts under the cover and may have made it already.
+                    let fresh = YourAccountFirstOpen.makeIfFresh() ?? YourAccountKey.address.flatMap {
+                        YourAccountFirstOpen.madeHere($0) && YourAccountFirstOpen.setupPending($0) ? $0 : nil
+                    }
+                    if WalletHere.isOn, fresh != nil {
+                        chrome.moveWalk = true
+                        chrome.moveTray = true
+                        #if DEBUG
+                        NSLog("firstRun: cover lifted into the walk")
+                        #endif
+                    }
                     // The pour lands HERE, with the cover out of the way, so
                     // the feed is watched filling rather than revealed already
                     // full — and so the ~15s of main-thread work it costs

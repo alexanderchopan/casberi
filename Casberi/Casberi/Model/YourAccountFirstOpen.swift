@@ -22,6 +22,17 @@ enum YourAccountFirstOpen {
         "yourAccount.firstOpen.setupPending." + account.lowercased()
     }
 
+    private static func madeKey(_ account: String) -> String {
+        "yourAccount.firstOpen.made." + account.lowercased()
+    }
+
+    /// The account was made on this install, so nothing was in it before:
+    /// Home may say $0 while its first read is still out (prd §2027). An
+    /// account brought back from iCloud Keychain is not, and waits to be read.
+    static func madeHere(_ account: String) -> Bool {
+        UserDefaults.standard.bool(forKey: madeKey(account))
+    }
+
     /// Make the account if this is the first open of an empty Wallet.
     /// Returns the address made, nil when nothing was.
     @discardableResult
@@ -41,6 +52,22 @@ enum YourAccountFirstOpen {
             // Followed in the Wallet from the start, as a made account is.
             WalletStore.shared.add(made, label: WalletStore.yourAccountName)
             UserDefaults.standard.set(true, forKey: pendingKey(made))
+            UserDefaults.standard.set(true, forKey: madeKey(made))
+            // **BACKED UP WITHOUT ASKING (prd §2027, user: "is there a way to
+            // make the backup to keychain happen automatically w/o them
+            // choosing").** The recovery key is free and asks nothing of the
+            // person, so an account made for them is made recoverable; the
+            // walk's recovery page is skipped for it. A Keychain that
+            // refuses leaves the page and the nudge to ask, as before.
+            // **ROUND-UPS START ON, AT $1 (prd §2027, user: "we can make
+            // roundups be automatic").** The walk's last page says so and
+            // where to turn it off; nothing moves until the first send.
+            if !RoundUps.setting.on { RoundUps.setting = RoundUps.Setting(on: true).simple }
+            if (try? YourAccountRecovery.make(for: made)) != nil {
+                var choice = YourAccountSetup.choice(for: made) ?? YourAccountSetup.Choice()
+                choice.recovery = true
+                YourAccountSetup.save(choice, for: made)
+            }
             #if DEBUG
             NSLog("yourAccountFirstOpen| made %@", AddressTail.short(made))
             #endif

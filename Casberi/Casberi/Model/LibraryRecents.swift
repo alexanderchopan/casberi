@@ -31,5 +31,7 @@ enum LibraryRecents {
     /// is the folder picker, and GitHub left because it is harder to add
     /// (user, 2026-11-09). The empty Feed's box and Library's row both read
     /// this list.
-    static let starts = ["Calendar", "Files", "Photos", "Spotify", "Telegram", "X"]
+    /// Apple Wallet took Spotify's place (prd §2027, user): the first
+    /// tile is money, beside the wallet above it.
+    static let starts = ["Apple Wallet", "Calendar", "Files", "Photos", "Telegram", "X"]
 }

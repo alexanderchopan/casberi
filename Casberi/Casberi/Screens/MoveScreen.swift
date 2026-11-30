@@ -265,6 +265,18 @@ struct MoveScreen: View {
             // an account made on the Wallet's first open (prd §1741).
             if let address, walking || walkAgainNow || chrome.moveWalk {
                 MoveKeysWalk(account: address, inTray: inTray, step: walkStep) { ending in
+                    // **DONE LEAVES, IT DOES NOT OPEN THE MENU (prd §2027).**
+                    // Ending the walk swapped this page for the sentence a
+                    // beat before the tray left, and a sentence with no verb
+                    // raises Move's menu: Done landed on Buy · Earn · Receive.
+                    // The tray leaves with the walk still drawn; its dismiss
+                    // clears `moveWalk`. Home re-reads the door at once.
+                    if ending == .close, inTray {
+                        YourAccountFirstOpen.walked(address)
+                        chrome.walkClosed += 1
+                        chrome.moveTray = false
+                        return
+                    }
                     walkAgainDone = true
                     chrome.moveWalk = false
                     YourAccountFirstOpen.walked(address)

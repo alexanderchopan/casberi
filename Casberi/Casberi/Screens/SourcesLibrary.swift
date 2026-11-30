@@ -204,12 +204,17 @@ struct SourcesQuickRow: View {
                                 .sourcesState(yours: true, needsYou: needs(name), size: 12, ring: DS.page)
                                 .sourcesAddBadge(adds)
                             if named {
-                                Text(verbatim: name)
+                                Text(verbatim: name.replacingOccurrences(of: " ", with: "\n"))
                                     .dsText(.label12).foregroundStyle(DS.textSecondary)
+                                    .accessibilityLabel(Text(verbatim: name))
                                     // Its own width, centred under the icon,
-                                    // so a long name never widens the row.
-                                    .lineLimit(1).fixedSize()
-                                    .frame(width: DS.Face.seat)
+                                    // so a long name never widens the row; two
+                                    // words take two lines, or "Apple Wallet"
+                                    // ran into "Calendar" (prd §2027).
+                                    .multilineTextAlignment(.center)
+                                    .lineLimit(name.contains(" ") ? 2 : 1)
+                                    .fixedSize()
+                                    .frame(width: DS.Face.seat, alignment: .top)
                             }
                         }
                         .contentShape(Rectangle())

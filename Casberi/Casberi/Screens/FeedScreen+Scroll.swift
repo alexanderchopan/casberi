@@ -399,7 +399,7 @@ extension FeedScreen {
         // §1839): one row for your account on the whole of Activity.
         let walletCarries = quietActivity && money.isEmpty
         let wants = walletCarries ? nil
-            : pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountWants : nil)
+            : pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountNeeds : nil)
         // What waits on you in your apps (prd §1813): the lists a category's
         // page led with, Coming up's asks and what is to you, now here.
         let waiting = quietActivity ? activityNeedThings(visible) : []
@@ -587,7 +587,7 @@ extension FeedScreen {
         let yours = YourAccountDemo.shownAddress
         let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
         // What your account still wants, as Needs you would say it.
-        let wants = pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountWants : nil)
+        let wants = pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountNeeds : nil)
         let word = homeHeadShown ? Self.homeWalletName : String(localized: "Wallet")
         SectionPanelGroup(anchor: Self.scrollAnchor(word)) {
             ActivityWord(name: word, open: {
@@ -598,18 +598,26 @@ extension FeedScreen {
             })
         } rows: {
             if homeHeadShown && !homeBare { homeWalletLeadRows }
-            DSPushRow(title: Text(yours == nil ? "Create an account" : "Your account"),
-                      subtitle: yours == nil ? nil : wants.map { Text(verbatim: $0) } ?? Text("No moves yet"),
-                      subtitleTone: wants != nil ? DS.attentionInk : DS.textSecondary,
+            // **NOTHING YET SAYS WHAT TO DO (prd §2027, user, of "Your
+            // account · No moves yet": "we just have add money there").**
+            // One line, the verb in the pick's ink, opening Receive; an
+            // account that wants something keeps its own row and page.
+            DSPushRow(title: yours == nil ? Text("Create an account") : wants != nil ? Text("Your account")
+                                : Text("Add money").foregroundStyle(DS.pickInk),
+                      subtitle: yours == nil ? nil : wants.map { Text(verbatim: $0) },
+                      subtitleTone: DS.attentionInk,
                       action: {
                           if yours == nil || pending {
                               chrome.moveWalk = pending
                               chrome.moveTray = true
-                          } else {
+                          } else if wants != nil {
                               chrome.openWalletPage(.yourAccount, fromActivity: word)
+                          } else {
+                              chrome.moveAsk = MoveMenu.Verb.receive.rawValue
+                              chrome.moveTray = true
                           }
                       }) {
-                Image(systemName: WalletSection.yourAccount.glyph)
+                Image(systemName: yours != nil && wants == nil ? "plus" : WalletSection.yourAccount.glyph)
                     .dsGlyph(.body)
                     .foregroundStyle(DS.brandInk)
                     .frame(width: DS.Mark.row, height: DS.Mark.row)

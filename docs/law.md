@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2211 of 2285 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2212 of 2286 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2477,6 +2477,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2024 — Activity's grey line is Holdings' 15 (amends §2020's Activity half)
 - §2025 — One rule for every Activity row, and the page is Activity (amends §1828, §1987's own-act rows, §1863's Wise and swap…
 - §2026 — A send behind its sheet is one card: a ring for its steps, resting small, landing in place (amends §1777's capsule, §…
+- §2027 — The first run is the cover, one page, and Home at $0; your account arrives set up (amends §1741's lift into the Feed…
 
 ## Dead rulings → what replaced them (generated)
 

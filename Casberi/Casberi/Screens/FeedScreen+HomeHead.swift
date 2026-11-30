@@ -125,7 +125,24 @@ extension FeedScreen {
 
     /// There is a balance to show: the head is the balance's lines, and the
     /// doors and Holdings stand under it.
-    var homePlated: Bool { (portfolioShown?.totalUSD ?? 0) > 0 }
+    var homePlated: Bool { (portfolioShown?.totalUSD ?? 0) > 0 || homeZero }
+
+    /// The Wallet holds your account alone, made on this install.
+    var homeNewHere: Bool {
+        guard let yours = YourAccountDemo.shownAddress, YourAccountFirstOpen.madeHere(yours), !walletOnFollowing else { return false }
+        return WalletStore.shared.addresses.allSatisfy { WalletWatch.sameAddress($0.address, yours) }
+    }
+
+    /// **A NEW ACCOUNT IS HOME AT $0 (prd §2027, user: "i want the top half
+    /// to look like what it does for a user today").** Your account alone,
+    /// set up and holding nothing in public: the balance, Public over its
+    /// networks and Private over its places, every figure "$0", where
+    /// "Your account is ready · Add money" stood on a card. One made here
+    /// says so while its first read is out; any other waits for the read.
+    var homeZero: Bool {
+        guard homeHeadShown, !homeBare, (portfolioShown?.totalUSD ?? 0) <= 0 else { return false }
+        return walletOnlyYourEmptyAccount || homeNewHere
+    }
 
     @ViewBuilder
     private var homeMoneyStack: some View {
@@ -169,11 +186,35 @@ extension FeedScreen {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+            } else if homeZero {
+                // Private money counts (a new account can be paid privately
+                // first); no day beside it: nothing has moved (§83).
+                let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
+                Button { homeOpen(.holdings) } label: {
+                    HStack(spacing: DS.Space.s2) {
+                        Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
+                            .dsText(.price52)
+                            .monospacedDigit()
+                            .foregroundStyle(DS.textPrimary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.45)
+                        Image(systemName: "chevron.right")
+                            .dsGlyph(.tick, weight: .bold)
+                            .foregroundStyle(DS.textSecondary)
+                            .accessibilityHidden(true)
+                        Spacer(minLength: DS.Space.s2)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+                .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
             } else if walletAccountSlots.allSatisfy(\.id.isEmpty) {
                 // No account at all: the first one starts here (§1364).
                 WalletStartFigure(bare: homeBare).frame(height: homeBare ? nil : Self.homeStartHeight)
-            } else if walletOnlyYourEmptyAccount {
-                // Made for you and not yet set up: still the start (§1847).
+            } else if walletOnlyYourEmptyAccount || homeNewHere {
+                // Made for you and not yet set up: still the start (§1847),
+                // and never a grey card while its first read is out (§2027).
                 WalletStartFigure(made: !homeSetupPending, walk: homeSetupPending, bare: homeBare)
                     .frame(height: homeBare ? nil : Self.homeStartHeight)
             } else {
@@ -342,7 +383,10 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // Holdings' Public, never the balance less Private (prd §1862).
         let open = walletPublicUSD
-        let networks = open < 0.01 ? [] : homePublicPlaces()
+        // A new account's networks stand at $0, A–Z (prd §2027).
+        let networks = open < 0.01
+            ? (homeZero ? YourAccountOp.networks.filter { !$0.isTest }.map(\.name).sorted().map { HomePlace(id: $0, name: $0, usd: 0) } : [])
+            : homePublicPlaces()
         // Public is its networks' sum, as Private is its places' (prd §1930).
         let publicUSD = networks.reduce(0) { $0 + ($1.usd ?? 0) }
         let places = walletShowsPrivatePlaces ? homePrivatePlaces : []
@@ -358,7 +402,7 @@ extension FeedScreen {
                 // here, as Holdings does, so Home's networks count it.
                 .task { if AaveLend.on, let account = YourAccountDemo.shownAddress { await LendMove.holdings.read(account: account) } }
             ForEach(networks) { place in
-                homePlaceRow(place, figure: mask ?? WalletValue.exactMoney(place.usd ?? 0))
+                homePlaceRow(place, figure: mask ?? ((place.usd ?? 0) < 0.01 ? "$0" : WalletValue.exactMoney(place.usd ?? 0)))
             }
         }
         if !places.isEmpty {
@@ -513,6 +557,9 @@ extension FeedScreen {
             case let (x?, y?) where x != y: x > y
             case (_?, nil): true
             case (nil, _?): false
+            // Equal sums (a new account's, all $0) read A–Z (prd §2027,
+            // user: "no balances that are sorting them").
+            case let (x?, y?) where x == y: a.element.name < b.element.name
             default: a.offset < b.offset
             }
         }.map(\.element)
@@ -819,7 +866,7 @@ extension FeedScreen {
         let needs = activityNeedThings(visible)
         let yours = YourAccountDemo.shownAddress
         let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
-        let wants = money.isEmpty ? nil : pending ? "" : (yours != nil ? yourAccountWants : nil)
+        let wants = money.isEmpty ? nil : pending ? "" : (yours != nil ? yourAccountNeeds : nil)
         // Risks are never Home's ask (prd §1857, user: "risk is subjective
         // user can go there if they want to look"): its door says the count.
         if walletNeedsCount(upcoming: walletUpcoming(money)) > 0 || wants != nil || !needs.isEmpty {

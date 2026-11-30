@@ -129,6 +129,14 @@ extension FeedScreen {
     /// leads, because losing the phone is the one thing the others cannot
     /// undo; the rest of the line ("1 signer · $100 a month · round-ups $1")
     /// is the page's.
+    /// What Needs you says of your account: its recovery key alone. A
+    /// co-signer is offered in the walk and stands on Account's door; it
+    /// is no ask on Home (prd §2027, user: "they've already done the needs
+    /// you things in our new onboarding").
+    var yourAccountNeeds: String? {
+        RecoveryKeyNudge.shown ? String(localized: "No recovery key") : nil
+    }
+
     var yourAccountWants: String? {
         var parts: [String] = []
         if RecoveryKeyNudge.shown { parts.append(String(localized: "No recovery key")) }
@@ -179,7 +187,9 @@ extension FeedScreen {
         let groups = walletComingUpDays(upcoming)
         let rows = Self.things(groups.flatMap(\.1)).filter(\.isLive).count
         let onAll = walletOnAll
-        let nudges = (onAll && OutsideKeyNudge.shown ? 1 : 0) + (onAll && RecoveryKeyNudge.shown ? 1 : 0)
+        // A co-signer is Account's to offer, never an ask (prd §2027, user:
+        // "we just let them find"): a new account opened on "Wallet · 1".
+        let nudges = (onAll && RecoveryKeyNudge.shown ? 1 : 0)
             + (onAll && RecoveryCheckNudge.shown ? 1 : 0)
         let cards = onAll ? SpendingReading.shared.cards.filter { Self.cardAsk($0) != nil }.count : 0
         // A deposit waiting for 0xBow's approval, or refused (prd §1561).
