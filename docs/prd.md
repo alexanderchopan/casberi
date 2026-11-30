@@ -75972,3 +75972,10 @@ A Wallet move's line under its name (`walletMoveRow`, `walletOwnMoveRow`, and th
 8. **"Set up your feed" starts with Apple Wallet,** in Spotify's place (`LibraryRecents.starts`, A–Z as before): Apple Wallet, Calendar, Files, Photos, Telegram, X.
 9. **Activity with nothing in it says what to do:** one line, "Add money" in the pick's ink behind a plus, opening Receive, where "Your account · No moves yet" opened the account page. A two-word tile name takes two lines.
 10. Not built: the cover's own sentence still says only "Keep it moving privately." over app icons.
+
+## §2028 — Holdings' box is its number alone until there is a line (amends §1807's Holdings box, §936's "the box never moves the tiles" for a page with no tiles) (user, 2026-11-30, of a black band between Holdings' total and Places · Assets: "what is the black band in holdings", then "ok" to collapsing it) — BUILT
+
+1. **The band was the balance line's slot.** Holdings' box is the balance and its 7d · 30d line at the fixed slot height; a record with fewer than two samples draws no line (`TokenChart.from`), so a new account's first hours showed the total, a blank slot, then the lens.
+2. **With no line, the box takes its number's height** (`walletHoldingsLineless`; `DSRoomScopeChrome.hugsLead`, `DSRoomSlot.hugs`). Your own Holdings only: an app's pick and every other page keep the fixed box, and so does Holdings once a line exists.
+3. Holdings is a page with nothing under its box to move (§1480), which is why §936's fixed height may give here. The Mac's pane is the same code and takes the same rule.
+4. Seen on the simulator's demo with no history. Not seen: the box growing back when the second sample lands.

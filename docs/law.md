@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2212 of 2286 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2213 of 2287 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -1315,7 +1315,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §933 — Settings and Addresses are screens of their own; Accounts is Connect | Manage (amended by §1050g, §1129)
 - §934 — Zerion is read through one lane: one request a second, a refusal waited out, an empty day pool closed, and a refused… (amended by §1592, §1722)
 - §935 — The room's faces and venues sit BESIDE the face, not under it (amended by §1044)
-- §936 — The wallet family's tiles speak one grammar: one number over one caption, bars for "how many of each", one accent and… (part superseded by §944, §952)
+- §936 — The wallet family's tiles speak one grammar: one number over one caption, bars for "how many of each", one accent and… (amended by §2028; part superseded by §944, §952)
 - §937 — The room's corner door is deleted: the tray's Manage is the one door to a room's account page (amended by §1033; part superseded by §958)
 - §938 — A day whose only row is the cover draws no header
 - §939 — The Wallet's holdings are a true-area treemap: the total alone, grey tiles with the mark and the share, the tail as o… (amended by §1090, §1595, §1698; part superseded by §957)
@@ -2252,7 +2252,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1804 — Move's menus are glass at menu type; the pick is checked; a finished move ends on a checked card (amends §1784, §1616… (amended by §1889)
 - §1805 — Move is the sentence: the gap is shown, the button names it, a row stands only where there is a choice, the menu is w… (amended by §1892, §1909)
 - §1806 — A send behind its sheet lands as a toast, and a Railgun send to someone goes behind its sheet too (amends §1777)
-- §1807 — One wallet: Home and Activity are the two places, Home is the map and six cards, Activity is Needs you, Money and one… (amended by §1871, §1893)
+- §1807 — One wallet: Home and Activity are the two places, Home is the map and six cards, Activity is Needs you, Money and one… (amended by §1871, §1893, §2028)
 - §1808 — One wallet, the first fixes: a category's name opens its page, the map names its tiles, the cards take the screen, Mo… (amended by §1828, §1893)
 - §1809 — One wallet, the second pass: Activity is a card on Home and the bar is Move alone, Activity is small words over one r…
 - §1810 — Activity's rows: a card says its amount once, every row is one height, a face wears its app (amends §1414, §1386, §73…
@@ -2478,6 +2478,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2025 — One rule for every Activity row, and the page is Activity (amends §1828, §1987's own-act rows, §1863's Wise and swap…
 - §2026 — A send behind its sheet is one card: a ring for its steps, resting small, landing in place (amends §1777's capsule, §…
 - §2027 — The first run is the cover, one page, and Home at $0; your account arrives set up (amends §1741's lift into the Feed…
+- §2028 — Holdings' box is its number alone until there is a line
 
 ## Dead rulings → what replaced them (generated)
 

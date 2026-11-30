@@ -190,6 +190,21 @@ extension FeedScreen {
     // was written to prevent.
     static let walletCardFill = WalletCardStyle.fill
 
+    /// The record the box's line is drawn from: an app's, an address's, or
+    /// the combined line.
+    var walletBoxSamples: [WalletStore.ValueSample] {
+        selectedSeat.map(seatValueSamples)
+            ?? selectedWallet.map { wallet.valueSamples(forAddress: $0) }
+                ?? wallet.combinedValueSamples(only: walletFollowingOnly ?? walletOwnOnly)
+    }
+
+    /// Holdings' box with no line to draw yet: a new account's first hours
+    /// (two samples make a line). The box is then its number alone, and takes
+    /// that height (prd §2028).
+    var walletHoldingsLineless: Bool {
+        selectedSeat == nil && !walletScopeIsEmpty(.holdings) && TokenChart.from(samples: walletBoxSamples) == nil
+    }
+
     /// The balance CARD, then Worth a look as a quiet line beneath it — the two
     /// questions a wallet screen answers at a glance ("what's it worth", "is it
     /// okay").
@@ -242,9 +257,7 @@ extension FeedScreen {
         // line rather than the whole Wallet's under one app's name.
         // Privy records its shown total per read (prd §1194), so its pick
         // draws that line.
-        let samples = selectedSeat.map(seatValueSamples)
-            ?? selectedWallet.map { wallet.valueSamples(forAddress: $0) }
-                ?? wallet.combinedValueSamples(only: walletFollowingOnly ?? walletOwnOnly)
+        let samples = walletBoxSamples
         // Whether the record draws a LINE at all — the gates below ask only
         // that. The window over it is `WalletWindowed`'s, around the headline
         // (prd §1716): every offered window holds two samples or more, so the

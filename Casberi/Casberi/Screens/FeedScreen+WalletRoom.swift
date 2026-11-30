@@ -206,6 +206,8 @@ extension FeedScreen {
                 boxless: active == .threats || active == .permissions
                     || active == .following || active == .followedWallet || active == .recoveryKey
                     || active == .needsYou || active == .nodes,
+                // Holdings with no line yet is its number alone (prd §2028).
+                hugsLead: active == .holdings && walletHoldingsLineless,
                 // Instant, for the reason §495 states at length: animating a
                 // swap between two slots of different natural height moves
                 // everything below and settles it back.
@@ -306,7 +308,8 @@ extension FeedScreen {
                 figure: { scope in
                     // `reservesHeadline: false` (prd §495): Wallet's figures
                     // name themselves inside their own drawing.
-                    DSRoomSlot(headline: nil, reservesHeadline: false) {
+                    DSRoomSlot(headline: nil, reservesHeadline: false,
+                               hugs: scope == .holdings && walletHoldingsLineless) {
                         walletScopeVisualSection(scope, visible: visible, upcoming: upcoming)
                     }
                 }

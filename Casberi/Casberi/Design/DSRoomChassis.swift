@@ -490,9 +490,23 @@ struct DSRoomSlot<Figure: View>: View {
     /// Extra height over the fixed box, for the one lead the chrome lets
     /// stand taller (`DSRoomScopeChrome.homeExtra`, prd §1807).
     var extra: CGFloat = 0
+    /// The slot takes its figure's own height (prd §2028): Holdings' balance
+    /// with no line under it yet is one number, and the fixed box under it
+    /// was an empty band. Only a page with no tiles under its box may ask.
+    var hugs: Bool = false
     @ViewBuilder let figure: () -> Figure
 
     var body: some View {
+        if hugs {
+            figure()
+                .frame(maxWidth: .infinity, alignment: .topLeading)
+                .padding(.horizontal, DSRoomChassis.contentInset)
+        } else {
+            fixed
+        }
+    }
+
+    private var fixed: some View {
         VStack(alignment: .leading, spacing: 0) {
             if reservesHeadline {
                 headlineRowView

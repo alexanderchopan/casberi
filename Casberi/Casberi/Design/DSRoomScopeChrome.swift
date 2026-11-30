@@ -57,6 +57,9 @@ struct DSRoomScopeChrome<Scope: DSTileScope, Crown: View, Figure: View>: View {
     /// The page showing draws no box (prd §1809): its title, then its rows.
     /// Only where nothing stands under the box for its absence to move.
     var boxless: Bool = false
+    /// The box takes its figure's height, for a page whose figure is one
+    /// line and has no tiles under it to move (prd §2028).
+    var hugsLead: Bool = false
     let onPick: (Scope) -> Void
 
     let accounts: [DSAccountSlot]
@@ -186,6 +189,28 @@ struct DSRoomScopeChrome<Scope: DSTileScope, Crown: View, Figure: View>: View {
     /// both screen edges, and the Snapshots ring moved them by a point. An
     /// overlay is proposed the box's size and can never report a size back.
     private var lead: some View {
+        Group {
+            if hugsLead {
+                figure(active)
+                    .frame(maxWidth: .infinity, alignment: .topLeading)
+                    .roomFigureDissolve(active)
+            } else {
+                fixedLead
+            }
+        }
+        // THE WELL (prd §766), the head template's own. The box is still
+        // `leadHeight` — the slot and its `s2` — so no figure loses a point of
+        // height; the drawing stands `s3` inside the well's edge, at the rows'
+        // column, and gives up that width instead. The tiles below keep
+        // `inset`, which is now the well's edge.
+        .padding(.horizontal, DS.Space.s3)
+        .padding(.vertical, DS.Space.s2)
+        // NO WELL (prd §1381): the slot keeps its size and place, the
+        // figure stands on the page.
+        .padding(.horizontal, DSRoomChassis.inset)
+    }
+
+    private var fixedLead: some View {
         Color.clear
             .frame(maxWidth: .infinity)
             // **THE BOX NEVER MOVES THE TILES (prd §936, reversed the same day;
@@ -210,16 +235,6 @@ struct DSRoomScopeChrome<Scope: DSTileScope, Crown: View, Figure: View>: View {
                 // swapped in a cut. Opacity only: the box is fixed.
                 .roomFigureDissolve(active)
             }
-        // THE WELL (prd §766), the head template's own. The box is still
-        // `leadHeight` — the slot and its `s2` — so no figure loses a point of
-        // height; the drawing stands `s3` inside the well's edge, at the rows'
-        // column, and gives up that width instead. The tiles below keep
-        // `inset`, which is now the well's edge.
-        .padding(.horizontal, DS.Space.s3)
-        .padding(.vertical, DS.Space.s2)
-        // NO WELL (prd §1381): the slot keeps its size and place, the
-        // figure stands on the page.
-        .padding(.horizontal, DSRoomChassis.inset)
     }
 
     @ViewBuilder
