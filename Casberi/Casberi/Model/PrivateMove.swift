@@ -990,6 +990,11 @@ final class PrivateMove {
             || f.message.range(of: #"input(s| notes?)\b.{0,60}(quote|priced)|spends more"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 
+    /// The approved set moved under the proof before it went out: prove again.
+    static func staleRoot(_ f: PrivacyEngineWire.Failure) -> Bool {
+        f.name.hasPrefix("Relayer") && RelayerRefusal.kind(f.message) == .staleRoot
+    }
+
     /// The relayer asked us to slow down (HTTP 429): nothing went.
     static func throttled(_ f: PrivacyEngineWire.Failure) -> Bool {
         f.name.hasPrefix("Relayer") && (f.message.contains("HTTP 429") || f.message.localizedCaseInsensitiveContains("Too Many Requests"))
@@ -1111,6 +1116,10 @@ enum RelayerRefusal: Equatable {
     case inFlight
     /// Its own wallet cannot pay gas: an outage on its side.
     case outOfGas
+    /// The approved set moved while it proved (`PoolVault_InvalidASPRoot`,
+    /// selector `0xbc158616`; 0xBow, privacy-pools-website-v2 #125): proving
+    /// again on today's set fixes it.
+    case staleRoot
     /// It simulated the send and Ethereum would revert it (`PoolVault_…`).
     case wouldRevert(String?)
     /// No relayer answered the quote.
@@ -1129,6 +1138,8 @@ enum RelayerRefusal: Equatable {
             || (has(#"Relay failed:"#) && has(#"exceeds the balance of the account|insufficient funds for gas \* price \+ value"#)) {
             return .outOfGas
         }
+        // Before the revert: it is one, with a fix of its own.
+        if has(#"InvalidASPRoot|0xbc158616"#) { return .staleRoot }
         if has(#"PoolVault transact failed|The contract function .?transact.? reverted|PoolVault_[A-Za-z]+"#) {
             let name = message.range(of: #"PoolVault_[A-Za-z]+"#, options: .regularExpression)
                 .map { String(message[$0].dropFirst("PoolVault_".count)) }
@@ -1145,6 +1156,7 @@ enum RelayerRefusal: Equatable {
         case .staleFee: String(localized: "Gas rose while it was proving, past 0xBow's quote. Nothing was sent: try again.")
         case .inFlight: String(localized: "An earlier send from this money is still going through. Nothing was sent: wait for your balance to update, then try again.")
         case .outOfGas: String(localized: "0xBow's relayer can't pay gas on Ethereum right now. Nothing was sent: try again later.")
+        case .staleRoot: String(localized: "The approved set just updated. Nothing was sent: try again.")
         case .wouldRevert(let name):
             name.map { String(localized: "0xBow's relayer checked it and Ethereum would refuse it (\($0)). Nothing was sent: try again once your balance updates.") }
                 ?? String(localized: "0xBow's relayer checked it and Ethereum would refuse it. Nothing was sent: try again once your balance updates.")

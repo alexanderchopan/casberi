@@ -316,6 +316,13 @@ enum PrivateOnEthereum {
                     // transaction cost"): nothing went out, so quote and
                     // prove again at today's gas.
                     NSLog("privateEthereum| fee quote stale before the relay (%@) | proving again", f.name)
+                } catch let f as PrivacyEngineWire.Failure where PrivateMove.staleRoot(f) && tries < 2 {
+                    // **THE APPROVED SET MOVED (0xBow, website-v2 #125, seen on
+                    // mainnet 2026-11-21):** the proof named a root the pool no
+                    // longer takes. Nothing went out: once, after the set has
+                    // had a moment to settle, prove again on today's.
+                    NSLog("privateEthereum| approved set moved before the relay | proving again")
+                    try await Task.sleep(for: .seconds(20))
                 } catch let f as PrivacyEngineWire.Failure where PrivateMove.throttled(f) && tries < 4 {
                     // **TOO MANY REQUESTS IS "WAIT" (2026-11-27, on the phone:
                     // Max's third send, 36 s after its second, "ThrottlerException:

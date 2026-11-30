@@ -1489,9 +1489,11 @@ is_("Relayer temporarily unavailable on chain 1: the relayer's wallet cannot cov
 is_("Relay failed: insufficient funds for gas * price + value", .outOfGas, "the relayer's node out of gas")
 is_("insufficient funds for gas * price + value", nil, "your own wallet's gas is not the relayer's")
 is_(#"PoolVault transact failed: The contract function "transact" reverted. (PoolVault_ProofContextMismatch)"#, .wouldRevert("ProofContextMismatch"), "a simulated revert names its reason")
+is_(#"PoolVault transact failed: The contract function "transact" reverted. (PoolVault_InvalidASPRoot)"#, .staleRoot, "a moved approved set is its own case (0xBow #125)")
+is_("execution reverted: 0xbc158616", .staleRoot, "a moved approved set by its selector")
 is_("All configured relayers failed to quote: Fast Relay: timeout", .unreachable, "no relayer answered")
 is_("something else entirely", nil, "an unknown answer keeps its own words")
-let all: [RelayerRefusal] = [.busy, .budgetShort, .staleFee, .inFlight, .outOfGas, .wouldRevert("X"), .wouldRevert(nil), .unreachable]
+let all: [RelayerRefusal] = [.busy, .budgetShort, .staleFee, .inFlight, .outOfGas, .staleRoot, .wouldRevert("X"), .wouldRevert(nil), .unreachable]
 for k in all { let w = RelayerRefusal.words(k); if !w.contains("Nothing was sent") || w.contains("{") || w.hasSuffix("…") { print("✗ \(k) says: \(w)"); bad += 1 } }
 exit(bad == 0 ? 0 : 1)
 SWIFT
@@ -1499,6 +1501,7 @@ swiftc -Onone "$TMP/refusal/RelayerRefusal.swift" "$TMP/refusal/main.swift" -o "
   || { head -20 "$TMP/refusal/err"; echo "✗ RelayerRefusal does not compile alone"; exit 1; }
 "$TMP/refusal/run" || { echo "✗ a relayer refusal is sorted wrong or said unplainly"; exit 1; }
 use "$PMOVE" 'RelayerRefusal.kind(f.message) == .budgetShort ? false' "a budget short of the gas re-proves as if the fee were stale"
+use "Casberi/Casberi/Model/PrivateOnEthereum.swift" 'PrivateMove.staleRoot(f) && tries < 2' "a moved approved set is no longer proved again"
 use "$PMOVE" 'let said = RelayerRefusal.kind(failure.message).map(RelayerRefusal.words)' "a relayer refusal is no longer said in words"
 echo "  ok   0xBow's relayer: every refusal sorted and said (busy, budget, stale fee, in flight, out of gas, would revert, unreachable)"
 echo "  ok   simplified: the whole menu A–Z, a sentence that takes no touch, a row for every choice, private doors in view, Aztec in its own ink, Pay the gas, Home's places, On its way step by step, the public address's networks"
