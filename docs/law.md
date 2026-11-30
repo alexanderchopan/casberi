@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2213 of 2287 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2214 of 2288 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2159,7 +2159,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1715 — Three places and the act: Feed · Wallet · Library in the bar, Move the circle, Search deleted and made Library's field (amended by §1735)
 - §1716 — The crown's window lives with the control that picks it: `WalletWindowed` owns the 7d · 30d · Followed pick as its ow…
 - §1717 — The balance line has two windows, 7d and 30d: the whole-record window ("Followed", once "Watched") is deleted; 30d is…
-- §1718 — Holdings is Public · Private: lent money is a fact on its row, every line reads network · fact · place with no small… (amended by §1719, §1720, §1776, §1778, §1973)
+- §1718 — Holdings is Public · Private: lent money is a fact on its row, every line reads network · fact · place with no small… (amended by §1719, §1720, §1776, §1778, §1973, §2029)
 - §1719 — Your private balance is one place you never choose a protocol for: told apart by network in Send and Receive, private… (amended by §1779, §1877, §1908)
 - §1720 — Into your private balance on Aztec from your co-signer: when Shield scores your co-signer and not your account, Move'… (amended by §1890)
 - §1721 — Railgun in Holdings and Move, in every build: its tokens in the one Private block, moving in by the token you picked,… (amended by §1727, §1877)
@@ -2422,7 +2422,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1970 — Earn takes AZTEC to Olla: the token decides the place, From and To say it, and taking back is a queue you claim
 - §1971 — Tacit is an app: an account you already have, opened by your co-signer and read (amended by §1973, §1976, §1977, §1981)
 - §1972 — Earn's From list names the rate and the place, and the network moves to the badge
-- §1973 — How money is listed: one row is one token in one place, Holdings is Home's cut with the tokens under it (Public by ne…
+- §1973 — How money is listed: one row is one token in one place, Holdings is Home's cut with the tokens under it (Public by ne… (amended by §2029)
 - §1974 — Apps is Recent, the Wallet, then the Feed A–Z; Holdings ends in Add to Wallet; Testnets and Logos are retired (supers… (amended by §1974a)
 - §1974a — Every category in Apps is one row of one height, the Wallet's too
 - §1975 — Safe, Privacy Pools and Railgun are no apps: they are built into Your account (amended by §1976)
@@ -2479,6 +2479,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2026 — A send behind its sheet is one card: a ring for its steps, resting small, landing in place (amends §1777's capsule, §…
 - §2027 — The first run is the cover, one page, and Home at $0; your account arrives set up (amends §1741's lift into the Feed…
 - §2028 — Holdings' box is its number alone until there is a line
+- §2029 — A rate is said one way on Holdings: "5.1% on Aave"
 
 ## Dead rulings → what replaced them (generated)
 

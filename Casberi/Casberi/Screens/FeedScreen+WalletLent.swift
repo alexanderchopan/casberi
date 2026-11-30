@@ -2,7 +2,7 @@ import SwiftUI
 
 /// **LENT, IN HOLDINGS (prd §1674, §1695).** Over Private: a head, "Lent", with
 /// what is lent in dollars, then one row per market with something in it —
-/// "USDC" over "Base · 5.1% · Aave", its worth in dollars trailing (the
+/// "USDC" over "Base · 5.1% on Aave", its worth in dollars trailing (the
 /// head already says lent). The head opens
 /// Lend; a row opens Take back on its market. Your account only, as Private
 /// is: a followed wallet's Aave stays under Positions.
@@ -16,7 +16,7 @@ extension FeedScreen {
     /// is lent too (on Aave inside Privacy Pools), so a "Lent" section could
     /// never hold all of it. What Aave holds for you on the open chain is
     /// listed among the public rows by worth, each line saying so ("Base ·
-    /// 5.1% · Aave"); the Public head's figure counts it (`standing`, a last
+    /// 5.1% on Aave"); the Public head's figure counts it (`standing`, a last
     /// reading included, §1697). nil when nothing here is yours to lend.
     var walletLentStanding: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)? {
         guard AaveLend.on, selectedSeat == nil, !walletOnFollowing,
@@ -145,7 +145,7 @@ extension FeedScreen {
         let usd = RoundUpsPot.dollars(units)
         let figure = mask ?? WalletValue.exactMoney(usd)
         let at = RoundUpsPot.targetWords
-        // Worded as a lent row is ("Base · 5.1% · Aave", prd §1718: network
+        // Worded as a lent row is ("Base · 5.1% on Aave", prd §1718: network
         // · fact · place): both are Aave on Base.
         // **A USDC ROW (prd §1973 item 8):** the token on top, Round-ups the
         // fact: "USDC 3.78" over "Base · Round-ups, $3.78 of $10 · Aave".
@@ -253,11 +253,12 @@ extension FeedScreen {
             ?? PrivateMoney.figure(units, decimals: m.decimals, symbol: m.symbol)
         let title = m.symbol
         let held = Self.heldWords(units, decimals: m.decimals, unlessDollars: usd)
-        // Network · fact · place (prd §1718): "Base · 5.1% · Aave"; the rate
-        // unread, "Base · Aave".
-        let fact = [AaveLend.rateOnly(lend.rates[LendMove.key(m)]), m.placeName].compactMap { $0 }
+        // A rate is said one way on Holdings, as the private rows say it
+        // (prd §2029): "Base · 5.1% on Aave"; the rate unread, "Base · Aave".
+        let place = m.placeName
+        let fact = [AaveLend.rateOnly(lend.rates[LendMove.key(m)]).map { String(localized: "\($0) on \(place)") } ?? place]
         // Under its network's header the row drops the network (prd §1973
-        // item 2): "5.1% · Aave"; its own page keeps it.
+        // item 2): "5.1% on Aave"; its own page keeps it.
         let line = fact.joined(separator: " · ")
         let state = ([m.network] + fact).joined(separator: " · ")
         // Its page, Withdraw and Deposit on it (user, 2026-11-21): a tap

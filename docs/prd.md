@@ -75979,3 +75979,10 @@ A Wallet move's line under its name (`walletMoveRow`, `walletOwnMoveRow`, and th
 2. **With no line, the box takes its number's height** (`walletHoldingsLineless`; `DSRoomScopeChrome.hugsLead`, `DSRoomSlot.hugs`). Your own Holdings only: an app's pick and every other page keep the fixed box, and so does Holdings once a line exists.
 3. Holdings is a page with nothing under its box to move (§1480), which is why §936's fixed height may give here. The Mac's pane is the same code and takes the same rule.
 4. Seen on the simulator's demo with no history. Not seen: the box growing back when the second sample lands.
+
+## §2029 — A rate is said one way on Holdings: "5.1% on Aave" (amends §1718's "rate · place" for a lent row, §1973 item 2's "5.1% · Aave") (user, 2026-11-30, of "5.1% · Aave" under Public beside "1.5% on Aave" under Private: "do 3") — BUILT
+
+1. A lent row's line is "5.1% on Aave" under its network's header and "Base · 5.1% on Aave" on its page, the words the private rows already use. With the rate unread it is the place alone.
+2. Round-ups' row keeps "Round-ups, $6.20 of $10 · Aave": it states no rate. Earn's own lists are not Holdings and are unchanged.
+3. `PrivateMoneyStore.heldFact`, which nothing called, is deleted.
+4. Declined the same day, with reasons: Swap's two rows stay "Token" and "Token" ("token / token is common for a user, and sell / buy isn't"); Receive keeps every line of every place ("these details matter and user needs to be able to compare them").
