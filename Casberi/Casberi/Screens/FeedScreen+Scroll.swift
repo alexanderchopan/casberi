@@ -1064,7 +1064,10 @@ struct SectionPanel: View {
 
     /// A shade under the boxes and tiles (theirs is `fillFaint`), so they
     /// keep their own wells on the panel.
-    static let fill = Color.adaptive(dark: "#111113", light: "#F2F2F7")
+    ///
+    /// White in light: the default page there is the grouped grey `#f2f2f7`
+    /// (`ThemeStore`), and a plate of that same grey could not be seen.
+    static let fill = Color.adaptive(dark: "#111113", light: "#ffffff")
 }
 
 /// NEW SINCE YOU LOOKED (prd §1208d, §1208l): what scrolled past this
