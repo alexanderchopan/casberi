@@ -37,7 +37,7 @@ struct MoveSentence: View {
     var arrival: Arrival?
 
     init(account: String, inTray: Bool = false, arrival: Arrival? = nil, opening: Verb? = nil,
-         privately: PrivateMove.Mode? = nil, lending: LendMove.Mode? = nil,
+         asked: Verb? = nil, privately: PrivateMove.Mode? = nil, lending: LendMove.Mode? = nil,
          aztecPrivately: AztecMove.Mode? = nil, railgunPrivately: RailgunMove.Opening? = nil,
          tacitOut: Bool = false, tacitIn: Bool = false, tacitFarm: String? = nil) {
         self.account = account
@@ -55,7 +55,14 @@ struct MoveSentence: View {
         let opensTacitIn = tacitIn && mode == nil && aztec == nil && railgun == nil && !lends && !opensTacit
         // A farm row in Holdings, or its capsule, opens Withdraw on it (prd §2006).
         let opensFarm = tacitFarm != nil && mode == nil && aztec == nil && railgun == nil && !lends && !opensTacit && !opensTacitIn
-        _verb = State(initialValue: railgun?.swap == true ? .swap : mode != nil || aztec != nil || railgun != nil || opensTacit || opensTacitIn ? .send : lends || opensFarm ? .lend : opening ?? (arrival == nil ? .swap : .receive))
+        _verb = State(initialValue: railgun?.swap == true ? .swap : mode != nil || aztec != nil || railgun != nil || opensTacit || opensTacitIn ? .send : lends || opensFarm ? .lend : opening ?? asked ?? (arrival == nil ? .swap : .receive))
+        // **THE MENU'S VERB IS THE FIRST FRAME (user, 2026-12-01: "when i tap
+        // send in move, it pulls up swap for a second and or its jittery").**
+        // The sentence was born on Swap and turned to the asked verb in
+        // `onAppear`, a frame late and animated: Swap's page drew, then
+        // crossfaded to Send's while the sheet was still rising. `asked`
+        // only sets the first verb; `onAppear` still clears the ask and the
+        // other page's draft, and `picksUpDraft` is as it was.
         _tacitOpen = State(initialValue: opensTacitIn)
         _lendMove = State(initialValue: LendMove(mode: lending ?? .lend, opens: lends))
         // A private TAC row's Send opens Tacit's own Send in Move.
@@ -3589,8 +3596,8 @@ struct MoveSentence: View {
     }
 
     /// The menu's verb, as the tray's.
-    private static func asked(_ raw: String) -> Verb? {
-        switch MoveMenu.Verb(rawValue: raw) {
+    static func asked(_ raw: String?) -> Verb? {
+        switch raw.flatMap(MoveMenu.Verb.init(rawValue:)) {
         case .buy: .deposit
         case .earn: .lend
         case .receive: .receive

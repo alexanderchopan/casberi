@@ -292,7 +292,7 @@ struct MoveScreen: View {
                 // The account exists: the page is the sentence (prd §1438),
                 // no head — it is this phone's account, there is no other.
                 MoveSentence(account: address, inTray: inTray, arrival: arrival, opening: opening,
-                             privately: chrome.movePrivately,
+                             asked: MoveSentence.asked(chrome.moveAsk), privately: chrome.movePrivately,
                              lending: chrome.moveLend, aztecPrivately: chrome.moveAztec,
                              railgunPrivately: chrome.moveRailgun, tacitOut: chrome.moveTacitOut, tacitIn: chrome.moveTacitIn, tacitFarm: chrome.moveTacitFarm)
                     .transition(.opacity)
