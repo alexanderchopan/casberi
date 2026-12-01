@@ -377,8 +377,9 @@ check(rh4.asks(4, usdg, pons) && rh4.asks(4, pons, usdg) && !rh4.asks(4, usdg, S
       && rh4.asks(6, S.robinhood.weth, usdg) && rh4.asks(1, usdg, pons) && !rh4.asks(99, usdg, pons),
       "a measured key is asked for another pair, a standard key not for every pair, or a step past the list")
 let rhFirst = S.firstRound(S.robinhood, sell: usdg, buy: pons, amount: "1000000").filter { $0.venue.kind == .uniswapV4 }
-check(rhFirst.count == 5 + 7 && rhFirst.contains { $0.hop.step == 4 && $0.hop.to == pons } && !rhFirst.contains { $0.hop.step == 7 }
-      && rhFirst.filter { $0.hop.to == S.robinhood.weth }.map(\.hop.step) == [0, 1, 2, 3, 5, 6, 16],
+// Step 8 is ETH/USDG's third hooked key, pinned 2026-12-01 in SKHY's place.
+check(rhFirst.count == 5 + 8 && rhFirst.contains { $0.hop.step == 4 && $0.hop.to == pons } && !rhFirst.contains { $0.hop.step == 7 }
+      && rhFirst.filter { $0.hop.to == S.robinhood.weth }.map(\.hop.step) == [0, 1, 2, 3, 5, 6, 8, 16],
       "USDG for PONS on Robinhood does not ask v4's standard keys and PONS's own, and ETH/USDG's hooked keys into ETH: \(rhFirst.map(\.hop.step))")
 // And on from the hub: only the keys of the hub's pair with what is bought.
 let mow = "0x0b7c6c138dc75622f4200d157b13fb93e6bd94fa"

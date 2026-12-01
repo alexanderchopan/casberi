@@ -265,8 +265,11 @@ enum YourAccountSwap {
                pair: ["0xdac17f958d2ee523a2206206994597c13d831ec7", "0xdc035d45d973e3ec169d2276ddab16f1e407384f"]),  // USDT / USDS
         V4Pool(fee: 25, tickSpacing: 1,
                pair: ["0x4c9edd5852cd905f086c759e8383e09bff1e68b3", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]),  // USDe / USDC 0.003%
-        V4Pool(fee: 8388608, tickSpacing: 1, hooks: "0x0000113dcf4add69999fad8f20f2b63f979bfcc0",
-               pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xe343167631d89b6ffc58b88d6b7fb0228795491d"]),  // USDG / USDC
+        // USDG / USDC's hooked pool stopped quoting (measured twice,
+        // 2026-12-01); wstETH / WBTC takes its place, so every later step
+        // keeps its index.
+        V4Pool(fee: 2300, tickSpacing: 23,
+               pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]),  // wstETH / WBTC 0.23%, $4,139,561
         V4Pool(fee: 0, tickSpacing: 1,
                pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xaca92e438df0b2401ff60da7e4337b687a2435da"]),  // USDC / mUSD
         V4Pool(fee: 300, tickSpacing: 6,
@@ -295,9 +298,14 @@ enum YourAccountSwap {
         // read off the PoolManager's `Initialize` for pool 0x6104d61f… on
         // 2026-11-24, hashed back to the id and quoted. A 4.8% fee and about
         // $42K: a swap of any size says how far it moves the price (§1682).
-        // Last in the list, so no pinned pool's step moves.
+        // Added at the end of the list then, so no pinned pool's step moved.
         V4Pool(fee: 48000, tickSpacing: 960,
                pair: [native, "0xa1313eb9f3a445606d9583bcac3ebeb56a858279"]),  // TAC / ETH 4.8%, $42,310
+        // Measured 2026-12-01, added at the end for the same reason.
+        V4Pool(fee: 9000, tickSpacing: 90,
+               pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be"]),  // DRV / USDC 0.9%, $1,065,784
+        V4Pool(fee: 9900, tickSpacing: 198,
+               pair: [native, "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"]),  // WLFI / ETH 0.99%, $908,494
     ]
 
     /// **Robinhood Chain.** Uniswap v3 from Uniswap's deployments page ("v3
@@ -372,8 +380,10 @@ enum YourAccountSwap {
                pair: [native, "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // ETH / USDG
         V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0xb3ca29cf721380cee8b8e4755f3865ebc68fe8cc",
                pair: [native, "0x0b7c6c138dc75622f4200d157b13fb93e6bd94fa"]),  // MOW / ETH
-        V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0xc15b155a3094934171a15625d1a80aba267b6080",
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x84cab63bc87912e71ad199ff14a0ba45de68fef8"]),  // SKHY / USDG
+        // SKHY / USDG stopped quoting (measured twice, 2026-12-01); ETH /
+        // USDG's third hooked key takes its place, every later step as it was.
+        V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0xc15b155a3094934171a15625d1a80aba267b6080",
+               pair: [native, "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // ETH / USDG, $2,750,495
         V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0xc15b155a3094934171a15625d1a80aba267b6080",
                pair: ["0x4a0e65a3eccec6dbe60ae065f2e7bb85fae35eea", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // SPCX / USDG
         V4Pool(fee: 200, tickSpacing: 2,
@@ -396,14 +406,16 @@ enum YourAccountSwap {
                pair: [native, "0xd167df6670106e9292177144beb70d9a376b6010"]),  // HPHONE / ETH
         V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0xa0e8fbff13e24af2b5e61a72800e08a161bde080",
                pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // SPY / USDG
-        V4Pool(fee: 1, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0xf289e29aac29f039cc51041763c477c7f5a2b504"]),  // Anthropic / USDG, $10,252,579
+        // Anthropic / USDG stopped quoting too; META / SPY takes its place.
+        V4Pool(fee: 350, tickSpacing: 4,
+               pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0xc0d6457c16cc70d6790dd43521c899c87ce02f35"]),  // META / SPY 0.035%, $619,024
         V4Pool(fee: 500, tickSpacing: 5,
                pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x12f190a9f9d7d37a250758b26824b97ce941bf54"]),  // AMZN / SPY 0.05%, $545,403
         V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0x08e52564bad99e05a694b4809f397edca417a080",
                pair: ["0x39dbed3a2bd333467115de45665cc57f813c4571", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // PONS / USDG, $634,351
-        V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0xc15b155a3094934171a15625d1a80aba267b6080",
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0xad25ac6c84d497db898fa1e8387bf6af3532a1c4"]),  // BABA / USDG, $1,075,965
+        // BABA / USDG stood last and stopped quoting (2026-12-01): dropped,
+        // no step after it to move. PONS / USDG's zero-fee pool (step 4) no
+        // longer quotes either and stays: the self-test's vectors stand on it.
     ]
 
     static let books: [Book] = [base, ethereum, robinhood]
