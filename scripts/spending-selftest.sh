@@ -144,6 +144,13 @@ check(week.places.first { $0.name == "Amazon" } == nil, "a place with nothing th
 // The running line (prd §1480 item 14): Mon Oct 19 → Thu Oct 22, one point a day.
 check(week.running == [12, 42, 90, 90], "the running line adds each day's charges (\(week.running))")
 check(month.running.count == 22 && month.running.last == month.total, "the month's line ends on its total")
+// A charge dated later today counts (the nightly of 2026-12-01: a bank dates
+// a day's charges at a fixed hour, and the box said "Nothing spent" over
+// them); tomorrow's does not.
+let laterToday = Spending.read([C(place: "Uber", usd: 9, at: now.addingTimeInterval(6 * 3600)),
+                                C(place: "Uber", usd: 4, at: now.addingTimeInterval(13 * 3600))],
+                               now: now, calendar: cal)
+check(laterToday.total == 9, "a charge later today counts and tomorrow's does not (\(laterToday.total))")
 
 // ── The pace (prd §1662): the last window WHOLE is the bar to beat, and the
 // chart spans the whole window. ──────────────────────────────────────────
@@ -314,3 +321,4 @@ mutate "the pace reads last month to this point"     's/where charge\.at >= last
 mutate "the line behind forgets earlier days"        's/lastSum \+= \$0; return max\(0, lastSum\)/return max(0, \$0)/'
 mutate "a first month draws a pace"                  's/if sawLast \{/if true {/'
 mutate "the chart spans only to today"               's/to: calendar\.startOfDay\(for: end\)\)\.day \?\? 1\)/to: calendar.startOfDay(for: now)).day ?? 1)/'
+mutate "a charge later today is cut at the clock"    's/let now = endOfDay\(now, calendar\)/let now = now/'

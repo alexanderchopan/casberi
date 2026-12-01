@@ -29,6 +29,10 @@ struct WalletActivityFigure: View {
     /// Pure: what the box draws for `dates` in `window` at `now`.
     static func read(_ dates: [Date], window: Spending.Window, now: Date = .now,
                      calendar: Calendar = .current) -> Reading {
+        // Through the end of today: the list shows every row dated today,
+        // and a bank dates a day's charges at a fixed hour, so a cut at the
+        // clock said "0 this month" over rows listed under Today.
+        let now = Spending.endOfDay(now, calendar)
         let unit: Calendar.Component = window == .week ? .weekOfYear : .month
         guard let span = calendar.dateInterval(of: unit, for: now) else {
             return Reading(days: [], total: 0, earlier: nil)

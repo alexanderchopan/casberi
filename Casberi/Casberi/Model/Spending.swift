@@ -351,6 +351,12 @@ enum Spending {
         }
     }
 
+    /// The last second of `now`'s day: what "this month so far" counts to.
+    static func endOfDay(_ now: Date, _ calendar: Calendar) -> Date {
+        calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))?
+            .addingTimeInterval(-1) ?? now
+    }
+
     /// `isRecurring` answers for a place's name as the caller keys it
     /// (`Subscriptions.key`); the default believes nothing recurs, which is
     /// Home's reading (§1201).
@@ -359,6 +365,10 @@ enum Spending {
                      isRecurring: (String) -> Bool = { _ in false },
                      fees: [Fee] = [], unpricedSends: [Date] = [],
                      roundUps: [RoundUp] = [], roundUpsWaiting: Double = 0) -> Reading {
+        // Everything dated today counts, as Activity's list shows it: a bank
+        // dates a day's charges at a fixed hour, and a cut at the clock read
+        // "Nothing spent" over charges listed under Today.
+        let now = endOfDay(now, calendar)
         guard let (start, lastStart, lastEnd) = bounds(window, now: now, calendar: calendar)
         else { return Reading(total: 0, earlier: nil, places: []) }
 
