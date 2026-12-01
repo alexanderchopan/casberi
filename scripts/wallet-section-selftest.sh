@@ -463,7 +463,9 @@ deny FeedScreen.swift "reservesBox" \
   "a Home crown drops the fixed box again — the height every other room's lead copies (§760)"
 guard DSRoomChassis.swift "minHeight: DSRoomChassis.visualSlot" \
   "DSRoomSlot no longer pins its floor to visualSlot — the Home crown shrinks below every other room's lead (§760)"
-grep -q "DSRoomSlot(headline: nil, reservesHeadline: false) {" "$work/FeedScreen.swift.bare" \
+# §2028: the one slot that may hug is Holdings' with no line yet; every other
+# page's figure keeps the fixed box, so the call names that condition and no other.
+perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: scope == \.holdings && walletHoldingsLineless\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
   || fail "drift: the wallet's OFF-Home figure lost the fixed slot — a drawing sized for the whole box is clipped along its bottom (§757/§495)"
 
 # EVERY empty-state gate must be the section's OWN render gate, spelled the same
