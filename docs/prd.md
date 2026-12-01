@@ -76016,3 +76016,13 @@ A chat's pill opened the web link, and only for a person with a public username.
 3. A group (a negative id), Saved Messages and the demo draw no pill, as before.
 
 Casberi still sends nothing and marks nothing read. No footnote was added under the pill: the pill says where it goes. UNMEASURED: `tg://user?id=` on a real phone (the simulator has neither Telegram nor a TDLib session). `telegram-messages-selftest.sh` holds the six cases.
+
+## §2033 — A Tacit reconnect is never an empty place, and the chain scan keeps its stretches (amends §2031's Holdings rows) (user, 2026-12-01: "my tacit balance isn't showing up and i disconnected and reconnected", then "yes, fix it") — BUILT, UNMEASURED ON A PHONE
+
+Disconnecting Tacit forgets the reading and the kept chain scan (`TacitChainScan`, its notes' secrets, as removing an app must). Reconnecting then scanned every Tacit chain note through Tor in ONE engine call, a minute or more on a phone, and Holdings drew Tacit's place only once `countedUSD` had a figure: the place was simply missing while it read, missing for good if iOS ended the page part way (the whole scan lost, begun again from nothing next time), and missing when the open failed, since `.failed` was drawn nowhere.
+
+1. **Holdings says it.** `TacitAccount.statusLine` — "Connecting privately…", "Waiting on your co-signer", "Reading…", or the failure's own words in `DS.attentionInk` — stands as a TAC line under Tacit's header until private TAC is known, and a failure stays said over an older reading. Home lists the place unpriced while there is a status (`shownInHoldings`).
+2. **A current reading is drawn without a price.** The rows show for a reading under three days old whose co-signer is still yours (`isCurrent`), dollars where there is a price; only the totals still need `countedUSD`.
+3. **The scan runs in stretches.** The engine's `chain` takes `upTo` (2,000 notes, `TacitPocket.chainStretch`) and answers `done`; `TacitPocket.chain` keeps each stretch in `TacitChainScan` before the next, so an interrupted first scan resumes where it stopped. A bundle without `done` reads as done (one whole scan, as before). `test/chain-scan.mjs` holds stretches of two against the whole; `-tacitEngineProbe stretch` compares a stretched scan with a whole one on the live chain.
+
+UNMEASURED: a first scan on the user's phone through Tor, and an interrupted one resuming there.

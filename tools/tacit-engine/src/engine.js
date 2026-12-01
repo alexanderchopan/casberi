@@ -12,6 +12,7 @@ import { makeEvmPoolWallet, CHAINS, POOL, ROUTER } from '../vendor/tacit-evm-poo
 // scan ONLY. It is given no prover, so it cannot spend; nothing here calls
 // `spend`, `publish` or `makeNote`.
 import { makeChainWallet, worthOf } from '../vendor/dapp/tacit-chain-wallet.js';
+import { stretched } from './stretch.js';
 import { chainSeed } from '../vendor/dapp/tacit-chain-lane.js';
 import { secp, keccak_256, sha256, hexToBytes, bytesToHex } from '../vendor/dapp/vendor/tacit-deps.min.js';
 // Tacit's DeFi pool, its private pool on Ethereum: Tacit's own pool library
@@ -192,7 +193,7 @@ const methods = {
   // `from` and `known` resume a scan where the last one stopped: the notes it
   // found, kept by the app on this phone, and the next entry to try. Each
   // known note is asked again whether it is spent.
-  async chain({ rpcUrl, blocks, leader, from = 0, known = [] }) {
+  async chain({ rpcUrl, blocks, leader, from = 0, known = [], upTo = 0 }) {
     if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
     if (!/^0x[0-9a-fA-F]{40}$/.test(blocks ?? '') || !/^https:\/\//.test(leader ?? '')) throw Object.assign(new Error('the chain is not named'), { name: 'BadChain' });
     const t = now();
@@ -216,8 +217,13 @@ const methods = {
     try { k = w.keys(seed); } finally { seed.fill(0); }
     // No `state` on this object, so the wallet records no tree and asks
     // `spent` for each note of yours.
+    // **A SCAN IN STRETCHES (user, 2026-12-01: "my tacit balance isn't
+    // showing up").** With `upTo`, this call tries at most that many notes
+    // and says where it stopped: the phone keeps each stretch, so a scan
+    // from the start that iOS ends part way is not begun again.
+    const stretch = stretched((at, limit) => get(`/notes?from=${at}&limit=${limit}`), from, upTo);
     const found = await w.scan(k, {
-      notes: (from, limit) => get(`/notes?from=${from}&limit=${limit}`),
+      notes: stretch.notes,
       spent: async (nullifier) => (await get(`/spent/${nullifier}`)).spent === true,
     }, { from: Number(from) || 0, keep: false, known: (known || []).map((n) => ({ index: Number(n.index), value: BigInt(n.value), s: hexToBytes(strip(n.s)), leaf: BigInt(n.leaf) })) });
     const held = found.notes.reduce((a, n) => a + BigInt(n.value), 0n);
@@ -231,7 +237,7 @@ const methods = {
     } catch {}
     return {
       shares: hex(held), worth: hex(worthOf(held, rate)), notes: found.notes.length, spent: found.spent.length,
-      next: Number(found.next),
+      next: Number(found.next), done: stretch.seen() === null || Number(found.next) >= stretch.seen(),
       kept: found.notes.map((n) => ({ index: n.index, value: hex(n.value), s: '0x' + bytesToHex(n.s), leaf: hex(n.leaf) })),
       chainAddress: w.encodeAddress(w.address(k)),
       leaves: Number(found.next), pool: hex(rate.pool), allShares: hex(rate.shares), elsewhere,

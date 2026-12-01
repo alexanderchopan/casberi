@@ -45,6 +45,9 @@ enum TacitEngineWire {
         /// tries only what came after, and asks again whether these are spent.
         var from: Int = 0
         var known: [KeptNote] = []
+        /// At most this many notes this call, 0 for all: the phone keeps
+        /// each stretch (`TacitPocket.chain`).
+        var upTo: Int = 0
     }
 
     /// One note of yours on the Tacit chain, as a scan found it: its place in
@@ -118,6 +121,9 @@ enum TacitEngineWire {
         /// The next entry a scan should try, and your unspent notes.
         let next: Int
         let kept: [KeptNote]
+        /// False when the call stopped at `upTo` with notes left to try; nil
+        /// from a page built before stretches, which always scans to the end.
+        var done: Bool? = nil
         /// Your Tacit chain address (`tc1…`): what a sender of private TAC pays.
         let chainAddress: String
     }

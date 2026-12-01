@@ -5,6 +5,7 @@
 //   node test/chain-scan.mjs
 import { makeChainWallet, worthOf } from '../vendor/dapp/tacit-chain-wallet.js';
 import { chainSeed } from '../vendor/dapp/tacit-chain-lane.js';
+import { stretched } from '../src/stretch.js';
 import { poseidon2, poseidon3, poseidon4, poseidon5 } from '../vendor/dapp/vendor/tacit-poseidon.min.js';
 
 const POSEIDON = { 2: poseidon2, 3: poseidon3, 4: poseidon4, 5: poseidon5 };
@@ -53,6 +54,20 @@ check(none.notes.length === 0, 'a third account finds nothing');
 // cannot hand you a note by pairing your memo with another leaf.
 const swapped = { notes: async () => ({ from: 0, leaves: [leaves[1]], memos: [memos[0]], next: 1, total: 1 }), spent: async () => false };
 check((await w.scan(mine, swapped, { from: 0, keep: false })).notes.length === 0, 'a memo beside the wrong leaf is not counted');
+// In stretches of two, each kept and handed back: the same three notes, and
+// each stretch stops where it said it would, the last one at the end.
+{
+  let from = 0, known = [], stops = [], last;
+  for (let i = 0; i < 10; i++) {
+    const l = leader(), st = stretched(l.notes, from, 2);
+    last = await w.scan(mine, { notes: st.notes, spent: l.spent }, { from, keep: false, known });
+    stops.push(last.next);
+    from = last.next; known = last.notes;
+    if (last.next >= st.seen()) break;
+  }
+  check(stops.join(',') === '2,4,5', `stretches stop at 2, 4, 5 (${stops})`);
+  check(last.notes.length === 3 && sum(last) === 800_000_000n, `stretched, your three notes add up to 8 TAC (${last.notes.length}, ${sum(last)})`);
+}
 // Shares are worth the pool's rate, rounded down.
 check(worthOf(800_000_000n, { pool: 27979219725395n, shares: 27511884039471n }) === 813_589_297n, `8 shares at the rate read on 2026-11-24 (${worthOf(800_000_000n, { pool: 27979219725395n, shares: 27511884039471n })})`);
 

@@ -170,9 +170,9 @@ final class TacitEngine: NSObject {
 
     /// Your private TAC on the Tacit chain: the chain's notes tried with the
     /// open account's key. About ten seconds on a Mac for 3,200 notes.
-    func chain(from: Int = 0, known: [Wire.KeptNote] = []) async throws -> Wire.ChainReading {
+    func chain(from: Int = 0, known: [Wire.KeptNote] = [], upTo: Int = 0) async throws -> Wire.ChainReading {
         try await call(.chain, Wire.Chain(rpcUrl: TacitNetwork.ethereum.rpcUrl, blocks: TacitChain.blocks,
-                                          leader: TacitChain.leader, from: from, known: known),
+                                          leader: TacitChain.leader, from: from, known: known, upTo: upTo),
                        as: Wire.ChainReading.self)
     }
 

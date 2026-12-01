@@ -17,6 +17,7 @@ import Security
 /// - `chain`  try the Tacit chain's notes with its key: private TAC
 /// - `prove`  quote and prove a deposit of 1 TAC, never handed
 /// - `resume` a chain scan, then one resumed from where it stopped
+/// - `stretch` a chain scan in kept stretches, against one whole scan
 /// - `defi`   read Tacit's DeFi pool with its key: private TAC there
 /// - `all`    identity, load, open, read, chain, defi
 enum TacitEngineProbe {
@@ -122,6 +123,22 @@ enum TacitEngineProbe {
                         let t2 = Date()
                         let again = try await TacitEngine.shared.chain(from: first.next, known: first.kept)
                         log("resume", ms(t), "first \(first.next) tried in \(first.ms) ms · resumed from \(first.next) to \(again.next) in \(Int(Date().timeIntervalSince(t2) * 1000)) ms · address \(again.chainAddress.prefix(10))… (\(again.chainAddress.count) chars)")
+                    case "stretch":
+                        // In stretches (`TacitPocket.chainStretch`), each
+                        // handed back, then whole: the same end, notes, worth.
+                        guard key != nil else { throw TacitEngineWire.Failure(name: "NotOpen", message: "open first") }
+                        let t = Date()
+                        var from = 0, known: [TacitEngineWire.KeptNote] = [], stretches = 0
+                        var last: TacitEngineWire.ChainReading?
+                        while stretches < TacitPocket.chainStretches {
+                            let r = try await TacitEngine.shared.chain(from: from, known: known, upTo: TacitPocket.chainStretch)
+                            stretches += 1; from = r.next; known = r.kept; last = r
+                            log("stretch", ms(t), "\(stretches) to \(r.next) · done \(String(describing: r.done)) · \(r.ms) ms")
+                            if r.done ?? true { break }
+                        }
+                        let whole = try await TacitEngine.shared.chain()
+                        let same = last?.next == whole.next && last?.worth == whole.worth && last?.notes == whole.notes
+                        log("stretch", ms(t), "\(stretches) stretches to \(from) · whole to \(whole.next) · same \(same)")
                     case "pay":
                         // Send privately (prd §1982), read only: this key's own
                         // chain address decoded as a recipient, a malformed one

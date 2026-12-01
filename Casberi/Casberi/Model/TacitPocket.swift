@@ -70,12 +70,28 @@ enum TacitPocket {
 
     /// The Tacit chain, from where the last scan stopped (`TacitChainScan`);
     /// what it found is kept for the next. nil when it could not be read.
+    /// Notes a stretch tries: about ten seconds' worth on a phone through
+    /// Tor. The cap only stops a leader that never says it is done.
+    static let chainStretch = 2_000
+    static let chainStretches = 200
+
     static func chain(coSigner: String) async -> TacitEngineWire.ChainReading? {
-        let kept = TacitChainScan.load(coSigner)
+        var kept = TacitChainScan.load(coSigner)
         do {
-            let read = try await TacitEngine.shared.chain(from: kept?.next ?? 0, known: kept?.notes ?? [])
-            TacitChainScan.save(.init(next: read.next, notes: read.kept), for: coSigner)
-            return read
+            // **IN STRETCHES, EACH KEPT (user, 2026-12-01: "my tacit balance
+            // isn't showing up and i disconnected and reconnected").** A scan
+            // from the start is thousands of notes through Tor, minutes on a
+            // phone; read whole, iOS ending it part way lost all of it, and
+            // the next open began again from nothing.
+            for _ in 0..<Self.chainStretches {
+                let read = try await TacitEngine.shared.chain(from: kept?.next ?? 0, known: kept?.notes ?? [],
+                                                              upTo: Self.chainStretch)
+                kept = .init(next: read.next, notes: read.kept)
+                TacitChainScan.save(kept!, for: coSigner)
+                if read.done ?? true { return read }
+            }
+            NSLog("tacitEngine| chain | stopped at %d stretches", Self.chainStretches)
+            return nil
         } catch {
             NSLog("tacitEngine| chain | FAILED %@", describe(error))
             return nil

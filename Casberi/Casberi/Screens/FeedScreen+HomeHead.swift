@@ -547,8 +547,10 @@ extension FeedScreen {
         // reached stands on its last (prd §825). Nothing before a reading.
         // Three days and no longer, and only while its co-signer is still
         // this account's (`TacitAccount.countedUSD`).
-        if let usd = TacitAccount.shared.countedUSD {
-            out.append(HomePlace(id: Self.homeTacitPlace, name: TacitAccount.name, usd: usd))
+        // A read in progress or a failed one keeps the place too, unpriced,
+        // so its row can say so (user, 2026-12-01).
+        if TacitAccount.shared.shownInHoldings {
+            out.append(HomePlace(id: Self.homeTacitPlace, name: TacitAccount.name, usd: TacitAccount.shared.countedUSD))
         }
         // By dollars, most first (prd §1973 item 6); one still waiting on a
         // price keeps its place after the priced ones, never moves by a guess.

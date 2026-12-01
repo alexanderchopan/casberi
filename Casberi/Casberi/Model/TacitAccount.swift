@@ -331,6 +331,37 @@ final class TacitAccount {
         return usd
     }
 
+    /// **HOLDINGS NEVER HIDES A READ IN PROGRESS OR ONE THAT FAILED (user,
+    /// 2026-12-01: "my tacit balance isn't showing up and i disconnected and
+    /// reconnected").** A reconnect starts with no reading and no price, and
+    /// the place was drawn only once `countedUSD` had a figure: a minutes-long
+    /// first scan, or a failure, showed nothing at all. Nil when there is
+    /// nothing to say.
+    var statusLine: String? {
+        guard !DemoMode.isActive else { return nil }
+        switch livePhase {
+        case .connecting: return String(localized: "Connecting privately…")
+        case .signing: return String(localized: "Waiting on your co-signer")
+        case .reading: return String(localized: "Reading…")
+        case .failed(let why): return why
+        case .closed, .open: return nil
+        }
+    }
+
+    var failed: Bool { if case .failed = livePhase { true } else { false } }
+
+    /// The last reading is this account's and recent enough to count, priced
+    /// or not: Holdings draws its amounts even while a price is missing.
+    var isCurrent: Bool {
+        guard let reading else { return false }
+        if DemoMode.isActive { return true }
+        return Date.now.timeIntervalSince(reading.asOf) < Self.countsFor
+            && YourAccountFacts.coSigners.contains(where: { $0.caseInsensitiveCompare(reading.coSigner) == .orderedSame })
+    }
+
+    /// Whether Holdings and Home draw Tacit's place at all.
+    var shownInHoldings: Bool { countedUSD != nil || isCurrent || statusLine != nil }
+
     /// The engine dropped its page (iOS reclaimed it, or it failed): the key
     /// went with it, so the account is closed.
     func engineStopped() {

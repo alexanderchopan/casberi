@@ -297,7 +297,14 @@ extension FeedScreen {
     @ViewBuilder
     func walletTacitRow(mask: String?) -> some View {
         let tacit = TacitAccount.shared
-        if let reading = tacit.reading, tacit.countedUSD != nil {
+        // Reading, or why it could not: never an empty place (user,
+        // 2026-12-01). Once private TAC is known the lines say it instead,
+        // unless the read failed.
+        if let status = tacit.statusLine, tacit.failed || !(tacit.isCurrent && tacit.reading?.privateTACAll != nil) {
+            walletTacitLine("TAC", held: nil, fact: status, figure: nil, move: nil,
+                            factInk: tacit.failed ? DS.attentionInk : DS.textSecondary)
+        }
+        if let reading = tacit.reading, tacit.countedUSD != nil || tacit.isCurrent {
             // Under Tacit's header each line is its networks (prd §1973
             // item 2); dollars only where there is a price.
             if reading.ethAll > 0 {
