@@ -71,7 +71,9 @@ struct MoveMenuVerbsLayer: View {
     var body: some View { if chrome.moveMenu { MoveMenuVerbs() } }
 }
 
-/// The page under the menu, dimmed: a tap on it puts the menu away.
+/// The page under the menu, dimmed: a tap on it puts the menu away, and so
+/// does a pull down, as it would a sheet (the nightly's sheet sweep pulled
+/// and the menu stood; nothing scrolls under the dim, so the drag is free).
 struct MoveMenuDim: View {
     @Environment(ShellChrome.self) private var chrome
 
@@ -80,6 +82,9 @@ struct MoveMenuDim: View {
             .ignoresSafeArea()
             .contentShape(Rectangle())
             .onTapGesture { MoveMenu.close(chrome) }
+            .gesture(DragGesture(minimumDistance: 24).onEnded { drag in
+                if drag.translation.height > 60 { MoveMenu.close(chrome) }
+            })
             .accessibilityLabel(Text("Close"))
             .accessibilityAddTraits(.isButton)
             .transition(.opacity)
