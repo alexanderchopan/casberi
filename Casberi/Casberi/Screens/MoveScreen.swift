@@ -48,7 +48,8 @@ struct MoveTray: View {
                                   set: { chrome.moveTall = $0 == .large }),
                flushBottom: true) {
             if ready {
-                MoveScreen(inTray: true)
+                // The tray's own redraws (its two heights) stop here.
+                MoveScreen(inTray: true).equatable()
             } else {
                 Color.clear
                     .task {
@@ -181,7 +182,10 @@ struct MoveTrayPresenter: ViewModifier {
     }
 }
 
-struct MoveScreen: View {
+struct MoveScreen: View, Equatable {
+    /// Its one input: its state and the shell's flags redraw it themselves.
+    nonisolated static func == (a: MoveScreen, b: MoveScreen) -> Bool { a.inTray == b.inTray }
+
     /// Drawn in `MoveTray` rather than as a page.
     var inTray = false
     @Environment(ShellChrome.self) private var chrome
@@ -295,6 +299,10 @@ struct MoveScreen: View {
                              asked: MoveSentence.asked(chrome.moveAsk), privately: chrome.movePrivately,
                              lending: chrome.moveLend, aztecPrivately: chrome.moveAztec,
                              railgunPrivately: chrome.moveRailgun, tacitOut: chrome.moveTacitOut, tacitIn: chrome.moveTacitIn, tacitFarm: chrome.moveTacitFarm)
+                    // This page redrawing (the ask cleared, a flag put
+                    // away) never redraws the sentence: what it was opened
+                    // with only seeds its state (`MoveSentence.==`).
+                    .equatable()
                     .transition(.opacity)
             } else if let mode = chrome.movePrivately, PrivateMove.available {
                 // No account yet, so no other verb can be tapped: Send's

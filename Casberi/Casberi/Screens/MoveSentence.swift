@@ -22,7 +22,16 @@ import UIKit
 /// top and starts the next one in the same transaction — keeping what it is
 /// for or who it is to, and the network, so three tokens for one, or several
 /// tokens to one person, is Add and a number each time.
-struct MoveSentence: View {
+struct MoveSentence: View, Equatable {
+    /// **THE PAGE OVER IT NEVER REDRAWS IT (user, 2026-12-01: "its
+    /// jittery").** Measured: every redraw of `MoveScreen` re-evaluated
+    /// this whole view, though what it is opened with (a verb, a private
+    /// mode) only seeds its state. Its own state and what it observes
+    /// redraw it, as before.
+    nonisolated static func == (a: MoveSentence, b: MoveSentence) -> Bool {
+        a.account == b.account && a.inTray == b.inTray && a.arrival == b.arrival && a.picksUpDraft == b.picksUpDraft
+    }
+
     let account: String
     /// In `MoveTray` (prd §1442): the tray brings its own side padding and
     /// there is no tab bar to clear.
@@ -9886,6 +9895,17 @@ struct MoveSentence: View {
     /// `shared`: Move's opening read joins the Wallet's warm-up or takes
     /// its reading (`MoveWarm`, prd §1610); every later read is its own.
     private func readHoldings(shared: Bool = false) async {
+        // **A WARM OPEN IS ONE WRITE (user, 2026-12-01: "its jittery").**
+        // With the Wallet's reading in hand, Move's opening read lands
+        // whole and at once, with no hop between the tokens, the read's
+        // end and the list that opens on them: the page is redrawn once at
+        // the start of the sheet's rise, where it was redrawn through it.
+        // What the phone can use follows on its own; nothing here waits on it.
+        if shared, let warm = Tokens.warmHoldings(account) {
+            landHoldings(warm, failed: [])
+            Task { reach = await YourAccountReach.usable(account) }
+            return
+        }
         // Every network at once: one slow node holds none of the others.
         var found: [Int: [Tokens.Held]] = [:]
         var failed: Set<Int> = []
@@ -9900,7 +9920,7 @@ struct MoveSentence: View {
                 if held == nil { failed.insert(id) }
                 // Each network's tokens show as it answers (prd §1586): the
                 // fast ones never wait on the slowest.
-                if let held { heldBy[id] = held }
+                if let held, heldBy[id] != held { heldBy[id] = held }
             }
         }
         // **A FAILED NETWORK IS ASKED ONCE MORE, ON ITS OWN (prd §1532, user:
@@ -9921,14 +9941,22 @@ struct MoveSentence: View {
                 }
             }
         }
-        heldBy = found
-        unread = failed
-        readWhole = true
+        landHoldings(found, failed: failed)
+        reach = await YourAccountReach.usable(account)
+    }
+
+    /// A whole reading, written. Only what changed: each write redraws the
+    /// page, and a read that found what the networks already showed wrote
+    /// all three again.
+    private func landHoldings(_ found: [Int: [Tokens.Held]], failed: Set<Int>) {
+        if heldBy != found { heldBy = found }
+        if unread != failed { unread = failed }
+        if !readWhole { readWhole = true }
         takeOnlyChoices()
         if let w = with, !failed.contains(network.chainId) {
-            with = found[network.chainId]?.first { $0.id == w.id }
+            let now = found[network.chainId]?.first { $0.id == w.id }
+            if now != w { with = now }
         }
-        reach = await YourAccountReach.usable(account)
     }
 
     private func readLists() async {

@@ -279,7 +279,13 @@ struct DSTray<Content: View>: View {
                                      detents: detents ?? [.height(height + (titled ? titleOverflow : 0))],
                                      height: height + (titled ? titleOverflow : 0),
                                      scrolls: detents != nil, selection: selection))
-        .dsSensoryFeedback()
+        // **A LEAF HEARS THE BUS, NOT THIS BODY (user, 2026-12-01, of Move:
+        // "its jittery").** `dsSensoryFeedback()` here read every counter in
+        // the tray's own body, so each haptic re-evaluated the tray and
+        // everything in it: measured on Move, one tick redrew the whole
+        // page. `DSHapticSink` is the fix `RootShell` took on 2026-09-06,
+        // still inside this presentation, so every tray keeps its feel.
+        .background(DSHapticSink())
 
         if inPane && scrollsItself {
             tray

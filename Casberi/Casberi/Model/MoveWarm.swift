@@ -42,8 +42,9 @@ extension YourAccountTokens {
         private var kept: [String: (at: Date, held: [Held])] = [:]
         private var reading: [String: Task<[Held]?, Never>] = [:]
 
-        func read(_ key: String, _ fresh: @escaping @Sendable () async -> [Held]?) async -> [Held]? {
-            if let k = kept[key], Date().timeIntervalSince(k.at) < YourAccountTokens.holdingsLife { return k.held }
+        /// The reading, and when it was read off the network.
+        func read(_ key: String, _ fresh: @escaping @Sendable () async -> [Held]?) async -> (held: [Held]?, at: Date) {
+            if let k = kept[key], Date().timeIntervalSince(k.at) < YourAccountTokens.holdingsLife { return (k.held, k.at) }
             let task: Task<[Held]?, Never>
             if let running = reading[key] {
                 task = running
@@ -52,22 +53,63 @@ extension YourAccountTokens {
                 reading[key] = task
             }
             let held = await task.value
+            let at = Date()
             if reading[key] == task {
                 reading[key] = nil
-                if let held { kept[key] = (Date(), held) }
+                if let held { kept[key] = (at, held) }
             }
-            return held
+            return (held, at)
         }
 
         func forget() { kept = [:]; reading = [:] }
     }
 
+    /// **THE WARM READING, WHERE A VIEW CAN TAKE IT AT ONCE (user,
+    /// 2026-12-01, of Move opening: "its jittery").** `Shared` is an actor,
+    /// so even a reading already in hand reached Move a hop at a time: the
+    /// tokens, then the read's end, then the list, each a redraw of the
+    /// whole page while the sheet was still rising (measured: six in the
+    /// first 200 ms). This is the same reading on the main actor, under the
+    /// same `holdingsLife`, for Move to take whole in one write.
+    /// `generation` is what `forgetShared` turns: a read begun before a
+    /// send never lands here after it.
+    @MainActor private static var warm: [String: (at: Date, held: [Held])] = [:]
+    @MainActor private static var generation = 0
+
+    nonisolated private static func sharedKey(_ account: String, _ net: Op.Network) -> String {
+        "\(net.chainId)|\(account.lowercased())"
+    }
+
+    /// Every network's warm reading, or nil if any is missing or too old.
+    @MainActor static func warmHoldings(_ account: String) -> [Int: [Held]]? {
+        var out: [Int: [Held]] = [:]
+        for net in Op.networks {
+            guard let k = warm[sharedKey(account, net)],
+                  Date().timeIntervalSince(k.at) < holdingsLife else { return nil }
+            out[net.chainId] = k.held
+        }
+        return out
+    }
+
     /// A send went: the warm-up's reading is from before it.
-    static func forgetShared() async { await Shared.shared.forget() }
+    /// The actor is cleared first: a read joined to the old task in
+    /// between still began on the old generation, so it never lands in
+    /// `warm`.
+    static func forgetShared() async {
+        await Shared.shared.forget()
+        await MainActor.run { generation += 1; warm = [:] }
+    }
 
     /// `read`, joined to a warm-up's read under way or taken from one under
     /// `holdingsLife` old. Only Move's opening read takes it.
-    static func readShared(_ account: String, on net: Op.Network) async -> [Held]? {
-        await Shared.shared.read("\(net.chainId)|\(account.lowercased())") { await read(account, on: net) }
+    /// On the main actor, where both its callers already are: the warm
+    /// copy is written with no hop of its own, so the read comes back no
+    /// later than it did.
+    @MainActor static func readShared(_ account: String, on net: Op.Network) async -> [Held]? {
+        let key = sharedKey(account, net)
+        let began = generation
+        let got = await Shared.shared.read(key) { await read(account, on: net) }
+        if let held = got.held, generation == began { warm[key] = (got.at, held) }
+        return got.held
     }
 }
