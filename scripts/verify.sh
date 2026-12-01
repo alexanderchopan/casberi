@@ -2878,6 +2878,14 @@ harness "Wallet-room pure-logic self-test" "wallet-room self-test" "scripts/wall
 # Safe's own service) and the no-export-path assertion on the key.
 harness "Safe co-signer self-test" "safetx self-test" "scripts/safetx-selftest.sh" "the Safe co-signer self-test failed — run scripts/safetx-selftest.sh"
 
+# The same reader, held to transactions this repo did not write: Safe
+# Research's 29 sentinel vectors (Bybit, WazirX, a dozen address-poisoning
+# payments, CoW, Safenet), each with the verdict a sentinel must give. It
+# proves the sign block states what a person needs to decide — a delegatecall
+# as a delegatecall, a recipient in full, an approval named — never the verdict
+# itself, which rests on history the reader does not have.
+harness "Safe vectors self-test" "Safe-vectors self-test" "scripts/safe-vectors-selftest.sh" "the Safe vectors self-test failed — run scripts/safe-vectors-selftest.sh"
+
 # The co-signer's OTHER three preimages and its one door (prd §913): EIP-712
 # in general (pinned to the spec's own vector), a Safe message under the
 # Safe's domain, Candide's ExecuteRecovery under the module's, and the

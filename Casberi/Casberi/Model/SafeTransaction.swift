@@ -415,6 +415,13 @@ enum SafeCalldata: Equatable {
     case rejection
     case erc20Transfer(recipient: String, amount: String)
     case erc20Approve(spender: String, amount: String)
+    /// `increaseAllowance(address,uint256)` (OpenZeppelin) or
+    /// `increaseApproval(address,uint256)` (the older spelling WBTC wears):
+    /// `amount` is ADDED to what the spender may already take, so it is its
+    /// own reading and never an `.erc20Approve` of that amount. Found
+    /// undecoded by Safe Research's sentinel vectors (an unlimited WBTC
+    /// allowance, `safe-vectors-selftest.sh`).
+    case erc20IncreaseAllowance(spender: String, amount: String)
     case erc20TransferFrom(from: String, recipient: String, amount: String)
     case addOwner(owner: String, threshold: String)
     case removeOwner(owner: String)
@@ -613,6 +620,8 @@ enum SafeCalldata: Equatable {
             if let a = address(0), let n = number(1) { return .erc20Transfer(recipient: a, amount: n) }
         case selector("approve(address,uint256)"):
             if let a = address(0), let n = number(1) { return .erc20Approve(spender: a, amount: n) }
+        case selector("increaseAllowance(address,uint256)"), selector("increaseApproval(address,uint256)"):
+            if let a = address(0), let n = number(1) { return .erc20IncreaseAllowance(spender: a, amount: n) }
         case selector("transferFrom(address,address,uint256)"):
             if let f = address(0), let a = address(1), let n = number(2) {
                 return .erc20TransferFrom(from: f, recipient: a, amount: n)

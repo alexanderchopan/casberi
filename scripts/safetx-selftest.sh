@@ -562,6 +562,26 @@ check("an unlimited approval reads its full uint256, not a rounded Double",
       SafeCalldata.read(data: approveMax, to: USDC, value: "0", safe: SAFE)
         == .erc20Approve(spender: "0xABcdEFABcdEFabcdEfAbCdefabcdeFABcDEFabCD",
                          amount: "115792089237316195423570985008687907853269984665640564039457584007913129639935"))
+// An INCREASE adds to what the spender may already take, under either spelling
+// (OpenZeppelin's, and the older one WBTC wears). It is its own reading: drawn
+// as an approval of that amount it would state a ceiling the bytes do not hold.
+let increaseTail = "000000000000000000000000abcdefabcdefabcdefabcdefabcdefabcdefabcd"
+    + String(repeating: "0", count: 62) + "64"
+let increased = SafeCalldata.erc20IncreaseAllowance(spender: "0xABcdEFABcdEFabcdEfAbCdefabcdeFABcDEFabCD", amount: "100")
+check("increaseAllowance(address,uint256) → 0x39509351",
+      SafeCalldata.selector("increaseAllowance(address,uint256)") == "0x39509351")
+check("increaseApproval(address,uint256) → 0xd73dd623",
+      SafeCalldata.selector("increaseApproval(address,uint256)") == "0xd73dd623")
+check("increaseAllowance reads its spender and the amount ADDED",
+      SafeCalldata.read(data: "0x39509351" + increaseTail, to: USDC, value: "0", safe: SAFE) == increased)
+check("increaseApproval, the older spelling, reads the same",
+      SafeCalldata.read(data: "0xd73dd623" + increaseTail, to: USDC, value: "0", safe: SAFE) == increased)
+check("…and an increase is never an approval of that amount",
+      SafeCalldata.read(data: "0x39509351" + increaseTail, to: USDC, value: "0", safe: SAFE)
+        != .erc20Approve(spender: "0xABcdEFABcdEFabcdEfAbCdefabcdeFABcDEFabCD", amount: "100"))
+check("a truncated increase is undecoded, never a guessed amount",
+      SafeCalldata.read(data: "0x39509351" + String(repeating: "0", count: 64), to: USDC, value: "0", safe: SAFE)
+        == .undecoded(selector: "0x39509351"))
 // The Safe-administration calls, which are the ones a co-signer most needs to
 // read correctly: they change WHO can spend.
 let addOwner = "0x0d582f13"

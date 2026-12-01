@@ -525,6 +525,12 @@ struct SafeSignBlock: View {
             let who = WalletIngest.canonicalName(for: spender).map { "\($0) (\(WalletStore.shortAddress(spender)))" }
                 ?? WalletStore.shortAddress(spender)
             return String(localized: "Lets \(who) spend up to \(amount) base units of \(WalletStore.shortAddress(to)).")
+        case .erc20IncreaseAllowance(let spender, let amount):
+            // Added to what the spender may already take, so "more", never
+            // "up to": the total is not in these bytes.
+            let who = WalletIngest.canonicalName(for: spender).map { "\($0) (\(WalletStore.shortAddress(spender)))" }
+                ?? WalletStore.shortAddress(spender)
+            return String(localized: "Lets \(who) spend \(amount) more base units of \(WalletStore.shortAddress(to)).")
         case .erc20TransferFrom(let from, let recipient, _):
             return String(localized: "Moves tokens from \(WalletStore.shortAddress(from)) to \(WalletStore.shortAddress(recipient)).")
         case .addOwner(let owner, let threshold):

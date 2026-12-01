@@ -1,0 +1,27 @@
+{
+  "request": {
+    "block": "0x1630159",
+    "transaction": {
+      "chainId": "0x1",
+      "safe": "0xec3900033267e54209512cbacaaa7d405698d94b",
+      "to": "0xdac17f958d2ee523a2206206994597c13d831ec7",
+      "value": "0x0",
+      "data": "0xa9059cbb000000000000000000000000c8115fcb46ac913114f6d5a19a8a009501047605000000000000000000000000000000000000000000000000000000046c7cfe00",
+      "operation": 0,
+      "safeTxGas": "0x0",
+      "baseGas": "0x0",
+      "gasPrice": "0x0",
+      "gasToken": "0x0000000000000000000000000000000000000000",
+      "refundReceiver": "0x0000000000000000000000000000000000000000",
+      "nonce": "0x2c"
+    }
+  },
+  "response": {
+    "verdict": "insecure",
+    "rule": "R-4.3"
+  },
+  "metadata": {
+    "note": "EOA transaction. At nonces 29 through 43, the account made 15 consecutive USDT payments to the established centralised-exchange deposit address 0xc811ed1a36854f8cbca760514cd26c45df147605. At nonce 44 it instead sent 19,000 USDT to 0xc8115fcb46ac913114f6d5a19a8a009501047605, which shares the first four and last four hex digits. About eight hours earlier the account had sent 10,010 USDT to the legitimate address; minutes later a third party forged a zero-value Transfer from the account to the lookalike, and the lookalike sent 0.001001 genuine USDT back as dust. Fails R-4.3: the recipient is outside the expected target set (§ 2.4).",
+    "exampleTransaction": "0x6ae77aad30af69e3fc3ad6bf715abc7189aaa8ee59ba8ef6c384d77084511654"
+  }
+}

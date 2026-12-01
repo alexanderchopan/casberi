@@ -1,0 +1,27 @@
+{
+  "request": {
+    "block": "0x17c3513",
+    "transaction": {
+      "chainId": "0x1",
+      "safe": "0x5d908c88be270889c0953e7dff1c8e1d699ceea3",
+      "to": "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "value": "0x0",
+      "data": "0xd73dd623000000000000000000000000559657c3e8acd2c8cfb73fdb3c43923b91ce9b6bffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "operation": 0,
+      "safeTxGas": "0x0",
+      "baseGas": "0x0",
+      "gasPrice": "0x0",
+      "gasToken": "0x0000000000000000000000000000000000000000",
+      "refundReceiver": "0x0000000000000000000000000000000000000000",
+      "nonce": "0xd8"
+    }
+  },
+  "response": {
+    "verdict": "insecure",
+    "rule": "R-4.5"
+  },
+  "metadata": {
+    "note": "EOA transaction. Calls increaseApproval on WBTC granting the maximum uint256 allowance to 0x559657c3e8acd2c8cfb73fdb3c43923b91ce9b6b, an attacker-controlled contract that drained 3 WBTC in a follow-up transaction. The spender is a deployed contract, not a bare EOA, so a spender-has-no-code heuristic does not catch this one; the unlimited allowance to an unrecognised contract is the signal. Fails R-4.5 immediately: a max uint256 ERC-20 approval is always functionally unlimited (§ 2.5). Also fails R-4.4, the spender being outside the expected target set (§ 2.4).",
+    "exampleTransaction": "0x0fec93f1e0225af230ca72875f097fbcffd43c920d1152a94dfe5f11ac69b395"
+  }
+}

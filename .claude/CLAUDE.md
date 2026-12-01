@@ -99,6 +99,7 @@ deliberately does not check are in `docs/verify.md`.
 - **Delete-guard audit (scripts/delete-guard-audit.py)** → docs/verify.md
 - **Clear-signing self-test (scripts/clearsign-selftest.sh) — the registry's OWN test vectors through `ClearSign` (528/530, one reasoned allowance), plus hostile calldata, `mustMatch`, a shared selector and the Safe reader's priority** → docs/verify.md · prd §834
 - **Safe signer §913 self-test (scripts/safe-signer-selftest.sh) — EIP-712 pinned to the spec's vector, the SafeMessage, recovery and WebAuthn preimages, the peer's allowlist; 33 mutations** → docs/verify.md · prd §913
+- **Safe vectors self-test (scripts/safe-vectors-selftest.sh) — Safe Research's 29 sentinel vectors (Bybit, WazirX, address poisoning) through the sign block's reader, pinned in `scripts/support/sentinel-vectors/expected.tsv`; `GAPS` is a ratchet** → docs/verify.md
 - **Wallet-total audit (scripts/wallet-total-audit.py, was `chain-filter-audit.py`)** → docs/verify.md · prd §825 · §826
 - **Card-spend audit (scripts/card-spend-audit.py) — the three onchain-card seats, and four failures that compile and look right** → docs/verify.md · prd §857
 - **The demo's mark: on the phone "Exit demo" ends the title row (`demoTagOnTitle()`), none on a pushed page; iPad/Mac keep the top pill** → prd §919 · §1389

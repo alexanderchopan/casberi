@@ -120978,6 +120978,34 @@
         }
       }
     },
+    "Lets %@ spend %@ more base units of %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Permite que %1$@ gaste %2$@ unidades base más de %3$@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ が %3$@ の基本単位をさらに %2$@ 使えるようになります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@이(가) %3$@의 기본 단위를 %2$@만큼 더 사용할 수 있게 합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "允许 %1$@ 再多花费 %2$@ 个 %3$@ 的基本单位。"
+          }
+        }
+      }
+    },
     "Lets %@ spend up to %@ base units of %@." : {
       "localizations" : {
         "es" : {
