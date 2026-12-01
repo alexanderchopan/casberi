@@ -37,6 +37,10 @@ def choose(kind, target, lines):
         mine = [l for l in lines if l.split("|")[0].strip() == "Wallet" and "pick=%s " % app in l + " "]
     return (mine or lines or [""])[-1]
 
+# An app whose door is its category, whole (user, 2026-12-01, of Reminders
+# landing on Day: "not error").
+OPENS_ROOM = {"Reminders": "Day"}
+
 def classify(kind, target, line):
     """kind: app | wallet; target: the app (and for wallet "<app>|<tile>")."""
     if not line:
@@ -45,7 +49,7 @@ def classify(kind, target, line):
     room = line.split("|")[0].strip()
     rows = int(f.get("rows", "0") or 0)
     if kind == "app":
-        if room != target and f.get("pick") != target:
+        if room != target and f.get("pick") != target and OPENS_ROOM.get(target) != room:
             return "fail", f"landed on {room}, not {target}"
     else:
         app, tile = target.split("|")
@@ -84,6 +88,8 @@ cases = [
     ("app", "Notion", "Your notes | pick=Obsidian | tile=- | rows=10 | held=-", "fail"),
     ("wallet", "Kraken|activity", "Wallet | pick=Kraken | tile=home | rows=0 | held=full", "ok"),
     ("wallet", "Kraken|home", "Wallet | pick=Kraken | tile=home | rows=0 | held=-", "fail"),
+    ("app", "Reminders", "Day | pick=Day | tile=- | rows=23 | held=-", "ok"),
+    ("app", "Reminders", "All | pick=- | tile=- | rows=40 | held=-", "fail"),
 ]
 notes = ["All | pick=- | tile=- | rows=127 | held=-", "Your notes | pick=Day One | tile=- | rows=20 | held=-",
          "All | pick=- | tile=- | rows=538 | held=-"]

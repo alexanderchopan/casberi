@@ -45,7 +45,16 @@ raw() { curl -s --max-time "$TIMEOUT" -X POST "$1" \
 
 # One method → OK / ERROR:<msg> / UNREACHABLE / BAD.
 rpc() {
-  local resp; resp=$(raw "$1" "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$2\",\"params\":$3}")
+  # A keyless host drops single requests in streaks of a few seconds
+  # (rpc.mevblocker.io, measured 2026-10-12 and red on a different method
+  # each night since); the app asks again or asks its second host, so one
+  # dropped request is not drift. Three tries, three seconds apart.
+  local resp try
+  for try in 1 2 3; do
+    resp=$(raw "$1" "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"$2\",\"params\":$3}")
+    [[ -n "$resp" ]] && break
+    (( try < 3 )) && sleep 3
+  done
   [[ -z "$resp" ]] && { echo "UNREACHABLE"; return; }
   [[ "$resp" == *'"result"'* ]] && { echo "OK"; return; }
   [[ "$resp" == *'"error"'* ]]  && { echo "ERROR:$(print -r -- "$resp" | sed -E 's/.*"message":"([^"]*)".*/\1/' | cut -c1-48)"; return; }
