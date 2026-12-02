@@ -66,3 +66,12 @@ tools/**/run-output.log
 # Local-only writing: marketing drafts and specs not yet settled
 docs/marketing/
 docs/drafts/
+
+# A DerivedData a session pointed into the tree (builds belong in ~/Library/Developer/CasberiDD)
+.dd-farm/
+
+# Root-level mockups and reel renders stay on the designer's disk, as design/mockups/ does
+/mockups/
+
+# A self-test's mktemp folder, left behind when its run is killed before the trap
+tools/**/.selftest.*/
