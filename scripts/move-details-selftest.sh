@@ -122,7 +122,10 @@ xcrun swiftc -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$PREVIEW" "$ACCO
 
 # The wiring. Every send is simulated before Face ID (§1509 item 3): the
 # owner path through `assemble` and `require`, the session key's in sessionSend.
-grep -q 'let simulated = await check(net, account: account, approvals: approvalCalls, steps: steps, symbols: symbols)' "$CHAIN" \
+# Since 0b53ba3f5 the simulation starts beside the other reads and is
+# awaited before the send is assembled: the same calls, still before Face ID.
+grep -q 'async let simulating = check(net, account: account, approvals: approvalCalls, steps: simulatedSteps, symbols: simulatedSymbols)' "$CHAIN" \
+  && grep -q 'let simulated = await simulating' "$CHAIN" \
   || { echo "✗ assemble no longer simulates every step — sends would go unchecked again (prd §1509)"; exit 1; }
 grep -q 'try require(a.simulated, on: net, swaps:' "$CHAIN" \
   || { echo "✗ transact signs without reading the simulation"; exit 1; }
