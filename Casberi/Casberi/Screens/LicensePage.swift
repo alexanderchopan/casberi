@@ -24,6 +24,7 @@ enum Licenses {
         "QRCode": "MIT · Darren Ford",
         "Railgun engine": "MIT and GPL 3 · Railgun community, iden3, Richard Moore",
         "Tacit engine": "MIT and GPL 3 · ross, Paul Miller, iden3",
+        "Peer engine": "MIT and others · ZKP2P, wevm, Richard Moore, Peculiar Ventures",
         "Reown Swift SDK": "WalletConnect Community License · Reown",
         "swift-qrcode-generator": "MIT · Project Nayuki, fwcd",
         "SwiftImageReadWrite": "MIT · Darren Ford",

@@ -76046,3 +76046,16 @@ UNMEASURED: a first scan on the user's phone through Tor, and an interrupted one
 **Not yet.** A "Faster" choice (a premium pays the friend less); Peer's Buy (§1608 stands); X Money, Chime and the non-USD apps.
 
 **UNMEASURED.** Whether Peer charges a fee on an SDK sale (it charges buyers 2.95% in its own app since 2026-11-18), and a real send landing in a payment app.
+
+## §2034a — Send to a handle as built: an @name stays typed, Status is one word, the mark leaves app first (amends §2034 items 3, 4 and 8; §1767's `@bob` rewrite) (2026-12-01, building §2034) — BUILT on the simulator; no real send yet
+
+1. **An @name is not rewritten to a zk.money tag any more.** §1767 turned a typed `@bob` into `bob.zk.money` at once, which would have hidden every payment app. The field keeps what was typed; To lists the apps that know the name (Peer's check) and the zk.money tag as a row beside them, its tap reading it as the tag.
+2. **Status is one word that turns into the next (§1933, which §2034 item 8 overlooked):** Asking <app>, Signing, Waiting for a buyer, Paid; "Not sent" in the attention ink on a failure.
+3. **App first is left by tapping the app's mark** in the field, not by a backspace past it: SwiftUI's field does not report a backspace on an empty field.
+4. **Peer's own Send is a page over Move**, as Tacit's is (§1976): its To line goes back to Send's To on that app; Token is USDC · Base, fixed; Amount is dollars on the big keys with 25% · 50% · Max of the USDC Your account holds on Base; Ready's facts are They get, Fee ("Network fee only"), Arrives, Through Peer.
+5. **Nothing is signed unless the two calls are Peer's send** (`PeerSend.planIsOurs`): approve Base USDC to Peer's escrow for exactly the amount, then that escrow's deposit, no ETH in either; then Your account runs them against the chain and signs with Face ID (`YourAccountChain.appCalls`, the co-signer where the account needs both keys).
+6. **The engine builds, never signs.** `tools/peer-engine` bundles Peer's SDK, sell half only; `peer-send-selftest.sh` fails a sell with a signer, any of `peer.buy()`, a top-up or a speed-up.
+
+**Measured (2026-12-01).** Peer's check finds real Venmo (`@venmo`) and Revolut (`nik`) names and refuses made-up ones. For Cash App it said no to every cashtag tried, `$jack` among them, and registration answered PAYEE_NOT_FOUND for `$jack` too: Cash App is UNCONFIRMED until a cashtag known to be live is tried. The bundle reaches `api.zkp2p.xyz` and `indexer.zkp2p.xyz` (and Base's public node for a sale's state).
+
+**Not yet.** Activity naming a send "$20 to @alex on Venmo" with Cancel on its sheet (`PeerSends` keeps them, nothing reads them yet); Yours' own handles; offering to name a handle after a send (§2034 item 9); Zelle's mark (none bundled; the row draws a generic tile; PayPal's is its App Store icon, added the same day). A real send to a payment app.

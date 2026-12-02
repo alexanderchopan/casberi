@@ -264,15 +264,15 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2219 of 2293 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2220 of 2294 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
-- §4 — Persona variables (amended by §1126, §1344, §1567, §1677, §1701b, §1965a)
+- §4 — Persona variables (amended by §1126, §1344, §1567, §1677, §1701b, §1965a, §2034a)
 - §5 — How it works today — Bob (amended by §1208c, §1680, §1700f, §1932, §1989)
 - §6 — How it works today — Alice (amended by §1113, §1568, §1719, §1741a, §1916, §1944)
 - §7 — Outcomes — Bob (amended by §1100, §1498, §1666, §1904, §1931, §1932)
-- §8 — Outcomes — Alice (amended by §1119, §1160, §1163, §1568, §1931)
+- §8 — Outcomes — Alice (amended by §1119, §1160, §1163, §1568, §1931, §2034a)
 - §9 — Problems (amended by §1556, §1567, §1568, §1932)
 - §10 — Solutions (amended by §1208)
 - §11 — Bob vs Alice, per feature (amended by §1556)
@@ -2484,7 +2484,8 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2031 — Tacit: pay a .wei name privately; every coin in Tacit's pool counts (amended by §2033)
 - §2032 — Reply in Telegram opens Telegram's app
 - §2033 — A Tacit reconnect is never an empty place, and the chain scan keeps its stretches
-- §2034 — Send pays a payment-app handle: Cash App, PayPal, Revolut, Venmo, Wise or Zelle, from USDC through Peer (reopens the…
+- §2034 — Send pays a payment-app handle: Cash App, PayPal, Revolut, Venmo, Wise or Zelle, from USDC through Peer (reopens the… (amended by §2034a)
+- §2034a — Send to a handle as built: an @name stays typed, Status is one word, the mark leaves app first
 
 ## Dead rulings → what replaced them (generated)
 

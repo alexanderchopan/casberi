@@ -135,6 +135,13 @@ struct MoveSentence: View, Equatable {
     @State private var tacitOutOpen = false
     /// Tacit's sheets opened from Earn (prd §2005): they wear Earn's title.
     @State private var tacitFromEarn = false
+    /// **SEND TO A PAYMENT-APP HANDLE (prd §2034).** The handle picked in To:
+    /// Peer's own Send, mounted over this one as Tacit's is.
+    @State private var peerPick: PeerPick?
+    /// An app tapped in To's row of apps: the field takes that app's handle.
+    @State private var peerApp: PeerApp?
+    /// The apps Peer found the typed handle on, and the handle they answer.
+    @State private var peerFound: (handle: String, apps: [PeerApp]) = ("", [])
     /// Withdraw from a Tacit farm (prd §2006), by its pool's LP-share id.
     @State private var tacitFarm: String?
     /// A Tacit address typed in To (prd §1982): the private send's recipient.
@@ -1598,6 +1605,13 @@ struct MoveSentence: View, Equatable {
                                   header: farmKinds)
                     .transition(.opacity)
             }
+            if let pick = peerPick, privateMode == nil, open != .verb {
+                PeerSendSheet(app: pick.app, handle: pick.handle, leave: {
+                    // Its To line goes back to Send's To, on that app.
+                    withAnimation(DS.Motion.standard) { peerPick = nil; peerApp = pick.app; to = pick.handle; open = .to }
+                })
+                .transition(.opacity)
+            }
             if tacitOpen, privateMode == nil, open != .verb {
                 TacitShieldSheet(leave: { withAnimation(DS.Motion.standard) { tacitOpen = false; tacitFromEarn = false } },
                                  header: tacitFromEarn ? earnKinds(.lend) : nil)
@@ -1636,6 +1650,7 @@ struct MoveSentence: View, Equatable {
         .animation(DS.Motion.standard, value: aztecMode)
         .animation(DS.Motion.standard, value: railgunOpen)
         .animation(DS.Motion.standard, value: tacitOpen)
+        .animation(DS.Motion.standard, value: peerPick)
         .animation(DS.Motion.standard, value: tacitOutOpen)
         .animation(DS.Motion.standard, value: tacitFarm)
         .animation(DS.Motion.standard, value: verb)
@@ -3437,8 +3452,9 @@ struct MoveSentence: View, Equatable {
             open = nil
             // Receive opens on its three addresses, every time (prd §1803).
             receiveOther = false
-            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil else { return }
+            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || peerPick != nil else { return }
             privateMode = nil
+            peerPick = nil
             railgunOpen = false
             tacitOpen = false
             tacitOutOpen = false
@@ -4055,7 +4071,7 @@ struct MoveSentence: View, Equatable {
     /// Another sentence is mounted over this page (Lend, a private send,
     /// Receive privately): this one is hidden and takes no touch.
     private var coveredByAnother: Bool {
-        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || verb == .lend) && open != .verb
+        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || peerPick != nil || verb == .lend) && open != .verb
     }
 
     /// Whether this row's menu is up; closed by a tap outside it, the list
@@ -4369,7 +4385,7 @@ struct MoveSentence: View, Equatable {
         guard verb == .send || verb == .swap || verb == .buy || verb == .deposit, open == nil, focus == nil, receipt == nil, stage == nil else { return }
         // Never from under a sentence Move has mounted over this one (a
         // private send, Receive privately, Lend): its menu rose over theirs.
-        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, chrome.moveLend == nil else { return }
+        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, peerPick == nil, chrome.moveLend == nil else { return }
         let pick = Self.unpicked
         guard let next = choiceRowList.first(where: { $0.value == pick })?.opens else { return }
         tapBlank(next == .amount && with == nil && verb != .deposit ? .with : next)
@@ -5983,6 +5999,117 @@ struct MoveSentence: View, Equatable {
     /// size as tokens are in rest of move").** A face, a mark or a glyph at
     /// the token's 30pt, the whole name on one line, its tail or network
     /// under it: a name is never cut to a tile's column where money goes.
+    /// The payment apps' icons in one sideways row, A–Z (prd §2034 item 2):
+    /// the one row of tiles in To, since app names are one short word.
+    private var peerAppStrip: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(alignment: .top, spacing: DS.Space.s4) {
+                ForEach(PeerApp.allCases, id: \.self) { app in
+                    Button {
+                        DSHaptic.selection()
+                        withAnimation(DS.Motion.standard) { peerApp = app; to = "" }
+                        textFocus = .to
+                    } label: {
+                        VStack(spacing: DS.Space.s1) {
+                            MoveRowMark(brand: app.name, size: 44)
+                            Text(verbatim: app.name).dsText(.label12).foregroundStyle(DS.textPrimary).lineLimit(1)
+                        }
+                        .frame(width: 60)
+                        .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressSpring())
+                    .accessibilityLabel(Text("Send to \(app.name)"))
+                }
+            }
+            .padding(.top, DS.Space.s2)
+            .padding(.bottom, DS.Space.s4)
+        }
+        .scrollClipDisabled()
+        .task { await PeerSendMove.shared.loadWaits() }
+    }
+
+    /// The handle rows: on the app picked first, the handle typed and who
+    /// you paid there; otherwise the apps a typed handle belongs to, those
+    /// asked first only where Peer found it.
+    @ViewBuilder private func peerRows(_ q: String) -> some View {
+        let typed = to.trimmingCharacters(in: .whitespaces)
+        let apps: [PeerApp] = {
+            if let app = peerApp { return typed.isEmpty ? [] : [app] }
+            let could = PeerSend.apps(forTyped: typed)
+            // An @name stands only on the apps Peer found it on (prd §2034
+            // item 3); a $cashtag, a paypal.me link and a Zelle address are
+            // checked when Peer registers them, before anything is signed.
+            return could.filter { ![.venmo, .revolut, .wise].contains($0) || (peerFound.handle == typed && peerFound.apps.contains($0)) }
+        }()
+        let paid = PeerSends.shared.sales.filter { s in peerApp.map { s.app == $0 } ?? false }
+        let recentThere = Array(Dictionary(grouping: paid, by: { PeerSend.bare($0.handle, for: $0.app).lowercased() }).values
+            .compactMap(\.first).sorted { $0.at > $1.at }.prefix(2))
+        let atTag = peerApp == nil ? ZkMoneyWire.atTag(typed) : nil
+        if !apps.isEmpty || atTag != nil || (peerApp != nil && !recentThere.isEmpty) {
+            listHeader(peerApp.map { typed.isEmpty ? String(localized: "Recent on \($0.name)") : $0.name } ?? String(localized: "Payment apps"), first: true)
+        }
+        ForEach(apps, id: \.self) { app in
+            toRow(app.shown(typed), sub: [app.name, PeerSendMove.shared.waitWords(app)].compactMap { $0 }.joined(separator: " · "),
+                  image: Self.peerMark(app), symbol: Self.peerMark(app) == nil ? "dollarsign.circle" : nil) {
+                pickPeer(app, typed)
+            }
+        }
+        if typed.isEmpty {
+            ForEach(recentThere) { sale in
+                toRow(sale.app.shown(sale.handle), sub: sale.app.name, image: Self.peerMark(sale.app),
+                      symbol: Self.peerMark(sale.app) == nil ? "dollarsign.circle" : nil) {
+                    pickPeer(sale.app, sale.handle)
+                }
+            }
+        }
+        // An @name is also zk.money's spelling of a tag (prd §1767): its row
+        // stands beside the apps, and a tap reads it as the tag.
+        if let atTag {
+            toRow(atTag, sub: "zk.money", mark: atTag) {
+                DSHaptic.selection()
+                to = atTag
+            }
+        }
+        Color.clear.frame(height: 0)
+            .task(id: typed) { await findPeerHandle(typed) }
+            .task { await PeerSendMove.shared.loadWaits() }
+    }
+
+    /// Asks Peer which of Venmo, Revolut and Wise know an @name.
+    private func findPeerHandle(_ typed: String) async {
+        guard peerApp == nil, PeerSend.apps(forTyped: typed).contains(.venmo) else { return }
+        if peerFound.handle == typed { return }
+        try? await Task.sleep(for: .milliseconds(450))
+        guard !Task.isCancelled else { return }
+        if DemoMode.isActive {
+            withAnimation(DS.Motion.standard) { peerFound = (typed, [.venmo]) }
+            return
+        }
+        var found: [PeerApp] = []
+        await withTaskGroup(of: PeerApp?.self) { group in
+            for app in [PeerApp.revolut, .venmo, .wise] {
+                group.addTask { @MainActor in
+                    (try? await PeerSendEngine.shared.check(app: app.rawValue, handle: typed)) == true ? app : nil
+                }
+            }
+            for await app in group { if let app { found.append(app) } }
+        }
+        guard !Task.isCancelled, typed == to.trimmingCharacters(in: .whitespaces) else { return }
+        withAnimation(DS.Motion.standard) { peerFound = (typed, found.sorted { $0.rawValue < $1.rawValue }) }
+    }
+
+    private func pickPeer(_ app: PeerApp, _ handle: String) {
+        DSHaptic.selection()
+        textFocus = nil
+        withAnimation(DS.Motion.standard) { open = nil; peerPick = PeerPick(app: app, handle: handle) }
+    }
+
+    /// An app's bundled mark, or nil where none is bundled yet.
+    static func peerMark(_ app: PeerApp) -> String? {
+        let name = BridgeIconArt.assetName(for: app.name)
+        return UIImage(named: name) != nil ? name : nil
+    }
+
     private func toRow(_ title: String, sub: String? = nil, mark: String? = nil, image: String? = nil,
                        symbol: String? = nil, face: String? = nil, bareSymbol: Bool = false,
                        titleInk: Color = DS.textPrimary, subInk: Color? = nil, act: @escaping () -> Void) -> some View {
@@ -6317,7 +6444,19 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    private var toList: some View {
+    /// On an app picked first (prd §2034 item 4), To lists only that app's
+    /// handle and who you paid there.
+    @ViewBuilder private var toList: some View {
+        if peerApp != nil {
+            VStack(alignment: .leading, spacing: 0) {
+                peerRows(to.trimmingCharacters(in: .whitespaces).lowercased())
+            }
+        } else {
+            toListAll
+        }
+    }
+
+    private var toListAll: some View {
         let q = to.trimmingCharacters(in: .whitespaces).lowercased()
         // No contract and no key (prd §1773): machinery in the book is not
         // someone to send to. A name typed in full still resolves, and Move
@@ -6377,6 +6516,14 @@ struct MoveSentence: View, Equatable {
                     takeAgain(a)
                 }
             }
+            // **PAYMENT APPS (prd §2034).** At rest, one row of the apps'
+            // icons, so you can see Send pays them; a tap starts from the app.
+            // Typed, a $cashtag, an @name, a paypal.me link or a Zelle email
+            // or number lists the apps that take it, each with its wait.
+            if verb == .send, peerApp == nil, q.isEmpty, items.isEmpty, PeerSend.offered {
+                peerAppStrip
+            }
+            if verb == .send, items.isEmpty, PeerSend.offered { peerRows(q) }
             // **A PRIVATE ADDRESS (prd §1877):** a Railgun address pasted in
             // To is someone's private balance: the send stays inside Railgun,
             // and nothing public names either side or the amount.
@@ -7876,9 +8023,23 @@ struct MoveSentence: View, Equatable {
     /// token's name or a pasted contract for the others.
     @ViewBuilder private func chipField(for which: Blank) -> some View {
         if which == .to {
+            HStack(spacing: DS.Space.s2) {
+            // An app tapped in To's row (prd §2034 item 4): its mark leads the
+            // field, which asks for that app's handle; a tap on the mark
+            // goes back to the plain field.
+            if let app = peerApp {
+                Button {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { peerApp = nil }
+                } label: {
+                    MoveRowMark(brand: app.name, size: MoveReceipt.chipMark)
+                }
+                .buttonStyle(PressSpring())
+                .accessibilityLabel(Text("\(app.name), tap to search everything"))
+            }
             ZStack(alignment: .leading) {
                 if to.isEmpty {
-                    Text("Name, ENS or address").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: peerApp?.askFor ?? (PeerSend.offered && verb == .send ? String(localized: "Name, address or handle") : String(localized: "Name, ENS or address"))).dsText(.body17).foregroundStyle(DS.textSecondary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }
@@ -7890,6 +8051,7 @@ struct MoveSentence: View, Equatable {
                     .onSubmit { if resolved != nil { pick {} } }
                     .dsText(.heading17)
                     .foregroundStyle(DS.textPrimary)
+            }
             }
         } else {
             let prompt = which == .buy ? String(localized: "Search or paste an address") : String(localized: "Search")
@@ -10149,9 +10311,11 @@ struct MoveSentence: View, Equatable {
         }
         // `@bob` is zk.money's own spelling of a tag (prd §1767): To reads
         // it as bob.zk.money, unless a name in your book is spelled so.
-        if let full = ZkMoneyWire.atTag(text),
+        // Since prd §2034 an @name is also a Venmo, Revolut or Wise handle:
+        // the field keeps what was typed and To's list offers the zk.money
+        // tag as a row beside the apps that know the name.
+        if ZkMoneyWire.atTag(text) != nil,
            !AddressBook.shared.all.contains(where: { $0.name.caseInsensitiveCompare(text) == .orderedSame }) {
-            to = full
             return
         }
         // A zk.money tag is paid at a fresh deposit address its resolver
@@ -10878,7 +11042,7 @@ struct MoveSentence: View, Equatable {
     #if DEBUG
     /// A launch hook fills the sentence, so the lists are read before it.
     static var drafting: Bool {
-        ["tacitReelSample", "moveWarnProbe", "moveWhenDraft", "moveSwapDraft", "moveSendDraft", "moveReceiveFrom", "moveBuyDraft", "moveSweepDraft", "moveDepositDraft"]
+        ["tacitReelSample", "peerSendTo", "moveWarnProbe", "moveWhenDraft", "moveSwapDraft", "moveSendDraft", "moveReceiveFrom", "moveBuyDraft", "moveSweepDraft", "moveDepositDraft"]
             .contains { UserDefaults.standard.string(forKey: $0)?.isEmpty == false }
     }
 
@@ -10943,6 +11107,23 @@ struct MoveSentence: View, Equatable {
         } else if d.string(forKey: "moveSendDraft")?.isEmpty == false {
             verb = .send
             sendDraft()
+        } else if let peer = d.string(forKey: "peerSendTo"), !peer.isEmpty {
+            // `-peerSendTo "<typed>" | "app:<id>" | "pick:<id>:<handle>"`
+            // (prd §2034): Send's To open with a handle typed, an app picked
+            // first, or Peer's own Send raised on a handle.
+            verb = .send
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(1))
+                let parts = peer.split(separator: ":", maxSplits: 2).map(String.init)
+                if parts.first == "app", parts.count > 1, let app = PeerApp(rawValue: parts[1]) {
+                    peerApp = app; to = parts.count > 2 ? parts[2] : ""; open = .to
+                } else if parts.first == "pick", parts.count > 2, let app = PeerApp(rawValue: parts[1]) {
+                    peerPick = PeerPick(app: app, handle: parts[2])
+                } else {
+                    to = peer == "open" ? "" : peer; open = .to
+                }
+                NSLog("peerSendTo: %@", peer)
+            }
         } else if let from = d.string(forKey: "moveReceiveFrom"), !from.isEmpty {
             verb = .receive
             receiveDraft(from)

@@ -2808,6 +2808,12 @@ harness "Calendar ICS pure-logic self-test" "calendar ICS" "scripts/calendar-ics
 # of the same name, a year counted as a month, every feed joined to gmail.com.
 harness "Following pure-logic self-test" "following" "scripts/following-selftest.sh" "the following self-test failed — run scripts/following-selftest.sh"
 
+# Send to a payment-app handle (prd §2034): which apps a typed $ or @ means,
+# the handle as Peer keeps it, the wait as a fact, dollars to USDC units, and
+# the engine held to building calls, never signing them or buying. Every
+# failure pays the wrong place or says the wrong wait.
+harness "Peer send pure-logic self-test" "peer send" "scripts/peer-send-selftest.sh" "the Peer send self-test failed — run scripts/peer-send-selftest.sh"
+
 # Billers in the address book (prd §1106): every merchant that charges on a
 # schedule, the moving bills a subscription refuses included. Every failure is
 # an ordinary-looking address book: the power bill missing, a coffee shop filed

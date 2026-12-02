@@ -31,6 +31,9 @@ KNOWN_NON_REACH=(
   hyperevmscan.io monadscan.com worldscan.org explorer.arc.io explore.tempo.xyz
   # A Twitch channel page, opened by a stream's Play tile (prd §1363).
   www.twitch.tv
+  # A PayPal.Me link read as a PayPal handle in Send's To (prd §2034);
+  # the app never fetches it: Peer is told the username.
+  paypal.me
   # Tacit's own site, opened in the Safari sheet by Tacit's Website tile;
   # the app fetches nothing from it.
   tacit.finance

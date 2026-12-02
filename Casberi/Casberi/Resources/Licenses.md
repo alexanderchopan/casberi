@@ -1093,3 +1093,13 @@ Apache License
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+# Peer engine
+
+The app's Peer engine (peer-engine.js), for Send to a payment-app handle, bundles, unmodified:
+
+- Peer's SDK (@zkp2p/sdk 0.16.2), by ZKP2P. MIT License. With it, @zkp2p/zkp2p-attestation 0.4, by ZKP2P, whose package states no licence.
+- viem, ox, isows and ethers, with @noble/hashes, @noble/curves, @scure/base, @scure/bip32, @scure/bip39, @adraffy/ens-normalize and aes-js, carried inside it. MIT License.
+- @peculiar/x509 and the @peculiar/asn1 packages, pvtsutils, pvutils and tsyringe, carried inside it. MIT License. asn1js, BSD 3-Clause License. reflect-metadata, Apache License 2.0. tslib, 0BSD licence.
+
+The licence notices the packages carry are kept at the end of peer-engine.js. Its exact source and build are in tools/peer-engine in Casberi's source.

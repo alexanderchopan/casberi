@@ -636,8 +636,12 @@ grep -q 'guard verb == .send, payingRequest == nil else { return }' "$TMP/setup.
   || { echo "✗ a typed tag no longer sets up its payment, or it overwrites a request's or a token a deposit takes"; exit 1; }
 awk '/case .address\(let address\):/{a=NR} /setUpTagPayment\(\)/{s=NR} /case .notOnV6:/{n=NR} END{exit !(a && s && n && a<s && s<n)}' "$SEND" \
   || { echo "✗ a tag that resolves no longer sets up its payment"; exit 1; }
-grep -q 'if let full = ZkMoneyWire.atTag(text),' "$SEND" \
-  || { echo "✗ To no longer reads @name as a tag"; exit 1; }
+# Since prd §2034a an @name stays typed (it may be a Venmo, Revolut or Wise
+# handle): To offers the zk.money tag as a row, and its tap reads it as the tag.
+grep -q 'let atTag = peerApp == nil ? ZkMoneyWire.atTag(typed) : nil' "$SEND" \
+  && grep -q 'toRow(atTag, sub: "zk.money", mark: atTag)' "$SEND" \
+  && grep -q 'to = atTag' "$SEND" \
+  || { echo "✗ To no longer offers @name as a zk.money tag"; exit 1; }
 grep -q 'ZkMoney.notePaid(Self.paidTags(batch))' "$SEND" \
   || { echo "✗ a tag paid from Send is not remembered: Activity says zk.money for it"; exit 1; }
 awk '/static func unsavedTags\(_ batch: \[Chain.Item\]\) -> \[String\] \{/,/^    }/' "$SEND" \

@@ -1,0 +1,108 @@
+#!/bin/zsh
+# Send to a payment-app handle (prd §2034), compiled AS SHIPPED.
+#
+# `Model/PeerSend.swift` is Foundation-only, so this compiles it WHOLE. Every
+# failure it catches is a send that looks right and pays the wrong place:
+#
+#   • a $cashtag offered on Venmo, or an @name offered on Cash App
+#   • an ENS name or an 0x address read as a handle, so a crypto send turns
+#     into a payment-app send
+#   • the $ or @ sent to Peer, so the payee check misses a real account
+#   • Venmo's day-long wait said as "an hour"
+#   • dollars turned into the wrong number of USDC units
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+SRC="Casberi/Casberi/Model/PeerSend.swift"
+VERIFY="scripts/verify.sh"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+fail() { print -u2 "✗ $1"; exit 1; }
+
+cat > "$work/main.swift" <<'SWIFT'
+import Foundation
+var failures = 0
+func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failures += 1 } }
+
+check(PeerSend.apps(forTyped: "$alex") == [.cashapp], "$ is Cash App's alone")
+check(PeerSend.apps(forTyped: "@alex") == [.revolut, .venmo, .wise], "@ asks Revolut, Venmo and Wise, A–Z")
+check(PeerSend.apps(forTyped: "@andrew-w") == [.revolut, .venmo, .wise], "a Venmo name with a dash")
+check(PeerSend.apps(forTyped: "paypal.me/andrewl") == [.paypal], "a paypal.me link is PayPal's")
+check(PeerSend.apps(forTyped: "https://paypal.me/andrewl/") == [.paypal], "a full paypal.me link")
+check(PeerSend.apps(forTyped: "ana@example.com") == [.zelle], "an email is Zelle's")
+check(PeerSend.apps(forTyped: "(415) 555-0100") == [.zelle], "a US number is Zelle's")
+check(PeerSend.apps(forTyped: "vitalik.eth").isEmpty, "an ENS name is not a handle")
+check(PeerSend.apps(forTyped: "0x1234567890abcdef1234567890abcdef12345678").isEmpty, "an address is not a handle")
+check(PeerSend.apps(forTyped: "alex").isEmpty, "a bare word is a name, not a handle")
+check(PeerSend.apps(forTyped: "$").isEmpty && PeerSend.apps(forTyped: "@").isEmpty, "a sign alone is nothing")
+check(PeerSend.apps(forTyped: "$a b").isEmpty, "a space ends a handle")
+
+check(PeerSend.bare("$alex", for: .cashapp) == "alex", "Cash App without its $")
+check(PeerSend.bare("@@alex", for: .venmo) == "alex", "Venmo without its @")
+check(PeerSend.bare("https://www.paypal.me/Andrew/", for: .paypal) == "Andrew", "PayPal's link stripped")
+check(PeerSend.bare("Ana@Example.com", for: .zelle) == "ana@example.com", "Zelle lowercased")
+check(PeerApp.cashapp.shown("alex") == "$alex" && PeerApp.venmo.shown("$alex") != "$alex", "each app shows its own sign")
+
+check(PeerSend.waitWords(seconds: 3278) == "Usually within an hour", "Cash App's 55 minutes")
+check(PeerSend.waitWords(seconds: 7843) == "Usually within 3 hours", "Revolut's 2.2 hours, rounded up")
+check(PeerSend.waitWords(seconds: 28573) == "Usually within 8 hours", "Zelle's 7.9 hours")
+check(PeerSend.waitWords(seconds: 83217) == "Usually within a day", "Venmo's 23 hours")
+check(PeerSend.waitWords(seconds: 200000) == "Usually within 3 days", "past a day, in days")
+
+check(PeerSend.units(dollars: 20) == 20_000_000, "$20 is 20,000,000 units")
+check(PeerSend.units(dollars: Decimal(string: "0.015")!) == 15_000, "a cent and a half")
+check(PeerSend.units(dollars: 0) == nil, "nothing is not a send")
+
+check(PeerSend.stage(state: "awaiting-buyer") == .waiting && PeerSend.stage(state: "matched") == .waiting, "matched is still waiting")
+check(PeerSend.stage(state: "delivered") == .paid, "delivered is paid")
+check(PeerSend.stage(state: "returned") == .cancelled, "returned is cancelled")
+check(PeerApp.allCases.map(\.name) == PeerApp.allCases.map(\.name).sorted(), "the apps are A–Z")
+
+// Peer's real calls for $1 to @venmo, built by the bundle on 2026-12-01.
+let approveData = "0x095ea7b3000000000000000000000000777777779d229cdf3110e9de47943791c26300ef00000000000000000000000000000000000000000000000000000000000f4240706565722d636173682c62635f6e626e36716b6e69150080218021802180218021802180218021"
+let usdc = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913", escrow = "0x777777779d229cdF3110e9de47943791c26300Ef"
+let good: [(to: String, data: String, value: String)] = [(usdc, approveData, "0"), (escrow, "0xab3532c8", "0")]
+check(PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: good, units: 1_000_000), "Peer's real $1 send is signed")
+check(!PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: good, units: 2_000_000), "an approve for another amount is not")
+check(!PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: [(usdc, approveData.replacingOccurrences(of: "777777779d229cdf", with: "666666669d229cdf"), "0"), good[1]], units: 1_000_000), "an approve to another spender is not")
+check(!PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: [good[0], ("0x1111111111111111111111111111111111111111", "0xab3532c8", "0")], units: 1_000_000), "a deposit to another contract is not")
+check(!PeerSend.planIsOurs(steps: ["approve", "createDeposit"], calls: [good[0], (escrow, "0xab3532c8", "1")], units: 1_000_000), "a deposit carrying ETH is not")
+check(!PeerSend.planIsOurs(steps: ["approve", "createDeposit", "approve"], calls: good + [good[0]], units: 1_000_000), "a third call is not")
+check(PeerSend.dollarsText(20_000_000) == "20" && PeerSend.dollarsText(20_500_000) == "20.50", "units said as dollars")
+
+if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
+SWIFT
+
+build() { swiftc -Onone -o "$work/run" "$1" "$work/main.swift" 2>"$work/err" || return 1 }
+cp "$SRC" "$work/PeerSend.swift"
+build "$work/PeerSend.swift" || { cat "$work/err"; fail "the shipped source does not compile"; }
+"$work/run" || fail "assertions failed against the shipped source"
+
+mutate() {
+  local why="$1" expr="$2"
+  cp "$SRC" "$work/m.swift"
+  perl -0pi -e "$expr" "$work/m.swift"
+  cmp -s "$SRC" "$work/m.swift" && fail "mutation matched nothing: $why"
+  if build "$work/m.swift" && "$work/run" >/dev/null 2>&1; then fail "mutation SURVIVED — $why"; fi
+  echo "  ok   catches  $why"
+}
+mutate "a \$cashtag offered on Venmo too" 's/\? \[\.cashapp\] : \[\]/? [.cashapp, .venmo] : []/'
+mutate "a dot let into an ENS-looking bare word" 's/        if isEmail\(t\) \|\| isUSPhone\(t\) \{ return \[\.zelle\] \}/        if isEmail(t) || isUSPhone(t) || t.contains(".") { return [.zelle] }/'
+mutate "the \$ sent to Peer" 's/case \.cashapp: while h\.hasPrefix\("\$"\) \{ h\.removeFirst\(\) \}/case .cashapp: break/'
+mutate "a day said as hours" 's/if hours <= 12 \{/if hours <= 24 {/'
+mutate "dollars at five decimals" 's/dollars \* 1_000_000/dollars * 100_000/'
+mutate "any spender let through the approve" 's/return spender == escrow && amount == units/return amount == units/'
+mutate "ETH let into the deposit" 's/approve\.value == "0", deposit\.value == "0",/approve.value == "0",/'
+mutate "matched read as paid" 's/case "delivered": \.paid/case "delivered", "matched": .paid/'
+
+# The engine holds no key and signs nothing (prd §2034): it may only BUILD
+# Peer's calls. A sell with a signer, a withdraw that sends, or any of
+# peer.buy() (prd §1608 stands) fails here.
+JS="tools/peer-engine/src/engine.js"
+calls=$(grep -oE "\.sell\.[A-Za-z]+" "$JS" | sort -u | tr '\n' ' ')
+[[ "$calls" == ".sell.capabilities .sell.estimate .sell.fillStats .sell.order .sell.orders .sell.prepare .sell.prepareWithdraw " ]] \
+  || fail "the engine calls a sell method it may not: $calls"
+grep -v '^ *//' "$JS" | grep -qE "\.buy\b|signer|\.sell\(|topUp|speedUp" && fail "the engine reaches a signing or buying path"
+
+grep -q "peer-send-selftest.sh" "$VERIFY" || fail "verify.sh does not run this self-test"
+echo "✓ peer send: handles to apps, bare handles, waits, units, stages, the calls signed, 8 mutations"

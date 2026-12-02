@@ -620,6 +620,18 @@ enum NetworkReach {
                  purpose: "Reads Peer's public description of how a payment app's page lists your payments, before each Deposit. Carries nothing about you.",
                  hosts: ["api.zkp2p.xyz"],
                  throughTor: true),
+        // Send to a payment-app handle (prd §2034): Peer's own SDK, its sell
+        // half, in a hidden web view (`PeerSendEngine`), on the Tacit engine's
+        // pattern. The page can reach no host itself; every request is handed
+        // to Swift, which sends it only to a host listed HERE. Keyless
+        // (§1163). The handle is the one thing about you it carries: Peer
+        // must know who to pay.
+        Endpoint(service: "Peer engine",
+                 reach: .whenConnected(bridge: "Wallet"),
+                 purpose: "When you send to a Cash App, PayPal, Revolut, Venmo, Wise or Zelle handle, asks Peer whether that app knows the handle and registers it as who Peer pays; reads Peer's public list of sales for how long each app usually takes and where your send stands; and builds the escrow deposit Your account signs on Base. Carries the handle you typed and your account's address, never a key.",
+                 hosts: ["api.zkp2p.xyz", "indexer.zkp2p.xyz", "mainnet.base.org"],
+                 credentialed: false,
+                 throughTor: true),
         Endpoint(service: "Cash App sign-in",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Opens Cash App's own sign-in page inside the app when you Deposit with Cash App. Casberi reads the list of recent payments that page loads, to find the one you made, and seals it so only Peer's enclave can read it; nothing of it is kept.",

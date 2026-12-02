@@ -1,0 +1,10 @@
+{
+  "name": "casberi-peer-engine",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Peer's SDK (MIT, @zkp2p/sdk), its sell half only, bundled into one script for the app's hidden web view. It holds no key and signs nothing: it checks a payee, reads Peer's indexer, and builds the unsigned approve and deposit that Your account signs (prd §2034).",
+  "type": "module",
+  "scripts": { "build": "node build.mjs", "check": "node build.mjs --check" },
+  "dependencies": { "@zkp2p/sdk": "0.16.2" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}
