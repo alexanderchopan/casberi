@@ -1305,6 +1305,22 @@ extension FeedScreen {
         }
     }
 
+    /// What each move adds to Activity's box and its days (prd §2039): its
+    /// dollars, its way, and whether the money stayed yours, read by the
+    /// rows' own rule (§2025) so a figure never counts what a row draws grey.
+    static func walletActivityEntries(_ things: [Thing]) -> [WalletActivityMoney.Entry] {
+        let paired = Set(walletOwnPairs(things).flatMap { [$0.sent, $0.received] })
+        return things.map { thing in
+            let direction = thing.transferDirection
+            let received: Bool? = direction == "received" ? true : direction == "sent" ? false : nil
+            let named = thing.transferCounterparty?.isEmpty == false || thing.counterpartyAddress != nil
+                || WalletCards.isSpend(thing)
+            let words = named ? nil : WalletRowWords.read(thing.title)
+            let stayed = paired.contains(thing.id) || (words?.stayed == true && words?.spent != true)
+            return .init(at: thing.capturedAt, usd: walletRowUSD(thing), received: received, stayed: stayed)
+        }
+    }
+
     /// The rows the pane's Activity holds before its door.
     static let walletPaneRows = 8
 

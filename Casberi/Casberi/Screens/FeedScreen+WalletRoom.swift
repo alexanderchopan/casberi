@@ -49,9 +49,9 @@ extension FeedScreen {
         switch section {
         case .home:
             EmptyView()
-        // **ACTIVITY'S BOX IS HOW BUSY IT WAS (prd §1480 item 3).**
+        // **ACTIVITY'S BOX IS THE MONEY OUT AND IN (prd §2039).**
         case .activity:
-            WalletActivityFigure(moves: Self.walletMoves(visible.live))
+            WalletActivityFigure(entries: Self.walletActivityEntries(Self.walletMoves(visible.live)))
         // Home's doors state their own count (prd §1480); Needs you's rows
         // say what waits, so it draws no box either (prd §1841).
         case .permissions, .threats, .needsYou:
@@ -1397,14 +1397,7 @@ extension FeedScreen {
     /// the whole stream (prd §1480 item 3).
     func walletStream(_ things: [Thing], cap: Int? = FeedScreen.walletPreviewRows) -> (rows: [FeedRow], ownMoves: [UUID: KeyedThing]) {
         let cap = cap ?? Int.max
-        let legs = things.compactMap { thing -> WalletOwnMoves.Leg? in
-            guard let direction = thing.transferDirection,
-                  direction == "sent" || direction == "received" else { return nil }
-            return .init(id: thing.id, sent: direction == "sent",
-                         address: thing.walletAddress, counterparty: thing.counterpartyAddress,
-                         amount: thing.transferAmount, link: thing.externalLink, at: thing.capturedAt)
-        }
-        let pairs = WalletOwnMoves.pairs(legs)
+        let pairs = Self.walletOwnPairs(things)
         guard !pairs.isEmpty else {
             return (things.prefix(cap).map(FeedRow.single), [:])
         }
@@ -1419,6 +1412,23 @@ extension FeedScreen {
         return (rows, ownMoves)
     }
 
+    /// The moves between your own accounts among `things` (prd §1078): two
+    /// wallet legs on one transaction or address, or two of your bank
+    /// accounts trading one sum (prd §2039).
+    static func walletOwnPairs(_ things: [Thing]) -> [WalletOwnMoves.Pair] {
+        let legs = things.compactMap { thing -> WalletOwnMoves.Leg? in
+            guard let direction = thing.transferDirection,
+                  direction == "sent" || direction == "received" else { return nil }
+            let bank = thing.source == SimpleFINShape.source
+            return .init(id: thing.id, sent: direction == "sent",
+                         address: thing.walletAddress, counterparty: thing.counterpartyAddress,
+                         amount: thing.transferAmount, link: thing.externalLink, at: thing.capturedAt,
+                         account: bank ? thing.authorHandle.flatMap { $0.isEmpty ? nil : $0 } : nil,
+                         shop: bank && SimpleFINShape.isShopCharge(tags: thing.tags))
+        }
+        return WalletOwnMoves.pairs(legs)
+    }
+
     /// The stream preview's day sections.
     ///
     /// A near-twin of `groupedSections`/`daySection`, and separate on purpose:
@@ -1429,12 +1439,85 @@ extension FeedScreen {
     func walletStreamSections(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing] = [:],
                               panelled: Bool = false,
                               nextEventID: UUID?) -> some View {
-        let groups = walletStreamDays(rows)
-        // The same boundary the rest of the feed draws, over `FeedRow`'s own
-        // stored dates — dropping it here would have quietly cost this room
-        // its "new since" divider.
-        walletDaySections(groups, boundary: boundaryID(in: groups), ownMoves: ownMoves,
-                          panelled: panelled, nextEventID: nextEventID)
+        let layout = walletStreamLayout(rows, ownMoves: ownMoves)
+        walletDaySections(layout.groups, boundary: nil, ownMoves: ownMoves,
+                          named: [Self.underWayGroup], panelled: panelled,
+                          nets: layout.nets, fresh: layout.fresh, nextEventID: nextEventID)
+    }
+
+    /// The stream's groups, each day's net and the new rows' count.
+    func walletStreamLayout(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing])
+        -> (groups: [(String, [FeedRow])], nets: [String: Double], fresh: (id: String, count: Int)?) {
+        // **WHAT IS STILL MOVING LEADS (prd §2039).** A send waiting on a
+        // buyer, a transfer still sending: lifted out of its day into one
+        // group at the head, so nothing unfinished is a scroll away.
+        let waiting = Set(rows.compactMap { row -> String? in
+            guard case .single(let item) = row.kind, let thing = item.live,
+                  Self.walletIsUnderWay(thing) else { return nil }
+            return row.id
+        })
+        let days = walletStreamDays(rows.filter { !waiting.contains($0.id) })
+        let groups = (waiting.isEmpty ? [] : [(Self.underWayGroup, rows.filter { waiting.contains($0.id) })]) + days
+        // Each day's net, over every row the stream holds and the legs it
+        // folded, so a move between your own accounts pairs across days.
+        let things = rows.compactMap { row -> Thing? in
+            if case .single(let item) = row.kind { return item.live }
+            return nil
+        }
+        let partners = ownMoves.values.compactMap(\.live)
+        let entries = Dictionary(zip((things + partners).map(\.id), Self.walletActivityEntries(things + partners)),
+                                 uniquingKeysWith: { a, _ in a })
+        var nets: [String: Double] = [:]
+        for (label, dayRows) in days {
+            let dayEntries = dayRows.compactMap { row -> WalletActivityMoney.Entry? in
+                guard case .single(let item) = row.kind, let id = item.live?.id else { return nil }
+                return entries[id]
+            }
+            if let net = WalletActivityMoney.dayNet(dayEntries) { nets[label] = net }
+        }
+        // **NEW SINCE YOU LOOKED, ABOVE WHAT IS NEW (prd §2039).** "10 out
+        // since 9:39 AM", centred under the new rows, read as money out; the
+        // count of rows you have not seen stands over the first of them.
+        let fresh: (id: String, count: Int)? = {
+            guard let newSince else { return nil }
+            let all = days.flatMap(\.1)
+            let new = all.filter { $0.date > newSince }
+            // Only beside something already seen, as the old boundary was:
+            // a first look is all new and says nothing.
+            guard let first = new.first, new.count < all.count else { return nil }
+            return (first.id, new.count)
+        }()
+        return (groups, nets, fresh)
+    }
+
+    /// "4 new since you last looked", over the first of them, in the rows'
+    /// column: words only, no rule (the no-hairlines law).
+    func walletFreshLine(_ count: Int) -> some View {
+        Text(count == 1 ? String(localized: "1 new since you last looked")
+                        : String(localized: "\(count) new since you last looked"))
+            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            .lineLimit(1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, DSRoomChassis.rowInset)
+            .padding(.bottom, DS.Space.s1)
+            .settleIn()
+            .listRowInsets(EdgeInsets())
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
+    }
+
+    /// The group a still-moving row stands in at the head of the stream.
+    static var underWayGroup: String { String(localized: "Under way") }
+
+    /// A row whose money is still moving: a send to a payment app waiting on
+    /// a buyer (§2036), or a transfer whose words say it is still sending
+    /// (`WalletRowWords.waits`, §2025).
+    static func walletIsUnderWay(_ thing: Thing) -> Bool {
+        if thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true {
+            let line: String? = TitleSeam.split(thing.title).line
+            return line?.hasSuffix(WalletPeerSends.stageWords(.waiting)) == true
+        }
+        return WalletRowWords.read(thing.title)?.waits == true
     }
 
     /// **"NEEDS YOU" LEADS HOME (prd §1090, Work's §1080 carried over; Home's
@@ -1452,6 +1535,8 @@ extension FeedScreen {
                            named: Set<String> = [],
                            headless: Bool = false,
                            panelled: Bool = false,
+                           nets: [String: Double] = [:],
+                           fresh: (id: String, count: Int)? = nil,
                            nextEventID: UUID?) -> some View {
         ForEach(Array(groups.enumerated()), id: \.element.0) { groupIndex, group in
             let (label, dayRows) = group
@@ -1482,8 +1567,19 @@ extension FeedScreen {
                         // the feed does (prd §740); this was the one in primary.
                         Text(label).dsText(.heading20)
                             .foregroundStyle(named.contains(label) ? DS.textPrimary : DS.headInk)
+                        // **THE DAY CARRIES ITS NET (prd §2039):** what came in
+                        // less what went out, grey, at the money column's edge;
+                        // what stayed yours adds nothing.
+                        if let net = nets[label] {
+                            Spacer(minLength: DS.Space.s2)
+                            Text(verbatim: (net > 0 ? "+" : "−") + WalletValue.payment(net))
+                                .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                        }
                     }
                     .textCase(nil)
+                    .padding(.trailing, nets[label] == nil ? 0 : DSRoomChassis.rowInset)
                     // The day stands in the rows' column, on a panel or off
                     // one (prd §1219, §1731): Activity's days stood at the
                     // tiles' edge, 14pt left of every row under them.
@@ -1501,6 +1597,7 @@ extension FeedScreen {
                 }
                 ForEach(Array(dayRows.enumerated()), id: \.element.id) { i, row in
                     if row.id == boundary { newSinceDivider }
+                    if let fresh, row.id == fresh.id { walletFreshLine(fresh.count) }
                     switch row.kind {
                     case .single(let item):
                         // `live` INSIDE the closure, before any read
@@ -1536,14 +1633,17 @@ extension FeedScreen {
     /// the leg that left.
     func walletOwnMoveRow(sent: Thing, received: Thing, index: Int) -> some View {
         let amount = sent.transferAmount ?? ""
-        let money = sent.transferUSD.flatMap { usd -> String? in
+        let money = Self.walletRowUSD(sent).flatMap { usd -> String? in
             guard usd.isFinite else { return nil }
             // The moves' own formatter (prd §1731): cents under $1,000, as
             // every other row in the column says its dollars.
             let text = WalletValue.payment(usd)
             return text.contains(where: { ("1"..."9").contains($0) }) ? text : nil
         }
-        let route = "\(walletPlaceName(sent)) → \(walletPlaceName(received))"
+        // Two accounts at one bank drop the bank from the pair and say it on
+        // the line: "Checking → Savings", "Moved · Chase" (prd §2039).
+        let (route, bank) = Self.walletOwnRoute(walletPlaceName(sent), walletPlaceName(received))
+        let bankMove = sent.source == SimpleFINShape.source
         return Button {
             DSHaptic.selection()
             openThing(sent)
@@ -1557,7 +1657,9 @@ extension FeedScreen {
                     Text(route)
                         .dsText(.body17).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
-                    Text(amount.isEmpty ? String(localized: "Moved") : String(localized: "Moved · \(amount)"))
+                    // A bank's amount is the dollars on the right already.
+                    Text(bankMove ? (bank.map { String(localized: "Moved · \($0)") } ?? String(localized: "Moved"))
+                         : amount.isEmpty ? String(localized: "Moved") : String(localized: "Moved · \(amount)"))
                         .dsText(.fact15).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -1579,9 +1681,46 @@ extension FeedScreen {
         .walletListRow()
     }
 
+    /// A row's dollars, unsigned: the read's price, else a dollar coin's
+    /// quantity, else a bank's or a card's own USD amount (prd §2039).
+    static func walletRowUSD(_ thing: Thing) -> Double? {
+        if let usd = thing.transferUSD, usd.isFinite { return abs(usd) }
+        let parsed = WalletFlow.parseAmount(thing.transferAmount ?? "")
+        if WalletStables.isDollar(parsed.symbol), let amount = parsed.amount { return abs(amount) }
+        if thing.priceCurrency == "USD", let price = thing.priceValue, price.isFinite,
+           thing.source == SimpleFINShape.source || thing.source == AppleWalletBridge.sourceName {
+            return abs(price)
+        }
+        return nil
+    }
+
+    /// A card's name on its row's line: "Apple Card, ending 4821" is
+    /// "Apple Card" (the receipt keeps the ending, prd §369).
+    static func walletCardName(_ account: String) -> String {
+        guard let cut = account.range(of: ", ending") else { return account }
+        return String(account[..<cut.lowerBound])
+    }
+
+    /// The pair a move between your own accounts is named by, and the
+    /// institution both sides share when the two names lead with it
+    /// ("Chase · Checking", "Chase · Savings" → "Checking → Savings", "Chase").
+    static func walletOwnRoute(_ from: String, _ to: String) -> (route: String, shared: String?) {
+        let seam = " · "
+        if let a = from.range(of: seam), let b = to.range(of: seam),
+           from[..<a.lowerBound] == to[..<b.lowerBound] {
+            let shared = String(from[..<a.lowerBound])
+            return ("\(from[a.upperBound...]) → \(to[b.upperBound...])", shared)
+        }
+        return ("\(from) → \(to)", nil)
+    }
+
     /// An account's name on a move: the watched address's label, else its
     /// short form; a folded app's leg names the app.
     func walletPlaceName(_ thing: Thing) -> String {
+        // A bank leg names its account (prd §2039), "Chase · Savings".
+        if thing.source == SimpleFINShape.source, let account = thing.authorHandle, !account.isEmpty {
+            return account
+        }
         guard thing.source == "Wallet" else { return BridgeCatalog.seatName(forSource: thing.source) }
         guard let address = thing.walletAddress else { return thing.source }
         if let entry = wallet.addresses.first(where: { WalletWatch.sameAddress($0.address, address) }),
@@ -1627,14 +1766,16 @@ extension FeedScreen {
         let who = underNeedsYou ? NeedsYouWords.name(named) : named
         // A bank account's row names its bank and account (prd §1663):
         // the mark is the bank's, the line says which account.
-        let account = thing.source == SimpleFINShape.source
-            ? thing.authorHandle.flatMap { $0.isEmpty ? nil : $0 }
+        // A card's row says which card, "Apple Card" (prd §2039): every
+        // row is two lines, the card's no longer one.
+        let account = thing.source == SimpleFINShape.source || thing.source == AppleWalletBridge.sourceName
+            ? thing.authorHandle.flatMap { $0.isEmpty ? nil : Self.walletCardName($0) }
             : selectedWallet == nil && wallet.addresses.count > 1
                 ? WalletStore.shared.label(forAddress: thing.walletAddress) : nil
         let parsed = WalletFlow.parseAmount(thing.transferAmount ?? "")
         // A dollar coin's quantity IS dollars; anything else needs the read's price.
-        let usd = thing.transferUSD.flatMap { $0.isFinite ? $0 : nil }
-            ?? (WalletStables.isDollar(parsed.symbol) ? parsed.amount : nil)
+        // A bank's and a card's own USD amount too (prd §2039).
+        let usd = Self.walletRowUSD(thing)
         // **AN AMOUNT THAT READS AS NOTHING WEARS NO SIGN (§83).** Dollars
         // where they round to something; else the token's own quantity; and a
         // stamp that says no quantity ("ETH") or only zeros ("0.0000 ETH") is
@@ -1652,7 +1793,10 @@ extension FeedScreen {
         }()
         // The quantity rides the line only when the right side is dollars —
         // otherwise it IS the right side, and saying it twice is the defect.
+        // A bank's or a card's amount IS its dollars ("$10.00"): no token to
+        // say twice (prd §2039).
         let quantity = amount.dollars && (thing.transferAmount ?? "").contains(where: { ("1"..."9").contains($0) })
+            && !WalletFlow.tokenSymbol(thing.transferAmount ?? "").isEmpty
             ? WalletValue.transferAmount(thing) : nil
         // The verb leads the line (prd §2025): the words' own ("Made
         // private", "Sent · £820 → €961"), else a token's direction; a card's
@@ -1664,7 +1808,10 @@ extension FeedScreen {
         // A send to a payment-app handle (prd §2036): the line is its app and
         // where it stands, "Venmo · Waiting for a buyer".
         let peerLine = thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true ? TitleSeam.split(thing.title).line : nil
-        let line = peerLine ?? [verb, account, quantity].compactMap { $0 }.joined(separator: " · ")
+        // A card spend with no account named says its card (prd §2039):
+        // "Privacy.com", so no row on Activity is one line.
+        let cardLine = account == nil && verb == nil && WalletCards.isSpend(thing) ? seat : nil
+        let line = peerLine ?? [verb, account ?? cardLine, quantity].compactMap { $0 }.joined(separator: " · ")
         // Money that stayed yours (into a private place, a move) is unsigned
         // and grey (prd §2025): it did not leave you.
         let stays = acted?.stayed == true && acted?.spent != true
@@ -1753,7 +1900,8 @@ extension FeedScreen {
                         // state still waiting takes the attention ink (§2025).
                         Text(line)
                             .dsText(.fact15)
-                            .foregroundStyle(acted?.waits == true ? DS.attentionInk : DS.textSecondary)
+                            .foregroundStyle(acted?.waits == true || Self.walletIsUnderWay(thing)
+                                             ? DS.attentionInk : DS.textSecondary)
                             .lineLimit(1)
                     }
                 }

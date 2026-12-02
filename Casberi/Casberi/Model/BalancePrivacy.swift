@@ -144,9 +144,11 @@ enum WalletValue {
 
     /// "$12.40" — a single payment's dollars to the cent below $1,000 (prd
     /// §1090), where the compact voice would round a card spend to "$12";
-    /// compact above it. Gated the same way.
+    /// whole dollars above it, every digit: a payment is exact, "+$12,000"
+    /// beside "+$1,960", never "+$12K" (prd §2039 item 3; the compact voice
+    /// is a balance's). Gated the same way.
     static func payment(_ usd: Double) -> String {
-        guard abs(usd) < 1000 else { return money(usd) }
+        guard abs(usd) < 1000 else { return exactMoney(abs(usd)) }
         return BalancePrivacy.shared.value(abs(usd).formatted(.currency(code: "USD")))
     }
 

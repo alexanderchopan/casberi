@@ -22,7 +22,17 @@ struct BankMark: View {
                     .clipShape(circular ? AnyShape(Circle())
                                : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous)))
             } else {
-                BridgeIcon(name: SimpleFINShape.source, size: size, circular: circular)
+                // **A BANK, NEVER THE PIPE (prd §2039, after §1702):** a bank
+                // whose own icon is not in hand wears a bank's glyph, not
+                // SimpleFIN's mark, which read as the bank on every row.
+                Image(systemName: "building.columns.fill")
+                    .dsGlyph(size >= 56 ? .title : .body, weight: .semibold)
+                    .foregroundStyle(DS.textSecondary)
+                    .frame(width: size, height: size)
+                    .background(DS.fillFaint)
+                    .clipShape(circular ? AnyShape(Circle())
+                               : AnyShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(size), style: .continuous)))
+                    .accessibilityHidden(true)
             }
         }
         .task(id: connID) { image = connID.flatMap(SimpleFINLogos.image) }

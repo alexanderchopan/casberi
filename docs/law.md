@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2223 of 2297 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2224 of 2298 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -1467,7 +1467,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1075 — The tile-action sweep
 - §1076 — A Wallet transfer with no address and no token wears the way it moved
 - §1077 — The 2.0 store listing, after the 4.1(a) rejection
-- §1078 — The One Wallet, five changes: your own moves are one row, Holdings dates a stored reading and the total names a card… (amended by §1105)
+- §1078 — The One Wallet, five changes: your own moves are one row, Holdings dates a stored reading and the total names a card… (amended by §1105, §2039)
 - §1079 — Work and Reading show one row per object, Work's box is its newest event, and Social gets its threads and faces back (amended by §1080, §1109, §1450)
 - §1080 — Work's Coming up leads with what needs you, then what is due
 - §1081 — Markets, find it in one tap and keep it in one more: the day as a heat map, Add in the room, alerts, stock logos (amended by §1082, §1177)
@@ -1879,7 +1879,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1477 — The rating ask: Apple's own five-star sheet, for someone using the app on their own things on four different days, on…
 - §1478 — Your own model: the person's own OpenAI-compatible server as an agent seat — an address, an optional key, a model (amended by §1505)
 - §1479 — Move's sentence is one size, picked by fit: 52, 44, then 34; the verbs and Add at 24, the foot's acts at 34; the quot… (part superseded by §1501)
-- §1480 — The Wallet restructured: Home is the overview, four tiles, every list behind a door, and Security, Cards and the cate… (amended by §1496, §1498, §1503, §1504, §1524, §1525, §1526, §1527, §1587, §1700i, §1729, §1827)
+- §1480 — The Wallet restructured: Home is the overview, four tiles, every list behind a door, and Security, Cards and the cate… (amended by §1496, §1498, §1503, §1504, §1524, §1525, §1526, §1527, §1587, §1700i, §1729, §1827, §2039)
 - §1481 — Buy's merchants wear their marks, and Buy's sentence is Swap's size (amends §1473; applies §1479)
 - §1482 — Every Wallet list row stands at one pitch: a 44pt head, 4pt of air, the room's inset both sides, a 2pt gap under the…
 - §1483 — Receive from Arc: a chain's own coin that is a dollar quotes ten, not a fraction (amended by §1485)
@@ -2143,7 +2143,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1701b — Nymis's reading is its scan page's again: the API runs the scan, the finished scan's page gives the summary and the f…
 - §1701c — Nymis is read through its Partner API in public client mode only: the API's two summaries and its findings, never its…
 - §1701d — Nymis's facts come back from its API: the label/value rows §1701 ruled, read from `facts`, the selected related addre…
-- §1702 — An app picked in the Wallet shows what it holds: SimpleFIN's demo bank is Chase, wearing Chase's mark; 0xBow shows yo… (part superseded by §1738a)
+- §1702 — An app picked in the Wallet shows what it holds: SimpleFIN's demo bank is Chase, wearing Chase's mark; 0xBow shows yo… (amended by §2039; part superseded by §1738a)
 - §1703 — Every Wallet app picked shows something in Holdings: ENS's names, CardPointers' cards, MetaMask Card's "Can spend", P… (amended by §1704, §1705)
 - §1704 — Rocket Money, picked in the Wallet, lists the accounts it tracks under Holdings, each with its balance, a card's or l…
 - §1705 — Railgun, picked, shows its two doors under Holdings: per token, what you shielded and what reached you, never a balance (amended by §1738; part superseded by §1738a)
@@ -2475,7 +2475,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2022 — A Wallet move's sheet is Move's receipt: its title, its lines in plain words, its facts and fees (amends §1394's one…
 - §2023 — A deposit into Aztec is claimed the moment Aztec carries it (amends §1700ac's half-minute ask)
 - §2024 — Activity's grey line is Holdings' 15 (amends §2020's Activity half)
-- §2025 — One rule for every Activity row, and the page is Activity (amends §1828, §1987's own-act rows, §1863's Wise and swap…
+- §2025 — One rule for every Activity row, and the page is Activity (amends §1828, §1987's own-act rows, §1863's Wise and swap… (amended by §2039)
 - §2026 — A send behind its sheet is one card: a ring for its steps, resting small, landing in place (amends §1777's capsule, §…
 - §2027 — The first run is the cover, one page, and Home at $0; your account arrives set up (amends §1741's lift into the Feed…
 - §2028 — Holdings' box is its number alone until there is a line
@@ -2489,6 +2489,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2035 — Send's To: the app row, then Recent, then Private, then Contacts; Done on a handle's send leaves Send empty; Cash App…
 - §2036 — A send to a payment-app handle is one Activity row: the handle, the app and where it stands
 - §2037 — Tacit says what is old, what it missed and what you were paid
+- §2039 — Activity says the money: Out and In in its box, each day's net, Under way first, one row anatomy
 
 ## Dead rulings → what replaced them (generated)
 

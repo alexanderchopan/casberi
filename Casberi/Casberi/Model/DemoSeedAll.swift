@@ -3512,6 +3512,11 @@ enum DemoSeedAll {
                 t.priceValue = s.1
                 t.priceCurrency = "USD"
                 t.transferCounterparty = s.0
+                // The way and the amount, as `AppleWalletBridge` lands a
+                // spend (prd §2039): Activity draws it in the move row's
+                // two lines, never the feed row's one.
+                t.transferDirection = "sent"
+                t.transferAmount = AppleWalletRoom.money(s.1, "USD")
                 // The account as DATA (prd §369) — the receipt's "on Apple
                 // Card, ending 4821" line reads `authorHandle`, and taking it
                 // back out of the joined `enrichedText` blob below would mean

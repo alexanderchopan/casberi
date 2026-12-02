@@ -34,6 +34,12 @@ enum WalletOwnMoves {
         /// The explorer link, which names the transaction.
         let link: String?
         let at: Date
+        /// A bank account's name (`Thing.authorHandle` on a SimpleFIN row,
+        /// prd §2039): a bank leg has no address, so it pairs on this.
+        var account: String? = nil
+        /// A shop's charge or refund (`SimpleFINShape.isShopCharge`): never
+        /// one half of your own transfer.
+        var shop = false
     }
 
     struct Pair: Equatable {
@@ -44,6 +50,11 @@ enum WalletOwnMoves {
     /// How far apart the two legs may land when they share no link: a
     /// withdrawal can confirm some minutes after it leaves.
     static let window: TimeInterval = 2 * 3600
+
+    /// How far apart a transfer between two of your bank accounts posts:
+    /// the same bank books both legs the same day, another the next
+    /// business day, a weekend between.
+    static let bankWindow: TimeInterval = 4 * 86_400
 
     static func pairs(_ legs: [Leg]) -> [Pair] {
         let sent = legs.filter(\.sent)
@@ -62,6 +73,16 @@ enum WalletOwnMoves {
 
     static func matches(sent: Leg, received: Leg) -> Bool {
         guard sent.id != received.id else { return false }
+        // **TWO OF YOUR BANK ACCOUNTS (prd §2039).** Every SimpleFIN account
+        // read is yours, so a sum leaving one and the same sum reaching
+        // another within the posting window is one move: "Checking →
+        // Savings", unsigned grey, where it read as "You +$1,960" in the
+        // received green. A shop's charge or refund never pairs.
+        if let from = sent.account, let to = received.account {
+            return !same(from, to) && !sent.shop && !received.shop
+                && meaningful(sent.amount) && sent.amount == received.amount
+                && abs(sent.at.timeIntervalSince(received.at)) <= bankWindow
+        }
         if let a = sent.link, !a.isEmpty, a == received.link { return true }
         guard let to = sent.counterparty, let at = received.address, same(to, at),
               meaningful(sent.amount), sent.amount == received.amount,
