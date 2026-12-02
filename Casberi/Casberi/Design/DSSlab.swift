@@ -702,6 +702,11 @@ struct DSSlabButton: View {
             .frame(height: 0)
             .accessibilityHidden(true)
             .onAppear { board.put(entry) }
+            // **A NEW TITLE IS A NEW ID, SO THE OLD TILE GOES (user,
+            // 2026-12-02: "now a second 'connect' button appeared").** The
+            // id carries the title; a slab whose title changed ("Reading…" →
+            // "Read again") put a second tile and left the first, greyed.
+            .onChange(of: id) { old, _ in board.remove(old) }
             .onChange(of: entry.key) { _, _ in board.put(entry) }
             .onDisappear { board.remove(id) }
     }

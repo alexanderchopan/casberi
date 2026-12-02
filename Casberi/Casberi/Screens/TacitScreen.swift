@@ -10,6 +10,7 @@ import SwiftUI
 struct TacitScreen: View {
     @Environment(BridgeStore.self) private var store
     @Environment(ShellChrome.self) private var chrome
+    @Environment(HomeRoute.self) private var route
     @State private var sheet: AccountPageSheet?
 
     private var added: Bool { store.bridges.contains { $0.id == TacitAccount.seatID } }
@@ -60,10 +61,12 @@ struct TacitScreen: View {
                              detail: String(localized: "With your private money"),
                              systemImage: "arrow.up.forward.app") {
                     DSHaptic.tap()
-                    chrome.sourceRequest = TacitAccount.name
+                    land()
                 }
                 // Your co-signer signs, then every balance is read again.
-                DSSlabButton(tile: .connect, title: reading ? String(localized: "Reading…") : String(localized: "Read again"),
+                // Its own tile, never `.connect` (user, 2026-12-02: "there is
+                // no read again", of a connected page whose tile said Connect).
+                DSSlabButton(tile: reading ? .reading : .readAgain, title: reading ? String(localized: "Reading…") : String(localized: "Read again"),
                              detail: coSigner.map { AddressTail.short($0) } ?? String(localized: "Your account needs a co-signer first"),
                              systemImage: "arrow.clockwise",
                              enabled: !reading && coSigner != nil && !DemoMode.isActive) {
@@ -79,13 +82,24 @@ struct TacitScreen: View {
         }
     }
 
+    /// **OPEN LEAVES THIS PAGE (user, 2026-12-02: "there is also an 'open'
+    /// button that doesn't do anything").** It set the room request under
+    /// the Apps page, so the landing happened out of sight. As every app
+    /// page's `enterRoom`: the page goes, then Tacit's place, Holdings ›
+    /// Private (`RoomAccounts`' `.privateHoldings`).
+    private func land() {
+        route.closeConnectForm()
+        route.path = []
+        chrome.sourceRequest = TacitAccount.name
+    }
+
     /// Adds the app, lands on its Wallet page and asks your co-signer to
     /// open the account there, where the asking and the reading are shown.
     private func signIn() {
         DSHaptic.success()
         store.registerConnected(id: TacitAccount.seatID, name: TacitAccount.name,
                                 proof: String(localized: "Read only"))
-        chrome.sourceRequest = TacitAccount.name
+        land()
         if let coSigner, !DemoMode.isActive {
             Task { await TacitAccount.shared.open(coSigner: coSigner) }
         }

@@ -268,6 +268,9 @@ extension FeedScreen {
             // A pull is a person asking: Railgun reads now, whatever the
             // reading's age (its window is for the automatic reads).
             Task { await RailgunHoldings.shared.refresh(force: true) }
+            // Tacit's prices, keyless: its balance moves with TAC's price on
+            // a pull; the notes stay your co-signer's Read again (prd §2038).
+            Task { await TacitAccount.shared.readPriceIfStale(force: true) }
         }
         chrome.rain(sources: roster)   // spins the avatar door, deals the shower
         await refreshFeed()

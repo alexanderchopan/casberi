@@ -416,7 +416,9 @@ extension FeedScreen {
                 }
             ForEach(places) { place in
                 // Unpriced is not $0 (§83): the figure waits for its price.
-                homePlaceRow(place, figure: place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) } ?? "")
+                // Tacit's first read says so rather than nothing (§2040).
+                homePlaceRow(place, figure: place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) }
+                                 ?? (place.id == Self.homeTacitPlace && TacitAccount.shared.isBusy ? String(localized: "Reading…") : ""))
             }
         }
     }

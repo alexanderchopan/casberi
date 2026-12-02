@@ -2233,6 +2233,9 @@ struct RootShell: View {
                 // "checked 2h ago" is a claim about the SOURCE, not about our own
                 // store. See `MoneyActivityDriver.sync`.
                 Task { await MoneyActivityDriver.sync(context: modelContext) }
+                // TAC's price, keyless, so a Tacit balance moves with it
+                // without your co-signer signing (prd §2038).
+                Task { await TacitAccount.shared.readPriceIfStale() }
                 // A newer build on the App Store is said ONCE per release
                 // (prd §1104); Settings keeps saying it under the version.
                 Task { @MainActor in

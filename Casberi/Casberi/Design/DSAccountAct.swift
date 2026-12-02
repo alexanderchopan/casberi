@@ -179,6 +179,13 @@ struct SlabTile: Equatable {
     static let importFile = SlabTile(label: String(localized: "Import"), glyph: "square.and.arrow.down")
     static let follow  = SlabTile(label: String(localized: "Follow"), glyph: ScopeTileGlyph.watch)
     static let connect = SlabTile(label: String(localized: "Connect"), glyph: "link")
+    /// Reads a connected account again (Tacit's, prd §2038): never "Connect",
+    /// which is what it said while already connected.
+    static let readAgain = SlabTile(label: String(localized: "Read again"), glyph: "arrow.clockwise")
+    /// The same tile while its read runs: a tile's word is its label, so the
+    /// slab's "Reading…" title never reached it, and a grey "Read again"
+    /// looked broken.
+    static let reading = SlabTile(label: String(localized: "Reading…"), glyph: "arrow.clockwise")
     /// A connected app whose page is elsewhere in Casberi: the door to it.
     static let open    = SlabTile(label: String(localized: "Open"), glyph: "arrow.up.forward.app")
     static let reconnect = SlabTile(label: String(localized: "Reconnect"), glyph: "arrow.clockwise")

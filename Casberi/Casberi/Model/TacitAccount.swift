@@ -327,7 +327,7 @@ final class TacitAccount {
     /// What the Wallet's totals add: the last reading's dollars while it is
     /// recent and its co-signer is still this account's; nil otherwise.
     var countedUSD: Double? {
-        guard let reading, let usd = privateUSD else { return nil }
+        guard let reading, !tacUnread, let usd = privateUSD else { return nil }
         if DemoMode.isActive { return usd }
         guard Date.now.timeIntervalSince(reading.asOf) < Self.countsFor,
               YourAccountFacts.coSigners.contains(where: { $0.caseInsensitiveCompare(reading.coSigner) == .orderedSame })
@@ -397,6 +397,24 @@ final class TacitAccount {
     }
 
     var failed: Bool { status?.warns == true }
+
+    /// Connecting, signing or reading.
+    var isBusy: Bool {
+        switch livePhase {
+        case .connecting, .signing, .reading: true
+        default: false
+        }
+    }
+
+    /// **NO TAC READ YET IS NOT $0 (user, 2026-12-02: "i reconnected tacit
+    /// and my balance says 0").** A reconnect starts from nothing, and the
+    /// pools, read first, hold no ETH: the place summed to $0 for the
+    /// minutes the chain took. While your TAC has never been read and a read
+    /// is under way, or the chain read failed, the place is unpriced (§83).
+    var tacUnread: Bool {
+        guard !DemoMode.isActive, let reading, reading.privateTACAll == nil else { return false }
+        return isBusy || missed.contains(.chain)
+    }
 
     /// The last reading is this account's: its co-signer is still yours.
     var isMine: Bool {
@@ -827,7 +845,25 @@ final class TacitAccount {
         UserDefaults.standard.removeObject(forKey: Self.readingKey)
     }
 
+    /// **THE PRICE ON EVERY OPEN, NO SIGNATURE (user, 2026-12-02: "tacit
+    /// coin went up 15% in value today but my balance is the same").** The
+    /// prices were read only inside `open`, which your co-signer signs, so
+    /// a balance kept yesterday's TAC price until Read again. A price needs
+    /// no key: read it as the app comes forward, once per ten minutes, for
+    /// anyone with a Tacit reading.
+    /// A pull is a person asking (`force`): the price now, whatever its age.
+    func readPriceIfStale(force: Bool = false) async {
+        guard !DemoMode.isActive, liveReading != nil, !readingPrice,
+              force || (priceReadAt.map({ Date.now.timeIntervalSince($0) > 600 }) ?? true) else { return }
+        readingPrice = true
+        defer { readingPrice = false }
+        await readPrice()
+    }
+    @ObservationIgnored private var readingPrice = false
+    @ObservationIgnored private var priceReadAt: Date?
+
     func readPrice() async {
+        priceReadAt = .now
         // `MainnetPrices` answers by LOWERCASE mainnet symbol: asking for
         // "ETH" and reading ["ETH"] found nothing, so private ETH was never
         // priced (prd §2031).
@@ -873,6 +909,10 @@ final class TacitAccount {
         case "dated": r = Self.redated(r, by: -2 * 86_400)
         case "stale": r = Self.redated(r, by: -5 * 86_400)
         case "missed": missed = [.chain, .defi]
+        case "reconnecting":
+            // A reconnect mid-read: the pools read, no ETH, no TAC yet.
+            r.privateTAC = nil; r.defiTAC = nil
+            livePhase = .reading
         case "paid":
             r.chainShares = 10; r.chainRate = 1.0; r.chainAsOf = Date.now.addingTimeInterval(-3_600)
             liveReading = r
@@ -899,7 +939,7 @@ final class TacitAccount {
     /// Nothing is read and nothing is kept past `clear`.
     func sample(_ raw: String) {
         guard raw != "clear" else { forget(); return }
-        if ["dated", "stale", "missed", "paid"].contains(raw) { sampleStates(raw); return }
+        if ["dated", "stale", "missed", "paid", "reconnecting"].contains(raw) { sampleStates(raw); return }
         liveReading = Reading(coSigner: "0x2c7536e3605d9c16a7a3d7b1898e529396a65c23",
                           address: "bp1qff6cr0pdghsamplesamplesamplesamplesamplex9k2",
                           receive: "0x9c4C4932dcc0911951fD4E2d77e3cb07FaB441c4",

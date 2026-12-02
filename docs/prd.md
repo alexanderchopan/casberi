@@ -76088,6 +76088,12 @@ A refresh stays your co-signer signing (user: "its ok cosigner signs bc that is 
 
 `-tacitSample dated|stale|missed|paid` draws each on a simulator with no co-signer. UNMEASURED: a real payment from another Tacit account.
 
+## §2038 — TAC's price is read on every open and on a pull, with no signature (amends §2037) (user, 2026-12-02: "tacit coin went up 15% in value today but my balance is the same", then "does pulling to refresh … update the balance b/c it hasn't") — BUILT, UNMEASURED ON A PHONE
+
+The prices (TAC at DeFiLlama, ETH, BTC and wstETH at the mainnet price list) were read only inside `TacitAccount.open`, which your co-signer signs, so a Tacit balance kept the TAC price of its last Read again however far TAC moved. A price needs no key: `readPriceIfStale` reads them as the app comes forward (`RootShell`'s foreground work, at most once per ten minutes) and on every Home or Wallet pull (`performPull`, `force`), for anyone with a Tacit reading. The amounts, your notes, stay your co-signer's Read again (§2037).
+
+**Read again says Read again** (user: "there is no read again"): the page's act rises to tiles (§1197), and Read again rode `SlabTile.connect`, so on a connected page its tile said "Connect". It has its own tile, `SlabTile.readAgain` ("Read again", `arrow.clockwise`).
+
 ## §2039 — Activity says the money: Out and In in its box, each day's net, Under way first, one row anatomy (amends §1480 item 3, §2025 item 5, §1702, §1078) (user, 2026-12-02, of the canvas "Wallet Activity redesign": "do all of it except changing the move button that one is fine") — BUILT; seen on the simulator over the demo
 
 1. **The box is the money.** "27 transactions this month" over a month of empty bars said how busy, never how much. `WalletActivityFigure` leads with the window's Out and In ("Out this month $4,942", "In +$9,049", green), the line says Out against the last window to the same point in whole dollars ("$94 more out than by now last month"; the count only while there is nothing to compare), and the bars are dollars out each day (the count's bars while nothing in the window is priced). It sums `WalletActivityMoney`, the entries the day headers add, read by the rows' own rule (§2025): a move that stayed yours adds nothing, a token with no price is counted, never priced.
@@ -76100,3 +76106,9 @@ A refresh stays your co-signer signing (user: "its ok cosigner signs bc that is 
 8. **New since you last looked, above what is new.** "10 out since 9:39 AM", centred under the new rows, read as money out; "4 new since you last looked" stands over the first of them in the rows' column, and only beside rows already seen.
 
 Kept: the Move button where it is (user). Not built: the Week window as the default early in a month (the Month bars stay sparse in its first days); ".com" on Privacy.com's merchants (§2025 item 5). `CasberiTests/WalletActivityMoneyTests`.
+
+## §2040 — Tacit's page and first read say what is happening (amends §2038) (user, 2026-12-02: "there is also an 'open' button that doesn't do anything", "now a second 'connect' button appeared", "i reconnected tacit and my balance says 0") — BUILT, UNMEASURED ON A PHONE
+
+1. **No TAC read yet is not $0** (`TacitAccount.tacUnread`). A reconnect starts from nothing and the pools, read first, hold no ETH, so the place summed to $0 for the minutes the Tacit chain took. While your TAC has never been read and a read is under way, or the chain read failed, the place is unpriced (§83) and Home's Tacit line says "Reading…".
+2. **Open leaves the page** (`TacitScreen.land`), as every app page's `enterRoom` does: it set the room request under the Apps page, so the landing happened out of sight.
+3. **A tile whose title changes is one tile** (`DSSlab.hoisted`): the id carries the title, so "Reading…" → "Read again" put a second tile and left the first, greyed. The old id is removed on change, for every app page. While a read runs the tile itself says "Reading…" (`SlabTile.reading`).
