@@ -173,13 +173,16 @@ extension YourAccountChain {
                 }
                 coSigner = first
             }
+            // What can pay the fee is read while the operation is priced:
+            // neither waits on the other.
+            async let canPay = held(net, account: account, deployed: a.deployed)
             let op = try await build(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
                                      rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner)
             let fee = op.maxCost.map(String.init)
             // The module asked for this operation's hash now, beside the
             // balances (prd §1605), so the tap need not ask it.
             async let answer = try? moduleAnswer(net, entry: entry, op: op)
-            var refusal = await short(a.payments, fee: fee, net: net, account: account, deployed: a.deployed)
+            var refusal = short(a.payments, fee: fee, held: await canPay, net: net, deployed: a.deployed)
             // Short of ETH for the fee, on a network where it can come from
             // USDC (prd §1780): no refusal, and the fee line says so.
             var gasUSDC: String?
@@ -222,12 +225,21 @@ extension YourAccountChain {
                                        roundUp asked: RoundUpBuy?) async -> Preview? {
         // A buy on this network waits for Face ID (prd §1545).
         let roundUp = sessionRoundUp(asked, on: net)
-        guard let (callData, salt) = try? await sessionCall(sends, roundUp: roundUp, account: account),
-              let op = try? await sessionBuild(net, account: account, callData: callData, salt: salt) else { return nil }
         let steps: [Step] = sends.compactMap { YourAccountOp.call(for: $0).map { ([$0], nil) } }
         let symbols = Dictionary(sends.compactMap { p in p.token.contract.map { ($0.lowercased(), p.token.symbol) } },
                                  uniquingKeysWith: { a, _ in a })
-        let simulated = await check(net, account: account, approvals: [], steps: steps, symbols: symbols)
+        // The simulation and what can pay are read while the session's
+        // operation is written and priced: none waits on another. Tasks, not
+        // `async let`, so a session that cannot carry the sends falls back to
+        // both keys at once, never after these answer.
+        let simulating = Task { await check(net, account: account, approvals: [], steps: steps, symbols: symbols) }
+        let canPay = Task { await held(net, account: account, deployed: true) }
+        guard let (callData, salt) = try? await sessionCall(sends, roundUp: roundUp, account: account),
+              let op = try? await sessionBuild(net, account: account, callData: callData, salt: salt) else {
+            simulating.cancel(); canPay.cancel()
+            return nil
+        }
+        let simulated = await simulating.value
         if !Task.isCancelled {
             await Prepared.keep(Prepared(items: sends.map(Item.send), roundUp: roundUp, route: .session, op: op,
                                          assembled: nil, made: Date()))
@@ -249,7 +261,7 @@ extension YourAccountChain {
         return Preview(network: net, route: .session, feeWei: fee, nonce: op.nonce, checked: simulated.checked,
                        words: words, approvals: [], hash: YourAccountOp.userOpHash(op, chainId: net.chainId),
                        hashKind: .userOp, callData: op.callData,
-                       refusal: await short(sends, fee: fee, net: net, account: account))
+                       refusal: short(sends, fee: fee, held: await canPay.value, net: net))
     }
 
     private static func empty(_ a: Assembled, route: Prepared.Signs, refusal: String) -> Preview {
@@ -259,10 +271,9 @@ extension YourAccountChain {
 
     /// `operate`'s own balance rule, said before the tap: ETH for what is
     /// sent and the most the fee can be.
-    private static func short(_ payments: [YourAccountOp.Payment], fee: String?, net: Network, account: String,
-                              deployed: Bool = true) async -> String? {
-        guard let fee, var held = await balance(net, YourAccountOp.eth, of: account) else { return nil }
-        if deployed { held = YourAccountOp.sum(held, await feeDeposit(net, of: account)) }
+    private static func short(_ payments: [YourAccountOp.Payment], fee: String?, held: String?, net: Network,
+                              deployed: Bool = true) -> String? {
+        guard let fee, var held else { return nil }
         #if DEBUG
         // `-moveSimulateETH` (prd §1542): the same pretended balance the
         // simulation runs with, so Details can be seen; `transact` still refuses.
@@ -272,6 +283,15 @@ extension YourAccountChain {
         let need = YourAccountOp.sum(out, fee)
         guard !YourAccountOp.atMost(need, held) else { return nil }
         return shortOfETH(need: need, held: held, on: net, deployed: deployed)
+    }
+
+    /// What can pay a fee: the account's ETH and, once it is on the network,
+    /// the fee already paid in, read at once; nil when no node answered.
+    private static func held(_ net: Network, account: String, deployed: Bool) async -> String? {
+        async let eth = balance(net, YourAccountOp.eth, of: account)
+        async let deposit = deployed ? feeDeposit(net, of: account) : "0"
+        guard let eth = await eth else { return nil }
+        return YourAccountOp.sum(eth, await deposit)
     }
 
     // MARK: - The demo (§1475)

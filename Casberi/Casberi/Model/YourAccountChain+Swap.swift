@@ -13,29 +13,38 @@ extension YourAccountChain {
 
     /// Every question in one `aggregate3`, in slices a node's call gas cap
     /// takes (measured: 63 quotes answer in one call on Base, in ~0.15s).
+    /// The slices are asked at once, never one after another: each is a
+    /// round trip over Tor.
     static func aggregate(_ net: Network, _ calls: [(to: String, data: [UInt8])]) async throws -> [(ok: Bool, data: [UInt8])] {
-        var out: [(ok: Bool, data: [UInt8])] = []
-        var start = 0
-        while start < calls.count {
-            let slice = Array(calls[start..<min(start + 64, calls.count)])
-            let hex = try await ethCall(net, to: YourAccountSwap.multicall3, data: YourAccountSwap.aggregate3(slice))
-            guard let bytes = SafeABI.hexBytes(hex), let answers = YourAccountSwap.aggregate3Results(bytes),
-                  answers.count == slice.count else {
-                throw Failure(message: String(localized: "\(net.name) did not answer"))
-            }
-            out += answers
-            start += slice.count
+        let slices = stride(from: 0, to: calls.count, by: 64).map { Array(calls[$0..<min($0 + 64, calls.count)]) }
+        guard slices.count > 1 else { return slices.isEmpty ? [] : try await aggregateSlice(net, slices[0]) }
+        return try await withThrowingTaskGroup(of: (Int, [(ok: Bool, data: [UInt8])]).self) { group in
+            for (i, slice) in slices.enumerated() { group.addTask { (i, try await aggregateSlice(net, slice)) } }
+            var parts = [[(ok: Bool, data: [UInt8])]](repeating: [], count: slices.count)
+            for try await (i, answers) in group { parts[i] = answers }
+            return parts.flatMap { $0 }
         }
-        return out
+    }
+
+    private static func aggregateSlice(_ net: Network, _ slice: [(to: String, data: [UInt8])]) async throws -> [(ok: Bool, data: [UInt8])] {
+        let hex = try await ethCall(net, to: YourAccountSwap.multicall3, data: YourAccountSwap.aggregate3(slice))
+        guard let bytes = SafeABI.hexBytes(hex), let answers = YourAccountSwap.aggregate3Results(bytes),
+              answers.count == slice.count else {
+            throw Failure(message: String(localized: "\(net.name) did not answer"))
+        }
+        return answers
     }
 
     /// The best route for `amount` of `sell` into `buy` on `net`, priced;
     /// nil when no pool trades it. Tokens are contracts, ETH as WETH; `ends`
     /// says whether WETH at either end is really ETH, so a route that cannot
     /// be written for it (a v4 pool holds ETH, never WETH) is passed over.
-    /// A price asks with none: any pool's answer is a price.
+    /// A price asks with none: any pool's answer is a price. `fees: false`
+    /// leaves the route's fees and pools unread (a price needs neither, and
+    /// they are one or two more round trips); `swapQuote` reads them itself,
+    /// beside its price probe.
     static func bestRoute(_ net: Network, sell: String, buy: String, amount: String,
-                          ends: (sellsETH: Bool, buysETH: Bool)? = nil) async throws -> YourAccountSwap.Priced? {
+                          ends: (sellsETH: Bool, buysETH: Bool)? = nil, fees: Bool = true) async throws -> YourAccountSwap.Priced? {
         typealias S = YourAccountSwap
         guard let book = S.book(net.chainId), S.isPositive(amount) else { return nil }
         func ask(_ asks: [S.Ask]) async throws -> [String?] {
@@ -50,9 +59,9 @@ extension YourAccountChain {
         let secondAnswers = second.isEmpty ? [] : try await ask(second)
         let routes = (S.priced(first, answers: firstAnswers, buy: buy) + S.priced(second, answers: secondAnswers, buy: buy))
             .filter { p in ends.map { S.writable(p.route, sellsETH: $0.sellsETH, buysETH: $0.buysETH) } ?? true }
-        guard var best = S.best(routes, in: book) else { return nil }
-        best = S.Priced(route: await withFees(best.route, net), out: best.out)
-        return best
+        guard let best = S.best(routes, in: book) else { return nil }
+        guard fees else { return best }
+        return S.Priced(route: await withFees(best.route, net), out: best.out)
     }
 
     /// An Aerodrome route's pool fees, read off its pools (Slipstream's are
@@ -108,21 +117,26 @@ extension YourAccountChain {
         let key = [String(net.chainId), sell.contract?.lowercased() ?? "eth", buy.contract?.lowercased() ?? "eth", amount, account.lowercased()]
             .joined(separator: "|")
         if let kept = await quotes.fresh(key) { return kept }
-        guard let best = try await bestRoute(net, sell: from, buy: to, amount: amount,
-                                             ends: (sell.contract == nil, buy.contract == nil)) else {
+        guard let found = try await bestRoute(net, sell: from, buy: to, amount: amount,
+                                              ends: (sell.contract == nil, buy.contract == nil), fees: false) else {
             throw Failure(message: String(localized: "No pool on \(net.name) swaps \(sell.symbol) for \(buy.symbol)"))
         }
+        // The route's fees (and Sushi's pools, which its calls name) and how
+        // far it moves the price (prd §1682: the same route asked for a
+        // sliver of the amount) are asked at once: neither waits on the other.
+        let probe = YourAccountSwap.probe(amount)
+        async let feed = withFees(found.route, net)
+        async let probeOut: String? = probe == nil ? nil : routeOut(net, found.route, amount: probe ?? "0")
+        let route = await feed
         let deadline = Int(Date().timeIntervalSince1970) + YourAccountSwap.deadlineSeconds
-        guard let least = YourAccountSwap.minimum(best.out, bps: book.slippageBps),
-              let calls = YourAccountSwap.calls(best.route, in: book, sellsETH: sell.contract == nil, buysETH: buy.contract == nil,
+        guard let least = YourAccountSwap.minimum(found.out, bps: book.slippageBps),
+              let calls = YourAccountSwap.calls(route, in: book, sellsETH: sell.contract == nil, buysETH: buy.contract == nil,
                                                 amount: amount, minimum: least, account: account, deadline: deadline) else {
             throw Failure(message: String(localized: "This swap could not be written"))
         }
-        var quote = YourAccountSwap.Quote(sellAmount: amount, buyAmount: best.out, minimumBuy: least, route: best.route, calls: calls)
-        // How far it moves the price (prd §1682): the same route asked for a
-        // sliver of the amount.
-        if let probe = YourAccountSwap.probe(amount), let probeOut = await routeOut(net, best.route, amount: probe) {
-            quote.impact = YourAccountSwap.impact(amount: amount, out: best.out, probe: probe, probeOut: probeOut)
+        var quote = YourAccountSwap.Quote(sellAmount: amount, buyAmount: found.out, minimumBuy: least, route: route, calls: calls)
+        if let probe, let probeOut = await probeOut {
+            quote.impact = YourAccountSwap.impact(amount: amount, out: found.out, probe: probe, probeOut: probeOut)
         }
         await quotes.keep(quote, key)
         return quote
@@ -174,23 +188,28 @@ extension YourAccountChain {
     static func exchangePrice(_ net: Network, _ token: YourAccountOp.Token) async -> Double? {
         guard let book = YourAccountSwap.book(net.chainId), !net.isTest else { return nil }
         if YourAccountDemo.isOn { return YourAccountDemo.price(token) }
+        let contract = token.contract?.lowercased()
+        let key = contract.map { "\(net.chainId)|\($0)" }
+        if let key, let kept = tokenPrices[key], kept.at.timeIntervalSinceNow > -60 { return kept.price }
+        // The token's rate in ETH and ETH's in dollars are asked at once, and
+        // neither reads its pools' fees: a price needs only the answer.
+        let one = "1" + String(repeating: "0", count: max(token.decimals, 0))
+        async let inETH: YourAccountSwap.Priced? = contract == nil ? nil
+            : try? await bestRoute(net, sell: contract ?? "", buy: book.weth, amount: one, fees: false)
         let ethPrice: Double
         if let kept = ethPrices[net.chainId], kept.at.timeIntervalSinceNow > -60 {
             ethPrice = kept.price
         } else {
             let dollar = YourAccountOp.dollar(on: net)
-            guard let r = try? await bestRoute(net, sell: book.weth, buy: dollar.contract?.lowercased() ?? "", amount: "10000000000000000"),
+            guard let r = try? await bestRoute(net, sell: book.weth, buy: dollar.contract?.lowercased() ?? "",
+                                               amount: "10000000000000000", fees: false),
                   let units = Double(r.out) else { return nil }
             ethPrice = units / pow(10, Double(dollar.decimals)) * 100
             guard ethPrice.isFinite, ethPrice > 0 else { return nil }
             ethPrices[net.chainId] = (ethPrice, .now)
         }
-        guard let contract = token.contract?.lowercased() else { return ethPrice }
-        let key = "\(net.chainId)|\(contract)"
-        if let kept = tokenPrices[key], kept.at.timeIntervalSinceNow > -60 { return kept.price }
-        let one = "1" + String(repeating: "0", count: max(token.decimals, 0))
-        guard let r = try? await bestRoute(net, sell: contract, buy: book.weth, amount: one),
-              let wei = Double(r.out) else { return nil }
+        guard let key else { return ethPrice }
+        guard let r = await inETH, let wei = Double(r.out) else { return nil }
         let price = wei / 1e18 * ethPrice
         guard price.isFinite, price > 0 else { return nil }
         tokenPrices[key] = (price, .now)

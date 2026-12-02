@@ -1988,6 +1988,10 @@ enum YourAccountChain {
         }
         var calls = approvalCalls + steps.flatMap(\.calls)
         var words = approved.map { Words.approve($0.figure, $0.symbol, to: $0.spender) } + stepWords
+        // The simulation is run beside everything below (the renewal, whether
+        // the account is on the network, its key): it waits on none of them.
+        let simulatedSteps = steps, simulatedSymbols = symbols
+        async let simulating = check(net, account: account, approvals: approvalCalls, steps: simulatedSteps, symbols: simulatedSymbols)
         // The spend limit renewed with it (prd §1455): only where both keys
         // sign anyway, after everything else.
         var renewed: YourAccount7579.Plan?
@@ -1997,9 +2001,10 @@ enum YourAccountChain {
             words.append(Words.renewsLimit(periods: r.plan.windows.count))
             report("renewing the spend limit: \(r.plan.windows.count) periods")
         }
-        let simulated = await check(net, account: account, approvals: approvalCalls, steps: steps, symbols: symbols)
 
-        let deployed = try await isDeployed(net, account)
+        // Kept once on (prd §1602): an account never leaves a network, and
+        // "not on it" is always asked again.
+        let deployed = try await knownDeployed(net, account)
         // The keys chosen at Create (prd §1457): with the operation that
         // opens the account on this network, after everything it sends.
         var tail = ""
@@ -2020,6 +2025,7 @@ enum YourAccountChain {
             throw Failure(message: String(localized: "This send could not be written"))
         }
         words.append(Words.rotate(to: next))
+        let simulated = await simulating
         let assembled = Assembled(items: items, net: net, account: account, calls: calls, words: words,
                                   payments: payments, approvals: approved, sold: sold, steps: steps, simulated: simulated,
                                   deployed: deployed, renewed: renewed, setupPlan: setupPlan, reasonTail: tail,
@@ -2418,7 +2424,14 @@ enum YourAccountChain {
         }
         var op = YourAccountOp.Op(sender: account, nonce: 0, factory: nil, factoryData: [], callData: callData)
         op.entry = entry
-        if deployed {
+        // With nothing pinned the fee is asked for whatever the nonce is, so
+        // the two are asked at once; a pinned operation may need no fee.
+        var fee: (maxFee: UInt64, tip: UInt64)?
+        if deployed, knownNonce == nil, pinned == nil {
+            async let feeAsked = gasPrice(on: net)
+            op.nonce = try await nonce(net, account)
+            fee = try await feeAsked
+        } else if deployed {
             if let knownNonce { op.nonce = knownNonce } else { op.nonce = try await nonce(net, account) }
         } else {
             guard let origin = YourAccountKey.origin else {
@@ -2468,7 +2481,9 @@ enum YourAccountChain {
             report("pinned: the preview's gas and fee")
             return op
         }
-        try await price(&op, on: net)
+        let priced = if let fee { fee } else { try await gasPrice(on: net) }
+        op.maxFeePerGas = priced.maxFee
+        op.maxPriorityFeePerGas = priced.tip
         // A balance override lets the bundler estimate whatever the account
         // holds, so a short balance is said below in words.
         var override: [String: Any] = [account: ["balance": "0xde0b6b3a7640000"]]
@@ -2620,15 +2635,19 @@ enum YourAccountChain {
         return moved
     }
 
-    /// The fee: Pimlico's own price where it answers, else the node's.
     private static func price(_ op: inout YourAccountOp.Op, on net: Network) async throws {
+        let priced = try await gasPrice(on: net)
+        op.maxFeePerGas = priced.maxFee
+        op.maxPriorityFeePerGas = priced.tip
+    }
+
+    /// The fee: Pimlico's own price where it answers, else the node's.
+    private static func gasPrice(on net: Network) async throws -> (maxFee: UInt64, tip: UInt64) {
         if let price = try? await bundler(net, "pimlico_getUserOperationGasPrice", []) as? [String: Any],
            let fast = price["fast"] as? [String: Any],
            let maxFee = (fast["maxFeePerGas"] as? String).flatMap({ UInt64($0.dropFirst(2), radix: 16) }),
            let tip = (fast["maxPriorityFeePerGas"] as? String).flatMap({ UInt64($0.dropFirst(2), radix: 16) }) {
-            op.maxFeePerGas = maxFee
-            op.maxPriorityFeePerGas = tip
-            return
+            return (maxFee, tip)
         }
         guard let gas = try await rpc(net, "eth_gasPrice", []) as? String,
               let p = UInt64(gas.dropFirst(2), radix: 16) else {
@@ -2636,7 +2655,6 @@ enum YourAccountChain {
         }
         let (doubled, overflow) = p.multipliedReportingOverflow(by: 2)
         guard !overflow else { throw Failure(message: String(localized: "\(net.name) could not price this send")) }
-        op.maxFeePerGas = doubled
-        op.maxPriorityFeePerGas = p
+        return (doubled, p)
     }
 }
