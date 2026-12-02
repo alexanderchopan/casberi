@@ -10,6 +10,8 @@ struct PeerSendSheet: View {
     let app: PeerApp
     let handle: String
     var leave: () -> Void
+    /// Done: Send again, empty.
+    var finished: (() -> Void)? = nil
 
     @State private var amount = ""
     @State private var open: Open? = .amount
@@ -138,6 +140,14 @@ struct PeerSendSheet: View {
 
     // MARK: - The foot
 
+    /// Done ends the send and leaves Send empty, ready for the next one
+    /// (user, 2026-12-01: "an empty send screen would be good"); never back
+    /// on the handle just paid, which read as if it had failed.
+    private func done() {
+        move.reset()
+        if let finished { finished() } else { leave() }
+    }
+
     @ViewBuilder private var foot: some View {
         switch move.step {
         case .idle:
@@ -160,7 +170,7 @@ struct PeerSendSheet: View {
         case .signing:
             MoveFootWord(word: String(localized: "Sending…"), ink: DS.textSecondary)
         case .finding, .waiting, .paid:
-            MoveFootWord(word: String(localized: "Done")) { move.reset(); leave() }
+            MoveFootWord(word: String(localized: "Done")) { done() }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) { move.reset() }
         }

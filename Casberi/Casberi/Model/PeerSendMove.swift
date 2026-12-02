@@ -115,6 +115,11 @@ final class PeerSendMove {
 
     private static func words(_ f: PeerSendEngine.Failure, app: PeerApp, shown: String) -> String {
         switch f.name {
+        // Cash App is read off its public web page, there only while the
+        // account's Web Profile is on (measured 2026-12-01: off, Peer could
+        // not find $accountless; on, it could).
+        case "PAYEE_NOT_FOUND" where app == .cashapp:
+            String(localized: "Cash App can't find \(shown). If it's yours, turn on Web Profile in Cash App's privacy settings.")
         case "PAYEE_NOT_FOUND": String(localized: "\(app.name) doesn't know \(shown)")
         case "PAYEE_VERIFICATION_REQUIRED": String(localized: "\(app.name) needs a check Casberi can't do yet")
         default: f.message

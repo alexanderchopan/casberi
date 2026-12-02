@@ -1609,6 +1609,9 @@ struct MoveSentence: View, Equatable {
                 PeerSendSheet(app: pick.app, handle: pick.handle, leave: {
                     // Its To line goes back to Send's To, on that app.
                     withAnimation(DS.Motion.standard) { peerPick = nil; peerApp = pick.app; to = pick.handle; open = .to }
+                }, finished: {
+                    // Done: Send again, empty (user, 2026-12-01).
+                    withAnimation(DS.Motion.standard) { peerPick = nil; peerApp = nil; to = ""; resolved = nil; open = nil }
                 })
                 .transition(.opacity)
             }
@@ -6506,16 +6509,6 @@ struct MoveSentence: View, Equatable {
             // "your private balance and private account should be at top
             // instead of at bottom"):** Yours, Recent, then Contacts; no
             // group words to pick between.
-            // Again, the last send whole, leads (prd §1904 item 5).
-            if q.isEmpty, items.isEmpty, verb == .send, let a = again,
-               Op.networks.contains(where: { $0.chainId == a.chainId }) {
-                let net = Op.networks.first { $0.chainId == a.chainId }?.name ?? ""
-                let who = a.to == a.address ? AddressTail.short(a.address) : a.to
-                toRow(String(localized: "Again: \(a.amount) \(a.symbol) to \(who)"),
-                      sub: String(localized: "On \(net) · \(a.day)"), symbol: "arrow.clockwise", bareSymbol: true) {
-                    takeAgain(a)
-                }
-            }
             // **PAYMENT APPS (prd §2034).** At rest, one row of the apps'
             // icons, so you can see Send pays them; a tap starts from the app.
             // Typed, a $cashtag, an @name, a paypal.me link or a Zelle email
@@ -6524,6 +6517,61 @@ struct MoveSentence: View, Equatable {
                 peerAppStrip
             }
             if verb == .send, items.isEmpty, PeerSend.offered { peerRows(q) }
+            // **RECENT FIRST, TITLED (prd §2035, user, 2026-12-01: "it looks
+            // weird that the 'again' is above the payment apps … maybe
+            // 'again' should be it's own section title or we call it
+            // 'recent'"):** the app row, then Recent (the last send whole,
+            // then the last person), then Private, then Contacts.
+            // **RECENT (prd §1752):** the last people Send sent to from here,
+            // above your book; typing searches the book, so they stand only
+            // while the field is blank.
+            // **TO FITS THE SCREEN (prd §2016, user, 2026-11-28: "i don't like
+            // that the screen has to scroll … it should have most recent.
+            // private accounts. and one or two contacts but not scroll").**
+            // With the field blank: Again is the most recent; Recent is one
+            // row and only where there is no Again; Contacts is two. Typing
+            // finds everyone else.
+            let atRest = q.isEmpty
+            let againShows = atRest && items.isEmpty && verb == .send && again != nil
+            let stripShown = verb == .send && peerApp == nil && atRest && items.isEmpty && PeerSend.offered
+            let recentShown = atRest ? Array(recent.prefix(againShows ? 0 : 1)) : recent
+            if againShows || !recentShown.isEmpty {
+                listHeader(String(localized: "Recent"), first: !stripShown)
+            }
+            // Again, the last send whole, leads (prd §1904 item 5).
+            if q.isEmpty, items.isEmpty, verb == .send, let a = again,
+               Op.networks.contains(where: { $0.chainId == a.chainId }) {
+                let net = Op.networks.first { $0.chainId == a.chainId }?.name ?? ""
+                let who = a.to == a.address ? AddressTail.short(a.address) : a.to
+                toRow(String(localized: "\(a.amount) \(a.symbol) to \(who)"),
+                      sub: String(localized: "On \(net) · \(a.day)"), symbol: "arrow.clockwise", bareSymbol: true) {
+                    takeAgain(a)
+                }
+            }
+            if !recentShown.isEmpty {
+                ForEach(recentShown, id: \.self) { entry in
+                    if ZkMoneyWire.tag(entry) != nil {
+                        // A tag is resolved as a typed one is: To looks it up.
+                        // One you saved wears the name you gave it (prd §1767).
+                        let saved = ContactBook.shared.name(for: Identity.key(.zkMoney, entry))
+                        toRow(saved ?? entry, sub: saved == nil ? "zk.money" : entry, mark: entry) {
+                            to = entry
+                            pick {}
+                        }
+                    } else {
+                        let name = AddressBook.shared.name(for: entry)
+                        // A company in the book wears its logo; a person,
+                        // their face (prd §1534).
+                        let logo = name.map { AssetMark.hasAsset($0) } ?? false
+                        toRow(name ?? YourAccount.short(entry), sub: name == nil ? nil : YourAccount.short(entry),
+                              mark: logo ? name : nil, face: logo ? nil : entry) {
+                            to = name ?? entry
+                            resolved = Recipient(address: EIP55.checksum(entry), name: name, imitates: nil)
+                            pick {}
+                        }
+                    }
+                }
+            }
             // **A PRIVATE ADDRESS (prd §1877):** a Railgun address pasted in
             // To is someone's private balance: the send stays inside Railgun,
             // and nothing public names either side or the amount.
@@ -6580,8 +6628,7 @@ struct MoveSentence: View, Equatable {
             // The first head in the list stands on the list's top (prd §2019):
             // no row above it but Again, the last send whole.
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit
-            let againAbove = q.isEmpty && items.isEmpty && verb == .send && again != nil
-            if privateShown { listHeader(String(localized: "Private"), first: !againAbove) }
+            if privateShown { listHeader(String(localized: "Private"), first: !stripShown && !againShows && recentShown.isEmpty) }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
@@ -6606,43 +6653,6 @@ struct MoveSentence: View, Equatable {
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
                 }
             }
-            // **RECENT (prd §1752):** the last people Send sent to from here,
-            // above your book; typing searches the book, so they stand only
-            // while the field is blank.
-            // **TO FITS THE SCREEN (prd §2016, user, 2026-11-28: "i don't like
-            // that the screen has to scroll … it should have most recent.
-            // private accounts. and one or two contacts but not scroll").**
-            // With the field blank: Again is the most recent; Recent is one
-            // row and only where there is no Again; Contacts is two. Typing
-            // finds everyone else.
-            let atRest = q.isEmpty
-            let againShows = atRest && items.isEmpty && verb == .send && again != nil
-            let recentShown = atRest ? Array(recent.prefix(againShows ? 0 : 1)) : recent
-            if !recentShown.isEmpty {
-                listHeader(String(localized: "Recent"), first: !privateShown && !againAbove)
-                ForEach(recentShown, id: \.self) { entry in
-                    if ZkMoneyWire.tag(entry) != nil {
-                        // A tag is resolved as a typed one is: To looks it up.
-                        // One you saved wears the name you gave it (prd §1767).
-                        let saved = ContactBook.shared.name(for: Identity.key(.zkMoney, entry))
-                        toRow(saved ?? entry, sub: saved == nil ? "zk.money" : entry, mark: entry) {
-                            to = entry
-                            pick {}
-                        }
-                    } else {
-                        let name = AddressBook.shared.name(for: entry)
-                        // A company in the book wears its logo; a person,
-                        // their face (prd §1534).
-                        let logo = name.map { AssetMark.hasAsset($0) } ?? false
-                        toRow(name ?? YourAccount.short(entry), sub: name == nil ? nil : YourAccount.short(entry),
-                              mark: logo ? name : nil, face: logo ? nil : entry) {
-                            to = name ?? entry
-                            resolved = Recipient(address: EIP55.checksum(entry), name: name, imitates: nil)
-                            pick {}
-                        }
-                    }
-                }
-            }
             // Your book under its own word, so no row of the book reads as
             // someone you just paid, or as yours.
             // **THE TAGS YOU SAVED (prd §1767).** A zk.money tag in Contacts
@@ -6661,7 +6671,7 @@ struct MoveSentence: View, Equatable {
                 ? AddressBook.shared.tacitAccounts.filter { q.isEmpty || $0.name.lowercased().contains(q) || $0.address.lowercased().hasPrefix(q) }
                 : []
             if !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
-                listHeader(String(localized: "Contacts"), first: !privateShown && !againAbove && recentShown.isEmpty)
+                listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty)
             }
             // At rest the book's rows share one small budget, in the order
             // they are drawn (prd §2016); a search keeps each list's own cap.

@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2220 of 2294 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2221 of 2295 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2466,7 +2466,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2013 — Make private proves while you read the fee; back to public shows its fee before your account opens (extends §2008)
 - §2014 — The Aztec engine takes 6.1.0 (extends §2012)
 - §2015 — Holdings reads two ways, Places and Assets, and folds in place (amends §1718, §1973 item 4)
-- §2016 — Move's Token folds by place, To fits its screen, private by worth (amends §1985's A–Z, §1916's one list)
+- §2016 — Move's Token folds by place, To fits its screen, private by worth (amends §1985's A–Z, §1916's one list) (amended by §2035)
 - §2017 — Holdings drops the band and Add money; Move offers no dust (amends §2015, retires §1776's Add money)
 - §2018 — Assets' list starts where Places' does (amends §2015)
 - §2019 — Move's polish pass: one row shape, even section air, the keys under their sums (amends §1923, §1931, §1985)
@@ -2484,8 +2484,9 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2031 — Tacit: pay a .wei name privately; every coin in Tacit's pool counts (amended by §2033)
 - §2032 — Reply in Telegram opens Telegram's app
 - §2033 — A Tacit reconnect is never an empty place, and the chain scan keeps its stretches
-- §2034 — Send pays a payment-app handle: Cash App, PayPal, Revolut, Venmo, Wise or Zelle, from USDC through Peer (reopens the… (amended by §2034a)
+- §2034 — Send pays a payment-app handle: Cash App, PayPal, Revolut, Venmo, Wise or Zelle, from USDC through Peer (reopens the… (amended by §2034a, §2035)
 - §2034a — Send to a handle as built: an @name stays typed, Status is one word, the mark leaves app first
+- §2035 — Send's To: the app row, then Recent, then Private, then Contacts; Done on a handle's send leaves Send empty; Cash App…
 
 ## Dead rulings → what replaced them (generated)
 
