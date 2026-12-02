@@ -20,8 +20,8 @@
   },
   "overrides": {
     "systeminformation": "5.33.16",
-    "glob": "14.0.2",
-    "minimatch": "11.0.1",
+    "glob": "14.0.7",
+    "minimatch": "11.0.10",
     "@opentelemetry/propagator-jaeger": "2.9.0",
     "@opentelemetry/core": "2.8.0",
     "@alejoamiras/private-fee-juice": {
