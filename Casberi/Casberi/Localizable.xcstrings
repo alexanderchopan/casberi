@@ -9508,6 +9508,40 @@
         }
       }
     },
+    "%@ less out than by now %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ less out than by now %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ menos gastado que a estas alturas %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@の同じ時点より%1$@少ない支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ 이맘때보다 %1$@ 적게 지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "比%2$@同期少支出 %1$@"
+          }
+        }
+      }
+    },
     "%@ less than %@" : {
       "localizations" : {
         "es" : {
@@ -9796,6 +9830,40 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "另有 %@ 项未显示"
+          }
+        }
+      }
+    },
+    "%@ more out than by now %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ more out than by now %2$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ más gastado que a estas alturas %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@の同じ時点より%1$@多い支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%2$@ 이맘때보다 %1$@ 더 지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "比%2$@同期多支出 %1$@"
           }
         }
       }
@@ -29042,6 +29110,34 @@
         }
       }
     },
+    "%lld new since you last looked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld nuevos desde tu última visita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "前回から%lld件の新着"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지난번 확인 후 새 항목 %lld건"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自上次查看以来有 %lld 条新内容"
+          }
+        }
+      }
+    },
     "%lld new things" : {
       "localizations" : {
         "es" : {
@@ -40887,6 +40983,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "1 项需要你现在处理"
+          }
+        }
+      }
+    },
+    "1 new since you last looked" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 nuevo desde tu última visita"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "前回から1件の新着"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지난번 확인 후 새 항목 1건"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "自上次查看以来有 1 条新内容"
           }
         }
       }
@@ -126708,6 +126832,34 @@
         }
       }
     },
+    "Money out each day" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gasto de cada día"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "毎日の支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "일별 지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每日支出"
+          }
+        }
+      }
+    },
     "Money paid out to your bank" : {
       "localizations" : {
         "es" : {
@@ -156363,6 +156515,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已退出农场：%@"
+          }
+        }
+      }
+    },
+    "Out this month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gastado este mes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今月の支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이번 달 지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本月支出"
+          }
+        }
+      }
+    },
+    "Out this week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gastado esta semana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今週の支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이번 주 지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本周支出"
           }
         }
       }
@@ -214025,6 +214233,34 @@
         }
       }
     },
+    "The same out as by now %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El mismo gasto que a estas alturas %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@の同じ時点と同じ支出"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 이맘때와 같은 지출"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "与%@同期支出相同"
+          }
+        }
+      }
+    },
     "The screenshots you take flow into your feed, searchable by what's in them — no album to dig through." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -225224,6 +225460,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "审查中"
+          }
+        }
+      }
+    },
+    "Under way" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En curso"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "進行中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "진행 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "进行中"
           }
         }
       }
