@@ -98,6 +98,7 @@ final class TacitFarmOut {
     /// Leaves the farm `lpAsset` names: claim, release, take out.
     func leave(_ lpAsset: String) async {
         guard !inFlight, TacitEngine.shared.isOpen, !DemoMode.isActive else { return }
+        TacitAccount.shared.ownMoveStarted()
         self.lpAsset = lpAsset
         claimedTAC = 0
         paid = [:]

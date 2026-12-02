@@ -160,6 +160,7 @@ final class TacitShield {
     /// signs Tacit's message now, after you have seen the fee, never before.
     func send(coSigner: String, from source: Source = .wallet) async {
         guard case .ready = step, units > 0 else { return }
+        TacitAccount.shared.ownMoveStarted()
         if !TacitEngine.shared.isOpen {
             step = .opening
             await TacitAccount.shared.open(coSigner: coSigner)

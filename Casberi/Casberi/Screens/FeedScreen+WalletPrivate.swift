@@ -297,20 +297,22 @@ extension FeedScreen {
     @ViewBuilder
     func walletTacitRow(mask: String?) -> some View {
         let tacit = TacitAccount.shared
-        // Reading, or why it could not: never an empty place (user,
-        // 2026-12-01). Once private TAC is known the lines say it instead,
-        // unless the read failed.
-        if let status = tacit.statusLine, tacit.failed || !(tacit.isCurrent && tacit.reading?.privateTACAll != nil) {
-            walletTacitLine("TAC", held: nil, fact: status, figure: nil, move: nil,
-                            factInk: tacit.failed ? DS.attentionInk : DS.textSecondary)
+        // Reading, why it could not, what it missed, or how old it is: never
+        // an empty place, never an old figure passed off as today's (prd
+        // §2033, §2037). A tap on a warning or a date reads again.
+        if let status = tacit.status {
+            walletTacitStatusRow(status)
         }
-        if let reading = tacit.reading, tacit.countedUSD != nil || tacit.isCurrent {
+        // Dollars only while the reading counts (three days, `countedUSD`):
+        // past it the amounts stand, dated, and the totals leave them out.
+        let priced: (Double?) -> Double? = { tacit.isCurrent ? $0 : nil }
+        if let reading = tacit.reading, tacit.isMine {
             // Under Tacit's header each line is its networks (prd §1973
             // item 2); dollars only where there is a price.
             if reading.ethAll > 0 {
                 walletTacitLine("ETH", held: WalletValue.held(reading.ethAll), fact: tacitEthLine(reading, place: false),
-                                figure: tacit.usd.map { mask ?? WalletValue.exactMoney($0) },
-                                move: tacit.usd == nil ? nil : walletHoldingMoves[HoldingMoves.key("ETH")])
+                                figure: priced(tacit.usd).map { mask ?? WalletValue.exactMoney($0) },
+                                move: priced(tacit.usd) == nil ? nil : walletHoldingMoves[HoldingMoves.key("ETH")])
             }
             // **ON ITS WAY, AS RAILGUN'S AND AZTEC'S (prd §1983):** a deposit
             // handed and not yet taken, and TAC going back to public or to
@@ -343,18 +345,18 @@ extension FeedScreen {
                 // tac token in my private tac balance in holdings nothing
                 // happens").** Send on it opens Tacit's Send in Move: back to
                 // public, or to another Tacit account.
-                let figure = tacit.privateTacUSD.map { mask ?? WalletValue.exactMoney($0) }
+                let figure = priced(tacit.privateTacUSD).map { mask ?? WalletValue.exactMoney($0) }
                 walletTacitLine("TAC", held: WalletValue.held(tac), fact: fact, figure: figure,
-                                move: tacit.privateTacUSD == nil ? nil : walletHoldingMoves[HoldingMoves.key("TAC")],
+                                move: priced(tacit.privateTacUSD) == nil ? nil : walletHoldingMoves[HoldingMoves.key("TAC")],
                                 holding: WalletHolding(id: "tacit:TAC", symbol: "TAC", figure: figure ?? "\(TacitAccountRows.amount(tac)) TAC",
-                                                       usd: mask == nil ? tacit.privateTacUSD : nil,
+                                                       usd: mask == nil ? priced(tacit.privateTacUSD) : nil,
                                                        line: String(localized: "Tacit chain · Tacit"), verbs: [.tacitSend]))
             }
             // **WHAT A FARM PAID BACK (prd §2006):** every other coin the DeFi
             // pool holds for you, its amount, dollars only for Tacit's USD.
             ForEach(reading.defiOthers) { coin in
                 walletTacitLine(coin.name, held: WalletValue.held(coin.amount), fact: String(localized: "Tacit"),
-                                figure: tacit.usd(coin: coin.name, coin.amount).map { mask ?? WalletValue.exactMoney($0) }, move: nil)
+                                figure: priced(tacit.usd(coin: coin.name, coin.amount)).map { mask ?? WalletValue.exactMoney($0) }, move: nil)
             }
             // **YOUR FARMS (prd §1993):** each position its pair, with the TAC
             // it has earned and not claimed; its worth counts in Private. Its
@@ -364,13 +366,47 @@ extension FeedScreen {
                     ? String(localized: "Tacit farm · earned \(TacitAccountRows.amount(position.pendingTAC))")
                     : String(localized: "Tacit farm")
                 let name = TacitFarms.name(position.pair)
-                let usd = tacit.farmUSD(position)
+                let usd = priced(tacit.farmUSD(position))
                 let figure = usd.map { mask ?? WalletValue.exactMoney($0) }
                 walletTacitLine(name, held: nil, fact: earned, figure: figure, move: nil,
                                 holding: WalletHolding(id: "tacit:farm:" + position.lpAsset, symbol: name, figure: figure ?? name,
                                                        usd: mask == nil ? usd : nil, line: String(localized: "Ethereum · Tacit farm"),
                                                        verbs: [.tacitFarmWithdraw(lpAsset: position.lpAsset)]))
             }
+        }
+    }
+
+    /// Tacit's one status line (prd §2037): a warning in the attention ink,
+    /// a date grey; a tap reads again when nothing is reading.
+    @ViewBuilder
+    private func walletTacitStatusRow(_ status: TacitAccount.Status) -> some View {
+        let line = HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            Image(systemName: status.readsAgain ? "arrow.clockwise" : "clock")
+                .dsGlyph(.body, weight: .regular)
+                .foregroundStyle(status.warns ? DS.attentionInk : DS.textSecondary)
+                .frame(width: DSRoomChassis.headGlyph)
+                .accessibilityHidden(true)
+            walletLedgerWords(status.words, fact: [status.detail, status.readsAgain ? String(localized: "Read again") : nil]
+                                .compactMap { $0 }.joined(separator: " · ").nilIfEmpty,
+                              nameInk: status.warns ? DS.attentionInk : DS.textSecondary)
+            Spacer(minLength: DS.Space.s2)
+        }
+        .walletTwoLineHead()
+        if status.readsAgain {
+            Button {
+                DSHaptic.tap()
+                TacitAccount.shared.readAgain()
+            } label: { line.contentShape(Rectangle()) }
+                .buttonStyle(RowPress())
+                .dsHover()
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(Text(verbatim: [status.words, status.detail, String(localized: "Read again")].compactMap { $0 }.joined(separator: ". ")))
+                .walletListRow()
+        } else {
+            line
+                .accessibilityElement(children: .combine)
+                .walletListRow()
         }
     }
 

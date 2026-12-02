@@ -76076,3 +76076,14 @@ UNMEASURED: a first scan on the user's phone through Tor, and an interrupted one
 3. **Where it stands is Peer's.** Each Wallet pass asks Peer about up to four waiting sends; a send listed before Peer's indexer had it takes its id once listed.
 
 **Not yet.** Cancel on the row's sheet; a send made on another phone of the account (its handle is kept on the phone that sent it).
+
+## §2037 — Tacit says what is old, what it missed and what you were paid (amends §2033's Holdings line, retiring its three-day vanishing) (user, 2026-12-02, of four UX gaps read from the code: "i don't want to be adding keys. lets do 1, 2, 3, 4") — BUILT, UNMEASURED ON A PHONE
+
+A refresh stays your co-signer signing (user: "its ok cosigner signs bc that is how they connect into tacit in casberi"); no key is kept. Under Tacit's name in Holdings, ONE status line (`TacitAccount.status`), most urgent first:
+
+1. **A read under way** ("Connecting privately…", "Waiting on your co-signer", "Reading…"), grey, no tap.
+2. **A failure**, its own words, and **the parts a read missed** ("Couldn't read the Tacit chain and the DeFi pool", `missed`): the rest was read and the account is open, so these used to stand on older figures, or none, without a word. Amber, a tap reads again.
+3. **An old reading stays, dated.** Past three days it is "Read Nov 27 · not in your total", amber, its amounts drawn without dollars and its place unpriced on Home; §2033 hid the place outright, the same "where did my balance go" as the reconnect. Over an hour old it is "Read 2 days ago", grey. A tap on either reads again.
+4. **Money another Tacit account sent you** (`takeChain`): Tacit hides who paid, so a payment is your chain shares rising between two chain readings (`chainAsOf`). As Aztec's (§1983): "Received 25 TAC privately on Tacit" lands in Activity (`PrivateActivity.landTacitReceived`) and notifies (`.moneyInPrivately`, away or not). Never on a first reading, and never across a move of your own: Make private, a send and leaving a farm stamp `ownMoveStarted`, and a reading begun before that stamp says nothing rather than call your own deposit or change a payment.
+
+`-tacitSample dated|stale|missed|paid` draws each on a simulator with no co-signer. UNMEASURED: a real payment from another Tacit account.

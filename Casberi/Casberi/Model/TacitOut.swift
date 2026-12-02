@@ -152,6 +152,7 @@ final class TacitOut {
     /// Proves, hands, waits for the block, then collects to `to`.
     func send(to: String) async {
         guard case .ready = step, units > 0 else { return }
+        TacitAccount.shared.ownMoveStarted()
         do {
             // **THE ACCOUNT OPENS AT THE HOLD (prd §2013):** you read the fee
             // first; then your co-signer signs Tacit's message, and the most

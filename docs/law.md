@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2222 of 2296 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2223 of 2297 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2483,11 +2483,12 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2030 — Swap's second Token list is Send's: Public over a line per network, Private over Railgun's
 - §2031 — Tacit: pay a .wei name privately; every coin in Tacit's pool counts (amended by §2033)
 - §2032 — Reply in Telegram opens Telegram's app
-- §2033 — A Tacit reconnect is never an empty place, and the chain scan keeps its stretches
+- §2033 — A Tacit reconnect is never an empty place, and the chain scan keeps its stretches (amended by §2037)
 - §2034 — Send pays a payment-app handle: Cash App, PayPal, Revolut, Venmo, Wise or Zelle, from USDC through Peer (reopens the… (amended by §2034a, §2035, §2036)
 - §2034a — Send to a handle as built: an @name stays typed, Status is one word, the mark leaves app first
 - §2035 — Send's To: the app row, then Recent, then Private, then Contacts; Done on a handle's send leaves Send empty; Cash App…
 - §2036 — A send to a payment-app handle is one Activity row: the handle, the app and where it stands
+- §2037 — Tacit says what is old, what it missed and what you were paid
 
 ## Dead rulings → what replaced them (generated)
 

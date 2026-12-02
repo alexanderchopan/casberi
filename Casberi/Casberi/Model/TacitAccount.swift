@@ -103,6 +103,10 @@ final class TacitAccount {
         /// days: the rate is today's price against the oldest. Nil on a
         /// reading kept before it was recorded.
         var rateMarks: [RateMark]? = nil
+        /// When the Tacit chain was last read whole: a later reading's rise
+        /// in shares is measured from it (prd §2037). Nil on a reading kept
+        /// before it was recorded, or one whose chain read has not answered.
+        var chainAsOf: Date? = nil
 
         /// **TACIT'S RATE, WHAT IT EARNED (prd §1999):** the share price now
         /// against the oldest mark at least a day old, a year's worth. A
@@ -337,30 +341,90 @@ final class TacitAccount {
     /// the place was drawn only once `countedUSD` had a figure: a minutes-long
     /// first scan, or a failure, showed nothing at all. Nil when there is
     /// nothing to say.
-    var statusLine: String? {
+    var statusLine: String? { status?.words }
+
+    /// What Holdings says under Tacit's name, and whether it is a warning.
+    struct Status: Equatable {
+        let words: String
+        /// What it is about, on the second line: the failure's own words,
+        /// or the parts not read.
+        var detail: String? = nil
+        let warns: Bool
+        /// A tap reads again: nothing is reading now.
+        let readsAgain: Bool
+    }
+
+    /// The parts of the last open that did not answer (prd §2037): the rest
+    /// was read, so the account is open, and these lines stand on older
+    /// figures or none.
+    enum Part: Hashable { case chain, defi, publicTAC }
+    private(set) var missed: Set<Part> = []
+
+    /// **ONE LINE, MOST URGENT FIRST (prd §2033, §2037; user, 2026-12-02):**
+    /// a read under way; a failure; the parts a read missed; else how old
+    /// the reading is, once it is over an hour, and past three days that it
+    /// is no longer in your total. Nil with nothing to say.
+    var status: Status? {
         guard !DemoMode.isActive else { return nil }
         switch livePhase {
-        case .connecting: return String(localized: "Connecting privately…")
-        case .signing: return String(localized: "Waiting on your co-signer")
-        case .reading: return String(localized: "Reading…")
-        case .failed(let why): return why
-        case .closed, .open: return nil
+        case .connecting: return Status(words: String(localized: "Connecting privately…"), warns: false, readsAgain: false)
+        case .signing: return Status(words: String(localized: "Waiting on your co-signer"), warns: false, readsAgain: false)
+        case .reading: return Status(words: String(localized: "Reading…"), warns: false, readsAgain: false)
+        case .failed(let why): return Status(words: String(localized: "Couldn't read Tacit"), detail: why, warns: true, readsAgain: true)
+        case .closed, .open: break
         }
+        if let parts = Self.missedWords(missed) {
+            return Status(words: String(localized: "Couldn't read all of it"), detail: parts, warns: true, readsAgain: true)
+        }
+        guard let reading, isMine else { return nil }
+        let age = Date.now.timeIntervalSince(reading.asOf)
+        if age >= Self.countsFor {
+            let day = reading.asOf.formatted(.dateTime.month(.abbreviated).day())
+            return Status(words: String(localized: "Read \(day) · not in your total"), warns: true, readsAgain: true)
+        }
+        guard age >= 3_600 else { return nil }
+        return Status(words: String(localized: "Read \(reading.asOf.formatted(.relative(presentation: .named)))"),
+                      warns: false, readsAgain: true)
     }
 
-    var failed: Bool { if case .failed = livePhase { true } else { false } }
+    /// "Tacit chain and DeFi pool": each part that did not answer.
+    nonisolated static func missedWords(_ parts: Set<Part>) -> String? {
+        let names = [(Part.chain, String(localized: "Tacit chain")), (.defi, String(localized: "DeFi pool")),
+                     (.publicTAC, String(localized: "Public TAC"))]
+            .filter { parts.contains($0.0) }.map(\.1)
+        guard !names.isEmpty else { return nil }
+        return names.formatted(.list(type: .and))
+    }
 
-    /// The last reading is this account's and recent enough to count, priced
-    /// or not: Holdings draws its amounts even while a price is missing.
-    var isCurrent: Bool {
+    var failed: Bool { status?.warns == true }
+
+    /// The last reading is this account's: its co-signer is still yours.
+    var isMine: Bool {
         guard let reading else { return false }
         if DemoMode.isActive { return true }
-        return Date.now.timeIntervalSince(reading.asOf) < Self.countsFor
-            && YourAccountFacts.coSigners.contains(where: { $0.caseInsensitiveCompare(reading.coSigner) == .orderedSame })
+        #if DEBUG
+        if sampleIsMine { return true }
+        #endif
+        return YourAccountFacts.coSigners.contains(where: { $0.caseInsensitiveCompare(reading.coSigner) == .orderedSame })
     }
 
-    /// Whether Holdings and Home draw Tacit's place at all.
-    var shownInHoldings: Bool { countedUSD != nil || isCurrent || statusLine != nil }
+    /// The last reading is this account's and recent enough to count.
+    var isCurrent: Bool {
+        guard let reading, isMine else { return false }
+        return DemoMode.isActive || Date.now.timeIntervalSince(reading.asOf) < Self.countsFor
+    }
+
+    /// **AN OLD READING STAYS, DATED (prd §2037, retiring §2033's three-day
+    /// vanishing):** Holdings and Home draw Tacit's place for any reading of
+    /// yours, a read under way or a failure; only the totals stop at three
+    /// days (`countedUSD`).
+    var shownInHoldings: Bool { countedUSD != nil || isMine || statusLine != nil }
+
+    /// Reads again with your co-signer, from a status line's tap.
+    func readAgain() {
+        guard let coSigner = YourAccountFacts.coSigners.first else { return }
+        Task { await open(coSigner: coSigner) }
+    }
 
     /// The engine dropped its page (iOS reclaimed it, or it failed): the key
     /// went with it, so the account is closed.
@@ -496,12 +560,14 @@ final class TacitAccount {
                               receiveNetwork: paidAt.map { $0.network.name } ?? reading.receiveNetwork,
                               farmed: reading.farmed, rateMarks: reading.rateMarks)
             keep(reading)
+            missed = []
             // Public TAC on both keys, the prices, the Tacit chain and the
             // DeFi pool, side by side: none needs another's answer, and each
             // is kept the moment it answers.
             await withTaskGroup(of: Void.self) { group in
                 group.addTask { @MainActor in
                     if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: coSigner) }) { self.update(me) { $0.publicTAC = tac } }
+                    else { self.missed.insert(.publicTAC) }
                 }
                 if let account = YourAccountKey.address {
                     group.addTask { @MainActor in
@@ -510,11 +576,11 @@ final class TacitAccount {
                 }
                 group.addTask { @MainActor in await self.readPrice() }
                 group.addTask { @MainActor in
-                    guard let chain = await TacitPocket.chain(coSigner: coSigner) else { return }
-                    self.update(me) { Self.apply(chain, to: &$0) }
+                    guard let chain = await TacitPocket.chain(coSigner: coSigner) else { self.missed.insert(.chain); return }
+                    self.takeChain(chain, coSigner: me)
                 }
                 group.addTask { @MainActor in
-                    guard let defi = await TacitPocket.defi() else { return }
+                    guard let defi = await TacitPocket.defi() else { self.missed.insert(.defi); return }
                     self.update(me) { Self.apply(defi, to: &$0) }
                     // Your farm positions after the DeFi read: the pool's
                     // logs it read are kept, so this pass reads only the farm's.
@@ -568,8 +634,60 @@ final class TacitAccount {
     }
 
     /// A Tacit chain read made after the account opened (a deposit landed).
+    /// Every caller is a move of your own ending (a deposit landed, a send
+    /// or a payout done): its rise or fall is yours, never a payment, and it
+    /// becomes the next reading's baseline.
     func applyChain(_ chain: TacitEngineWire.ChainReading, coSigner: String) {
-        update(coSigner.lowercased()) { Self.apply(chain, to: &$0) }
+        takeChain(chain, coSigner: coSigner.lowercased(), noticing: false)
+    }
+
+    // MARK: - Money someone sent you (prd §2037)
+
+    /// **A RISE YOUR OWN MOVES DO NOT EXPLAIN IS A PAYMENT IN (user,
+    /// 2026-12-02, of "no notification when someone pays you").** Tacit
+    /// keeps who paid you private, so a payment from another Tacit account
+    /// is known only as your shares rising between two chain readings. As
+    /// Aztec's (`AztecAccountStore.risen`): told at once and landed in
+    /// Activity. Never on the first reading, and never across a move of
+    /// your own (`ownMoveStarted`): a deposit or a send's change would read
+    /// as a payment, so that reading says nothing rather than guess.
+    private func takeChain(_ chain: TacitEngineWire.ChainReading, coSigner me: String, noticing: Bool = true) {
+        let before = liveReading.flatMap { $0.coSigner == me ? $0 : nil }
+        update(me) { Self.apply(chain, to: &$0) }
+        guard noticing, !DemoMode.isActive, let before, let was = before.chainShares, let since = before.chainAsOf,
+              let after = liveReading, let now = after.chainShares, let rate = after.chainRate,
+              !(lastOwnMove.map { $0 >= since } ?? false),
+              TacitShield.shared.arriving.isEmpty, !TacitOut.shared.inFlight,
+              let tac = Self.receivedTAC(was: was, now: now, rate: rate) else { return }
+        let title = String(localized: "Received \(TacitAccountRows.amount(tac)) TAC privately on Tacit")
+        NSLog("tacitEngine| paid | %@", title)
+        if let context = SharedStore.live?.mainContext {
+            PrivateActivity.landTacitReceived(title: title, context: context)
+        }
+        let id = "tacit-in:\(Int(Date().timeIntervalSince1970))"
+        Task { await Notifications.outcome(.moneyInPrivately, id: id, place: TacitAccount.name, body: title,
+                                           mark: TacitAccount.name, awayOnly: false) }
+    }
+
+    /// The TAC a rise in shares is worth, or nil under a hundred-thousandth
+    /// of a share (rounding, never a payment).
+    nonisolated static func receivedTAC(was: Double, now: Double, rate: Double) -> Double? {
+        let rise = now - was
+        guard rise >= 0.000_01, rate > 0 else { return nil }
+        return rise * rate
+    }
+
+    /// When your last Tacit move began, kept between launches: a chain
+    /// reading taken across it cannot tell your own notes from a payment.
+    private(set) var lastOwnMove: Date? = {
+        let t = UserDefaults.standard.double(forKey: "tacit.lastOwnMove.v1")
+        return t > 0 ? Date(timeIntervalSince1970: t) : nil
+    }()
+
+    /// Make private, a send and leaving a farm call this as they begin.
+    func ownMoveStarted() {
+        lastOwnMove = .now
+        UserDefaults.standard.set(Date.now.timeIntervalSince1970, forKey: "tacit.lastOwnMove.v1")
     }
 
     /// A Tacit chain reading into a reading: what is held, the address, and
@@ -577,6 +695,7 @@ final class TacitAccount {
     static func apply(_ chain: TacitEngineWire.ChainReading, to r: inout Reading) {
         let tac = { (hex: String) in TacitEngineWire.tac(hex).map { NSDecimalNumber(decimal: $0).doubleValue } }
         r.privateTAC = tac(chain.worth)
+        r.chainAsOf = .now
         r.privateElsewhere = chain.elsewhere
         r.chainAddress = chain.chainAddress
         if chain.leaves > 0 { r.chainNotes = chain.leaves }
@@ -704,6 +823,7 @@ final class TacitAccount {
         close()
         if let coSigner = liveReading?.coSigner { TacitChainScan.forget(coSigner) }
         liveReading = nil
+        missed = []
         UserDefaults.standard.removeObject(forKey: Self.readingKey)
     }
 
@@ -739,11 +859,47 @@ final class TacitAccount {
     }
 
     #if DEBUG
+    /// A sample reading counts as yours on a simulator with no co-signer.
+    @ObservationIgnored private var sampleIsMine = false
+
+    /// `-tacitSample dated|stale|missed|paid` (prd §2037): the TAC-only
+    /// sample read 2 or 5 days ago, with the chain and DeFi pool unread, or
+    /// a chain reading whose shares rose by 25 TAC an hour after the last.
+    private func sampleStates(_ raw: String) {
+        sample("tac")
+        sampleIsMine = true
+        guard var r = liveReading else { return }
+        switch raw {
+        case "dated": r = Self.redated(r, by: -2 * 86_400)
+        case "stale": r = Self.redated(r, by: -5 * 86_400)
+        case "missed": missed = [.chain, .defi]
+        case "paid":
+            r.chainShares = 10; r.chainRate = 1.0; r.chainAsOf = Date.now.addingTimeInterval(-3_600)
+            liveReading = r
+            let hex = { (tac: Double) in "0x" + String(UInt64(tac * 1e8), radix: 16) }
+            let json = #"{"shares":"\#(hex(35))","worth":"\#(hex(35))","notes":2,"spent":0,"leaves":4812,"pool":"\#(hex(1000))","allShares":"\#(hex(1000))","elsewhere":false,"ms":1,"next":4812,"kept":[],"chainAddress":"tc1sample"}"#
+            if let chain = try? JSONDecoder().decode(TacitEngineWire.ChainReading.self, from: Data(json.utf8)) {
+                takeChain(chain, coSigner: r.coSigner)
+            }
+            return
+        default: break
+        }
+        liveReading = r
+    }
+
+    private static func redated(_ r: Reading, by seconds: TimeInterval) -> Reading {
+        Reading(coSigner: r.coSigner, address: r.address, receive: r.receive, held: r.held,
+                asOf: Date.now.addingTimeInterval(seconds), publicTAC: r.publicTAC, privateTAC: r.privateTAC,
+                defiTAC: r.defiTAC, chainAddress: r.chainAddress, earnedTAC: r.earnedTAC, earnedSince: r.earnedSince,
+                receiveNetwork: r.receiveNetwork)
+    }
+
     /// `-tacitSample open|closed|clear`: a sample reading, so the page can be
     /// looked at on a simulator, where no co-signer's wallet can sign.
     /// Nothing is read and nothing is kept past `clear`.
     func sample(_ raw: String) {
         guard raw != "clear" else { forget(); return }
+        if ["dated", "stale", "missed", "paid"].contains(raw) { sampleStates(raw); return }
         liveReading = Reading(coSigner: "0x2c7536e3605d9c16a7a3d7b1898e529396a65c23",
                           address: "bp1qff6cr0pdghsamplesamplesamplesamplesamplex9k2",
                           receive: "0x9c4C4932dcc0911951fD4E2d77e3cb07FaB441c4",

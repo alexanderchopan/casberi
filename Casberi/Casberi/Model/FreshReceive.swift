@@ -893,5 +893,14 @@ enum PrivateActivity {
         NSLog("privateMove| landed aztec in | %@", title)
     }
 
+    /// A payment another Tacit account sent you (prd §2037), as Aztec's.
+    static func landTacitReceived(title: String, context: ModelContext) {
+        let ref = PrivateMoney.activityPrefix + "tacit-in-" + String(Int(Date().timeIntervalSince1970 * 1000))
+        let thing = Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: .now, sourceRef: ref)
+        context.insert(thing)
+        try? context.save()
+        NSLog("privateMove| landed tacit in | %@", title)
+    }
+
     static func aztecscanTx(_ hash: String) -> String { "https://aztecscan.xyz/tx-effects/\(hash.lowercased())" }
 }
