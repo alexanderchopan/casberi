@@ -531,6 +531,22 @@ struct PrivacyNetwork: Codable, Equatable {
 
     var logsUrl: String? { chainId == Self.sepolia.chainId ? Self.sepoliaLogsUrl : nil }
 
+    /// **THE STANDBY NODE (2026-12-02, as 0xBow's own app does since 1.8.0,
+    /// #139).** When MEV Blocker does not answer, or answers with a server
+    /// error, an ordinary call (a balance, a contract read, gas) goes once to
+    /// PublicNode. NEVER a log read: PublicNode walls old logs behind a token,
+    /// and a node answering a log window wrongly makes notes vanish
+    /// (`standbyTakes`). Sepolia has none.
+    var standbyRpcUrl: String? { chainId == Self.ethereum.chainId ? "https://ethereum.publicnode.com" : nil }
+
+    /// Whether the standby may answer this request: no `eth_getLogs` in it,
+    /// and no transaction sent (those stay on MEV Blocker, which keeps them
+    /// from being front-run).
+    static func standbyTakes(_ body: String?) -> Bool {
+        let methods = PrivacyEngineWire.rpcMethods(body)
+        return !methods.isEmpty && !methods.contains("eth_getLogs") && !methods.contains("eth_sendRawTransaction")
+    }
+
     static let testnets: Set<Int> = [11_155_111]
 
     /// The networks the engine may open: Sepolia, and Ethereum unless the
@@ -577,6 +593,7 @@ struct PrivacyNetwork: Codable, Equatable {
 
     /// The hosts this network's engine reaches, for the door above.
     var hosts: [String] {
-        ([rpcUrl, aspUrl, relayerUrl] + (logsUrl.map { [$0] } ?? [])).compactMap { URL(string: $0)?.host?.lowercased() }
+        ([rpcUrl, aspUrl, relayerUrl] + (logsUrl.map { [$0] } ?? []) + (standbyRpcUrl.map { [$0] } ?? []))
+            .compactMap { URL(string: $0)?.host?.lowercased() }
     }
 }

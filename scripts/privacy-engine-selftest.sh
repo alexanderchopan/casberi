@@ -52,7 +52,8 @@ use /tmp/pe-net.$$ 'let service = PrivacyEngine.service(for: purpose)' "the door
 use /tmp/pe-net.$$ 'NetworkReach.endpoint(forService: service)?.hosts' "the door no longer checks a request against its own service's hosts"
 use /tmp/pe-net.$$ 'let isolation = PrivacyEngineWire.isolation(body["isolate"])' "the door takes a circuit from the page without checking it is an address"
 use /tmp/pe-net.$$ 'IngestSupport.$torIsolation.withValue(isolation)' "the door no longer sends a holdings read on its wallet's circuit"
-if [[ $(grep -n 'PrivacyEngineWire.allows' /tmp/pe-net.$$ | cut -d: -f1) -gt $(grep -n 'IngestSupport.sendRequest' /tmp/pe-net.$$ | cut -d: -f1) ]]; then
+# The first send (the standby's is a second one, 2026-12-02) comes after the door.
+if [[ $(grep -n 'PrivacyEngineWire.allows' /tmp/pe-net.$$ | head -1 | cut -d: -f1) -gt $(grep -n 'IngestSupport.sendRequest' /tmp/pe-net.$$ | head -1 | cut -d: -f1) ]]; then
     echo "✗ the funnel sends before the door is asked"; rm -f /tmp/pe-net.$$; exit 1
 fi
 rm -f /tmp/pe-net.$$

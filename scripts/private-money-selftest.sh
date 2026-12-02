@@ -50,7 +50,10 @@ use "$STORE" 'let url = PrivateMoney.statusURL(aspUrl: network.aspUrl, labelHash
 use "$MOVE" 'labelHash: deposit.labelHash' "a deposit is no longer kept with the engine's label hash"
 # A holdings check (prd §1825) keeps its own node; every other read is routed.
 use "$ENGINE" '? network.logsUrl.map { PrivacyEngineWire.routed(url, body: text, rpcUrl: network.rpcUrl, logsUrl: $0) } ?? url' "the engine's door no longer routes log reads"
-use "$ENGINE" 'await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl, service: service)' "the engine's door no longer sends the routed request"
+use "$ENGINE" 'await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl,' "the engine's door no longer sends the routed request"
+# The standby (2026-12-02): never a log read, never a sent transaction.
+use "$ENGINE" 'standby: Self.standby(for: url, body: text, network: network), service: service)' "the engine's door no longer offers the standby node"
+use "Casberi/Casberi/Model/PrivacyEngineWire.swift" 'return !methods.isEmpty && !methods.contains("eth_getLogs") && !methods.contains("eth_sendRawTransaction")' "the standby could answer a log read or send a transaction"
 use "$WIRE" 'fromBlock: 10_932_354)' "Sepolia's first block is no longer the keystore's (10,932,354)"
 use "$ENGJS" 'labelHash: await labelHashOf(r.pendingNote.label),' "the engine no longer returns a deposit's label hash"
 use "$BUNDLE" 'labelHash' "the shipped bundle has no label hash — rebuild with tools/privacy-pools-engine/build.mjs"

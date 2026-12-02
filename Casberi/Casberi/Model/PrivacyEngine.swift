@@ -375,7 +375,8 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
             : url
         Task { @MainActor in
             let answer = await IngestSupport.$torIsolation.withValue(isolation) {
-                await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl, service: service)
+                await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl,
+                                standby: Self.standby(for: url, body: text, network: network), service: service)
             }
             guard let (data, http) = answer else {
                 replyHandler(nil, "no answer from \(url.host ?? "?")")
@@ -395,9 +396,33 @@ private final class PrivacyEngineNet: NSObject, WKScriptMessageHandlerWithReply 
     /// One request through the funnel, to `url` (a routed log read) and back
     /// to `fallback` when that node has not reached the head yet; a free
     /// node's 429 is waited out, a few times, before it is an answer.
+    /// The standby node for a request to the network's own node that reads
+    /// no logs (`PrivacyNetwork.standbyRpcUrl`); nil for anything else.
+    nonisolated static func standby(for url: URL, body: String?, network: PrivacyNetwork) -> URL? {
+        guard let node = URL(string: network.rpcUrl), url.host?.lowercased() == node.host?.lowercased(),
+              PrivacyNetwork.standbyTakes(body), let standby = network.standbyRpcUrl else { return nil }
+        return URL(string: standby)
+    }
+
     @MainActor
     private static func send(_ request: URLRequest, to url: URL, fallback: URL, relayerUrl: String,
-                             service: String) async -> (Data, HTTPURLResponse)? {
+                             standby: URL? = nil, service: String) async -> (Data, HTTPURLResponse)? {
+        let answer = await sendOnce(request, to: url, fallback: fallback, relayerUrl: relayerUrl, service: service)
+        // The main node down or failing: once to the standby (2026-12-02).
+        if let standby, answer == nil || (answer?.1.statusCode ?? 0) >= 500 {
+            NSLog("privacyEngine| standby | %@ → %@", url.host ?? "?", standby.host ?? "?")
+            var again = request
+            again.url = standby
+            if let (data, http) = await IngestSupport.sendRequest(again, service: service), http.statusCode < 500 {
+                return (data, http)
+            }
+        }
+        return answer
+    }
+
+    @MainActor
+    private static func sendOnce(_ request: URLRequest, to url: URL, fallback: URL, relayerUrl: String,
+                                 service: String) async -> (Data, HTTPURLResponse)? {
         var request = request
         request.url = url
         var unanswered = 0

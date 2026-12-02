@@ -493,7 +493,9 @@ enum NetworkReach {
         Endpoint(service: "Privacy Pools",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads your Privacy Pools deposits, v1 and v2, from the public chain and their review status from 0xBow's public APIs, for the accounts you follow.",
-                 hosts: ["api.0xbow.io", "api-v2.0xbow.io", "rpc.mevblocker.io", "gateway.tenderly.co"],
+                 hosts: ["api.0xbow.io", "api-v2.0xbow.io", "rpc.mevblocker.io", "gateway.tenderly.co",
+                         // The standby when MEV Blocker does not answer (2026-12-02).
+                         "ethereum.publicnode.com"],
                  throughTor: true,
                  refusesTor: ["gateway.tenderly.co"]),
         // The Privacy Pools engine (prd §1540): 0xBow's SDK in a hidden web
@@ -505,6 +507,8 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads Privacy Pools v2 on Ethereum for your private balance: the pool's notes and keystore, and Aave's rate on what is private, from MEV Blocker's public node; which deposits 0xBow has approved, from its review service; and its relayer's fees, which it then hands a private send to post. Then checks what it read against Ethereum itself, through the Ethereum Foundation's Kohaku provider: Colibri's prover proves the pool knows the trees your balance was rebuilt from, and two checkpoint services give the chain's starting point; the questions name only those trees, never a note. In a test build, the same on the Sepolia testnet (old logs from Tenderly's node, the one that keeps them all). Carries your account's address and your notes' public commitments, never a key or a note's secret.",
                  hosts: ["rpc.mevblocker.io", "api-v2.0xbow.io",
+                         // The standby when MEV Blocker does not answer (2026-12-02).
+                         "ethereum.publicnode.com",
                          "relayer-v2-prod-149184580131.us-east1.run.app",
                          "ethereum-sepolia-rpc.publicnode.com", "api-dev.0xbow.io",
                          "relayer-v2-staging-149184580131.us-east1.run.app",

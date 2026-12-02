@@ -259,7 +259,15 @@ enum FreshSigner {
 /// node's "slow down" is waited out; its error is thrown.
 enum PrivateRPC {
     static func call(_ network: PrivacyNetwork, _ method: String, _ params: [Any]) async throws -> Any {
-        try await call(at: network.rpcUrl, named: network.name, method, params)
+        do {
+            return try await call(at: network.rpcUrl, named: network.name, method, params)
+        } catch FreshSigner.Failure.node(let why) {
+            // The main node down or busy: once to the standby, never a log
+            // read (`PrivacyNetwork.standbyRpcUrl`, 2026-12-02).
+            guard method != "eth_getLogs", method != "eth_sendRawTransaction", let standby = network.standbyRpcUrl else { throw FreshSigner.Failure.node(why) }
+            NSLog("privateRPC| standby | %@ | %@", method, why)
+            return try await call(at: standby, named: network.name, method, params)
+        }
     }
 
     /// The same call to any node (prd §1878: Base's and Robinhood's, where a
