@@ -607,6 +607,8 @@ enum WalletApprovals {
             // token itself).
             let ref = "wallet:\(e.viaPermit2 ? "permit2" : "approval"):\(chain.network):\(e.txHash):\(e.logIndex)"
             guard !existing.contains(ref), seen.insert(ref).inserted else { continue }
+            // A send to a payment-app handle's permission is the send's (prd §2036).
+            if WalletPeerSends.coversApproval(txHash: e.txHash) { continue }
             let thing = Thing(
                 kind: .transaction,
                 title: title(for: e, meta: meta[e.contract]),

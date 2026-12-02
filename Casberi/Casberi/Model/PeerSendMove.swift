@@ -169,7 +169,9 @@ final class PeerSends {
         let transaction: String?
         let at: Date
         var stage: PeerSend.Stage
-        var id: String { depositId ?? transaction ?? "\(at.timeIntervalSince1970)" }
+        /// The transaction first: it never changes once known, where a
+        /// deposit id may be adopted later, and the row's ref is this id.
+        var id: String { transaction?.lowercased() ?? depositId ?? "\(at.timeIntervalSince1970)" }
         var title: String { String(localized: "$\(PeerSend.dollarsText(units)) to \(app.shown(handle)) on \(app.name)") }
     }
 
@@ -190,6 +192,26 @@ final class PeerSends {
         guard let i = sales.firstIndex(where: { $0.depositId == depositId }) else { return }
         sales[i].stage = stage
         save()
+    }
+
+    /// Peer's ids for this account's sales, newest first: a send that went
+    /// before the indexer listed it takes the newest id no send holds.
+    func adopt(_ depositIds: [String]) {
+        var free = depositIds.filter { id in !sales.contains { $0.depositId == id } }
+        var changed = false
+        for i in sales.indices where sales[i].depositId == nil && sales[i].transaction != nil {
+            guard !free.isEmpty else { break }
+            sales[i].depositId = free.removeFirst()
+            changed = true
+        }
+        if changed { save() }
+    }
+
+    /// The sends' transactions as kept, for a reader off the main actor.
+    nonisolated static func storedTransactions() -> Set<String> {
+        guard let data = UserDefaults.standard.data(forKey: key),
+              let list = try? JSONDecoder().decode([Sale].self, from: data) else { return [] }
+        return Set(list.compactMap { $0.transaction?.lowercased() })
     }
 
     func sale(transaction: String) -> Sale? {

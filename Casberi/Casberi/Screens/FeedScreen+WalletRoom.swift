@@ -1661,7 +1661,10 @@ extension FeedScreen {
             && !WalletCards.isSpend(thing)
         let verb = acted?.clause
             ?? (tokenMove ? (received ? String(localized: "Received") : String(localized: "Sent")) : nil)
-        let line = [verb, account, quantity].compactMap { $0 }.joined(separator: " · ")
+        // A send to a payment-app handle (prd §2036): the line is its app and
+        // where it stands, "Venmo · Waiting for a buyer".
+        let peerLine = thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true ? TitleSeam.split(thing.title).line : nil
+        let line = peerLine ?? [verb, account, quantity].compactMap { $0 }.joined(separator: " · ")
         // Money that stayed yours (into a private place, a move) is unsigned
         // and grey (prd §2025): it did not leave you.
         let stays = acted?.stayed == true && acted?.spent != true
@@ -1694,7 +1697,10 @@ extension FeedScreen {
                 // never read as the token that moved.
                 let carrier = ProtocolMark.mark(counterparty: thing.transferCounterparty,
                                                 venue: thing.transferVenue, source: thing.source)
-                if let carrier, !WalletCards.isSpend(thing), thing.source != SimpleFINShape.source,
+                if peerLine != nil, let app = thing.transferVenue {
+                    // The payment app it went to (prd §2036), an app's squircle.
+                    BridgeIcon(name: app, size: DS.Face.list)
+                } else if let carrier, !WalletCards.isSpend(thing), thing.source != SimpleFINShape.source,
                    !(thing.counterpartyAddress ?? "").isEmpty || !symbol.isEmpty {
                     let act = WalletActionMark.action(direction: thing.transferDirection,
                                                       sourceRef: thing.sourceRef)

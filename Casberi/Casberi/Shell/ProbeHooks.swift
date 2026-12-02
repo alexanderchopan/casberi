@@ -3531,6 +3531,25 @@ enum ProbeHooks {
                 }
             }
         },
+        // `-peerSendSample YES` (prd §2036) — two sends to payment-app
+        // handles as Activity keeps them, one waiting on Venmo, one paid on
+        // Cash App, with made-up transactions, so their rows can be seen with
+        // nothing sent. Logs `peerSendSample|`.
+        Hook(key: "peerSendSample") { _, context in
+            Task { @MainActor in
+                let now = Date()
+                if PeerSends.shared.sales.isEmpty {
+                    PeerSends.shared.add(PeerSends.Sale(depositId: "sample-1", app: .cashapp, handle: "$maya", units: 25_000_000,
+                                                        transaction: "0x" + String(repeating: "c", count: 64),
+                                                        at: now.addingTimeInterval(-7_200), stage: .paid))
+                    PeerSends.shared.add(PeerSends.Sale(depositId: "sample-2", app: .venmo, handle: "@alex", units: 20_000_000,
+                                                        transaction: "0x" + String(repeating: "d", count: 64),
+                                                        at: now.addingTimeInterval(-300), stage: .waiting))
+                }
+                let added = await WalletPeerSends.sync(context: context, sample: true)
+                NSLog("peerSendSample| %d rows added", added)
+            }
+        },
         // `-acrossSample YES` (prd §1555) — three swaps to another network as
         // the Wallet keeps them, one waiting, one filled, one refunded, each
         // with a made-up transaction no node will find, so Activity's rows

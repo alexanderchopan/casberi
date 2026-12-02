@@ -459,7 +459,8 @@ enum WalletIngest {
         // Transactions a labelled seat already owns (prd §271) — read once per
         // pass, consulted beside `existingWalletContent` below so a shield or a
         // Privacy Pools deposit never lands a second time as a bare transfer.
-        let seatCovered = WalletRowSupersede.coveredContent(context)
+        // …and a send to a payment-app handle owns its transaction (prd §2036).
+        let seatCovered = WalletRowSupersede.coveredContent(context).union(WalletPeerSends.coveredContent())
 
         // Zerion first for EVM fungible activity — one request per wallet,
         // covering every chain and both directions at once. Only used for a
@@ -817,6 +818,8 @@ enum WalletIngest {
 
         // The crossings' own rows, after the legs above settled them (prd §1555).
         var added = await WalletAcross.sync(context: context)
+        // A send to a payment-app handle's own row (prd §2036).
+        added += await WalletPeerSends.sync(context: context)
         for thing in landed {
             context.insert(thing)
             added += 1

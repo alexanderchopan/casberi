@@ -76068,3 +76068,11 @@ UNMEASURED: a first scan on the user's phone through Tor, and an interrupted one
 4. **Zelle's mark is Zelle's own** (its standalone app closed in 2025, so there is no App Store icon): the user's download, squared on Zelle's purple.
 
 **Measured on the phone (build 1112):** a send to a Venmo handle went through; a send to a Cash App cashtag went through once its Web Profile was on.
+
+## §2036 — A send to a payment-app handle is one Activity row: the handle, the app and where it stands (amends §2034 item 8's "not yet") (user, 2026-12-01, of build 1112's Activity, three unnamed rows per send: "it would be good if it said venmo and cashapp", then "build the activity fix first, then ship both") — BUILT; seen on the simulator with `-peerSendSample YES`
+
+1. **One row per send**, `wallet:peer:<transaction>` (`WalletPeerSends`), by Activity's one rule (§2025): the app's mark leads (an app's squircle, §2020); the name is the handle (`@alex`, `$maya`); the line is the app and where it stands, "Venmo · Waiting for a buyer", then "Paid" or "Cancelled"; the right is the dollars sent, "−$20".
+2. **The send's transaction is the row's alone.** Its deposit into Peer's escrow, the EntryPoint leg every Your-account transaction carries and the permission it gave the escrow land as no rows of their own (`WalletIngest`'s covered links, `WalletApprovals` skipping the send's approval), and any landed before the send was known are folded into it, as a crossing owns its legs (§1555).
+3. **Where it stands is Peer's.** Each Wallet pass asks Peer about up to four waiting sends; a send listed before Peer's indexer had it takes its id once listed.
+
+**Not yet.** Cancel on the row's sheet; a send made on another phone of the account (its handle is kept on the phone that sent it).

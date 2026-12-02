@@ -471,6 +471,10 @@ struct BandRow: View {
            let name = Self.protocolRefFamilies[String(ref[..<colon])] {
             return SubscriptionFace.mark(for: name)
         }
+        // A send to a payment-app handle leads with the app (prd §2036).
+        if thing.source == "Wallet", ref.hasPrefix(WalletPeerSends.refPrefix), let app = thing.transferVenue {
+            return SubscriptionFace.mark(for: app)
+        }
         if thing.source == "Bitrefill", ref.hasPrefix("bitrefill:order:"),
            let merchant = thing.transferCounterparty, !merchant.isEmpty {
             return SubscriptionFace.mark(for: merchant)
