@@ -583,11 +583,13 @@ wire "$CHAIN" 'guard let checked = YourAccountAcross.checked(crossCalls, leg: le
   "assemble no longer holds the crossing's calls to the check before Face ID"
 wire "$CHAIN" 'if let crossing = a.crossing, a.sold.contains(where: { $0.across.map(YourAccountAcross.viaHandler) == true }),' \
   "ETH or a swap on arrival is signed without the arrival proven"
-wire "$CHAIN" 'if YourAccountAcross.viaHandler(leg) { arrives = await arrivalCheck(dest, leg: leg, account: account) }' \
+wire "$CHAIN" 'arriving = Task { await arrivalCheck(dest, leg: proving, account: account) }' \
   "the handler's run on the receiving network is not simulated before Face ID (prd §1566)"
+wire "$CHAIN" 'arrives = await arriving.value' \
+  "the arrival's proof is started and never waited for before Face ID (prd §1566)"
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let fees = try await acrossFees(asset, from: net, to: dest, amount: bridged, account: account, through: arrivalRoute,' \
   "Across's fee for a swap on arrival is asked without its message"
-wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let best = try await bestRoute(dest, sell: into, buy: target, amount: fees.outputAmount, ends: (false, false)),' \
+wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'let out = await routeOut(dest, route, amount: fees.outputAmount),' \
   "the swap on arrival is not quoted on the receiving network for exactly what a relayer pays"
 wire "Casberi/Casberi/Model/YourAccountChain+Across.swift" 'read = ["to": bought, "data": SafeABI.hex(YourAccount.sel("balanceOf(address)") + YourAccount.w(account))]' \
   "the simulation on the receiving network does not read the token bought"

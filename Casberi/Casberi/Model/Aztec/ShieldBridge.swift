@@ -129,6 +129,11 @@ extension ShieldBridge {
                                     sale: String? = nil, wraps: Bool = false, said: @escaping @MainActor (String) -> Void) async throws -> AztecAccountStore.ShieldDeposit {
         guard !DemoMode.isActive else { throw Failure(message: String(localized: "The demo moves nothing")) }
         guard YourAccountKey.address != nil else { throw Failure(message: String(localized: "There is no account on this iPhone")) }
+        // The co-signer's balance, allowance, ETH and the gas price, read
+        // while Shield answers and the co-signer signs in.
+        async let heldRead = AztecMove.balance(of: asset.ethToken, at: coSigner)
+        async let allowedRead = allowance(of: asset.ethToken, owner: coSigner, spender: asset.portal)
+        async let gasRead = ethAndPrice(coSigner)
         guard let standing = await eligibility(coSigner), standing.eligible else {
             throw Failure(message: String(localized: "Shield does not take money from your co-signer yet"))
         }
@@ -145,10 +150,10 @@ extension ShieldBridge {
         let approve = "0x095ea7b3" + portalWord + amount
         let net = YourAccountOp.ethereum
         // What the co-signer lacks, from your account, in one operation.
-        let held = Decimal(string: await AztecMove.balance(of: asset.ethToken, at: coSigner)) ?? 0
+        let held = Decimal(string: await heldRead) ?? 0
         let wanted = Decimal(string: units) ?? 0
-        let allowed = Decimal(string: await allowance(of: asset.ethToken, owner: coSigner, spender: asset.portal)) ?? 0
-        let ethNeeded = try await coSignerGas(coSigner, approves: allowed < wanted)
+        let allowed = Decimal(string: await allowedRead) ?? 0
+        let ethNeeded = shortOfGas(try await gasRead, units: (allowed < wanted ? 70_000 : 0) + 260_000)
         var calls: [(to: String, data: String, value: String)] = (wraps ? wrapCall(asset, needs: max(0, wanted - held) + (Decimal(string: sale ?? "0") ?? 0)) : nil).map { [$0] } ?? []
         calls += gas?.calls ?? []
         if held < wanted, let short = word(decimal: NSDecimalNumber(decimal: wanted - held).stringValue),
@@ -203,6 +208,12 @@ extension ShieldBridge {
         guard !DemoMode.isActive else { throw Failure(message: String(localized: "The demo moves nothing")) }
         guard let account = YourAccountKey.address else { throw Failure(message: String(localized: "There is no account on this iPhone")) }
         guard let key = ShieldKey.address else { throw Failure(message: String(localized: "Private money is not set up on this iPhone")) }
+        // What the key holds, lets the portal take, its ETH and today's gas
+        // price are read while Shield answers and signs in: none needs
+        // another's answer, and the sign-in is the slow part.
+        async let heldRead = AztecMove.balance(of: asset.ethToken, at: key)
+        async let allowedRead = allowance(of: asset.ethToken, owner: key, spender: asset.portal)
+        async let gasRead = ethAndPrice(key)
         guard let standing = await eligibility(key), standing.eligible, !standing.sanctioned else {
             throw Failure(message: String(localized: "Shield does not take money from this iPhone"))
         }
@@ -218,10 +229,10 @@ extension ShieldBridge {
         }
         let approve = "0x095ea7b3" + portalWord + amount
         let net = YourAccountOp.ethereum
-        let held = Decimal(string: await AztecMove.balance(of: asset.ethToken, at: key)) ?? 0
+        let held = Decimal(string: await heldRead) ?? 0
         let wanted = Decimal(string: units) ?? 0
-        let allowed = Decimal(string: await allowance(of: asset.ethToken, owner: key, spender: asset.portal)) ?? 0
-        let ethNeeded = try await keyGas(key, approves: allowed < wanted)
+        let allowed = Decimal(string: await allowedRead) ?? 0
+        let ethNeeded = shortOfGas(try await gasRead, units: Decimal((allowed < wanted ? ShieldKey.approveGas : 0) + ShieldKey.depositGas))
         var calls: [(to: String, data: String, value: String)] = (wraps ? wrapCall(asset, needs: max(0, wanted - held) + (Decimal(string: sale ?? "0") ?? 0)) : nil).map { [$0] } ?? []
         calls += gas?.calls ?? []
         if held < wanted, let short = word(decimal: NSDecimalNumber(decimal: wanted - held).stringValue), let to = word(hex: key) {
@@ -280,18 +291,26 @@ extension ShieldBridge {
     /// WETH's `deposit()`.
     static let wrapSelector = "0xd0e30db0"
 
-    private static func keyGas(_ key: String, approves: Bool) async throws -> String? {
+    /// An address's ETH and today's gas price, wei, asked at once.
+    private static func ethAndPrice(_ address: String) async throws -> (balance: Decimal, price: Decimal) {
         let net = YourAccountOp.ethereum
-        guard let balanceHex = try await YourAccountChain.rpc(net, "eth_getBalance", [key, "latest"]) as? String,
-              let priceHex = try await YourAccountChain.rpc(net, "eth_gasPrice", []) as? String,
+        async let priceRead: String? = (try? await YourAccountChain.rpc(net, "eth_gasPrice", [])) as? String
+        let balanceHex = try await YourAccountChain.rpc(net, "eth_getBalance", [address, "latest"]) as? String
+        guard let balanceHex, let priceHex = await priceRead,
               let balance = Decimal(string: decimal(hex: String(balanceHex.dropFirst(2))) ?? ""),
               let price = Decimal(string: decimal(hex: String(priceHex.dropFirst(2))) ?? "") else {
             throw Failure(message: String(localized: "Ethereum did not answer"))
         }
-        let units = Decimal((approves ? ShieldKey.approveGas : 0) + ShieldKey.depositGas)
-        let need = units * price * 2
-        guard balance < need else { return nil }
-        var rounded = Decimal(), short = need - balance
+        return (balance, price)
+    }
+
+    /// ETH (wei, decimal) an address needs for `units` of gas beyond what it
+    /// holds, with room for the price to move (twice today's); nil when it
+    /// holds enough.
+    private static func shortOfGas(_ facts: (balance: Decimal, price: Decimal), units: Decimal) -> String? {
+        let need = units * facts.price * 2
+        guard facts.balance < need else { return nil }
+        var rounded = Decimal(), short = need - facts.balance
         NSDecimalRound(&rounded, &short, 0, .up)
         return NSDecimalNumber(decimal: rounded).stringValue
     }
@@ -304,25 +323,6 @@ extension ShieldBridge {
                                                       sent: { ask.ask(kept: $0) },
                                                       show: { ask.pair($0); openCoSignerWallet(signer, onto: $0) })
         }
-    }
-
-    /// ETH (wei, decimal) your co-signer needs for its approve and deposit
-    /// beyond what it holds, with room for the price to move; nil when it
-    /// holds enough.
-    private static func coSignerGas(_ coSigner: String, approves: Bool) async throws -> String? {
-        let net = YourAccountOp.ethereum
-        guard let balanceHex = try await YourAccountChain.rpc(net, "eth_getBalance", [coSigner, "latest"]) as? String,
-              let priceHex = try await YourAccountChain.rpc(net, "eth_gasPrice", []) as? String,
-              let balance = Decimal(string: decimal(hex: String(balanceHex.dropFirst(2))) ?? ""),
-              let price = Decimal(string: decimal(hex: String(priceHex.dropFirst(2))) ?? "") else {
-            throw Failure(message: String(localized: "Ethereum did not answer"))
-        }
-        let units: Decimal = (approves ? 70_000 : 0) + 260_000
-        let need = units * price * 2
-        guard balance < need else { return nil }
-        var rounded = Decimal(), short = need - balance
-        NSDecimalRound(&rounded, &short, 0, .up)
-        return NSDecimalNumber(decimal: rounded).stringValue
     }
 
     /// `owner`'s ERC-20 allowance to `spender`, base units, or "0".

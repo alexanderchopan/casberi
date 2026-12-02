@@ -285,6 +285,12 @@ final class RailgunMove {
         async let fee = Self.readFee(signature)
         async let gas: Decimal? = demo ? Decimal(50_000_000) : RailgunPocket.gasPriceWei()
         async let eth: Double? = demo ? 3_000 : Self.ethPrice()
+        // What the account holds (a move in) or the private prices (out or
+        // a swap), beside the fee, gas and ETH's price: neither needs them.
+        let holder = YourAccountKey.address
+        async let heldRead = mode == .deposit && !demo && holder != nil
+            ? YourAccountTokens.held(holder ?? "", on: YourAccountOp.ethereum) : []
+        async let pricesRead: Void = mode == .deposit ? () : RailgunHoldings.shared.readPrices()
         feeBps = await fee
         gasPriceWei = await gas
         ethUSD = await eth
@@ -304,14 +310,14 @@ final class RailgunMove {
                                  units: "120000000000000000000", price: 1)]
             }
         case .deposit:
-            guard let account = YourAccountKey.address else {
+            guard holder != nil else {
                 stage = .nothing; return
             }
             let net = YourAccountOp.ethereum
             // Every token Railgun takes, ETH and USDC too (2026-11-27, user:
             // "user should be able to have the choice"). ETH keeps back the
             // gas its own shield spends.
-            for h in await YourAccountTokens.held(account, on: net) {
+            for h in await heldRead {
                 let native = h.token.contract == nil && h.token.symbol.uppercased() == "ETH"
                 guard let contract = native ? RailgunRouting.eth : h.token.contract,
                       RailgunRouting.goesToRailgun(symbol: h.token.symbol, contract: native ? nil : contract, chainId: net.chainId),
@@ -342,8 +348,9 @@ final class RailgunMove {
             found += under
         case .takeBack, .swap:
             let store = RailgunHoldings.shared
-            // Prices for the dollars and the cost, never a sync (prd §1728).
-            await store.readPrices()
+            // Prices for the dollars and the cost, never a sync (prd §1728),
+            // read beside the fee above.
+            await pricesRead
             found = store.spendableShown.map {
                 Holding(contract: $0.contract, symbol: $0.symbol, decimals: $0.decimals,
                         units: $0.spendable, price: store.prices[$0.symbol.uppercased()])

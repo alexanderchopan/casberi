@@ -1786,6 +1786,9 @@ enum YourAccountChain {
         var sold: [YourAccountPreview.Sold] = []
         var crossing: YourAccountAcross.Crossing?
         var arrives: Bool?
+        // The arrival's proof runs on the other network beside the rest of
+        // the assembly and the simulation; it is awaited with the simulation.
+        var arriving: Task<Bool?, Never>?
         for item in items {
             switch item {
             case .swap(let s) where s.crosses:
@@ -1864,8 +1867,11 @@ enum YourAccountChain {
                     payee: s.payee?.lowercased(), payeeName: s.payeeName)
                 // ETH's unwrap and a swap on arrival run on the other network:
                 // proven there before Face ID (prd §1555, §1566).
-                if YourAccountAcross.viaHandler(leg) { arrives = await arrivalCheck(dest, leg: leg, account: account) }
-                report("across: \(leg.inputAmount) \(bridged.symbol) \(net.name)→\(dest.name) out=\(leg.outputAmount) fee=\(leg.feePips)pips arrives=\(arrives.map { String($0) } ?? "-")")
+                if YourAccountAcross.viaHandler(leg) {
+                    let proving = leg
+                    arriving = Task { await arrivalCheck(dest, leg: proving, account: account) }
+                }
+                report("across: \(leg.inputAmount) \(bridged.symbol) \(net.name)→\(dest.name) out=\(leg.outputAmount) fee=\(leg.feePips)pips")
             case .send(let p):
                 guard let call = YourAccountOp.call(for: p) else {
                     throw Failure(message: String(localized: "This send could not be written"))
@@ -2026,6 +2032,10 @@ enum YourAccountChain {
         }
         words.append(Words.rotate(to: next))
         let simulated = await simulating
+        if let arriving {
+            arrives = await arriving.value
+            report("across: arrives=\(arrives.map { String($0) } ?? "-")")
+        }
         let assembled = Assembled(items: items, net: net, account: account, calls: calls, words: words,
                                   payments: payments, approvals: approved, sold: sold, steps: steps, simulated: simulated,
                                   deployed: deployed, renewed: renewed, setupPlan: setupPlan, reasonTail: tail,
@@ -2095,13 +2105,18 @@ enum YourAccountChain {
         }
         guard !calls.isEmpty else { throw Failure(message: String(localized: "This send could not be written")) }
         await stage(.preparing)
-        let simulated = await check(net, account: account, approvals: [], steps: [(calls: calls, swap: nil)])
+        // The simulation, the deployed check and the signer lookup need no
+        // other's answer: asked at once, as Swap's `assemble` asks them. A
+        // failed simulation still signs nothing; it is held to before Face ID.
+        let simulatedCalls = calls
+        async let simulating = check(net, account: account, approvals: [], steps: [(calls: simulatedCalls, swap: nil)])
+        let deployed = try await knownDeployed(net, account)
+        let (signerIndex, device) = try await deviceSigner(net, account, deployed: deployed)
+        let simulated = await simulating
         if case .notChecked = simulated.checked {
             throw Failure(message: String(localized: "\(net.name) could not check this, so nothing was signed"))
         }
         try require(simulated, on: net, swaps: false)
-        let deployed = try await isDeployed(net, account)
-        let (signerIndex, device) = try await deviceSigner(net, account, deployed: deployed)
         let next = try YourAccountKey.nextKey(after: signerIndex)
         guard let nextKey = YourAccountKey.publicKey(next) else {
             throw Failure(message: String(localized: "This send could not be written"))
@@ -2190,6 +2205,9 @@ enum YourAccountChain {
         async let ethRead = balance(net, YourAccountOp.eth, of: account)
         async let depositRead = depositNow()
         async let tokenRead = tokensNow()
+        // The fee, beside the nonce and the rest: nothing pinned means
+        // `build` would ask it after them. One that fails is asked again there.
+        async let feeRead: (maxFee: UInt64, tip: UInt64)? = pinned == nil ? try? gasPrice(on: net) : nil
         // Which contract this account answers through on this network
         // (prd §1447 item 11): the 4337 module, or the 7579 adapter.
         let entry = try await entryRead
@@ -2208,7 +2226,7 @@ enum YourAccountChain {
         var op = try await build(net, account: account, deployed: deployed, entry: entry, calls: calls, rotateTo: next,
                                  signerOwner: signer.owner, coSignerOwner: coSigner?.owner,
                                  alsoSignerOwner: alsoSigner?.owner, pinned: pinned,
-                                 knownNonce: knownNonce, report: report)
+                                 knownNonce: knownNonce, knownFee: await feeRead, report: report)
         guard var maxCost = op.maxCost else {
             throw Failure(message: String(localized: "\(net.name) could not price this send"))
         }
@@ -2412,6 +2430,7 @@ enum YourAccountChain {
                       signerOwner: String, coSignerOwner: String?, alsoSignerOwner: String? = nil,
                       pinned: YourAccountOp.Op? = nil,
                       knownNonce: UInt64? = nil,
+                      knownFee: (maxFee: UInt64, tip: UInt64)? = nil,
                       gas: UsdcGas? = nil,
                       report: @escaping @Sendable (String) -> Void = { _ in }) async throws -> YourAccountOp.Op {
         // A token approved to Multicall3 would ride every spend limit's ETH
@@ -2426,8 +2445,8 @@ enum YourAccountChain {
         op.entry = entry
         // With nothing pinned the fee is asked for whatever the nonce is, so
         // the two are asked at once; a pinned operation may need no fee.
-        var fee: (maxFee: UInt64, tip: UInt64)?
-        if deployed, knownNonce == nil, pinned == nil {
+        var fee = knownFee
+        if deployed, knownNonce == nil, pinned == nil, fee == nil {
             async let feeAsked = gasPrice(on: net)
             op.nonce = try await nonce(net, account)
             fee = try await feeAsked

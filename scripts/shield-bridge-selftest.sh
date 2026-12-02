@@ -482,7 +482,7 @@ grep -q 'try await coSend(\["from": coSigner, "to": asset.portal, "data": deposi
 grep -q 'personalSignDigest(message), signer: account' "$APP" \
   || { echo "✗ the co-signer's sign-in is not checked against the message Casberi wrote (prd §1720)"; exit 1; }
 MOVEAZ="Casberi/Casberi/Screens/MoveAztecPrivate.swift"
-awk '/if !standing.sanctioned,$/{a=NR} /if theirs.eligible, !theirs.sanctioned \{/{b=NR} /viaCoSigner = found/{c=NR} END{exit !(a && b && c && a<b && b<c)}' "$MOVEAZ" \
+awk '/if !standing.sanctioned, let found = await signersRead\?\.first \{/{a=NR} /if theirs.eligible, !theirs.sanctioned \{/{b=NR} /viaCoSigner = found/{c=NR} END{exit !(a && b && c && a<b && b<c)}' "$MOVEAZ" \
   && grep -q 'if account.sanctioned || (viaCoSigner == nil && keyOption == nil) {' "$MOVEAZ" \
   || { echo "✗ Move deposits into Aztec other than from your co-signer or your Shield key: a Safe's sign-in is refused by Shield (prd §1720, §1890, §1920)"; exit 1; }
 # **THE SHIELD KEY FOR EVERYONE (prd §1920, §1922).** The key is the way in;

@@ -128,8 +128,17 @@ extension YourAccountChain {
     /// expired here.
     @discardableResult
     static func refreshOrders() async -> [YourAccountOrders.Placed] {
-        for placed in YourAccountOrders.all where placed.state == .open {
-            let standing = await orderStanding(placed)
+        // Every open order asked at once: each is its own question to CoW.
+        let open = YourAccountOrders.all.filter { $0.state == .open }
+        typealias Standing = (state: YourAccountOrders.State, paid: String?)
+        let standings = await withTaskGroup(of: (String, Standing?).self) { group in
+            for placed in open { group.addTask { (placed.uid, await orderStanding(placed)) } }
+            var out: [String: Standing?] = [:]
+            for await (uid, standing) in group { out[uid] = standing }
+            return out
+        }
+        for placed in open {
+            let standing = standings[placed.uid] ?? nil
             // No answer is not an answer: expired unasked only a day past
             // its end, so an offline phone never calls a filled order unfilled.
             let now = UInt32(Date().timeIntervalSince1970)

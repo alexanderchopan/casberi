@@ -577,16 +577,22 @@ final class AztecMove {
         guard let safe = YourAccountKey.address else { stage = .failed(String(localized: "There is no account on this iPhone")); return }
         switch mode {
         case .deposit:
+            // **EVERY READ OF YOUR ACCOUNT AT ONCE:** Shield's word on it,
+            // each asset it holds, its ETH, its AZTEC and its co-signer need
+            // no other's answer (each a round trip over Tor).
             async let safeStanding = ShieldBridge.eligibility(safe)
-            var held: [String: String] = [:]
-            for asset in ShieldBridge.assets { held[asset.symbol] = await Self.balance(of: asset.ethToken, at: safe) }
+            async let heldRead = Self.heldAll(at: safe)
+            async let wrappableRead = Self.wrappableETH(at: safe)
+            async let aztecRead = Self.balance(of: AztecGas.token, at: safe)
+            async let signersRead = try? YourAccountChain.knownSigners(YourAccountOp.ethereum, safe)
+            var held = await heldRead
             // **PLAIN ETH IS ITS OWN CHOICE (prd §1943; user: "if user holds
             // weth it needs to say weth", "we can't call weth eth").** ETH is
             // wrapped into WETH in the move itself; WETH goes in as it is.
             // A little ETH stays back for the moves' own gas.
-            let wrappable = await Self.wrappableETH(at: safe)
+            let wrappable = await wrappableRead
             if wrappable > 0 { held["ETH"] = NSDecimalNumber(decimal: wrappable).stringValue }
-            held["AZTEC"] = await Self.balance(of: AztecGas.token, at: safe)
+            held["AZTEC"] = await aztecRead
             ownHeld = held
             bringsGas = AztecProver.isAvailable && AztecGas.ridesAlong
             guard let standing = await safeStanding else { stage = .failed(String(localized: "Shield did not answer")); return }
@@ -609,8 +615,15 @@ final class AztecMove {
             keyLeft = nil
             coSignerMax = nil
             let account = standing
-            if !standing.sanctioned,
-               let found = try? await YourAccountChain.knownSigners(YourAccountOp.ethereum, safe).first {
+            // Your Shield key's standing is asked beside the co-signer's,
+            // once your account is known not to be sanctioned (never before:
+            // a sanctioned account's key is not named to Shield).
+            let keyAddress = account.sanctioned ? nil : ShieldKey.address
+            let keyStanding = Task { () -> ShieldBridge.Eligibility? in
+                guard let keyAddress else { return nil }
+                return await ShieldBridge.eligibility(keyAddress)
+            }
+            if !standing.sanctioned, let found = await signersRead?.first {
                 // Remembered short of the score too: the way in names it (prd §1820).
                 coSigner = found
                 if let theirs = await ShieldBridge.eligibility(found) {
@@ -618,14 +631,15 @@ final class AztecMove {
                     if theirs.eligible, !theirs.sanctioned {
                         viaCoSigner = found
                         coSignerMax = theirs.maxUSD
-                        for asset in ShieldBridge.assets {
-                            coSignerAllowance[asset.symbol] = Decimal(string: await ShieldBridge.allowance(
-                                of: asset.ethToken, owner: found, spender: asset.portal)) ?? 0
-                        }
-                        bothKeys = ((try? await YourAccountChain.knownThreshold(YourAccountOp.ethereum, safe)) ?? 1) >= 2
-                        for asset in ShieldBridge.assets {
-                            let more = Decimal(string: await Self.balance(of: asset.ethToken, at: found)) ?? 0
-                            held[asset.symbol] = NSDecimalNumber(decimal: (Decimal(string: held[asset.symbol] ?? "0") ?? 0) + more).stringValue
+                        // Its allowances, the threshold and what it holds, at once.
+                        async let allowancesRead = Self.allowancesAll(owner: found)
+                        async let thresholdRead = try? YourAccountChain.knownThreshold(YourAccountOp.ethereum, safe)
+                        async let theirsHeld = Self.heldAll(at: found)
+                        for (symbol, units) in await allowancesRead { coSignerAllowance[symbol] = Decimal(string: units) ?? 0 }
+                        bothKeys = ((await thresholdRead) ?? 1) >= 2
+                        for (symbol, units) in await theirsHeld {
+                            let more = Decimal(string: units) ?? 0
+                            held[symbol] = NSDecimalNumber(decimal: (Decimal(string: held[symbol] ?? "0") ?? 0) + more).stringValue
                         }
                     }
                 }
@@ -634,16 +648,15 @@ final class AztecMove {
             // Shield's screening tier a day, less what it moved today; what
             // the key holds counts too (a move that stopped half way is
             // finished by the next).
-            if !account.sanctioned, let key = ShieldKey.address,
-               let mine = await ShieldBridge.eligibility(key), mine.eligible, !mine.sanctioned {
+            if let key = keyAddress, let mine = await keyStanding.value, mine.eligible, !mine.sanctioned {
                 let left = max(0, mine.screeningUSD - ShieldKey.movedToday())
                 if left > 0 || viaCoSigner == nil {
                     keyOption = key
                     keyLeft = left
                 }
-                for asset in ShieldBridge.assets {
-                    let more = Decimal(string: await Self.balance(of: asset.ethToken, at: key)) ?? 0
-                    held[asset.symbol] = NSDecimalNumber(decimal: (Decimal(string: held[asset.symbol] ?? "0") ?? 0) + more).stringValue
+                for (symbol, units) in await Self.heldAll(at: key) {
+                    let more = Decimal(string: units) ?? 0
+                    held[symbol] = NSDecimalNumber(decimal: (Decimal(string: held[symbol] ?? "0") ?? 0) + more).stringValue
                 }
             }
             safeHeld = held
@@ -702,6 +715,32 @@ final class AztecMove {
         guard let hex = try? await YourAccountChain.rpc(YourAccountOp.ethereum, "eth_getBalance", [owner, "latest"]) as? String,
               let units = ShieldBridge.decimal(hex: String(hex.dropFirst(2))), let wei = Decimal(string: units) else { return 0 }
         return max(0, wei - ethReserve)
+    }
+
+    /// Each Shield asset's balance at `owner`, by symbol, asked at once.
+    private static func heldAll(at owner: String) async -> [String: String] {
+        await withTaskGroup(of: (String, String).self) { group in
+            for asset in ShieldBridge.assets {
+                let symbol = asset.symbol, token = asset.ethToken
+                group.addTask { (symbol, await Self.balance(of: token, at: owner)) }
+            }
+            var out: [String: String] = [:]
+            for await (symbol, units) in group { out[symbol] = units }
+            return out
+        }
+    }
+
+    /// What `owner` lets each Shield asset's portal take, by symbol, at once.
+    private static func allowancesAll(owner: String) async -> [String: String] {
+        await withTaskGroup(of: (String, String).self) { group in
+            for asset in ShieldBridge.assets {
+                let symbol = asset.symbol, token = asset.ethToken, portal = asset.portal
+                group.addTask { (symbol, await ShieldBridge.allowance(of: token, owner: owner, spender: portal)) }
+            }
+            var out: [String: String] = [:]
+            for await (symbol, units) in group { out[symbol] = units }
+            return out
+        }
     }
 
     /// An ERC-20 balance on Ethereum, base units, or "0".

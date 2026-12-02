@@ -106,14 +106,17 @@ extension YourAccountChain {
         guard Across.acceptable(leg, now: Int(Date().timeIntervalSince1970)) else {
             throw Failure(message: String(localized: "Across's fee is too high for this amount"))
         }
-        // The swap there, quoted now for exactly what a relayer will pay.
+        // The swap there, quoted now for exactly what a relayer will pay,
+        // through the route Across's fee was priced with: one quoter call a
+        // hop, never every pool asked again, and the message signed is the
+        // shape Across priced.
         if arrivesAsItself == nil {
-            guard let destBook, let into = Across.bridged(asset, on: dest.chainId), let target = buy.contract?.lowercased(),
-                  let best = try await bestRoute(dest, sell: into, buy: target, amount: fees.outputAmount, ends: (false, false)),
-                  let least = YourAccountSwap.minimum(best.out, bps: destBook.slippageBps), YourAccountSwap.isPositive(least) else {
+            guard let destBook, let route = arrivalRoute,
+                  let out = await routeOut(dest, route, amount: fees.outputAmount),
+                  let least = YourAccountSwap.minimum(out, bps: destBook.slippageBps), YourAccountSwap.isPositive(least) else {
                 throw Failure(message: String(localized: "No pool on \(dest.name) swaps \(landing.symbol) for \(buy.symbol)"))
             }
-            leg.swap = Across.Arrival(route: best.route, buy: buy, quoted: best.out, minimum: least)
+            leg.swap = Across.Arrival(route: route, buy: buy, quoted: out, minimum: least)
         }
         guard let crossCalls = Across.calls(leg, fees: fees, account: account) else {
             throw Failure(message: String(localized: "This swap could not be written"))

@@ -496,14 +496,19 @@ final class TacitAccount {
                               receiveNetwork: paidAt.map { $0.network.name } ?? reading.receiveNetwork,
                               farmed: reading.farmed, rateMarks: reading.rateMarks)
             keep(reading)
-            if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: coSigner) }) { update(me) { $0.publicTAC = tac } }
-            if let account = YourAccountKey.address, let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: account) }) {
-                update(me) { $0.accountTAC = tac }
-            }
-            await readPrice()
-            // The Tacit chain and the DeFi pool, side by side: each is kept
-            // the moment it answers.
+            // Public TAC on both keys, the prices, the Tacit chain and the
+            // DeFi pool, side by side: none needs another's answer, and each
+            // is kept the moment it answers.
             await withTaskGroup(of: Void.self) { group in
+                group.addTask { @MainActor in
+                    if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: coSigner) }) { self.update(me) { $0.publicTAC = tac } }
+                }
+                if let account = YourAccountKey.address {
+                    group.addTask { @MainActor in
+                        if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: account) }) { self.update(me) { $0.accountTAC = tac } }
+                    }
+                }
+                group.addTask { @MainActor in await self.readPrice() }
                 group.addTask { @MainActor in
                     guard let chain = await TacitPocket.chain(coSigner: coSigner) else { return }
                     self.update(me) { Self.apply(chain, to: &$0) }
@@ -706,6 +711,9 @@ final class TacitAccount {
         // `MainnetPrices` answers by LOWERCASE mainnet symbol: asking for
         // "ETH" and reading ["ETH"] found nothing, so private ETH was never
         // priced (prd §2031).
+        let mint = (network: "eth-mainnet", contract: TacitPocket.tacToken)
+        // The mainnet prices and TAC's are asked at once.
+        async let tacAsked = DefiLlamaPrices.prices(for: [mint])["\(mint.network)|\(mint.contract)"]
         let mainnet = await MainnetPrices.prices(for: ["eth", "btc", "wsteth"])
         if let price = mainnet["eth"], price > 0 {
             livePrice = price
@@ -717,8 +725,7 @@ final class TacitAccount {
             UserDefaults.standard.set(liveCoinPrices, forKey: Self.coinPricesKey)
         }
         // TAC by its contract, at DeFiLlama, and only a price it stands behind.
-        let mint = (network: "eth-mainnet", contract: TacitPocket.tacToken)
-        if let tac = await DefiLlamaPrices.prices(for: [mint])["\(mint.network)|\(mint.contract)"],
+        if let tac = await tacAsked,
            tac.confidence >= DefiLlamaPrices.confidenceFloor {
             liveTacPrice = tac.price
             UserDefaults.standard.set(tac.price, forKey: Self.tacPriceKey)

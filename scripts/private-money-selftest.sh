@@ -412,7 +412,10 @@ awk '/private static func relayedSend\(/,/^    }$/' "$ETH" | grep -q 'try await 
 [[ $(grep -c 'try await YourAccountChain.privateCalls(' "$ETH") -ge 2 ]] || { echo "✗ a deposit or Take it back no longer goes through your account"; exit 1; }
 awk '/static func privateCalls\(/,/^    }$/' "$CHAIN" > "$TMP0"
 grep -q 'throw Failure(message: String(localized: "\\(net.name) could not check this, so nothing was signed"))' "$TMP0" || { echo "✗ a private call no node would simulate is signed"; exit 1; }
-sim=$(grep -n 'let simulated = await check(net, account: account' "$TMP0" | cut -d: -f1)
+# The simulation runs beside the deployed check and the signer; its answer
+# is awaited, then required, before anything is signed.
+grep -q 'async let simulating = check(net, account: account' "$TMP0" || { echo "✗ a private call is not simulated"; exit 1; }
+sim=$(grep -n 'let simulated = await simulating' "$TMP0" | cut -d: -f1)
 req=$(grep -n 'try require(simulated, on: net, swaps: false)' "$TMP0" | cut -d: -f1)
 op=$(grep -n 'let outcome = try await operate(' "$TMP0" | cut -d: -f1)
 [[ -n "$sim" && -n "$req" && -n "$op" && "$sim" -lt "$req" && "$req" -lt "$op" ]] || { echo "✗ a private call is signed before its simulation is required to land"; exit 1; }

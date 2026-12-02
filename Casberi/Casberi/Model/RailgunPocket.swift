@@ -313,10 +313,13 @@ enum RailgunPocket {
 
     /// Whether your private ETH can pay a fresh sender's gas and the relayer.
     static func privateGasCovers(gas: Int = FreshTx.railgunSendGas) async -> Bool {
+        let store = PrivateMoneyStore.shared
+        // The pool's rates are read beside today's gas price: the relayer's
+        // fee needs the rates, and neither needs the price.
+        async let yieldRead: Void = store.readYield()
         guard let (need, network) = await senderGasCost(gas: gas), let ethPool = network.yieldPool(for: PrivateMove.eth),
               let sender = try? senderAddress() else { return false }
-        let store = PrivateMoneyStore.shared
-        await store.readYield()
+        await yieldRead
         let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network, to: sender.address) ?? "") ?? 0
         lastRelayerFeeWei = fee > 0 ? fee : nil
         let spendable = Decimal(string: store.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0

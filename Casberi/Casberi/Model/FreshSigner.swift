@@ -333,8 +333,10 @@ enum PrivateRPC {
     /// Today's fees as a fresh address offers them: the node's tip (at least
     /// 1 wei) and a cap of twice the price plus the tip.
     static func fees(_ network: PrivacyNetwork) async throws -> (tip: UInt64, maxFee: UInt64) {
+        // The two need no other's answer: asked at once.
+        async let tipAsked: String? = (try? call(network, "eth_maxPriorityFeePerGas", [])) as? String
         let price = UInt64(try await decimal(network, "eth_gasPrice", [])) ?? 0
-        let tipRaw = (try? await call(network, "eth_maxPriorityFeePerGas", [])) as? String
+        let tipRaw = await tipAsked
         return TestnetTx.fees(gasPrice: price, tip: UInt64(PrivateMoney.decimal(hex: tipRaw ?? "0x0")) ?? 0)
     }
 }
