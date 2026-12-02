@@ -76026,3 +76026,23 @@ Disconnecting Tacit forgets the reading and the kept chain scan (`TacitChainScan
 3. **The scan runs in stretches.** The engine's `chain` takes `upTo` (2,000 notes, `TacitPocket.chainStretch`) and answers `done`; `TacitPocket.chain` keeps each stretch in `TacitChainScan` before the next, so an interrupted first scan resumes where it stopped. A bundle without `done` reads as done (one whole scan, as before). `test/chain-scan.mjs` holds stretches of two against the whole; `-tacitEngineProbe stretch` compares a stretched scan with a whole one on the live chain.
 
 UNMEASURED: a first scan on the user's phone through Tor, and an interrupted one resuming there.
+
+## §2034 — Send pays a payment-app handle: Cash App, PayPal, Revolut, Venmo, Wise or Zelle, from USDC through Peer (reopens the cash-out parked after §1608 for this shape; amends §1923's To list with one row of app icons) (user, 2026-12-01: "we should integrate peer", "it's really part of send", of the canvas "Send to a handle" (A type the handle, B pick the app, C A with the apps in view): "i think A is better too but am worried about discoverability… we could put the apps ions in a horizontal scrolling row", "lets do C. thi sis a great feature"; of Venmo's wait: "just a fact on ready like we do for any other") — RULED, not built
+
+**What it is.** Peer's `peer.sell()` (`@zkp2p/sdk` 0.16) puts Base USDC in Peer's escrow with a payee handle; a buyer pays that handle in dollars and proves it, and the escrow releases the USDC to the buyer. The handle need not be yours, so it is a send. Peer holds no key: `sell.prepare()` returns the unsigned approve and deposit, and Your account signs them on Base. Measured 2026-12-01 (Peer's 30-day medians, USD): Cash App 55 min, PayPal 2.2 h, Revolut 2.3 h, X Money 2.7 h, Wise 3.2 h, Zelle 7.9 h, Chime 9.3 h, Venmo 23 h; zero spread at the oracle rate.
+
+**Ruling.**
+
+1. **It is Send.** No new verb, no Cash out in Move's menu.
+2. **To keeps one field and shows the apps (C).** The open To chip reads "Name, address or handle". Above Yours stands one row of the payment apps' icons with their one-word names, A–Z, scrolling sideways when more come: Cash App, PayPal, Revolut, Venmo, Wise, Zelle. App names are one short word, so §1923's reason for rows (cut names) does not reach this row; it is the one row of tiles in To.
+3. **Typing finds the apps.** `$name` is Cash App's row; `@name` is one row per app where Peer finds that account (its payee check); a handle no app has shows nothing. A row is the token's row (§1923): the app's mark, the handle, "<App> · Usually within <wait>" under it.
+4. **Tapping an app is app first.** The chip wears the app's mark and asks for "<App> username" (Cash App: cashtag), listing who you've paid there under "Recent on <App>". Backspace past the mark returns to the plain field.
+5. **Yours leads with your own handles** ("Your Cash App", "Your Venmo"), so cashing out is a send to yourself. Your Cash App with its USDC deposit address saved pays that address on Ethereum directly, with no Peer.
+6. **Token is USDC, Amount is dollars.** USDC off Base reaches Base first (Relay, through the SDK), one fact, no step.
+7. **Ready is the receipt's facts:** They get "$20.00 on Venmo", Fee, Arrives "Usually within a day" (the app's live median, plain ink, as any other fact), Through Peer.
+8. **After the hold, Status is Signed ✓ · Waiting · Paid.** Activity's row: "$20 to @alex on Venmo", "Waiting for a buyer" under it until paid; its sheet carries Cancel, which takes back what no buyer holds (`sell.withdraw`).
+9. **A handle you paid is offered a name**, as Aztec's and Railgun's are (§1964, §1965), and comes back in Recent and Contacts.
+
+**Not yet.** A "Faster" choice (a premium pays the friend less); Peer's Buy (§1608 stands); X Money, Chime and the non-USD apps.
+
+**UNMEASURED.** Whether Peer charges a fee on an SDK sale (it charges buyers 2.95% in its own app since 2026-11-18), and a real send landing in a payment app.
