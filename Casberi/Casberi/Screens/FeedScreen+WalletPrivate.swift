@@ -325,7 +325,7 @@ extension FeedScreen {
                                       figure: usd.map { mask ?? WalletValue.exactMoney($0) })
             }
             let out = TacitOut.shared
-            // Only once Tacit has it (prd §2042): this row stood from the
+            // Only once Tacit has it (prd §2044): this row stood from the
             // signature on, over a send that never left.
             if out.isOnItsWay {
                 let tac = Double(out.units) / 1e8

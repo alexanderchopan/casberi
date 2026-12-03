@@ -526,7 +526,7 @@ final class TacitAccount {
     /// Asks `coSigner`'s wallet for Tacit's signature, opens the account it
     /// makes and reads it. A cancelled ask leaves the page as it was.
     /// `forMove`: a send waits on the open account, not on its balances
-    /// (prd §2042), so the reads wait until `readAfterMove`.
+    /// (prd §2044), so the reads wait until `readAfterMove`.
     func open(coSigner: String, forMove: Bool = false) async {
         guard !DemoMode.isActive, livePhase != .connecting, livePhase != .signing, livePhase != .reading else { return }
         // The reads go through Tor on iOS, and a cold start takes about a

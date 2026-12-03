@@ -87,6 +87,36 @@ struct RecoveryCheckNudge: View {
     var listRow: some View { self.walletListRow() }
 }
 
+/// Your account, found in iCloud Keychain after this phone made another
+/// (prd §2042): opens Move on the page that takes it or keeps this one.
+struct AccountArrivedNudge: View {
+    @Environment(ShellChrome.self) private var chrome
+
+    var body: some View {
+        if let found = YourAccountArrived.shared.found {
+            Button {
+                DSHaptic.selection()
+                chrome.moveArrived = true
+                chrome.moveTray = true
+            } label: {
+                DSFeedRow(name: String(localized: "Use your other account"),
+                          line: Text("\(AddressTail.short(found.address)) is in your iCloud Keychain")) {
+                    WalletFace(address: found.address, size: DS.Face.seat, circular: true)
+                } trailing: {
+                    EmptyView()
+                } below: {
+                    EmptyView()
+                }
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .accessibilityHint(Text("Opens Move"))
+        }
+    }
+
+    var listRow: some View { self.walletListRow() }
+}
+
 /// The page's box: the sentence, "works" in green or the failure in red.
 struct RecoveryCheckFigure: View {
     let state = RecoveryCheckState.shared

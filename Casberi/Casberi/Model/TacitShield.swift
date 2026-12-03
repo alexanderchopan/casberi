@@ -167,7 +167,7 @@ final class TacitShield {
         }
         if !TacitEngine.shared.isOpen {
             step = .opening
-            // Opened, not read (prd §2042): the proof reads what it needs.
+            // Opened, not read (prd §2044): the proof reads what it needs.
             await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
             for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
                 try? await Task.sleep(for: .milliseconds(500))

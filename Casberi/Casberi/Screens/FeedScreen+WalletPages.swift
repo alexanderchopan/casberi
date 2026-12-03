@@ -191,6 +191,7 @@ extension FeedScreen {
         // "we just let them find"): a new account opened on "Wallet · 1".
         let nudges = (onAll && RecoveryKeyNudge.shown ? 1 : 0)
             + (onAll && RecoveryCheckNudge.shown ? 1 : 0)
+            + (onAll && YourAccountArrived.shown ? 1 : 0)
         let cards = onAll ? SpendingReading.shared.cards.filter { Self.cardAsk($0) != nil }.count : 0
         // A deposit waiting for 0xBow's approval, or refused (prd §1561).
         let deposits = walletShowsPrivate ? PrivateMoneyStore.shared.asks().count : 0
@@ -1077,6 +1078,7 @@ extension FeedScreen {
         if walletShowsPrivate { WalletAztecExitAsks() }
         if walletShowsPrivate { WalletFarmAsks() }
         Section {
+            if onAll && YourAccountArrived.shown { AccountArrivedNudge().listRow }
             if onAll && RecoveryKeyNudge.shown { RecoveryKeyNudge().listRow }
             // The monthly check (prd §1515): one row when it is due.
             if onAll && RecoveryCheckNudge.shown { RecoveryCheckNudge().listRow }

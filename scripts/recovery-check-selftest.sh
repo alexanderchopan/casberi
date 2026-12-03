@@ -14,7 +14,10 @@ cd "$(dirname "$0")/.."
 CHECK="Casberi/Casberi/Model/YourAccountRecoveryCheck.swift"
 RECOVERY="Casberi/Casberi/Model/YourAccountRecovery.swift"
 PAGE="Casberi/Casberi/Screens/RecoveryCheckPage.swift"
-for f in "$CHECK" "$RECOVERY" "$PAGE"; do [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }; done
+RULE="Casberi/Casberi/Model/YourAccountArrivedRule.swift"
+ARRIVED="Casberi/Casberi/Model/YourAccountArrived.swift"
+MOVE="Casberi/Casberi/Screens/MoveScreen.swift"
+for f in "$CHECK" "$RECOVERY" "$PAGE" "$RULE" "$ARRIVED" "$MOVE"; do [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }; done
 
 TMP=$(mktemp -d /tmp/recovery-check-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
@@ -53,10 +56,25 @@ check(none.works && R.sentence(none).works, "a key on no network yet reads as br
 check(R.Standing.notOwner.words == "Not an owner" && R.Standing.owner.words == "An owner" && R.Standing.notOnYet.words == "Not on yet",
       "a network's words drifted from the canvas")
 
+// An account from iCloud Keychain replaces only an empty one (prd §2042).
+typealias A = YourAccountArrivedRule
+func coin(_ a: Double, _ usd: Double? = nil) -> A.Balance { A.Balance(native: true, amount: a, usd: usd) }
+func token(_ a: Double, _ usd: Double? = nil) -> A.Balance { A.Balance(native: false, amount: a, usd: usd) }
+func empty(_ b: [[A.Balance]?], last: Double? = nil, priv: Bool = false) -> Bool { A.isEmpty(balances: b, lastUSD: last, privateHere: priv) }
+check(empty([[], [coin(0)], []]), "an account holding nothing is not offered the one found")
+check(empty([[coin(0.00001, 0.03)], [coin(0.00002)]]), "the gas a last send left behind counts as money")
+check(!empty([[coin(0.001)], []]), "an unpriced coin reads as nothing")
+check(!empty([[token(5)], []]), "a token with no price reads as nothing")
+check(!empty([[token(5, 5)], []]), "five dollars reads as nothing")
+check(!empty([[], nil, []]), "a network that did not answer reads as empty")
+check(!empty([]), "no network read at all reads as empty")
+check(!empty([[]], last: 40), "money lent or staked, which no balance shows, reads as nothing")
+check(!empty([[]], priv: true), "private money only this account opens reads as nothing")
+
 print(bad == 0 ? "recovery-check self-test: \(ran) checks ok" : "recovery-check self-test: \(bad) of \(ran) failed")
 exit(bad == 0 ? 0 : 1)
 SWIFT
-xcrun swiftc -O -o "$TMP/t" "$CHECK" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ YourAccountRecoveryCheck.swift does not compile with Foundation alone"; exit 1; }
+xcrun swiftc -O -o "$TMP/t" "$CHECK" "$RULE" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TMP/err"; echo "✗ YourAccountRecoveryCheck.swift or YourAccountArrivedRule.swift does not compile with Foundation alone"; exit 1; }
 "$TMP/t" || exit 1
 
 # The wiring.
@@ -67,4 +85,10 @@ grep -q 'key.isValidSignature(ecdsa, for: RecoveryDigest' "$TMP/check.swift" \
   || { echo "✗ the test signature is no longer verified on the phone against the key's public half"; exit 1; }
 grep -q 'if result.works {' "$TMP/check.swift" || { echo "✗ a failed check stores its date — the row would go quiet on a broken key"; exit 1; }
 grep -q 'UNUserNotificationCenter\|\.badge(\|setBadgeCount\|applicationIconBadgeNumber' "$PAGE" && { echo "✗ the recovery check raises a notification or a badge (§1490)"; exit 1; }
+grep -q 'await !YourAccountArrived.isEmpty(leaving)' "$MOVE" \
+  || { echo "✗ taking the account found does not read the one here again first — money that came in since would be lost (prd §2042)"; exit 1; }
+grep -q 'await YourAccountArrived.check()' Casberi/Casberi/Model/BridgeRefresh.swift \
+  || { echo "✗ no foreground looks for an account that reached iCloud Keychain late (prd §2042)"; exit 1; }
+grep -q 'YourAccountKey.holdsOrigin else { return clear() }' "$ARRIVED" \
+  || { echo "✗ an account brought here is offered another in its place (prd §2042)"; exit 1; }
 true

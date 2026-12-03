@@ -398,7 +398,10 @@ extension FeedScreen {
         // Before anything has moved the Wallet's own row says it (prd
         // §1839): one row for your account on the whole of Activity.
         let walletCarries = quietActivity && money.isEmpty
-        let wants = walletCarries ? nil
+        // Your own account, found in iCloud Keychain, comes before anything
+        // the one made here wants (prd §2042).
+        let arrived = wallet && YourAccountArrived.shown
+        let wants = arrived ? String(localized: "Found in iCloud") : walletCarries ? nil
             : pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountNeeds : nil)
         // What waits on you in your apps (prd §1813): the lists a category's
         // page led with, Coming up's asks and what is to you, now here.
@@ -421,7 +424,10 @@ extension FeedScreen {
                 if let wants {
                     activityAskRow(glyph: WalletSection.yourAccount.glyph,
                                    name: String(localized: "Account"), word: wants) {
-                        if pending {
+                        if arrived {
+                            chrome.moveArrived = true
+                            chrome.moveTray = true
+                        } else if pending {
                             chrome.moveWalk = true
                             chrome.moveTray = true
                         } else {

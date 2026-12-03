@@ -363,6 +363,19 @@ extension ShieldBridge {
         for d in AztecAccountStore.shared.snapshot.shield ?? [] where !d.claimed {
             guard let ready = try? await AztecEngine.shared.call("messageReady", [d.messageHash]) as? [String: Any],
                   ready["ready"] as? Bool == true else { continue }
+            // **ALREADY CLAIMED IS ARRIVED (prd §2043, user, 2026-12-02: "i
+            // have 8 usdc coming to aztec but it never arrives").** A claim
+            // that landed while Casberi was put away never answered, so the
+            // deposit stayed "On its way" and every later claim failed. The
+            // chain is asked first; unread, the claim is tried as before.
+            if let spent = try? await AztecEngine.shared.call("shieldClaimed", [d.symbol, String(d.nonce), d.messageHash]) as? [String: Any],
+               spent["claimed"] as? Bool == true {
+                NSLog("aztecEngine| shield | already claimed | %@", d.transaction)
+                AztecAccountStore.shared.markShieldClaimed(d.nonce)
+                land(d, at: d.at)
+                await AztecAccountStore.shared.refresh()
+                continue
+            }
             do {
                 // The claim mints a waiting gas deposit and pays from it (prd §1700aa).
                 let out = try await AztecEngine.shared.call("shieldClaim", [d.symbol, d.amountUnits, String(d.nonce), d.leafIndex, AztecGas.unminted]) as? [String: Any]
@@ -374,18 +387,22 @@ extension ShieldBridge {
                 let arrived = String(localized: "\(AztecAccountStore.figure(d)) from Ethereum")
                 Task { await Notifications.outcome(.moveArrived, id: "aztec:\(d.nonce)", place: "Aztec",
                                                    body: arrived, mark: "Aztec") }
-                // It arrived: one Activity row by the deposit's transaction,
-                // Etherscan its door (prd §1700ac).
-                if let context = SharedStore.live?.mainContext {
-                    PrivateActivity.land(hash: d.transaction,
-                                         title: PrivateMoney.activityTitle(figure: AztecAccountStore.figure(d), to: "Aztec"),
-                                         chainId: PrivacyNetwork.ethereum.chainId, context: context)
-                }
+                land(d, at: .now)
                 await AztecAccountStore.shared.refresh()
             } catch {
                 NSLog("aztecEngine| shield | claim waits: %@", error.localizedDescription)
             }
         }
+    }
+
+    /// It arrived: one Activity row by the deposit's transaction, Etherscan
+    /// its door (prd §1700ac).
+    @MainActor
+    private static func land(_ d: AztecAccountStore.ShieldDeposit, at date: Date) {
+        guard let context = SharedStore.live?.mainContext else { return }
+        PrivateActivity.land(hash: d.transaction,
+                             title: PrivateMoney.activityTitle(figure: AztecAccountStore.figure(d), to: "Aztec"),
+                             chainId: PrivacyNetwork.ethereum.chainId, at: date, context: context)
     }
 }
 

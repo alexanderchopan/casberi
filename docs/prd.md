@@ -76123,7 +76123,27 @@ Three lines read as one place three times ("Tacit", "Tacit, private ETH", "Tacit
 
 "from a Tacit account" was cut off at the head's width on an iPhone 17 Pro, so "from Tacit". Declined: two lines, the deposit address as Tacit's one ETH line with the Tacit-to-Tacit address under it ("that is not clear").
 
-## §2042 — A Tacit send leaves as soon as your co-signer has signed, and says how it ends (amends §2013, §1977, §2003) (user, 2026-12-02: "i have sent several times tacit from my private to public but it doesnt seem like it has moved", "casberi didn't tell me anything", "nothing happens after this", of "Your co-signer signs") — BUILT, UNMEASURED ON A PHONE
+## §2042 — A new phone finds what the last one had: Railgun is read, and your account is offered when its key arrives late (amends §1721 item 1, §1427, §1741) (user, 2026-12-02: "if someone got a new phone and added casberi there woudl they be able to access their railgun and privacy pools? how does that work", then "Yes, fix both") — BUILT; the offer's page seen on the simulator, UNMEASURED ON TWO PHONES
+
+Your private root comes to a new phone in iCloud Keychain, and Railgun, Privacy Pools and your fresh addresses are all made from it. Three things kept on the old phone stood in the way.
+
+1. **Railgun money didn't show.** Casberi read Railgun only where this phone had opened its wallet, a flag the new phone never had. A root this phone did not make is now read too (`RailgunPocket.hasWallet`), from the wallet's first possible block on every open.
+2. **An account made too early hid yours.** With iCloud Keychain still syncing, the first open saw no account and made one (`YourAccountFirstOpen`), and Move offers the account in iCloud Keychain only where there is none. Now, while the account here is empty, every foreground looks again (`YourAccountArrived`) and Needs you says "Found in iCloud", onto Move's page: Use on this iPhone, or Not this one, which is remembered.
+   - **Empty means nothing to lose** (`YourAccountArrivedRule`): under ten cents on every network, every network answered, nothing lent, no private money that only this account opens. It is read again at the tap. Anything without a price counts as money.
+   - With several accounts in iCloud Keychain, Move picks the one its recovery key can bring on the most networks, not the first.
+3. **One-time senders went on from the first again.** The count was this phone's, so a new phone would have paid from an address already used and joined the two sends. Ethereum says which were used before the next is taken (`RailgunPocket.findSenders`).
+
+**What a new phone still cannot do**, unchanged: money on a network your account has never sent from stays with the phone that made it (§1442k), and with a co-signer on, bringing the account back asks the co-signer too.
+
+## §2043 — A deposit into Aztec that was already claimed is arrived, never "On its way" for good (amends §1700ac) (user, 2026-12-02: "i have an activity notification that i have 8 usdc coming to aztec but it never arrives") — BUILT, NOT SEEN on the phone that has it
+
+1. **Aztec is asked first.** A claim that reached Aztec while Casberi was put away never answered, so the deposit was never marked; every later claim failed, the message being spent, and Holdings said "On its way" forever. Before each claim the engine now asks whether that message's nullifier is on Aztec (`shieldClaimed`), as gas deposits have since §1700aa. Yes: the deposit is marked, its Activity row lands on the day it was sent, the holdings are read. Unread: the claim is tried as before.
+2. **A claim with no gas says so.** The row reads "Aztec · Add gas" and opens Gas on Aztec, where it read "On its way" with no way on.
+3. `walletAztecArrivingRows`, which nothing drew, is deleted.
+
+Measured: the one deposit near 8 USDC in those days (8.21, 2026-11-28) has been in Aztec's message tree since, so it waits on nothing but its claim. Whether that claim landed can be read only with the account's own key, on the phone. `-aztecEngineProbe claims` says it there: each waiting deposit, whether Aztec has it, whether it was claimed, and why its claim would fail, nothing sent. On a simulator a made-up deposit ran as far as its missing message, so the claim runs on 6.1.0.
+
+## §2044 — A Tacit send leaves as soon as your co-signer has signed, and says how it ends (amends §2013, §1977, §2003) (user, 2026-12-02: "i have sent several times tacit from my private to public but it doesnt seem like it has moved", "casberi didn't tell me anything", "nothing happens after this", of "Your co-signer signs") — BUILT, UNMEASURED ON A PHONE
 
 1. **The account opens, then the send goes.** Every balance was read between the signature and the proof, minutes on a phone, under "Your co-signer signs". `TacitAccount.open(forMove:)` opens the account only; the balances are read after the move (`readAfterMove`). Make private the same. The foot says who is at work (`openingWord`).
 2. **Opening the page again never touches a send under way.** It set the amount to nothing and the send died without a word.

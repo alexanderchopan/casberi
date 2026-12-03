@@ -2003,6 +2003,34 @@
         }
       }
     },
+    "%@ is in your iCloud Keychain" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ está en tu llavero de iCloud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ が iCloud キーチェーンにあります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@이(가) iCloud 키체인에 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 在你的 iCloud 钥匙串中"
+          }
+        }
+      }
+    },
     "%@ TAC is in %@" : {
       "localizations" : {
         "es" : {
@@ -105595,6 +105623,34 @@
         }
       }
     },
+    "Found in iCloud" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encontrada en iCloud"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud で見つかりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud에서 찾음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在 iCloud 中找到"
+          }
+        }
+      }
+    },
     "Found in it" : {
       "localizations" : {
         "es" : {
@@ -105619,6 +105675,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "从中找到"
+          }
+        }
+      }
+    },
+    "Found in your iCloud Keychain. It replaces the new, empty account here, and your other %@ stops sending from it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Encontrada en tu llavero de iCloud. Reemplaza la cuenta nueva y vacía de aquí, y tu otro %@ dejará de enviar desde ella."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud キーチェーンで見つかりました。ここの新しい空のアカウントと置き換わり、もう一方の %@ からは送金できなくなります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "iCloud 키체인에서 찾았습니다. 여기의 새 빈 계정을 대신하며, 다른 %@에서는 더 이상 보낼 수 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "在你的 iCloud 钥匙串中找到。它将取代这里新建的空账户，你的另一台 %@ 将无法再从中发送。"
           }
         }
       }
@@ -141317,6 +141401,34 @@
         }
       }
     },
+    "Not this one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta no"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "これではない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 계정 아님"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "不是这个"
+          }
+        }
+      }
+    },
     "Not through Tor" : {
       "localizations" : {
         "es" : {
@@ -154695,6 +154807,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "打开对应的行"
+          }
+        }
+      }
+    },
+    "Opens Move" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Abre Mover"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Move を開きます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Move 열기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "打开 Move"
           }
         }
       }
@@ -205289,6 +205429,34 @@
         }
       }
     },
+    "This account isn't empty any more. Send its money out first." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esta cuenta ya no está vacía. Envía primero su dinero a otro lugar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このアカウントは空ではなくなりました。先に中のお金を送金してください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 계정은 더 이상 비어 있지 않습니다. 먼저 돈을 보내세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "此账户已不再是空的。请先转出其中的资金。"
+          }
+        }
+      }
+    },
     "TLS certificate" : {
       "localizations" : {
         "es" : {
@@ -225208,6 +225376,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "USDC、WETH · 仅限来自 Aztec"
+          }
+        }
+      }
+    },
+    "Use your other account" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Usa tu otra cuenta"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "もう一つのアカウントを使う"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "다른 계정 사용"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "使用你的另一个账户"
           }
         }
       }

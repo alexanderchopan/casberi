@@ -51,7 +51,7 @@ final class TacitOut {
     /// A send is under way, so a failure is its own and not a quote's.
     @ObservationIgnored private var sending = false
 
-    /// **THE SEND TELLS ITS OWN STEPS (prd §2042; user, 2026-12-02: "casberi
+    /// **THE SEND TELLS ITS OWN STEPS (prd §2044; user, 2026-12-02: "casberi
     /// didn't tell me anything").** The page began the capsule's run, so a
     /// page closed while the account opened left a send with no capsule, and
     /// a failure with no word. From proving on nobody is asked (§2003), so
@@ -198,7 +198,7 @@ final class TacitOut {
                 guard let coSigner = YourAccountFacts.coSigners.first else { throw Stop.notOpen }
                 step = .opening
                 // Opened, not read: the balances took minutes, and the send
-                // waited on them (prd §2042).
+                // waited on them (prd §2044).
                 await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
                 // Another open already under way: wait for its signature.
                 for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
@@ -302,7 +302,7 @@ final class TacitOut {
     /// It believes a zero read only five minutes after a landing.
     static let payLimit: Double = 8 * 60
 
-    /// **TACIT PAYS IT OUT ITSELF (prd §2042).** Casberi called `withdraw` at
+    /// **TACIT PAYS IT OUT ITSELF (prd §2044).** Casberi called `withdraw` at
     /// once and lost the race: "Tacit owes nothing to claim yet" over TAC
     /// already in the account. True once the TAC is seen there or the debt
     /// is gone; false when it is still owed and your account should claim.
@@ -438,7 +438,7 @@ final class TacitOut {
     }
 
     func reset() {
-        // **NEVER UNDER A SEND (prd §2042):** opening the page again while
+        // **NEVER UNDER A SEND (prd §2044):** opening the page again while
         // the account opened set the amount to nothing, and the send died.
         if inFlight || step == .done { return }
         step = .idle

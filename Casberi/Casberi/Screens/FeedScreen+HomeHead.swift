@@ -870,7 +870,7 @@ extension FeedScreen {
         let needs = activityNeedThings(visible)
         let yours = YourAccountDemo.shownAddress
         let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
-        let wants = money.isEmpty ? nil : pending ? "" : (yours != nil ? yourAccountNeeds : nil)
+        let wants = YourAccountArrived.shown ? "" : money.isEmpty ? nil : pending ? "" : (yours != nil ? yourAccountNeeds : nil)
         // Risks are never Home's ask (prd §1857, user: "risk is subjective
         // user can go there if they want to look"): its door says the count.
         if walletNeedsCount(upcoming: walletUpcoming(money)) > 0 || wants != nil || !needs.isEmpty {
