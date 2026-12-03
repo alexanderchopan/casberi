@@ -11,14 +11,14 @@ import Observation
 ///    phone with the Tacit key and hands it to the leader. No wallet signs:
 ///    the proof is the spend. When a block takes it, Tacit's contract OWES
 ///    the address the TAC (`owed(address)`).
-/// 2. **Collected.** Anyone may call `withdraw(address)` to pay out what is
-///    owed; your Casberi account does, with Face ID, as any of its calls
-///    goes (`YourAccountChain.privateCalls`: checked against the chain first,
-///    nothing signed if it would fail). The address is yours either way:
-///    your Casberi account or your co-signer.
+/// 2. **Paid out.** Tacit's leader calls `withdraw(address)` for every exit it
+///    lands, within minutes and at its own cost (its README; 13 of 13 payouts
+///    on 2026-12-01 and 12-02). Only if it has not after `payLimit` does your
+///    Casberi account call it, with Face ID, as any of its calls goes
+///    (`YourAccountChain.privateCalls`).
 ///
-/// TAC owed and not collected stays owed; the sheet offers Collect whenever
-/// the contract owes the address, so a closed sheet loses nothing.
+/// TAC owed and not paid stays owed; the sheet offers Claim whenever the
+/// contract owes the address, so a closed sheet loses nothing.
 @MainActor
 @Observable
 final class TacitOut {
@@ -42,22 +42,44 @@ final class TacitOut {
     }
 
     private(set) var step: Step = .idle {
-        didSet { Self.followAway(step) }
+        didSet { tell(step) }
     }
     /// Closes the sheet once proving starts; nil where it stays.
-    var onAway: (() -> Void)?
+    @ObservationIgnored var onAway: (() -> Void)?
+    /// The Send page is on screen.
+    @ObservationIgnored var sheetUp = false
+    /// A send is under way, so a failure is its own and not a quote's.
+    @ObservationIgnored private var sending = false
 
-    /// **BEHIND ITS SHEET (prd §2003):** from proving on nobody is asked but
-    /// your account's Face ID to collect, which iOS draws over anything; the
-    /// capsule's run hears the rest from here.
-    private static func followAway(_ step: Step) {
+    /// **THE SEND TELLS ITS OWN STEPS (prd §2042; user, 2026-12-02: "casberi
+    /// didn't tell me anything").** The page began the capsule's run, so a
+    /// page closed while the account opened left a send with no capsule, and
+    /// a failure with no word. From proving on nobody is asked (§2003), so
+    /// the page closes and the capsule says the rest.
+    private func tell(_ step: Step) {
         let steps = PrivateSendSteps.shared
-        guard steps.awayFrom == .tacitOut else { return }
+        let plan = TacitOutSheet.plan(collects: payTo == nil)
+        var ours: Bool {
+            (steps.awayFrom == .tacitOut && steps.away?.isRunning == true)
+                || (steps.run?.kind == .move && steps.run?.plan == plan && steps.run?.isRunning == true)
+        }
+        func begin() {
+            // Never over another move's run in its own page.
+            guard sending, !ours, sheetUp || steps.run?.isRunning != true else { return }
+            steps.forget(.move)
+            steps.begin(.move, plan: plan, quiet: true)
+            guard onAway != nil || !sheetUp else { return }
+            let landed = payTo == nil ? String(localized: "Back in your account") : String(localized: "Sent from Tacit")
+            if steps.sendAway(from: .tacitOut, landed: landed), sheetUp { onAway?() }
+        }
         switch step {
-        case .handing, .landing: steps.mark(.sent, from: .tacitOut)
-        case .collecting: steps.mark(.signing, from: .tacitOut)
-        case .done: steps.finish(from: .tacitOut)
-        case .failed(let why): steps.fail(why, from: .tacitOut)
+        case .proving: begin()
+        case .handing, .landing: if ours { steps.mark(.sent, from: .tacitOut) }
+        case .collecting: if ours { steps.mark(.signing, from: .tacitOut) }
+        case .done: if ours { steps.finish(from: .tacitOut) }
+        case .failed(let why):
+            if !sheetUp { begin() }
+            if ours { steps.fail(why, from: .tacitOut) }
         default: break
         }
     }
@@ -143,44 +165,62 @@ final class TacitOut {
     /// than nothing.
     func readOwed(_ address: String) async {
         if let paidAt, Date().timeIntervalSince(paidAt) < 180 { owedWei = 0; return }
-        guard TacitEngine.shared.isOpen, let o = try? await TacitEngine.shared.owed(address),
-              let wei = TacitPermit.number(o.wei) else { return }
+        guard !DemoMode.isActive, let wei = await Self.owed(address) else { return }
         owedWei = wei
         owedTo = address
+    }
+
+    /// Read off the contract, no account open: TAC owed from before the app
+    /// was last closed is still offered.
+    private static func owed(_ address: String) async -> Decimal? {
+        let hex = address.lowercased().replacingOccurrences(of: "0x", with: "")
+        guard hex.count == 40, hex.allSatisfy(\.isHexDigit) else { return nil }
+        let selector = Keccak256.hexString(Array(Keccak256.hash(Array("owed(address)".utf8)).prefix(4))).replacingOccurrences(of: "0x", with: "")
+        guard let word = await TacitShield.ethCall(to: TacitChain.blocks, data: "0x" + selector + String(repeating: "0", count: 24) + hex) else { return nil }
+        return TacitPermit.number(word)
     }
 
     /// Proves, hands, waits for the block, then collects to `to`.
     func send(to: String) async {
         guard case .ready = step, units > 0 else { return }
         TacitAccount.shared.ownMoveStarted()
+        sending = true
+        defer {
+            sending = false
+            Task { await TacitAccount.shared.readAfterMove() }
+        }
         do {
+            var opened = false
             // **THE ACCOUNT OPENS AT THE HOLD (prd §2013):** you read the fee
             // first; then your co-signer signs Tacit's message, and the most
             // that can go is read from your notes before anything is proved.
             if !TacitEngine.shared.isOpen {
                 guard let coSigner = YourAccountFacts.coSigners.first else { throw Stop.notOpen }
                 step = .opening
-                await TacitAccount.shared.open(coSigner: coSigner)
-                for _ in 0..<360 where !TacitEngine.shared.isOpen {
+                // Opened, not read: the balances took minutes, and the send
+                // waited on them (prd §2042).
+                await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
+                // Another open already under way: wait for its signature.
+                for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
                     try await Task.sleep(for: .milliseconds(500))
                 }
-                guard TacitEngine.shared.isOpen else { throw Stop.notOpen }
-                let u = units
-                let q = payTo == nil ? try await TacitEngine.shared.outQuote(units: u)
-                    : try await TacitEngine.shared.payQuote(units: u)
-                quote = q
-                if let most = q.most.flatMap(TacitEngineWire.tac), Decimal(u) / 100_000_000 > most { throw Stop.moreThanCanGo }
+                guard TacitEngine.shared.isOpen else {
+                    if case .closed = TacitAccount.shared.phase { throw CancellationError() }
+                    throw Stop.notOpen
+                }
+                opened = true
             }
             step = .proving
             provingSince = .now
             do {
-                try await proveBounded(to: to)
+                try await proveBounded(to: to, opened: opened)
                 provingSince = nil
             } catch {
                 provingSince = nil
                 throw error
             }
             owedTo = to
+            let before = payTo == nil ? await TacitPocket.publicTAC(of: to) : nil
             step = .handing
             let ticket = try await TacitEngine.shared.outHand()
             handed = true
@@ -200,8 +240,9 @@ final class TacitOut {
                 }
                 return
             }
-            await readOwed(to)
-            try await collect(to: to)
+            step = .collecting
+            if await paidOut(to: to, before: before) { await finishOut(tac: Double(units) / 1e8) }
+            else { try await collect(to: to) }
         } catch is CancellationError {
             step = .ready
         } catch let stop as Stop {
@@ -217,12 +258,21 @@ final class TacitOut {
     /// user's phone sat on Proved past two minutes. Past `TacitShield.proveLimit`
     /// the sheet says so and offers Try again; nothing was handed, so nothing
     /// moved. The engine's stages are in the log (`tacitEngine| page | spend`).
-    private func proveBounded(to: String) async throws {
+    private func proveBounded(to: String, opened: Bool) async throws {
         let payTo = self.payTo, units = self.units
+        // Just opened, your notes are scanned first; a read under way is
+        // waited for in the engine (`settle`). Both are this clock's too.
+        let limit = opened || TacitAccount.shared.isBusy ? 600 : TacitShield.proveLimit
         let once = Once()
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             Task { @MainActor in
                 do {
+                    if opened {
+                        let q = payTo == nil ? try await TacitEngine.shared.outQuote(units: units)
+                            : try await TacitEngine.shared.payQuote(units: units)
+                        self.quote = q
+                        if let most = q.most.flatMap(TacitEngineWire.tac), Decimal(units) / 100_000_000 > most { throw Stop.moreThanCanGo }
+                    }
                     if let payTo { _ = try await TacitEngine.shared.payProve(to: payTo, units: units) }
                     else { _ = try await TacitEngine.shared.outProve(to: to, units: units) }
                     if once.take() { cont.resume() }
@@ -231,7 +281,7 @@ final class TacitOut {
                 }
             }
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(TacitShield.proveLimit))
+                try? await Task.sleep(for: .seconds(limit))
                 if once.take() { cont.resume(throwing: Stop.tooLong) }
             }
         }
@@ -246,6 +296,42 @@ final class TacitOut {
     private func notifyFailed(_ words: String) {
         Task { await Notifications.outcome(.moveFailed, id: "tacit:fail:\(Int(Date().timeIntervalSince1970))",
                                            place: TacitAccount.name, body: words, mark: TacitAccount.name) }
+    }
+
+    /// How long Tacit's leader has to pay out before your account does.
+    /// It believes a zero read only five minutes after a landing.
+    static let payLimit: Double = 8 * 60
+
+    /// **TACIT PAYS IT OUT ITSELF (prd §2042).** Casberi called `withdraw` at
+    /// once and lost the race: "Tacit owes nothing to claim yet" over TAC
+    /// already in the account. True once the TAC is seen there or the debt
+    /// is gone; false when it is still owed and your account should claim.
+    private func paidOut(to: String, before: Double?) async -> Bool {
+        let tac = Double(units) / 1e8, began = Date()
+        var wasOwed = false, owed: Decimal?
+        while Date().timeIntervalSince(began) < Self.payLimit {
+            owed = await Self.owed(to)
+            if let owed, owed > 0 { wasOwed = true } else if owed != nil, wasOwed { return true }
+            if let before, let now = await TacitPocket.publicTAC(of: to), now - before >= tac * 0.999 { return true }
+            try? await Task.sleep(for: .seconds(6))
+        }
+        return (owed ?? 0) <= 0
+    }
+
+    /// Back in your account: said, and the balances read again.
+    private func finishOut(tac: Double) async {
+        paidTAC = tac
+        paidPending = false
+        owedWei = 0
+        handed = false
+        paidAt = .now
+        step = .done
+        await Notifications.outcome(.readyToUse, id: "tacit:out:\(Int(Date().timeIntervalSince1970))", place: TacitAccount.name,
+                                    body: String(localized: "\(TacitAccountRows.amount(tac)) TAC is public again"), mark: TacitAccount.name)
+        await TacitAccount.shared.readPublic()
+        if let coSigner = YourAccountFacts.coSigners.first, let chain = await TacitPocket.chain(coSigner: coSigner) {
+            TacitAccount.shared.applyChain(chain, coSigner: coSigner)
+        }
     }
 
     /// Pays out what the contract owes `to`, from your Casberi account.
@@ -295,7 +381,7 @@ final class TacitOut {
             for _ in 0..<40 {
                 try? await Task.sleep(for: .seconds(15))
                 guard let self, self.paidPending else { return }
-                guard let o = try? await TacitEngine.shared.owed(to), let wei = TacitPermit.number(o.wei), wei <= 0 else { continue }
+                guard let wei = await Self.owed(to), wei <= 0 else { continue }
                 self.paidPending = false
                 if let paid {
                     await Notifications.outcome(.readyToUse, id: "tacit:out:\(Int(Date().timeIntervalSince1970))", place: TacitAccount.name,
@@ -328,7 +414,15 @@ final class TacitOut {
         throw Stop.slow
     }
 
-    /// Proved, handed, landing or collecting: Holdings shows it on its way.
+    /// Tacit has it, and it is not yet where it goes: Holdings says so.
+    var isOnItsWay: Bool {
+        switch step {
+        case .landing, .collecting: true
+        default: false
+        }
+    }
+
+    /// A send under way: nothing starts another, nothing resets it.
     var inFlight: Bool {
         switch step {
         case .opening, .proving, .handing, .landing, .collecting: true
@@ -344,10 +438,9 @@ final class TacitOut {
     }
 
     func reset() {
-        switch step {
-        case .collecting, .done: return
-        default: break
-        }
+        // **NEVER UNDER A SEND (prd §2042):** opening the page again while
+        // the account opened set the amount to nothing, and the send died.
+        if inFlight || step == .done { return }
         step = .idle
         quote = nil
         units = 0

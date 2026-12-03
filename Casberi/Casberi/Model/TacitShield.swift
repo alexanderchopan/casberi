@@ -161,12 +161,18 @@ final class TacitShield {
     func send(coSigner: String, from source: Source = .wallet) async {
         guard case .ready = step, units > 0 else { return }
         TacitAccount.shared.ownMoveStarted()
+        defer {
+            justOpened = false
+            Task { await TacitAccount.shared.readAfterMove() }
+        }
         if !TacitEngine.shared.isOpen {
             step = .opening
-            await TacitAccount.shared.open(coSigner: coSigner)
-            for _ in 0..<360 where !TacitEngine.shared.isOpen {
+            // Opened, not read (prd §2042): the proof reads what it needs.
+            await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
+            for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
                 try? await Task.sleep(for: .milliseconds(500))
             }
+            justOpened = true
             guard TacitEngine.shared.isOpen else { step = .failed(String(localized: "Your Tacit account didn't open. Try again")); return }
             step = .ready
         }
@@ -291,6 +297,8 @@ final class TacitShield {
     /// screen forever spinning"). The engine's read keeps going, so a second
     /// try picks up its answer.
     static let proveLimit: Double = 240
+    /// The account opened for this deposit: its proof reads the pool first.
+    @ObservationIgnored private var justOpened = false
 
     /// When the proof began, for the seconds the sheet counts.
     private(set) var provingSince: Date?
@@ -358,7 +366,7 @@ final class TacitShield {
         provingSince = a.at
         defer { provingSince = nil }
         let once = Once()
-        let limit = max(5, Self.proveLimit - Date().timeIntervalSince(a.at))
+        let limit = max(5, (justOpened ? 600 : Self.proveLimit) - Date().timeIntervalSince(a.at))
         return try await withCheckedThrowingContinuation { cont in
             Task { @MainActor in
                 do {

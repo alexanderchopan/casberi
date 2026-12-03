@@ -76122,3 +76122,11 @@ Three lines read as one place three times ("Tacit", "Tacit, private ETH", "Tacit
 3. **Tacit ETH · from any wallet** — the pool's deposit address (`0x…`): On its network, Ready in a few minutes, Earns nothing.
 
 "from a Tacit account" was cut off at the head's width on an iPhone 17 Pro, so "from Tacit". Declined: two lines, the deposit address as Tacit's one ETH line with the Tacit-to-Tacit address under it ("that is not clear").
+
+## §2042 — A Tacit send leaves as soon as your co-signer has signed, and says how it ends (amends §2013, §1977, §2003) (user, 2026-12-02: "i have sent several times tacit from my private to public but it doesnt seem like it has moved", "casberi didn't tell me anything", "nothing happens after this", of "Your co-signer signs") — BUILT, UNMEASURED ON A PHONE
+
+1. **The account opens, then the send goes.** Every balance was read between the signature and the proof, minutes on a phone, under "Your co-signer signs". `TacitAccount.open(forMove:)` opens the account only; the balances are read after the move (`readAfterMove`). Make private the same. The foot says who is at work (`openingWord`).
+2. **Opening the page again never touches a send under way.** It set the amount to nothing and the send died without a word.
+3. **The send tells its own steps** (`TacitOut.tell`), page open or not: the capsule, and a failure in it.
+4. **"On its way" only once Tacit has it** (`isOnItsWay`), never from the signature.
+5. **Tacit pays it out itself**, at its own cost (its leader's README; 13 of 13 payouts on 2026-12-01 and 12-02). Casberi waits for that, eight minutes, before your account claims; it raced it and said "Tacit owes nothing to claim yet" over TAC already paid. The fee no longer counts a claim's gas.

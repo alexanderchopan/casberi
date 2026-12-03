@@ -110,16 +110,20 @@ struct TacitOutSheet: View {
         .task(id: to) {
             if let to { await out.readOwed(to) }
         }
-        // The shared steps follow the send's own (2026-11-27).
-        .onChange(of: out.step) { _, now in follow(now) }
-        // The rate Withdraw says (prd §2005), read once an hour, and
-        // Ethereum's gas for the fee in dollars.
+        // The rate Withdraw says (prd §2005), read once an hour.
         .task { if payTo == nil { await TacitAccount.shared.readChainYield() } }
-        .task { if payTo == nil { await TacitAccount.shared.readGasPrice() } }
         // In Move's tray the send goes behind it (prd §2003).
-        .onAppear { out.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil }
         .onAppear {
-            out.payTo = payTo
+            out.sheetUp = true
+            out.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil
+        }
+        .onDisappear {
+            out.sheetUp = false
+            out.onAway = nil
+        }
+        .onAppear {
+            // A send under way keeps who it pays.
+            if !out.inFlight { out.payTo = payTo }
             out.reset()
             // Again fills its amount; otherwise it opens empty, as every Move
             // page does: Max is a key (2026-11-27).
@@ -249,13 +253,13 @@ struct TacitOutSheet: View {
     }
 
     /// Back to public, in dollars as every Earn page says its fee (user,
-    /// 2026-11-27): Tacit's cut and the claim's gas from your account. A
+    /// 2026-11-27): Tacit's cut, which its own payout comes out of. A
     /// pay stays on the Tacit chain, a Send and no Ethereum fee: in TAC.
     private var feeWords: String {
         guard let q = out.quote, let fee = TacitEngineWire.tac(q.fee) else { return "—" }
         let tac = NSDecimalNumber(decimal: fee).doubleValue
         let text = TacitShieldSheet.tacText(tac)
-        return payTo == nil ? (account.feeCost(tac: tac, accountGas: true)?.amount ?? text) : text
+        return payTo == nil ? (account.feeCost(tac: tac)?.amount ?? text) : text
     }
 
     // MARK: - Sending
@@ -266,45 +270,26 @@ struct TacitOutSheet: View {
         return String(localized: "\(TacitAccountRows.amount(Double(out.units) / 1e8)) TAC to \(place)")
     }
 
-    /// Proved on this phone, Tacit takes it, then (back to public) your
-    /// account collects it. Quiet: the send says its own ending.
+    /// Proved on this phone, Tacit takes it, then (back to public) Tacit
+    /// pays it to your address. Quiet: the send says its own ending.
     @MainActor static func plan(collects: Bool) -> PrivateSendSteps.Plan {
         var steps: [PrivateSendSteps.Step] = [
             .proving,
             PrivateSendSteps.Step(key: .sent, running: String(localized: "Tacit is taking it"), done: String(localized: "Tacit took it")),
         ]
         if collects {
-            steps.append(PrivateSendSteps.Step(key: .signing, running: String(localized: "Claiming"), done: String(localized: "Claimed")))
+            steps.append(PrivateSendSteps.Step(key: .signing, running: String(localized: "Arriving"), done: String(localized: "Arrived")))
         }
         return PrivateSendSteps.Plan(steps: steps)
     }
 
     /// The run the steps draw, while this send goes.
     private var stepsRun: PrivateSendSteps.Run? {
-        guard let run = PrivateSendSteps.shared.run, run.kind == .move, run.plan == Self.plan(collects: payTo == nil) else { return nil }
-        return run
-    }
-
-    /// The send's step, told to the shared run.
-    private func follow(_ step: TacitOut.Step) {
         let steps = PrivateSendSteps.shared
-        switch step {
-        case .proving:
-            if stepsRun?.isRunning != true {
-                steps.forget(.move)
-                steps.begin(.move, plan: Self.plan(collects: payTo == nil), quiet: true)
-                // Proving needs nobody (prd §2003): the capsule says the rest.
-                if let onAway = out.onAway,
-                   steps.sendAway(from: .tacitOut, landed: payTo == nil ? String(localized: "Back in your account") : String(localized: "Sent from Tacit")) {
-                    onAway()
-                }
-            }
-        case .handing, .landing: steps.mark(.sent)
-        case .collecting: steps.mark(.signing)
-        case .done: steps.finish()
-        case .failed(let why): steps.fail(why)
-        default: break
-        }
+        // Opened again over a send behind it: its steps, from there.
+        if steps.awayFrom == .tacitOut, let behind = steps.away { return behind }
+        guard let run = steps.run, run.kind == .move, run.plan == Self.plan(collects: payTo == nil) else { return nil }
+        return run
     }
 
     @ViewBuilder private var finish: some View {
@@ -376,13 +361,15 @@ struct TacitOutSheet: View {
             case .opening:
                 // Your wallet signs Tacit's message: the account opens here,
                 // after you have read the fee (prd §2013).
-                MoveFootWord(word: String(localized: "Your co-signer signs"), ink: DS.textSecondary)
+                // Only while it does (user, 2026-12-02: "nothing happens after
+                // this", of these words long after the signature).
+                MoveFootWord(word: account.openingWord, ink: DS.textSecondary)
             case .proving:
                 MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
             case .handing, .landing:
                 MoveFootWord(word: String(localized: "Sending…"), ink: DS.textSecondary)
             case .collecting:
-                MoveFootWord(word: String(localized: "Claiming…"), ink: DS.textSecondary)
+                MoveFootWord(word: String(localized: "Arriving"), ink: DS.textSecondary)
             default:
                 if payTo == nil, out.owedWei > 0 {
                     // Owed from an earlier try: collected before anything new.

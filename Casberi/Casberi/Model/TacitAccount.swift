@@ -398,6 +398,17 @@ final class TacitAccount {
 
     var failed: Bool { status?.warns == true }
 
+    /// What a move's foot says while it opens the account: the co-signer
+    /// only while it signs (user, 2026-12-02: "nothing happens after this",
+    /// of "Your co-signer signs" long after it had).
+    var openingWord: String {
+        switch phase {
+        case .connecting: String(localized: "Connecting…")
+        case .signing: String(localized: "Your co-signer signs")
+        default: String(localized: "Reading…")
+        }
+    }
+
     /// Connecting, signing or reading.
     var isBusy: Bool {
         switch livePhase {
@@ -448,6 +459,7 @@ final class TacitAccount {
     /// went with it, so the account is closed.
     func engineStopped() {
         keyPrint = nil
+        unread = nil
         if livePhase == .open || livePhase == .reading { livePhase = .closed }
     }
 
@@ -513,7 +525,9 @@ final class TacitAccount {
 
     /// Asks `coSigner`'s wallet for Tacit's signature, opens the account it
     /// makes and reads it. A cancelled ask leaves the page as it was.
-    func open(coSigner: String) async {
+    /// `forMove`: a send waits on the open account, not on its balances
+    /// (prd §2042), so the reads wait until `readAfterMove`.
+    func open(coSigner: String, forMove: Bool = false) async {
         guard !DemoMode.isActive, livePhase != .connecting, livePhase != .signing, livePhase != .reading else { return }
         // The reads go through Tor on iOS, and a cold start takes about a
         // minute: wait for it BEFORE the co-signer signs, so a signature is
@@ -546,71 +560,92 @@ final class TacitAccount {
         livePhase = .reading
         do {
             let opened = try await TacitPocket.open(key: key)
-            let me = coSigner.lowercased()
-            let prior = liveReading.flatMap { $0.coSigner == me ? $0 : nil }
-            let networks = await TacitPocket.networks(opened)
-            // Nothing answered: that is an outage, never a reading. The last
-            // one stands, with its own date.
-            guard networks.contains(where: { $0.reading != nil }) else {
-                TacitEngine.shared.stop()
-                livePhase = .failed(String(localized: "Tacit could not be read"))
+            if forMove {
+                unread = (opened, coSigner)
+                livePhase = .open
                 return
             }
-            let held = networks.map { n in
-                Held(chainId: n.network.chainId, network: n.network.name,
-                     eth: n.reading.flatMap { Self.eth($0.balance) } ?? prior?.held.first { $0.chainId == n.network.chainId }?.eth ?? 0,
-                     waiting: n.reading.flatMap { Self.eth($0.waiting) } ?? 0,
-                     pool: n.reading.flatMap { $0.pool }.flatMap { Self.eth($0) },
-                     reached: n.reading != nil)
-            }
-            // **ROWS FILL IN AS EACH READ LANDS (user, 2026-11-24, "do all",
-            // of "open instantly, then refresh").** The networks first, the
-            // last reading's TAC standing until its own read replaces it.
-            var reading = prior ?? Reading(coSigner: me, address: "", receive: "", held: [], asOf: .now)
-            let paidAt = networks.first { !$0.receive.isEmpty }
-            reading = Reading(coSigner: me, address: opened.address ?? reading.address,
-                              receive: paidAt?.receive ?? reading.receive,
-                              held: held, asOf: .now, publicTAC: reading.publicTAC, privateTAC: reading.privateTAC,
-                              privateElsewhere: reading.privateElsewhere, defiTAC: reading.defiTAC, defiCoins: reading.defiCoins,
-                              chainAddress: reading.chainAddress, chainShares: reading.chainShares,
-                              chainRate: reading.chainRate, earnedTAC: reading.earnedTAC, chainNotes: reading.chainNotes,
-                              earnedSince: reading.earnedSince,
-                              receiveNetwork: paidAt.map { $0.network.name } ?? reading.receiveNetwork,
-                              farmed: reading.farmed, rateMarks: reading.rateMarks)
-            keep(reading)
-            missed = []
-            // Public TAC on both keys, the prices, the Tacit chain and the
-            // DeFi pool, side by side: none needs another's answer, and each
-            // is kept the moment it answers.
-            await withTaskGroup(of: Void.self) { group in
-                group.addTask { @MainActor in
-                    if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: coSigner) }) { self.update(me) { $0.publicTAC = tac } }
-                    else { self.missed.insert(.publicTAC) }
-                }
-                if let account = YourAccountKey.address {
-                    group.addTask { @MainActor in
-                        if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: account) }) { self.update(me) { $0.accountTAC = tac } }
-                    }
-                }
-                group.addTask { @MainActor in await self.readPrice() }
-                group.addTask { @MainActor in
-                    guard let chain = await TacitPocket.chain(coSigner: coSigner) else { self.missed.insert(.chain); return }
-                    self.takeChain(chain, coSigner: me)
-                }
-                group.addTask { @MainActor in
-                    guard let defi = await TacitPocket.defi() else { self.missed.insert(.defi); return }
-                    self.update(me) { Self.apply(defi, to: &$0) }
-                    // Your farm positions after the DeFi read: the pool's
-                    // logs it read are kept, so this pass reads only the farm's.
-                    if let farmed = await TacitPocket.farmed() { self.update(me) { $0.farmed = farmed } }
-                }
-                group.addTask { @MainActor in await self.readFarms() }
-            }
-            livePhase = .open
+            await readAll(opened, coSigner: coSigner)
         } catch {
             TacitEngine.shared.stop()
             livePhase = .failed(Self.words(error))
         }
+    }
+
+    /// The account a move opened and nothing has read yet.
+    @ObservationIgnored private var unread: (opened: TacitEngineWire.Opened, coSigner: String)?
+
+    /// Every balance, once the move that opened the account is over.
+    func readAfterMove() async {
+        guard let (opened, coSigner) = unread, TacitEngine.shared.isOpen, livePhase == .open else { return }
+        livePhase = .reading
+        await readAll(opened, coSigner: coSigner)
+    }
+
+    private func readAll(_ opened: TacitEngineWire.Opened, coSigner: String) async {
+        unread = nil
+        let me = coSigner.lowercased()
+        let prior = liveReading.flatMap { $0.coSigner == me ? $0 : nil }
+        let networks = await TacitPocket.networks(opened)
+        // Nothing answered: that is an outage, never a reading. The last
+        // one stands, with its own date.
+        guard networks.contains(where: { $0.reading != nil }) else {
+            TacitEngine.shared.stop()
+            livePhase = .failed(String(localized: "Tacit could not be read"))
+            return
+        }
+        let held = networks.map { n in
+            Held(chainId: n.network.chainId, network: n.network.name,
+                 eth: n.reading.flatMap { Self.eth($0.balance) } ?? prior?.held.first { $0.chainId == n.network.chainId }?.eth ?? 0,
+                 waiting: n.reading.flatMap { Self.eth($0.waiting) } ?? 0,
+                 pool: n.reading.flatMap { $0.pool }.flatMap { Self.eth($0) },
+                 reached: n.reading != nil)
+        }
+        // **ROWS FILL IN AS EACH READ LANDS (user, 2026-11-24, "do all",
+        // of "open instantly, then refresh").** The networks first, the
+        // last reading's TAC standing until its own read replaces it.
+        var reading = prior ?? Reading(coSigner: me, address: "", receive: "", held: [], asOf: .now)
+        let paidAt = networks.first { !$0.receive.isEmpty }
+        reading = Reading(coSigner: me, address: opened.address ?? reading.address,
+                          receive: paidAt?.receive ?? reading.receive,
+                          held: held, asOf: .now, publicTAC: reading.publicTAC, privateTAC: reading.privateTAC,
+                          privateElsewhere: reading.privateElsewhere, defiTAC: reading.defiTAC, defiCoins: reading.defiCoins,
+                          chainAddress: reading.chainAddress, chainShares: reading.chainShares,
+                          chainRate: reading.chainRate, earnedTAC: reading.earnedTAC, chainNotes: reading.chainNotes,
+                          earnedSince: reading.earnedSince,
+                          receiveNetwork: paidAt.map { $0.network.name } ?? reading.receiveNetwork,
+                          farmed: reading.farmed, rateMarks: reading.rateMarks)
+        reading.accountTAC = prior?.accountTAC
+        keep(reading)
+        missed = []
+        // Public TAC on both keys, the prices, the Tacit chain and the
+        // DeFi pool, side by side: none needs another's answer, and each
+        // is kept the moment it answers.
+        await withTaskGroup(of: Void.self) { group in
+            group.addTask { @MainActor in
+                if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: coSigner) }) { self.update(me) { $0.publicTAC = tac } }
+                else { self.missed.insert(.publicTAC) }
+            }
+            if let account = YourAccountKey.address {
+                group.addTask { @MainActor in
+                    if let tac = await Self.readTrying({ await TacitPocket.publicTAC(of: account) }) { self.update(me) { $0.accountTAC = tac } }
+                }
+            }
+            group.addTask { @MainActor in await self.readPrice() }
+            group.addTask { @MainActor in
+                guard let chain = await TacitPocket.chain(coSigner: coSigner) else { self.missed.insert(.chain); return }
+                self.takeChain(chain, coSigner: me)
+            }
+            group.addTask { @MainActor in
+                guard let defi = await TacitPocket.defi() else { self.missed.insert(.defi); return }
+                self.update(me) { Self.apply(defi, to: &$0) }
+                // Your farm positions after the DeFi read: the pool's
+                // logs it read are kept, so this pass reads only the farm's.
+                if let farmed = await TacitPocket.farmed() { self.update(me) { $0.farmed = farmed } }
+            }
+            group.addTask { @MainActor in await self.readFarms() }
+        }
+        livePhase = .open
     }
 
     /// The DeFi read into a reading: every coin it names when the page says

@@ -325,7 +325,9 @@ extension FeedScreen {
                                       figure: usd.map { mask ?? WalletValue.exactMoney($0) })
             }
             let out = TacitOut.shared
-            if out.inFlight {
+            // Only once Tacit has it (prd §2042): this row stood from the
+            // signature on, over a send that never left.
+            if out.isOnItsWay {
                 let tac = Double(out.units) / 1e8
                 let usd = tacit.tacPrice.map { tac * $0 }
                 walletTacitWaitingRow(OnItsWay.tacitOut(id: "now", title: "\(TacitAccountRows.amount(tac)) TAC", usd: usd,

@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2227 of 2301 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2228 of 2302 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2427,7 +2427,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1974a — Every category in Apps is one row of one height, the Wallet's too
 - §1975 — Safe, Privacy Pools and Railgun are no apps: they are built into Your account (amended by §1976)
 - §1976 — Send's To lists every private place that takes the token, Tacit among them, and the Safes you sign for stand under th…
-- §1977 — Back to public: private TAC on the Tacit chain goes back to your Casberi account or your co-signer, from Move's From (amended by §1982)
+- §1977 — Back to public: private TAC on the Tacit chain goes back to your Casberi account or your co-signer, from Move's From (amended by §1982, §2042)
 - §1978 — A private send's To lists your public account and your addresses and takes a name; a token held in two places shows i…
 - §1979 — A private send takes any amount, in the token or in dollars, and keeps its lines while it goes (amended by §1980, §1989)
 - §1980 — Railgun's and Aztec's sends keep their lines while they go, as public Send and Privacy Pools do
@@ -2453,7 +2453,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2000 — Earn opens on your money; Deposit says what a year brings and how it comes back; Withdraw says what it earned; a plac…
 - §2001 — Earn's title is Earn · Deposit · Withdraw, always; "Earn more" is "Ready to earn" (amends §1934's A–Z order and its "…
 - §2002 — Tacit's rate is what a share earned over the last 30 days, read off the Tacit chain's contract (amends §1999's marks-…
-- §2003 — Earn and Tacit go behind their sheets: the capsule says the rest, the toast the end (extends §1806 and the 2026-11-27…
+- §2003 — Earn and Tacit go behind their sheets: the capsule says the rest, the toast the end (extends §1806 and the 2026-11-27… (amended by §2042)
 - §2004 — Tacit's Make private says what it earns
 - §2005 — Tacit in Earn works as Aave and Olla do (amends §1986's sheets, §2003 item 2's failure tap)
 - §2006 — Withdraw from a Tacit farm in Earn; what it pays back counts; Needs you when it stops paying; Make private proves beh…
@@ -2463,7 +2463,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2010 — Earn's rows wear Olla's mark and never clip their dollars; a position shows dollars or nothing
 - §2011 — Faster sends on Aztec: the send measures how it pays while you choose, and every step is timed
 - §2012 — Aztec, in step: a nightly row and a weekly read of what Aztec changed
-- §2013 — Make private proves while you read the fee; back to public shows its fee before your account opens (extends §2008)
+- §2013 — Make private proves while you read the fee; back to public shows its fee before your account opens (extends §2008) (amended by §2042)
 - §2014 — The Aztec engine takes 6.1.0 (extends §2012)
 - §2015 — Holdings reads two ways, Places and Assets, and folds in place (amends §1718, §1973 item 4)
 - §2016 — Move's Token folds by place, To fits its screen, private by worth (amends §1985's A–Z, §1916's one list) (amended by §2035)
@@ -2493,6 +2493,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2039 — Activity says the money: Out and In in its box, each day's net, Under way first, one row anatomy
 - §2040 — Tacit's page and first read say what is happening
 - §2041 — Receive names each Tacit address by what it takes and who pays it
+- §2042 — A Tacit send leaves as soon as your co-signer has signed, and says how it ends
 
 ## Dead rulings → what replaced them (generated)
 
