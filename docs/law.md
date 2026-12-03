@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2226 of 2300 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2227 of 2301 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2392,7 +2392,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1943 — Into Aztec in ETH: Move wraps it, and ETH and WETH are two choices
 - §1944 — Account's lines say what a tap does: four ends, values at the trailing edge, 44pt; every place on Money opens Receive… (amended by §1947)
 - §1945 — Privacy Pools' page is a receipt: its name, Takes · On · Status, the address on its plate; a failed move says Try aga…
-- §1946 — Receive is one page: every place its name, Copy and the same labelled lines; no ⓘ; the Privacy Pools and Aztec receiv… (amended by §1947)
+- §1946 — Receive is one page: every place its name, Copy and the same labelled lines; no ⓘ; the Privacy Pools and Aztec receiv… (amended by §1947, §2041)
 - §1947 — Account leads with Your accounts: How your accounts work, Public, Private, Following, each account its name, where it… (amended by §1948)
 - §1948 — How your accounts work is its own page: an intro, then each account closed to a line, opening to Receive, Send (Swap…
 - §1949 — Out of Aztec under $100 needs no score, measured; and an exit names its amount
@@ -2438,7 +2438,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1985 — Move groups places as Public and Private, A–Z, each naming its chain alone (amends §1976's "TAC leads with Tacit", §1…
 - §1986 — Tacit in Earn, and your public account names every network it is on (amends §1972's places, §1985 item 3)
 - §1987 — Activity's verbs are glyphs: an own act leads with what it did, its name says where or who, its amount stands on the…
-- §1988 — Move says what it does: an audit of every action, and the fixes (amends §1567, §1916, §1984)
+- §1988 — Move says what it does: an audit of every action, and the fixes (amends §1567, §1916, §1984) (amended by §2041)
 - §1989 — Move's typed figures: the open chip is the field, its unit inside it, what it means under it, and a custom price on M…
 - §1990 — One finish for every private move
 - §1991 — One sheet for every Activity row, and Home's own acts
@@ -2492,6 +2492,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2038 — TAC's price is read on every open and on a pull, with no signature (amended by §2040)
 - §2039 — Activity says the money: Out and In in its box, each day's net, Under way first, one row anatomy
 - §2040 — Tacit's page and first read say what is happening
+- §2041 — Receive names each Tacit address by what it takes and who pays it
 
 ## Dead rulings → what replaced them (generated)
 

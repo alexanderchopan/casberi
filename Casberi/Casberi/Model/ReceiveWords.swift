@@ -112,10 +112,12 @@ enum ReceiveWords {
         case .pools: "Privacy Pools"
         case .railgun: "Railgun"
         case .aztec: "Aztec"
-        // Tacit's three addresses (prd §1981, from its deleted page).
-        case .tacit: "Tacit"
-        case .tacitETH: String(localized: "Tacit, private ETH")
-        case .tacitDeposit: String(localized: "Tacit, from an exchange")
+        // Tacit's three addresses (prd §1981, from its deleted page), each
+        // named by what it takes and who pays it (prd §2041, user: "we
+        // cannot do A that is not clear", of folding them to two).
+        case .tacit: String(localized: "Tacit TAC · from Tacit")
+        case .tacitETH: String(localized: "Tacit ETH · from Tacit")
+        case .tacitDeposit: String(localized: "Tacit ETH · from any wallet")
         }
     }
 
@@ -161,13 +163,11 @@ enum ReceiveWords {
         case .tacit:
             return [Fact(label: takes, value: "TAC"),
                     Fact(label: on, value: String(localized: "Tacit chain")),
-                    Fact(label: from, value: String(localized: "Another Tacit account only")),
                     Fact(label: earns, value: String(localized: "A share of the chain's fees"))]
         // Your Tacit address: private ETH, Tacit to Tacit.
         case .tacitETH:
             return [Fact(label: takes, value: "ETH"),
                     Fact(label: on, value: "Ethereum, Robinhood"),
-                    Fact(label: from, value: String(localized: "Another Tacit account only")),
                     Fact(label: earns, value: String(localized: "Nothing"), quiet: true)]
         // The pool's deposit address: ETH sent here goes private.
         case .tacitDeposit:
@@ -176,7 +176,6 @@ enum ReceiveWords {
                 lines.append(Fact(label: on, value: tacitNetwork))
             }
             return lines + [
-                    Fact(label: from, value: String(localized: "Any wallet or exchange")),
                     Fact(label: ready, value: String(localized: "In a few minutes")),
                     Fact(label: earns, value: String(localized: "Nothing"), quiet: true)]
         }

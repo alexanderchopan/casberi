@@ -76112,3 +76112,13 @@ Kept: the Move button where it is (user). Not built: the Week window as the defa
 1. **No TAC read yet is not $0** (`TacitAccount.tacUnread`). A reconnect starts from nothing and the pools, read first, hold no ETH, so the place summed to $0 for the minutes the Tacit chain took. While your TAC has never been read and a read is under way, or the chain read failed, the place is unpriced (§83) and Home's Tacit line says "Reading…".
 2. **Open leaves the page** (`TacitScreen.land`), as every app page's `enterRoom` does: it set the room request under the Apps page, so the landing happened out of sight.
 3. **A tile whose title changes is one tile** (`DSSlab.hoisted`): the id carries the title, so "Reading…" → "Read again" put a second tile and left the first, greyed. The old id is removed on change, for every app page. While a read runs the tile itself says "Reading…" (`SlabTile.reading`).
+
+## §2041 — Receive names each Tacit address by what it takes and who pays it (amends §1988 item 6, §1946's names for Tacit) (user, 2026-12-02, of "Tacit, from an exchange": "then we need to change the title?", "i think its still confusing", "i need to see them side by side to decide", then of folding them to two lines: "we cannot do A that is not clear") — BUILT
+
+Three lines read as one place three times ("Tacit", "Tacit, private ETH", "Tacit, from an exchange"), the last undersold: any wallet pays it, your own included. Each is now named by what it takes and who pays it, and the From line its name now says is deleted:
+
+1. **Tacit TAC · from Tacit** — your Tacit chain address (`tc1…`): On Tacit chain, Earns a share of the chain's fees.
+2. **Tacit ETH · from Tacit** — your Tacit address (`tacit1…`): On Ethereum, Robinhood, Earns nothing.
+3. **Tacit ETH · from any wallet** — the pool's deposit address (`0x…`): On its network, Ready in a few minutes, Earns nothing.
+
+"from a Tacit account" was cut off at the head's width on an iPhone 17 Pro, so "from Tacit". Declined: two lines, the deposit address as Tacit's one ETH line with the Tacit-to-Tacit address under it ("that is not clear").
