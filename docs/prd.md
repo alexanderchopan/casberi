@@ -76150,3 +76150,13 @@ Measured: the one deposit near 8 USDC in those days (8.21, 2026-11-28) has been 
 3. **The send tells its own steps** (`TacitOut.tell`), page open or not: the capsule, and a failure in it.
 4. **"On its way" only once Tacit has it** (`isOnItsWay`), never from the signature.
 5. **Tacit pays it out itself**, at its own cost (its leader's README; 13 of 13 payouts on 2026-12-01 and 12-02). Casberi waits for that, eight minutes, before your account claims; it raced it and said "Tacit owes nothing to claim yet" over TAC already paid. The fee no longer counts a claim's gas.
+
+## §2045 — An Aztec account keeps its address whatever Aztec's packages do (amends §2014, §2043) (user, 2026-12-02: "where is my 8 usdc", "and total says 0 in aztec", "fee juice is 61", "none of this shit is adding up") — BUILT; the stuck deposit arrived on the phone that had it
+
+**What happened.** An Aztec account's address is worked out from its contract's class id, and the class id from the contract's own metadata, the Aztec version it was built with included. 6.1.0's account code is byte for byte 6.0.0's, yet its class id differs, so from the 2026-11-28 engine (§2014) every account opened at another address from the same key. Holdings read 0, the private gas at the real address could not pay, and a deposit made on 2026-11-28 could never be claimed. §2014's "the old store opens to the same account" was wrong.
+
+1. **The account contract is Casberi's own copy** (`tools/aztec-engine/src/account-contract.json`, 6.0.0's, its debug map emptied), put in place of the installed package's before the account is made. A wallet that will not take it fails; it never opens another address.
+2. **The address is tested** (`account-contract.test.mjs`, in `aztec-connect-selftest.sh`): the class id, and one key's address. The installed 6.1.0 contract fails it.
+3. The other address is never offered to an Aztec app.
+
+**Measured on the phone:** the account went from ...1ce1 back to ...ebf6, its private gas read 26.25 AZTEC, and the 8.21 USDC was claimed on that first open, paid privately in about 30 s; the account then held 17.84 USDC and 0.0005 WETH. Every gas deposit of Casberi's size ever made to the fee contract is this one account's, so no other account is known to hold money at a moved address. Money someone sent straight to an address shown between 2026-11-28 and this fix would be there: the same key opens it, and Casberi has no page for it.

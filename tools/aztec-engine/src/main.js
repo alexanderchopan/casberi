@@ -45,6 +45,8 @@ import { estimateGasSettings, maxFeesPerGasFromBaseFees, maxGasCostFor } from '@
 import { WALLET_ICON } from './icon.js';
 import { watched, sendsReached } from './steps.js';
 import { PRIVATE_FEES, limitsFor, choose, sendPaying, inTurn, appFee, payingOptions } from './private-fees.js';
+import { pinAccounts } from './account-contract.js';
+import accountJSON from './account-contract.json';
 import { mergeExecutionPayloads } from '@aztec-labs/stdlib/tx';
 import { SetPublicAuthwitContractInteraction, getMessageHashFromIntent } from '@aztec-labs/aztec.js/authorization';
 import { ContractFunctionInteraction } from '@aztec-labs/aztec.js/contracts';
@@ -106,9 +108,14 @@ function getWallet() {
     });
     const chain = await wallet.getChainInfo();
     log('pxeReady', { chainId: chain.chainId.toBigInt().toString(), version: chain.version.toBigInt().toString() });
+    pinAccounts(wallet, accountJSON); // the same address on every engine (prd §2045)
     const { secret, signingKey } = await accountKeys();
     const manager = await wallet.createSchnorrInitializerlessAccount(secret, Fr.ZERO, signingKey, 'Casberi');
     accountAddress = manager.address.toString();
+    // A phone that ran 6.1.0's engine still knows the other address: no app is
+    // ever offered it (prd §2045).
+    const every = wallet.getAccounts.bind(wallet);
+    wallet.getAccounts = async () => (await every()).filter(a => a.item.toString() === accountAddress);
     log('accountReady', { address: accountAddress });
     // The fee contract registers while the first balances are read, not in
     // front of them (prd §1700aa: it took ten seconds on a cold engine).
@@ -280,6 +287,7 @@ async function feeFor(wallet, interaction, gasJSON, payments = 1) {
     balance: await privateGasBalance(fpc, me),
     ceiling: maxGasCostFor(maxFeesPerGas, limits),
     pending,
+    log,
     // Measured first, and never above what is there: the contract keeps the
     // whole declared limit, so a node that overstates the fee is refused.
     estimate: async (how, cap, item) => estimateGasSettings(interaction, {
@@ -597,15 +605,32 @@ const own = {
   },
   // Why a claim will not go through (prd §2043): the same call, run and not
   // sent, with no payment in front of it to hide the reason. Reads only.
-  async shieldClaimProbe(symbol, amount, nonce, leafIndex) {
+  async shieldClaimProbe(symbol, amount, nonce, leafIndex, gasJSON) {
     const wallet = await getWallet();
     await registerShield(wallet);
     const asset = SHIELD.assets.find(a => a.symbol === symbol);
     const me = AztecAddress.fromStringUnsafe(accountAddress);
     const bridge = await Contract.at(AztecAddress.fromStringUnsafe(asset.bridge), shieldBridge, wallet);
     try {
-      await bridge.methods.claim_private(me, BigInt(amount), await derivedSecret(`shield/${nonce}`), BigInt(leafIndex)).simulate({ from: me });
-      return { ok: true };
+      const claim = bridge.methods.claim_private(me, BigInt(amount), await derivedSecret(`shield/${nonce}`), BigInt(leafIndex));
+      await claim.simulate({ from: me });
+      // How it would pay, and what stands in the way of each payment.
+      const gas = [];
+      for (const g of JSON.parse(gasJSON || '[]')) {
+        const mine = (await computeSecretHash((await gasSecret(g.nonce)).secret)).toString();
+        const asOwn = (await computeSecretHash(await depositSecret(g.nonce))).toString();
+        gas.push(`key ${g.messageHash.slice(0, 12)} idx ${g.leafIndex} secretHash ${mine.slice(2, 14)} ownHash ${asOwn.slice(2, 14)} ${BigInt(g.amount) / 10n ** 16n} cAZTEC ready ${await isL1ToL2MessageReady(wallet.aztecNode, Fr.fromString(g.messageHash))} minted ${await gasMinted(wallet, g)}`);
+      }
+      const own = await ownFeeJuice(wallet);
+      const picked = await feeFor(wallet, claim, gasJSON);
+      let ownRun = null;
+      if (picked.how === 'own') {
+        try {
+          const { estimatedGas, gasUsed } = await claim.simulate({ from: me, fee: { estimateGas: true }, includeMetadata: true });
+          ownRun = JSON.stringify(estimatedGas ?? gasUsed ?? 'ran', (_, v) => (typeof v === 'bigint' ? String(v) : v));
+        } catch (e) { ownRun = String(e?.message ?? e).slice(0, 400); }
+      }
+      return { ok: true, pays: picked.how, own: String(own / 10n ** 16n), gas: gas.join('; '), ownRun };
     } catch (e) {
       return { ok: false, error: String(e?.message ?? e).slice(0, 600) };
     }

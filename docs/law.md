@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2230 of 2304 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2231 of 2305 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -2464,7 +2464,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2011 — Faster sends on Aztec: the send measures how it pays while you choose, and every step is timed
 - §2012 — Aztec, in step: a nightly row and a weekly read of what Aztec changed
 - §2013 — Make private proves while you read the fee; back to public shows its fee before your account opens (extends §2008) (amended by §2044)
-- §2014 — The Aztec engine takes 6.1.0 (extends §2012)
+- §2014 — The Aztec engine takes 6.1.0 (extends §2012) (amended by §2045)
 - §2015 — Holdings reads two ways, Places and Assets, and folds in place (amends §1718, §1973 item 4)
 - §2016 — Move's Token folds by place, To fits its screen, private by worth (amends §1985's A–Z, §1916's one list) (amended by §2035)
 - §2017 — Holdings drops the band and Add money; Move offers no dust (amends §2015, retires §1776's Add money)
@@ -2494,8 +2494,9 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2040 — Tacit's page and first read say what is happening
 - §2041 — Receive names each Tacit address by what it takes and who pays it
 - §2042 — A new phone finds what the last one had: Railgun is read, and your account is offered when its key arrives late
-- §2043 — A deposit into Aztec that was already claimed is arrived, never "On its way" for good
+- §2043 — A deposit into Aztec that was already claimed is arrived, never "On its way" for good (amended by §2045)
 - §2044 — A Tacit send leaves as soon as your co-signer has signed, and says how it ends
+- §2045 — An Aztec account keeps its address whatever Aztec's packages do
 
 ## Dead rulings → what replaced them (generated)
 

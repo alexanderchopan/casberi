@@ -39,6 +39,13 @@ grep -q "gate.discovered(discovery.requestId)" $MAIN \
 
 # ── Run ────────────────────────────────────────────────────────────────
 (cd $ENGINE && node test/connect-gate.test.mjs) || { echo "✗ the connect checks failed"; exit 1; }
+# One key, one address, whatever Aztec packages are installed (prd §2045): 6.1.0
+# moved every account. The installed package's own contract must fail.
+(cd $ENGINE && node test/account-contract.test.mjs >/dev/null) || { echo "✗ an Aztec account's address moved"; exit 1; }
+(cd $ENGINE && MUTATION=installed node test/account-contract.test.mjs >/dev/null 2>&1) \
+  && { echo "✗ mutation 'the installed account contract' passed"; exit 1; }
+echo "✓ an Aztec account keeps its address"
+grep -q "pinAccounts(wallet, accountJSON)" $MAIN || { echo "✗ main.js no longer pins the account contract"; exit 1; }
 
 # ── Mutations: each must fail the run, or the run proves nothing ───────
 TMP=$(mktemp -d "$PWD/$ENGINE/.selftest.XXXXXX"); trap 'rm -rf "$TMP"' EXIT

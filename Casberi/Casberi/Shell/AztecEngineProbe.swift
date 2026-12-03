@@ -1,5 +1,6 @@
 #if DEBUG
 import Foundation
+import UIKit
 
 /// `-aztecEngineProbe YES` — starts your Aztec account's engine (prd §1700)
 /// headless: serve and load the page, start Aztec's wallet on mainnet, make or
@@ -26,6 +27,8 @@ enum AztecEngineProbe {
             return
         }
         guard ["YES", "1", "used", "recycle", "appgas", "contracts", "claims"].contains(raw) else { return }
+        // A phone that locks ends the app mid-read.
+        UIApplication.shared.isIdleTimerDisabled = true
         Task { @MainActor in
             let start = Date()
             func say(_ step: String, _ detail: String) {
@@ -59,8 +62,8 @@ enum AztecEngineProbe {
                     for d in waiting {
                         let spent = try await AztecEngine.shared.call("shieldClaimed", [d.symbol, String(d.nonce), d.messageHash]) as? [String: Any]
                         let ready = try await AztecEngine.shared.call("messageReady", [d.messageHash]) as? [String: Any]
-                        let run = try await AztecEngine.shared.call("shieldClaimProbe", [d.symbol, d.amountUnits, String(d.nonce), d.leafIndex]) as? [String: Any]
-                        say("claim", "\(AztecAccountStore.figure(d)) · ready \(ready?["ready"] ?? "?") · claimed \(spent?["claimed"] ?? "?") · runs \(run?["ok"] ?? "?") · \(run?["error"] ?? "")")
+                        let run = try await AztecEngine.shared.call("shieldClaimProbe", [d.symbol, d.amountUnits, String(d.nonce), d.leafIndex, AztecGas.unminted]) as? [String: Any]
+                        say("claim", "\(AztecAccountStore.figure(d)) · ready \(ready?["ready"] ?? "?") · claimed \(spent?["claimed"] ?? "?") · runs \(run?["ok"] ?? "?") · \(run?["error"] ?? "") · pays \(run?["pays"] ?? "?") · own \(run?["own"] ?? "?") cAZTEC · deposits [\(run?["gas"] ?? "")] · \(run?["ownRun"] ?? "")")
                     }
                     if waiting.isEmpty {
                         let run = try await AztecEngine.shared.call("shieldClaimProbe", ["USDC", "1000000", "1", "1690"]) as? [String: Any]

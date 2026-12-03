@@ -49,11 +49,12 @@ const words = e => String(e?.message ?? e);
 // a deposit already spent, anything — is passed over for the next. Only a
 // send that ran but came back unmeasured keeps its way, at the fixed limits
 // (`settings: null`), and only when what is there covers their `ceiling`.
-export async function choose({ balance, ceiling, pending, estimate }) {
+export async function choose({ balance, ceiling, pending, estimate, log = () => {} }) {
   if (balance > 0n) {
     try {
       return { how: 'private', settings: await estimate('private', balance) };
     } catch (e) {
+      log('gasWayPassed', { how: 'private', error: words(e).slice(0, 400) });
       if (UNMEASURED.test(words(e)) && balance >= ceiling) return { how: 'private', settings: null };
     }
   }
@@ -62,6 +63,7 @@ export async function choose({ balance, ceiling, pending, estimate }) {
     try {
       return { how: 'mint', item, settings: await estimate('mint', item.amount, item) };
     } catch (e) {
+      log('gasWayPassed', { how: 'mint', error: words(e).slice(0, 400) });
       if (UNMEASURED.test(words(e)) && item.amount >= ceiling) return { how: 'mint', item, settings: null };
     }
   }
