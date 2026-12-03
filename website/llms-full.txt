@@ -18,7 +18,7 @@ Three things: read everything your apps bring in, see and move your money, and k
 
 ### Money
 
-- Home — Your accounts, banks and exchanges in one balance, with holdings, spending and risks.
+- Home — Your balance, public and private, with holdings, spending and risks.
 - Your account — A public account (Safe) on Base, Ethereum and Robinhood, a private balance (Privacy Pools and Railgun) on Ethereum, and a private account (Aztec) on Aztec. Only your keys move them.
 - Move — Buy, earn, receive, send and swap, in public or privately. You hold to approve, and Face ID signs.
 
@@ -43,17 +43,17 @@ Casberi is one page. Home starts with your money: your balance, Public by networ
 
 ### Home
 
-Home adds up your account and the banks, cards and exchanges you connect, so you see all your money in one place, and what could hurt it.
+Home is your account's money, public and private, what could hurt it, and what's new. Banks, exchanges and everything else you connect are one tap away, in Holdings.
 
-- See what you have. Home leads with your balance and its day. Under it, Public is a row per network and Private a row per place: Privacy Pools, Railgun, Aztec and Tacit. Tap the balance for Holdings, which reads two ways. Places is Home's rows with your tokens under them; Assets is one row per token, wherever it sits. A tap on a heading folds it, and small balances fold into one row.
+- See what you have. Home leads with your balance and its day. Under it, Public is a row per network and Private a row per place: Privacy Pools, Railgun, Aztec and Tacit. Tap the balance for Holdings, which reads two ways. Places is the banks and exchanges you connect, then Public and Private with your tokens under them; Assets is one row per token, wherever it sits. A tap on a heading folds it, and small balances fold into one row.
 - See what you spend. Spending, a row under Activity, sets this week or month against the last one, split into Subscriptions, Places, Fees and Round-ups. Fees and round-ups stay out of the total.
 - See what could hurt you. Risks, under your balance, counts what's new. It lists address poisoning, fake tokens and fake transfers, what a privacy scan of your account found, and who can spend from you: each approval one tap from a cancellation, and what you've let apps on Aztec do, each with Take back. Mark all as seen puts what you've read away, and Seen brings it back. Under Approvals, your co-signer's keys open on Revoke.cash.
 - Watch a token. Watchlist follows the price of any token, whether you hold it or not. It's a row under Activity on Home.
-- Follow an account. Following, in Accounts, takes an address, ENS, .sol or basename, up to five. Each gets a page: what it holds and what it did since you last looked. Its money is never counted in yours.
+- Follow an account. Follow, in Accounts, takes an address, ENS, .sol or basename, up to five. Each gets a page: what it holds and what it did since you last looked. Its money is never counted in yours.
 
 Good to know: following is read-only. It asks for no permissions, so it can never trade or move funds.
 
-If you use DeFi: home also carries Aave and Morpho health, Uniswap positions in or out of range, Hyperliquid liquidation distance, Aerodrome locks and their weekly vote deadline, staked ETH and HYPE, exchange balances and validators — all in one total.
+If you use DeFi: holdings also carries Aave and Morpho health, Uniswap positions in or out of range, Hyperliquid liquidation distance, Aerodrome locks and their weekly vote deadline, staked ETH and HYPE, exchange balances and validators.
 
 A Safe reads as a Safe: owners, threshold, signature queue. If this device is an owner, Sign sends that one signature to Safe's own service after Face ID; it can never execute a transaction on its own. MetaMask Card, ether.fi and Plasma One card spends, Peer onramp fills, 0xBow deposits clearing and Railgun shields show as ordinary rows. Spam folds into a pile you can mute.
 
@@ -61,7 +61,7 @@ A Safe reads as a Safe: owners, threshold, signature queue. If this device is an
 
 Activity is what happened, in your money and in every app you connect, so you don't open ten apps to see.
 
-On iPhone it's the lower half of Home. A row of your apps' icons comes first; each jumps to its section. Then Needs you, when something waits on you, in your account or your apps. Then Activity: your watchlist, Spending and your latest move. Then a section for each kind of app — Day, Notes, Social, Work, Media, Life and Agents — with one row per app: its icon and its newest thing. A post or a chat shows the person's face. Before you add an app, Activity shows your six latest moves.
+On iPhone it's the lower half of Home. A row of your apps' icons comes first; each jumps to its section. Then Needs you, when something waits on you, in your account or your apps. Then Activity: your watchlist, Spending, the accounts you follow and your latest move. Then a section for each kind of app — Day, Notes, Social, Work, Media, Life and Agents — with one row per app: its icon and its newest thing. A post or a chat shows the person's face. Before you add an app, Activity shows your six latest moves.
 
 Day is each app's next thing: meetings, reminders and renewals.
 
@@ -178,9 +178,9 @@ Over a hundred apps, connecting three ways:
 
 Casberi finds what you pay for again and again, so nothing renews without you seeing it.
 
-Every subscription is in Apps, under Subscriptions, with the day it renews. Casberi finds a charge that repeats at one price, from your cards, Apple Wallet or Rocket Money. Add any it missed with Track a subscription. What they cost is in Spending, under Subscriptions, with the month's total and a calendar of renewals.
+Open Subscriptions from Spending: every one, the day it renews and what they cost a month, on a calendar. Casberi finds a charge that repeats at one price, from your cards, Apple Wallet or Rocket Money. Add any it missed with Track a subscription.
 
-The mailing lists that write to you are under Mail lists, each with a way out. To follow a calendar you don't own, paste its link — webcal:// or an .ics — under Calendars. Its events land in Day.
+The mailing lists that write to you are on your mail app's page, under Subscriptions, each with a way out. To follow a calendar you don't own, paste its link — webcal:// or an .ics — in Calendar. Its events land in Day.
 
 ### Notes
 
@@ -270,7 +270,7 @@ An agent you bring — Claude, ChatGPT, Gemini, Venice, Bankr, OpenRouter, Grok,
 - Tor can't connect, or my wallets aren't refreshing — Accounts shows Tor as On, Connecting or Can't connect. Some networks block Tor: try another Wi-Fi, or cellular. Casberi starts Tor's connections again when your network changes. Until it connects, each wallet shows its last reading, with its time.
 - A swap was refused before Face ID — Before you sign, the network runs this exact swap. If it would pay less than the least you accept — the price moved since the quote — or would fail, Casberi won't sign it, and Move says why. Nothing was sent or paid. Try again for a fresh price, or a smaller amount.
 - A swap to another network is still on its way — Activity shows it arriving until a relayer fills it on the other network. If none fills it in time, Across's contract refunds it on the network it left. ETH comes back as WETH, which Swap turns back into ETH one for one.
-- A subscription is missing — Casberi counts a charge once it has repeated at the same price, about a month apart. Connect the card or Apple Wallet it's paid from, or add it yourself with Track a subscription in Apps.
+- A subscription is missing — Casberi counts a charge once it has repeated at the same price, about a month apart. Connect the card or Apple Wallet it's paid from, or add it yourself with Track a subscription.
 
 
 ## Every app
