@@ -81,12 +81,14 @@ enum RailgunPocket {
 
     private static func walletKey(_ root: String) -> String { "railgun.wallet." + root }
 
-    /// Whether a Railgun wallet already exists for your current root: the
-    /// only case in which Casberi reads one, so no root is ever made just to
-    /// look (§1721 item 1).
+    /// Whether your current root has a Railgun wallet to read: one opened on
+    /// this phone, or a root this phone did not make (prd §2042). That root
+    /// came from iCloud Keychain, so the phone before may have put money in
+    /// Railgun, and only a read can say. No root is ever made just to look
+    /// (§1721 item 1).
     static var hasWallet: Bool {
         guard let id = PrivateRootKey.currentID else { return false }
-        return UserDefaults.standard.string(forKey: walletKey(id)) != nil
+        return UserDefaults.standard.string(forKey: walletKey(id)) != nil || !PrivateRootKey.madeHere(id)
     }
 
     /// Opens your wallet in the engine, made from root `id`. `reason` asks
@@ -102,19 +104,17 @@ enum RailgunPocket {
               var key = PrivateRoot.derive(root, .railgunDatabase) else { throw Failure.curve }
         defer { for i in entropy.indices { entropy[i] = 0 }; for i in key.indices { key[i] = 0 } }
         let engine = RailgunEngine.shared
-        if engine.isOpen {
-            let opened = try await engine.open(entropy: hex(entropy, prefix: true), encryptionKey: hex(key),
-                                               walletID: UserDefaults.standard.string(forKey: walletKey(id)))
-            noteFees(opened)
-            return opened
-        }
+        let warm = engine.isOpen
+        // The creation block rides every open: the root can change under a
+        // warm engine, when an older one arrives from iCloud Keychain, and a
+        // wallet made "now" would never see what it was sent before.
         let opened = try await engine.open(entropy: hex(entropy, prefix: true), encryptionKey: hex(key),
                                            walletID: UserDefaults.standard.string(forKey: walletKey(id)),
                                            creationBlock: checkpointBlock)
         UserDefaults.standard.set(opened.walletID, forKey: walletKey(id))
         noteFees(opened)
         // Nothing kept on this phone: the sync that follows builds the trees.
-        RailgunSync.shared.firstTime = opened.keptLeaves == 0
+        if !warm { RailgunSync.shared.firstTime = opened.keptLeaves == 0 }
         return opened
     }
 
@@ -318,7 +318,7 @@ enum RailgunPocket {
         // fee needs the rates, and neither needs the price.
         async let yieldRead: Void = store.readYield()
         guard let (need, network) = await senderGasCost(gas: gas), let ethPool = network.yieldPool(for: PrivateMove.eth),
-              let sender = try? senderAddress() else { return false }
+              let sender = try? await senderAddress() else { return false }
         await yieldRead
         let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network, to: sender.address) ?? "") ?? 0
         lastRelayerFeeWei = fee > 0 ? fee : nil
@@ -372,11 +372,34 @@ enum RailgunPocket {
 
     /// This send's fresh sender: the next unused index under your root
     /// (a private send to Base or Robinhood takes one too, prd §1879).
-    static func senderAddress() throws -> (index: UInt32, address: String, root: String) {
+    static func senderAddress() async throws -> (index: UInt32, address: String, root: String) {
         let root = try PrivateRootKey.ensure()
+        try await findSenders(root)
         let used = UInt32(UserDefaults.standard.integer(forKey: senderKey(root)))
         let index = FreshAddress.senderBase + used
         return (index, try FreshSigner.address(index, root: root), root)
+    }
+
+    /// **A NEW PHONE GOES ON FROM THE LAST ONE'S SENDERS (prd §2042).** The
+    /// count is this phone's, so a root from iCloud Keychain would start at
+    /// its first sender again, and two sends from one address are two sends
+    /// anyone can join. Ethereum says which were used; a node that does not
+    /// answer stops the send, since guessing is what links them.
+    private static func findSenders(_ root: String) async throws {
+        guard !PrivateRootKey.madeHere(root), UserDefaults.standard.object(forKey: senderKey(root)) == nil,
+              let network = PrivacyNetwork.forChain(FreshTx.railgunChain) else { return }
+        var seen: [PrivateRoot.Seen] = []
+        while let batch = PrivateRoot.nextBatch(seen) {
+            for i in batch {
+                let address = try FreshSigner.address(FreshAddress.senderBase + i, root: root)
+                async let balance = PrivateRPC.decimal(network, "eth_getBalance", [address, "latest"])
+                async let nonce = PrivateRPC.decimal(network, "eth_getTransactionCount", [address, "latest"])
+                seen.append(.init(index: i, balance: try await balance, nonce: Int(try await nonce) ?? 0))
+            }
+        }
+        let next = seen.filter(\.used).map { Int($0.index) + 1 }.max() ?? 0
+        UserDefaults.standard.set(next, forKey: senderKey(root))
+        NSLog("railgunPocket| senders found | %d used", next)
     }
 
     /// Sends `amount` of `token` from your Railgun wallet to `to` with no
@@ -392,7 +415,7 @@ enum RailgunPocket {
         guard let (need, network) = await senderGasCost(), let ethPool = network.yieldPool(for: PrivateMove.eth) else {
             throw Failure.noPrivateGas
         }
-        let sender = try senderAddress()
+        let sender = try await senderAddress()
         try await PrivateRootKey.unlock(reason: String(localized: "Send from Railgun"))
         unlocked()
         // The gas first, so the proof is made against the pool as it is when
@@ -540,7 +563,7 @@ enum RailgunPocket {
         guard YourAccountKey.address != nil else { throw Failure.noAccount }
         guard let (need, network) = await senderGasCost(gas: FreshTx.railgunSwapGas),
               let ethPool = network.yieldPool(for: PrivateMove.eth) else { throw Failure.noPrivateGas }
-        let sender = try senderAddress()
+        let sender = try await senderAddress()
         try await PrivateRootKey.unlock(reason: String(localized: "Swap in Railgun"))
         unlocked()
         let held = Decimal(string: try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"])) ?? 0
@@ -644,7 +667,7 @@ enum RailgunPocket {
         guard let (need, network) = await senderGasCost(), let ethPool = network.yieldPool(for: PrivateMove.eth) else {
             throw Failure.noPrivateGas
         }
-        let sender = try senderAddress()
+        let sender = try await senderAddress()
         try await PrivateRootKey.unlock(reason: String(localized: "Send from Railgun"))
         unlocked()
         let held = Decimal(string: try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"])) ?? 0

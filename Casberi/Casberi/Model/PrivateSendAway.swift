@@ -117,7 +117,7 @@ enum PrivateSendAway {
             left = p.amount
             NSLog("privateAway| finishing an earlier send | %@ | %@ wei", YourAccount.short(p.address), p.amount ?? "-")
         } else {
-            sender = try RailgunPocket.senderAddress()
+            sender = try await RailgunPocket.senderAddress()
             // Ask first that Across will carry it, so nothing leaves for a route that is shut.
             let ethFees = try await PrivateRPC.fees(network)
             guard let planned = FreshTx.homeInput(balance: amount, maxFee: String(ethFees.maxFee), gas: FreshTx.awayGas),
@@ -282,7 +282,7 @@ enum PrivateSendAway {
             left = p.amount
             NSLog("privateAway| finishing an earlier dollar send | %@ | %@ units", YourAccount.short(p.address), p.amount ?? "-")
         } else {
-            sender = try RailgunPocket.senderAddress()
+            sender = try await RailgunPocket.senderAddress()
             guard let first = await quoteDollar(amount: amount, to: chainId, sender: sender.address, payee: payee),
                   FreshTx.homeWorthIt(input: amount, output: first.outputAmount, floor: "1") else {
                 throw Failure.across(String(localized: "Across won't carry this amount"))

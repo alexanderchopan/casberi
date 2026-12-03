@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2227 of 2301 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2228 of 2302 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b)
@@ -1827,7 +1827,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1424 — Your account sends: ETH and USDC on Base and Ethereum, several in one transaction, a new key with every send (builds…
 - §1425 — The Move page has one Add: Send's, which batches; money coming in is Receive (amends §1422's and the 2026-10-18 canva…
 - §1426 — An empty Feed draws no preview (retires §1169's preview; its All glyph stands)
-- §1427 — Your account recovers with no phrase: a recovery key in iCloud Keychain, on Base and Ethereum at once; Security on th… (amended by §1628)
+- §1427 — Your account recovers with no phrase: a recovery key in iCloud Keychain, on Base and Ethereum at once; Security on th… (amended by §1628, §2042)
 - §1428 — The Feed's quiet day is the day alone; your account's whole address heads Move; To shows an address end to end (exten…
 - §1429 — Your account, measured on Base mainnet (proves §1424 and §1427 with real money; Move stays DEBUG-only until the whole…
 - §1430 — Your account swaps through CoW: a pre-signed order this phone builds and CoW must name back (builds the canvas's Send…
@@ -2162,7 +2162,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1718 — Holdings is Public · Private: lent money is a fact on its row, every line reads network · fact · place with no small… (amended by §1719, §1720, §1776, §1778, §1973, §2029)
 - §1719 — Your private balance is one place you never choose a protocol for: told apart by network in Send and Receive, private… (amended by §1779, §1877, §1908)
 - §1720 — Into your private balance on Aztec from your co-signer: when Shield scores your co-signer and not your account, Move'… (amended by §1890)
-- §1721 — Railgun in Holdings and Move, in every build: its tokens in the one Private block, moving in by the token you picked,… (amended by §1727, §1877)
+- §1721 — Railgun in Holdings and Move, in every build: its tokens in the one Private block, moving in by the token you picked,… (amended by §1727, §1877, §2042)
 - §1722 — The balance is dated when it is old and read again when it changed, and Zerion is read three at a time with holdings…
 - §1723 — A Railgun send to someone else goes through Railgun's broadcaster: found over Waku's three relays through the app's o… (amended by §1877)
 - §1724 — Receive into Railgun: a fresh address paid any listed token but ETH and USDC moves it into your Railgun private balan…
@@ -2183,7 +2183,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1738a — The three retired picks' model is deleted: the Railgun and Privacy Pools heads, the Safe card, their probes and the p…
 - §1739 — Move's circle is glass with a pink glyph; your face stays on Library
 - §1740 — Money is centred, reading is left: the Feed's sheets lead from the rows' edge, the tiles stand under the head on ever…
-- §1741 — The first run begins no demo: the cover says both halves, the empty Feed is one sentence and six apps, Library is nam… (amended by §1741a, §1741b)
+- §1741 — The first run begins no demo: the cover says both halves, the empty Feed is one sentence and six apps, Library is nam… (amended by §1741a, §1741b, §2042)
 - §1741a — The setup walk opens on what the wallet holds, recommends the co-signer, picks round-ups with one control and ends on…
 - §1741b — A walk put away is a walk seen: the Account page opens once the setup walk closes
 - §1742 — The Mac's pane is the room's second column: the Wallet lists its newest activity under the balance, the pane holds a…
@@ -2493,6 +2493,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2039 — Activity says the money: Out and In in its box, each day's net, Under way first, one row anatomy
 - §2040 — Tacit's page and first read say what is happening
 - §2041 — Receive names each Tacit address by what it takes and who pays it
+- §2042 — A new phone finds what the last one had: Railgun is read, and your account is offered when its key arrives late
 
 ## Dead rulings → what replaced them (generated)
 

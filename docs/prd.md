@@ -76122,3 +76122,15 @@ Three lines read as one place three times ("Tacit", "Tacit, private ETH", "Tacit
 3. **Tacit ETH · from any wallet** — the pool's deposit address (`0x…`): On its network, Ready in a few minutes, Earns nothing.
 
 "from a Tacit account" was cut off at the head's width on an iPhone 17 Pro, so "from Tacit". Declined: two lines, the deposit address as Tacit's one ETH line with the Tacit-to-Tacit address under it ("that is not clear").
+
+## §2042 — A new phone finds what the last one had: Railgun is read, and your account is offered when its key arrives late (amends §1721 item 1, §1427, §1741) (user, 2026-12-02: "if someone got a new phone and added casberi there woudl they be able to access their railgun and privacy pools? how does that work", then "Yes, fix both") — BUILT; the offer's page seen on the simulator, UNMEASURED ON TWO PHONES
+
+Your private root comes to a new phone in iCloud Keychain, and Railgun, Privacy Pools and your fresh addresses are all made from it. Three things kept on the old phone stood in the way.
+
+1. **Railgun money didn't show.** Casberi read Railgun only where this phone had opened its wallet, a flag the new phone never had. A root this phone did not make is now read too (`RailgunPocket.hasWallet`), from the wallet's first possible block on every open.
+2. **An account made too early hid yours.** With iCloud Keychain still syncing, the first open saw no account and made one (`YourAccountFirstOpen`), and Move offers the account in iCloud Keychain only where there is none. Now, while the account here is empty, every foreground looks again (`YourAccountArrived`) and Needs you says "Found in iCloud", onto Move's page: Use on this iPhone, or Not this one, which is remembered.
+   - **Empty means nothing to lose** (`YourAccountArrivedRule`): under ten cents on every network, every network answered, nothing lent, no private money that only this account opens. It is read again at the tap. Anything without a price counts as money.
+   - With several accounts in iCloud Keychain, Move picks the one its recovery key can bring on the most networks, not the first.
+3. **One-time senders went on from the first again.** The count was this phone's, so a new phone would have paid from an address already used and joined the two sends. Ethereum says which were used before the next is taken (`RailgunPocket.findSenders`).
+
+**What a new phone still cannot do**, unchanged: money on a network your account has never sent from stays with the phone that made it (§1442k), and with a co-signer on, bringing the account back asks the co-signer too.

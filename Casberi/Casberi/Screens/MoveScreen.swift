@@ -81,7 +81,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveTacitFarm = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveTacitFarm = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)
@@ -211,6 +211,9 @@ struct MoveScreen: View, Equatable {
     /// `-keysStep`, keeping what it chose — for a step a relaunch cut off.
     private static var walkAgain: Bool { UserDefaults.standard.bool(forKey: "keysWalk") }
     #endif
+    /// Several accounts in iCloud Keychain: the one that can come here is
+    /// still being picked, and the verb waits for it (prd §2042).
+    @State private var choosing = false
     /// Recovering: the networks the recovery key can bring it to (§1442k).
     @State private var recoverableOn: [YourAccountOp.Network]?
     /// To private with no account on this phone (prd §1554): the test
@@ -255,10 +258,23 @@ struct MoveScreen: View, Equatable {
         .background { if !inTray { DSPageBackground() } }
         .task {
             if YourAccountDemo.isOn { return }
-            if address == nil { recoverable = YourAccountRecovery.accounts().first } else { YourAccountKey.ensureRecord() }
+            if address == nil {
+                let accounts = YourAccountRecovery.accounts()
+                recoverable = accounts.first
+                // Every account made here keeps a recovery key (§2027), so a
+                // first run's empty one can stand beside yours.
+                if accounts.count > 1 {
+                    choosing = true
+                    if let best = await YourAccountArrived.best(of: accounts) { recoverable = best }
+                    choosing = false
+                }
+            } else {
+                YourAccountKey.ensureRecord()
+            }
         }
         .task(id: recoverable?.address) {
             guard let found = recoverable?.address else { return }
+            recoverableOn = nil
             recoverableOn = await YourAccountReach.recoverable(found)
         }
     }
@@ -267,7 +283,13 @@ struct MoveScreen: View, Equatable {
         Group {
             // The walk: just created, or raised by Home's "Finish setup" for
             // an account made on the Wallet's first open (prd §1741).
-            if let address, walking || walkAgainNow || chrome.moveWalk {
+            if arriving {
+                before
+                    .onAppear {
+                        recoverable = YourAccountArrived.shared.found.map { ($0.address, $0.origin) }
+                        chrome.moveTall = true
+                    }
+            } else if let address, walking || walkAgainNow || chrome.moveWalk {
                 MoveKeysWalk(account: address, inTray: inTray, step: walkStep) { ending in
                     // **DONE LEAVES, IT DOES NOT OPEN THE MENU (prd §2027).**
                     // Ending the walk swapped this page for the sentence a
@@ -327,6 +349,13 @@ struct MoveScreen: View, Equatable {
         }
     }
 
+    /// Your account came through iCloud Keychain after this phone had made
+    /// another (prd §2042): Needs you opened the page that takes it.
+    private var arriving: Bool { chrome.moveArrived && (YourAccountArrived.shown || declined) }
+    /// The tray leaves with this page still drawn: the sentence under it
+    /// raises Move's menu (§2027).
+    @State private var declined = false
+
     @State private var walkAgainDone = false
     private var walkAgainNow: Bool {
         #if DEBUG
@@ -385,7 +414,9 @@ struct MoveScreen: View, Equatable {
                             .fixedSize(horizontal: false, vertical: true)
                         // What a person needs (prd §1434): it is theirs, it is
                         // here, and the one real consequence.
-                        Text("Found in your iCloud Keychain. Your other \(ThisDevice.name) stops sending from it.")
+                        (arriving
+                         ? Text("Found in your iCloud Keychain. It replaces the new, empty account here, and your other \(ThisDevice.name) stops sending from it.")
+                         : Text("Found in your iCloud Keychain. Your other \(ThisDevice.name) stops sending from it."))
                             .dsText(.body17).foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
@@ -439,9 +470,17 @@ struct MoveScreen: View, Equatable {
     /// The one act, at the trailing edge; recovering, a quiet choice beside it.
     private var beforeFoot: some View {
         HStack(alignment: .firstTextBaseline) {
-            if recoverable != nil, !YourAccountKey.holdsRecord {
-                Button { create() } label: {
-                    Text("New account")
+            if recoverable != nil, arriving || !YourAccountKey.holdsRecord {
+                Button {
+                    if arriving {
+                        declined = true
+                        YourAccountArrived.keep()
+                        chrome.moveTray = false
+                    } else {
+                        create()
+                    }
+                } label: {
+                    (arriving ? Text("Not this one") : Text("New account"))
                         .dsText(.heading17)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
@@ -459,14 +498,14 @@ struct MoveScreen: View, Equatable {
                      ? (recoverable == nil ? String(localized: "Creating…") : String(localized: "Setting up…"))
                      : (recoverable == nil ? String(localized: "Create") : ThisDevice.use))
                     .dsText(.heading34)
-                    .foregroundStyle(creating ? DS.textTertiary : DS.pickInk)
+                    .foregroundStyle(creating || choosing ? DS.textTertiary : DS.pickInk)
                     // One line, as every foot verb is.
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)
                     .frame(minHeight: 48, alignment: .trailing)
             }
             .buttonStyle(RowPress())
-            .disabled(creating)
+            .disabled(creating || choosing)
         }
         .padding(.horizontal, inTray ? DSRoomChassis.leadInset - DS.Space.s4 : DSRoomChassis.leadInset)
         .modifier(MoveFootClearance(inTray: inTray))
@@ -477,11 +516,19 @@ struct MoveScreen: View, Equatable {
     /// key moves each network the account is on to it.
     private func recover(_ found: (address: String, origin: String)) {
         #if DEBUG
-        if preview != nil { NSLog("movePreview: recover is inert"); return }
+        if preview != nil || found.origin == "sample" { NSLog("movePreview: recover is inert"); return }
         #endif
         guard !creating else { return }
         creating = true
+        let leaving = arriving ? address : nil
         Task {
+            // Read again at the tap: money may have come in since it was
+            // offered, and the key to it would leave with the account.
+            if let leaving, await !YourAccountArrived.isEmpty(leaving) {
+                note = (String(localized: "This account isn't empty any more. Send its money out first."), true)
+                creating = false
+                return
+            }
             do {
                 // This phone's own account, reinstalled: its keys already sign.
                 guard let index = try YourAccountKey.adopt(address: found.address, origin: found.origin) else {
@@ -509,6 +556,7 @@ struct MoveScreen: View, Equatable {
                     }
                 }
                 failed += await MoveRecovery.move(targets, to: index)
+                if let leaving { YourAccountArrived.took(leaving: leaving) }
                 WalletStore.shared.add(found.address, label: WalletStore.yourAccountName)
                 arrival = .broughtHere
                     withAnimation(DS.Motion.standard) { address = found.address }

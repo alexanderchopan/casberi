@@ -100,6 +100,8 @@ use "$POCKET" 'approve.data.lowercased() == approveCall(amount: hexAmount)' "a s
 use "$ENGINE" 'casberi railgun shield v1' "the shield key is derived from Casberi's own string (§1713 item 3)"
 use "$HOLD" 'for b in synced.balances {' "the Private block reads the engine's balances, not the routing (§1713 item 4)"
 use "$HOLD" 'RailgunPocket.hasWallet' "no root is made just to read (§1721 item 1)"
+use "$POCKET" '!= nil || !PrivateRootKey.madeHere(id)' "a root this phone did not make is read: the phone before may have put money in (prd §2042)"
+use "$POCKET" 'try await findSenders(root)' "a new phone goes on from the senders the last one used (prd §2042)"
 use "$INGEST" 'await RailgunHoldings.shared.walletHolding()' "Railgun counts in the Wallet's number"
 use "$PRIV" 'walletRailgunRows(mask: mask)' "Holdings draws Railgun's rows in Private"
 use "$PRIV" 'line: RailgunHoldings.pendingWords(by: store.privateBy(h)), pending: true' "a shield in screening reads as a state, by when (§1713 item 5, §2009)"

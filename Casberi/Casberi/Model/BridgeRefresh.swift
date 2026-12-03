@@ -501,6 +501,9 @@ enum BridgeRefresh {
             let s = slot(); BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
                 await YourAccountProtection.check()
+                // Your own account, when its key reached iCloud Keychain after
+                // this phone had made another (prd §2042).
+                await YourAccountArrived.check()
                 // The monthly recovery check's row (prd §1515).
                 await MainActor.run { RecoveryCheckState.shared.refresh() }
             }
