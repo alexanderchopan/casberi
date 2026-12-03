@@ -225,26 +225,28 @@ Casberi holds none of your keys, and runs no server that could. Every key is mad
 - This device's key. Made in the Secure Enclave, it never leaves it and signs only after Face ID. Every send moves your account to a fresh one. Re-enrolling Face ID destroys it; your recovery key brings your account back.
 - Your recovery key. In iCloud Keychain, so every device signed in to your Apple account holds it. It never signs a payment: it only moves your account to a new device, after Face ID, Touch ID or your passcode. Once a month, Needs you asks you to check it.
 - Your co-signer, if you add one: a key in another wallet you hold. Required, it approves every send and swap too, and every transaction from your private account on Aztec. Your Safe enforces it on its networks; on Aztec, Casberi does.
-- Your private balance's key. One secret in iCloud Keychain. The keys for Privacy Pools, Railgun and your fresh addresses are all worked out from it on your device, and spending asks for Face ID first. Privacy Pools' are kept only in memory; Railgun's wallet is also kept on this device, encrypted.
-- Your private account's key. One secret in iCloud Keychain, readable only by Casberi. The keys that sign and read your Aztec account are worked out from it on your device and kept only in memory, and every transaction asks for Face ID. A new iPhone signed in to your Apple account gets your Aztec account back.
+- Your Ethereum secret, for private money on Ethereum, is in iCloud Keychain. The keys for Privacy Pools, Railgun and your fresh addresses are all worked out from it on your device, and spending asks for Face ID first. Privacy Pools' are kept only in memory; Railgun's wallet is also kept on this device, encrypted.
+- Your Aztec secret, for private money on Aztec, is in iCloud Keychain too, readable only by Casberi. The keys that sign and read your Aztec account are worked out from it on your device and kept only in memory, and every transaction asks for Face ID. A new iPhone signed in to your Apple account gets your Aztec account back.
 - Your Tacit key. Opening Tacit asks your co-signer to sign Tacit's own message, the one every Tacit app asks for, and that signature is your Tacit key: whoever holds it controls your Tacit money. Casberi asks only when you tap Connect or Read again, or when a Move needs the account open, checks the signature came from your co-signer, and never asks for any other message. The key is rebuilt from it each time and kept only in memory while Tacit is open; closing Tacit or the app drops it. What Casberi found on the Tacit chain is kept in the Keychain on this device only, never synced: it shows what you hold and can't spend it, and removing Tacit deletes it.
 - An exported key. Export makes a new private key for your Safe, adds it as an owner and shows it once; Casberi keeps only its address. For Aztec, it shows the account's own keys once.
 - Your apps' keys. A key you paste syncs through iCloud Keychain to your other devices. Sign-ins and tokens that refresh stay on this device and out of backups. Delete access removes them all.
 - A locked note's key is in iCloud Keychain, so the note opens on your other devices.
 - Keys that sign for others. When Casberi co-signs a Safe you share, its key stays on this device behind Face ID and can't move money on its own.
 
-Who can move your money. This device, after Face ID. Whoever holds your Apple account and the passcode of one of your devices holds your recovery key, your private balance's key and your private account's key: without a co-signer, that's enough to move your account to another device, and the two private keys spend on their own. With your co-signer required, moving your account to another device needs your co-signer too, and Casberi asks it before any Aztec transaction; a copy of Casberi someone has altered could skip that, which is why your Apple account and your passcode are what protect your private money.
+Who can move your money. This device, after Face ID. Whoever holds your Apple account and the passcode of one of your devices holds your recovery key, your Ethereum secret and your Aztec secret: without a co-signer, that's enough to move your account to another device, and the two secrets spend your private money on their own. With your co-signer required, moving your account to another device needs your co-signer too, and Casberi asks it before any Aztec transaction; a copy of Casberi someone has altered could skip that, which is why your Apple account and your passcode are what protect your private money.
 
-How your private keys are made: there are two secrets, each 32 random bytes made on your device and kept in iCloud Keychain. Casberi mixes a secret with a fixed label to make each key. The same secret and label always make the same key, so a new iPhone signed in to your Apple account makes them all again. It only works one way: a key doesn't give away its secret, or the other keys.
+How your private keys are made: your private money has two secrets, one for Ethereum and one for Aztec, each 32 random bytes made on your device and kept in iCloud Keychain. Casberi mixes a secret with a fixed label to make each key. The same secret and label always make the same key, so a new iPhone signed in to your Apple account makes them all again. It only works one way: a key doesn't give away its secret, or the other keys.
 
-| Your private balance's secret | Mixed by HKDF-SHA256 with | Makes |
+Aztec uses a key from each. Shield's is an ordinary Ethereum key outside Aztec that carries money in and signs for it coming out. The money inside moves only with the keys from the Aztec secret.
+
+| Ethereum secret | Mixed by HKDF-SHA256 with | Makes |
 |---|---|---|
 | Privacy Pools | The label privacy pools seed, then 0xBow's own steps. | Three keys: nullifying, revocable and viewing. |
 | Railgun | The label railgun wallet, then Railgun's own steps. | A spending key and a viewing key. |
 | Fresh addresses | The label fresh addresses, then each address's number. | One Ethereum key per address. |
 | Shield | The label aztec shield key. | One Ethereum key that moves up to $100 a day into and out of Aztec. It can't spend what's inside. |
 
-| Your private account's secret | Mixed by SHA-512 with | Makes |
+| Aztec secret | Mixed by SHA-512 with | Makes |
 |---|---|---|
 | Aztec | The labels casberi/aztec/v1/secret and casberi/aztec/v1/signing. | Two keys: one reads your account, one signs for it. |
 

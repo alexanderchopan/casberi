@@ -303,6 +303,11 @@
 .walk h4 + .nothere{margin-top:4px;}
 .walk details .pm{margin-top:14px;}
 .walk details .pm + .pm{margin-top:30px;}
+.walk .keys{margin:26px 0 30px;}
+.walk .keys svg{display:block;width:100%;max-width:440px;height:auto;}
+.keys text{font-family:ui-rounded,-apple-system,"SF Pro Rounded",sans-serif;font-size:15px;font-weight:700;fill:#fff;}
+.keys .s{font-size:12.5px;font-weight:400;fill:rgba(244,246,249,.72);}
+.keys path{fill:none;stroke:rgba(255,255,255,.45);stroke-width:2;stroke-linecap:round;}
 
 /* start here — four steps, numbered by the list itself */
 .pm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px;}
@@ -739,20 +744,22 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
       <li><strong>This device’s key.</strong> Made in the Secure Enclave, it never leaves it and signs only after Face ID. Every send moves your account to a fresh one. Re-enrolling Face ID destroys it; your recovery key brings your account back.</li>
       <li><strong>Your recovery key.</strong> In iCloud Keychain, so every device signed in to your Apple account holds it. It never signs a payment: it only moves your account to a new device, after Face ID, Touch ID or your passcode. Once a month, Needs you asks you to check it.</li>
       <li><strong>Your co-signer,</strong> if you add one: a key in another wallet you hold. Required, it approves every send and swap too, and every transaction from your private account on Aztec. Your Safe enforces it on its networks; on Aztec, Casberi does.</li>
-      <li><strong>Your private balance’s key.</strong> One secret in iCloud Keychain. The keys for Privacy Pools, Railgun and your fresh addresses are all worked out from it on your device, and spending asks for Face ID first. Privacy Pools’ are kept only in memory; Railgun’s wallet is also kept on this device, encrypted.</li>
-      <li><strong>Your private account’s key.</strong> One secret in iCloud Keychain, readable only by Casberi. The keys that sign and read your Aztec account are worked out from it on your device and kept only in memory, and every transaction asks for Face ID. A new iPhone signed in to your Apple account gets your Aztec account back.</li>
+      <li><strong>Your Ethereum secret,</strong> for private money on Ethereum, is in iCloud Keychain. The keys for Privacy Pools, Railgun and your fresh addresses are all worked out from it on your device, and spending asks for Face ID first. Privacy Pools’ are kept only in memory; Railgun’s wallet is also kept on this device, encrypted.</li>
+      <li><strong>Your Aztec secret,</strong> for private money on Aztec, is in iCloud Keychain too, readable only by Casberi. The keys that sign and read your Aztec account are worked out from it on your device and kept only in memory, and every transaction asks for Face ID. A new iPhone signed in to your Apple account gets your Aztec account back.</li>
       <li><strong>Your Tacit key.</strong> Opening Tacit asks your co-signer to sign Tacit&rsquo;s own message, the one every Tacit app asks for, and that signature is your Tacit key: whoever holds it controls your Tacit money. Casberi asks only when you tap Connect or Read again, or when a Move needs the account open, checks the signature came from your co-signer, and never asks for any other message. The key is rebuilt from it each time and kept only in memory while Tacit is open; closing Tacit or the app drops it. What Casberi found on the Tacit chain is kept in the Keychain on this device only, never synced: it shows what you hold and can&rsquo;t spend it, and removing Tacit deletes it.</li>
       <li><strong>An exported key.</strong> Export makes a new private key for your Safe, adds it as an owner and shows it once; Casberi keeps only its address. For Aztec, it shows the account’s own keys once.</li>
       <li><strong>Your apps’ keys.</strong> A key you paste syncs through iCloud Keychain to your other devices. Sign-ins and tokens that refresh stay on this device and out of backups. <b>Delete access</b> removes them all.</li>
       <li><strong>A locked note’s key</strong> is in iCloud Keychain, so the note opens on your other devices.</li>
       <li><strong>Keys that sign for others.</strong> When Casberi co-signs a Safe you share, its key stays on this device behind Face ID and can’t move money on its own.</li>
     </ul>
-    <p><strong>Who can move your money.</strong> This device, after Face ID. Whoever holds your Apple account and the passcode of one of your devices holds your recovery key, your private balance’s key and your private account’s key: without a co-signer, that’s enough to move your account to another device, and the two private keys spend on their own. With your co-signer required, moving your account to another device needs your co-signer too, and Casberi asks it before any Aztec transaction; a copy of Casberi someone has altered could skip that, which is why your Apple account and your passcode are what protect your private money.</p>
+    <p><strong>Who can move your money.</strong> This device, after Face ID. Whoever holds your Apple account and the passcode of one of your devices holds your recovery key, your Ethereum secret and your Aztec secret: without a co-signer, that’s enough to move your account to another device, and the two secrets spend your private money on their own. With your co-signer required, moving your account to another device needs your co-signer too, and Casberi asks it before any Aztec transaction; a copy of Casberi someone has altered could skip that, which is why your Apple account and your passcode are what protect your private money.</p>
     <details class="more">
       <summary>How your private keys are made</summary>
-      <p>There are two secrets, each 32 random bytes made on your device and kept in iCloud Keychain. Casberi mixes a secret with a fixed label to make each key. The same secret and label always make the same key, so a new iPhone signed in to your Apple account makes them all again. It only works one way: a key doesn’t give away its secret, or the other keys.</p>
+      <p>Your private money has two secrets, one for Ethereum and one for Aztec, each 32 random bytes made on your device and kept in iCloud Keychain. Casberi mixes a secret with a fixed label to make each key. The same secret and label always make the same key, so a new iPhone signed in to your Apple account makes them all again. It only works one way: a key doesn’t give away its secret, or the other keys.</p>
+      <p>Aztec uses a key from each. Shield’s is an ordinary Ethereum key outside Aztec that carries money in and signs for it coming out. The money inside moves only with the keys from the Aztec secret.</p>
+      <figure class="keys"><svg viewBox="0 0 340 320" role="img" aria-label="The Ethereum secret makes the keys for Privacy Pools, Railgun, fresh addresses and Shield, the way into Aztec. The Aztec secret makes the keys for the money inside Aztec."><text x="0" y="115">Ethereum secret</text><text class="s" x="0" y="133">32 random bytes</text><text x="0" y="290">Aztec secret</text><text class="s" x="0" y="308">32 random bytes</text><path style="stroke:#5ac8fa" d="M128 118C160 118 150 28 182 28"/><text x="192" y="24" style="fill:#5ac8fa">Privacy Pools</text><text class="s" x="192" y="42">Money in the pool</text><path style="stroke:#bf8bff" d="M128 118C160 118 150 88 182 88"/><text x="192" y="84" style="fill:#bf8bff">Railgun</text><text class="s" x="192" y="102">Money in Railgun</text><path d="M128 118C160 118 150 148 182 148"/><text x="192" y="144">Fresh addresses</text><text class="s" x="192" y="162">Getting paid privately</text><path d="M128 118C160 118 150 208 182 208"/><text x="192" y="204">Shield</text><text class="s" x="192" y="222">The way into Aztec</text><path style="stroke:#ffb340" d="M128 294H182"/><text x="192" y="290" style="fill:#ffb340">Aztec</text><text class="s" x="192" y="308">Money inside Aztec</text></svg></figure>
     <div class="pm">
-      <h5>Your private balance’s secret</h5><h5 class="hide">Mixed by HKDF-SHA256 with</h5><h5 class="hide">Makes</h5>
+      <h5>Ethereum secret</h5><h5 class="hide">Mixed by HKDF-SHA256 with</h5><h5 class="hide">Makes</h5>
       <div class="c"><span class="n pp">Privacy Pools</span></div>
       <div class="c">The label <b>privacy pools seed</b>, then 0xBow’s own steps.</div>
       <div class="c"><b>Three keys:</b> nullifying, revocable and viewing.</div>
@@ -767,7 +774,7 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
       <div class="c"><b>One Ethereum key</b> that moves up to $100 a day into and out of Aztec. It can’t spend what’s inside.</div>
     </div>
     <div class="pm">
-      <h5>Your private account’s secret</h5><h5 class="hide">Mixed by SHA-512 with</h5><h5 class="hide">Makes</h5>
+      <h5>Aztec secret</h5><h5 class="hide">Mixed by SHA-512 with</h5><h5 class="hide">Makes</h5>
       <div class="c"><span class="n az">Aztec</span></div>
       <div class="c">The labels <b>casberi/aztec/v1/secret</b> and <b>casberi/aztec/v1/signing</b>.</div>
       <div class="c"><b>Two keys:</b> one reads your account, one signs for it.</div>
