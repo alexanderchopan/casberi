@@ -219,6 +219,15 @@ async function gasSecret(nonce) {
   return { salt, secret };
 }
 
+// Whether `consumer` already consumed a message from Ethereum: its nullifier
+// is on Aztec.
+async function messageSpent(wallet, consumer, messageHash, secret) {
+  const inner = await poseidon2HashWithSeparator([Fr.fromString(messageHash), secret], DomainSeparator.MESSAGE_NULLIFIER);
+  const siloed = await siloNullifier(consumer, inner);
+  const [found] = await wallet.aztecNode.findLeavesIndexes('latest', MerkleTreeId.NULLIFIER_TREE, [siloed]);
+  return found !== undefined;
+}
+
 // Whether a private gas deposit was already claimed (and so minted: the two
 // happen in one transaction's setup). Read from the chain, never the app's
 // memory, which loses a send that finished while the app was away. The claim's
@@ -228,10 +237,7 @@ async function gasSecret(nonce) {
 async function gasMinted(wallet, item) {
   try {
     const { secret } = await gasSecret(item.nonce);
-    const inner = await poseidon2HashWithSeparator([Fr.fromString(item.messageHash), secret], DomainSeparator.MESSAGE_NULLIFIER);
-    const siloed = await siloNullifier(ProtocolContractAddress.FeeJuice, inner);
-    const [found] = await wallet.aztecNode.findLeavesIndexes('latest', MerkleTreeId.NULLIFIER_TREE, [siloed]);
-    return found !== undefined;
+    return await messageSpent(wallet, ProtocolContractAddress.FeeJuice, item.messageHash, secret);
   } catch (e) {
     log('gasMintedUnread', { error: String(e?.message ?? e).slice(0, 160) });
     return false;
@@ -563,6 +569,17 @@ const own = {
     const wallet = await getWallet();
     return { ready: await isL1ToL2MessageReady(wallet.aztecNode, Fr.fromString(messageHash)) };
   },
+  // Whether a Shield deposit was already claimed (prd §2043): a claim that
+  // landed while the app was put away never answered, and claiming it again
+  // fails for good. Shield's bridge consumes its message as Fee Juice does
+  // (read from its own interface's source), siloed by the bridge.
+  async shieldClaimed(symbol, nonce, messageHash) {
+    const wallet = await getWallet();
+    const asset = SHIELD.assets.find(a => a.symbol === symbol);
+    if (!asset) throw new Error(`no ${symbol} on Aztec`);
+    const secret = await derivedSecret(`shield/${nonce}`);
+    return { claimed: await messageSpent(wallet, AztecAddress.fromStringUnsafe(asset.bridge), messageHash, secret) };
+  },
   // Each of the three sends below takes `gasJSON`, the private gas deposits
   // nobody has minted yet, and answers how it paid (`paid`) and the deposit it
   // minted (`gasNonce`), if any (prd §1700aa).
@@ -577,6 +594,21 @@ const own = {
     const { receipt, paid, gasNonce } = await sendOwn(wallet, claim, gasJSON);
     log('shieldClaimed', { tx: receipt.txHash.toString(), status: receipt.status, paid });
     return { tx: receipt.txHash.toString(), status: String(receipt.status), paid, gasNonce };
+  },
+  // Why a claim will not go through (prd §2043): the same call, run and not
+  // sent, with no payment in front of it to hide the reason. Reads only.
+  async shieldClaimProbe(symbol, amount, nonce, leafIndex) {
+    const wallet = await getWallet();
+    await registerShield(wallet);
+    const asset = SHIELD.assets.find(a => a.symbol === symbol);
+    const me = AztecAddress.fromStringUnsafe(accountAddress);
+    const bridge = await Contract.at(AztecAddress.fromStringUnsafe(asset.bridge), shieldBridge, wallet);
+    try {
+      await bridge.methods.claim_private(me, BigInt(amount), await derivedSecret(`shield/${nonce}`), BigInt(leafIndex)).simulate({ from: me });
+      return { ok: true };
+    } catch (e) {
+      return { ok: false, error: String(e?.message ?? e).slice(0, 600) };
+    }
   },
   // A private send inside Aztec (prd §1700e): Shield's token, account to
   // account, no one's permission; the app has asked Face ID before calling.

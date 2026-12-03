@@ -17,13 +17,15 @@ enum AztecEngineProbe {
         // paid, the private payment in front of it (prd §1759). Nothing sent.
         // `contracts`: then list every contract the wallet knows by its
         // interface's name and functions: what an app registered.
+        // `claims`: then say of each waiting deposit whether Aztec has it, whether
+        // it was claimed, and why its claim would fail (prd §2043). Nothing sent.
         // `activity`: land one sample app row in the Wallet's Activity (prd §1764).
         if raw == "activity" {
             AztecAppActivity.land(origin: "https://app.ravenhouse.xyz", calls: ["mint_to_private"],
                                   transaction: "0x5a3b1e" + String(Int(Date().timeIntervalSince1970)), authorization: false)
             return
         }
-        guard ["YES", "1", "used", "recycle", "appgas", "contracts"].contains(raw) else { return }
+        guard ["YES", "1", "used", "recycle", "appgas", "contracts", "claims"].contains(raw) else { return }
         Task { @MainActor in
             let start = Date()
             func say(_ step: String, _ detail: String) {
@@ -45,6 +47,26 @@ enum AztecEngineProbe {
                     ? "on · \(AddressTail.short(fees?["address"] as? String ?? "")) · holds \(fees?["balance"] ?? "?")" : "off")
                 let plan = try await AztecEngine.shared.call("feeJuicePlan", ["1"]) as? [String: Any]
                 say("gasPlan", "\(plan?["kind"] ?? "?") · to \(AddressTail.short(plan?["to"] as? String ?? ""))")
+                // Whether a deposit was already claimed (prd §2043), asked of
+                // Aztec for a real message this account has no secret to: no.
+                let claimed = try await AztecEngine.shared.call("shieldClaimed", ["USDC", "1",
+                    "0x00a84ae241e2362b836aa36e8ee489f72fae03003cd10dba522309ccc1d59856"]) as? [String: Any]
+                say("shieldClaimed", "\(claimed?["claimed"] ?? "?")")
+                if raw == "claims" {
+                    // Each deposit not marked claimed, else one made up (which
+                    // must answer that its message is not there).
+                    let waiting = (AztecAccountStore.shared.snapshot.shield ?? []).filter { !$0.claimed }
+                    for d in waiting {
+                        let spent = try await AztecEngine.shared.call("shieldClaimed", [d.symbol, String(d.nonce), d.messageHash]) as? [String: Any]
+                        let ready = try await AztecEngine.shared.call("messageReady", [d.messageHash]) as? [String: Any]
+                        let run = try await AztecEngine.shared.call("shieldClaimProbe", [d.symbol, d.amountUnits, String(d.nonce), d.leafIndex]) as? [String: Any]
+                        say("claim", "\(AztecAccountStore.figure(d)) · ready \(ready?["ready"] ?? "?") · claimed \(spent?["claimed"] ?? "?") · runs \(run?["ok"] ?? "?") · \(run?["error"] ?? "")")
+                    }
+                    if waiting.isEmpty {
+                        let run = try await AztecEngine.shared.call("shieldClaimProbe", ["USDC", "1000000", "1", "1690"]) as? [String: Any]
+                        say("claim", "none waiting; made up: runs \(run?["ok"] ?? "?") · \(run?["error"] ?? "")")
+                    }
+                }
                 if raw == "appgas" {
                     let probe = try await AztecEngine.shared.call("appGasProbe") as? [String: Any]
                     let measured = probe?["measured"] as? Bool == true

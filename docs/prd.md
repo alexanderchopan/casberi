@@ -76134,3 +76134,11 @@ Your private root comes to a new phone in iCloud Keychain, and Railgun, Privacy 
 3. **One-time senders went on from the first again.** The count was this phone's, so a new phone would have paid from an address already used and joined the two sends. Ethereum says which were used before the next is taken (`RailgunPocket.findSenders`).
 
 **What a new phone still cannot do**, unchanged: money on a network your account has never sent from stays with the phone that made it (§1442k), and with a co-signer on, bringing the account back asks the co-signer too.
+
+## §2043 — A deposit into Aztec that was already claimed is arrived, never "On its way" for good (amends §1700ac) (user, 2026-12-02: "i have an activity notification that i have 8 usdc coming to aztec but it never arrives") — BUILT, NOT SEEN on the phone that has it
+
+1. **Aztec is asked first.** A claim that reached Aztec while Casberi was put away never answered, so the deposit was never marked; every later claim failed, the message being spent, and Holdings said "On its way" forever. Before each claim the engine now asks whether that message's nullifier is on Aztec (`shieldClaimed`), as gas deposits have since §1700aa. Yes: the deposit is marked, its Activity row lands on the day it was sent, the holdings are read. Unread: the claim is tried as before.
+2. **A claim with no gas says so.** The row reads "Aztec · Add gas" and opens Gas on Aztec, where it read "On its way" with no way on.
+3. `walletAztecArrivingRows`, which nothing drew, is deleted.
+
+Measured: the one deposit near 8 USDC in those days (8.21, 2026-11-28) has been in Aztec's message tree since, so it waits on nothing but its claim. Whether that claim landed can be read only with the account's own key, on the phone. `-aztecEngineProbe claims` says it there: each waiting deposit, whether Aztec has it, whether it was claimed, and why its claim would fail, nothing sent. On a simulator a made-up deposit ran as far as its missing message, so the claim runs on 6.1.0.

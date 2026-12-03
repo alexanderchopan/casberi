@@ -134,6 +134,10 @@ grep -q 'AztecAccountStore.shared.expect(symbol: d.symbol, units: d.amountUnits)
   && grep -q 'if let before { noticeIncoming(before: before, after: snapshot.holdings) }' "$STORE" \
   && grep -q 'awayOnly: false' "$STORE" \
   || { echo "✗ a payment in on Aztec is no longer told, or your own claim is told as one (prd §1961)"; exit 1; }
+# A deposit already claimed on Aztec is arrived, asked before it is claimed again (prd §2043).
+awk '/"shieldClaimed", \[d.symbol, String\(d.nonce\), d.messageHash\]/{a=NR} /"shieldClaim", \[d.symbol/{b=NR} END{exit !(a && b && a<b)}' "$APP" \
+  && grep -q 'messageSpent(wallet, AztecAddress.fromStringUnsafe(asset.bridge), messageHash, secret)' "$ENGJS" \
+  || { echo "✗ a deposit whose claim landed unseen says On its way forever (prd §2043)"; exit 1; }
 # Human Passport's door wherever its score is named (prd §1962).
 grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true } }' "$MOVE" \
   && grep -q 'if move.failedForScore { HumanPassportDoor { passport = true } }' "$MOVE" \

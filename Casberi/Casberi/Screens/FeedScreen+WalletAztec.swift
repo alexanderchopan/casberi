@@ -60,28 +60,18 @@ extension FeedScreen {
             // not handed over, behind a clock, as Railgun's unlisted money is
             // (§1713 item 5) — a state, nobody waiting on you, never amber.
             ForEach(store.arriving) { deposit in
-                aztecRow(title: deposit.symbol, line: "Aztec · " + String(localized: "On its way"),
+                // With no gas its claim cannot be paid for: the row says so and
+                // opens Gas on Aztec (prd §2043).
+                let dry = AztecGas.state == .none
+                aztecRow(title: deposit.symbol,
+                         line: "Aztec · " + (dry ? String(localized: "Add gas") : String(localized: "On its way")),
                          figure: mask ?? store.usd(deposit).map(WalletValue.exactMoney) ?? AztecAccountStore.figure(deposit),
-                         mark: nil, tone: DS.textSecondary, arriving: true)
+                         mark: nil, tone: DS.textSecondary, arriving: true,
+                         act: dry ? { feedSheet = .aztecGas } : nil)
             }
             .background { aztecArriving }
             // Empty, the place is its header at $0 (prd §1973 item 7); Add
             // money is the way in.
-        }
-    }
-
-    /// What Aztec has not handed over yet, for Home's On its way (prd §1779):
-    /// the same grey rows Holdings draws.
-    @ViewBuilder
-    var walletAztecArrivingRows: some View {
-        if walletShowsAztec {
-            let store = AztecAccountStore.shared
-            let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-            ForEach(store.arriving) { deposit in
-                aztecRow(title: deposit.symbol, line: "Aztec · " + String(localized: "On its way"),
-                         figure: mask ?? store.usd(deposit).map(WalletValue.exactMoney) ?? AztecAccountStore.figure(deposit),
-                         mark: nil, tone: DS.textSecondary, arriving: true)
-            }
         }
     }
 
