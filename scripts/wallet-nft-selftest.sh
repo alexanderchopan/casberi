@@ -209,8 +209,10 @@ src = open(sys.argv[1]).read()
 page = re.search(r'case \.nfts:\n(.*?)case \.places:', src, re.S)
 if not page or "walletNFTListSection" not in page.group(1) or "walletNFTDoorSection" not in page.group(1):
     sys.exit("  ✗ the NFTs page does not draw the shelf's door and the NFT rows (prd §1480)")
-if "walletDoor(.nfts)" not in src:
-    sys.exit("  ✗ Holdings lost its NFTs door (prd §1480)")
+# The door is one line with a chevron under All (prd §2046 item 5), drawn by
+# `walletHoldingsDoor`; before that it was `walletDoor(.nfts)`.
+if "walletHoldingsDoor(.nfts" not in src:
+    sys.exit("  ✗ Holdings lost its NFTs door (prd §1480, §2046)")
 if not re.search(r'case \.holdings, \.holdingAccounts, \.positions, \.apps, \.nfts:[^}]{0,400}?holdingsBlockSection', src, re.S):
     sys.exit("  ✗ the NFTs page's box is not Holdings' — it would say a different tile (prd §1480)")
 PY
