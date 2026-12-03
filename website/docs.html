@@ -302,6 +302,7 @@
 .walk h4{font-size:17px;font-weight:700;color:#fff;margin:30px 0 0;}
 .walk h4 + .nothere{margin-top:4px;}
 .walk details .pm{margin-top:14px;}
+.walk details .pm + .pm{margin-top:30px;}
 
 /* start here — four steps, numbered by the list itself */
 .pm{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0 6px;}
@@ -476,7 +477,7 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
       <a href="#features"><span>1</span>Features</a>
       <a href="#how-to-use"><span>2</span>How to use</a>
     </div>
-    <p class="updated">Last updated November 16, 2026 · Describes Casberi 3.0.40. The App Store may be a version behind.</p>
+    <p class="updated">Last updated December 2, 2026 · Describes Casberi 3.0.49. The App Store may be a version behind.</p>
   </header>
 
   <!-- ================= FEATURES AT A GLANCE ================= -->
@@ -497,7 +498,7 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
     <div class="glance-group" id="money">
       <h4>Money</h4>
       <div class="glance-grid">
-        <a class="glance" href="#home"><b>Home</b><span>Every account you have and follow in one balance, with holdings, spending and risks. Following is read-only.</span></a>
+        <a class="glance" href="#home"><b>Home</b><span>Your accounts, banks and exchanges in one balance, with holdings, spending and risks.</span></a>
         <a class="glance" href="#account"><b>Your account</b><span>A public account (Safe) on Base, Ethereum and Robinhood, a private balance (Privacy Pools and Railgun) on Ethereum, and a private account (Aztec) on Aztec. Only your keys move them.</span></a>
         <a class="glance" href="#move"><b>Move</b><span>Buy, earn, receive, send and swap, in public or privately. You hold to approve, and Face ID signs.</span></a>
       </div>
@@ -540,24 +541,24 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
 
     <h3 id="start">Start here</h3>
     <ol class="steps">
-      <li><b>Open it.</b> There’s no account and nothing to sign up for. The first time, <b>Set up your wallet</b> makes your account, and <b>Set up your feed</b> offers six apps to start with.</li>
+      <li><b>Open it.</b> There’s nothing to sign up for. The first time, Casberi makes your account by itself, with its recovery key, and lands you on Home at $0.</li>
       <li><b>Tap Apps</b>, under your balance on Home. It holds every app you can connect, by category.</li>
       <li><b>Pick one and connect it.</b> Calendar and Photos are one tap; an account needs only an address.</li>
       <li><b>Scroll down Home.</b> What you connected is there.</li>
     </ol>
-    <p>Casberi is one page. <b>Home</b> starts with your money: your balance, <b>Public</b> by network and <b>Private</b> by place, then <b>Account</b>, <b>Risks</b> and <b>Apps</b>. Under it is what’s new: <b>Needs you</b>, <b>Activity</b>, and a section for each kind of app. <b>Move</b>, the circle at the bottom, is what you do with your money, and the only thing on the bar. A page’s title says where you are: its grey words go back, and so does a swipe to the right. On iPad, Home is cards and Activity is a place of its own.</p>
+    <p>Casberi is one page. <b>Home</b> starts with your money: your balance, <b>Public</b> by network and <b>Private</b> by place, then <b>Accounts</b>, <b>Risks</b> and <b>Apps</b>. Under it is what’s new: <b>Needs you</b>, <b>Activity</b>, and a section for each kind of app. <b>Move</b>, the circle at the bottom, is what you do with your money, and the only thing on the bar. A page’s title says where you are: its grey words go back, and so does a swipe to the right. On iPad, Home is cards and Activity is a place of its own.</p>
     <div class="pager"><a href="#home"><span>Next</span>Home →</a></div>
 
     <h3 id="home">Home</h3>
-    <figure class="shot tall fade"><div class="frame"><img src="shots/home-1121b.jpg" alt="Home: the balance and its day, Public by network and Private by place, then Account, Risks and Apps, and what’s new under them." width="300" height="652" loading="lazy"></div></figure>
-    <p>Home adds up every account you have and follow, so you see all your money in one place, and what could hurt it.</p>
+    <figure class="shot tall fade"><div class="frame"><img src="shots/home-1121b.jpg" alt="Home: the balance and its day, Public by network and Private by place, then Accounts, Risks and Apps, and what’s new under them." width="300" height="652" loading="lazy"></div></figure>
+    <p>Home adds up your account and the banks, cards and exchanges you connect, so you see all your money in one place, and what could hurt it.</p>
     <ul class="nothere">
-      <li><strong>See what you have.</strong> Home leads with your balance and its day. Under it, <b>Public</b> is a row per network and <b>Private</b> a row per place: Privacy Pools, Railgun and Aztec. Tap the balance for <b>Holdings</b>, which is Public and Private: your tokens, positions and NFTs, then everything private — Privacy Pools, Railgun and Aztec — in one block.</li>
-      <li><strong>Choose whose money.</strong> <b>Yours · Following · All</b>, at the top of Holdings, shows your own account, the accounts you follow, or everything added up. Home follows it.</li>
+      <li><strong>See what you have.</strong> Home leads with your balance and its day. Under it, <b>Public</b> is a row per network and <b>Private</b> a row per place: Privacy Pools, Railgun, Aztec and Tacit. Tap the balance for <b>Holdings</b>, which reads two ways. <b>Places</b> is Home’s rows with your tokens under them; <b>Assets</b> is one row per token, wherever it sits. A tap on a heading folds it, and small balances fold into one row.</li>
+      
       <li><strong>See what you spend.</strong> <b>Spending</b>, a row under Activity, sets this week or month against the last one, split into Subscriptions, Places, Fees and Round-ups. Fees and round-ups stay out of the total.</li>
       <li><strong>See what could hurt you.</strong> <b>Risks</b>, under your balance, counts what’s new. It lists address poisoning, fake tokens and fake transfers, what a privacy scan of your account found, and who can spend from you: each approval one tap from a cancellation, and what you’ve let apps on Aztec do, each with Take back. <b>Mark all as seen</b> puts what you’ve read away, and <b>Seen</b> brings it back. Under Approvals, your co-signer’s keys open on Revoke.cash.</li>
-      <li><strong>Watch a token.</strong> <b>Watchlist</b> follows the price of any token, whether you hold it or not. Its line leads Activity on Home.</li>
-      <li><strong>Follow an account.</strong> <b>Following</b>, on Account, takes an address, ENS, <code>.sol</code> or basename, or a wallet app or an exchange.</li>
+      <li><strong>Watch a token.</strong> <b>Watchlist</b> follows the price of any token, whether you hold it or not. It’s a row under Activity on Home.</li>
+      <li><strong>Follow an account.</strong> <b>Following</b>, in Accounts, takes an address, ENS, <code>.sol</code> or basename, up to five. Each gets a page: what it holds and what it did since you last looked. Its money is never counted in yours.</li>
     </ul>
     <p><strong>Good to know:</strong> following is read-only. It asks for no permissions, so it can never trade or move funds.</p>
     <details class="more">
@@ -571,26 +572,21 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
     <figure class="shot tall fade"><div class="frame"><img src="shots/activity-1121.jpg" alt="Home’s lower half: your apps’ icons, Needs you, Activity with the watchlist and Spending, then a section for each kind of app." width="300" height="652" loading="lazy"></div></figure>
     <p>Activity is what happened, in your money and in every app you connect, so you don’t open ten apps to see.</p>
     <p>On iPhone it’s the lower half of Home. A row of your apps’ icons comes first; each jumps to its section. Then <b>Needs you</b>, when something waits on you, in your account or your apps. Then <b>Activity</b>: your watchlist, Spending and your latest move. Then a section for each kind of app — Day, Notes, Social, Work, Media, Life and Agents — with one row per app: its icon and its newest thing. A post or a chat shows the person’s face. Before you add an app, Activity shows your six latest moves.</p>
-    <p><b>Day</b> is each app’s next thing: meetings, reminders and renewals. <b>Activity</b> opens every move, by day.</p>
+    <p><b>Day</b> is each app’s next thing: meetings, reminders and renewals.</p>
+    <p>Tap <b>Activity</b> for every move. It leads with what went out and what came in this month, then anything still under way, then each day with its net. A row is named for the other side: a person, a shop or an app.</p>
     <p>Tap any row to open it, then open it in the app it came from, or share it. Some rows let you act in place: start an email, put an event on your calendar, turn a note into a reminder. Each write asks first.</p>
     <div class="pager"><a href="#account"><span>Next</span>Your account →</a></div>
 
     <h3 id="account">Your account</h3>
-    <figure class="shot tall fade"><div class="frame"><img src="shots/account-1121.jpg" alt="Account: your public account’s address and networks, your private account on Aztec, Following, then your keys." width="300" height="652" loading="lazy"></div></figure>
+    <figure class="shot tall fade"><div class="frame"><img src="shots/account-1121.jpg" alt="Accounts: your public account, your private ones and the accounts you follow, then Security." width="300" height="652" loading="lazy"></div></figure>
     <p>An account of your own lets you move money from Casberi, with no phrase to write down. Casberi never holds it: only your keys can move it. It lives on Base, Ethereum and Robinhood.</p>
-    <p>It comes in three parts: your <b>public account</b> (a Safe, on Base, Ethereum and Robinhood), your <b>private balance</b> (Privacy Pools and Railgun, on Ethereum) and your <b>private account</b> (Aztec, on Aztec). See <a href="#private">Private money</a>. The private account is made the first time you use it, from a key in your iCloud Keychain, and every transaction it makes is proved on your iPhone.</p>
-    <p>Your account is made for you the first time you open Casberi. <b>Finish setup</b>, on Home, takes four steps:</p>
-    <ol class="steps">
-      <li><b>A recovery key in iCloud Keychain.</b> If you lose this device, your account opens on another.</li>
-      <li><b>A co-signer in another wallet</b>, if you want one. That wallet signs once to prove it can.</li>
-      <li><b>Require your co-signer</b>, if you added one. Every send and swap then needs it too.</li>
-      <li><b>Round-ups</b>, if you want them. See <a href="#move">Move</a>.</li>
-    </ol>
+    <p>You have one <b>public account</b> (a Safe, on Base, Ethereum and Robinhood) and three private ones: <b>Privacy Pools</b>, <b>Railgun</b> and <b>Aztec</b>. Anyone can see what your public account holds and sends; the private ones keep that hidden, each in its own way. See <a href="#private">Private money</a>.</p>
+    <p>All of it is made for you the first time you open Casberi, with a recovery key in iCloud Keychain, so your account opens on another device if you lose this one. Round-ups are on at $1 (see <a href="#move">Move</a>); turn them off under Saving.</p>
     <ul class="nothere">
-      <li><strong>See your account.</strong> <b>Account</b>, the first word under your balance, opens on your public account: its address, its networks and Copy. Tap your face or name to set them. Under it, <b>Private account</b> opens your Aztec account, and Following is the accounts you follow. Then your keys: this iPhone, Backup, the co-signer and Export keys. Then Networks, Tor and Nodes, round-ups and your savings goal, and last, Casberi’s settings.</li>
-      <li><strong>See your Aztec address.</strong> <b>Private account</b> opens a page of its own: your Aztec address, one tap to copy. It’s paid from Aztec only, and pays out to Aztec or Ethereum. The address at the top of Account is always your public one.</li>
+      <li><strong>See your account.</strong> <b>Accounts</b>, the first word under your balance, lists each one with a button to copy its address, and <b>How your accounts work</b> says what each can receive, send and earn. Under them are <b>Security</b>, <b>Saving</b> and <b>App</b>, which is Casberi’s settings.</li>
+      <li><strong>Add a co-signer.</strong> Under Security, add one from another wallet you hold. Turn it <b>On</b> and every send and swap needs that wallet’s approval too.</li>
       <li><strong>Check your recovery key.</strong> Once a month, Needs you asks you to: Face ID and a test signature, no fee, nothing sent.</li>
-      <li><strong>Take it elsewhere.</strong> <b>Export keys</b> asks which account. For your Safe it makes a new private key, adds it as an owner on every network, Robinhood included, and shows it once, so the account opens in another wallet without Casberi. For Aztec it shows the account’s own keys once. Your co-signer approves either.</li>
+      <li><strong>Take it elsewhere.</strong> <b>Export</b>, under Security, asks which account. For your Safe it makes a new private key, adds it as an owner on every network, Robinhood included, and shows it once, so the account opens in another wallet without Casberi. For Aztec it shows the account’s own keys once. Your co-signer approves either.</li>
       <li><strong>Use your own node.</strong> <b>Nodes</b> reads your account from a node you run, Aztec included, each address checked against its network first.</li>
     </ul>
     <p><strong>Good to know:</strong> when you require your co-signer, getting your account back on a new device needs your co-signer too, and its wallet shows a code to approve that Casberi shows you to match. The co-signer is a second look at every send and swap, not a lock against this device: this device holds its own key and your recovery key, so it can turn the co-signer off with Face ID. See <a href="#security">Security</a>.</p>
@@ -601,13 +597,14 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
     <p>Move is where you do something with your money. Tap <b>Move</b> and five verbs rise over the page: <b>Buy</b>, <b>Earn</b>, <b>Receive</b>, <b>Send</b> and <b>Swap</b>. Each is one page with a line for each thing it asks, its answer in a chip. Tap a chip to choose; for a person or a token, type in it to search. The amount goes on Casberi’s own keys. When it’s ready, the page reads as a receipt: hold the act, <b>Hold to send</b> or <b>Hold to swap</b>, and Face ID signs.</p>
     <h4>Pay someone</h4>
     <ul class="nothere">
-      <li><strong>Send money.</strong> Pick who it’s to, the token and the amount; a token comes with its network. <b>To</b> lists yours first — Privacy Pools, Railgun and Aztec — then the addresses you paid last and your contacts, and takes a name, an ENS name or a pasted address. An address that looks like one of your contacts says so, in amber. <b>Add another</b> puts a second send or swap in the same transaction.</li>
-      <li><strong>Pay a name.</strong> Type a zk.money tag, or <code>@name</code>, in To and Send sets the payment up. Any token on Ethereum is swapped into USDC in the same transaction; from another network, Across carries the dollar there. Each payment goes to a fresh address. From your private balance, a tag is paid in USDC. Save a tag and it’s a contact with <b>Pay</b>.</li>
+      <li><strong>Send money.</strong> Pick who it’s to, the token and the amount; a token comes with its network. <b>To</b> takes a name, an ENS name or a pasted address, and lists payment apps first, then who you paid last, your private places and your contacts. An address that looks like one of your contacts says so, in amber. <b>Add another</b> puts a second send or swap in the same transaction.</li>
+      <li><strong>Pay a Venmo or Cash App.</strong> Type a handle, or pick the app in To: <b>Cash App</b>, <b>PayPal</b>, <b>Revolut</b>, <b>Venmo</b>, <b>Wise</b> or <b>Zelle</b>. You send USDC on Base and they get dollars in that app. Peer, the service it goes through, finds a buyer who pays them, so it can take from under an hour to a day; the receipt says which. Activity shows it waiting, then paid. If Cash App can’t find a name, its owner needs Web Profile on in Cash App’s privacy settings.</li>
+      <li><strong>Pay a name.</strong> Type a zk.money tag in To and Send sets the payment up. Any token on Ethereum is swapped into USDC in the same transaction; from another network, Across carries the dollar there. Each payment goes to a fresh address. From your private balance, a tag is paid in USDC. Save a tag and it’s a contact with <b>Pay</b>. A <code>.wei</code> name that published a Tacit address can be paid there, privately.</li>
       <li><strong>Pay a contact.</strong> A contact with a wallet has <b>Send</b> on their page in <a href="#apps">Contacts</a>. Move opens with their name filled in.</li>
     </ul>
     <h4>Get money in</h4>
     <ul class="nothere">
-      <li><strong>Receive.</strong> <b>To your public account</b> takes any token on Base, Ethereum and Robinhood. <b>From another network</b> takes USDC or that network’s own token from most other networks. Under Private, <b>To Privacy Pools</b>, <b>To Railgun</b> and <b>To Aztec</b> each say what they take and who can pay them. Tap a row’s Copy for its address (see <a href="#private">Private money</a>).</li>
+      <li><strong>Receive.</strong> One page lists every place money can land, each with its address to copy, what it takes and how soon it’s ready. <b>Your public account</b> takes any token on Base, Ethereum and Robinhood. <b>From another network</b> takes USDC or that network’s own token from most other networks. Then your private places (see <a href="#private">Private money</a>).</li>
       <li><strong>Buy.</strong> <b>Buy</b> is tokens or gift cards. Tokens are paid by card on Stripe’s own page, never by Casberi, and arrive in your account. A gift card comes from Bitrefill, paid from your account, and its code shows once it’s bought.</li>
     </ul>
     <h4>Change what you hold</h4>
@@ -619,7 +616,7 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
     </ul>
     <h4>Spend it, or put it to work</h4>
     <ul class="nothere">
-            <li><strong>Earn.</strong> <b>Earn</b> puts a token of yours on Aave, where it earns; <b>Withdraw</b> takes it back. What’s lent has its own rows in Holdings.</li>
+            <li><strong>Earn.</strong> Pick the place, then the token. <b>Aave</b> takes USDC and ETH; <b>Olla</b> stakes AZTEC, and giving it back takes about a day. A connected Tacit account adds its own. Each shows its rate, and <b>Withdraw</b> takes it back. What’s earning has its own rows in Holdings.</li>
       <li><strong>Round up.</strong> Every buy, send and swap rounds up to the next $1 or $5, your pick. The change is set aside on Aave on Base, where it earns, and once it reaches $10 the next send moves it into your private balance. What it saved is in Spending, under Round-ups.</li>
     </ul>
     <h4>Keep it private</h4>
@@ -634,33 +631,34 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
       <li><strong>A warning.</strong> It stands on the receipt: the move would fail, the address is sanctioned or reported, it looks like an address you’ve paid, it’s a new contract, or it’s your first send there. Read it before you hold.</li>
       <li><strong>Over what you have.</strong> The amount turns amber and says how much more you need.</li>
       <li><strong>Your co-signer.</strong> When you require it, every send and swap needs it too.</li>
+      <li><strong>After you sign.</strong> The page closes and a small card shows each step, then where it landed. If it fails, the card says why and offers <b>Try again</b>.</li>
     </ul>
     <div class="pager"><a href="#private"><span>Next</span>Private money →</a></div>
 
     <h3 id="private">Private money</h3>
-    <figure class="shot tall fade"><div class="frame"><img src="shots/private-1121.jpg" alt="Private in Holdings: tokens in Privacy Pools, Railgun and Aztec, one waiting for approval, and Add money." width="300" height="652" loading="lazy"></div></figure>
-    <p>Two private places. <b>Your private balance</b> is on Ethereum, in Privacy Pools or Railgun: for ETH and USDC you pick which, and any other token goes into Railgun. <b>Your private account</b> is on Aztec, an account of its own. Both show under Private in Holdings.</p>
+    <figure class="shot tall fade"><div class="frame"><img src="shots/private-1121.jpg" alt="Private in Holdings: what you hold in Privacy Pools, Railgun and Aztec." width="300" height="652" loading="lazy"></div></figure>
+    <p>Three private accounts come with yours. <b>Privacy Pools</b> takes ETH and USDC and earns on Aave. <b>Railgun</b> takes any token on Ethereum and can swap. <b>Aztec</b> is a network of its own, with private apps. All show under Private in Holdings.</p>
     <ul class="nothere">
-      <li><strong>Add money.</strong> Tap <b>Add money</b> under Private in Holdings, or in Send, pick <b>Privacy Pools</b>, <b>Railgun</b> or <b>Aztec</b> in To. Privacy Pools takes $10 at least; Railgun and Aztec, any amount you type.</li>
-      <li><strong>Pay someone privately.</strong> In Send, pick a token under <b>Privacy Pools</b>, <b>Railgun</b> or <b>Aztec</b>. Your public account appears nowhere on the payment. A zk.money tag can be paid from your private balance too.</li>
-      <li><strong>Swap privately.</strong> In Swap, pick a token under <b>Railgun</b>: it swaps for another Railgun token without leaving Railgun.</li>
-      <li><strong>Send to someone’s Railgun.</strong> Paste their 0zk address in To. It stays inside Railgun, with a note only they can read.</li>
+      <li><strong>Add money.</strong> In Send, pick <b>Privacy Pools</b>, <b>Railgun</b> or <b>Aztec</b> in To. Privacy Pools has a minimum, about $10; Railgun and Aztec take any amount.</li>
+      <li><strong>Pay someone privately.</strong> In Send, pick a token under <b>Privacy Pools</b>, <b>Railgun</b> or <b>Aztec</b>. Your public account appears nowhere on the payment. Privacy Pools pays anyone on Ethereum, Base or Robinhood; Railgun and Aztec pay anyone on Ethereum, or someone with the same kind of account. From Aztec, one transaction can pay up to five people.</li>
+      <li><strong>Swap privately.</strong> In Swap, pick a token under <b>Railgun</b>: it swaps for any token Uniswap lists on Ethereum without leaving Railgun.</li>
+      <li><strong>Send to someone’s Railgun or Aztec.</strong> Paste their 0zk address, or their Aztec address, in To. It stays private, start to finish. Save it and it comes back by name.</li>
       <li><strong>Base and Robinhood.</strong> ETH and dollars sent to your private balance on Base or Robinhood move to Ethereum to earn, and your private balance can pay an address there; Across carries it.</li>
-      <li><strong>Get paid privately.</strong> In Receive, <b>To Privacy Pools</b> gives each payment a fresh address of its own, for ETH, USDC and USDG. <b>To Railgun</b> is your 0zk address, paid from Railgun. <b>To Aztec</b> is your Aztec address, paid from Aztec.</li>
-      <li><strong>See it, and take it back.</strong> <b>Holdings</b> is Public by network and Private by place, each heading the same figure Home shows. Under Railgun, a row reads “DAI 400 — Ethereum”; one that isn’t spendable yet says “Private in about an hour”. Tap a row to open its token.</li>
+      <li><strong>Get paid privately.</strong> In Receive, <b>Privacy Pools</b> gives each payment a fresh address of its own, for ETH, USDC and USDG. <b>Railgun</b> is your 0zk address, paid from Railgun. <b>Aztec</b> is your Aztec address, paid from Aztec; you’re told when money arrives.</li>
+      <li><strong>See it, and take it back.</strong> <b>Holdings</b> lists each private place with its tokens. Money just moved into Railgun says when it turns private: “Private by 4:12 PM”. To take it back, send it to your public account.</li>
       <li><strong>Use private apps.</strong> An Aztec app&rsquo;s link opens in Casberi and uses your private account; apps you connect stand in <a href="#apps">Apps</a>.</li>
-      <li><strong>Tacit.</strong> Add <b>Tacit</b> in Apps and tap <b>Connect</b>: your co-signer opens the Tacit account you already have, and Casberi reads it. Its money stands with the rest of yours: under <b>Private</b> in Holdings and on Home, private TAC on the Tacit chain and private ETH on Ethereum and Robinhood. Everything else is in Move. <b>Make private</b> is Send with TAC, To <b>Tacit</b>: Casberi proves the deposit on your iPhone and it lands in about a minute. <b>Back to public</b> is Send, From <b>Tacit</b>: the withdrawal is proved on your iPhone, and once Tacit&rsquo;s chain takes it your Casberi account collects the TAC with Face ID. <b>Send privately</b> is a Tacit address in To: TAC moves from your Tacit account to theirs without leaving the Tacit chain. Receive lists Tacit&rsquo;s addresses: <b>Tacit</b> for private TAC, <b>private ETH</b> from another Tacit account, and <b>from an exchange</b> for ETH. Casberi keeps the last reading; <b>Read again</b> on Tacit&rsquo;s page in Apps asks your co-signer for a fresh one.</li>
+      <li><strong>Tacit.</strong> Add <b>Tacit</b> in Apps and tap <b>Connect</b>: your co-signer opens the Tacit account you already have, and Casberi reads it. Its money stands with the rest of yours: under <b>Private</b> in Holdings and on Home, private TAC on the Tacit chain and private ETH on Ethereum and Robinhood. Everything else is in Move. <b>Make private</b> is Send with TAC, To <b>Tacit</b>: Casberi proves the deposit on your iPhone and it lands in about a minute. <b>Back to public</b> is Send, From <b>Tacit</b>: the withdrawal is proved on your iPhone, and once Tacit&rsquo;s chain takes it your Casberi account collects the TAC with Face ID. <b>Send privately</b> is a Tacit address in To: TAC moves from your Tacit account to theirs without leaving the Tacit chain. Receive names each Tacit address by what it takes and who can pay it. Casberi keeps the last reading and says how old it is; tap that line, or <b>Read again</b> on Tacit&rsquo;s page in Apps, and your co-signer opens a fresh one.</li>
     </ul>
     <details class="more">
       <summary>Where it sits, and who carries it</summary>
     <div class="pm">
       <h5>Holding</h5><h5 class="hide">Sending</h5><h5 class="hide">Receiving</h5>
       <div class="c"><span class="n pp">Privacy Pools</span><span class="t">ETH</span><span class="t">USDC</span><br><b>Earns on Aave.</b> $10 at least.</div>
-      <div class="c">From <b>Privacy Pools</b> to <b>anyone on Ethereum</b>.</div>
-      <div class="c"><b>Someone on Ethereum</b> sends you ETH or USDC: it lands in <b>Privacy Pools</b>.</div>
+      <div class="c">From <b>Privacy Pools</b> to <b>anyone on Ethereum, Base or Robinhood</b>.</div>
+      <div class="c"><b>Someone on Ethereum, Base or Robinhood</b> pays your one-time address: it lands in <b>Privacy Pools</b>.</div>
       <div class="c"><span class="n rg">Railgun</span><span class="t">Any token on Ethereum</span><br>Any amount.</div>
-      <div class="c">From <b>Railgun</b> to <b>anyone on Ethereum</b>.</div>
-      <div class="c"><b>Someone on Ethereum</b> sends any token to your Railgun address: it lands in <b>Railgun</b>.</div>
+      <div class="c">From <b>Railgun</b> to <b>anyone on Ethereum</b> or <b>anyone with Railgun</b>.</div>
+      <div class="c"><b>Someone with Railgun</b> pays your 0zk address: it lands in <b>Railgun</b>.</div>
       <div class="c"><span class="n az">Your Aztec account</span><span class="t">ETH</span><span class="t">USDC</span><br>Its own account on Aztec, filled through Shield.</div>
       <div class="c">From <b>your Aztec account</b> to <b>anyone on Ethereum</b> or <b>anyone on Aztec</b>.</div>
       <div class="c"><b>Someone on Aztec</b> sends you ETH or USDC: it lands in <b>your Aztec account</b>.</div>
@@ -669,13 +667,13 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
       <div class="f"><b>Who sends to you, and with what,</b> decides where it lands.</div>
     </div>
     <ul class="nothere">
-      <li><strong>Into your private balance.</strong> For ETH and USDC you pick: 0xBow’s Privacy Pools, which approves each deposit before it can be spent and, once approved, earns on Aave; or Railgun, which earns nothing. Any other token goes into Railgun and is private in about an hour; Railgun takes 0.25% in and 0.25% out. Move names which one.</li>
-      <li><strong>Into your private account.</strong> USDC or ETH moves into your Aztec account through Shield. Up to $100 a day, this iPhone signs it with a key made only for Shield; past that, your co-signer signs, with a Human Passport score of 20. The first time, 30 AZTEC goes along as private gas.</li>
-      <li><strong>Who posts a payment.</strong> From Privacy Pools, 0xBow’s relayer. From Railgun, a Railgun broadcaster, which takes its fee inside Railgun, shown before Face ID; if none answers, a fresh address of yours posts it, its gas paid from your private ETH. From your Aztec account, a payment to an Aztec address stays private on Aztec; to an Ethereum address it leaves through Shield, signed by your co-signer, and Needs you offers Finish about an hour later.</li>
+      <li><strong>Into your private balance.</strong> For ETH and USDC you pick: 0xBow’s Privacy Pools, which approves each deposit before it can be spent and earns on Aave; or Railgun, which earns nothing. Any other token goes into Railgun and is private in about an hour; Railgun takes 0.25% in and 0.25% out. Move names which one.</li>
+      <li><strong>Into your private account.</strong> USDC or ETH moves into your Aztec account through Shield. Up to $100 a day, this iPhone signs it with a key made only for Shield; past that, your co-signer signs, with a Human Passport score of 20. The first time, a little of what you move becomes private gas.</li>
+      <li><strong>Who posts a payment.</strong> From Privacy Pools, 0xBow’s relayer. From Railgun, a Railgun broadcaster, which takes its fee inside Railgun, shown before Face ID; if none answers, a fresh address of yours posts it, its gas paid from your private ETH. From your Aztec account, a payment to an Aztec address stays private on Aztec; to an Ethereum address it leaves through Shield, signed by this iPhone up to $100 a day and by your co-signer past that, and Needs you offers Finish about an hour later.</li>
       <li><strong>What arrives at a fresh address.</strong> It moves in by the table above, its gas paid from your private ETH.</li>
     </ul>
     </details>
-    <p><strong>Round-ups</strong>, if you turn them on:</p>
+    <p><strong>Round-ups</strong>, on from the start:</p>
     <div class="pmr">
       <div><b>Every buy, send and swap rounds up</b>to the next $1 or $5.</div>
       <div><b>The change earns on Aave</b>on Base, in the open.</div>
@@ -685,9 +683,9 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
     <div class="pager"><a href="#apps"><span>Next</span>Apps →</a></div>
 
     <h3 id="apps">Apps</h3>
-    <figure class="shot tall fade"><div class="frame"><img src="shots/apps-1121.jpg" alt="Apps: a search field, then a folder for each category with its apps." width="300" height="652" loading="lazy"></div></figure>
+    <figure class="shot tall fade"><div class="frame"><img src="shots/apps-1121.jpg" alt="Apps: a search field, then a row for each category with its apps." width="300" height="652" loading="lazy"></div></figure>
     <p>Apps is where you connect apps and find everything that’s yours. It’s under your balance on Home.</p>
-    <p>It’s a search field and folders, one for each category with its apps. Tap an app you have and its page opens; hold it for Open and Settings. Two open a page of their own: <b>Contacts</b>, in Social, and <b>Calendar</b>, in Day, which is your calendars and the ones you subscribe to. In the Wallet folder, the Aztec apps you’ve connected stand as tiles, and connect again on their own.</p>
+    <p>It’s a search field, then a row for each category: the Wallet first, then the rest A to Z. Tap one for its apps. Tap an app you have and its page opens; hold it for Open and Settings. Two open a page of their own: <b>Contacts</b>, in Social, and <b>Calendar</b>, in Day, which is your calendars and the ones you subscribe to. In the Wallet’s row, the Aztec apps you’ve connected stand as tiles, and connect again on their own.</p>
     <p><b>Contacts</b> is everyone you deal with, one row a person: the cards on your phone, the people you follow and the names in your wallet. A contact with a wallet has <b>Send</b>, and one with a zk.money tag has <b>Pay</b>. When a transfer names an address you don’t know, <b>Save</b> asks who it is: someone you have, or a new name. Every transfer with them then reads the name.</p>
     <figure class="shot tall fade"><div class="frame"><img src="shots/contacts-1121.jpg" alt="Contacts: everyone you deal with, one row a person." width="300" height="652" loading="lazy"></div></figure>
     <p>Over a hundred apps, connecting three ways:</p>
@@ -741,7 +739,7 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
       <li><strong>This device’s key.</strong> Made in the Secure Enclave, it never leaves it and signs only after Face ID. Every send moves your account to a fresh one. Re-enrolling Face ID destroys it; your recovery key brings your account back.</li>
       <li><strong>Your recovery key.</strong> In iCloud Keychain, so every device signed in to your Apple account holds it. It never signs a payment: it only moves your account to a new device, after Face ID, Touch ID or your passcode. Once a month, Needs you asks you to check it.</li>
       <li><strong>Your co-signer,</strong> if you add one: a key in another wallet you hold. Required, it approves every send and swap too, and every transaction from your private account on Aztec. Your Safe enforces it on its networks; on Aztec, Casberi does.</li>
-      <li><strong>Your private balance’s key.</strong> One secret in iCloud Keychain, with your Railgun wallet’s key beside it. The keys that spend your private balance are worked out from it on your device when they’re needed and kept only in memory, and spending asks for Face ID first.</li>
+      <li><strong>Your private balance’s key.</strong> One secret in iCloud Keychain. The keys for Privacy Pools, Railgun and your fresh addresses are all worked out from it on your device, and spending asks for Face ID first. Privacy Pools’ are kept only in memory; Railgun’s wallet is also kept on this device, encrypted.</li>
       <li><strong>Your private account’s key.</strong> One secret in iCloud Keychain, readable only by Casberi. The keys that sign and read your Aztec account are worked out from it on your device and kept only in memory, and every transaction asks for Face ID. A new iPhone signed in to your Apple account gets your Aztec account back.</li>
       <li><strong>Your Tacit key.</strong> Opening Tacit asks your co-signer to sign Tacit&rsquo;s own message, the one every Tacit app asks for, and that signature is your Tacit key: whoever holds it controls your Tacit money. Casberi asks only when you tap Connect or Read again, or when a Move needs the account open, checks the signature came from your co-signer, and never asks for any other message. The key is rebuilt from it each time and kept only in memory while Tacit is open; closing Tacit or the app drops it. What Casberi found on the Tacit chain is kept in the Keychain on this device only, never synced: it shows what you hold and can&rsquo;t spend it, and removing Tacit deletes it.</li>
       <li><strong>An exported key.</strong> Export makes a new private key for your Safe, adds it as an owner and shows it once; Casberi keeps only its address. For Aztec, it shows the account’s own keys once.</li>
@@ -750,11 +748,36 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
       <li><strong>Keys that sign for others.</strong> When Casberi co-signs a Safe you share, its key stays on this device behind Face ID and can’t move money on its own.</li>
     </ul>
     <p><strong>Who can move your money.</strong> This device, after Face ID. Whoever holds your Apple account and the passcode of one of your devices holds your recovery key, your private balance’s key and your private account’s key: without a co-signer, that’s enough to move your account to another device, and the two private keys spend on their own. With your co-signer required, moving your account to another device needs your co-signer too, and Casberi asks it before any Aztec transaction; a copy of Casberi someone has altered could skip that, which is why your Apple account and your passcode are what protect your private money.</p>
+    <details class="more">
+      <summary>How your private keys are made</summary>
+      <p>There are two secrets, each 32 random bytes made on your device and kept in iCloud Keychain. Casberi mixes a secret with a fixed label to make each key. The same secret and label always make the same key, so a new iPhone signed in to your Apple account makes them all again. It only works one way: a key doesn’t give away its secret, or the other keys.</p>
+    <div class="pm">
+      <h5>Your private balance’s secret</h5><h5 class="hide">Mixed by HKDF-SHA256 with</h5><h5 class="hide">Makes</h5>
+      <div class="c"><span class="n pp">Privacy Pools</span></div>
+      <div class="c">The label <b>privacy pools seed</b>, then 0xBow’s own steps.</div>
+      <div class="c"><b>Three keys:</b> nullifying, revocable and viewing.</div>
+      <div class="c"><span class="n rg">Railgun</span></div>
+      <div class="c">The label <b>railgun wallet</b>, then Railgun’s own steps.</div>
+      <div class="c"><b>A spending key and a viewing key.</b></div>
+      <div class="c"><span class="n"><b>Fresh addresses</b></span></div>
+      <div class="c">The label <b>fresh addresses</b>, then each address’s number.</div>
+      <div class="c"><b>One Ethereum key per address.</b></div>
+      <div class="c"><span class="n"><b>Shield</b></span></div>
+      <div class="c">The label <b>aztec shield key</b>.</div>
+      <div class="c"><b>One Ethereum key</b> that moves up to $100 a day into and out of Aztec. It can’t spend what’s inside.</div>
+    </div>
+    <div class="pm">
+      <h5>Your private account’s secret</h5><h5 class="hide">Mixed by SHA-512 with</h5><h5 class="hide">Makes</h5>
+      <div class="c"><span class="n az">Aztec</span></div>
+      <div class="c">The labels <b>casberi/aztec/v1/secret</b> and <b>casberi/aztec/v1/signing</b>.</div>
+      <div class="c"><b>Two keys:</b> one reads your account, one signs for it.</div>
+    </div>
+    </details>
     <p><strong>Good to know:</strong> the co-signer is a second look at every send and swap, not a lock against this device. This device holds its own key and your recovery key, so anyone who can unlock it can turn the co-signer off and then send. Keep a passcode on your devices; iCloud Keychain already needs two-factor sign-in on your Apple account.</p>
     <div class="pager"><a href="#settings"><span>Next</span>Your options →</a></div>
 
     <h3 id="settings">Your options</h3>
-    <p>Casberi’s own settings close the Account page: your data, the order of Activity’s sections, theme, notifications, language, support and licenses.</p>
+    <p>Casberi’s own settings are under App, at the foot of Accounts: your data, the order of Activity’s sections, theme, notifications, language, support and licenses.</p>
     <p><strong>Your data</strong> is all on your device. Export, import or delete it anytime, and turn iCloud sync on if you want it.</p>
     <p><strong>Notifications</strong> are two switches, <b>Wallet</b> and <b>Feed</b>. They arrive as Casberi finds them, one per app.</p>
     <p><strong>An agent you bring</strong> — Claude, ChatGPT, Gemini, Venice, Bankr, OpenRouter, Grok, NEAR AI or Muse — connects from Apps like every other app. Its key lives in the Keychain, and what it sends goes from your device straight to that provider, billed to you. <strong>Your own model</strong> is a server you run that speaks OpenAI’s format: give its address, a key only if it asks for one, and pick a model. Apple Intelligence needs no key. In the composer, the agent you connected is picked; Send asks it, and if it fails, it says so. There is no Casberi server in between.</p>
@@ -770,11 +793,11 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
     </details>
     <details>
       <summary>An account shows no balance</summary>
-      <p>Give the first read a moment, then pull to refresh. Pick <b>Following</b> at the top of Holdings and check the address.</p>
+      <p>Give the first read a moment, then pull to refresh. If it’s an account you follow, its balance is on its own page, under Following; check the address there.</p>
     </details>
     <details>
       <summary>Tor can’t connect, or my wallets aren’t refreshing</summary>
-      <p>Account shows Tor as On, Connecting or Can’t connect. Some networks block Tor: try another Wi-Fi, or cellular. Casberi starts Tor’s connections again when your network changes. Until it connects, each wallet shows its last reading, with its time.</p>
+      <p>Accounts shows Tor as On, Connecting or Can’t connect. Some networks block Tor: try another Wi-Fi, or cellular. Casberi starts Tor’s connections again when your network changes. Until it connects, each wallet shows its last reading, with its time.</p>
     </details>
     <details>
       <summary>A swap was refused before Face ID</summary>
@@ -809,11 +832,11 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
     <details><summary>Can it act without asking?</summary><p>No. Typed text never saves silently, and any write that leaves the app waits for a tap. Following an account is read-only — it can never trade or move funds. Your account moves money only when you hold the act in Move and Face ID signs; if you require your co-signer, it approves every send and swap too, and a round-up buys only inside a move you approved. A Safe signature leaves only when you tap Sign and pass Face ID, and can never execute a transaction on its own. Bankr is only ever asked questions, never given instructions.</p></details>
     <details><summary>What if I lose my phone?</summary><p>Your account’s recovery key is in your iCloud Keychain, so the account opens on a new device signed in to the same Apple account. If you require your co-signer, getting it back needs it too: its wallet shows a code to approve, and Casberi shows the same code to match. Your things come back only if you turned iCloud sync on; apps you connected can be connected again.</p></details>
     <details><summary>What does a swap cost?</summary><p>The network’s fee, and the exchange pool’s fee, which is in the price. A swap to another network adds Across’s fee, and a private swap inside Railgun pays Railgun 0.5% and its broadcaster. Casberi takes nothing. Move shows each before Face ID.</p></details>
-    <details><summary>Is it audited?</summary><p>Casberi’s own code has not been independently audited. It deploys no contract of its own: your account is built from Safe’s audited contracts and, when you require your co-signer, Rhinestone’s audited OwnableValidator, and swaps call Uniswap, Aerodrome and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3.</p></details>
-    <details><summary>How do round-ups work?</summary><p>Turn on round-ups and every buy, send and swap rounds up to the next $1 or $5, your pick. The change is set aside on Aave on Base, where it earns in the open. Once it reaches $10, the next send moves it into your private balance in Privacy Pools, where it keeps earning: one Face ID for both. What it saved is under Spending, in Round-ups, and stays out of your spending total.</p></details>
-    <details><summary>How does my private balance work?</summary><p>It’s money only you can see, on Ethereum, in 0xBow’s Privacy Pools or Railgun. For ETH and USDC you pick: Privacy Pools reviews each deposit before it can be spent and earns interest on Aave once approved; Railgun is private in about an hour and earns nothing. Any other token goes into Railgun. Tap Add money under Private in Holdings, or in Send pick Privacy Pools or Railgun in To; Privacy Pools takes $10 at least, Railgun any amount. To pay from it, pick a private token in Send’s token list: a relayer or a Railgun broadcaster posts the payment for a fee shown before Face ID, so it doesn’t come from your account’s address. Take it back returns it to your account at any time. Your account owns it; Casberi never does.</p></details>
-    <details><summary>How does my private account on Aztec work?</summary><p>It’s an account of its own on Aztec, where your balance, payments and apps are all private. It’s made the first time you use it, from a key in your iCloud Keychain, and every transaction is proved on your iPhone. In Send, pick <b>Aztec</b> in To to move USDC or ETH in through Shield, any amount you type. Up to $100 a day, this iPhone signs it; past that, your co-signer signs, with a Human Passport score of 20. The first time, 30 AZTEC goes along as gas. To pay from it, pick its token under Private in Send’s token list: privately to any Aztec account, or out to any Ethereum address. An Aztec app’s link opens in Casberi, and the app connects once you pick Casberi in it and match the emoji. An app you’ve connected stands in Apps’ Wallet folder as a tile, and what you’ve let it do is in Risks, with Take back.</p></details>
-    <details><summary>What if Casberi goes away?</summary><p>Your money stays where it is. Export a private key from Account: it’s added as an owner of your account and shown once, and the account opens in another wallet without Casberi.</p></details>
+    <details><summary>Is it audited?</summary><p>Casberi’s own code has not been independently audited. It deploys no contract of its own: your account is built from Safe’s audited contracts, and swaps call Uniswap, Aerodrome and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3.</p></details>
+    <details><summary>How do round-ups work?</summary><p>They’re on from the start: every buy, send and swap rounds up to the next $1, or $5 if you pick it. Turn them off under Saving, in Accounts. The change is set aside on Aave on Base, where it earns in the open. Once it reaches $10, the next send moves it into your private balance in Privacy Pools, where it keeps earning: one Face ID for both. What it saved is under Spending, in Round-ups, and stays out of your spending total.</p></details>
+    <details><summary>How does my private balance work?</summary><p>It’s money only you can see, on Ethereum, in 0xBow’s Privacy Pools or Railgun. For ETH and USDC you pick: Privacy Pools reviews each deposit before it can be spent, and your balance earns interest on Aave; Railgun is private in about an hour and earns nothing. Any other token goes into Railgun. In Send, pick Privacy Pools or Railgun in To; Privacy Pools takes $10 at least, Railgun any amount. To pay from it, pick a private token in Send’s token list: a relayer or a Railgun broadcaster posts the payment for a fee shown before Face ID, so it doesn’t come from your account’s address. Send it to your public account at any time to take it back. Your account owns it; Casberi never does.</p></details>
+    <details><summary>How does my private account on Aztec work?</summary><p>It’s an account of its own on Aztec, where your balance, payments and apps are all private. It’s made the first time you use it, from a key in your iCloud Keychain, and every transaction is proved on your iPhone. In Send, pick <b>Aztec</b> in To to move USDC or ETH in through Shield, any amount you type. Up to $100 a day, this iPhone signs it; past that, your co-signer signs, with a Human Passport score of 20. The first time, a little of it becomes gas. To pay from it, pick its token under Private in Send’s token list: privately to any Aztec account, or out to any Ethereum address. An Aztec app’s link opens in Casberi, and the app connects once you pick Casberi in it and match the emoji. An app you’ve connected stands in Apps, under Wallet, as a tile, and what you’ve let it do is in Risks, with Take back.</p></details>
+    <details><summary>What if Casberi goes away?</summary><p>Your money stays where it is. Export a private key from Accounts: it’s added as an owner of your account and shown once, and the account opens in another wallet without Casberi.</p></details>
     <details><summary>Which networks?</summary><p>Your account is on Base, Ethereum and Robinhood Chain. The accounts you follow are read on Ethereum, Base, Arbitrum, Optimism, Polygon, HyperEVM, Monad, World Chain, Arc, Tempo, Plasma, Robinhood Chain and Solana, plus Bitcoin wallets and the exchanges you connect.</p></details>
     <details><summary>Why Tor?</summary><p>So no service you ask about a wallet learns where you are, or that the wallets you look at belong to one person. It’s always on for wallet reads on iPhone and iPad, and your other apps never go through it.</p></details>
   </section>
@@ -996,11 +1019,11 @@ a.glance span, .prob span, .mech-row span { font-size: 15.5px; color: rgba(244, 
 {"@type": "Question", "name": "Can it act without asking?", "acceptedAnswer": {"@type": "Answer", "text": "No. Typed text never saves silently, and any write that leaves the app waits for a tap. Following an account is read-only — it can never trade or move funds. Your account moves money only when you hold the act in Move and Face ID signs; if you require your co-signer, it approves every send and swap too, and a round-up buys only inside a move you approved. A Safe signature leaves only when you tap Sign and pass Face ID, and can never execute a transaction on its own. Bankr is only ever asked questions, never given instructions."}},
 {"@type": "Question", "name": "What if I lose my phone?", "acceptedAnswer": {"@type": "Answer", "text": "Your account’s recovery key is in your iCloud Keychain, so the account opens on a new device signed in to the same Apple account. If you require your co-signer, getting it back needs it too: its wallet shows a code to approve, and Casberi shows the same code to match. Your things come back only if you turned iCloud sync on; apps you connected can be connected again."}},
 {"@type": "Question", "name": "What does a swap cost?", "acceptedAnswer": {"@type": "Answer", "text": "The network’s fee, and the exchange pool’s fee, which is in the price. A swap to another network adds Across’s fee, and a private swap inside Railgun pays Railgun 0.5% and its broadcaster. Casberi takes nothing. Move shows each before Face ID."}},
-{"@type": "Question", "name": "Is it audited?", "acceptedAnswer": {"@type": "Answer", "text": "Casberi’s own code has not been independently audited. It deploys no contract of its own: your account is built from Safe’s audited contracts and, when you require your co-signer, Rhinestone’s audited OwnableValidator, and swaps call Uniswap, Aerodrome and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3."}},
-{"@type": "Question", "name": "How do round-ups work?", "acceptedAnswer": {"@type": "Answer", "text": "Turn on round-ups and every buy, send and swap rounds up to the next $1 or $5, your pick. The change is set aside on Aave on Base, where it earns in the open. Once it reaches $10, the next send moves it into your private balance in Privacy Pools, where it keeps earning: one Face ID for both. What it saved is under Spending, in Round-ups, and stays out of your spending total."}},
-{"@type": "Question", "name": "How does my private balance work?", "acceptedAnswer": {"@type": "Answer", "text": "It’s money only you can see, on Ethereum, in 0xBow’s Privacy Pools or Railgun. For ETH and USDC you pick: Privacy Pools reviews each deposit before it can be spent and earns interest on Aave once approved; Railgun is private in about an hour and earns nothing. Any other token goes into Railgun. Tap Add money under Private in Holdings, or in Send pick Privacy Pools or Railgun in To; Privacy Pools takes $10 at least, Railgun any amount. To pay from it, pick a private token in Send’s token list: a relayer or a Railgun broadcaster posts the payment for a fee shown before Face ID, so it doesn’t come from your account’s address. Take it back returns it to your account at any time. Your account owns it; Casberi never does."}},
-{"@type": "Question", "name": "How does my private account on Aztec work?", "acceptedAnswer": {"@type": "Answer", "text": "It’s an account of its own on Aztec, where your balance, payments and apps are all private. It’s made the first time you use it, from a key in your iCloud Keychain, and every transaction is proved on your iPhone. In Send, pick Aztec in To to move USDC or ETH in through Shield, any amount you type. Up to $100 a day, this iPhone signs it; past that, your co-signer signs, with a Human Passport score of 20. The first time, 30 AZTEC goes along as gas. To pay from it, pick its token under Private in Send’s token list: privately to any Aztec account, or out to any Ethereum address. An Aztec app’s link opens in Casberi, and the app connects once you pick Casberi in it and match the emoji. An app you’ve connected stands in Apps’ Wallet folder as a tile, and what you’ve let it do is in Risks, with Take back."}},
-{"@type": "Question", "name": "What if Casberi goes away?", "acceptedAnswer": {"@type": "Answer", "text": "Your money stays where it is. Export a private key from Account: it’s added as an owner of your account and shown once, and the account opens in another wallet without Casberi."}},
+{"@type": "Question", "name": "Is it audited?", "acceptedAnswer": {"@type": "Answer", "text": "Casberi’s own code has not been independently audited. It deploys no contract of its own: your account is built from Safe’s audited contracts, and swaps call Uniswap, Aerodrome and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3."}},
+{"@type": "Question", "name": "How do round-ups work?", "acceptedAnswer": {"@type": "Answer", "text": "They’re on from the start: every buy, send and swap rounds up to the next $1, or $5 if you pick it. Turn them off under Saving, in Accounts. The change is set aside on Aave on Base, where it earns in the open. Once it reaches $10, the next send moves it into your private balance in Privacy Pools, where it keeps earning: one Face ID for both. What it saved is under Spending, in Round-ups, and stays out of your spending total."}},
+{"@type": "Question", "name": "How does my private balance work?", "acceptedAnswer": {"@type": "Answer", "text": "It’s money only you can see, on Ethereum, in 0xBow’s Privacy Pools or Railgun. For ETH and USDC you pick: Privacy Pools reviews each deposit before it can be spent, and your balance earns interest on Aave; Railgun is private in about an hour and earns nothing. Any other token goes into Railgun. In Send, pick Privacy Pools or Railgun in To; Privacy Pools takes $10 at least, Railgun any amount. To pay from it, pick a private token in Send’s token list: a relayer or a Railgun broadcaster posts the payment for a fee shown before Face ID, so it doesn’t come from your account’s address. Send it to your public account at any time to take it back. Your account owns it; Casberi never does."}},
+{"@type": "Question", "name": "How does my private account on Aztec work?", "acceptedAnswer": {"@type": "Answer", "text": "It’s an account of its own on Aztec, where your balance, payments and apps are all private. It’s made the first time you use it, from a key in your iCloud Keychain, and every transaction is proved on your iPhone. In Send, pick Aztec in To to move USDC or ETH in through Shield, any amount you type. Up to $100 a day, this iPhone signs it; past that, your co-signer signs, with a Human Passport score of 20. The first time, a little of it becomes gas. To pay from it, pick its token under Private in Send’s token list: privately to any Aztec account, or out to any Ethereum address. An Aztec app’s link opens in Casberi, and the app connects once you pick Casberi in it and match the emoji. An app you’ve connected stands in Apps, under Wallet, as a tile, and what you’ve let it do is in Risks, with Take back."}},
+{"@type": "Question", "name": "What if Casberi goes away?", "acceptedAnswer": {"@type": "Answer", "text": "Your money stays where it is. Export a private key from Accounts: it’s added as an owner of your account and shown once, and the account opens in another wallet without Casberi."}},
 {"@type": "Question", "name": "Which networks?", "acceptedAnswer": {"@type": "Answer", "text": "Your account is on Base, Ethereum and Robinhood Chain. The accounts you follow are read on Ethereum, Base, Arbitrum, Optimism, Polygon, HyperEVM, Monad, World Chain, Arc, Tempo, Plasma, Robinhood Chain and Solana, plus Bitcoin wallets and the exchanges you connect."}},
 {"@type": "Question", "name": "Why Tor?", "acceptedAnswer": {"@type": "Answer", "text": "So no service you ask about a wallet learns where you are, or that the wallets you look at belong to one person. It’s always on for wallet reads on iPhone and iPad, and your other apps never go through it."}}
 ]}

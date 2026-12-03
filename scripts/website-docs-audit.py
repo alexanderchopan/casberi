@@ -91,6 +91,14 @@ def flow(fragment):
             out.append("- " + summary + " — " + " ".join(plain(x) for x in re.findall(r"<p>(.*?)</p>", g["det"], re.S)))
         elif g["pm"] is not None:
             cells = re.findall(r"<div class=\"c\">(.*?)</div>", g["pm"], re.S)
+            if cells and "<br>" not in cells[0]:  # a plain table: its own headings, one name a row
+                heads = [plain(h) for h in re.findall(r"<h5[^>]*>(.*?)</h5>", g["pm"], re.S)]
+                out.append("| " + " | ".join(heads) + " |")
+                out.append("|" + "---|" * len(heads))
+                for i in range(0, len(cells), len(heads)):
+                    out.append("| " + " | ".join(plain(c) for c in cells[i:i + len(heads)]) + " |")
+                out.append("")
+                continue
             out.append("| | Holding | Sending | Receiving |")
             out.append("|---|---|---|---|")
             for i in range(0, len(cells) - 2, 3):
