@@ -136,16 +136,16 @@ final class PrivateMoneyStore {
     /// holds it last — the one grammar every Holdings row reads in, so a
     /// Railgun row beside this one is told apart by its last word, not by a
     /// corner mark.
-    /// `place: false` under Holdings' Privacy Pools header, which already
-    /// names it (prd §1973 item 2): "Ethereum · 1.1% on Aave".
-    func heldLine(_ row: PrivateMoney.Row, place named: Bool = true) -> String {
-        let network = PrivateMoney.network(row.chainId)
-        let place = named ? [PrivacyPoolsBridge.sourceName] : []
-        guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol }) else {
-            return ([network] + place).joined(separator: " · ")
-        }
-        let apy = heldAPY(row, pool: pool)
-        return ([network, PrivateYield.line(apy: apy) ?? String(localized: "On Aave")] + place).joined(separator: " · ")
+    func heldLine(_ row: PrivateMoney.Row) -> String {
+        [PrivateMoney.network(row.chainId), heldRate(row), PrivacyPoolsBridge.sourceName]
+            .compactMap { $0 }.joined(separator: " · ")
+    }
+
+    /// What a held row earns, alone, as Holdings says it under Privacy Pools
+    /// (prd §2046): "1.5% on Aave"; nil where nothing there earns.
+    func heldRate(_ row: PrivateMoney.Row) -> String? {
+        guard row.kind == .held, let pool = PrivacyNetwork.forChain(row.chainId)?.yield.first(where: { $0.symbol == row.symbol }) else { return nil }
+        return PrivateYield.line(apy: heldAPY(row, pool: pool)) ?? String(localized: "On Aave")
     }
 
     /// The demo reads nothing: its rates are Lend's demo rates on Ethereum.

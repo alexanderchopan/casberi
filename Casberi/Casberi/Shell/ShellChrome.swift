@@ -456,7 +456,7 @@ final class ShellChrome {
         room == CategoryFold.walletRoom ? walletScope : mergedScope[room]
     }
 
-    /// Holdings' Private head, as a scroll request (`walletScrollRequest`).
+    /// Holdings on Private, as a scroll request (`walletScrollRequest`).
     static let privateAnchor = "wallet.holdings.private"
 
     /// A door that named a folded app lands in its merged room, scoped to it.
@@ -469,9 +469,9 @@ final class ShellChrome {
             walletScope = nil
             landWallet(on: .holdings)
             walletScrollRequest = Self.privateAnchor
-            // The head takes the request as it appears; where no Private
-            // head is drawn (nothing private, a build that cannot move),
-            // it lapses rather than scroll some later visit.
+            // The page's switch takes the request as it appears; where there
+            // is none (a followed wallet, an app's pick), it lapses rather
+            // than turn some later visit.
             Task { @MainActor [weak self] in
                 try? await Task.sleep(for: .seconds(2))
                 if self?.walletScrollRequest == Self.privateAnchor { self?.walletScrollRequest = nil }
@@ -618,6 +618,7 @@ final class ShellChrome {
     /// Open a Wallet page from a door outside the Wallet's own (a search
     /// hit, Move, a link, a hook): a new trail, whatever room is on screen.
     func landWallet(on section: WalletSection) {
+        if section == .holdings { MainActor.assumeIsolated { HoldingsFold.shared.land() } }
         walletTraceOff = true
         walletSection = section
         walletTraceOff = false

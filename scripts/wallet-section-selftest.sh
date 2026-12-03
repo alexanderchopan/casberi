@@ -567,15 +567,14 @@ guard FeedScreen.swift "!SubscriptionsSource.isBill(\$0, now: now)" \
 guard FeedScreen.swift ".union(visible.filter { SubscriptionsSource.isBill(\$0) }" \
   "Home's stream lists a repeating bill again — it belongs to Subscriptions (prd §1105)"
 
-python3 - "$work/FeedScreen+WalletPages.swift.bare" <<'PY' || fail "drift: Holdings' doors are not Apps, Tokens, Positions, then NFTs (prd §1503, §1536)"
+python3 - "$work/FeedScreen+WalletPages.swift.bare" <<'PY' || fail "drift: Holdings is not its tokens, then Accounts, Positions and NFTs (prd §1503, §2046)"
 import re, sys
 src = open(sys.argv[1]).read()
 m = re.search(r"func walletHoldingsDoors\(.*?\n    }\n", src, re.S)
 body = m.group(0) if m else ""
-# Public is the head its door names (prd §1718); Assets' own See all stands
-# earlier and is not the order's (prd §2015).
-order = [body.find(k) for k in ("walletDoor(.apps", 'walletDoor(.holdings, name: String(localized: "Public")',
-                                "walletDoor(.positions", "walletDoor(.nfts")]
+# The tokens, then one line each for the rest (prd §2046).
+order = [body.find(k) for k in ("walletAssetRows(", "walletHoldingsDoor(.apps",
+                                "walletHoldingsDoor(.positions", "walletHoldingsDoor(.nfts")]
 # Whose money it is says money, never a count (user: "i don't care that i
 # have 90 apps. i care about the total of tokens in those apps").
 if '.count)")' in body:

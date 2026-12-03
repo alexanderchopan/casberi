@@ -76160,3 +76160,16 @@ Measured: the one deposit near 8 USDC in those days (8.21, 2026-11-28) has been 
 3. The other address is never offered to an Aztec app.
 
 **Measured on the phone:** the account went from ...1ce1 back to ...ebf6, its private gas read 26.25 AZTEC, and the 8.21 USDC was claimed on that first open, paid privately in about 30 s; the account then held 17.84 USDC and 0.0005 WETH. Every gas deposit of Casberi's size ever made to the fee contract is this one account's, so no other account is known to hold money at a moved address. Money someone sent straight to an address shown between 2026-11-28 and this fix would be there: the same key opens it, and Casberi has no page for it.
+
+## §2046 — Holdings is one list: All, Private, Public (supersedes §2015's Places and Assets; amends §1718, §1973, §2018, §2020, §1835, §1954) (user, 2026-12-03: "holdings still just feels so complicated", "its hard to read ours", of the canvas "Holdings": "i really like the one list", "if you click private you should see by place and same w/ public", "private and public need to show by place and token you can't just roll it up", then "ya!") — BUILT; seen on the simulator over the demo
+
+Places · Assets put three folding sections, two kinds of header and a two-line row in front of what other wallets show as a list. One switch stands under the figure now, and it always opens on All.
+
+1. **The figure is the view's.** All is Home's balance, Private and Public are its two halves, whole dollars. It said $37K under a Home of $5,284, because it counted bank and exchange accounts.
+2. **All is every token once**, biggest first: its name semibold over where it is, most first ("Tacit, Privacy Pools +3"), and its dollars. A tap opens it in place to each place. Money being checked or on its way is listed, grey, and never summed. A warning a place would give ("Doesn't match Ethereum", "Add gas") is the token's line here, in amber, and what Private reads is read on All too.
+3. **Private and Public are places, each with its tokens always under it.** The place and its total at the section rung, the strongest words in the list; a token is one line: name, one short grey fact ("1.5% on Aave", "Being checked"), dollars. Nothing folds but small balances ("3 under $10"), and a place's name is words, never a door.
+4. **No amounts and no day moves on a row.** A token with no price shows how many. A token's page holds both; a deposit being checked says since when, and how long it usually takes, in its steps.
+5. **What is not a token is one line with a chevron, under All alone:** Accounts, Positions (the borrow nearest its line, amber), NFTs, Savings goal, Add to Wallet. Their previews are deleted.
+6. An app's pick and a followed wallet list by place, with no switch. Idle and lent USDC stay two rows: the lent one opens Withdraw and Deposit.
+
+The balance line stays on All where there is a record to draw; Private and Public are never recorded apart, so each is its number. Declined: a card for each place; five views (All, Private, Public, Places, Assets); Private and Public as place totals alone (Home shows those). The Mac carries no wallet (§1893).

@@ -150,7 +150,7 @@ deliberately does not check are in `docs/verify.md`.
 - **Swap to another network is Across's: the phone writes the deposit, ETH via its handler, one Activity row (`WalletAcross`, `across-swap-selftest.sh`, `-acrossSample`)** → docs/hooks/wallet.md · prd §1555
 - **Swap asks Uniswap v4 on all three networks: standard keys for every pair, measured keys for their own (`scripts/uniswap-v4-pools.py`; `--check` nightly in `live-integrations.sh`, `--self-test` in verify); a swap moving the price ≥1% says "Moves the price N%" in the foot (`-swapImpactSample 0.064` on the demo)** → prd §1678 · §1680 · §1682
 - **Wallet pages (prd §1480, under §1807): Holdings, Wallet (`.activity`, the money's stream, named as Activity names it, §1828) and Spending are pages behind Home, every list behind a door; `-openSection home|activity|holdings|spending`** → prd §1480 · §1808
-- **Holdings is Public · Private, lines network · fact · place (`walletPlaceRow`, `-moveToAztec YES`)** → prd §1718
+- **Holdings is one list: All (each token once) · Private · Public (places and their tokens); the figure is Home's (`-holdingsLens`)** → prd §2046
 - **Receive is one page (prd §1946): every place its name, Copy and the same lines (`ReceivePlace`, `ReceiveWords.facts`), no ⓘ, no Privacy Pools or Aztec page; Privacy Pools carries its Status lines (`ReceivePoolsPlace`)** → prd §1946 · §1719
 - **Railgun: sends to you only, a broadcaster to anyone else; swaps inside via the classic relay adapter (§1875), 0zk sends (§1877), its TXID tree repaired before proofs (§1887)** → docs/hooks/wallet.md · prd §1721 · §1728
 - **Wallet accounts: Overview leads with Accounts and its count, the list under it, its + and the Feed's one menu (Follow an account, Connect an app)** → prd §1410

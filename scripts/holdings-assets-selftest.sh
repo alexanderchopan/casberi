@@ -1,15 +1,15 @@
 #!/bin/zsh
-# Casberi holdings-assets self-test — Holdings' two lenses (prd §2015, user
-# 2026-11-28: "places vs assets"; "i like the small balances folded"; "no
-# repeated numbers"):
+# Casberi holdings-assets self-test — Holdings' one list (prd §2046, user
+# 2026-12-03: "i really like the one list"; §2015: "i like the small balances
+# folded"):
 #
 #   Casberi/Casberi/Model/HoldingsAssets.swift   compiled WHOLE and unmodified
 #
 # Every failure here draws as an ordinary list: a token counted twice still
 # reads as a row with dollars beside it, money that is being checked summed
 # into an asset still reads as a total, a fold that hides a whole network
-# still reads as a tidy page. So the fold, the split under $10, the repeated
-# amount are asserted on the demo's own shape, then
+# still reads as a tidy page. So the fold, the split under $10 and where a
+# token is are asserted on the demo's own shape, then
 # each rule is broken on purpose and the run must notice.
 #
 # Pure, local, deterministic. Exit non-zero on failure.
@@ -51,10 +51,20 @@ check(assets.map(\.symbol) == ["USDC", "ETH", "FARM", "AERO", "DEGEN"], "one row
 let usdc = assets[0], eth = assets[1]
 check(usdc.usd == 2399, "USDC is every place's dollars, 'usdc' and 'USDC' one token (\(usdc.usd))")
 check(usdc.amount == 2399, "its amount is every place's amount")
+check(usdc.places == "Tacit, Base +2", "where it is: two places by worth, then how many more (\(usdc.places))")
 check(usdc.entries.map(\.place) == ["Tacit", "Base", "Ethereum", "Aave"], "its places by worth")
 check(eth.usd == 1691, "money being checked is never summed (\(eth.usd))")
-check(eth.amount == 0.652, "nor counted in how many you hold (\(eth.amount ?? -1))")
+check(eth.places == "Privacy Pools, Base", "nor named twice where it already is (\(eth.places))")
+let split = HoldingsAssets.fold([E(symbol: "USDC", place: "Ethereum", usd: 100), E(symbol: "USDC", place: "Base", usd: 60), E(symbol: "USDC", place: "Base", fact: "5.1% on Aave", usd: 60)])
+check(split[0].places == "Base, Ethereum", "a place is named by everything there (\(split[0].places))")
+let waiting = HoldingsAssets.fold([E(symbol: "ETH", place: "Privacy Pools", fact: "Being checked", usd: 2600, counted: false),
+                                   E(symbol: "USDC", place: "Base", usd: 40), E(symbol: "DAI", place: "Base", usd: 5), E(symbol: "X", place: "Base", usd: 1)])
+check(waiting.first?.symbol == "ETH" && waiting.first?.usd == 0 && waiting.first?.places == "Privacy Pools", "money only being checked leads by what it will be, summing nothing")
+check(HoldingsAssets.foldIndex(waiting.map(\.worth)) == 2, "and is never folded among small change")
 check(eth.entries.count == 3 && eth.entries.last?.counted == false, "but it is listed, last")
+let alerted = HoldingsAssets.fold([E(symbol: "ETH", place: "Base", fact: "1.5% on Aave", usd: 50), E(symbol: "ETH", place: "Ethereum", fact: "Doesn't match Ethereum", usd: 9, warns: true)])
+check(alerted[0].alert == "Doesn't match Ethereum", "a place's warning is its closed row's line")
+check(eth.alert == nil, "and a state nobody waits on you for is not a warning")
 check(assets[2].amount == nil, "an entry with no amount leaves the asset with none, never a short one")
 check(Set(assets.map(\.id)).count == assets.count, "ids are one per token")
 
@@ -66,14 +76,7 @@ check(HoldingsAssets.foldIndex([324, 10, 9.99, 1]) == 2, "$10 stands, $9.99 fold
 check(HoldingsAssets.foldIndex([]) == nil, "nothing folds in nothing")
 check(HoldingsAssets.foldIndex(assets.map(\.usd)) == 3, "the small assets fold too")
 
-// The amount that says what the dollars say.
-check(HoldingsAssets.repeatsDollars(amount: 248, usd: 248), "USDC 248 beside $248 repeats")
-check(HoldingsAssets.repeatsDollars(amount: 248, usd: 248.9), "within half a percent still repeats")
-check(!HoldingsAssets.repeatsDollars(amount: 248, usd: 252), "a stable off its peg by 1.6% does not")
-check(!HoldingsAssets.repeatsDollars(amount: 0.125, usd: 324), "ETH 0.125 beside $324 does not")
-check(!HoldingsAssets.repeatsDollars(amount: 5, usd: 0), "no price, nothing repeated")
-
-check(HoldingsLens.allCases.first == .places, "Places leads the switch")
+check(HoldingsLens.allCases.map(\.rawValue) == ["all", "private", "public"], "All leads the switch, then Private, Public")
 
 if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 SWIFT
@@ -114,10 +117,10 @@ mutate "a case-sensitive token (usdc apart from USDC)" \
   'let key = e.symbol.uppercased()' \
   'let key = e.symbol'
 mutate "a short amount shown" \
-  'amounts.count == counted.count ? amounts.reduce(0, +) : nil' \
+  'amounts.count == entries.count ? amounts.reduce(0, +) : nil' \
   '!amounts.isEmpty ? amounts.reduce(0, +) : nil'
 mutate "assets in the order they were read" \
-  '        .sorted { $0.usd > $1.usd }' \
+  '        .sorted { $0.worth > $1.worth }' \
   ''
 mutate "uncounted money listed first" \
   'a.counted != b.counted ? a.counted : a.usd > b.usd' \
@@ -134,14 +137,20 @@ mutate "the small line moved to a dollar" \
 mutate 'ten dollars itself folded' \
   'usds.firstIndex(where: { $0 < smallUnder })' \
   'usds.firstIndex(where: { $0 <= smallUnder })'
-mutate "a depegged stable called the same" \
-  'abs(amount - usd) / usd < 0.005' \
-  'abs(amount - usd) / usd < 0.05'
-mutate "every amount dropped" \
-  'return abs(amount - usd) / usd < 0.005' \
-  'return true'
-mutate "Assets leading the switch" \
-  'case places, assets' \
-  'case assets, places'
+mutate "a token's places in the order they were read" \
+  'x == y ? a.offset < b.offset : x > y' \
+  'a.offset < b.offset'
+mutate "a place named twice" \
+  'if by[e.place] == nil { order.append(e.place) }' \
+  'order.append(e.place)'
+mutate "money being checked sorted as nothing" \
+  'usd > 0 ? usd : entries.reduce(0) { $0 + $1.usd }' \
+  'usd'
+mutate "any fact said as a warning" \
+  '$0.warns && $0.fact != nil' \
+  '$0.fact != nil'
+mutate "Private leading the switch" \
+  'case all, privately = "private"' \
+  'case privately = "private", all'
 
 echo "✓ holdings-assets self-test passed"

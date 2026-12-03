@@ -258,7 +258,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-privyProbe YES` `-privyForget YES` — Privy, a sign-in seat on Privy Home (Wallet group) → docs/hooks/bridges.md · prd §803c
 - `-rocketLoginProbe YES` — open Rocket Money's sign-in headlessly (with `-deeplink casberi://account -connectTap "Rocket Money"`; `-openSetup` is gone) and NSLog what the page drew; the site walls anything 450px wide or narrower, so the view pins a 520px desktop viewport → docs/hooks/bridges.md · prd §781
 - **Apple Intelligence is a seat (prd §833): Apple's model on Private Cloud Compute answers the composer, one tap in the Agents catalogue, no key.** → docs/hooks/system.md · prd §833
-- `-holdingsLens places|assets` — Holdings' lens: Places folds in place, Assets is a row per token (`HoldingsAssets`) → prd §2015
+- `-holdingsLens all|private|public` — land Holdings on a view (`HoldingsAssets`) → prd §2046
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line (§1825, §1569a) on a simulator
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>` → prd §1273 · §1277 · §1279 · §1281 · §1384 · §1688 (the testnet room is deleted)
 - `-tacitNameSample "<name.wei>=<tacit1…>"` — on the demo, Send's To answers that .wei name with that Tacit address, as a real name's `finance.tacit` record would (prd §2031)

@@ -201,9 +201,15 @@ extension FeedScreen {
     /// Holdings' box with no line to draw yet: a new account's first hours
     /// (two samples make a line). The box is then its number alone, and takes
     /// that height (prd §2028).
+    /// Private and Public are never recorded apart, so each is its number too
+    /// (prd §2046).
     var walletHoldingsLineless: Bool {
-        selectedSeat == nil && !walletScopeIsEmpty(.holdings) && TokenChart.from(samples: walletBoxSamples) == nil
+        selectedSeat == nil && !walletScopeIsEmpty(.holdings)
+            && (walletHoldingsOneSide || TokenChart.from(samples: walletBoxSamples) == nil)
     }
+
+    /// Holdings shows Private or Public alone.
+    var walletHoldingsOneSide: Bool { walletHoldingsLensOn && HoldingsFold.shared.lens != .all }
 
     /// The balance CARD, then Worth a look as a quiet line beneath it — the two
     /// questions a wallet screen answers at a glance ("what's it worth", "is it
@@ -238,6 +244,9 @@ extension FeedScreen {
     func walletTilesSection(_ visible: [Thing],
                                     latest: [Thing] = [],
                                     streamTotal: Int = 0,
+                                    // Holdings' own number (prd §2046), whole
+                                    // dollars as Home says it.
+                                    figure: Double? = nil,
                                     // **THE SPARKLINE IS HOME'S VISUAL, not the
                                     // room's furniture (prd §483, user ruling:
                                     // "above the toggles is always a visual of
@@ -262,13 +271,13 @@ extension FeedScreen {
         // that. The window over it is `WalletWindowed`'s, around the headline
         // (prd §1716): every offered window holds two samples or more, so the
         // whole record's line is nil exactly when the window's is.
-        let chart = TokenChart.from(samples: samples)
+        let chart = figure != nil && walletHoldingsOneSide ? nil : TokenChart.from(samples: samples)
         // **TACIT COUNTS HERE AS ON HOME (user, 2026-11-27: "i have 90 public
         // and 83 private, but total shows only 112").** The portfolio's
         // private venue is Privacy Pools, Railgun and Aztec; your Tacit
         // account is read apart, so Home added it and this box did not.
         let tacitUSD = walletShowsPrivatePlaces ? walletTacitUSD : 0
-        let total = portfolioShown.map { $0.totalUSD + tacitUSD }.flatMap { $0 > 0 ? $0 : nil }
+        let total = figure ?? portfolioShown.map { $0.totalUSD + tacitUSD }.flatMap { $0 > 0 ? $0 : nil }
         // The addresses' readings say nothing about an app the menu picked.
         let warnings = selectedSeat == nil ? walletLive.warnings : []
         let chips = selectedSeat == nil ? walletFaceChipEntries : []
@@ -367,7 +376,7 @@ extension FeedScreen {
                         let windowed = w.samples
                         WalletBalanceHeadline(
                             total: total,
-                            chart: w.chart,
+                            chart: chart == nil ? nil : w.chart,
                             // ALWAYS "accounts", never "wallets" (user ruling,
                             // prd §483, 2026-08-26). This forked on whether any
                             // holder was an EXCHANGE — "accounts" when one was,
@@ -413,6 +422,7 @@ extension FeedScreen {
                             // did not answer, and one that answered and could
                             // not be priced. Both are out of the number.
                             note: walletTotalNote,
+                            format: { figure == nil ? WalletValue.money($0) : WalletValue.exactMoney($0) },
                             // The window as words (prd §920) — the same pass
                             // `RoomHomeCrown` makes.
                             window: drawsChart ? active.windowWord(since: windowed.first?.at) : nil,

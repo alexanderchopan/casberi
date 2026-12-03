@@ -102,7 +102,7 @@ extension FeedScreen {
         for (network, rows) in by {
             let sorted = rows.sorted { $0.usd > $1.usd }
             // Uncapped (prd §2015): Holdings caps the rows over $10 itself
-            // and folds the rest; the Assets lens counts every one.
+            // and folds the rest; All counts every one.
             guard let cap else { by[network] = sorted; continue }
             if sorted.count > cap { cut.insert(network) }
             by[network] = Array(sorted.prefix(cap))
@@ -150,16 +150,15 @@ extension FeedScreen {
         // **A USDC ROW (prd §1973 item 8):** the token on top, Round-ups the
         // fact: "USDC 3.78" over "Base · Round-ups, $3.78 of $10 · Aave".
         let pot = mask == nil ? String(localized: "Round-ups, \(RoundUpsPot.figure(units)) of \(at)") : String(localized: "Round-ups")
-        // Under Base's header the row drops the network (prd §1973 item 2);
-        // its own page keeps it.
-        let state = [pot, "Aave"].joined(separator: " · ")
+        // Under Base the row is one fact (prd §2046); its own page says the rest.
+        let state = String(localized: "Round-ups")
         let full = ["Base", pot, "Aave"].joined(separator: " · ")
         // Its page like every holding's (user, 2026-11-21). No verb: the pot
         // moves itself into your private balance at its figure.
         let holding = WalletHolding(id: "roundups", symbol: "USDC", title: String(localized: "Round-ups"),
                                     figure: figure, usd: mask == nil ? usd : nil, line: full, verbs: [])
         return Button { walletOpenHolding(holding) } label: {
-            walletRoundUpsLabel(figure: figure, held: FeedScreen.heldWords(units, decimals: RoundUpsPot.decimals, unlessDollars: usd), state: state)
+            walletRoundUpsLabel(figure: figure, state: state)
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -169,23 +168,21 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    private func walletRoundUpsLabel(figure: String, held: String?, state: String) -> some View {
+    private func walletRoundUpsLabel(figure: String, state: String) -> some View {
         HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
             AssetMark(name: "USDC", size: DS.Mark.row)
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-            // Two lines (2026-11-25, amends §1954): the name over network ·
-            // fact · place, no small mark beside them (§1718).
-            walletLedgerWords("USDC", held: held, fact: state)
+            walletLedgerWords("USDC", fact: state)
             Spacer(minLength: DS.Space.s2)
             walletRowFigure(figure, tone: DS.textPrimary)
         }
-        .walletTwoLineHead()
+        .frame(minHeight: WalletCardStyle.ledgerHead)
         .contentShape(Rectangle())
     }
 
-    /// **AZTEC ON ITS WAY BACK FROM OLLA (prd §1970):** "AZTEC" over "On its
-    /// way · Olla" while the queue holds it, "Ready to claim · Olla" in the
+    /// **AZTEC ON ITS WAY BACK FROM OLLA (prd §1970):** "AZTEC On its
+    /// way" while the queue holds it, "Ready to claim" in the
     /// attention ink once it can be claimed; a tap opens Withdraw on Olla,
     /// which claims what is ready.
     func walletOllaBackRow(_ units: String, ready: Bool, lend: LendMove, mask: String?) -> some View {
@@ -198,30 +195,11 @@ extension FeedScreen {
                 AssetMark(name: "AZTEC", size: DS.Mark.row)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        Text(verbatim: "AZTEC")
-                            .dsText(.body17)
-                            .foregroundStyle(DS.textPrimary)
-                            .lineLimit(1)
-                            .layoutPriority(1)
-                        // How many (prd §1973 item 1).
-                        Text(verbatim: FeedScreen.heldWords(units, decimals: 18))
-                            .dsText(.fact15)
-                            .monospacedDigit()
-                            .foregroundStyle(DS.textTertiary)
-                            .lineLimit(1)
-                    }
-                    // Under its network's header (prd §1973 item 2).
-                    (Text(verbatim: word).foregroundStyle(ready ? DS.attentionInk : DS.textSecondary)
-                     + Text(verbatim: " · Olla").foregroundStyle(DS.textSecondary))
-                        .dsText(.subhead12)
-                        .lineLimit(1)
-                }
+                walletLedgerWords("AZTEC", fact: word, factInk: ready ? DS.attentionInk : DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
-                walletFigureOverDay(figure, move: usd == nil ? nil : walletHoldingMoves[HoldingMoves.key("AZTEC")])
+                walletRowFigure(figure ?? FeedScreen.heldWords(units, decimals: 18), tone: usd == nil ? DS.textSecondary : DS.textPrimary)
             }
-            .walletTwoLineHead()
+            .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -246,21 +224,23 @@ extension FeedScreen {
         chrome.moveTray = true
     }
 
+    /// "5.1% on Aave"; nil while the rate is unread.
+    static func lentRate(_ m: AaveLend.Market, lend: LendMove) -> String? {
+        AaveLend.rateOnly(lend.rates[LendMove.key(m)]).map { String(localized: "\($0) on \(m.placeName)") }
+    }
+
     func walletLentRow(_ m: AaveLend.Market, lend: LendMove, mask: String?, prices: [String: Double]) -> some View {
         let units = lend.lent[LendMove.key(m)] ?? "0"
         let usd = walletLentUSD(m, lend: lend, prices: prices)
         let figure = mask ?? usd.map(WalletValue.exactMoney)
             ?? PrivateMoney.figure(units, decimals: m.decimals, symbol: m.symbol)
         let title = m.symbol
-        let held = Self.heldWords(units, decimals: m.decimals, unlessDollars: usd)
         // A rate is said one way on Holdings, as the private rows say it
         // (prd §2029): "Base · 5.1% on Aave"; the rate unread, "Base · Aave".
-        let place = m.placeName
-        let fact = [AaveLend.rateOnly(lend.rates[LendMove.key(m)]).map { String(localized: "\($0) on \(place)") } ?? place]
+        let line = Self.lentRate(m, lend: lend) ?? m.placeName
         // Under its network's header the row drops the network (prd §1973
         // item 2): "5.1% on Aave"; its own page keeps it.
-        let line = fact.joined(separator: " · ")
-        let state = ([m.network] + fact).joined(separator: " · ")
+        let state = [m.network, line].joined(separator: " · ")
         // Its page, Withdraw and Deposit on it (user, 2026-11-21): a tap
         // never jumps straight into Move.
         let holding = WalletHolding(id: "lent:" + m.aToken, symbol: m.symbol, figure: figure,
@@ -272,13 +252,11 @@ extension FeedScreen {
                 AssetMark(name: m.symbol, size: DS.Mark.row)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                // Two lines (2026-11-25): network · fact · place (§1718).
-                walletLedgerWords(title, held: held, fact: line)
+                walletLedgerWords(title, fact: line)
                 Spacer(minLength: DS.Space.s2)
-                walletFigureOverDay(usd == nil && mask == nil ? nil : figure,
-                                    move: usd == nil ? nil : walletHoldingMoves[HoldingMoves.key(m.symbol)])
+                walletRowFigure(figure)
             }
-            .walletTwoLineHead()
+            .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -286,7 +264,7 @@ extension FeedScreen {
         .contextMenu { walletHoldingMenu(holding) }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: [title, held, line, figure].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [title, line, figure].joined(separator: ". ")))
         .walletListRow()
     }
 }

@@ -108,7 +108,7 @@ extension FeedScreen {
         // Holdings takes the figure Home gave up: the number, its 7d · 30d ·
         // Followed line and the switch at its foot.
         case .holdings where selectedSeat == nil:
-            walletTilesSection(visible, drawsChart: true)
+            walletTilesSection(visible, figure: walletHoldingsFigure, drawsChart: true)
         // Holdings' pages keep Holdings' box: the treemap says which tile
         // you are in (prd §1480).
         case .holdings, .holdingAccounts, .positions, .apps, .nfts:
@@ -170,6 +170,10 @@ extension FeedScreen {
         // but the pane's box is quiet, and its balance landed (logged) while
         // the crown kept drawing "No balance yet" (measured 2026-10-18).
         let _ = portfolioShown?.totalUSD
+        // Holdings' figure is its switch's (prd §2046), and the row is keyed on
+        // it below, so a pick redraws the box.
+        let boxUSD = (active == .holdings ? walletHoldingsFigure : nil) ?? portfolioShown?.totalUSD ?? 0
+        let boxLens = active == .holdings ? HoldingsFold.shared.lens.rawValue : ""
         // THE WINDOW IS NOT READ HERE (prd §1716). The 2026-11-06 fix read
         // `balanceRange` on this line so the 7d · 30d · Followed pick would
         // reach the box, and it did not: this body ran and the row, keyed on
@@ -295,7 +299,7 @@ extension FeedScreen {
                                     holdingsBlockSection
                                         .environment(\.holdingsUnderReading, walletPublicPrivateSlot)
                                         // The balance is Holdings' door (§1838).
-                                        .environment(\.holdingsOpenTotal, { chrome.walletSection = .holdings })
+                                        .environment(\.holdingsOpenTotal, { HoldingsFold.shared.land(); chrome.walletSection = .holdings })
                                     if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
                                 }
                             } else {
@@ -331,7 +335,7 @@ extension FeedScreen {
             // Still keyed on the total, since nothing else rebuilds the row; a
             // remount rolls from the figure on screen rather than replaying
             // the entrance (`WalletBalanceHeadline.lastShown`, prd §1587).
-            .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(portfolioShown?.totalUSD ?? 0)")
+            .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(boxUSD)" + boxLens)
             .listRowSeparator(.hidden)
             .task { walletFollowProbe() }
             .task { watchTokenProbe() }
@@ -1177,7 +1181,15 @@ extension FeedScreen {
     /// Each borrowing protocol's closest position, in words a row can carry
     /// ("can fall 24%", `WalletRiskScale.shortFall`), read off the same
     /// entries the Risk tile drew, so the sentence and the old bars agree.
-    var walletLendingFalls: [String: String] {
+    var walletLendingFalls: [String: String] { walletLendingWorst.compactMapValues(WalletRiskScale.shortFall) }
+
+    /// The borrow nearest its line, as Holdings says it: "Morpho can fall 24%".
+    var walletNearestFall: String? {
+        walletLendingWorst.min { $0.value.headroom < $1.value.headroom }
+            .flatMap { name, entry in WalletRiskScale.shortFall(entry).map { "\(name) \($0)" } }
+    }
+
+    private var walletLendingWorst: [String: WalletRiskScale.Entry] {
         let entries = WalletRiskScaleSource.entries(aave: walletLive.positions,
                                                     morpho: walletLive.morpho,
                                                     hyperliquid: walletLive.hyperliquid)
@@ -1193,7 +1205,7 @@ extension FeedScreen {
             if let held = worst[name], held.headroom <= entry.headroom { continue }
             worst[name] = entry
         }
-        return worst.compactMapValues(WalletRiskScale.shortFall)
+        return worst
     }
 
 

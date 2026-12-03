@@ -31,29 +31,23 @@ extension FeedScreen {
         if walletShowsAztec {
             let store = AztecAccountStore.shared
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-            // Network · fact · place (prd §1718): on Aztec the network is the
-            // place, so the line is the one word.
             ForEach(store.privateHeld) { holding in
-                // The token and how many over its network; the dollars over
-                // the day where it has a price, else none (prd §1973 item 1).
+                // The dollars, or how many where it has no price (prd §2046).
                 let usd = store.usd(holding, units: holding.privateUnits)
                 let held = Self.aztecFigure(holding, units: holding.privateUnits)
-                let figure = mask ?? usd.map(WalletValue.exactMoney)
+                let figure = mask ?? usd.map(WalletValue.exactMoney) ?? held
                 // Its page, Send from Aztec on it (user, 2026-11-21: "yes i
                 // guess it should open send"); the row did nothing.
-                let page = WalletHolding(id: "aztec:\(holding.id)", symbol: holding.name, figure: figure ?? held,
+                let page = WalletHolding(id: "aztec:\(holding.id)", symbol: holding.name, figure: figure,
                                          usd: mask == nil ? usd : nil,
                                          line: "Aztec", aztec: true, verbs: [.aztecSend])
-                aztecRow(title: holding.name, line: "Aztec", figure: figure, mark: holding.name, tone: DS.textPrimary,
-                         held: mask == nil ? held : nil,
-                         move: usd == nil ? nil : walletHoldingMoves[HoldingMoves.key(holding.name)],
+                aztecRow(title: holding.name, line: nil, figure: figure, mark: holding.name, tone: DS.textPrimary,
                          page: page, act: { walletOpenHolding(page) })
             }
-            .background { aztecReading }
             // NFTs you hold privately (prd §1766): one row a collection, its
             // name, how many, never a price.
             ForEach(store.nftsHeld) { holding in
-                aztecRow(title: holding.name, line: "Aztec · " + String(localized: "NFT"),
+                aztecRow(title: holding.name, line: String(localized: "NFT"),
                          figure: mask ?? Self.nftFigure(holding), mark: nil, tone: DS.textPrimary)
             }
             // On its way in (prd §1700ac): one grey row per deposit Aztec has
@@ -64,12 +58,11 @@ extension FeedScreen {
                 // opens Gas on Aztec (prd §2043).
                 let dry = AztecGas.state == .none
                 aztecRow(title: deposit.symbol,
-                         line: "Aztec · " + (dry ? String(localized: "Add gas") : String(localized: "On its way")),
+                         line: (dry ? String(localized: "Add gas") : String(localized: "On its way")),
                          figure: mask ?? store.usd(deposit).map(WalletValue.exactMoney) ?? AztecAccountStore.figure(deposit),
                          mark: nil, tone: DS.textSecondary, arriving: true,
                          act: dry ? { feedSheet = .aztecGas } : nil)
             }
-            .background { aztecArriving }
             // Empty, the place is its header at $0 (prd §1973 item 7); Add
             // money is the way in.
         }
@@ -102,15 +95,11 @@ extension FeedScreen {
                          // A row holding gas never says None (prd §1862, §83).
                          // Under Aztec's header the row drops the network (prd §1973 item 2).
                          line: gas ? Self.gasLine(Self.gasStanding(units), network: false) : String(localized: "Public"),
-                         figure: usd.map { mask ?? WalletValue.exactMoney($0) },
+                         figure: mask ?? usd.map(WalletValue.exactMoney) ?? Self.aztecFigure(holding, units: units),
                          mark: gas ? "AZTEC" : holding.name, tone: DS.textSecondary,
-                         // Masked once: on the right where priced, else beside the name.
-                         held: usd != nil && mask != nil ? nil : mask ?? Self.aztecFigure(holding, units: units),
-                         move: usd == nil ? nil : walletHoldingMoves[HoldingMoves.key(holding.name)],
                          // The gas row opens Gas on Aztec (prd §1761).
                          act: gas ? { feedSheet = .aztecGas } : nil)
             }
-            .background { aztecReading }
             // An account in use that holds no gas still shows where gas is
             // added (prd §1761): the row stood only once there was some.
             if store.shown.used, !store.publicHeld.contains(where: { $0.kind == .feeJuice }) {
@@ -119,8 +108,7 @@ extension FeedScreen {
                     // Carried and waiting for the next send to mint it (prd
                     // §1886): gas you hold, never None.
                     aztecRow(title: "Fee Juice", line: Self.gasLine(AztecGas.state, network: false),
-                             figure: nil, mark: "AZTEC", tone: DS.textPrimary,
-                             held: mask ?? Self.gasFigure(carried),
+                             figure: mask ?? Self.gasFigure(carried), mark: "AZTEC", tone: DS.textSecondary,
                              act: { feedSheet = .aztecGas })
                 } else {
                     // The figure says None; the line does not say it twice.
@@ -129,6 +117,16 @@ extension FeedScreen {
                              act: { feedSheet = .aztecGas })
                 }
             }
+        }
+    }
+
+    /// What the account's rows read, started by Holdings whichever view it
+    /// shows (prd §2046): on All no Aztec row need be drawn.
+    @ViewBuilder
+    var walletAztecReads: some View {
+        if walletShowsAztec {
+            aztecReading
+            aztecArriving
         }
     }
 
@@ -150,7 +148,7 @@ extension FeedScreen {
     /// What Aztec has carried is claimed while its row stands, asked again
     /// every half minute (prd §1700ac); the row leaves with the claim.
     private var aztecArriving: some View {
-        Color.clear.task {
+        Color.clear.task(id: AztecAccountStore.shared.arriving.map(\.nonce)) {
             while !AztecAccountStore.shared.arriving.isEmpty, !Task.isCancelled {
                 await AztecArrivals.settle()
                 try? await Task.sleep(for: .seconds(30))
@@ -211,16 +209,15 @@ extension FeedScreen {
     }
 
     @ViewBuilder
-    private func aztecRow(title: String, line: String, figure: String?, mark: String?, tone: Color,
-                          arriving: Bool = false, held: String? = nil, move: Double? = nil,
+    private func aztecRow(title: String, line: String?, figure: String?, mark: String?, tone: Color,
+                          arriving: Bool = false,
                           page: WalletHolding? = nil, act: (() -> Void)? = nil) -> some View {
         if let act {
             Button {
                 DSHaptic.selection()
                 act()
             } label: {
-                aztecRowLabel(title: title, line: line, figure: figure, mark: mark, tone: tone, arriving: arriving,
-                              held: held, move: move)
+                aztecRowLabel(title: title, line: line, figure: figure, mark: mark, tone: tone, arriving: arriving)
                     .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
@@ -228,18 +225,17 @@ extension FeedScreen {
             .contextMenu { if let page { walletHoldingMenu(page) } }
             .walletListRow()
         } else {
-            aztecRowLabel(title: title, line: line, figure: figure, mark: mark, tone: tone, arriving: arriving,
-                          held: held, move: move)
+            aztecRowLabel(title: title, line: line, figure: figure, mark: mark, tone: tone, arriving: arriving)
                 .walletListRow()
         }
     }
 
-    /// **ONE ROW (prd §1973 item 1):** the token and how many over its grey
-    /// line, the dollars over the day. The line is grey like every row's:
+    /// **ONE ROW (prd §2046):** the token, its grey fact, the figure. The
+    /// fact is grey like every row's:
     /// colour is a move or a warning, never a place (item 3, retiring
     /// §1779's ink on balance lists).
-    private func aztecRowLabel(title: String, line: String, figure: String?, mark: String?, tone: Color,
-                               arriving: Bool, held: String?, move: Double?) -> some View {
+    private func aztecRowLabel(title: String, line: String?, figure: String?, mark: String?, tone: Color,
+                               arriving: Bool) -> some View {
         HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
             Group {
                 if arriving {
@@ -252,13 +248,13 @@ extension FeedScreen {
             }
             .frame(width: DSRoomChassis.headGlyph)
             .accessibilityHidden(true)
-            walletLedgerWords(title, held: held, fact: line)
+            walletLedgerWords(title, fact: line)
             Spacer(minLength: DS.Space.s2)
-            walletFigureOverDay(figure, tone: tone, move: move)
+            if let figure { walletRowFigure(figure, tone: tone) }
         }
-        .walletTwoLineHead()
+        .frame(minHeight: WalletCardStyle.ledgerHead)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [title, held, line, figure].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [title, line, figure].compactMap { $0 }.joined(separator: ". ")))
     }
 
     // MARK: - Authorizations given to Aztec apps (prd §1762)

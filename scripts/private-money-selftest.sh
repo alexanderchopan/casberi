@@ -142,12 +142,12 @@ use "$MPRIV" 'action: { if move.stage == .ready { leave(.switchOff) } },' "the p
 use "$MSCREEN" 'privately: chrome.movePrivately,' "Move no longer opens Send privately when asked"
 use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil;' "a closed Move keeps opening privately"
 # A private row opens its holding's page, and Send is on the page (prd §1939).
-# Private's head folds the section since prd §2015; Move is the way in
-# since Add money went (prd §2017).
-grep -q 'withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggle(HoldingsFold.privateSection) }' "$HOLD" \
+# Move is the way in since Add money went (prd §2017): no place's name is a
+# door to a send (prd §2046).
+! grep -q 'chrome.movePrivately = .deposit' "$HOLD" \
   && ! grep -q 'Text("Add money")' "$HOLD" && grep -q '                walletOpenHolding(holding)' "$HOLD" \
   && grep -q '            walletOpenPrivate(.send)' "Casberi/Casberi/Screens/WalletHoldingSheet.swift" \
-    || { echo "✗ Private's head no longer folds it, Add money is back, or a private row's page no longer sends from it (prd §1939, §2015, §2017)"; exit 1; }
+    || { echo "✗ A place's name opens a send, Add money is back, or a private row's page no longer sends from it (prd §1939, §2015, §2017)"; exit 1; }
 # The savings goal's sheet is the section's own (prd §1667); any other sheet
 # would be a private flow outside Move.
 # On its way's steps (prd §1779) are a read: the sheet moves nothing, and its
@@ -177,7 +177,8 @@ use "Casberi/Casberi/Model/WalletIngest.swift" 'async let aztecRead = privatelyO
 use "Casberi/Casberi/Model/WalletIngest.swift" 'let privately = privatelyOn ? (await pooledRead) + (await railgunRead) + (await aztecRead) : []' "the private reads are made and not all summed into the total (prd §1732)"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if address == nil || !privately.isEmpty || !lent.isEmpty, groups.count' "Yours with private money draws one wallet's map and drops the Private block (prd §1590)"
 use "$HOLD" 'if selectedSeat == nil, !walletOnFollowing,' "the Private section shows under Following or an app's pick (prd §1590; Privacy Pools has no pick, §1738)"
-use "$HOLD" '.id(ShellChrome.privateAnchor)' "Privacy Pools' and Railgun's tiles have nowhere to land in Holdings (prd §1738)"
+grep -A3 'guard chrome.walletScrollRequest == ShellChrome.privateAnchor' Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift | grep -q 'fold.pick(.privately)' || { echo "✗ Privacy Pools' and Railgun's tiles do not land on Private (prd §1738, §2046)"; exit 1; }
+use "$HOLD" 'walletPlaceHead(place, mask: mask' "Privacy Pools' and Railgun's tiles have no place in Holdings (prd §1738)"
 use "Casberi/Casberi/Model/RoomAccounts.swift" 'holder: nil, group: trades, mark: "Privacy Pools", landing: .privateHoldings),' "Privacy Pools is a Wallet pick again (prd §1738)"
 use "Casberi/Casberi/Model/RoomAccounts.swift" 'holder: nil, group: trades, mark: "Railgun", landing: .privateHoldings),' "Railgun is a Wallet pick again (prd §1738)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletTiles.swift" 'guard let seat = RoomAccounts.seat(chrome.roomScope(source), in: source), seat.picks,' "a stored scope or a hook picks an app that has no pick (prd §1738)"
@@ -201,7 +202,7 @@ use "Casberi/Casberi/Model/WalletIngest.swift" 'portfolio.sectionCells(appsApart
 use "Casberi/Casberi/Model/WalletIngest.swift" 'return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt:' "All's box keeps an app's money in its tokens' tiles (prd §1698)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" 'if let symbol, WalletPortfolio.appCell(symbol) != nil {' "an app's tile opens a token sheet, or nothing (prd §1698)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" '} else if symbol == WalletPortfolio.lentSymbol {' "Lent's tile opens a token sheet named Lent (prd §1698)"
-awk '/walletDoor\(.holdings, name: String\(localized: "Public"\)/{l=NR} /if !byAsset . walletPrivateRows/{p=NR} END{exit !(l && p && l<p)}' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" || { echo "✗ Private stands over Public (prd §1718)"; exit 1; }
+use "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" 'if lens == .privately { walletPrivateRows }' "Private money draws outside its own view of Holdings (prd §2046)"
 use "Casberi/Casberi/Design/HoldingsTreemap.swift" 'if tile.id == PrivateMoney.walletSymbol {' "the box's Private block lost its eye"
 # Needs you and Take it back (prd §1561): the rows stand on Needs you's page
 # and in its count, the act is a word in a push row behind a dialog, the
@@ -373,7 +374,7 @@ awk '/private static func handle\(/,/^    }$/' "$WATCH" | grep -q '#if DEBUG' &&
 awk '/static func restoreNotes\(\)/,/^    }$/' "$WATCH" | grep -q 'if await findNotes(of: root, on: network) { PrivateRootKey.markFound(root) }' || { echo "✗ a new phone does not find its notes"; exit 1; }
 awk '/static func findNotes\(of root: String/,/^    }$/' "$WATCH" | grep -q 'try await PrivateOnEthereum.open(root, reason: nil)' || { echo "✗ a new phone does not find its notes on Ethereum"; exit 1; }
 use "$HOLD" 'Text("Restoring Privacy Pools")' "a new phone's restore says nothing in Holdings"
-use "$HOLD" 'if store.restoring {' "the restoring line is not tied to the restore"
+use "$HOLD" 'if PrivateMoneyStore.shared.restoring {' "the restoring line is not tied to the restore"
 grep -q 'store.beginRestore()' "$WATCH" && grep -q 'store.beginRestore()' "$FRESHM" || { echo "✗ a restore does not mark itself"; exit 1; }
 ! grep -q 'ProgressView' "$HOLD" || { echo "✗ Holdings draws a spinner for private money"; exit 1; }
 rm -f "$TMPF"
@@ -422,9 +423,9 @@ sim=$(grep -n 'let simulated = await simulating' "$TMP0" | cut -d: -f1)
 req=$(grep -n 'try require(simulated, on: net, swaps: false)' "$TMP0" | cut -d: -f1)
 op=$(grep -n 'let outcome = try await operate(' "$TMP0" | cut -d: -f1)
 [[ -n "$sim" && -n "$req" && -n "$op" && "$sim" -lt "$req" && "$req" -lt "$op" ]] || { echo "✗ a private call is signed before its simulation is required to land"; exit 1; }
-# Under Privacy Pools' header the line drops the place (prd §1973 item 2).
-use "$HOLD" 'case .held: (nil, DS.textSecondary, PrivateMoneyStore.shared.heldLine(row, place: false), DS.textSecondary)' "a private row no longer says its rate"
-use Casberi/Casberi/Model/PrivateMoneyStore.swift 'return ([network, PrivateYield.line(apy: apy) ?? String(localized: "On Aave")] + place).joined(separator: " · ")' "a private row is not worded as a lent row: \"3.8% on Aave · Ethereum\" (prd §1690)"
+# Under Privacy Pools a row says its rate alone (prd §2046).
+use "$HOLD" 'case .held: (nil, DS.textSecondary, PrivateMoneyStore.shared.heldRate(row), DS.textSecondary)' "a private row no longer says its rate"
+use Casberi/Casberi/Model/PrivateMoneyStore.swift 'return PrivateYield.line(apy: heldAPY(row, pool: pool)) ?? String(localized: "On Aave")' "a private row is not worded as a lent row: \"3.8% on Aave · Ethereum\" (prd §1690)"
 use "$HOLD" 'await store.readYield()' "Holdings no longer reads the rate live"
 ! grep -q 'apys\[.*\] = [0-9]' "$STORE" || { echo "✗ a rate is written in, not read"; exit 1; }
 use "$TAKE" 'let (hash, figure, pending) = try await PrivateOnEthereum.takeBack(note)' "Take it back on Ethereum is not your account's"

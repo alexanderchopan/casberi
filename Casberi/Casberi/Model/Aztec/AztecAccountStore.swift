@@ -355,7 +355,7 @@ final class AztecAccountStore {
     }
 
     /// Shield's tokens are USDC (6 places) and WETH (18).
-    private static func decimals(_ symbol: String) -> Int { symbol == "USDC" ? 6 : 18 }
+    static func decimals(_ symbol: String) -> Int { symbol == "USDC" ? 6 : 18 }
 
     /// "25 USDC": an exit's amount in its token.
     static func figure(_ exit: ShieldExit) -> String {

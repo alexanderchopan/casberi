@@ -137,9 +137,9 @@ guard "Move's mark door falls back to the rule" \
 guard_absent "a Lent row's line wears a small mark again (prd §1718)" "$LENT" 'ProtocolInlineMark\('
 guard_absent "a private row's line wears a small mark again (prd §1718)" "$HELD" 'ProtocolInlineMark\('
 # §2029: a lent row says its rate as the private rows do, "5.1% on Aave", and
-# the rate unread is the place alone; `heldFact` is deleted, `heldLine` draws.
-guard "a Lent row's line ends on its place (Aave or Olla, prd §1970, §2029)" "$LENT" 'on \\\(place\)"\) \} \?\? place\]'
-guard "a private row's line ends on its place" "Casberi/Casberi/Model/PrivateMoneyStore.swift" 'let place = named \? \[PrivacyPoolsBridge\.sourceName\]'
+# the rate unread is the place alone (`lentRate`, §2046).
+guard "a Lent row's line ends on its place (Aave or Olla, prd §1970, §2029)" "$LENT" 'let line = Self\.lentRate\(m, lend: lend\) \?\? m\.placeName'
+guard "a private row's line ends on its place" "Casberi/Casberi/Model/PrivateMoneyStore.swift" '\[PrivateMoney\.network\(row\.chainId\), heldRate\(row\), PrivacyPoolsBridge\.sourceName\]'
 guard_absent "the rule never reads a title (§363)" "$MARK" '\.title'
 
 if (( fail )); then echo "protocol-mark self-test: FAILED"; exit 1; fi

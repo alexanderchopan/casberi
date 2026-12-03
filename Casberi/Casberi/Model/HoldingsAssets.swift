@@ -1,23 +1,23 @@
 import Foundation
 
-/// **HOLDINGS, TWO WAYS (prd §2015, user, 2026-11-28: "oh my god yes! places
-/// vs assets").** Places is where the money is (Accounts, Public by network,
-/// Private by place, prd §1718, §1973); Assets is what it is: one row per
-/// token across every place. The page opens on Places.
+/// **HOLDINGS IS ONE LIST (prd §2046, user, 2026-12-03: "i really like the one
+/// list"; "if you click private you should see by place and same w/
+/// public").** All is every token once; Private and Public are their places,
+/// each with its tokens. The page opens on All.
 enum HoldingsLens: String, CaseIterable, Identifiable {
-    case places, assets
+    case all, privately = "private", publicly = "public"
     var id: String { rawValue }
     var label: String {
         switch self {
-        case .places: String(localized: "Places")
-        case .assets: String(localized: "Assets")
+        case .all: String(localized: "All")
+        case .privately: String(localized: "Private")
+        case .publicly: String(localized: "Public")
         }
     }
-    static let defaultsKey = "holdings.lens.v1"
 }
 
-/// The pure half of Holdings' two lenses: what folds, what repeats, and how
-/// a token's rows across places become one asset. Foundation only
+/// The pure half of Holdings' list: what folds, and how a token's rows
+/// across places become one asset. Foundation only
 /// (`scripts/holdings-assets-selftest.sh` compiles it whole).
 enum HoldingsAssets {
     /// One holding of one token in one place.
@@ -33,6 +33,11 @@ enum HoldingsAssets {
         /// False for money the total does not count (being checked, not
         /// approved, public on Aztec): shown grey, never summed.
         var counted = true
+        /// The fact is a warning or waits on you: said in amber, and by the
+        /// closed row above it, so All hides nothing the places say.
+        var warns = false
+        /// Sitting in the open on a network: its row opens the token.
+        var idle = false
         var id: String { [symbol, place, fact ?? ""].joined(separator: "|") }
     }
 
@@ -41,12 +46,42 @@ enum HoldingsAssets {
         let symbol: String
         /// What the total counts of it.
         let usd: Double
-        /// How many you hold, only when every counted entry says.
-        let amount: Double?
         /// By worth, biggest first; uncounted last.
         let entries: [Entry]
         var id: String { symbol.uppercased() }
+        /// What it is sorted and folded by: what counts, else what is waiting
+        /// to, so money being checked is never hidden among small change.
+        var worth: Double { usd > 0 ? usd : entries.reduce(0) { $0 + $1.usd } }
+        /// The first warning among its places, in place of where it is.
+        var alert: String? { entries.first { $0.warns && $0.fact != nil }?.fact }
+        /// How many you hold, only when every entry says: the row's figure
+        /// where nothing is priced.
+        var amount: Double? {
+            let amounts = entries.compactMap(\.amount)
+            return !entries.isEmpty && amounts.count == entries.count ? amounts.reduce(0, +) : nil
+        }
+        /// Where it is, most first: "Tacit, Privacy Pools +3".
+        var places: String {
+            var order: [String] = []
+            var by: [String: Double] = [:]
+            // What counts says where it is; only with none of it, the rest.
+            let counted = entries.filter(\.counted)
+            for e in counted.isEmpty ? entries : counted {
+                if by[e.place] == nil { order.append(e.place) }
+                by[e.place, default: 0] += e.usd
+            }
+            let sorted = order.enumerated().sorted { a, b in
+                let x = by[a.element] ?? 0, y = by[b.element] ?? 0
+                return x == y ? a.offset < b.offset : x > y
+            }.map(\.element)
+            let named = sorted.prefix(HoldingsAssets.placesNamed).joined(separator: ", ")
+            let rest = sorted.count - HoldingsAssets.placesNamed
+            return rest > 0 ? "\(named) +\(rest)" : named
+        }
     }
+
+    /// How many places a row names before "+N".
+    static let placesNamed = 2
 
     /// Under this many dollars a row is small and folds.
     static let smallUnder = 10.0
@@ -64,16 +99,14 @@ enum HoldingsAssets {
         return order.compactMap { key -> Asset? in
             guard let all = by[key], let first = all.first else { return nil }
             let counted = all.filter(\.counted)
-            let amounts = counted.compactMap(\.amount)
             let sorted = all.sorted { a, b in
                 a.counted != b.counted ? a.counted : a.usd > b.usd
             }
             return Asset(symbol: first.symbol,
                          usd: counted.reduce(0) { $0 + $1.usd },
-                         amount: !counted.isEmpty && amounts.count == counted.count ? amounts.reduce(0, +) : nil,
                          entries: sorted)
         }
-        .sorted { $0.usd > $1.usd }
+        .sorted { $0.worth > $1.worth }
     }
 
     /// Where a list sorted by worth folds: the index of its first small row,
@@ -84,12 +117,5 @@ enum HoldingsAssets {
         guard let at = usds.firstIndex(where: { $0 < smallUnder }) else { return nil }
         guard at >= 1, usds.count - at >= 2 else { return nil }
         return at
-    }
-
-    /// The amount says what the dollars already say ("USDC 248" beside
-    /// "$248"): within half a percent. Such a row drops the amount.
-    static func repeatsDollars(amount: Double, usd: Double) -> Bool {
-        guard usd > 0, amount > 0 else { return false }
-        return abs(amount - usd) / usd < 0.005
     }
 }

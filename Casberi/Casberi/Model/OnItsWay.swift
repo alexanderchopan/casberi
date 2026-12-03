@@ -34,7 +34,7 @@ enum OnItsWay {
         /// Its dollars, where it is priced.
         let usd: Double?
         /// The trip's steps, in order.
-        let steps: [String]
+        var steps: [String]
         /// The step under way (an index into `steps`).
         let current: Int
         /// What it needs before it goes on, when it will not by itself.
@@ -70,9 +70,12 @@ enum OnItsWay {
     /// Moved in, being checked: the last step of the same trip, and nobody
     /// is waiting on you. `commitments` are the notes Take it back returns
     /// (prd §1576, on this sheet since §1841).
-    static func waitingApproval(id: String, title: String, usd: Double?, commitments: [String] = []) -> Item {
-        Item(id: "approval:" + id, trip: .approval, title: title, usd: usd, steps: addressSteps, current: 3, needs: nil,
-             commitments: commitments)
+    static func waitingApproval(id: String, title: String, usd: Double?, words: String? = nil, commitments: [String] = []) -> Item {
+        var item = Item(id: "approval:" + id, trip: .approval, title: title, usd: usd, steps: addressSteps, current: 3, needs: nil,
+                        commitments: commitments)
+        // Since when, and how long it usually takes (prd §1938, §2046).
+        if let words { item.steps[3] = words }
+        return item
     }
 
     /// Moved into Railgun: its screening lists it in about an hour.

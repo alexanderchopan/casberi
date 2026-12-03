@@ -1,21 +1,9 @@
 import SwiftUI
 
-/// **PRIVATE, IN HOLDINGS (prd §1554).** Under Tokens, Holdings only SHOWS
-/// what is private: a head naming it with its total, then one row per token,
-/// state and network off the notes Move to private kept (`PrivateMoney.rows`)
-/// — "ETH" over "1.0% on Aave" where it earns (Ethereum's yield pools, the
-/// rate read live, prd §1563) or its network ("Sepolia", which has no Aave),
-/// "ETH" with a grey clock over "Being checked by Privacy Pools" (§1841), "ETH"
-/// over "Not approved". The token alone: the head already says private. The Tokens rows above are
-/// public balances only; the box counts approved private money as one
-/// Private block, and the total counts it once (`PrivateMoneyStore.walletHolding`).
-/// No verb here: the acts are Send's (`MovePrivateSentence`). The header
-/// opens Send to your private balance; a row opens Send with the Private
-/// switch on. Private is never the default.
-///
-/// The section stands where there is a note to show, or, in a build that can
-/// move to private (`PrivateMove.available`: Ethereum, or Sepolia in DEBUG),
-/// as the head alone — the door with nothing behind it yet.
+/// **PRIVATE, IN HOLDINGS (prd §1554, §2046).** Holdings only SHOWS what is
+/// private: each place Home lists, in Home's order, its name and its total,
+/// and every token it holds under it. No verb here: the acts are Move's, and
+/// a row opens its holding's page.
 extension FeedScreen {
 
     @ViewBuilder
@@ -31,51 +19,40 @@ extension FeedScreen {
         // Pools has no pick (prd §1738): its tile lands here.
         if walletShowsPrivatePlaces, !places.isEmpty || !rows.isEmpty {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-            Group {
-                walletPrivateHead(total: mask ?? walletPrivateTotal(rows, prices: store.shownPrices, places: places))
-                    .task(id: rows.map(\.id)) { await walletPrivateRefresh() }
-                // Folded (prd §2015): the head and its total stand alone.
-                if !HoldingsFold.shared.shut.contains(HoldingsFold.privateSection) {
-                // One line while a new phone rebuilds it (prd §1567): never
-                // a spinner page, gone when done.
-                // The savings goal moved to Your account › Spending (prd
-                // §1700f item 10): Holdings lists what you hold.
-                if store.restoring {
-                    Text("Restoring Privacy Pools")
-                        .dsText(.subhead12)
-                        .foregroundStyle(DS.textSecondary)
-                        .padding(.leading, DSRoomChassis.headGlyph + DSRoomChassis.headGap)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .walletListRow()
-                        .transition(.opacity)
-                }
-                // What the private balances add up to against your goal
-                // (§1835): all of Private's, so under its head, before any
-                // one place's header.
-                walletSavingsGoalRow(mask: mask)
-                // Empty, a place is its header at $0 (§769: what would fill
-                // it, empty); Move is the way in (prd §2017).
-                ForEach(places) { place in
-                    walletPlaceHead(place, mask: mask,
-                                    // Air over the first place too when the goal stands above it.
-                                    first: place.id == places.first?.id && SavingsGoalStore.shared.shown == nil)
-                    walletPrivateGroupRows(place, rows: rows, mask: mask)
-                }
-                // Privacy Pools' notes in a build that cannot move to private
-                // still stand, under no header.
-                if !places.contains(where: { $0.id == Self.homePoolsPlace }) {
-                    walletPrivateGroupRows(HomePlace(id: Self.homePoolsPlace, name: "Privacy Pools", usd: nil),
-                                    rows: rows, mask: mask)
-                }
-                }
+            walletRestoringRow
+            // Empty, a place is its name at $0 (§769: what would fill it,
+            // empty); Move is the way in (prd §2017).
+            ForEach(places) { place in
+                walletPlaceHead(place, mask: mask, first: place.id == places.first?.id)
+                walletPrivateGroupRows(place, rows: rows, mask: mask)
+            }
+            // Privacy Pools' notes in a build that cannot move to private
+            // still stand, under no name.
+            if !places.contains(where: { $0.id == Self.homePoolsPlace }) {
+                walletPrivateGroupRows(HomePlace(id: Self.homePoolsPlace, name: "Privacy Pools", usd: nil),
+                                rows: rows, mask: mask)
             }
         }
     }
 
+    /// One line while a new phone rebuilds it (prd §1567): never a spinner
+    /// page, gone when done.
+    @ViewBuilder
+    var walletRestoringRow: some View {
+        if PrivateMoneyStore.shared.restoring {
+            Text("Restoring Privacy Pools")
+                .dsText(.subhead12)
+                .foregroundStyle(DS.textSecondary)
+                .padding(.leading, DSRoomChassis.headGlyph + DSRoomChassis.headGap)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .walletListRow()
+                .transition(.opacity)
+        }
+    }
+
     /// What Private reads while it shows: the notes, their prices and yield,
-    /// Railgun, and what a new phone has to find again. Holdings' Private
-    /// head starts it; so does the Assets lens, which draws no head (prd
-    /// §2015).
+    /// Railgun, and what a new phone has to find again. Holdings starts it,
+    /// whichever view it shows (prd §2046).
     func walletPrivateRefresh() async {
         let store = PrivateMoneyStore.shared
         await store.refresh()
@@ -97,23 +74,6 @@ extension FeedScreen {
         while PrivateMoney.anyWaiting(store.notes), !Task.isCancelled {
             try? await Task.sleep(for: .seconds(20))
             await store.refresh()
-        }
-    }
-
-    /// Where a private place's header goes: a send to Privacy Pools or
-    /// Aztec; nil for a place with no such door (Tacit's page is deleted,
-    /// prd §1981).
-    func walletPlaceDoor(_ id: String) -> (() -> Void)? {
-        switch id {
-        case Self.homePoolsPlace where PrivateMove.available: {
-            chrome.movePrivately = .deposit
-            chrome.moveTray = true
-        }
-        case Self.homeAztecPlace where Self.aztecTakesMoney: {
-            chrome.moveAztec = .deposit
-            chrome.moveTray = true
-        }
-        default: nil
         }
     }
 
@@ -145,48 +105,31 @@ extension FeedScreen {
         }
     }
 
-    /// **A PLACE'S HEADER (prd §1973 item 7):** Home's line, word for word
-    /// and dollar for dollar — the name grey, everything there in whole
-    /// dollars; the network is each row's to say. Tacit's
-    /// opens its page, as on Home; Privacy Pools' and Aztec's open a send to
-    /// them, as their empty rows did; Railgun's is words.
-    @ViewBuilder
+    /// **A PLACE (prd §2046, over §1973 item 7):** Home's place word for word
+    /// and dollar for dollar, the strongest words in the list, its tokens
+    /// under it. Words, never a door: Move is the way in (prd §2017), and
+    /// nothing folds. Air parts one place from the next.
     func walletPlaceHead(_ place: HomePlace, mask: String?, first: Bool = false) -> some View {
+        let empty = (place.usd ?? 0) < 0.01
         let figure = place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) } ?? ""
-        let label = HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            Text(verbatim: place.name).dsText(.fact15)
-                .foregroundStyle(DS.textSecondary).lineLimit(1)
+        return HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            Text(verbatim: place.name)
+                .dsText(.heading24)
+                .foregroundStyle(DS.headInk)
+                .lineLimit(1)
                 .layoutPriority(1)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: figure).dsText(.fact15).monospacedDigit()
-                .foregroundStyle((place.usd ?? 0) < 0.01 ? DS.textSecondary : DS.textPrimary)
+            Text(verbatim: figure)
+                .dsText(.stat24)
+                .monospacedDigit()
+                .foregroundStyle(empty ? DS.textSecondary : DS.textPrimary)
                 .lineLimit(1)
         }
-        // The header's own words and a little air above them, so a group
-        // reads as one block under its name (prd §1973 item 11).
-        // More of it since §2015 (user: "i like the air separating"): the
-        // air is what parts one place from the next, never a card.
-        // **THE FIRST PLACE SITS UNDER ITS SECTION'S NAME (user, 2026-11-28:
-        // "close the gap between title and its rows"):** the air parts one
-        // place from the next, never the section's name from its first.
-        .padding(.top, first ? 0 : DS.Space.s4)
-        .contentShape(Rectangle())
+        .padding(.top, first ? DS.Space.s2 : DS.Space.s4)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: [place.name, figure].joined(separator: ". ")))
-        if let open = walletPlaceDoor(place.id) {
-            Button {
-                DSHaptic.selection()
-                open()
-            } label: { label }
-            .buttonStyle(RowPress())
-            .dsHover()
-            .accessibilityAddTraits(.isButton)
-            .walletListRow()
-        } else {
-            label
-                .accessibilityAddTraits(.isHeader)
-                .walletListRow()
-        }
+        .accessibilityAddTraits(.isHeader)
+        .walletListRow()
     }
 
     /// Private money is yours alone: Yours and All, never a followed wallet
@@ -223,7 +166,9 @@ extension FeedScreen {
         }
     }
 
-    private func walletFreshWaitingRow(_ entry: FreshAddress.Entry, mask: String?, prices: [String: Double]) -> some View {
+    /// What waits at a one-time address: how much, why, and its dollars.
+    func walletFreshWords(_ entry: FreshAddress.Entry, prices: [String: Double])
+        -> (units: String, decimals: Int, state: String, usd: Double?) {
         let symbol = entry.token
         let decimals = FreshTx.railgunToken(symbol: symbol)?.decimals ?? (symbol == "USDC" ? 6 : 18)
         let (amount, state): (String, String) = switch entry.state {
@@ -231,10 +176,13 @@ extension FeedScreen {
         case .failed(let amount): (amount, String(localized: "Not moved yet"))
         default: ("0", "")
         }
-        let usd: Double? = {
-            guard let price = prices[symbol.lowercased()], let units = Decimal(string: amount) else { return nil }
-            return NSDecimalNumber(decimal: units / pow(10, decimals)).doubleValue * price
-        }()
+        let usd = prices[symbol.lowercased()].map { Self.wholeUnits(amount, decimals: decimals) * $0 }
+        return (amount, decimals, state, usd)
+    }
+
+    private func walletFreshWaitingRow(_ entry: FreshAddress.Entry, mask: String?, prices: [String: Double]) -> some View {
+        let symbol = entry.token
+        let (amount, decimals, state, usd) = walletFreshWords(entry, prices: prices)
         let figure = mask ?? usd.map(WalletValue.exactMoney) ?? PrivateMoney.figure(amount, decimals: decimals, symbol: symbol)
         return Button {
             DSHaptic.selection()
@@ -248,11 +196,11 @@ extension FeedScreen {
                     .foregroundStyle(DS.attention)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                walletLedgerWords(symbol, held: Self.heldWords(amount, decimals: decimals), fact: state, factInk: DS.attentionInk)
+                walletLedgerWords(symbol, fact: state, factInk: DS.attentionInk)
                 Spacer(minLength: DS.Space.s2)
                 walletRowFigure(figure, tone: DS.textSecondary)
             }
-            .walletTwoLineHead()
+            .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -275,8 +223,7 @@ extension FeedScreen {
     func walletRailgunRows(mask: String?) -> some View {
         let store = RailgunHoldings.shared
         ForEach(store.spendableShown) { h in
-            // Under Railgun's header the line is its network (prd §1973 item 2).
-            walletRailgunRow(h, units: h.spendable, line: String(localized: "Ethereum"), pending: false, mask: mask)
+            walletRailgunRow(h, units: h.spendable, line: nil, pending: false, mask: mask)
         }
         ForEach(store.pendingShown) { h in
             walletRailgunRow(h, units: h.pending, line: RailgunHoldings.pendingWords(by: store.privateBy(h)), pending: true, mask: mask)
@@ -307,12 +254,10 @@ extension FeedScreen {
         // past it the amounts stand, dated, and the totals leave them out.
         let priced: (Double?) -> Double? = { tacit.isCurrent ? $0 : nil }
         if let reading = tacit.reading, tacit.isMine {
-            // Under Tacit's header each line is its networks (prd §1973
-            // item 2); dollars only where there is a price.
+            // Dollars where there is a price, else how many.
             if reading.ethAll > 0 {
-                walletTacitLine("ETH", held: WalletValue.held(reading.ethAll), fact: tacitEthLine(reading, place: false),
-                                figure: priced(tacit.usd).map { mask ?? WalletValue.exactMoney($0) },
-                                move: priced(tacit.usd) == nil ? nil : walletHoldingMoves[HoldingMoves.key("ETH")])
+                walletTacitLine("ETH", held: WalletValue.held(reading.ethAll), fact: nil,
+                                figure: priced(tacit.usd).map { mask ?? WalletValue.exactMoney($0) })
             }
             // **ON ITS WAY, AS RAILGUN'S AND AZTEC'S (prd §1983):** a deposit
             // handed and not yet taken, and TAC going back to public or to
@@ -321,7 +266,7 @@ extension FeedScreen {
             ForEach(TacitShield.shared.arriving) { a in
                 let usd = tacit.tacPrice.map { a.tac * $0 }
                 walletTacitWaitingRow(OnItsWay.tacitIn(id: a.id, title: "\(TacitAccountRows.amount(a.tac)) TAC", usd: usd),
-                                      line: String(localized: "Tacit · On its way"),
+                                      line: String(localized: "On its way"),
                                       figure: usd.map { mask ?? WalletValue.exactMoney($0) })
             }
             let out = TacitOut.shared
@@ -332,8 +277,8 @@ extension FeedScreen {
                 let usd = tacit.tacPrice.map { tac * $0 }
                 walletTacitWaitingRow(OnItsWay.tacitOut(id: "now", title: "\(TacitAccountRows.amount(tac)) TAC", usd: usd,
                                                         collecting: out.step == .collecting, paid: out.payTo != nil),
-                                      line: out.payTo == nil ? String(localized: "Back to public · On its way")
-                                          : String(localized: "Sent privately · On its way"),
+                                      line: out.payTo == nil ? String(localized: "Going back to public")
+                                          : String(localized: "Being sent privately"),
                                       figure: usd.map { mask ?? WalletValue.exactMoney($0) })
             }
             if let tac = reading.privateTACAll, tac > 0 {
@@ -341,15 +286,13 @@ extension FeedScreen {
                 // the rate (user, 2026-11-24: "should we show rewards too a
                 // user is earning?"), on the row since its page went (§1981).
                 let earned = reading.earnedTAC.flatMap { $0 >= 0.0001 ? $0 : nil }
-                let fact = earned.map { String(localized: "Tacit chain · earned \(TacitAccountRows.amount($0))") }
-                    ?? String(localized: "Tacit chain")
+                let fact = earned.map { String(localized: "Earned \(TacitAccountRows.amount($0))") }
                 // **ITS PAGE, AS RAILGUN'S (user, 2026-11-26: "when i press the
                 // tac token in my private tac balance in holdings nothing
                 // happens").** Send on it opens Tacit's Send in Move: back to
                 // public, or to another Tacit account.
                 let figure = priced(tacit.privateTacUSD).map { mask ?? WalletValue.exactMoney($0) }
                 walletTacitLine("TAC", held: WalletValue.held(tac), fact: fact, figure: figure,
-                                move: priced(tacit.privateTacUSD) == nil ? nil : walletHoldingMoves[HoldingMoves.key("TAC")],
                                 holding: WalletHolding(id: "tacit:TAC", symbol: "TAC", figure: figure ?? "\(TacitAccountRows.amount(tac)) TAC",
                                                        usd: mask == nil ? priced(tacit.privateTacUSD) : nil,
                                                        line: String(localized: "Tacit chain · Tacit"), verbs: [.tacitSend]))
@@ -357,20 +300,20 @@ extension FeedScreen {
             // **WHAT A FARM PAID BACK (prd §2006):** every other coin the DeFi
             // pool holds for you, its amount, dollars only for Tacit's USD.
             ForEach(reading.defiOthers) { coin in
-                walletTacitLine(coin.name, held: WalletValue.held(coin.amount), fact: String(localized: "Tacit"),
-                                figure: priced(tacit.usd(coin: coin.name, coin.amount)).map { mask ?? WalletValue.exactMoney($0) }, move: nil)
+                walletTacitLine(coin.name, held: WalletValue.held(coin.amount), fact: nil,
+                                figure: priced(tacit.usd(coin: coin.name, coin.amount)).map { mask ?? WalletValue.exactMoney($0) })
             }
             // **YOUR FARMS (prd §1993):** each position its pair, with the TAC
             // it has earned and not claimed; its worth counts in Private. Its
             // page has Withdraw, Earn's (prd §2006); joining is on Tacit's site.
             ForEach(reading.farmed ?? []) { position in
                 let earned = position.pendingTAC >= 0.0001
-                    ? String(localized: "Tacit farm · earned \(TacitAccountRows.amount(position.pendingTAC))")
-                    : String(localized: "Tacit farm")
+                    ? String(localized: "Farm, earned \(TacitAccountRows.amount(position.pendingTAC))")
+                    : String(localized: "Farm")
                 let name = TacitFarms.name(position.pair)
                 let usd = priced(tacit.farmUSD(position))
                 let figure = usd.map { mask ?? WalletValue.exactMoney($0) }
-                walletTacitLine(name, held: nil, fact: earned, figure: figure, move: nil,
+                walletTacitLine(name, held: nil, fact: earned, figure: figure,
                                 holding: WalletHolding(id: "tacit:farm:" + position.lpAsset, symbol: name, figure: figure ?? name,
                                                        usd: mask == nil ? usd : nil, line: String(localized: "Ethereum · Tacit farm"),
                                                        verbs: [.tacitFarmWithdraw(lpAsset: position.lpAsset)]))
@@ -381,19 +324,24 @@ extension FeedScreen {
     /// Tacit's one status line (prd §2037): a warning in the attention ink,
     /// a date grey; a tap reads again when nothing is reading.
     @ViewBuilder
-    private func walletTacitStatusRow(_ status: TacitAccount.Status) -> some View {
+    func walletTacitStatusRow(_ status: TacitAccount.Status, named: Bool = false) -> some View {
+        // Under its own name on Private; on All it says whose it is.
         let line = HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
             Image(systemName: status.readsAgain ? "arrow.clockwise" : "clock")
                 .dsGlyph(.body, weight: .regular)
                 .foregroundStyle(status.warns ? DS.attentionInk : DS.textSecondary)
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-            walletLedgerWords(status.words, fact: [status.detail, status.readsAgain ? String(localized: "Read again") : nil]
-                                .compactMap { $0 }.joined(separator: " · ").nilIfEmpty,
-                              nameInk: status.warns ? DS.attentionInk : DS.textSecondary)
+            if named {
+                walletLedgerWords("Tacit", fact: status.words, factInk: DS.attentionInk)
+            } else {
+                walletLedgerWords(status.words, fact: [status.detail, status.readsAgain ? String(localized: "Read again") : nil]
+                                    .compactMap { $0 }.joined(separator: " · ").nilIfEmpty,
+                                  nameInk: status.warns ? DS.attentionInk : DS.textSecondary)
+            }
             Spacer(minLength: DS.Space.s2)
         }
-        .walletTwoLineHead()
+        .frame(minHeight: WalletCardStyle.ledgerHead)
         if status.readsAgain {
             Button {
                 DSHaptic.tap()
@@ -403,7 +351,7 @@ extension FeedScreen {
                 .dsHover()
                 .accessibilityElement(children: .ignore)
                 .accessibilityAddTraits(.isButton)
-                .accessibilityLabel(Text(verbatim: [status.words, status.detail, String(localized: "Read again")].compactMap { $0 }.joined(separator: ". ")))
+                .accessibilityLabel(Text(verbatim: [named ? "Tacit" : nil, status.words, status.detail, String(localized: "Read again")].compactMap { $0 }.joined(separator: ". ")))
                 .walletListRow()
         } else {
             line
@@ -426,9 +374,9 @@ extension FeedScreen {
                     .accessibilityHidden(true)
                 walletLedgerWords("TAC", fact: line)
                 Spacer(minLength: DS.Space.s2)
-                walletFigureOverDay(figure, tone: DS.textSecondary, move: nil)
+                if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
             }
-            .walletTwoLineHead()
+            .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -442,18 +390,19 @@ extension FeedScreen {
     /// back to public, prd §1976, §1977), so it opens nothing (§1981).
     /// A row with a `holding` opens its page; the rest state what is held.
     @ViewBuilder
-    private func walletTacitLine(_ symbol: String, held: String?, fact: String, figure: String?, move: Double?,
-                                 factInk: Color = DS.textSecondary, holding: WalletHolding? = nil) -> some View {
-        let label = Text(verbatim: [symbol, held, fact, figure].compactMap { $0 }.joined(separator: ". "))
+    private func walletTacitLine(_ symbol: String, held: String?, fact: String?, figure: String?,
+                                 holding: WalletHolding? = nil) -> some View {
+        let shown = figure ?? held
+        let label = Text(verbatim: [symbol, fact, shown].compactMap { $0 }.joined(separator: ". "))
         let line = HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
             AssetMark(name: symbol, size: DS.Mark.row)
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-            walletLedgerWords(symbol, held: held, fact: fact, factInk: factInk)
+            walletLedgerWords(symbol, fact: fact)
             Spacer(minLength: DS.Space.s2)
-            walletFigureOverDay(figure, move: move)
+            if let shown { walletRowFigure(shown, tone: figure == nil ? DS.textSecondary : DS.textPrimary) }
         }
-        .walletTwoLineHead()
+        .frame(minHeight: WalletCardStyle.ledgerHead)
         if let holding {
             Button { walletOpenHolding(holding) } label: { line.contentShape(Rectangle()) }
                 .buttonStyle(RowPress())
@@ -471,17 +420,16 @@ extension FeedScreen {
         }
     }
 
-    private func walletRailgunRow(_ h: RailgunHoldings.Held, units: String, line: String, pending: Bool, mask: String?) -> some View {
+    private func walletRailgunRow(_ h: RailgunHoldings.Held, units: String, line: String?, pending: Bool, mask: String?) -> some View {
         let store = RailgunHoldings.shared
         let figure = mask ?? store.usd(h, units: units).map(WalletValue.exactMoney)
             ?? RailgunHoldings.figure(units, decimals: h.decimals)
         // Its page, Send and Swap on it (user, 2026-11-21); Send opens with
         // your account in To, as the row's tap did (§1721 item 3).
         let usd = store.usd(h, units: units)
-        let held = pending ? nil : Self.heldWords(units, decimals: h.decimals, unlessDollars: usd)
         let holding = WalletHolding(id: "railgun:" + h.id, symbol: h.symbol, figure: figure,
                                     usd: mask == nil ? usd : nil,
-                                    line: pending ? line : String(localized: "Ethereum · Railgun"),
+                                    line: line ?? String(localized: "Ethereum · Railgun"),
                                     verbs: pending ? [] : [.railgunSend(contract: h.contract), .railgunSwap(contract: h.contract)])
         return Button {
             DSHaptic.selection()
@@ -506,12 +454,11 @@ extension FeedScreen {
                 }
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-                walletLedgerWords(h.symbol, held: held, fact: line)
+                walletLedgerWords(h.symbol, fact: line)
                 Spacer(minLength: DS.Space.s2)
-                walletFigureOverDay(figure, tone: pending ? DS.textSecondary : DS.textPrimary,
-                                    move: pending || usd == nil ? nil : walletHoldingMoves[HoldingMoves.key(h.symbol)])
+                walletRowFigure(figure, tone: pending ? DS.textSecondary : DS.textPrimary)
             }
-            .walletTwoLineHead()
+            .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -519,41 +466,16 @@ extension FeedScreen {
         .contextMenu { walletHoldingMenu(holding) }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: [h.symbol, held, line, figure].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [h.symbol, line, figure].compactMap { $0 }.joined(separator: ". ")))
         .walletListRow()
     }
 
-    /// **THE SAVINGS GOAL'S STATUS, IN HOLDINGS (prd §1835, user: "agree
-    /// roundups and savings goal move there. not the settings, just the
-    /// status").** The goal counts both private balances (`savedNow`), so its
-    /// row stands under Private, as Round-ups' stands in Public: "Savings
-    /// goal" over "$300 of $1,000", the percent trailing. A fact, not a
-    /// door: the goal is set on Account. Your own account only, and only
-    /// once a goal is set; under Hide balances the line goes and the
-    /// percent stays.
-    @ViewBuilder
-    func walletSavingsGoalRow(mask: String?) -> some View {
-        if selectedSeat == nil, !walletOnFollowing,
-           selectedWallet.map(YourAccountDemo.isYours) ?? true,
-           let goal = SavingsGoalStore.shared.shown {
-            let saved = SavingsGoal.savedNow()
-            let line = mask == nil ? String(localized: "\(WalletValue.money(saved)) of \(WalletValue.money(goal.dollars))") : nil
-            let percent = SavingsGoal.percent(saved: saved, goal: goal)
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                Image(systemName: "target")
-                    .dsGlyph(.body)
-                    .foregroundStyle(DS.brandInk)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                walletLedgerWords(String(localized: "Savings goal"), fact: line)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(percent, tone: DS.textPrimary)
-            }
-            .walletTwoLineHead()
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: [String(localized: "Savings goal"), line, percent].compactMap { $0 }.joined(separator: ". ")))
-            .walletListRow()
-        }
+    /// **THE SAVINGS GOAL'S STATUS, IN HOLDINGS (prd §1835, §2046; user:
+    /// "agree roundups and savings goal move there").** The percent the two
+    /// private balances have reached, one of All's doors; nil with no goal.
+    var walletSavingsGoalPercent: String? {
+        guard walletShowsPrivatePlaces, let goal = SavingsGoalStore.shared.shown else { return nil }
+        return SavingsGoal.percent(saved: SavingsGoal.savedNow(), goal: goal)
     }
 
     /// Whether Send offers your private balance on Aztec: its To list's own
@@ -615,6 +537,7 @@ extension FeedScreen {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
             Button {
                 DSHaptic.selection()
+                HoldingsFold.shared.land()
                 chrome.walletSection = .holdings
             } label: {
                 HStack(spacing: DS.Space.s4) {
@@ -647,19 +570,6 @@ extension FeedScreen {
         .lineLimit(1)
     }
 
-    /// The section's total: its places' sum, Home's Private dollar for
-    /// dollar (prd §1973 item 7); with none to count (test money, §949), one
-    /// token's quantity, else nothing.
-    private func walletPrivateTotal(_ rows: [PrivateMoney.Row], prices: [String: Double], places: [HomePlace]) -> String? {
-        let held = rows.filter { $0.kind == .held }
-        let sum = places.reduce(0) { $0 + ($1.usd ?? 0) }
-        if sum >= 0.01 || places.contains(where: { $0.usd != nil }) { return WalletValue.exactMoney(sum) }
-        let usd = held.compactMap { PrivateMoney.rowUSD($0, prices: prices) }
-        if !usd.isEmpty { return WalletValue.money(usd.reduce(0, +)) }
-        guard held.count == 1, let only = held.first else { return nil }
-        return PrivateMoney.figure(only.amount, decimals: only.decimals, symbol: only.symbol)
-    }
-
     /// Opens Send privately (prd §1554): to your private balance from the
     /// header, from it (the switch on) from a row.
     func walletOpenPrivate(_ mode: PrivateMove.Mode) {
@@ -668,76 +578,23 @@ extension FeedScreen {
         chrome.moveTray = true
     }
 
-    /// The head: the door anatomy (`walletDoor`), whose page is Move's
-    /// private sentence.
-    private func walletPrivateHead(total: String?) -> some View {
-        // **THE HEAD FOLDS PRIVATE (prd §2015).** It opened a send to Privacy
-        // Pools; Move is the way in (prd §2017).
-        Button {
-            DSHaptic.selection()
-            withAnimation(DS.Motion.standard) { HoldingsFold.shared.toggle(HoldingsFold.privateSection) }
-        } label: {
-            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                Text("Private")
-                    .dsText(.heading24)
-                    .foregroundStyle(DS.headInk)
-                    .lineLimit(1)
-                Spacer(minLength: DS.Space.s2)
-                if let total {
-                    Text(verbatim: total)
-                        .dsText(.stat24)
-                        .monospacedDigit()
-                        .foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                }
-            }
-            .walletRowPitch()
-            // **AIR OVER PRIVATE (user, 2026-11-28: "create some space between
-            // private and the row above it"):** a section parts from the last
-            // row of the one above as a place parts from the place above it.
-            .padding(.top, DS.Space.s4)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .dsHover()
-        .accessibilityLabel(Text(verbatim: [String(localized: "Private"), total].compactMap { $0 }.joined(separator: ". ")))
-        .accessibilityValue(HoldingsFold.shared.shut.contains(HoldingsFold.privateSection) ? Text("Folded") : Text("Open"))
-        .walletListRow()
-        // Where Privacy Pools' and Railgun's Library tiles land (prd §1738).
-        .id(ShellChrome.privateAnchor)
-        .task(id: chrome.walletScrollRequest) {
-            guard chrome.walletScrollRequest == ShellChrome.privateAnchor else { return }
-            // A tile that lands here lands on Private open (prd §2015).
-            if HoldingsFold.shared.shut.contains(HoldingsFold.privateSection) {
-                HoldingsFold.shared.toggle(HoldingsFold.privateSection)
-            }
-            try? await Task.sleep(for: .milliseconds(300))
-            cardScrollTarget = ShellChrome.privateAnchor
-            chrome.walletScrollRequest = nil
-        }
-    }
-
-    /// One token in one state on one network: the preview row's anatomy
-    /// (`walletPreviewRow`) with a line under the name — the network for
-    /// private money, the state for the rest.
+    /// One token in one state: what it earns, or the state it is in.
     private func walletPrivateRow(_ row: PrivateMoney.Row, mask: String?, prices: [String: Double]) -> some View {
         let figure = mask ?? PrivateMoney.rowUSD(row, prices: prices).map(WalletValue.exactMoney)
             ?? PrivateMoney.figure(row.amount, decimals: row.decimals, symbol: row.symbol)
-        let (glyph, hue, state, stateInk): (String?, Color, String, Color) = switch row.kind {
-        // What earns says so, in the one Holdings grammar (prd §1718,
-        // network · fact · place): "Ethereum · 3.8% on Aave · Privacy Pools";
-        // the rate unread, "Ethereum · On Aave · Privacy Pools".
+        let waits = PrivateMoney.beingChecked(since: PrivateMoneyStore.shared.notes
+            .filter { $0.status == .waiting && $0.symbol == row.symbol && $0.chainId == row.chainId }.map(\.at).min(),
+            usually: PrivateMoneyStore.shared.typicalWait)
+        let (glyph, hue, state, stateInk): (String?, Color, String?, Color) = switch row.kind {
+        // What earns says so: "1.5% on Aave"; the rate unread, "On Aave".
         // A balance the last check proved does not match the chain says so,
         // in amber, in place of its line (prd §1569a).
         case .held where PrivateMoneyStore.shared.mismatched:
-            (nil, DS.textSecondary, String(localized: "Doesn't match Ethereum"), DS.attentionInk)
-        // Under Privacy Pools' header the line drops the place (prd §1973 item 2).
-        case .held: (nil, DS.textSecondary, PrivateMoneyStore.shared.heldLine(row, place: false), DS.textSecondary)
-        // Nobody waits on you (prd §1841): grey, and it says who it waits on.
-        // Since when (prd §1938): the oldest deposit it sums, by day.
-        case .waiting: ("clock", DS.textSecondary, PrivateMoney.beingChecked(since: PrivateMoneyStore.shared.notes
-            .filter { $0.status == .waiting && $0.symbol == row.symbol && $0.chainId == row.chainId }.map(\.at).min(),
-            usually: PrivateMoneyStore.shared.typicalWait), DS.textSecondary)
+            (nil, DS.textSecondary, Self.mismatchWords, DS.attentionInk)
+        case .held: (nil, DS.textSecondary, PrivateMoneyStore.shared.heldRate(row), DS.textSecondary)
+        // Nobody waits on you (prd §1841): grey. Who it waits on, since when
+        // and how long it takes (prd §1938) are its steps' to say.
+        case .waiting: ("clock", DS.textSecondary, String(localized: "Being checked"), DS.textSecondary)
         case .refused: ("xmark.circle", DS.destructive, String(localized: "Not approved"), DS.destructiveInk)
         }
         // Its page, Send on it (user, 2026-11-21), as every holding's.
@@ -745,11 +602,8 @@ extension FeedScreen {
         let holding = WalletHolding(id: "private:" + row.id, symbol: row.symbol, title: row.title, figure: figure,
                                     usd: mask == nil ? PrivateMoney.rowUSD(row, prices: prices) : nil,
                                     line: row.kind == .held && !PrivateMoneyStore.shared.mismatched
-                                        ? PrivateMoneyStore.shared.heldLine(row) : state,
+                                        ? PrivateMoneyStore.shared.heldLine(row) : state ?? waits,
                                     verbs: [.privateSend])
-        let usd = PrivateMoney.rowUSD(row, prices: prices)
-        let held = row.kind == .held ? Self.heldWords(row.amount, decimals: row.decimals, unlessDollars: usd) : nil
-        let move = row.kind == .held && usd != nil ? walletHoldingMoves[HoldingMoves.key(row.symbol)] : nil
         return Button {
             // Being checked: its steps (prd §1787), nothing to send yet, and
             // Take it back for the notes it sums (§1576, §1841).
@@ -759,7 +613,7 @@ extension FeedScreen {
                 }
                 let item = OnItsWay.waitingApproval(id: row.id, title: PrivateMoney.figure(row.amount, decimals: row.decimals, symbol: row.symbol),
                                                     usd: PrivateMoney.rowUSD(row, prices: prices),
-                                                    commitments: notes.map(\.commitment))
+                                                    words: waits, commitments: notes.map(\.commitment))
                 DSHaptic.selection()
                 feedSheet = .onItsWay(item)
             } else {
@@ -778,12 +632,11 @@ extension FeedScreen {
                 }
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-                // "ETH 0.0382" over "Ethereum · 1.5% on Aave".
-                walletLedgerWords(row.title, held: held, fact: state, factInk: stateInk)
+                walletLedgerWords(row.title, fact: state, factInk: stateInk)
                 Spacer(minLength: DS.Space.s2)
-                walletFigureOverDay(figure, tone: row.kind == .held ? DS.textPrimary : DS.textSecondary, move: move)
+                walletRowFigure(figure, tone: row.kind == .held ? DS.textPrimary : DS.textSecondary)
             }
-            .walletTwoLineHead()
+            .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -791,7 +644,7 @@ extension FeedScreen {
         .contextMenu { if row.kind != .waiting { walletHoldingMenu(holding) } }
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: [row.title, held, state, figure].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [row.title, row.kind == .waiting ? waits : state, figure].compactMap { $0 }.joined(separator: ". ")))
         .walletListRow()
     }
 }
@@ -948,101 +801,28 @@ extension WalletPortfolio {
 }
 
 extension FeedScreen {
-    /// **A LEDGER ROW'S WORDS (prd §1954, §1956):** the name, then one short
-    /// fact after it in grey on the same line. The name never gives way; the
-    /// fact is cut at its tail.
-    func walletLedgerWords(_ name: String, held: String? = nil, fact: String?, factInk: Color = DS.textTertiary,
+    /// **A HOLDINGS ROW'S WORDS (prd §2046, over §1954's two lines):** the
+    /// name, then one short fact after it in grey, on one line. The name
+    /// never gives way; the fact is cut at its tail.
+    func walletLedgerWords(_ name: String, fact: String?, factInk: Color = DS.textSecondary,
                            nameInk: Color = DS.textPrimary) -> some View {
-        // **TWO LINES (user, 2026-11-25: "i just don't think we have room
-        // with it all on one line if we want to show the full information";
-        // amends §1954, §1956): the name over the whole line, network · fact
-        // · place (§1718).** How many you hold after the name, grey, on every
-        // token (prd §1973 item 1), as the Public rows draw it.
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text(verbatim: name)
-                    .dsText(.body17)
-                    .foregroundStyle(nameInk)
-                    .lineLimit(1)
-                    .layoutPriority(1)
-                if let held {
-                    Text(verbatim: held)
-                        .dsText(.fact15)
-                        .monospacedDigit()
-                        .foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
-                }
-            }
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            Text(verbatim: name)
+                .dsText(.body17)
+                .foregroundStyle(nameInk)
+                .layoutPriority(1)
             if let fact, !fact.isEmpty {
-                // 15, as Move's grey line (prd §2020): it carries a fact.
                 Text(verbatim: fact)
                     .dsText(.fact15)
-                    .foregroundStyle(factInk == DS.textTertiary ? DS.textSecondary : factInk)
-                    .lineLimit(1)
+                    .foregroundStyle(factInk)
             }
         }
-    }
-}
-
-extension FeedScreen {
-    /// **THE RIGHT SIDE OF A ROW (prd §1973 item 1):** the dollars over the
-    /// day's move. No figure, nothing; a move that rounds to zero draws
-    /// nothing (§83); the move never stands beside the dollars.
-    /// `hangs`: the row's name stands alone on its line, so the dollars stay
-    /// level with it and the move hangs under them (prd §2020: "$324" stood
-    /// above the line "ETH" was on).
-    func walletFigureOverDay(_ figure: String?, tone: Color = DS.textPrimary, move: Double?, hangs: Bool = false) -> some View {
-        let day = move.map { WatchlistRules.change($0 * 100) }
-        let moved = day.map { $0.tone == .up || $0.tone == .down } ?? false
-        let dayText = day.flatMap { day in moved && figure != nil ? day : nil }.map { day in
-            Text(verbatim: day.words)
-                .dsText(.subhead12)
-                .monospacedDigit()
-                .foregroundStyle(day.tone == .up ? DS.confirmInk : DS.destructiveInk)
-                .lineLimit(1)
-                .fixedSize()
-        }
-        return Group {
-            if hangs {
-                if let figure {
-                    walletRowFigure(figure, tone: tone)
-                        .overlay(alignment: .bottomTrailing) {
-                            dayText.alignmentGuide(.bottom) { $0[.top] - 1 }
-                        }
-                }
-            } else {
-                VStack(alignment: .trailing, spacing: 2) {
-                    if let figure { walletRowFigure(figure, tone: tone) }
-                    dayText
-                }
-            }
-        }
+        .lineLimit(1)
     }
 
-    /// How many of a token, from its base units: the amount beside a row's
-    /// name (prd §1973 item 1), masked under Hide balances.
+    /// How many of a token, from its base units: a row's figure where it has
+    /// no price, masked under Hide balances.
     static func heldWords(_ units: String, decimals: Int) -> String {
-        let whole = (Decimal(string: units) ?? 0) / pow(10, decimals)
-        return WalletValue.held(NSDecimalNumber(decimal: whole).doubleValue)
-    }
-}
-
-extension View {
-    /// **A Holdings row of two lines (user, 2026-11-25; amends §1954):** the
-    /// name over its line, at the row's own height plus its List row's air,
-    /// about 44pt (prd §1973 item 11, user: "should it be more compact in
-    /// holdings"). No air of its own: that made 49.
-    func walletTwoLineHead() -> some View {
-        frame(minHeight: DSFeed.headHeight)
-    }
-}
-
-extension FeedScreen {
-    /// Where your Tacit account's private ETH sits: "Ethereum · Robinhood ·
-    /// Tacit", by network, most first; "Tacit" alone with no split read.
-    /// `place: false` under Tacit's own header (prd §1973 item 2).
-    func tacitEthLine(_ reading: TacitAccount.Reading, place: Bool = true) -> String {
-        let names = reading.held.filter { $0.eth > 0 }.sorted { $0.eth > $1.eth }.map(\.network)
-        return (names + (place ? [TacitAccount.name] : [])).joined(separator: " · ")
+        WalletValue.held(wholeUnits(units, decimals: decimals))
     }
 }
