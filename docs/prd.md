@@ -76252,3 +76252,17 @@ Drawn on the canvas and not built: ETH's row coming apart into its places as the
 3. **Every other fact is one column**, its answer at the right edge. When is the grey line's.
 4. **The other side's face is the door** to its address card; its line was.
 5. **The history's rows are one line:** "Sent", its day in grey, "0.05 ETH". The list stands in the receipt's column.
+
+## §2057 — Move closes its sheet once Face ID has passed (amends §2007 item 1, §2003) (user, 2026-12-04, of Send: "the app tells me 'preparing'. can we make it so that happens in the background and user gets a toast") — BUILT; not seen on a real send: the simulator's account signs nothing
+
+§2007 closed Send's sheet at Sending, so the reads and the signature (7.8 s at the median on the user's phone, §2007) were waited through on the sheet under "Preparing…".
+
+1. **Send, Swap and Sweep close when Face ID passes.** Face ID is asked at the hold (§1687), so past it nobody is asked anything: the tray closes there, the capsule says Checking, Signing, Sent, and the toast says the end. A key with no Face ID closes at Sending, as before.
+2. **A failure behind the sheet** turns the capsule amber; its tap opens Move on the sentence as it was held, the reason said once more. The sentence is read at the hold, while its page stands.
+3. **A send your co-signer signs too** raises their sheet over wherever you are by then, and never before the tray is down: UIKit presents nothing over a sheet still closing (`AwayMark.settled`). "Over your limit: your co-signer signs too" is the shell's toast there.
+4. **Earn asks Face ID at the hold too**, beside its reads, and closes when it passes; turned down, the move stops at once and says "Not sent". It asked after preparing and closed at Sending.
+5. Privacy Pools, Railgun and Aztec already close at Face ID.
+
+`faceid-ahead-selftest.sh` holds items 1, 3 and 4 (seven mutations).
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

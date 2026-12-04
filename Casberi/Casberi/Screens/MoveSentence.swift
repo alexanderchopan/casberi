@@ -9368,6 +9368,16 @@ struct MoveSentence: View, Equatable {
     @MainActor private final class AwayMark {
         var began = false
         var went = false
+        var wentAt: Date?
+
+        /// The tray has finished closing. The co-signer's sheet rises over
+        /// whatever is on screen (`SignerRequestSheet.present`), and UIKit
+        /// presents nothing over a sheet still on its way down (prd §2057).
+        func settled() async {
+            guard let wentAt else { return }
+            let left = 0.8 - Date().timeIntervalSince(wentAt)
+            if left > 0 { try? await Task.sleep(for: .seconds(left)) }
+        }
     }
 
     private func sign() {
@@ -9409,6 +9419,9 @@ struct MoveSentence: View, Equatable {
         let swaps = batch.contains { if case .swap = $0 { true } else { false } }
         let away = AwayMark()
         let tapped = Date()
+        // The sentence as held, for the capsule's failure to open again: read
+        // now, while this view stands.
+        let heldDraft = keptDraft
         let awayWords: (running: String, done: String) = sweeping
             ? (String(localized: "Sweeping on \(net.name)"), String(localized: "Swept on \(net.name)"))
             : swaps ? (String(localized: "Swapping on \(net.name)"), String(localized: "Swapped on \(net.name)"))
@@ -9427,6 +9440,21 @@ struct MoveSentence: View, Equatable {
         let thisSend = UUID()
         faceIDSend = thisSend
         faceIDPassed = false
+        // **BEHIND ITS SHEET ONCE FACE ID HAS PASSED (prd §2057, moving §2007's
+        // close up from Sending; user, 2026-12-04, of "Preparing": "can we make
+        // it so that happens in the background and user gets a toast").** Face
+        // ID is asked at the tap (§1687), so past it the reads, the signature
+        // and the send ask nobody: the tray closes there and the capsule says
+        // Checking, Signing, Sent. A send your co-signer signs too raises
+        // their sheet over wherever you are by then, once the tray is down
+        // (`AwayMark.settled`).
+        let goAway: @MainActor () -> Void = {
+            guard away.began, !away.went, steps.sendAway(from: .move, landed: awayWords.done) else { return }
+            away.went = true
+            away.wentAt = Date()
+            chrome.moveTray = false
+            PerfReadings.record("MoveClosed", ms: Date().timeIntervalSince(tapped) * 1000, note: net.name)
+        }
         let work = Task {
             // Done either way: a Face ID still up for a send that already
             // ended is taken down, and a passed one signs nothing more.
@@ -9476,7 +9504,10 @@ struct MoveSentence: View, Equatable {
                     try await Chain.$following.withValue(followed) {
                         try await YourAccountKey.$ahead.withValue(unlock) {
                             try await Self.spend(batch, on: net, account: account, roundUp: nil, ride: ride, reason: reason,
-                                                 said: { line in await MainActor.run { say(line) } }) { s in
+                                                 said: { line in
+                                                     // Behind its sheet, the shell's toast says it.
+                                                     await MainActor.run { if away.went { chrome.flash(line) } else { say(line) } }
+                                                 }) { s in
                                 await MainActor.run {
                                     advance(to: s)
                                     guard away.began else { return }
@@ -9484,15 +9515,11 @@ struct MoveSentence: View, Equatable {
                                     case .signing, .cosigning: steps.mark(.signing, from: away.went ? .move : nil)
                                     case .sending, .landing:
                                         steps.mark(.sent, from: away.went ? .move : nil)
-                                        if !away.went, steps.sendAway(from: .move, landed: awayWords.done) {
-                                            away.went = true
-                                            chrome.moveTray = false
-                                            PerfReadings.record("MoveClosed", ms: Date().timeIntervalSince(tapped) * 1000,
-                                                                note: net.name)
-                                        }
+                                        goAway()
                                     case .preparing: break
                                     }
                                 }
+                                if s == .cosigning { await away.settled() }
                             }
                         }
                     }
@@ -9667,7 +9694,7 @@ struct MoveSentence: View, Equatable {
                 if unlock?.refused == true { say(String(localized: "Not sent"), failure: true); return }
                 // Behind its sheet, the capsule says it and keeps the sentence.
                 if away.began {
-                    if away.went { chrome.moveDraft = keptDraft }
+                    if away.went { chrome.moveDraft = keptDraft ?? heldDraft }
                     steps.fail(failure.message, from: .move)
                     if !away.went { steps.clear() }
                 }
@@ -9685,7 +9712,7 @@ struct MoveSentence: View, Equatable {
                 #endif
                 // Face ID cancelled, or the Enclave refused: nothing left the phone.
                 if away.began {
-                    if away.went { chrome.moveDraft = keptDraft; steps.fail(String(localized: "Not sent"), from: .move) }
+                    if away.went { chrome.moveDraft = keptDraft ?? heldDraft; steps.fail(String(localized: "Not sent"), from: .move) }
                     else { steps.clear() }
                 }
                 say(String(localized: "Not sent"), failure: true)
@@ -9696,7 +9723,7 @@ struct MoveSentence: View, Equatable {
         if let unlock {
             Task { @MainActor in
                 if await unlock.passed() {
-                    if faceIDSend == thisSend, stage != nil { faceIDPassed = true; DSHaptic.tap() }
+                    if faceIDSend == thisSend, stage != nil { faceIDPassed = true; DSHaptic.tap(); goAway() }
                 } else {
                     work.cancel()
                 }

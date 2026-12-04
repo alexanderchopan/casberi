@@ -5,6 +5,7 @@
 #   Casberi/Casberi/Model/FaceIDAhead.swift       one use, waits for the answer, refused throws
 #   Casberi/Casberi/Model/YourAccountKey.swift    `ahead`, `unlockAhead`, and `sign` taking it
 #   Casberi/Casberi/Screens/MoveSentence.swift    asked at the tap, around `spend`, the foot's words
+#   Casberi/Casberi/Model/LendMove.swift          Earn asks at the tap too (prd §2057)
 #
 # The pure file is compiled WHOLE and run; the wiring is read by source. What
 # a failure here means (user, 2026-11-03: "the preparing stage is where it
@@ -14,7 +15,9 @@
 #   • a Face ID turned down at the tap that still signs;
 #   • Face ID back at the end of preparing (the ahead never reaches `sign`);
 #   • a turned-down Face ID that leaves the reads running to the end;
-#   • the foot saying "Confirm with Face ID" after Face ID passed.
+#   • the foot saying "Confirm with Face ID" after Face ID passed;
+#   • a sheet held up through "Preparing" after Face ID passed (prd §2057),
+#     or the co-signer's sheet raised over a tray that is still closing.
 #
 # `--self-test` runs the same suite: the mutations below ARE its self-test.
 # Pure, local, deterministic.
@@ -24,7 +27,8 @@ cd "$(dirname "$0")/.."
 PURE="Casberi/Casberi/Model/FaceIDAhead.swift"
 KEY="Casberi/Casberi/Model/YourAccountKey.swift"
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
-for f in "$PURE" "$KEY" "$MOVE"; do
+LEND="Casberi/Casberi/Model/LendMove.swift"
+for f in "$PURE" "$KEY" "$MOVE" "$LEND"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -62,7 +66,7 @@ exit(failures == 0 ? 0 : 1)
 SWIFT
 
 wiring() {
-  local key="$1" move="$2"
+  local key="$1" move="$2" lend="$3"
   strip() { grep -v '^[[:space:]]*//' "$1"; }
   local SIGN; SIGN=$(strip "$key" | awk '/private static func sign\(_ digest: \[UInt8\], item:/,/^    }/')
   print -r -- "$SIGN" | grep -q 'let context = try await ahead?.take() ?? LAContext()' \
@@ -99,6 +103,22 @@ wiring() {
   local MOVEALL; MOVEALL=$(strip "$move")
   print -r -- "$MOVEALL" | grep -c 'case .signing: return faceIDPassed ? String(localized: "Preparing…") : String(localized: "Confirm with Face ID")' > /dev/null \
     || { echo "  ✗ the foot asks for Face ID after it passed"; return 1; }
+  # Past Face ID nothing on the sheet waits on you: it closes there, and the
+  # co-signer's sheet never rises over a tray still on its way down (prd §2057).
+  print -r -- "$TAP" | grep -A1 'if await unlock.passed() {' | grep -q 'goAway()' \
+    || { echo "  ✗ Send keeps its sheet up through Preparing after Face ID passed"; return 1; }
+  print -r -- "$TAP" | grep -q 'if s == .cosigning { await away.settled() }' \
+    || { echo "  ✗ the co-signer's sheet can rise over a tray that is still closing"; return 1; }
+  # Earn asks at the tap too, and closes as Send does.
+  local RUN; RUN=$(strip "$lend" | awk '/    func run\(account: String\) async \{/,/^    }/')
+  print -r -- "$RUN" | grep -q 'let unlock = YourAccountKey.unlockAhead(reason: reason)' \
+    || { echo "  ✗ Earn no longer asks Face ID at the tap"; return 1; }
+  print -r -- "$RUN" | grep -A1 'try await YourAccountKey.$ahead.withValue(unlock) {' | grep -q 'try await YourAccountChain.lendCalls(' \
+    || { echo "  ✗ Earn's move does not carry the Face ID it asked"; return 1; }
+  print -r -- "$RUN" | grep -q 'guard await unlock.passed() else { work.cancel(); return }' \
+    || { echo "  ✗ a Face ID turned down on Earn leaves the reads running"; return 1; }
+  print -r -- "$RUN" | grep -A4 'guard await unlock.passed() else { work.cancel(); return }' | grep -q 'goAway()' \
+    || { echo "  ✗ Earn keeps its sheet up through Preparing after Face ID passed"; return 1; }
   return 0
 }
 
@@ -108,7 +128,7 @@ swiftc -Onone -o "$TMP/run" "$PURE" "$TMP/main.swift" > "$TMP/build.log" 2>&1 \
 "$TMP/run" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
 
 echo "the wiring"
-wiring "$KEY" "$MOVE" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
+wiring "$KEY" "$MOVE" "$LEND" || { echo "✗ faceid-ahead self-test failed"; exit 1; }
 echo "  ✓ asked at the tap, carried to the signature, refused ends it, the foot honest"
 
 echo
@@ -116,12 +136,13 @@ echo "mutations — each must be caught"
 mutate() {
   local name="$1" file="$2" from="$3" to="$4"
   rm -rf "$WORK"; mkdir -p "$WORK"
-  cp "$PURE" "$WORK/FaceIDAhead.swift"; cp "$KEY" "$WORK/key.swift"; cp "$MOVE" "$WORK/move.swift"
+  cp "$PURE" "$WORK/FaceIDAhead.swift"; cp "$KEY" "$WORK/key.swift"; cp "$MOVE" "$WORK/move.swift"; cp "$LEND" "$WORK/lend.swift"
   local target
   case "$file" in
     "$PURE") target="$WORK/FaceIDAhead.swift" ;;
     "$KEY") target="$WORK/key.swift" ;;
     "$MOVE") target="$WORK/move.swift" ;;
+    "$LEND") target="$WORK/lend.swift" ;;
   esac
   if ! MUT_FROM="$from" MUT_TO="$to" python3 - "$target" <<'PY'
 import os, sys
@@ -139,7 +160,7 @@ PY
       echo "  ✗ $name — the harness still passed, so nothing was testing this"; exit 1
     fi
   else
-    if wiring "$WORK/key.swift" "$WORK/move.swift" > /dev/null 2>&1; then
+    if wiring "$WORK/key.swift" "$WORK/move.swift" "$WORK/lend.swift" > /dev/null 2>&1; then
       echo "  ✗ $name — the wiring check still passed, so nothing was testing this"; exit 1
     fi
   fi
@@ -166,6 +187,19 @@ mutate "a turned-down Face ID said as a failed read" "$MOVE" \
   'if unlock?.refused == true { say(String(localized: "Not sent"), failure: true); return }' ''
 mutate "the foot asks for Face ID after it passed" "$MOVE" \
   'case .signing: return faceIDPassed ? String(localized: "Preparing…") : String(localized: "Confirm with Face ID")' 'case .signing: return String(localized: "Confirm with Face ID")'
+mutate "Send waits on its sheet after Face ID passed" "$MOVE" \
+  'faceIDPassed = true; DSHaptic.tap(); goAway() }' 'faceIDPassed = true; DSHaptic.tap() }'
+mutate "the co-signer's sheet rises over a closing tray" "$MOVE" \
+  'if s == .cosigning { await away.settled() }' ''
+mutate "Earn asks no Face ID at the tap" "$LEND" \
+  'let unlock = YourAccountKey.unlockAhead(reason: reason)' 'let unlock: FaceIDAhead<LAContext>? = nil'
+mutate "Earn's move does not carry it" "$LEND" \
+  'try await YourAccountKey.$ahead.withValue(unlock) {' 'try await YourAccountKey.$ahead.withValue(nil) {'
+mutate "a Face ID turned down on Earn leaves the reads running" "$LEND" \
+  'guard await unlock.passed() else { work.cancel(); return }' 'guard await unlock.passed() else { return }'
+mutate "Earn waits on its sheet after Face ID passed" "$LEND" \
+  '                DSHaptic.tap()
+                goAway()' '                DSHaptic.tap()'
 
 echo
 echo "✓ faceid-ahead self-test passed"

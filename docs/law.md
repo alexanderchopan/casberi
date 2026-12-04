@@ -161,6 +161,7 @@ Privacy, Reddit, Hegotá Frames (§1206) and Aztec's testnet room (§1688). Logo
 - Move's Sweep swaps every token under $1 (or $5, round-ups' two steps) on one network for ETH, in one transaction and one Face ID: never ETH, an unpriced token, one not on Uniswap's list unless a swap here bought it, round-ups' change, or a swap returning under half; ten at most (§1537, §1542).
 - Private in Holdings ends in Add money, a row that stays whether or not anything is held; it opens Send to the private balance you have, or Send's To list when you have two (§1776, §1719). Move draws no slider: an amount is typed or picked from its rows, $20 · $50 · $100, Half, All (§1754, §1776).
 - A private send goes on behind its sheet once every ask is answered: a send within Aztec (Face ID and the co-signer) and a Railgun send to someone (Face ID). A capsule over the tab bar says the step under way; landed, it goes and a plain toast says so ("Sent to Aztec", "Sent privately"); failed, it says "Not sent" and its tap opens the sentence again. One at a time; a move-in, taking back, an exit and every Privacy Pools move stay in their sheet (§1777, §1806, §1700w).
+- Send, Swap, Sweep and Earn close their sheet once Face ID has passed, asked at the hold; the capsule says the rest and the toast the end. A failure opens the sentence again; a co-signer's sheet rises only after the tray is down (§2057, §2007, §2003).
 - A one-time private address moves a token first while the ETH beside it pays its gas, then the ETH; money waiting there that will not move by itself is a row under Private in Holdings, amber, opening Receive (§1778, §1567).
 - Move opens on its menu every time: every verb, A–Z, at one size, under Move's own name. The sentence takes no touch in any verb: every choice is a row under it, read off the sentence, and a card in the foot's leading corner goes back to the menu. Amount and Add are rows. Private is a place in To and From, never a verb (§1781). A row leads with its answer, the next list opens by itself after a pick, and the token is never chosen for you (§1782). On Base a send short of ETH for its fee pays it from the account's USDC through Circle's paymaster, by a permit capped at $5 (§1780). Receive shows its private doors as rows. Your private balance is Ethereum's, your private account is Aztec, in its own ink (`DS.aztecInk`), with "Aztec to Aztec only." wherever its address stands. A token waiting for gas offers Pay the gas from your account, and says it links the address to you (§1779).
 - A typed figure is the open chip stretched into a field: figure large, its unit grey, `$ | token` inside it, and a half line under it saying what you have, the other unit, or in amber that it is over. When's custom price types on Move's keys, Now and the presets their top row, + / − and `% | $` in the field, amber when the market already meets it (§1989).
@@ -264,7 +265,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2242 of 2316 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2243 of 2317 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2453,11 +2454,11 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2000 — Earn opens on your money; Deposit says what a year brings and how it comes back; Withdraw says what it earned; a plac…
 - §2001 — Earn's title is Earn · Deposit · Withdraw, always; "Earn more" is "Ready to earn" (amends §1934's A–Z order and its "…
 - §2002 — Tacit's rate is what a share earned over the last 30 days, read off the Tacit chain's contract (amends §1999's marks-…
-- §2003 — Earn and Tacit go behind their sheets: the capsule says the rest, the toast the end (extends §1806 and the 2026-11-27… (amended by §2044)
+- §2003 — Earn and Tacit go behind their sheets: the capsule says the rest, the toast the end (extends §1806 and the 2026-11-27… (amended by §2044, §2057)
 - §2004 — Tacit's Make private says what it earns
 - §2005 — Tacit in Earn works as Aave and Olla do (amends §1986's sheets, §2003 item 2's failure tap)
 - §2006 — Withdraw from a Tacit farm in Earn; what it pays back counts; Needs you when it stops paying; Make private proves beh…
-- §2007 — Move never keeps you on a page once you have signed; Move's own timings (extends §2003 to Swap, Send and Sweep)
+- §2007 — Move never keeps you on a page once you have signed; Move's own timings (extends §2003 to Swap, Send and Sweep) (amended by §2057)
 - §2008 — Make private shows its fee before any signature, opens your account at the hold, and says "Ready to sign" (amends §20…
 - §2009 — Railgun, round two: a move in says by when it turns private, a private swap buys any token Uniswap lists, a one-time…
 - §2010 — Earn's rows wear Olla's mark and never clip their dollars; a position shows dollars or nothing
@@ -2508,6 +2509,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2054 — A tag payment says when it arrived, and a short request link reads in one request (builds on §1748, §1767)
 - §2055 — Holdings: size is worth
 - §2056 — A move's receipt leads with its amount
+- §2057 — Move closes its sheet once Face ID has passed
 
 ## Dead rulings → what replaced them (generated)
 

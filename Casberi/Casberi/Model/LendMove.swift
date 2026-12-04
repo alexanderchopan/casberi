@@ -119,6 +119,8 @@ final class LendMove {
     static var kept: LendMove?
     /// Closes the sheet; nil where Earn is a page, which stays.
     var onAway: (() -> Void)?
+    /// Face ID asked at the tap has passed (prd §2057): the foot no longer asks for it.
+    private(set) var faceIDPassed = false
 
     /// Holdings' reading of your account's lent money, kept between visits.
     static let holdings = LendMove(mode: .takeBack)
@@ -522,28 +524,56 @@ final class LendMove {
         let steps = PrivateSendSteps.shared
         steps.begin(.move, plan: plan)
         stage = .working(.preparing)
-        do {
-            let sent = try await YourAccountChain.lendCalls(calls.map { ($0.to, $0.data, $0.value) }, on: net, reason: reason) { s in
-                await MainActor.run {
-                    self.stage = .working(s)
-                    // Behind its sheet, the marks go to the capsule's run.
-                    let away: PrivateSendSteps.Source? = Self.kept === self ? .earn : nil
-                    switch s {
-                    case .signing, .cosigning: steps.mark(.signing, from: away)
-                    case .sending, .landing:
-                        steps.mark(.sent, from: away)
-                        // **BEHIND ITS SHEET ONCE FACE ID HAS ANSWERED (prd
-                        // §2003; user: "make sure the same happens for the
-                        // others too aave etc"):** nothing after asks anyone;
-                        // the shell's capsule says the rest, the toast the end.
-                        if Self.kept !== self, let onAway = self.onAway, steps.sendAway(from: .earn, landed: landed) {
-                            Self.kept = self
-                            onAway()
+        // **BEHIND ITS SHEET ONCE FACE ID HAS ANSWERED (prd §2003; user:
+        // "make sure the same happens for the others too aave etc"):**
+        // nothing after asks anyone; the shell's capsule says the rest, the
+        // toast the end.
+        let goAway = {
+            if Self.kept !== self, let onAway = self.onAway, steps.sendAway(from: .earn, landed: landed) {
+                Self.kept = self
+                onAway()
+            }
+        }
+        // **FACE ID AT THE TAP, AS SEND ASKS IT (prd §2057, §1687):** asked
+        // beside the reads, so "Preparing" is not waited through on the
+        // sheet; the operation's signature takes what it passed.
+        faceIDPassed = false
+        let unlock = YourAccountKey.unlockAhead(reason: reason)
+        defer {
+            unlock?.context.invalidate()
+            faceIDPassed = false
+        }
+        let work = Task {
+            try await YourAccountKey.$ahead.withValue(unlock) {
+                try await YourAccountChain.lendCalls(calls.map { ($0.to, $0.data, $0.value) }, on: net, reason: reason) { s in
+                    await MainActor.run {
+                        self.stage = .working(s)
+                        // Behind its sheet, the marks go to the capsule's run.
+                        let away: PrivateSendSteps.Source? = Self.kept === self ? .earn : nil
+                        switch s {
+                        case .signing, .cosigning: steps.mark(.signing, from: away)
+                        case .sending, .landing:
+                            steps.mark(.sent, from: away)
+                            goAway()
+                        case .preparing: break
                         }
-                    case .preparing: break
                     }
                 }
             }
+        }
+        // Face ID's answer, as it comes: passed closes the sheet; turned
+        // down ends the move where it is.
+        if let unlock {
+            Task { @MainActor in
+                guard await unlock.passed() else { work.cancel(); return }
+                guard case .working = self.stage else { return }
+                self.faceIDPassed = true
+                DSHaptic.tap()
+                goAway()
+            }
+        }
+        do {
+            let sent = try await work.value
             switch sent.outcome {
             case .landed(let tx, _): steps.finish(from: .earn); moved(m, units: units, account: account); stage = .done(tx ?? "")
             // Taken and not seen yet: done, with no transaction to name.
@@ -554,11 +584,14 @@ final class LendMove {
         } catch let failure as YourAccountChain.Failure {
             // Behind its sheet, the capsule turns amber and keeps this deck
             // to open again (`PrivateStepRows`).
-            steps.fail(failure.message, from: .earn)
-            stage = .failed(failure.message)
+            let words = unlock?.refused == true ? String(localized: "Not sent") : failure.message
+            steps.fail(words, from: .earn)
+            stage = .failed(words)
         } catch {
-            steps.fail(error.localizedDescription, from: .earn)
-            stage = .failed(error.localizedDescription)
+            // Face ID turned down at the tap: nothing was signed.
+            let words = unlock?.refused == true ? String(localized: "Not sent") : error.localizedDescription
+            steps.fail(words, from: .earn)
+            stage = .failed(words)
         }
     }
 

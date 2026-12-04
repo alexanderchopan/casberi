@@ -903,7 +903,7 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     /// Face ID has the act.
-    private var signing: Bool { if case .working(.signing) = move.stage { true } else { false } }
+    private var signing: Bool { if case .working(.signing) = move.stage { !move.faceIDPassed } else { false } }
 
     /// **EARN · DEPOSIT · WITHDRAW (prd §2001; user, 2026-11-27: "in the
     /// title we should still show deposit and withdraw … kinda like how we
@@ -996,7 +996,8 @@ struct MoveLendSentence<Head: View>: View {
     private var footVerb: String {
         switch move.stage {
         // The rows say each step; the act waits, as Aztec's and Railgun's do.
-        case .working(.signing): String(localized: "Confirm with Face ID")
+        // Passed at the tap (prd §2057), Face ID is not asked for again.
+        case .working(.signing) where !move.faceIDPassed: String(localized: "Confirm with Face ID")
         case .working(.cosigning): String(localized: "Waiting for your co-signer…")
         case .working: String(localized: "Sending…")
         default: move.claims ? String(localized: "Claim") : move.mode == .lend ? String(localized: "Deposit") : String(localized: "Withdraw")
