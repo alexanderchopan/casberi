@@ -65,7 +65,7 @@ enum ZkMoneyWire {
         // Aztec V6 (`dep-v6`): a deposit address is a SIPA clone of
         // `depositSIPAImplementation` (measured 2026-11-03: 205 bytes, 3 of
         // 5 sweeps into the DAI portal; the other 2 are registration clones,
-        // `registrationImplementations`).
+        // `depositImplementations`).
         .init(label: "aztec-v6", portal: "0xcb99c58fe81ae6b2cb4835e46f7b703745879042",
               depositImplementation: "0xbfe3de3c4466cbc5803a756847208c69b3bae401",
               operationExecutor: "0x5ece3b4ebe7137b1b6f92406de17d9816d585c1c"),
@@ -74,10 +74,19 @@ enum ZkMoneyWire {
               operationExecutor: "0x5ece3b4ebe7137b1b6f92406de17d9816d585c1c"),
     ]
 
-    /// Aztec V6's first deposit, the one that claims a tag, goes through a
-    /// REGISTRATION clone (`registrationSIPAImplementation`, measured
-    /// 2026-11-03): money in, so a deposit.
-    static let registrationImplementations: Set<String> = ["0x96a52ed47af73423d4b8a920913e5c1cefdc1319"]
+    /// The other clones money goes IN through on Aztec V6: a REGISTRATION
+    /// one (the first deposit, which claims a tag, measured 2026-11-03), the
+    /// one that pays for a backup passkey, and the deposit implementations
+    /// zk.money has replaced its first with since, portals unmoved (measured
+    /// 2026-12-04 on their sweeps into the DAI portal, prd §2053).
+    static let depositImplementations: Set<String> = [
+        "0x96a52ed47af73423d4b8a920913e5c1cefdc1319",   // registration
+        "0x0dfaf0e5521cb1aeffca4458888e39374095ef93",   // registration, second (manifest)
+        "0x1cd084cf20f87693fdc3f662544148d751487377",   // registration, now
+        "0xcf6b670febdf61c4b52c30a9958631161d7294fe",   // deposit, second
+        "0xff7f1a6356f5d2d801837a1f562dd1667d8509aa",   // deposit, now
+        "0x1890474918e04447b0ab718ffe60df749d953dc4",   // backup passkey, first (manifest)
+        "0xd52d9a0acda8971eea8da24bb78770d4b9b06a0b"]   // backup passkey, now
 
     /// The portal deposits go to now: Aztec V6's DAI portal (2026-11-03).
     static let currentPortal = "0xcb99c58fe81ae6b2cb4835e46f7b703745879042"
@@ -154,7 +163,7 @@ enum ZkMoneyWire {
         let start = body.index(body.startIndex, offsetBy: proxyPrefix.count)
         let implementation = "0x" + body[start..<body.index(start, offsetBy: 40)]
         if deployments.contains(where: { $0.depositImplementation == implementation })
-            || registrationImplementations.contains(implementation)
+            || depositImplementations.contains(implementation)
             || savingsEscrowImplementations.contains(implementation) { return .deposit }
         if swapEscrowImplementations.contains(implementation) { return .swapOut }
         return nil
@@ -346,12 +355,15 @@ enum ZkMoneyWire {
     /// was sent. Same gateway, callback and errors (measured against `zac`,
     /// `charlie`, `money` and an unclaimed tag). The nightly asks ENS
     /// whether this is still the one it names (`live-integrations.sh`).
-    static let resolver = "0x3dc71762063d7b87b3f79b3b98e03f0051b00a6e"
-    /// The operator's gateway, as `OffchainLookup` names it
-    /// (`https://rop-v6.v6-prod.oxide.zk.money/{sender}/{data}.json`,
-    /// measured; the manifest's `resolverGatewayUrl`). Any other host is
-    /// refused: it is the only one `NetworkReach` discloses.
-    static let gatewayHost = "rop-v6.v6-prod.oxide.zk.money"
+    static let resolver = "0x97b4f759e24343b208ddc0cce11eca4114f9d1e2"
+    /// The operator's gateway is a host UNDER zk.money, whichever the lookup
+    /// names. One host was pinned until 2026-12-04, when zk.money moved it
+    /// (`rop-v6.v6-prod.oxide.zk.money` answers 503, `rop-v6.zk.money`
+    /// answers) and every tag stopped paying (prd §2053). The name comes
+    /// from the resolver ENS names and the answer is checked on chain, so a
+    /// moved host can be down, never wrong. `NetworkReach` discloses the
+    /// domain; any other is refused.
+    static let gatewayDomain = "zk.money"
     static let usdc = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"
     static let usdt = "0xdac17f958d2ee523a2206206994597c13d831ec7"
     /// What a deposit address takes: DAI, USDC or USDT on Ethereum (the
@@ -490,7 +502,7 @@ enum ZkMoneyWire {
     /// stale in eight days (§1746) and every tag stopped paying. ENS's
     /// registry is asked for zk.money's resolver before each lookup, and the
     /// lookup must come from that contract; the pin above stands in only
-    /// when the registry cannot be reached. The gateway's host stays pinned,
+    /// when the registry cannot be reached. The gateway stays under zk.money,
     /// and `resolveWithProof` still rebuilds the address on chain.
     static let ensRegistry = "0x00000000000c2e074ec69a0dfb2997ba6c7d2e1e"
     /// `resolver(bytes32)` of namehash("zk.money") (viem's, 2026-11-11).
@@ -527,12 +539,13 @@ enum ZkMoneyWire {
     }
 
     /// EIP-3668's GET: `{sender}` and `{data}` filled in, https on the one
-    /// disclosed host only.
+    /// disclosed domain only.
     static func gatewayURL(_ o: Offchain) -> URL? {
         guard o.url.contains("{data}") else { return nil }
         let filled = o.url.replacingOccurrences(of: "{sender}", with: o.sender)
             .replacingOccurrences(of: "{data}", with: "0x" + Keccak256.hexString(o.callData))
-        guard let url = URL(string: filled), url.scheme == "https", url.host == gatewayHost else { return nil }
+        guard let url = URL(string: filled), url.scheme == "https",
+              url.host?.lowercased().hasSuffix("." + gatewayDomain) == true else { return nil }
         return url
     }
 

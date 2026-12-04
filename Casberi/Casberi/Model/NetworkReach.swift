@@ -681,8 +681,9 @@ enum NetworkReach {
                          "api.cow.fi",
                          // Paying a zk.money tag (prd §1692): its resolver's
                          // EIP-3668 gateway, asked for one deposit address with
-                         // its proof; the proof is checked on chain.
-                         "rop-v6.v6-prod.oxide.zk.money"],
+                         // its proof; the proof is checked on chain. The domain,
+                         // since zk.money moves the host under it (prd §2053).
+                         "zk.money"],
                  credentialed: false,
                  throughTor: true,
                  refusesTor: ["api.relay.link"]),

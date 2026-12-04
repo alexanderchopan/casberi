@@ -30,7 +30,7 @@ FIX="scripts/fixtures/zkmoney"
 for f in "$WIRE" "$KECCAK" "$LINK" "$FIX/ownerof-zac.json" "$FIX/userrecord-zac.json" "$FIX/code-deposit.json" \
          "$FIX/code-portal-head.json" "$FIX/portal-dai.json" "$FIX/request-link.txt" "$FIX/request-link-v3.txt" "$FIX/request-link-v4.txt" "$FIX/short-link-record.json" \
          "$FIX/code-swap-escrow.json" "$FIX/code-swap-escrow-v2.json" "$FIX/code-savings-escrow.json" \
-         "$FIX/code-deposit-aztec-v6.json" "$FIX/code-registration-aztec-v6.json" "$FIX/resolve-call-zac.txt" \
+         "$FIX/code-deposit-2026-12.json" "$FIX/code-passkey-2026-12.json" "$FIX/code-deposit-aztec-v6.json" "$FIX/code-registration-aztec-v6.json" "$FIX/resolve-call-zac.txt" \
          "$FIX/lookup-zac.txt" "$FIX/lookup-charlie.txt" "$FIX/lookup-unclaimed.txt" "$FIX/gateway-zac.json" \
          "$FIX/callback-call-zac.txt" "$FIX/callback-zac.txt"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
@@ -119,6 +119,8 @@ check(ZkMoneyWire.move(token: ZkMoneyWire.dai, from: deposit, to: me, watched: m
 // Aztec V6 (2026-11-03): measured clones and the executor that paid 9 of 9.
 check(ZkMoneyWire.role(code: result("code-deposit-aztec-v6.json")) == .deposit, "an Aztec V6 deposit address (a SIPA clone) is a deposit")
 check(ZkMoneyWire.role(code: result("code-registration-aztec-v6.json")) == .deposit, "…and so is the registration clone a first deposit uses")
+check(ZkMoneyWire.role(code: result("code-deposit-2026-12.json")) == .deposit && ZkMoneyWire.role(code: result("code-passkey-2026-12.json")) == .deposit,
+      "…and the deposit and backup-passkey clones in use since December")
 check(ZkMoneyWire.move(token: ZkMoneyWire.dai, from: "0x7c8c2147d1bb8b83e0a0501097372de170ee702a", to: me, watched: me, counterpartyCode: nil) == .withdrawal,
       "DAI in from Aztec V6's withdrawal executor is a withdrawal")
 check(ZkMoneyWire.isPortal("0xCB99C58Fe81Ae6b2cB4835e46F7b703745879042") && ZkMoneyWire.currentPortal == "0xcb99c58fe81ae6b2cb4835e46f7b703745879042",
@@ -176,30 +178,35 @@ func text(_ name: String) -> String {
     (try! String(contentsOfFile: fix + "/" + name, encoding: .utf8)).trimmingCharacters(in: .whitespacesAndNewlines)
 }
 // Every vector below was produced by viem against mainnet: the call on
-// 2026-11-03, the lookup, gateway reply and proof again on 2026-11-11 from
-// the resolver ENS names since (prd §1746).
+// 2026-11-03, the lookup, gateway reply and proof again on 2026-12-04 from
+// the resolver ENS names since (prd §2053).
 check(ZkMoneyWire.resolveCall(tag: "zac") == text("resolve-call-zac.txt"), "resolve(dnsName, addr(node)) as viem encodes it")
 guard case .offchain(let lookup) = ZkMoneyWire.lookup(revert: text("lookup-zac.txt")) else {
     print("  ✗ a V6 tag's OffchainLookup did not decode"); exit(1)
 }
-check(lookup.sender == ZkMoneyWire.resolver && lookup.url == "https://rop-v6.v6-prod.oxide.zk.money/{sender}/{data}.json",
+check(lookup.sender == ZkMoneyWire.resolver && lookup.url == "https://rop-v6.zk.money/{sender}/{data}.json",
       "the lookup names zk.money's resolver and its gateway")
 check("0x" + Keccak256.hexString(lookup.callData) == text("resolve-call-zac.txt"), "…and asks the gateway the same call")
-check(ZkMoneyWire.gatewayURL(lookup)?.host == ZkMoneyWire.gatewayHost, "the gateway's URL, filled in")
+check(ZkMoneyWire.gatewayURL(lookup)?.host == "rop-v6.zk.money", "the gateway's URL, filled in")
 let elsewhere = ZkMoneyWire.Offchain(sender: lookup.sender, url: "https://evil.example/{sender}/{data}.json",
                                      callData: lookup.callData, callback: lookup.callback, extraData: lookup.extraData)
 check(ZkMoneyWire.gatewayURL(elsewhere) == nil, "a gateway on any other host is refused")
+for (host, reads) in [("rop-v7.oxide.zk.money", true), ("evilzk.money", false), ("zk.money.evil.example", false)] {
+    let at = ZkMoneyWire.Offchain(sender: lookup.sender, url: "https://\(host)/{sender}/{data}.json",
+                                  callData: lookup.callData, callback: lookup.callback, extraData: lookup.extraData)
+    check((ZkMoneyWire.gatewayURL(at) != nil) == reads, reads ? "a gateway moved under zk.money is read" : "\(host) is not zk.money's")
+}
 let gateway = try! JSONSerialization.jsonObject(with: Data(contentsOf: URL(fileURLWithPath: fix + "/gateway-zac.json")))
 guard let response = ZkMoneyWire.gatewayData(gateway) else { print("  ✗ the gateway's data did not read"); exit(1) }
 check(ZkMoneyWire.callbackCall(lookup, response: response) == text("callback-call-zac.txt"), "resolveWithProof(response, extraData) as viem encodes it")
-check(ZkMoneyWire.depositAddress(callbackResult: text("callback-zac.txt")) == "0xf29c42fc19059af433cc7f83a082d367356cf33d",
+check(ZkMoneyWire.depositAddress(callbackResult: text("callback-zac.txt")) == "0x9a71ce0c319ca67c9e1f4093e9827a963dd9fc71",
       "the proven deposit address")
 check(ZkMoneyWire.lookup(revert: text("lookup-charlie.txt")) == .notOnV6, "a tag still on Alpha V5 is refused by the resolver itself")
 check(ZkMoneyWire.lookup(revert: text("lookup-unclaimed.txt")) == .unclaimed, "an unclaimed tag")
 check(ZkMoneyWire.lookup(revert: "0x08c379a0") == .unreadable && ZkMoneyWire.lookup(revert: nil) == .unreadable, "any other revert reads nothing")
 // The resolver is ENS's, asked at pay time (prd §1750).
-let namedWord = "0x000000000000000000000000" + "3DC71762063D7B87B3F79B3B98E03F0051B00A6E"
-check(ZkMoneyWire.namedResolver(result: namedWord) == "0x3dc71762063d7b87b3f79b3b98e03f0051b00a6e", "the registry's answer, as an address")
+let namedWord = "0x000000000000000000000000" + "97B4F759E24343B208DDC0CCE11ECA4114F9D1E2"
+check(ZkMoneyWire.namedResolver(result: namedWord) == "0x97b4f759e24343b208ddc0cce11eca4114f9d1e2", "the registry's answer, as an address")
 check(ZkMoneyWire.namedResolver(result: "0x" + String(repeating: "0", count: 64)) == nil && ZkMoneyWire.namedResolver(result: nil) == nil
       && ZkMoneyWire.namedResolver(result: "0x1234") == nil && ZkMoneyWire.namedResolver(result: "0x01" + String(repeating: "0", count: 62)) == nil,
       "no resolver set, no answer, and anything that is not an address name none")
@@ -207,11 +214,11 @@ check(ZkMoneyWire.ensResolverCall == "0x0178b8bff605999a299a7229da9f2a3c65acf5cb
 let moved = "0x1111111111111111111111111111111111111111"
 check(ZkMoneyWire.lookup(revert: text("lookup-zac.txt"), from: moved) == .unreadable, "a lookup from the pinned resolver is refused once ENS names another")
 var relabel = text("lookup-zac.txt")
-relabel = relabel.replacingOccurrences(of: "3dc71762063d7b87b3f79b3b98e03f0051b00a6e", with: "1111111111111111111111111111111111111111")
+relabel = relabel.replacingOccurrences(of: "97b4f759e24343b208ddc0cce11eca4114f9d1e2", with: "1111111111111111111111111111111111111111")
 if case .offchain(let fromMoved) = ZkMoneyWire.lookup(revert: relabel, from: moved) { check(fromMoved.sender == moved, "…and one from the resolver ENS names is read") }
 else { check(false, "a lookup from the resolver ENS names did not read") }
 var forged = text("lookup-zac.txt")
-forged = forged.replacingOccurrences(of: "3dc71762063d7b87b3f79b3b98e03f0051b00a6e", with: "1111111111111111111111111111111111111111")
+forged = forged.replacingOccurrences(of: "97b4f759e24343b208ddc0cce11eca4114f9d1e2", with: "1111111111111111111111111111111111111111")
 check(ZkMoneyWire.lookup(revert: forged) == .unreadable, "a lookup from any other contract is refused")
 check(ZkMoneyWire.payRefusal(chainId: 1, token: ZkMoneyWire.dai, usd: 20) == nil, "20 DAI on Ethereum pays")
 check(ZkMoneyWire.payRefusal(chainId: 1, token: "0xA0b86991c6218b36c1d19d4a2e9eb0ce3606eB48", usd: 20) == nil, "…and USDC, checksummed")
@@ -402,8 +409,11 @@ mutate "any site's link named a zk.money request" \
   'return isZkMoneyHost(url.host)' \
   'return url.host != nil'
 mutate "a gateway on any host" \
-  'url.scheme == "https", url.host == gatewayHost else { return nil }' \
-  'url.scheme == "https" else { return nil }'
+  'url.host?.lowercased().hasSuffix("." + gatewayDomain) == true else { return nil }' \
+  'url.host != nil else { return nil }'
+mutate "a gateway on a name that ends like zk.money" \
+  'hasSuffix("." + gatewayDomain)' \
+  'hasSuffix(gatewayDomain)'
 mutate "a V5 tag not refused" \
   'if selector == Selector3668.rollupMismatch { return .notOnV6 }' \
   'if selector == Selector3668.rollupMismatch { return .unreadable }'
@@ -414,7 +424,7 @@ mutate "a deposit on another network paid" \
   'guard chainId == 1, let token,' \
   'guard let token,'
 mutate "an Aztec V6 deposit clone not read" \
-  '|| registrationImplementations.contains(implementation)' \
+  '|| depositImplementations.contains(implementation)' \
   '|| false'
 mutate "the withdrawal executor not named" \
   'return isPortal(a) || withdrawalExecutors.contains(a)' \

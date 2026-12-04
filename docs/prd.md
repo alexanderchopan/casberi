@@ -76217,3 +76217,10 @@ The wordmark there spelled its c with the arm, which left the app icon on 2026-1
 2. **Sections:** Following, This phone signs, Safe apps, Guarding. Seven blocks stood there unnamed.
 3. **A key is a line that opens its own page** (`SafeKeyTray`): address and Copy, what it signs for, how to add it to a Safe, Delete. The warning that a Safe needs every one of its owners stays on the page as well.
 4. **Pair an app and Read a pasted request are lines**; each opens its field (`SafePairTray.swift`). What a pasted request reads is raised once that tray has gone.
+
+## §2053 — zk.money's lookup server may move under zk.money (amends §1692, §1750) (user, 2026-12-04, of paying a tag: "Yes, fix it") — BUILT; the lookup answered end to end against mainnet, no payment sent
+
+zk.money moved its resolver and the gateway behind it. §1750 already followed the resolver through ENS; the gateway's host was pinned, the old one answers 503, and every tag read "zk.money's resolver didn't answer" before anything was signed.
+
+1. **Any host under zk.money is read**, and no other. The lookup names it, from the contract ENS names, and the deposit address is proven on Ethereum, so a moved host can be down and never wrong. What this app reaches says "zk.money".
+2. **Deposits are named again.** The deposit and registration contracts were replaced too, and a backup passkey is paid for through one of its own; a payment to any of them is zk.money's.
