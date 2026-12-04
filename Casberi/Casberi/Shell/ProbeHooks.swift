@@ -3558,16 +3558,27 @@ enum ProbeHooks {
         Hook(key: "peerSendSample") { _, context in
             Task { @MainActor in
                 let now = Date()
-                if PeerSends.shared.sales.isEmpty {
-                    PeerSends.shared.add(PeerSends.Sale(depositId: "sample-1", app: .cashapp, handle: "$maya", units: 25_000_000,
-                                                        transaction: "0x" + String(repeating: "c", count: 64),
-                                                        at: now.addingTimeInterval(-7_200), stage: .paid))
-                    PeerSends.shared.add(PeerSends.Sale(depositId: "sample-2", app: .venmo, handle: "@alex", units: 20_000_000,
-                                                        transaction: "0x" + String(repeating: "d", count: 64),
-                                                        at: now.addingTimeInterval(-300), stage: .waiting))
-                }
+                // Cash App is the one waiting (the reel's star); Venmo is paid.
+                PeerSends.shared.replaceAll([
+                    PeerSends.Sale(depositId: "sample-2", app: .cashapp, handle: "$maya", units: 20_000_000,
+                                   transaction: "0x" + String(repeating: "d", count: 64),
+                                   at: now.addingTimeInterval(-300), stage: .waiting),
+                    PeerSends.Sale(depositId: "sample-1", app: .venmo, handle: "@alex", units: 25_000_000,
+                                   transaction: "0x" + String(repeating: "c", count: 64),
+                                   at: now.addingTimeInterval(-7_200), stage: .paid),
+                ])
                 let added = await WalletPeerSends.sync(context: context, sample: true)
                 NSLog("peerSendSample| %d rows added", added)
+                // `flip`: the waiting send is paid a few seconds on, so the
+                // row's change can be watched.
+                if UserDefaults.standard.string(forKey: "peerSendSample") == "flip" {
+                    PeerSends.shared.set(.waiting, for: "sample-2")
+                    _ = await WalletPeerSends.sync(context: context, sample: true)
+                    try? await Task.sleep(for: .seconds(14))
+                    PeerSends.shared.set(.paid, for: "sample-2")
+                    _ = await WalletPeerSends.sync(context: context, sample: true)
+                    NSLog("peerSendSample| flipped to paid")
+                }
             }
         },
         // `-acrossSample YES` (prd §1555) — three swaps to another network as

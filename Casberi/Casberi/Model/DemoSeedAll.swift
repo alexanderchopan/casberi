@@ -293,6 +293,9 @@ enum DemoSeedAll {
                               // sits INSIDE the real shape and both halves
                               // stay exact.
                               "x-live:notif:demo-",
+                              // X's Following posts and chats (prd §1582,
+                              // §1244): the same marker inside the real shape.
+                              "x-live:post:demo-", "x-live:dm:demo-",
                               // Instagram's and TikTok's live notices (prd
                               // §832), X's case exactly: the real namespace
                               // with the demo marker inside it.
@@ -1537,6 +1540,8 @@ enum DemoSeedAll {
         out += fileverse()
         out += ownCaptures()
         out += xNotices()
+        out += xFollowing()
+        out += xChats()
         out += instagram()
         out += igNotices()
         out += threadsNotices()
@@ -1970,6 +1975,60 @@ enum DemoSeedAll {
                 t.authorAvatarURL = avatarArt(n.1)
                 t.quote = SocialCard(handle: n.3, text: n.2,
                                      avatarURL: avatarArt(n.3))
+            }
+        }
+    }
+
+    /// X's Following timeline (prd §1582), `XLiveFollowing.land`'s shape: a
+    /// `.chat` under `x-live:post:`, the words on `postText`, the author's face
+    /// and the three counts. Hours old, as a read ten minutes back leaves them.
+    private static func xFollowing() -> [Thing] {
+        // (handle, words, hours ago, likes, reposts, replies)
+        let posts: [(String, String, Double, Int, Int, Int)] = [
+            ("mia", "Kiln opened this morning. Eleven bowls made it, one did not.", 1, 214, 12, 9),
+            ("sam", "A settings page is a list of decisions somebody avoided.", 3, 1_820, 240, 61),
+            ("rauno", "Spent the day on one easing curve. It was worth the day.", 5, 3_410, 188, 44),
+            ("lindsey", "Route setters reset the whole cave. Nothing I knew is still there.", 8, 96, 4, 11),
+            ("quietbuilds", "Week 30 of building in public: revenue is up, sleep is flat.", 13, 540, 37, 28),
+        ]
+        return posts.enumerated().map { i, p in
+            let when = Date().addingTimeInterval(-p.2 * 3600)
+            let thing = Thing(kind: .chat, title: p.1,
+                              content: "https://x.com/\(p.0)/status/\(1_810_000_000_000 + i)",
+                              source: "X", createdAt: when, capturedAt: when,
+                              sourceRef: XLiveFollowing.refPrefix + "demo-\(i)")
+            thing.postText = p.1
+            thing.authorHandle = p.0
+            thing.authorAvatarURL = avatarArt(p.0)
+            thing.likeCount = p.3
+            thing.repostCount = p.4
+            thing.replyCount = p.5
+            return thing
+        }
+    }
+
+    /// X's messages (prd §1244), the live read's shape as Telegram's demo
+    /// chats carry it: one `.chat` per conversation under `x-live:dm:`.
+    private static func xChats() -> [Thing] {
+        let chats: [(String, Int, Double, String)] = [
+            ("sam", 148, 0.2,
+             "You: Did you see the post about settings pages?\nsam: Yes. I want to quote it in the talk.\nsam: Slides go out Friday. I'll send them over."),
+            ("rauno", 37, 1.4,
+             "You: That easing curve, is it in the repo?\nrauno: Pushed it this morning."),
+        ]
+        return chats.enumerated().map { i, c in
+            row(.chat, "Chat with \(c.0)", source: "X",
+                ref: XLiveMessages.refPrefix + "demo-\(i)", days: c.2, hour: 19,
+                content: c.3, tags: ["Conversation"]) { t in
+                t.authorHandle = c.0
+                t.messageCount = c.1
+                let lines = c.3.split(separator: "\n").count
+                let times = (0..<lines).map { n in
+                    t.capturedAt.addingTimeInterval(-Double(lines - 1 - n) * 4 * 60)
+                }
+                t.facts.append(ThingFact(String(localized: "Sent"),
+                                         LiveMessages.encodeTimes(times), .sent).encoded)
+                t.authorAvatarURL = avatarArt(c.0)
             }
         }
     }

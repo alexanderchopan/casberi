@@ -151,14 +151,15 @@ struct PeerSendSheet: View {
     @ViewBuilder private var foot: some View {
         switch move.step {
         case .idle:
-            if DemoMode.isActive {
-                MoveFootWord(word: String(localized: "Not in the demo"), ink: DS.textSecondary)
-            } else if units == nil {
+            // The demo reads every step to Ready; only the hold is held back.
+            if units == nil {
                 MoveFootWord(word: String(localized: "Type an amount"), ink: DS.textSecondary)
             } else if overNote != nil {
                 MoveFootWord(word: String(localized: "More than you have"), ink: DS.attentionInk)
             } else if open == .amount {
                 MoveFootWord(word: String(localized: "Next")) { toggle() }
+            } else if DemoMode.isActive {
+                MoveFootWord(word: String(localized: "Not in the demo"), ink: DS.textSecondary)
             } else {
                 MoveHoldWord(word: String(localized: "Hold to send"), enabled: true) {
                     guard let dollars else { return }

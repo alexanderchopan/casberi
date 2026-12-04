@@ -214,6 +214,11 @@ final class PeerSends {
         return Set(list.compactMap { $0.transaction?.lowercased() })
     }
 
+    #if DEBUG
+    /// The sample sends, replacing whatever was kept (`-peerSendSample`).
+    func replaceAll(_ list: [Sale]) { sales = list; save() }
+    #endif
+
     func sale(transaction: String) -> Sale? {
         sales.first { $0.transaction?.lowercased() == transaction.lowercased() }
     }
