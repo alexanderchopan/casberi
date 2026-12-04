@@ -50,8 +50,13 @@ extension FeedScreen {
         case .home:
             EmptyView()
         // **ACTIVITY'S BOX IS THE MONEY OUT AND IN (prd §2039).**
+        // It sums what its list holds: what waits on you or is still ahead,
+        // and a repeating bill, left the stream (`promoted`), and a payment
+        // nobody has signed is not money out.
         case .activity:
-            WalletActivityFigure(entries: Self.walletActivityEntries(Self.walletMoves(visible.live)))
+            let ahead = Set(upcoming.map(\.id))
+            WalletActivityFigure(entries: Self.walletActivityEntries(Self.walletMoves(
+                visible.live.filter { !ahead.contains($0.id) && !SubscriptionsSource.isBill($0) })))
         // Home's doors state their own count (prd §1480); Needs you's rows
         // say what waits, so it draws no box either (prd §1841).
         case .permissions, .threats, .needsYou:
