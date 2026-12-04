@@ -1081,6 +1081,11 @@ enum MovePrivateToast {
         let title = PrivateMoney.activityTitle(figure: figure,
                                                to: move.mode == .send ? (move.tag.map(ZkMoneyWire.display) ?? move.recipient.map(YourAccount.short)) : nil)
         PrivateActivity.land(hash: hash, title: title, chainId: move.network.chainId, context: context)
+        // So its row can say when it arrived (prd §2054).
+        if let tag = move.tag, let at = move.paidAt {
+            ZkMoneyArrivals.shared.noteSent(tx: hash, to: at)
+            ZkMoney.notePaid([(at, ZkMoneyWire.display(tag))])
+        }
         chrome.refreshRooms()
     }
 }

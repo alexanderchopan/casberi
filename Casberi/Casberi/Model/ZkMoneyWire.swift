@@ -229,6 +229,50 @@ enum ZkMoneyWire {
         return ledger.first { $0.count == 2 && $0[0] == a }?[1]
     }
 
+    /// **PAYMENTS STILL ON THEIR WAY (prd §2054):** of the newest twenty,
+    /// those not yet seen to arrive, eight at most a read.
+    static func onTheirWay(_ ledger: [[String]], arrived: Set<String>) -> [String] {
+        Array(ledger.prefix(20).compactMap { $0.count == 2 && !arrived.contains($0[0]) ? $0[0] : nil }.prefix(8))
+    }
+    /// Whether a paid address holds code: it has none until zk.money collects
+    /// the money. Any code counts, so a contract zk.money replaces still reads.
+    static func collected(code: String?) -> Bool {
+        guard let code, code.hasPrefix("0x") else { return false }
+        return code.dropFirst(2).contains { $0 != "0" }
+    }
+
+    // MARK: - Short links (prd §1748, §2054)
+
+    /// The tag a short link's record stands under on Aztec, measured
+    /// 2026-11-11 off zk.money's own wallet and a real request: its kind and
+    /// seed hashed twice, then siloed with the contract that announced it.
+    static func linkTag(_ short: ZkMoneyLink.Short) -> String? {
+        guard short.seed.count == 16, let locator = Poseidon2.bytes(hex: linkLocator) else { return nil }
+        func field(_ n: UInt64) -> [UInt8] { [UInt8](repeating: 0, count: 24) + (0..<8).map { UInt8(truncatingIfNeeded: n >> (56 - $0 * 8)) } }
+        let seed = [UInt8](repeating: 0, count: 16) + short.seed
+        guard let pre = Poseidon2.hash([field(1_280_004_933), field(UInt64(short.kind)), seed]),
+              let tag = Poseidon2.hash([field(1_280_005_191), pre]),
+              let siloed = Poseidon2.hash([field(2_769_976_252), locator, tag]) else { return nil }
+        return "0x" + siloed.map { String(format: "%02x", $0) }.joined()
+    }
+    /// LinkLocator's address: class `0x2f64…620e` in zk.money's manifest, salt
+    /// 0, no deployer, no initializer, default keys.
+    static let linkLocator = "0x1335463038d508c578312abc978bd4a97ad56ead3c1c4710d9981a7f57d3a1e4"
+
+    static func linkCall(tag: String) -> [String: Any] {
+        ["jsonrpc": "2.0", "id": 1, "method": "node_getPrivateLogsByTags", "params": [["tags": [tag]]]]
+    }
+    /// The node's reply as records: for each log, the fifteen fields after its
+    /// own tag. A log with fewer is not a link's record.
+    static func linkRecords(_ reply: Any?) -> [[String]] {
+        let byTag = (reply as? [String: Any])?["result"] as? [Any] ?? []
+        return byTag.flatMap { $0 as? [Any] ?? [] }.compactMap { log in
+            guard let data = (log as? [String: Any])?["logData"] as? [String], data.count >= 16 else { return nil }
+            let fields = Array(data[1...15])
+            return fields.allSatisfy { $0.hasPrefix("0x") && (3...66).contains($0.count) && $0.dropFirst(2).allSatisfy(\.isHexDigit) } ? fields : nil
+        }
+    }
+
     /// The tags among your saved contacts that a typed `query` finds, by the
     /// name you gave or the tag itself: `(tag, name)`, as Send's To lists them.
     static func savedTags(_ saved: [(id: String, name: String)], query: String) -> [(tag: String, name: String)] {

@@ -421,6 +421,8 @@ enum WalletIngest {
         // and stood in Needs you under no wallet at all.
         defer { FollowPrune.pruneUnwatchedWallets(context: context) }
         defer { running = false }
+        // Tag payments still on their way (prd §2054).
+        Task { @MainActor in await ZkMoneyArrivals.shared.read() }
 
         // Watched entries can be ENS or `.sol` names; the APIs need an address —
         // resolve first, or nothing ever lands (the bug: a watched name

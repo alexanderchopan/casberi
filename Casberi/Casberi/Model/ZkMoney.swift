@@ -1,4 +1,5 @@
 import Foundation
+import Observation
 
 /// zk.money in the Wallet (2026-10-11): the app half of `ZkMoneyWire`.
 /// A label, not a seat (prd §515's choice (a)): zk.money's moves are a
@@ -66,6 +67,13 @@ enum ZkMoney {
         lock.unlock()
         UserDefaults.standard.set(ledger, forKey: paidKey)
         UserDefaults.standard.set(kept, forKey: depositsKey)
+        Task { @MainActor in ZkMoneyArrivals.shared.watch() }
+    }
+
+    /// Every tag paid from this device, `[address, tag]`, the newest first.
+    static var paidLedger: [[String]] {
+        lock.lock(); defer { lock.unlock() }
+        return paid
     }
 
     /// What a zk.money address is called where a person is named: the tag
@@ -242,23 +250,98 @@ extension ZkMoney {
     /// The demo reads no chain: a short link there opens to this.
     static let demoRequest = ZkMoneyLink.Link.request(tag: "zac", amount: Decimal(string: "20.5"), symbol: "DAI", note: nil, expires: nil)
 
-    /// **THE REQUEST A SHORT LINK NAMES (prd §1748).** The link's seed
-    /// derives a tag; the Aztec engine hashes it and asks the node once for
-    /// the records under it (`zkLinkLogs`: keyless, no wallet, no account);
-    /// each is opened here with the seed (`ZkMoneyLink.open`), and the
-    /// newest that opens to a request is it. nil when the engine is not
-    /// there, the node finds nothing, or nothing opens.
+    /// **THE REQUEST A SHORT LINK NAMES (prd §1748, §2054).** The link's seed
+    /// derives a tag; one keyless read asks the Aztec node for the records
+    /// under it; each is opened here with the seed (`ZkMoneyLink.open`), and
+    /// the newest that opens to a request is it. nil when the node is not
+    /// there or finds nothing, or nothing opens. No engine: the tag is hashed
+    /// in Swift (`Poseidon2`), so a link reads in one request. Your own Aztec
+    /// node is asked when you set one.
     @MainActor
     static func request(short: ZkMoneyLink.Short) async -> ZkMoneyLink.Link? {
         guard short.kind == ZkMoneyLink.Short.request else { return nil }
         if DemoMode.isActive { return demoRequest }
-        let seed = short.seed.map { String(format: "%02x", $0) }.joined()
-        guard let out = try? await AztecEngine.shared.call("zkLinkLogs", [Int(short.kind), seed]) as? [String: Any],
-              let records = out["payloads"] as? [[String]] else { return nil }
-        for fields in records.reversed() {
+        guard let tag = ZkMoneyWire.linkTag(short) else { return nil }
+        let own = OwnNodeStore.aztecNode
+        // The answer is small: a stalled circuit is given up on early (§1597).
+        let reply = await IngestSupport.$torWait.withValue(8) {
+            await IngestSupport.postJSON(own ?? AztecEngine.node, body: ZkMoneyWire.linkCall(tag: tag),
+                                         service: own == nil ? AztecEngine.service : OwnNodeStore.service)
+        }
+        for fields in ZkMoneyWire.linkRecords(reply).reversed() {
             if let bytes = ZkMoneyLink.open(fields: fields, short: short),
                let link = ZkMoneyLink.requestPacket(bytes: bytes), case .request = link { return link }
         }
         return nil
+    }
+}
+
+/// **A TAG PAYMENT SAYS WHEN IT ARRIVED (prd §2054, user: "Say when a tag
+/// payment arrives").** A tag is paid at a one-time address that has no code
+/// until zk.money collects the money from it, seconds to minutes after the
+/// send. The address was proven to be zk.money's when it was paid, so code
+/// there can only be that collection. Activity's row reads `word(for:)`.
+@MainActor @Observable
+final class ZkMoneyArrivals {
+    static let shared = ZkMoneyArrivals()
+
+    private static let key = "zkmoney.arrived.v1"
+    private static let sentKey = "zkmoney.sent.v1"
+    private(set) var arrived = Set(UserDefaults.standard.stringArray(forKey: ZkMoneyArrivals.key) ?? [])
+    /// `[transaction, address]` for a payment from the private balance, whose
+    /// row names no counterparty.
+    private var sent = (UserDefaults.standard.array(forKey: ZkMoneyArrivals.sentKey) as? [[String]]) ?? []
+    @ObservationIgnored private var reading = false
+    @ObservationIgnored private var watching: Task<Void, Never>?
+
+    /// "Arrived in zk.money" for a payment zk.money has collected, else nil.
+    func word(for thing: Thing) -> String? {
+        guard thing.source == "Wallet", !arrived.isEmpty else { return nil }
+        guard let address = thing.counterpartyAddress?.lowercased() ?? privateAddress(thing),
+              arrived.contains(address) else { return nil }
+        return String(localized: "Arrived in zk.money")
+    }
+
+    private func privateAddress(_ thing: Thing) -> String? {
+        guard !sent.isEmpty, let ref = thing.sourceRef, PrivateMoney.isActivity(ref) else { return nil }
+        let tx = String(ref.dropFirst(PrivateMoney.activityPrefix.count))
+        return sent.first { $0.count == 2 && $0[0] == tx }?[1]
+    }
+
+    /// A payment from the private balance: its row is found by transaction.
+    func noteSent(tx: String, to address: String) {
+        guard !tx.isEmpty else { return }
+        sent = Array(([[tx.lowercased(), address.lowercased()]] + sent).prefix(ZkMoneyWire.paidCap))
+        UserDefaults.standard.set(sent, forKey: Self.sentKey)
+    }
+
+    /// Asks about the payments still on their way: the newest few, one
+    /// `eth_getCode` each, on the hosts the send itself was checked on.
+    func read() async {
+        guard !DemoMode.isActive, !reading else { return }
+        reading = true
+        defer { reading = false }
+        for address in ZkMoneyWire.onTheirWay(ZkMoney.paidLedger, arrived: arrived) {
+            let code = await WalletApprovals.rpcRead(network: "eth-mainnet", method: "eth_getCode",
+                                                     params: [address, "latest"]) as? String
+            guard ZkMoneyWire.collected(code: code) else { continue }
+            arrived.insert(address)
+            UserDefaults.standard.set(Array(arrived), forKey: Self.key)
+            NSLog("zkMoney: arrived | %@", AddressTail.short(address))
+        }
+    }
+
+    /// After a send: every 15 seconds for five minutes, or until all arrived.
+    /// Past that, each Wallet refresh asks.
+    func watch() {
+        watching?.cancel()
+        watching = Task {
+            for _ in 0..<20 {
+                try? await Task.sleep(for: .seconds(15))
+                guard !Task.isCancelled else { return }
+                await read()
+                if ZkMoneyWire.onTheirWay(ZkMoney.paidLedger, arrived: arrived).isEmpty { return }
+            }
+        }
     }
 }

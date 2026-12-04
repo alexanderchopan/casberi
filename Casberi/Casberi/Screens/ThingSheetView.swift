@@ -4354,6 +4354,8 @@ struct ThingSheetView: View {
     /// note, one word). Nothing for a settled move (prd §83: never a default
     /// "Settled").
     private func moneyMoveState(_ r: MoneyReceipt) -> MoveDeckFacts.Fact? {
+        // A tag payment zk.money has collected (prd §2054).
+        if let arrived = ZkMoneyArrivals.shared.word(for: thing) { return .init(name: String(localized: "Status"), value: arrived) }
         if let stamp = r.stamp {
             switch stamp {
             case .settled, .filled: return nil

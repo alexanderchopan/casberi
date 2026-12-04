@@ -54,7 +54,6 @@ import { FunctionType } from '@aztec-labs/aztec.js/abi';
 import { STANDARD_AUTH_REGISTRY_ADDRESS } from '@aztec-labs/standard-contracts/auth-registry/constants';
 import { callWords } from './call-words.js';
 import { grantRequest, grantWords } from './app-grant.js';
-import { siloedTag, payloads } from './zk-link.js';
 
 const params = new URLSearchParams(location.search);
 // Aztec mainnet through dRPC's public node unless the person set their own.
@@ -422,18 +421,6 @@ async function appFeeKind(wallet, args) {
 
 // --- Casberi's own calls -----------------------------------------------------------
 const own = {
-  // A zk.money short link's record (prd §1748): the tag its seed derives, one
-  // keyless read from the node, the ciphertext handed back as it stands. No
-  // wallet and no account: this reads what anyone holding the link can read.
-  async zkLinkLogs(kind, seedHex) {
-    const tag = await siloedTag(Number(kind), String(seedHex));
-    const reply = await fetch(NODE_URL, {
-      method: 'POST', headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'node_getPrivateLogsByTags', params: [{ tags: [tag] }] }),
-    }).then(r => r.json());
-    if (reply.error) throw new Error(`the node refused the link's tag: ${String(reply.error.message ?? '').slice(0, 120)}`);
-    return { payloads: payloads(reply.result) };
-  },
   async account() {
     await getWallet();
     return { address: accountAddress };

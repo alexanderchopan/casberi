@@ -25,9 +25,10 @@ cd "$(dirname "$0")/.."
 
 WIRE="Casberi/Casberi/Model/ZkMoneyWire.swift"
 KECCAK="Casberi/Casberi/Model/Keccak256.swift"
+POSEIDON="Casberi/Casberi/Model/Poseidon2.swift"
 LINK="Casberi/Shared/ZkMoneyLink.swift"
 FIX="scripts/fixtures/zkmoney"
-for f in "$WIRE" "$KECCAK" "$LINK" "$FIX/ownerof-zac.json" "$FIX/userrecord-zac.json" "$FIX/code-deposit.json" \
+for f in "$WIRE" "$KECCAK" "$POSEIDON" "$LINK" "$FIX/ownerof-zac.json" "$FIX/userrecord-zac.json" "$FIX/code-deposit.json" \
          "$FIX/code-portal-head.json" "$FIX/portal-dai.json" "$FIX/request-link.txt" "$FIX/request-link-v3.txt" "$FIX/request-link-v4.txt" "$FIX/short-link-record.json" \
          "$FIX/code-swap-escrow.json" "$FIX/code-swap-escrow-v2.json" "$FIX/code-savings-escrow.json" \
          "$FIX/code-deposit-2026-12.json" "$FIX/code-passkey-2026-12.json" "$FIX/code-deposit-aztec-v6.json" "$FIX/code-registration-aztec-v6.json" "$FIX/resolve-call-zac.txt" \
@@ -267,6 +268,23 @@ check(ZkMoneyLink.open(fields: Array(shortFields.dropLast()), short: short) == n
 var high = shortFields; high[0] = "0x01" + high[0].dropFirst(4)
 check(ZkMoneyLink.open(fields: high, short: short) == nil, "a field over 31 bytes is not a record's")
 check(ZkMoneyLink.open(fields: shortFields, short: ZkMoneyLink.Short(kind: 2, seed: Array(short.seed.reversed()))) == nil, "another link's seed opens nothing")
+// The tag a record stands under on Aztec, hashed here (prd §2054). Recorded
+// off the Aztec engine's own hash, which had found a real request on mainnet.
+let tagSeed = Array(Poseidon2.bytes(hex: String(repeating: "0", count: 32) + "00112233445566778899aabbccddeeff")!.suffix(16))
+check(ZkMoneyWire.linkTag(.init(kind: 2, seed: tagSeed)) == "0x0e1de0f34fde5b1d87de50928214b68ced5708d983e24d39adf8acc7d8d64611", "a request's tag on Aztec")
+check(ZkMoneyWire.linkTag(.init(kind: 1, seed: tagSeed)) == "0x121dba8cfdc7a4d08d34d1f1f391ea5a73e9b0534ebff36d3415cfe8d7d9ae31", "a payment link's tag, another kind")
+check(ZkMoneyWire.linkTag(.init(kind: 2, seed: Array(tagSeed.dropLast()))) == nil, "fifteen bytes are no seed")
+check(Poseidon2.hash([[UInt8](repeating: 0xff, count: 32)]) == nil, "a number past the field is refused")
+let logOf = { (n: Int) -> [String: Any] in ["logData": (0..<n).map { "0x" + String(repeating: "0", count: 62) + String(format: "%02x", $0) }] }
+let found = ZkMoneyWire.linkRecords(["result": [[logOf(10)], [logOf(16), logOf(18)]]])
+check(found.count == 2 && found.allSatisfy { $0.count == 15 && $0[0].hasSuffix("01") && $0[14].hasSuffix("0f") }, "a record is the fifteen fields after the log's own tag")
+check(ZkMoneyWire.linkRecords(nil).isEmpty && ZkMoneyWire.linkRecords(["result": [[["logData": (0..<18).map { _ in "zz" }]]]]).isEmpty, "anything else is no record")
+// A tag payment's arrival (prd §2054): code at the address is the collection.
+let ways = (0..<30).map { ["0x\($0)", "bob"] }
+check(ZkMoneyWire.onTheirWay(ways, arrived: ["0x1"]) == ["0x0", "0x2", "0x3", "0x4", "0x5", "0x6", "0x7", "0x8"], "the newest eight still on their way are asked about")
+check(ZkMoneyWire.onTheirWay(ways, arrived: Set((0..<20).map { "0x\($0)" })).isEmpty, "a payment past the newest twenty is not asked about for good")
+check(!ZkMoneyWire.collected(code: nil) && !ZkMoneyWire.collected(code: "0x") && !ZkMoneyWire.collected(code: "0x0")
+      && ZkMoneyWire.collected(code: result("code-deposit-2026-12.json")), "an address arrives when it holds code, never on a read that failed")
 // A short PAYMENT link holds money: its seed is the claim secret.
 check(ZkMoneyLink.link(shortPay) == .payment(kept: "https://zk.money/r"), "a short payment link is kept without its fragment")
 let shortMixed = ZkMoneyLink.scrub("pay me \(shortURL) or claim \(shortPay) thanks")
@@ -356,7 +374,7 @@ if failures > 0 { print("✗ \(failures) failed"); exit(1) }
 SWIFT
 
 echo "ZkMoneyWire, compiled whole"
-if ! swiftc -Onone -o "$TMP/run" "$WIRE" "$KECCAK" "$LINK" "$TMP/main.swift" > "$TMP/build.log" 2>&1; then
+if ! swiftc -Onone -o "$TMP/run" "$WIRE" "$KECCAK" "$POSEIDON" "$LINK" "$TMP/main.swift" > "$TMP/build.log" 2>&1; then
   echo "✗ the harness did not compile against the shipped ZkMoneyWire:"
   sed -n '1,40p' "$TMP/build.log"
   exit 1
@@ -387,7 +405,7 @@ PY
   if cmp -s "$original" "$target"; then
     echo "  ✗ $name — the mutation changed nothing"; exit 1
   fi
-  if ! swiftc -Onone -o "$TMP/mut" "$WORK/ZkMoneyWire.swift" "$KECCAK" "$WORK/ZkMoneyLink.swift" "$TMP/main.swift" 2>/dev/null; then
+  if ! swiftc -Onone -o "$TMP/mut" "$WORK/ZkMoneyWire.swift" "$KECCAK" "$POSEIDON" "$WORK/ZkMoneyLink.swift" "$TMP/main.swift" 2>/dev/null; then
     echo "  ✓ $name (rejected at compile)"; return
   fi
   if ZK_FIX="$PWD/$FIX" "$TMP/mut" > /dev/null 2>&1; then
@@ -494,6 +512,19 @@ mutate "the cbor-x tag not unwrapped" \
         case 7 where info == 27:' \
   'return nil
         case 7 where info == 27:'
+
+mutate "a payment arrived on a read that failed" \
+  'guard let code, code.hasPrefix("0x") else { return false }' \
+  'guard let code, code.hasPrefix("0x") else { return true }'
+mutate "an empty address read as arrived" \
+  'return code.dropFirst(2).contains { $0 != "0" }' \
+  'return true'
+mutate "the kind left out of a short link's tag" \
+  'field(UInt64(short.kind))' \
+  'field(2)'
+mutate "the log's own tag read as the record's first field" \
+  'Array(data[1...15])' \
+  'Array(data[0...14])'
 
 mutate "a request paid without the fee" \
   'amount: plainAmount(amount + fee), asked' \

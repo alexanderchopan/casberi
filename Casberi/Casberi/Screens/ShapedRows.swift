@@ -839,7 +839,9 @@ struct BandRow: View {
         let seam = words.map { (name: $0.name, line: $0.qualifier) } ?? TitleSeam.split(titleText)
         let name = underNeedsYou ? NeedsYouWords.name(seam.name) : seam.name
         let said = underNeedsYou ? NeedsYouWords.qualifier(seam.line) : seam.line
-        let lead = [words?.clause, said].compactMap { $0 }
+        // A tag payment zk.money has collected says so (prd §2054).
+        let arrived = moneyColumn ? ZkMoneyArrivals.shared.word(for: thing) : nil
+        let lead = [arrived ?? words?.clause, said].compactMap { $0 }
         let qualifier = lead.isEmpty ? nil : lead.joined(separator: " · ")
         DSFeedRow(name: imageOnly ? thing.source : name,
                   emphasized: emphasized, done: done, ripple: rippleIndex,

@@ -57,6 +57,8 @@ final class PrivateMove {
     /// it in USDC (a deposit takes dollars; your private balance holds USDC
     /// and ETH). Ethereum only. Nil for an address.
     var tag: String?
+    /// The one-time address `tag` was paid at (prd §2054).
+    private(set) var paidAt: String?
     /// **WHERE A SEND ARRIVES (prd §1879, §1880):** Ethereum, or ETH or USDC
     /// to Base or Robinhood through a fresh sender and Across (`PrivateSendAway`).
     var destination: Int = 1
@@ -698,6 +700,7 @@ final class PrivateMove {
         let token = tokenId
         let started = Date()
         deposited = nil
+        paidAt = nil
         do {
             if mode == .send {
                 let to: String
@@ -715,6 +718,7 @@ final class PrivateMove {
                         return
                     }
                     to = deposit
+                    paidAt = deposit
                     NSLog("privateMove| tag | %@ | deposit %@", tag, YourAccount.short(deposit))
                 } else {
                     guard let r = recipient, PrivateMoney.isAddress(r) else { return }

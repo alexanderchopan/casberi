@@ -1830,7 +1830,9 @@ extension FeedScreen {
         // or a bank's row needs none, its name is the shop.
         let tokenMove = !WalletFlow.tokenSymbol(thing.transferAmount ?? "").isEmpty
             && !WalletCards.isSpend(thing)
-        let verb = acted?.clause
+        // A tag payment zk.money has collected says so (prd §2054).
+        let arrived = ZkMoneyArrivals.shared.word(for: thing)
+        let verb = arrived ?? acted?.clause
             ?? (tokenMove ? (received ? String(localized: "Received") : String(localized: "Sent")) : nil)
         // A send to a payment-app handle (prd §2036): the line is its app and
         // where it stands, "Venmo · Waiting for a buyer".
@@ -1952,7 +1954,7 @@ extension FeedScreen {
         // Read as drawn for a folded app's row, never "Sent to £200".
         .accessibilityLabel(Text(verbatim: (folded || acted != nil
             ? [acted?.spoken ?? who, line, trailing]
-            : ["\(received ? String(localized: "Received from") : String(localized: "Sent to")) \(who)", trailing])
+            : ["\(received ? String(localized: "Received from") : String(localized: "Sent to")) \(who)", arrived ?? "", trailing])
             .filter { !$0.isEmpty }.joined(separator: ", ")))
         .walletListRow()
     }

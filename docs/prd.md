@@ -76224,3 +76224,13 @@ zk.money moved its resolver and the gateway behind it. §1750 already followed t
 
 1. **Any host under zk.money is read**, and no other. The lookup names it, from the contract ENS names, and the deposit address is proven on Ethereum, so a moved host can be down and never wrong. What this app reaches says "zk.money".
 2. **Deposits are named again.** The deposit and registration contracts were replaced too, and a backup passkey is paid for through one of its own; a payment to any of them is zk.money's.
+
+## §2054 — A tag payment says when it arrived, and a short request link reads in one request (builds on §1748, §1767) (user, 2026-12-04: "i like these ideas … Say when a tag payment arrives … Open request links faster") — BUILT; the receipt seen on the simulator over a sample, the live read timed, no payment sent
+
+1. **"Arrived in zk.money".** A tag is paid at a one-time address with no code until zk.money collects the money. Code there is the arrival: Activity's row says it in place of "Sent", and the receipt carries it as its Status. Asked every 15 seconds for five minutes after a send, then at each Wallet refresh. From the public accounts and from the private balance. It is the money's arrival in zk.money, not the moment the person's private balance shows it.
+2. **A swap that pays a tag, and a payment from another network, keep their own words:** their rows are the swap's and the crossing's.
+3. **A short link no longer starts the Aztec engine.** Its tag is three Poseidon2 hashes; they run in Swift, and the node is asked once, through Tor as before, or your own Aztec node: 0.4 to 0.8 seconds measured on the simulator once Tor is connected. The engine's own read is deleted.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+**Checks.** `zkmoney-selftest.sh` holds the hash to the engine's recorded answers, the record's fields, and which payments are asked about.

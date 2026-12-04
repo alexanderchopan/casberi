@@ -25,6 +25,8 @@ final class AztecEngine: NSObject {
     /// parameters Aztec's prover downloads once.
     static let service = "Your Aztec account"
     static let parametersService = "Aztec proving parameters"
+    /// The node asked without the page (main.js's `NODE_URL`).
+    nonisolated static let node = "https://aztec-mainnet.drpc.org"
 
     /// The `NetworkReach` service a page request belongs to, or nil when the
     /// engine is not declared to reach its host (it is then refused).
