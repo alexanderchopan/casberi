@@ -8879,6 +8879,10 @@ struct MoveSentence: View, Equatable {
                 focus = nil
                 sign()
             }
+            // **THE HOLD IS THE SECOND STEP (prd §2058):** "Hold to swap
+            // anyway" signs when held. A warning that lands mid-hold is a new
+            // word, so the hold starts again and is never signed past unread.
+            .id(holdWords + (leadWarning.map(warningLine) ?? ""))
         }
     }
 
@@ -8892,10 +8896,6 @@ struct MoveSentence: View, Equatable {
                 if costShown {
                     details = false
                     return
-            // **THE HOLD IS THE SECOND STEP (prd §2058):** "Hold to swap
-            // anyway" signs when held. A warning that lands mid-hold is a new
-            // word, so the hold starts again and is never signed past unread.
-            .id(holdWords + (leadWarning.map(warningLine) ?? ""))
                 }
                 // A page of Receive goes back to its three addresses.
                 if verb == .receive, receiveOther, elsewhere != nil || elsewhereAsking != nil {
