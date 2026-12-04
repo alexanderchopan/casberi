@@ -124,20 +124,30 @@
     "Shell/MainSurface.swift:route.sheet#connect"
    ],
    "launch": [
-    "demo",
-    "-openRoom",
-    "Life"
+    "demo"
    ],
    "steps": [
     {
-     "tap": "button:=Add to Life"
+     "wait": 2
     },
     {
-     "tap": "button:^Gmail, A sender"
+     "tap": "button:=Apps"
+    },
+    {
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^Wallet, "
+    },
+    {
+     "tap": "button:=Acorns"
+    },
+    {
+     "tap": "button:=Acorns settings"
     }
    ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Add to Life"
+   "anchor": "button:^Sign in",
+   "afterSwipe": "button:=Acorns settings"
   },
   {
    "id": "app-website",
@@ -206,7 +216,7 @@
      "tap": "button:^nick.eth, "
     }
    ],
-   "anchor": "text:=nick.eth expires Dec 2027",
+   "anchor": "text:^nick.eth expires",
    "afterSwipe": "button:=ENS settings"
   },
   {
@@ -509,14 +519,17 @@
    ],
    "steps": [
     {
-     "tap": "button:=Add to Media"
+     "tap": "button:^RSS, "
     },
     {
-     "tap": "button:^RSS, A site"
+     "tap": "button:=Following"
+    },
+    {
+     "tap": "button:=Follow a site"
     }
    ],
    "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Add to Media"
+   "afterSwipe": "button:=Follow a site"
   },
   {
    "id": "social-follow",
@@ -530,14 +543,14 @@
    ],
    "steps": [
     {
-     "tap": "button:=Add to Social"
+     "tap": "button:^Bluesky, "
     },
     {
-     "tap": "button:^Bluesky, A person"
+     "tap": "button:=Follow"
     }
    ],
    "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Add to Social"
+   "afterSwipe": "button:=Follow"
   },
   {
    "id": "work-watch",
@@ -566,66 +579,65 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#mailSubscriptionAdd"
    ],
    "launch": [
-    "demo",
-    "-openRoom",
-    "Life"
+    "demo"
    ],
    "steps": [
     {
-     "tap": "button:=Add to Life"
+     "wait": 2
     },
     {
-     "tap": "button:^Gmail, A sender"
+     "tap": "button:=Apps"
+    },
+    {
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^Life, "
+    },
+    {
+     "tap": "button:=Gmail"
+    },
+    {
+     "tap": "button:=Subscriptions"
+    },
+    {
+     "tap": "button:^Track a subscription"
     }
    ],
    "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Add to Life"
-  },
-  {
-   "id": "l2beat-directory",
-   "covers": [],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Media"
-   ],
-   "steps": [
-    {
-     "tap": "button:=Add to Media"
-    },
-    {
-     "tap": "button:^ETHBEAT, A chain"
-    },
-    {
-     "tap": "button:^Browse every chain"
-    }
-   ],
-   "anchor": "button:=Back",
-   "afterSwipe": "button:=Add to Media",
-   "control": "button:=Back",
-   "afterControl": "button:^Browse every chain"
+   "afterSwipe": "button:^Track a subscription"
   },
   {
    "id": "walletbeat-directory",
    "covers": [],
    "launch": [
-    "demo",
-    "-openRoom",
-    "Media"
+    "demo"
    ],
    "steps": [
     {
-     "tap": "button:=Add to Media"
+     "wait": 2
     },
     {
-     "tap": "button:^Walletbeat, A wallet"
+     "tap": "button:=Apps"
+    },
+    {
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^Media, "
+    },
+    {
+     "tap": "button:=Walletbeat"
+    },
+    {
+     "tap": "button:=Walletbeat settings"
     },
     {
      "tap": "button:^Browse every wallet"
     }
    ],
    "anchor": "button:=Back",
-   "afterSwipe": "button:=Add to Media",
+   "afterSwipe": "button:=Walletbeat settings",
    "control": "button:=Back",
    "afterControl": "button:^Browse every wallet"
   },
@@ -874,16 +886,26 @@
     "Screens/WalletbeatDirectoryScreen.swift:opened"
    ],
    "launch": [
-    "demo",
-    "-openRoom",
-    "Media"
+    "demo"
    ],
    "steps": [
     {
-     "tap": "button:=Add to Media"
+     "wait": 2
     },
     {
-     "tap": "button:^Walletbeat, A wallet"
+     "tap": "button:=Apps"
+    },
+    {
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^Media, "
+    },
+    {
+     "tap": "button:=Walletbeat"
+    },
+    {
+     "tap": "button:=Walletbeat settings"
     },
     {
      "tap": "button:^Browse every wallet"
@@ -893,40 +915,10 @@
     }
    ],
    "anchor": "link:=Full review on Walletbeat",
-   "afterSwipe": "button:=Add to Media",
+   "afterSwipe": "button:=Walletbeat settings",
    "offscreen": true,
    "control": "button:=Back",
    "afterControl": "text:=Ambire"
-  },
-  {
-   "id": "l2beat-chain",
-   "covers": [
-    "Screens/L2beatDirectoryScreen.swift:opened"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Media"
-   ],
-   "steps": [
-    {
-     "tap": "button:=Add to Media"
-    },
-    {
-     "tap": "button:^ETHBEAT, A chain"
-    },
-    {
-     "tap": "button:^Browse every chain"
-    },
-    {
-     "tap": "text:=Abstract"
-    }
-   ],
-   "anchor": "link:=Full assessment on ETHBEAT",
-   "afterSwipe": "button:=Add to Media",
-   "offscreen": true,
-   "control": "button:=Back",
-   "afterControl": "text:=Abstract"
   },
   {
    "id": "thing-walletbeat",
@@ -1209,17 +1201,16 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "holdings"
+    "holdings",
+    "-holdingsLens",
+    "private"
    ],
    "steps": [
     {
      "wait": 8
     },
     {
-     "maybe": "button:=All"
-    },
-    {
-     "swipeUp": 3
+     "swipeUp": 2
     },
     {
      "tap": "button:^Fee Juice"
@@ -1262,21 +1253,22 @@
    ],
    "launch": [
     "demo",
-    "-freshWaitingSample",
-    "YES"
+    "-openRoom",
+    "Wallet",
+    "-openSection",
+    "holdings",
+    "-holdingsLens",
+    "private"
    ],
    "steps": [
     {
-     "wait": 2
+     "wait": 8
     },
     {
-     "tap": "button:=Wallet"
-    },
-    {
-     "tap": "button:^1,000 USDC"
+     "tap": "button:^LINK, Private in"
     }
    ],
-   "anchor": "button:=Open the address"
+   "anchor": "text:=Moved into Railgun"
   },
   {
    "id": "wallet-token",
@@ -1295,10 +1287,10 @@
      "wait": 8
     },
     {
-     "maybe": "button:=All"
+     "tap": "button:^ETH, "
     },
     {
-     "tap": "button:^ETH"
+     "tap": "button:^Base, $"
     }
    ],
    "anchor": "text:=Networks"
@@ -1309,18 +1301,20 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#walletFollow"
    ],
    "launch": [
-    "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "home"
+    "demo"
    ],
    "steps": [
     {
-     "wait": 8
+     "wait": 2
     },
     {
-     "tap": "button:^Following, "
+     "tap": "button:=Accounts"
+    },
+    {
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^Other accounts"
     },
     {
      "tap": "button:^Follow an account"
@@ -1448,20 +1442,20 @@
     "Screens/MoveSecurity.swift:coSignerTray"
    ],
    "launch": [
-    "demo"
+    "demo",
+    "-coSignerTray",
+    "on"
    ],
    "steps": [
     {
      "wait": 2
     },
     {
-     "tap": "button:=Account"
-    },
-    {
-     "tap": "switch:=Co-signer required"
+     "tap": "button:=Accounts"
     }
    ],
-   "anchor": "text:=Require co-signer"
+   "anchor": "text:=Require co-signer",
+   "afterSwipe": "button:=How your accounts work"
   },
   {
    "id": "your-account-how-it-works",
@@ -1482,6 +1476,86 @@
     }
    ],
    "anchor": "text:=You have one public account and three private ones."
+  },
+  {
+   "id": "l2beat-directory",
+   "covers": [],
+   "launch": [
+    "demo"
+   ],
+   "steps": [
+    {
+     "wait": 2
+    },
+    {
+     "tap": "button:=Exit demo"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "maybe": "button:=Apps"
+    },
+    {
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^Media, "
+    },
+    {
+     "tap": "button:^ETHBEAT"
+    },
+    {
+     "tap": "button:^Browse every chain"
+    }
+   ],
+   "anchor": "button:=Back",
+   "control": "button:=Back",
+   "afterControl": "button:^Browse every chain",
+   "afterSwipe": "button:^ETHBEAT"
+  },
+  {
+   "id": "l2beat-chain",
+   "covers": [
+    "Screens/L2beatDirectoryScreen.swift:opened"
+   ],
+   "launch": [
+    "demo"
+   ],
+   "steps": [
+    {
+     "wait": 2
+    },
+    {
+     "tap": "button:=Exit demo"
+    },
+    {
+     "wait": 3
+    },
+    {
+     "maybe": "button:=Apps"
+    },
+    {
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^Media, "
+    },
+    {
+     "tap": "button:^ETHBEAT"
+    },
+    {
+     "tap": "button:^Browse every chain"
+    },
+    {
+     "tap": "text:=Abstract"
+    }
+   ],
+   "anchor": "link:=Full assessment on ETHBEAT",
+   "afterSwipe": "button:^ETHBEAT",
+   "offscreen": true,
+   "control": "button:=Back",
+   "afterControl": "text:=Abstract"
   }
  ],
  "exempt": [
