@@ -76267,6 +76267,13 @@ Drawn on the canvas and not built: ETH's row coming apart into its places as the
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
+## §2058 — "Swap anyway" signs when held, and a warning no longer hides why a move cannot go (amends §1509 item 2) (user, 2026-12-04, swapping USDC for TAC: "it says preparing and then doesn't, or sometimes it will say hold to swap anyways but doesn't") — BUILT; the wiring is checked, no real swap made
+
+1. **One hold signs.** The verb was a tap that a second tap confirmed; §1897 made it a hold, and the first full hold then did nothing anyone could see. The hold is the second step. A warning that lands mid-hold starts the hold again.
+2. **The reason stands beside the warning.** A token not on Uniswap's list always warns, and its line took the place of the fee the account could not pay or the price it could not get.
+3. **A fee paid in USDC says so.** A swap of nearly all your USDC leaves nothing for the fee; it read "Add 0.002 ETH", or failed at signing. It reads "Not enough USDC on Ethereum for the fee too: it can take up to $2.60" before the hold.
+4. **TAC's 1% pool is pinned** beside the 4.8% one: about 1.8% more TAC from $5 to $1,000, measured 2026-12-04.
+
 ## §2059 — Shield's refusal says why, and your co-signer takes a send out this iPhone's limit cannot (amends §1950 item 1, §1922's day) (user, 2026-12-04, sending $17 of USDC out of Aztec: "Shield did not give a limit for this move"; "i just tried w 15$ and got same error") — BUILT, UNPROVEN WITH MONEY
 
 **Why.** Shield refuses a move with a 403 that carries its reason. Casberi asks Shield through Tor, where a 403 reads as an exit's refusal (§1495), so the reason was thrown away, the ask was sent twice, and the person read a line that says nothing. Read off Shield's own page code: it counts the last 24 hours, not a date, and holds each limit it signs for 35 minutes, so a try that stopped used up the day.

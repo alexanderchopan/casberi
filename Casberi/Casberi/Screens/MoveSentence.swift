@@ -422,9 +422,6 @@ struct MoveSentence: View, Equatable {
     @State private var findings: [MoveWarnings.Finding] = []
     @State private var checkedWith: [String] = []
     @State private var findingsFor = ""
-    /// The warning a first tap armed: the verb signs on the second tap only
-    /// while this is still the warning on screen.
-    @State private var armed = ""
 
     // MARK: - Buy (prd §1473)
 
@@ -5192,6 +5189,16 @@ struct MoveSentence: View, Equatable {
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)
                 }
+                // **WHY IT CANNOT GO IS SAID BESIDE THE WARNING (prd §2058):**
+                // an unlisted token always warns, and the warning hid the fee
+                // the account could not pay.
+                if failNote == nil, let note = lineNote {
+                    Text(verbatim: note)
+                        .dsText(.body17)
+                        .foregroundStyle(DS.attentionInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)
+                }
                 ledger(door: true)
             }
             .fixedSize(horizontal: false, vertical: true)
@@ -5569,9 +5576,6 @@ struct MoveSentence: View, Equatable {
 
     /// "Send anyway" stands while a warning that arms it is on screen.
     private var warned: Bool { MoveWarnings.arms(shownFindings) }
-    /// The whole sentence and its warning: an edit of the amount or the
-    /// token after the first tap asks for the first tap again.
-    private var armKey: String { previewKey + "|" + checkKey + "|" + (leadWarning.map(warningLine) ?? "") }
 
     /// Look the sentence's addresses and token up, a moment after it
     /// settles: history and OFAC on the phone, GoPlus and Blockscout through
@@ -8875,6 +8879,10 @@ struct MoveSentence: View, Equatable {
                 if costShown {
                     details = false
                     return
+            // **THE HOLD IS THE SECOND STEP (prd §2058):** "Hold to swap
+            // anyway" signs when held. A warning that lands mid-hold is a new
+            // word, so the hold starts again and is never signed past unread.
+            .id(holdWords + (leadWarning.map(warningLine) ?? ""))
                 }
                 // A page of Receive goes back to its three addresses.
                 if verb == .receive, receiveOther, elsewhere != nil || elsewhereAsking != nil {
@@ -9384,15 +9392,6 @@ struct MoveSentence: View, Equatable {
         guard stage == nil else { return }
         // A price places a CoW order (prd §1673); Now swaps (prd §1683).
         if limiting { placeOrder(); return }
-        // The first tap on "Send anyway" only arms it; the second signs.
-        if verb != .buy, warned, armed != armKey {
-            armed = armKey
-            DSHaptic.failure()
-            #if DEBUG
-            NSLog("moveWarn| armed %@", armKey)
-            #endif
-            return
-        }
         // The demo's account signs nothing (§1475): it says so, as every demo act does.
         if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }
         if verb == .buy { buyNow(); return }

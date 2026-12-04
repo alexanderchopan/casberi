@@ -306,6 +306,10 @@ enum YourAccountSwap {
                pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xb1d1eae60eea9525032a6dcb4c1ce336a1de71be"]),  // DRV / USDC 0.9%, $1,065,784
         V4Pool(fee: 9900, tickSpacing: 198,
                pair: [native, "0xda5e1988097297dcdc1f90d4dfe7909e847cbef6"]),  // WLFI / ETH 0.99%, $908,494
+        // TAC's cheaper pool, measured 2026-12-04: about 1.8% more TAC than
+        // the 4.8% pool from $5 to $1,000.
+        V4Pool(fee: 10000, tickSpacing: 100,
+               pair: [native, "0xa1313eb9f3a445606d9583bcac3ebeb56a858279"]),  // TAC / ETH 1%, $37,000
     ]
 
     /// **Robinhood Chain.** Uniswap v3 from Uniswap's deployments page ("v3

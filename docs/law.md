@@ -265,7 +265,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2244 of 2318 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2245 of 2319 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -1909,7 +1909,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1506 — Receive › From another wallet: a wallet of your own connects, and each send into your account is approved there (amended by §1824; part superseded by §1929)
 - §1507 — Buy stands on Move's verbs from the first frame (applies §1473's "Buy only with an account on this phone")
 - §1508 — The code is GPLv3, Reown's SDK linked by a section 7 permission; Settings › Licenses carries every library's notice (amended by §1613)
-- §1509 — Signing shows its details behind one word, and a warning is one line you can sign past (amended by §1754, §1876)
+- §1509 — Signing shows its details behind one word, and a warning is one line you can sign past (amended by §1754, §1876, §2058)
 - §1510 — Details in Move: the fee on every send, this exact operation simulated and previewed, Raw transaction a page deeper,…
 - §1511 — Move's sentence is placed against the width it was measured for, so a clause never draws over the next (applies §1501…
 - §1512 — Relay stays the one swap provider under Tor: it is read directly, and every move it carries says so on its foot (answ…
@@ -2510,6 +2510,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2055 — Holdings: size is worth
 - §2056 — A move's receipt leads with its amount
 - §2057 — Move closes its sheet once Face ID has passed
+- §2058 — "Swap anyway" signs when held, and a warning no longer hides why a move cannot go
 - §2059 — Shield's refusal says why, and your co-signer takes a send out this iPhone's limit cannot
 
 ## Dead rulings → what replaced them (generated)

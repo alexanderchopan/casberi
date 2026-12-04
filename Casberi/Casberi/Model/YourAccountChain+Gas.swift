@@ -78,6 +78,14 @@ extension YourAccountChain {
                         spreadBips: s, held: h, domain: d)
     }
 
+    /// Whether the fee can come from USDC, or why the move leaves too little.
+    enum GasPreview { case pays(String), short(String) }
+
+    static func feeTooNear(_ cost: String, on net: Network) -> String {
+        let dollars = YourAccountGas.spoken(cost)
+        return String(localized: "Not enough USDC on \(net.name) for the fee too: it can take up to $\(dollars)")
+    }
+
     /// The most `op` can take from the account's USDC.
     static func gasCost(_ op: YourAccountOp.Op, _ facts: GasFacts) -> String? {
         guard let maxCost = op.maxCost else { return nil }
@@ -107,8 +115,7 @@ extension YourAccountChain {
         }
         func afford(_ cost: String) throws {
             guard YourAccountOp.atMost(YourAccountOp.sum(usdcOut, cost), facts.held) else {
-                let dollars = YourAccountGas.spoken(cost)
-                throw Failure(message: String(localized: "Not enough USDC on \(net.name) for the fee too: it can take up to $\(dollars)"))
+                throw Failure(message: feeTooNear(cost, on: net))
             }
         }
         var gas = UsdcGas(paymaster: facts.paymaster, token: contract, charge: facts.charge, assumeAllowance: true)
@@ -179,7 +186,7 @@ extension YourAccountChain {
     /// what ETH to add). Signs nothing, so a permit's own gas is not in it.
     static func gasPreview(_ net: Network, account: String, deployed: Bool, entry: YourAccountOp.Entry,
                            calls: [YourAccountOp.Call], rotateTo next: (x: [UInt8], y: [UInt8])?,
-                           signerOwner: String, coSignerOwner: String?, ethOut: String, usdcOut: String) async -> String? {
+                           signerOwner: String, coSignerOwner: String?, ethOut: String, usdcOut: String) async -> GasPreview? {
         // The ETH a send moves is never fronted: only its fee.
         guard let eth = await balance(net, YourAccountOp.eth, of: account), YourAccountOp.atMost(ethOut, eth),
               let facts = await gasFacts(net, account: account), let contract = facts.token.contract,
@@ -187,8 +194,10 @@ extension YourAccountChain {
                                         signerOwner: signerOwner, coSignerOwner: coSignerOwner,
                                         gas: UsdcGas(paymaster: facts.paymaster, token: contract, charge: facts.charge,
                                                      assumeAllowance: true)),
-              let cost = gasCost(op, facts),
-              YourAccountOp.atMost(YourAccountOp.sum(usdcOut, cost), facts.held) else { return nil }
-        return cost
+              let cost = gasCost(op, facts) else { return nil }
+        if YourAccountOp.atMost(YourAccountOp.sum(usdcOut, cost), facts.held) { return .pays(cost) }
+        // The move takes the USDC its fee would come from: a smaller one goes.
+        return usdcOut != "0" && YourAccountOp.atMost(usdcOut, facts.held) && YourAccountOp.atMost(cost, facts.held)
+            ? .short(feeTooNear(cost, on: net)) : nil
     }
 }

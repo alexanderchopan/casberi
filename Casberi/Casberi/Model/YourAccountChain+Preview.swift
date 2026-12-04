@@ -190,11 +190,12 @@ extension YourAccountChain {
                 let dollar = YourAccountOp.dollar(on: net).contract?.lowercased()
                 let ethOut = a.payments.filter { $0.token.contract == nil }.reduce("0") { YourAccountOp.sum($0, $1.amount) }
                 let usdcOut = a.payments.filter { $0.token.contract?.lowercased() == dollar }.reduce("0") { YourAccountOp.sum($0, $1.amount) }
-                if let cost = await gasPreview(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
-                                               rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner,
-                                               ethOut: ethOut, usdcOut: usdcOut) {
-                    refusal = nil
-                    gasUSDC = cost
+                switch await gasPreview(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
+                                        rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner,
+                                        ethOut: ethOut, usdcOut: usdcOut) {
+                case .pays(let cost): refusal = nil; gasUSDC = cost
+                case .short(let why): refusal = why
+                case nil: break
                 }
             }
             // A preview the sentence has moved past is never kept: it would

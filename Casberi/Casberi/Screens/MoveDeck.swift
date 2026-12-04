@@ -645,6 +645,8 @@ struct MoveHoldWord: View {
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: word))
             .accessibilityAddTraits(.isButton)
+            // A word replaced mid-hold never hears the finger lift.
+            .onDisappear { if !fired, fill > 0 { MoveHoldState.shared.held = false } }
             .accessibilityHint(hint)
             .accessibilityAction { if enabled { action() } }
     }

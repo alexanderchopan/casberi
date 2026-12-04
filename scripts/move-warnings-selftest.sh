@@ -102,8 +102,12 @@ xcrun swiftc -O -o "$TMP/t" "$WARN" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TM
 # (prd §1686 adds the zk.money terms after `stands(r)`; still no lookalike term.)
 grep -q 'guard let r = resolved, stands(r), !zkMoneyUsed.contains(r.address.lowercased()),' "$SENTENCE" \
   || { echo "✗ a lookalike blocks the line again — §1509 amends §1438b to a second tap"; exit 1; }
-grep -q 'if verb != .buy, warned, armed != armKey {' "$SENTENCE" \
-  || { echo "✗ a warned verb signs on the first tap (prd §1509 item 2)"; exit 1; }
+grep -qF '.id(holdWords + (leadWarning.map(warningLine) ?? ""))' "$SENTENCE" \
+  || { echo "✗ a warning that lands mid-hold is signed past unread (prd §2058)"; exit 1; }
+! grep -q 'armed != armKey' "$SENTENCE" \
+  || { echo "✗ a full hold on 'Swap anyway' does nothing again (prd §2058)"; exit 1; }
+grep -q 'if failNote == nil, let note = lineNote {' "$SENTENCE" \
+  || { echo "✗ a warning hides why the move cannot go (prd §2058)"; exit 1; }
 grep -q 'stage == nil && !all.isEmpty && failNote == nil' "$SENTENCE" \
   || { echo "✗ a send the simulation refuses no longer dims its verb"; exit 1; }
 grep -q 'where sanctions.addresses.contains(a.lowercased())' "$SENTENCE" \

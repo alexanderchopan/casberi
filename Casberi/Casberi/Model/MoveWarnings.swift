@@ -3,8 +3,8 @@ import Foundation
 /// **A WARNING IS ONE LINE YOU CAN SIGN PAST (prd §1509 item 2, Phase 2 of
 /// `docs/specs/signing-safety-spec.md`).** What Move finds wrong with a sentence
 /// takes the grey line's place, in amber (check it) or red (reported), and
-/// the verb becomes "Send anyway" / "Swap anyway": the first tap arms it, the
-/// second signs. Walletbeat's rule, warn rather than block; it amends
+/// the verb becomes "Send anyway" / "Swap anyway", held to sign (prd §2058:
+/// the hold is the second step). Walletbeat's rule, warn rather than block; it amends
 /// §1438b's block on a lookalike. A first send to an address is only a note
 /// and the verb stays; a send the simulation refuses dims its verb.
 ///
