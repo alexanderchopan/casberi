@@ -38,17 +38,19 @@ struct MoveDetails: View {
     }
 
     private var linesBody: some View {
-        VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+        VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
             if let preview {
                 if swap { swapRows(preview) } else { sendRows(preview) }
                 checkedRow(preview)
                 ForEach(Array(warnings.enumerated()), id: \.offset) { _, w in
                     MoveReceiptNote(text: w.text, ink: w.red ? DS.destructiveInk : DS.attentionInk)
                 }
+                // A chip again: the chips' air over it (prd §2061).
                 MoveReceiptLine(label: "") {
                     MoveChip(text: String(localized: "Details"), tone: open ? .answered : .empty,
                              trail: open ? "chevron.up" : "chevron.down") { onOpen?() }
                 }
+                .padding(.top, MoveReceipt.gap / 2)
                 if open {
                     // One source a line: a list's own name holds commas.
                     ForEach(Array(checkedWith.enumerated()), id: \.offset) { n, source in

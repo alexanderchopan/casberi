@@ -451,7 +451,7 @@ struct MoveLendSentence<Head: View>: View {
             // fact: its one part (gas) said again behind a door, rounded
             // another way ("under $0.01" over "about $0.00"), told nothing.
             if live, stepsRun == nil {
-                VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+                VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
                     // Claiming is not earning: the figure is the Amount's own.
                     if hasAny, !move.claims, let have = move.haveFigure {
                         MoveReceiptFact(label: move.mode == .lend ? String(localized: "You have") : String(localized: "Earning"),

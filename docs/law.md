@@ -265,7 +265,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2245 of 2319 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2247 of 2321 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2073,7 +2073,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1667 — A savings goal on your private balance: one number and maybe a day, kept on this phone, under Private in Holdings (us… (amended by §1700f)
 - §1668 — Spend asks Face ID only when you press Show gift cards: Bitrefill's pass is asked for by a row in the merchant list,…
 - §1669 — Needs you's box states what the asks hold up, not how many: "Held up", the money, since when, one bar split by ask an…
-- §1670 — A token's row opens that token: its sheet takes Holdings' sum apart into Networks and Accounts; the Tokens door and a…
+- §1670 — A token's row opens that token: its sheet takes Holdings' sum apart into Networks and Accounts; the Tokens door and a… (amended by §2060)
 - §1671 — Yours is always on the switch: with no account it opens Move to make one; the demo's own account is in the demo's hol…
 - §1672 — A Holdings tile opens its token's sheet in one tap, every token, and the sheet draws the token's price chart; every t…
 - §1673 — Limit orders are Swap's last word: the sentence ends "when", Now or a price, and a price is a CoW order (amended by §1754)
@@ -2093,7 +2093,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1681b — Once the sheet grows it stays grown (amends §1681 item 6)
 - §1682 — A swap that moves the price says so: "Moves the price 6.4%" in the attention ink under the exchange's credit, from 1%…
 - §1683 — Swap's last word is "now." at rest, and tapping it opens Now, +5% · +10% · +25%, Custom with % | $ (amends §1673 item… (amended by §1754, §1989)
-- §1684 — Act where you look: a held token's sheet sends and swaps it, and a signature row in Needs you opens the transaction i…
+- §1684 — Act where you look: a held token's sheet sends and swaps it, and a signature row in Needs you opens the transaction i… (amended by §2060)
 - §1685 — A protocol's mark rides the corner of what the row did, never leads it: Activity and history rows that a protocol car… (amended by §1700f; part superseded by §1754)
 - §1686 — The Wallet's tiles read Home · Holdings · Activity · Spending, in that order, never A–Z (amends §995 for the Wallet;…
 - §1687 — Face ID is asked at the tap, beside preparing, and the send's first signature takes what it passed
@@ -2512,6 +2512,8 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2057 — Move closes its sheet once Face ID has passed
 - §2058 — "Swap anyway" signs when held, and a warning no longer hides why a move cannot go
 - §2059 — Shield's refusal says why, and your co-signer takes a send out this iPhone's limit cannot
+- §2060 — A token's page has its verbs at the foot
+- §2061 — The facts under a move's chips are lines of text, closer together
 
 ## Dead rulings → what replaced them (generated)
 

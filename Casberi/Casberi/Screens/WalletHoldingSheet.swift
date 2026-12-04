@@ -21,6 +21,8 @@ struct WalletHolding: Identifiable, Equatable {
     /// Its dollars, nil while hidden or unpriced: the page says them whole,
     /// "$1,116", as the token page does, where the row said "$1K".
     var usd: Double? = nil
+    /// How many, with its unit, beside the dollars (prd §2060).
+    var amount: String? = nil
     /// The row's own line: network · fact · place (prd §1718).
     let line: String
     /// Aztec's own ink on its line (prd §1779).
@@ -41,6 +43,16 @@ struct WalletHolding: Identifiable, Equatable {
         case tacitFarmWithdraw(lpAsset: String)
 
         var id: Self { self }
+
+        /// The page's foot: the verb alone, under the token's own name.
+        var word: String {
+            switch self {
+            case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw")
+            case .lendDeposit: String(localized: "Deposit")
+            case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send")
+            case .railgunSwap: String(localized: "Swap")
+            }
+        }
 
         func title(_ symbol: String) -> String {
             switch self {
@@ -65,51 +77,32 @@ struct WalletHolding: Identifiable, Equatable {
 
 struct WalletHoldingSheet: View {
     let holding: WalletHolding
+    /// One of its moves, opened as its own sheet.
+    let open: (Thing) -> Void
     /// Runs the verb once this sheet has gone (one sheet at a time, §872).
     let act: (WalletHolding.Verb) -> Void
     @Environment(\.dismiss) private var dismiss
     @State private var pending: WalletHolding.Verb?
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                DSSheetHead(disc: { AssetMark(name: holding.symbol, size: DS.Face.shelf) },
-                            lead: String(localized: "Token"),
-                            title: holding.title ?? holding.symbol)
-                Text(verbatim: holding.usd.map(WalletValue.exactMoney) ?? holding.figure)
-                    .dsText(.price40)
-                    .foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                    .padding(.horizontal, DS.Space.s4)
-                Text(verbatim: holding.line)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textSecondary) // never a place's colour (prd §1973 item 3)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.top, DS.Space.s1)
-                if !holding.verbs.isEmpty {
-                    VStack(alignment: .leading, spacing: 0) {
-                        ForEach(holding.verbs) { verb in
-                            DSDoorRow(icon: verb.icon, title: Text(verbatim: verb.title(holding.symbol))) {
-                                pending = verb
-                                dismiss()
-                            }
-                        }
-                    }
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.top, DS.Space.s4)
-                }
+        TokenPage(symbol: holding.symbol,
+                  title: holding.title ?? holding.symbol,
+                  figure: holding.usd.map(WalletValue.exactMoney) ?? holding.figure,
+                  line: [holding.usd == nil ? nil : holding.amount, holding.line].compactMap { $0 }.joined(separator: " · "),
+                  accounts: Set([YourAccountDemo.shownAddress?.lowercased()].compactMap { $0 }),
+                  within: holding.line,
+                  verbs: holding.verbs.map { verb in
+                      TokenPage.Verb(word: verb.word) {
+                          pending = verb
+                          dismiss()
+                      }
+                  },
+                  open: open) { EmptyView() }
+            .onDisappear {
+                guard let verb = pending else { return }
+                pending = nil
+                act(verb)
             }
-            .padding(.bottom, DS.Space.s6)
-        }
-        .scrollIndicators(.hidden)
-        .dsInk()
-        .dsReadSheet()
-        .onDisappear {
-            guard let verb = pending else { return }
-            pending = nil
-            act(verb)
-        }
     }
 }
 

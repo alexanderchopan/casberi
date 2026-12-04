@@ -5557,6 +5557,13 @@ struct MoveSentence: View, Equatable {
     }
 
     private var leadWarning: MoveWarnings.Finding? { shownFindings.first }
+    /// The line over Ready's facts already says the lead warning (`line`'s
+    /// own order), so the facts under it do not say it again (prd §2061).
+    private var leadSaid: Bool {
+        guard let lead = leadWarning, hint == nil, verb == .send || verb == .swap,
+              !emptyEverywhere, !readFailed else { return false }
+        return !saidInItsRow(lead)
+    }
 
     private func warningLine(_ f: MoveWarnings.Finding) -> String {
         MoveWarnings.line(f, short: { YourAccountPreview.short(EIP55.checksum($0)) },
@@ -5685,7 +5692,8 @@ struct MoveSentence: View, Equatable {
         let to = sends.reduce(into: [String]()) { list, a in if !list.contains(where: { WalletWatch.sameAddress($0, a) }) { list.append(a) } }
         return MoveDetails(preview: shownPreview, swap: verb != .send, to: to, account: account,
                            networkFeeUSD: networkFeeUSD,
-                           warnings: shownFindings.map { (warningLine($0), $0.red) }, checkedWith: checkedWith,
+                           warnings: shownFindings.dropFirst(lines && leadSaid ? 1 : 0).map { (warningLine($0), $0.red) },
+                           checkedWith: checkedWith,
                            lines: lines, open: receiptDetails,
                            onOpen: { withAnimation(DS.Motion.standard) { receiptDetails.toggle() } }) {
             withAnimation(DS.Motion.standard) { rawOpen = true }
@@ -7789,9 +7797,11 @@ struct MoveSentence: View, Equatable {
             // chips flat, then how it ended and when.
             if let receipt, !doneLines.isEmpty {
                 let status = doneStatus(receipt)
-                MoveStatusLine(word: status.word, ink: status.ink)
-                if let doneAt {
-                    MoveReceiptFact(label: String(localized: "When"), value: doneAt.formatted(date: .omitted, time: .shortened))
+                VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
+                    MoveStatusLine(word: status.word, ink: status.ink)
+                    if let doneAt {
+                        MoveReceiptFact(label: String(localized: "When"), value: doneAt.formatted(date: .omitted, time: .shortened))
+                    }
                 }
             }
         }
@@ -8130,7 +8140,7 @@ struct MoveSentence: View, Equatable {
             // their value where a chip's words start; a sentence stands
             // where the values do.
             let first = choiceRowListAt(stageOK: true).count
-            VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+            VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
                 ForEach(Array(lines.enumerated()), id: \.element.id) { n, r in
                     let marks: AnyView? = r.marks.isEmpty ? nil : AnyView(HStack(spacing: DS.Space.s1) {
                         ForEach(r.marks, id: \.self) { Self.mark(of: $0).accessibilityHidden(true) }
@@ -8354,7 +8364,7 @@ struct MoveSentence: View, Equatable {
                 // The facts stand at the receipt's one pitch: nothing above
                 // them takes a gap when it draws nothing (prd §1932).
                 deckFacts
-                VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+                VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
                     readyLines
                     if verb == .sweep, let plan = sweepPlan {
                         VStack(alignment: .leading, spacing: 0) {
@@ -8367,6 +8377,9 @@ struct MoveSentence: View, Equatable {
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // What the move says back stands a step off what you chose,
+                // and off a warning over it (prd §2061).
+                .padding(.top, DS.Space.s2)
                 .padding(.bottom, MoveDeck.listClearance)
                 }
             }

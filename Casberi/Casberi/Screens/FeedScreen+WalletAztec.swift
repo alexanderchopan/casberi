@@ -71,6 +71,7 @@ extension FeedScreen {
         let figure = mask ?? usd.map(WalletValue.exactMoney) ?? Self.aztecFigure(holding, units: holding.privateUnits)
         return WalletHolding(id: "aztec:\(holding.id)", symbol: holding.name, figure: figure,
                              usd: mask == nil ? usd : nil,
+                             amount: "\(Self.aztecFigure(holding, units: holding.privateUnits)) \(holding.name)",
                              line: "Aztec", aztec: true, verbs: [.aztecSend])
     }
 

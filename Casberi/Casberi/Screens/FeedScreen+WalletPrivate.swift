@@ -339,6 +339,7 @@ extension FeedScreen {
         return WalletHolding(id: "tacit:TAC", symbol: "TAC",
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? "\(TacitAccountRows.amount(tac)) TAC",
                              usd: mask == nil ? usd : nil,
+                             amount: "\(TacitAccountRows.amount(tac)) TAC",
                              line: String(localized: "Tacit chain · Tacit"), verbs: [.tacitSend])
     }
 
@@ -490,6 +491,7 @@ extension FeedScreen {
         let figure = mask ?? usd.map(WalletValue.exactMoney) ?? RailgunHoldings.figure(units, decimals: h.decimals)
         let holding = WalletHolding(id: "railgun:" + h.id, symbol: h.symbol, figure: figure,
                                     usd: mask == nil ? usd : nil,
+                                    amount: RailgunHoldings.figure(units, decimals: h.decimals) + " " + h.symbol,
                                     line: line ?? String(localized: "Ethereum · Railgun"),
                                     verbs: pending ? [] : [.railgunSend(contract: h.contract), .railgunSwap(contract: h.contract)])
         return (holding, {
@@ -681,6 +683,7 @@ extension FeedScreen {
         // Its page stands alone, so its line keeps the place.
         let holding = WalletHolding(id: "private:" + row.id, symbol: row.symbol, title: row.title, figure: figure,
                                     usd: mask == nil ? PrivateMoney.rowUSD(row, prices: prices) : nil,
+                                    amount: PrivateMoney.figure(row.amount, decimals: row.decimals, symbol: row.symbol),
                                     line: row.kind == .held && !store.mismatched ? store.heldLine(row) : state ?? waits,
                                     verbs: [.privateSend])
         return (holding, waits, {

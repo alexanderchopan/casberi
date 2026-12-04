@@ -293,15 +293,15 @@ extension FeedScreen {
             TokenQuickSheet(route: route)
         case .walletToken(let symbol):
             if let position = portfolioUnhidden?.positions.first(where: { $0.symbol == symbol }) {
-                WalletTokenSheet(position: position) { draft in
+                WalletTokenSheet(position: position, move: { draft in
                     // Called once this sheet has gone (§872): one sheet at a time.
                     chrome.moveDraft = draft
                     chrome.moveTray = true
-                }
+                }, open: { feedSheet = .thing($0, walk: .none) })
             }
         case .walletHolding(let holding):
             // The verb runs once this sheet has gone (§872).
-            WalletHoldingSheet(holding: holding) { walletDo($0) }
+            WalletHoldingSheet(holding: holding, open: { feedSheet = .thing($0, walk: .none) }) { walletDo($0) }
         case .socialFaces:
             socialFacesTray
         case .socialFollow:

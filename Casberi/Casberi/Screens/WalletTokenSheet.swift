@@ -13,6 +13,8 @@ struct WalletTokenSheet: View {
     /// Opens Move with this token picked (prd §1684): the sheet closes first,
     /// one sheet at a time (§872).
     let move: (MoveSentence.Draft) -> Void
+    /// One of its moves, opened as its own sheet.
+    let open: (Thing) -> Void
     @Environment(\.dismiss) private var dismiss
     /// Send or Swap was tapped: Move rises as this sheet leaves, never on a
     /// timer. Raised while the sheet was still closing, Move mounted twice,
@@ -106,64 +108,49 @@ struct WalletTokenSheet: View {
 
     var body: some View {
         let groups = Self.places(position) { HiddenTokens.place("\($0):native") }
-        ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                DSSheetHead(disc: { AssetMark(name: position.symbol, size: DS.Face.shelf) },
-                            lead: String(localized: "Token"),
-                            title: position.symbol)
-                Text(WalletValue.exactMoney(position.usd))
-                    .dsText(.price40)
-                    .foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                    .padding(.horizontal, DS.Space.s4)
-                // **ITS PRICE, IN THE SHEET (prd §1672, user: "presumably the
-                // token sheet should w/ price")**: the chart of its biggest
-                // contract, a native coin's through its wrapped token.
-                // The demo reaches nothing (§483), so it draws no chart.
-                if !DemoMode.isActive, let route = chartRoute,
-                   let r = TokenQuickRoute.from(sentinel: "@token:\(route)") {
-                    TokenChartView(chain: r.chain, address: r.address) { EmptyView() }
-                        .padding(.horizontal, DS.Space.s4)
-                        .padding(.top, DS.Space.s4)
-                }
-                // **ACT WHERE YOU LOOK (prd §1684):** what your account holds
-                // of it sends or swaps from here, Move's sentence filled in
-                // on the network you hold most of it on; nothing for a token
-                // only a followed wallet, an exchange or an app holds.
-                let account = YourAccountDemo.shownAddress
-                let send = MoveSentence.holdingDraft(.send, symbol: position.symbol, parts: position.parts, account: account)
-                let swap = MoveSentence.holdingDraft(.swap, symbol: position.symbol, parts: position.parts, account: account)
-                if send != nil || swap != nil {
+        let lone = groups.count == 1 && groups[0].1.count == 1 ? groups[0].1[0].name : nil
+        // **ACT WHERE YOU LOOK (prd §1684):** what your account holds of it
+        // sends or swaps from here, Move's sentence filled in on the network
+        // you hold most of it on; nothing for a token only a followed wallet,
+        // an exchange or an app holds.
+        let account = YourAccountDemo.shownAddress
+        let send = MoveSentence.holdingDraft(.send, symbol: position.symbol, parts: position.parts, account: account)
+        let swap = MoveSentence.holdingDraft(.swap, symbol: position.symbol, parts: position.parts, account: account)
+        TokenPage(symbol: position.symbol,
+                  title: position.symbol,
+                  figure: WalletValue.exactMoney(position.usd),
+                  line: [position.amount.map { WalletValue.token($0, position.symbol) }, lone]
+                      .compactMap { $0 }.joined(separator: " · "),
+                  route: chartRoute,
+                  accounts: Set(position.holders.map { $0.address.lowercased() }),
+                  verbs: [send.map { d in .init(word: String(localized: "Send")) { ask(d) } },
+                          swap.map { d in .init(word: String(localized: "Swap")) { ask(d) } }].compactMap { $0 },
+                  open: open) {
+            // In one place, the line above says it.
+            if lone == nil {
+                ForEach(groups, id: \.0) { kind, rows in
                     VStack(alignment: .leading, spacing: 0) {
-                        if let send {
-                            DSDoorRow(icon: "arrow.up.right", title: Text("Send \(position.symbol)")) { ask(send) }
+                        // Named only where two kinds would mix (prd §1670).
+                        if groups.count > 1 {
+                            Text(verbatim: kind.title).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                                .frame(minHeight: MoveReceipt.factHeight)
+                                .accessibilityAddTraits(.isHeader)
                         }
-                        if let swap {
-                            DSDoorRow(icon: "arrow.left.arrow.right", title: Text("Swap \(position.symbol)")) { ask(swap) }
+                        ForEach(rows) { place in
+                            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                                Text(verbatim: place.name).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                Spacer(minLength: DS.Space.s2)
+                                Text(verbatim: WalletValue.exactMoney(place.usd)).dsText(.price17)
+                                    .foregroundStyle(DS.textPrimary).monospacedDigit()
+                            }
+                            .frame(minHeight: MoveReceipt.factHeight)
+                            .accessibilityElement(children: .combine)
                         }
                     }
-                    .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s4)
                 }
-                ForEach(groups, id: \.0) { kind, rows in
-                    VStack(alignment: .leading, spacing: DS.Space.s1) {
-                        WalletSectionLabel(title: kind.title)
-                        ForEach(rows) { place in
-                            WalletRow(mark: place.face.map { .face($0) } ?? .asset(place.mark, tint: DS.textSecondary),
-                                      title: place.name) {
-                                WalletRowValue(value: WalletValue.exactMoney(place.usd))
-                            }
-                        }
-                    }
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.top, DS.Space.s6)
-                }
             }
-            .padding(.bottom, DS.Space.s6)
         }
-        .scrollIndicators(.hidden)
-        .dsInk()
-        .dsReadSheet()
         .onDisappear {
             guard let draft = pending else { return }
             pending = nil

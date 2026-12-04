@@ -294,6 +294,19 @@ extension FeedScreen {
                 }
             }
         }
+        #if DEBUG
+        // `-holdingPage "<SYMBOL>@<Place>"` opens that holding's page, no tap.
+        .task(id: listed.entries.count) {
+            guard !Self.holdingPageProbed, let raw = UserDefaults.standard.string(forKey: "holdingPage") else { return }
+            guard let entry = listed.entries.first(where: { "\($0.symbol)@\($0.place)" == raw }), let open = listed.opens[entry.key] else {
+                NSLog("[Casberi] holdingPage: none of %@", listed.entries.map { "\($0.symbol)@\($0.place)" }.joined(separator: ", "))
+                return
+            }
+            Self.holdingPageProbed = true
+            NSLog("[Casberi] holdingPage: %@", raw)
+            open()
+        }
+        #endif
         if let at, !smallOpen {
             walletSmallFoldRow(count: assets.count - at, usd: assets[at...].reduce(0) { $0 + $1.usd }, mask: mask) {
                 fold.openSmallRows(HoldingsFold.allSmall)

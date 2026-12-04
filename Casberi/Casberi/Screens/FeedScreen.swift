@@ -942,6 +942,7 @@ struct FeedScreen: View {
     @MainActor static var watchTokenProbed = false
     @MainActor static var subscriptionsProbed = false
     @MainActor static var delegationSheetProbed = false
+    @MainActor static var holdingPageProbed = false
     @MainActor static var mailSubscriptionProbed = false
     @MainActor static var followingProbed = false
     @MainActor static var subscriptionsCategoryProbed = false

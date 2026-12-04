@@ -203,6 +203,8 @@ struct MoveFactRow: View {
     /// In the rows' column under a sentence still drawn with them; the
     /// Deck's facts stand at the page's edge (prd §1897 item 1).
     var indented = true
+    /// A row's height; under a deck's chips, the facts' own (prd §2061).
+    var height: CGFloat = MoveSentence.factHeight
     /// A word that acts on the fact, in the figure's place ("Use all",
     /// prd §1916).
     var act: (word: String, run: () -> Void)? = nil
@@ -233,7 +235,7 @@ struct MoveFactRow: View {
                     .layoutPriority(1)
             }
         }
-        .frame(minHeight: MoveSentence.factHeight)
+        .frame(minHeight: height)
         .padding(.leading, indented ? MoveChoiceRowLabel.leadColumn : 0)
         .accessibilityElement(children: .combine)
     }

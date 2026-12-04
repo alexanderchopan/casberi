@@ -13,6 +13,14 @@ import SwiftUI
 enum MoveReceipt {
     static let lineHeight: CGFloat = 44
     static let gap: CGFloat = 12
+    /// **A FACT IS A LINE OF TEXT, NOT A CHIP (prd §2061, user, 2026-12-04, of
+    /// Swap at Ready: "this giant laundry list and it has to scroll … maybe
+    /// the stuff below the chips doesn't need as much row spacing").** What
+    /// you chose keeps the chips' pitch; what the move says back (Gets, Fee,
+    /// Check, a warning) stands at the text's own, with `factGap` between,
+    /// so Ready reads on one screen.
+    static let factHeight: CGFloat = 30
+    static let factGap: CGFloat = 0
     static let labelWidth: CGFloat = 78
     static let chipHeight: CGFloat = 40
     /// A chip's face or mark: the ramp's row tier (prd §1941), never a
@@ -111,6 +119,8 @@ struct MoveKindTitle: View {
 struct MoveReceiptLine<Content: View>: View {
     let label: String
     var labelInk: Color = DS.textSecondary
+    /// A chip's line, or a fact's (`MoveReceipt.factHeight`).
+    var height: CGFloat = MoveReceipt.lineHeight
     @ViewBuilder let content: () -> Content
 
     @Environment(\.moveHoldSlot) private var slot
@@ -136,7 +146,7 @@ struct MoveReceiptLine<Content: View>: View {
             // Never wider than the page: a line that outgrows it scales down.
             .minimumScaleFactor(0.8)
         }
-        .frame(height: MoveReceipt.lineHeight)
+        .frame(height: height)
         .accessibilityElement(children: .contain)
         .task(id: slot == nil ? false : MoveHoldState.shared.held) {
             guard let slot else { return }
@@ -159,7 +169,7 @@ struct MoveStatusLine: View {
     var ink: Color = DS.textPrimary
 
     var body: some View {
-        MoveReceiptLine(label: String(localized: "Status")) {
+        MoveReceiptLine(label: String(localized: "Status"), height: MoveReceipt.factHeight) {
             Text(verbatim: word)
                 .dsText(.body17)
                 .foregroundStyle(ink)
@@ -257,7 +267,7 @@ struct MoveReceiptFact: View {
     var marks: AnyView? = nil
 
     var body: some View {
-        MoveReceiptLine(label: label) {
+        MoveReceiptLine(label: label, height: MoveReceipt.factHeight) {
             HStack(spacing: DS.Space.s2) {
                 if let marks { marks }
                 Text(verbatim: value)
@@ -289,7 +299,9 @@ struct MoveReceiptNote: View {
                 .foregroundStyle(ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(minHeight: MoveReceipt.lineHeight, alignment: .leading)
+        // A wrapped sentence keeps the facts' air over and under it.
+        .padding(.vertical, DS.Space.s1)
+        .frame(minHeight: MoveReceipt.factHeight, alignment: .leading)
     }
 }
 

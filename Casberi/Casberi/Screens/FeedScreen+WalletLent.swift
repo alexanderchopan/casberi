@@ -277,7 +277,8 @@ extension FeedScreen {
         // Its page, Withdraw and Deposit on it (user, 2026-11-21): a tap
         // never jumps straight into Move.
         return WalletHolding(id: "lent:" + m.aToken, symbol: m.symbol, figure: figure,
-                             usd: mask == nil ? usd : nil, line: state,
+                             usd: mask == nil ? usd : nil,
+                             amount: PrivateMoney.figure(units, decimals: m.decimals, symbol: m.symbol), line: state,
                              verbs: [.lendWithdraw(chainId: m.chainId, symbol: m.symbol),
                                      .lendDeposit(chainId: m.chainId, symbol: m.symbol)])
     }

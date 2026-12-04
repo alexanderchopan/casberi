@@ -269,11 +269,14 @@ struct MoveDeckFacts: View {
         var ink: Color = DS.textPrimary
     }
     let facts: [Fact]
+    /// At the receipt's fact pitch (prd §2061); a finished move's sheet has
+    /// the room to keep its own.
+    var height: CGFloat = MoveReceipt.factHeight
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(facts.indices, id: \.self) { i in
-                MoveFactRow(name: facts[i].name, value: facts[i].value, valueInk: facts[i].ink, indented: false)
+                MoveFactRow(name: facts[i].name, value: facts[i].value, valueInk: facts[i].ink, indented: false, height: height)
             }
         }
     }

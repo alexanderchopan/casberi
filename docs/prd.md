@@ -76288,3 +76288,20 @@ Drawn on the canvas and not built: ETH's row coming apart into its places as the
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
 **Checks.** `tor-route-selftest.sh`, `shield-bridge-selftest.sh`.
+
+## §2060 — A token's page has its verbs at the foot (amends §1670, §1684) (user, 2026-12-04, of WETH's sheet: "the send and swap buttons are so small and close to each other i feel like these token pages could be improved"; of three mocked, "Verbs at the foot") — BUILT; ETH, cbBTC, a lent token, a Railgun token and a Privacy Pools token seen on the simulator over the demo
+
+1. **Send and Swap are two big words at the foot**, each half the width; a lent token's are Withdraw and Deposit. They were two 17pt rows.
+2. **What it is worth leads** at `price64`, then one grey line: how many, and where.
+3. **Every holding has its price**, by contract or by coin. A dollar draws none: its line is noise.
+4. **Activity** lists its last three moves. A holding in one place (lent, private, Round-ups) lists only moves that name that place.
+5. One page, `TokenPage`, for a public token and every other holding.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2061 — The facts under a move's chips are lines of text, closer together (user, 2026-12-04, of Swap: "i hate how on swaps we have this giant laundry list and it has to scroll … maybe the stuff below the chips doesn't need as much row spacing?") — BUILT; Swap with and without a warning, Send and a Privacy Pools send seen on the simulator; the Earn, Aztec and Tacit pages not looked at
+
+1. **A fact takes 30pt and no gap** (`MoveReceipt.factHeight`, `factGap`); a chip keeps its 44pt and 12pt. A finished move's sheet keeps its own pitch.
+2. **A warning is said once**, over the facts, and not again in Details.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

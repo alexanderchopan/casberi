@@ -102,6 +102,8 @@ struct MoveTrayPresenter: ViewModifier {
             }
             // A drafted send opens on Send too (`move-deck-sweep.sh`, prd §1992).
             if UserDefaults.standard.string(forKey: "moveSendDraft")?.isEmpty == false || UserDefaults.standard.string(forKey: "peerSendTo")?.isEmpty == false { chrome.moveAsk = "send" }
+            // A drafted swap opens on Swap: the menu stood over it (2026-12-04).
+            else if UserDefaults.standard.string(forKey: "moveSwapDraft")?.isEmpty == false { chrome.moveAsk = "swap" }
             chrome.moveTray = true
         }
         // `-tacitFarmOpen YES` raises Withdraw on the demo's Tacit farm

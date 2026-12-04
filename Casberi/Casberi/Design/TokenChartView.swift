@@ -722,6 +722,9 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     /// it, and the range chips move below the plot. False keeps the classic
     /// left-aligned header row — every existing call site unchanged.
     var hero: Bool = false
+    /// The classic header with its ranges under the plot, where the price
+    /// and its move have the line to themselves (prd §2060, the token page).
+    var rangesBelow: Bool = false
     /// Draw as the price OBJECT (prd §369 amendment, 2026-08-16) — one card
     /// carrying the asset, the figure, a freshness stamp and a sentence, with
     /// the curve underneath as its evidence.
@@ -833,6 +836,13 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     /// in with the previous curve.
     private var awaitingRange: Bool { charts[range] == nil && lastDrawn != nil }
 
+    /// This chart with its ranges under the plot.
+    func withRangesBelow() -> Self {
+        var copy = self
+        copy.rangesBelow = true
+        return copy
+    }
+
     @ViewBuilder private var loaded: some View {
         if boxed, let chart = shown {
             boxedLayout(chart)
@@ -865,6 +875,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                     .animation(reduceMotion ? nil : DS.Motion.standard,
                                value: awaitingRange)
                 if hero { heroFooter(chart) }
+                if rangesBelow, !hero { chipsOrCoarseLabel(chart) }
                 sinceWatchedLine(chart)
                 if let note {
                     Text(note)
@@ -995,13 +1006,15 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
             Text(TokenChartStyle.priceText(displayPrice))
                 .dsText(.heading24).foregroundStyle(DS.textPrimary)
                 .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
                 .contentTransition(.numericText())
                 .animation(DS.Motion.standard, value: displayPrice)
             if !awaitingRange {
                 TokenDeltaPill(change: displayChange, label: range.label)
             }
             Spacer(minLength: DS.Space.s2)
-            chipsOrCoarseLabel(chart)
+            if !rangesBelow { chipsOrCoarseLabel(chart) }
         }
     }
 
