@@ -181,13 +181,14 @@ final class JourneyTests: XCTestCase {
     /// a tap tracks one. The demo's Gmail is the mail, so the plus draws.
     @MainActor func testMailList() {
         let w = Walk("maillist", launch: Walk.demo, test: self)
-        // Life's header + (prd §1300; Life holds Mail, §1231): Library's
-        // Mail lists count is deleted (§1612).
-        // Track a mailing list stands in Day's + on the home Feed, beside
-        // Track a subscription (prd §1706).
-        w.scrollUntil(w.el(.button, "label == %@", "Add to Day"), "Day section")
-        w.tap(w.visible(.button, "label == %@", "Add to Day"), "Day plus")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a mailing list"), "Track a mailing list")
+        // Home draws no section + on the phone (prd §1843); Gmail's page
+        // lists its mailing lists behind Subscriptions (§1813). Through Apps:
+        // Home draws Gmail only on a day it has something new.
+        w.openApps()
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Life, "), "Life folder")
+        w.tap(w.visible(.button, "label == %@", "Gmail"), "Gmail")
+        w.tap(w.visible(.button, "label == %@", "Subscriptions"), "Subscriptions")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
         // The demo's loudest sender with no list header.
         w.tap(w.el(.staticText, "label == %@", "Uma Patel"), "a sender who writes")
         w.see(w.el(.any, "label BEGINSWITH %@", "Tracking "), "sender tracked")
