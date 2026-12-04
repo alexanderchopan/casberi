@@ -280,7 +280,7 @@ struct AccountDetailSheet: View {
             ShareLink(item: addressExportURL) {
                 DSPushRowLabel(title: Text("Export the address book"),
                                fact: Text("\(addressCount) names"),
-                               opens: false) {
+                               opens: false, factFits: true) {
                     columnGlyph("person.text.rectangle")
                 }
             }
