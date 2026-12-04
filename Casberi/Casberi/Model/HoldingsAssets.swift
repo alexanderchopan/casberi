@@ -26,7 +26,9 @@ enum HoldingsAssets {
         /// Where it sits: a network ("Base"), a private place ("Tacit"), a
         /// venue ("Aave"), an account's name.
         let place: String
-        /// One grey word after the place: "Private", the network, a state.
+        /// One short grey fact after the place, the words its row says under
+        /// Private or Public (prd §2048): "1.5% on Aave", "Earned 2.1", a
+        /// state. Nil where the place says it all.
         var fact: String? = nil
         var amount: Double? = nil
         let usd: Double
@@ -36,8 +38,9 @@ enum HoldingsAssets {
         /// The fact is a warning or waits on you: said in amber, and by the
         /// closed row above it, so All hides nothing the places say.
         var warns = false
-        /// Sitting in the open on a network: its row opens the token.
-        var idle = false
+        /// Which row it is among all that were listed, so All opens what the
+        /// row opens under its place (prd §2048). Set by who lists them.
+        var key = ""
         var id: String { [symbol, place, fact ?? ""].joined(separator: "|") }
     }
 

@@ -103,129 +103,172 @@ extension FeedScreen {
     /// list, regrouped: each public token on each network, what is lent, Round-ups,
     /// and each private place's tokens. Money the total does not count
     /// (being checked, not approved, public on Aztec) is carried uncounted.
+    ///
+    /// **ONE HOLDING, ONE SET OF WORDS AND ONE DOOR (prd §2048).** Each entry
+    /// says the fact its row says under its place, and `opens` holds what
+    /// that row opens, by the entry's `key`: opened on All, a token's places
+    /// read and act as Private and Public do. No entry says "Private": four
+    /// of ETH's six lines did.
     func walletAssetEntries(tokens: [WalletPortfolio.Position],
-                            lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?) -> [HoldingsAssets.Entry] {
+                            lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?,
+                            mask: String?) -> (entries: [HoldingsAssets.Entry], opens: [String: () -> Void]) {
         typealias Entry = HoldingsAssets.Entry
         var out: [Entry] = []
+        var opens: [String: () -> Void] = [:]
+        func add(_ entry: Entry, opens open: (() -> Void)? = nil) {
+            var entry = entry
+            entry.key = String(out.count)
+            out.append(entry)
+            if let open { opens[entry.key] = open }
+        }
         for group in walletPublicNetworks(tokens: tokens, lent: lent, cap: nil) {
             let network = group.place.name.isEmpty ? String(localized: "Other") : group.place.name
             for (row, usd) in zip(group.rows, group.usds) {
                 switch row {
                 case .held(let p, let on, _, let amount):
                     let differs = on == "eth-mainnet" && HoldingsCheckStore.shared.mismatched(p)
-                    out.append(Entry(symbol: p.symbol, place: network, fact: differs ? Self.mismatchWords : nil,
-                                     amount: amount, usd: usd, warns: differs, idle: true))
+                    add(Entry(symbol: p.symbol, place: network, fact: differs ? Self.mismatchWords : nil,
+                              amount: amount, usd: usd, warns: differs),
+                        opens: { walletOpenToken(p) })
                 case .lent(let m):
                     let units = lent?.lend.lent[LendMove.key(m)] ?? "0"
-                    out.append(Entry(symbol: m.symbol, place: network, fact: lent.flatMap { Self.lentRate(m, lend: $0.lend) } ?? m.placeName,
-                                     amount: Self.wholeUnits(units, decimals: m.decimals), usd: usd))
+                    add(Entry(symbol: m.symbol, place: network, fact: lent.flatMap { Self.lentRate(m, lend: $0.lend) } ?? m.placeName,
+                              amount: Self.wholeUnits(units, decimals: m.decimals), usd: usd),
+                        opens: lent.map { lent in
+                            { walletOpenHolding(walletLentHolding(m, lend: lent.lend, mask: mask, prices: lent.lend.prices)) }
+                        })
                 case .roundUps(let units):
-                    out.append(Entry(symbol: "USDC", place: String(localized: "Round-ups"), fact: "Aave",
-                                     amount: Self.wholeUnits(units, decimals: RoundUpsPot.decimals), usd: usd))
+                    add(Entry(symbol: "USDC", place: String(localized: "Round-ups"), fact: "Aave",
+                              amount: Self.wholeUnits(units, decimals: RoundUpsPot.decimals), usd: usd),
+                        opens: { walletOpenHolding(walletRoundUpsHolding(units, mask: mask)) })
                 case .ollaBack(let units, let ready):
                     guard let m = AaveLend.olla else { continue }
-                    out.append(Entry(symbol: m.symbol, place: network,
-                                     fact: ready ? String(localized: "Ready to claim") : String(localized: "On its way"),
-                                     amount: Self.wholeUnits(units, decimals: m.decimals), usd: usd, warns: ready))
+                    add(Entry(symbol: m.symbol, place: network,
+                              fact: ready ? String(localized: "Ready to claim") : String(localized: "On its way"),
+                              amount: Self.wholeUnits(units, decimals: m.decimals), usd: usd, warns: ready),
+                        opens: { walletOpenLend(.takeBack, m) })
                 }
             }
         }
-        guard walletShowsPrivatePlaces else { return out }
-        let privately = String(localized: "Private")
+        guard walletShowsPrivatePlaces else { return (out, opens) }
         let pools = PrivateMoneyStore.shared
         for row in pools.rows {
-            let state: String = switch row.kind {
-            case .held: pools.mismatched ? Self.mismatchWords : privately
+            // Its row's own fact: what it earns, or the state it is in.
+            let state: String? = switch row.kind {
+            case .held: pools.mismatched ? Self.mismatchWords : pools.heldRate(row)
             case .waiting: String(localized: "Being checked")
             case .refused: String(localized: "Not approved")
             }
-            out.append(Entry(symbol: row.symbol, place: "Privacy Pools", fact: state,
-                             amount: Self.wholeUnits(row.amount, decimals: row.decimals),
-                             usd: PrivateMoney.rowUSD(row, prices: pools.shownPrices) ?? 0, counted: row.kind == .held,
-                             warns: row.kind == .refused || (row.kind == .held && pools.mismatched)))
+            add(Entry(symbol: row.symbol, place: "Privacy Pools", fact: state,
+                      amount: Self.wholeUnits(row.amount, decimals: row.decimals),
+                      usd: PrivateMoney.rowUSD(row, prices: pools.shownPrices) ?? 0, counted: row.kind == .held,
+                      warns: row.kind == .refused || (row.kind == .held && pools.mismatched)),
+                opens: walletPrivateDoor(row, mask: mask, prices: pools.shownPrices).open)
         }
         for entry in walletFreshWaiting {
             let waiting = walletFreshWords(entry, prices: pools.shownPrices)
-            out.append(Entry(symbol: entry.token, place: "Privacy Pools", fact: waiting.state,
-                             amount: Self.wholeUnits(waiting.units, decimals: waiting.decimals),
-                             usd: waiting.usd ?? 0, counted: false, warns: true))
+            add(Entry(symbol: entry.token, place: "Privacy Pools", fact: waiting.state,
+                      amount: Self.wholeUnits(waiting.units, decimals: waiting.decimals),
+                      usd: waiting.usd ?? 0, counted: false, warns: true),
+                // Receive, where the address it waits at has its Status line.
+                opens: { DSHaptic.selection(); MoveMenu.pick(.receive, chrome) })
         }
         for place in homePrivatePlaces {
             switch place.id {
             case Self.homeRailgunPlace:
                 let railgun = RailgunHoldings.shared
                 for h in railgun.spendableShown {
-                    out.append(Entry(symbol: h.symbol, place: place.name, fact: privately,
-                                     amount: Self.wholeUnits(h.spendable, decimals: h.decimals),
-                                     usd: railgun.usd(h, units: h.spendable) ?? 0))
+                    add(Entry(symbol: h.symbol, place: place.name,
+                              amount: Self.wholeUnits(h.spendable, decimals: h.decimals),
+                              usd: railgun.usd(h, units: h.spendable) ?? 0),
+                        opens: walletRailgunDoor(h, units: h.spendable, line: nil, pending: false, mask: mask).open)
                 }
                 for h in railgun.pendingShown {
-                    out.append(Entry(symbol: h.symbol, place: place.name, fact: RailgunHoldings.pendingWords(by: railgun.privateBy(h)),
-                                     amount: Self.wholeUnits(h.pending, decimals: h.decimals),
-                                     usd: railgun.usd(h, units: h.pending) ?? 0))
+                    let words = RailgunHoldings.pendingWords(by: railgun.privateBy(h))
+                    add(Entry(symbol: h.symbol, place: place.name, fact: words,
+                              amount: Self.wholeUnits(h.pending, decimals: h.decimals),
+                              usd: railgun.usd(h, units: h.pending) ?? 0),
+                        opens: walletRailgunDoor(h, units: h.pending, line: words, pending: true, mask: mask).open)
                 }
             case Self.homeAztecPlace where walletShowsAztec:
                 let aztec = AztecAccountStore.shared
                 for h in aztec.privateHeld {
-                    out.append(Entry(symbol: h.name, place: place.name, fact: privately,
-                                     amount: h.decimals.map { Self.wholeUnits(h.privateUnits ?? "0", decimals: $0) },
-                                     usd: aztec.usd(h, units: h.privateUnits) ?? 0))
+                    add(Entry(symbol: h.name, place: place.name,
+                              amount: h.decimals.map { Self.wholeUnits(h.privateUnits ?? "0", decimals: $0) },
+                              usd: aztec.usd(h, units: h.privateUnits) ?? 0),
+                        opens: { walletOpenHolding(walletAztecHolding(h, mask: mask)) })
                 }
                 // Gas is spent on fees and goes nowhere else: not an asset.
                 for h in aztec.publicHeld where h.kind != .feeJuice {
-                    out.append(Entry(symbol: h.name, place: place.name, fact: String(localized: "Public"),
-                                     amount: h.decimals.map { Self.wholeUnits(h.publicUnits ?? "0", decimals: $0) },
-                                     usd: aztec.usd(h, units: h.publicUnits) ?? 0, counted: false))
+                    add(Entry(symbol: h.name, place: place.name, fact: String(localized: "Public"),
+                              amount: h.decimals.map { Self.wholeUnits(h.publicUnits ?? "0", decimals: $0) },
+                              usd: aztec.usd(h, units: h.publicUnits) ?? 0, counted: false))
                 }
                 // On its way in; with no gas its claim waits on you (prd §2043).
                 for deposit in aztec.arriving {
                     let dry = AztecGas.state == .none
-                    out.append(Entry(symbol: deposit.symbol, place: place.name,
-                                     fact: dry ? String(localized: "Add gas") : String(localized: "On its way"),
-                                     amount: Self.wholeUnits(deposit.amountUnits, decimals: AztecAccountStore.decimals(deposit.symbol)),
-                                     usd: aztec.usd(deposit) ?? 0, counted: false, warns: dry))
+                    add(Entry(symbol: deposit.symbol, place: place.name,
+                              fact: dry ? String(localized: "Add gas") : String(localized: "On its way"),
+                              amount: Self.wholeUnits(deposit.amountUnits, decimals: AztecAccountStore.decimals(deposit.symbol)),
+                              usd: aztec.usd(deposit) ?? 0, counted: false, warns: dry),
+                        opens: dry ? { DSHaptic.selection(); feedSheet = .aztecGas } : nil)
                 }
             case Self.homeTacitPlace:
                 let tacit = TacitAccount.shared
                 guard let reading = tacit.reading, tacit.countedUSD != nil else { continue }
+                // Its ETH states what is held; its verbs are Move's (§1981).
                 if reading.ethAll > 0 {
-                    out.append(Entry(symbol: "ETH", place: place.name, fact: privately, amount: reading.ethAll, usd: tacit.usd ?? 0))
+                    add(Entry(symbol: "ETH", place: place.name, amount: reading.ethAll, usd: tacit.usd ?? 0))
                 }
                 if let tac = reading.privateTACAll, tac > 0 {
-                    out.append(Entry(symbol: "TAC", place: place.name, fact: String(localized: "Tacit chain"),
-                                     amount: tac, usd: tacit.privateTacUSD ?? 0))
+                    add(Entry(symbol: "TAC", place: place.name, fact: Self.tacitEarnedFact(reading),
+                              amount: tac, usd: tacit.privateTacUSD ?? 0),
+                        opens: { walletOpenHolding(walletTacitTACHolding(tac, mask: mask)) })
                 }
                 for a in TacitShield.shared.arriving {
-                    out.append(Entry(symbol: "TAC", place: place.name, fact: String(localized: "On its way"),
-                                     amount: a.tac, usd: tacit.tacPrice.map { a.tac * $0 } ?? 0, counted: false))
+                    let usd = tacit.tacPrice.map { a.tac * $0 }
+                    let item = OnItsWay.tacitIn(id: a.id, title: "\(TacitAccountRows.amount(a.tac)) TAC", usd: usd)
+                    add(Entry(symbol: "TAC", place: place.name, fact: String(localized: "On its way"),
+                              amount: a.tac, usd: usd ?? 0, counted: false),
+                        opens: { DSHaptic.selection(); feedSheet = .onItsWay(item) })
                 }
-                if TacitOut.shared.isOnItsWay {
-                    let tac = Double(TacitOut.shared.units) / 1e8
-                    out.append(Entry(symbol: "TAC", place: place.name, fact: String(localized: "On its way"),
-                                     amount: tac, usd: tacit.tacPrice.map { tac * $0 } ?? 0, counted: false))
+                let leaving = TacitOut.shared
+                if leaving.isOnItsWay {
+                    let tac = Double(leaving.units) / 1e8
+                    let usd = tacit.tacPrice.map { tac * $0 }
+                    let item = OnItsWay.tacitOut(id: "now", title: "\(TacitAccountRows.amount(tac)) TAC", usd: usd,
+                                                 collecting: leaving.step == .collecting, paid: leaving.payTo != nil)
+                    add(Entry(symbol: "TAC", place: place.name, fact: String(localized: "On its way"),
+                              amount: tac, usd: usd ?? 0, counted: false),
+                        opens: { DSHaptic.selection(); feedSheet = .onItsWay(item) })
                 }
                 for coin in reading.defiOthers {
                     let usd = tacit.usd(coin: coin.name, coin.amount)
-                    out.append(Entry(symbol: coin.name, place: place.name, fact: privately, amount: coin.amount,
-                                     usd: usd ?? 0, counted: usd != nil))
+                    add(Entry(symbol: coin.name, place: place.name, amount: coin.amount,
+                              usd: usd ?? 0, counted: usd != nil))
                 }
                 for position in reading.farmed ?? [] {
-                    out.append(Entry(symbol: TacitFarms.name(position.pair), place: place.name, fact: String(localized: "Tacit farm"),
-                                     usd: tacit.farmUSD(position) ?? 0))
+                    add(Entry(symbol: TacitFarms.name(position.pair), place: place.name, fact: Self.tacitFarmFact(position),
+                              usd: tacit.farmUSD(position) ?? 0),
+                        opens: { walletOpenHolding(walletTacitFarmHolding(position, mask: mask)) })
                 }
             default:
                 break
             }
         }
-        return out
+        return (out, opens)
     }
 
     /// **ALL (prd §2046):** one row per token, biggest first, its line where
-    /// it is; a row opens in place to each place, one at a time, the rest
-    /// receding; those under $10 fold into one row.
+    /// it is; a row opens in place to each place, by worth, one at a time,
+    /// the rest receding; those under $10 fold into one row.
     @ViewBuilder
-    func walletAssetRows(_ assets: [HoldingsAssets.Asset], tokens: [WalletPortfolio.Position], mask: String?) -> some View {
+    func walletAssetRows(tokens: [WalletPortfolio.Position],
+                         lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?,
+                         mask: String?) -> some View {
         let fold = HoldingsFold.shared
+        let listed = walletAssetEntries(tokens: tokens, lent: lent, mask: mask)
+        let assets = HoldingsAssets.fold(listed.entries)
         let at = HoldingsAssets.foldIndex(assets.map(\.worth))
         let smallOpen = fold.openSmall.contains(HoldingsFold.allSmall)
         let shown = at.map { smallOpen ? assets : Array(assets.prefix($0)) } ?? assets
@@ -237,11 +280,13 @@ extension FeedScreen {
             }
         }
         ForEach(shown) { asset in
-            walletAssetRow(asset, first: asset.id == shown.first?.id, mask: mask)
-            if fold.openAsset == asset.id {
-                let position = tokens.first { $0.symbol.caseInsensitiveCompare(asset.symbol) == .orderedSame }
+            // **IN ONE PLACE, A TOKEN OPENS ITS PAGE (prd §2048):** unfolding
+            // drew one line that said the row again.
+            let lone = asset.entries.count == 1 ? asset.entries.first.flatMap { listed.opens[$0.key] } : nil
+            walletAssetRow(asset, first: asset.id == shown.first?.id, mask: mask, page: lone)
+            if fold.openAsset == asset.id, lone == nil {
                 ForEach(Array(asset.entries.enumerated()), id: \.offset) { _, entry in
-                    walletAssetEntryRow(entry, position: position, mask: mask)
+                    walletAssetEntryRow(entry, open: listed.opens[entry.key], mask: mask)
                 }
             }
         }
@@ -252,35 +297,39 @@ extension FeedScreen {
         }
     }
 
-    private func walletAssetRow(_ asset: HoldingsAssets.Asset, first: Bool, mask: String?) -> some View {
+    /// One token of All. `page`: held in one place, the row opens what that
+    /// place's row opens and never unfolds.
+    private func walletAssetRow(_ asset: HoldingsAssets.Asset, first: Bool, mask: String?,
+                                page: (() -> Void)? = nil) -> some View {
         let fold = HoldingsFold.shared
         let open = fold.openAsset == asset.id
         // Dollars, grey while none of it counts yet; how many where nothing
         // is priced.
         let figure = asset.worth > 0 ? mask ?? WalletValue.exactMoney(asset.worth) : asset.amount.map(WalletValue.held)
         return Button {
-            DSHaptic.selection()
-            withAnimation(DS.Motion.standard) { fold.toggleAsset(asset.id) }
+            if let page {
+                page()
+            } else {
+                DSHaptic.selection()
+                withAnimation(DS.Motion.standard) { fold.toggleAsset(asset.id) }
+            }
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
                 AssetMark(name: asset.symbol, size: DS.Mark.row)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: asset.symbol)
-                        .dsText(.body17)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(DS.textPrimary)
-                    Text(verbatim: asset.alert ?? asset.places)
-                        .dsText(.fact15)
-                        .foregroundStyle(asset.alert == nil ? DS.textSecondary : DS.attentionInk)
-                }
-                .lineLimit(1)
+                // **ONE ROW ON ALL THREE VIEWS (prd §2048, user, 2026-12-03:
+                // "i also prefer the rows as one line").** The token, then
+                // where it sits in grey beside it, at the pitch Private's and
+                // Public's rows keep: the list holds its rhythm when the
+                // switch is tapped. Where the two do not fit on a line the
+                // places stand under the name (`walletLedgerWords`).
+                walletLedgerWords(asset.symbol, fact: asset.alert ?? asset.places,
+                                  factInk: asset.alert == nil ? DS.textSecondary : DS.attentionInk)
                 Spacer(minLength: DS.Space.s2)
                 if let figure { walletRowFigure(figure, tone: asset.usd > 0 ? DS.textPrimary : DS.textSecondary) }
             }
-            .frame(minHeight: DSFeed.headHeight)
-            .padding(.vertical, DS.Space.s1)
+            .frame(minHeight: WalletCardStyle.ledgerHead)
             // The list starts as far under the switch as a place's name does.
             .padding(.top, first ? DS.Space.s2 : 0)
             .contentShape(Rectangle())
@@ -292,14 +341,15 @@ extension FeedScreen {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [asset.symbol, asset.alert, asset.places, figure].compactMap { $0 }.joined(separator: ". ")))
-        .accessibilityValue(open ? Text("Open") : Text("Closed"))
+        .accessibilityValue(page != nil ? Text(verbatim: "") : open ? Text("Open") : Text("Closed"))
         .walletListRow()
     }
 
     /// One place an open token sits in: the place, one grey fact, the
-    /// dollars. A public token's row opens the token; the rest state.
+    /// dollars. It opens what its row opens under Private or Public (prd
+    /// §2048); a row that states and opens nothing there states here.
     @ViewBuilder
-    private func walletAssetEntryRow(_ entry: HoldingsAssets.Entry, position: WalletPortfolio.Position?, mask: String?) -> some View {
+    private func walletAssetEntryRow(_ entry: HoldingsAssets.Entry, open: (() -> Void)?, mask: String?) -> some View {
         let figure = entry.usd > 0 ? mask ?? WalletValue.exactMoney(entry.usd) : entry.amount.map(WalletValue.held)
         let label = HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             walletLedgerWords(entry.place, fact: entry.fact, factInk: entry.warns ? DS.attentionInk : DS.textSecondary)
@@ -310,8 +360,8 @@ extension FeedScreen {
         .frame(minHeight: WalletCardStyle.ledgerHead)
         .contentShape(Rectangle())
         let words = Text(verbatim: [entry.place, entry.fact, figure].compactMap { $0 }.joined(separator: ". "))
-        if let position, entry.idle {
-            Button { walletOpenToken(position) } label: { label }
+        if let open {
+            Button { open() } label: { label }
                 .buttonStyle(RowPress())
                 .dsHover()
                 .accessibilityElement(children: .ignore)

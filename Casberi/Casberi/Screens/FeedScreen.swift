@@ -2094,7 +2094,11 @@ struct FeedScreen: View {
         // The Wallet tile is Home's figures, handed over as Home draws them
         // (prd §1881).
         .onChange(of: homeWidgetFigures, initial: true) { _, figures in
-            if isActive || roomBoxPlace == .paneBox { publishHomeWidget(figures) }
+            if isActive || roomBoxPlace == .paneBox {
+                publishHomeWidget(figures)
+                // All's and Private's lines are these figures too (prd §2048).
+                offerHomeSides(figures)
+            }
         })
     }
 

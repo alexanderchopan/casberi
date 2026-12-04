@@ -69437,6 +69437,34 @@
         }
       }
     },
+    "Charting from today" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Gráfico desde hoy"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今日からグラフを記録"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "오늘부터 차트 기록"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "从今天开始绘制图表"
+          }
+        }
+      }
+    },
     "CI activity" : {
       "localizations" : {
         "es" : {

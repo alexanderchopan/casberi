@@ -10,6 +10,8 @@ import UIKit
 @Observable
 final class WalletStore {
     static let shared = WalletStore()
+    /// The offer `offerSides` is holding (prd §2048).
+    @ObservationIgnored private var sidesOffer: Task<Void, Never>?
     private static let key = "wallet.addresses"
 
     struct WatchedAddress: Codable, Identifiable, Equatable {
@@ -152,6 +154,12 @@ final class WalletStore {
             // ended, so the record ends (and re-watching starts honest, at
             // zero history, not a resurrected line with a hole in it).
             let kept = Set(addresses.map { $0.address.lowercased() })
+            // With the last wallet go All's and Private's lines (prd §2048).
+            if kept.isEmpty, !oldValue.isEmpty {
+                for side in Side.allCases {
+                    ScratchDefaults.standard.removeObject(forKey: Self.historyKey(Self.sideAddress(side)))
+                }
+            }
             for old in oldValue where !kept.contains(old.address.lowercased()) {
                 ScratchDefaults.standard.removeObject(forKey: Self.historyKey(old.address))
                 // The high-water mark leaves with the watch too — else a
@@ -743,6 +751,52 @@ final class WalletStore {
         samples = Self.thinned(samples)
         if let data = try? JSONEncoder().encode(samples) {
             ScratchDefaults.standard.set(data, forKey: Self.historyKey(address))
+        }
+    }
+
+    // MARK: - All and Private, recorded apart (prd §2048)
+
+    /// **THREE LINES (prd §2048, user, 2026-12-03: "ok lets do three
+    /// charts").** A wallet's history is what its chain read priced, so the
+    /// combined line was Public's alone: private money was never in it, and
+    /// under All it understated from the day private money arrived. All and
+    /// Private are recorded from the figures Home prints, forward only,
+    /// through a wallet line's own throttle and thinning. Public keeps the
+    /// wallets' line, which is its history.
+    enum Side: String, CaseIterable { case all, privately = "private" }
+
+    /// The key a side's line is kept under: never an address, so no watch,
+    /// unwatch or combined read meets it.
+    static func sideAddress(_ side: Side) -> String { "side." + side.rawValue }
+
+    func sideSamples(_ side: Side) -> [ValueSample] {
+        valueSamples(forAddress: Self.sideAddress(side))
+    }
+
+    @MainActor
+    func recordSides(publicUSD: Double, privateUSD: Double) {
+        recordSample(address: Self.sideAddress(.all), totalUSD: publicUSD + privateUSD)
+        recordSample(address: Self.sideAddress(.privately), totalUSD: privateUSD)
+    }
+
+    /// How long Home's figures must stand before they are a reading. A launch
+    /// prints public money first and each private place as its own read
+    /// lands; a sample taken between them would draw a dip that never was.
+    static let sidesSettle: Duration = .seconds(30)
+
+    /// Home's figures, offered as they change: the last ones standing after
+    /// `sidesSettle` are recorded, an earlier offer is dropped. Never the
+    /// demo's, whose defaults are the person's own; and never one a locked
+    /// phone held past its time, an old figure under a new date.
+    @MainActor
+    func offerSides(publicUSD: Double, privateUSD: Double) {
+        sidesOffer?.cancel()
+        guard !DemoMode.isActive else { return }
+        let offered = Date.now
+        sidesOffer = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.sidesSettle)
+            guard !Task.isCancelled, !DemoMode.isActive, Date.now.timeIntervalSince(offered) < 90 else { return }
+            self?.recordSides(publicUSD: publicUSD, privateUSD: privateUSD)
         }
     }
 

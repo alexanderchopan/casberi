@@ -33,15 +33,8 @@ extension FeedScreen {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
             ForEach(store.privateHeld) { holding in
                 // The dollars, or how many where it has no price (prd §2046).
-                let usd = store.usd(holding, units: holding.privateUnits)
-                let held = Self.aztecFigure(holding, units: holding.privateUnits)
-                let figure = mask ?? usd.map(WalletValue.exactMoney) ?? held
-                // Its page, Send from Aztec on it (user, 2026-11-21: "yes i
-                // guess it should open send"); the row did nothing.
-                let page = WalletHolding(id: "aztec:\(holding.id)", symbol: holding.name, figure: figure,
-                                         usd: mask == nil ? usd : nil,
-                                         line: "Aztec", aztec: true, verbs: [.aztecSend])
-                aztecRow(title: holding.name, line: nil, figure: figure, mark: holding.name, tone: DS.textPrimary,
+                let page = walletAztecHolding(holding, mask: mask)
+                aztecRow(title: holding.name, line: nil, figure: page.figure, mark: holding.name, tone: DS.textPrimary,
                          page: page, act: { walletOpenHolding(page) })
             }
             // NFTs you hold privately (prd §1766): one row a collection, its
@@ -51,7 +44,7 @@ extension FeedScreen {
                          figure: mask ?? Self.nftFigure(holding), mark: nil, tone: DS.textPrimary)
             }
             // On its way in (prd §1700ac): one grey row per deposit Aztec has
-            // not handed over, behind a clock, as Railgun's unlisted money is
+            // not handed over, its mark dimmed (prd §2048), as Railgun's unlisted money is
             // (§1713 item 5) — a state, nobody waiting on you, never amber.
             ForEach(store.arriving) { deposit in
                 // With no gas its claim cannot be paid for: the row says so and
@@ -60,12 +53,25 @@ extension FeedScreen {
                 aztecRow(title: deposit.symbol,
                          line: (dry ? String(localized: "Add gas") : String(localized: "On its way")),
                          figure: mask ?? store.usd(deposit).map(WalletValue.exactMoney) ?? AztecAccountStore.figure(deposit),
-                         mark: nil, tone: DS.textSecondary, arriving: true,
+                         mark: deposit.symbol, tone: DS.textSecondary, arriving: true,
                          act: dry ? { feedSheet = .aztecGas } : nil)
             }
             // Empty, the place is its header at $0 (prd §1973 item 7); Add
             // money is the way in.
         }
+    }
+
+    /// What you hold privately on Aztec, as its page: Send from Aztec on it
+    /// (user, 2026-11-21: "yes i guess it should open send"). Its row under
+    /// Aztec and All's opened token open this one page.
+    func walletAztecHolding(_ holding: AztecAccountStore.Holding, mask: String?) -> WalletHolding {
+        let store = AztecAccountStore.shared
+        // The dollars, or how many where it has no price (prd §2046).
+        let usd = store.usd(holding, units: holding.privateUnits)
+        let figure = mask ?? usd.map(WalletValue.exactMoney) ?? Self.aztecFigure(holding, units: holding.privateUnits)
+        return WalletHolding(id: "aztec:\(holding.id)", symbol: holding.name, figure: figure,
+                             usd: mask == nil ? usd : nil,
+                             line: "Aztec", aztec: true, verbs: [.aztecSend])
     }
 
     /// **PUBLIC ON AZTEC, UNDER TOKENS.** Fee Juice first: AZTEC made gas,
@@ -238,10 +244,9 @@ extension FeedScreen {
                                arriving: Bool) -> some View {
         HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
             Group {
-                if arriving {
-                    Image(systemName: "clock").dsGlyph(.body, weight: .regular).foregroundStyle(DS.textSecondary)
-                } else if let mark {
-                    AssetMark(name: mark, size: DS.Mark.row)
+                // On its way in, its own mark dimmed (prd §2048).
+                if let mark {
+                    walletRowMark(mark, waiting: arriving)
                 } else {
                     ProtocolInlineMark(mark: "aztec")
                 }

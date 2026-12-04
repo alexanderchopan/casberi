@@ -76173,3 +76173,25 @@ Places · Assets put three folding sections, two kinds of header and a two-line 
 6. An app's pick and a followed wallet list by place, with no switch. Idle and lent USDC stay two rows: the lent one opens Withdraw and Deposit.
 
 The balance line stays on All where there is a record to draw; Private and Public are never recorded apart, so each is its number. Declined: a card for each place; five views (All, Private, Public, Places, Assets); Private and Public as place totals alone (Home shows those). The Mac carries no wallet (§1893).
+
+## §2047 — A Holdings fact that does not fit stands under its name, and Spending's places are "Places" when they stand alone (amends §2046 item 3, §1469's "The rest") (user, 2026-12-03, of the nightly's #608 and #609: "fix 608 and 609 please") — BUILT; the Holdings half seen on the simulator at XXL, the Spending half held by its self-test and not seen (the demo charges a subscription this month)
+
+1. **A token's grey fact is never cut mid-word.** Name, fact and dollars are one line where they fit (§2046 item 3). At a large text size, where the fact no longer fits beside the name, it stands under the name whole, two lines at most (`walletLedgerWords`, a `ViewThatFits`); the dollars stay centred on the row. At XXL "Private in about an h…" and "Farm, earne…" read whole. Every row that draws through `walletLedgerWords` takes it: Private, Public, Lent, Aztec, Tacit.
+2. **"The rest" needs something to be the rest of.** With a subscription charged in the window the row under Subscriptions is "The rest", as before. With none (the first days of a month), the same door is "Places": the reason "Places" was dropped (2026-11-14: it did not say whether a subscription counted) does not hold when there is no subscription. The door, its page's title and its card take the one name (`WalletSection.placesLabel(alone:)`), so a door named Places never opens a page titled The rest.
+
+**Checks.** `wallet-section-selftest.sh`: the two names asserted, one mutation ("The rest stands alone again"), three drift guards on the door, the card and the title. Not seen: the Spending row alone on a simulator (no hook picks the window), VoiceOver, a phone.
+
+## §2048 — Holdings' three views each have their own line, one box height and one row (amends §2046 items 2, 3 and 5, and its "Private and Public are never recorded apart") (user, 2026-12-03: "ok lets do three charts", of the place totals "in gray is good", "i also prefer the rows as one line", then "Build both") — BUILT; All and Private seen drawing on the simulator over seeded lines, Public's own line and the recording on a real account not seen
+
+1. **Three lines.** The balance line was the public money's alone: private money was never in it, though it stood under All's whole figure. All and Private are recorded now from Home's live figures, once they have stood still 30 seconds, every private place has answered, and no more than once in 4 hours (`WalletStore.offerSides`); never in the demo. Public keeps the line it had. All's line starts on the first day of this build for anyone who holds private money: the old one was a different sum.
+2. **The box holds its height on every view**, so the switch never moves. A view whose first reading is today's says "Charting from today".
+3. **All's rows are one line**, as Private's and Public's are: name, one grey fact, dollars. A token's name takes the regular weight there too (§764). Activity keeps its two lines: a row there is an event.
+4. **A place's total is grey**, at the row's own size, so the tokens under it are what is read.
+5. **An opened token says what Private and Public say** ("1.5% on Aave"), and every line of it opens the page that row opens there. A token in one place opens its page instead of unfolding to one line.
+6. **Money on its way keeps its own mark, dimmed**, in place of a clock.
+7. **The doors under All are grey.** None of them is part of the balance above; a warning keeps its amber.
+8. **The NFTs page has no token map**, and no box: it opens on its list.
+
+Declined by the user: the Move button centred, and a view's first reading drawn as a dot. Declined: the figures in the switch's words, which repeat the balance above them.
+
+**Checks.** `wallet-nft-selftest.sh` and `wallet-section-selftest.sh` hold items 2 and 8. `-seedSideHistory` draws the two lines in the demo.

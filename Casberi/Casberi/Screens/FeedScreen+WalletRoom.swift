@@ -99,6 +99,13 @@ extension FeedScreen {
             } else {
                 walletSeatHeldMap(walletSeatHeld(visible), apps: !walletAppRows(visible).isEmpty)
             }
+        // **NFTS DRAW NO MAP OF YOUR TOKENS (prd §2048, user, 2026-12-03:
+        // "when i click nfts i am taken to a treemap of my tokens").** The
+        // page kept Holdings' box from when it was a tile (§1480): with no
+        // collection picked it read as $230 of TAC and ETH over "Choose
+        // collections". Its list is the page; the switch stays where it shows.
+        case .nfts:
+            if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
         // **THE EMPTY STATE IS IN THE SLOT (prd §611).** A tile onto a page
         // with nothing draws what would fill it, empty.
         case _ where walletScopeIsEmpty(section):
@@ -111,7 +118,7 @@ extension FeedScreen {
             walletTilesSection(visible, figure: walletHoldingsFigure, drawsChart: true)
         // Holdings' pages keep Holdings' box: the treemap says which tile
         // you are in (prd §1480).
-        case .holdings, .holdingAccounts, .positions, .apps, .nfts:
+        case .holdings, .holdingAccounts, .positions, .apps:
             // The map takes what the switch leaves (prd §1526): its
             // GeometryReader shrinks, the box keeps its size.
             VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -209,9 +216,12 @@ extension FeedScreen {
                 // first rows.
                 boxless: active == .threats || active == .permissions
                     || active == .following || active == .followedWallet || active == .recoveryKey
-                    || active == .needsYou || active == .nodes,
+                    || active == .needsYou || active == .nodes
+                    // NFTs' list is the page (prd §2048): no box, and where
+                    // the switch shows it alone, hugged below.
+                    || (active == .nfts && !WalletWhoseSwitch.shows(chrome)),
                 // Holdings with no line yet is its number alone (prd §2028).
-                hugsLead: active == .holdings && walletHoldingsLineless,
+                hugsLead: (active == .holdings && walletHoldingsLineless) || active == .nfts,
                 // Instant, for the reason §495 states at length: animating a
                 // swap between two slots of different natural height moves
                 // everything below and settles it back.
@@ -313,7 +323,7 @@ extension FeedScreen {
                     // `reservesHeadline: false` (prd §495): Wallet's figures
                     // name themselves inside their own drawing.
                     DSRoomSlot(headline: nil, reservesHeadline: false,
-                               hugs: scope == .holdings && walletHoldingsLineless) {
+                               hugs: (scope == .holdings && walletHoldingsLineless) || scope == .nfts) {
                         walletScopeVisualSection(scope, visible: visible, upcoming: upcoming)
                     }
                 }

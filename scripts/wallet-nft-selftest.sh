@@ -213,8 +213,15 @@ if not page or "walletNFTListSection" not in page.group(1) or "walletNFTDoorSect
 # `walletHoldingsDoor`; before that it was `walletDoor(.nfts)`.
 if "walletHoldingsDoor(.nfts" not in src:
     sys.exit("  ✗ Holdings lost its NFTs door (prd §1480, §2046)")
-if not re.search(r'case \.holdings, \.holdingAccounts, \.positions, \.apps, \.nfts:[^}]{0,400}?holdingsBlockSection', src, re.S):
-    sys.exit("  ✗ the NFTs page's box is not Holdings' — it would say a different tile (prd §1480)")
+# §2048 reversed §1480's box here: with no collection picked the page read as
+# a map of your TOKENS over "Choose collections". The page draws no Holdings
+# box; its list starts at the top.
+if re.search(r'case \.holdings, [^:\n]*\.nfts[^:\n]*:[^}]{0,400}?holdingsBlockSection', src, re.S):
+    sys.exit("  ✗ the NFTs page draws Holdings' map of your tokens again (prd §2048)")
+if not re.search(r'case \.nfts:\n\s*if WalletWhoseSwitch\.shows\(chrome\) \{ WalletWhoseSwitch\(\) \}', src):
+    sys.exit("  ✗ the NFTs page's box is no longer the switch alone (prd §2048)")
+if "active == .nfts && !WalletWhoseSwitch.shows(chrome)" not in src:
+    sys.exit("  ✗ the NFTs page reserves an empty box over its list again (prd §2048)")
 PY
 grep -q 'static let holdingsDoors: \[WalletSection\] = \[.holdingAccounts, .apps, .positions, .nfts\]' \
   Casberi/Casberi/Model/WalletSection.swift \

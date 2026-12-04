@@ -226,7 +226,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - Morpho (2026-07-21, prd §157) — the second lending protocol the Wallet seat reads, riding watched → docs/hooks/wallet.md · prd §157
 - Hyperliquid (2026-07-30) — perp positions, spot, and staked HYPE for the Wallet seat, riding → docs/hooks/wallet.md
 - Aerodrome (2026-07-30) — veAERO locks (Base) for the Wallet seat, riding watched wallets (no → docs/hooks/wallet.md
-- `-seedWalletHistory` — writes a synthetic WalletStore.ValueSample line for a watched wallet (the first, or the named one), spaced 4h+ → docs/hooks/wallet.md
+- `-seedWalletHistory` `-seedSideHistory` — a synthetic balance line for a watched wallet, or for Holdings' All and Private → docs/hooks/wallet.md
 - `-compositionProbe` — the balance card's "In protocols" strip (prd §240, 2026-07-31, Model/WalletComposition.swift), headless: what's → docs/hooks/wallet.md · prd §240
 - `-addressBook "<Name>:<address>[,…]"|clear` — seed the address book headlessly (prd §169); `-addressBookProbe YES` reports every entry's kind, which are watched, and the cap → docs/hooks/wallet.md
 - `-watchCapProbe <address>` — attempt one more watch, NSLog the outcome (prd §170); one add per launch.

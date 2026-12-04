@@ -179,6 +179,14 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
+    /// Spending's places, named for what stands beside them: "The rest"
+    /// under Subscriptions, "Places" when nothing recurring was charged in
+    /// the window and there is nothing for it to be the rest of. The door,
+    /// its page's title and its card read this one name.
+    static func placesLabel(alone: Bool) -> String {
+        alone ? String(localized: "Places") : WalletSection.places.label
+    }
+
     /// What a scope holds, for the accessibility label and the tooltip.
     var summary: String {
         switch self {

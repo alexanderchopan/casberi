@@ -383,6 +383,10 @@ extension FeedScreen {
                 return walletFollowingSlots.first { WalletWatch.sameAddress($0.id, address) }?.name
                     ?? WalletStore.shortAddress(address)
             }
+            // The page is named as its door was (`WalletSection.placesLabel`).
+            if section == .places {
+                return WalletSection.placesLabel(alone: SpendingReading.shared.page.subscriptions.isEmpty)
+            }
             return section.label
         }
         return nil

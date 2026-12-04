@@ -239,6 +239,21 @@ extension FeedScreen {
         })
     }
 
+    /// **ALL'S AND PRIVATE'S LINES ARE HOME'S FIGURES (prd §2048).** Offered
+    /// where the Wallet tile's are, so the scope is the same: your money,
+    /// never a followed wallet's or an app's. A live reading only (a dated
+    /// one would be an old figure under a new time), only while private
+    /// places are shown (without them All is Public, whose line the wallets
+    /// already keep), and only when every private place is priced: an
+    /// unpriced one sums as nothing and would draw a dip. Hide balances does
+    /// not stop it; the line is kept, never shown.
+    func offerHomeSides(_ figures: WidgetWalletHome?) {
+        guard let figures, figures.asOf == .distantFuture, walletShowsPrivatePlaces,
+              homePrivatePlaces.allSatisfy({ $0.usd != nil }) else { return }
+        let (pub, priv) = homeSides
+        wallet.offerSides(publicUSD: pub, privateUSD: priv)
+    }
+
     /// Home's figures for the Wallet tile (prd §1881): the balance, the day,
     /// and Public and Private as Home heads them, from the very numbers Home
     /// draws, so the tile and Home never state two totals. Only on All, where

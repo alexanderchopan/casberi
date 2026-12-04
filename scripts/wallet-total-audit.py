@@ -578,7 +578,7 @@ def self_test() -> int:
         ("effectiveIDs stops applying seeded", "WalletChainStore",
          lambda t: t.replace("let pending = Set(seeded.filter", "let pending = Set([String]().filter")),
         ("the crown stops naming an unreadable chain", "FeedScreen",
-         lambda t: t.replace("note: walletTotalNote,", "note: nil,")),
+         lambda t: t.replace("note: walletTotalNote", "note: nil")),
         ("the note drops the unreadable half", "FeedScreen",
          lambda t: t.replace("if !unreadableChains.isEmpty {", "if false {")),
         ("the note drops the unpriced half", "FeedScreen",

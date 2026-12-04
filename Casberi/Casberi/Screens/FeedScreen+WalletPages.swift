@@ -592,7 +592,7 @@ extension FeedScreen {
                     .background { walletAztecReads }
             }
             if lens == .all {
-                walletAssetRows(HoldingsAssets.fold(walletAssetEntries(tokens: tokens, lent: lent)), tokens: tokens, mask: mask)
+                walletAssetRows(tokens: tokens, lent: lent, mask: mask)
                 // The tokens list, and the Hidden row in it, keep a door here.
                 if seeAll(false) {
                     DSMoreRow(title: Text("See all \(tokens.count) tokens")) { feedSheet = .walletTokens }
@@ -632,24 +632,28 @@ extension FeedScreen {
             }
             // **EVERYTHING ELSE YOU HAVE IS ONE LINE EACH (prd §2046):** a name,
             // what it comes to, a chevron; its page lists it. Accounts is what
-            // apps hold for you, apart from the figure above.
+            // apps hold for you, apart from the figure above. Their figures
+            // are grey (prd §2048): none is part of the balance the tokens
+            // above add up to, and in white $32,892 argued with $5,284. A
+            // warning keeps its amber.
             if showsDoors, showsAccounts {
                 walletHoldingsDoor(.apps, figure: mask ?? WalletValue.exactMoney(groups.apps.reduce(0) { $0 + $1.usd }),
-                                   air: DS.Space.s4)
+                                   tone: DS.textSecondary, air: DS.Space.s4)
             }
             if showsDoors, positions > 0 {
                 let alert = walletNearestFall
                 walletHoldingsDoor(.positions,
                                    figure: alert ?? positions.formatted(),
-                                   tone: alert == nil ? DS.textPrimary : DS.attentionInk,
+                                   tone: alert == nil ? DS.textSecondary : DS.attentionInk,
                                    air: showsAccounts ? 0 : DS.Space.s4)
             }
             // An app the menu picked holds no collections (prd §1048b).
             if showsDoors, selectedSeat == nil {
-                walletHoldingsDoor(.nfts, figure: walletNFTCount, air: showsAccounts || positions > 0 ? 0 : DS.Space.s4)
+                walletHoldingsDoor(.nfts, figure: walletNFTCount, tone: DS.textSecondary,
+                                   air: showsAccounts || positions > 0 ? 0 : DS.Space.s4)
             }
             if lens == .all, let percent = walletSavingsGoalPercent {
-                walletLineDoor(String(localized: "Savings goal"), figure: percent) { feedSheet = .savingsGoal }
+                walletLineDoor(String(localized: "Savings goal"), figure: percent, tone: DS.textSecondary) { feedSheet = .savingsGoal }
             }
         }
         // **AN APP PICKED LISTS WHAT IT HOLDS FOR YOU (prd §1618 item 2):**
@@ -800,7 +804,8 @@ extension FeedScreen {
                     walletDoor(.subscriptions, figure: mask ?? AppleWalletRoom.money(page.recurring, "USD"))
                 }
                 if !page.places.isEmpty {
-                    walletDoor(.places, figure: mask ?? AppleWalletRoom.money(page.rest, "USD"))
+                    walletDoor(.places, name: WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
+                               figure: mask ?? AppleWalletRoom.money(page.rest, "USD"))
                 }
                 if !page.fees.isEmpty {
                     // Not in the total (prd §1476 item 1): the Fees page's box
@@ -1140,7 +1145,8 @@ extension FeedScreen {
         case .places:
             if reading.page.places.isEmpty { walletSkeletonRowsSection }
             if !reading.page.places.isEmpty {
-                walletCard(WalletSection.places.label, glyph: WalletSection.places.glyph) {
+                walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty),
+                           glyph: WalletSection.places.glyph) {
                     ForEach(reading.page.places, id: \.name) { place in
                         spendingPlaceRow(place, window: reading.window, mask: mask)
                     }

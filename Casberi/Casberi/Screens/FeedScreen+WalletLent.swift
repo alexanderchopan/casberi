@@ -142,21 +142,10 @@ extension FeedScreen {
     /// dollars trailing. What it holds is set aside, earning, and moves into
     /// your private balance at the figure the line names.
     func walletRoundUpsRow(_ units: String, mask: String?) -> some View {
-        let usd = RoundUpsPot.dollars(units)
-        let figure = mask ?? WalletValue.exactMoney(usd)
-        let at = RoundUpsPot.targetWords
-        // Worded as a lent row is ("Base · 5.1% on Aave", prd §1718: network
-        // · fact · place): both are Aave on Base.
-        // **A USDC ROW (prd §1973 item 8):** the token on top, Round-ups the
-        // fact: "USDC 3.78" over "Base · Round-ups, $3.78 of $10 · Aave".
-        let pot = mask == nil ? String(localized: "Round-ups, \(RoundUpsPot.figure(units)) of \(at)") : String(localized: "Round-ups")
+        let figure = mask ?? WalletValue.exactMoney(RoundUpsPot.dollars(units))
         // Under Base the row is one fact (prd §2046); its own page says the rest.
         let state = String(localized: "Round-ups")
-        let full = ["Base", pot, "Aave"].joined(separator: " · ")
-        // Its page like every holding's (user, 2026-11-21). No verb: the pot
-        // moves itself into your private balance at its figure.
-        let holding = WalletHolding(id: "roundups", symbol: "USDC", title: String(localized: "Round-ups"),
-                                    figure: figure, usd: mask == nil ? usd : nil, line: full, verbs: [])
+        let holding = walletRoundUpsHolding(units, mask: mask)
         return Button { walletOpenHolding(holding) } label: {
             walletRoundUpsLabel(figure: figure, state: state)
         }
@@ -166,6 +155,23 @@ extension FeedScreen {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: ["USDC", state, figure].joined(separator: ". ")))
         .walletListRow()
+    }
+
+    /// Round-ups' page, as its row under Base and All's opened USDC open it.
+    func walletRoundUpsHolding(_ units: String, mask: String?) -> WalletHolding {
+        let usd = RoundUpsPot.dollars(units)
+        let figure = mask ?? WalletValue.exactMoney(usd)
+        let at = RoundUpsPot.targetWords
+        // Worded as a lent row is ("Base · 5.1% on Aave", prd §1718: network
+        // · fact · place): both are Aave on Base.
+        // **A USDC ROW (prd §1973 item 8):** the token on top, Round-ups the
+        // fact: "USDC 3.78" over "Base · Round-ups, $3.78 of $10 · Aave".
+        let pot = mask == nil ? String(localized: "Round-ups, \(RoundUpsPot.figure(units)) of \(at)") : String(localized: "Round-ups")
+        let full = ["Base", pot, "Aave"].joined(separator: " · ")
+        // Its page like every holding's (user, 2026-11-21). No verb: the pot
+        // moves itself into your private balance at its figure.
+        return WalletHolding(id: "roundups", symbol: "USDC", title: String(localized: "Round-ups"),
+                             figure: figure, usd: mask == nil ? usd : nil, line: full, verbs: [])
     }
 
     private func walletRoundUpsLabel(figure: String, state: String) -> some View {
@@ -230,23 +236,12 @@ extension FeedScreen {
     }
 
     func walletLentRow(_ m: AaveLend.Market, lend: LendMove, mask: String?, prices: [String: Double]) -> some View {
-        let units = lend.lent[LendMove.key(m)] ?? "0"
-        let usd = walletLentUSD(m, lend: lend, prices: prices)
-        let figure = mask ?? usd.map(WalletValue.exactMoney)
-            ?? PrivateMoney.figure(units, decimals: m.decimals, symbol: m.symbol)
+        let holding = walletLentHolding(m, lend: lend, mask: mask, prices: prices)
+        let figure = holding.figure
         let title = m.symbol
-        // A rate is said one way on Holdings, as the private rows say it
-        // (prd §2029): "Base · 5.1% on Aave"; the rate unread, "Base · Aave".
-        let line = Self.lentRate(m, lend: lend) ?? m.placeName
         // Under its network's header the row drops the network (prd §1973
         // item 2): "5.1% on Aave"; its own page keeps it.
-        let state = [m.network, line].joined(separator: " · ")
-        // Its page, Withdraw and Deposit on it (user, 2026-11-21): a tap
-        // never jumps straight into Move.
-        let holding = WalletHolding(id: "lent:" + m.aToken, symbol: m.symbol, figure: figure,
-                                    usd: mask == nil ? walletLentUSD(m, lend: lend, prices: prices) : nil, line: state,
-                                    verbs: [.lendWithdraw(chainId: m.chainId, symbol: m.symbol),
-                                            .lendDeposit(chainId: m.chainId, symbol: m.symbol)])
+        let line = Self.lentRate(m, lend: lend) ?? m.placeName
         return Button { walletOpenHolding(holding) } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
                 AssetMark(name: m.symbol, size: DS.Mark.row)
@@ -266,5 +261,24 @@ extension FeedScreen {
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [title, line, figure].joined(separator: ". ")))
         .walletListRow()
+    }
+
+    /// What Aave holds for you in one market, as its page: Withdraw and
+    /// Deposit on it. Its row under its network and All's opened token open
+    /// this one page.
+    func walletLentHolding(_ m: AaveLend.Market, lend: LendMove, mask: String?, prices: [String: Double]) -> WalletHolding {
+        let units = lend.lent[LendMove.key(m)] ?? "0"
+        let usd = walletLentUSD(m, lend: lend, prices: prices)
+        let figure = mask ?? usd.map(WalletValue.exactMoney)
+            ?? PrivateMoney.figure(units, decimals: m.decimals, symbol: m.symbol)
+        // A rate is said one way on Holdings, as the private rows say it
+        // (prd §2029): "Base · 5.1% on Aave"; the rate unread, "Base · Aave".
+        let state = [m.network, Self.lentRate(m, lend: lend) ?? m.placeName].joined(separator: " · ")
+        // Its page, Withdraw and Deposit on it (user, 2026-11-21): a tap
+        // never jumps straight into Move.
+        return WalletHolding(id: "lent:" + m.aToken, symbol: m.symbol, figure: figure,
+                             usd: mask == nil ? usd : nil, line: state,
+                             verbs: [.lendWithdraw(chainId: m.chainId, symbol: m.symbol),
+                                     .lendDeposit(chainId: m.chainId, symbol: m.symbol)])
     }
 }

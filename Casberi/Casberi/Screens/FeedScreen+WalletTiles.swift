@@ -201,15 +201,40 @@ extension FeedScreen {
     /// Holdings' box with no line to draw yet: a new account's first hours
     /// (two samples make a line). The box is then its number alone, and takes
     /// that height (prd §2028).
-    /// Private and Public are never recorded apart, so each is its number too
-    /// (prd §2046).
+    /// **THREE LINES, ONE BOX (prd §2048, user, 2026-12-03: "it looks weird
+    /// tapping all public private and the screen jerking around", then "ok
+    /// lets do three charts").** Private and Public drew their number alone
+    /// (§2046) and the list jumped a chart's height at every tap. Each view
+    /// draws its own line now, and the box hugs only while NONE of the three
+    /// has one: a view still waiting on its second reading keeps the box's
+    /// height and says so under its number.
     var walletHoldingsLineless: Bool {
-        selectedSeat == nil && !walletScopeIsEmpty(.holdings)
-            && (walletHoldingsOneSide || TokenChart.from(samples: walletBoxSamples) == nil)
+        selectedSeat == nil && !walletScopeIsEmpty(.holdings) && !walletHoldingsAnyLine
     }
 
-    /// Holdings shows Private or Public alone.
-    var walletHoldingsOneSide: Bool { walletHoldingsLensOn && HoldingsFold.shared.lens != .all }
+    /// Whether any of Holdings' views has a line to draw.
+    var walletHoldingsAnyLine: Bool {
+        if TokenChart.from(samples: walletBoxSamples) != nil { return true }
+        guard walletHoldingsSided else { return false }
+        return TokenChart.from(samples: wallet.sideSamples(.all)) != nil
+            || TokenChart.from(samples: wallet.sideSamples(.privately)) != nil
+    }
+
+    /// Holdings draws All · Private · Public over your own money: the scope
+    /// the sides are recorded in (`offerHomeSides`).
+    var walletHoldingsSided: Bool { walletHoldingsLensOn && walletOnAll && selectedSeat == nil }
+
+    /// **EACH VIEW ITS OWN READINGS (prd §2048).** Public's is the wallets'
+    /// line, which never held private money; All's and Private's are
+    /// recorded from Home's figures. Off the switch, the box's own.
+    var walletHoldingsSamples: [WalletStore.ValueSample] {
+        guard walletHoldingsSided else { return walletBoxSamples }
+        switch HoldingsFold.shared.lens {
+        case .all: return wallet.sideSamples(.all)
+        case .privately: return wallet.sideSamples(.privately)
+        case .publicly: return walletBoxSamples
+        }
+    }
 
     /// The balance CARD, then Worth a look as a quiet line beneath it — the two
     /// questions a wallet screen answers at a glance ("what's it worth", "is it
@@ -266,12 +291,19 @@ extension FeedScreen {
         // line rather than the whole Wallet's under one app's name.
         // Privy records its shown total per read (prd §1194), so its pick
         // draws that line.
-        let samples = walletBoxSamples
+        // Holdings' view draws its own readings (prd §2048).
+        let samples = figure != nil ? walletHoldingsSamples : walletBoxSamples
         // Whether the record draws a LINE at all — the gates below ask only
         // that. The window over it is `WalletWindowed`'s, around the headline
         // (prd §1716): every offered window holds two samples or more, so the
         // whole record's line is nil exactly when the window's is.
-        let chart = figure != nil && walletHoldingsOneSide ? nil : TokenChart.from(samples: samples)
+        let chart = TokenChart.from(samples: samples)
+        // A view waiting on its second reading while another has its line:
+        // the box keeps its height (`walletHoldingsLineless`), and the words
+        // stand where the day's move will (prd §2048), only where that first
+        // reading is today's.
+        let lineStarting = figure != nil && chart == nil && walletHoldingsAnyLine
+            && samples.last.map { Calendar.current.isDateInToday($0.at) } ?? false
         // **TACIT COUNTS HERE AS ON HOME (user, 2026-11-27: "i have 90 public
         // and 83 private, but total shows only 112").** The portfolio's
         // private venue is Privacy Pools, Railgun and Aztec; your Tacit
@@ -421,7 +453,7 @@ extension FeedScreen {
                             // Two facts, two sentences (prd §828): a chain that
                             // did not answer, and one that answered and could
                             // not be priced. Both are out of the number.
-                            note: walletTotalNote,
+                            note: walletTotalNote ?? (lineStarting ? String(localized: "Charting from today") : nil),
                             format: { figure == nil ? WalletValue.money($0) : WalletValue.exactMoney($0) },
                             // The window as words (prd §920) — the same pass
                             // `RoomHomeCrown` makes.

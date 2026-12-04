@@ -92,6 +92,11 @@ check(WalletSection.holdingsDoors == [.holdingAccounts, .apps, .positions, .nfts
       "Holdings' pages are Following, Apps, Positions, NFTs (You narrows, Tokens is its sheet) (prd §1503)")
 check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps],
       "Spending's doors are Subscriptions, Places, Fees, Round-ups (prd §1480, §1523)")
+// "The rest" needs something to be the rest of (#609): with no subscription
+// charged in the window, the same door is "Places".
+check(WalletSection.placesLabel(alone: false) == WalletSection.places.label
+      && WalletSection.placesLabel(alone: true) != WalletSection.places.label,
+      "Spending's places are The rest under Subscriptions, Places alone (#609)")
 check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes],
       "Your account's doors are the recovery key's check and Nodes (prd §1515, §1517)")
 // A page goes back to the page it opened from (prd §1480 item 9).
@@ -235,6 +240,8 @@ mutate "what you follow is named Accounts again, beside Holdings' Accounts (prd 
   's/case \.following:       return String\(localized: "Following"\)/case .following:       return String(localized: "Accounts")/'
 mutate "home loses its empty copy again, so the wallet room says nothing when nothing came back (prd §761)" \
   's/case \.home:            return String\(localized: "No balance yet"\)/case .home:            return nil/'
+mutate "The rest stands alone again, the rest of nothing (#609)" \
+  's/alone \? String\(localized: "Places"\) : WalletSection\.places\.label/WalletSection.places.label/'
 mutate "home's empty copy promises a load state it cannot know (§83)" \
   's/What these accounts are worth, and the line it traces\./The balance will appear once the read lands./'
 
@@ -463,9 +470,10 @@ deny FeedScreen.swift "reservesBox" \
   "a Home crown drops the fixed box again — the height every other room's lead copies (§760)"
 guard DSRoomChassis.swift "minHeight: DSRoomChassis.visualSlot" \
   "DSRoomSlot no longer pins its floor to visualSlot — the Home crown shrinks below every other room's lead (§760)"
-# §2028: the one slot that may hug is Holdings' with no line yet; every other
-# page's figure keeps the fixed box, so the call names that condition and no other.
-perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: scope == \.holdings && walletHoldingsLineless\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
+# §2028: the slots that may hug are Holdings' with no line yet and NFTs', whose
+# box is the switch alone (§2048); every other page's figure keeps the fixed
+# box, so the call names those two conditions and no other.
+perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: \(scope == \.holdings && walletHoldingsLineless\) \|\| scope == \.nfts\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
   || fail "drift: the wallet's OFF-Home figure lost the fixed slot — a drawing sized for the whole box is clipped along its bottom (§757/§495)"
 
 # EVERY empty-state gate must be the section's OWN render gate, spelled the same
@@ -610,6 +618,18 @@ deny DSSectionSwitcher.swift "WalletSection" \
 
 # This harness must stay in verify.sh's hand list (that guard fails the build
 # until it is named WITH its reason, which is the part that gets skipped).
+# The door, its page's title and its card take the one name (#609): a door
+# named Places must not open a page titled The rest.
+grep -q 'walletDoor(.places, name: WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
+  Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
+  || fail "drift: Spending's places door no longer takes its name from what stands beside it (#609)"
+grep -q 'walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty)' \
+  Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
+  || fail "drift: the places card is not named as its door (#609)"
+grep -q 'return WalletSection.placesLabel(alone: SpendingReading.shared.page.subscriptions.isEmpty)' \
+  Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
+  || fail "drift: the places page's title is not named as its door (#609)"
+
 grep -q "wallet-section-selftest.sh" "$VERIFY" \
   || fail "not wired into verify.sh — the completeness guard requires it, with its reason"
 
