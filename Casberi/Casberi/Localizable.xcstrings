@@ -192679,6 +192679,34 @@
         }
       }
     },
+    "Shield is holding part of your limit for an earlier try. It frees up within 35 minutes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shield retiene parte de tu límite por un intento anterior. Se libera en menos de 35 minutos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前回の試行のため、Shieldが上限の一部を保留しています。35分以内に解放されます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이전 시도 때문에 Shield가 한도의 일부를 잡아두고 있습니다. 35분 안에 풀립니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shield 因之前的一次尝试占用了你的部分限额，将在 35 分钟内释放。"
+          }
+        }
+      }
+    },
     "Shield moves USDC or WETH from your account on Ethereum." : {
       "localizations" : {
         "es" : {
