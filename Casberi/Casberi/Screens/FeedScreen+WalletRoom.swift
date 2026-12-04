@@ -1830,7 +1830,8 @@ extension FeedScreen {
         // or a bank's row needs none, its name is the shop.
         let tokenMove = !WalletFlow.tokenSymbol(thing.transferAmount ?? "").isEmpty
             && !WalletCards.isSpend(thing)
-        // A tag payment zk.money has collected says so (prd §2054).
+        // A tag payment zk.money has collected says so (prd §2054), without its
+        // quantity: the two ran past the row, and the dollars stand at its right.
         let arrived = ZkMoneyArrivals.shared.word(for: thing)
         let verb = arrived ?? acted?.clause
             ?? (tokenMove ? (received ? String(localized: "Received") : String(localized: "Sent")) : nil)
@@ -1840,7 +1841,7 @@ extension FeedScreen {
         // A card spend with no account named says its card (prd §2039):
         // "Privacy.com", so no row on Activity is one line.
         let cardLine = account == nil && verb == nil && WalletCards.isSpend(thing) ? seat : nil
-        let line = peerLine ?? [verb, account ?? cardLine, quantity].compactMap { $0 }.joined(separator: " · ")
+        let line = peerLine ?? [verb, account ?? cardLine, arrived == nil ? quantity : nil].compactMap { $0 }.joined(separator: " · ")
         // Money that stayed yours (into a private place, a move) is unsigned
         // and grey (prd §2025): it did not leave you.
         let stays = acted?.stayed == true && acted?.spent != true
