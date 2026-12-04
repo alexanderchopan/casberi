@@ -5,10 +5,21 @@ import SwiftUI
 /// and Public or Private; a tap opens its Receive, Send (Swap for
 /// Railgun) and Earns in place, the chevron turning. Every account starts
 /// closed (user: "yes closed"); more than one may be open.
+///
+/// **THREE SIZES, ONE JOB EACH (prd §2051, user: "different sized fonts and
+/// all the text kind of bleeds together"):** 24 says the page, 20 names an
+/// account, 17 is everything read. A note is its own voice, a glyph and grey
+/// words hung in from the edge, never a bold label run into a smaller line;
+/// space divides the parts (`partGap` between them, `noteGap` before a note).
 struct AccountsGuideTray: View {
     @State private var open: Set<String> = []
     /// Human Passport's page, from Aztec's foot (prd §1962).
     @State private var passport = false
+
+    /// Between Receive, Send and Earns: twice what parts a paragraph from its
+    /// note, so a part reads as one thing.
+    private static let partGap: CGFloat = DS.Space.s8
+    private static let noteGap: CGFloat = DS.Space.s3
 
     var body: some View {
         DSTray(title: AccountsGuide.title, height: 720, detents: [.large]) {
@@ -40,6 +51,15 @@ struct AccountsGuideTray: View {
             AztecBrowserView(url: HumanPassport.site, aztec: false, ethereum: true, above: nil)
                 .presentationDragIndicator(.visible)
         }
+        #if DEBUG
+        .onAppear {
+            // `-accountsGuide <account id>`: that account open at mount.
+            if let id = UserDefaults.standard.string(forKey: "accountsGuide") {
+                NSLog("[Casberi] accountsGuide: %@", id)
+                open.insert(id)
+            }
+        }
+        #endif
         .task {
             // Privacy Pools' minimum, rates and fee, as Receive reads them.
             if PrivateMove.available, !DemoMode.isActive {
@@ -60,15 +80,15 @@ struct AccountsGuideTray: View {
                 HStack(alignment: .center, spacing: DS.Space.s3) {
                     // The name and its kind alone (user, 2026-11-23: a one-line
                     // summary left out what made it true, "kind of misleading").
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        Text(verbatim: account.name)
-                            .dsText(.heading20)
-                            .foregroundStyle(account.aztec ? DS.aztecInk : DS.textPrimary)
-                        Text(verbatim: AccountsGuide.kindWord(account.kind))
-                            .dsText(.fact15)
-                            .foregroundStyle(DS.textSecondary)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // The kind is the line's fact, at the trailing edge where
+                    // Account's lines keep theirs (prd §2051).
+                    Text(verbatim: account.name)
+                        .dsText(.heading20)
+                        .foregroundStyle(account.aztec ? DS.aztecInk : DS.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                    Text(verbatim: AccountsGuide.kindWord(account.kind))
+                        .dsText(.body17)
+                        .foregroundStyle(DS.textSecondary)
                     Image(systemName: "chevron.down")
                         .dsGlyph(.caption, weight: .semibold)
                         .foregroundStyle(DS.textSecondary)
@@ -82,7 +102,7 @@ struct AccountsGuideTray: View {
             .accessibilityAddTraits(isOpen ? [.isSelected] : [])
             .accessibilityHint(Text(isOpen ? "Closes how it works" : "Opens how it works"))
             if isOpen {
-                VStack(alignment: .leading, spacing: DS.Space.s4) {
+                VStack(alignment: .leading, spacing: Self.partGap) {
                     ForEach(account.parts) { part in
                         partView(part)
                     }
@@ -90,7 +110,8 @@ struct AccountsGuideTray: View {
                     // human passport once at the bottom").
                     if account.aztec { HumanPassportDoor { passport = true } }
                 }
-                .padding(.bottom, DS.Space.s4)
+                .padding(.top, DS.Space.s2)
+                .padding(.bottom, DS.Space.s6)
                 .transition(.opacity)
             }
         }
@@ -99,24 +120,49 @@ struct AccountsGuideTray: View {
     }
 
     private func partView(_ part: AccountsGuide.Part) -> some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: part.title)
                 .dsText(.heading17)
                 .fontWeight(.bold)
                 .foregroundStyle(DS.textPrimary)
                 .accessibilityAddTraits(.isHeader)
-            ForEach(part.paragraphs, id: \.self) { words in
-                Text(verbatim: words)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textPrimary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .padding(.bottom, DS.Space.s1)
+            VStack(alignment: .leading, spacing: DS.Space.s3) {
+                ForEach(part.paragraphs, id: \.self) { words in
+                    Text(verbatim: words)
+                        .dsText(.body17)
+                        .foregroundStyle(DS.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
             }
-            if let note = part.goodToKnow {
-                (Text(verbatim: part.noteLabel + ": ").foregroundStyle(DS.textPrimary).fontWeight(.semibold)
-                    + Text(verbatim: note).foregroundStyle(DS.textSecondary))
-                    .dsText(.fact15)
+            if let note = part.noteSentence {
+                noteView(note, label: part.namedLabel, says: part.noteLabel)
+                    .padding(.top, Self.noteGap)
+            }
+        }
+    }
+
+    /// A note: the glyph says "Good to know", the words are a sentence of
+    /// their own in grey, hung in from the part's edge. A label that carries
+    /// a fact (Safe's "From another network") stands on its own line.
+    private func noteView(_ note: String, label: String?, says: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            Image(systemName: "info.circle")
+                .dsGlyph(.body, weight: .regular)
+                .foregroundStyle(DS.brandInk)
+                .accessibilityLabel(Text(verbatim: says))
+            VStack(alignment: .leading, spacing: 0) {
+                if let label {
+                    Text(verbatim: label)
+                        .dsText(.heading17)
+                        .foregroundStyle(DS.textPrimary)
+                }
+                Text(verbatim: note)
+                    .dsText(.body17)
+                    .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        .accessibilityElement(children: .combine)
     }
 }

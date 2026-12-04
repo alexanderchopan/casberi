@@ -172,6 +172,9 @@ struct MoveSecurity: View {
                 addingOutside = true
                 outsideText = draft
             }
+            // `-accountsGuide YES|safe|pools|railgun|aztec`: How your accounts
+            // work raised at mount, that account open (`AccountsGuideTray`).
+            if UserDefaults.standard.string(forKey: "accountsGuide") != nil { guideOpen = true }
             // `-exportKeyPreview intro|shown`: the export page raised at mount,
             // `shown` with a key created here and put on no network — the
             // page's look, never a key that opens anything.

@@ -745,11 +745,11 @@ struct SafeSignBlock: View {
     private func enclaveSentence(_ failure: SafeEnclaveKey.Failure) -> String {
         switch failure {
         case .signingRefused:
-            return String(localized: "Face ID didn't unlock the vault-chip key.")
+            return String(localized: "Face ID didn't unlock the Secure Enclave key.")
         case .noKey:
-            return String(localized: "This phone's vault-chip key is gone.")
+            return String(localized: "This phone's Secure Enclave key is gone.")
         default:
-            return String(localized: "Couldn't sign with the vault-chip key on this device.")
+            return String(localized: "Couldn't sign with the Secure Enclave key on this device.")
         }
     }
 

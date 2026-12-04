@@ -14,11 +14,26 @@ enum AccountsGuide {
     struct Part: Identifiable, Hashable {
         let title: String
         let paragraphs: [String]
-        /// Said after its label, mid-sentence: it starts in lower case.
+        /// Written to follow a label mid-sentence, so it starts in lower
+        /// case; drawn through `noteSentence`.
         var goodToKnow: String?
-        /// The note's label: "Good to know", or Safe's "From another network".
+        /// What the note's glyph says aloud: "Good to know", or Safe's "From
+        /// another network", which is also drawn (`namedLabel`).
         var noteLabel: String = String(localized: "Good to know")
         var id: String { title }
+
+        /// The note as a sentence of its own (prd §2051): its first letter
+        /// raised, in the note's own language, so no translation moves.
+        var noteSentence: String? {
+            guard let note = goodToKnow, let first = note.first else { return nil }
+            return String(first).localizedUppercase + note.dropFirst()
+        }
+
+        /// A label that states a fact is drawn over its note; "Good to know"
+        /// is the glyph's alone.
+        var namedLabel: String? {
+            goodToKnow != nil && noteLabel != String(localized: "Good to know") ? noteLabel : nil
+        }
     }
 
     struct Account: Identifiable, Hashable {

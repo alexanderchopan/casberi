@@ -76199,3 +76199,21 @@ Declined by the user: the Move button centred, and a view's first reading drawn 
 ## §2049 — A phone page scrolls only when a row would sit under Move (user, 2026-12-03, of Holdings: "i barely have anything on my screen yet it scrolls and makes the title hidden") — BUILT; measured on the simulator, not seen on the phone that reported it
 
 The air under a page's last row was 80pt and its row's own insets, sized for the old bar; Move is one disc. On the phone it is `ShellMetrics.floor`, 60pt with no insets, what Move covers. Feed pages and Apps read the one number; iPad and Mac keep theirs. A short page still gives under a push and springs back: pull to refresh needs the bounce.
+
+## §2050 — Account's foot wears the app icon, the name under it (amends §1708) (user, 2026-12-03: "in the account page at the bottom it says casberi with our old logo") — BUILT
+
+The wordmark there spelled its c with the arm, which left the app icon on 2026-11-05 (§1708). The foot is `CasberiAppIcon`, "Casberi" and the version. `CasberiWordmark` had no other caller and is deleted.
+
+## §2051 — How your accounts work is set in three sizes, and a note is its own voice (amends §1948) (user, 2026-12-03: "it has different sized fonts and all the text kind of bleeds together like the 'good to know' sections", then "Build both") — BUILT; seen on the simulator
+
+1. **Under the title, three sizes, one job each.** 24 is the intro, 20 an account's name, 17 everything read. The 15pt text is gone.
+2. **A note is a glyph and a grey sentence, hung in from the edge.** "Good to know:" ran into a smaller line that began mid-sentence. The glyph says it now, aloud too; a label that states a fact (Safe's "From another network") stands over its note.
+3. **Space parts the parts:** Receive, Send and Earns stand twice as far from each other as a paragraph from its note.
+4. **Public or Private stands at the trailing edge**, where Account's lines keep their facts.
+
+## §2052 — The Safe page is named sections of lines, and a key has its own page (amends §913) (user, 2026-12-03: "what is a 'vault chip key'", "how if at all should we improve the Safe page", then "Build both") — BUILT; the page and its trays seen on the simulator over sample keys, no real key made or deleted there
+
+1. **The vault-chip key is the Secure Enclave key**, Apple's name for where it lives. Nobody else says vault chip.
+2. **Sections:** Following, This phone signs, Safe apps, Guarding. Seven blocks stood there unnamed.
+3. **A key is a line that opens its own page** (`SafeKeyTray`): address and Copy, what it signs for, how to add it to a Safe, Delete. The warning that a Safe needs every one of its owners stays on the page as well.
+4. **Pair an app and Read a pasted request are lines**; each opens its field (`SafePairTray.swift`). What a pasted request reads is raised once that tray has gone.

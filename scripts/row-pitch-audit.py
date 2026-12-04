@@ -65,7 +65,7 @@ ALLOWED = {
     "Casberi/Casberi/Screens/PurchaseStageView.swift": 1,
     "Casberi/Casberi/Screens/ReceivePlace.swift": 3,
     "Casberi/Casberi/Screens/SafeAskSheet.swift": 1,
-    "Casberi/Casberi/Screens/SafeScreen.swift": 5,
+    "Casberi/Casberi/Screens/SafeScreen.swift": 1,
     "Casberi/Casberi/Screens/SafeSignDetails.swift": 1,
     "Casberi/Casberi/Screens/SavingsGoalTray.swift": 4,
     "Casberi/Casberi/Screens/ShapedRows.swift": 2,

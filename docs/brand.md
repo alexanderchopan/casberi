@@ -87,7 +87,7 @@ wordmark's c is always the clean cut.
 Sources: `design/app-icon/tentacle.py` writes `casberi-mark.svg`,
 `casberi-mark-small.svg`, `casberi-wordmark-c.svg` and the dark and tinted icon
 PNGs. In-app the same geometry is `Casberi/Casberi/Design/CasberiMark.swift`, a
-line-for-line port, which also holds `CasberiWordmark`.
+line-for-line port.
 
 ---
 
@@ -193,8 +193,8 @@ tall, and the letters beside it are solid.
 Reasoning, in order:
 
 1. **It is a marketing asset, not a product one.** Website header (~19px), hero,
-   App Store, social. In the app it appears once, the Settings colophon
-   (`CasberiWordmark`); the name under the Home Screen icon is drawn by iOS. So it is judged small,
+   App Store, social. The app draws none since prd §2050; the name under the Home
+   Screen icon is drawn by iOS. So it is judged small,
    because that is where it lives.
 2. **The mark carries the personality; the word carries the clarity.** A
    characterful custom wordmark beside a characterful creature makes them
@@ -209,8 +209,7 @@ overtakes them; SemiBold matches optically.
 
 Figtree is SIL OFL, which permits logo and trademark use. On the website it is
 embedded in `styles.css` as a base64 `@font-face` — self-contained, per the
-no-remote-assets rule. In the app Figtree has been the UI face since prd §532,
-so the colophon's wordmark is the real one, at `heading24` with `.semibold`.
+no-remote-assets rule.
 
 Apple's SF licence restricts using SF in a logo, which is why "just use the
 system font" was never available for the real wordmark.
@@ -223,7 +222,7 @@ Horizontal (mark left of word) and stacked (mark above word). The mark's stroke
 steps with the text weight so a bold word never sits beside a hairline creature.
 Clear space: roughly the mark's width on all sides.
 
-In-app there is one lockup only — the **Settings colophon**: the wordmark, build,
+In-app there is one lockup only — the **Settings colophon**: the app icon, the name, the build (prd §2050),
 centred at the foot of the list below the last row. It is deliberately not a
 control and carries no affordance; see the comment on `SettingsScreen.colophon`.
 

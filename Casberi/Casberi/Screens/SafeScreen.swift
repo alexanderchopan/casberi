@@ -30,7 +30,6 @@ struct SafeScreen: View {
     /// which SwiftUI does not observe.
     @State private var signerAddress: String? = SignerKey.address()
     @State private var signerError: String?
-    @State private var confirmDeleteSigner = false
     /// Whether the KEY is still there, not just whether we remember its
     /// address — see `SignerKey.Presence`. Costs no biometric prompt.
     @State private var signerPresence: SignerKey.Presence = SignerKey.presence()
@@ -50,7 +49,7 @@ struct SafeScreen: View {
     /// and decoded the store once per roster row per render.
     @State private var queueReading: (outstanding: [String: Int], pending: Int) = ([:], 0)
 
-    // MARK: §913 — the vault-chip key, the paired apps, the guarded wallets
+    // MARK: §913 — the Secure Enclave key, the paired apps, the guarded wallets
 
     /// The Secure Enclave owner (prd §913): whether the key is there, the
     /// proxy address the factory answered with, and whether this chain can
@@ -59,14 +58,18 @@ struct SafeScreen: View {
     @State private var enclaveAddress: String? = SafeEnclaveSigner.anyCachedAddress()
     /// nil until the chain answers; false is a chain with no factory.
     @State private var enclaveRoute: Bool?
-    @State private var confirmDeleteEnclave = false
-    /// The `wc:` link a person pastes to pair a Safe app to this phone.
-    @State private var pairingLink = ""
     @State private var confirmDisconnect: SafePeer.PeerSession?
     /// A pasted typed-data request (tier 0), read into the same ask sheet a
-    /// paired app's request opens.
-    @State private var pastedRequest = ""
+    /// paired app's request opens. Its tray hands the ask to `readAsk`, and
+    /// the page raises it once the tray has gone (one screen, one sheet).
     @State private var pastedAsk: SafePeer.PendingAsk?
+    @State private var readAsk: SafePeer.PendingAsk?
+    #if DEBUG
+    /// `-safeKeysSample YES`: both keys drawn as made, over sample addresses,
+    /// because a simulator has no Secure Enclave and no Safe to sign for.
+    /// Nothing is made, stored or deleted.
+    @State private var sample = false
+    #endif
     /// What this phone guards, read live off each module on appear.
     @State private var guards: [SafeRecoverySigner.GuardStanding] = []
     @State private var confirmForgetGuard: GuardianLedger.Entry?
@@ -76,6 +79,13 @@ struct SafeScreen: View {
     /// owner in its own right since prd §1249 — the co-signer's Safes are read
     /// with no wallet watched at all.
     private var canSync: Bool { hasWallets || SafeSigner.hasAnyKey }
+    /// A key to pair an app to or read a request for.
+    private var hasKey: Bool {
+        #if DEBUG
+        if sample { return true }
+        #endif
+        return SafeSigner.hasAnyKey
+    }
     private var walletCount: Int { WalletStore.shared.addresses.count }
     private var safeCount: Int { SafeBridge.detectedCount() }
 
@@ -100,18 +110,26 @@ struct SafeScreen: View {
             // key is NOT torn down here — it is deleted by its own dialog,
             // which says why, because that undo is somebody ELSE's on-chain
             // transaction.
+            cardSheet: { id in AnyView(card(id)) },
             teardown: {},
             sheet: $sheet,
             act: {
-                connectBlock
-                signerBlock
-                enclaveBlock
-                #if DEBUG
-                signPreview
-                #endif
-                pairBlock
-                guardsBlock
-                requestBlock
+                // NAMED SECTIONS OF LINES (prd §2052): seven blocks stood
+                // here unnamed. The lines start at the page's edge, under
+                // their section's name (§1496), so the act's glyph column
+                // is given back.
+                Group {
+                    connectBlock
+                    keysBlock
+                    #if DEBUG
+                    signPreview
+                    #endif
+                    pairBlock
+                    guardsBlock
+                }
+                .environment(\.accountActInset, 0)
+                // Under the page's title and its More card's name.
+                .padding(.horizontal, DS.Space.s3)
             },
             more: { EmptyView() },
             keySheet: { EmptyView() }
@@ -131,6 +149,22 @@ struct SafeScreen: View {
             enclavePresence = SafeEnclaveKey.presence()
             enclaveAddress = SafeEnclaveSigner.anyCachedAddress()
             #if DEBUG
+            if UserDefaults.standard.bool(forKey: "safeKeysSample") {
+                sample = true
+                signerAddress = "0x7c3A91e0B5d24F86a1C3E5b7d9f0A2C4E6B84f2a"
+                signerPresence = .present
+                enclaveAddress = "0x19bD02c7E4a6F81b3D5c7E9a1B3d5F7092e6c0d1"
+                enclavePresence = .present
+                enclaveRoute = true
+                signerStanding = SafeSigner.StandingReport()
+                // `-safeCard key.signer|key.enclave|pair|request`: one of the
+                // page's trays raised at mount.
+                if let id = UserDefaults.standard.string(forKey: "safeCard"), !id.isEmpty {
+                    NSLog("[Casberi] safeCard: %@", id)
+                    sheet = .card(id: id)
+                }
+                return
+            }
             if let kind = UserDefaults.standard.string(forKey: "pairVerifyProbe"), !kind.isEmpty {
                 SafePeer.previewCheck(kind)
             }
@@ -141,17 +175,6 @@ struct SafeScreen: View {
         .dsOneSheet(item: $pastedAsk, pushes: { _ in inSheetStack }) { ask in
             SafeAskSheet(ask: ask, paired: false)
                 .environment(chrome)
-        }
-        .confirmationDialog("Delete the vault-chip key?",
-                            isPresented: $confirmDeleteEnclave, titleVisibility: .visible) {
-            Button("Delete the key", role: .destructive) {
-                SafeEnclaveKey.delete()
-                enclavePresence = .none
-                enclaveAddress = nil
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("The key lives only in this phone's Secure Enclave. Have another owner swap its signer address out of the Safe first, or the Safe is one signature short. No undo.")
         }
         .confirmationDialog("Disconnect this app?",
                             isPresented: Binding(get: { confirmDisconnect != nil },
@@ -180,19 +203,6 @@ struct SafeScreen: View {
         } message: {
             Text("This forgets the account on this phone. The module still lists this phone as a guardian until the account's owner revokes it.")
         }
-        // The one delete in this app whose undo is somebody ELSE's on-chain
-        // transaction, so the confirm says so rather than counting rows.
-        .confirmationDialog("Delete this phone's signing key?",
-                            isPresented: $confirmDeleteSigner, titleVisibility: .visible) {
-            Button("Delete the key", role: .destructive) {
-                SignerKey.delete()
-                signerAddress = nil
-                signerError = nil
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("There is no copy and no recovery phrase — this key exists only here. Have another owner swap this address out of the Safe first, or the Safe is one signature short. No undo.")
-        }
     }
 
 
@@ -204,30 +214,98 @@ struct SafeScreen: View {
     /// doors to the wallet manager; with none, it's the invitation to watch
     /// one.
     @ViewBuilder private var connectBlock: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
+        VStack(alignment: .leading, spacing: 0) {
+            section(String(localized: "Following"))
             if hasWallets {
-                DSSlabDoor(title: String(localized: "Following \(walletCount) address"),
-                           detail: String(localized: "Manage"),
-                           systemImage: "eye") {
+                AccountLine(label: String(localized: "Addresses"), value: "\(walletCount)", end: .opens) {
                     route.pushBridge(.wallet)
                 }
             } else {
-                DSSlabDoor(title: "Follow address", systemImage: "eye") {
+                AccountLine(label: String(localized: "Addresses"), end: .acts(String(localized: "Follow"))) {
                     route.pushBridge(.wallet)
                 }
+            }
+            if safeCount > 0 {
+                AccountLine(label: String(localized: "Safes"), value: "\(safeCount)")
             }
             BridgeSyncStatusRows(syncing: syncing,
                                  syncingLine: String(localized: "Reading your Safe's queue…"),
                                  proof: lastResult)
-            // The bare "Read-only." left this note (duplication audit,
-            // 2026-07-31): it was in one branch only, and the footer's
-            // lede says the same thing with the part that matters — where
-            // signing actually happens — in both states.
-            DSSlabNote(text: safeCount > 0
-                ? String(localized: "Following \(safeCount) Safe")
-                : String(localized: "Follow a Safe or one of its signers."),
-                       plain: true)
+            if safeCount == 0 {
+                DSSlabNote(text: String(localized: "Follow a Safe or one of its signers."), plain: true)
+            }
         }
+    }
+
+    /// A section's name (prd §2052, §1496): the section rung, at the page's
+    /// edge, its lines under it.
+    private func section(_ name: String) -> some View {
+        Text(verbatim: name)
+            .dsText(.heading24)
+            .foregroundStyle(DS.textPrimary)
+            .accessibilityAddTraits(.isHeader)
+            .frame(maxWidth: .infinity, minHeight: AccountLines.pitch, alignment: .bottomLeading)
+            .padding(.top, DS.Space.s4)
+            .padding(.bottom, DS.Space.s1)
+    }
+
+    /// The page's trays, through its one presentation (`AccountPageSheet.card`).
+    @ViewBuilder private func card(_ id: String) -> some View {
+        switch id {
+        case SafeKeyTray.Key.signer.rawValue:
+            SafeKeyTray(key: .signer, address: signerAddress, erased: signerPresence == .destroyed,
+                        standing: signerStanding,
+                        onDelete: {
+                            if !isSample { SignerKey.delete() }
+                            signerAddress = nil
+                            signerPresence = .none
+                            signerError = nil
+                        },
+                        onRemake: {
+                            SignerKey.delete()
+                            signerAddress = nil
+                            signerPresence = .none
+                            makeSigner()
+                        })
+                .environment(chrome)
+        case SafeKeyTray.Key.enclave.rawValue:
+            SafeKeyTray(key: .enclave, address: enclaveAddress, erased: enclavePresence == .destroyed,
+                        standing: signerStanding,
+                        onDelete: {
+                            if !isSample { SafeEnclaveKey.delete() }
+                            enclavePresence = .none
+                            enclaveAddress = nil
+                        },
+                        onRemake: {
+                            SafeEnclaveKey.delete()
+                            enclavePresence = .none
+                            enclaveAddress = nil
+                            makeEnclaveKey()
+                        })
+                .environment(chrome)
+        case "pair":
+            SafePairTray().environment(chrome)
+        case "request":
+            SafeRequestTray(address: signerAddress ?? enclaveAddress ?? "") { readAsk = $0 }
+                .environment(chrome)
+                // The tray has gone: raise what it read.
+                .onDisappear {
+                    if let ask = readAsk {
+                        readAsk = nil
+                        pastedAsk = ask
+                    }
+                }
+        default:
+            EmptyView()
+        }
+    }
+
+    private var isSample: Bool {
+        #if DEBUG
+        return sample
+        #else
+        return false
+        #endif
     }
 
 
@@ -247,139 +325,72 @@ struct SafeScreen: View {
     /// the key. Both are the security model rather than omissions — a phrase
     /// in a drawer is a second phone, and a key that survives a new face is a
     /// key that stopped meaning "this phone's yes".
-    @ViewBuilder private var signerBlock: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
-            if signerPresence == .destroyed {
-                // The key is GONE, not locked. Saying so is the whole
-                // point: the previous behaviour was a Sign button that
-                // failed with the same words a cancelled prompt gives.
-                DSProse.text("Re-enrolling Face ID erased this key. Have an owner swap it out.")
-                    .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                DSSlabDoor(title: String(localized: "Make a new key"),
-                           systemImage: "signature", opens: false) {
-                    SignerKey.delete()
-                    signerAddress = nil
-                    signerPresence = .none
-                    makeSigner()
-                }
-            } else if let address = signerAddress {
-                HStack(spacing: DS.Space.s3) {
-                    WalletFace(address: address, size: DS.Face.row, circular: true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("This phone")
+    @ViewBuilder private var keysBlock: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            section(String(localized: "This phone signs"))
+            keyLine(.signer, made: signerAddress != nil, erased: signerPresence == .destroyed,
+                    address: signerAddress, make: makeSigner)
+            // **Offered only where it can be checked**: the chip exists
+            // (never on a simulator) and the chain has answered that Safe's
+            // passkey factory is there.
+            if enclavePresence != .none || (SafeEnclaveKey.enclaveAvailable && enclaveRoute == true) {
+                keyLine(.enclave, made: enclavePresence == .present, erased: enclavePresence == .destroyed,
+                        address: enclaveAddress, make: makeEnclaveKey)
+            }
+            // An N-of-N Safe cannot be repaired after an owner is lost, so
+            // it is said here about the Safe the person has (prd §426).
+            if let report = signerStanding, report.reachable {
+                ForEach(report.needingASpareOwner, id: \.safeAddress) { safe in
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                        Image(systemName: "exclamationmark.triangle.fill").dsGlyph(.body)
+                            .foregroundStyle(DS.destructive)
+                        DSProse.text("\(AddressTail.short(safe.safeAddress)) needs all \(safe.ownerCount) owners. Add one more as a spare.")
                             .dsText(.body17).foregroundStyle(DS.textPrimary)
-                        Text(verbatim: WalletStore.shortAddress(address))
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
-                    Spacer(minLength: 0)
+                    .frame(minHeight: AccountLines.pitch)
                 }
-                DSSlabDoor(title: String(localized: "Copy address"),
-                           systemImage: "doc.on.doc", opens: false) {
-                    DSPasteboard.copy(address)
-                    chrome.flash(String(localized: "Address copied"))
-                }
-                // The NEXT STEP, not fine print — §315's rule is that a
-                // gray sentence has to change what somebody would do, and
-                // this one is the only thing left to do. It reads as an
-                // instruction because it is one.
-                //
-                // It has TWO versions, because the next step genuinely
-                // differs: somebody who already runs a Safe has an owner
-                // to add, and somebody who does not has a Safe to make
-                // first. The old single sentence assumed the first, which
-                // left the second person holding an address with nowhere
-                // to put it — the whole feature stalled one step in.
-                Text(needsASafe
-                     ? "You'll need a Safe to add it to. Make one with your other wallet as the first owner, then add this address as the second."
-                     : "Add this address as an owner from your other wallet and set the threshold to 2. Casberi will notice when you have.")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                if needsASafe {
-                    DSSlabDoor(title: String(localized: "Set up a Safe"),
-                               systemImage: "arrow.up.right",
-                               url: URL(string: "https://app.safe.global/new-safe/create"))
-                }
-                standingLines
-                Button { confirmDeleteSigner = true } label: {
-                    Text("Delete this phone's key")
-                        .dsText(.body17)
-                        .foregroundStyle(DS.destructiveInk)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
-            } else {
-                DSSlabDoor(title: String(localized: "Make this phone a signer"),
-                           systemImage: "signature", opens: false) {
-                    makeSigner()
-                }
-                // The one gray sentence this section gets, and it is spent
-                // on the cost rather than the pitch — before the tap is the
-                // only moment where "there is no recovery phrase" changes
-                // what somebody does (it is the argument for 2-of-3 rather
-                // than 2-of-2).
-                DSSlabNote(text: "No recovery phrase. Add a third owner.", plain: true)
             }
             if let signerError {
                 Text(verbatim: signerError)
-                    .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
-                    .frame(maxWidth: .infinity)
+                    .dsText(.body17).foregroundStyle(DS.destructiveInk)
+                    .fixedSize(horizontal: false, vertical: true)
                     .settleIn()
             }
+            if let keysNote { DSFootnote(prose: keysNote, scale: .page) }
         }
     }
 
-    /// True only when we KNOW there is nowhere to put this address: the
-    /// lookup answered, and it found no Safe naming this phone.
-    ///
-    /// Never true from a read that failed. Offering "set up a Safe" to
-    /// somebody who already has three, because the transaction service was
-    /// briefly down, is the §83 fake status pointed at the one action that
-    /// costs gas — and the honest cost of getting it wrong is that they
-    /// deploy a second Safe they did not need.
-    private var needsASafe: Bool {
-        guard let report = signerStanding else { return false }
-        return report.reachable && report.safes.isEmpty
-    }
-
-    /// What this phone actually signs for, and the one warning that has to be
-    /// louder than everything else on this screen (prd §426 amendment).
-    ///
-    /// An N-of-N Safe cannot be repaired after an owner is lost — owner
-    /// management is itself a threshold-meeting transaction, so there is no
-    /// admin path and the funds are finished. The abstract "give it a third
-    /// owner" advice sits in the note above; this says it about the Safe the
-    /// person actually has, which is the only version anybody acts on.
-    ///
-    /// It never draws an all-clear from a read that did not answer: silence
-    /// and "you are fine" must not look alike here.
-    @ViewBuilder private var standingLines: some View {
-        if let report = signerStanding, report.reachable {
-            ForEach(report.needingASpareOwner, id: \.safeAddress) { safe in
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    Image(systemName: "exclamationmark.triangle.fill").dsGlyph(.caption)
-                        .foregroundStyle(DS.destructive)
-                    DSProse.text("\(WalletStore.shortAddress(safe.safeAddress)) needs all \(safe.ownerCount) owners. Add one more as a spare.")
-                        .dsText(.subhead12).foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            if report.needingASpareOwner.isEmpty, !report.safes.isEmpty {
-                Text(verbatim: signsForLine(report))
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
-            }
+    /// The section's one sentence: what sets the two keys apart where the
+    /// second is offered, else what the first costs before it is made.
+    private var keysNote: String? {
+        if enclavePresence == .none, SafeEnclaveKey.enclaveAvailable, enclaveRoute == true {
+            return String(localized: "A Secure Enclave key can't be copied off this iPhone. Your other wallet pays once to set it up.")
         }
+        if signerAddress == nil, signerPresence != .destroyed {
+            return String(localized: "No recovery phrase. Add a third owner.")
+        }
+        return nil
     }
 
-    private func signsForLine(_ report: SafeSigner.StandingReport) -> String {
-        // Two strings so English agrees with its own number (prd §855): the
-        // one this replaced had no English localization, so it fell back to
-        // the key and read "Signing for 2 Safe."
-        let count = report.safes.count
-        return count == 1
-            ? String(localized: "Signing for one Safe")
-            : String(localized: "Signing for \(count) Safes")
+    /// One key's line: Make where there is none, else its address's tail
+    /// and its own page (`SafeKeyTray`), where Copy, the steps and Delete are.
+    @ViewBuilder
+    private func keyLine(_ key: SafeKeyTray.Key, made: Bool, erased: Bool, address: String?,
+                         make: @escaping () -> Void) -> some View {
+        if erased {
+            AccountLine(label: key.title, value: String(localized: "Erased"), ink: DS.destructiveInk, end: .opens) {
+                sheet = .card(id: key.rawValue)
+            }
+        } else if made {
+            AccountLine(label: key.title,
+                        value: address.map { AddressTail.short($0) } ?? String(localized: "reading its signer address…"),
+                        end: .opens) {
+                sheet = .card(id: key.rawValue)
+            }
+        } else {
+            AccountLine(label: key.title, end: .acts(String(localized: "Make")), action: make)
+        }
     }
 
     private func makeSigner() {
@@ -406,79 +417,17 @@ struct SafeScreen: View {
         }
     }
 
-    // MARK: - The vault-chip key (prd §913)
+    // MARK: - The Secure Enclave key (prd §913)
 
     /// The Secure Enclave owner. Its bytes never exist in this process,
     /// which is the one promise the §425 key cannot make; the cost is that
     /// the Safe takes it only through a signer contract the desktop deploys.
-    ///
-    /// **Offered only where it can be checked**: the door draws when the
-    /// chip exists (never on a simulator) and the chain has answered that
-    /// Safe's passkey factory is there. A route nothing can verify is not
-    /// offered, because the first signature would be the test.
-    @ViewBuilder private var enclaveBlock: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
-            if enclavePresence == .destroyed {
-                DSProse.text("Re-enrolling Face ID erased this key. Have an owner swap it out.")
-                    .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                DSSlabDoor(title: String(localized: "Make a new vault-chip key"), systemImage: "cpu", opens: false) {
-                    SafeEnclaveKey.delete()
-                    enclavePresence = .none
-                    enclaveAddress = nil
-                    makeEnclaveKey()
-                }
-            } else if enclavePresence == .present {
-                HStack(spacing: DS.Space.s3) {
-                    if let address = enclaveAddress {
-                        WalletFace(address: address, size: DS.Face.row, circular: true)
-                    } else {
-                        Image(systemName: "cpu").dsGlyph(.body).foregroundStyle(DS.textSecondary)
-                            .frame(width: DS.Face.row, height: DS.Face.row)
-                    }
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("This phone · vault chip")
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
-                        Text(verbatim: enclaveAddress.map(WalletStore.shortAddress)
-                             ?? String(localized: "reading its signer address…"))
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
-                    }
-                    Spacer(minLength: 0)
-                }
-                if let address = enclaveAddress {
-                    DSSlabDoor(title: String(localized: "Copy signer address"), systemImage: "doc.on.doc", opens: false) {
-                        DSPasteboard.copy(address)
-                        chrome.flash(String(localized: "Address copied"))
-                    }
-                    Text("From your other wallet, add this phone as an owner of the Safe.")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Button { confirmDeleteEnclave = true } label: {
-                    Text("Delete the vault-chip key")
-                        .dsText(.body17)
-                        .foregroundStyle(DS.destructiveInk)
-                        .frame(maxWidth: .infinity, minHeight: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
-            } else if SafeEnclaveKey.enclaveAvailable, enclaveRoute == true {
-                DSSlabDoor(title: String(localized: "Make a vault-chip key"), systemImage: "cpu", opens: false) {
-                    makeEnclaveKey()
-                }
-                Text("Kept in the Secure Enclave, so it can't be exported. Your other wallet deploys its signer contract once.")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
     private func makeEnclaveKey() {
         signerError = nil
         do {
             _ = try SafeEnclaveKey.create()
             enclavePresence = .present
-            chrome.flash(String(localized: "Vault-chip key made — reading its address"))
+            chrome.flash(String(localized: "Secure Enclave key made — reading its address"))
             Task { await readEnclave() }
         } catch SafeEnclaveKey.Failure.noBiometry {
             signerError = String(localized: "This device has no Face ID or Touch ID set up. The key is only worth having behind one, so Casberi won't make it.")
@@ -498,7 +447,7 @@ struct SafeScreen: View {
         guard SafeEnclaveKey.exists else { return }
         if let address = await SafeEnclaveSigner.signerAddress(chainId: 1) {
             enclaveAddress = address
-            _ = AddressBook.shared.setName(String(localized: "This phone (vault chip)"), for: address,
+            _ = AddressBook.shared.setName(String(localized: "This phone (Secure Enclave)"), for: address,
                                            provenance: "Casberi · signing key", kind: .key)
             if SafeSigner.hasAnyKey { signerStanding = await SafeSigner.standing() }
         }
@@ -509,11 +458,10 @@ struct SafeScreen: View {
     /// The Safe web app, paired to this phone the way it pairs to a hardware
     /// wallet. A pasted `wc:` link in, one method offered out.
     @ViewBuilder private var pairBlock: some View {
-        // A pairing Verify could not confirm waits here for the person
-        // (prd §1514, canvas figure 10).
         if let check = SafePeer.state.check { pairCheck(check) }
-        if SafeSigner.hasAnyKey {
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
+        if hasKey {
+            VStack(alignment: .leading, spacing: 0) {
+                section(String(localized: "Safe apps"))
                 ForEach(SafePeer.state.sessions) { session in
                     DSPushRow(title: Text(verbatim: session.name),
                               subtitle: Text(verbatim: String(localized: "paired · until \(session.expires.formatted(.relative(presentation: .named)))")),
@@ -521,42 +469,12 @@ struct SafeScreen: View {
                         confirmDisconnect = session
                     }
                 }
-                TextField(String(localized: "Paste a wc: pairing link"), text: $pairingLink, axis: .vertical)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textPrimary)
-                    .tint(DS.pickInk)
-                    .keyboardType(.asciiCapable)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .lineLimit(1...3)
-                    .padding(.horizontal, DS.Space.s3)
-                    .frame(minHeight: 44)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .dsWell(cornerRadius: DS.Radius.control, recessed: true)
-                DSSlabDoor(title: SafePeer.state.pairing ? String(localized: "Pairing…") : String(localized: "Pair a Safe app"),
-                           systemImage: "link", opens: false) {
-                    let link = pairingLink
-                    pairingLink = ""
-                    Task {
-                        switch await SafePeer.pair(uri: link, context: { modelContext }) {
-                        case .success:
-                            chrome.flash(String(localized: "Paired — the app can ask this phone to sign"), tone: .success)
-                        case .failure(let error):
-                            chrome.flash(Self.pairSentence(error), tone: .failure)
-                        }
-                    }
-                }
-                Text("In the Safe app, connect by WalletConnect and paste the link here. It can ask for Safe transactions, statements and recoveries only.")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                AccountLine(label: String(localized: "Pair an app"), end: .opens) { sheet = .card(id: "pair") }
+                AccountLine(label: String(localized: "Read a pasted request"), end: .opens) { sheet = .card(id: "request") }
             }
         }
     }
 
-    /// **PAIR AS A CO-SIGNER (prd §1509 item 3, §1514).** The site's name,
-    /// the line Verify's answer draws, and the two answers: "Pair anyway",
-    /// then the slab "Don't pair". A reported scam names what it says it is
-    /// and where it really came from.
     private func pairCheck(_ check: SafePeer.PairCheck) -> some View {
         let ink = check.verdict.red ? DS.destructiveInk : DS.attentionInk
         return VStack(alignment: .leading, spacing: DS.Space.s3) {
@@ -637,6 +555,7 @@ struct SafeScreen: View {
     @ViewBuilder private var guardsBlock: some View {
         if !guards.isEmpty {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
+                section(String(localized: "Guarding"))
                 ForEach(guards, id: \.wallet) { guardStanding in
                     DSPushRow(title: Text(verbatim: WalletIngest.knownLabel(for: guardStanding.wallet)
                                           ?? WalletStore.shortAddress(guardStanding.wallet)),
@@ -670,52 +589,6 @@ struct SafeScreen: View {
             }
         }
         guards = out
-    }
-
-    // MARK: - A pasted request (prd §913, tier 0)
-
-    /// The paste door for what a paired app would send: the typed data of a
-    /// Safe transaction, a Safe message or a recovery, read into the same
-    /// sheet. The answer goes to the clipboard.
-    @ViewBuilder private var requestBlock: some View {
-        if SafeSigner.hasAnyKey {
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                TextField(String(localized: "Paste a signing request (typed data)"), text: $pastedRequest, axis: .vertical)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textPrimary)
-                    .tint(DS.pickInk)
-                    .keyboardType(.asciiCapable)
-                    .textInputAutocapitalization(.never)
-                    .autocorrectionDisabled()
-                    .lineLimit(1...4)
-                    .padding(.horizontal, DS.Space.s3)
-                    .frame(minHeight: 44)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .dsWell(cornerRadius: DS.Radius.control, recessed: true)
-                DSSlabDoor(title: String(localized: "Read the request"), systemImage: "text.magnifyingglass", opens: false) {
-                    readPastedRequest()
-                }
-            }
-        }
-    }
-
-    private func readPastedRequest() {
-        let text = pastedRequest.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        guard let typed = EIP712.parse(text) else {
-            chrome.flash(String(localized: "That isn't typed data Casberi can read."), tone: .failure)
-            return
-        }
-        switch SafePeerRequest.ask(from: typed, chainId: nil) {
-        case .success(let ask):
-            let address = signerAddress ?? enclaveAddress ?? ""
-            pastedAsk = SafePeer.PendingAsk(topic: "pasted", requestId: .left(UUID().uuidString),
-                                            app: String(localized: "A pasted request"),
-                                            address: address, ask: ask)
-            pastedRequest = ""
-        case .failure(let refusal):
-            chrome.flash(SafePeer.sentence(for: refusal, method: "paste"), tone: .failure)
-        }
     }
 
     // MARK: - Who you sign with

@@ -401,29 +401,16 @@ struct SettingsRows: View {
     /// This carries none, so nothing about it offers to be pressed. The one
     /// place a logo may sit doing nothing is the bottom of Settings, where the
     /// question it answers — what is this, and which build am I on — is real.
-    ///
-    /// The name is set in the app's own ramp rather than the brand face. The
-    /// wordmark is Figtree SemiBold on the website (`docs/brand.md`), and
-    /// bundling a display face to render seven letters once would cost Dynamic
-    /// Type's optical sizing, break for the four localizations Figtree has no
-    /// glyphs for, and need the heavier app-embedding licence — for a string
-    /// nobody reads twice. Semibold lowercase in the brand hue lands within a
-    /// hair of it and stays inside §8.
-    ///
-    /// That claim was FALSE until 2026-08-28: this drew `.system(size: 17,
-    /// weight: .semibold)` and `.footnote` — a frozen size that is not even a
-    /// rung (`heading17` has been 18 since the reading-band pass) and the app's
-    /// only semantic system style. Both were invisible at the default text
-    /// size and neither grew with it, which is the whole reason `dsText`
-    /// exists. The paragraph above described the fix for eleven weeks before
-    /// anything did it; the ramp audit could not see it, because it scopes
-    /// itself to glyphs and marks.
     private var colophon: some View {
         VStack(spacing: DS.Space.s2) {
-            // The wordmark, the arm as its c (docs/brand.md): the one place in
-            // the app the name is spelled out beside the mark, so the two are
-            // one thing here.
-            CasberiWordmark(style: .heading24)
+            // The icon on your Home Screen, and the name under it (prd §2050):
+            // the wordmark's c was the arm the icon left in November.
+            CasberiAppIcon(size: DS.Mark.tile)
+                .accessibilityHidden(true)
+            Text(verbatim: "Casberi")
+                .dsText(.heading17)
+                .foregroundStyle(DS.textPrimary)
+                .accessibilityHidden(true)
             Text(buildLine)
                 .dsText(.subhead12)
                 .foregroundStyle(DS.textTertiary)

@@ -63,8 +63,6 @@ struct CasberiMark: View {
     struct Cut {
         /// One closed contour, round-capped at both ends, already leaned.
         let body: Path
-        /// The bounding box of `body`, for callers that crop to the arm.
-        let box: CGRect
         let suckers: [(x: CGFloat, y: CGFloat, r: CGFloat)]
     }
 
@@ -137,7 +135,7 @@ struct CasberiMark: View {
             let p = CGPoint(x: c[i].x + v.dx / dv * off, y: c[i].y + v.dy / dv * off).applying(lean)
             return (p.x, p.y, r)
         }
-        return Cut(body: body, box: body.boundingRect, suckers: holes)
+        return Cut(body: body, suckers: holes)
     }
 }
 
@@ -160,47 +158,6 @@ struct CasberiMarkShape: Shape {
 
 extension CasberiMark {
     fileprivate static var silhouette: Path { fullCut.body }
-}
-
-/// The wordmark: the clean cut standing in for the c, then "asberi" in Figtree
-/// SemiBold (the app's own face since prd §532, so this IS the brand wordmark,
-/// `docs/brand.md` §5) in the brand hue. The arm is sized against the type it
-/// sits in and drops a hair under the baseline, the overshoot a round letter
-/// takes.
-struct CasberiWordmark: View {
-    var style: DSTextStyle = .heading24
-
-    /// The c's box as a share of the type's point size: the arm's own box,
-    /// cropped, is a little taller than Figtree's x-height, as an overshooting
-    /// c is.
-    private static let cShare: CGFloat = 0.56
-    /// Read so the arm re-sizes with the words when the text setting changes;
-    /// the size itself comes from the same metrics `scaledFont` uses.
-    @Environment(\.dynamicTypeSize) private var dynamicType
-
-    var body: some View {
-        let _ = dynamicType
-        let point = UIFontMetrics(forTextStyle: style.relative).scaledValue(for: style.platformSize)
-        let c = point * Self.cShare
-        HStack(alignment: .firstTextBaseline, spacing: point * 0.015) {
-            Canvas { ctx, canvas in
-                let cut = CasberiMark.cleanCut
-                let side = max(cut.box.width, cut.box.height)
-                let k = canvas.width / side
-                let t = CGAffineTransform(translationX: -(cut.box.midX - side / 2), y: -(cut.box.midY - side / 2))
-                    .concatenating(CGAffineTransform(scaleX: k, y: k))
-                ctx.fill(cut.body.applying(t), with: .color(CasberiMark.pink))
-            }
-            .frame(width: c, height: c)
-            .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - point * 0.035 }
-            Text(verbatim: "asberi")
-                .dsText(style)
-                .fontWeight(.semibold)
-                .foregroundStyle(CasberiMark.pink)
-        }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "casberi"))
-    }
 }
 
 /// The app icon itself, as the home screen shows it: §1708's cursive C on its

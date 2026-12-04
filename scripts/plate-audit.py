@@ -91,7 +91,7 @@ WELL_ALLOWED = {
                                "own draft field takes (prd §840)"),
     "AddressBookViews.swift": (2, "the name entry field and the compact copy button's face; the action tiles lost theirs (prd §1268)"),
     "ConnectWalletRow.swift": (1, "the pairing URI, a monospaced value with its copy button"),
-    "SafeScreen.swift": (2, "two entry fields: a pairing link, a pasted signing request (prd §913)"),
+    "SafePairTray.swift": (1, "the entry field its two trays share: a pairing link, a pasted signing request (prd §913, §2052)"),
     "SafeAskSheet.swift": (1, "the pasted statement, an entry field (prd §913)"),
     "ThingContent.swift": (1, "a monospaced text block"),
     "NoteSheetViews.swift": (1, "a monospaced code block"),

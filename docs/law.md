@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2235 of 2309 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2238 of 2312 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048)
@@ -1293,7 +1293,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §910 — The grid stands under the day, in the room's own shape, with its caption under the picture
 - §911 — Every room opens on a lead, and every room whose rows carry a kind gets its tiles
 - §912 — Every landed row names its object, opens it, and carries its words: §909 applied to every bridge (amended by §1043)
-- §913 — More signer capabilities without a wallet that holds funds: a paired Safe app, a Secure Enclave owner, Safe statement…
+- §913 — More signer capabilities without a wallet that holds funds: a paired Safe app, a Secure Enclave owner, Safe statement… (amended by §2052)
 - §914 — The lead's count foot is deleted; the cast cover's sentence takes the fit's rung; the eyebrow never repeats the cast'…
 - §915 — The Apple polish pass: say every fact once, one scale of hierarchy, one title seam, words under art, the list just en… (amended by §1381)
 - §916 — Addresses: the unified contacts list comes back as a room that learns, and web3.bio is the resolver behind ENS (amended by §933, §1025, §1109, §1573) [+1 sub-entries]
@@ -2149,7 +2149,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1705 — Railgun, picked, shows its two doors under Holdings: per token, what you shielded and what reached you, never a balance (amended by §1738; part superseded by §1738a)
 - §1706 — Three journeys to their target: Calendar asks iOS as it lands when the phone is the only way in, Track a mailing list…
 - §1707 — The mailing-list tray is titled "Track a mailing list", as the row that opens it is
-- §1708 — The app icon is a cursive C: the arm's exit stroke runs off the tile into an "a" you never see, its tip spirals in, i… (amended by §1711) [+1 sub-entries]
+- §1708 — The app icon is a cursive C: the arm's exit stroke runs off the tile into an "a" you never see, its tip spirals in, i… (amended by §1711, §2050) [+1 sub-entries]
 - §1709 — Permissions and Threats stand on Wallet Home at once: Threats from the phone, Permissions from its last reading, stam…
 - §1710 — Permissions' box is your balance, reached: one disc is what the wallets hold, a delegate or module that reaches all o…
 - §1711 — Every share card's foot wears the app icon, not the arm
@@ -2394,7 +2394,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1945 — Privacy Pools' page is a receipt: its name, Takes · On · Status, the address on its plate; a failed move says Try aga…
 - §1946 — Receive is one page: every place its name, Copy and the same labelled lines; no ⓘ; the Privacy Pools and Aztec receiv… (amended by §1947, §2041)
 - §1947 — Account leads with Your accounts: How your accounts work, Public, Private, Following, each account its name, where it… (amended by §1948)
-- §1948 — How your accounts work is its own page: an intro, then each account closed to a line, opening to Receive, Send (Swap…
+- §1948 — How your accounts work is its own page: an intro, then each account closed to a line, opening to Receive, Send (Swap… (amended by §2051)
 - §1949 — Out of Aztec under $100 needs no score, measured; and an exit names its amount
 - §1950 — Out of Aztec, this iPhone first: your Shield key signs in for a send out up to $100 a day, the co-signer only past it
 - §1951 — Receive's Try again answers at once, and a move that worked clears the failure above it
@@ -2501,6 +2501,9 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2047 — A Holdings fact that does not fit stands under its name, and Spending's places are "Places" when they stand alone (am…
 - §2048 — Holdings' three views each have their own line, one box height and one row
 - §2049 — A phone page scrolls only when a row would sit under Move
+- §2050 — Account's foot wears the app icon, the name under it
+- §2051 — How your accounts work is set in three sizes, and a note is its own voice
+- §2052 — The Safe page is named sections of lines, and a key has its own page
 
 ## Dead rulings → what replaced them (generated)
 

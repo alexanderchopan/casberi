@@ -85868,34 +85868,6 @@
         }
       }
     },
-    "Couldn't sign with the vault-chip key on this device." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No se pudo firmar con la clave del chip de bóveda en este dispositivo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "この端末のセキュリティチップの鍵で署名できませんでした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이 기기의 볼트 칩 키로 서명하지 못했습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "无法使用此设备上的安全芯片密钥签名。"
-          }
-        }
-      }
-    },
     "Couldn't sign: %@" : {
       "localizations" : {
         "es" : {
@@ -88258,62 +88230,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "删除通行密钥？"
-          }
-        }
-      }
-    },
-    "Delete the vault-chip key" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Eliminar la clave del chip de bóveda"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "セキュリティチップの鍵を削除"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "볼트 칩 키 삭제"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "删除安全芯片密钥"
-          }
-        }
-      }
-    },
-    "Delete the vault-chip key?" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "¿Eliminar la clave del chip de bóveda?"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "セキュリティチップの鍵を削除しますか？"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "볼트 칩 키를 삭제할까요?"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "要删除安全芯片密钥吗？"
           }
         }
       }
@@ -99501,34 +99417,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "Face ID 未能解锁该密钥。"
-          }
-        }
-      }
-    },
-    "Face ID didn't unlock the vault-chip key." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Face ID no desbloqueó la clave del chip de bóveda."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Face ID でセキュリティチップの鍵のロックを解除できませんでした。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Face ID로 볼트 칩 키를 잠금 해제하지 못했습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Face ID 未能解锁安全芯片密钥。"
           }
         }
       }
@@ -124015,34 +123903,6 @@
         }
       }
     },
-    "Make a new vault-chip key" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Crear una nueva clave del chip de bóveda"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しいセキュリティチップの鍵を作成"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 볼트 칩 키 만들기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "创建新的安全芯片密钥"
-          }
-        }
-      }
-    },
     "Make a reminder in Reminders" : {
       "localizations" : {
         "es" : {
@@ -124067,34 +123927,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在“提醒事项”中创建提醒"
-          }
-        }
-      }
-    },
-    "Make a vault-chip key" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Crear una clave del chip de bóveda"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "セキュリティチップの鍵を作成"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "볼트 칩 키 만들기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "创建安全芯片密钥"
           }
         }
       }
@@ -219007,34 +218839,6 @@
         }
       }
     },
-    "This phone (vault chip)" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Este teléfono (chip de bóveda)"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "この端末（セキュリティチップ）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이 기기(볼트 칩)"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "本机（安全芯片）"
-          }
-        }
-      }
-    },
     "This phone already signed this one." : {
       "localizations" : {
         "es" : {
@@ -219315,34 +219119,6 @@
         }
       }
     },
-    "This phone · vault chip" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Este teléfono · chip de bóveda"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "この端末 · セキュリティチップ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이 기기 · 볼트 칩"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "本机 · 安全芯片"
-          }
-        }
-      }
-    },
     "This phone's account" : {
       "localizations" : {
         "es" : {
@@ -219563,34 +219339,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "这部手机的安全芯片密钥已不存在——Face ID 已重新录入，按设计会将其清除。请让另一位所有者将其签名者地址从 Safe 中换掉。"
-          }
-        }
-      }
-    },
-    "This phone's vault-chip key is gone." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La clave del chip de bóveda de este teléfono ha desaparecido."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "この端末のセキュリティチップの鍵は失われました。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이 기기의 볼트 칩 키가 사라졌습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "本机的安全芯片密钥已消失。"
           }
         }
       }
@@ -228380,34 +228128,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仓库已断开连接 — 你的内容会保留。"
-          }
-        }
-      }
-    },
-    "Vault-chip key made — reading its address" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Clave del chip de bóveda creada: leyendo su dirección"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "セキュリティチップの鍵を作成しました — アドレスを読み取り中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "볼트 칩 키를 만들었습니다 — 주소를 읽는 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "安全芯片密钥已创建 — 正在读取其地址"
           }
         }
       }
@@ -283802,6 +283522,454 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在转回公开"
+          }
+        }
+      }
+    },
+    "A Secure Enclave key can't be copied off this iPhone. Your other wallet pays once to set it up." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una clave de Secure Enclave no se puede copiar fuera de este iPhone. Tu otra cartera paga una vez para configurarla."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave の鍵はこの iPhone の外にコピーできません。設定の費用は、もう一方のウォレットが一度だけ支払います。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave 키는 이 iPhone 밖으로 복사할 수 없습니다. 설정 비용은 다른 지갑이 한 번만 냅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave 密钥无法从这台 iPhone 复制出去。设置费用由你的另一个钱包支付一次。"
+          }
+        }
+      }
+    },
+    "Couldn't sign with the Secure Enclave key on this device." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo firmar con la clave de Secure Enclave en este dispositivo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この端末の Secure Enclave の鍵で署名できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기의 Secure Enclave 키로 서명하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法使用此设备上的 Secure Enclave 密钥签名。"
+          }
+        }
+      }
+    },
+    "Delete the Secure Enclave key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Eliminar la clave de Secure Enclave"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave の鍵を削除"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave 키 삭제"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "删除 Secure Enclave 密钥"
+          }
+        }
+      }
+    },
+    "Delete the Secure Enclave key?" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "¿Eliminar la clave de Secure Enclave?"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave の鍵を削除しますか？"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave 키를 삭제할까요?"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要删除 Secure Enclave 密钥吗？"
+          }
+        }
+      }
+    },
+    "Erased" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Borrada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "消去済み"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지워짐"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已抹掉"
+          }
+        }
+      }
+    },
+    "Face ID didn't unlock the Secure Enclave key." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID no desbloqueó la clave de Secure Enclave."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID で Secure Enclave の鍵のロックを解除できませんでした。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID로 Secure Enclave 키를 잠금 해제하지 못했습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Face ID 未能解锁 Secure Enclave 密钥。"
+          }
+        }
+      }
+    },
+    "Guarding" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protegiendo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "保護中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "보호 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "守护中"
+          }
+        }
+      }
+    },
+    "Make" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Crear"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "作成"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "만들기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "创建"
+          }
+        }
+      }
+    },
+    "Pair an app" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Emparejar una app"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "アプリをペアリング"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "앱 페어링"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "配对应用"
+          }
+        }
+      }
+    },
+    "Read a pasted request" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Leer una solicitud pegada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "貼り付けたリクエストを確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "붙여넣은 요청 읽기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "查看粘贴的请求"
+          }
+        }
+      }
+    },
+    "Safe apps" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Apps de Safe"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Safe アプリ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Safe 앱"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Safe 应用"
+          }
+        }
+      }
+    },
+    "Secure Enclave key made — reading its address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clave de Secure Enclave creada: leyendo su dirección"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave の鍵を作成しました — アドレスを読み取り中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave 키를 만들었습니다 — 주소를 읽는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Secure Enclave 密钥已创建 — 正在读取其地址"
+          }
+        }
+      }
+    },
+    "Signing key" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Clave de firma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "署名鍵"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "서명 키"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "签名密钥"
+          }
+        }
+      }
+    },
+    "This phone (Secure Enclave)" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono (Secure Enclave)"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この端末（Secure Enclave）"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기(Secure Enclave)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本机（Secure Enclave）"
+          }
+        }
+      }
+    },
+    "This phone signs" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Este teléfono firma"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この端末が署名"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기가 서명"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本机签名"
+          }
+        }
+      }
+    },
+    "This phone's Secure Enclave key is gone." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La clave de Secure Enclave de este teléfono ha desaparecido."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この端末の Secure Enclave の鍵は失われました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 기기의 Secure Enclave 키가 사라졌습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本机的 Secure Enclave 密钥已消失。"
           }
         }
       }

@@ -339,7 +339,7 @@ struct SafeStatementBlock: View {
             }
         case .enclaveRefused:
             phase = .refused(.noKey)
-            chrome.flash(String(localized: "Face ID didn't unlock the vault-chip key."), tone: .failure)
+            chrome.flash(String(localized: "Face ID didn't unlock the Secure Enclave key."), tone: .failure)
         }
     }
 }
@@ -506,7 +506,7 @@ struct SafeRecoveryBlock: View {
             chrome.flash(String(localized: "Face ID didn't unlock the key."), tone: .failure)
         case .enclaveRefused:
             phase = .refused(.noKey)
-            chrome.flash(String(localized: "Face ID didn't unlock the vault-chip key."), tone: .failure)
+            chrome.flash(String(localized: "Face ID didn't unlock the Secure Enclave key."), tone: .failure)
         }
     }
 }
