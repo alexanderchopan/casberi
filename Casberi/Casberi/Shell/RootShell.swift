@@ -4924,6 +4924,12 @@ enum ShellMetrics {
         ProcessInfo.processInfo.isMacCatalystApp ? 160 : 120
     }
     static let topInset: CGFloat = DS.Space.s2
+
+    /// The air under a page's last row (user, 2026-12-03: "i barely have
+    /// anything on my screen yet it scrolls and makes the title hidden").
+    /// On the phone it is what the Move button covers and no more, so a page
+    /// scrolls only once a row would sit under it.
+    static var floor: CGFloat { PhoneHome.isOn ? 60 : bottomInset - 40 }
 }
 
 #if DEBUG

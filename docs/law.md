@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2234 of 2308 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2235 of 2309 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048)
@@ -2500,6 +2500,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2046 — Holdings is one list: All, Private, Public (supersedes §2015's Places and Assets; amends §1718, §1973, §2018, §2020,… (amended by §2048)
 - §2047 — A Holdings fact that does not fit stands under its name, and Spending's places are "Places" when they stand alone (am…
 - §2048 — Holdings' three views each have their own line, one box height and one row
+- §2049 — A phone page scrolls only when a row would sit under Move
 
 ## Dead rulings → what replaced them (generated)
 

@@ -207,7 +207,8 @@ struct SettingsHome: View {
                 .listRowSeparator(.hidden)
             }
             // Room for the floating bar, as every room leaves it.
-            Color.clear.frame(height: ShellMetrics.bottomInset - 40)
+            Color.clear.frame(height: ShellMetrics.floor)
+                .listRowInsets(.init())
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
         }

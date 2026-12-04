@@ -76195,3 +76195,7 @@ The balance line stays on All where there is a record to draw; Private and Publi
 Declined by the user: the Move button centred, and a view's first reading drawn as a dot. Declined: the figures in the switch's words, which repeat the balance above them.
 
 **Checks.** `wallet-nft-selftest.sh` and `wallet-section-selftest.sh` hold items 2 and 8. `-seedSideHistory` draws the two lines in the demo.
+
+## §2049 — A phone page scrolls only when a row would sit under Move (user, 2026-12-03, of Holdings: "i barely have anything on my screen yet it scrolls and makes the title hidden") — BUILT; measured on the simulator, not seen on the phone that reported it
+
+The air under a page's last row was 80pt and its row's own insets, sized for the old bar; Move is one disc. On the phone it is `ShellMetrics.floor`, 60pt with no insets, what Move covers. Feed pages and Apps read the one number; iPad and Mac keep theirs. A short page still gives under a push and springs back: pull to refresh needs the bounce.

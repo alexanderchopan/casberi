@@ -1640,7 +1640,8 @@ struct FeedScreen: View {
             roomBody(rows)
 
             // Room for the floating bar.
-            Color.clear.frame(height: ShellMetrics.bottomInset - 40)
+            Color.clear.frame(height: ShellMetrics.floor)
+                .listRowInsets(.init())
                 .feedRowBackground()
                 .listRowSeparator(.hidden)
         }
