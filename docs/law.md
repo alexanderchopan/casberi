@@ -264,11 +264,11 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2240 of 2314 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2242 of 2316 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
-- §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048)
-- §4 — Persona variables (amended by §1126, §1344, §1567, §1677, §1701b, §1965a, §2034a)
+- §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
+- §4 — Persona variables (amended by §1126, §1344, §1567, §1677, §1701b, §1965a, §2034a, §2055)
 - §5 — How it works today — Bob (amended by §1208c, §1680, §1700f, §1932, §1989, §2048)
 - §6 — How it works today — Alice (amended by §1113, §1568, §1719, §1741a, §1916, §1944)
 - §7 — Outcomes — Bob (amended by §1100, §1498, §1666, §1904, §1931, §1932)
@@ -1773,7 +1773,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1370 — Share opens the system share sheet; the share tray is deleted (amends §1367)
 - §1371 — The share card is drawn before Share is pressed (builds on §1370)
 - §1372 — A service door taken from an app's sheet steps that sheet down first (amends §1208a, retires `openOutsideSheet`)
-- §1373 — A swap's receipt is one figure, its rate and its wallet, and its list is the token's other trades (amends §1351, §118…
+- §1373 — A swap's receipt is one figure, its rate and its wallet, and its list is the token's other trades (amends §1351, §118… (amended by §2056)
 - §1374 — The tab bar hugs its tabs; Search stands at the trailing edge (amends §1327 item 1's bar)
 - §1375 — An address shortens to its last four, and a sheet's list is named for what it lists, never the party (amends §1350, §…
 - §1376 — A connected folder's image is read through `NSFileCoordinator`, and the sheet reads one the heal has not reached (ame…
@@ -1796,7 +1796,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1393 — No grey card anywhere but the Apps page's folders (amends §1258's sheet card, §1227's tray card, §1383's kept panels…
 - §1394 — One anatomy for every money sheet (amends §1181's box, §1182's card body, §1351/§1373's swap body, §1386's fact rows) (amended by §1775)
 - §1395 — Deleting a price alert clears its Went off rows, and a Went off row deletes from its long press (amends §1081's Alert…
-- §1396 — Under the tiles, one voice; over them, three things (amends §1394's head and fact rows, §1181's history and year, §11…
+- §1396 — Under the tiles, one voice; over them, three things (amends §1394's head and fact rows, §1181's history and year, §11… (amended by §2056)
 - §1397 — Every thing sheet wears the centred head (extends §1396 to mail, post, article, event, contact, link and the follow n… (amended by §1636, §1740)
 - §1398 — The last frames take the centred head: the figure goes under the tiles (completes §1397; amends §1186's media and pic… (amended by §1740)
 - §1399 — Newest is never day-bound (amends §1331 item 4, §1256) (amended by §1581)
@@ -2472,7 +2472,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2019 — Move's polish pass: one row shape, even section air, the keys under their sums (amends §1923, §1931, §1985)
 - §2020 — Holdings' polish pass: even section air, dollars level with the name, a 15pt line, one money format; Activity's apps…
 - §2021 — A send from Aztec names where it went, and one hold sends once (amends §1953 item 1)
-- §2022 — A Wallet move's sheet is Move's receipt: its title, its lines in plain words, its facts and fees (amends §1394's one…
+- §2022 — A Wallet move's sheet is Move's receipt: its title, its lines in plain words, its facts and fees (amends §1394's one… (amended by §2056)
 - §2023 — A deposit into Aztec is claimed the moment Aztec carries it (amends §1700ac's half-minute ask)
 - §2024 — Activity's grey line is Holdings' 15 (amends §2020's Activity half)
 - §2025 — One rule for every Activity row, and the page is Activity (amends §1828, §1987's own-act rows, §1863's Wise and swap… (amended by §2039)
@@ -2497,15 +2497,17 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2043 — A deposit into Aztec that was already claimed is arrived, never "On its way" for good (amended by §2045)
 - §2044 — A Tacit send leaves as soon as your co-signer has signed, and says how it ends
 - §2045 — An Aztec account keeps its address whatever Aztec's packages do
-- §2046 — Holdings is one list: All, Private, Public (supersedes §2015's Places and Assets; amends §1718, §1973, §2018, §2020,… (amended by §2048)
+- §2046 — Holdings is one list: All, Private, Public (supersedes §2015's Places and Assets; amends §1718, §1973, §2018, §2020,… (amended by §2048, §2055)
 - §2047 — A Holdings fact that does not fit stands under its name, and Spending's places are "Places" when they stand alone (am…
-- §2048 — Holdings' three views each have their own line, one box height and one row
+- §2048 — Holdings' three views each have their own line, one box height and one row (amended by §2055)
 - §2049 — A phone page scrolls only when a row would sit under Move
 - §2050 — Account's foot wears the app icon, the name under it
 - §2051 — How your accounts work is set in three sizes, and a note is its own voice
 - §2052 — The Safe page is named sections of lines, and a key has its own page
 - §2053 — zk.money's lookup server may move under zk.money
 - §2054 — A tag payment says when it arrived, and a short request link reads in one request (builds on §1748, §1767)
+- §2055 — Holdings: size is worth
+- §2056 — A move's receipt leads with its amount
 
 ## Dead rulings → what replaced them (generated)
 

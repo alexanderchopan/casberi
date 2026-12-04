@@ -73,6 +73,16 @@ check(HoldingsAssets.foldIndex([324, 248, 150, 119, 6.2, 0.55]) == 4, "two small
 check(HoldingsAssets.foldIndex([324, 248, 6.2]) == nil, "one small row is not folded into one row")
 check(HoldingsAssets.foldIndex([6.2, 0.55, 0.2]) == nil, "a place of only small rows is never hidden whole")
 check(HoldingsAssets.foldIndex([324, 10, 9.99, 1]) == 2, "$10 stands, $9.99 folds")
+
+// Size is worth (prd §2055): a row's rung is its share of its view.
+check(HoldingsAssets.rung(worth: 3266, of: 5284) == .hero, "over half is the one big row")
+check(HoldingsAssets.rung(worth: 2642, of: 5284) == .hero, "half itself is")
+check(HoldingsAssets.rung(worth: 895, of: 5284) == .large, "a sixth is the next rung")
+check(HoldingsAssets.rung(worth: 400, of: 5284) == .medium, "a thirteenth the one under it")
+check(HoldingsAssets.rung(worth: 242, of: 5284) == .plain, "under a twentieth is the list's own size")
+check(HoldingsAssets.rung(worth: 0, of: 5284) == .plain, "money that does not count earns no size")
+check(HoldingsAssets.rung(worth: 400, of: 0) == .plain, "and with no total nothing does (Hide balances)")
+check(HoldingsAssets.Rung.medium < .large && HoldingsAssets.Rung.large < .hero, "the rungs are ordered")
 check(HoldingsAssets.foldIndex([]) == nil, "nothing folds in nothing")
 check(HoldingsAssets.foldIndex(assets.map(\.usd)) == 3, "the small assets fold too")
 
@@ -149,6 +159,18 @@ mutate "money being checked sorted as nothing" \
 mutate "any fact said as a warning" \
   '$0.warns && $0.fact != nil' \
   '$0.fact != nil'
+mutate "a tenth drawn as the big row" \
+  'share >= 0.5 ? .hero' \
+  'share >= 0.1 ? .hero'
+mutate "every priced row sized up" \
+  'share >= 0.05 ? .medium : .plain' \
+  'share >= 0.05 ? .medium : .medium'
+mutate "a hidden balance sized" \
+  'guard total > 0 else' \
+  'guard total >= 0 else'
+mutate "the rungs out of order" \
+  'a.rawValue < b.rawValue' \
+  'a.rawValue > b.rawValue'
 mutate "Private leading the switch" \
   'case all, privately = "private"' \
   'case privately = "private", all'

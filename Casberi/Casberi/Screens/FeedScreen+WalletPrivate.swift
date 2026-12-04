@@ -22,8 +22,10 @@ extension FeedScreen {
             walletRestoringRow
             // Empty, a place is its name at $0 (§769: what would fill it,
             // empty); Move is the way in (prd §2017).
+            // Each place as big as its share of what is private (prd §2055).
+            let side = places.reduce(0) { $0 + ($1.usd ?? 0) }
             ForEach(places) { place in
-                walletPlaceHead(place, mask: mask, first: place.id == places.first?.id)
+                walletPlaceHead(place, mask: mask, first: place.id == places.first?.id, of: side)
                 walletPrivateGroupRows(place, rows: rows, mask: mask)
             }
             // Privacy Pools' notes in a build that cannot move to private
@@ -112,16 +114,22 @@ extension FeedScreen {
     /// has one big number, the balance over the switch, and a place's sum
     /// reads as Activity's day total does beside its day. Words, never a door: Move is the way in (prd §2017), and
     /// nothing folds. Air parts one place from the next.
-    func walletPlaceHead(_ place: HomePlace, mask: String?, first: Bool = false) -> some View {
+    func walletPlaceHead(_ place: HomePlace, mask: String?, first: Bool = false, of side: Double? = nil) -> some View {
         let figure = place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) } ?? ""
+        // **A PLACE IS AS BIG AS ITS SHARE OF ITS SIDE (prd §2055):** never
+        // under the smallest heading, and its total at its own size, grey.
+        // With no side to share (an app's pick, a followed wallet) and under
+        // Hide balances it is the section rung, its total the row's.
+        let rung = side.flatMap { mask == nil ? max(.medium, HoldingsAssets.rung(worth: place.usd ?? 0, of: $0)) : nil }
         return HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: place.name)
-                .dsText(.heading24)
+                .dsText(rung.map(Self.holdingsName) ?? .heading24)
                 .foregroundStyle(DS.headInk)
                 .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .layoutPriority(1)
             Spacer(minLength: DS.Space.s2)
-            walletRowFigure(figure, tone: DS.textSecondary)
+            walletRowFigure(figure, tone: DS.textSecondary, style: rung.map(Self.holdingsName) ?? .price17)
         }
         .padding(.top, first ? DS.Space.s2 : DS.Space.s4)
         .accessibilityElement(children: .ignore)
@@ -858,11 +866,12 @@ extension FeedScreen {
     /// never gives way; a fact that does not fit beside it stands under it.
     @ViewBuilder
     func walletLedgerWords(_ name: String, fact: String?, factInk: Color = DS.textSecondary,
-                           nameInk: Color = DS.textPrimary) -> some View {
+                           nameInk: Color = DS.textPrimary, style: DSTextStyle = .body17) -> some View {
         let nameText = Text(verbatim: name)
-            .dsText(.body17)
+            .dsText(style)
             .foregroundStyle(nameInk)
             .lineLimit(1)
+            .minimumScaleFactor(0.7)
         if let fact, !fact.isEmpty {
             let factText = Text(verbatim: fact)
                 .dsText(.fact15)

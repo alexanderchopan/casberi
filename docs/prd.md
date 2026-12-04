@@ -76234,3 +76234,21 @@ zk.money moved its resolver and the gateway behind it. §1750 already followed t
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
 **Checks.** `zkmoney-selftest.sh` holds the hash to the engine's recorded answers, the record's fields, and which payments are asked about.
+
+## §2055 — Holdings: size is worth (amends §2046 items 2 and 3, §2048 items 3 and 4) (user, 2026-12-04: "i just think it could be more delightful", of the canvas "Holdings, from first principles": "Build both", "the size is worth is interesting") — BUILT; All, Private and Public seen on the simulator over the demo
+
+1. **A row's type is as big as its share of its view** (`HoldingsAssets.rung`): half or more `heading40`, a tenth `heading28`, a twentieth `heading20`, the rest the list's 17. On All that is a token's name and its dollars; on Private and Public a place's name and its total, never under `heading20`, its tokens always 17.
+2. **The mark never grows** (30pt, §939: "the icons look silly blown up").
+3. **All's rows do not say where a token is.** Beside 40pt type the places had no room; a tap opens them in place, as before. A warning keeps its amber line.
+4. **Under Hide balances every row is one size:** a big row would say what the dots withhold.
+5. An app's pick and a followed wallet keep the section rung.
+
+Drawn on the canvas and not built: ETH's row coming apart into its places as the switch is tapped. The rows fade and reflow.
+
+## §2056 — A move's receipt leads with its amount (amends §2022 items 1 to 4, §1396's history row, §1373's swap row) (user, 2026-12-04, of the Sent sheet: "this just looks bad"; of the redrawn one, "Build both") — BUILT; Sent, Received, Swapped and a Privacy Pools deposit seen on the simulator over the demo
+
+1. **Who it went between, then the amount** at `price40`, the balance's size, then one grey line: "Sent to Sam · Nov 27, 12:24 PM". "Sent" stood over six lines of equal weight with the amount third.
+2. **The token crosses** from one face to the other once as the sheet opens (still with Reduce Motion). A swap's two ends are its tokens, what you got its amount. A move with one end to show is the token with the place's mark on it.
+3. **Every other fact is one column**, its answer at the right edge. When is the grey line's.
+4. **The other side's face is the door** to its address card; its line was.
+5. **The history's rows are one line:** "Sent", its day in grey, "0.05 ETH". The list stands in the receipt's column.

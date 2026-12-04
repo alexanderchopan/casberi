@@ -685,7 +685,7 @@ struct ThingSheetView: View {
                         VerbDial(thing: thing, verbs: moneyFlag == nil ? walletVerbs : flaggedVerbs,
                                  onVerb: runVerb, onName: nil,
                                  keep: moneyFlag == nil ? moneyKeep : nil,
-                                 centered: moneyFlag == nil)
+                                 centered: moneyFlag == nil && moneyMoveReceipt(moneyReceipt) == nil)
                             .padding(.top, DSRoomChassis.leadGap)
                             .settleIn(delay: 0.08)
                         dialResult
@@ -4249,15 +4249,16 @@ struct ThingSheetView: View {
             if let usd = thing.transferUSD, usd > 0 {
                 facts.append(.init(name: String(localized: "Worth"), value: MoneyMoveReceipt.dollars(usd)))
             }
-            facts.append(MoneyMoveReceipt.when(thing.capturedAt))
         }
+        // When is the receipt's own line, under its amount (prd §2056).
+        let when = thing.capturedAt
 
         // A private move: its row's own words, read by their writer.
         if PrivateMoney.isActivity(thing.sourceRef) {
             let net = PrivateMoney.activityNetwork(content: thing.content)
             guard let p = PrivateMoney.activityParts(thing.title) else {
                 common(network: net)
-                return MoneyMoveReceipt(title: thing.title, lines: [], facts: facts)
+                return MoneyMoveReceipt(title: thing.title, when: when, lines: [], facts: facts)
             }
             let onAztec = (p.network ?? net) == "Aztec"
             let mine = onAztec ? "Aztec" : String(localized: "Private")
@@ -4283,15 +4284,18 @@ struct ThingSheetView: View {
                 lines.append(.init(label: String(localized: "From"), value: String(localized: "Private")))
                 if let to = p.party { lines.append(.init(label: String(localized: "To"), value: to)) }
             }
-            lines.append(MoneyMoveReceipt.amountLine(String(localized: "Amount"), p.figure))
+            lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"), p.figure))
             common(network: p.network ?? net)
-            return MoneyMoveReceipt(title: title, lines: lines, facts: facts)
+            return MoneyMoveReceipt(title: title, when: when, lines: lines, facts: facts)
         }
 
         // A swap: what you paid and what you got (prd §1351).
         if thing.source == "Wallet", let swap = SwapStage(thing) {
-            var lines = [MoneyMoveReceipt.amountLine(String(localized: "Paid"), swap.outAmount),
-                         MoneyMoveReceipt.amountLine(String(localized: "Got"), swap.inAmount)]
+            // What you got leads; what you paid is said under it, and the
+            // two tokens are its ends (prd §2056).
+            let paid = MoneyMoveReceipt.amountLine(String(localized: "Paid"), swap.outAmount)
+            let got = MoneyMoveReceipt.leadLine(String(localized: "Got"), swap.inAmount)
+            var lines = [got]
             if let wallet = MoneyReceiptSource.walletLabel(thing.walletAddress) {
                 lines.append(.init(label: String(localized: "Account"), value: wallet))
             }
@@ -4302,32 +4306,41 @@ struct ThingSheetView: View {
                 facts.append(.init(name: String(localized: "Through"), value: venue))
             }
             common(network: network)
-            return MoneyMoveReceipt(title: String(localized: "Swapped"), lines: lines, facts: facts)
+            var ends: (from: MoneyMoveReceipt.End, to: MoneyMoveReceipt.End)?
+            if let out = paid.mark, let into = got.mark { ends = (.init(mark: out), .init(mark: into)) }
+            return MoneyMoveReceipt(title: String(localized: "Swapped from \(paid.value)"), ends: ends, when: when,
+                                    lines: lines, facts: facts)
         }
 
         // Between two of your own accounts (prd §1349).
         if let moved = MovedStage(thing) {
-            let lines = [MoneyMoveReceipt.Line(label: String(localized: "From"), value: moved.fromLabel, mark: .address(moved.fromAddress)),
-                         MoneyMoveReceipt.Line(label: String(localized: "To"), value: moved.toLabel, mark: .address(moved.toAddress)),
-                         MoneyMoveReceipt.amountLine(String(localized: "Amount"), moved.amount)]
+            // Where it went is the receipt's line; where it came from is a fact.
+            let lines = [MoneyMoveReceipt.Line(label: String(localized: "From"), value: moved.fromLabel),
+                         MoneyMoveReceipt.leadLine(String(localized: "Amount"), moved.amount)]
             common(network: network)
-            return MoneyMoveReceipt(title: String(localized: "Moved"), lines: lines, facts: facts)
+            return MoneyMoveReceipt(title: String(localized: "Moved to \(moved.toLabel)"),
+                                    ends: (.init(mark: .address(moved.fromAddress)), .init(mark: .address(moved.toAddress))),
+                                    when: when, lines: lines, facts: facts)
         }
 
         // A send or a receive, with someone on the other side.
         if let t = moneyTransfer(r) {
-            let mine = MoneyMoveReceipt.Line(label: t.sent ? String(localized: "From") : String(localized: "To"),
-                                             value: t.mineLabel, mark: .address(t.mineAddress))
-            let theirs = MoneyMoveReceipt.Line(label: t.sent ? String(localized: "To") : String(localized: "From"),
-                                               value: t.theirName, mark: .address(t.theirAddress),
-                                               open: { openAddressCard(t.theirAddress) })
-            var lines = t.sent ? [mine, theirs] : [theirs, mine]
+            // The other side is in the receipt's line and is its face, the
+            // door to its address card; your own account is a fact.
+            var lines = [MoneyMoveReceipt.Line(label: t.sent ? String(localized: "From") : String(localized: "To"),
+                                               value: t.mineLabel)]
             let figure = thing.transferAmount ?? t.said.map { "\($0.number) \($0.unit ?? "")" }
             if let figure, !figure.trimmingCharacters(in: .whitespaces).isEmpty {
-                lines.append(MoneyMoveReceipt.amountLine(String(localized: "Amount"), figure))
+                lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"), figure))
             }
             common(network: t.network ?? network)
-            return MoneyMoveReceipt(title: t.sent ? String(localized: "Sent") : String(localized: "Received"),
+            let mine = MoneyMoveReceipt.End(mark: .address(t.mineAddress))
+            let theirs = MoneyMoveReceipt.End(mark: .address(t.theirAddress), name: t.theirName,
+                                              open: { openAddressCard(t.theirAddress) })
+            // A row that says its own verb ("Deposited to …187a") keeps it.
+            let title = t.said != nil ? t.theirName
+                : t.sent ? String(localized: "Sent to \(t.theirName)") : String(localized: "Received from \(t.theirName)")
+            return MoneyMoveReceipt(title: title, ends: t.sent ? (mine, theirs) : (theirs, mine), when: when,
                                     lines: lines, facts: facts)
         }
 
@@ -4336,15 +4349,15 @@ struct ThingSheetView: View {
             let out = thing.source == "Railgun" && thing.transferDirection == "received"
             var lines = [MoneyMoveReceipt.placeLine(out ? String(localized: "From") : String(localized: "To"), thing.source)]
             if let amount = r.amount {
-                lines.append(MoneyMoveReceipt.amountLine(String(localized: "Amount"),
-                                                         [amount.number, amount.unit ?? ""].joined(separator: " ")))
+                lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"),
+                                                       [amount.number, amount.unit ?? ""].joined(separator: " ")))
             }
             if let wallet = MoneyReceiptSource.walletLabel(thing.walletAddress) {
                 lines.append(.init(label: out ? String(localized: "To") : String(localized: "From"), value: wallet))
             }
             common(network: network)
             return MoneyMoveReceipt(title: out ? String(localized: "Moved out of private") : String(localized: "Moved to private"),
-                                    lines: lines, facts: facts)
+                                    when: when, lines: lines, facts: facts)
         }
         return nil
     }

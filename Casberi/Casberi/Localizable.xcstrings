@@ -49526,6 +49526,34 @@
         }
       }
     },
+    "Arrived in zk.money" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Llegó a zk.money"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zk.moneyに到着"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "zk.money에 도착함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已到达 zk.money"
+          }
+        }
+      }
+    },
     "AWS answered — no firing alarms, failed deploys or spend anomalies." : {
       "localizations" : {
         "es" : {
@@ -167808,6 +167836,34 @@
         }
       }
     },
+    "Received from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recibido de %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@から受け取り"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에게서 받음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收到来自 %@"
+          }
+        }
+      }
+    },
     "RSS can follow most sites." : {
       "localizations" : {
         "es" : {
@@ -204270,6 +204326,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "已先在 %2$@ 上兑换 %1$@"
+          }
+        }
+      }
+    },
+    "Swapped from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cambiado desde %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@からスワップ"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 스왑함"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 %@ 兑换"
           }
         }
       }

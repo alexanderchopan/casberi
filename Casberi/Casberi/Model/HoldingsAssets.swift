@@ -83,6 +83,23 @@ enum HoldingsAssets {
         }
     }
 
+    /// **SIZE IS WORTH (prd §2055, user, 2026-12-04: "the size is worth is
+    /// interesting", then "Build both").** A row's type is as big as its
+    /// share of the view it stands in: half or more is the one big row, a
+    /// tenth the next rung, a twentieth the one under it, the rest the
+    /// list's own size. A token on All, a place on Private or Public.
+    enum Rung: Int, Comparable {
+        case plain, medium, large, hero
+        static func < (a: Rung, b: Rung) -> Bool { a.rawValue < b.rawValue }
+    }
+
+    /// The rung `worth` earns of `total`. Nothing counted earns none.
+    static func rung(worth: Double, of total: Double) -> Rung {
+        guard total > 0 else { return .plain }
+        let share = worth / total
+        return share >= 0.5 ? .hero : share >= 0.1 ? .large : share >= 0.05 ? .medium : .plain
+    }
+
     /// How many places a row names before "+N".
     static let placesNamed = 2
 

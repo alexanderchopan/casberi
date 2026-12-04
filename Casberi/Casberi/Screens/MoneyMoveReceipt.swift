@@ -1,15 +1,16 @@
 import SwiftUI
 
-/// **AN ACTIVITY SHEET IS MOVE'S RECEIPT (prd §2022, user, 2026-11-29: "can
-/// we make our activity sheets when you open one of the rows look like our
-/// receipt pages … like the page right before you hit send, where it lists
-/// all the categories and fees"; of the answers, "Plain words").** What
-/// happened, at the deck's title size; one line per part in Move's label
-/// column (From, To, Amount; Paid and Got for a swap), the answer as plain
-/// words with its mark, never a chip, since nothing on a finished move
-/// changes; then the facts at the page's edge, as Move's Ready lists the
-/// fee and when it arrives. A line that has somewhere to go (the other side's
-/// address card) presses as a row does.
+/// **A MOVE'S RECEIPT LEADS WITH ITS AMOUNT (prd §2056, user, 2026-12-04, of
+/// the Sent sheet: "this just looks bad"; of the redrawn one, "Build
+/// both").** It was §2022's Ready page: "Sent" over six lines of equal
+/// weight, the amount third, the answers in two columns. Now: who it went
+/// between, the amount at the balance's size, what happened and when in one
+/// grey line, then every other fact in one column, its answer at the right
+/// edge.
+///
+/// The token crosses from one end to the other once as the sheet opens. The
+/// other side's face is the door its line was: it opens what you know about
+/// that address.
 ///
 /// Composed by `ThingSheetView.moneyMoveReceipt(_:)` for the Wallet's moves
 /// only: card charges, bank rows, bills and balances keep their head.
@@ -26,83 +27,172 @@ struct MoneyMoveReceipt: View {
         let label: String
         let value: String
         var mark: Mark? = nil
-        var open: (() -> Void)? = nil
+        /// The amount the receipt leads with: drawn as the figure, never as
+        /// a line. A swap's is what you got.
+        var leads = false
         var id: String { label }
     }
 
+    /// One end the money went between.
+    struct End {
+        let mark: Mark
+        /// What VoiceOver calls it, when it opens something.
+        var name: String = ""
+        var open: (() -> Void)? = nil
+    }
+
+    /// What happened, with whom: "Sent to Sam", "Swapped from 0.15 ETH".
     let title: String
+    /// Left to right, where it came from and where it went. Nil where an end
+    /// has no mark to wear (a private move's "Private").
+    var ends: (from: End, to: End)? = nil
+    var when: Date? = nil
     let lines: [Line]
     let facts: [MoveDeckFacts.Fact]
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var arrived = false
+
+    private var lead: Line? { lines.last(where: \.leads) }
+
+    /// The token that crosses: the leading amount's own, when both ends are
+    /// places it can cross between (a swap's ends are its two tokens).
+    private var traveller: String? {
+        guard let ends, case .asset(let symbol)? = lead?.mark else { return nil }
+        if case .asset = ends.from.mark { return nil }
+        return symbol
+    }
+
+    /// The day as the feed says it, and the clock.
+    private var whenWords: String? {
+        when.map { "\(FeedScreen.dayWord($0)), \($0.formatted(date: .omitted, time: .shortened))" }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: title)
-                .dsText(.heading34)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(2)
-                .minimumScaleFactor(0.7)
-                .accessibilityAddTraits(.isHeader)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            if !lines.isEmpty {
-                VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-                    ForEach(lines) { line in
-                        MoveReceiptLine(label: line.label) { answer(line) }
+            if let ends {
+                endsRow(ends)
+                    .padding(.bottom, DS.Space.s4)
+            } else if let token = lead?.mark {
+                // With one end to show (a private move), the token and the
+                // place it went into or came from.
+                markView(token)
+                    .overlay(alignment: .bottomTrailing) {
+                        if let place = lines.first(where: { !$0.leads && $0.mark != nil })?.mark {
+                            markView(place, badge: true)
+                                .padding(DS.Space.s1 / 2)
+                                .background(DS.page, in: Circle())
+                                .offset(x: DS.Space.s2, y: DS.Space.s1)
+                        }
                     }
-                }
-                .padding(.top, MoveReceipt.gap)
+                    .accessibilityHidden(true)
+                    .padding(.bottom, DS.Space.s4)
             }
-            if !facts.isEmpty {
-                MoveDeckFacts(facts: facts)
+            if let lead {
+                Text(verbatim: lead.value)
+                    .dsText(.price40)
+                    .foregroundStyle(DS.textPrimary)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                Text(verbatim: [title, whenWords].compactMap { $0 }.joined(separator: " · "))
+                    .dsText(.fact15)
+                    .foregroundStyle(DS.textSecondary)
+                    .lineLimit(2)
+                    .padding(.top, DS.Space.s1)
+            } else {
+                // A move whose row carries no amount: its words lead.
+                Text(verbatim: title)
+                    .dsText(.heading34)
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(2)
+                    .minimumScaleFactor(0.7)
+                if let whenWords {
+                    Text(verbatim: whenWords)
+                        .dsText(.fact15)
+                        .foregroundStyle(DS.textSecondary)
+                        .padding(.top, DS.Space.s1)
+                }
+            }
+            let listed = lines.filter { !$0.leads }.map { MoveDeckFacts.Fact(name: $0.label, value: $0.value) } + facts
+            if !listed.isEmpty {
+                MoveDeckFacts(facts: listed)
                     .padding(.top, MoveReceipt.gap)
             }
         }
         .padding(.horizontal, DSRoomChassis.leadInset)
         .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .onAppear {
+            guard !arrived else { return }
+            if reduceMotion {
+                arrived = true
+            } else {
+                withAnimation(DS.Motion.folder.delay(DS.Motion.duration)) { arrived = true }
+            }
+        }
+    }
+
+    /// Between the two ends: the chevron's room, and how far the token goes.
+    private static let between: CGFloat = DS.Hit.min
+
+    private func endsRow(_ ends: (from: End, to: End)) -> some View {
+        HStack(spacing: 0) {
+            end(ends.from)
+            Image(systemName: "chevron.right")
+                .dsGlyph(.body, weight: .semibold)
+                .foregroundStyle(DS.textSecondary)
+                .frame(width: Self.between)
+                .accessibilityHidden(true)
+            end(ends.to)
+        }
+        .overlay(alignment: .bottomLeading) {
+            if let traveller {
+                AssetMark(name: traveller, size: DS.Face.row)
+                    .padding(DS.Space.s1 / 2)
+                    .background(DS.page, in: Circle())
+                    .offset(x: DS.Face.sheet - DS.Face.row + DS.Space.s1
+                               + (arrived ? DS.Face.sheet + Self.between : 0),
+                            y: DS.Space.s1)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     @ViewBuilder
-    private func answer(_ line: Line) -> some View {
-        if let open = line.open {
+    private func end(_ end: End) -> some View {
+        if let open = end.open {
             Button {
                 open()
                 DSHaptic.selection()
             } label: {
-                words(line).contentShape(Rectangle())
+                markView(end.mark)
             }
-            .buttonStyle(RowPress())
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text(verbatim: end.name))
             .accessibilityHint(Text("Opens what you know about this address"))
         } else {
-            words(line)
-        }
-    }
-
-    private func words(_ line: Line) -> some View {
-        HStack(alignment: .center, spacing: DS.Space.s2) {
-            if let mark = line.mark { markView(mark) }
-            Text(verbatim: line.value)
-                .dsText(.body17)
-                .foregroundStyle(DS.textPrimary)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
+            markView(end.mark)
+                .accessibilityHidden(true)
         }
     }
 
     @ViewBuilder
-    private func markView(_ mark: Mark) -> some View {
+    private func markView(_ mark: Mark, badge: Bool = false) -> some View {
+        let size = badge ? DS.Face.row : DS.Face.sheet
         switch mark {
         case .asset(let symbol):
-            AssetMark(name: symbol, size: DS.Face.row)
+            AssetMark(name: symbol, size: size)
         case .address(let address):
-            WalletFace(address: address, size: DS.Face.row, circular: true)
+            // Always an end, never a badge: a badge is a place.
+            WalletFace(address: address, size: DS.Face.sheet, circular: true)
         case .app(let name):
-            BridgeIcon(name: name, size: DS.Face.row)
+            BridgeIcon(name: name, size: size)
         case .aztec:
             Image(systemName: "diamond")
-                .dsGlyph(.caption, weight: .semibold)
+                .dsGlyph(.title, weight: .semibold)
                 .foregroundStyle(DS.aztecInk)
-                .frame(width: DS.Face.row, height: DS.Face.row)
-                .accessibilityHidden(true)
+                .frame(width: size, height: size)
         }
     }
 }
@@ -117,15 +207,16 @@ extension MoneyMoveReceipt {
         return Line(label: label, value: value.isEmpty ? figure : value, mark: parts.unit.map { .asset($0) })
     }
 
+    /// The amount the receipt leads with (`Line.leads`).
+    static func leadLine(_ label: String, _ figure: String) -> Line {
+        var line = amountLine(label, figure)
+        line.leads = true
+        return line
+    }
+
     /// A place's line: Aztec wears its diamond, any other app its icon.
     static func placeLine(_ label: String, _ place: String) -> Line {
         Line(label: label, value: place, mark: place == "Aztec" ? .aztec : .app(place))
-    }
-
-    /// When it happened, the day as the feed says it and the clock.
-    static func when(_ date: Date) -> MoveDeckFacts.Fact {
-        MoveDeckFacts.Fact(name: String(localized: "When"),
-                           value: "\(FeedScreen.dayWord(date)) \(date.formatted(date: .omitted, time: .shortened))")
     }
 
     /// What it was worth or cost, in dollars, as Move's Ready says a fee:

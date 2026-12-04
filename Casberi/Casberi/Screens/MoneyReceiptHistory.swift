@@ -46,11 +46,18 @@ struct MoneyHistoryRows: View {
                                     .dsText(.body17).monospacedDigit().foregroundStyle(DS.textPrimary)
                             } else if let trade = SwapStage(thing) {
                                 swapRow(trade, at: thing.capturedAt)
+                            } else if let figure = Self.figure(thing) {
+                                // **A TRANSFER IS ONE LINE (prd §2056):** what
+                                // happened, its day in grey, the amount with
+                                // its unit. Under "With Sam" it never says Sam
+                                // or the amount twice.
+                                ledgerLine(thing.transferDirection == "received" ? String(localized: "Received") : String(localized: "Sent"),
+                                           day: thing.capturedAt,
+                                           figure: [figure.number.trimmingCharacters(in: CharacterSet(charactersIn: "+−")), figure.unit ?? ""]
+                                               .filter { !$0.isEmpty }.joined(separator: " "))
                             } else {
-                                // THE NAME OVER ITS DAY, THE FIGURE OVER ITS UNIT
-                                // (prd §1396, user: "all this truncation looks
-                                // like shit"): two short lines each side, one
-                                // baseline, nothing cut.
+                                // THE NAME OVER ITS DAY (prd §1396): two short
+                                // lines, nothing cut.
                                 VStack(alignment: .leading, spacing: 1) {
                                     // The thing alone (§915's seam): under "More from
                                     // Boards of Canada" a row never says the artist again.
@@ -61,22 +68,9 @@ struct MoneyHistoryRows: View {
                                         .dsText(.label12).foregroundStyle(DS.textSecondary).lineLimit(1)
                                 }
                                 Spacer(minLength: DS.Space.s2)
-                                if let figure = Self.figure(thing) {
-                                    VStack(alignment: .trailing, spacing: 1) {
-                                        Text(verbatim: figure.number)
-                                            .dsText(.body17).monospacedDigit().foregroundStyle(DS.textPrimary)
-                                            .lineLimit(1)
-                                        if let unit = figure.unit {
-                                            Text(verbatim: unit)
-                                                .dsText(.label12).foregroundStyle(DS.textSecondary)
-                                                .lineLimit(1)
-                                        }
-                                    }
-                                    .fixedSize(horizontal: true, vertical: false)
-                                }
                             }
                         }
-                        .frame(minHeight: Self.rowHeight)
+                        .frame(minHeight: Self.oneLine(thing, dated: amount != nil) ? DS.Hit.min : Self.rowHeight)
                         .contentShape(Rectangle())
                     }
                     .buttonStyle(RowPress())
@@ -86,7 +80,8 @@ struct MoneyHistoryRows: View {
                 DSMoreRow(title: Text("Every transfer"), action: onAll)
             }
         }
-        .padding(.horizontal, DSRoomChassis.inset)
+        // In the receipt's column (prd §2056): the card pads its own words.
+        .padding(.horizontal, DSRoomChassis.leadInset - DS.Space.s4)
     }
 
     /// A transfer's signed figure and its unit, off the bridge's own stamped
@@ -100,46 +95,36 @@ struct MoneyHistoryRows: View {
         return (sign + bare, parts.unit)
     }
 
-    /// A trade as a trade (prd §1373): its two marks, "MUSEGOD for MAG7",
-    /// the day under it, what came in trailing over its unit. Nothing
-    /// truncates: a figure steps down a size.
+    /// Whether a row draws on one line: a dated charge, a trade, a transfer.
+    static func oneLine(_ thing: Thing, dated: Bool) -> Bool {
+        dated || SwapStage(thing) != nil || figure(thing) != nil
+    }
+
+    /// One line of the receipt's ledger: the words, the day in grey beside
+    /// them, the figure at the edge (prd §2056), as a Holdings row reads.
+    @ViewBuilder
+    private func ledgerLine(_ words: String, day: Date, figure: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            Text(verbatim: words)
+                .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                .layoutPriority(1)
+            Text(verbatim: FeedScreen.dayWord(day))
+                .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+            Spacer(minLength: DS.Space.s2)
+            Text(verbatim: figure)
+                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6)
+        }
+    }
+
+    /// A trade as a trade (prd §1373, one line since §2056): "MUSEGOD for
+    /// MAG7", its day, what came in with its unit.
     @ViewBuilder
     private func swapRow(_ trade: SwapStage, at day: Date) -> some View {
         let out = MoneyReceipt.split(trade.outAmount), into = MoneyReceipt.split(trade.inAmount)
         let outName = out.unit ?? trade.outAmount, inName = into.unit ?? trade.inAmount
-        ZStack(alignment: .topLeading) {
-            AssetMark(name: outName, size: 34)
-                .mask(alignment: .topLeading) {
-                    ZStack(alignment: .topLeading) {
-                        Rectangle()
-                        Circle().frame(width: 38, height: 38).offset(x: 14, y: 4)
-                            .blendMode(.destinationOut)
-                    }
-                    .compositingGroup()
-                }
-            AssetMark(name: inName, size: 34).offset(x: 16, y: 6)
-        }
-        .frame(width: 50, height: 40, alignment: .topLeading)
-        .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: String(localized: "\(outName) for \(inName)"))
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
-            Text(verbatim: FeedScreen.dayWord(day))
-                .dsText(.label12).foregroundStyle(DS.textSecondary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        VStack(alignment: .trailing, spacing: 1) {
-            Text(verbatim: "+" + (into.number.isEmpty ? trade.inAmount : into.number))
-                .dsText(.body17).monospacedDigit().foregroundStyle(DS.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            if let unit = into.unit {
-                Text(verbatim: unit)
-                    .dsText(.label12).foregroundStyle(DS.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.7)
-            }
-        }
-        .fixedSize(horizontal: true, vertical: false)
+        ledgerLine(String(localized: "\(outName) for \(inName)"), day: day,
+                   figure: [into.number.isEmpty ? trade.inAmount : into.number, into.unit ?? ""]
+                       .filter { !$0.isEmpty }.joined(separator: " "))
     }
 }

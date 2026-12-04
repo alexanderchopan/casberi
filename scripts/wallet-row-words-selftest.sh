@@ -352,7 +352,7 @@ grep -q 'let words = moneyColumn ? WalletRowWords.read(titleText) : nil' "$ROWS"
     || fail "BandRow no longer reads WalletRowWords in the money column"
 grep -q 'words.map { (name: $0.name, line: $0.qualifier) } ?? TitleSeam.split(titleText)' "$ROWS" \
     || fail "BandRow no longer takes the words' name and qualifier over the seam"
-grep -q 'let lead = \[words?.clause, said\].compactMap { $0 }' "$ROWS" \
+grep -q 'let lead = \[arrived ?? words?.clause, said\].compactMap { $0 }' "$ROWS" \
     || fail "BandRow no longer leads the line with the words' clause"
 grep -q 'if let figure = words?.figure {' "$ROWS" \
     || fail "BandRow no longer draws the words' figure on the right"

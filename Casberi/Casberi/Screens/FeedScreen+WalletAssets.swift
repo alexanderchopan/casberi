@@ -272,6 +272,9 @@ extension FeedScreen {
         let at = HoldingsAssets.foldIndex(assets.map(\.worth))
         let smallOpen = fold.openSmall.contains(HoldingsFold.allSmall)
         let shown = at.map { smallOpen ? assets : Array(assets.prefix($0)) } ?? assets
+        // Size is worth (prd §2055); under Hide balances every row is the
+        // list's size, since a big row would say what the dots withhold.
+        let total = mask == nil ? assets.reduce(0) { $0 + $1.usd } : 0
         // What keeps a place out of the figure above is said here too.
         if walletShowsPrivatePlaces {
             walletRestoringRow
@@ -283,7 +286,8 @@ extension FeedScreen {
             // **IN ONE PLACE, A TOKEN OPENS ITS PAGE (prd §2048):** unfolding
             // drew one line that said the row again.
             let lone = asset.entries.count == 1 ? asset.entries.first.flatMap { listed.opens[$0.key] } : nil
-            walletAssetRow(asset, first: asset.id == shown.first?.id, mask: mask, page: lone)
+            walletAssetRow(asset, first: asset.id == shown.first?.id, mask: mask,
+                           rung: HoldingsAssets.rung(worth: asset.usd, of: total), page: lone)
             if fold.openAsset == asset.id, lone == nil {
                 ForEach(Array(asset.entries.enumerated()), id: \.offset) { _, entry in
                     walletAssetEntryRow(entry, open: listed.opens[entry.key], mask: mask)
@@ -300,6 +304,7 @@ extension FeedScreen {
     /// One token of All. `page`: held in one place, the row opens what that
     /// place's row opens and never unfolds.
     private func walletAssetRow(_ asset: HoldingsAssets.Asset, first: Bool, mask: String?,
+                                rung: HoldingsAssets.Rung = .plain,
                                 page: (() -> Void)? = nil) -> some View {
         let fold = HoldingsFold.shared
         let open = fold.openAsset == asset.id
@@ -318,18 +323,19 @@ extension FeedScreen {
                 AssetMark(name: asset.symbol, size: DS.Mark.row)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                // **ONE ROW ON ALL THREE VIEWS (prd §2048, user, 2026-12-03:
-                // "i also prefer the rows as one line").** The token, then
-                // where it sits in grey beside it, at the pitch Private's and
-                // Public's rows keep: the list holds its rhythm when the
-                // switch is tapped. Where the two do not fit on a line the
-                // places stand under the name (`walletLedgerWords`).
-                walletLedgerWords(asset.symbol, fact: asset.alert ?? asset.places,
-                                  factInk: asset.alert == nil ? DS.textSecondary : DS.attentionInk)
+                // **THE NAME AND ITS DOLLARS, AS BIG AS ITS SHARE (prd §2055).**
+                // Where it sits is under it, a tap away: beside 40pt type the
+                // places had no room. A warning a place would give keeps its
+                // amber line (§2046 item 2).
+                walletLedgerWords(asset.symbol, fact: asset.alert, factInk: DS.attentionInk,
+                                  style: Self.holdingsName(rung))
                 Spacer(minLength: DS.Space.s2)
-                if let figure { walletRowFigure(figure, tone: asset.usd > 0 ? DS.textPrimary : DS.textSecondary) }
+                if let figure {
+                    walletRowFigure(figure, tone: asset.usd > 0 ? DS.textPrimary : DS.textSecondary,
+                                    style: Self.holdingsFigure(rung))
+                }
             }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
+            .frame(minHeight: Self.holdingsPitch(rung))
             // The list starts as far under the switch as a place's name does.
             .padding(.top, first ? DS.Space.s2 : 0)
             .contentShape(Rectangle())
@@ -343,6 +349,30 @@ extension FeedScreen {
         .accessibilityLabel(Text(verbatim: [asset.symbol, asset.alert, asset.places, figure].compactMap { $0 }.joined(separator: ". ")))
         .accessibilityValue(page != nil ? Text(verbatim: "") : open ? Text("Open") : Text("Closed"))
         .walletListRow()
+    }
+
+    /// A rung's type (prd §2055): the name, and the dollars beside it.
+    static func holdingsName(_ rung: HoldingsAssets.Rung) -> DSTextStyle {
+        switch rung {
+        case .hero: .heading40
+        case .large: .heading28
+        case .medium: .heading20
+        case .plain: .body17
+        }
+    }
+
+    static func holdingsFigure(_ rung: HoldingsAssets.Rung) -> DSTextStyle {
+        rung == .plain ? .price17 : holdingsName(rung)
+    }
+
+    /// A rung's row height: the ledger's, and the room its type needs.
+    static func holdingsPitch(_ rung: HoldingsAssets.Rung) -> CGFloat {
+        switch rung {
+        case .hero: WalletCardStyle.ledgerHead + DS.Space.s6
+        case .large: WalletCardStyle.ledgerHead + DS.Space.s3
+        case .medium: WalletCardStyle.ledgerHead + DS.Space.s1
+        case .plain: WalletCardStyle.ledgerHead
+        }
     }
 
     /// One place an open token sits in: the place, one grey fact, the
@@ -423,14 +453,14 @@ extension FeedScreen {
     /// its header, its rows over $10 up to the cap, then its small rows
     /// folded into one line that opens them in place.
     @ViewBuilder
-    func walletPublicNetworkRows(_ group: PublicNetwork, first: Bool = false,
+    func walletPublicNetworkRows(_ group: PublicNetwork, first: Bool = false, of: Double? = nil,
                                  lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?,
                                  mask: String?) -> some View {
         let fold = HoldingsFold.shared
         let at = HoldingsAssets.foldIndex(group.usds)
         let smallOpen = fold.openSmall.contains(group.id)
         let big = Array(group.rows.prefix(min(at ?? group.rows.count, Self.publicNetworkCap)))
-        if !group.place.id.isEmpty { walletPlaceHead(group.place, mask: mask, first: first) }
+        if !group.place.id.isEmpty { walletPlaceHead(group.place, mask: mask, first: first, of: of) }
         ForEach(big) { row in walletPublicRow(row, lent: lent, mask: mask) }
         if let at {
             if smallOpen {

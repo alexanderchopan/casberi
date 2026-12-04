@@ -100,9 +100,9 @@ extension FeedScreen {
     static func walletDoorAnchor(_ section: WalletSection) -> String { "wallet.door.\(section.rawValue)" }
 
     /// A Wallet row's figure: Activity's money rung, tabular, one line.
-    func walletRowFigure(_ figure: String, tone: Color = DS.textPrimary) -> some View {
+    func walletRowFigure(_ figure: String, tone: Color = DS.textPrimary, style: DSTextStyle = .price17) -> some View {
         Text(verbatim: figure)
-            .dsText(.price17)
+            .dsText(style)
             .monospacedDigit()
             .foregroundStyle(tone)
             .lineLimit(1)
@@ -605,8 +605,11 @@ extension FeedScreen {
             // worth. A row opens that token (prd §1670) or its holding.
             if lens == .publicly {
                 let networks = walletPublicNetworks(tokens: tokens, lent: lent, cap: nil)
+                // Each network as big as its share of what is public (§2055),
+                // on your own money only.
+                let side = lensOn ? networks.reduce(0) { $0 + ($1.place.usd ?? 0) } : nil
                 ForEach(networks) { group in
-                    walletPublicNetworkRows(group, first: group.id == networks.first?.id, lent: lent, mask: mask)
+                    walletPublicNetworkRows(group, first: group.id == networks.first?.id, of: side, lent: lent, mask: mask)
                 }
                 if seeAll(networks.contains(where: Self.publicNetworkCut)) {
                     DSMoreRow(title: Text("See all \(tokens.count) tokens")) { feedSheet = .walletTokens }
