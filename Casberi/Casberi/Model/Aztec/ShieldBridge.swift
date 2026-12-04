@@ -78,6 +78,15 @@ extension ShieldBridge {
     @MainActor
     static func limit(_ direction: Direction, asset: Asset, units: String, account: String, aztec: String,
                       coSigner: Bool = false) async throws -> Limit {
+        // **A LIMIT ASKED IS HELD (prd §2059).** Shield reserves the amount for
+        // 35 minutes when it signs a limit, so a send out that stopped after
+        // it (Face ID let go, a proof that failed) tries again with the limit
+        // it has, once, rather than using up the day asking.
+        let ask = [direction.rawValue, account, aztec, asset.portal, units].joined(separator: "|").lowercased()
+        if direction == .outOfAztec, let held = heldLimit, held.ask == ask {
+            heldLimit = nil
+            if (Double(held.limit.deadline) ?? 0) > Date.now.timeIntervalSince1970 + 300 { return held.limit }
+        }
         let token = try await token(account: account, aztec: aztec, coSigner: coSigner)
         // **AN EXIT NAMES ITS AMOUNT TOO (prd §1949).** Shield's API answered
         // an exit without one "Validation error: amount — required" (measured
@@ -86,21 +95,33 @@ extension ShieldBridge {
         var body: [String: Any] = ["portalAddress": asset.portal, "direction": direction.rawValue,
                                    "amount": units, "tokenSymbol": asset.symbol, "tokenDecimals": asset.decimals]
         if direction == .outOfAztec { body["bridgeAddress"] = asset.bridge }
-        let (json, status) = await IngestSupport.requestJSON("\(base)/api/attestation/passport", method: "POST", body: body,
-                                                            headers: ["Authorization": "Bearer \(token)"], service: service)
+        let (json, status) = await IngestSupport.$refusalIsAnswer.withValue(true) {
+            await IngestSupport.requestJSON("\(base)/api/attestation/passport", method: "POST", body: body,
+                                            headers: ["Authorization": "Bearer \(token)"], service: service)
+        }
         let o = json as? [String: Any]
         let l1 = o?["l1Signature"] as? String
         let l2 = (o?["l2Signature"] as? [Any])?.compactMap { ($0 as? NSNumber)?.intValue }
         guard status == 200, let o, direction == .intoAztec ? l1 != nil : (l2?.count == 64 && l2!.allSatisfy { (0...255).contains($0) }) else {
             if status == 401 { session = nil }
             let why = ((json as? [String: Any])?["message"] as? String) ?? ((json as? [String: Any])?["error"] as? String)
+            let reason = (o?["reason"] as? String) ?? ""
+            NSLog("shieldBridge| no limit | %@ | status %d | %@", direction.rawValue, status, reason)
+            guard status != 0 else { throw Failure(message: String(localized: "Shield did not answer")) }
             // Shield's own "needs_passport" refusal names the score (prd §1962).
-            throw Failure(message: why ?? String(localized: "Shield did not give a limit for this move"),
-                          forScore: (o?["reason"] as? String) == "needs_passport")
+            throw Failure(message: reason == "pending_hold"
+                            ? String(localized: "Shield is holding part of your limit for an earlier try. It frees up within 35 minutes.")
+                            : why ?? String(localized: "Shield did not give a limit for this move"),
+                          forScore: reason == "needs_passport", overLimit: limitReasons.contains(reason))
         }
-        return Limit(maxAmount: string(o["maxAmount"]), nonce: string(o["nonce"]), deadline: string(o["deadline"]),
-                     signature: l1 ?? "", aztecSignature: l2)
+        let limit = Limit(maxAmount: string(o["maxAmount"]), nonce: string(o["nonce"]), deadline: string(o["deadline"]),
+                          signature: l1 ?? "", aztecSignature: l2)
+        if direction == .outOfAztec { heldLimit = (ask, limit) }
+        return limit
     }
+
+    /// The last limit out Shield signed, until a send uses it.
+    @MainActor private static var heldLimit: (ask: String, limit: Limit)?
 
     private static func string(_ any: Any?) -> String {
         if let s = any as? String { return s }
@@ -432,23 +453,26 @@ extension ShieldBridge {
         // **THIS IPHONE FIRST, OUT AS IN (prd §1950, user: "Yes, build it").**
         // Up to what your Shield key has left of Shield's $100 a day out, the
         // key signs in, no co-signer; past it, your co-signer and its score.
-        let signer: String
+        let aztec = try await AztecEngine.shared.accountAddress()
+        let limit: Limit
         let byCoSigner: Bool
         if let key = await exitKey(usd: usd) {
-            signer = key
-            byCoSigner = false
-        } else {
-            let found = try? await YourAccountChain.knownSigners(YourAccountOp.ethereum, account).first
-            let theirs: Eligibility? = if let found { await eligibility(found) } else { nil }
-            guard let coSigner = found, let theirs, theirs.eligible, !theirs.sanctioned else {
-                throw Failure(message: String(localized: "Your co-signer has a Human Passport score of \(Int(theirs?.score ?? 0)). Over $100 a day, Shield needs \(Int(theirs?.threshold ?? standing.threshold))."),
-                              forScore: true)
+            do {
+                limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: key, aztec: aztec)
+                byCoSigner = false
+            } catch let refused as Failure where refused.overLimit {
+                // This phone counts only what it saw go out; Shield counts
+                // every limit it signed. Past that, your co-signer's limit is
+                // its own (prd §2059); with none, Shield's reason stands.
+                guard let coSigner = try? await exitCoSigner(account, threshold: standing.threshold) else { throw refused }
+                limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)
+                byCoSigner = true
             }
-            signer = coSigner
+        } else {
+            let coSigner = try await exitCoSigner(account, threshold: standing.threshold)
+            limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)
             byCoSigner = true
         }
-        let aztec = try await AztecEngine.shared.accountAddress()
-        let limit = try await limit(.outOfAztec, asset: asset, units: units, account: signer, aztec: aztec, coSigner: byCoSigner)
         guard let max = Decimal(string: limit.maxAmount), let want = Decimal(string: units), want <= max else {
             let most = Decimal(string: limit.maxAmount).map { PrivateMoney.figure(NSDecimalNumber(decimal: $0).stringValue, decimals: asset.decimals, symbol: asset.symbol) }
             throw Failure(message: most.map { String(localized: "Shield allows up to \($0) at a time") } ?? String(localized: "Shield did not give a limit for this move"))
@@ -471,6 +495,7 @@ extension ShieldBridge {
               let transaction = out["tx"] as? String, let message = out["message"] as? String else {
             throw Failure(message: String(localized: "Aztec did not take this move"))
         }
+        heldLimit = nil
         AztecGas.spent(by: out)
         if !byCoSigner, let usd { ShieldKey.noteMovedOut(usd) }
         let exit = AztecAccountStore.ShieldExit(symbol: asset.symbol, amountUnits: units, recipient: recipient, transaction: transaction,
@@ -478,6 +503,18 @@ extension ShieldBridge {
         AztecAccountStore.shared.addExit(exit)
         await AztecAccountStore.shared.refresh()
         return exit
+    }
+
+    /// Your co-signer, when Shield takes a send out by it; its score when not.
+    @MainActor
+    private static func exitCoSigner(_ account: String, threshold: Double) async throws -> String {
+        let found = try? await YourAccountChain.knownSigners(YourAccountOp.ethereum, account).first
+        let theirs: Eligibility? = if let found { await eligibility(found) } else { nil }
+        guard let coSigner = found, let theirs, theirs.eligible, !theirs.sanctioned else {
+            throw Failure(message: String(localized: "Your co-signer has a Human Passport score of \(Int(theirs?.score ?? 0)). Over $100 a day, Shield needs \(Int(theirs?.threshold ?? threshold))."),
+                          forScore: true)
+        }
+        return coSigner
     }
 
     /// Your Shield key, when a send out of `usd` fits what it has left of

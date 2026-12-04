@@ -29,7 +29,10 @@ use "$FUNNEL" 'let way = TorRoute.way(for: request, service: service)' "IngestSu
 use "Casberi/Casberi/Model/Watchlist.swift" 'return await IngestSupport.getText(url, service: service)' "the watchlist no longer names its service, so its prices wait on a wallet's Tor circuit"
 use "$FUNNEL" 'answer = await torData(for: request, isolation: tor)' "a Tor request no longer goes through torData"
 use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: tor != nil)' "the receipts no longer count what went through Tor"
-use "$FUNNEL" '(again.1 as? HTTPURLResponse)?.statusCode != 403 else {' "an exit's second 403 no longer reads as an outage"
+use "$FUNNEL" 'guard (again.1 as? HTTPURLResponse)?.statusCode != 403 else {' "an exit's second 403 no longer reads as an outage"
+# A 403 is the provider's own answer only where the caller says so and it carries JSON (prd §2059).
+use "$FUNNEL" 'refusalIsAnswer && (answer.1 as? HTTPURLResponse)?.statusCode == 403' "an exit's 403 reads as a provider's answer for every caller"
+use "Casberi/Casberi/Model/Aztec/ShieldBridge.swift" 'IngestSupport.$refusalIsAnswer.withValue(true) {' "Shield's refusal reads as Tor's: its reason is thrown away"
 # A circuit that gave no answer is retired, so the next ask builds another (prd §1597).
 use "$FUNNEL" 'TorClient.shared.retire(first, isolation: key)' "a first circuit that failed is asked again by the next request"
 use "$FUNNEL" 'if !Task.isCancelled { TorClient.shared.retire(second, isolation: retry) }' "a second circuit that failed is asked again by the next request"

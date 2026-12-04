@@ -44,6 +44,9 @@ enum ShieldBridge {
         let message: String
         /// Shield asked for a Human Passport score: its door is drawn (prd §1962).
         var forScore = false
+        /// Shield's limit for this signer is used or held: another signer's is
+        /// its own (prd §2059).
+        var overLimit = false
         var errorDescription: String? { message }
     }
 
@@ -88,6 +91,10 @@ enum ShieldBridge {
         /// The Aztec signature (exit): 64 bytes, Schnorr, as Shield sends it.
         var aztecSignature: [Int]? = nil
     }
+
+    /// Shield's refusals that are about one signer's limit, read off its own
+    /// page (prd §2059).
+    static let limitReasons: Set<String> = ["daily_limit", "pending_hold", "needs_passport"]
 
     enum Direction: String { case intoAztec = "L1_TO_L2", outOfAztec = "L2_TO_L1" }
 

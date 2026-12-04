@@ -686,6 +686,17 @@ enum IngestSupport {
     /// token's). Only ever narrows: a request that goes direct stays direct.
     @TaskLocal static var torIsolation: String?
 
+    /// **A 403 CAN BE THE PROVIDER'S OWN ANSWER (prd §2059).** Shield refuses a
+    /// move with a 403 that says why, and reading it as an exit's refusal threw
+    /// the reason away and asked twice. A caller that expects one says so: a
+    /// 403 carrying a JSON object is then the answer; an exit's is a page.
+    @TaskLocal static var refusalIsAnswer = false
+
+    private static func answers(_ answer: (Data, URLResponse)) -> Bool {
+        refusalIsAnswer && (answer.1 as? HTTPURLResponse)?.statusCode == 403
+            && (try? JSONSerialization.jsonObject(with: answer.0)) is [String: Any]
+    }
+
     private static func torData(for request: URLRequest,
                                 isolation key: String) async -> (Data, URLResponse)? {
         var request = request
@@ -698,7 +709,7 @@ enum IngestSupport {
         // and Robinhood at once, and Move's ask two seconds on rode it again;
         // every node answered through three other exits from a desk.
         if let answer = try? await first.data(for: request),
-           (answer.1 as? HTTPURLResponse)?.statusCode != 403 { return answer }
+           (answer.1 as? HTTPURLResponse)?.statusCode != 403 || answers(answer) { return answer }
         guard !Task.isCancelled else { return nil }
         // Each circuit that failed is retired (prd §1597), so the next ask —
         // Move's two seconds on, a Try again — rides circuits never tried.
@@ -706,8 +717,12 @@ enum IngestSupport {
         tripLog?.retried(at: Date())
         let retry = TorClient.retryKey(key)
         guard let second = await TorClient.shared.session(isolation: retry) else { return nil }
-        guard let again = try? await second.data(for: request),
-              (again.1 as? HTTPURLResponse)?.statusCode != 403 else {
+        guard let again = try? await second.data(for: request) else {
+            if !Task.isCancelled { TorClient.shared.retire(second, isolation: retry) }
+            return nil
+        }
+        if answers(again) { return again }
+        guard (again.1 as? HTTPURLResponse)?.statusCode != 403 else {
             if !Task.isCancelled { TorClient.shared.retire(second, isolation: retry) }
             return nil
         }

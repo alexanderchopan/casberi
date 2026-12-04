@@ -91,41 +91,35 @@ enum ShieldKey {
 
     // MARK: - Its day (prd §1922)
 
-    private static let dayKey = "aztec.shieldKey.day"
+    /// **A DAY IS THE LAST 24 HOURS, AS SHIELD COUNTS IT (prd §2059).** It was
+    /// the UTC date, so an evening's send read as gone at midnight while Shield
+    /// still counted it.
+    private static let movedInKey = "aztec.shieldKey.in24"
 
-    /// Dollars the key moved into Aztec today (UTC), as this phone counted
+    /// Dollars the key moved into Aztec in the last day, as this phone counted
     /// them: what is left of Shield's $100 is read from this, never by asking
     /// Shield for a limit (a limit asked counts against the day, §1918a).
-    static func movedToday(now: Date = .now) -> Double {
-        guard let kept = UserDefaults.standard.dictionary(forKey: dayKey),
-              kept["day"] as? String == day(now) else { return 0 }
-        return kept["usd"] as? Double ?? 0
-    }
-
-    static func noteMoved(_ usd: Double, now: Date = .now) {
-        UserDefaults.standard.set(["day": day(now), "usd": movedToday(now: now) + usd], forKey: dayKey)
-    }
+    static func movedToday(now: Date = .now) -> Double { moved(movedInKey, now) }
+    static func noteMoved(_ usd: Double, now: Date = .now) { note(usd, movedInKey, now) }
 
     /// **OUT OF AZTEC TOO (prd §1950).** Shield gives the key its own $100 a
     /// day out (measured 2026-11-23, §1949), counted here apart from the
     /// day in, the same way: by this phone, never by asking Shield.
-    private static let dayOutKey = "aztec.shieldKey.dayOut"
+    private static let movedOutKey = "aztec.shieldKey.out24"
 
-    static func movedOutToday(now: Date = .now) -> Double {
-        guard let kept = UserDefaults.standard.dictionary(forKey: dayOutKey),
-              kept["day"] as? String == day(now) else { return 0 }
-        return kept["usd"] as? Double ?? 0
+    static func movedOutToday(now: Date = .now) -> Double { moved(movedOutKey, now) }
+    static func noteMovedOut(_ usd: Double, now: Date = .now) { note(usd, movedOutKey, now) }
+
+    /// Each move as its time and its dollars.
+    private static func kept(_ key: String, _ now: Date) -> [[Double]] {
+        (UserDefaults.standard.array(forKey: key) as? [[Double]] ?? [])
+            .filter { $0.count == 2 && now.timeIntervalSince1970 - $0[0] < 86_400 }
     }
 
-    static func noteMovedOut(_ usd: Double, now: Date = .now) {
-        UserDefaults.standard.set(["day": day(now), "usd": movedOutToday(now: now) + usd], forKey: dayOutKey)
-    }
+    private static func moved(_ key: String, _ now: Date) -> Double { kept(key, now).reduce(0) { $0 + $1[1] } }
 
-    private static func day(_ date: Date) -> String {
-        var calendar = Calendar(identifier: .gregorian)
-        calendar.timeZone = TimeZone(identifier: "UTC")!
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
-        return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
+    private static func note(_ usd: Double, _ key: String, _ now: Date) {
+        UserDefaults.standard.set(kept(key, now) + [[now.timeIntervalSince1970, usd]], forKey: key)
     }
 
     /// The gas its two sends are held to: an approval (measured at ~55K for a

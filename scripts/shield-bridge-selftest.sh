@@ -142,7 +142,7 @@ awk '/"shieldClaimed", \[d.symbol, String\(d.nonce\), d.messageHash\]/{a=NR} /"s
 grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true } }' "$MOVE" \
   && grep -q 'if move.failedForScore { HumanPassportDoor { passport = true } }' "$MOVE" \
   && grep -q 'if account.aztec { HumanPassportDoor { passport = true } }' Casberi/Casberi/Screens/AccountsGuideTray.swift \
-  && grep -q 'forScore: (o?\["reason"\] as? String) == "needs_passport")' "$APP" \
+  && grep -q 'forScore: reason == "needs_passport"' "$APP" \
   && ! grep -rq '"https://app.passport.xyz"' "$MOVE" Casberi/Casberi/Screens/AccountsGuideTray.swift \
   || { echo "✗ a place that names the Passport score lost its door, or spells the link itself (prd §1962)"; exit 1; }
 # §1963: Receive says Aztec's real wait; pay many declares gas for its
@@ -519,7 +519,9 @@ grep -q 'guard stage == .ready, amountOK, let units' "$MOVEAZ" \
   || { echo "✗ an Aztec move runs without a clear amount (prd §1700q)"; exit 1; }
 grep -q 'move.stage == .ready && move.amountOK &&' "$MOVEAZ" \
   || { echo "✗ Send stands lit over an unclear amount (prd §1700q)"; exit 1; }
-awk '/static func exit\(/{e=1} e&&/guard let coSigner = found, let theirs, theirs.eligible, !theirs.sanctioned else \{/{t=NR} e&&/limit\(.outOfAztec, asset: asset, units: units, account: signer, aztec: aztec, coSigner: byCoSigner\)/{l=NR} END{exit !(t && l && t<l)}' "$APP" \
+grep -q 'guard let coSigner = found, let theirs, theirs.eligible, !theirs.sanctioned else {' "$APP" \
+  && (( $(grep -c 'limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)' "$APP") == 2 )) \
+  && grep -q 'where refused.overLimit {' "$APP" \
   || { echo "✗ an exit signs in to Shield other than by your co-signer (prd §1700r, §1890)"; exit 1; }
 grep -q 'guard stage == .reading || stage == .ready else { return }' "$MOVEAZ" \
   || { echo "✗ a refresh behind the stored balance can undo a move under way (prd §1700r)"; exit 1; }

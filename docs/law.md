@@ -265,7 +265,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2243 of 2317 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2244 of 2318 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2369,7 +2369,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1919 — Risks: a seen finding is stamped and leaves, three a kind, the findings' own head ("N new", "All seen"), and Without…
 - §1920 — Into Aztec without a co-signer: your Shield key, up to $100 a day (amended by §1922)
 - §1921 — Receive's private account carries its Add money door (amended by §1928)
-- §1922 — Into Aztec, this iPhone first: the co-signer only past $100 a day
+- §1922 — Into Aztec, this iPhone first: the co-signer only past $100 a day (amended by §2059)
 - §1923 — Send's To is rows, the token's row, with Yours first (amended by §1931)
 - §1924 — "Aztec to Aztec only" is the address's rule, not the account's (amended by §1952)
 - §1925 — The Aztec move-in types on Move's own keypad, and its steps name who signs (amended by §1926)
@@ -2397,7 +2397,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1947 — Account leads with Your accounts: How your accounts work, Public, Private, Following, each account its name, where it… (amended by §1948)
 - §1948 — How your accounts work is its own page: an intro, then each account closed to a line, opening to Receive, Send (Swap… (amended by §2051)
 - §1949 — Out of Aztec under $100 needs no score, measured; and an exit names its amount
-- §1950 — Out of Aztec, this iPhone first: your Shield key signs in for a send out up to $100 a day, the co-signer only past it
+- §1950 — Out of Aztec, this iPhone first: your Shield key signs in for a send out up to $100 a day, the co-signer only past it (amended by §2059)
 - §1951 — Receive's Try again answers at once, and a move that worked clears the failure above it
 - §1952 — Pay many on Aztec: Add another, five payments in one private transaction (amended by §1963)
 - §1953 — A send from Aztec writes its Activity row when it is sent
@@ -2510,6 +2510,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2055 — Holdings: size is worth
 - §2056 — A move's receipt leads with its amount
 - §2057 — Move closes its sheet once Face ID has passed
+- §2059 — Shield's refusal says why, and your co-signer takes a send out this iPhone's limit cannot
 
 ## Dead rulings → what replaced them (generated)
 

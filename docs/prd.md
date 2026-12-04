@@ -76266,3 +76266,18 @@ Drawn on the canvas and not built: ETH's row coming apart into its places as the
 `faceid-ahead-selftest.sh` holds items 1, 3 and 4 (seven mutations).
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2059 — Shield's refusal says why, and your co-signer takes a send out this iPhone's limit cannot (amends §1950 item 1, §1922's day) (user, 2026-12-04, sending $17 of USDC out of Aztec: "Shield did not give a limit for this move"; "i just tried w 15$ and got same error") — BUILT, UNPROVEN WITH MONEY
+
+**Why.** Shield refuses a move with a 403 that carries its reason. Casberi asks Shield through Tor, where a 403 reads as an exit's refusal (§1495), so the reason was thrown away, the ask was sent twice, and the person read a line that says nothing. Read off Shield's own page code: it counts the last 24 hours, not a date, and holds each limit it signs for 35 minutes, so a try that stopped used up the day.
+
+1. **The reason stands** (`IngestSupport.refusalIsAnswer`): for Shield's limit a 403 carrying JSON is the answer; any other is still the exit's. A hold says when it ends.
+2. **Your co-signer takes over** when this iPhone's limit is used or held and Shield takes the co-signer; with none, Shield's reason stands.
+3. **A limit out already signed is used again, once,** by the same send tried again.
+4. **The day is the last 24 hours** (`ShieldKey.movedToday`, `movedOutToday`).
+
+**Not known:** which of Shield's limits refused these two sends; the answer was never kept.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+**Checks.** `tor-route-selftest.sh`, `shield-bridge-selftest.sh`.
