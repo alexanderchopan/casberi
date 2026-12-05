@@ -5,6 +5,11 @@ import Foundation
 /// end offers it, the amount filled in. Nothing moves until you hold to sign.
 @MainActor
 enum TacitAfterSwap {
+    /// The offer's words, on the toast and the swap's receipt row alike. Kept
+    /// here, not in Move: §1781 keeps Make private out of Move's verbs, and
+    /// this is an offer after a swap, never a verb (prd §2069).
+    static var verb: String { String(localized: "Make private") }
+
     /// The amount Make private opens on; taken once by its sheet.
     static var opening: String?
 
@@ -36,7 +41,7 @@ enum TacitAfterSwap {
             guard !chrome.moveTray, let shown = Double(tac) else { return await read }
             NSLog("tacitAfterSwap| offered | %@", tac)
             chrome.flash(String(localized: "You got \(TacitShieldSheet.tacText(shown))"),
-                         action: .init(label: String(localized: "Make private")) {
+                         action: .init(label: verb) {
                              opening = tac
                              chrome.toast = nil
                              chrome.toastAction = nil

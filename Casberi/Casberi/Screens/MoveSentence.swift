@@ -8258,7 +8258,7 @@ struct MoveSentence: View, Equatable {
                     TacitAfterSwap.opening = tac
                     withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil; tacitOpen = true }
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Make private"), ink: DS.pickInk) { EmptyView() }
+                    MoveReceiptRow(title: TacitAfterSwap.verb, ink: DS.pickInk) { EmptyView() }
                 }
                 .buttonStyle(RowPress())
             }
