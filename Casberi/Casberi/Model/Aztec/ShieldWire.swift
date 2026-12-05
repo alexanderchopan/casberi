@@ -44,8 +44,9 @@ enum ShieldBridge {
         let message: String
         /// Shield asked for a Human Passport score: its door is drawn (prd §1962).
         var forScore = false
-        /// Shield's limit for this signer is used or held: another signer's is
-        /// its own (prd §2059).
+        /// Shield's limit for this signer is used or held, or the signer is
+        /// linked to another Aztec account: another signer's is its own
+        /// (prd §2059, §2077).
         var overLimit = false
         var errorDescription: String? { message }
     }

@@ -76410,3 +76410,46 @@ Not taken: C (what you get, what it costs).
 4. **A fix it exposed:** Round-ups' own move on Base asked the limit to mean "the co-signer is required", which since §1570 missed every account requiring it with no allowance; it reads the threshold now.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2075 — Ethereum's fee from USDC, through Pimlico (applies §1780; keeps EntryPoint v0.7) (user, 2026-12-05: "ok so then we are saying we will do pimlico ?" then "ok do it") — BUILT; compiled, `your-account-selftest.sh` passes, not run with a real operation
+
+**Why.** A send on Ethereum with too little ETH for the fee was refused with "Add … ETH" even when the account held USDC. Base already pays that fee from USDC through Circle's paymaster (§1780), but Circle's paymaster on Ethereum is for EntryPoint v0.8, and the account's Safe module is v0.7. Pimlico's ERC-20 paymaster is v0.7, keyless on its public endpoint, and Pimlico is already the account's bundler (user: "i want to keep using pimlico no matter what / not candide").
+
+1. **When:** as on Base. Only when ETH is short for the fee alone; the ETH a send moves is never fronted, and an account with ETH for the fee pays in ETH. Ethereum only (`Network.pimlicoGas`); Base keeps Circle's.
+2. **No permit.** The paymaster takes the fee after the send, so the operation's first call approves it for this fee's cap (two fees, at least the $5 cap of §1780) when the allowance standing would not cover it. Nothing else is approved, and nothing is signed apart from the operation.
+3. **Pimlico signs its terms last.** The operation is priced on Pimlico's stub, then Pimlico signs its token, rate and post-step gas for that exact gas. The fee is computed from the signed bytes (`YourAccountGas.pimlicoTerms`), never from the quote, and must fit the allowance and the account's USDC, or nothing is sent.
+4. **Refused, not paid:** a paymaster other than the one written in the app, terms in any other mode or with the flags byte set (a fixed fee on top, a refund recipient, USDC taken before the send), or a rate more than 25% over the dollar price of ETH Pimlico quotes beside it. The markup measured was a tenth. Each falls back to "Add … ETH".
+5. **Pimlico's own methods are asked of Pimlico alone** (`YourAccountChain.pimlico`), never the fallback bundler.
+6. **Not built:** paying the fee from the USDC a swap is about to receive. A TAC → USDC swap with no USDC already held still asks for ETH.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2076 — Send, Swap, Buy and Earn are a pad, and the receipt says both sides large (amends §1931's lines, §2073 item 3's From and To as chips, §1932's ready receipt; user, 2026-12-05, of a design canvas of Send and Swap redrawn three ways: "i think what we have right now is more elegant. of the three A is the best", "in A on send i dont' see where you pick the person from"; of A improved: "i want to go with A. i like it"; of A polished: "in the receipt it doesn't really say what you are swapping or sending to", "we don't use those plates", "we could do like how we do in holdings with larger text at the top for the most important things"; then "love it lets do it", "this needs to work for all the items in move, eg including buy and earn as needed if at all", "don't forget on send we have 'add another' too", "on the sim the bottom of the keypad is off screen") — BUILT; seen on the simulator over the demo, Send, Swap, Buy and Earn
+
+**Why.** Move's page was lines of chips, label and chip on one row, the amount one chip among them, and the ready receipt said the move's two sides only in the small chips above it. Paying apps lead with the two sides and a large amount over the keys; that reads as one act.
+
+1. **The sides are pills** (`MovePadSide`, `Design/MovePad.swift`): side by side, each its word above one wide pill, the words leading and the mark ending it (§2073 item 1). Send is To and Token, Swap From and To, a gift card Merchant and what pays, Buy's tokens the token alone, Earn To and From (withdrawing, To is your public account and does not press). A search opens under the pills; any other choice (Send's From, Swap's When) stays a line under them.
+2. **The amount is large** (`MovePadAmount`): `price64`, its unit a step down, a caret while the keys are up, the $ | token switch and what it means under it (a swap adds "You get …"). It stands over the keys while typing and under the pills when it is not.
+3. **Ready, Send and Swap say both sides large** (`MovePadSides`): the mark in the label column, the figure or name `heading40` over a grey line ("From Base · $19.25", "To Base", "To · …e07a"), an arrow between; a tap changes that side. The receipt's first fact under them is `heading24`, the rest as they were (`MoveReadyReceipt.sidesSaid`). No plate (§782).
+4. **The tray goes tall when the pad shows** (`chrome.moveTall`), so the keys are never under the fold; Move stays a tray (§1681).
+5. **Kept as lines:** a batch (Add another; it is still the foot's lead once a send is ready), a limit order, a receipt being read back.
+6. **Declined on the same canvas:** a pick-first grid of faces and tokens (C), and a drop-down for the token.
+
+**Mac half (§1402).** The same: Move's page is one view on both.
+
+## §2077 — A Shield key linked to another Aztec account is passed over (applies §2059, §2045) (user, 2026-12-05, sending USDC out of Aztec to their Safe and to their ENS wallet: "This wallet is already linked to Aztec account 0x2a3f...1ce1") — BUILT; compiled, not run with a real send
+
+Shield links an Ethereum signer to the first Aztec account it signs in for, and keeps it. While Aztec 6.1.0 opened every account at another address (§2045), your Shield key signed in for that one (...1ce1), so Shield now refuses the key for your real account (...ebf6), whoever the send pays.
+
+1. A refusal that says the signer is linked elsewhere (Shield's reason names a link, binding or conflict, or its words say "already linked"), at sign-in or at the limit, is read as §2059's "this signer cannot": the send out goes to your co-signer, whose link is its own.
+2. With no co-signer Shield takes, Shield's words stand.
+3. Unlinking the key is Shield's to do, and is not asked of it.
+
+## §2078 — A deleted key's name leaves the address book (applies §83, §2052) (user, 2026-12-05, of "This phone (vault chip)" in the book: "i deleted it and also that is going to confuse someone") — BUILT; compiled, not run on a device
+
+The Safe page names this phone's keys in the address book when it reads them; deleting a key never took the name away, so the book kept "This phone (…)" on a contract no key here can move, and it read as a wallet. Builds before §2052 called it "vault chip".
+
+1. **Deleting a key removes its name** (`AddressBook.forgetPhoneKeys`), from the Safe page and Settings' Delete.
+2. **Every launch drops a leftover one**: a "This phone" entry the Safe page wrote whose key is gone. A name the person changed stays.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

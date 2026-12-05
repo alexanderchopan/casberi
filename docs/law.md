@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2254 of 2332 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2257 of 2335 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2373,7 +2373,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1928 — Every Receive screen says who can pay it, and the facts stand in the sentence (amended by §1929, §1945, §1963)
 - §1929 — Move on par with Home: the plate never repeats the sentence, every receipt leads with its token, Home's money by plac… (amended by §1930, §1931, §1945, §1946, §1973, §1976)
 - §1930 — Home's head reads as two sections, Public is its networks' sum with no "Other", and the deck stands higher (amended by §1936)
-- §1931 — Move is a receipt of chips: no sentence while choosing, no panel, no steps track; every verb's page is its name, one… (amended by §1932, §1933, §1934, §1970, §1989, §2065, §2073)
+- §1931 — Move is a receipt of chips: no sentence while choosing, no panel, no steps track; every verb's page is its name, one… (amended by §1932, §1933, §1934, §1970, §1989, §2065, §2073, §2076)
 - §1932 — Move's receipt, polished: lists on the receipt's grid, the quick amounts on the keys, Ready one receipt with Details… (amended by §1933, §1989)
 - §1933 — Move's delight: every address wears its face and a lookalike says who it is not, the pick flies into its chip, too mu… (amended by §2068)
 - §1934 — Move's title is the Type: a verb with two kinds names both at the title's size, the one you are in white, the other g…
@@ -2518,8 +2518,11 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2070 — A page's title rides the bar once it scrolls away
 - §2071 — Move's menu stands on a fade, never a wash
 - §2072 — The fee fits the ETH you hold, and Max on ETH keeps the fee
-- §2073 — Every word on Move's page starts at one edge, and Swap's sides are From and To
+- §2073 — Every word on Move's page starts at one edge, and Swap's sides are From and To (amended by §2076)
 - §2074 — The spend limit's session path is deleted (applies §1570, §1631, §723; amends §2072 item 4)
+- §2075 — Ethereum's fee from USDC, through Pimlico (applies §1780; keeps EntryPoint v0.7)
+- §2076 — Send, Swap, Buy and Earn are a pad, and the receipt says both sides large
+- §2077 — A Shield key linked to another Aztec account is passed over (applies §2059, §2045)
 
 ## Dead rulings → what replaced them (generated)
 

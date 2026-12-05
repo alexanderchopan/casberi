@@ -66,8 +66,10 @@ extension ShieldBridge {
         let (json, status) = await IngestSupport.requestJSON("\(base)/api/auth/authenticate", method: "POST", body: body, service: service)
         guard status == 200, let token = (json as? [String: Any])?["token"] as? String else {
             let why = ((json as? [String: Any])?["message"] as? String) ?? ((json as? [String: Any])?["error"] as? String)
+            let reason = ((json as? [String: Any])?["reason"] as? String) ?? ""
             throw Failure(message: why.map { String(localized: "Shield refused the sign-in: \($0)") }
-                          ?? String(localized: "Shield did not accept your account's signature"))
+                          ?? String(localized: "Shield did not accept your account's signature"),
+                          overLimit: linkedElsewhere(reason: reason, why: why))
         }
         session = (account, token, Date.now.addingTimeInterval(20 * 60))
         return token
@@ -112,12 +114,24 @@ extension ShieldBridge {
             throw Failure(message: reason == "pending_hold"
                             ? String(localized: "Shield is holding part of your limit for an earlier try. It frees up within 35 minutes.")
                             : why ?? String(localized: "Shield did not give a limit for this move"),
-                          forScore: reason == "needs_passport", overLimit: limitReasons.contains(reason))
+                          forScore: reason == "needs_passport",
+                          overLimit: limitReasons.contains(reason) || linkedElsewhere(reason: reason, why: why))
         }
         let limit = Limit(maxAmount: string(o["maxAmount"]), nonce: string(o["nonce"]), deadline: string(o["deadline"]),
                           signature: l1 ?? "", aztecSignature: l2)
         if direction == .outOfAztec { heldLimit = (ask, limit) }
         return limit
+    }
+
+    /// **A KEY LINKED TO ANOTHER AZTEC ACCOUNT IS PASSED OVER (prd §2077).**
+    /// Shield links an Ethereum signer to the first Aztec account it signs
+    /// in for, for good. Your Shield key signed in for the address Aztec
+    /// 6.1.0 moved you to (§2045), so Shield refuses it for your real one;
+    /// another signer's link is its own, as its limit is.
+    static func linkedElsewhere(reason: String, why: String?) -> Bool {
+        let r = reason.lowercased()
+        return r.contains("link") || r.contains("binding") || r.contains("conflict")
+            || (why?.lowercased().contains("already linked") ?? false)
     }
 
     /// The last limit out Shield signed, until a send uses it.
@@ -462,8 +476,9 @@ extension ShieldBridge {
                 byCoSigner = false
             } catch let refused as Failure where refused.overLimit {
                 // This phone counts only what it saw go out; Shield counts
-                // every limit it signed. Past that, your co-signer's limit is
-                // its own (prd §2059); with none, Shield's reason stands.
+                // every limit it signed. Past that, or when Shield has linked
+                // the key to another Aztec account (§2077), your co-signer's
+                // limit is its own (prd §2059); with none, Shield's reason stands.
                 guard let coSigner = try? await exitCoSigner(account, threshold: standing.threshold) else { throw refused }
                 limit = try await Self.limit(.outOfAztec, asset: asset, units: units, account: coSigner, aztec: aztec, coSigner: true)
                 byCoSigner = true
