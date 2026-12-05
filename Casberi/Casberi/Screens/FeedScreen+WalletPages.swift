@@ -635,13 +635,13 @@ extension FeedScreen {
             }
             // **EVERYTHING ELSE YOU HAVE IS ONE LINE EACH (prd §2046):** a name,
             // what it comes to, a chevron; its page lists it. Accounts is what
-            // apps hold for you, apart from the figure above. Their figures
-            // are grey (prd §2048): none is part of the balance the tokens
-            // above add up to, and in white $32,892 argued with $5,284. A
-            // warning keeps its amber.
+            // apps hold for you, and part of All's figure since 2026-12-05
+            // (user: "the total on all doesn't match"), so it is drawn as
+            // Home's Accounts section sums it, in white. A warning keeps its
+            // amber.
             if showsDoors, showsAccounts {
-                walletHoldingsDoor(.apps, figure: mask ?? WalletValue.exactMoney(groups.apps.reduce(0) { $0 + $1.usd }),
-                                   tone: DS.textSecondary, air: DS.Space.s4)
+                walletHoldingsDoor(.apps, figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
+                                   tone: DS.textPrimary, air: DS.Space.s4)
             }
             if showsDoors, positions > 0 {
                 let alert = walletNearestFall

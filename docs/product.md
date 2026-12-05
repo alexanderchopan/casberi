@@ -37,7 +37,10 @@ new in the apps you use, on your phone, with no server of its own.
 ### Home
 One scroll and the only root.
 - **Your money first:** the balance (a door to Holdings), the day's change,
-  Public · Private, the holdings map filled by the day, the watchlist as a line.
+  Public · Private · Accounts, the holdings map filled by the day, the watchlist
+  as a line. The balance is every dollar you have, once: your wallets, your
+  private money and what apps (exchanges, cash, Privy's apps) hold for you; the
+  three sections add up to it.
 - **Then what is new:** today's things from your apps, grouped by category; each
   category's name opens its page. An app's row is its icon and its newest thing.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
@@ -66,7 +69,8 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
 
 ### Wallet pages
 Pages behind Home, each with a way back by swiping right.
-- **Holdings:** one list, All · Private · Public; tokens, positions, NFTs.
+- **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
+  figure is Home's balance, Accounts included.
 - **Activity:** every move, by day, named as it happened.
 - **Spending:** this month by place; fees as their own row.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
@@ -90,8 +94,9 @@ its connect page.
 
 **Six categories, in this order:** Wallet · Build (code, shipping, monitoring,
 revenue) · Agents · Social (networks, people, mail) · Media · Life (calendars,
-to-dos, the apps you write in, files). On the Feed, Day (Life's calendar apps)
-and Notes (yours and the apps you write in) stand as sections in Life's slot.
+to-dos, the apps you write in, files). On Home there is no Day or Notes
+section: Life is one section, what is coming first (calendars, to-dos), then each
+other Life app's newest, your notes included.
 
 **The count.** The website says "100+ apps": the catalogue (83), plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,

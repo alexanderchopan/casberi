@@ -770,7 +770,25 @@ final class WalletStore {
     static func sideAddress(_ side: Side) -> String { "side." + side.rawValue }
 
     func sideSamples(_ side: Side) -> [ValueSample] {
-        valueSamples(forAddress: Self.sideAddress(side))
+        if DemoMode.isActive { return demoSideSamples(side) }
+        return valueSamples(forAddress: Self.sideAddress(side))
+    }
+
+    /// Home's last figures on the demo, held in memory only: the demo's
+    /// defaults are the person's own, so nothing of it is recorded.
+    private var demoSides: (publicUSD: Double, privateUSD: Double)?
+
+    /// **The demo draws All and Private too (user, 2026-12-05: "there is no
+    /// balance line").** Nothing is recorded on the demo, so its two lines
+    /// take the shape of its wallets' line, scaled to end on Home's figures.
+    private func demoSideSamples(_ side: Side) -> [ValueSample] {
+        guard let sides = demoSides else { return [] }
+        let line = combinedValueSamples()
+        guard let last = line.last?.usd, last > 0 else { return [] }
+        let end = side == .all ? sides.publicUSD + sides.privateUSD : sides.privateUSD
+        guard end > 0 else { return [] }
+        let scale = end / last
+        return line.map { ValueSample(at: $0.at, usd: $0.usd * scale) }
     }
 
     @MainActor
@@ -791,7 +809,12 @@ final class WalletStore {
     @MainActor
     func offerSides(publicUSD: Double, privateUSD: Double) {
         sidesOffer?.cancel()
-        guard !DemoMode.isActive else { return }
+        guard !DemoMode.isActive else {
+            if demoSides?.publicUSD != publicUSD || demoSides?.privateUSD != privateUSD {
+                demoSides = (publicUSD, privateUSD)
+            }
+            return
+        }
         let offered = Date.now
         sidesOffer = Task { @MainActor [weak self] in
             try? await Task.sleep(for: Self.sidesSettle)

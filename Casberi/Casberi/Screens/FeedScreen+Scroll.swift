@@ -136,7 +136,7 @@ extension FeedScreen {
         // there. that's just weird", "notes live in the folder").** On the
         // phone's Activity your notes are the Notes folder's first cell, on
         // Apps' panel; the word that stood here alone is gone.
-        let categories = quietActivity ? scrollCategories.filter { $0 != HomeScope.notesSection } : scrollCategories
+        let categories = quietActivity ? activityCategories : scrollCategories
         ForEach(categories.map(Self.sectionID), id: \.self) { id in
             let category = String(id.dropFirst(Self.sectionPrefix.count))
             // Live again inside the closure: `List` may run it after a heal
@@ -165,6 +165,11 @@ extension FeedScreen {
                 // what is coming, not what came, and keeps every next thing;
                 // Notes' word stays, as the Wallet's does, because it opens
                 // a page.
+                if category == RoomAccounts.lifeRoom {
+                    let life = lifeActivityRows(byCategory, asked: needs)
+                    activitySection(category, life.coming + life.newest, nextEventID: nextEventID, open: nil,
+                                    keeps: Set(life.coming.map(\.id)))
+                } else {
                 let isDay = category == RoomAccounts.dayRoom
                 activitySection(category,
                                 isDay ? Self.nextPerApp(dayFeedRows.live)
@@ -172,6 +177,7 @@ extension FeedScreen {
                                         .filter { !ActivitySeen.shared.isHidden($0.id) },
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection)
+                }
             } else {
                 scrollSection(category,
                               category == HomeScope.notesSection || category == RoomAccounts.dayRoom
@@ -179,6 +185,33 @@ extension FeedScreen {
                               nextEventID: nextEventID)
             }
         }
+    }
+
+    /// **ONE LIFE (user, 2026-12-05: "i also still see 'Day' but we got rid
+    /// of that as a section name", and a Notes section "had other notes apps
+    /// in it but that is part of another category now").** On Activity,
+    /// Day's next things, your notes and the apps you write in, and Life's
+    /// own apps are one section under Life's word, in the slot Day held.
+    var activityCategories: [String] {
+        var seenLife = false
+        return scrollCategories.compactMap { name -> String? in
+            let isLife = name == RoomAccounts.dayRoom || name == HomeScope.notesSection || name == RoomAccounts.lifeRoom
+            guard isLife else { return name }
+            guard !seenLife else { return nil }
+            seenLife = true
+            return RoomAccounts.lifeRoom
+        }
+    }
+
+    /// Life's rows on Activity: what is coming leads and is never left out;
+    /// then each other app's newest, an app already coming not twice.
+    func lifeActivityRows(_ byCategory: [String: [Thing]], asked: Set<String>) -> (coming: [Thing], newest: [Thing]) {
+        let coming = Self.nextPerApp(dayFeedRows.live)
+        let comingApps = Set(coming.map(\.source))
+        let newest = Self.newestPerApp((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
+            .filter { !asked.contains($0.source) && !comingApps.contains($0.source) })
+            .filter { !ActivitySeen.shared.isHidden($0.id) }
+        return (coming, newest)
     }
 
     /// **ACTIVITY IS QUIET (prd §1809, user: "feed still feels overwhelming
@@ -203,7 +236,7 @@ extension FeedScreen {
     /// Notes' open their own pages).
     @ViewBuilder
     func activitySection(_ name: String, _ rows: [Thing], nextEventID: UUID?,
-                         open: (() -> Void)?, fades: Bool = true,
+                         open: (() -> Void)?, fades: Bool = true, keeps: Set<UUID> = [],
                          keepsWord: Bool = false, walletLead: Bool = false,
                          rowOpens: (() -> Void)? = nil) -> some View {
         let _ = { memo.sectionCounts[name] = rows.count }()
@@ -218,7 +251,7 @@ extension FeedScreen {
                 // never one `AnyView`: a `List` reads each as its own row.
                 if walletLead { homeWalletLeadRows }
                 ForEach(keyed(rows), id: \.id) { item in
-                    if let thing = item.live { activityAppRow(thing, from: name, fades: fades, opens: rowOpens) }
+                    if let thing = item.live { activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens) }
                 }
             }
             .environment(\.feedSectionPanelFilled, false)

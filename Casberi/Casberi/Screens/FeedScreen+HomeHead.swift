@@ -251,7 +251,8 @@ extension FeedScreen {
         guard let figures, figures.asOf == .distantFuture, walletShowsPrivatePlaces,
               homePrivatePlaces.allSatisfy({ $0.usd != nil }) else { return }
         let (pub, priv) = homeSides
-        wallet.offerSides(publicUSD: pub, privateUSD: priv)
+        // All's line is the balance's: apps' money rides the public side.
+        wallet.offerSides(publicUSD: pub + homeAppsUSD, privateUSD: priv)
     }
 
     /// Home's figures for the Wallet tile (prd §1881): the balance, the day,
@@ -436,6 +437,16 @@ extension FeedScreen {
                                  ?? (place.id == Self.homeTacitPlace && TacitAccount.shared.isBusy ? String(localized: "Reading…") : ""))
             }
         }
+        // The balance's third part (user, 2026-12-05): what apps hold for
+        // you, each app its sum, so the sections still add up to it.
+        let apps = homeApps
+        if !apps.isEmpty {
+            homeSideHead(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD),
+                         after: !networks.isEmpty || !places.isEmpty)
+            ForEach(apps) { place in
+                homePlaceRow(place, figure: mask ?? WalletValue.exactMoney(place.usd ?? 0))
+            }
+        }
     }
 
     /// One place on Home: a network or a private place, with all it holds.
@@ -459,11 +470,29 @@ extension FeedScreen {
     /// not list (an app's money on All, a Privacy Pools deposit not yet
     /// approved counted apart), so it could not agree. With neither side
     /// drawn, the portfolio's total.
+    ///
+    /// **WHAT APPS HOLD FOR YOU IS IN IT (user, 2026-12-05: "the total on all
+    /// doesn't match", then "add it to All").** Holdings' Accounts row stood
+    /// at $32,892 under an All of $5,284: the balance now adds Home's third
+    /// section, Accounts (`homeApps`), so every dollar you have is in it once.
     func homeBalanceUSD(_ shown: WalletPortfolio) -> Double {
         let sides = homeSides
-        let sum = sides.publicUSD + sides.privateUSD
+        let sum = sides.publicUSD + sides.privateUSD + homeAppsUSD
         return sum >= 1 ? sum : shown.totalUSD
     }
+
+    /// What apps hold for you, on All only (an app's pick or a followed
+    /// wallet counts its own money as tokens): Holdings' Accounts row, the
+    /// exchanges, cash and Privy's apps, by worth, whole dollars.
+    var homeApps: [HomePlace] {
+        guard walletOnAll, selectedSeat == nil, selectedWallet == nil else { return [] }
+        return walletHolderGroups.apps
+            .filter { $0.usd >= 0.5 }
+            .sorted { $0.usd != $1.usd ? $0.usd > $1.usd : $0.label < $1.label }
+            .map { HomePlace(id: $0.address, name: $0.label, usd: $0.usd.rounded()) }
+    }
+
+    var homeAppsUSD: Double { homeApps.reduce(0) { $0 + ($1.usd ?? 0) } }
 
     /// Public and Private as Home's two heads print them, whole dollars.
     var homeSides: (publicUSD: Double, privateUSD: Double) {
@@ -902,10 +931,10 @@ extension FeedScreen {
         if !(homeBare && Self.walletMoves(money).isEmpty) { names.append(Self.homeWalletName) }
         let byCategory = feedSectionRows(visible, hiding: [])
         let asked = Set(needs.map(\.source))
-        for category in scrollCategories where category != HomeScope.notesSection {
-            let drawn = category == RoomAccounts.dayRoom
-                ? !Self.nextPerApp(dayFeedRows.live).isEmpty
-                : Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
+        for category in activityCategories {
+            let life = category == RoomAccounts.lifeRoom ? lifeActivityRows(byCategory, asked: asked) : nil
+            let drawn = life.map { !$0.coming.isEmpty || !$0.newest.isEmpty }
+                ?? Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
                     .contains { !ActivitySeen.shared.isHidden($0.id) }
             if drawn { names.append(category) }
         }
@@ -971,7 +1000,10 @@ extension FeedScreen {
     /// The app whose row leads a category's section this visit: the mark
     /// its circle wears. Read as the section itself reads its rows.
     func homeCircleApp(_ category: String, _ byCategory: [String: [Thing]], asked: Set<String>) -> String? {
-        if category == RoomAccounts.dayRoom { return Self.nextPerApp(dayFeedRows.live).first?.source }
+        if category == RoomAccounts.lifeRoom {
+            let life = lifeActivityRows(byCategory, asked: asked)
+            return (life.coming + life.newest).first?.source
+        }
         return Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
             .first { !ActivitySeen.shared.isHidden($0.id) }?.source
     }
