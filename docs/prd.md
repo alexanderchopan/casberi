@@ -76372,3 +76372,12 @@ Not taken: C (what you get, what it costs).
 4. **Not changed here:** the pages drawn as trays (Settings, Contacts, Calendars, Licenses) keep their title as they drew it.
 
 **Mac half (§1402).** None: the Mac's rail has no bottom band, and its pages keep their title in the pane.
+
+## §2071 — Move's menu stands on a fade, never a wash (amends §1852's "Home dims"; user, 2026-12-05, of a design canvas of the menu redrawn fifteen ways: "do you think any are better than what we have right now", then of today's menu: "one thing i think that bothers me is seeing the move words over the blurry background", "it sometimes look like an error"; of solid black, a fade and a slab: "fade is good but balance should be at the top and since we are fading i guess that means we don't need it") — BUILT; seen on the simulator over the demo, dark and light, on Home and Holdings
+
+1. **The page under the menu fades to the page's own colour by the time it reaches the verbs** (`MoveMenuDim`). The one 88% wash let a ghost of the page show through every word, which read as a page half drawn. The head of the page stays, a step back (30%); the ground under the five verbs and the band is whole.
+2. **The whole ground is measured from the foot** (`MoveMenuDim.stops`: the verbs' rows, the band and the air over the first verb, with 240pt of fade above), never as a share of the screen, so a short phone's first verb stands on it too.
+3. **The menu draws no balance.** A line for it was drawn three ways and declined: the head of the page stays in view, and on Home that is the balance.
+4. **Declined on the same canvas:** the verbs on glass, as a system menu, as a pink card of round keys, as colour bands, as a slab, with glyphs ("i think the glyphs make it more confusing"), and a ground of solid black. The five words, their size and their place are §1852's and §1912's, unchanged.
+
+**Mac half (§1402).** None: the menu rises on the phone only (`MoveMenu.rises`).

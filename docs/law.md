@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2250 of 2328 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2251 of 2329 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2293,7 +2293,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1849 — Home's acts are four round buttons, the day stands on a pill, the watchlist is the card's, the Wallet's rows open its… (amended by §1919)
 - §1850 — Home's doors are words with a chevron, its jumps are circles, its head stands on the page with no card, and the map's…
 - §1851 — Home's head is type on the page's left edge: the balance large, one row of facts, Holdings as a row, and the watchlis…
-- §1852 — Move's menu is five verbs that rise over the page above its button; Buy and Swap pick their kind on their own page (r… (amended by §1889, §1897, §1911)
+- §1852 — Move's menu is five verbs that rise over the page above its button; Buy and Swap pick their kind on their own page (r… (amended by §1889, §1897, §1911, §2071)
 - §1853 — Receive's "From a zk.money link" is deleted: Casberi cannot tell a link that pays out to Ethereum from one that only…
 - §1854 — A Safe settings change is named by the move, not the moment it was seen, its sheet lists no History, and a key you ex…
 - §1855 — Home's head stands on one grey plate, its doors with it, and the feed's sections keep their old gap (amends §1851 ite…
@@ -2516,6 +2516,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2068 — Done keeps ready's rows, the foot says why a move can't go, and a public move's steps tick under its receipt
 - §2069 — TAC you just bought offers Make private; Tacit's two networks are read at once
 - §2070 — A page's title rides the bar once it scrolls away
+- §2071 — Move's menu stands on a fade, never a wash
 
 ## Dead rulings → what replaced them (generated)
 

@@ -49,6 +49,8 @@ enum MoveMenu {
 
     /// One target width for every verb: the widest word's, with air.
     static let rowWidth: CGFloat = 200
+    /// One row's height, the verbs' and the ground's under them.
+    static let rowHeight: CGFloat = 56
 
     @MainActor static func close(_ chrome: ShellChrome) {
         withAnimation(DS.Motion.standard) { chrome.moveMenu = false }
@@ -74,11 +76,43 @@ struct MoveMenuVerbsLayer: View {
 /// The page under the menu, dimmed: a tap on it puts the menu away, and so
 /// does a pull down, as it would a sheet (the nightly's sheet sweep pulled
 /// and the menu stood; nothing scrolls under the dim, so the drag is free).
+///
+/// **THE WORDS STAND ON THE PAGE'S OWN COLOUR (prd §2071, user, 2026-12-05:
+/// "one thing i think that bothers me is seeing the move words over the
+/// blurry background", "it sometimes look like an error").** The dim was one
+/// 88% wash, so a ghost of the page showed through every verb and read as
+/// something half drawn. It is a fade now: the head of the page stays, a
+/// step back, and the ground is whole by the time it reaches the words.
+/// The whole ground is measured from the foot (the verbs' rows and the
+/// band), never as a share of the screen, so a short phone's first verb is
+/// on it too.
 struct MoveMenuDim: View {
     @Environment(ShellChrome.self) private var chrome
 
+    /// How far the page's head steps back.
+    static let headDim = 0.3
+    /// The band under the verbs, and the air over the first of them.
+    static let foot: CGFloat = 160
+    /// The fade's own length, above the whole ground.
+    static let fade: CGFloat = 240
+
+    /// Where the fade starts and where the ground is whole, as shares of a
+    /// screen `height` tall holding `rows` verbs.
+    static func stops(height: CGFloat, rows: Int) -> (clear: CGFloat, whole: CGFloat) {
+        guard height > 0 else { return (0, 0) }
+        let whole = max(0, height - foot - CGFloat(rows) * MoveMenu.rowHeight)
+        return (max(0, whole - fade) / height, whole / height)
+    }
+
     var body: some View {
-        DS.page.opacity(0.88)
+        GeometryReader { geo in
+            let stops = Self.stops(height: geo.size.height, rows: MoveMenu.offered.count)
+            LinearGradient(stops: [
+                .init(color: DS.page.opacity(Self.headDim), location: 0),
+                .init(color: DS.page.opacity(Self.headDim), location: stops.clear),
+                .init(color: DS.page, location: stops.whole),
+            ], startPoint: .top, endPoint: .bottom)
+        }
             .ignoresSafeArea()
             .contentShape(Rectangle())
             .onTapGesture { MoveMenu.close(chrome) }
@@ -111,7 +145,7 @@ struct MoveMenuVerbs: View {
                         .dsText(.heading34)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
-                        .frame(minWidth: MoveMenu.rowWidth, minHeight: 56, alignment: .trailing)
+                        .frame(minWidth: MoveMenu.rowWidth, minHeight: MoveMenu.rowHeight, alignment: .trailing)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
