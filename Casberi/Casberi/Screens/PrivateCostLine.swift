@@ -93,7 +93,9 @@ struct MoveCostRows<Rows: View>: View {
         let name = String(localized: "Cost")
         // One part is the whole cost: said on its line, never a second row.
         if cost.parts.count == 1 {
-            return [.init(name: "\(name) · \(cost.parts[0].words)", value: cost.amount, lead: lead)]
+            // It is the total, so it wears the total's $ (user, 2026-12-05:
+            // "why would this have a globe instead of a dollar sign").
+            return [.init(name: "\(name) · \(cost.parts[0].words)", value: cost.amount, lead: .symbol("dollarsign"))]
         }
         return [.init(name: name, value: cost.amount, lead: .symbol("dollarsign"))]
             + cost.parts.map { .init(name: $0.words, value: $0.figure, lead: $0.brand.map { .brand($0) } ?? lead) }

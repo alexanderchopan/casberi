@@ -103,14 +103,17 @@ struct MoveReceiptSteps: View {
     var disabled = false
 
     var body: some View {
-        let pair = sides
+        let steps = merged
+        let pair = sides(steps)
         let rest = steps.filter { s in s.id != "amount" && !pair.contains { $0.id == s.id } }
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             if pair.count == 2 {
                 HStack(alignment: .top, spacing: DS.Space.s3) {
                     ForEach(pair) { s in
-                        MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"), mark: s.mark,
-                                    glyph: s.mark == nil ? s.glyph : nil, tone: tone(s),
+                        let place = s.mark == nil ? s.value.flatMap { Self.placeMarks[$0] } : nil
+                        MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"),
+                                    mark: s.mark ?? place.map { MoveRowMark(network: $0) },
+                                    glyph: s.mark == nil && place == nil ? s.glyph : nil, tone: tone(s),
                                     disabled: disabled || s.fixed, action: s.act)
                     }
                 }
@@ -137,11 +140,35 @@ struct MoveReceiptSteps: View {
     /// The move's two sides, From then To: a swap's are what leaves and what
     /// comes back; a send's, where it leaves and who gets it. A send to more
     /// than one person has no single To, so its steps stay lines.
-    private var sides: [MoveDeckStep] {
+    private func sides(_ steps: [MoveDeckStep]) -> [MoveDeckStep] {
         let ids = steps.contains { $0.id == "buy" } ? ["token", "buy"] : ["from", "to"]
         let pair = ids.compactMap { id in steps.first { $0.id == id && $0.remove == nil } }
         guard pair.count == 2, !steps.contains(where: { $0.remove != nil }) else { return [] }
         return pair
+    }
+
+    /// A private place's own mark, for a pill that names it (user, 2026-12-05:
+    /// "it doesn't have the exact aztec logo").
+    static let placeMarks = ["Aztec": "brand-aztec", "Privacy Pools": "brand-privacy-pools",
+                             "Railgun": "brand-railgun", "Tacit": "brand-tacit"]
+
+    /// **FROM IS THE TOKEN (prd §2076 item 8; user, 2026-12-05: "this from and
+    /// token also seems like could be cobined?").** Where From names a private
+    /// place and a Token step follows, they are one pill: the token, the
+    /// place's mark its badge, and a tap goes back to Send's one list, which
+    /// holds every place's tokens. A From that is a choice of its own (Tacit's
+    /// public account or co-signer) stays its own pill.
+    private var merged: [MoveDeckStep] {
+        guard !steps.contains(where: { $0.id == "buy" }),
+              let from = steps.first(where: { $0.id == "from" }), !from.on,
+              let place = from.value.flatMap({ Self.placeMarks[$0] }),
+              let token = steps.first(where: { $0.id == "token" }), let value = token.value
+        else { return steps }
+        let symbol = value.components(separatedBy: " · ").first ?? value
+        let pill = MoveDeckStep(id: "from", word: from.word, answered: true, value: symbol,
+                                mark: MoveRowMark(token: token.mark?.token ?? symbol, network: place),
+                                aztec: from.aztec, note: from.note, fixed: from.fixed, act: from.act)
+        return steps.compactMap { s in s.id == "from" ? pill : s.id == "token" ? nil : s }
     }
 
     @ViewBuilder private func line(_ s: MoveDeckStep) -> some View {

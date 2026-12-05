@@ -76473,7 +76473,8 @@ Not taken: C (what you get, what it costs).
 5. **Kept as lines:** a batch (Add another; it is still the foot's lead once a send is ready), a limit order, a receipt being read back.
 6. **From is the token (retires §1779's From line).** Send's From line, a second list of the same places, is deleted with its list (`fromList`): From's token list already groups every place, Public then Private, and a private place's token starts that place's send. Send reads From · To, as Swap and the receipt do.
 7. **The private pages are the pad too** (`MoveReceiptSteps`, `Screens/MoveDeck.swift`): Privacy Pools, Railgun, Aztec, Tacit in and out, Tacit's farm and Peer draw their steps through one view, which now draws From and To as pills (a Railgun swap's are what leaves and what comes back), the rest as lines and the amount large; a send to more than one person stays lines. §1907's rule (no Aztec From when To is a zk.money tag) now stands in the token list (`aztecCanPay`), and both guards read it there.
-8. **Declined on the same canvas:** a pick-first grid of faces and tokens (C), and a drop-down for the token.
+8. **On a private page From is the token too** (user, 2026-12-05: "this from and token also seems like could be cobined?", "it doesn't have the exact aztec logo"): where From names a private place and a Token step follows, `MoveReceiptSteps` draws one From pill, the token with the place's own mark (`brand-aztec`, `brand-tacit`, …) as its badge, and its tap goes back to Send's one list; a From that is a choice of its own (Tacit Shield's account or co-signer) stays its own pill, and a pill naming a place wears that place's mark, never an SF glyph. A one-part cost line wears $, as the total does ("why would this have a globe instead of a dollar sign").
+9. **Declined on the same canvas:** a pick-first grid of faces and tokens (C), and a drop-down for the token.
 
 **Mac half (§1402).** The same: Move's page is one view on both.
 
