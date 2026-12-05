@@ -551,6 +551,9 @@ struct MoveField: View {
 struct MoveFieldNote: View {
     let text: String
     var ink: Color = DS.textSecondary
+    /// Where the words start: the line's words column, or a pill's text
+    /// on the pad (prd §2076 item 13), so the note reads as that pill's.
+    var inset: CGFloat = MoveReceipt.wordsColumn
 
     var body: some View {
         // It belongs to the field over it: half the line's height, and the
@@ -564,7 +567,7 @@ struct MoveFieldNote: View {
             .lineLimit(1...3)
             .fixedSize(horizontal: false, vertical: true)
             .contentTransition(.numericText())
-            .padding(.leading, MoveReceipt.wordsColumn)
+            .padding(.leading, inset)
             .frame(maxWidth: .infinity, minHeight: MoveReceipt.lineHeight / 2, alignment: .leading)
             .padding(.top, -MoveReceipt.gap / 2)
             .animation(DS.Motion.standard, value: text)

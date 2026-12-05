@@ -57,7 +57,7 @@ struct TacitOutSheet: View {
                     MoveDeckKeys {
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                             let text = TacitShieldSheet.maxText(most * Double(p) / 100)
-                            return .share(p, on: most > 0 && amount == text) { inDollars = false; amount = text }
+                            return .share(p, on: most > 0 && amount == text) { inDollars = false; amount = text; withAnimation(DS.Motion.standard) { open = nil } }
                         }, disabled: most <= 0)
                         MoveKeypad(text: inDollars ? Binding(get: { dollars }, set: { dollars = $0; amount = TacitDollars.tac(fromUSD: $0) }) : $amount,
                                    places: inDollars ? 2 : 8, keyHeight: MoveSentence.bigKeyHeight, big: true)

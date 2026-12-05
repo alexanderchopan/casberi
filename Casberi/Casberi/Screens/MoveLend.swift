@@ -424,6 +424,8 @@ struct MoveLendSentence<Head: View>: View {
 
     private func pickShare(_ p: Int) {
         inDollars = false
+        // A sum is a whole answer (prd §2076 item 12): the keys go down.
+        defer { withAnimation(DS.Motion.standard) { open = nil } }
         guard let m = market, let have = move.available(m).flatMap({ Decimal(string: $0) }) else { return }
         if p == 100 {
             move.pick(nil, all: true)

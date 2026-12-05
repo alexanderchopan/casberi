@@ -663,10 +663,10 @@ struct MovePrivateSentence<Head: View>: View {
         var keys = steps.map { o in
             MoveQuickKeys.Key(id: o.amount, word: PrivateMoney.number(PrivateMoney.baseUnits(o.amount, decimals: move.decimals) ?? "0",
                                                   decimals: move.decimals) ?? o.amount,
-                          on: !inDollars && move.amount == o.amount) { inDollars = false; move.amount = o.amount }
+                          on: !inDollars && move.amount == o.amount) { inDollars = false; move.amount = o.amount; withAnimation(DS.Motion.standard) { open = nil } }
         }
         if let top = move.most, top != "0", let maxShown = plainAmount(top) {
-            keys.append(.max(on: !inDollars && move.amount == maxShown) { inDollars = false; move.amount = maxShown })
+            keys.append(.max(on: !inDollars && move.amount == maxShown) { inDollars = false; move.amount = maxShown; withAnimation(DS.Motion.standard) { open = nil } })
         }
         return Array(keys)
     }

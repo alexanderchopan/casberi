@@ -7839,7 +7839,7 @@ struct MoveSentence: View, Equatable {
             ForEach(listing ? [] : rest) { r in
                 padLine(r)
                 if let note = fieldNote(for: r) {
-                    MoveFieldNote(text: note.text, ink: note.ink)
+                    MoveFieldNote(text: note.text, ink: note.ink, inset: MoveReceipt.chipInset)
                 }
             }
             // Until the move is ready, and on Buy's page always, the amount
@@ -8048,6 +8048,11 @@ struct MoveSentence: View, Equatable {
     private func chipFace(_ r: LedgerRow) -> AnyView? {
         guard r.opens == .to, r.mark == nil, let a = resolved?.address, ENS.isHexAddress(a),
               !WalletWatch.sameAddress(a, account) else { return nil }
+        // A company in the book wears its logo here as in To's list (prd
+        // §1534, §2076 item 14), never a generated face.
+        if let name = resolved?.name, AssetMark.hasAsset(name) {
+            return AnyView(MoveRowMark(token: name, size: DS.Face.row).accessibilityHidden(true))
+        }
         return AnyView(WalletFace(address: a, size: DS.Face.row, circular: true).accessibilityHidden(true))
     }
 
@@ -8286,6 +8291,7 @@ struct MoveSentence: View, Equatable {
             return Self.amountSteps.map { step in
                 MoveQuickKeys.Key(id: "\(step)", word: "$\(step)", on: amount == "\(step)") {
                     withAnimation(DS.Motion.standard) { amount = "\(step)" }
+                    keysDone()
                 }
             }
         }
@@ -8298,8 +8304,22 @@ struct MoveSentence: View, Equatable {
                     useAll(with)
                 } else {
                     withAnimation(DS.Motion.standard) { share.wrappedValue = p }
+                    keysDone()
                 }
             }
+        }
+    }
+
+    /// **A SUM IS A WHOLE ANSWER (prd §2076 item 12):** 25%, 50% and Earn's
+    /// sums lower the keys and go on, as Max already did, so a move made
+    /// with one tap lands on its ready page; a typed figure keeps the keys
+    /// up, since the next digit may still come.
+    private func keysDone() {
+        guard !over else { return }
+        focus = nil
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(280))
+            advance()
         }
     }
 
@@ -11117,7 +11137,11 @@ struct MoveSentence: View, Equatable {
     private var buyPrint: [String] {
         var parts: [String] = []
         if let package = buyPackage, let p = buyProduct {
-            parts.append(String(localized: "Costs \(BitrefillBuy.money(package.price, currency: package.currency))"))
+            // A card that costs its face value says it once: the amount
+            // above already reads "$25" (prd §2076 item 11).
+            if package.price != buyValue || package.currency != p.currency {
+                parts.append(String(localized: "Costs \(BitrefillBuy.money(package.price, currency: package.currency))"))
+            }
             if p.needsPhoneNumber { parts.append(String(localized: "needs a phone number")) }
         }
         // Anything but USDC on Base is swapped into it first (prd §1666).

@@ -41,7 +41,7 @@ struct PeerSendSheet: View {
                         // (the empty figure matched the empty amount and lit all three).
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                             let text = shareText(p)
-                            return .share(p, on: !text.isEmpty && amount == text) { amount = text }
+                            return .share(p, on: !text.isEmpty && amount == text) { amount = text; withAnimation(DS.Motion.standard) { open = nil } }
                         }, disabled: (move.heldUnits ?? 0) == 0)
                         MoveKeypad(text: $amount, places: 2, keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }

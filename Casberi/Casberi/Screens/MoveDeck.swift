@@ -118,7 +118,7 @@ struct MoveReceiptSteps: View {
                     }
                 }
                 ForEach(pair.filter { $0.note != nil }) { s in
-                    MoveFieldNote(text: s.note ?? "", ink: s.aztec ? DS.aztecInk : DS.textSecondary)
+                    MoveFieldNote(text: s.note ?? "", ink: s.aztec ? DS.aztecInk : DS.textSecondary, inset: MoveReceipt.chipInset)
                 }
             }
             ForEach(rest) { s in line(s) }
@@ -149,6 +149,7 @@ struct MoveReceiptSteps: View {
 
     /// A private place's own mark, for a pill that names it (user, 2026-12-05:
     /// "it doesn't have the exact aztec logo").
+    static let ownCoins = ["Tacit": "TAC", "Aztec": "AZTEC"]
     static let placeMarks = ["Aztec": "brand-aztec", "Privacy Pools": "brand-privacy-pools",
                              "Railgun": "brand-railgun", "Tacit": "brand-tacit"]
 
@@ -165,8 +166,11 @@ struct MoveReceiptSteps: View {
               let token = steps.first(where: { $0.id == "token" }), let value = token.value
         else { return steps }
         let symbol = value.components(separatedBy: " · ").first ?? value
+        // The place's own coin (TAC on Tacit, AZTEC on Aztec) is already its
+        // mark: one logo, never the same one twice (prd §2076 item 15).
+        let own = Self.ownCoins[from.value ?? ""] == symbol.uppercased()
         let pill = MoveDeckStep(id: "from", word: from.word, answered: true, value: symbol,
-                                mark: MoveRowMark(token: token.mark?.token ?? symbol, network: place),
+                                mark: MoveRowMark(token: token.mark?.token ?? symbol, network: own ? nil : place),
                                 aztec: from.aztec, note: from.note, fixed: from.fixed, act: from.act)
         return steps.compactMap { s in s.id == "from" ? pill : s.id == "token" ? nil : s }
     }

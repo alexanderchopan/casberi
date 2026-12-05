@@ -1575,8 +1575,8 @@ struct MoveRailgunSentence<Head: View>: View {
                             let quick = RailgunMove.Pick.allCases.compactMap { p in move.amount(for: p).map { (p, $0) } }
                             if !quick.isEmpty {
                                 MoveQuickKeys(keys: quick.map { p, value in
-                                    p == .floor ? MoveQuickKeys.Key(id: value, word: chipWord(p), on: move.amount == value) { inDollars = false; move.amount = value }
-                                        : MoveQuickKeys.Key.share(p == .quarter ? 25 : p == .half ? 50 : 100, on: move.amount == value) { inDollars = false; move.amount = value }
+                                    p == .floor ? MoveQuickKeys.Key(id: value, word: chipWord(p), on: move.amount == value) { inDollars = false; move.amount = value; withAnimation(DS.Motion.standard) { open = nil } }
+                                        : MoveQuickKeys.Key.share(p == .quarter ? 25 : p == .half ? 50 : 100, on: move.amount == value) { inDollars = false; move.amount = value; withAnimation(DS.Motion.standard) { open = nil } }
                                 })
                             }
                             MoveKeypad(text: inDollars

@@ -76486,6 +76486,11 @@ Not taken: C (what you get, what it costs).
 8. **On a private page From is the token too** (user, 2026-12-05: "this from and token also seems like could be cobined?", "it doesn't have the exact aztec logo"): where From names a private place and a Token step follows, `MoveReceiptSteps` draws one From pill, the token with the place's own mark (`brand-aztec`, `brand-tacit`, …) as its badge, and its tap goes back to Send's one list; a From that is a choice of its own (Tacit Shield's account or co-signer) stays its own pill, and a pill naming a place wears that place's mark, never an SF glyph. A one-part cost line wears $, as the total does ("why would this have a globe instead of a dollar sign").
 9. **Declined on the same canvas:** a pick-first grid of faces and tokens (C), and a drop-down for the token.
 10. **The pad's other choices are pills too** (user: "When as a pill"): Swap's When, a gift card's Category, and a send's From stand the way the sides do, as a word over a full-width pill (`padLine`, through `MovePadSide`). Opened, a field keeps its word above it: the custom price and a search type into the chip under it (`receiptChip`). The label-left line is now only for `chipLines`.
+11. **A card that costs its face value says it once:** "Costs $25" is left out when the gift card's price and currency are the amount's; a card sold for another figure or currency still says it.
+12. **A sum is a whole answer:** 25%, 50% and Earn's sums lower the keys and go on to the ready page, as Max already did. A typed figure keeps the keys up, since the next digit may still come.
+13. **A note on the pad reads as its pill's:** it starts where the pill's words start (`MoveFieldNote(inset:)`), not at the receipt's words column, which on the pad stood under the To pill.
+14. **A company's pill wears its logo:** To's pill draws the logo the To list draws for a company in the book, never a generated face.
+15. **One logo, never twice:** a private place's own coin (TAC on Tacit, AZTEC on Aztec) wears its mark alone on the merged From pill, with no place badge over it.
 
 **Mac half (§1402).** The same: Move's page is one view on both.
 
