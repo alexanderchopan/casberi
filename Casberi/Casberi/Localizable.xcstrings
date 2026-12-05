@@ -134899,6 +134899,34 @@
         }
       }
     },
+    "No bundler answered on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ningún bundler respondió en %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ で応答したバンドラーはありませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에서 응답한 번들러가 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 上没有 bundler 响应"
+          }
+        }
+      }
+    },
     "No card spends" : {
       "localizations" : {
         "es" : {
