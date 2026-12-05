@@ -76454,11 +76454,12 @@ The Safe page names this phone's keys in the address book when it reads them; de
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
 
-## §2078 — A deleted key's name leaves the address book (applies §83, §2052) (user, 2026-12-05, of "This phone (vault chip)" in the book: "i deleted it and also that is going to confuse someone") — BUILT; compiled, not run on a device
+## §2079 — A swap's own USDC pays Ethereum's fee (amends §2075 item 6) (user, 2026-12-05, of a TAC → USDC swap with Max that asked for ETH, then of "Not covered yet: if a swap buys USDC and you hold none beforehand…": "are we doing this too", "ok do it") — BUILT; compiled, `your-account-selftest.sh` passes, not run with a real swap
 
-The Safe page names this phone's keys in the address book when it reads them; deleting a key never took the name away, so the book kept "This phone (…)" on a contract no key here can move, and it read as a wallet. Builds before §2052 called it "vault chip".
+**Why.** Pimlico's paymaster takes its fee after the send (§2075), so the USDC a swap buys is in the account by then. Asking for ETH when the swap itself pays the fee refused the very swap that started this.
 
-1. **Deleting a key removes its name** (`AddressBook.forgetPhoneKeys`), from the Safe page and Settings' Delete.
-2. **Every launch drops a leftover one**: a "This phone" entry the Safe page wrote whose key is gone. A name the person changed stays.
+1. **Counted:** each same-network swap that buys the network's dollar, at its minimum (`Assembled.dollarIn`), adds to the USDC the fee can come from, in the send and in the preview's fee line.
+2. **Not counted:** a swap that crosses to another network, since what it buys leaves; and anything on Base, where Circle's paymaster takes its USDC before the send runs.
+3. **A swap that fails pays nothing:** Pimlico simulates the whole operation before it signs, and an operation whose swap reverts on chain takes the approval with it.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).

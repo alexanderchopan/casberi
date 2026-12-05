@@ -431,6 +431,14 @@ grep -q 'RecoveryKeyNudge().listRow' Casberi/Casberi/Screens/FeedScreen+WalletPa
 # removed, by a co-signer change. The co-signer row is drawn in every build (no
 # hidden feature, §1435); the adapter's publish stays a throwaway's alone.
 ! grep -qE 'sessionSend|sessionBuild|sessionPreview|limitState|installLimit|signSession|knownHasSessions' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift Casberi/Casberi/Shell/*.swift || { echo "✗ the spend limit's session path is back (prd §2074)"; exit 1; }
+# A swap's own USDC pays Pimlico's fee, taken after the send (prd §2079);
+# never Circle's, taken before it, and never USDC that crosses away.
+grep -q 'facts.held = YourAccountOp.sum(facts.held, usdcIn)' Casberi/Casberi/Model/YourAccountChain+Gas.swift \
+  && [ "$(grep -c 'if facts.pimlico' Casberi/Casberi/Model/YourAccountChain+Gas.swift)" = 2 ] \
+  && grep -q 'guard !crossing, let contract = dollar.contract?.lowercased() else { return "0" }' Casberi/Casberi/Model/YourAccountChain.swift \
+  && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain.swift \
+  && grep -q 'usdcIn: a.dollarIn' Casberi/Casberi/Model/YourAccountChain+Preview.swift \
+  || { echo "✗ a swap's incoming USDC no longer pays Pimlico's fee, or now pays Circle's (prd §2079)"; exit 1; }
 grep -q 'YourAccountKey.forgetSpendLimit()' Casberi/Casberi/Shell/RootShell.swift || { echo "✗ the spend limit's key and plans are no longer dropped at launch (prd §2074)"; exit 1; }
 grep -q 'sessionIds(net, account).map(YourAccount7579.removeSessionCall)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a co-signer change no longer removes a session left on chain (prd §2074)"; exit 1; }
 grep -q 'if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {' Casberi/Casberi/Model/RoundUpsPot+Chain.swift || { echo "✗ Round-ups' own move no longer waits where the co-signer is required (prd §2074)"; exit 1; }

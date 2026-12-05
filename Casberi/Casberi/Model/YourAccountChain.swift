@@ -1090,6 +1090,18 @@ enum YourAccountChain {
         var crossing: YourAccountAcross.Crossing? = nil
         var arrives: Bool? = nil
 
+        /// The network's dollar this transaction's swaps leave in the account
+        /// at least, each at its minimum (prd §2079): what can pay a fee taken
+        /// after the send. None when it crosses to another network, since
+        /// what its swap buys there leaves.
+        var dollarIn: String { Self.dollarIn(steps, dollar: YourAccountOp.dollar(on: net), crossing: crossing != nil) }
+
+        static func dollarIn(_ steps: [Step], dollar: YourAccountOp.Token, crossing: Bool) -> String {
+            guard !crossing, let contract = dollar.contract?.lowercased() else { return "0" }
+            return steps.compactMap(\.swap).filter { $0.buy.contract?.lowercased() == contract }
+                .reduce("0") { YourAccountOp.sum($0, $1.minimum) }
+        }
+
         /// Whether signing must have a simulation that answered: any swap,
         /// and any crossing.
         var mustCheck: Bool { steps.contains { $0.swap != nil } || crossing != nil }
@@ -1235,6 +1247,7 @@ enum YourAccountChain {
                                             _ = await beforeRead.value
                                             keepBeforeFaceID()
                                         },
+                                        usdcIn: a.dollarIn,
                                         report: report, stage: stage)
         if let recheck { a.simulated = await recheck.value }
         let before = await beforeRead.value
@@ -1694,6 +1707,7 @@ enum YourAccountChain {
                                 pinned: YourAccountOp.Op? = nil,
                                 pinnedAnswer: (entry: YourAccountOp.Entry, bytes: [UInt8])? = nil,
                                 beforeSigning: @escaping @Sendable () async throws -> Void = {},
+                                usdcIn: String = "0",
                                 report: @escaping @Sendable (String) -> Void = { _ in },
                                 stage: @escaping @Sendable (Stage) async -> Void) async throws -> Sent.Outcome {
         // **EVERY READ BEFORE FACE ID AT ONCE (prd §1601, user: "it should be
@@ -1785,7 +1799,7 @@ enum YourAccountChain {
             if feeOnly, alsoSigner == nil,
                let paid = try await payInUSDC(net, account: account, deployed: deployed, entry: entry, calls: calls, rotateTo: next,
                                               signer: signer, coSignerOwner: coSigner?.owner, knownNonce: knownNonce,
-                                              usdcOut: usdcOut, report: report, stage: stage),
+                                              usdcOut: usdcOut, usdcIn: usdcIn, report: report, stage: stage),
                let again = paid.op.maxCost {
                 op = paid.op
                 maxCost = again

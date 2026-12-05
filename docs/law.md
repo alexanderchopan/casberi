@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2257 of 2335 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2259 of 2337 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2520,9 +2520,11 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2072 — The fee fits the ETH you hold, and Max on ETH keeps the fee
 - §2073 — Every word on Move's page starts at one edge, and Swap's sides are From and To (amended by §2076)
 - §2074 — The spend limit's session path is deleted (applies §1570, §1631, §723; amends §2072 item 4)
-- §2075 — Ethereum's fee from USDC, through Pimlico (applies §1780; keeps EntryPoint v0.7)
+- §2075 — Ethereum's fee from USDC, through Pimlico (applies §1780; keeps EntryPoint v0.7) (amended by §2079)
 - §2076 — Send, Swap, Buy and Earn are a pad, and the receipt says both sides large
 - §2077 — A Shield key linked to another Aztec account is passed over (applies §2059, §2045)
+- §2078 — A deleted key's name leaves the address book (applies §83, §2052)
+- §2079 — A swap's own USDC pays Ethereum's fee
 
 ## Dead rulings → what replaced them (generated)
 

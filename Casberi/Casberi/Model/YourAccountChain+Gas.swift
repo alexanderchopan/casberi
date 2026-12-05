@@ -34,8 +34,10 @@ extension YourAccountChain {
         let price: String
         let charge: UInt64
         let spreadBips: UInt64
-        /// The account's USDC.
-        let held: String
+        /// The account's USDC. With Pimlico's paymaster, which takes its fee
+        /// after the send, the USDC the send's swaps leave at least counts
+        /// too (prd §2079); Circle's takes it before, so never there.
+        var held: String
         /// The token's own domain separator.
         let domain: [UInt8]
         /// Pimlico's paymaster (prd §2075): its stub data, for pricing, and
@@ -120,11 +122,12 @@ extension YourAccountChain {
     /// refusal the person should read (not enough USDC for the gas) throws.
     static func payInUSDC(_ net: Network, account: String, deployed: Bool, entry: YourAccountOp.Entry,
                           calls: [YourAccountOp.Call], rotateTo next: (x: [UInt8], y: [UInt8])?,
-                          signer: Signer, coSignerOwner: String?, knownNonce: UInt64?, usdcOut: String,
+                          signer: Signer, coSignerOwner: String?, knownNonce: UInt64?, usdcOut: String, usdcIn: String = "0",
                           report: @escaping @Sendable (String) -> Void,
                           stage: @escaping @Sendable (Stage) async -> Void) async throws -> (op: YourAccountOp.Op, cost: String)? {
-        guard let facts = await gasFacts(net, account: account), let contract = facts.token.contract else { return nil }
+        guard var facts = await gasFacts(net, account: account), let contract = facts.token.contract else { return nil }
         if facts.pimlico {
+            facts.held = YourAccountOp.sum(facts.held, usdcIn)
             return try await payWithPimlico(net, account: account, deployed: deployed, entry: entry, calls: calls,
                                             rotateTo: next, signerOwner: signer.owner, coSignerOwner: coSignerOwner,
                                             knownNonce: knownNonce, usdcOut: usdcOut, facts: facts, report: report)
@@ -207,14 +210,16 @@ extension YourAccountChain {
     /// what ETH to add). Signs nothing, so a permit's own gas is not in it.
     static func gasPreview(_ net: Network, account: String, deployed: Bool, entry: YourAccountOp.Entry,
                            calls: [YourAccountOp.Call], rotateTo next: (x: [UInt8], y: [UInt8])?,
-                           signerOwner: String, coSignerOwner: String?, ethOut: String, usdcOut: String) async -> GasPreview? {
+                           signerOwner: String, coSignerOwner: String?, ethOut: String, usdcOut: String,
+                           usdcIn: String = "0") async -> GasPreview? {
         // The ETH a send moves is never fronted: only its fee.
         guard let eth = await balance(net, YourAccountOp.eth, of: account), YourAccountOp.atMost(ethOut, eth),
-              let facts = await gasFacts(net, account: account), let contract = facts.token.contract,
+              var facts = await gasFacts(net, account: account), let contract = facts.token.contract,
               let op = try? await build(net, account: account, deployed: deployed, entry: entry, calls: calls, rotateTo: next,
                                         signerOwner: signerOwner, coSignerOwner: coSignerOwner,
                                         gas: facts.gas(contract, assumeAllowance: true)),
               let cost = gasCost(op, facts) else { return nil }
+        if facts.pimlico { facts.held = YourAccountOp.sum(facts.held, usdcIn) }
         if YourAccountOp.atMost(YourAccountOp.sum(usdcOut, cost), facts.held) { return .pays(cost) }
         // The move takes the USDC its fee would come from: a smaller one goes.
         return usdcOut != "0" && YourAccountOp.atMost(usdcOut, facts.held) && YourAccountOp.atMost(cost, facts.held)

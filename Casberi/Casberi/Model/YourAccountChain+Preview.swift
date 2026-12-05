@@ -183,7 +183,7 @@ extension YourAccountChain {
                 let usdcOut = a.payments.filter { $0.token.contract?.lowercased() == dollar }.reduce("0") { YourAccountOp.sum($0, $1.amount) }
                 switch await gasPreview(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
                                         rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner,
-                                        ethOut: ethOut, usdcOut: usdcOut) {
+                                        ethOut: ethOut, usdcOut: usdcOut, usdcIn: a.dollarIn) {
                 case .pays(let cost): refusal = nil; gasUSDC = cost
                 case .short(let why): refusal = why
                 case nil: break
