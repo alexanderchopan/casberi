@@ -106,10 +106,9 @@ struct TacitFarmOutSheet: View {
         let cost = fee.flatMap { f in
             f.coin == "ETH" ? account.feeCost(eth: f.amount) : f.coin == "TAC" ? account.feeCost(tac: f.amount) : nil
         }
-        return [
-            .init(name: String(localized: "Fee"),
-                  value: cost?.amount ?? fee.map { String(localized: "about \(TacitAccountRows.amount($0.amount)) \($0.coin)") } ?? "—",
-                  lead: .symbol("dollarsign")),
+        // A fee not yet quoted is left out, never drawn as a dash.
+        let feeValue = cost?.amount ?? fee.map { String(localized: "about \(TacitAccountRows.amount($0.amount)) \($0.coin)") }
+        return (feeValue.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
             .init(name: String(localized: "Arrives"), value: String(localized: "In a few minutes, private in Tacit"), lead: .symbol("clock.fill")),
         ]
     }

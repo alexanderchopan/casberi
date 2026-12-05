@@ -205,10 +205,11 @@ struct TacitShieldSheet: View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             MoveDeckFacts(title: String(localized: "This send"), facts: [
                 // What lands leads, as a swap's does (prd §2065).
-                MoveDeckFacts.Fact(name: String(localized: "You get"), value: arrivesWords, lead: .token("TAC")),
-                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords, lead: .symbol("dollarsign")),
+                // What is not yet quoted is left out, never drawn as a dash.
+                arrivesWords.map { MoveDeckFacts.Fact(name: String(localized: "You get"), value: $0, lead: .token("TAC")) },
+                feeWords.map { MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign")) },
                 MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: String(localized: "In a minute"), lead: .symbol("clock.fill")),
-            ] + earnFacts)
+            ].compactMap { $0 } + earnFacts)
             if case .failed(let why) = shield.step {
                 // A failure in the attention ink, as every private send's.
                 Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
@@ -240,13 +241,13 @@ struct TacitShieldSheet: View {
     /// In dollars, as every Earn page says its fee (user, 2026-11-27):
     /// Tacit's cut, the sweep's from your co-signer's wallet, or your
     /// account's own send's gas from your Casberi account.
-    private var feeWords: String {
-        guard let q = shield.quote, let cut = TacitPermit.number(q.fee) else { return "—" }
+    private var feeWords: String? {
+        guard let q = shield.quote, let cut = TacitPermit.number(q.fee) else { return nil }
         let chain = NSDecimalNumber(decimal: cut / pow(Decimal(10), 8)).doubleValue
         if from == .account {
             return account.feeCost(tac: chain, accountGas: true)?.amount ?? Self.tacText(chain)
         }
-        guard let sweep = TacitPermit.number(q.sweepFee) else { return "—" }
+        guard let sweep = TacitPermit.number(q.sweepFee) else { return nil }
         let tac = chain + NSDecimalNumber(decimal: sweep / pow(Decimal(10), 18)).doubleValue
         return account.feeCost(tac: tac)?.amount ?? Self.tacText(tac)
     }
@@ -258,7 +259,7 @@ struct TacitShieldSheet: View {
     private var earnFacts: [MoveDeckFacts.Fact] {
         guard let r = account.reading, let rate = account.earnRateOver(r), let pct = AaveLend.rateOnly(rate.apy) else { return [] }
         var out: [MoveDeckFacts.Fact] = [
-            .init(name: String(localized: "Earned"), value: String(localized: "about \(pct) a year, last \(rate.days) days"), lead: .none),
+            .init(name: String(localized: "Earned"), value: String(localized: "\(pct) a year · last \(rate.days) days"), lead: .none),
             // How it comes back, as Aave's and Olla's say (prd §2005):
             // back to public lands in a few minutes (`TacitOutSheet`).
             .init(name: String(localized: "Take back"), value: String(localized: "any time, in a few minutes"), lead: .none),
@@ -275,8 +276,8 @@ struct TacitShieldSheet: View {
         return out
     }
 
-    private var arrivesWords: String {
-        guard let q = shield.quote, let arrives = TacitEngineWire.tac(q.arrives) else { return "—" }
+    private var arrivesWords: String? {
+        guard let q = shield.quote, let arrives = TacitEngineWire.tac(q.arrives) else { return nil }
         return Self.tacText(NSDecimalNumber(decimal: arrives).doubleValue)
     }
 

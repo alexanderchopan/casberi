@@ -217,7 +217,7 @@ struct TacitOutSheet: View {
                              value: usd.map { String(localized: "\(tac) (\($0)) since \(day)") } ?? String(localized: "\(tac) since \(day)"), lead: .token("TAC")))
         }
         if let rate = account.earnRateOver(r), let pct = AaveLend.rateOnly(rate.apy) {
-            out.append(.init(name: String(localized: "Earns"), value: String(localized: "about \(pct) a year, last \(rate.days) days"), lead: .none))
+            out.append(.init(name: String(localized: "Earns"), value: String(localized: "\(pct) a year · last \(rate.days) days"), lead: .none))
         }
         return out
     }
@@ -226,8 +226,8 @@ struct TacitOutSheet: View {
     /// private send's facts (`MoveDeckFacts`).
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(title: String(localized: "This send"), facts: [
-                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords, lead: .symbol("dollarsign")),
+            // A fee not yet quoted is left out, never drawn as a dash.
+            MoveDeckFacts(title: String(localized: "This send"), facts: (feeWords.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
                 MoveDeckFacts.Fact(name: String(localized: "Arrives"),
                                    value: payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),
             ] + (payTo == nil ? earnFacts : []))
@@ -255,8 +255,8 @@ struct TacitOutSheet: View {
     /// Back to public, in dollars as every Earn page says its fee (user,
     /// 2026-11-27): Tacit's cut, which its own payout comes out of. A
     /// pay stays on the Tacit chain, a Send and no Ethereum fee: in TAC.
-    private var feeWords: String {
-        guard let q = out.quote, let fee = TacitEngineWire.tac(q.fee) else { return "—" }
+    private var feeWords: String? {
+        guard let q = out.quote, let fee = TacitEngineWire.tac(q.fee) else { return nil }
         let tac = NSDecimalNumber(decimal: fee).doubleValue
         let text = TacitShieldSheet.tacText(tac)
         return payTo == nil ? (account.feeCost(tac: tac)?.amount ?? text) : text

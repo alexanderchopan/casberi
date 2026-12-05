@@ -105,7 +105,10 @@ struct MoveReceiptSteps: View {
     var body: some View {
         let steps = merged
         let pair = sides(steps)
-        let rest = steps.filter { s in s.id != "amount" && !pair.contains { $0.id == s.id } }
+        // A place's own coin with no other answer (Tacit's TAC) is no
+        // choice: the amount's unit and the place's mark already say it (user, 2026-12-05: "more
+        // options for tac than there should have been").
+        let rest = steps.filter { s in s.id != "amount" && !(s.id == "token" && s.fixed && Self.ownCoins.values.contains(s.mark?.token ?? "")) && !pair.contains { $0.id == s.id } }
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             if pair.count == 2 {
                 HStack(alignment: .top, spacing: DS.Space.s3) {

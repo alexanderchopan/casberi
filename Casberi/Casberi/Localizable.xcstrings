@@ -256636,64 +256636,64 @@
         }
       }
     },
-    "about %@ a year, last %lld days" : {
+    "%@ a year · last %lld days" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "about %1$@ a year, last %2$lld days"
+            "value" : "%1$@ a year · last %2$lld days"
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "unos %1$@ al año, últimos %2$lld días"
+            "value" : "%1$@ al año · últimos %2$lld días"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "年間約%1$@、過去%2$lld日間"
+            "value" : "年%1$@・過去%2$lld日間"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "연간 약 %1$@, 최근 %2$lld일"
+            "value" : "연 %1$@ · 최근 %2$lld일"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "每年约 %1$@，过去 %2$lld 天"
+            "value" : "年化 %1$@ · 近 %2$lld 天"
           }
         }
       }
     },
-    "about %@ a year, last 30 days" : {
+    "%@ a year · last 30 days" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "unos %@ al año, últimos 30 días"
+            "value" : "%@ al año · últimos 30 días"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "年約%@（過去30日）"
+            "value" : "年%@・過去30日"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "연 약 %@, 최근 30일"
+            "value" : "연 %@ · 최근 30일"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "年化约 %@，近 30 天"
+            "value" : "年化 %@ · 近 30 天"
           }
         }
       }

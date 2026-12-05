@@ -212,7 +212,7 @@ struct MoveLendSentence<Head: View>: View {
         // the last 30 days, a year's worth, never a promise.
         case .lend where olla:
             return market.flatMap { AaveLend.rateOnly(move.rates[LendMove.key($0)]) }
-                .map { (String(localized: "Earned"), String(localized: "about \($0) a year, last 30 days")) }
+                .map { (String(localized: "Earned"), String(localized: "\($0) a year · last 30 days")) }
         case .lend:
             return market.flatMap { AaveLend.rateOnly(move.rates[LendMove.key($0)]) }
                 .map { (String(localized: "Earns"), String(localized: "\($0) today")) }
@@ -353,11 +353,13 @@ struct MoveLendSentence<Head: View>: View {
             // To is your public account, a pill that does not press (§2066).
             HStack(alignment: .bottom, spacing: MoveReceipt.gap) {
                 if move.mode == .lend {
+                    // From leads, as on every Move page: what leaves, then
+                    // where it goes (Earn is how you arrive at the place).
+                    fromSide
                     if let m = market {
                         MovePadSide(word: String(localized: "To"), text: m.placeName, mark: MoveRowMark(token: m.placeName),
                                     tone: open == .place ? .open : .answered, disabled: !live) { toggle(.place) }
                     }
-                    fromSide
                 } else {
                     fromSide
                     if market != nil {

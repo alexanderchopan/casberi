@@ -7817,8 +7817,14 @@ struct MoveSentence: View, Equatable {
     private var padHead: some View {
         let rows = choiceRowListAt(stageOK: true)
         let sides = padSideRows(rows)
-        let rest = rows.filter { r in !sides.contains { $0.id == r.id } && r.opens != .amount }
+        let others = rows.filter { r in !sides.contains { $0.id == r.id } && r.opens != .amount }
+        // **CATEGORY LEADS A GIFT CARD (user, 2026-12-05: "don't you think
+        // someone would pick category first?"):** it narrows the merchants,
+        // so it stands over the pills, asked first, as the steps ask it.
+        let leads = verb == .buy ? others.filter { $0.opens == .group } : []
+        let rest = others.filter { r in !leads.contains { $0.id == r.id } }
         return VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+            ForEach(leads) { r in padLine(r) }
             HStack(alignment: .bottom, spacing: MoveReceipt.gap) {
                 ForEach(sides) { r in
                     let on = r.opens != nil && r.opens == deckOpen
@@ -7911,7 +7917,9 @@ struct MoveSentence: View, Equatable {
             MovePadSides(from: fromSide, to: toSide, disabled: stage != nil)
             // Any other choice (Send's From, Swap's When) stays a line, so
             // a private send or a price is a tap away on the ready page.
-            let sideKinds: [Blank] = [.amount, .with, toSideKind]
+            // A gift card's Category is said by its merchant once ready: it
+            // was how to find one, not part of what is bought.
+            let sideKinds: [Blank] = [.amount, .with, toSideKind] + (verb == .buy ? [.group] : [])
             ForEach(rows.filter { r in !sideKinds.contains { $0 == r.opens } }) { r in
                 padLine(r)
             }
@@ -11148,7 +11156,9 @@ struct MoveSentence: View, Equatable {
         if let with, let sells = buySells {
             parts.append(String(localized: "swaps about \(Op.spoken(sells, decimals: with.token.decimals)) \(with.token.symbol) to USDC on Base first"))
         }
-        if let with { parts.append(String(localized: "you have \(Op.spoken(left(with), decimals: with.token.decimals)) \(with.token.symbol)")) }
+        // Once ready, the From side says what leaves; what is left is the
+        // keys' line while typing, not a stray row under the sides.
+        if let with, !(sidesShown && (deckReady || stage != nil)) { parts.append(String(localized: "you have \(Op.spoken(left(with), decimals: with.token.decimals)) \(with.token.symbol)")) }
         return parts
     }
 
