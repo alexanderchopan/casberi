@@ -112,7 +112,9 @@ struct FeedLedeCard: View {
         let journal: Bool = {
             if ownNote { return true }
             if case .notes = FeedScreen.Shape(source: thing.source) { return true }
-            return false
+            // The written apps keep the note's face now that Notes is Life's
+            // section, no category (2026-12-05).
+            return Pinboard.writtenSources.contains(thing.source)
         }()
         // Media's Read half keeps Reading's face, an article's own picture at
         // its own aspect (prd §1204): the category is Media's, the face is not.
@@ -122,7 +124,7 @@ struct FeedLedeCard: View {
         // The three batch-two facts (prd §908), each read only where its
         // category could use it — a note body is a string walk and a work
         // reading a table lookup, neither owed to a song.
-        let stateWord = category == "Work" ? WorkStage.reading(workRow)?.statusWord : nil
+        let stateWord = category == RoomAccounts.workRoom ? WorkStage.reading(workRow)?.statusWord : nil
         let prose = ownNote ? NotePreview.body(title: thing.title, content: thing.content)
             : category == "Notes" ? NoteSheetSource.body(for: thing).text : ""
         let face = FeedLedeFace.kind(isMoney: receipt != nil,

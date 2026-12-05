@@ -963,8 +963,9 @@ extension Contact {
             // A biller files where the app it bills for lives (prd §1106a).
             case .biller: category = BillersSource.category(ofMerchant: identity.body)
             case .bluesky:                                           category = "Social"
-            case .github:                                            category = "Work"
-            case .contact, .email:                                   category = "Life"
+            case .github:                                            category = RoomAccounts.workRoom
+            // Contacts and mail are Social's (2026-10-30, 2026-12-05).
+            case .contact, .email:                                   category = "Social"
             case .feed:                                              category = "Media"   // Reading folded in, §1204
             }
             if !out.contains(category) { out.append(category) }

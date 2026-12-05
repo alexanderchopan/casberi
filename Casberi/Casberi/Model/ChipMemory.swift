@@ -15,6 +15,21 @@ enum ChipMemory {
     private static let countsKey = "chips.visitCounts"
     private static let lastVisitKey = "chips.lastVisit"
 
+    /// Moves `old`'s visits onto `new` (a category renamed, 2026-12-05):
+    /// counts add, the later visit stands. A no-op when `old` has none.
+    static func rename(_ old: String, to new: String) {
+        var c = counts
+        if let n = c.removeValue(forKey: old) {
+            c[new, default: 0] += n
+            counts = c
+        }
+        var v = lastVisit
+        if let t = v.removeValue(forKey: old) {
+            v[new] = max(v[new] ?? 0, t)
+            lastVisit = v
+        }
+    }
+
     private static var counts: [String: Int] {
         get { UserDefaults.standard.dictionary(forKey: countsKey) as? [String: Int] ?? [:] }
         set { UserDefaults.standard.set(newValue, forKey: countsKey) }

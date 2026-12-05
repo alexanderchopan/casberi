@@ -592,6 +592,9 @@ struct RootShell: View {
                 AddressBook.shared.forgetPhoneKeys(signer: SignerKey.address(), enclaveExists: SafeEnclaveKey.exists)
                 // Round-ups' old counts become owed, once (prd §1690).
                 RoundUpsPot.migrate()
+                // Work, Day and Notes as stored names, once (the six
+                // categories, 2026-12-05).
+                SourceRename.migrateCategoryNames()
                 // Markets' sweeps (Stocktwits into Markets, coin converge, dead
                 // logos, removed alerts) went with Markets (prd §1529); its
                 // rows go through `sweepRetiredSeats` below.
@@ -2935,7 +2938,10 @@ struct RootShell: View {
         // same value set again is no change. So it asks again, cleared first,
         // twice at most, unless you have moved since.
         case "room":
-            guard let room = url.pathComponents.filter({ $0 != "/" }).first else { return }
+            guard let asked = url.pathComponents.filter({ $0 != "/" }).first else { return }
+            // Work became Build (2026-12-05); Day and Notes are Life's Feed
+            // sections and land on themselves.
+            let room = asked == RoomAccounts.legacyWorkRoom ? RoomAccounts.workRoom : asked
             chrome.routedRequest = nil
             chrome.sourceRequest = room
             let before = sceneState.filter.source

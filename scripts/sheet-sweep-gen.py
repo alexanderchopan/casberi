@@ -30,9 +30,9 @@ GRAB = "button:=Sheet Grabber"
 WALLET = [{"tap": "button:=Wallet"}]
 THING = [{"relaunch": [D, "-openThing", "Sourdough"]}]
 def OPEN(prefix): return [{"relaunch": [D, "-openThing", prefix]}]
-# Each app's folder in Sources' library (prd §1316); Wallet and Work stand below the fold.
+# Each app's folder in Sources' library (prd §1316); Wallet and Build stand below the fold.
 FOLDER = {"Gemini": "Agents", "ENS": "Wallet", "Acorns": "Wallet", "Rocket Money": "Wallet",
-          "Walletbeat": "Media", "Stripe": "Work"}
+          "Walletbeat": "Media", "Stripe": "Build"}
 def APP(name):
     """A connected app's page, as a person opens it on the phone: Sources, its
     category's folder, its icon (prd §1316, §1321). The band's Search lands a
@@ -40,7 +40,7 @@ def APP(name):
     folder (or the tray's long press, Settings). The page is PUSHED on the
     pager; what it raises rises over it."""
     folder = FOLDER[name]
-    lift = [{"swipeUp": 1}] if folder in ("Wallet", "Work") else []
+    lift = [{"swipeUp": 1}] if folder in ("Wallet", "Build") else []
     return SRC+lift+[{"tap": f"button:^{folder}, "}, {"tap": f"button:={name}"}]
 def pushed(id, covers, launch, steps, anchor, root, swipe_to, back=True, **kw):  # kw: offscreen, swipeFrom
     """A step pushed inside a sheet (prd §1238, §1315): a pull down closes the whole sheet
@@ -110,7 +110,7 @@ ENTRIES = [
         control="button:=Close", afterSwipe="button:^Share", afterControl="button:^Share"),
   dict(id="media-follow-site", covers=[FS+"followingAdd"], launch=[D, "-openRoom", "Media"], steps=section("Media", "RSS, A site"), anchor=GRAB, afterSwipe="button:=Add to Media"),
   dict(id="social-follow", covers=[FS+"socialFollow"], launch=[D, "-openRoom", "Social"], steps=section("Social", "Bluesky, A person"), anchor=GRAB, afterSwipe="button:=Add to Social"),
-  dict(id="work-watch", covers=[FS+"githubWatch"], launch=[D, "-openRoom", "Work"], steps=section("Work", "GitHub, A person"), anchor=GRAB, afterSwipe="button:=Add to Work"),
+  dict(id="work-watch", covers=[FS+"githubWatch"], launch=[D, "-openRoom", "Build"], steps=section("Build", "GitHub, A person"), anchor=GRAB, afterSwipe="button:=Add to Build"),
   dict(id="life-track-mail-list", covers=[FS+"mailSubscriptionAdd"], launch=[D, "-openRoom", "Life"], steps=section("Life", "Gmail, A sender"), anchor="text:=Uma Patel", afterSwipe="button:=Add to Life"),
   # An app's directory pushes inside its app sheet: a pull closes the sheet, Back returns to the app.
   pushed("l2beat-directory", [], [D, "-openRoom", "Media"], section("Media", "ETHBEAT, A chain")+[{"tap": "button:^Browse every chain"}],

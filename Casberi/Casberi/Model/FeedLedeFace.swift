@@ -90,7 +90,7 @@ enum FeedLedeFace {
     ///
     /// **Batch two (prd §908):** Photos takes Media's drawing (a screenshot is
     /// Life's picture); a Life thing with a moment takes the date tile; a
-    /// Work thing with a state word leads with it; a Notes thing with a body
+    /// Build thing (Work until 2026-12-05) with a state word leads with it; a Notes thing with a body
     /// reads. `hasMoment` is an event's start or a reminder's due; `hasState`
     /// is `WorkStage.reading(...)?.statusWord`; `hasProse` is a non-empty
     /// `NoteSheetSource.body`. All three are facts the card reads once.
@@ -104,7 +104,7 @@ enum FeedLedeFace {
         if hasArt, category == "Reading" { return .pictureAspect }
         if hasArt { return .picture }
         if hasMoment, category == "Life" { return .dateTile }
-        if hasState, category == "Work" { return .stateWord }
+        if hasState, category == "Build" { return .stateWord }
         if hasProse, category == "Notes" { return .prose }
         if hasClock { return .clock }
         return .words

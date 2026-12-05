@@ -168,7 +168,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Work, "
+     "tap": "button:^Build, "
     },
     {
      "tap": "button:=Stripe"
@@ -524,18 +524,18 @@
    "launch": [
     "demo",
     "-openRoom",
-    "Work"
+    "Build"
    ],
    "steps": [
     {
-     "tap": "button:=Add to Work"
+     "tap": "button:=Add to Build"
     },
     {
      "tap": "button:^GitHub, A person"
     }
    ],
    "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Add to Work"
+   "afterSwipe": "button:=Add to Build"
   },
   {
    "id": "walletbeat-directory",

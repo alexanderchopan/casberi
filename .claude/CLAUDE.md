@@ -276,7 +276,7 @@ deliberately does not check are in `docs/verify.md`.
 - **A post yields its card to the cover, and the cover draws it AS a post (prd §756, supersedes §732's option A).** → docs/hooks/design.md · prd §756
 - **A term that SUPPRESSES a head is not a head (prd §755).** `heroShown` means a head card is drawn. → docs/hooks/design.md · prd §755
 - **Every pour is ink — `DS.pourInk`, one token.** Colour that says what is happening stays; colour that says where it came from goes → docs/hooks/design.md · prd §524
-- **Seven categories** (`BridgeCatalog`, mirrored on the website); Day (a Feed section) and Notes are built from apps, not categories → prd §1235 · §1239
+- **Six categories** (user, 2026-12-05): Wallet · Build · Agents · Social · Media · Life (`BridgeCatalog`, mirrored on the website; mail is Social's). Day and Notes are Life's Feed sections, built from its calendar and written apps, not categories; `casberi://room/Work` lands on Build → prd §1235 · §1239
 - Typed text in the composer NEVER saves — things enter only via capture paths (paste chip, mic, share, screenshots, drop, bridges). Saving is an outcome the toast reports, never a verb.
 - Swipe verbs are reads only (writes live in the sheet, with consent). Feed chips only when they differentiate.
 - **A row that names a place is a BUTTON, or it is deleted — the “From” row is gone from every sheet (prd §736).** → docs/hooks/design.md · prd §736

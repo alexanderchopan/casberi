@@ -653,57 +653,26 @@ enum BridgeCatalog {
         // offer (§638's second amendment). A group nothing declares is a
         // heading waiting to render blank — the reason "Home" is gone from
         // this list too, three rows down.
+        // SIX CATEGORIES (user ruling 2026-12-05), in this order, which is
+        // also the default Feed order (`CategoryOrder.defaultOrder`): Wallet,
+        // Build, Agents, Social, Media, Life. Work is Build; Mail joins
+        // Social, beside the networks and the people you write to; Day and
+        // Notes stop being categories and their apps are Life's, beside
+        // Files and Dropbox. The Feed still draws a Day section (calendars
+        // and to-dos, `RoomAccounts.dayGroup`) and a Notes section (your
+        // notes and the apps you write in, `Pinboard`), both built from
+        // Life's apps and standing in Life's slot (`HomeScope.feedCategories`).
+        // The Notes ROOM is `Pinboard.room` ("Your notes", §975), never a
+        // category. Fitness and Learning went with their last apps.
         ("Wallet",  "Wallet",      ["Wallet"]),
-        // Testnets, the devnets' category (prd §1050), is deleted with
-        // Logos, its last app (2026-11-25).
-        ("Work",    "GitHub",      ["Work"]),
-        // "Home" is GONE from this list, not merely empty (2026-09-04). Life
-        // absorbed it on 2026-07-23 because HomeKit was the lone app in its
-        // own category; with HomeKit itself retired (App Review 2.5.1) the
-        // group has no offers at all, and a named group that can never
-        // resolve one is a heading waiting to render blank. "People"
-        // (Contacts) lived here from 2026-07-20 until it moved to Social
-        // (2026-10-30). Storage joins for the
-        // same reason (user ruling 2026-07-27): Files' folder contents are
-        // unpredictable, so it reads as personal-life miscellany, not a
-        // dedicated content type.
-        // "Learning" joins Life 2026-09-16 with Duolingo (prd §776) rather
-        // than earning a category of its own: a category is a dock chip with
-        // a glyph and a room, and one seat does not fill one.
-        // LIFE SPLITS IN TWO (prd §1049, built §1056). Day is what needs you
-        // next — the calendar, to-dos and mail; Life is what you made, kept
-        // or did — journals, files, workouts, lessons. Photos moved to Media
-        // (§1050b), and Notes' seats moved here when Notes stopped being a
-        // category (§1049).
-        // MAIL MOVES TO LIFE (prd §1231, user: "i think it goes well in life
-        // w/ files and contacts"): Day is the calendar and to-dos alone, a
-        // door of its own on the Feed; your inbox is personal admin.
-        // DAY FILES UNDER LIFE (prd §1239, user: "wouldn't it make the
-        // catalogue more comprehensible tho?"): Calendar, Reminders, Todoist,
-        // Cal.com and Calendly are Life's in the catalogue, the tray and
-        // Markets; the Day button is still their screen (`RoomAccounts.day`).
-        // THE FEED'S SECTIONS AND LIBRARY'S FOLDERS ARE ONE LIST (prd §1347,
-        // user: "it'll be confusing to have different categories in feed than
-        // we do in library"; "i'm ok with life thinner"). Day and Notes are
-        // categories again, so the catalogue, Library and the Feed name the
-        // same ones: Day holds the calendars and to-dos (`Schedule`), Notes
-        // the apps you write in (Obsidian, Apple Journal, Day One), and Life
-        // keeps mail, files, workouts, lessons and contacts. The Notes
-        // CATEGORY is the word "Notes"; the Notes ROOM's sentinel stays
-        // `Pinboard.room` ("Your notes", §975), never this name.
-        ("Day",     "Calendar",    ["Schedule"]),
-        ("Notes",   "Obsidian",    ["Notes"]),
-        ("Life",    "Gmail",       ["Fitness", "Storage", "Learning", "Mail"]),
+        ("Build",   "GitHub",      ["Work"]),
         ("Agents",  "Claude",      ["Agent"]),
-        // MEDIA HOLDS READING (prd §1204, user: "reading for example maybe
-        // goes with media", then "i like 'play'"): what you read, watch and
-        // listen to, one category with Play and Read tiles. The groups keep
-        // their own names, so a reading app's page still says "Reading".
+        ("Social",  "Bluesky",     ["Network", "People", "Mail"]),
+        // MEDIA HOLDS READING (prd §1204): what you read, watch and listen
+        // to. The groups keep their own names, so a reading app's page still
+        // says "Reading".
         ("Media",   "YouTube",     ["Watching", "Listening", "Games", "Images", "Photos", "Reading", "Saves"]),
-        // CONTACTS IS SOCIAL (user, 2026-10-30: "we should move contacts to
-        // social"): the people you know stand with the networks you know
-        // them on, and its page is the contacts list Library's box held.
-        ("Social",  "Bluesky",     ["Network", "People"]),
+        ("Life",    "Calendar",    ["Schedule", "Notes", "Storage"]),
     ]
 
     static func category(of offer: Offer) -> String {
@@ -725,9 +694,10 @@ enum BridgeCatalog {
         categories.first { $0.groups.contains("Agent") }?.name
     }
 
-    /// The Notes category's name (prd §1347), derived for `agentsCategory`'s
-    /// reason: Library's Notes folder leads with the Notes page by it. Never
-    /// the Notes room's id, which is `Pinboard.room` (§975).
+    /// The category that holds the apps you write in (Life since the six
+    /// categories, 2026-12-05; Notes from prd §1347), derived for
+    /// `agentsCategory`'s reason: Library's folder for it leads with the
+    /// Notes page. Never the Notes room's id, which is `Pinboard.room` (§975).
     static var notesCategory: String? {
         categories.first { $0.groups.contains("Notes") }?.name
     }

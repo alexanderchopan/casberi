@@ -421,6 +421,28 @@ enum SourceRename {
     /// — every delete finds nothing.
     private static let droppedLocalKey = "sourceRename.droppedSeats.local.v12"
 
+    /// THE SIX CATEGORIES (user ruling 2026-12-05): what this device stored
+    /// under the old category names moves to the new ones, once. Work is
+    /// Build; Day and Notes are Life's (a stored order is also mapped on
+    /// every read by `CategoryOrder.reconcile`, so Life takes the earliest
+    /// slot any of the three held). Day and Notes stay the Feed's section
+    /// names, so a visit counted under either stays where it is; only the
+    /// category's "where you left off" moves.
+    @MainActor
+    static func migrateCategoryNames() {
+        let key = "sourceRename.sixCategories.v1"
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: key) else { return }
+        if let stored = defaults.stringArray(forKey: "chips.categoryOrder") {
+            CategoryOrder.set(stored)
+        }
+        ChipMemory.rename(RoomAccounts.legacyWorkRoom, to: RoomAccounts.workRoom)
+        CategoryFold.renameLanding(RoomAccounts.legacyWorkRoom, to: RoomAccounts.workRoom)
+        CategoryFold.renameLanding(RoomAccounts.dayRoom, to: RoomAccounts.lifeRoom)
+        CategoryFold.renameLanding(HomeScope.notesSection, to: RoomAccounts.lifeRoom)
+        defaults.set(true, forKey: key)
+    }
+
     /// Seats that left the catalogue while their ROWS stay readable: Peer
     /// (2026-12-05) went as an app, but its reader still names Peer trades
     /// in the Wallet's Activity, under the source "Peer", so the rows must

@@ -38,11 +38,12 @@ final class JourneyTests: XCTestCase {
     @MainActor func testConnect() {
         let w = Walk("connect", launch: [], test: self)
         leaveDemo(w)
-        // Calendar's page in Day's folder (prd §1612 item 3), not the empty
+        // Calendar's page in Life's folder (prd §1612 item 3; Day's until the
+        // six categories, 2026-12-05), not the empty
         // Feed's box: the simulator's Keychain outlives an uninstall, so a
         // session left there fills the Feed and hides its ways in.
         w.openApps()
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Day"), "Day folder")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Life"), "Life folder")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Calendar"), "Calendar")
         // The phone is the only way in, so the page asks iOS as it lands
         // (prd §1706): no "Your phone's calendars" tap.
@@ -73,10 +74,11 @@ final class JourneyTests: XCTestCase {
     @MainActor func testNote() {
         let w = Walk("note", launch: Walk.demo, test: self)
         // Notes lives in its folder on Apps (prd §1839): Home draws no Notes
-        // section and no + since Activity left it. Apps, the Notes folder,
+        // section and no + since Activity left it. Apps, the Life folder (the
+        // Notes folder until the six categories, 2026-12-05),
         // its Your notes cell, then the Notes page's New tile (§1099).
         w.openApps()
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Notes"), "Notes folder")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Life"), "Life folder")
         w.tap(w.visible(.button, "label == %@", "Your notes"), "Your notes")
         // Tap, never hold: a hold records a voice note instead.
         w.tap(w.visible(.button, "label BEGINSWITH %@", "New, "), "New")

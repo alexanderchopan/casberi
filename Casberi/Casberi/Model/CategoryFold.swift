@@ -129,12 +129,13 @@ enum CategoryFold {
         "Wallet":   "wallet.bifold",
         // Markets wears its seat's own glyph (`KindGlyph`, prd §1050).
         "Markets":  "chart.line.uptrend.xyaxis",
-        "Work":     "laptopcomputer",
-        // Day is what needs you next, Life what you made (prd §1049, §1050a).
+        // Build is what Work was (the six categories, 2026-12-05).
+        "Build":    "hammer",
+        // Day and Notes are no categories since the six (2026-12-05), and
+        // still the Feed's sections of Life, which draw these marks: Day what
+        // needs you next, Notes the Notes tile's own glyph
+        // (`ScopeTileGlyph.notes`).
         "Day":      "calendar.day.timeline.left",
-        // Notes is a category again (prd §1347): the Notes tile's own glyph
-        // (`ScopeTileGlyph.notes`), so the folder, the tab and the section
-        // wear one mark.
         "Notes":    "note.text",
         // SF Symbols names this pair backwards: `face.smiling` draws FILLED
         // and `.inverse` the outline, so the outline every other category
@@ -264,6 +265,17 @@ enum CategoryFold {
     /// One persisted "last visited member" per category — `MarketsRoom` had
     /// exactly one such key because it only ever folded one category; this is
     /// the same idea, namespaced.
+    /// Carries where you left off in `old` over to `new` (the six
+    /// categories, 2026-12-05), unless `new` already has a place of its own.
+    static func renameLanding(_ old: String, to new: String) {
+        let defaults = UserDefaults.standard
+        guard let last = defaults.string(forKey: lastVenueKey(old)) else { return }
+        defaults.removeObject(forKey: lastVenueKey(old))
+        if defaults.string(forKey: lastVenueKey(new)) == nil {
+            defaults.set(last, forKey: lastVenueKey(new))
+        }
+    }
+
     private static func lastVenueKey(_ category: String) -> String {
         "categoryFold.lastVenue.\(category)"
     }

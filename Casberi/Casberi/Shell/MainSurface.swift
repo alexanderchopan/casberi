@@ -2170,6 +2170,14 @@ struct MainSurface: View {
                 filter.source = RoomAccounts.mediaRoom
                 return
             }
+            // A door that still names Work (a widget, `casberi://room/Work`,
+            // a remembered landing) lands in Build, which is what Work became
+            // (the six categories, 2026-12-05). Day and Notes are still the
+            // Feed's sections, so a door naming either still lands there.
+            if source == RoomAccounts.legacyWorkRoom {
+                filter.source = RoomAccounts.workRoom
+                return
+            }
             CategoryFold.remember(source)
             // A person scope belongs to ONE network, so it dies with the room
             // (prd §362) — unlike the wallet scope, which spans its category on
@@ -2226,9 +2234,11 @@ struct MainSurface: View {
         }
         // Settings' own page, where there is no wallet to hold them.
         .onChange(of: chrome.settingsRequest) { _, _ in route.present(.settings) }
-        .onChange(of: chrome.sourceRequest) { _, asked in
-            guard let asked else { return }
+        .onChange(of: chrome.sourceRequest) { _, named in
+            guard let named else { return }
             chrome.sourceRequest = nil
+            // Work is Build since the six categories (2026-12-05).
+            let asked = named == RoomAccounts.legacyWorkRoom ? RoomAccounts.workRoom : named
             if !WalletHere.isOn, WalletHere.isWalletSource(asked) { return }
             // Beside the rail there is no Feed section to scroll to: the
             // Notes category opens your notes (prd §1347).

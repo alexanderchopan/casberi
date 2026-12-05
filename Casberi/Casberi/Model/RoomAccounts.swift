@@ -137,12 +137,20 @@ enum RoomAccounts {
     /// The Media room (prd §1049, §1050b, built §1055).
     static let mediaRoom = "Media"
 
-    /// The Life and Day rooms (prd §1049, §1050c, built §1056).
+    /// The Life and Day rooms (prd §1049, §1050c, built §1056). Life is a
+    /// category; Day is not since the six categories (2026-12-05): it is the
+    /// Feed's section of Life's calendars and to-dos (`dayGroup`), and its
+    /// room on iPad and the Mac.
     static let lifeRoom = "Life"
     static let dayRoom = "Day"
 
-    /// The Work room (prd §1049, built §1057).
-    static let workRoom = "Work"
+    /// The Build room (prd §1049, built §1057 as Work; Build since the six
+    /// categories, 2026-12-05).
+    static let workRoom = "Build"
+
+    /// What the Build room was called (2026-12-05): a door that still names
+    /// it (a stored order, a link, a widget) lands in Build.
+    static let legacyWorkRoom = "Work"
 
     /// The Social room (prd §1068): the networks fold in, the last category
     /// to become one room.
@@ -216,11 +224,13 @@ enum RoomAccounts {
     /// Podcasts, Steam, Pinterest and Photos.
     private static let media = catalogSeats(mediaRoom)
 
-    /// Life's (prd §1049, thinner since §1347): Gmail and iCloud Mail, Files,
-    /// Dropbox. The
-    /// journals and Obsidian are the Notes category's (§1347), the calendars
-    /// and to-dos Day's.
-    private static let life = catalogSeats(lifeRoom)
+    /// Life's room (prd §1049): Files and Dropbox. Mail is Social's since the
+    /// six categories (2026-12-05). The calendars and to-dos are Life's in
+    /// the catalogue but stand in Day, and the apps you write in stand in
+    /// Notes, so neither is this room's: each row keeps one host.
+    private static let life = catalogSeats(lifeRoom).filter { seat in
+        !day.contains { $0.name == seat.name } && !Pinboard.writtenSources.contains(seat.name)
+    }
 
     /// Notes' (prd §1235): the apps you write in, picked from their tray
     /// icons, so "Notes · Obsidian". Obsidian, Apple Journal and Day One are
@@ -229,9 +239,8 @@ enum RoomAccounts {
         $0.localizedStandardCompare($1) == .orderedAscending
     }.map { Seat(name: $0, source: $0, holder: nil, group: "", mark: $0) }
 
-    /// Day's (prd §1049): Calendar, Reminders, Todoist, Cal.com and Calendly
-    /// (Mail went to Life, §1231). The Day category's apps since §1347, which
-    /// is its one catalogue group.
+    /// Day's (prd §1049): Calendar, Reminders, Todoist, Cal.com and Calendly,
+    /// the catalogue's Schedule group, which files under Life.
     private static let day: [Seat] = BridgeCatalog.allOffers.filter { $0.group == dayGroup }
         .map { Seat(name: $0.name, source: $0.name, holder: nil, group: "", mark: $0.name) }
         .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
@@ -249,7 +258,8 @@ enum RoomAccounts {
     private static let work = catalogSeats(workRoom)
 
     /// Social's (prd §1068): X, Instagram, TikTok, Snapchat, Telegram,
-    /// Threads and Bluesky, and Contacts since 2026-10-30. Contacts lands no
+    /// Threads and Bluesky, Contacts since 2026-10-30, and Gmail and iCloud
+    /// Mail since the six categories (2026-12-05). Contacts lands no
     /// row (§916), so it never reaches the menu.
     private static let social = catalogSeats(socialRoom)
 

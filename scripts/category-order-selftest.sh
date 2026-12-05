@@ -214,32 +214,31 @@ func rawStored() -> [String]? { UserDefaults.standard.stringArray(forKey: "chips
 // became a note of yours with no source of its own (§972). Pinned as a count
 // AND as the absences, so either slot creeping back fails here rather than
 // drawing a folder for a band nothing fills.
-check("eight slots: every catalogue category but Markets, a place in You (§1123, §1151); Reading folded into Media (§1204); Day and Notes Feed sections (§1343, §1347); Testnets deleted with Logos (2026-11-25)", d.count == 8)
-check("Day is a slot, first (a Feed section, §1343)", d.first == "Day")
+check("six slots, the six categories (user ruling 2026-12-05)", d.count == 6)
+check("the six, in the user's order (2026-12-05)",
+      d == ["Wallet", "Build", "Agents", "Social", "Media", "Life"])
 check("Reading is not a slot (folded into Media, §1204)", !d.contains("Reading"))
 check("a stored order from before §1204 sheds its Reading slot",
       !CategoryOrder.reconcile(["Reading", "Media", "Wallet"]).contains("Reading"))
 check("Markets is not a slot (§1151)", !d.contains("Markets"))
-check("Agents closes the order (§1151; Testnets, after it, deleted 2026-11-25)", d.last == "Agents")
 check("Testnets is not a slot (deleted with Logos, 2026-11-25)", !d.contains("Testnets"))
 check("a stored order sheds its Testnets slot",
-      !CategoryOrder.reconcile(["Wallet", "Testnets", "Work"]).contains("Testnets"))
+      !CategoryOrder.reconcile(["Wallet", "Testnets", "Build"]).contains("Testnets"))
 check("a stored order sheds its Markets slot (§1151)",
-      !CategoryOrder.reconcile(["Wallet", "Markets", "Work"]).contains("Markets"))
+      !CategoryOrder.reconcile(["Wallet", "Markets", "Build"]).contains("Markets"))
 check("Voice is not a slot (no source carries it, §972)", !d.contains("Voice"))
 check("a stored order from before §972 sheds its Voice slot",
-      !CategoryOrder.reconcile(["Notes", "Voice", "Wallet"]).contains("Voice"))
+      !CategoryOrder.reconcile(["Life", "Voice", "Wallet"]).contains("Voice"))
 check("no duplicate slot", Set(d).count == d.count)
-// §1151 (user: "have day first instead of wallet"): the day, then the feeds.
-// Day left the order with its category (§1239) and came back as the Feed's
-// first section (§1343); Social, Work and the Wallet follow it.
-check("Day, Notes, then Social, Work and the Wallet (§1151, §1343, §1347)",
-      Array(d[0...4]) == ["Day", "Notes", "Social", "Work", "Wallet"])
-check("Media follows the Wallet, in Reading's slot (§1151, §1204)",
-      d[d.firstIndex(of: "Wallet")! + 1] == "Media")
-check("Life follows Media (§1204)",
-      d[d.firstIndex(of: "Media")! + 1] == "Life")
-check("Notes is a slot, after Day (a Feed section and a category, §1347)", d.firstIndex(of: "Notes") == 1)
+// The six categories (2026-12-05): Work became Build, and Day and Notes
+// became Life's Feed sections. A stored order keeps its relative order, Work
+// standing as Build and Life taking the earliest slot Day, Notes or Life held.
+check("Work, Day and Notes are not slots", !d.contains("Work") && !d.contains("Day") && !d.contains("Notes"))
+check("a stored Work reads as Build, in its slot",
+      CategoryOrder.reconcile(["Media", "Work"]).prefix(2) == ["Media", "Build"])
+check("Day and Notes merge into Life at the earliest slot either held",
+      Array(CategoryOrder.reconcile(["Day", "Notes", "Social", "Work", "Wallet", "Media", "Life", "Agents"]))
+        == ["Life", "Social", "Build", "Wallet", "Media", "Agents"])
 check("All is not a category slot", !d.contains("All"))
 check("Pinned is not a category slot", !d.contains("Pinned"))
 
@@ -299,7 +298,7 @@ check("…so it really does sort behind a category",
 let mixed = ["Agents", "Gopher", "Wallet", "Media"]
 let sorted = mixed.sorted { CategoryOrder.rank(of: $0, in: d) < CategoryOrder.rank(of: $1, in: d) }
 check("the strip's own sort puts categories in order and strangers last",
-      sorted == ["Wallet", "Media", "Agents", "Gopher"])
+      sorted == ["Wallet", "Agents", "Media", "Gopher"])
 
 // --- set / reset / isCustom -------------------------------------------------
 CategoryOrder.reset()
@@ -381,9 +380,11 @@ mfail=0
 mutate "reconcile trusts a stored order whole — 'All' and 'Pinned' claim slots they can never use" \
   'let clean = reconcile(order)|||let clean = order' || mfail=1
 mutate "an unknown stored name survives reconcile" \
-  'for name in stored where known.contains(name) && seen.insert(name).inserted {|||for name in stored where seen.insert(name).inserted {' || mfail=1
+  'guard known.contains(name), seen.insert(name).inserted else|||guard seen.insert(name).inserted else' || mfail=1
 mutate "a repeated stored name takes two slots" \
-  'known.contains(name) && seen.insert(name).inserted|||known.contains(name)' || mfail=1
+  'guard known.contains(name), seen.insert(name).inserted else|||guard known.contains(name) else' || mfail=1
+mutate "a stored Work, Day or Notes is dropped instead of renamed (2026-12-05)" \
+  'let name = renamed[raw] ?? raw|||let name = raw' || mfail=1
 mutate "a category missing from a stored order is DROPPED instead of appended" \
   'let missing = defaultOrder.filter { !seen.contains($0) }
         return kept + missing|||return kept' || mfail=1

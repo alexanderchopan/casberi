@@ -135,23 +135,18 @@ struct LibrarySearch: View {
     /// a room (§975). A row with no venues is that class, whatever string
     /// caused it, and this gate holds it off the tray.
     ///
-    /// **Day and Notes stand as the Feed stands them (prd §1347 item 2: one
-    /// list for the Feed's sections and the categories).** Both are gathered,
-    /// never one app's: Day from whatever is ahead, Notes from the notes you
-    /// write, which belong to You and are no seat. Behind the venue gate they
-    /// were sections of the Feed and missing here (user: "'notes' isn't
-    /// showing up in my tray … i have it on my feed"). Each takes its place
-    /// in Feed order; a tap lands on its section, as the Feed's row does.
+    /// **Six categories (2026-12-05).** Day and Notes stood here as gathered
+    /// rows while they were categories (prd §1347, §1451); they are the
+    /// Feed's sections of Life now, and Life's row holds their apps.
     private var categories: [String] {
-        let gathered: Set<String> = [RoomAccounts.dayRoom, HomeScope.notesSection]
         let order = CategoryOrder.current
         let present = chrome.chipOrder.filter {
-            $0 != HomeScope.markets && !gathered.contains($0)
+            $0 != HomeScope.markets
                 && CategoryFold.isCategory($0) && !(chrome.categoryVenues[$0] ?? []).isEmpty
                 // The Mac carries no wallet (prd §1893).
                 && (WalletHere.isOn || !WalletHere.isWalletSource($0))
         }
-        return (present + gathered.filter(CategoryFold.isCategory))
+        return present
             .sorted { CategoryOrder.rank(of: $0, in: order) < CategoryOrder.rank(of: $1, in: order) }
     }
 
@@ -540,17 +535,17 @@ struct LibrarySearch: View {
     private var kindHits: [Hit] {
         var hits: [Hit] = []
         for cal in phoneCalendars {
-            hits.append(Hit(id: "cal:" + cal.id, group: "Day", name: cal.title, line: cal.account,
+            hits.append(Hit(id: "cal:" + cal.id, group: RoomAccounts.lifeRoom, name: cal.title, line: cal.account,
                             mark: .dot(cal.color)) { landInSettings(.calendars) })
         }
         for cal in CalendarSubscriptionStore.shared.calendars {
-            hits.append(Hit(id: "calsub:" + cal.id.uuidString, group: "Day", name: cal.displayName,
+            hits.append(Hit(id: "calsub:" + cal.id.uuidString, group: RoomAccounts.lifeRoom, name: cal.displayName,
                             mark: .glyph(ScopeTileGlyph.calendars)) { landInSettings(.calendars) })
         }
         for room in Following.Room.allCases {
             let group = switch room {
             case .reading, .media: "Media"   // one category since prd §1204
-            case .work:    "Work"
+            case .work:    RoomAccounts.workRoom
             }
             for item in FollowingReading.shared.items(for: room) {
                 hits.append(Hit(id: "feed:\(room.rawValue):" + item.id, group: group, name: item.name,

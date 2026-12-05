@@ -41,7 +41,7 @@ struct FollowByNameTests {
     }
 
     @Test func doorsReadAToZ() {
-        for category in ["Social", "Work", "Media"] {
+        for category in ["Social", "Build", "Media"] {
             let apps = FollowByName.doors(in: category).map(\.app)
             #expect(apps == apps.sorted { $0.localizedStandardCompare($1) == .orderedAscending })
             #expect(!apps.isEmpty, "\(category) lists nothing")

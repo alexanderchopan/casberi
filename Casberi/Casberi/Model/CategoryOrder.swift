@@ -70,21 +70,11 @@ enum CategoryOrder {
     /// itself; `reconcile` drops it from any stored order the same way it
     /// drops every name the catalog has stopped answering to.
     static let defaultOrder: [String] = [
-        // THE DAY, THEN THE FEEDS (prd §1151, user: "have day first instead
-        // of wallet, b/c a new user won't think to go in settings"): Day
-        // (calendar, mail, subscriptions) leads, then Social, Work and the
-        // Wallet (user: "have work and wallet before reading"), then Reading,
-        // Life, Media (user: "lets have media after Life"), and Agents last
-        // (Testnets, after it, is deleted with Logos, 2026-11-25). Markets
-        // is a place in You (§1123), never a slot
-        // (user: "Markets is not longer in those categories"). A stored order
-        // keeps its own. Media stands in Reading's slot since Reading folded
-        // into it (prd §1204): most of what it holds is still reading.
-        // Day files under Life since prd §1239: no slot of its own.
-        // Day is a Feed section again (prd §1343): first, and movable; Notes
-        // after it (prd §1347), your writing before the feeds.
-        "Day", "Notes", "Social", "Work", "Wallet", "Media", "Life",
-        "Agents",
+        // SIX CATEGORIES (user ruling 2026-12-05), in the catalogue's own
+        // order. Earlier orders (Day first, prd §1151 and §1343; Notes after
+        // it, §1347) are the record; a stored order is carried over by
+        // `reconcile`'s renames.
+        "Wallet", "Build", "Agents", "Social", "Media", "Life",
     ]
 
     /// The order in force — the stored one reconciled against `defaultOrder`,
@@ -102,7 +92,9 @@ enum CategoryOrder {
         let known = Set(defaultOrder)
         var kept: [String] = []
         var seen = Set<String>()
-        for name in stored where known.contains(name) && seen.insert(name).inserted {
+        for raw in stored {
+            let name = renamed[raw] ?? raw
+            guard known.contains(name), seen.insert(name).inserted else { continue }
             kept.append(name)
         }
         // Appended in DEFAULT order, not in whatever order they happen to be
@@ -111,6 +103,12 @@ enum CategoryOrder {
         let missing = defaultOrder.filter { !seen.contains($0) }
         return kept + missing
     }
+
+    /// The names a stored order may still carry, and the category each became
+    /// (the six categories, 2026-12-05): Work is Build, and Day and Notes are
+    /// Life's. Mapped in place, so Life takes the earliest slot any of its
+    /// three names held and the rest of the person's order stands.
+    static let renamed: [String: String] = ["Work": "Build", "Day": "Life", "Notes": "Life"]
 
     /// Where `label` sorts. `Int.max` for anything this file has never heard
     /// of — a legacy source, an unresolved seat, a category renamed out from

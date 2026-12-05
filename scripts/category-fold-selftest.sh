@@ -271,12 +271,12 @@ m = re.search(r'static let room = "([^"]+)"', pin)
 assert m, "Pinboard.room literal not found"
 room = m.group(1)
 cats = set(re.findall(r'^\s*\("([^"]+)",\s*"[^"]+",\s*\[', catalog, re.M))
-# Day and Notes are categories again since §1347 (the Feed's sections and
-# Library's folders are one list), which is exactly when this guard earns its
-# keep: the CATEGORY is the word "Notes", and the room's sentinel must stay
-# clear of it. All four must parse.
-assert {"Wallet", "Life", "Day", "Notes"} <= cats, \
-    f"category table not parsed, or Day/Notes is no category again (prd §1347): {sorted(cats)}"
+# The six categories (2026-12-05): Notes is no category again, and the
+# Feed's Notes SECTION is still the word "Notes", so the room's sentinel must
+# stay clear of every name here and of that one. All six must parse.
+assert {"Wallet", "Build", "Agents", "Social", "Media", "Life"} == cats, \
+    f"category table not parsed, or not the six (2026-12-05): {sorted(cats)}"
+cats |= {"Notes", "Day"}
 offers = set(re.findall(r'Offer\(name:\s*"([^"]+)"', catalog))
 assert len(offers) > 50, f"offer table not parsed: {len(offers)}"
 aliases = {n.split(" ", 1)[1] for n in offers if " " in n}
@@ -307,13 +307,16 @@ if "categoryVenues" not in body or ".isEmpty" not in body:
     print("✗ LibrarySearch.categories draws a category with no connected seat — gate it on chrome.categoryVenues (prd §977)")
     sys.exit(1)
 print("  ✓ the tray draws a category row only while it holds a connected seat")
-# The two GATHERED sections stand without a seat, as the Feed stands them
-# (prd §1347 item 2, §1451; user: "'notes' isn't showing up in my tray … i
-# have it on my feed"): Day from what is ahead, Notes from what you write.
-if "RoomAccounts.dayRoom, HomeScope.notesSection" not in body or "CategoryOrder.rank" not in body:
-    print("✗ LibrarySearch.categories no longer lists Day and Notes in the Feed's order — the tray and the Feed disagree (prd §1347, §1451)")
+# The six categories (2026-12-05): Day and Notes are the Feed's sections of
+# Life, no categories, so the tray lists the six in the Feed's order and no
+# gathered row (§1347's Day and Notes rows went with the categories).
+if "CategoryOrder.rank" not in body:
+    print("✗ LibrarySearch.categories no longer sorts in the Feed's order — the tray and the Feed disagree (prd §1451)")
     sys.exit(1)
-print("  ✓ Day and Notes stand in the tray in the Feed's order")
+if "RoomAccounts.dayRoom" in body or "HomeScope.notesSection" in body:
+    print("✗ LibrarySearch.categories lists Day or Notes again — they are no categories since 2026-12-05")
+    sys.exit(1)
+print("  ✓ the tray lists the six categories in the Feed's order")
 PY4C
 
 # THE CHIP IS ITS OWN SHAPE, whatever that shape is (design pass 2026-08-11).

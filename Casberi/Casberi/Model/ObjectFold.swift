@@ -39,7 +39,8 @@ enum ObjectFold {
         /// spelled here so this file stays Foundation-only.
         init?(room: String) {
             switch room {
-            case "Work":    self = .work
+            // Build was Work until the six categories (2026-12-05).
+            case "Build", "Work": self = .work
             // Media folds its Read half's articles (prd §1204): Reading
             // folded into it, and the fold reads only those rows.
             case "Reading", "Media": self = .reading

@@ -186,7 +186,7 @@ To follow a calendar you don't own, paste its link — webcal:// or an .ics — 
 
 Notes keeps everything you write in one place: your own notes, and what Obsidian, Notion, Day One and Apple Journal hold.
 
-It's a section of Activity; your notes' page — All, Folders, Voice — is in Apps' Notes folder. Check off a list, record a voice note, attach a picture or a sketch, file into folders, or lock one. A passage you keep from anything you read lands here as a highlight.
+It's a section of Activity; your notes' page — All, Folders, Voice — is in Apps' Life folder. Check off a list, record a voice note, attach a picture or a sketch, file into folders, or lock one. A passage you keep from anything you read lands here as a highlight.
 
 ### Search
 

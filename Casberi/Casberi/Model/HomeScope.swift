@@ -100,7 +100,13 @@ enum HomeScope {
         // "we have wallet in the feed and needs you … It kind of seems weird
         // there").** Its section repeated the top of its tab's Home; the tab
         // is one tap away and wears a dot while something waits on you.
-        return CategoryOrder.current.filter {
+        // **DAY AND NOTES STAND IN LIFE'S SLOT (the six categories,
+        // 2026-12-05).** Neither is a category any more; both are built from
+        // Life's apps, so they lead Life's place in the order, and Life's own
+        // section (files) follows when something there has a chip.
+        return CategoryOrder.current.flatMap { name in
+            name == RoomAccounts.lifeRoom ? [RoomAccounts.dayRoom, Self.notesSection, name] : [name]
+        }.filter {
             $0 != CategoryFold.walletRoom
                 && ($0 == RoomAccounts.dayRoom || $0 == Self.notesSection || present.contains($0))
         }
