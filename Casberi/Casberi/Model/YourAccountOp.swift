@@ -31,6 +31,10 @@ enum YourAccountOp {
         /// §1780): the contract that fronts a send's gas and takes it back
         /// from the account's own USDC. Base and its testnet only.
         var usdcGas: String? = nil
+        /// Pimlico's ERC-20 paymaster for EntryPoint v0.7, where Circle has
+        /// none for it (prd §2075): it takes the fee from the account's USDC
+        /// after the send, at a rate Pimlico signs. Ethereum only.
+        var pimlicoGas: String? = nil
         var id: Int { chainId }
     }
 
@@ -44,7 +48,8 @@ enum YourAccountOp {
         name: "Ethereum", chainId: 1,
         rpcs: ["https://rpc.mevblocker.io", "https://ethereum-rpc.publicnode.com"],
         bundlers: ["https://public.pimlico.io/v2/1/rpc", "https://api.candide.dev/public/v3/1"],
-        dollar: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", isTest: false)
+        dollar: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", isTest: false,
+        pimlicoGas: "0x777777777777AeC03fd955926DbF81597e66834C")
     /// Robinhood Chain, back with every feature (prd §1454, amending
     /// §1449): every contract the account and its spend limit use is there,
     /// Safe's adapter published at its own address (§1447 item 18); Pimlico's

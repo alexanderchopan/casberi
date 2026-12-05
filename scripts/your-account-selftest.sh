@@ -275,6 +275,27 @@ check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB, ownC], o
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB], owner: ownB, threshold: 2) == nil, "a removal that leaves fewer owners than the threshold was written")
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB], owner: ownC, threshold: 1) == nil, "a removal of a key that is no owner was written")
 check(YourAccountOp.removeOwnerCall(account: acct, owners: [ownA, ownB], owner: ownB, threshold: 1)?.to == acct, "the removal is not a call to the account itself")
+// Gas in USDC on Ethereum through Pimlico (prd §2075): the stub its public
+// endpoint answered on 2026-12-05, read as its contract reads it.
+check(YourAccountOp.ethereum.pimlicoGas == "0x777777777777AeC03fd955926DbF81597e66834C"
+      && YourAccountOp.base.pimlicoGas == nil && YourAccountOp.robinhood.pimlicoGas == nil,
+      "Pimlico's paymaster is not Ethereum's alone (Base has Circle's)")
+let pimStub = SafeABI.hexBytes("0x0300000000000000000000000000a0b86991c6218b36c1d19d4a2e9eb0ce3606eb4800000000000000000000000000004aa70000000000000000000000000000000000000000000000000000000055f278ce000000000000000000000000000000014337ff05c84b9a80ea0a78dbe7b8e102f66d4c08cd91f19f0f19ce862d7bec7b7d9b95457145afc6f639c28fd0360f488937bfa41e6eedcd3a46054fd95fcd0e3ef6b0bc0a615c4d975eef55c8a3517257904d5b1c")!
+check(YourAccountGas.pimlicoTerms(pimStub) == YourAccountGas.PimlicoTerms(token: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", postOpGas: 0x4aa7, rate: "1441953998"),
+      "Pimlico's signed terms are not read where its contract reads them")
+var pimFlagged = pimStub; pimFlagged[1] = 1
+check(YourAccountGas.pimlicoTerms(pimFlagged) == nil, "terms with a constant fee, a recipient or a prefund were priced as if plain")
+var pimVerifying = pimStub; pimVerifying[0] = 0x01
+check(YourAccountGas.pimlicoTerms(pimVerifying) == nil, "a paymaster mode other than ERC-20 was read as one")
+check(YourAccountGas.pimlicoTerms(Array(pimStub.prefix(117))) == nil, "short paymaster data was read")
+let pimApprove = YourAccountGas.approveCall(token: YourAccountOp.ethereum.dollar, spender: YourAccountOp.ethereum.pimlicoGas!, value: "5000000")
+check(pimApprove?.to == YourAccountOp.ethereum.dollar && pimApprove?.operation == 0
+      && pimApprove?.data == YourAccount.sel("approve(address,uint256)") + YourAccount.w(YourAccountOp.ethereum.pimlicoGas!) + YourAccount.w(5_000_000),
+      "the approval is not USDC's approve(paymaster, cap)")
+check(!YourAccount7579.approvesMulticall3(pimApprove!), "the paymaster's approval reads as one to Multicall3")
+// Its arithmetic is Circle's with no spread: (most + post-step gas × fee) × rate.
+check(YourAccountGas.tokenCost(maxCost: 2_010_000_000_000, maxFeePerGas: 2_000_000, charge: 0x4aa7, price: "1441953998", spreadBips: 0) == "2954",
+      "Pimlico's fee is not its contract's arithmetic")
 // Gas paid in USDC (prd §1780): the paymaster's bytes in every hash, the
 // permit the account signs, and the cost by the contract's own arithmetic.
 // Pinned 2026-11-13 to Base's own answers for this operation: Safe's module

@@ -100,6 +100,21 @@ enum YourAccountChain {
         throw Failure(message: last)
     }
 
+    /// Pimlico's own methods (`pimlico_*`, `pm_*`, prd §2075), asked of
+    /// Pimlico alone: no other bundler on the list knows them, and its
+    /// "method not found" must never stand in for Pimlico's own refusal.
+    static func pimlico(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
+        guard let url = net.bundlers.first(where: { URL(string: $0)?.host?.hasSuffix("pimlico.io") == true }) else {
+            throw Failure(message: String(localized: "No bundler answered on \(net.name)"))
+        }
+        let (result, error, _) = await post(url, method, params, wait: 20)
+        if let result, !(result is NSNull) { return result }
+        #if DEBUG
+        NSLog("bundler| pimlico %@ → %@", method, error ?? "no answer")
+        #endif
+        throw Failure(message: error.map { worded($0, on: net) } ?? String(localized: "No bundler answered on \(net.name)"))
+    }
+
     /// **WHAT TO ADD, NOT THAT SOMETHING IS SHORT (user, on "Needs … ETH,
     /// with the fee": "we should be able to tell the user that").** The ETH
     /// to add, rounded up so adding it is enough; an account not yet on the
@@ -1743,7 +1758,8 @@ enum YourAccountChain {
 
         // Enough ETH for everything it sends and the most the fee can be, or
         // (prd §1780) the fee from the account's USDC where the network has
-        // Circle's paymaster and ETH is short for the fee alone. The ETH a
+        // Circle's paymaster, or Pimlico's (§2075), and ETH is short for the
+        // fee alone. The ETH a
         // send moves is never fronted.
         guard let onHand = await ethRead else {
             throw Failure(message: String(localized: "\(net.name) did not answer"))
@@ -1998,7 +2014,7 @@ enum YourAccountChain {
             op.paymaster = gas.paymaster
             op.paymasterData = gas.data
             op.paymasterVerificationGasLimit = 500_000
-            op.paymasterPostOpGasLimit = gas.charge + 15_000
+            op.paymasterPostOpGasLimit = gas.postOpFloor
         }
         // A preview's own gas and fee, when its operation is this one byte
         // for byte: what Details showed, hash included, is what is signed.
@@ -2063,7 +2079,7 @@ enum YourAccountChain {
             // for a fee line and never signed with a permit in it
             // (`payInUSDC` prices again with the permit it carries).
             op.paymasterVerificationGasLimit = max(q("paymasterVerificationGasLimit") ?? 0, 150_000)
-            op.paymasterPostOpGasLimit = max(q("paymasterPostOpGasLimit") ?? 0, gas.charge + 15_000)
+            op.paymasterPostOpGasLimit = max(q("paymasterPostOpGasLimit") ?? 0, gas.postOpFloor)
             report("gas paymaster verification=\(op.paymasterVerificationGasLimit) postOp=\(op.paymasterPostOpGasLimit)")
         }
         return op

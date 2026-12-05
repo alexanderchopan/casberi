@@ -18,6 +18,10 @@ extension YourAccountChain {
         /// For the estimate alone: priced as if the allowance stood, so the
         /// fee is known before a permit is signed.
         var assumeAllowance = false
+        /// The post-step's gas the paymaster itself asks for, where it says
+        /// (Pimlico's stub, prd §2075); Circle's is its charge and a margin.
+        var postOpLimit: UInt64? = nil
+        var postOpFloor: UInt64 { postOpLimit ?? charge + 15_000 }
     }
 
     /// What the paymaster and the token say now.
@@ -34,6 +38,18 @@ extension YourAccountChain {
         let held: String
         /// The token's own domain separator.
         let domain: [UInt8]
+        /// Pimlico's paymaster (prd §2075): its stub data, for pricing, and
+        /// the post-step gas it asks. `price` is its signed exchange rate and
+        /// `charge` its post-step gas; it has no spread and no permit.
+        var stub: [UInt8] = []
+        var postOpLimit: UInt64? = nil
+        var pimlico = false
+
+        /// How an operation priced on these facts pays.
+        func gas(_ contract: String, assumeAllowance: Bool) -> UsdcGas {
+            UsdcGas(paymaster: paymaster, token: contract, charge: charge, data: stub,
+                    assumeAllowance: assumeAllowance, postOpLimit: postOpLimit)
+        }
     }
 
     #if DEBUG
@@ -54,7 +70,7 @@ extension YourAccountChain {
     /// has no paymaster, it is paused, or anything did not answer: the send
     /// then says what ETH to add, as it always did.
     static func gasFacts(_ net: Network, account: String) async -> GasFacts? {
-        guard let paymaster = net.usdcGas else { return nil }
+        guard let paymaster = net.usdcGas else { return await pimlicoFacts(net, account: account) }
         let token = YourAccountOp.dollar(on: net)
         guard let contract = token.contract else { return nil }
         func call(_ to: String, _ data: [UInt8]) async -> String? { try? await ethCall(net, to: to, data: data) }
@@ -108,6 +124,11 @@ extension YourAccountChain {
                           report: @escaping @Sendable (String) -> Void,
                           stage: @escaping @Sendable (Stage) async -> Void) async throws -> (op: YourAccountOp.Op, cost: String)? {
         guard let facts = await gasFacts(net, account: account), let contract = facts.token.contract else { return nil }
+        if facts.pimlico {
+            return try await payWithPimlico(net, account: account, deployed: deployed, entry: entry, calls: calls,
+                                            rotateTo: next, signerOwner: signer.owner, coSignerOwner: coSignerOwner,
+                                            knownNonce: knownNonce, usdcOut: usdcOut, facts: facts, report: report)
+        }
         func built(_ gas: UsdcGas) async throws -> YourAccountOp.Op {
             try await build(net, account: account, deployed: deployed, entry: entry, calls: calls, rotateTo: next,
                             signerOwner: signer.owner, coSignerOwner: coSignerOwner, knownNonce: knownNonce,
@@ -118,7 +139,7 @@ extension YourAccountChain {
                 throw Failure(message: feeTooNear(cost, on: net))
             }
         }
-        var gas = UsdcGas(paymaster: facts.paymaster, token: contract, charge: facts.charge, assumeAllowance: true)
+        var gas = facts.gas(contract, assumeAllowance: true)
         let first = try await built(gas)
         guard let firstCost = gasCost(first, facts) else { return nil }
         report("gas in USDC: up to \(firstCost) units, allowance \(facts.allowance)")
@@ -192,8 +213,7 @@ extension YourAccountChain {
               let facts = await gasFacts(net, account: account), let contract = facts.token.contract,
               let op = try? await build(net, account: account, deployed: deployed, entry: entry, calls: calls, rotateTo: next,
                                         signerOwner: signerOwner, coSignerOwner: coSignerOwner,
-                                        gas: UsdcGas(paymaster: facts.paymaster, token: contract, charge: facts.charge,
-                                                     assumeAllowance: true)),
+                                        gas: facts.gas(contract, assumeAllowance: true)),
               let cost = gasCost(op, facts) else { return nil }
         if YourAccountOp.atMost(YourAccountOp.sum(usdcOut, cost), facts.held) { return .pays(cost) }
         // The move takes the USDC its fee would come from: a smaller one goes.

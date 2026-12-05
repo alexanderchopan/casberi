@@ -175,9 +175,9 @@ extension YourAccountChain {
             async let answer = try? moduleAnswer(net, entry: entry, op: op)
             var refusal = short(a.payments, fee: fee, held: paying, net: net, deployed: a.deployed)
             // Short of ETH for the fee, on a network where it can come from
-            // USDC (prd §1780): no refusal, and the fee line says so.
+            // USDC (prd §1780, §2075): no refusal, and the fee line says so.
             var gasUSDC: String?
-            if refusal != nil, net.usdcGas != nil {
+            if refusal != nil, net.usdcGas != nil || net.pimlicoGas != nil {
                 let dollar = YourAccountOp.dollar(on: net).contract?.lowercased()
                 let ethOut = a.payments.filter { $0.token.contract == nil }.reduce("0") { YourAccountOp.sum($0, $1.amount) }
                 let usdcOut = a.payments.filter { $0.token.contract?.lowercased() == dollar }.reduce("0") { YourAccountOp.sum($0, $1.amount) }

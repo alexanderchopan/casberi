@@ -126,6 +126,42 @@ enum YourAccountGas {
     /// more (it never is on Base; a cap under the cost would fail the send).
     static func permitValue(cost: String) -> String { YourAccountOp.atMost(cost, cap) ? cap : cost }
 
+    // MARK: - Pimlico's ERC-20 paymaster (prd §2075)
+
+    /// What Pimlico's paymaster signs for an ERC-20 operation, read off its
+    /// `paymasterData` (`SingletonPaymasterV7`, ERC-20 mode): the token, the
+    /// post-step's gas it charges and the rate, USDC units per ETH. The
+    /// contract charges by these bytes, so the fee is checked against them,
+    /// never against a quote. Nil for any other mode or shape.
+    struct PimlicoTerms: Equatable {
+        let token: String
+        let postOpGas: UInt64
+        let rate: String
+    }
+
+    static func pimlicoTerms(_ data: [UInt8]) -> PimlicoTerms? {
+        // mode ‖ flags ‖ validUntil(6) ‖ validAfter(6) ‖ token(20) ‖
+        // postOpGas(16) ‖ rate(32) ‖ validation gas(16) ‖ treasury(20) ‖ …
+        // The flags byte zero: no constant fee on top, no recipient for the
+        // change, nothing taken before the send. Only terms priced whole.
+        guard data.count >= 118, data[0] >> 1 == 1, data[1] == 0 else { return nil }
+        let gas = Array(data[34..<50])
+        guard gas.prefix(8).allSatisfy({ $0 == 0 }) else { return nil }
+        let postOpGas = gas.suffix(8).reduce(UInt64(0)) { $0 << 8 | UInt64($1) }
+        let rate = YourAccountOp.decimal(Array(data[50..<82]))
+        guard rate != "0", !rate.isEmpty else { return nil }
+        return PimlicoTerms(token: "0x" + Keccak256.hexString(Array(data[14..<34])), postOpGas: postOpGas, rate: rate)
+    }
+
+    /// `approve(paymaster, value)`, the operation's first call: the
+    /// paymaster takes its fee after the send, so the allowance it needs is
+    /// given inside the same operation, for this fee's cap and no more.
+    static func approveCall(token: String, spender: String, value: String) -> YourAccountOp.Call? {
+        guard let amount = SafeABI.word(uint256: value) else { return nil }
+        return YourAccountOp.Call(operation: 0, to: token, value: YourAccount.w(0),
+                                  data: YourAccount.sel("approve(address,uint256)") + YourAccount.w(spender) + amount)
+    }
+
     /// Dollars for a fee line: "0.02", never "0.00" for something that costs.
     static func spoken(_ units: String) -> String {
         guard let u = Decimal(string: units), u > 0 else { return "0" }
