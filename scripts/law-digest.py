@@ -90,6 +90,9 @@ LIVE_DESPITE_INDEX = {
     "61": "the row reads 'superseded by §97, reversed by §114', but §97 replaced "
           "only item 4 (the empty-feed door) and §114 only the Markets placement; "
           "Known stale's own row says 'the ladder itself stands'",
+    "478": "§1038's Base Vibenet seat row lists it (inside §467–§479), but it is "
+           "also where 'no hairlines anywhere' became app-wide law; the seat's "
+           "room went, the rule did not",
 }
 
 
@@ -213,10 +216,26 @@ def parse_targets(col1, by_num, what=""):
     the ruling bare, or names it by its own title."""
     out = []
     parts = re.split(r"\s+/\s+|\s+and\s+(?=§)", col1)
+    # A row naming SEVERAL rulings under a label that names a SEAT ("§463 /
+    # … / §963 (the Base Vibenet seat)") is a seat deletion: every ruling
+    # listed was about the seat, so each is whole. Any other shared label
+    # ("§471 / §463 (row separators)") stays a clause of each (found with §2080).
+    label = re.search(r"\(([^()]*)\)\s*\**\s*$", parts[-1])
+    seat_wide = len(parts) > 1 and bool(label and re.search(r"\bseats?\b", label.group(1), re.I))
     for p in parts:
         p = p.strip().strip("*")
         refs = REF.findall(p)
         if not refs:
+            continue
+        # A RANGE, "§467–§479": every H2 ruling numbered inside it, whole only
+        # under a seat label, as a bare part is. Read before, it was "§467's
+        # clause" and §468–§479 were never reached.
+        rg = re.match(r"^§(\d+)\s*[–-]\s*§(\d+)\s*(?:\(.*\))?\s*$", p)
+        if rg:
+            lo, hi = int(rg.group(1)), int(rg.group(2))
+            for num in by_num:
+                if lo <= int(re.match(r"\d+", num).group(0)) <= hi:
+                    out.append((num, seat_wide))
             continue
         # "§247 / §309 / §375 (the import rooms' …)" — the qualifier rides the
         # last part but describes them all, so a bare part is not "whole".
@@ -228,9 +247,9 @@ def parse_targets(col1, by_num, what=""):
                 # A bare number: whole only when "What it said" is the
                 # ruling's own title — §500 has three bare rows, one per
                 # clause, and none of them is the seat ruling's title.
-                whole = len(parts) == 1 and title_matches(what, title)
+                whole = seat_wide or (len(parts) == 1 and title_matches(what, title))
             else:
-                whole = title_matches(qual, title)
+                whole = seat_wide or title_matches(qual, title)
             out.append((num, whole))
         else:
             # "§548's tail order (…)", "§983 item 2 (…)", "§529 §4 (…)",
@@ -495,6 +514,9 @@ FIXTURE = """# PRD
 | §393 | Use what Apple uses | default reversed by §393a — the material is back; the glass tray itself, its flag and its tokens deleted by §712 |
 | §57 | Telegram REMOVED from the catalog | reversed by §456 (a public channel is not a chat) |
 | §937 (the tray's Manage is a room's one door) | a Manage circle in the You row | superseded by §958 — the You row is Home, Connect |
+| §503 / §504–§507 (the Test seat) | a devnet seat | deleted by §440 — every `Test*` type is gone |
+| §430 / §431 (row separators) | hairlines | deleted by §440 — no lines |
+| §432–§433 (the chip peek) | a peek | deleted by §440 — the peek |
 
 ### Known stale, by hand
 
@@ -541,6 +563,28 @@ FIXTURE = """# PRD
 ### 319a. A follow-up nested under it
 
 ## §393 — Use what Apple uses, and keep the recipe (user: "x", 2026-08-17)
+
+## §503 — The Test seat
+
+## §504 — Its room
+
+## §505 — Its key
+
+## §507 — Its send
+
+## §507a — Its send, again
+
+## §509 — Past the range
+
+## §430 — Rows
+
+## §431 — Lines
+
+## §432 — The peek
+
+## §433 — Its figures
+
+## §440 — Cut
 
 ## §500 — Hegotá (user: "no dots", 2026-08-27)
 
@@ -640,6 +684,12 @@ def self_test(verbose=True):
           all(("amended", "1012") in n(x) for x in ("1011", "976a", "958")))
     check("'retires §500 and §606' kills both (the seat-retirement shape)",
           "500" not in live and "606" not in live)
+    check("a seat-labelled row kills every ruling it lists, a range's inside too (§503, §504–§507, §507a)",
+          not ({"503", "504", "505", "507", "507a"} & live) and "509" in live)
+    check("a shared label that names no seat stays a clause of each (§430 / §431 (row separators))",
+          {"430", "431"} <= live and ("part superseded", "440") in n("431"))
+    check("a range under a clause label reaches every ruling in it, as clauses (§432–§433)",
+          {"432", "433"} <= live and ("part superseded", "440") in n("433"))
     check("a heading that says it was itself 'superseded the next day by §969' is dead",
           "961" not in live and dead.get("961") == ["969"])
     check("an amendment H2 is counted on its parent, not listed as a ruling",

@@ -261,7 +261,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2222 of 2338 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2170 of 2338 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -533,8 +533,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §231 — Deleting a screenshot from Photos removes it from Casberi
 - §231a — Notes group gains surprise & delight
 - §232a — Slack, two things the first pass got wrong
-- §234 — Connect is connect; the book lives in the room (part superseded by §638)
-- §235 — Follow becomes an explicit target; the bar carries the move (part superseded by §638)
 - §236 — The connect page is a yes/no; both venues, both pages
 - §236b — Density pass: cards get a real surface, one capsule per card
 - §237 — Peer, the other half of the trade
@@ -720,11 +718,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §399 — A note sheet reads like a note
 - §400 — Radicle: possible, keyless, and read-only with no credential to be read-only about
 - §401 — The two code rooms get a head: what is waiting on you, and what is stuck
-- §402 — Reading Altana’s onchain keystore: an inventory, not a seat (amended by §403; part superseded by §1038)
-- §403 — Altana gets a seat and a room, and the reader gets pointed at the right chain
-- §404 — A key gets a credential sheet, a curve, and the two events we could see and weren't saying
-- §405 — The Altana room draws every credential, in the right order, with the word people already know
-- §406 — The Altana card loses its repetition and keeps its census
 - §407 — The tray gets its way back to All, and the empty tray gets a door
 - §407a — The keyring: the whole registry as one picture (amended by §488)
 - §408 — The folder a file is saved in
@@ -778,22 +771,9 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §460 — Every connect page gets a door back to its room [+2 sub-entries]
 - §461 — The setup screen is your five wallets; the address book is everyone else
 - §462 — The book answers back — the save's three answers, the quiet top, WHEN down the edge, the card's void filled, and the… (amended by §497; part superseded by §691)
-- §463 — Vibenet's scope 0 is the ADMIN, and the key tray is chips per key (part superseded by §478, §1038)
 - §464 — The Safe room's rings become rows
-- §465 — Setup is what you do once; the room is what you do repeatedly — vibenet's roster becomes an address book (amended by §496, §1029; part superseded by §1038)
 - §466 — Wallet finishes the move — the roster leaves the setup screen too, and the rail loses its second slot (amended by §747)
-- §467 — The vibenet room becomes four cards, and its event sheet becomes a sheet (amended by §482; part superseded by §1038)
-- §468 — The vibenet room says when it was read, what it could not see, and what moved (amended by §482; part superseded by §478)
-- §469 — The address book's keys card was the All room's, drawn twice — and `onScope` had been dead since afda3c10
-- §470 — A key gets an identity, the tray stops dead-ending, and the raw read gets a clipboard (part superseded by §479)
-- §471 — The room reads as unrefined because its air, not its drawings, was wrong — plus the expiry rail that was never legibl… (part superseded by §478)
-- §473 — A revoked key kept its deadline, a key could not say when it began, and the timelock reaches the lock screen (amended by §522; part superseded by §478)
-- §474 — The room's margin from the screen edge
-- §475 — Vibenet borrows Wallet's own hero, chips, headers and crown (amended by §482, §483)
-- §476 — Seven things between a person and "the accounts and their keys"
-- §477 — The scoped account was never restructured, the jitter was in another file, and Linked accounts folds into Accounts
-- §478 — The keys stop being a census you decode and become a list you scan — plus the two rules the room had been quietly bre…
-- §479 — The room gets a first line, a window, and four moments (amended by §482)
+- §478 — The keys stop being a census you decode and become a list you scan — plus the two rules the room had been quietly bre… (part superseded by §1038)
 - §480 — The detail sheet had no anatomy, and the two key lists were two grammars
 - §481 — A spam NFT mint is one you didn't sign, not one that's cheap
 - §483 — The wallet room becomes six scopes, and every card lands in exactly one (amended by §747)
@@ -803,55 +783,40 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §487 — The CardPointers room had no shape, so the head said everything and the rows said nothing
 - §489 — Eight social rooms were eight different rooms, and one switch statement was why (amended by §1109)
 - §490 — Permissions gets the reading a dollar ranking cannot make
-- §491 — The vibenet room gets Wallet's chassis, and one file owns the geometry (part superseded by §1038)
 - §492 — A letter glyph is wrong exactly where the real bridge draws an image
 - §493 — Headers instead of cards, and four slots stop being lists (amended by §943; part superseded by §743)
 - §494 — A catalog seat's Open lands on the thing it advertised (part superseded by §515)
-- §495 — A key event opens to what happened, not to a label (amended by §524, §1553; part superseded by §583, §1038)
 - §496 — One address book, two rooms — Kind.key, a note field, and where an address was met
 - §497 — The Connected spine leaves the address book
 - §498 — The book becomes the app's one people surface — filter chips, contacts and social, a badge instead of a chip, and a s… (amended by §583)
 - §499 — The account sheet stops looking like a database (amended by §1772)
-- §500 — Ethrex Hegotá — a seat for a chain that publishes what other chains hide (amended by §504, §522; part superseded by §525, §1038)
 - §501 — Surprise and delight, wallet and vibenet — eleven moments, two of which already shipped (amended by §1587)
 - §502 — Five moments the address book did not have, and the one it cannot have
-- §503 — The Hegotá room's three figures, and six moments (part superseded by §504, §1038)
-- §504 — The Hegotá room's other four figures, a scope it refused, and the failure every guard missed [+1 sub-entries]
-- §505 — The Hegotá sheets — the coin gets its name back, and three sheets stop dead-ending
 - §506 — The type ramp made mechanical — what drifted, what only looked like drift, and the check that could not be built
-- §507 — The vibenet reads the bridge was making and throwing away (part superseded by §1038)
-- §509 — Hegotá reads one block, and the counter it could not ask for (part superseded by §1038)
 - §510a — The demo rows that could not be left behind
 - §511 — The address book stopped being two lists, and a starter pack's forty people got a verb (amended by §1964)
 - §512 — Three more chains, and one that was already there
 - §512a — The chain that shipped and never said so
-- §513 — Altana's Connect button did nothing, and the seat it guarded had nobody to show (part superseded by §1038)
 - §514 — The Permissions scope lists what it counts, and the NFT slot gets denser instead of taller (amended by §943, §1594)
 - §515 — Five icons, one room: the wallet's DeFi seats stop being apps [+1 sub-entries]
-- §515a — Vibenet went dark, and the chain being reset was only half of it (part superseded by §1038)
 - §516 — A transaction row says what it DID
-- §517 — The vibenet book is rows on ink, and finding another account is a sheet (part superseded by §1038)
 - §518 — The catalog is a LIST — sectioned, filtered by chips, with All
 - §519 — GitHub could follow repos and not people
 - §520 — The name's own verb joins the swipe, so the gesture stops being Move-only
 - §521 — The rooms said the same thing twice
 - §522 — The two devnets could not reach a lock screen — Hegotá structurally, vibenet almost (part superseded by §1038) [+1 sub-entries]
-- §523 — This phone can hold a vibenet signing key, and the write it cannot yet make (part superseded by §1038)
 - §524 — Ten sheets read as ten places, and the disc above each one already said so
-- §525 — Hegotá's write path, measured off the wire (part superseded by §1038)
 - §526 — Hegotá can sign and send too, and the vibenet receipt gap this pass closed along the way (part superseded by §1038)
 - §527 — The onboarding fork reads as one question again: the arms group, the demo card goes, the catalog capsule stops shouting
 - §528 — The greeting is three things too: one block of steps, one demo, one way to start
 - §529 — Bankr becomes a first-class agent — a conversation, an in-app sign-up, and a permission that can act (part superseded by §582, §800)
 - §530 — "The network refused it: the node refused the transaction" — the write path could not say why, and one refusal it sho… (part superseded by §1038)
-- §531 — The Hegotá account that could never be made again, and the faucet sentence that could never be said (part superseded by §1038)
 - §532 — Five sizes, one family: the type ramp becomes the brand (amended by §1646)
 - §533 — Category chips get a user-set order, past the 2026-08-11 constant (amended by §1208f)
 - §534 — ENS becomes a seat — follow a name you don't own, and know the whole ladder it walks (part superseded by §540)
 - §535 — Polar becomes a room — Stripe's doctrine applied to a second Merchant of Record
 - §536 — The per-source `@Query` safety net stopped trusting the one thing it still trusted
 - §537 — Polar lands SALES
-- §538 — Sending is the room, not a door to a room — vibenet's Home scope becomes the form, and three sheets stop saying their… (part superseded by §1038)
 - §540 — ENS renewal, prepared and handed off (amended by §1573)
 - §541 — The venue switcher's marks become the circle they sit in, and its chips reach the touch floor
 - §542 — The paper is ink everywhere, and the account sheet fits what it draws
@@ -868,19 +833,16 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §553 — Home stopped holding a form — a split panel, and the send on a sheet with its own keypad
 - §553b — The top up claims in the app — the endpoint was in the page all along (part superseded by §1038)
 - §554 — Helper text stands down where the next tap already says it — and a word budget is not minimalism
-- §555 — The Hegotá room's charts stop explaining themselves (amended by §696; part superseded by §1038)
 - §557 — Dodo Payments moves to Wallet — a reconstructed stub, not a reconstructed ruling
 - §558 — The payments rooms get a grammar, and the two with no head at all get one
 - §559 — The hero verb — an act at the head rung, past the devnet rooms
 - §560 — The nav-sheet family gets a chassis, and two sheets get a way out
 - §561 — Sentence case became a check, because the manual sweep had already missed it
-- §562 — The vibenet roster could be renamed and unwatched from and not added to — the watch sheet had no presenter (part superseded by §1038)
 - §563 — The empty room's one act takes the head rung, and the tint budget becomes a check (amended by §1165)
 - §564 — The two-tier rule gets an instrument, and five of six proposals died on the tree
 - §565 — The treemap's leader cell becomes the lockup, and the rule is that a leader must be a number
 - §566 — Six room figures take the language — and the one deletion that lost facts, caught and reversed (part superseded by §692)
 - §567 — The feed's first object takes the head rung — and the header it was going to fix needed nothing
-- §568 — One file, one name — §562 fixed the guards and left the mechanism that killed them (part superseded by §1038)
 - §569 — The people surfaces take the language — and two of the three changes are smaller than the mockup drew (part superseded by §570)
 - §570 — One tint, one book door, and a stale guard's reason
 - §571 — The stitch sheet takes the language — and the frame slots turn out to be the part that was wrong
@@ -889,7 +851,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §573a — The guard was stale, not the code — a red that stopped a release for a reformat
 - §574 — §572's ring was wrong for one of the three controls, and the guard caught it after it shipped
 - §575 — The composer takes the design language — and the one lockup that was refused because the document already says it (amended by §577)
-- §576 — "Watch an account" was a button wired to nothing, and the guard had been saying so since §545 (part superseded by §1038)
 - §577 — The surface turns blue when you ask — the destination as a face, the words at the head rung, and the wait as a clock (amended by §1505) [+3 sub-entries]
 - §578 — The agent becomes a console — keys, not chips
 - §579 — The send that sent nothing, and the keystroke that read the Keychain
@@ -906,24 +867,18 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §590 — The catalogue's sections lose their cards, and the search field its well
 - §591 — The dock
 - §592 — The room's empty state overruled the rescue that had already saved it [+1 sub-entries]
-- §593 — The ethrex Privacy devnet, measured (part superseded by §1038) [+8 sub-entries]
 - §595 — The four devnet setup screens become one anatomy
-- §596 — The Privacy room joins the family for real: rows open sheets, headlines are counts, charts fill the slot (part superseded by §1038)
 - §597 — `.wei` and `.gwei` names, and the six copies of one ordering rule
-- §598 — The Privacy devnet's ring, its plain words, its own moments (part superseded by §1038)
 - §599 — Surprise and delight in the address book, and the two proposals that were already built
 - §600 — The source room's list is bounded and its head is not
-- §602 — The Privacy room's false promise, its missing rows, its own account, and what a transaction actually cost (part superseded by §1038)
 - §604 — The screenshots in a connected folder never became screenshots, and iCloud was never the reason
 - §605 — The devnet sheets say less — one fact, one place, across three rooms
-- §606 — Four of the Privacy room's five figures drew a count as N identical shapes (part superseded by §692, §698, §1038)
 - §607 — The Mac's iCloud sync could switch itself off in silence, and two instructions named a gesture it does not have
 - §608 — The setup screens had one vocabulary and forty-eight anatomies (part superseded by §639b)
 - §609 — The octopus's blue dot is gone
 - §611 — Every scope is a chip on every room, and an empty scope says what it would hold (amended by §747, §761, §771, §1078, §1469, §1521)
 - §612 — The verify pass was mostly idle cores, and the answer to "should it take this long?" is no
 - §613 — The connect screens' verb is a component, not a hand-rolled fill (part superseded by §640) [+2 sub-entries]
-- §614 — Shield and View for the Privacy devnet, and why Unshield is deferred (part superseded by §1038)
 - §616 — The connect screens said the chip again in prose, and the field's pour drew over the step above it
 - §617 — The demo census: every surface the app draws over a populated corpus, judged over the demo in one launch
 - §618 — The five wallet setup screens: one paste, one read, one way on
@@ -984,13 +939,11 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §662g — The dock had not scrolled since §660, and the hold becomes UIKit's own long press
 - §662h — The scrub is deleted
 - §663 — A chip tap lands in the room and opens its folder; a swipe walks individual rooms in the dock's order (amended by §1136, §1203)
-- §664 — The Privacy devnet room's Home drew a sentence over 240pt of nothing, and its Send tiles rode up over the last transa… (part superseded by §1038)
 - §665 — The devnet rooms: the Privacy room keeps its last read and publishes once, the vibenet Permissions grid fits its slot…
 - §666 — Toward excellent: 120Hz, one gesture gate, and a frame meter
 - §667 — The dock's selection stops leaning and stops overshooting
 - §668 — The category tap stuttered because three things happened in one frame; the room lands first now
 - §669 — Fileverse: they DID ship the API §36 said would reopen this, and it is declined anyway — on positioning, not capability (amended by §1339)
-- §669a — The naming verb on a devnet account was a dead control: a no-op default nobody ever passed (part superseded by §1038)
 - §670 — The diagnostics reading leaves the phone: Copy and Share rows, over one transcript
 - §671 — A tap lands on its own frame; only a swipe flies
 - §672 — "What you can do" leaves Settings
@@ -1003,8 +956,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §678 — The folder's slab stopped arriving before its seats
 - §679 — The demo banner: amber as the signal, glass a step brighter than the dock, and the sentence on screen
 - §680 — The two devnets get a Holdings treemap, and no scope leaves its slot empty (amended by §694; part superseded by §1038)
-- §681 — Vibenet offered to create an account over an account that already existed (amended by §774; part superseded by §1038)
-- §682 — The Privacy devnet's Home: no list, the verbs under the rail, and a line of what is held (part superseded by §1038)
 - §683 — One Home for Wallet and every devnet
 - §685 — The three ethrex devnets take the chain's name
 - §686 — Activity is one chart too: how many, and when
@@ -1016,7 +967,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §692 — Permissions is one scope in five rooms, and Wallet's Home draws its flow as rows (amended by §695; part superseded by §942)
 - §693 — A share link left on the automatic button style takes its whole row
 - §695 — The net goes back on Wallet Home's flow (part superseded by §942)
-- §696 — The UTXO map says which half it draws, a spent piece says what became of it, and the room stops saying "coin" (part superseded by §1038)
 - §697 — The dock's leading seat is your face and the catalogue; the octopus is deleted
 - §698 — The Frames scope is one reading in three rooms
 - §699 — The GitHub room is ONE FEED: the head card is deleted, the type becomes a tag under the timestamp, and the faces you… (part superseded by §815)
@@ -1283,8 +1233,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §925 — Frames draws the shape of the transactions: steps flow by position, a node per mode sized by count, ribbons by how ma…
 - §926 — Positions keeps its bars and takes the pass's chrome: the crown's reading, a mark under each bar, Locked as a quiet b…
 - §927 — Risk loses its line: the crown's reading, the floor as the floor, and a press that reads one position
-- §928 — The UTXO coins are a pack (part superseded by §1038)
-- §929 — The Privacy ring stands under the crown's reading (part superseded by §1038)
 - §930 — The dock is a tray behind the face: one button, every room, and the room names itself (amended by §932, §937, §1128)
 - §931 — The Wallet review, first round: the marks the read already named, the ribbons' one ink and the faces' names, and one…
 - §932 — The tray's Apple pass: two detents, glass, fill means selected, the lift from the face, the deal, the pick flight (amended by §1589; part superseded by §1014, §1058)
@@ -2490,7 +2438,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 Superseded, reversed, deleted or retired whole. Read the right-hand entry instead; the left one is history.
 
-§2→§1037 · §16→§100 · §17→§131 · §34→§1047 · §36a→§36o · §36j→§36o · §58a→§58i · §58h→§58i · §58i→§58j · §58j→§58k · §74→§1110 · §76→§2080 · §78→§114 · §97→§2080 · §113→§207 · §120→§2080 · §124a→§387 · §131→§228a/§1047 · §132→§1047 · §133→§1047 · §160→§212 · §162→§207 · §172→§1047 · §175→§1047 · §180→§1047 · §181→§336/§1047 · §184→§185 · §187→§1047 · §189→§2080 · §193→§1047 · §201→§518 · §213→§1047 · §214→§1047 · §225→§1047 · §232→§1047 · §233→§2080 · §248→§1047 · §249→§1047 · §266→§691 · §274→§1047 · §288→§1047 · §304→§1047 · §377a→§1047 · §386→§1047 · §409→§1038 · §437→§440 · §438→§440 · §472→§2080 · §482→§2080 · §488→§1038 · §507a→§2080 · §510→§2080 · §539→§2080 · §547→§747 · §548→§1206 · §552→§2080 · §552b→§2080 · §594→§2080 · §610→§2080 · §654a→§2080 · §656→§2080 · §684→§2080 · §689→§1041 · §689b→§1041 · §689c→§1041 · §694→§2080 · §697b→§1047 · §728→§1206 · §775→§904 · §786→§2080 · §818→§916 · §877→§1047 · §896→§2080 · §903→§2080 · §922→§949 · §961→§969 · §962→§2080 · §963→§2080 · §988→§2080 · §990→§2080 · §1001→§1008 · §1002→§1015 · §1008→§1012 · §1011→§1013 · §1015→§2080 · §1016a→§1017 · §1028→§1083 · §1040→§1050f · §1050g→§1111 · §1050l→§2080 · §1095→§2080 · §1098→§1738 · §1115→§2064 · §1134→§2064 · §1138→§1612 · §1140→§1142 · §1141→§1154 · §1155→§2080 · §1160→§2064 · §1165→§1166 · §1270→§2080 · §1276→§2080 · §1278→§2080 · §1294→§2080 · §1299→§1367 · §1314→§1612 · §1317→§1612 · §1362→§1367 · §1366→§1367 · §1419→§2080 · §1506→§2080 · §1557→§1776 · §1633→§2080 · §1654→§2080 · §1669→§2080 · §1707→§2064
+§2→§1037 · §16→§100 · §17→§131 · §34→§1047 · §36a→§36o · §36j→§36o · §58a→§58i · §58h→§58i · §58i→§58j · §58j→§58k · §74→§1110 · §76→§2080 · §78→§114 · §97→§2080 · §113→§207 · §120→§2080 · §124a→§387 · §131→§228a/§1047 · §132→§1047 · §133→§1047 · §160→§212 · §162→§207 · §172→§1047 · §175→§1047 · §180→§1047 · §181→§336/§1047 · §184→§185 · §187→§1047 · §189→§2080 · §193→§1047 · §201→§518 · §213→§1047 · §214→§1047 · §225→§1047 · §232→§1047 · §233→§2080 · §234→§638 · §235→§638 · §248→§1047 · §249→§1047 · §266→§691 · §274→§1047 · §288→§1047 · §304→§1047 · §377a→§1047 · §386→§1047 · §402→§1038 · §403→§1038 · §404→§1038 · §405→§1038 · §406→§1038 · §409→§1038 · §437→§440 · §438→§440 · §463→§1038 · §465→§1038 · §467→§1038 · §468→§1038 · §469→§1038 · §470→§1038 · §471→§1038 · §472→§1038/§2080 · §473→§1038 · §474→§1038 · §475→§1038 · §476→§1038 · §477→§1038 · §479→§1038 · §482→§1038/§2080 · §488→§1038 · §491→§1038 · §495→§1038 · §500→§1038 · §503→§1038 · §504→§1038 · §505→§1038 · §507→§1038 · §507a→§1038/§2080 · §509→§1038 · §510→§1038/§2080 · §513→§1038 · §515a→§1038 · §517→§1038 · §523→§1038 · §525→§1038 · §531→§1038 · §538→§1038 · §539→§1038/§2080 · §547→§747 · §548→§1206 · §552→§2080 · §552b→§2080 · §555→§1038 · §562→§1038 · §568→§1038 · §576→§1038 · §593→§1038 · §594→§1038/§2080 · §596→§1038 · §598→§1038 · §602→§1038 · §606→§1038 · §610→§1038/§2080 · §614→§1038 · §654a→§2080 · §656→§2080 · §664→§1038 · §669a→§1038 · §681→§1038 · §682→§1038 · §684→§2080 · §689→§1041 · §689b→§1041 · §689c→§1041 · §694→§1038/§2080 · §696→§1038 · §697b→§1047 · §728→§1206 · §775→§904 · §786→§2080 · §818→§916 · §877→§1047 · §896→§2080 · §903→§2080 · §922→§949 · §928→§1038 · §929→§1038 · §961→§969 · §962→§2080 · §963→§1038/§2080 · §988→§2080 · §990→§2080 · §1001→§1008 · §1002→§1015 · §1008→§1012 · §1011→§1013 · §1015→§2080 · §1016a→§1017 · §1028→§1083 · §1040→§1050f · §1050g→§1111 · §1050l→§2080 · §1095→§2080 · §1098→§1738 · §1115→§2064 · §1134→§2064 · §1138→§1612 · §1140→§1142 · §1141→§1154 · §1155→§2080 · §1160→§2064 · §1165→§1166 · §1270→§2080 · §1276→§2080 · §1278→§2080 · §1294→§2080 · §1299→§1367 · §1314→§1612 · §1317→§1612 · §1362→§1367 · §1366→§1367 · §1419→§2080 · §1506→§2080 · §1557→§1776 · §1633→§2080 · §1654→§2080 · §1669→§2080 · §1707→§2064
 
 ## Renumbered (generated)
 
