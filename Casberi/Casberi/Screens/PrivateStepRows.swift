@@ -57,35 +57,22 @@ struct PrivateStepRows: View {
         line(phase, words: words, time: time)
     }
 
-    @ViewBuilder private func line(_ phase: Phase, words: String, time: String?) -> some View {
-        HStack(spacing: DS.Space.s3) {
-            Group {
-                switch phase {
-                case .done:
-                    Image(systemName: "checkmark.circle.fill").dsGlyph(.body).foregroundStyle(DS.confirm)
-                case .now:
-                    DSSpinner(size: .small)
-                case .next:
-                    Image(systemName: "circle").dsGlyph(.body, weight: .regular).foregroundStyle(DS.textTertiary)
-                case .failed:
-                    Image(systemName: "exclamationmark.circle.fill").dsGlyph(.body).foregroundStyle(DS.attention)
-                }
-            }
-            .frame(width: 24)
-            Text(verbatim: words)
-                .dsText(.heading17)
-                .foregroundStyle(phase == .now ? DS.textPrimary : phase == .done ? DS.textSecondary
-                                 : phase == .failed ? DS.attentionInk : DS.textTertiary)
-                // Wraps, never "…" (the review of 2026-11-27).
-                .lineLimit(phase == .failed ? 3 : 2)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: DS.Space.s2)
-            if let time {
-                Text(verbatim: time).dsText(.body17).foregroundStyle(DS.textSecondary).monospacedDigit()
-            }
+    private func line(_ phase: Phase, words: String, time: String?) -> some View {
+        DSStepRow(mark: Self.mark(phase), title: words,
+                  ink: phase == .now ? DS.textPrimary : phase == .done ? DS.textSecondary
+                      : phase == .failed ? DS.attentionInk : DS.textTertiary,
+                  // Wraps, never "…" (the review of 2026-11-27).
+                  lineLimit: phase == .failed ? 3 : 2,
+                  fact: time)
+    }
+
+    static func mark(_ phase: Phase) -> DSStepMark {
+        switch phase {
+        case .done: .done
+        case .now: .now
+        case .next: .next
+        case .failed: .failed
         }
-        .frame(minHeight: DSFeed.headHeight)
-        .accessibilityElement(children: .combine)
     }
 }
 

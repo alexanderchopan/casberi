@@ -8,7 +8,8 @@ of how each thing was built and what it cost lives in `docs/`:
 `docs/verify.md` (the verification pipeline), `docs/hooks/*.md` (per-area feature and
 probe entries, verbatim; `design.md` holds the design-law long form), `docs/gotchas.md`
 (the SwiftUI/UIKit gotchas in full), `docs/website.md` (the website rules in full),
-`docs/prd.md` (the append-only ruling ledger, reached by `§N`).
+`docs/product.md` (what the product is), `docs/design-system.md` (what to build
+with), and `docs/prd.md` (the FROZEN ruling ledger, kept so `§N` citations resolve).
 Every index line below names the file to open. **Keep this file under 100KB** —
 `verify.sh` fails the pass above that; new long-form entries go to `docs/`, not here.
 
@@ -22,7 +23,7 @@ Every index line below names the file to open. **Keep this file under 100KB** �
 - `Casberi/Casberi.xcodeproj` — the Xcode project. Targets: **Casberi** (app), **ShareExtension** (appex), **CasberiWidgets** (widget bundle). Bundle id `com.casberi.app`; app group `group.com.casberi.app`.
 - `Casberi/Casberi/` — app sources (`Design/`, `GenUI/`, `Model/`, `Screens/`, `Shell/`).
 - `Casberi/Shared/` — sources compiled into both app and extension targets.
-- `docs/` — **build-brief.md §8 (design system) is law**; prd.md carries product rulings; map: `docs/README.md`.
+- `docs/` — **`product.md` and `design-system.md` are the source of truth**; prd.md is frozen history; map: `docs/README.md`.
 - `design/app-icon/` — icon SVG sources.
 - The pbxproj is **hand-authored** (objectVersion 77, file-system-synchronized groups). New source files in synced folders are picked up automatically; Info.plist keys and target settings are edited directly in the pbxproj.
 
@@ -230,7 +231,7 @@ deliberately does not check are in `docs/verify.md`.
 - **A `private` nested type reached from another file only through a signature crashes swift-frontend.** Open every nested type a moved signature mentions → docs/gotchas.md · prd §718
 - **A container that has not been sized proposes a PLACEHOLDER, not zero, and a `List` cell born there keeps it (the ~0.3s narrow feed at launch).** → docs/gotchas.md · prd §805
 
-## Design law (read docs/build-brief.md §8 before UI work)
+## Design law (read docs/design-system.md before UI work)
 
 - Trays are NEVER hand-rolled — use `DSTray(title:height:)` (`Design/DSTray.swift`).
 - Liquid Glass on the floating layer only (composer/FAB/toasts) — never on content. The bar is Move alone (prd §1809; the Mac's rail keeps its places, §1402) → docs/hooks/design.md
@@ -289,8 +290,7 @@ deliberately does not check are in `docs/verify.md`.
 - **A status WORD takes the ink (`DS.attentionInk`/`confirmInk`/`destructiveInk`), a glyph or fill keeps the hue (§1004, `status-ink-audit.py`); the PICK is `DS.pickInk` (pink: state, verb), a door grey, `DS.tint` charts and links (`ds-template-audit.py` E)** → §1385
 - **The Mac takes its own point scale — `DSTextStyle.macScale = 0.76` (§1406, was 0.88), one lever.** `DS.Face`/`DS.Mark` and the `widget*` rungs opt out (`design-ramp-audit.py` check 5) → docs/hooks/design.md · prd §631
 - **A walked row on the Mac can be taken with ⌘C, Space and drag-out, through one resolver (`Shell/MacRowHandoff.swift`)** → docs/hooks/design.md · prd §631
-- Product rulings live in docs/prd.md — check it before re-litigating a design decision; record new rulings there.
-- **Current law is `docs/law.md`** — the live rulings by area, each citing the § in force, over a generated index of every live ruling and its amendments; read it before the ledger. `docs/prd.md` stays the record: a new ruling goes there first, then run `python3 scripts/law-digest.py` (`--check` fails when law.md is stale or cites a dead ruling).
+- **A product or design decision edits `docs/product.md` or `docs/design-system.md` in the SAME commit as the code; the reason goes in the commit message (2026-12-05).** `docs/prd.md` is frozen: no new `§`, no `prd-index-audit.py --next`. An old `prd §N` in code still resolves there, but where a ruling disagrees with product.md or the code, it is history.
 
 ## Mac (Catalyst)
 

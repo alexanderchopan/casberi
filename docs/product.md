@@ -1,0 +1,146 @@
+# Casberi — product
+
+**Adopted 2026-12-05.** What Casberi is and what each surface must do, as it
+ships. It replaces `docs/prd.md` (frozen) and `docs/law.md` (deleted) as the
+product's source of truth: a product decision edits this page in the same
+commit as the code, and the reason goes in the commit message. Look and
+components are in `docs/design-system.md`.
+
+## What it is
+
+**Casberi is a wallet that keeps it all moving, privately.** Your life and
+money are spread across accounts; Casberi holds your money and shows what is
+new in the apps you use, on your phone, with no server of its own.
+
+- **For:** one person, their own money and their own apps. Not a team tool,
+  not a trading terminal.
+- **The loop:** things land, you read them, you move money. Asking a model is
+  not the loop.
+- **Platforms:** iPhone and iPad. The Mac is not shipped.
+
+## Principles
+
+1. **Private by default.** No server and no analytics. Every host the app
+   reaches is declared. Every read that names a wallet goes through Tor. Keys
+   stay on the device or in your iCloud Keychain.
+2. **Honest.** No dead controls, no fake status, no figure that claims more
+   than its data. A reading that is old says so.
+3. **Yours, not ours.** Casberi signs only what you approve with Face ID, and
+   reads only your own accounts. A cookie door never writes.
+4. **Simple surfaces.** One root (Home), one action button (Move), a thing
+   always opens as a sheet, an app is a page.
+
+## Surfaces (iPhone)
+
+### Home
+One scroll and the only root.
+- **Your money first:** the balance (a door to Holdings), the day's change,
+  Public · Private, the holdings map filled by the day, the watchlist as a line.
+- **Then what is new:** today's things from your apps, grouped by category; each
+  category's name opens its page. An app's row is its icon and its newest thing.
+- **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
+  rise, a broken app) leads the new.
+- Empty, Home draws the start: set up your wallet, set up your feed.
+
+### Move
+The one button on the bar. A menu of five verbs and no others: **Buy, Earn,
+Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
+- Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
+  then a receipt that says both sides large. Hold to send; Face ID is asked at
+  the hold.
+- **Send:** to an address, a name, a contact or a zk.money tag; publicly or
+  privately.
+- **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
+  through Across; limit orders through CoW.
+- **Receive:** one page; every place with its name, Copy, and its lines.
+- **Earn:** lending and staking you can enter and leave from the phone.
+- **Round-ups:** every buy, send and swap rounds up; the change is saved, earns,
+  and moves into your private balance.
+- After Face ID the sheet closes; a capsule says the step under way and a toast
+  the end. A failure reopens the page.
+
+### Wallet pages
+Pages behind Home, each with a way back by swiping right.
+- **Holdings:** one list, All · Private · Public; tokens, positions, NFTs.
+- **Activity:** every move, by day, named as it happened.
+- **Spending:** this month by place; fees as their own row.
+- **Subscriptions:** what you pay for repeatedly, found from your cards and
+  added by hand. The verb is Track.
+- **Risks:** permissions (approvals, delegations) and threats (address
+  poisoning, fake tokens, fake transfers).
+- **Following:** wallets you watch. A wallet you follow is never your money.
+- **Watchlist:** tokens you watch, with their price and day's move.
+
+### Your account
+Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
+signed by this phone's key with a recovery key and an optional co-signer.
+- Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
+- Account holds Following, Settings, Keys and Spending limits.
+
+### Apps
+The catalogue and your library in one list: its search field (which finds apps,
+accounts, people, notes and things), Recent, the Wallet's apps, then the
+categories A–Z. Tapping an app you have opens its page; one you don't have opens
+its connect page. Seven categories.
+
+### Notes
+A folder in Apps. Your own notes: All · Folders · Voice · New. A note is one page you
+read and write in place; a voice note is its player over its words. Checklists,
+a sketch, a lock. Typed text in the composer never saves; notes are the one
+place you write.
+
+### Things
+Anything that lands (a post, a mail, a screenshot, a payment) opens as a sheet
+with its own head, the words the app holds, and the doors to its source. Nothing
+under a thing is a guess.
+
+## Connecting apps
+
+- **Every app has one account page:** what it is, the one way to connect, and
+  its settings once connected. A connect lands you on the app's page.
+- **Kinds of door:** a key you paste, a sign-in on the web (read-only), an OAuth
+  flow, a file import, a system permission (Photos, Calendar, Health, Apple
+  Wallet).
+- **A new app** is not done until its hosts are declared and it is on the
+  website's catalogue.
+- An app that cannot yet prove its reading says what it doesn't know, on its
+  own page.
+
+## Notifications and widgets
+
+- **Two switches, Wallet and Feed.** Sent as Casberi finds them, one per app;
+  no digest.
+  The Feed notifies only what is addressed to you or needs you, never each
+  arrival. Your own moves ending are said only while you are away.
+- **Four widgets:** Notes, Wallet, Feed, Watchlist, each a small tile; no
+  Quick Note control.
+
+## iPad
+
+The same app with Home's cards (`DSHomeCard`) and Activity side by side; every
+phone rule holds unless this page says otherwise.
+
+## Not in Casberi
+
+Declined or removed, and not coming back without a new decision:
+- **An ask or answer from a model.** The on-device model reads (OCR,
+  embeddings); keyed agents and Apple Intelligence answer only in the composer.
+- **Markets** (prices, alerts, market search) beyond the watchlist.
+- **Devnets and testnets** (Frames, Vibenet, Hegotá, Altana, Logos, Aztec's
+  testnet).
+- **Social networks beyond Bluesky** as live networks (Nostr, Farcaster cut).
+- **A demo for users.** The demo is a testing and screenshot tool.
+- **Writing through a cookie session,** and a World ID seat (not buildable).
+- **A Mac app,** for now.
+
+## Open questions
+
+Decided 2026-12-05: notifications, widgets, Move's five verbs, Notes in Apps,
+and the one-line definition. Still open:
+
+1. **The Wallet's pages.** law.md lists the Wallet's tiles three ways
+   (Home · Holdings · Security · Subscriptions; Home · Activity · Holdings ·
+   Spending; and a box-and-tiles room). The newest rule is one scroll on Home
+   with pages behind it, as above. Is Subscriptions a page of the Wallet, and
+   is Spending still its own page?
+   (Asked of the wallet design session, 2026-12-05.)

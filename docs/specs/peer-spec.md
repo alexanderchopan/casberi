@@ -8,7 +8,7 @@ published npm packages, but could not build, run a simulator, or reach
 and symbol below was read; nothing was compiled. Where this spec and the code
 disagree, the code wins: say so, then follow it.
 
-Read first: `CLAUDE.md`, `docs/law.md` (Wallet, Move, Signing), prd §113,
+Read first: `CLAUDE.md`, `docs/product.md` (Wallet, Move), prd §113,
 §207, §1048f (Peer today), §1473 (Buy, the nearest precedent: a third party's
 door the account pays through), §1540/§1544 (an SDK in a hidden web view),
 §1438 and §1501 (Move's sentence), §1547 (verb order), §1576 (Take it back),

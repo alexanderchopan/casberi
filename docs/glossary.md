@@ -57,7 +57,7 @@ The words the code, comments and docs use. These are working names; the app's ow
 | --- | --- |
 | **Ruling**, **§N** | A numbered product or design decision in `docs/prd.md`. Code cites it as `prd §N`. |
 | **Ledger** | `docs/prd.md`, the append-only record of rulings. Also `NetworkLedger`, the runtime record of hosts contacted. |
-| **Law** | `docs/law.md`, the rulings currently in force. |
+| **Product** | `docs/product.md`, what the product is now. |
 | **Reach** | The hosts the app is declared to contact (`NetworkReach`). |
 | **Receipt** | One recorded contact with a host. |
 | **Audit** | A static check over the source tree (`scripts/*-audit.*`). |

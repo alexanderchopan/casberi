@@ -123,7 +123,7 @@ Guards to add as the items land, each with a mutation that proves it bites:
 - A harness for A1: two wallets, one pass, the per-wallet cache asked once each.
 - A harness for C1: the doors' riders are started before any other rider.
 
-Record the pass as one prd § when it ships, then `python3 scripts/law-digest.py`.
+Record the pass in `docs/product.md` if it changes what the product does.
 
 ## Status (2026-11-09)
 

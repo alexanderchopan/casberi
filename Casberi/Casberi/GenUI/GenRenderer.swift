@@ -7,14 +7,6 @@ import CoreImage
 /// prototype's RenderEl. A missing reference renders a skeleton in a row/tile
 /// slot and drops elsewhere (the skeleton/drop laws).
 ///
-/// Fidelity note (flagged): the prototype renders widgets and tiles at radius
-/// 20 while brief §8 says cards 10. Fidelity to the visual spec won at review;
-/// the value routes through `DS.Radius.widget` so the ruling is one line.
-extension DS.Radius {
-    /// Widget/tile surface radius per the v94 prototype (§8 conflict flagged).
-    static let widget: CGFloat = 20
-}
-
 /// `block` (§198): a top-level answer module's placeholder, before its own
 /// line has streamed in — distinct from `tile`/`row`, which are a WIDGET's
 /// own children (already-resolved, waiting on their smaller shapes).

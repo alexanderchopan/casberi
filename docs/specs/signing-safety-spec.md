@@ -7,8 +7,8 @@ cloud session that could read the code but not build it, so every file and
 symbol below was read, and none of it was compiled against these changes.
 Where this spec and the code disagree, the code wins: say so, then follow it.
 
-Read first: `CLAUDE.md`, prd §1509 and §1508, `docs/law.md` §11 (Signing and
-Safe), `docs/specs/safe-wallet-spec.md`, the canvas.
+Read first: `CLAUDE.md`, prd §1509 and §1508, `docs/product.md` (Move, Your account),
+`docs/specs/safe-wallet-spec.md`, the canvas.
 
 ## Ground rules (from the user and the repo)
 

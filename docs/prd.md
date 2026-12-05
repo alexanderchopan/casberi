@@ -1,5 +1,13 @@
 # PRD — Casberi Personal Assistant
 
+> **FROZEN on 2026-12-05. Take no new section numbers here.** What the product
+> is now lives in `docs/product.md`, and what it looks like in
+> `docs/design-system.md`. A decision changes one of those pages in the same
+> commit as the code, and the reason goes in the commit message. This ledger
+> stays only so that `prd §N` citations in code and commits still resolve. Its
+> rulings are history: where one disagrees with product.md or the code,
+> product.md and the code win.
+
 ## Contents
 
 ⚠️ **[Superseded index](#superseded-index) — read this before citing any ruling below.**

@@ -1223,15 +1223,7 @@ struct MoveStageRows: View {
                 MoveReceiptRow(title: done ? Self.done[i] : Self.running[i],
                                sub: i == 0 && stage == .cosigning ? String(localized: "Waiting for your co-signer") : nil,
                                ink: i > current ? DS.textTertiary : DS.textPrimary) {
-                    Group {
-                        if done {
-                            Image(systemName: "checkmark.circle.fill").dsGlyph(.body).foregroundStyle(DS.confirm)
-                        } else if i == current {
-                            DSSpinner(size: .small)
-                        } else {
-                            Image(systemName: "circle").dsGlyph(.body, weight: .regular).foregroundStyle(DS.textTertiary)
-                        }
-                    }
+                    (done ? DSStepMark.done : i == current ? .now : .next).mark
                     .frame(width: MoveDeck.lead)
                     .accessibilityHidden(true)
                 }

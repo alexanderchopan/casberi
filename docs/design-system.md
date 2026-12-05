@@ -1,9 +1,9 @@
 # Casberi design system
 
 **Written 2026-12-05 from the code as it ships.** This is the component list
-and the tokens: what to build with. Rulings still go to `docs/prd.md` first
-and current law is still `docs/law.md`; when a ruling changes a component or a
-token, this page changes in the same commit.
+and the tokens: what to build with. A design decision changes this page in the
+same commit as the code, and the reason goes in the commit message. What the
+product does is `docs/product.md`.
 
 **The one rule.** Build from the components below. If none fits, add one to
 `Design/` first, then use it. A screen never draws its own row, sheet, pill or
@@ -42,7 +42,7 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | Fill | `DS.fillFaint` · `fillQuiet` · `fillStrong` | the floating layer and wells only |
 | Type | `.dsText(.rung)` | see the ramp below; glyphs take `.dsGlyph(DSGlyph)`, never a size |
 | Space | `DS.Space.s1` 4 · `s2` · `s3` · `s4` · `s6` 24 · `s8` 32 | the Mac's middle three differ; read the token |
-| Radius | `DS.Radius.card` 10 · `control` 12 · `sheet` 16 · `widget` 20 · `pill` | `widget` is declared in `GenUI/GenRenderer.swift`; it moves to the tokens |
+| Radius | `DS.Radius.card` 10 · `control` 12 · `sheet` 16 · `widget` 20 · `pill` | |
 | Size | `DS.Face.badge` 20 · `row` 30 · `seat` 46 · `profile` 76; `DS.Hit.min` 44 | a row is a 30pt lead in a 32pt head (`DSFeed.headHeight`); 46 is a page head's lead and a face |
 | Motion | `DS.Motion.standard` (almost everything) · `glide` (an indicator that names a position) · `press` · `folder` · `turn` | never a literal curve |
 | Press | `RowPress` (a row or a word) · `PressSpring` (a disc, chip, face, tile) | never `.plain` |
@@ -78,8 +78,8 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | The rest of a long list | `DSMoreRow` | |
 | Money: a token, a move, a holding | `walletListRow()` with `TokenRowLabel` | one pitch for every Wallet list |
 | A line on Account | `AccountLine` | the one exception to "no plates" |
-| A label and its value (a fact) | **missing — add `DSFactRow`** | eight screens draw their own today |
-| A step in a process | **missing — add `DSStepRow`** | five screens draw their own today |
+| A label and its value (a fact) | `DSSpecTable` + `DSSpecRow` | grey label, white value trailing, 44pt |
+| A step in a process | `DSStepRow` with a `DSStepMark` | done, now, next, failed or numbered |
 
 ### Headers
 
@@ -142,13 +142,16 @@ Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 
 ## Built by hand today
 
-A count on 2026-12-05 of Screens, Shell and GenUI: 47 row views lay out
-their own row instead of using a row above. Where each one goes:
+A count on 2026-12-05 of Screens, Shell and GenUI, corrected the same day:
+row views that lay out their own row instead of using a row above. Several
+that first looked hand-built already compose a component (`AccountFactRow` is
+a `DSPushRowLabel`, `FactRows` a `DSSpecTable`, `MoveCostRow` a
+`MoveReceiptRow`) and are off the list. Where the rest go:
 
 | Becomes | Hand-built today |
 |---|---|
-| `DSFactRow` (new) | `AccountFactRow`, `MoveFactRow`, `FactRows`, `CheckReadingRow`, `WalletbeatAttributeRow`, `MoveCostRow`, `MoveCostRows`, `PrivateWarmingRow` |
-| `DSStepRow` (new) | `PrivateStepRows`, `MoveStageRows`, `AztecWayInRows`, `BridgeSyncStatusRows`, `AgentActiveStatusRow` |
+| `DSSpecRow`, or decide | `MoveFactRow` (Move's own facts), `CheckReadingRow` and `WalletbeatAttributeRow` (a fact with a sentence under it) |
+| `DSStepRow` | `BridgeSyncStatusRows`, `AgentActiveStatusRow` |
 | `DSFeedRow` | `AccountRow`, `AccountRosterRow`, `PlainAccountRow`, `AddressBookRow`, `FollowingRow`, `ConnectWalletRow`, `SourcesCategoryRow`, `NoteTaskRow`, `NoteTagRow`, `NoteFolderRowChrome`, `ReplyingToRow` |
 | `DSPushRow` | `MoveChoiceRowLabel`, `MoveDeckRowLabel`, `ImportPickRow`, `BridgeSearchResultRow`, `SourcesQuickRow`, `FeedStartRow` |
 | `walletListRow` + `TokenRowLabel` | `WalletHistoryRow`, `WalletTokenRowLabel`, `WalletTokenFoldRow`, `WalletSubscriptionRow`, `RoomHoldingsRows`, `WalletRowValue`, `AgentSpendRow` |
@@ -161,8 +164,9 @@ Also drawn by hand outside `Design/`: 11 system font sizes, 37 literal colours,
 
 **Deleted 2026-12-05 as unused:** `DSDayHeader`, `DSBarList`, `DSBarFigure`,
 `DSPathStack`, `DSBackdropBlur`, `MoneyPlateRows`, and the dead rows in Move,
-GenUI, Settings and the Wallet. `DSScreenHead` is still unused (its
-`DSRoomTitleRow` is used); it goes with the next pass.
+GenUI, Settings and the Wallet; `DSScreenHead`, folded into
+`DSRoomTitleRow`. `PrivateStepRows`, `MoveStageRows` and `AztecWayInRows` now
+draw through `DSStepRow`/`DSStepMark`.
 
 ## Decided
 

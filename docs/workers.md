@@ -54,7 +54,7 @@ The gate fails closed: no `gh`, no auth or no fetch of `main` means no.
 - Code and docs that the fix needs, within 8 files and 300 changed lines.
 - Never a file on `deny_paths` in `.claude/workers.json`:
   - the checks that judge it (audits, self-tests, unit and UI tests, the journeys, `verify*`, the nightlies);
-  - the rules (CLAUDE.md, `prd.md`, `law.md`, `build-brief.md`, this file);
+  - the rules (CLAUDE.md, `prd.md`, `product.md`, `design-system.md`, `build-brief.md`, this file);
   - release and signing (TestFlight scripts, entitlements, Info.plist, the project file);
   - CloudKit's schema and deploy;
   - the website;

@@ -895,6 +895,8 @@ enum DS {
         static let card: CGFloat  = 10   // §8 law (prototype rendered 18)
         static let sheet: CGFloat = 16   // §8 law (prototype rendered 22)
         static let control: CGFloat = 12 // prototype
+        /// A widget or tile surface: the v94 prototype's 20, kept over §8's 10.
+        static let widget: CGFloat = 20
         static let pill: CGFloat = 9999
         /// App-icon squircle ratio — brief §8: 22.37%.
         static let appIconRatio: CGFloat = 0.2237

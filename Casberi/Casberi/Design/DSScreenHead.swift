@@ -15,21 +15,7 @@ import SwiftUI
 /// folded into the rooms tray, nothing on the screen said which room you were
 /// in, so every room names itself here, first in its list, the way a pushed
 /// screen does.
-struct DSScreenHead: View {
-    let title: Text
-    /// A category's name is pink (prd §1129, user: "i meant for ONLY the
-    /// category to be in pink"); a pushed screen's stays primary.
-    var ink: Color = DS.textPrimary
-
-    var body: some View {
-        title
-            .dsText(DSRoomTitleRow.rung)
-            .foregroundStyle(ink)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
-    }
-}
-
+///
 /// **A CATEGORY'S TITLE ROW (prd §1129, §1133, §1320).** Its name in the head
 /// ink; once something in it is picked, the name greys and the pick after a
 /// dot takes the primary ink:
@@ -136,7 +122,11 @@ struct DSRoomTitleRow: View {
             .accessibilityLabel(Text("\(title) settings"))
             .accessibilityAddTraits(.isHeader)
         } else {
-            DSScreenHead(title: label, ink: DS.headInk)
+            label
+                .dsText(Self.rung)
+                .foregroundStyle(DS.headInk)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
                 .lineLimit(1)
                 // One size; a name too long is cut (prd §1842).
                 .truncationMode(.tail)

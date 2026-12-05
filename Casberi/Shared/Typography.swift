@@ -261,8 +261,8 @@ extension DSTextStyle {
     /// A SCREEN'S NAME (prd §915), and nothing else. Apple's large title at
     /// Apple's size: the one rung above a section (`heading24`) and below the
     /// head's statement (`heading40`), so a screen, its sections and its
-    /// switcher stand on three rungs instead of one. `DSScreenHead` is its
-    /// only caller; a room has no title and takes nothing from here.
+    /// switcher stand on three rungs instead of one. `DSRoomTitleRow` draws
+    /// it.
     static let heading34 = DSTextStyle(size: 34, weight: .bold, tracking: 0, lineHeight: 41, relative: .largeTitle)
 
     // ============================================================ 32 · SENTENCE

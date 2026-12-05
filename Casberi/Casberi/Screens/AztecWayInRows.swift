@@ -36,30 +36,16 @@ struct AztecWayInRows: View {
         }
     }
 
-    @ViewBuilder private func row(_ step: AztecWayIn.Step, phase: AztecWayIn.Phase) -> some View {
-        HStack(spacing: DS.Space.s3) {
-            Group {
-                switch phase {
-                case .done:
-                    Image(systemName: "checkmark.circle.fill").dsGlyph(.body).foregroundStyle(DS.confirm)
-                case .next:
-                    Image(systemName: "\(step.rawValue + 1).circle").dsGlyph(.body).foregroundStyle(DS.aztecInk)
-                case .later:
-                    Image(systemName: "\(step.rawValue + 1).circle").dsGlyph(.body, weight: .regular).foregroundStyle(DS.textTertiary)
-                }
-            }
-            .frame(width: 24)
-            Text(verbatim: title(step, done: phase == .done))
-                .dsText(.heading17)
-                .foregroundStyle(phase == .next ? DS.textPrimary : phase == .done ? DS.textSecondary : DS.textTertiary)
-                .lineLimit(1)
-            Spacer(minLength: DS.Space.s2)
-            if let fact = fact(step) {
-                Text(verbatim: fact).dsText(.body17).foregroundStyle(DS.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-            }
+    private func row(_ step: AztecWayIn.Step, phase: AztecWayIn.Phase) -> some View {
+        let n = step.rawValue + 1
+        let mark: DSStepMark = switch phase {
+        case .done: .done
+        case .next: .numbered(n, lit: true, ink: DS.aztecInk)
+        case .later: .numbered(n, lit: false, ink: DS.aztecInk)
         }
-        .frame(minHeight: DSFeed.headHeight)
-        .accessibilityElement(children: .combine)
+        return DSStepRow(mark: mark, title: title(step, done: phase == .done),
+                         ink: phase == .next ? DS.textPrimary : phase == .done ? DS.textSecondary : DS.textTertiary,
+                         fact: fact(step))
     }
 }
 
