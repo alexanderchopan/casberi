@@ -7785,9 +7785,13 @@ struct MoveSentence: View, Equatable {
         [.send, .swap, .buy, .deposit].contains(verb) && receipt == nil && items.isEmpty && !limiting
     }
 
-    /// Send and Swap say their two sides large once answered; Buy's page
-    /// keeps its pills over its facts.
-    private var sidesShown: Bool { padShown && (verb == .send || verb == .swap) }
+    /// Send, Swap and a gift card say their two sides large once answered;
+    /// Buy's tokens keep their pill over their facts.
+    private var sidesShown: Bool { padShown && (verb == .send || verb == .swap || (verb == .buy && buyProduct != nil)) }
+
+    /// The side the move goes to: who gets it, what a swap buys, the
+    /// merchant a gift card is for.
+    private var toSideKind: Blank { verb == .send ? .to : verb == .buy ? .merchant : .buy }
 
     /// The sides, in their order: From then To on Send and Swap,
     /// Buy's token, a gift card's Merchant and what pays.
@@ -7871,7 +7875,7 @@ struct MoveSentence: View, Equatable {
     @ViewBuilder private var padSides: some View {
         let rows = choiceRowListAt(stageOK: true)
         let amountRow = rows.first { $0.opens == .amount }
-        let toRow = rows.first { $0.opens == (verb == .send ? .to : .buy) }
+        let toRow = rows.first { $0.opens == toSideKind }
         if let with, let units, let toRow {
             let worth = with.price.map { Self.money(Op.dollars(units, decimals: with.token.decimals, price: $0)) }
             let tokens = Self.figure(units, decimals: with.token.decimals) + " " + with.token.symbol
@@ -7894,6 +7898,11 @@ struct MoveSentence: View, Equatable {
                     return MovePadSides.Side(text: gets?.figure ?? quotePrint ?? padText(toRow), line: line, mark: rowMark(.buy),
                                              hint: Text("Changes what you get")) { lineTap(toRow) }
                 }
+                // A gift card: the merchant it is for, wearing its mark.
+                if verb == .buy {
+                    return MovePadSides.Side(text: padText(toRow), line: String(localized: "Gift card"), mark: rowMark(.merchant),
+                                             hint: Text("Changes what you get")) { lineTap(toRow) }
+                }
                 // An address with no name is its tail already: never said twice.
                 let tail = resolved.map { AddressTail.short($0.address) }.flatMap { $0 == padText(toRow) ? nil : $0 }
                 return MovePadSides.Side(text: padText(toRow), line: [String(localized: "To"), tail].compactMap { $0 }.joined(separator: " · "),
@@ -7902,7 +7911,7 @@ struct MoveSentence: View, Equatable {
             MovePadSides(from: fromSide, to: toSide, disabled: stage != nil)
             // Any other choice (Send's From, Swap's When) stays a line, so
             // a private send or a price is a tap away on the ready page.
-            let sideKinds: [Blank] = [.amount, .with, verb == .send ? .to : .buy]
+            let sideKinds: [Blank] = [.amount, .with, toSideKind]
             ForEach(rows.filter { r in !sideKinds.contains { $0 == r.opens } }) { r in
                 receiptLine(r)
             }
