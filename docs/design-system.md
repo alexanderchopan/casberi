@@ -1,0 +1,175 @@
+# Casberi design system
+
+**Written 2026-12-05 from the code as it ships.** This is the component list
+and the tokens: what to build with. Rulings still go to `docs/prd.md` first
+and current law is still `docs/law.md`; when a ruling changes a component or a
+token, this page changes in the same commit.
+
+**The one rule.** Build from the components below. If none fits, add one to
+`Design/` first, then use it. A screen never draws its own row, sheet, pill or
+button style.
+
+## Principles
+
+1. **Air, not lines or plates.** Blocks are separated by space. Nothing draws a
+   hairline, and content stands on no card or plate.
+2. **Words in sentence case.** No all-caps, no letter-spacing. Size and weight
+   carry hierarchy.
+3. **Weight carries a fact** (a state word, the next event, a figure), never a
+   row's title.
+4. **One explaining sentence per screen, at most.** If the controls already say
+   it, the sentence goes.
+5. **No dead controls, no fake status.** A disabled control looks disabled; a
+   figure never claims more than its data.
+6. **Glass on the floating layer only** (the Move bar, toasts, the composer),
+   never on content.
+7. **Nothing at the top edge.** Pickers, scopes and back controls sit in the
+   content or the bottom band.
+
+## Tokens
+
+All in `Design/DesignTokens.swift` and `Shared/Typography.swift`. A number
+written in a screen is a bug unless it is a drawing (a chart, a waveform).
+
+| Kind | Use | Meaning |
+|---|---|---|
+| Ink | `DS.textPrimary` · `textSecondary` · `textTertiary` | words, by importance |
+| | `DS.pickInk` (pink) | the picked state and verbs |
+| | `DS.brandInk` | a glyph's colour; words stay white (`DS.headInk`) |
+| | `DS.tint` (theme blue) | charts and in-text links only |
+| | `DS.attentionInk` · `confirmInk` · `destructiveInk` | a status **word**; a glyph or fill keeps the hue (`attention`, `confirm`, `destructive`) |
+| | `DS.pourInk` | every fill that is not a status; colour never says where a thing came from |
+| Fill | `DS.fillFaint` · `fillQuiet` · `fillStrong` | the floating layer and wells only |
+| Type | `.dsText(.rung)` | see the ramp below; glyphs take `.dsGlyph(DSGlyph)`, never a size |
+| Space | `DS.Space.s1` 4 · `s2` · `s3` · `s4` · `s6` 24 · `s8` 32 | the Mac's middle three differ; read the token |
+| Radius | `DS.Radius.card` 10 · `control` 12 · `sheet` 16 · `widget` 20 · `pill` | `widget` is declared in `GenUI/GenRenderer.swift`; it moves to the tokens |
+| Size | `DS.Face.badge` 20 · `row` 30 · `seat` 46 · `profile` 76; `DS.Hit.min` 44 | a row is a 30pt lead in a 32pt head (`DSFeed.headHeight`); 46 is a page head's lead and a face |
+| Motion | `DS.Motion.standard` (almost everything) · `glide` (an indicator that names a position) · `press` · `folder` · `turn` | never a literal curve |
+| Press | `RowPress` (a row or a word) · `PressSpring` (a disc, chip, face, tile) | never `.plain` |
+
+**The type ramp.** Six headings (§2083), the price sizes apart, and the body:
+
+| Rung | For |
+|---|---|
+| `heading40` | a head's statement |
+| `heading34` | a screen's name |
+| `heading28` | a lead's large tier |
+| `heading24` | a section, a card, and the figure beside it |
+| `heading20` | a day |
+| `heading17` | a switcher, a sheet's title |
+| `sentence32` | Move's sentence (words, regular weight) |
+| `price17` · `price40` · `price52` · `price64` | money, by size |
+| `body17` · `reading17` · `reading22` | a row's title, body text, reading |
+| `fact15` · `tile15` | a fact, a tile's word |
+| `subhead12` · `label12` | a row's second line, small labels |
+| `mono12` · `mono17` · `mono24` · `monoCode40` | addresses and codes |
+
+## Components
+
+### Rows
+
+| You need | Use | Notes |
+|---|---|---|
+| A thing in a list (feed item, app, person, account) | `DSFeedRow` | lead mark, one-line title, a fact trailing |
+| A row that takes you somewhere | `DSPushRow` (+ `DSChevron`) | |
+| A way out of a sheet, or a verb | `DSDoorRow` | a verb is a row, never a pill |
+| A value you can copy | `DSCopyRow` | |
+| A setting | `DSToggleRow` | the switch with what it costs |
+| The rest of a long list | `DSMoreRow` | |
+| Money: a token, a move, a holding | `walletListRow()` with `TokenRowLabel` | one pitch for every Wallet list |
+| A line on Account | `AccountLine` | the one exception to "no plates" |
+| A label and its value (a fact) | **missing — add `DSFactRow`** | eight screens draw their own today |
+| A step in a process | **missing — add `DSStepRow`** | five screens draw their own today |
+
+### Headers
+
+| You need | Use |
+|---|---|
+| A screen's name | `DSRoomTitleRow` (`heading34`) |
+| A section | `heading24` at the left edge, no glyph |
+| A group named by something other than time | `DSGroupHeader` |
+| A day | the feed's day divider (`DS.headInk`) |
+| A sheet's top | `DSSheetHead` |
+
+### Sheets and trays
+
+| You need | Use |
+|---|---|
+| A bottom sheet or tray | `DSTray(title:height:)` |
+| Reading a thing | `dsReadSheet(detent:)` |
+| A web page inside the app | `DSWebSheet` |
+| Only one sheet at a time | `DSOneSheet` |
+
+A feed row never presents its own sheet: one screen, one `.sheet`.
+
+### Choices, states, feedback
+
+| You need | Use |
+|---|---|
+| A choice | `Chip`; a time range is `DSRangeChips` |
+| A fact as a pill | `DSStamp` |
+| A room's scopes | `DSScopeTiles` |
+| Working | `DSSpinner` |
+| Empty | `DSEmptyState` (draws what would fill it); `DSSkeleton` while loading |
+| The one explaining sentence | `DSFootnote` |
+| Something happened | `ShellChrome.flash()` (a toast) |
+| A screen's main act | `DSActVerb` |
+
+Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
+
+### Figures and pages
+
+| You need | Use |
+|---|---|
+| A room's head and its geometry | `DSRoomChassis` |
+| Marks by size | `DSCirclePack` |
+| Holdings by value | `HoldingsTreemap`; words by count `UnitTreemap` |
+| A price over time | `TokenChartView` |
+| A Move page | `MoveReceipt`; amounts and sides `MovePad` |
+| Home on iPad and Mac | `DSHomeCard`, `DSHomeDoor` |
+
+## Bans
+
+- No hairlines, dividers or strokes as separators.
+- No plates, cards or elevated surfaces under content (except Account's lines).
+- No `.kerning()`, no all-caps.
+- No `.font(.system(size:))`, no literal colours, no literal animation curves.
+- No `Button` styled `.plain`.
+- No capsule drawn behind content outside `Design/`.
+- No custom swipe `DragGesture` in scrolling content; use `swipeActions`.
+- No glows, coloured shadows or halos.
+- No controls at the top of the screen.
+
+## Built by hand today
+
+A count on 2026-12-05 of Screens, Shell and GenUI: 47 row views lay out
+their own row instead of using a row above. Where each one goes:
+
+| Becomes | Hand-built today |
+|---|---|
+| `DSFactRow` (new) | `AccountFactRow`, `MoveFactRow`, `FactRows`, `CheckReadingRow`, `WalletbeatAttributeRow`, `MoveCostRow`, `MoveCostRows`, `PrivateWarmingRow` |
+| `DSStepRow` (new) | `PrivateStepRows`, `MoveStageRows`, `AztecWayInRows`, `BridgeSyncStatusRows`, `AgentActiveStatusRow` |
+| `DSFeedRow` | `AccountRow`, `AccountRosterRow`, `PlainAccountRow`, `AddressBookRow`, `FollowingRow`, `ConnectWalletRow`, `SourcesCategoryRow`, `NoteTaskRow`, `NoteTagRow`, `NoteFolderRowChrome`, `ReplyingToRow` |
+| `DSPushRow` | `MoveChoiceRowLabel`, `MoveDeckRowLabel`, `ImportPickRow`, `BridgeSearchResultRow`, `SourcesQuickRow`, `FeedStartRow` |
+| `walletListRow` + `TokenRowLabel` | `WalletHistoryRow`, `WalletTokenRowLabel`, `WalletTokenFoldRow`, `WalletSubscriptionRow`, `RoomHoldingsRows`, `WalletRowValue`, `AgentSpendRow` |
+| Decide (agent output) | `GenRow`, `GenTxRow`, `GenStatRow`, `GenAgendaRow`, `GenMailRow`, `GenPostRow`, `GenSkeletonRow`, `SoloRowTile` |
+| Stay (dock chrome) | `DockFolderRow`, `DockSpringRow` |
+
+Also drawn by hand outside `Design/`: 11 system font sizes, 37 literal colours,
+48 literal opacities, 45 literal animation curves, 20 literal corner radii,
+42 numeric paddings, and 48 `.sheet(` calls in 27 files.
+
+**Deleted 2026-12-05 as unused:** `DSDayHeader`, `DSBarList`, `DSBarFigure`,
+`DSPathStack`, `DSBackdropBlur`, `MoneyPlateRows`, and the dead rows in Move,
+GenUI, Settings and the Wallet. `DSScreenHead` is still unused (its
+`DSRoomTitleRow` is used); it goes with the next pass.
+
+## Decided
+
+1. **Row size (§2081):** a row is a 30pt lead in a 32pt head; 46pt is a page
+   head's lead and the faces.
+2. **Type ramp (§2083):** six headings; `heading52`, `heading44` and `stat24`
+   are deleted.
+3. **Plates:** one exception, Account's lines; `MoneyPlateRows` is deleted.
+4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
+   sheet.
