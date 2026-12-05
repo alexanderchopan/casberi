@@ -76305,3 +76305,9 @@ Drawn on the canvas and not built: ETH's row coming apart into its places as the
 2. **A warning is said once**, over the facts, and not again in Details.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2062 — Send from Aztec says where the money can go once (amends §1988 item 4, §1924) (user, 2026-12-04, of Send with no one picked: "is it redundant to have 'to aztec or out to ethereum' twice on this screen"; "ok" to hiding Reaches and Through until someone is picked) — BUILT
+
+With no one picked, From's line said "To Aztec, or out to Ethereum", Reaches said it again, and Through said "Aztec" under From: Aztec. Reaches and Through wait for a recipient, and then name the one place and who carries it (`reachKnown`). A move in is unchanged.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

@@ -1058,9 +1058,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         } else {
             // It reaches Aztec, or goes out to Ethereum (prd §1924): named by
             // the recipient once there is one (prd §1988 item 4).
-            let reaches = move.toEthereum ? "Ethereum"
-                : (move.toAztec || !move.pays.isEmpty) ? "Aztec" : String(localized: "Aztec, or out to Ethereum")
-            out.append((String(localized: "Reaches"), reaches, DS.aztecInk))
+            // Until then From's own line says both, and this row said it again
+            // (prd §2062).
+            if reachKnown {
+                out.append((String(localized: "Reaches"), move.toEthereum ? "Ethereum" : "Aztec", DS.aztecInk))
+            }
             // Out to Ethereum: who signs in to Shield (prd §1950).
             if live, move.toEthereum {
                 out.append(move.outFitsKey
@@ -1074,11 +1076,14 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 out.append((String(localized: "Claimed from your public account, so it's linked to you"), "", DS.textPrimary))
             }
         }
-        if live {
+        if live, move.mode == .deposit || reachKnown {
             out.append((String(localized: "Through"), move.mode == .send && !move.toEthereum ? "Aztec" : "Shield", DS.textPrimary))
         }
         return out
     }
+
+    /// Someone is picked, so a send has one place it goes (prd §2062).
+    private var reachKnown: Bool { move.toEthereum || move.toAztec || !move.pays.isEmpty }
 
     private var isDone: Bool { if case .done = move.stage { true } else { false } }
 
