@@ -453,6 +453,44 @@ marks chronological position within the pair.
 | §1573 item 2 (web3.bio is the only resolver) | forward, reverse and avatar reads went to web3.bio alone | amended by §1629 — an ENS name's address is read on chain through ENS's Universal Resolver; web3.bio keeps gateway names, reverse names and avatars |
 | §1270 / §1271 / §1419 / §1565 (Aztec's testnet room) | Testnets holds an Aztec room: the network, followed sequencers and public Fee Juice, on the current testnet | superseded by §1688 — the room, its seat and its reads are deleted; Aztec mainnet staking stays the Wallet's (§1277, §1279) |
 | §1276 (this phone signs for an Aztec testnet account) | a Secure Enclave key signs a testnet account a computer runs | superseded by §1688 — the in-app signer is deleted; `tools/aztec-signer` stays in the repo for a future account |
+| §76 | GeckoTerminal — trending tokens per chain, an OpenSea-shaped discovery bridge | retired by §2080 — GeckoTerminal's trending rows were retired 2026-09-06 with the Kalshi and Polymarket seats, and Markets went whole by §1529 |
+| §97 | The empty feed is the rain come to rest | retired by §2080 — the empty start screen went with §1420; an empty Feed draws no preview (§1426) |
+| §120 | Home: one row per app | retired by §2080 — Home is by category (§1152), each app's newest thing (§1103) |
+| §189 | The Wallet manager below the shelf — one shape, one font, four slabs | retired by §2080 — the Wallet manager is gone; its slab became every control's `DSSlab` (§190) |
+| §233 | Prediction markets get a browse room; venues become a wallet-style switcher, not a third chip | retired by §2080 — the Kalshi and Polymarket seats were retired 2026-09-06, and Markets by §1529 |
+| §472 | The Address Book said the read had failed before it had tried, and the one clock that ticks did not | retired by §2080 — the Base Vibenet seat was deleted by §1038 |
+| §482 | The attention strip is deleted and the room becomes four scopes, the account rail folds into the crown, and the delegate spine stops drawing authority backwards | retired by §2080 — the Base Vibenet seat was deleted by §1038 |
+| §507a | Every assumption in §507, measured against the live devnet | retired by §2080 — the Base Vibenet seat was deleted by §1038 |
+| §594 | Vibenet's four acts move to Home, batching and revoking get callers, and three errors of one shape | retired by §2080 — the Base Vibenet seat was deleted by §1038 |
+| §963 | Vibenet says which accounts and key are this phone's, the scope is switches, the change is shown before it is signed, and a key can be replaced in one transaction | retired by §2080 — the Base Vibenet seat was deleted by §1038 |
+| §510 | The Frames card counted two populations and narrated a coin flip | retired by §2080 — the Hegotá UTXO seat was deleted by §1038 |
+| §539 | The same ruling carried to Hegotá, one divergence on gas, and the duplicate-title rule becomes a check | retired by §2080 — the Hegotá UTXO seat was deleted by §1038 |
+| §694 | The UTXO scope gets its spent half; it does not replace Holdings | retired by §2080 — the Hegotá UTXO seat was deleted by §1038 |
+| §552 | The send console fits the screen — and its height becomes a written-down sum | retired by §2080 — its devnet console went with the devnet seats (§1038, §1206) |
+| §552b | The console was never in the demo — a scope's content, gated on a credential a tour cannot have | retired by §2080 — its devnet console went with the devnet seats (§1038, §1206) |
+| §610 | The Activity figure restated its own headline, the empty state was below the fold, and four scopes were invisible | retired by §2080 — the Hegotá Privacy seat was deleted by §1038 |
+| §654a | The Frames devnet restarted, the envelope did NOT move, and the alarm was mine | retired by §2080 — the devnets it watched are gone (§1038, §1206, §1974) |
+| §656 | The two devnets moved and neither seat was broken: vibenet's document swapped account stacks, Frames restarted, and the honest fix was three comments | retired by §2080 — the devnets it watched are gone (§1038, §1206, §1974) |
+| §684 | The devnet Homes are one crown, and four arithmetic bugs under it | retired by §2080 — the devnet Homes are gone (§1038, §1206, §1974) |
+| §962 | The Frames seat moves to ethpandaops' frames-devnet-0; one value names the chain, the faucet is a page, and the prefix obeys the spec | retired by §2080 — the Frames seat was removed by §1206 |
+| §990 | No suggested addresses on the devnets | retired by §2080 — the devnets are gone (§1038, §1206, §1974) |
+| §988 | Logos: watch a public LEZ account, keyless, forward from the moment you watch | retired by §2080 — Logos is retired (§1974) |
+| §1095 | Your node, read through its Logos Observer: pinned TLS 1.3, a signed request, read scopes only | retired by §2080 — Logos is retired (§1974) |
+| §1155 | Logos gets Chat: your conversations from Basecamp, read through Observer and never kept; Rewards folds into Node | retired by §2080 — Logos is retired (§1974) |
+| §1270 | Aztec joins Testnets: the network and its sequencers, watched keylessly | retired by §2080 — Aztec's testnet room was deleted by §1688 |
+| §1276 | Aztec: this phone signs for a TESTNET account | retired by §2080 — the testnet signer was deleted by §1688 |
+| §1419 | Aztec's testnet, round three: the signer follows a reset testnet, keeps a log of what it signed, follows the account it signs for, wears Face ID on its verb; testnet proposals land as rows; the computer shows its request as a QR; our own no-deploy account contract, measured | retired by §2080 — the testnet signer was deleted by §1688 |
+| §896 | A fold says its newest thing, and counts the rest on the line's tail | retired by §2080 — the folds were deleted from view and model by §1103 |
+| §903 | A fold's lead is the bare mark: the stacked plate is deleted | retired by §2080 — the folds were deleted from view and model by §1103 |
+| §1015 | The tray searches in place, pins the You row, and a hold is Manage account | retired by §2080 — the rooms tray was deleted by §1714 |
+| §1050l | The rooms tray is a Home Screen: the You doors and the categories are one tile, four to a line, in two sections | retired by §2080 — the rooms tray was deleted by §1714 |
+| §1278 | The band's ✎ becomes the Wallet | retired by §2080 — the bar is Move alone (§1809) |
+| §1294 | Search in the band is a disc beside the Wallet | retired by §2080 — the bar is Move alone (§1809) |
+| §1506 | Receive › From another wallet: a wallet of your own connects, and each send into your account is approved there | retired by §2080 — Receive asks where (§1929) and is one page (§1946) |
+| §1633 | Permissions' box leads with the worst permission and a strip of what each app reaches; Threats' box is this month against the last, one bar a week for twelve weeks | retired by §2080 — Permissions moved under Risks in the one-wallet pass (§1843), and this box went with it |
+| §1654 | Permissions' box is a pack: one circle per app, its area the dollars it reaches, ringed in amber when it has no limit; eight, then one More; the lists stay under it | retired by §2080 — Permissions moved under Risks in the one-wallet pass (§1843), and the pack went with it |
+| §1669 | Needs you's box states what the asks hold up, not how many: "Held up", the money, since when, one bar split by ask and a line per ask; quantity where there is no price, the asks with no money counted | retired by §2080 — Needs you has no Held up box (§1827) |
+| §786 | World ID gets a SEAT, and it is a different subject from §785's read | retired by §2080 — the seat is not buildable (§787) |
 
 ## §1 — Thesis
 
@@ -76463,3 +76501,13 @@ The Safe page names this phone's keys in the address book when it reads them; de
 3. **A swap that fails pays nothing:** Pimlico simulates the whole operation before it signs, and an operation whose swap reverts on chain takes the approval with it.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2080 — Thirty-eight rulings whose feature is gone are retired (user, 2026-12-05: "i don't see how our 2337 rulings could all still be accurate tho is that even possible?", then "Yes, start with the 53") — RECORDED; the ledger only
+
+**Why.** `law.md` counted a ruling live until a later one named it dead, so a feature cut without a ruling naming each of its rulings stayed law. A check of every live ruling against the code found 53 whose every named type is gone. Most were already recorded as dead in the Superseded index under a seat-wide row ("§463 / … / §963 (the Base Vibenet seat)"), which the digest reads as "part superseded" by design, because a row naming many rulings may name a clause of each.
+
+1. **Retired whole, one index row each:** §76, §97, §120, §189, §233, §472, §482, §507a, §594, §963, §510, §539, §694, §552, §552b, §610, §654a, §656, §684, §962, §990, §988, §1095, §1155, §1270, §1276, §1419, §896, §903, §1015, §1050l, §1278, §1294, §1506, §1633, §1654, §1669, §786. Each row says what replaced it.
+2. **Kept, though their types are gone:** §691, §1060, §1154, §1577 and §1853 are themselves deletions, and stand as "don't bring it back"; §787 is a "not buildable"; §936, §995, §1108 and §1416 carry rules the rule sheet still cites; §951 carries the row-subtext rule; §1700d and §1700n name Shield's and RainbowKit's types, not ours; §654 made `nightly-live.sh`, which still runs; §1980 names `MoveAztecPrivate`, which lives on as `MoveAztecPrivateSentence`.
+3. **Not done here:** 536 live rulings name at least one type the code no longer has. Many are renames or one clause; each is read before it is retired.
+
+**Mac half (§1402).** None: the ledger only.
