@@ -461,20 +461,6 @@ enum BridgeCatalog {
         Offer(name: "Apple Music", tagline: "",          group: "Listening", connectable: true),
         Offer(name: "Spotify",     tagline: "",             group: "Listening", connectable: true,
               needsSetup: true),
-        Offer(name: "Apple Health", tagline: "",           group: "Fitness",   connectable: true,
-              unavailableOnMac: true),
-        Offer(name: "Strava",      tagline: "",            group: "Fitness",   connectable: true,
-              unavailableOnMac: true),
-        // Garmin rides Apple Health exactly as Strava does (2026-09-06), and
-        // for a harder reason: Garmin's own Health/Activity API is a partner
-        // program you apply to as a business, with credentials that cannot
-        // ship inside a client. Garmin Connect writes every activity to
-        // HealthKit, so that read is the whole bridge — and the only honest
-        // thing to promise. Its tagline is deliberately NOT Strava's: two
-        // seats in one shelf saying the same six words is the collision
-        // prd §518 removed from the catalog, arriving from the other side.
-        Offer(name: "Garmin",      tagline: "",        group: "Fitness",   connectable: true,
-              added: day(2026, 9, 6), unavailableOnMac: true),
         // Duolingo (2026-09-16, prd §776) — the first seat in "Learning", and
         // its own group rather than a lodger in Fitness: a practice day is a
         // habit, but a shelf that files a language course under exercise says
@@ -761,7 +747,7 @@ enum BridgeCatalog {
         // `Pinboard.room` ("Your notes", §975), never this name.
         ("Day",     "Calendar",    ["Schedule"]),
         ("Notes",   "Obsidian",    ["Notes"]),
-        ("Life",    "Apple Health", ["Fitness", "Storage", "Learning", "Mail"]),
+        ("Life",    "Gmail",       ["Fitness", "Storage", "Learning", "Mail"]),
         ("Agents",  "Claude",      ["Agent"]),
         // MEDIA HOLDS READING (prd §1204, user: "reading for example maybe
         // goes with media", then "i like 'play'"): what you read, watch and

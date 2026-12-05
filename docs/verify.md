@@ -169,51 +169,6 @@ Every entry below is **verbatim** as it was written — nothing was summarised, 
 
 **Its applier's status is read now.** Two mutations went stale in the same fix, the python applier said so, and the `|| mut_fail=1` caller never looked — the third shape of §627, pinned for every harness by `mutation-liveness-audit.py`.
 
-## Health-riders self-test (scripts/health-riders-selftest.sh, 2026-09-06)
-
-Drives `Casberi/Casberi/Model/HealthRiders.swift` — the rider table, the
-measurement ranking, the activity grouping and the winner pick — compiled
-whole and unmodified, because the file is Foundation-only by design. The half
-that touches HealthKit and `Thing` lives in `HealthIngest.swift` and carries no
-judgement of its own: it maps `HKWorkout` onto `ActivityRecord` and does what
-this file decides.
-
-**Why a harness and not a live check — the strongest form of this argument in
-the tree.** Nothing on this machine can produce the input. The simulator ships
-no Health data and a Garmin- or Strava-written workout cannot be seeded there,
-so `-connectStrava` / `-connectGarmin` report "0 in" on every run by
-construction. And the failure that matters most needs TWO apps to have written
-the same ride, which only exists on a real phone belonging to somebody who owns
-the watch. Every failure mode renders perfectly:
-
-- the same ride listed twice, once per seat, doubling the training year
-- two activities somebody really did collapsed into one, and one of them deleted
-- Strava's COPY of a ride surviving over the watch record it came from
-- a connected seat's ride dropped entirely, because the record that won was one
-  that seat is not allowed to land
-- a winner that changes between passes, so a row moves rooms on a sweep
-
-27 assertions, 7 mutations. The mutations are the plausible simplifications:
-promoting Strava to a recorder, dropping the different-writers rail, widening
-the 120s window, ignoring duration, letting an unlandable record win, reversing
-the tie-break, and ranking an unknown writer below everything.
-
-**Drift guards** (things the compiled functions cannot prove about themselves):
-`HealthIngest` still calls `activityGroups` / `winner` / `source(forWriter:)`;
-the rider claim is still one-directional (`landed.source == "Apple Health"`, or
-disconnecting a seat would rewrite its landed rows); the landed-rows fetch
-still filters `.live` at the boundary and every read is `isLive`-guarded
-(liveness corollaries 4 and 5); a rider's CONNECT still passes
-`claimExisting: true` while the foreground sweep still does NOT (or every
-activation pays for a full Health fetch it can never use); and the Garmin offer
-still exists and still declares `unavailableOnMac`.
-
-**What it deliberately does not check.** That HealthKit reports the writer names
-this table matches ("Garmin Connect", "Strava") — that is a fact about other
-people's apps, observable only on a device. If Garmin renames its app, the
-seat silently stops claiming and its workouts fall back to Apple Health, which
-is the safe direction but is still wrong.
-
 ## Background-launch audit (`scripts/background-launch-audit.py`, 2026-09-07) → prd §642
 
 **What it pins.** The shell is not BUILT for a scene connected in the background. Eight checks over comment-stripped source: the app delegate does NOT stamp the fact and `didFinishLaunchingWithOptions` may not read `applicationState` at all (A); the fact is asked of the SCENE — `connectedScenes` + `activationState` — and memoised into a `Bool?` (B); `RootShell`'s mount flag starts from that fact (C); `shellBase` branches on it (D); nothing ever unmounts (E); all FOUR mount doors survive — the scene-phase observer, `willEnterForegroundNotification`, `didBecomeActiveNotification` with its mount above the `isMacCatalystApp` guard, and the direct state read in `.task` (F); and `onOpenURL` and the Spotlight continuation stay OUTSIDE the gated body (G). Seventeen self-test fixtures, including the shape that ships today, the shape that shipped in build 534, a gate that exists only as a comment, and **three that are build 537 verbatim** — its stamp, its fact and its two-door shell.
@@ -819,7 +774,6 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - **Feed-walk self-test (scripts/feed-walk-selftest.sh, 2026-09-08) — next/previous on EVERY room, and the walk follows the LIST you opened from. `FeedSheetRoute.thing` carries a `WalkScope` VALUE (never a `[Thing]` — corollary 4), its `id` folds the scope in, and a room whose membership no `source ==` predicate can rebuild draws NO doors** → docs/verify.md · prd §645
 - **Readable-body self-test (scripts/readable-body-selftest.sh, 2026-09-08) — the page extractor, compiled at last (`ReadableParse.swift` + `Shared/ReadableBody.swift`). 6 paragraphs / 1,200 chars were the WRONG WAY ROUND: leading chrome sits in the slots a small limit spends. Now 200 / 8,000, ONE bound across app and appex; also pins WHICH HOSTS a scrape is fair on. **Paragraphs (amendment 4): the parse keeps the page's breaks and `ReadableBody.paragraphed` breaks a flat body every three sentences at DRAW time; amendment 5 walks `<h2>`/`<h3>` too, stored as `# …` lines, a heading is HELD until a paragraph follows, and `NoteSheet.blocks(headings:)` is the one marker a non-markdown body takes** → docs/verify.md · prd §645
 - **Reading-draw self-test (scripts/reading-draw-selftest.sh, 2026-09-08) — the sheet's `.link` arm asks TWO questions: *has a body* draws (source-independent), *could get one* fetches (keeps its list). The reversion renders as an ordinary sheet and was invisible for a year. §709 (2026-09-12): the arm resolves `LinkShape` ONCE; an article draws the ART (never the card's headline), the words, then the door (`ArticleDoor`) — and the lede once (`summaryBlock` gated on `readsAsArticle`, `ArticleBody` stands in)** → docs/verify.md · prd §645 · §709
-- **Health-riders self-test (scripts/health-riders-selftest.sh, 2026-09-06) — the Strava/Garmin seats and the activity dedupe, for logic no machine here can produce the input for: the sim's Health store is empty and cannot be seeded, and the worst failure needs TWO apps to have written one ride** → docs/verify.md
 - **Figure self-test (scripts/agent-panel-selftest.sh, 2026-08-07; the panel went in §386p and the chip peek in §836 — it now proves the answer dial's floor and the money formatter)** → docs/verify.md · prd §334 · §836
 - **iCloud copy only (deprecated):** building inside the iCloud folder **fails codesign** ("resource fork, Finder information, or similar detritus not allowed"; `com.apple.provenance` xattrs are SIP-protected). There, add `-derivedDataPath "$HOME/Library/Developer/CasberiDD"`. Not needed from `~/Developer/casberi`.
 - **There IS a test target, and until 2026-08-19 nothing ran it.** This line said "no test target — the GenParser tests were never persisted" and was WRONG: `Casberi/CasberiTests/GenParserTests.swift` holds eleven swift-testing cases over `GenParser`, `CasberiTests` is a real `bundle.unit-test` target in the pbxproj, and the shared scheme has a `TestAction` with two `TestableReference`s. What was missing was the RUN — `verify.sh` built the app scheme and stopped, so the tests could have rotted against any `GenParser` change with no signal anywhere, and this doc described the absence while the target sat in the tree. `verify.sh` runs `xcodebuild test -only-testing:CasberiTests` after the build now. **It is also the pass's only door to `@testable import`**, which matters more than the eleven tests do: every `swiftc` harness in `scripts/` compiles Foundation-only files against stubs BY CONSTRUCTION, so the whole SwiftData half of the tree (`Thing`, all 31 `…Source.swift` files, ~4,600 lines) is invisible to them. Anything needing a real `ModelContext` belongs in this target.

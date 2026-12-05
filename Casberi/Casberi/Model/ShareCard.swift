@@ -180,9 +180,8 @@ enum ShareCard {
         await VoiceEnvelope.read(url: nil, data: audio)?.bars
     }
 
-    /// A workout's measurements off its facts — `HealthIngest.workoutFacts`
-    /// writes km, Duration, Pace / km and kcal as `.metric` facts, and the
-    /// card draws those as columns rather than a line of prose.
+    /// A workout's measurements off its facts — km, Duration, Pace / km and
+    /// kcal as `.metric` facts — drawn as columns rather than a line of prose.
     private static func workoutStats(_ thing: Thing) -> [(String, String)] {
         let facts = thing.facts.compactMap(ThingFact.init(encoded:)).filter { $0.action == .metric }
         guard !facts.isEmpty else { return [] }

@@ -230,8 +230,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-holdingsWindowProbe` `-holdingsWindow` — the holdings freshness window (prd §216, HoldingsCache in Model/WalletIngest.swift) → docs/hooks/wallet.md · prd §216
 - `-portfolioProbe YES|<watched address>` — the combined portfolio read headless (prd §155): merged total, token count and treemap shape. Spends Alchemy credits → docs/hooks/wallet.md
 - `-connectPhotos YES` — runs the real Photos connect+ingest headlessly; `-reingestPhotos YES` — calls the bare re-scan (no permission request) that `BridgeRefresh` now runs each foreground.
-- `-connectStrava YES` / `-connectGarmin YES` — run a rider's connect: Health workouts filtered by `sourceRevision` through `HealthIngest.riders`, one row per rider. On the sim expect "connected, 0 in" → docs/hooks/system.md
-- **ONE ACTIVITY, ONE ROW — and Strava never wins (RULE, `Model/HealthRiders.swift`).** → docs/hooks/system.md
 - `-hideDemoBanner YES` — leave the demo banner unmounted for App Store stills (DEBUG only; pair with `-demoEnter YES`).
 - `-leadCycleProbe <s>` — land one Trello thing after the delay, then retitle it 3s later (NSLogs `leadCycle:`), so both lead cycles show → prd §901
 - `-rainPulse <s>` — bump `ShellChrome.refreshPulse` after a delay (NSLogs `rainPulse: dealt N tiles`); deal rain only through `ShellChrome.rain(sources:)` → docs/verify.md · prd §655

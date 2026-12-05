@@ -12,7 +12,6 @@ import Foundation
 ///   • a mail is its sender over its subject
 ///   • a GitHub item names its repository and number in code type, and its
 ///     state where the bridge stamped one
-///   • a workout carries its distance or time as the figure
 ///   • a file wears its type and size
 ///   • a Work row says how it went, in the status inks (`WorkStage`)
 ///   • an event says its hours and place, or that it was cancelled
@@ -41,7 +40,6 @@ enum FeedLook: Equatable {
     case mail(sender: String, subject: String)
     /// `place` is "repo #212", or the repository alone.
     case code(title: String, place: String, state: Status?)
-    case workout(name: String, figure: String, duration: String?)
     /// `type` is the extension, upper-cased ("PDF").
     case file(name: String, type: String, size: String?)
     /// A Work row's verdict (`WorkStage.outcome`), at the row's edge.
@@ -95,8 +93,6 @@ enum FeedLook: Equatable {
         var contextLabel: String? = nil
         /// `BandRow.mailSender`.
         var mailSender: String? = nil
-        /// The "Duration" fact a workout carries.
-        var duration: String? = nil
         /// `WorkStage.outcome`, mapped to this table's tones.
         var workOutcome: Status? = nil
         /// The row carries a stored price: money keeps its column (§900),
@@ -124,7 +120,6 @@ enum FeedLook: Equatable {
 
     static let postSources: Set<String> = ["X", "Bluesky"]
     static let mailSources: Set<String> = ["Gmail", "iCloud Mail"]
-    static let workoutSources: Set<String> = ["Apple Health", "Strava", "Garmin"]
     /// Feeds whose `authorHandle` is the publication or channel.
     static let bylineSources: Set<String> = ["RSS", "Substack", "Podcasts", "YouTube"]
     /// Trackers whose title ends in the issue's key ("— ENG-142").
@@ -168,14 +163,6 @@ enum FeedLook: Equatable {
         if f.source == "GitHub", let place = githubPlace(f.content) ?? githubPlace(f.sourceRef ?? ""),
            !title.isEmpty {
             return .code(title: withoutNumber(title), place: place, state: githubState(tags: f.tags, mark: f.mark))
-        }
-
-        if workoutSources.contains(f.source), f.sourceRef?.hasPrefix("hkworkout:") == true,
-           let split = workout(title) {
-            // "Strength · 45 min" already says its time; the duration
-            // would say it again.
-            let duration = split.figure == f.duration ? nil : f.duration
-            return .workout(name: split.name, figure: split.figure, duration: duration)
         }
 
         if f.source == "Files", f.kind == "file", let type = fileType(title) {
@@ -306,15 +293,6 @@ enum FeedLook: Equatable {
         if set.contains("Assigned") { return Status(word: String(localized: "Assigned"), tone: .waiting) }
         if mark == "done" { return Status(word: String(localized: "Closed"), tone: .neutral) }
         return nil
-    }
-
-    /// "Run · 5.2 km" → ("Run", "5.2 km"); a title with no figure is nil.
-    static func workout(_ title: String) -> (name: String, figure: String)? {
-        guard let seam = title.range(of: " · ") else { return nil }
-        let name = String(title[..<seam.lowerBound]).trimmingCharacters(in: .whitespaces)
-        let figure = String(title[seam.upperBound...]).trimmingCharacters(in: .whitespaces)
-        guard !name.isEmpty, figure.first?.isNumber == true else { return nil }
-        return (name, figure)
     }
 
     /// The extension a file name ends in, up to five letters or digits.

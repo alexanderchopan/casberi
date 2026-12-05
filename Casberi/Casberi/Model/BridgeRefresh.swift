@@ -206,12 +206,12 @@ enum BridgeRefresh {
             defer { nextSlot += 1 }
             return leadInMs + nextSlot * slotSpacingMs
         }
-        // The native-framework bridges (Photos/Calendar/Reminders/Health/
+        // The native-framework bridges (Photos/Calendar/Reminders/
         // Music) only ever ingested at the moment of connect — nothing
         // re-scanned them, so a screenshot taken an hour later never
         // landed (report 2026-07-09). Their ingest calls already dedupe on
         // sourceRef exactly like every polling bridge ("reconnects and
-        // refreshes are cheap" — HealthIngest's own doc comment); they were
+        // refreshes are cheap"); they were
         // just never wired into the foreground refresh. Calendar/Reminders
         // re-present the system dialog on every foreground if you call the
         // request API again unconditionally (field report 2026-07-13) — the
@@ -318,18 +318,6 @@ enum BridgeRefresh {
             let s = slot(); BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
                 _ = await ScheduleIngest.pruneReminders(context: context)
-            }
-        }
-        // One sweep serves every Health-backed seat — the plain Apple Health
-        // one and each connected rider (Strava, Garmin), which are the same
-        // read labeled by whoever wrote the workout.
-        let healthOn = connected("hlt")
-        let riders = Set(HealthIngest.riders.map(\.seat).filter { connected($0.lowercased()) })
-        if healthOn || !riders.isEmpty {
-            let s = slot(); BridgeRefresh.landingTask { @MainActor in
-                await BridgeRefresh.stagger(s)
-                _ = await HealthIngest.connectAndIngest(context: context,
-                                                        healthOn: healthOn, riders: riders)
             }
         }
         if connected("music") {

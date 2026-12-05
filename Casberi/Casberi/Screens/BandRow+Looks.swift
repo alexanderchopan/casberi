@@ -37,8 +37,6 @@ extension BandRow {
             socialContext: social ? thing.socialContext : nil,
             contextLabel: social ? SocialThread.contextLabel(for: thing) : nil,
             mailSender: FeedLook.mailSources.contains(source) ? mailSender : nil,
-            duration: FeedLook.workoutSources.contains(source)
-                ? thing.factList.first { $0.label == "Duration" }?.value : nil,
             workOutcome: outcome.map { FeedLook.Status(word: $0.0, tone: FeedLook.Tone(rawValue: $0.1.rawValue) ?? .neutral) },
             hasPrice: thing.priceValue != nil)
         if calendar {
@@ -124,18 +122,6 @@ extension BandRow {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             if let state { statusWord(state) }
-        case let .workout(name, figure, duration):
-            Text(verbatim: name)
-                .dsText(.body17)
-                .lineLimit(1)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            Text(verbatim: figure)
-                .dsText(.body17).fontWeight(.semibold).monospacedDigit()
-            if let duration {
-                Text(verbatim: duration)
-                    .dsText(.subhead12).monospacedDigit()
-                    .foregroundStyle(DS.textSecondary)
-            }
         case let .file(name, _, size):
             Text(verbatim: name)
                 .dsText(.body17)

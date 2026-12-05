@@ -104,9 +104,6 @@ KNOWN_UNSWEPT = {
 # An iOS entitlement with no Catalyst counterpart, by Apple's own platform
 # availability. Each is a conscious "the Mac cannot have this", not a gap.
 KNOWN_IOS_ONLY = {
-    "com.apple.developer.healthkit":
-        "HealthKit does not exist on macOS; the Strava seat rides it, so that "
-        "seat is iOS-only by construction.",
     "com.apple.developer.financekit":
         "FinanceKit is `@available(macOS, unavailable)` — and shipping it in "
         "the Catalyst entitlements FAILS a signed archive, because the Mac "
@@ -430,15 +427,15 @@ def selftest():
          any("apps" in x for x in f), False)
 
     # 3. Entitlements: an undecided iOS key is a finding, a KNOWN_IOS_ONLY isn't.
-    ios_keys = ["aps-environment", "com.apple.developer.healthkit",
+    ios_keys = ["aps-environment", "com.apple.developer.financekit",
                 "com.apple.developer.newthing"]
     mac_keys = {"aps-environment"}
     missing = [k for k in ios_keys
                if k not in mac_keys and k not in KNOWN_IOS_ONLY]
     case("a new iOS entitlement with no Catalyst decision is a finding",
          missing, ["com.apple.developer.newthing"])
-    case("HealthKit is NOT a finding (macOS cannot have it)",
-         "com.apple.developer.healthkit" in missing, False)
+    case("FinanceKit is NOT a finding (macOS cannot have it)",
+         "com.apple.developer.financekit" in missing, False)
 
     # 4. Digit shortcuts: the clean fixture passes.
     f = []

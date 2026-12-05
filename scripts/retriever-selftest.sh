@@ -191,7 +191,7 @@ enum EmbeddingIndex {
 enum BridgeCatalog {
     struct Offer { let name: String }
     static var offers: [Offer] { [Offer(name: "Photos"), Offer(name: "Files"),
-                                  Offer(name: "Apple Health"), Offer(name: "Apple Music")] }
+                                  Offer(name: "Apple Wallet"), Offer(name: "Apple Journal")] }
 }
 SWIFT
 

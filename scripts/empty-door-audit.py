@@ -47,7 +47,6 @@ ALLOWED = {
                               "page (prd §1961, §2037)"),
     "AppleWalletBridge.swift": (4, "FinanceKit is on the phone: an account, a charge, a "
                                    "balance and a card have no web page"),
-    "HealthIngest.swift": (1, "a HealthKit workout has no page; the rider seats add none"),
     "ScreenshotIngest.swift": (1, "a photo — the disc opens Photos by asset id, not a URL"),
     "GeminiImport.swift": (1, "an import: the door is the export's own file, stated in the "
                               "file's comment"),
@@ -150,7 +149,7 @@ def self_test() -> int:
         plant("TalksAboutIt.swift", '// It used to build Thing(kind: .note, title: "a") with no door.\n'
                                     '/* and Thing(kind: .link, content: "") in a block */\n'
                                     'let t = Thing(kind: .link, title: "a", content: url, source: "S")\n')
-        plant("HealthIngest.swift", 'let t = Thing(kind: .event, title: "", source: "H")\n')
+        plant("ScreenshotIngest.swift", 'let t = Thing(kind: .event, title: "", source: "H")\n')
         plant("AppleWalletBridge.swift", 'let t = Thing(kind: .note, title: "", content: "", source: "W")\n')
         plant("Nested.swift", 'let t = Thing(kind: .link, title: f(a, g(b)),\n'
                               '              content: url(for: item), source: "S")\n')
@@ -169,7 +168,7 @@ def self_test() -> int:
              any(r.endswith("Doorless.swift") and line == 1 for r, line, _ in findings)),
             ("a file that only TALKS about a doorless row passes",
              f"{TREE}/TalksAboutIt.swift" not in flagged),
-            ("an allowed file at its count passes", f"{TREE}/HealthIngest.swift" not in flagged),
+            ("an allowed file at its count passes", f"{TREE}/ScreenshotIngest.swift" not in flagged),
             ("a stale allowance is reported", said("AppleWalletBridge.swift", "allowance is stale")),
             ("nested parentheses inside the call are walked", f"{TREE}/Nested.swift" not in flagged),
         ]

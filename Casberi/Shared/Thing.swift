@@ -178,6 +178,9 @@ enum Corpus {
         // category and logos bc we aren't doing anything else with it
         // anymore"), and the Testnets category with it.
         "Logos",
+        // The builders' scope (2026-12-05, user: "a wallet for builders who
+        // use crypto"): thirteen apps left the catalogue the same way.
+        "Apple Health", "Strava", "Garmin",
     ]
 
     /// Sources whose SEAT WAS RENAMED, and the name it answers to now

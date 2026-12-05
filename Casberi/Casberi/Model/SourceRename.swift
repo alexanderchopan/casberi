@@ -316,6 +316,9 @@ enum SourceRename {
         "Lightning",
         // Logos (2026-11-25): its seat record and every row it landed.
         "Logos",
+        // The builders' scope (2026-12-05): the thirteen apps cut from the
+        // catalogue, their seat records and every row they landed.
+        "Apple Health", "Strava", "Garmin",
     ]
 
     /// The address-book network tags those seats wrote (`AddressBook.Network`

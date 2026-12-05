@@ -2,8 +2,6 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-	<key>com.apple.developer.healthkit</key>
-	<true/>
 	<!-- FinanceKit — granted by Apple 2026-08-06 for team 35428TQK3S /
 	     com.casberi.app (request QVDBMBPMJU). Reads Apple Card, Apple Cash and
 	     Savings transactions and balances, on device, after the person grants

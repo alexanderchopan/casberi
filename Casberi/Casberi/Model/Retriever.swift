@@ -117,7 +117,7 @@ enum Retriever {
         // A SOURCE word is a filter too (2026-08-05) — the other half of what
         // a thing is, and the half this engine could not see. Resolved off the
         // whole query before it's split, because a source name can be two
-        // words ("Apple Health", "Day One") and per-term matching would never
+        // words ("Apple Wallet", "Day One") and per-term matching would never
         // find one. See `sourceFilter`.
         //
         // CONFIRMED AGAINST THE CORPUS before it's honoured. The vocabulary is
@@ -924,7 +924,7 @@ enum Retriever {
     ///
     /// MATCHED ON WORD BOUNDARIES and LONGEST FIRST. Boundaries because a
     /// substring match would let "Files" match "profiles"; longest first
-    /// because "Apple Music" and "Apple Health" share a word and the shorter
+    /// because "Apple Wallet" and "Apple Journal" share a word and the shorter
     /// name must never win the query that named the longer one.
     static func sourceFilter(in query: String,
                              sources: [String] = BridgeCatalog.offers.map(\.name))

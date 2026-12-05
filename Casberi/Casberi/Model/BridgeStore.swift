@@ -464,8 +464,8 @@ final class BridgeStore {
     /// The seats whose connect spells its id in place (`BridgeConnect`, the
     /// account pages).
     private static let knownSeatIDs: [String: String] = [
-        "Photos": "pho", "Calendar": "cal", "Reminders": "rem", "Apple Health": "hlt",
-        "Strava": "strava", "Garmin": "garmin", "Apple Music": "music", "Contacts": "contacts",
+        "Photos": "pho", "Calendar": "cal", "Reminders": "rem",
+        "Apple Music": "music", "Contacts": "contacts",
         "Acorns": "acorns", "Apple Intelligence": "appleintelligence", "Bankr": "bankr",
         "Bookmarks": "bookmarks", "Claude": "claude", "Claude Code": "claudecode",
         "Day One": "dayone", "Dropbox": "dropbox", "Duolingo": "duolingo", "Files": "files",

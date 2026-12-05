@@ -39,30 +39,6 @@ enum BridgeConnect {
             case "Reminders":
                 result = await ScheduleIngest.connectReminders(context: context)
                     .map { ($0, "rem", "reminders", "Reads your lists; adds one when you ask.", nil) }
-            case "Apple Health":
-                if let r = await HealthIngest.connectAndIngest(
-                    context: context, riders: connectedRiders(store)) {
-                    result = (r.added, "hlt", "things",
-                             "Reads your workouts, sleep, and reflections.", healthProof(r))
-                } else {
-                    result = nil
-                }
-            case "Strava", "Garmin":
-                // The Health store filtered to the workouts THIS app wrote —
-                // no Strava or Garmin account, no OAuth (2026-07-14; Garmin
-                // joined 2026-09-06, whose own API is partner-only).
-                // `riders` carries the OTHER rider's seat too, so connecting
-                // one never re-labels the other's activities.
-                let healthOn = store.bridges.contains { $0.id == "hlt" && $0.status == .connected }
-                let riders = connectedRiders(store).union([offer.name])
-                if let r = await HealthIngest.connectAndIngest(context: context, healthOn: healthOn,
-                                                               riders: riders, claimExisting: true,
-                                                               counting: offer.name) {
-                    result = (r.added, offer.name.lowercased(), "activities",
-                             "Reads the workouts \(offer.name) saves to Apple Health.", healthProof(r))
-                } else {
-                    result = nil
-                }
             case "Apple Music":
                 result = await AppleMusicIngest.connectAndIngest(context: context)
                     .map { ($0, "music", "songs", "Reads what you've played.", nil) }
@@ -85,23 +61,5 @@ enum BridgeConnect {
             // twice.
             completion?(true)
         }
-    }
-
-    /// The Health-riding seats (`HealthIngest.riders`) that are connected
-    /// right now — what tells the ingest which workouts to label with a
-    /// rider's name instead of Apple Health's. Keyed off the seat's own id,
-    /// which is its lowercased catalog name for every rider.
-    private static func connectedRiders(_ store: BridgeStore) -> Set<String> {
-        Set(HealthIngest.riders.map(\.seat).filter { seat in
-            store.bridges.contains { $0.id == seat.lowercased() && $0.status == .connected }
-        })
-    }
-
-    /// Health hides read denials by design — a repeat ask that still comes
-    /// back empty likely means access is off, so the proof says so instead
-    /// of claiming a sync that may not have happened (honesty rule).
-    private static func healthProof(_ r: HealthIngest.HealthConnectResult) -> String? {
-        guard r.added == 0, r.likelyBlocked else { return nil }
-        return "Connected — nothing found. Check Settings ▸ Privacy & Security ▸ Health ▸ Casberi."
     }
 }

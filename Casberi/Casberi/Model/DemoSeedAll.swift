@@ -1046,15 +1046,13 @@ enum DemoSeedAll {
              AgentTurn(question: "Which is most urgent?",
                        answer: "The van. The lease ends on the 30th and everything else can happen after you've moved.")]
         // Your own model (prd §1478): the one subject no other agent's demo
-        // conversation takes, and every fact in it is a row `fitness()` pours
-        // — the 5.2 km run, the morning run, the gravel ride on the watch,
-        // upper-body strength five days back, legs seventeen. No "yesterday":
-        // `at` folds the table's last two days into today (§1136i).
+        // conversation takes, and every fact in it is a row `infra()` pours —
+        // the two Cloudflare certificates, their days and their issuer.
         case .ownModel:
-            [AgentTurn(question: "How much did I train this week?",
-                       answer: "Four sessions in the last seven days: a 5.2 km run, a morning run, a gravel ride from your watch, and an upper-body strength session. Three of the four were cardio."),
-             AgentTurn(question: "When did I last do legs?",
-                       answer: "Seventeen days ago. Upper body has had a session since, and legs hasn't.")]
+            [AgentTurn(question: "When do my certificates renew?",
+                       answer: "Two renew on their own: quillmark.app's in about a month and api.quillmark.app's in about ten weeks. Both are Universal SSL from Let's Encrypt."),
+             AgentTurn(question: "Do I need to do anything?",
+                       answer: "No. Both are set to auto-renew, so Cloudflare takes care of them.")]
         }
     }
 
@@ -1568,7 +1566,6 @@ enum DemoSeedAll {
         out += work()
         out += infra()
         out += writing()
-        out += fitness()
         out += schedule()
         return out
     }
@@ -4917,70 +4914,6 @@ enum DemoSeedAll {
         return lines.joined(separator: "\n")
     }
 
-    /// A workout's own numbers, so the demo exercises `MetricBand` and the
-    /// stub's duration (prd §365). Distance is stated only for the workouts
-    /// that covered ground — a strength session has none, and inventing one
-    /// would make the demo prove something the real bridge refuses to do.
-    private static let workoutStats: [(km: Double?, minutes: Int, writer: String)] = [
-        (5.2, 26, "Apple Watch"), (nil, 45, "Apple Watch"), (8.0, 41, "Apple Watch"),
-        (22.0, 58, "Apple Watch"), (nil, 38, "Apple Watch"), (10.4, 53, "Apple Watch"),
-        (1.2, 34, "Apple Watch"),
-    ]
-
-    /// `26:14` from whole minutes — the same shape `HealthIngest.clock` writes.
-    private static func clock(_ minutes: Int) -> String {
-        minutes >= 60 ? String(format: "%d:%02d:00", minutes / 60, minutes % 60)
-                      : String(format: "%d:00", minutes)
-    }
-
-    private static func workoutFacts(_ s: (km: Double?, minutes: Int, writer: String)) -> [String] {
-        var facts: [ThingFact] = []
-        if let km = s.km { facts.append(ThingFact("km", String(format: "%.2f", km), .metric)) }
-        facts.append(ThingFact("Duration", clock(s.minutes), .metric))
-        if let km = s.km, km > 0 {
-            facts.append(ThingFact("Pace / km",
-                                   clock(Int((Double(s.minutes) / km).rounded())), .metric))
-        }
-        facts.append(ThingFact("Written by", s.writer))
-        return facts.map(\.encoded)
-    }
-
-    private static func fitness() -> [Thing] {
-        var out: [Thing] = []
-        out += (0..<14).map { i in
-            let stats = workoutStats[i % 7]
-            return row(.event, ["Run · 5.2 km", "Strength · upper", "Run · 8.0 km", "Cycle · 22 km",
-                                "Strength · legs", "Run · 10.4 km", "Swim · 1,200 m"][i % 7],
-                       source: "Apple Health", ref: "demo:health:\(i)",
-                       days: Double(1 + i * 4), hour: 7, content: "Workout") { t in
-                t.facts = workoutFacts(stats)
-                t.endAt = t.capturedAt.addingTimeInterval(Double(stats.minutes) * 60)
-            }
-        }
-        out += (0..<10).map { i in
-            let stats = workoutStats[(i + 2) % 7]
-            return row(.event, ["Morning run", "Hill repeats", "Long run", "Recovery jog", "Track night"][i % 5],
-                       source: "Strava", ref: "demo:strava:\(i)",
-                       days: Double(2 + i * 6), hour: 18, content: "Activity") { t in
-                t.facts = workoutFacts(stats)
-                t.endAt = t.capturedAt.addingTimeInterval(Double(stats.minutes) * 60)
-            }
-        }
-        // Garmin rides the same store as Strava, so the demo gives it the
-        // same shape and its own hours — a watch's activities, not a phone's.
-        out += (0..<8).map { i in
-            let stats = workoutStats[(i + 4) % 7]
-            return row(.event, ["Gravel ride", "Threshold intervals", "Open water swim",
-                                "Easy spin", "Brick session"][i % 5],
-                       source: "Garmin", ref: "demo:garmin:\(i)",
-                       days: Double(3 + i * 5), hour: 6, content: "Activity") { t in
-                t.facts = workoutFacts(stats)
-                t.endAt = t.capturedAt.addingTimeInterval(Double(stats.minutes) * 60)
-            }
-        }
-        return out
-    }
-
     private static func schedule() -> [Thing] {
         var out: [Thing] = []
         // Minutes and a place per event, so the demo exercises the stub's
@@ -5610,9 +5543,6 @@ enum DemoSeedAll {
         ("Twitch", "1 channel", "Reads who's live."),
         ("Day One", "Imported 34 entries", "Holds the journal you exported."),
         ("Apple Journal", "Imported 20 entries", "Holds the journal you exported."),
-        ("Apple Health", "Synced 1h ago", "Reads your workouts."),
-        ("Strava", "Rides Apple Health", "Reads activities Strava wrote."),
-        ("Garmin", "Rides Apple Health", "Reads activities Garmin wrote."),
         ("Todoist", "Synced 18m ago", "Reads your tasks."),
         ("Cal.com", "Synced 2h ago", "Reads what people booked."),
         ("Calendly", "Synced 2h ago", "Reads what people booked."),

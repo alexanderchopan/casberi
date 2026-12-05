@@ -265,9 +265,6 @@ enum BridgeGlyph {
         // category's own glyph (`CategoryFold.glyphs`), never the blank `app`.
         case "reading":   return "book"
         case "media":     return "play.circle"
-        case "apple health": return "heart"
-        case "strava":    return "figure.run"
-        case "garmin":    return "figure.outdoor.cycle"
         case "todoist":   return "checklist"
         case "slack":     return "number"
         case "raindrop":  return "drop"

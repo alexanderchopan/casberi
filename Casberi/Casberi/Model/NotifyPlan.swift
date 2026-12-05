@@ -989,7 +989,7 @@ enum NotifyDigest {
         "Apple Wallet", "ether.fi",
         "GitHub", "GitLab", "Linear", "Notion", "Slack", "Trello", "Jira",
         "Sentry", "Vercel", "PagerDuty", "Cloudflare", "App Store Connect", "Stripe",
-        "YouTube", "Spotify", "Strava", "Garmin",
+        "YouTube", "Spotify",
         "Todoist", "Pinterest", "Day One", "Duolingo",
         "Telegram", "Bluesky", "Instagram", "Snapchat", "TikTok", "X",
         "Steam", "Dropbox", "Twitch", "Substack",

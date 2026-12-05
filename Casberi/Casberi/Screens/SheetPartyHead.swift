@@ -258,13 +258,10 @@ struct MomentSheetBlock: View {
     }
 
     /// The facts a moment's box draws. A swim's distance is in METRES and has
-    /// no pace per kilometre (a pool is laps, and nobody swims a km split);
-    /// "Written by" stays only where the source is Apple Health — a Strava
-    /// or Garmin row's writer is the app the source line already names.
+    /// no pace per kilometre (a pool is laps, and nobody swims a km split).
     static func shown(_ facts: [ThingFact], source: String, title: String) -> [ThingFact] {
         let swim = title.lowercased().contains("swim")
         return facts.compactMap { fact in
-            if fact.label == "Written by", source != "Apple Health" { return nil }
             guard swim, fact.action == .metric else { return fact }
             if fact.label == "Pace / km" { return nil }
             if fact.label == "km", let km = Double(fact.value) {

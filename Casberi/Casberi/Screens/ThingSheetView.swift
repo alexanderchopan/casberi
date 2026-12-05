@@ -2020,9 +2020,7 @@ struct ThingSheetView: View {
     static let walletMomentRefs = ["hyperliquid:unlock:", "wallet:ensexpiry:", "aerodrome:vote:"]
 
     /// The moment's facts as its box draws them (`MomentSheetBlock.shown`):
-    /// one distance in one unit, no pace on a swim, and "Written by" only
-    /// where the source is Apple Health itself — a Strava or Garmin row's
-    /// writer is the app the row already names.
+    /// one distance in one unit, no pace on a swim.
     private var momentFacts: [ThingFact] {
         MomentSheetBlock.shown(thing.factList, source: thing.source, title: thing.title)
     }

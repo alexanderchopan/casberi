@@ -133,7 +133,7 @@ struct RoomAccountsTests {
     @Test func lifeDayAndNotesSplit() {
         let life = Set(RoomAccounts.seats(for: RoomAccounts.lifeRoom).map(\.name))
         let day = Set(RoomAccounts.seats(for: RoomAccounts.dayRoom).map(\.name))
-        for app in ["Files", "Dropbox", "Apple Health", "Duolingo", "Gmail", "iCloud Mail"] {
+        for app in ["Files", "Dropbox", "Duolingo", "Gmail", "iCloud Mail"] {
             #expect(life.contains(app), "\(app) is in Life")
         }
         #expect(day == ["Calendar", "Reminders", "Todoist", "Cal.com", "Calendly"])

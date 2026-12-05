@@ -129,7 +129,6 @@ deliberately does not check are in `docs/verify.md`.
 - **Mail-location self-test (scripts/mail-location-selftest.sh) — the message door: a `Message-ID` fence, and an unencoded `/` that turns Gmail's one search into a PATH** → docs/hooks/bridges.md · prd §735
 - **Readable-body self-test (scripts/readable-body-selftest.sh) — the page extractor: one 200-paragraph / 8,000-character bound across app and appex, and which hosts a scrape is fair on** → docs/verify.md · prd §645
 - **Reading-draw self-test (scripts/reading-draw-selftest.sh) — the sheet's `.link` arm: *has a body* draws, *could get one* fetches; an article draws the art, the words, then the door** → docs/verify.md · prd §645 · §709
-- **Health-riders self-test (scripts/health-riders-selftest.sh) — the Strava/Garmin seats and the activity dedupe** → docs/verify.md
 - **MetricKit self-test (scripts/metrics-selftest.sh) — the one check for logic no machine here can exercise, because no machine here can make a payload** → docs/verify.md · prd §622
 
 - **live-integrations.sh covers YouTube and RUNS NIGHTLY (nightly-live.sh)** → docs/verify.md · prd §312 · §654

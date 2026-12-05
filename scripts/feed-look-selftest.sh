@@ -10,7 +10,6 @@
 #   • a notice's title doubled under its name, because the post look read
 #     the title instead of `postText`
 #   • a Stripe payment whose figure moved into its title behind a verdict
-#   • a workout whose time is said twice ("45 min" … "45 min")
 #   • a text file's first words taken for its size
 #   • a pull request's number said twice, in the title and the place
 #   • (§1648) an event with no hours, an issue key lost, a Done no tracker
@@ -67,12 +66,6 @@ var closed = pr; closed.tags = []; closed.mark = "done"
 if case let .code(_, _, state) = FeedLook.of(closed) { check(state?.word == "Closed", "a done item is Closed") }
 check(FeedLook.githubPlace("https://github.com/quill/app") == "app", "a repository alone")
 check(FeedLook.githubPlace("see https://gitlab.com/x/y") == nil, "only github.com")
-
-// Workouts: the figure, and the duration once.
-check(FeedLook.of(F(source: "Apple Health", kind: "event", title: "Run · 5.2 km", sourceRef: "hkworkout:1", duration: "28:14"))
-      == .workout(name: "Run", figure: "5.2 km", duration: "28:14"), "a run carries its distance and time")
-check(FeedLook.of(F(source: "Strava", kind: "event", title: "Strength · 45 min", sourceRef: "hkworkout:2", duration: "45 min"))
-      == .workout(name: "Strength", figure: "45 min", duration: nil), "a time is not said twice")
 
 // Files: type and a stored size, never a text file's words.
 check(FeedLook.of(F(source: "Files", kind: "file", title: "TAP-1147.pdf", content: "84 KB"))

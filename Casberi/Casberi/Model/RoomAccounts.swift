@@ -215,7 +215,7 @@ enum RoomAccounts {
     private static let media = catalogSeats(mediaRoom)
 
     /// Life's (prd §1049, thinner since §1347): Gmail and iCloud Mail, Files,
-    /// Dropbox, Apple Health with Strava and Garmin, Duolingo. The
+    /// Dropbox, Duolingo. The
     /// journals and Obsidian are the Notes category's (§1347), the calendars
     /// and to-dos Day's.
     private static let life = catalogSeats(lifeRoom)

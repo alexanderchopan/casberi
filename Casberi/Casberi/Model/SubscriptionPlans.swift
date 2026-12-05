@@ -23,10 +23,10 @@ enum SubscriptionPlans {
     /// catalogue does not hold.
     static let apps: Set<String> = [
         "Acorns", "Apple Music", "Calendly", "Cal.com", "CardPointers", "ChatGPT", "Claude",
-        "Cloudflare", "Coinbase", "Day One", "Dropbox", "Duolingo", "Garmin", "Gemini", "GitHub",
+        "Cloudflare", "Coinbase", "Day One", "Dropbox", "Duolingo", "Gemini", "GitHub",
         "GitLab", "Grok", "Hugging Face", "Jira", "Kindle", "Linear", "Notion", "Obsidian",
         "PagerDuty", "PostHog", "Raindrop", "Readwise", "Rocket Money", "Sentry", "Slack",
-        "Snapchat", "Spotify", "Strava", "Substack", "Telegram", "Todoist", "Trello", "Twitch",
+        "Snapchat", "Spotify", "Substack", "Telegram", "Todoist", "Trello", "Twitch",
         "Venice", "Vercel", "X", "YouTube",
     ]
 

@@ -577,7 +577,7 @@ check("a page-sized payload is refused",
 // --- 2026-08-05: the searchability pass ------------------------------------
 
 print("sourceFilter — a source name is a filter, not a search term")
-let vocab = ["X", "Instagram", "Apple Health", "Apple Music", "Files", "Day One"]
+let vocab = ["X", "Instagram", "Apple Wallet", "Apple Journal", "Files", "Day One"]
 func named(_ q: String) -> String? { Retriever.sourceFilter(in: q, sources: vocab)?.source }
 // The reported failure, exactly as typed.
 check("\"can you search my X stuff\" names X", named("can you search my X stuff") == "X")
@@ -591,12 +591,12 @@ check("a word ending in the name is NOT a match", named("send me the taxfiles") 
 check("punctuation is a boundary", named("what's new in X?") == "X")
 // Longest-first: two catalog names share a word.
 check("the two-word name wins over its own first word",
-      named("how's my Apple Health looking") == "Apple Health")
+      named("how's my Apple Wallet looking") == "Apple Wallet")
 check("its sibling is not confused for it",
-      named("what's on Apple Music") == "Apple Music")
+      named("what's in Apple Journal") == "Apple Journal")
 check("an unnamed query resolves nothing", named("what did I save about climate") == nil)
 check("the matched WORDS are returned so the caller can strip them",
-      Retriever.sourceFilter(in: "my apple health", sources: vocab)?.words == ["apple", "health"])
+      Retriever.sourceFilter(in: "my apple wallet", sources: vocab)?.words == ["apple", "wallet"])
 
 print("handle(inAuthorURL:) — the author X names only in a link")
 func handle(_ u: String?) -> String? { OEmbed.handle(inAuthorURL: u) }

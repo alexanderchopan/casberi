@@ -1760,17 +1760,6 @@ harness "Claude Code import self-test" "claude code self-test" "scripts/claudeco
 # parses to zero rows and reads as an empty account. Runs here with the rest
 # of the static head so it's part of `verify.sh` rather than something to
 # remember (the reach-audit lesson, 2026-07-31).
-# The Apple Health riders (Strava/Garmin, 2026-09-06) — a harness as the ONLY
-# proof, at its strongest: NOTHING ON THIS MACHINE CAN PRODUCE THE INPUT. The
-# simulator's Health store is empty and cannot be seeded with a Garmin- or
-# Strava-written workout, and the failure that matters most needs TWO apps to
-# have written the same ride, which only happens on a real phone belonging to
-# somebody who owns the watch. Every failure it catches renders perfectly: the
-# same ride listed twice doubling the training year, two real activities
-# collapsed into one with one deleted, Strava's COPY surviving over the
-# recording it came from, or a winner that flips between passes so a row moves
-# rooms on a sweep.
-harness "Health-riders self-test" "health-riders self-test" "scripts/health-riders-selftest.sh" "the health-riders self-test failed — run scripts/health-riders-selftest.sh"
 
 harness "X pure-logic self-test" "X pure-logic self-test" "scripts/x-selftest.sh" "the X logic self-test failed — run scripts/x-selftest.sh"
 

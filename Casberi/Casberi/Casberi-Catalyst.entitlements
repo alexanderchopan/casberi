@@ -53,8 +53,8 @@
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
 	<string>$(TeamIdentifierPrefix)$(CFBundleIdentifier)</string>
 
-	<!-- Team-prefixed, the macOS rule. HealthKit/HomeKit are absent on
-	     purpose — both frameworks are unavailable under Mac Catalyst. -->
+	<!-- Team-prefixed, the macOS rule. HomeKit is absent on purpose — the
+	     framework is unavailable under Mac Catalyst. -->
 	<key>com.apple.security.application-groups</key>
 	<array>
 		<string>$(TeamIdentifierPrefix)group.com.casberi.app</string>

@@ -122,7 +122,6 @@ enum CompanyPacks {
             "Vercel": own("Vercel"),
             "npm": microsoft,
             // Life
-            "Apple Health": apple,
             "Cal.com": own("Cal.com"),
             "Calendar": apple,
             "Calendly": own("Calendly"),
@@ -130,11 +129,9 @@ enum CompanyPacks {
             "Dropbox": ("Dropbox", .stock("DBX")),
             "Duolingo": ("Duolingo", .stock("DUOL")),
             "Files": apple,
-            "Garmin": ("Garmin", .stock("GRMN")),
             "Gmail": alphabet,
             "Photos": apple,
             "Reminders": apple,
-            "Strava": own("Strava"),
             "Todoist": own("Doist"),
             "iCloud Mail": apple,
             // Agents

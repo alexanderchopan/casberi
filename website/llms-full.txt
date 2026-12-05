@@ -170,7 +170,7 @@ Contacts is everyone you deal with, one row a person: the cards on your phone, t
 
 Over a hundred apps, connecting three ways:
 
-- One tap for the Apple apps you already use — Photos, Calendar, Reminders, Health, Music, Contacts, Apple Wallet.
+- One tap for the Apple apps you already use — Photos, Calendar, Reminders, Music, Contacts, Apple Wallet.
 - A sign-in or a pasted token for services — Gmail, GitHub, Notion, Linear, and more.
 - Nothing at all for accounts. Type an address.
 

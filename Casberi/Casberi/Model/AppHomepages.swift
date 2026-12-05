@@ -72,8 +72,6 @@ enum AppHomepages {
         "Dodo Payments": "dodopayments.com",
         "YouTube": "youtube.com",
         "Spotify": "spotify.com",
-        "Strava": "strava.com",
-        "Garmin": "garmin.com",
         "Duolingo": "duolingo.com",
         "Cal.com": "cal.com",
         "Calendly": "calendly.com",
