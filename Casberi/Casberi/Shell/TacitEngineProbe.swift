@@ -19,6 +19,7 @@ import Security
 /// - `resume` a chain scan, then one resumed from where it stopped
 /// - `stretch` a chain scan in kept stretches, against one whole scan
 /// - `defi`   read Tacit's DeFi pool with its key: private TAC there
+/// - `farmed` the open account's farm positions
 /// - `all`    identity, load, open, read, chain, defi
 enum TacitEngineProbe {
 
@@ -72,6 +73,13 @@ enum TacitEngineProbe {
                                 log("read", ms(t), "\(network.name) FAILED \(describe(error))")
                             }
                         }
+                    case "reads":
+                        // Both networks at once, as `TacitPocket.networks` reads them.
+                        guard key != nil else { throw TacitEngineWire.Failure(name: "NotOpen", message: "open first") }
+                        let t = Date()
+                        let opened = TacitEngineWire.Opened(address: nil, networks: [])
+                        let r = await TacitPocket.networks(opened)
+                        log("reads", ms(t), r.map { "\($0.network.name) \($0.reading.map { "\($0.ms) ms" } ?? "FAILED")" }.joined(separator: " · "))
                     case "chain":
                         guard key != nil else { throw TacitEngineWire.Failure(name: "NotOpen", message: "open first") }
                         let t = Date()
@@ -167,6 +175,11 @@ enum TacitEngineProbe {
                         let r = try await TacitEngine.shared.defi()
                         let worth = TacitEngineWire.tac(r.worth).map { "\($0)" } ?? r.worth
                         log("defi", ms(t), "worth \(worth) TAC · \(r.notes) notes · \(r.leaves) leaves · whole \(r.whole) · passes \(r.passes) · errors \(r.errors.joined(separator: ",")) · page \(r.ms) ms")
+                    case "farmed":
+                        // Your farm positions, with the open account's key.
+                        let t = Date()
+                        let r = try await TacitEngine.shared.farmed()
+                        log("farmed", ms(t), "\(r.positions.count) positions · page \(r.ms) ms")
                     case "farms":
                         // Keyless: what Earn reads with no account open (prd §1993).
                         let t = Date()

@@ -108,6 +108,14 @@ struct MoveTrayPresenter: ViewModifier {
             else if UserDefaults.standard.string(forKey: "moveBuyDraft")?.isEmpty == false { chrome.moveAsk = "buy" }
             chrome.moveTray = true
         }
+        // `-tacitAfterSwapSample <TAC>`: the offer a swap that bought TAC
+        // makes once it lands (prd §2069), with no swap.
+        .task {
+            guard let tac = UserDefaults.standard.string(forKey: "tacitAfterSwapSample"), !tac.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(2))
+            NSLog("[Casberi] tacitAfterSwapSample: %@", tac)
+            TacitAfterSwap.offer(tac, after: 0, in: chrome)
+        }
         // `-tacitFarmOpen YES` raises Withdraw on the demo's Tacit farm
         // (prd §2006); pair with `-tacitFarmSample done|failed` for its ends.
         .task {

@@ -605,6 +605,8 @@ struct MoveSentence: View, Equatable {
         /// The zk.money tags this send paid that are not yet a contact
         /// (prd §1767): each gets a Save row, as an unnamed address gets Name.
         var tags: [String] = []
+        /// The TAC this swap bought: the receipt offers Make private (prd §2069).
+        var tac: String? = nil
         /// Which move this receipt is: two alike sentences are two receipts,
         /// and a watch writes only on its own.
         var id = UUID()
@@ -8251,6 +8253,15 @@ struct MoveSentence: View, Equatable {
                 }
                 .buttonStyle(RowPress())
             }
+            if let tac = r.tac {
+                Button {
+                    TacitAfterSwap.opening = tac
+                    withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil; tacitOpen = true }
+                } label: {
+                    MoveReceiptRow(title: String(localized: "Make private"), ink: DS.pickInk) { EmptyView() }
+                }
+                .buttonStyle(RowPress())
+            }
             if let link = r.link, let name = r.linkName {
                 Button { openURL(link) } label: {
                     MoveReceiptRow(title: r.linkTitle ?? String(localized: "View on \(name)"), ink: DS.pickInk) { EmptyView() }
@@ -9681,6 +9692,12 @@ struct MoveSentence: View, Equatable {
                 }
                 // A first send to an address with no name offers one (prd §1586).
                 if case .landed = sent.outcome, !sweeping { made.names = Self.unnamed(batch); made.tags = Self.unsavedTags(batch) }
+                // TAC just bought can go private (prd §2069): the receipt's row,
+                // or the toast where the tray has closed.
+                if case .landed = sent.outcome, !sweeping, let tac = TacitAfterSwap.bought(batch, on: net) {
+                    made.tac = tac
+                    if away.went { TacitAfterSwap.offer(tac, after: MoveStepCapsule.lands + 0.4, in: chrome) }
+                }
                 if let took { made.detail = [made.detail, took].filter { !$0.isEmpty }.joined(separator: " · ") }
                 // A token a swap just bought is spendable now, not when the
                 // Wallet next reads the account (§1442l).

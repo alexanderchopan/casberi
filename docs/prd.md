@@ -76355,3 +76355,11 @@ Not taken from the canvas, each already ruled: the steps' track (§1914 and its 
 Not taken: C (what you get, what it costs).
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2069 — TAC you just bought offers Make private; Tacit's two networks are read at once (user, 2026-12-04, of "Offer Make private right after you swap for TAC" and "speed up the rest of the balance read": "do 1 and 3") — BUILT; the offer and its sheet seen on the simulator over the demo (`-tacitAfterSwapSample`), the receipt's row not seen, no real swap made
+
+1. **A swap that bought TAC on Ethereum into your own account, with Tacit connected, offers Make private.** Behind its sheet, once the capsule has said it landed, a toast "You got 140.9 TAC" carries Make private for 8 seconds; with the sheet still open, the receipt has a Make private row. Either opens Make private from your public account on the amount bought, never more than your account holds once its TAC is read again (`TacitAfterSwap`). Nothing moves until you hold to sign.
+2. **Ethereum and Robinhood are read side by side** (`TacitPocket.networks`), not one after the other: 8–15 s against about 15.5 s, measured on the simulator through Tor.
+3. **Measured and left:** the DeFi pool's first read on a phone is 4–8 minutes through Tor (about a minute on a Mac without it, Tacit's IPFS snapshot taken), then about 30 s; your farm positions about 1 s; the farms about 2–3 s. Serving Tacit's memo and tree workers to the engine page made no measured difference (216 and 376 s without, 490 s and one past 10 minutes with) and was taken out. What is left of the first read is Tacit's own pacing of its log reads over Tor.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

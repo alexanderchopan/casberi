@@ -52,20 +52,26 @@ enum TacitPocket {
         return opened
     }
 
-    /// Each network's private ETH, one after another. A network that does
-    /// not answer is reported, not thrown.
+    /// Each network's private ETH, side by side: each is its own wallet in
+    /// the page, and every one waits on the network, not on the page. A
+    /// network that does not answer is reported, not thrown.
     static func networks(_ opened: TacitEngineWire.Opened, networks: [TacitNetwork] = TacitNetwork.all) async -> [NetworkReading] {
-        var readings: [NetworkReading] = []
-        for network in networks {
-            let receive = opened.networks.first { $0.chainId == network.chainId }?.receive ?? ""
-            do {
-                let reading = try await TacitEngine.shared.read(chainId: network.chainId)
-                readings.append(NetworkReading(network: network, receive: receive, reading: reading, error: nil))
-            } catch {
-                readings.append(NetworkReading(network: network, receive: receive, reading: nil, error: describe(error)))
+        await withTaskGroup(of: (Int, NetworkReading).self) { group in
+            for (i, network) in networks.enumerated() {
+                let receive = opened.networks.first { $0.chainId == network.chainId }?.receive ?? ""
+                group.addTask { @MainActor in
+                    do {
+                        let reading = try await TacitEngine.shared.read(chainId: network.chainId)
+                        return (i, NetworkReading(network: network, receive: receive, reading: reading, error: nil))
+                    } catch {
+                        return (i, NetworkReading(network: network, receive: receive, reading: nil, error: describe(error)))
+                    }
+                }
             }
+            var out: [(Int, NetworkReading)] = []
+            for await r in group { out.append(r) }
+            return out.sorted { $0.0 < $1.0 }.map(\.1)
         }
-        return readings
     }
 
     /// The Tacit chain, from where the last scan stopped (`TacitChainScan`);

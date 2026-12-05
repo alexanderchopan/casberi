@@ -17,6 +17,9 @@ struct TacitShieldSheet: View {
     @State private var inDollars = false
     @State private var dollars = ""
     @State private var source: TacitShield.Source?
+    /// The TAC a swap just bought (`TacitAfterSwap`), and the amount it filled in.
+    @State private var wanted: String?
+    @State private var filled = ""
     /// Drawn inside Move, over Send's sentence (prd §1976), not as a sheet:
     /// its foot leads with Move's way back, and Done goes back to Move.
     var leave: (() -> Void)? = nil
@@ -97,7 +100,14 @@ struct TacitShieldSheet: View {
             }
         }
         // Opens empty, as every Move page does: Max is a key (2026-11-27).
-        .onAppear { shield.reset() }
+        // After a swap that bought TAC it opens on what you bought (prd §2069).
+        .onAppear {
+            shield.reset()
+            wanted = TacitAfterSwap.opening
+            TacitAfterSwap.opening = nil
+            takeWanted()
+        }
+        .onChange(of: accountHeld) { takeWanted() }
         // The rate the receipt says (prd §2004), read once an hour.
         .task { await TacitAccount.shared.readChainYield() }
         // Ethereum's gas, for the fee in dollars (2026-11-27).
@@ -111,6 +121,15 @@ struct TacitShieldSheet: View {
             await account.readPublic()
             readingPublic = false
         }
+    }
+
+    /// The bought amount, never more than your account holds, and only while
+    /// you have not changed it: a read that lands later fills it again.
+    private func takeWanted() {
+        guard let tac = wanted.flatMap(Double.init), accountHeld > 0, amount == filled else { return }
+        source = .account
+        filled = Self.maxText(min(tac, accountHeld))
+        amount = filled
     }
 
     private var busy: Bool {
