@@ -1060,52 +1060,6 @@ enum ProbeHooks {
                 await BitrefillX402.payProbe(account: account) { NSLog("bitrefillPayProbe| %@", $0) }
             }
         },
-        // `-peerAttestProbe YES` — Deposit's proof, its first half (prd
-        // §1603): one fresh document from Peer's enclave, proven
-        // (`PeerAttestation`), and a stand-in session sealed to its key — no
-        // payment app, no cookies, nothing sent on. Logs `peerAttest|`.
-        // `-peerCapture cashapp` — Deposit's capture (prd §1607): Peer's template
-        // read fresh, the payment app's sign-in in our web view, its activity
-        // request caught as the page makes it, the session sealed to the
-        // proven enclave key. Nothing is verified, signed or sent. Logs
-        // `peerCapture|` with names and counts, never a value.
-        Hook(key: "peerCapture") { raw, _ in
-            Task { @MainActor in
-                func log(_ line: String) { NSLog("peerCapture| %@", line) }
-                // `cashapp|<path>` reads a recorded template from a file: the
-                // simulator's Tor never connects, and the template host is
-                // read through Tor.
-                let parts = raw.split(separator: "|", maxSplits: 1).map(String.init)
-                let platform = parts.first?.lowercased() == "yes" ? "cashapp" : (parts.first ?? "").lowercased()
-                guard platform == "cashapp" else { log("only cashapp so far"); return }
-                let fetched: Any? = if parts.count == 2 {
-                    (try? Data(contentsOf: URL(fileURLWithPath: parts[1]))).flatMap { try? JSONSerialization.jsonObject(with: $0) }
-                } else {
-                    await IngestSupport.getJSON("https://api.zkp2p.xyz/providers/cashapp/transfer_cashapp.json")
-                }
-                guard let json = fetched as? [String: Any], let template = PeerCapture.template(json: json) else {
-                    log("template unreadable"); return
-                }
-                log("template \(template.actionType) auth=\(template.authLink.host() ?? "-") ua=\(template.userAgent == nil ? "own" : "template's")")
-                try? await Task.sleep(for: .seconds(2))
-                PeerCaptureSheet.present(PeerCaptureModel(template: template, appName: "Cash App", log: log))
-            }
-        },
-        Hook(key: "peerAttestProbe") { _, _ in
-            Task { @MainActor in
-                do {
-                    let key = try await PeerAttestation.fetch()
-                    NSLog("peerAttest| proven key=%@ stamped=%@", key.boundKeyHex,
-                          ISO8601DateFormatter().string(from: key.timestamp))
-                    let sealed = try PeerSessionEnvelope.seal(platform: "revolut", actionType: "transfer_revolut",
-                                                              session: ["Cookie": "probe=1"], to: key)
-                    NSLog("peerAttest| sealed parts=%d chars=%d",
-                          sealed.split(separator: ".").count, sealed.count)
-                } catch {
-                    NSLog("peerAttest| refused %@", String(describing: error))
-                }
-            }
-        },
         Hook(key: "bitrefillBalanceProbe") { _, _ in
             guard let token = TokenVault.get(TokenBridge.bitrefill.tokenKey) else {
                 NSLog("[Casberi] bitrefillBalanceProbe: no stored token — connect via -tokenBridge \"Bitrefill:<key>\"")
@@ -1320,16 +1274,6 @@ enum ProbeHooks {
             descriptor.fetchLimit = 2000
             let rows = (try? context.fetch(descriptor)) ?? []
             for line in EtherFiCashRoomSource.probeLines(things: rows) {
-                NSLog("[Casberi] %@", line)
-            }
-        },
-        Hook(key: "peerRoomProbe") { _, context in
-            let source = PeerRoomSource.source
-            var descriptor = FetchDescriptor<Thing>(
-                predicate: #Predicate { $0.source == source })
-            descriptor.fetchLimit = 500
-            let rows = (try? context.fetch(descriptor)) ?? []
-            for line in PeerRoomSource.probeLines(things: rows) {
                 NSLog("[Casberi] %@", line)
             }
         },
@@ -7284,11 +7228,8 @@ enum ProbeHooks {
         // the subject — so each `compose` would already answer nil for
         // another room's rows on its own. Gated anyway, so every line in
         // this block reads the same way. `privacyPoolsHead`, `railgunHead`
-        // and `safeHead` are deleted with their heads (prd §1738).
-        note("peerHead", source == PeerRoomSource.source
-             ? PeerRoomSource.compose(things: things).map {
-                "\(PeerRoom.headline($0)) · \($0.rails.count) rails"
-             } : nil)
+        // and `safeHead` are deleted with their heads (prd §1738), and
+        // `peerHead` with Peer's room (2026-12-05).
         // The shared onchain-card head (prd §858). Censused per seat on
         // purpose: they share a TYPE, so a single row would go green off
         // whichever seat happened to have rows and say nothing about the other.

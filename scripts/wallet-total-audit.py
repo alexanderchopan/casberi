@@ -442,17 +442,17 @@ def audit(texts: dict) -> list:
         bad.append("Plasma One's card balance no longer stands in its Holdings (prd §1702)")
 
     # §1703 — every other app's own holdings (MetaMask Card's "Can spend",
-    # Privacy.com's limits, ether.fi's Cash accounts, Peer's escrow, ENS's
+    # Privacy.com's limits, ether.fi's Cash accounts, ENS's
     # names, CardPointers' cards, §1704's Rocket Money accounts, whose banks
     # may already be in through SimpleFIN) stand in Holdings on the pick and NEVER in
     # the Wallet's number: a card's wallet and a Cash safe are already in it,
-    # a limit and a name are no money, and escrow is in no total by rule.
+    # and a limit and a name are no money.
     for name in ("WalletIngest", "WalletPortfolio", "WalletCash"):
         if "SeatHoldings" in code[name]:
             bad.append(f"{name} reads an app's own holdings (SeatHoldings) — they stand in "
                        "Holdings on its pick and are never counted (prd §1703)")
     for seat in ("MetaMaskCardBridge.source", "WalletCards.privacySource", "EtherFiCash.source",
-                 "PeerBridge.sourceName", "ENSWatch.source", "CardPointersIngest.source",
+                 "ENSWatch.source", "CardPointersIngest.source",
                  "RocketMoneyLive.source"):
         if f"case {seat}" not in own:
             bad.append(f"{seat}'s holdings no longer stand in its Holdings (prd §1703)")
@@ -609,14 +609,14 @@ def self_test() -> int:
                              "_ = PlasmaOneCard.balance(watched: [])\n        let pools = await DexPrices.prices(for: dexAsk)", 1)),
         ("an app's own holdings join the cash total", "WalletCash",
          lambda t: t.replace("        return out\n    }\n",
-                             "        _ = SeatHoldingsStore.items(.peer)\n        return out\n    }\n", 1)),
+                             "        _ = SeatHoldingsStore.items(.privacy)\n        return out\n    }\n", 1)),
         ("an app's own holdings join the portfolio", "WalletPortfolio",
          lambda t: t + "\nlet _leak = SeatHoldingsStore.items(.etherFi)\n"),
-        ("Peer's escrow leaves its Holdings", "FeedScreen",
-         lambda t: t.replace("case PeerBridge.sourceName:", "case \"none\":", 1)),
+        ("ether.fi's Cash accounts leave its Holdings", "FeedScreen",
+         lambda t: t.replace("case EtherFiCash.source:", "case \"none\":", 1)),
         ("Railgun's doors come back as a pick's holdings", "FeedScreen",
-         lambda t: t.replace("case PeerBridge.sourceName:       return SeatHoldingsStore.items(.peer)",
-                             "case PeerBridge.sourceName:       return SeatHoldingsStore.items(.peer)\n"
+         lambda t: t.replace("case EtherFiCash.source:          return SeatHoldingsStore.items(.etherFi)",
+                             "case EtherFiCash.source:          return SeatHoldingsStore.items(.etherFi)\n"
                              "        case RailgunBridge.sourceName:    return []", 1)),
         ("Privacy Pools' private money comes back as a pick's holdings", "FeedScreen",
          lambda t: t.replace("        walletSeatItems(things).map {",

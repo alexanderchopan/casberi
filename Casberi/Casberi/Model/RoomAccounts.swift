@@ -36,6 +36,10 @@ enum RoomAccounts {
             case privateHoldings
             /// Your account, where its keys and signers are: Safe.
             case yourAccount
+            /// Activity, where its rows are: Peer, no app since 2026-12-05.
+            /// Its reader still lands your Peer trades, and they stand in the
+            /// Wallet through this seat; there is nothing else to pick.
+            case activity
         }
 
         /// Whether the room's menu lists it and a scope may name it.
@@ -287,8 +291,11 @@ enum RoomAccounts {
              holder: nil, group: cards, mark: "Rocket Money"),
         Seat(name: "Bitrefill", source: "Bitrefill",
              holder: WalletCash.holderPrefix + "bitrefill", group: cards, mark: "Bitrefill"),
+        // Not an app (2026-12-05): no offer, no record, never in the menu.
+        // The seat stays so Peer's rows keep riding the Wallet's query and
+        // Activity, and "Peer" never becomes a room of its own.
         Seat(name: "Peer", source: PeerBridge.sourceName,
-             holder: nil, group: trades, mark: "Peer"),
+             holder: nil, group: trades, mark: "Peer", landing: .activity),
         Seat(name: "Privacy Pools", source: PrivacyPoolsBridge.sourceName,
              holder: nil, group: trades, mark: "Privacy Pools", landing: .privateHoldings),
         Seat(name: "Railgun", source: RailgunBridge.sourceName,

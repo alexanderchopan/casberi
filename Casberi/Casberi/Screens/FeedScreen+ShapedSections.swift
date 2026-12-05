@@ -978,15 +978,6 @@ extension FeedScreen {
                 // (§234 — a browse is mounted by the room).
                 route.push(.l2beatDirectory)
             }
-        case .peer(let room):
-            PeerRoomCard(room: room) { rail in
-                // A rail owns many fills, so the honest landing is its
-                // most recent one, matched on the funding rail §311
-                // stamps on `authorHandle` (the Cursor repo rule).
-                openNewest(source: PeerRoomSource.source, in: visible) { thing in
-                    thing.authorHandle == rail.name
-                }
-            }
         case .cardSpend(let room, let seat):
             CardSpendRoomCard(room: room, seat: seat) { currency in
                 // A currency owns many spends, so the honest landing is

@@ -587,32 +587,13 @@ enum NetworkReach {
                  // On the phone through Tor, one circuit (prd §1725).
                  throughTor: true),
         Endpoint(service: "Peer",
-                 reach: .whenConnected(bridge: "Peer"),
-                 purpose: "Reads your settled Peer trades off Base's public chain, for the accounts you follow, and what a deposit of yours still holds in Peer's escrow.",
+                 // Reach WALLET since 2026-12-05: Peer is no app of its own,
+                 // and its reader runs inside every wallet pass.
+                 reach: .whenConnected(bridge: "Wallet"),
+                 purpose: "Reads your settled Peer trades off Base's public chain, for the accounts you follow, so the Wallet's Activity can say what each one was.",
                  hosts: ["mainnet.base.org", "base-rpc.publicnode.com", "gateway.tenderly.co"],
                  throughTor: true,
                  refusesTor: ["gateway.tenderly.co"]),
-        // Peer's enclave (prd §1603): the key Deposit seals a payment app's
-        // session to, asked fresh for each proof with a nonce of ours and
-        // refused unless AWS's root and Peer's PCR8 prove it
-        // (`PeerAttestation`). DEBUG reaches it today (`-peerAttestProbe`);
-        // nothing else does until Deposit ships. Answered through Tor
-        // (2026-10-28). Reach WALLET: Deposit is Move's, not the Peer seat's.
-        Endpoint(service: "Peer enclave",
-                 reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Asks Peer's enclave for its public key, with a random number of ours it must sign back, and checks Amazon's and Peer's signatures on the answer. Carries nothing about you.",
-                 hosts: ["attestation-service.zkp2p.xyz"],
-                 throughTor: true),
-        // Deposit's capture (prd §1607): Peer's public template for the
-        // payment app, read fresh each time (answered through Tor, 2026-10-28),
-        // and the payment app's own sign-in, opened in the app's web view —
-        // the page is Cash App's, loaded the way a browser would, so it does
-        // not go through Tor. DEBUG reaches both today (`-peerCapture`).
-        Endpoint(service: "Peer templates",
-                 reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads Peer's public description of how a payment app's page lists your payments, before each Deposit. Carries nothing about you.",
-                 hosts: ["api.zkp2p.xyz"],
-                 throughTor: true),
         // Send to a payment-app handle (prd §2034): Peer's own SDK, its sell
         // half, in a hidden web view (`PeerSendEngine`), on the Tacit engine's
         // pattern. The page can reach no host itself; every request is handed
@@ -625,10 +606,6 @@ enum NetworkReach {
                  hosts: ["api.zkp2p.xyz", "indexer.zkp2p.xyz", "mainnet.base.org"],
                  credentialed: false,
                  throughTor: true),
-        Endpoint(service: "Cash App sign-in",
-                 reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Opens Cash App's own sign-in page inside the app when you Deposit with Cash App. Casberi reads the list of recent payments that page loads, to find the one you made, and seals it so only Peer's enclave can read it; nothing of it is kept.",
-                 hosts: ["cash.app"]),
         // Gnosis Chain's two public nodes, kept when the Gnosis Pay seat that
         // measured them went (prd §1318): `SafeSigner` asks a Safe on Gnosis
         // Chain for its own transaction hash through them (`GnosisChainRPC`),

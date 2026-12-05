@@ -294,7 +294,7 @@ extension FeedScreen {
                                 walletSubscriptionsFigure
                             } else if selectedSeat != nil, let newest = visible.first {
                                 // An app with no money and no head (a Wise
-                                // with nothing priced, Peer, Splits) leads
+                                // with nothing priced) leads
                                 // with its newest thing (prd §1067), as every
                                 // other room's app pick does, never the
                                 // Wallet's empty balance line.
@@ -1067,7 +1067,7 @@ extension FeedScreen {
     /// The app picked's own holdings, as its read left them (prd §1702,
     /// §1703; `SeatHoldings`): Plasma One's card, ENS's names, CardPointers'
     /// cards, MetaMask Card's "Can spend", Privacy.com's limits, ether.fi's
-    /// Cash accounts, Peer's escrow, Rocket Money's accounts (§1704). Empty
+    /// Cash accounts, Rocket Money's accounts (§1704). Empty
     /// for every other app.
     func walletSeatItems(_ things: [Thing]) -> [SeatHoldings.Item] {
         guard let source = selectedSeat?.source else { return [] }
@@ -1086,7 +1086,6 @@ extension FeedScreen {
         case MetaMaskCardBridge.source:   return SeatHoldingsStore.items(.metaMask)
         case WalletCards.privacySource:   return SeatHoldingsStore.items(.privacy)
         case EtherFiCash.source:          return SeatHoldingsStore.items(.etherFi)
-        case PeerBridge.sourceName:       return SeatHoldingsStore.items(.peer)
         case RocketMoneyLive.source:      return SeatHoldingsStore.items(.rocketMoney)
         default:                         return []
         }
@@ -1106,8 +1105,6 @@ extension FeedScreen {
             return { $0 == 1 ? String(localized: "name") : String(localized: "names") }
         case EtherFiCash.source?, RocketMoneyLive.source?:
             return { $0 == 1 ? String(localized: "account") : String(localized: "accounts") }
-        case PeerBridge.sourceName?:
-            return { $0 == 1 ? String(localized: "deposit") : String(localized: "deposits") }
         case MetaMaskCardBridge.source?:
             return { $0 == 1 ? String(localized: "card") : String(localized: "cards") }
         default:

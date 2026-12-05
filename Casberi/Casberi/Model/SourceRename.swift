@@ -421,6 +421,19 @@ enum SourceRename {
     /// — every delete finds nothing.
     private static let droppedLocalKey = "sourceRename.droppedSeats.local.v12"
 
+    /// Seats that left the catalogue while their ROWS stay readable: Peer
+    /// (2026-12-05) went as an app, but its reader still names Peer trades
+    /// in the Wallet's Activity, under the source "Peer", so the rows must
+    /// not join `droppedSources`. Only the seat record, its health records,
+    /// the seat's held-in-escrow reading and its evidence mark go, at every
+    /// launch: each is an in-memory walk or a single key that writes nothing
+    /// once gone. The reader's own keys (`peer.cursor.*`, `peer.openDeposits`)
+    /// stay, so no prefix is swept.
+    static let droppedSeatRecordsOnly: Set<String> = ["Peer"]
+    private static let droppedSeatRecordLeftovers = (
+        health: ["peer", "Peer"],
+        defaults: ["seatHeld.peer.v1", "peer.accounts", "peer.accounts.backfilled"])
+
     /// Drops what the deleted seats left behind, in `sweepVoice`'s shape: the
     /// ROWS at every launch, because the store mirrors to CloudKit and a
     /// device still on an older build keeps landing them; the seat records
@@ -442,6 +455,14 @@ enum SourceRename {
         if !stale.isEmpty {
             for seat in stale { BridgeHealth.forget(seat.name) }
             store.bridges.removeAll { droppedSources.contains($0.name) }
+        }
+        if store.bridges.contains(where: { droppedSeatRecordsOnly.contains($0.name) }) {
+            store.bridges.removeAll { droppedSeatRecordsOnly.contains($0.name) }
+        }
+        droppedSeatRecordLeftovers.health.forEach(BridgeHealth.forget)
+        for key in droppedSeatRecordLeftovers.defaults
+        where UserDefaults.standard.object(forKey: key) != nil {
+            UserDefaults.standard.removeObject(forKey: key)
         }
         let book = AddressBook.shared
         for entry in book.all {

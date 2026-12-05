@@ -55,8 +55,9 @@ WALLET_VIEWS = (
     # (and the Gnosis Pay seat itself went in prd §1318);
     # `WalletRosterSection.swift` (§511) and `AddressConnectionsCard.swift`
     # are deleted, so their entries named nothing (2026-10-01). The Railgun,
-    # Privacy Pools and Safe head cards went with their picks (prd §1738).
-    "CardSpendRoomCard.swift", "PeerRoomCard.swift", "SafeQueueCard.swift",
+    # Privacy Pools and Safe head cards went with their picks (prd §1738),
+    # Peer's with its room (2026-12-05).
+    "CardSpendRoomCard.swift", "SafeQueueCard.swift",
     "TokenQuickSheet.swift", "WalletRow.swift",
     "ApprovalPrepareCard.swift",
 )

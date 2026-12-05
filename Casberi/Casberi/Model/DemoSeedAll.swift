@@ -3218,10 +3218,9 @@ enum DemoSeedAll {
             // host with a fake hash reads as "transaction not found" on a
             // trusted explorer, which is a sharper dead door than most.
             // Ref must carry the real bare `"peer:"` prefix (never
-            // `"peer:sell:"`/`"peer:expired:"`, which mean something else) or
-            // `PeerRoom.kind(ref:)` returns nil and the fill is dropped before
-            // it's even counted toward `fellThrough` — the same
-            // `"demo:"`-prefix miss as the Privacy Pools fix above.
+            // `"peer:sell:"`/`"peer:expired:"`, which mean something else),
+            // or it reads as one of those — the same `"demo:"`-prefix miss
+            // as the Privacy Pools fix above.
             row(.transaction, f.0, source: "Peer", ref: "peer:demo\(i)", days: f.2, hour: 12,
                 content: "Base · \(f.1)") { t in
                 t.authorHandle = f.1
@@ -5096,10 +5095,10 @@ enum DemoSeedAll {
     /// evidence and REMOVES any whose count is zero. The demo reaches no
     /// network, so it earns no evidence, and `BridgeRefresh.refreshAllConnected`
     /// returns before that reconcile while `DemoMode.isActive` — which is the
-    /// only reason the demo's Peer, Privacy Pools, Railgun, card and
-    /// ether.fi seats survived at all. They did not survive a visit to their
-    /// own setup screens: `PeerScreen`, the Privacy Pools and Railgun screens
-    /// (deleted, prd §1975), `SafeScreen` and the wallet picker each call `reconcileWalletSeats()`
+    /// only reason the demo's Peer (no seat since 2026-12-05), Privacy Pools,
+    /// Railgun, card and ether.fi seats survived at all. They did not survive
+    /// a visit to their own setup screens: Peer's (deleted 2026-12-05), the
+    /// Privacy Pools and Railgun screens (deleted, prd §1975), `SafeScreen` and the wallet picker each call `reconcileWalletSeats()`
     /// on appear, so opening any one of them mid-demo silently stripped those
     /// seats out of the catalog. Marking the evidence makes the reconcile
     /// AGREE with the seat table instead of fighting it, everywhere it runs.
@@ -5136,7 +5135,7 @@ enum DemoSeedAll {
     /// together. ONE list, read by both halves — two copies is how a demo
     /// leaves a mark behind on the way out.
     private static let walletSeatEvidence: [WalletSeatEvidence] = [
-        PeerBridge.evidence, PrivacyPoolsBridge.evidence, RailgunBridge.evidence,
+        PrivacyPoolsBridge.evidence, RailgunBridge.evidence,
         WalletDeFi.evidence, MorphoDeFi.evidence,
         HyperliquidDeFi.evidence, AerodromeDeFi.evidence, UniswapLiquidity.evidence,
         EtherFiUnstake.evidence, EtherFiCash.evidence,
@@ -5192,7 +5191,8 @@ enum DemoSeedAll {
         // its second amendment) — the Markets category is deleted, and a
         // demo that claims a seat the catalog does not offer is the fake
         // status check D exists to catch.
-        ("Peer", "Rides your accounts", "Lands settled fills, never trades."),
+        // Peer was a seat here until 2026-12-05: no app of its own; its
+        // fills still land in the Wallet's Activity.
         // Privacy Pools, Railgun and Safe were seats here until prd §1975:
         // built into Your account, no offers.
         ("MetaMask Card", "Rides your accounts", "Reads what the card settled onchain."),

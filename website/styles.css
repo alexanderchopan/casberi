@@ -81,7 +81,6 @@ nav { display: flex; align-items: center; justify-content: space-between; paddin
 .ai-calendly  { background: #006bff; }
 .ai-todoist   { background: #e44332; }
 .ai-wallet    { background: #2962ef; }
-.ai-peer      { background: #4b47f6; }
 .ai-metamaskcard { background: #fff; }   /* the fox on white — the mark bundled in the app */
 .ai-plasmaone  { background: #162f29; }   /* the mark's own green (icon-sampled), so the disc reads full-bleed */
 .ai-applewallet { background: #1d1d1f; } /* Apple Card graphite */

@@ -2,7 +2,6 @@
 # Casberi wallet-room self-test — the SHIPPED pure judgement behind the
 # wallet-riding seats (prd §349, 2026-08-10):
 #
-#   Casberi/Casberi/Model/PeerRoom.swift          the Peer head
 #   Casberi/Casberi/Model/CardSpendRoom.swift     the onchain cards' head
 #   Casberi/Casberi/Model/PrivacyPoolsRoom.swift  Privacy Pools' vocabulary
 #   Casberi/Casberi/Model/SafeRoom.swift          the Safe queue's reading
@@ -15,28 +14,24 @@
 # still ships: the refs and tags the Privacy Pools bridge, Needs you and the
 # demo share, and the Safe queue's rules that `SafeBridge`'s rows, `SafeAsk`
 # and `-safeRoomProbe` read. The last drift guards below fail if a deleted
-# head comes back.
+# head comes back. Peer's head (`PeerRoom`, its source and card) went with
+# Peer's room on 2026-12-05, when Peer stopped being an app; its reader still
+# lands fills in the Wallet's Activity, and a guard below fails if the room
+# comes back.
 #
-# All four are Foundation-only BY DESIGN, so all four are compiled WHOLE AND
+# All three are Foundation-only BY DESIGN, so all three are compiled WHOLE AND
 # UNMODIFIED rather than extracted — the strongest form of "the harness ran the
 # shipped logic". Everything that touches `Thing`/`SafeBridge` lives in the
 # `…RoomSource.swift` half, which no harness can compile and which contains no
 # judgement to test.
 #
-# WHY A HARNESS AND NOT A LIVE CHECK. These four seats ride the WATCHED
+# WHY A HARNESS AND NOT A LIVE CHECK. These seats ride the WATCHED
 # WALLETS: there is no key to mint, no account to open, and nothing on this host
-# can make a Peer fill settle, a 0xBow screener rule, or an onchain card get
+# can make a 0xBow screener rule fire, or an onchain card get
 # swiped. A room's numbers can only ever be checked by
 # somebody who already has the history — and every failure mode here is a
 # SILENT WRONG ANSWER that renders perfectly:
 #
-#   · every SALE counted as a purchase, because `peer:sell:` also starts
-#     `peer:` — a card reporting that you only ever buy, on an account that
-#     mostly sells
-#   · a dormant room dated by a fall-through, whose timestamp records when we
-#     LOOKED and not when anything happened
-#   · a fill with no rail bucketed under an invented "Unknown" that then ranks
-#     beside the real ones
 #   · a deposit carrying no state tag reported as "in review", which is a claim
 #     about the screener made with no evidence
 #   · a cleared deposit counted twice — once as itself, once as its own alert
@@ -85,23 +80,20 @@ if [[ "${1:-}" == "--mutate" ]]; then
   print "CAUGHT|$MID|$MLABEL"; exit 0
 fi
 
-PEER="Casberi/Casberi/Model/PeerRoom.swift"
 LEDE="Casberi/Casberi/Model/RoomLede.swift"   # prd §585 — the shared lede type these rooms now return
 POOLS="Casberi/Casberi/Model/PrivacyPoolsRoom.swift"
 CARDSPEND="Casberi/Casberi/Model/CardSpendRoom.swift"
 SAFE="Casberi/Casberi/Model/SafeRoom.swift"
-for f in "$PEER" "$POOLS" "$CARDSPEND" "$SAFE"; do
+for f in "$POOLS" "$CARDSPEND" "$SAFE"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
-SRC_PEER="Casberi/Casberi/Model/PeerRoomSource.swift"
 SRC_METAMASK="Casberi/Casberi/Model/MetaMaskCardRoomSource.swift"
 SRC_SAFE="Casberi/Casberi/Model/SafeRoomSource.swift"
 BR_PEER="Casberi/Casberi/Model/PeerBridge.swift"
 BR_POOLS="Casberi/Casberi/Model/PrivacyPoolsBridge.swift"
 BR_METAMASK="Casberi/Casberi/Model/MetaMaskCardBridge.swift"
 BR_RAILGUN="Casberi/Casberi/Model/RailgunBridge.swift"
-CARD_PEER="Casberi/Casberi/Screens/PeerRoomCard.swift"
 CARD_SPEND="Casberi/Casberi/Screens/CardSpendRoomCard.swift"
 # FeedScreen is split across files (prd §718). Checks read the room as ONE text,
 # so a guard can neither fail nor pass because its code moved next door.
@@ -155,10 +147,6 @@ done
 
 # The fields each head reads, still stamped by the bridge that lands them.
 # Without these a head composes perfectly over nothing.
-grep -q 'thing.authorHandle = story.method' "$BR_PEER" \
-  || { echo "✗ PeerBridge no longer stamps the funding rail on a BUY — every purchase would be an unplaced fill"; exit 1; }
-grep -q 'thing.authorHandle = signal.method' "$BR_PEER" \
-  || { echo "✗ PeerBridge no longer stamps the funding rail on a SELL — the room would rank half its traffic"; exit 1; }
 grep -q 'thing.priceValue = value' "$BR_METAMASK" \
   || { echo "✗ MetaMaskCardBridge no longer stamps priceValue — every spend would be unpriced and the card could state no money at all"; exit 1; }
 grep -q 'thing.priceCurrency = currency' "$BR_METAMASK" \
@@ -215,7 +203,7 @@ grep -q '"privacypools:ragequit:demo"' "$DEMO" \
 # The source name each room filters on, still the one the bridge lands under.
 # The constants exist so the two agree; these check they still describe reality.
 grep -q 'static let sourceName = "Peer"' "$BR_PEER" \
-  || { echo "✗ PeerBridge.sourceName changed — PeerRoomSource would filter for a source nothing lands under"; exit 1; }
+  || { echo "✗ PeerBridge.sourceName changed — the Wallet's Peer rows would be read under a source nothing lands under"; exit 1; }
 grep -q 'source: "Peer"' "$BR_PEER" \
   || { echo "✗ PeerBridge no longer lands rows under \"Peer\""; exit 1; }
 grep -q 'static let sourceName = "Privacy Pools"' "$BR_POOLS" \
@@ -239,19 +227,15 @@ grep -q 'thing.priceCurrency = symbol' "$BR_RAILGUN" \
 # Corollary 4 — filtered live at the boundary, before any stored property is
 # read. The caller hands these a debounced snapshot and the foreground sweep
 # deletes rows while it is held.
-for f in "$SRC_PEER" "$SRC_METAMASK"; do
+for f in "$SRC_METAMASK"; do
   grep -q 'things.live' "$f" \
     || { echo "✗ $f no longer filters live at the boundary (corollary 4)"; exit 1; }
 done
 
 # Rendered at all. A head that composes and is never drawn is the §219 social
 # roster, which spent weeks that way.
-grep -q 'case .peer(let room)' "$FEED" \
-  || { echo "✗ the Peer head is no longer rendered from the sourceHead chain"; exit 1; }
 grep -q 'case .cardSpend(let room, let seat)' "$FEED" \
   || { echo "✗ the onchain-card head is no longer rendered from the sourceHead chain"; exit 1; }
-grep -q 'case PeerRoomSource.source:' "$FEED" \
-  || { echo "✗ the sourceHead switch no longer claims the Peer room"; exit 1; }
 
 # --- prd §1738: the three retired heads stay retired --------------------------
 # Safe, Privacy Pools and Railgun are no pick in the Wallet's menu, so a head
@@ -264,6 +248,12 @@ for gone in Model/RailgunRoom.swift Model/RailgunRoomSource.swift Screens/Railgu
             Screens/PrivacyPoolsRoomCard.swift Screens/SafeRoomCard.swift; do
   [[ ! -e "Casberi/Casberi/$gone" ]] \
     || { echo "✗ $gone is back — its pick was retired by prd §1738, so nothing can draw it"; exit 1; }
+done
+# Peer's room (2026-12-05): Peer is no app, so no room, seat or page reads it.
+for gone in Model/PeerRoom.swift Model/PeerRoomSource.swift Screens/PeerRoomCard.swift \
+            Screens/PeerScreen.swift; do
+  [[ ! -e "Casberi/Casberi/$gone" ]] \
+    || { echo "✗ $gone is back — Peer is no app since 2026-12-05, so nothing can draw it"; exit 1; }
 done
 strip_comments "$FEED" > "$TMP/feed.nocomment"
 strip_comments "$PROBES" > "$TMP/probes.nocomment"
@@ -291,8 +281,6 @@ grep -q 'landing: .yourAccount' "$ACCOUNTS" \
 
 # The cards draw through the SHIPPED arithmetic and honour the row caps, so a
 # card cannot quietly re-rank or over-draw what the room composed.
-grep -q 'room.rails.prefix(PeerRoomSource.rowCap)' "$CARD_PEER" \
-  || { echo "✗ the Peer card no longer honours the rail cap — the footnote would count rows that are drawn anyway"; exit 1; }
 grep -q 'room.currencies.prefix(CardSpendRoom.rowCap)' "$CARD_SPEND" \
   || { echo "✗ the onchain-card head no longer honours the currency cap"; exit 1; }
 
@@ -401,21 +389,14 @@ grep -q 'CardSpendRoom.monthShare(total: month.total, of: top)' "$CARD_SPEND" \
   || { echo "✗ the onchain-card history strip no longer sizes its columns through the shipped monthShare()"; exit 1; }
 # `cardMonths` went with the boards (prd §723); the card head is no longer
 # superseding anything, it is simply the room's head.
-# Peer's §311 board WAS the head's fallback below `minimumFills`, and prd §723
-# deleted every ranked board. Below the minimums Peer now falls through the
-# same chain every other room does — to a distribution, a mosaic, its heatmap,
-# or to no head and the newest thing as a card. Nothing to assert here that
-# `FeedInsight` still owns.
 # The §219 failure inverted — see `-roomInsightProbe`'s own comment. A head in
 # `shapedSections` with no line here makes the probe confidently report that a
 # room "leads with NOTHING" when it leads with a card.
-grep -q 'note("peerHead"' "$PROBES" \
-  || { echo "✗ -roomInsightProbe no longer mirrors the Peer head"; exit 1; }
 grep -q 'note("metamaskCardHead"' "$PROBES" \
   || { echo "✗ -roomInsightProbe no longer mirrors the MetaMask Card head"; exit 1; }
 # Each reading gets its own probe, because for these seats an empty room is
 # usually the HEALTHY answer and only one or two causes per room are bugs.
-for key in peerRoomProbe metamaskCardRoomProbe safeRoomProbe; do
+for key in metamaskCardRoomProbe safeRoomProbe; do
   grep -q "Hook(key: \"$key\")" "$PROBES" \
     || { echo "✗ -$key is gone — an empty head's several causes would be indistinguishable"; exit 1; }
 done
@@ -485,135 +466,6 @@ func day(_ n: Int) -> Date { cal.date(byAdding: .day, value: n, to: t0)! }
 let us = Locale(identifier: "en_US")
 
 // ===========================================================================
-print("Peer — reading a row")
-// ===========================================================================
-
-// THE ordering fact: every ref begins `peer:`, so a bare-prefix-first table
-// reads every sale as a purchase.
-check("a buy is read from its ref", PeerRoom.kind(ref: "peer:0xabc") == .bought)
-check("a SELL is not read as a buy", PeerRoom.kind(ref: "peer:sell:0xabc") == .sold)
-check("an expired fill is its own kind", PeerRoom.kind(ref: "peer:expired:0xabc") == .fellThrough)
-check("a ref this build doesn't know is nil, never guessed",
-      PeerRoom.kind(ref: "peer2:0xabc") == nil)
-check("no ref at all is nil", PeerRoom.kind(ref: nil) == nil)
-check("a fall-through settled nothing", PeerRoom.Kind.fellThrough.settled == false)
-check("a sale settled", PeerRoom.Kind.sold.settled)
-
-func fill(_ ref: String, rail: String? = nil, at: Date = t0) -> PeerRoom.Sighting {
-    PeerRoom.Sighting(ref: ref, rail: rail, at: at)
-}
-
-print("")
-print("Peer — composing")
-let peer = PeerRoom.compose(fills: [
-    fill("peer:1", rail: "Venmo", at: day(-1)),
-    fill("peer:2", rail: "Venmo", at: day(-3)),
-    fill("peer:sell:3", rail: "Venmo", at: day(-5)),
-    fill("peer:4", rail: "Cash App", at: day(-2)),
-    fill("peer:5", at: day(-6)),                    // no rail at all
-    fill("peer:expired:6", at: day(0)),             // "dated" today, but isn't
-])
-check("buys are counted", peer.bought == 4)
-check("sells are counted apart", peer.sold == 1)
-// Counted as a buy AND as unplaced: the fill is real, the rail is not known.
-check("a fill with no rail is counted, not bucketed", peer.unplaced == 1)
-check("a fall-through is counted", peer.fellThrough == 1)
-check("a fall-through is NOT a fill", peer.fills == 5)
-check("no 'Unknown' rail was invented", peer.rails.allSatisfy { $0.name != "Unknown" })
-check("two real rails", peer.rails.count == 2)
-check("the busiest rail leads", peer.lead?.name == "Venmo")
-check("a rail counts both directions", peer.lead?.fills == 3)
-// THE date fact: an expired row is stamped when we looked. Letting it date the
-// room makes a dormant account read as active this morning.
-check("a fall-through never dates the room", peer.newest == day(-1))
-
-print("")
-print("Peer — ranking is total")
-func rail(_ n: String, b: Int, s: Int = 0, at: Date = t0) -> PeerRoom.Rail {
-    PeerRoom.Rail(name: n, bought: b, sold: s, newest: at)
-}
-check("more fills wins",
-      PeerRoom.ordered([rail("a", b: 1), rail("b", b: 9)]).first?.name == "b")
-check("a tie on fills breaks on recency",
-      PeerRoom.ordered([rail("a", b: 2, at: day(-9)), rail("b", b: 2, at: day(-1))]).first?.name == "b")
-// Without this the order comes off a dictionary, and the card reshuffles
-// between opens over identical rows — which reads as broken.
-check("a tie on fills AND recency breaks on name",
-      PeerRoom.ordered([rail("zulu", b: 2), rail("alpha", b: 2)]).first?.name == "alpha")
-
-print("")
-print("Peer — the bar")
-check("a share is a fraction of the busiest", PeerRoom.share(fills: 3, of: 6) == 0.5)
-check("the busiest is full", PeerRoom.share(fills: 6, of: 6) == 1)
-// A zero denominator draws as a NaN-width capsule, which SwiftUI renders as
-// nothing (the AgentPanel lesson).
-check("a zero denominator can't divide by zero", PeerRoom.share(fills: 3, of: 0) == 0)
-check("a share never exceeds one", PeerRoom.share(fills: 9, of: 6) == 1)
-
-print("")
-print("Peer — words")
-check("both directions are named when both happened",
-      PeerRoom.railLine(rail("a", b: 3, s: 2)) == "3 in · 2 out")
-check("a sell-only rail says sales", PeerRoom.railLine(rail("a", b: 0, s: 2)) == "2 sales")
-check("a buy-only rail says purchases", PeerRoom.railLine(rail("a", b: 4)) == "4 purchases")
-check("one purchase is singular", PeerRoom.railLine(rail("a", b: 1)) == "1 purchase")
-check("the headline names the leading rail",
-      PeerRoom.headline(peer).contains("Venmo"))
-check("the headline counts every settled fill, placed or not",
-      PeerRoom.headline(peer).contains("5 fills"))
-check("one rail gets a simpler sentence",
-      PeerRoom.headline(PeerRoom.compose(fills: [fill("peer:1", rail: "Revolut"),
-                                                 fill("peer:2", rail: "Revolut")]))
-        == "2 fills settled through Revolut")
-// Naming a rail here would be the invention `unplaced` exists to refuse.
-check("fills with no rail at all still get an honest headline",
-      PeerRoom.headline(PeerRoom.compose(fills: [fill("peer:1"), fill("peer:2")]))
-        == "2 fills settled on Peer")
-check("the note carries the direction, not the rail",
-      PeerRoom.note(peer) == "4 bought · 1 sold")
-check("a cash-out-only room says so",
-      PeerRoom.note(PeerRoom.compose(fills: [fill("peer:sell:1", rail: "Venmo")]))
-        == "Cashing out — 1 sold, nothing bought")
-
-print("")
-print("Peer — the footnote never hides a row")
-let footnote = PeerRoom.footnote(peer, drawn: 1, now: t0) ?? ""
-check("undrawn rails are counted", footnote.contains("1 more rail"))
-check("unplaced fills are counted", footnote.contains("1 fill has no rail"))
-check("fall-throughs are counted", footnote.contains("1 sale fell through"))
-// Never dated, never called recent — see PeerRoom's own type note.
-check("a fall-through is never dated in the footnote",
-      !footnote.contains("day") || footnote.contains("nothing for"))
-check("a busy room needs no idle clause",
-      PeerRoom.idleNote(newest: day(-3), now: t0) == nil)
-check("a long silence is stated",
-      PeerRoom.idleNote(newest: day(-40), now: t0) == "nothing for 40 days")
-check("a fortnight is not a fact about anything",
-      PeerRoom.idleNote(newest: day(-14), now: t0) == nil)
-
-print("")
-print("Peer — when there is no card")
-check("one fill is a row, not a card",
-      PeerRoom.compose(fills: [fill("peer:1", rail: "Venmo")]).isEmpty)
-check("two fills earn a card",
-      !PeerRoom.compose(fills: [fill("peer:1", rail: "Venmo"), fill("peer:2")]).isEmpty)
-// Real fills nobody could place still have plenty to say, and hiding the card
-// would leave no hint that anything is missing.
-check("unplaced fills still earn a card",
-      !PeerRoom.compose(fills: [fill("peer:1"), fill("peer:2")]).isEmpty)
-// `unplaced` is a SUBSET of `fills`, not a sibling: a fill is counted as bought
-// or sold before its rail is looked at. Adding the two makes ONE unplaced fill
-// clear the minimum on its own and draw a card over a single row.
-check("one unplaced fill is one fill, not two",
-      PeerRoom.compose(fills: [fill("peer:1")]).isEmpty)
-check("the counts don't double up",
-      PeerRoom.compose(fills: [fill("peer:1")]).fills == 1
-        && PeerRoom.compose(fills: [fill("peer:1")]).unplaced == 1)
-check("fall-throughs alone do not earn a card",
-      PeerRoom.compose(fills: [fill("peer:expired:1"), fill("peer:expired:2")]).isEmpty)
-
-// ===========================================================================
-print("")
 print("Privacy Pools — the vocabulary the bridge, Needs you and the demo share")
 // ===========================================================================
 
@@ -1151,7 +1003,7 @@ echo "wallet-rooms-selftest: compiling the four models WHOLE and unmodified…"
 cat > "$TMP/build.zsh" <<'BUILDSH'
 MW="$1"
 swiftc -Onone -o "$MW/run" \
-  "$MW/PeerRoom.swift" "$MW/PrivacyPoolsRoom.swift" "$MW/CardSpendRoom.swift" \
+  "$MW/PrivacyPoolsRoom.swift" "$MW/CardSpendRoom.swift" \
   "$MW/SafeRoom.swift" \
   "$MW/RoomLede.swift" "$MW/main.swift" 2>/dev/null
 BUILDSH
@@ -1171,7 +1023,6 @@ MUTAPPLY
 # rather than re-reading the repo, so an edit landing in the working tree
 # mid-run cannot make two mutations disagree about what "the shipped source" is.
 mkdir -p "$TMP/base"
-cp "$PEER"    "$TMP/base/PeerRoom.swift"
 cp "$POOLS"   "$TMP/base/PrivacyPoolsRoom.swift"
 cp "$CARDSPEND"  "$TMP/base/CardSpendRoom.swift"
 cp "$SAFE"    "$TMP/base/SafeRoom.swift"
@@ -1209,7 +1060,6 @@ mutate() {
   local name="$1" which="$2" frm="$3" to="$4"
   local file
   case "$which" in
-    peer)    file=PeerRoom.swift ;;
     pools)   file=PrivacyPoolsRoom.swift ;;
     card)    file=CardSpendRoom.swift ;;
     safe)    file=SafeRoom.swift ;;
@@ -1227,49 +1077,6 @@ mutate() {
   printf '%s' "$frm"  > "$TMP/mut/$id.from"
   printf '%s' "$to"   > "$TMP/mut/$id.to"
 }
-
-# THE Peer bug: every ref begins `peer:`, so testing the bare prefix first folds
-# the whole sell side into the buy side. A room reporting that you only ever
-# buy, on an account that mostly sells, renders perfectly.
-mutate "the bare peer: prefix is tested before peer:sell:" peer \
-  '        ("peer:sell:", .sold),
-        ("peer:expired:", .fellThrough),
-        ("peer:", .bought),' \
-  '        ("peer:", .bought),
-        ("peer:sell:", .sold),
-        ("peer:expired:", .fellThrough),'
-# An expired row is stamped when we LOOKED. Letting it date the room makes a
-# dormant account read as active this morning.
-mutate "a fall-through is allowed to date the room" peer \
-  '            guard kind.settled else { fellThrough += 1; continue }
-            // Over SETTLED fills only — an expired row'"'"'s date is when we
-            // looked, not when anything happened.
-            if newest == nil || sighting.at > newest! { newest = sighting.at }' \
-  '            if newest == nil || sighting.at > newest! { newest = sighting.at }
-            guard kind.settled else { fellThrough += 1; continue }'
-# A rail nobody named, invented and then ranked beside the real ones. Written
-# to COMPILE rather than to trip the type-checker: a mutation rejected at build
-# proves the edit was malformed, not that anything was testing the behaviour.
-mutate "an unplaced fill is bucketed under an invented rail" peer \
-  '            let name = sighting.rail?.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let name, !name.isEmpty else { unplaced += 1; continue }' \
-  '            let name = sighting.rail?.trimmingCharacters(in: .whitespacesAndNewlines) ?? "Unknown"'
-# Without the last tiebreak the order comes off a dictionary and the card
-# reshuffles between opens over identical data.
-mutate "the rail order stops being total" peer \
-  'return a.name < b.name' \
-  'return a.name > b.name'
-# Caught in this pass's own review: `unplaced` is a subset of `fills`, so adding
-# them lets ONE unplaced fill clear the minimum and draw a card over a single
-# row — the exact thing `minimumFills` exists to prevent.
-mutate "unplaced fills are added to a total that already contains them" peer \
-  'var isEmpty: Bool { fills < PeerRoom.minimumFills }' \
-  'var isEmpty: Bool { fills + unplaced < PeerRoom.minimumFills }'
-# A NaN-width capsule, which SwiftUI draws as nothing.
-mutate "a zero denominator divides anyway" peer \
-  'guard top > 0 else { return 0 }
-        return min(max(Double(fills) / Double(top), 0), 1)' \
-  'return min(max(Double(fills) / Double(top), 0), 1)'
 
 # A claim about the screener made with no evidence — a deposit that cleared two
 # months ago reported as still waiting.

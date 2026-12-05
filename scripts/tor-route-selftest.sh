@@ -103,7 +103,7 @@ check(way("https://public.pimlico.io/v2/8453/rpc", body: rpcBody(b)) == .tor(iso
 check(way("https://mempool.space/api/address/bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq/txs")
       == .tor(isolation: "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"),
       "a Bitcoin address keys its own circuit")
-check(way("https://ethereum-beacon-api.publicnode.com/eth/v1/node/version") == .tor(isolation: "ethereum-beacon-api.publicnode.com"),
+check(way("https://base-rpc.publicnode.com") == .tor(isolation: "base-rpc.publicnode.com"),
       "a wallet host's read naming no wallet shares the host's circuit")
 check(way("https://api.relay.link/quote", body: rpcBody(a)) == .refusesTor, "Relay refuses Tor and is told apart")
 check(way("https://tokens.uniswap.org") == .tor(isolation: "tokens.uniswap.org"),

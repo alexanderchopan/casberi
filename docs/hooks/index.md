@@ -34,7 +34,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-fresh YES|NO` — sticky new-user mode (persists until flipped or reinstall); re-shows onboarding on an empty install only.
 - `-accountDetail <case>` — open a settings detail sheet (`Screens/AccountScreen.swift`, `SettingsRows`' own onAppear, so pair it with `-openSettings YES`).
 - `-openAddresses YES` — push the Contacts app's page over Library (`ContactsPage`; Library has no box and Contacts is Social's, prd §1612).
-- `-openAddressCard <0x…>` — raise the address card for a book entry when the Wallet page appears (`Screens/WalletScreen.swift`; its door is `-deeplink casberi://account -connectTap Peer`, `-openSetup` being gone; NSLogs `openAddressCard:`).
+- `-openAddressCard <0x…>` — raise the address card for a book entry when the Wallet page appears (`Screens/WalletScreen.swift`; its door is `-deeplink casberi://account -connectTap Wallet`, `-openSetup` being gone; NSLogs `openAddressCard:`).
 - `-openReach YES` `-seedReceipts YES` `-reachScope "<Category>"` — present What this app reaches (`HomeRoute.Node.reach`); seed the ledger through `-seedReceipts`, never `defaults write` → docs/hooks/system.md · prd §967 · §1222
 - **Pages, not sheets, on the phone (prd §1321, retiring §1132/§1208m/§1220): Notes, Sources, Markets and Wallet tiles are pages under the band; a step deeper pushes (`HomeRoute.pushes`, one `path.append`); titles "Feed Sources", "Wallet · Holdings", "Sources · Data" (`DSTitleBack`); a tray app still rises** → prd §1321
 - **Phone Home (§1843): the feed's page with the Wallet at its head (`FeedScreen+HomeHead.swift`, `PhoneHome.isOn`), the bar Move alone; Move's hooks (`-openMove` `-movePreview` `-moveSendDraft` `-moveSwapDraft`, the other seventeen and signing's, listed whole) → docs/hooks/wallet.md**
@@ -158,7 +158,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-stripeRoomProbe` `-posthogRoomProbe` — the two room heads' readings line by line (prd §298, 2026-08-04; one NSLog per line, the -todayProbe truncation → docs/hooks/rooms.md · prd §298
 - **The note THING SHEETS, past §366** → docs/hooks/rooms.md · prd §399
 - **The journals' three shipped defects, fixed in the same pass** → docs/hooks/imports.md · prd §398
-- `-peerRoomProbe` `-safeRoomProbe` — the wallet-riding readings → docs/hooks/wallet.md · prd §349
+- `-safeRoomProbe` — the wallet-riding reading (`-peerRoomProbe` went with Peer's room, 2026-12-05) → docs/hooks/wallet.md · prd §349
 - **The onchain card head is SHARED (prd §858, 2026-09-20): `CardSpendRoom` serves every onchain card, drawn by one `CardSpendRoomCard(room:seat:)` behind one `FeedScreen` case `.cardSpend(_, seat:)`.** → docs/hooks/wallet.md · prd §858
 - **`CardSpendSeat` is the ONE rule for which rows in a card's room are SPENDS (prd §868, `-etherfiCashRoomProbe`), read by all three sources and the door under the card** → docs/hooks/wallet.md · prd §868 · §858
 - `-tiktokImport` `-tiktokFaces` — import a TikTok export (the user_data_tiktok.json file itself, or a folder holding it), -tiktokFaces <limit|YES> → docs/hooks/imports.md · prd §279
@@ -187,7 +187,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Empty-door audit (scripts/empty-door-audit.py) — a landed row with no door; §909 applied to every bridge** → docs/verify.md · prd §912
 - App Store Connect (2026-08-06, prd §323, Model/AppStoreConnectBridge.swift, screen → docs/hooks/bridges.md · prd §323
 - Apple Wallet (2026-08-06, prd §313 + §317, Model/AppleWalletBridge.swift / AppleWalletRoom.swift / → docs/hooks/bridges.md · prd §313
-- Peer (2026-07-17, prd 113; connect model superseded by §207, 2026-07-25) — the fiat↔crypto onramp → docs/hooks/wallet.md · prd §207
+- Peer's reader (2026-07-17, prd 113; no app since 2026-12-05) — names Peer trades in the Wallet's Activity, `-peerProbe` → docs/hooks/wallet.md · prd §207
 - Privacy Pools (2026-07-21, prd §162) — 0xBow's compliant-privacy pools, the second seat → docs/hooks/wallet.md · prd §162
 - `-metamaskCardProbe` `-plasmaOneProbe` — MetaMask Card (§857b, §860) and Plasma One, settled once a day so a row is a DAY → docs/hooks/wallet.md · prd §857 · §1311 · §222
 - `-bitcoinProbe <address | xpub/zpub/descriptor>` — one Bitcoin address or a whole WALLET (prd §1097): the gap-limit walk, change counted home, dust tagged, reuse reconciled, a waiting send stamped; a pasted `xprv` is refused and never stored. A host gets 20s of wall clock per page (mempool.space trickles busy addresses) → prd §1097 · §226 · §227

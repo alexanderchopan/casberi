@@ -245,7 +245,7 @@ final class BridgeStore {
     /// mark rather than from "a wallet is watched" (see `WalletSeatEvidence`
     /// for why, and for the stamp-never-unstamp rule the sweeps keep).
     ///
-    /// Peer and Privacy Pools moved onto that rule on 2026-07-30. They shipped
+    /// Peer (no seat since 2026-12-05) and Privacy Pools moved onto that rule on 2026-07-30. They shipped
     /// with the §207 mirror — lit for ANY watched wallet — which claimed a
     /// relationship most people don't have, and made the seat wallpaper for
     /// the ones who do. Gnosis Pay (§222, removed §1318) and Safe already
@@ -254,10 +254,6 @@ final class BridgeStore {
     /// already reads (Aave, Morpho, Hyperliquid, Aerodrome, Uniswap) can wear
     /// a seat honestly without a single extra request.
     private static let walletSeats: [WalletSeat] = [
-        WalletSeat(id: "peer", name: "Peer",
-                   count: { PeerBridge.evidence.count(in: $0) }, noun: "wallet",
-                   can: ["Reads Peer fills for the accounts you follow, from the public chain.",
-                         "Read-only — never starts, signs, or settles a trade."]),
         // Counted in CARDS, not wallets: one watched wallet is
         // one card here, because the allowance that makes a card is granted by
         // the wallet itself. The second line is not boilerplate — the merchant

@@ -3,11 +3,11 @@ import SwiftData
 
 /// Peer (peer.xyz, the protocol formerly ZKP2P) — fiat↔crypto trades that
 /// settle onchain into the person's OWN wallet (2026-07-17, prd §113). The
-/// seat rides the Wallet bridge the way Strava rides Apple Health: no
-/// account, no key, no OAuth — Peer's identity IS the wallet, so connecting
-/// just switches on a log sweep over the already-watched addresses. Without
-/// this seat a Peer buy still lands as a bare transfer; what the seat adds is
-/// the WHY — "Bought 25 USDC with Venmo on Peer" instead of "received 25
+/// reader rides the Wallet bridge: no account, no key, no OAuth — Peer's
+/// identity IS the wallet, so it is a log sweep over the already-watched
+/// addresses, run inside every wallet pass. Peer is no app of its own any
+/// more (2026-12-05): no seat, no room, no page. Without this reader a Peer
+/// buy would land as a bare transfer; what it adds to Activity is the WHY — "Bought 25 USDC with Venmo on Peer" instead of "received 25
 /// USDC from 0x77…".
 ///
 /// The read is the WalletApprovals shape (cursors, running guard, fail-closed,
@@ -58,9 +58,9 @@ import SwiftData
 ///     hand — inventing one would be a guess, and this app doesn't guess).
 ///
 /// Honesty boundaries, by ruling (prd §113):
-/// - CAPTURE ONLY. Nothing here (or anywhere) starts a trade — same line as
-///   Bankr's "answer only" and the Wallet screen's "watching can never trade
-///   or move funds".
+/// - CAPTURE ONLY. Nothing here starts a trade — the Wallet screen's
+///   "watching can never trade or move funds". (Send's Peer pick is
+///   `PeerSend`'s, a move the person signs, and none of this file's.)
 /// - A thing lands when a trade SETTLES, and not before. A signaled-but-
 ///   unfulfilled BUY intent is a limbo the app would have to poll and could
 ///   mis-report; it never lands. (A SELL-side stuck intent is different —
@@ -72,10 +72,10 @@ import SwiftData
 ///   hash lands as plain "Bought … on Peer", never a guess.
 enum PeerBridge {
 
-    /// The `Thing.source` every row here lands under. Named so
-    /// `PeerRoomSource` filters on a constant rather than on a literal of its
-    /// own — a room that spells its own source name is a room that empties
-    /// silently the day the seat is renamed. The landing sites below still
+    /// The `Thing.source` every row here lands under. Named so the Wallet
+    /// reads a constant rather than a literal of its own — a reader that
+    /// spells its own source name is one that empties silently the day the
+    /// name changes. The landing sites below still
     /// spell it inline; `scripts/wallet-rooms-selftest.sh` drift-guards that
     /// they still agree with this.
     static let sourceName = "Peer"
@@ -189,7 +189,7 @@ enum PeerBridge {
     /// — a false "fell through" would be worse than a slightly late one.
     private static let intentExpirySeconds: TimeInterval = 6.5 * 3600
 
-    // MARK: - The seat (automatic — rides the watched wallets)
+    // MARK: - The reader (automatic — rides the watched wallets)
 
     /// There is no connect switch anymore (2026-07-25, prd §207, user:
     /// "if you use a wallet in peer … it should automatically watch them").
@@ -205,7 +205,7 @@ enum PeerBridge {
         "peer.cursor.\(address.lowercased())"
     }
 
-    /// Wallet unwatch takes this seat's cursor for that address with it —
+    /// Wallet unwatch takes this reader's cursor for that address with it —
     /// called beside WalletApprovals.clearCursors from WalletStore. Also
     /// drops that wallet's open-deposits watchlist entries (prd §237) — a
     /// stale entry would keep polling (and could alert "funds available
@@ -214,16 +214,7 @@ enum PeerBridge {
         UserDefaults.standard.removeObject(forKey: cursorKey(address))
         let wallet = address.lowercased()
         setOpenDeposits(openDeposits().filter { $0["wallet"] != wallet })
-        // …and the catalog seat's mark, or the seat stays lit for a wallet
-        // that's gone (`WalletSeatEvidence` rule 2).
-        evidence.forget(address)
     }
-
-    /// Which watched wallets have actually traded on Peer — the catalog
-    /// seat's gate (2026-07-30). Until now the seat lit for ANY watched
-    /// wallet, which claimed a relationship most people don't have; see
-    /// `WalletSeatEvidence` for why evidence beats a bare watch.
-    static let evidence = WalletSeatEvidence("peer.accounts")
 
     // MARK: - Open deposits watchlist (maker/sell side, prd §237)
 
@@ -269,28 +260,13 @@ enum PeerBridge {
     @MainActor
     static func sync(context: ModelContext, addresses: [String],
                      existing: Set<String>) async -> Int? {
-        // Automatic: no seat gate. Runs for whatever wallets this pass
+        // Automatic: no gate. Runs for whatever wallets this pass
         // resolved; `syncLocked` returns 0 when there are none.
         guard !running else { return 0 }
         running = true
         defer { running = false }
         return await syncLocked(context: context, addresses: addresses,
                                 existing: existing)
-    }
-
-    /// The setup screen's own entry — resolves the watch list the way the
-    /// wallet refresh does (a wallet watched as "vitalik.eth" sweeps as its
-    /// hex), so Connect syncs without dragging the whole wallet pass along.
-    @MainActor
-    static func syncNow(context: ModelContext) async -> Int? {
-        guard !running else { return 0 }
-        running = true
-        defer { running = false }
-        let watched = WalletStore.shared.addresses.map(\.address)
-        let addresses = await WalletIngest.resolvedAddresses(watched)
-            .filter { ENS.isHexAddress($0) }
-        return await syncLocked(context: context, addresses: addresses,
-                                existing: IngestSupport.existingSourceRefs(context, source: "Peer"))
     }
 
     /// The pass body — callers must hold `running`. nil = Base unreachable.
@@ -301,12 +277,6 @@ enum PeerBridge {
         guard let latest = await blockNumber() else { return nil }
         let defaults = UserDefaults.standard
         var added = 0
-        // Peer's seat is evidence-gated (2026-07-30), and this sweep reads
-        // FORWARD from a cursor — so fills that landed before the mark
-        // existed are already behind it and no future pass would ever see
-        // them. One fetch over what they landed reconstructs the mark; runs
-        // once, ever. See `backfillFromCorpus`.
-        evidence.backfillFromCorpus(context, source: "Peer")
 
         for address in addresses {
             let key = cursorKey(address)
@@ -355,16 +325,6 @@ enum PeerBridge {
                 guard context.saveHonestly() else { continue }
                 added += landed.count
             }
-            // A fill or a maker deposit under this wallet is proof it trades
-            // on Peer — the catalog seat's evidence (2026-07-30). Keyed off
-            // the LOGS, not what landed, matching Gnosis Pay and Privacy
-            // Pools: a rescanned window dedupes to zero landed things while
-            // still proving the fills are theirs. Keying it on `landed` cost
-            // the seat forever for anyone who unwatched and re-watched — the
-            // re-watch seeds silently at head, so nothing ever lands again
-            // (found in review, 2026-07-30; it's the hazard the Gnosis Pay seat
-            // documented in prose, and `MetaMaskCardBridge` does now).
-            if !logs.isEmpty || !depositLogs.isEmpty { evidence.remember(address) }
             registerNewDeposits(from: depositLogs, wallet: address)
             defaults.set(scanned, forKey: key)
         }
@@ -374,37 +334,7 @@ enum PeerBridge {
         // dropped by `clearCursor` — this filter is belt-and-suspenders).
         added += await pollOpenDeposits(context: context, addresses: Set(addresses.map { $0.lowercased() }),
                                         existing: existing)
-        await readEscrowed(addresses: Set(addresses.map { $0.lowercased() }))
         return added
-    }
-
-    /// What a seller has in Peer's escrow, for its pick's Holdings (prd
-    /// §1703): each open deposit's `remainingDeposits` + `outstandingIntentAmount`
-    /// (`getDeposit` words 6 and 7, after the `acceptingIntents` word 5 this
-    /// seat measured). The struct order is Peer's `IEscrow.sol`; words 6–7
-    /// were never read live: UNMEASURED (prd §780b). That money left the
-    /// wallet, so it is in no total, and none is made of it here.
-    private static func readEscrowed(addresses: Set<String>) async {
-        let entries = openDeposits().filter { addresses.contains($0["wallet"] ?? "") }
-        var deposits: [(id: String, symbol: String?, amount: Double)] = []
-        var reached = entries.isEmpty
-        for entry in entries {
-            guard let depositId = entry["depositId"],
-                  let ret = await call(method: "eth_call",
-                                       params: [["to": escrow, "data": "0x9f9fb968" + depositId.dropFirst(2)],
-                                                "latest"]) as? String,
-                  let remaining = word(ret, 6), let outstanding = word(ret, 7)
-            else { continue }
-            reached = true
-            guard let token = await depositToken(escrow: escrow, depositId: depositId),
-                  let decimals = token.decimals else { continue }
-            let scale = pow(10, Double(decimals))
-            let held = SeatHoldings.peerHeld(remaining: WalletIngest.hexToDouble("0x" + remaining) / scale,
-                                             outstanding: WalletIngest.hexToDouble("0x" + outstanding) / scale)
-            let number = String(format: "%.0f", WalletIngest.hexToDouble(depositId))
-            deposits.append((id: number, symbol: token.symbol, amount: held))
-        }
-        if reached { SeatHoldingsStore.keep(SeatHoldings.peer(deposits), .peer) }
     }
 
     /// `-peerProbe <blocksBack|YES>` — runs the sweep headlessly. A numeric
@@ -550,7 +480,7 @@ enum PeerBridge {
             // The settled amount as DATA (2026-08-11), the same generic
             // `priceValue`/`priceCurrency` meaning `CardSpendRoom` already
             // established — "this row's amount, in this currency, never
-            // summed across currencies". No new field; see `PeerRoom.Token`.
+            // summed across currencies". No new field.
             if let symbol = story.token?.symbol, story.token?.decimals != nil {
                 thing.priceValue = tokenAmount
                 thing.priceCurrency = symbol
@@ -927,7 +857,7 @@ enum PeerBridge {
                                       conversionRateRaw: signal.conversionRateRaw)
                     thing.enrichedText = await rateLine(story: story, tokenAmount: tokenAmount)
                 }
-                // Same reuse as the buy side — see `PeerRoom.Token`. No
+                // Same reuse as the buy side. No
                 // settlement-speed line here: unlike a buy, a sell's
                 // `capturedAt` is already the SIGNAL's own timestamp, so
                 // computing "how long this took" would need the fulfillment

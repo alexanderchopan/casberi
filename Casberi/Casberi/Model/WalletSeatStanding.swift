@@ -3,7 +3,7 @@ import Foundation
 /// What a WALLET-RIDING seat's product page says before it lights up
 /// (prd §515, 2026-08-29).
 ///
-/// These seats have no connection of their own: Peer, MetaMask Card,
+/// These seats have no connection of their own: MetaMask Card,
 /// Plasma One and ether.fi (Privacy Pools, Railgun and Safe are Your
 /// account's since prd §1975, no seats). Watching an address is the
 /// whole consent (§207), every one of their sweeps runs unconditionally inside
@@ -44,10 +44,9 @@ enum WalletSeatStanding {
         let thing: String
     }
 
-    /// The four, by catalog seat id. Anything not here is an ordinary bridge
+    /// The three, by catalog seat id. Anything not here is an ordinary bridge
     /// with a connection of its own, and keeps its Connect.
     static let seats: [Seat] = [
-        Seat(id: "peer",         thing: "Peer trade"),
         // The noun is the CARD, not the spend, and the difference matters here
         // more than for its siblings: the sweep looks for a purchase, but what
         // the person has or hasn't got is a card, and "No MetaMask Card spend

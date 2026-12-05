@@ -17,9 +17,6 @@ import Foundation
 ///   Wallet's number, so this is NEVER counted.
 /// - **Rocket Money** — the accounts it tracks, each with its balance, a
 ///   card's or loan's as owed words (§1704, UNMEASURED). Never counted.
-/// - **Peer** — what a seller has in Peer's escrow (`remainingDeposits` +
-///   `outstandingIntentAmount`). It left the wallet, so it is in no total
-///   — and it is not added to one here either (§1703 item 5).
 ///
 /// Railgun's two public doors (§1705) and 0xBow's private money (§1702) left
 /// with their picks (prd §1738): both are Holdings' Private section's.
@@ -144,28 +141,6 @@ enum SeatHoldings {
                  figure: String(localized: "\(account.remainingUSD.formatted(.currency(code: "USD"))) to borrow"))
         }
     }
-
-    // MARK: - Peer: a seller's money in escrow (UNMEASURED, prd §780b)
-
-    /// `getDeposit(depositId)`'s words 6 and 7, `remainingDeposits` and
-    /// `outstandingIntentAmount`, after `depositor, delegate, token,
-    /// intentAmountRange{min, max}, acceptingIntents` — the struct as Peer's
-    /// `IEscrow.sol` declares it, and word 5 is the `acceptingIntents` this
-    /// seat already MEASURED. Words 6–7 were not read live: UNMEASURED.
-    static func peerHeld(remaining: Double, outstanding: Double) -> Double { remaining + outstanding }
-
-    /// One deposit's escrowed money: dollars for a dollar stablecoin, the
-    /// token's own quantity otherwise (no price is guessed, §83).
-    static func peer(_ deposits: [(id: String, symbol: String?, amount: Double)]) -> [Item] {
-        deposits.filter { $0.amount > 0 }.map { deposit in
-            let symbol = deposit.symbol ?? ""
-            let usd = dollarStables.contains(symbol.uppercased()) ? deposit.amount : 0
-            return Item(name: String(localized: "Deposit #\(deposit.id)"), usd: usd,
-                        figure: usd > 0 ? nil : "\(deposit.amount.formatted(.number.precision(.fractionLength(0...4)))) \(symbol)")
-        }
-    }
-
-    static let dollarStables: Set<String> = ["USDC", "USDT", "USDBC", "DAI", "MUSD", "AUSDC", "AMUSD"]
 
     // MARK: - Rocket Money: the accounts it tracks (UNMEASURED, prd §780b)
 

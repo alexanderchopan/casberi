@@ -10,7 +10,6 @@ enum SeatHoldingsStore {
     enum Seat: String, CaseIterable {
         case privacy = "seatHeld.privacy.v1"
         case etherFi = "seatHeld.etherfi.v1"
-        case peer = "seatHeld.peer.v1"
         case metaMask = "seatHeld.metamask.v1"
         case rocketMoney = "seatHeld.rocketmoney.v1"
     }
@@ -49,8 +48,6 @@ enum SeatHoldingsStore {
         case .etherFi:
             return SeatHoldings.etherFi([(safe: "0x5e1f0c8a2b3d4e6f7a8b9c0d1e2f3a4b5c6d7e8f",
                                           collateralUSD: 4_148.11, remainingUSD: 398.10)])
-        case .peer:
-            return SeatHoldings.peer([(id: "4127", symbol: "USDC", amount: 500)])
         case .rocketMoney:
             // The demo person's bank is Chase (prd §1702) and CardPointers
             // tracks their Sapphire and Amex Gold (prd §1703): Rocket Money

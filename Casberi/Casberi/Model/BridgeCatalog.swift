@@ -263,21 +263,9 @@ enum BridgeCatalog {
               needsSetup: true),
         // Markets is deleted (prd §1529, user: "i do want to cut it"); its
         // rows and defaults go through `SourceRename.sweepRetiredSeats`.
-        // Wallet, not Markets (2026-07-25, prd §210 — amending the 2026-07-17
-        // ruling below, kept for the record). A Peer fill is the person's OWN
-        // settled transaction landing in their OWN wallet — not a market they
-        // watch, the same shape as Privacy Pools/Coinbase/Kraken, all already
-        // in Wallet. §207 made this literal: Peer rides the watched wallets
-        // automatically and its connect routes straight to the Wallet manager
-        // (§209) — it already walks and talks like a wallet feature, not a
-        // marketplace. (Original ruling, 2026-07-17 — corrected from Onchain
-        // the same day: Peer rides the Wallet bridge the way Strava rides
-        // Apple Health, prd §113: no account exists to connect — trades
-        // settle into the person's own wallet, so the seat is a switch over
-        // the watched list. That mechanism argument is now Wallet's own
-        // argument too — it no longer distinguishes the two groups.)
-        Offer(name: "Peer",        tagline: "Fiat to crypto trades, as they settle",      group: "Wallet",    connectable: true,
-              needsSetup: true, added: day(2026, 7, 17)),
+        // (Peer was an offer here from 2026-07-17 until 2026-12-05: its reader
+        // still names Peer trades in the Wallet's Activity, and Send's Peer
+        // pick is Move's, but it is no app of its own.)
         // (Safe was an offer here from 2026-07-30 until prd §1975: Safe is
         // your account itself, Your Safes and Without a signature on its
         // page, and its tile read as an app to connect. Signing for another
@@ -302,8 +290,8 @@ enum BridgeCatalog {
         // used to say naming them there would "sell the same thing twice"; it
         // was right that it was twice, and wrong about which half to keep.
         //
-        // Peer, 0xBow, Railgun, Safe and ether.fi keep their
-        // seats and pass the same test: every one lands rows under its own
+        // ether.fi keeps its
+        // seat and passes the same test: it lands rows under its own
         // source, so its icon is the only door to a room nothing else opens.
         Offer(name: "ether.fi",    tagline: "Your staked ETH, and the card",     group: "Wallet",    connectable: true,
               needsSetup: true, added: day(2026, 7, 31)),
@@ -787,8 +775,10 @@ enum BridgeCatalog {
     /// §1975): Privacy Pools and Railgun, the private places, and Safe, the
     /// account itself. No offer names them, so their rows, which keep their
     /// sources, stand in the Wallet by this list; the rows still ride the
-    /// Wallet room through `RoomAccounts`' seats of the same names.
-    static let accountSources: Set<String> = ["Privacy Pools", "Railgun", "Safe"]
+    /// Wallet room through `RoomAccounts`' seats of the same names. Peer
+    /// joined them 2026-12-05: no app since, its reader still lands your own
+    /// trades, and they stand in the Wallet's Activity the same way.
+    static let accountSources: Set<String> = ["Privacy Pools", "Railgun", "Safe", "Peer"]
 
     /// The category the Wallet group files under, by the table.
     private static let walletCategory: String? =
@@ -987,7 +977,7 @@ enum BridgeSetupMode {
     /// Reads the wallets already watched — no connection of its own (§515):
     /// `WalletSeatStanding.seats`, by offer name (that table is by seat id and
     /// is not compiled by the harnesses that compile this file).
-    static let walletRidingSeats: Set<String> = ["Peer",
+    static let walletRidingSeats: Set<String> = [
         // MetaMask Card belongs here because it rides the watched wallets, and
         // leaving it out is not cosmetic (prd §857): `Offer.mode` falls
         // through to `.pasteKey`, so the catalogue row offered **Add key** for

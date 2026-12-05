@@ -14,7 +14,6 @@ enum BridgeRouter {
     /// A screen a bridge can navigate to.
     enum Destination: Identifiable, Hashable {
         case wallet
-        case peer
         /// Signing for a Safe: this phone as a co-signer, a paired Safe app,
         /// an Enclave owner (prd §425, §913). No offer since prd §1975 (Safe
         /// is Your account, not an app), so no seat opens it: a pairing link
@@ -200,7 +199,7 @@ enum BridgeRouter {
         /// room pushes its own screens** (`.walletConnection`, `.walletHistory`)
         /// through `HomeRoute`, which is the stack BEHIND a sheet — so opening
         /// it in one would send its doors somewhere the person can't see. It's
-        /// also where Peer/0xBow's Connect lands (§209).
+        /// also where 0xBow's Connect landed (§209).
         /// **NOTHING raises on Mac (2026-08-20, user: "when you go to connect
         /// an app a small modal pops up").**
         ///
@@ -282,7 +281,6 @@ enum BridgeRouter {
         var id: String {
             switch self {
             case .wallet:         "wallet"
-            case .peer:           "peer"
             case .safe:           "safe"
             // The venue's own raw value IS the seat id ("kraken", "coinbase"),
             // so the Row above and this can't drift apart.
@@ -367,7 +365,6 @@ enum BridgeRouter {
     /// `TokenBridge.allCases`, so their eight setup screens need no rows here.
     private static let rows: [Row] = [
         Row(offer: "Wallet",    id: "wallet", destination: .wallet),
-        Row(offer: "Peer",      id: "peer",   destination: .peer),
         // (Privacy Pools, Railgun and Safe had rows here until prd §1975:
         // built into Your account, no offers, no seats.)
         // MetaMask Card has no screen of its own (2026-09-20, the shape Gnosis
@@ -468,15 +465,6 @@ enum BridgeRouter {
     /// `nil` = the offer has no dedicated screen — its Connect runs
     /// `BridgeConnect` instead of pushing.
     static func destination(forOffer name: String) -> Destination? {
-        // Peer has no setup of its own — "connecting"
-        // it IS watching a wallet (prd §207/§209). So the CONNECT flow (every
-        // caller of `forOffer`) routes straight to the Wallet manager instead
-        // of a pass-through setup screen that only re-doored there — one fewer
-        // screen between the catalog and the one real action. Their own screen
-        // (recent fills) is unaffected: it's the OPEN/manage path, which resolves
-        // through `destination(forID:)` below, and still returns `.peer`
-        // once a wallet is watched and the seat reads connected.
-        if name == "Peer" { return .wallet }
         return rows.first { $0.offer == name }?.destination
     }
 
@@ -528,7 +516,7 @@ enum BridgeRouter {
     /// manager, and sending it to a room would be the dead control the honesty
     /// rule forbids. Only Open moves.
     ///
-    /// Peer, 0xBow, Railgun and Safe ride wallets too and are NOT here: each
+    /// 0xBow, Railgun and Safe ride wallets too and are NOT here: each
     /// owns a screen carrying something the room can't (a fill history, a
     /// signature queue, this phone's signer key), so pushing it is not a step
     /// short of anything.
@@ -575,7 +563,6 @@ struct BridgeDestinationView: View {
     var body: some View {
         switch destination {
         case .wallet:         WalletScreen()
-        case .peer:           PeerScreen()
         case .safe:           SafeScreen()
         case .ens:            ENSScreen()
         case .walletbeat:     WalletbeatScreen()

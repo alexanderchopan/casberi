@@ -501,7 +501,6 @@ extension FeedScreen {
         // composition strip, which is where they belong.
         // Privacy Pools, Railgun and Safe have NO case since prd §1738: they
         // are no pick in the Wallet's menu, so no box could draw their head.
-        case peer(PeerRoom)
         // ONE case for every onchain card (prd §858). The
         // seat rides along because `CardSpendRoomCard` needs it for the mark
         // and `openNewest` needs it for the lookup — the room itself is
@@ -543,8 +542,6 @@ extension FeedScreen {
                     ? DodoPaymentsRoom.headline(room, mask: mask) : nil
             case .cardPointers(let room):
                 return room.deadlines.isEmpty ? room.headline : nil
-            case .peer(let room):
-                return room.rails.count <= 1 ? PeerRoom.headline(room) : nil
             case .privy(let room):
                 return room.funded.isEmpty && room.readCount == 0 ? PrivyHomeFeed.headline(room) : nil
             case .cardSpend(let room, _):
@@ -602,8 +599,6 @@ extension FeedScreen {
             return L2beatRoomSource.compose(things: visible).map { .l2beat($0) }
         case CardPointersRoomSource.source:
             return CardPointersRoomSource.compose(things: visible).map { .cardPointers($0) }
-        case PeerRoomSource.source:
-            return PeerRoomSource.compose(things: visible).map { .peer($0) }
         // The onchain cards (prd §858). Same head, same judgements — the
         // only thing that differs is which rows it reads and whose mark it
         // wears.

@@ -14,8 +14,6 @@
 #     down as the month spends it
 #   · MetaMask Card's "Can spend" taking the allowance when the wallet holds
 #     less (the usual case: allowances are often unlimited)
-#   · Peer's escrow counting only what is free, not what a buyer has locked
-#   · a token with no dollar price stated as dollars
 #
 # Railgun's doors (§1705) and 0xBow's private money (§1702) left with their
 # picks (prd §1738): both are Holdings' Private section's, and a branch for
@@ -34,7 +32,7 @@ fail() { echo "✗ seat-holdings-selftest: $1"; exit 1 }
 # ── Drift guards: the use, not the declaration ──────────────────────────────
 W="Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift"
 for seat in MetaMaskCardBridge.source WalletCards.privacySource EtherFiCash.source \
-            PeerBridge.sourceName ENSWatch.source CardPointersIngest.source RocketMoneyLive.source; do
+            ENSWatch.source CardPointersIngest.source RocketMoneyLive.source; do
   grep -qF "case $seat" "$W" || fail "$seat no longer stands in its pick's Holdings"
 done
 # A seat that is no pick (prd §1738) has no Holdings of its own to stand in.
@@ -58,8 +56,6 @@ grep -qF 'await readCanSpend(addresses: addresses)' Casberi/Casberi/Model/MetaMa
   || fail "MetaMask Card's sync no longer reads what the card can draw"
 grep -qF 'await readCards(token: token, transactions: rows)' Casberi/Casberi/Model/PrivacyBridge.swift \
   || fail "Privacy.com's pass no longer reads its cards"
-grep -qF 'await readEscrowed(addresses:' Casberi/Casberi/Model/PeerBridge.swift \
-  || fail "Peer's sync no longer reads its escrow"
 grep -qF 'SeatHoldingsStore.keep(SeatHoldings.etherFi(' Casberi/Casberi/Model/EtherFiCash.swift \
   || fail "ether.fi's book no longer keeps its Cash accounts"
 grep -qF 'await readAccounts(catalogue)' Casberi/Casberi/Model/RocketMoneyLive.swift \
@@ -73,7 +69,7 @@ grep -qF 'guard let query = catalogue[name], RocketMoneyOperations.isRead(query)
 grep -nE 'POST|httpMethod' Casberi/Casberi/Model/PrivacyBridge.swift | grep -vE '^\s*[0-9]+:\s*///' \
   && fail "PrivacyBridge.swift writes"
 # Every new read says what it has not measured (prd §780b).
-for f in Casberi/Casberi/Model/PrivacyBridge.swift Casberi/Casberi/Model/PeerBridge.swift \
+for f in Casberi/Casberi/Model/PrivacyBridge.swift \
          Casberi/Casberi/Model/MetaMaskCardBridge.swift Casberi/Casberi/Model/RocketMoneyLive.swift; do
   grep -q 'UNMEASURED (prd §780b)' "$f" || fail "$f's new read does not say it is UNMEASURED"
 done
@@ -139,13 +135,6 @@ let fi = S.etherFi([(safe: "0x00000000000000000000000000000000000abc12", collate
 check(fi.first?.usd == 4_148.11 && fi.first?.figure == "$398.10 to borrow", "ether.fi states collateral and what it can borrow")
 check(fi.first?.name.hasSuffix("...bc12") == true, "a Cash account is named by its tail: \(fi.first?.name ?? "")")
 
-// Peer: free plus locked; dollars only for a dollar stablecoin.
-check(S.peerHeld(remaining: 300, outstanding: 200) == 500, "escrow counts what a buyer has locked too")
-let peer = S.peer([(id: "7", symbol: "USDC", amount: 500), (id: "8", symbol: "WETH", amount: 0.25), (id: "9", symbol: "USDC", amount: 0)])
-check(peer.count == 2, "an empty deposit is not listed")
-check(peer.first?.usd == 500 && peer.first?.name == "Deposit #7", "a USDC deposit is dollars")
-check(peer.last?.usd == 0 && peer.last?.figure == "0.25 WETH", "an unpriced token is stated as itself: \(peer.last?.figure ?? "")")
-
 // Rocket Money: the accounts it tracks; a card's balance is owed, never held.
 let rm = S.rocketMoney([
     .init(name: "Savings", institution: "Chase", balance: 12_640, kind: "depository"),
@@ -164,7 +153,7 @@ check(rm.first { $0.name == "Brokerage" }?.figure == "No balance read", "an acco
 check(rm.first { $0.name == "Chase · Savings" }?.usd == 12_640, "a deposit account holds its balance")
 
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
-print("  ok   ENS, CardPointers, Privacy.com, MetaMask Card, ether.fi, Peer, Rocket Money")
+print("  ok   ENS, CardPointers, Privacy.com, MetaMask Card, ether.fi, Rocket Money")
 SWIFT
 
 build() { swiftc -Onone -o "$work/run" "$1" "$TAIL" "$work/main.swift" 2>"$work/err" || return 1 }
@@ -193,10 +182,6 @@ mutate "a monthly limit never spends down" \
   's/dollars\(max\(0, limit - spent\)\)/dollars(limit)/'
 mutate "Can spend takes the allowance" \
   's/max\(0, min\(\$1\.allowance, \$1\.balance\)\)/max(0, $1.allowance)/'
-mutate "escrow counts only what is free" \
-  's/remaining \+ outstanding/remaining/'
-mutate "an unpriced token stated as dollars" \
-  's/let usd = dollarStables\.contains\(symbol\.uppercased\(\)\) \? deposit\.amount : 0/let usd = deposit.amount/'
 
 mutate "a card's balance counted as held" \
   's/if rocketOwes\(account\.kind\) \{/if false {/'
@@ -205,4 +190,4 @@ mutate "a closed Rocket Money account listed" \
 mutate "the bank named twice" \
   's/!account\.name\.localizedCaseInsensitiveContains\(bank\)/true/'
 
-echo "✓ seat holdings: ENS, CardPointers, Privacy.com, MetaMask Card, ether.fi, Peer, Rocket Money — 10 mutations"
+echo "✓ seat holdings: ENS, CardPointers, Privacy.com, MetaMask Card, ether.fi, Rocket Money — 8 mutations"

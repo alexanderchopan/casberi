@@ -1837,9 +1837,8 @@ harness "SimpleFIN self-test" "SimpleFIN self-test" "scripts/simplefin-selftest.
 harness "Nymis self-test" "Nymis self-test" "scripts/nymis-selftest.sh" "the Nymis self-test failed — run scripts/nymis-selftest.sh"
 # What an app picked holds under Holdings (prd §1703): ENS's names, the
 # cards CardPointers tracks, Privacy.com's limits, MetaMask Card's "Can
-# spend", ether.fi's Cash accounts and Peer's escrow — an unregistered name,
-# a closed card, an allowance taken for a balance or an unpriced token
-# stated as dollars each read as a good-looking page.
+# spend" and ether.fi's Cash accounts — an unregistered name, a closed
+# card or an allowance taken for a balance each read as a good-looking page.
 harness "Seat holdings self-test" "seat holdings" "scripts/seat-holdings-selftest.sh" "the seat-holdings self-test failed — run scripts/seat-holdings-selftest.sh"
 # Muse through the person's own muse.ai chat (prd §1619) — the reply is every
 # assistant message after the one sent, once the page goes quiet, and only the
@@ -2681,16 +2680,6 @@ harness "Safe roster" "safe roster" "scripts/safe-roster-selftest.sh" "the Safe 
 # Move's Buy (prd §1599): one card seller per network — Stripe on Ethereum, Ramp
 # on Base only with its key — and the page told the coin, network and dollars.
 harness "Card onramp" "card onramp" "scripts/card-onramp-selftest.sh" "the card onramp self-test failed — run scripts/card-onramp-selftest.sh"
-# Deposit's proof (prd §1603): Peer's enclave key refused unless the nonce,
-# the clock, PCR8, AWS's root, the chain and the signature all prove it, and
-# the session sealed exactly as the enclave reads it, over a recorded document.
-harness "Peer attestation" "peer attestation" "scripts/peer-attest-selftest.sh" "the Peer attestation self-test failed — run scripts/peer-attest-selftest.sh"
-# Deposit's on-chain half (prd §1604): the curator's signature read strictly,
-# signalIntent as it simulated from a Safe, three real fulfils rebuilt byte for byte.
-harness "Peer intent" "peer intent" "scripts/peer-intent-selftest.sh" "the Peer intent self-test failed — run scripts/peer-intent-selftest.sh"
-# Deposit's capture (prd §1607): Peer's Cash App template read, the one request
-# told apart, the session assembled as the enclave reads it.
-harness "Peer capture" "peer capture" "scripts/peer-capture-selftest.sh" "the Peer capture self-test failed — run scripts/peer-capture-selftest.sh"
 
 # Buy, Move's fourth verb (prd §1473): Bitrefill's accountless door — the fold
 # of its forty category slugs, the sign-in message the server took byte for
@@ -2783,12 +2772,11 @@ harness "Room-head pure-logic self-test" "room-head self-test" "scripts/room-hea
 # look wrong, it looks absent.
 harness "Room-runway pure-logic self-test" "room-runway self-test" "scripts/room-runway-selftest.sh" "the room-runway logic self-test failed — run scripts/room-runway-selftest.sh"
 
-# Pure-logic self-test for the WALLET-RIDING room heads — Peer, Privacy
-# Pools, the onchain cards (prd §349). These seats ride the watched wallets, so there
+# Pure-logic self-test for the WALLET-RIDING room heads — the onchain
+# cards (prd §349; Peer's head went with its room, 2026-12-05). These seats ride the watched wallets, so there
 # is no key to mint and nothing on this host can make a fill settle, a screener
 # rule, or a card get swiped: the harness is the only proof these numbers are
-# right. Every failure is a silent wrong answer — every SALE counted as a
-# purchase (`peer:sell:` also starts `peer:`), a deposit with no state tag
+# right. Every failure is a silent wrong answer — a deposit with no state tag
 # claimed as "in review", EUR added to GBP, "up 400%" against a window the room
 # never observed.
 harness "Wallet-room pure-logic self-test" "wallet-room self-test" "scripts/wallet-rooms-selftest.sh" "the wallet-room logic self-test failed — run scripts/wallet-rooms-selftest.sh"
@@ -3627,7 +3615,7 @@ xcrun simctl terminate "$DEVICE_ID" "$BUNDLE" 2>/dev/null || true
 # ── 6. Demo room-head coverage (headless, HARD FAIL) ─────────────────
 # Extends the same "does the demo have parity" question (2026-08-08 ruling)
 # to a second surface: `FeedScreen.SourceHead` (prd §349's runway/stripeHead/
-# posthogHead/appleWallet/x402/appStoreConnect/cursorHead/peerHead/
+# posthogHead/appleWallet/x402/appStoreConnect/cursorHead/
 # privacyPoolsHead/metamaskCardHead) — the per-source hero card a room draws
 # when you open it directly, read via `-roomInsightProbe <Source>` the same
 # way the panel check above reads `-agentOpenProbe`.
@@ -3752,7 +3740,6 @@ else
     polarHead         "Polar"
     dodoHead          "Dodo Payments"
     posthogHead       "PostHog"
-    peerHead          "Peer"
     metamaskCardHead  "MetaMask Card"
     cardPointersHead  "CardPointers"
     walletbeatHead    "Walletbeat"
