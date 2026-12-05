@@ -12,8 +12,10 @@ components are in `docs/design-system.md`.
 money are spread across accounts; Casberi holds your money and shows what is
 new in the apps you use, on your phone, with no server of its own.
 
-- **For:** one person, their own money and their own apps. Not a team tool,
-  not a trading terminal.
+- **For:** builders who use crypto, and crypto users who build: their own
+  money and the apps they work in. Not a team tool, not a trading terminal.
+  An app earns a place in the catalogue by keeping that person posted or
+  private; lifestyle apps (fitness, music, learning) are out.
 - **The loop:** things land, you read them, you move money. Asking a model is
   not the loop.
 - **Platforms:** iPhone and iPad. The Mac is not shipped.
@@ -83,8 +85,20 @@ signed by this phone's key with a recovery key and an optional co-signer.
 ### Apps
 The catalogue and your library in one list: its search field (which finds apps,
 accounts, people, notes and things), Recent, the Wallet's apps, then the
-categories A–Z. Tapping an app you have opens its page; one you don't have opens
-its connect page. Seven categories.
+categories. Tapping an app you have opens its page; one you don't have opens
+its connect page.
+
+**Six categories, in this order:** Wallet · Build (code, shipping, monitoring,
+revenue) · Agents · Social (networks, people, mail) · Media · Life (calendars,
+to-dos, the apps you write in, files). On the Feed, Day (Life's calendar apps)
+and Notes (yours and the apps you write in) stand as sections in Life's slot.
+
+**The count.** The website says "100+ apps": the catalogue (83), plus what the
+Wallet integrates without a catalogue entry: the protocols it reads (Aave,
+Morpho, Uniswap, Hyperliquid, Aerodrome, Spark), the protocols Move runs
+through (Across, CoW, Relay, Safe, Railgun, Privacy Pools, Aztec, zk.money,
+Olla, Nymis) and the apps Send cashes out to (Venmo, Cash App, Revolut, Zelle,
+PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
 A folder in Apps. Your own notes: All · Folders · Voice · New. A note is one page you
@@ -132,6 +146,10 @@ Declined or removed, and not coming back without a new decision:
 - **Devnets and testnets** (Frames, Vibenet, Hegotá, Altana, Logos, Aztec's
   testnet).
 - **Social networks beyond Bluesky** as live networks (Nostr, Farcaster cut).
+- **Lifestyle apps,** cut 2026-12-05: Apple Health, Strava, Garmin, Apple Music,
+  Spotify, Duolingo, Kindle, Raindrop, Readwise; and Bankr, Radicle, Splits,
+  ETH Validators. **Peer as an app** went too; Send's cash-out through Peer
+  stays, and Peer trades keep their names in Activity.
 - **A demo for users.** The demo is a testing and screenshot tool.
 - **Writing through a cookie session,** and a World ID seat (not buildable).
 - **A Mac app,** for now.
