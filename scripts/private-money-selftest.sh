@@ -1376,7 +1376,7 @@ use "$SENT" '.moveSentenceAway(sentenceAway)' "the sentence no longer steps away
 # §1931: the deck is the whole page, on no panel.
 use "$SENT" '.overlay { if open != .verb, !rawOpen { deck.transition(.opacity) } }' "Move's receipt is no longer the page (prd §1931)"
 ! grep -q 'HomePanelSurface()' "$SENT" || { echo "✗ Move stands on Home's panel again (prd §1931)"; exit 1; }
-use "$SENT" 'if !saidInItsRow(warning) {' "a first send is said twice again, in its row and under the rows (prd §1892)"
+use "$SENT" 'if !saidInItsRow(warning), !readyListed {' "a first send is said twice again, in its row and under the rows (prd §1892, §2068)"
 use "$SENT" 'guard now == nil, advances, !menuUp else { return }' "a list opens by itself after one closed by hand, or never (prd §1782)"
 # prd §1784: a row's list is a menu on the row, in every sentence; the next
 # one waits for the last to be gone. §1889: it opens in place under its row.
