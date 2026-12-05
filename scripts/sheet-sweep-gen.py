@@ -32,7 +32,7 @@ THING = [{"relaunch": [D, "-openThing", "Sourdough"]}]
 def OPEN(prefix): return [{"relaunch": [D, "-openThing", prefix]}]
 # Each app's folder in Sources' library (prd §1316); Wallet and Work stand below the fold.
 FOLDER = {"Gemini": "Agents", "ENS": "Wallet", "Acorns": "Wallet", "Rocket Money": "Wallet",
-          "Spotify": "Media", "Walletbeat": "Media", "Stripe": "Work"}
+          "Walletbeat": "Media", "Stripe": "Work"}
 def APP(name):
     """A connected app's page, as a person opens it on the phone: Sources, its
     category's folder, its icon (prd §1316, §1321). The band's Search lands a
@@ -96,8 +96,6 @@ ENTRIES = [
   dict(id="acorns-login", covers=["Screens/AcornsScreen.swift:showLogin"], launch=[D], steps=APP("Acorns")+[{"tap": "button:^Sign in"}],
        anchor="text:=Log in to Acorns", swipe=False, control="button:=Done", afterControl="button:^Sign in"),
   dict(id="rocket-login", covers=["Screens/RocketMoneyScreen.swift:showLogin"], launch=[D], steps=APP("Rocket Money")+[{"tap": "button:^Sign in"}],
-       anchor="button:=Done", swipe=False, control="button:=Done", afterControl="button:^Sign in"),
-  dict(id="spotify-login", covers=["Screens/SpotifyScreen.swift:showLogin"], launch=[D], steps=APP("Spotify")+[{"tap": "button:^Sign in"}],
        anchor="button:=Done", swipe=False, control="button:=Done", afterControl="button:^Sign in"),
   # An app found in Library's field rises as the app sheet (prd §1321, §1715, `routeIntoFeed`).
   rises("tray-app", [RS+"chrome.appSheet"], [D, "-openTray", "YES", "-traySearch", "GitHub"], [{"tap": "button:=GitHub"}], "button:^Share this week", afterSwipe=SEARCH),

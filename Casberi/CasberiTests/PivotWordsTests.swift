@@ -16,8 +16,8 @@ struct PivotWordsTests {
     private var now: Date { cal.date(from: DateComponents(year: 2026, month: 10, day: 9, hour: 12))! }
 
     @Test func lastWeekLeavesTheSubject() throws {
-        let found = try #require(PivotWords.timeSpan(in: "Spotify last week", now: now, calendar: cal))
-        #expect(found.rest == "spotify")
+        let found = try #require(PivotWords.timeSpan(in: "GitHub last week", now: now, calendar: cal))
+        #expect(found.rest == "github")
         #expect(found.label == "Last week")
         #expect(found.span.contains(cal.date(from: DateComponents(year: 2026, month: 9, day: 30))!))
         #expect(!found.span.contains(now))
@@ -64,8 +64,8 @@ struct PivotWordsTests {
     }
 
     @Test func aQueryNamesItsOwnPage() {
-        let q = PivotQuery(subject: .app("Spotify"), span: nil, spanLabel: "Last week")
-        #expect(q.title == "Spotify")
+        let q = PivotQuery(subject: .app("GitHub"), span: nil, spanLabel: "Last week")
+        #expect(q.title == "GitHub")
         #expect(q.pick == "Last week")
         #expect(PivotQuery(subject: .span, spanLabel: "Today").title == "Today")
         #expect(PivotQuery(subject: .span, spanLabel: "Today").pick == nil)

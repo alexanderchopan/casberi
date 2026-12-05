@@ -144,10 +144,6 @@ check(FeedLook.of(F(source: "Steam", kind: "link", title: "Played Hollow Pines",
                     summary: "1.5h past two weeks · 40.2h all time"))
       == .figure(title: "Hollow Pines", line: "past two weeks · 40.2h all time", figure: "1.5h", style: .bold),
       "Steam's hours are the figure")
-check(FeedLook.of(F(source: "Apple Music", kind: "link", title: "Night Ferry — Lowtide", length: "3:42"))
-      == .figure(title: "Night Ferry", line: "Lowtide", figure: "3:42", style: .quiet), "a song's length")
-check(FeedLook.of(F(source: "Apple Music", kind: "link", title: "Night Ferry — Lowtide")) == .plain,
-      "no stored length, no figure")
 check(FeedLook.of(F(source: "ENS", kind: "link", title: "quill.eth expires Dec 3", tags: ["Expiring"],
                     authorHandle: "quill.eth", dueAt: t0 + 23 * 86_400 + 60, now: t0))
       == .figure(title: "quill.eth", line: nil, figure: "23 days", style: .attention), "an expiring name counts down")

@@ -13,7 +13,7 @@ import Security
 /// registers the seat when the key arrives (`BridgeStore.reconcileKeyedSeats`).
 /// What stays on the device, by `syncs(_:)`'s allowlist:
 ///
-/// - **Web sessions** (X, Instagram, TikTok, Threads, Spotify, Duolingo,
+/// - **Web sessions** (X, Instagram, TikTok, Threads, Duolingo,
 ///   Privy, Rocket Money, Acorns): a cookie is a signed-in browser, and two
 ///   devices presenting one session is the shape a service flags.
 /// - **OAuth tokens that refresh** (Slack, Dropbox, Twitch): a refresh token

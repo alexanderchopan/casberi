@@ -69,10 +69,6 @@ enum ProbeHooks {
         // sim log while testing the feature that exists to keep keys out of
         // logs (prd §277).
         "-secretScanProbe",
-        // The `sp_dc` session cookie: effectively full account access to a
-        // Spotify account, which is why the vault stores it device-only and
-        // never syncs it. `-spotifyProbe` takes no value and is not here.
-        "-spotifySession",
         // A Duolingo `jwt_token`: the whole credential, and a bearer for the
         // account (prd §776). `-duolingoProbe` takes no value and is not here.
         "-duolingoSession",
@@ -122,59 +118,6 @@ enum ProbeHooks {
             if secretArgKeys.contains(arg) { flagAwaitingSecret = arg }
         }
         return out
-    }
-
-    /// The Spotify seat's whole chain, one line per link, so a report of "it
-    /// spins forever" resolves to the step that actually stopped. Counts and
-    /// verdicts only — the cookie and the bearer are credentials and are never
-    /// logged, not even truncated.
-    @MainActor
-    private static func spotifyReport(context: ModelContext) async {
-        guard let creds = SpotifyAuth.load(), !creds.spDC.isEmpty else {
-            NSLog("[Casberi] spotify| stored: NO session (sp_dc absent) — sign in first")
-            return
-        }
-        NSLog("[Casberi] spotify| stored: sp_dc yes, sp_t %@, bearer %@",
-              (creds.spT?.isEmpty == false) ? "yes" : "no",
-              creds.bearerToken.isEmpty ? "none (mints on first read)" : "carried")
-        let (bearer, tokenFailure) = await SpotifyAuth.token()
-        guard let token = bearer, !token.isEmpty else {
-            NSLog("[Casberi] spotify| token: FAILED (%@) — session lapsed, the TOTP constants have rotated, or Spotify was unreachable",
-                  String(describing: tokenFailure))
-            return
-        }
-        NSLog("[Casberi] spotify| token: minted (%d chars)", token.count)
-        let failure = await SpotifyAuth.validate()
-        NSLog("[Casberi] spotify| /v1/me: %@",
-              failure.map { "FAILED — \(String(describing: $0)) — \($0.line)" }
-              ?? "ok as \(SpotifyAuth.load()?.username ?? "(no display name)")")
-        guard failure == nil else { return }
-        // The `spclient` links (prd §1158), each on its own line: the friend
-        // feed, the username Pathfinder resolves, and the recently-played
-        // answer's KEYS, because its shape is the one thing no build host has
-        // measured.
-        let (friends, friendsFailure) = await SpotifyAuth.spclient("presence-view/v1/buddylist")
-        NSLog("[Casberi] spotify| buddylist: %@", friends.map { json in
-            "\(((json as? [String: Any])?["friends"] as? [Any])?.count ?? -1) friends"
-        } ?? "FAILED — \(String(describing: friendsFailure))")
-        let (id, idFailure) = await SpotifyAuth.userID()
-        NSLog("[Casberi] spotify| username: %@",
-              id.map { _ in "resolved" } ?? "FAILED — \(String(describing: idFailure))")
-        if let id {
-            let (played, playedFailure) = await SpotifyAuth.spclient(
-                "recently-played/v3/user/\(id)/recently-played"
-                + "?format=json&offset=0&limit=50&filter=default,collection-new-episodes&market=from_token")
-            let root = played as? [String: Any]
-            let first = (root?["playContexts"] as? [[String: Any]])?.first
-            NSLog("[Casberi] spotify| recently-played: %@ · keys %@ · first context keys %@ · parsed %d",
-                  played == nil ? "FAILED — \(String(describing: playedFailure))" : "200",
-                  root.map { $0.keys.sorted().joined(separator: ",") } ?? "-",
-                  first.map { $0.keys.sorted().joined(separator: ",") } ?? "-",
-                  SpotifyPlays.contexts(played)?.count ?? -1)
-        }
-        let added = await SpotifyIngest.refresh(context: context)
-        NSLog("[Casberi] spotify| landed: %@ new",
-              added.map(String.init) ?? "FAILED — \(String(describing: SpotifyIngest.lastFailure))")
     }
 
     /// `-appleReceiptProbe` — the measurement behind one question: can Apple's
@@ -764,8 +707,7 @@ enum ProbeHooks {
         },
         // `-igLiveSession "<sessionid>:<csrftoken>:<ds_user_id>"` — store an
         // Instagram web session lifted from a browser, exactly as the in-app
-        // sign-in would (prd §726; `-spotifySession`'s door, three cookies
-        // wide). Split on the LAST two colons: a `sessionid` carries `%3A`
+        // sign-in would (prd §726; a session door, three cookies wide). Split on the LAST two colons: a `sessionid` carries `%3A`
         // rather than a literal colon, but nothing here should depend on that.
         // On `secretArgKeys`, so `probeArgs:` never echoes it.
         Hook(key: "igLiveSession") { spec, _ in
@@ -5418,14 +5360,6 @@ enum ProbeHooks {
                 }
             }
         },
-        // `-appleMusic YES` runs the real Apple Music connect+ingest and
-        // logs the outcome (or the underlying MusicKit error).
-        Hook(key: "appleMusic") { _, context in
-            Task { @MainActor in
-                let n = await AppleMusicIngest.connectAndIngest(context: context)
-                NSLog("Apple Music probe: %@", n.map { "\($0) in" } ?? "FAILED (see error above)")
-            }
-        },
         // `-connectPhotos YES` runs the real Photos connect+ingest.
         Hook(key: "connectPhotos") { _, context in
             Task { @MainActor in
@@ -6695,29 +6629,6 @@ enum ProbeHooks {
                 NSLog("Slack probe: %@ new", n.map(String.init) ?? "FAILED")
             }
         },
-        // `-spotifySession "<sp_dc cookie>"` connects Spotify headlessly with a
-        // session cookie lifted from a browser — the ONE door a machine has to
-        // this seat, since its sign-in is a live human typing a password into
-        // Spotify's own page inside a `WKWebView` that no script can drive.
-        // Stores the cookie exactly as `SpotifyLoginWebView` would (no bearer:
-        // the first read mints one from `sp_dc`), then reports what the seat
-        // makes of it.
-        Hook(key: "spotifySession") { cookie, context in
-            let spDC = cookie.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !spDC.isEmpty, spDC != "YES" else { return }
-            SpotifyAuth.store(bearerToken: "", spDC: spDC, spT: nil, spKey: nil)
-            Task { @MainActor in await spotifyReport(context: context) }
-        },
-        // `-spotifyProbe YES` reports the ALREADY-connected seat end to end:
-        // whether a credential is stored, whether a fresh web-player bearer can
-        // be minted from `sp_dc`, whether `/v1/me` accepts it, and what a
-        // recently-played read lands. The user-visible failure it exists for
-        // ("keeps spinning", "doesn't register a signed in") splits three ways
-        // — no cookie / a cookie Spotify refuses / a read that returns nothing
-        // — and every one of them looks identical on the screen.
-        Hook(key: "spotifyProbe") { _, context in
-            Task { @MainActor in await spotifyReport(context: context) }
-        },
         // `-duolingoSession "<jwt_token cookie>"` connects Duolingo headlessly
         // with a token lifted from a browser — the ONE door a machine has to
         // this seat, since its sign-in is a live human typing a password into
@@ -6888,7 +6799,7 @@ enum ProbeHooks {
             Task { @MainActor in await chatPageProbe("claudeProbe", ClaudeWeb.shared, seat: .claude, value) }
         },
         // `-acornsSession "<bearer>"` stores an Acorns bearer lifted from a
-        // signed-in browser session — `-spotifySession`'s door, for the same
+        // signed-in browser session — a session door, for the usual
         // reason: the sign-in is a live human typing a password into Acorns'
         // own page inside a `WKWebView` that no script can drive. Then reports
         // what the seat makes of it.

@@ -112,12 +112,11 @@ struct RoomAccountsTests {
     /// included (§1050b), and Photos is no longer Life's.
     @Test func mediaHoldsPhotosAndTheMediaApps() {
         let names = Set(RoomAccounts.seats(for: RoomAccounts.mediaRoom).map(\.name))
-        for app in ["YouTube", "Twitch", "Apple Music", "Spotify", "Podcasts", "Steam",
-                    "Pinterest", "Photos"] {
+        for app in ["YouTube", "Twitch", "Podcasts", "Steam", "Pinterest", "Photos"] {
             #expect(names.contains(app), "\(app) is in Media")
         }
         #expect(BridgeCatalog.category(forSource: "Photos") == "Media")
-        #expect(RoomAccounts.host(ofSource: "Spotify")?.room == RoomAccounts.mediaRoom)
+        #expect(RoomAccounts.host(ofSource: "YouTube")?.room == RoomAccounts.mediaRoom)
     }
 
     // MARK: - Life and Day (prd §1056)

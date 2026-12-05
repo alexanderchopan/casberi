@@ -458,9 +458,6 @@ enum BridgeCatalog {
               needsSetup: true, added: day(2026, 8, 30)),
         Offer(name: "YouTube",     tagline: "",                    group: "Watching",  connectable: true,
               needsSetup: true),
-        Offer(name: "Apple Music", tagline: "",          group: "Listening", connectable: true),
-        Offer(name: "Spotify",     tagline: "",             group: "Listening", connectable: true,
-              needsSetup: true),
         // Duolingo (2026-09-16, prd §776) — the first seat in "Learning", and
         // its own group rather than a lodger in Fitness: a practice day is a
         // habit, but a shelf that files a language course under exercise says
@@ -795,8 +792,8 @@ enum BridgeCatalog {
     /// `Thing.source` is "Privacy Pools" while the offer (and the wallet seat)
     /// is "Privacy Pools", so exact matching alone files the flagship
     /// privacy seat under nothing. The suffix rule fixes that family at a
-    /// stroke — it is also what resolves "Music" → "Apple Music" and
-    /// "Journal" → "Apple Journal", where the catalog carries
+    /// stroke — it is also what resolves "Journal" → "Apple Journal", where
+    /// the catalog carries
     /// the vendor prefix and the corpus does not.
     ///
     /// Matched on a SPACE boundary (`" " + source`), never `contains`: a bare
@@ -1001,7 +998,7 @@ enum BridgeSetupMode {
     /// screen; `catalog-mode-audit.py` holds the two in step.
     /// X, Instagram and TikTok sign in since §701/§726/§731 — each keeps its
     /// export as a second act, but the word on the catalogue is the first door.
-    static let signInSeats: Set<String> = ["Dropbox", "Slack", "Twitch", "CardPointers", "GitHub", "X", "Spotify",
+    static let signInSeats: Set<String> = ["Dropbox", "Slack", "Twitch", "CardPointers", "GitHub", "X",
         "Instagram", "TikTok", "Threads", "Duolingo", "Acorns", "Rocket Money", "Bankr", "Privy", "Fileverse",
         // A sign-in that replaced a pasted key (prd §1584).
         "Notion", "Raindrop", "Steam", "OpenRouter",

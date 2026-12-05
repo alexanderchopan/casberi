@@ -92,7 +92,6 @@ enum BridgeRouter {
         case obsidian
         case files
         case dropbox
-        case spotify
         // The practice-day seat (prd §776) — a web sign-in, so it finishes on
         // connect like every other one-account seat below.
         case duolingo
@@ -263,7 +262,7 @@ enum BridgeRouter {
         /// deciding you were done. Those stay up until they're closed.
         var finishesOnConnect: Bool {
             switch self {
-            case .token, .steam, .obsidian, .files, .dropbox, .spotify, .threads, .duolingo, .privy, .fileverse, .twitch, .slack,
+            case .token, .steam, .obsidian, .files, .dropbox, .threads, .duolingo, .privy, .fileverse, .twitch, .slack,
                  .icloudMail, .gmail, .exchange,
                  // Grok is `OpenRouterSetupScreen` structurally (its own
                  // doc-comment says so) and was missed here when it landed
@@ -335,7 +334,6 @@ enum BridgeRouter {
             case .obsidian:       "obsidian"
             case .files:          "files"
             case .dropbox:        "dropbox"
-            case .spotify:        "spotify"
             case .duolingo:       "duolingo"
             case .acorns:         AcornsLive.seatID
             case .rocketMoney:    RocketMoneyLive.seatID
@@ -449,7 +447,6 @@ enum BridgeRouter {
         Row(offer: "Obsidian",  id: "obsidian", destination: .obsidian),
         Row(offer: "Files",     id: "files",  destination: .files),
         Row(offer: "Dropbox",   id: "dropbox", destination: .dropbox),
-        Row(offer: "Spotify",   id: "spotify", destination: .spotify),
         Row(offer: "Duolingo",  id: "duolingo", destination: .duolingo),
         Row(offer: "Acorns", id: AcornsLive.seatID, destination: .acorns),
         Row(offer: "Rocket Money", id: RocketMoneyLive.seatID, destination: .rocketMoney),
@@ -636,7 +633,6 @@ struct BridgeDestinationView: View {
         case .obsidian:       ObsidianScreen()
         case .files:          FilesScreen()
         case .dropbox:        DropboxScreen()
-        case .spotify:        SpotifyScreen()
         case .duolingo:       DuolingoScreen()
         case .acorns:         AcornsScreen()
         case .rocketMoney:    RocketMoneyScreen()

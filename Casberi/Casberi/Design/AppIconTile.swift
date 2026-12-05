@@ -93,8 +93,6 @@ extension DS {
         case "readwise":            return Color.fixed("#087bff")
         case "rss":                 return Color.fixed("#f26522")
         case "pinterest":           return Color.fixed("#e60023")
-        case "spotify":             return Color.fixed("#1db954")   // their brand green — missing until now, so Spotify's icon tile and rain wash both fell back to gray/default blue
-        case "apple music":         return Color.fixed("#fc3c44")   // Apple Music's coral-red mark
         // Duolingo's own "feather green" — their documented brand green, and
         // the field the owl stands on. Stated here rather than icon-sampled
         // because no mark is bundled: the SF glyph fallback draws white on

@@ -147,10 +147,8 @@ enum CompanyPacks {
             "OpenRouter": own("OpenRouter"),
             "Venice": coin("Venice", "VVV", "vvv-venice-token"),
             // Media
-            "Apple Music": apple,
             "Pinterest": ("Pinterest", .stock("PINS")),
             "Podcasts": apple,
-            "Spotify": ("Spotify", .stock("SPOT")),
             "Steam": own("Valve"),
             "Twitch": amazon,
             "YouTube": alphabet,

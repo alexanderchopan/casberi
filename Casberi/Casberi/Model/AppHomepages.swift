@@ -71,7 +71,6 @@ enum AppHomepages {
         "Polar": "polar.sh",
         "Dodo Payments": "dodopayments.com",
         "YouTube": "youtube.com",
-        "Spotify": "spotify.com",
         "Duolingo": "duolingo.com",
         "Cal.com": "cal.com",
         "Calendly": "calendly.com",

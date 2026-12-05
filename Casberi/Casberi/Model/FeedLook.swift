@@ -19,7 +19,7 @@ import Foundation
 ///   • a package release is its version; a review is its stars
 ///   • a feed item is its publication over its headline
 ///   • a highlight is the passage, quoted, over its book
-///   • Duolingo's XP, Steam's hours, a song's length and an ENS name's days
+///   • Duolingo's XP, Steam's hours and an ENS name's days
 ///     left are the figure at the edge (prd §1648)
 ///
 /// **A look draws only a fact the bridge stored.** GitHub stores no
@@ -110,8 +110,6 @@ enum FeedLook: Equatable {
         var authorHandle: String? = nil
         /// `Thing.summary`: a Kindle locator, Duolingo's lessons, Steam's hours.
         var summary: String? = nil
-        /// Apple Music's Length fact.
-        var length: String? = nil
         /// `Thing.dueAt`: an ENS name's expiry.
         var dueAt: Date? = nil
         /// What a countdown counts from.
@@ -130,7 +128,7 @@ enum FeedLook: Equatable {
     static let contentSources: Set<String> = ["GitHub", "Files", "Calendar", "Readwise", "Duolingo"]
     /// The sources whose looks read `authorHandle` or `summary`.
     static let handleSources: Set<String> = bylineSources.union(
-        ["Kindle", "App Store Connect", "Steam", "Duolingo", "Apple Music", "ENS"])
+        ["Kindle", "App Store Connect", "Steam", "Duolingo", "ENS"])
     /// A notice that names no words of anyone's: a like, a follow, a repost.
     static let wordlessContexts: Set<String> = ["liked", "like", "follow", "recast", "repost"]
 
@@ -234,12 +232,6 @@ enum FeedLook: Equatable {
             let handle = f.authorHandle?.trimmingCharacters(in: .whitespaces) ?? ""
             let name = handle.isEmpty ? String(title.dropFirst("Played ".count)) : handle
             return .figure(title: name, line: split.rest, figure: split.hours, style: .bold)
-        }
-
-        if f.source == "Apple Music", let length = f.length?.trimmingCharacters(in: .whitespaces),
-           !length.isEmpty, !title.isEmpty {
-            let seam = TitleSeam.split(title)
-            return .figure(title: seam.name, line: seam.line ?? f.authorHandle, figure: length, style: .quiet)
         }
 
         // A name you watch counts down to its expiry; the stored title never

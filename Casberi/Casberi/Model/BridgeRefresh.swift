@@ -217,7 +217,7 @@ enum BridgeRefresh {
         // request API again unconditionally (field report 2026-07-13) — the
         // refresh path below must go through a bare re-scan that checks
         // authorizationStatus first, same fix already applied to
-        // AppleMusicIngest/ContactsIngest — gated on BridgeStore so a
+        // ContactsIngest — gated on BridgeStore so a
         // never-connected bridge is never silently asked.
         func connected(_ id: String) -> Bool {
             store.bridges.contains { $0.id == id && $0.status == .connected }
@@ -318,20 +318,6 @@ enum BridgeRefresh {
             let s = slot(); BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
                 _ = await ScheduleIngest.pruneReminders(context: context)
-            }
-        }
-        if connected("music") {
-            // The bare re-scan — refresh must never re-present the
-            // permission dialog (2026-07-10).
-            let s = slot(); BridgeRefresh.landingTask { @MainActor in
-                await BridgeRefresh.stagger(s)
-                _ = await AppleMusicIngest.ingest(context: context)
-            }
-        }
-        if connected("spotify") {
-            let s = slot(); BridgeRefresh.landingTask { @MainActor in
-                await BridgeRefresh.stagger(s)
-                _ = await SpotifyIngest.refresh(context: context)
             }
         }
         // Duolingo's live door (prd §776), on the same ten-minute throttle as

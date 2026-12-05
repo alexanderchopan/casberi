@@ -32,9 +32,8 @@ extension FeedScreen {
         case .calendar: .init(dx: -28, dy: 0, scale: 1, step: 0.045)
         case .wallet: .init(dx: 0, dy: 16, scale: 1, step: 0.04)
         case .photos:   .init(dx: 0, dy: 0, scale: 0.92, step: 0.03)
-        case .music:    .init(dx: 0, dy: 10, scale: 1, step: 0.035)
-        // Frames settle in like the music room's covers — a touch of scale so
-        // the art reads as arriving, not sliding.
+        // Frames settle in with a touch of scale so the art reads as
+        // arriving, not sliding.
         case .media:    .init(dx: 0, dy: 10, scale: 0.97, step: 0.035)
         case .social, .x, .instagram, .tiktok: .init(dx: 0, dy: 12, scale: 0.98, step: 0.035)
         default:        .init(dx: 0, dy: 8, scale: 1, step: 0.028)
@@ -551,7 +550,6 @@ extension FeedScreen {
                                              ? DS.attentionInk : DS.textTertiary)
                     }
                 }
-            case .music:     MusicRow(thing: thing)
             // The medium's own proportions (prd §219) — a still arrives as a
             // still, a Steam header as a capsule, a pin as a pin. One row
             // height across all of them, so the feed keeps a single rhythm.

@@ -29,7 +29,7 @@ extension FeedScreen {
 
     /// The shape a source takes when its chip is in force.
     enum Shape {
-        case all, photos, wallet, ledger, calendar, gmail, chat, social, reminders, bookmarks, notes, you, music, media, snapchat, files, instagram, tiktok, x, appStoreConnect, cardPointers, walletbeat, l2beat, telegram, plain
+        case all, photos, wallet, ledger, calendar, gmail, chat, social, reminders, bookmarks, notes, you, media, snapchat, files, instagram, tiktok, x, appStoreConnect, cardPointers, walletbeat, l2beat, telegram, plain
 
         /// Rooms whose lead is a GRID of pictures, and which therefore earn the
         /// wide content cap on a regular-width window (2026-08-17).
@@ -248,11 +248,6 @@ extension FeedScreen {
             // pure text while its thumbnails sat in the store undrawn.
             case "Notes", "Day One", "Apple Journal", "Obsidian": self = .notes
             case "You":                 self = .you
-            // Spotify joins Apple Music here (prd §906): it took the `.plain`
-            // branch, so its room grouped by day and drew band rows while the
-            // other music room grouped by listening session and led with the
-            // cover through `MusicRow`. One music, one shape.
-            case "Apple Music", "Spotify": self = .music
             // The media room (prd §219, 2026-07-25): art at the medium's own
             // proportions instead of the All feed's 26pt square. Music is NOT
             // here — `MusicRow` has led with the cover since 2026-07-11 and is

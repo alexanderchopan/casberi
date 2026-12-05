@@ -177,7 +177,7 @@ enum SourceRename {
         "geminiExchange": "Gemini Exchange", "l2beat": "ETHBEAT",
         "pagerduty": "PagerDuty", "polar": "Polar",
         "posthog": "PostHog", "pypi": "PyPI", "sentry": "Sentry",
-        "slack": "Slack", "splits": "Splits", "spotify": "Spotify",
+        "slack": "Slack", "splits": "Splits",
         "stripe": "Stripe", "vercel": "Vercel", "walletbeat": "Walletbeat",
         "wise": "Wise",
     ]
@@ -318,7 +318,7 @@ enum SourceRename {
         "Logos",
         // The builders' scope (2026-12-05): the thirteen apps cut from the
         // catalogue, their seat records and every row they landed.
-        "Apple Health", "Strava", "Garmin",
+        "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify",
     ]
 
     /// The address-book network tags those seats wrote (`AddressBook.Network`
@@ -389,14 +389,22 @@ enum SourceRename {
     /// outlive the seat that was its only reader. Lightning's Nostr Wallet
     /// Connect string (2026-11-09) the same way: read-only by the seat's own
     /// check on save, and still a secret with no reader.
-    private static let droppedVaultKeys = ["token.cursor", "token.lightning"]
+    /// The builders' scope (2026-12-05) the same way: Spotify's web-player
+    /// session (`spotify.creds`), a cookie that is full account access.
+    private static let droppedVaultKeys = ["token.cursor", "token.lightning", "spotify.creds"]
+
+    /// The health records the builders' scope (2026-12-05) leaves behind,
+    /// by seat id and by catalog name.
+    private static let droppedHealthRecords = [
+        "music", "Apple Music", "spotify", "Spotify",
+    ]
 
     /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,
     /// `.v4` since Farcaster joined (prd §1110), `.v5` since Hegotá Frames
-    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064): a device that ran the earlier pass would otherwise
+    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064), `.v12` since the builders' scope cut thirteen apps (2026-12-05): a device that ran the earlier pass would otherwise
     /// never clear the new seats' defaults. The work it repeats is idempotent
     /// — every delete finds nothing.
-    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v11"
+    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v12"
 
     /// Drops what the deleted seats left behind, in `sweepVoice`'s shape: the
     /// ROWS at every launch, because the store mirrors to CloudKit and a
@@ -454,6 +462,9 @@ enum SourceRename {
             // its catalog name: the seat record may already be gone, so the
             // by-name forget above cannot be relied on.
             ["lightning", "Lightning"].forEach(BridgeHealth.forget)
+            // The builders' scope (2026-12-05): the cut seats' health records,
+            // under their ids (pre-§1163) and their catalog names.
+            droppedHealthRecords.forEach(BridgeHealth.forget)
             UserDefaults.standard.set(true, forKey: droppedLocalKey)
         }
         var dropped: [Thing] = []

@@ -952,36 +952,8 @@ enum NetworkReach {
         // it as an undisclosed reach.
         Endpoint(service: "Podcasts",
                  reach: .whenConnected(bridge: "Podcasts"),
-                 purpose: "Finds a show in Apple's public podcast directory, reads its feed for new episodes, and plays an episode when you press Play. The feed and the audio come from that show's own site.",
-                 hosts: ["itunes.apple.com", "the shows you follow"]),
-        // Apple Music's own reads go through Apple's Music framework on this
-        // iPhone rather than a URL we build, so nothing about them is a host
-        // here. The cover art IS ours to name: song artwork is fetched from
-        // Apple's artwork CDN, which shards across is1-…is5-ssl, hence the
-        // bare domain. Podcast and show art rides the same CDN when a row
-        // draws it.
-        Endpoint(service: "Apple Music",
-                 reach: .whenConnected(bridge: "Apple Music"),
-                 purpose: "Reads what you recently played through Apple's own Music framework on \(DS.device), then fetches each song's cover from Apple's artwork CDN. The request carries only the artwork's address.",
-                 hosts: ["mzstatic.com"]),
-        // Spotify signs in through its own web player inside \(DS.device)
-        // (accounts.spotify.com, opened by the connect screen — a setup door),
-        // and \(DS.device) then reads the web player's own endpoints as you
-        // (prd §1158): what you and your friends played from
-        // spclient.wg.spotify.com, your username once from Pathfinder
-        // (api-partner.spotify.com, with a client token from
-        // clienttoken.spotify.com), your display name from api.spotify.com,
-        // and a fresh web-player token from open.spotify.com when the old one
-        // lapses. Each album or playlist is named through open.spotify.com's
-        // oEmbed.
-        // (open.spotify.com is also declared above as the link-preview host a
-        // pasted Spotify link opens on tap.) No developer app, no key, no
-        // server — the session lives only on this device.
-        Endpoint(service: "Spotify",
-                 reach: .whenConnected(bridge: "Spotify"),
-                 purpose: "Reads the albums and playlists you played and what your friends are playing, using the same web-player session you signed in with. The requests carry only that session — no account of ours, no key, no server.",
-                 hosts: ["spclient.wg.spotify.com", "api-partner.spotify.com", "clienttoken.spotify.com",
-                         "api.spotify.com", "open.spotify.com", "accounts.spotify.com"]),
+                 purpose: "Finds a show in Apple's public podcast directory, reads its feed for new episodes, and plays an episode when you press Play. The feed and the audio come from that show's own site; show art comes from Apple's artwork CDN.",
+                 hosts: ["itunes.apple.com", "mzstatic.com", "the shows you follow"]),
         // Duolingo signs in through its own page inside \(DS.device) (the
         // connect screen's sheet), and \(DS.device) then reads the web app's
         // own endpoints as you: your profile, and the record of which days you

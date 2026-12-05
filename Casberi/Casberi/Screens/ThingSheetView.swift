@@ -3324,27 +3324,9 @@ struct ThingSheetView: View {
         return raw.hasPrefix("http") ? URL(string: raw) : nil
     }
 
-    /// The media sheet's acts: a song's page is its Spotify tile, so the
-    /// derived Open that lands on the same page goes (one door, one tile).
-    private var mediaVerbs: [Verb] {
-        guard mediaOpensInApp, let url = mediaLink else { return sheetVerbs }
-        return sheetVerbs.filter {
-            if case .openURL(let u) = $0.action { return u != url }
-            return true
-        }
-    }
-
-    private var mediaOpensInApp: Bool {
-        !MediaSheetBox.isVideo(thing) && thing.source != "Podcasts" && mediaLink != nil
-    }
-
-    /// The fourth tile (prd §1186): a song opens where it plays, named for
-    /// the app ("Spotify"); a video or a podcast Follows its channel, Media's
-    /// tray opened on the name, while you don't follow it.
+    /// The fourth tile (prd §1186): a video or a podcast Follows its
+    /// channel, Media's tray opened on the name, while you don't follow it.
     private var mediaKeep: VerbDial.Keep? {
-        if mediaOpensInApp, let url = mediaLink {
-            return VerbDial.Keep(label: thing.source, glyph: ScopeTileGlyph.open) { openURL(url) }
-        }
         guard MediaSheetBox.isVideo(thing) || thing.source == "Podcasts",
               let channel = thing.authorHandle?.trimmingCharacters(in: .whitespaces), !channel.isEmpty,
               bridges != nil,
@@ -3362,7 +3344,7 @@ struct ThingSheetView: View {
         case "YouTube":  return String(localized: "More videos")
         case "Twitch":   return String(localized: "More streams")
         case "Podcasts": return String(localized: "More episodes")
-        default:         return String(localized: "More songs")
+        default:         return String(localized: "More episodes")
         }
     }
 
@@ -4592,7 +4574,7 @@ struct ThingSheetView: View {
         MediaSheetLead(thing: thing, onOpen: mediaOpen, onGround: { mediaGround = $0 })
             .padding(.top, [.video, .vertical].contains(MediaSheetLead.kind(of: thing)) ? 0 : (onBack == nil ? DS.Space.s2 : 0))
             .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: mediaVerbs, onVerb: runVerb, onName: nil,
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
                  keep: mediaKeep, centered: false)
             .padding(.top, DS.Space.s6)
             .settleIn(delay: 0.08)

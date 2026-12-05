@@ -11,7 +11,7 @@ enum BridgeConnect {
     /// page so the copy can't drift — the proof itself arrives in the feed;
     /// this names what's now happening.
     /// Says WHERE the things land, because no one-tap seat gets a dock chip
-    /// of its own: each folds into its category's (Apple Music under Media,
+    /// of its own: each folds into its category's (Photos under Media,
     /// Contacts under Life). "Your Contacts things are landing" sent a beta
     /// tester looking for a Contacts tab and a Music tab (2026-09-18).
     static func landingMessage(_ offer: BridgeCatalog.Offer) -> String {
@@ -39,9 +39,6 @@ enum BridgeConnect {
             case "Reminders":
                 result = await ScheduleIngest.connectReminders(context: context)
                     .map { ($0, "rem", "reminders", "Reads your lists; adds one when you ask.", nil) }
-            case "Apple Music":
-                result = await AppleMusicIngest.connectAndIngest(context: context)
-                    .map { ($0, "music", "songs", "Reads what you've played.", nil) }
             case "Contacts":
                 result = await ContactsIngest.connectAndIngest(context: context)
                     .map { ($0, "contacts", "contacts", "Reads your contacts — their own room, never in All.", nil) }
@@ -51,9 +48,7 @@ enum BridgeConnect {
             guard let result else { completion?(false); return }
             let proof = result.proof ?? (result.n > 0
                 ? String(localized: "\(result.n) \(result.noun) in")
-                : result.id == "music"
-                    ? String(localized: "Nothing played recently yet")
-                    : String(localized: "Synced just now"))
+                : String(localized: "Synced just now"))
             store.registerConnected(id: result.id, name: offer.name,
                                     proof: proof, can: [result.can])
             // No haptic here — the caller's landing toast carries it

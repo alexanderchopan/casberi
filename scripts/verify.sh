@@ -1828,11 +1828,6 @@ harness "Duolingo self-test" "Duolingo self-test" "scripts/duolingo-selftest.sh"
 # the doc decryption and the chain read, held to recorded vectors, so a reader
 # that reorders racing edits fails here instead of rewriting someone's words.
 harness "Fileverse self-test" "Fileverse self-test" "scripts/fileverse-selftest.sh" "the Fileverse self-test failed — run scripts/fileverse-selftest.sh"
-# Spotify's `spclient` reads (prd §1158) — a 200 of another shape read as an
-# empty history, a timeless play dated by the sweep, a ref that lands an album
-# once ever or every pass, and the ingest drifting back onto `api.spotify.com`,
-# where every web-player token is throttled (§711b).
-harness "Spotify plays self-test" "Spotify plays self-test" "scripts/spotify-plays-selftest.sh" "the Spotify plays self-test failed — run scripts/spotify-plays-selftest.sh"
 # Privy Home (prd §803c) — an email account read as a wallet, a "deprecated"
 # refresh token stored, a millisecond date in the year 57000, and every empty
 # wallet re-read each pass on the shared Zerion allowance.

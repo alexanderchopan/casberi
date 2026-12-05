@@ -363,42 +363,6 @@
    "afterControl": "button:^Sign in"
   },
   {
-   "id": "spotify-login",
-   "covers": [
-    "Screens/SpotifyScreen.swift:showLogin"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Apps"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Media, "
-    },
-    {
-     "tap": "button:=Spotify"
-    },
-    {
-     "tap": "button:=Spotify settings"
-    },
-    {
-     "tap": "button:^Sign in"
-    }
-   ],
-   "anchor": "text:^Opening Spotify",
-   "swipe": false,
-   "control": "button:=Done",
-   "afterControl": "button:^Sign in"
-  },
-  {
    "id": "tray-app",
    "covers": [
     "Shell/RootShell.swift:chrome.appSheet"

@@ -2599,51 +2599,6 @@ enum DemoSeedAll {
 
     private static func listening() -> [Thing] {
         var out: [Thing] = []
-        // Music groups on "Song — Artist" in the TITLE. One ALBUM per track
-        // (2026-09-23): a cover belongs to an album, so two songs off one
-        // record would honestly wear the same picture twice — and the demo
-        // may show no picture twice (prd §890). Pyramid Song and Unfinished
-        // Sympathy replaced In Rainbows' and Mezzanine's second tracks.
-        // Each carries its album as `AppleMusicIngest.songFacts` stores it,
-        // so the room's Albums tile has something to list (prd §995).
-        let music: [(String, Double, String)] = [
-            ("Reckoner — Radiohead", 3, "In Rainbows"), ("Pyramid Song — Radiohead", 7, "Amnesiac"),
-            ("Teardrop — Massive Attack", 12, "Mezzanine"),
-            ("Unfinished Sympathy — Massive Attack", 22, "Blue Lines"),
-            ("Svefn-g-englar — Sigur Rós", 30, "Ágætis byrjun"), ("Hoppípolla — Sigur Rós", 43, "Takk..."),
-        ]
-        out += music.enumerated().map { i, m in
-            row(.link, m.0, source: "Apple Music", ref: "demo:music:\(i)", days: m.1, hour: 8) { t in
-                t.previewImageURL = art("music-\(i)")
-                t.facts = [ThingFact("Album", m.2).encoded]
-            }
-        }
-        // Spotify recently-played — the same "Song — Artist" shape as Apple
-        // Music (its ingest lands `.link` things the same way), tagged
-        // `Played` to match `SpotifyIngest`, on the generic `demo:` ref that
-        // `refPrefixes` already covers.
-        // The album line is `SpotifyIngest`'s `summary` ("From <album> (year)"),
-        // which the cover draws as its second line (prd §832).
-        let spotify: [(String, Double, String)] = [
-            ("Dayvan Cowboy — Boards of Canada", 1, "From The Campfire Headphase (2005)"),
-            ("Roygbiv — Boards of Canada", 6, "From Music Has the Right to Children (1998)"),
-            ("Kid for Today — Boards of Canada", 15, "From In a Beautiful Place Out in the Country (2000)"),
-            ("Avril 14th — Aphex Twin", 9, "From Drukqs (2001)"),
-            ("Xtal — Aphex Twin", 28, "From Selected Ambient Works 85-92 (1992)"),
-            ("Lianne — Bibio", 20, "From Ambivalence Avenue (2009)"),
-        ]
-        out += spotify.enumerated().map { i, s in
-            // The page a real play carries (`SpotifyPlays.page`); the demo's is
-            // Spotify's search for the song, so the sheet's Spotify tile opens.
-            let page = "https://open.spotify.com/search/"
-                + (s.0.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed) ?? "")
-            return row(.link, s.0, source: "Spotify", ref: "demo:spotify:\(i)", days: s.1, hour: 9,
-                       content: page) { t in
-                t.tags = ["Played"]
-                t.previewImageURL = art("spotify-\(i)")
-                t.summary = s.2
-            }
-        }
         // Duolingo practice days (prd §776) — `.event`, one per DAY, with the
         // lessons and the minutes in `content`, tagged `Practice` to match
         // `DuolingoLive`. Consecutive days on purpose: the seat's whole
@@ -5433,8 +5388,6 @@ enum DemoSeedAll {
         ("RSS", "4 feeds", "Follows any feed you add."),
         ("Substack", "2 publications", "Follows writers you read."),
         ("Podcasts", "3 shows", "Follows shows you listen to."),
-        ("Apple Music", "Synced 35m ago", "Reads what you played."),
-        ("Spotify", "Synced 20m ago", "Reads what you recently played."),
         ("Duolingo", "Synced 15m ago", "Reads the days you practised."),
         ("Steam", "Synced 2h ago", "Reads what you played."),
         ("Readwise", "Synced 1h ago", "Brings your highlights in."),

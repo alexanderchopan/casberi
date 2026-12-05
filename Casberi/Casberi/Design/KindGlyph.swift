@@ -209,8 +209,6 @@ enum BridgeGlyph {
         case "podcasts":  return "mic"
         case "contacts":  return "person.crop.circle"
         case "kindle":    return "book.pages"
-        case "apple music": return "music.note"
-        case "spotify":   return "music.note.list"
         // The owl is nobody's to draw, and a graduation cap says a course was
         // FINISHED. What this seat records is a day you spoke a language, so
         // the glyph is the system's own speech bubble with a character in it.

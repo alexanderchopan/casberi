@@ -20,9 +20,9 @@ extension BandRow {
         let isAgent = thing.kind == .chat && AgentSheet.assistant(for: source) != nil
         let calendar = source == "Calendar"
         let handled = FeedLook.handleSources.contains(source)
-        // The facts list is a decode: read it only for the two sources whose
-        // look needs one.
-        let factList = calendar || source == "Apple Music" ? thing.factList : []
+        // The facts list is a decode: read it only for the source whose look
+        // needs one.
+        let factList = calendar ? thing.factList : []
         var facts = FeedLook.Facts(
             source: source,
             kind: thing.kind.rawValue,
@@ -49,9 +49,6 @@ extension BandRow {
             facts.authorHandle = thing.authorHandle
             facts.summary = thing.summary
             facts.dueAt = thing.dueAt
-        }
-        if source == "Apple Music" {
-            facts.length = factList.first { $0.label == "Length" }?.value
         }
         return FeedLook.of(facts)
     }

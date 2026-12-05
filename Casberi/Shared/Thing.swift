@@ -180,7 +180,7 @@ enum Corpus {
         "Logos",
         // The builders' scope (2026-12-05, user: "a wallet for builders who
         // use crypto"): thirteen apps left the catalogue the same way.
-        "Apple Health", "Strava", "Garmin",
+        "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify",
     ]
 
     /// Sources whose SEAT WAS RENAMED, and the name it answers to now

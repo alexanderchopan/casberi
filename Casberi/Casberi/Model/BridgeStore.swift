@@ -465,7 +465,7 @@ final class BridgeStore {
     /// account pages).
     private static let knownSeatIDs: [String: String] = [
         "Photos": "pho", "Calendar": "cal", "Reminders": "rem",
-        "Apple Music": "music", "Contacts": "contacts",
+        "Contacts": "contacts",
         "Acorns": "acorns", "Apple Intelligence": "appleintelligence", "Bankr": "bankr",
         "Bookmarks": "bookmarks", "Claude": "claude", "Claude Code": "claudecode",
         "Day One": "dayone", "Dropbox": "dropbox", "Duolingo": "duolingo", "Files": "files",
@@ -473,7 +473,7 @@ final class BridgeStore {
         "Instagram": "instagram", "Apple Journal": "journal", "Kindle": "kindle", "Muse": "muse",
         "NEAR AI": "nearai", "NerdWallet": "nerdwallet", "Obsidian": "obsidian",
         "OpenRouter": "openrouter", "Rocket Money": "rocketmoney", "RSS": "rss", "Slack": "slack",
-        "Snapchat": "snapchat", "Spotify": "spotify", "Steam": "steam", "Threads": "threads",
+        "Snapchat": "snapchat", "Steam": "steam", "Threads": "threads",
         "TikTok": "tiktok", "Twitch": "twitch", "Venice": "venice", "X": "x",
         "Fileverse": "fileverse", "Privy": "privy",
         "Your own model": "ownmodel",

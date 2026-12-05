@@ -4,8 +4,8 @@ import AVFoundation
 
 /// A TRACK, A VIDEO OR AN EPISODE LEADS WITH ITSELF (prd §1650, amends §1398's
 /// centred head for media): the medium's own shape is the head. A video's
-/// frame stands edge to edge at the top and plays there; a song's cover
-/// stands large over its name; an episode's show art sits beside the show,
+/// frame stands edge to edge at the top and plays there; an episode's show
+/// art sits beside the show,
 /// the episode's name under it and the player under that. Then the words the
 /// app holds (`summary`, the feed's own description), their chapters as rows.
 /// Nothing else: the tiles come after.
@@ -24,20 +24,19 @@ struct MediaSheetLead: View {
 
     private var kind: MediaSheetLead.Kind { Self.kind(of: thing) }
 
-    enum Kind { case video, song, episode, vertical }
+    enum Kind { case video, episode, vertical }
 
     static func kind(of thing: Thing) -> Kind {
         if isVertical(thing) { return .vertical }
         if MediaSheetBox.isVideo(thing) { return .video }
-        return thing.source == "Podcasts" ? .episode : .song
+        return .episode
     }
 
-    /// The sheets whose ground takes the cover's colour: a square cover is
-    /// one picture with one colour, as Apple Music's album page reads it. A
-    /// video's frame is its own colour and keeps the ink.
+    /// The sheets whose ground takes the cover's colour: a square show art
+    /// is one picture with one colour. A video's frame is its own colour and
+    /// keeps the ink.
     static func takesGround(_ thing: Thing) -> Bool {
-        let kind = kind(of: thing)
-        return kind == .song || kind == .episode
+        kind(of: thing) == .episode
     }
 
     /// A TikTok you saved or posted, or an Instagram reel, with its cover in
@@ -52,11 +51,9 @@ struct MediaSheetLead: View {
         }
     }
 
-    /// A song's `summary` is its album line, drawn in the head; a video's
-    /// or an episode's is its description.
+    /// A video's or an episode's `summary` is its description.
     private var words: MediaChapters.Split {
-        kind == .song ? MediaChapters.Split(prose: "", chapters: [])
-            : MediaChapters.split(thing.summary ?? "")
+        MediaChapters.split(thing.summary ?? "")
     }
 
     var body: some View {
@@ -64,7 +61,6 @@ struct MediaSheetLead: View {
             VStack(alignment: .leading, spacing: 0) {
                 switch kind {
                 case .video: videoHead
-                case .song: songHead
                 case .episode: episodeHead
                 case .vertical: MediaVerticalFrame(thing: thing, onOpen: onOpen)
                 }
@@ -104,39 +100,6 @@ struct MediaSheetLead: View {
         }
         .padding(.horizontal, DSRoomChassis.leadInset)
         .padding(.top, DS.Space.s4)
-    }
-
-    @ViewBuilder private var songHead: some View {
-        MediaCover(thing: thing)
-            .aspectRatio(1, contentMode: .fit)
-            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous))
-            .shadow(color: .black.opacity(0.4), radius: 20, y: 12)
-            .padding(.horizontal, DS.Space.s8)
-            .padding(.top, DS.Space.s6)
-            .accessibilityHidden(true)
-        VStack(alignment: .leading, spacing: 2) {
-            Text(verbatim: MediaSheetBox.title(thing))
-                .dsText(.heading24)
-                .foregroundStyle(DS.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-            if let artist = TitleSeam.split(thing.title).line {
-                Text(verbatim: artist)
-                    .dsText(.heading20)
-                    .fontWeight(.regular)
-                    .foregroundStyle(DS.textSecondary)
-            }
-            if let album {
-                Text(verbatim: album)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(2)
-                    .padding(.top, DS.Space.s1)
-            }
-            whenLine(lead: nil)
-        }
-        .padding(.horizontal, DSRoomChassis.leadInset)
-        .padding(.top, DS.Space.s6)
-        .accessibilityElement(children: .combine)
     }
 
     @ViewBuilder private var episodeHead: some View {
@@ -223,14 +186,6 @@ struct MediaSheetLead: View {
     private var channel: String? {
         let handle = (thing.authorHandle ?? "").trimmingCharacters(in: .whitespaces)
         return handle.isEmpty ? nil : handle
-    }
-
-    /// The album Spotify's own line names ("From The Campfire Headphase
-    /// (2005)"), without the "From".
-    private var album: String? {
-        let line = (thing.summary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard line.hasPrefix("From ") else { return nil }
-        return String(line.dropFirst(5))
     }
 
     private func readGround() async {

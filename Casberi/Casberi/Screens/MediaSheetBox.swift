@@ -3,11 +3,11 @@ import SwiftUI
 /// A TRACK, A VIDEO, AN EPISODE IN THE ROOM'S FRAME (prd §1186, the design
 /// canvas "Thing sheets, the Apple pass"): the title is the sheet's room
 /// title, and the box is the thing — a video's frame fills it, edge to edge,
-/// a door to watching it; a cover or show art stands square beside the
-/// service, the artist, the album and when you played it.
+/// a door to watching it; show art stands square beside the service, the
+/// show and when you played it.
 struct MediaSheetBox: View {
     /// The services whose rows are media, not links.
-    static let sources: Set<String> = ["Spotify", "Apple Music", "YouTube", "Podcasts", "Twitch"]
+    static let sources: Set<String> = ["YouTube", "Podcasts", "Twitch"]
 
     static func isMedia(_ thing: Thing) -> Bool {
         thing.kind == .link && sources.contains(thing.source)
@@ -84,8 +84,8 @@ struct MediaSheetBox: View {
                         .lineLimit(2).minimumScaleFactor(0.8)
                         .padding(.top, DS.Space.s3)
                 }
-                if let album = album ?? statement {
-                    Text(verbatim: album)
+                if let statement {
+                    Text(verbatim: statement)
                         .dsText(.body17).foregroundStyle(DS.textSecondary)
                         .lineLimit(2).minimumScaleFactor(0.8)
                 }
@@ -119,33 +119,24 @@ struct MediaSheetBox: View {
             .clipped()
     }
 
-    private var isMusic: Bool { thing.source == "Spotify" || thing.source == "Apple Music" }
-
     /// The channel or the show, where the row stamps one; else the service.
     private var who: String {
-        if !isMusic, let handle = thing.authorHandle?.trimmingCharacters(in: .whitespaces),
+        if let handle = thing.authorHandle?.trimmingCharacters(in: .whitespaces),
            !handle.isEmpty { return handle }
         return thing.source
     }
 
     private var artist: String? {
-        isMusic ? TitleSeam.split(thing.title).line : (who != thing.source ? who : nil)
+        who != thing.source ? who : nil
     }
 
     /// What a video's or an episode's title said after its seam (§915) —
     /// "Factorio", "this month's pick" — when it is not the channel the box
-    /// already names. A song's line is its artist, drawn as such.
+    /// already names.
     private var statement: String? {
-        guard !isMusic, let line = TitleSeam.split(thing.title).line?
+        guard let line = TitleSeam.split(thing.title).line?
             .trimmingCharacters(in: .whitespacesAndNewlines), !line.isEmpty,
               line.caseInsensitiveCompare(who) != .orderedSame else { return nil }
         return line
-    }
-
-    /// The album Spotify's own line names ("From The Campfire Headphase").
-    private var album: String? {
-        let line = (thing.summary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        guard isMusic, line.hasPrefix("From ") else { return nil }
-        return String(line.dropFirst(5))
     }
 }

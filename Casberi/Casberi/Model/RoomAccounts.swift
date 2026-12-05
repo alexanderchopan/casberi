@@ -210,7 +210,7 @@ enum RoomAccounts {
     /// conversations alike.
     private static let agents = catalogSeats(agentsRoom)
 
-    /// Media's (prd §1049, §1050b): YouTube, Twitch, Apple Music, Spotify,
+    /// Media's (prd §1049, §1050b): YouTube, Twitch,
     /// Podcasts, Steam, Pinterest and Photos.
     private static let media = catalogSeats(mediaRoom)
 

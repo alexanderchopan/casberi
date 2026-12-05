@@ -153,7 +153,7 @@ for e in NetworkReach.endpoints where !e.directWhenRefused.isEmpty {
         check(e.hosts.contains { NetworkReach.matches(host: h, declared: $0) }, "\(e.service)'s fallback host \(h) is one of its hosts")
     }
 }
-for name in ["X notifications", "Instagram live", "TikTok live", "Spotify", "Gmail", "iCloud Mail",
+for name in ["X notifications", "Instagram live", "TikTok live", "Gmail", "iCloud Mail",
              "GitHub", "Bluesky", "Privy", "Connect a wallet", "Token prices"] {
     check(NetworkReach.endpoint(forService: name)?.throughTor == false, "\(name) is not routed through Tor")
 }

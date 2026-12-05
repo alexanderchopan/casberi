@@ -1863,59 +1863,6 @@ struct MediaRow: View {
     }
 }
 
-
-/// Apple Music's own shape (2026-07-11): in the music room, art leads at
-/// track size — the 26pt band thumb honors All's rhythm, but a source's
-/// shaped feed is allowed its native anatomy, and music's native anatomy is
-/// the cover. Title over artist (split from the stored "Title — Artist"),
-/// time trailing; same card surface, no new colors.
-struct MusicRow: View {
-    let thing: Thing
-
-    /// The stored "Title — Artist" splits at the LAST separator (the ingest
-    /// appends the artist last, so an artist is the final segment). Known
-    /// limit: a title that itself contains " — " with NO artist appended
-    /// still splits — undetectable without a stored artist field, and
-    /// catalog songs always carry an artist.
-    private var parts: (title: String, artist: String?) {
-        // One seam for the whole app since prd §915 (`TitleSeam`).
-        let seam = TitleSeam.split(thing.title)
-        return (seam.name, seam.line)
-    }
-
-    @Environment(\.colorScheme) private var scheme
-
-    private var done: Bool { thing.mark == .done }
-
-    /// Liveness guard (build 188 — see `ThingRowKeying.swift`). SwiftUI
-    /// re-evaluates a LEAF view's body on the model's own observation,
-    /// independent of the parent that made it, so a guard in the parent's
-    /// `ForEach` closure cannot protect a row already in the tree. The
-    /// original body moved to `liveBody`; everything it reads now sits behind
-    /// this check.
-    var body: some View {
-        if thing.isLive { liveBody }
-    }
-
-    @ViewBuilder private var liveBody: some View {
-        let parts = self.parts   // one split per render
-        // ONE ANATOMY (prd §744): the album art was the 44pt lead; it is a
-        // tile under the name now, and the source's mark leads like every row.
-        DSFeedRow(name: parts.title, done: done,
-                  line: DSFeed.line(parts.artist)) {
-            BridgeIcon(name: thing.source, size: DS.Mark.row)
-        } trailing: {
-            EmptyView()
-        } below: {
-            if let art = thing.previewImageURL, !art.isEmpty {
-                DSFeedTiles {
-                    RemoteThumb(urlString: art, size: DS.Mark.tile, fallback: thing.source)
-                }
-            }
-        }
-    }
-}
-
 /// A mail sender's initial in a colored circle (2026-07-10) — email carries
 /// no avatar, so the letter is the identity, the way Mail apps themselves
 /// draw unknown senders. Hue is a pure function of the sender string (same

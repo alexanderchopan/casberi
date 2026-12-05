@@ -47,17 +47,14 @@ enum MediaShape {
     static func art(for source: String) -> Art? {
         switch source {
         case "YouTube", "Twitch":            .still
-        case "Podcasts", "Apple Music": .cover
+        case "Podcasts":                     .cover
         case "Steam":                        .capsule
         case "Pinterest":                    .pin
         default:                             nil
         }
     }
 
-    /// Sources that take the media shape in their own room. Music keeps
-    /// `MusicRow` (2026-07-11 named it Apple Music's own shape and it already
-    /// leads with the cover), so it is NOT in this set even though it declares
-    /// `.cover` art above.
+    /// Sources that take the media shape in their own room.
     static func isMediaFeed(_ source: String) -> Bool {
         switch source {
         case "YouTube", "Twitch", "Podcasts", "Steam", "Pinterest": true

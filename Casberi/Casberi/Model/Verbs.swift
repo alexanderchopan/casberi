@@ -175,29 +175,16 @@ enum VerbDerivation {
                let receipt = webLink(thing.externalLink), receipt.host() == "etherscan.io" {
                 out.append(Verb(label: String(localized: "Explorer"), icon: "arrow.up.right", action: .openURL(receipt)))
             }
-            // Music rows open the exact track in their app — the stored content
-            // is a music.apple.com / open.spotify.com universal link. Named and
-            // iconed by the app (like "Open in Calendar"), with the app scheme
-            // as a fallback for a library play that carries no per-track URL, so
-            // every music row can hand off the way events and items do (user,
-            // 2026-07-13).
-            // A song, a video, an episode or a stream PLAYS (sheet sweep,
+            // A video, an episode or a stream PLAYS (sheet sweep,
             // 2026-10-16): its one door is the item itself, in its app or on
             // its page, and the word says what that door does. The app's
             // front door (no per-item link) is not Play: it opens the app.
-            if thing.source == "Apple Music" {
-                if let url = Capture.detectURL(in: thing.content) {
-                    out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(url)))
-                } else if let url = sourceURL(thing.source) {
-                    out.append(Verb(label: "Open in \(thing.source)",
-                                    icon: "music.note", action: .openURL(url)))
-                }
-            } else if thing.source == "Twitch",
+            if thing.source == "Twitch",
                       let url = Capture.detectURL(in: thing.content) ?? twitchChannel(thing.authorHandle) {
                 // A stream's door is its channel — the page Twitch publishes
                 // for every login, so the handle alone names a real place.
                 out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(url)))
-            } else if thing.source == "Podcasts" || thing.source == "Spotify",
+            } else if thing.source == "Podcasts",
                       let url = Capture.detectURL(in: thing.content) {
                 out.append(Verb(label: "Play", icon: "play.fill", action: .openURL(url)))
             } else if thing.source == "YouTube",
@@ -933,16 +920,6 @@ enum VerbDerivation {
         case "chatgpt":
             return HandOffState.installedSchemes.contains("chatgpt")
                 ? URL(string: "chatgpt://") : nil
-        // Music apps — the per-track universal link opens the exact song; this
-        // is the fallback that still opens the app for a URL-less library play.
-        // A fallback that opens nothing is worse than no fallback: the row
-        // keeps its other discs instead.
-        case "apple music":
-            return HandOffState.installedSchemes.contains("music")
-                ? URL(string: "music://") : nil
-        case "spotify":
-            return HandOffState.installedSchemes.contains("spotify")
-                ? URL(string: "spotify://") : nil
         // A practice day has no permalink — Duolingo publishes no page for
         // one — so the app itself is the whole hand-off, and gated like every
         // other: an unclaimed scheme is refused asynchronously while
@@ -1029,7 +1006,7 @@ enum HandOffState {
     private static let candidates = ["todoist", "googlegmail", "photos-redirect",
                                      "youtube", "obsidian",
                                      "calshow", "x-apple-reminderkit",
-                                     "chatgpt", "music", "spotify", "mobilenotes",
+                                     "chatgpt", "mobilenotes",
                                      "shareddocuments", "message", "duolingo",
                                      "worldapp", "metamask", "tg"]
 

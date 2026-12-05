@@ -155,25 +155,6 @@ for i, (t, pub) in enumerate(rss):
     pic(f"rss-{i}", "cover", (800, 450), f"News article lead image for '{t}' ({pub}) — editorial illustration, no words, no publisher logo")
 
 # ── Listening (DemoSeedAll.listening) ─────────────────────────────────────
-# Album art is DRAWN, never a copy of the real sleeve, and one album per
-# track so two rows can never share a cover.
-music = [
-    "Reckoner — Radiohead (In Rainbows)", "Pyramid Song — Radiohead (Amnesiac)",
-    "Teardrop — Massive Attack (Mezzanine)", "Unfinished Sympathy — Massive Attack (Blue Lines)",
-    "Svefn-g-englar — Sigur Rós (Ágætis byrjun)", "Hoppípolla — Sigur Rós (Takk...)",
-]
-for i, t in enumerate(music):
-    pic(f"music-{i}", "sleeve", (600, 600), f"Abstract album art for {t} — a made cover, NOT the real sleeve, no words")
-spotify = [
-    "Dayvan Cowboy — Boards of Canada (The Campfire Headphase)",
-    "Roygbiv — Boards of Canada (Music Has the Right to Children)",
-    "Kid for Today — Boards of Canada (In a Beautiful Place Out in the Country)",
-    "Avril 14th — Aphex Twin (Drukqs)",
-    "Xtal — Aphex Twin (Selected Ambient Works 85-92)",
-    "Lianne — Bibio (Ambivalence Avenue)",
-]
-for i, t in enumerate(spotify):
-    pic(f"spotify-{i}", "sleeve", (600, 600), f"Abstract album art for {t} — a made cover, NOT the real sleeve, no words")
 podcasts = [
     ("The one about compilers", "Signals and Threads"), ("Latency, end to end", "Signals and Threads"),
     ("Making things for two people", "Design Details"), ("The shape of a good demo", "Design Details"),

@@ -703,19 +703,10 @@ struct RootShell: View {
                         ))) ?? []
                         for thing in noisy { thing.title = "Screenshot"; thing.embedding = nil }
                     }
-                    if migrationsStored < 2 {
-                        // One-time heal (2026-07-12): an earlier Apple Music artwork
-                        // search took the top catalog hit blindly, so obscure tracks
-                        // wore a stranger's cover ("Daddy Your Rose" → Nirvana). Clear
-                        // stored art on every Apple Music thing so it reads as artless;
-                        // the corrected title-matching search (AppleMusicIngest.ingest)
-                        // re-resolves each on the next foreground — the right cover, or
-                        // an honest glyph when no catalog match is trustworthy.
-                        let music = (try? modelContext.fetch(FetchDescriptor<Thing>(
-                            predicate: #Predicate { $0.source == "Apple Music" }
-                        ))) ?? []
-                        for thing in music { thing.previewImageURL = nil }
-                    }
+                    // MIGRATION v2 IS GONE (2026-12-05): it cleared a bad
+                    // cover off every Apple Music row, and Apple Music left
+                    // the catalogue; `SourceRename.sweepRetiredSeats` drops
+                    // those rows at every launch.
                     // MIGRATION v3 IS GONE, AND ITS ABSENCE IS THE FIX (prd
                     // §650, 2026-09-08) — the second of this family, and the
                     // one that also moved a ref. It renamed the token-watch
