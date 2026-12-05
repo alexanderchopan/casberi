@@ -76453,3 +76453,12 @@ The Safe page names this phone's keys in the address book when it reads them; de
 2. **Every launch drops a leftover one**: a "This phone" entry the Safe page wrote whose key is gone. A name the person changed stays.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2078 — A deleted key's name leaves the address book (applies §83, §2052) (user, 2026-12-05, of "This phone (vault chip)" in the book: "i deleted it and also that is going to confuse someone") — BUILT; compiled, not run on a device
+
+The Safe page names this phone's keys in the address book when it reads them; deleting a key never took the name away, so the book kept "This phone (…)" on a contract no key here can move, and it read as a wallet. Builds before §2052 called it "vault chip".
+
+1. **Deleting a key removes its name** (`AddressBook.forgetPhoneKeys`), from the Safe page and Settings' Delete.
+2. **Every launch drops a leftover one**: a "This phone" entry the Safe page wrote whose key is gone. A name the person changed stays.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

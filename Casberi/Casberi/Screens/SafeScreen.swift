@@ -256,7 +256,7 @@ struct SafeScreen: View {
             SafeKeyTray(key: .signer, address: signerAddress, erased: signerPresence == .destroyed,
                         standing: signerStanding,
                         onDelete: {
-                            if !isSample { SignerKey.delete() }
+                            if !isSample { SignerKey.delete(); forgetKeyNames() }
                             signerAddress = nil
                             signerPresence = .none
                             signerError = nil
@@ -272,7 +272,7 @@ struct SafeScreen: View {
             SafeKeyTray(key: .enclave, address: enclaveAddress, erased: enclavePresence == .destroyed,
                         standing: signerStanding,
                         onDelete: {
-                            if !isSample { SafeEnclaveKey.delete() }
+                            if !isSample { SafeEnclaveKey.delete(); forgetKeyNames() }
                             enclavePresence = .none
                             enclaveAddress = nil
                         },
@@ -422,6 +422,11 @@ struct SafeScreen: View {
     /// The Secure Enclave owner. Its bytes never exist in this process,
     /// which is the one promise the §425 key cannot make; the cost is that
     /// the Safe takes it only through a signer contract the desktop deploys.
+    /// A deleted key's address-book name goes with it (prd §2078).
+    private func forgetKeyNames() {
+        AddressBook.shared.forgetPhoneKeys(signer: SignerKey.address(), enclaveExists: SafeEnclaveKey.exists)
+    }
+
     private func makeEnclaveKey() {
         signerError = nil
         do {

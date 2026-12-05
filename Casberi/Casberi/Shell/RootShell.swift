@@ -587,6 +587,9 @@ struct RootShell: View {
                 // Voice notes under the retired "Voice" source converge onto
                 // `You` (prd §972), in the same every-launch shape.
                 SourceRename.sweepVoice(context: modelContext)
+                // A deleted key's "This phone (…)" name, left by builds that
+                // never took it away (prd §2078).
+                AddressBook.shared.forgetPhoneKeys(signer: SignerKey.address(), enclaveExists: SafeEnclaveKey.exists)
                 // Round-ups' old counts become owed, once (prd §1690).
                 RoundUpsPot.migrate()
                 // Markets' sweeps (Stocktwits into Markets, coin converge, dead

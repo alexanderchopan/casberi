@@ -649,6 +649,26 @@ final class AddressBook {
         entries[key] = entry
     }
 
+    /// What the Safe page writes on the names it gives this phone's own keys.
+    static let phoneKeyProvenance = "Casberi · signing key"
+
+    /// The name this phone gave one of its keys leaves with the key (prd §2078):
+    /// "This phone (…)" on an address no key here signs for is a contract that
+    /// can never move, and it reads as a wallet. The signing key's entry stays
+    /// while it is that key's address; the Secure Enclave key's while one
+    /// exists (its address needs the network, so presence is the test). A name
+    /// the person changed is theirs and stays.
+    func forgetPhoneKeys(signer: String?, enclaveExists: Bool) {
+        let signerKey = signer.map { Self.key(for: $0) }
+        let gone = entries.values.filter { entry in
+            guard entry.provenance == Self.phoneKeyProvenance,
+                  entry.name.hasPrefix(String(localized: "This phone")) || entry.name.hasPrefix("This phone")
+            else { return false }
+            return entry.kind == .key ? !enclaveExists : Self.key(for: entry.address) != signerKey
+        }
+        for entry in gone { remove(entry.address) }
+    }
+
     func remove(_ address: String) {
         let key = Self.key(for: address)
         guard entries[key] != nil else { return }

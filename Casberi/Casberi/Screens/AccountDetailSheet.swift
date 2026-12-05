@@ -147,6 +147,7 @@ struct AccountDetailSheet: View {
                 // Both of this phone's Safe keys (prd §913): the verb says
                 // "signing key" and the Enclave one is a signing key too.
                 SafeEnclaveKey.delete()
+                AddressBook.shared.forgetPhoneKeys(signer: nil, enclaveExists: false)
                 deleteResult = String(localized: "The signing key is gone.")
             }
             Button("Cancel", role: .cancel) {}
