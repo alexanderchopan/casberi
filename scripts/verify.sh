@@ -2796,15 +2796,15 @@ harness "Followed-since self-test" "followed-since" "scripts/followed-since-self
 # catalogue does not know, two Other tiles side by side, a bill with no
 # cadence counted, a one-tile map drawn, a pressed Other that forgets the tail.
 harness "Subscription categories pure-logic self-test" "subscription categories" "scripts/subscription-categories-selftest.sh" "the subscription-categories self-test failed — run scripts/subscription-categories-selftest.sh"
-# One identity per service (prd §1113): a plan is an app by name, a mailing list a
-# service's by its sender's registrable domain only. Every failure is a wrong door:
-# "Apple Store" opening Apple Music, a display name trusted, a lookalike domain let in.
+# One identity per service (prd §1113): a plan is an app by name, an app
+# known by its own registrable domain only. Every failure is a wrong door:
+# "Apple Store" opening Apple Music, a provider's domain naming the seat.
 harness "Service identity pure-logic self-test" "service identity" "scripts/service-identity-selftest.sh" "the service identity self-test failed — run scripts/service-identity-selftest.sh"
 harness "Calendar ICS pure-logic self-test" "calendar ICS" "scripts/calendar-ics-selftest.sh" "the calendar ICS self-test failed — run scripts/calendar-ics-selftest.sh"
 # What you follow, listed where you read it (prd §1118): whose row is which
-# follow's, the thirty-day figure, the cadence, the feed's site, its list and
+# follow's, the thirty-day figure, the cadence, the feed's site and
 # its plan. Every failure is an ordinary list: a YouTube row under the RSS feed
-# of the same name, a year counted as a month, every feed joined to gmail.com.
+# of the same name, a year counted as a month.
 harness "Following pure-logic self-test" "following" "scripts/following-selftest.sh" "the following self-test failed — run scripts/following-selftest.sh"
 
 # Send to a payment-app handle (prd §2034): which apps a typed $ or @ means,
@@ -2825,12 +2825,6 @@ harness "Billers pure-logic self-test" "billers" "scripts/billers-selftest.sh" "
 # drawn as a post, a payment's figure pushed into its title all fail here.
 harness "Feed look table self-test" "feed-look" "scripts/feed-look-selftest.sh" "the feed look self-test failed — run scripts/feed-look-selftest.sh"
 
-# Day's Subscriptions tile (prd §1111): which mail is a list's (a header, never
-# a guess), one row per list across renames, the way out (https before mailto,
-# never http), a cadence only from three mails, and the loudest list first.
-# Every failure is an ordinary-looking list: a newsletter twice, an http door,
-# "Every day" off one gap, the cleanup question answered upside down.
-harness "Mail subscriptions pure-logic self-test" "mail subscriptions" "scripts/mail-subscriptions-selftest.sh" "the mail subscriptions self-test failed — run scripts/mail-subscriptions-selftest.sh"
 # Apple's receipt mails, read strictly (Model/AppleReceipts.swift) — a MEASUREMENT reader
 # with SYNTHETIC fixtures: proves it fails closed (a non-Apple sender, a lookalike domain,
 # a half-recognised body, a charge matched weeks away or to one of two apps), and that

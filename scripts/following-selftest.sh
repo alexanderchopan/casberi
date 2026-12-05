@@ -4,14 +4,13 @@
 # `Model/Following.swift` is Foundation-only and compiles WHOLE beside
 # `ServiceIdentity.swift`, whose domain rule it reuses. It decides which
 # landed row is which follow's, the figures a row and the box state, and
-# which mailing list and plan a followed site is. Every failure is an
+# which paid plan a followed site is. Every failure is an
 # ordinary-looking list:
 #
 #   • a YouTube row counted under an RSS feed of the same name
 #   • "8 posts" counting a year, not thirty days
 #   • a cadence from two posts ("Every 41 days" off an accident)
 #   • a follow nothing landed for dropped, so the list says you follow less
-#   • a feed joined to every list at gmail.com
 #   • two plans on one site, and the first one's door drawn
 #   • a feed on youtube.com or substack.com naming the platform as its site,
 #     so every channel opens the same plan
@@ -94,14 +93,7 @@ check(Following.site(ofFeed: "https://www.youtube.com/feeds/videos.xml?channel_i
       "a platform's feed names no site")
 check(Following.site(ofFeed: "https://small.substack.com/feed") == nil, "a Substack subdomain names no site")
 
-// ── Its mail and its plan ────────────────────────────────────────────
-let lists = [
-    ServiceIdentity.List(id: "gm", name: "Stratechery", address: "ben@gmail.com"),
-    ServiceIdentity.List(id: "s", name: "Ben", address: "email@stratechery.com"),
-]
-check(Following.list(site: "stratechery.com", lists: lists) == "s", "the list at the site's domain")
-check(Following.list(site: "gmail.com", lists: lists) == nil, "a mailbox provider names no list")
-check(Following.list(site: "other.com", lists: lists) == nil, "a display name never joins")
+// ── Its plan ────────────────────────────────────────────
 let plans = [
     ServiceIdentity.Plan(id: "p1", name: "STRATECHERY", site: nil),
     ServiceIdentity.Plan(id: "p2", name: "Netflix", site: "netflix.com"),
@@ -115,7 +107,7 @@ check(Following.plan(site: "abc.com", plans: [.init(id: "1", name: "ABC", site: 
       "a label under four letters names nothing")
 
 if failures > 0 { print("✗ \(failures) failed"); exit(1) }
-print("  ok   whose row, the figures, the site, the list and the plan")
+print("  ok   whose row, the figures, the site and the plan")
 SWIFT
 
 build() { swiftc -Onone -o "$work/run" "$1" "$work/ServiceIdentity.swift" "$work/main.swift" 2>"$work/err" || return 1 }
@@ -145,8 +137,6 @@ mutate "a cadence from two posts" \
   's/newestFirst\.count >= 3/newestFirst.count >= 2/'
 mutate "a follow nothing landed for is dropped" \
   's/return items\.sorted \{/return items.filter { \$0.count > 0 }.sorted {/'
-mutate "a mailbox provider joins a feed to its list" \
-  's/,\n\s*!ServiceIdentity\.mailboxDomains\.contains\(sender\)//'
 mutate "two plans on one site, the first drawn" \
   's/if bySite\.count > 1 \{ return nil \}//'
 mutate "a platform's feed names the platform" \

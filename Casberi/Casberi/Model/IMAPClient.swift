@@ -52,10 +52,6 @@ enum IMAPClient {
         /// fetch failed; the two are the same from here, which is why nothing
         /// downstream may phrase an empty list as "no attachments".
         var attachments: [String] = []
-        /// A mailing list's `List-Id` and `List-Unsubscribe` (prd §1111),
-        /// out of the same raw bytes — nil for a mail from a person.
-        var listID: String? = nil
-        var listUnsubscribe: String? = nil
     }
 
     /// `fetch` is distinct from `select` on purpose (2026-08-02): the heal's
@@ -124,7 +120,6 @@ enum IMAPClient {
             uids: parsed.map(\.uid), maxBytes: bodyByteCap)) ?? [:]
         let withBodies = parsed.map { m in
             let raw = rawBodies[m.uid]
-            let list = raw.map(MailMIME.listHeaders)
             // An envelope that named nobody: the header itself, off the same
             // bytes (2026-11-02, a TestFlight mail headed by the app's name).
             let from = m.from.isEmpty ? (raw.flatMap(MailMIME.sender) ?? "") : m.from
@@ -135,8 +130,7 @@ enum IMAPClient {
                            // Same bytes the body was decoded from — no second
                            // fetch, and no request at all when the body pass
                            // above already failed.
-                           attachments: raw.map(MailMIME.attachmentNames) ?? [],
-                           listID: list?.id, listUnsubscribe: list?.unsubscribe)
+                           attachments: raw.map(MailMIME.attachmentNames) ?? [])
         }
         #if DEBUG
         NSLog("IMAP %@: %d fetched, %d parsed, %d bodies", host, lines.count, parsed.count,
@@ -179,32 +173,6 @@ enum IMAPClient {
         }
         return PresenceResult(uidValidity: conn.uidValidity, present: present,
                               exists: conn.messageCount)
-    }
-
-    /// The list headers of mail landed before ingest kept them (prd §1160),
-    /// for `MailIngest.readListHeaders`. `uidValidity` is the session's, so
-    /// the caller can refuse an answer given under a renumbered mailbox.
-    struct ListHeaders {
-        let uidValidity: Int?
-        /// Every UID the server answered, with what it carried; both nil for
-        /// a mail from a person.
-        let answered: [String: (id: String?, unsubscribe: String?)]
-    }
-
-    static func listHeaders(host: String, user: String, password: String,
-                            uids: [String]) async throws -> ListHeaders {
-        let conn = try await Session.open(host: host)
-        defer { conn.close() }
-        try await conn.greeting()
-        try await conn.login(user: user, password: password)
-        _ = try await conn.selectInbox()
-        let raw = try await conn.fetchListHeaderFields(uids: uids)
-        // The answer is the header block alone, and a server may end it
-        // without the blank line `MailMIME` splits headers from a body on,
-        // so one is added: a second one after the first is only body.
-        let blank = Data([13, 10, 13, 10])
-        return ListHeaders(uidValidity: conn.uidValidity,
-                           answered: raw.mapValues { MailMIME.listHeaders(from: $0 + blank) })
     }
 
     #if DEBUG
@@ -454,16 +422,6 @@ private final class Session {
         // failed fetch, as it always has.
         try await fetchLiterals(uids: uids, item: "BODY.PEEK[]<0.\(maxBytes)>", batch: 40)
             .filter { !$0.value.isEmpty }
-    }
-
-    /// `UID FETCH <uids> (UID BODY.PEEK[HEADER.FIELDS (LIST-ID LIST-UNSUBSCRIBE)])`
-    /// — a mailing list's two headers and nothing else, a few hundred bytes a
-    /// mail (prd §1160). `.PEEK`, so nothing is marked read. Every UID the
-    /// server answered is in the result, an empty `Data` when the mail carries
-    /// neither header; a UID it did not answer (expunged) is absent.
-    func fetchListHeaderFields(uids: [String]) async throws -> [String: Data] {
-        try await fetchLiterals(uids: uids,
-                                item: "BODY.PEEK[HEADER.FIELDS (LIST-ID LIST-UNSUBSCRIBE)]", batch: 100)
     }
 
     /// One `UID FETCH` item that comes back as a literal, per UID, batched.

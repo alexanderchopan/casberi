@@ -8,7 +8,7 @@ import Foundation
 /// The empty tray is a list of categories with their apps under them, and
 /// Home groups by category (§1152), so a search stands its hits under the
 /// same names: "spotify" is the app in Media, the stock in Markets, the plan
-/// in Wallet, the mailing list in Day. The rules here decide which hits
+/// in Wallet, the follow in Media. The rules here decide which hits
 /// match, in what order, under which group, and what to offer when nothing
 /// does; `RoomsTray` reads the stores and draws the rows.
 ///

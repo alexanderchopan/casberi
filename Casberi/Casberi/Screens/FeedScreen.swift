@@ -546,7 +546,7 @@ struct FeedScreen: View {
     }
 
     /// **A SERVICE DOOR LANDS HERE** (`ShellChrome.serviceDoor`): a plan's
-    /// sheet in the Wallet, a list's in Life, asked for from the service's
+    /// sheet in the Wallet, a follow's where it is read, asked for from the service's
     /// other page. Keyed on `isActive` for `landGitHubWatch`'s reason (the
     /// pager mounts neighbours). The room reads its own tile's reading first
     /// when the id is not in it yet, and a door whose destination is gone, or
@@ -573,19 +573,6 @@ struct FeedScreen: View {
                 return
             }
             route = .subscription(id)
-        case .list(let id):
-            // Life holds the lists since prd §1231 (`ShellChrome.open`): its
-            // room on iPad and the Mac, its Feed section on the phone. This
-            // waited for Day's page, which no door reached (prd §1344).
-            guard source == RoomAccounts.lifeRoom || (source == "All" && roomScopeInRoom) else { return }
-            if !MailSubscriptionsReading.shared.items.contains(where: { $0.id == id }) {
-                MailSubscriptionsReading.shared.refresh(modelContext)
-            }
-            guard MailSubscriptionsReading.shared.items.contains(where: { $0.id == id }) else {
-                chrome.serviceDoor = nil
-                return
-            }
-            route = .mailSubscription(id)
         case .followed(let id, let room):
             guard source == ShellChrome.roomName(room) else { return }
             if FollowingReading.shared.item(id) == nil {
@@ -929,9 +916,6 @@ struct FeedScreen: View {
     /// The map's width, measured off the map's own row, which it is
     /// laid out in (its fold depends on it, and so does what Other holds).
     @State var subscriptionsMapWidth: CGFloat = 0
-    /// Day's Subscriptions map, its pick and its measured width (prd §1117).
-    @State var mailSubscriptionsPick: SubscriptionsPick?
-    @State var mailSubscriptionsMapWidth: CGFloat = 0
     #if DEBUG
     /// `-marketsScope` fires once per launch, not once per page build.
     @MainActor static var marketsProbed = false
@@ -943,7 +927,6 @@ struct FeedScreen: View {
     @MainActor static var subscriptionsProbed = false
     @MainActor static var delegationSheetProbed = false
     @MainActor static var holdingPageProbed = false
-    @MainActor static var mailSubscriptionProbed = false
     @MainActor static var followingProbed = false
     @MainActor static var subscriptionsCategoryProbed = false
     #endif

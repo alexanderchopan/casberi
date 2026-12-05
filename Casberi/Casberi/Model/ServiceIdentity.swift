@@ -3,12 +3,12 @@ import Foundation
 /// **ONE IDENTITY PER SERVICE — the one rule for "these are the same service".**
 ///
 /// One service can be an app you added (Apps), a plan you pay for (the
-/// Wallet's Subscriptions) and a list that mails you (Day's Subscriptions).
-/// Those are three pages; this file is the only place that says two of them
-/// are the same thing, so a door between them is drawn from one answer.
+/// Wallet's Subscriptions) and a site you follow (Media). This file is the
+/// only place that says two of them are the same thing, so a door between
+/// them is drawn from one answer.
 ///
 /// **An uncertain match is no match (prd §83).** A wrong door is worse than
-/// none: it would put a stranger's mail under a plan you pay for. So every
+/// none: it would put a stranger's page under a plan you pay for. So every
 /// rule here is exact, never `contains`, and anything two services could
 /// both claim belongs to neither.
 ///
@@ -20,29 +20,14 @@ import Foundation
 /// so the address book and these doors cannot disagree. "Apple Store" is not
 /// Apple Music.
 ///
-/// ## A mailing list ↔ a service: by DOMAIN, never by display name
+/// ## A site ↔ a service: by DOMAIN, never by display name
 ///
-/// A sender chooses its own display name, so "Notion" over any address
-/// proves nothing: a name-only match would let any bulk sender wear a plan
-/// you pay for. The sender's ADDRESS is the part a receiving inbox checks
-/// (SPF, DKIM, DMARC), so a list belongs to a service only when the
-/// registrable domain of its sender address is a domain the service is known
-/// by:
-///   • a catalogue app's OWN domain — a host its bridge reaches
-///     (`NetworkReach`), reduced to its registrable domain, and only when
-///     that domain is named for the app (`linear.app` for Linear). The name
-///     test is what keeps a provider a seat merely reads THROUGH from naming
-///     it: Markets reaches `yahoo.com`, the Wallet `alchemy.com`, and mail
-///     from either is not Markets' or the Wallet's;
-///   • a paid plan's `site`, which the person typed themselves.
-/// A domain two apps or two plans share names neither. A mailbox provider's
-/// domain (`gmail.com`) names nobody: a sender there is a person. The TLD is
-/// part of the domain: `linear.example` is not `linear.app`, which is the
-/// lookalike this rule exists to refuse.
-///
-/// `List-Id` is free text no inbox verifies, so it never MAKES a match; when
-/// it names a different app than the address does, the two disagree and the
-/// list belongs to neither.
+/// A catalogue app's OWN domain is a host its bridge reaches
+/// (`NetworkReach`), reduced to its registrable domain, and only when that
+/// domain is named for the app (`linear.app` for Linear). The name test keeps
+/// a provider a seat merely reads THROUGH from naming it: the Wallet reaches
+/// `alchemy.com`. A domain two apps share names neither, and a mailbox
+/// provider's domain (`gmail.com`) names nobody.
 ///
 /// Foundation-only and pure, so `scripts/service-identity-selftest.sh`
 /// compiles it whole.
@@ -86,9 +71,8 @@ enum ServiceIdentity {
     /// domain anybody owns, so it reduces to nothing.
     static let genericSecondLevels: Set<String> = ["co", "com", "net", "org", "ac", "gov", "edu", "ne", "or"]
 
-    /// Where a PERSON's mail comes from. A sender at one of these is never
-    /// the service, whatever the seat is called (Gmail's own bridge reaches
-    /// `gmail.com`).
+    /// Where a PERSON's mail comes from: never a service's own domain,
+    /// whatever the seat is called (Gmail's own bridge reaches `gmail.com`).
     static let mailboxDomains: Set<String> = [
         "gmail.com", "googlemail.com", "icloud.com", "me.com", "mac.com", "yahoo.com",
         "ymail.com", "outlook.com", "hotmail.com", "live.com", "msn.com", "aol.com",
@@ -176,16 +160,7 @@ enum ServiceIdentity {
         var site: String?
     }
 
-    /// A mailing list, as far as identity needs it.
-    struct List: Equatable {
-        /// The list's key: the id inside `List-Id`, else the sender's mailbox.
-        var id: String
-        /// The sender's display name. Carried and NEVER matched on.
-        var name: String
-        var address: String?
-    }
-
-    // MARK: - The four answers
+    // MARK: - The answers
 
     /// Which catalogue app a paid plan's name is, if any.
     static func offer(forPlan name: String, in catalogue: Catalogue) -> String? {
@@ -200,76 +175,5 @@ enum ServiceIdentity {
     static func plan(forOffer offer: String, plans: [Plan], in catalogue: Catalogue) -> String? {
         let mine = plans.filter { self.offer(forPlan: $0.name, in: catalogue) == offer }
         return mine.count == 1 ? mine[0].id : nil
-    }
-
-    /// Which catalogue app a mailing list belongs to, if any: the app whose
-    /// own domain the sender's address is at.
-    static func offer(forList list: List, in catalogue: Catalogue) -> String? {
-        guard let domain = senderDomain(list), let offer = catalogue.offerByDomain[domain] else { return nil }
-        // `List-Id` naming ANOTHER app is a disagreement, and a disagreement
-        // is not a match. A list keyed on its mailbox has no `List-Id`.
-        if !list.id.contains("@"), let listed = registrable(list.id),
-           let other = catalogue.offerByDomain[listed], other != offer {
-            return nil
-        }
-        return offer
-    }
-
-    /// Which paid plan a mailing list belongs to, if any: the plan of the
-    /// app it belongs to, or the one plan whose `site` is the sender's
-    /// domain. Two different answers are no answer.
-    static func plan(forList list: List, plans: [Plan], in catalogue: Catalogue) -> String? {
-        let byApp = offer(forList: list, in: catalogue).flatMap { plan(forOffer: $0, plans: plans, in: catalogue) }
-        var bySite: String?
-        if let domain = senderDomain(list) {
-            let sited = plans.filter { registrable($0.site) == domain }
-            if sited.count == 1 { bySite = sited[0].id }
-            // Two plans on one site: the site names neither.
-            if sited.count > 1 { return nil }
-        }
-        if let byApp, let bySite, byApp != bySite { return nil }
-        return byApp ?? bySite
-    }
-
-    /// The sender's registrable domain, when it can name a service at all.
-    private static func senderDomain(_ list: List) -> String? {
-        guard let address = list.address, address.contains("@"),
-              let domain = registrable(address), !mailboxDomains.contains(domain) else { return nil }
-        return domain
-    }
-
-    // MARK: - Every service, joined
-
-    /// One service as the three pages see it. `offer` is the catalogue's
-    /// name for it; `planID` and `listIDs` are the pages it has.
-    struct Service: Equatable {
-        /// What it is called: the plan's name, else the list's.
-        var name: String
-        var offer: String?
-        var planID: String?
-        /// Its lists, in the order given (the reading's: loudest first).
-        var listIDs: [String]
-    }
-
-    /// Every plan and every list, joined: one row per plan with the lists
-    /// that belong to it, then one per list that belongs to no plan.
-    static func services(plans: [Plan], lists: [List], in catalogue: Catalogue) -> [Service] {
-        var listsByPlan: [String: [String]] = [:]
-        var loose: [List] = []
-        for list in lists {
-            if let id = plan(forList: list, plans: plans, in: catalogue) {
-                listsByPlan[id, default: []].append(list.id)
-            } else {
-                loose.append(list)
-            }
-        }
-        var out = plans.map { plan in
-            Service(name: plan.name, offer: offer(forPlan: plan.name, in: catalogue),
-                    planID: plan.id, listIDs: listsByPlan[plan.id] ?? [])
-        }
-        out += loose.map { list in
-            Service(name: list.name, offer: offer(forList: list, in: catalogue), planID: nil, listIDs: [list.id])
-        }
-        return out
     }
 }

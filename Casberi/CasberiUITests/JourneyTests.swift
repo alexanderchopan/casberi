@@ -176,25 +176,6 @@ final class JourneyTests: XCTestCase {
         w.finish()
     }
 
-    /// Track a mail list from Sources' Mail lists plus (§1292): the tray
-    /// offers this month's senders with no list header, most mail first, and
-    /// a tap tracks one. The demo's Gmail is the mail, so the plus draws.
-    @MainActor func testMailList() {
-        let w = Walk("maillist", launch: Walk.demo, test: self)
-        // Home draws no section + on the phone (prd §1843); Gmail's page
-        // lists its mailing lists behind Subscriptions (§1813). Through Apps:
-        // Home draws Gmail only on a day it has something new.
-        w.openApps()
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Life, "), "Life folder")
-        w.tap(w.visible(.button, "label == %@", "Gmail"), "Gmail")
-        w.tap(w.visible(.button, "label == %@", "Subscriptions"), "Subscriptions")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
-        // The demo's loudest sender with no list header.
-        w.tap(w.el(.staticText, "label == %@", "Uma Patel"), "a sender who writes")
-        w.see(w.el(.any, "label BEGINSWITH %@", "Tracking "), "sender tracked")
-        w.finish()
-    }
-
     // MARK: - Connecting an app, one journey per kind of connect
 
     /// PASTE A KEY (Stripe): find the app in Sources, its key field, a key in

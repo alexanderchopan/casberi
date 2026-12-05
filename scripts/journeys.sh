@@ -13,7 +13,7 @@
 #
 # Usage: scripts/journeys.sh [journey ...]     e.g. scripts/journeys.sh find note
 #   No names: every journey. A name is a test method without `test`, lowercased:
-#   bluesky, connect, find, github, maillist, note, share, site, spending,
+#   bluesky, connect, find, github, note, share, site, spending,
 #   stoptracking, stripe, subscription, wallet, x. Two sweeps are opt-in:
 #   `catalog` (every app's first step, prd §1306) and `sheets` (every sheet,
 #   tray and cover opened and closed, prd §1308; JOURNEYS_SHEETS="id,id"
@@ -35,7 +35,7 @@ SHA=$(git -C "$ROOT" rev-parse --short HEAD 2>/dev/null || echo unknown)
 
 typeset -A METHOD=(connect testConnect note testNote find testFind
                    spending testSpending subscription testSubscription
-                   maillist testMailList site testSite wallet testWallet
+                   site testSite wallet testWallet
                    stripe testStripe bluesky testBluesky github testGitHub x testX
                    share testShare stoptracking testStopTracking catalog testCatalog)
 typeset -a ONLY

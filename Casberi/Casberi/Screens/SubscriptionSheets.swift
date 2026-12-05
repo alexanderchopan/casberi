@@ -6,9 +6,9 @@ import SwiftData
 /// and changes no plan (acts-by-seat are declined); a hand-added one can be
 /// removed from the list, which is the only write here.
 ///
-/// It composes `SubscriptionPage`, the anatomy Day's `MailSubscriptionSheet`
-/// composes too, and its first doors are this service's other pages when it
-/// has them (`ServiceLinks`): the app's feed, and the list that mails you.
+/// It composes `SubscriptionPage`, the anatomy `FollowingSheet` composes too,
+/// and its first doors are this service's other pages when it has them
+/// (`ServiceLinks`): the app's feed, and where you follow it.
 struct SubscriptionSheet: View {
     /// Inside a sheet's stack the next step pushes (prd §1238).
     @Environment(\.dsInSheetStack) private var inSheetStack
@@ -86,7 +86,7 @@ struct SubscriptionSheet: View {
                                      note: item.was.map { Text("Up from \(money($0, item.currency, mask))") })
     }
 
-    /// When · since · so far · who · found in — the order Day's sheet keeps.
+    /// When · since · so far · who · found in, in that order.
     private func facts(_ item: Subscriptions.Item, mask: String?) -> [SubscriptionFact] {
         var out: [SubscriptionFact] = []
         if let next = item.next {
@@ -122,14 +122,6 @@ struct SubscriptionSheet: View {
             out.append(.init(id: "app", icon: SubscriptionWords.appGlyph, title: Text("Open \(app)")) {
                 dismiss()
                 chrome.openApp(app)
-            })
-        }
-        if let listID = link?.listID,
-           let list = MailSubscriptionsReading.shared.items.first(where: { $0.id == listID }) {
-            out.append(.init(id: "list", icon: SubscriptionWords.listGlyph,
-                             title: Text(verbatim: MailSubscriptions.writesWords(list))) {
-                dismiss()
-                chrome.open(.list(listID))
             })
         }
         if let site = item.site, let url = URL(string: "https://\(site)") {

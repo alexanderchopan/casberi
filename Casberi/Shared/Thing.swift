@@ -612,13 +612,10 @@ struct ThingFact: Hashable, Identifiable, Sendable {
         /// ISO 8601, read by the note page's date line (`NoteEdits`), never
         /// drawn as a fact row.
         case edited
-        /// A mail that came from a mailing list (prd §1111): `value` the
-        /// list's key (`MailSubscriptions.key`), read by Day's Subscriptions
-        /// tile, never drawn as a fact row.
+        /// Retired (prd §2064): a mailing list's key and its way out, on mail
+        /// landed before Subscriptions for mail was deleted. Nothing writes or
+        /// reads them; the cases stay so those facts are never drawn as rows.
         case list
-        /// How to leave that list: `value` the `List-Unsubscribe` link, https
-        /// before mailto (`MailSubscriptions.unsubscribeURL`). Drawn as the
-        /// subscription sheet's door, never as a fact row.
         case unsubscribe
         /// One part of a card's day (prd §1311): `value` the settlement's
         /// `<tx>:<logIndex>`, so a day's row can take a second settlement

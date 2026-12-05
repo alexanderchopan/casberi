@@ -16,13 +16,8 @@ final class FollowingReading {
 
     private(set) var items: [Following.Room: [Following.Item]] = [:]
 
-    /// The service's other pages, by a followed thing's id (§1113 widened to
-    /// feeds): the list it also writes from in Day, the plan in the Wallet.
-    struct Link: Equatable {
-        var planID: String?
-        var listID: String?
-    }
-    private(set) var links: [String: Link] = [:]
+    /// The paid plan a followed thing is in the Wallet, by its id (§1113).
+    private(set) var planIDs: [String: String] = [:]
     /// The rooms read at least once, so a box can tell "none" from "not yet".
     private(set) var read: Set<Following.Room> = []
     /// What each room follows, as last read: the rule `owner(of:)` reads.
@@ -32,15 +27,11 @@ final class FollowingReading {
 
     func items(for room: Following.Room) -> [Following.Item] { items[room] ?? [] }
 
-    /// What you follow that is this plan or this list, and the room it is
-    /// listed in: the door back from the Wallet's and Day's sheets.
-    func followed(planID: String? = nil, listID: String? = nil) -> (Following.Item, Following.Room)? {
+    /// What you follow that is this plan, and the room it is listed in: the
+    /// door back from the Wallet's sheet.
+    func followed(planID: String) -> (Following.Item, Following.Room)? {
         for room in Following.Room.allCases {
-            for item in items(for: room) {
-                let link = links[item.id]
-                if let planID, link?.planID == planID { return (item, room) }
-                if let listID, link?.listID == listID { return (item, room) }
-            }
+            for item in items(for: room) where planIDs[item.id] == planID { return (item, room) }
         }
         return nil
     }
@@ -137,19 +128,13 @@ final class FollowingReading {
         let next = Following.compose(followed, posts: posts)
         if items[room] != next { items[room] = next }
         followedLists[room] = followed
-        // Joined over the two Subscriptions readings as last read
+        // Joined over the Wallet's subscriptions as last read
         // (`ServiceLinks.refresh` reads them first, from the box's task).
         let plans = SubscriptionsReading.shared.items
             .map { ServiceIdentity.Plan(id: $0.id, name: $0.name, site: $0.site) }
-        let lists = MailSubscriptionsReading.shared.items
-            .map { ServiceIdentity.List(id: $0.id, name: $0.name, address: $0.address) }
-        var nextLinks = links
-        for item in next {
-            let link = Link(planID: Following.plan(site: item.site, plans: plans),
-                            listID: Following.list(site: item.site, lists: lists))
-            nextLinks[item.id] = link.planID == nil && link.listID == nil ? nil : link
-        }
-        if nextLinks != links { links = nextLinks }
+        var nextPlans = planIDs
+        for item in next { nextPlans[item.id] = Following.plan(site: item.site, plans: plans) }
+        if nextPlans != planIDs { planIDs = nextPlans }
         read.insert(room)
         #if DEBUG
         for item in next {

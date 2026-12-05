@@ -1480,8 +1480,6 @@ extension FeedScreen {
         case .track(let room): feedSheet = .followingAdd(room, seat: app)
         case .github:
             if connected { feedSheet = .followingAdd(.work, seat: app) } else { watchOnGitHub() }
-        case .mail:
-            if connected { feedSheet = .mailSubscriptionAdd } else { openAppPage(app) }
         case .page:            openAppPage(app)
         }
     }

@@ -4,7 +4,7 @@
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
-Last updated: December 2, 2026 · Describes Casberi 3.0.49. The App Store may be a version behind.
+Last updated: December 2, 2026 · Describes Casberi 3.0.51. The App Store may be a version behind.
 
 ## What Casberi does
 
@@ -180,7 +180,7 @@ Casberi finds what you pay for again and again, so nothing renews without you se
 
 Open Subscriptions from Spending: every one, the day it renews and what they cost a month, on a calendar. Casberi finds a charge that repeats at one price, from your cards, Apple Wallet or Rocket Money. Add any it missed with Track a subscription.
 
-The mailing lists that write to you are on your mail app's page, under Subscriptions, each with a way out. To follow a calendar you don't own, paste its link — webcal:// or an .ics — in Calendar. Its events land in Day.
+To follow a calendar you don't own, paste its link — webcal:// or an .ics — in Calendar. Its events land in Day.
 
 ### Notes
 

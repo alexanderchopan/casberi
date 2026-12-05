@@ -61,9 +61,7 @@ enum SubscriptionCategories {
         })
     }
 
-    /// Any measure a month, already keyed, → the map's reading. The Wallet
-    /// measures dollars; Day measures mails (prd §1117), and both maps are
-    /// this one sum, so a slice means the same thing in either room.
+    /// A measure a month, already keyed, → the map's reading.
     static func read(measured: [(key: String, measure: Double)]) -> Reading {
         var sums: [String: (monthly: Double, count: Int)] = [:]
         var total = 0.0, counted = 0

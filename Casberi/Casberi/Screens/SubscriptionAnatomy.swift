@@ -1,20 +1,17 @@
 import SwiftUI
 
-/// **ONE ANATOMY FOR THE TWO SUBSCRIPTIONS TILES.** The Wallet lists what
-/// charges you and Day what writes to you (prd §1111): one idea in two
-/// rooms, so one row and one sheet, composed by both.
+/// **ONE ANATOMY FOR WHAT YOU PAY FOR AND WHAT YOU FOLLOW.** The Wallet lists
+/// what charges you (prd §1111), Media and Work what you follow (prd §1118):
+/// one row and one sheet, composed by each.
 ///
 /// The sheet, top to bottom:
 ///   1. the face and the name (`heading24`);
-///   2. ONE statement — the Wallet's price and its cadence word, Day's how
-///      often it writes — with a note under it when something changed;
-///   3. the facts, in one order in both rooms: when (renews / last one),
-///      since, how much so far (paid / mails), who (pays with / from),
-///      found in;
+///   2. ONE statement — the Wallet's price and its cadence word, a follow's
+///      how often it posts — with a note under it when something changed;
+///   3. the facts, in one order;
 ///   4. the doors: this service's other pages first (`ServiceLinks`), then
-///      the way out, which reads "<Verb> on <host>" in both;
-///   5. the one sentence saying what Casberi will not do for you;
-///   6. whatever only one room has (Day's recent mail).
+///      the way out, which reads "<Verb> on <host>";
+///   5. whatever only one room has (a follow's recent rows).
 
 /// One fact line: a label, and its value at the trailing edge.
 struct SubscriptionFact: Identifiable {
@@ -142,9 +139,8 @@ extension SubscriptionPage where Tail == EmptyView {
     }
 }
 
-/// One subscription in either tile's list: its face, its name, one line, and
-/// a figure at the trailing edge where the room has one (the Wallet's cost a
-/// month; Day counts in its line and draws none).
+/// One row in either list: its face, its name, one line, and a figure at the
+/// trailing edge where the room has one (the Wallet's cost a month).
 struct SubscriptionRow<Figure: View>: View {
     let name: String
     let line: Text
@@ -163,9 +159,8 @@ struct SubscriptionRow<Figure: View>: View {
 
 /// The words the two sheets share.
 enum SubscriptionWords {
-    /// The verb that starts one, in both rooms and on a mail (prd §1117):
-    /// Casberi tracks what you pay for and what writes to you; it never
-    /// subscribes you to anything, so the verb is never "Add" or
+    /// The verb that starts one (prd §1117): Casberi tracks what you pay for;
+    /// it never subscribes you to anything, so the verb is never "Add" or
     /// "Subscribe". It pairs with Stop tracking.
     static var track: String { String(localized: "Track a subscription") }
 
@@ -189,8 +184,6 @@ enum SubscriptionWords {
     /// The Subscriptions tiles' glyph (`WalletSection.subscriptions`), for a
     /// door to a paid plan.
     static let planGlyph = "arrow.triangle.2.circlepath"
-    /// Mail's glyph, for a door to a mailing list.
-    static let listGlyph = "envelope"
 }
 
 /// Both Subscriptions sheets open at their page's own height (prd §886's

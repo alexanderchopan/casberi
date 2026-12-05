@@ -23,14 +23,13 @@ final class FirstRun {
     func refresh(_ context: ModelContext) async {
         phoneCalendars = PhoneCalendar.readable(context)
         await SubscriptionsReading.shared.refresh(context)
-        MailSubscriptionsReading.shared.refresh(context)
         for room in Following.Room.allCases { FollowingReading.shared.refresh(room, context: context) }
         people = ContactIndexSources.rebuild(context: context)
             .filter(ContactIndexSources.isListed).count
     }
 
     /// Nothing added: no app (Markets is a place, not an app, prd §1123), no
-    /// calendar, nothing followed, no mail list, nobody, no subscription, no
+    /// calendar, nothing followed, nobody, no subscription, no
     /// address.
     func isEmpty(bridges: BridgeStore) -> Bool {
         #if DEBUG
@@ -44,7 +43,6 @@ final class FirstRun {
         }
             && phoneCalendars.isEmpty && CalendarSubscriptionStore.shared.calendars.isEmpty
             && [Following.Room.reading, .media].allSatisfy { FollowingReading.shared.items(for: $0).isEmpty }
-            && MailSubscriptionsReading.shared.items.isEmpty
             && people == 0
             && SubscriptionsReading.shared.items.isEmpty
             // Your own account is made on the Wallet's first open (prd

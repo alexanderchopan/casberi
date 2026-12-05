@@ -77,10 +77,6 @@ extension FeedScreen {
         /// Track a subscription, opened on one app: raised once on the
         /// arrival a first connect made (prd §1164).
         case subscriptionTrack(String)
-        /// One mailing list, by its key (prd §1111).
-        case mailSubscription(String)
-        /// Track a sender's mail as a subscription (prd §1117).
-        case mailSubscriptionAdd
         /// GitHub's watch tray (prd §1030): raised once on the arrival a
         /// connect made, and from the room's Watch tile (§1031).
         case githubWatch
@@ -114,8 +110,6 @@ extension FeedScreen {
             case .subscription(let id): "subscription:\(id)"
             case .subscriptionAdd: "subscriptionAdd"
             case .subscriptionTrack(let app): "subscriptionTrack:\(app)"
-            case .mailSubscription(let id): "mailSubscription:\(id)"
-            case .mailSubscriptionAdd: "mailSubscriptionAdd"
             case .nftPicks(let address, _): "nftPicks:\(address)"
             case .person(let source, let handle): "person:\(source):\(handle)"
             case .githubWatch: "githubWatch"
@@ -245,7 +239,7 @@ extension FeedScreen {
     @ViewBuilder
     func raisedSheetContent(_ route: FeedSheetRoute) -> some View {
         switch route {
-        case .subscription, .mailSubscription, .following: sheetContent(route).dsRaisedStack()
+        case .subscription, .following: sheetContent(route).dsRaisedStack()
         default: sheetContent(route)
         }
     }
@@ -355,18 +349,6 @@ extension FeedScreen {
             SubscriptionAddTray(prefill: .init(name: app, site: SubscriptionAddTray.siteByOffer[app]))
                 .environment(chrome)
                 .environment(bridges)
-        case .mailSubscriptionAdd:
-            MailSubscriptionAddTray()
-        case .mailSubscription(let id):
-            MailSubscriptionSheet(id: id) { mailID in
-                // One sheet at a time (§872): the list closes, then the mail.
-                feedSheet = nil
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(450))
-                    let d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.id == mailID })
-                    if let thing = (try? modelContext.fetch(d))?.first, thing.isLive { openThing(thing) }
-                }
-            }
         case .following(let id, let room):
             FollowingSheet(id: id, room: room)
         case .followingAdd(let room, let seat):

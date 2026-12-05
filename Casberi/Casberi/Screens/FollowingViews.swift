@@ -72,7 +72,7 @@ extension Following.Room {
 
 /// The box: what arrived in thirty days, how many you follow, then the
 /// five-week calendar looking back, each one's face on the days it posted —
-/// Day's box (§1117) with posts for mail.
+/// the Wallet's box (§1105) with posts for renewals.
 struct FollowingFigure: View {
     let room: Following.Room
     let items: [Following.Item]
@@ -98,13 +98,9 @@ struct FollowingFigure: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "12 subscriptions · 3 also by mail"; Reading's statement already
-    /// says the count.
+    /// "12 subscriptions"; Reading's statement already says the count.
     static func line(_ room: Following.Room, _ items: [Following.Item]) -> String {
-        var parts = room == .reading ? [] : [room.count(items.count)]
-        let mailed = items.filter { FollowingReading.shared.links[$0.id]?.listID != nil }.count
-        if mailed > 0 { parts.append(String(localized: "\(mailed) also by mail")) }
-        return parts.joined(separator: " · ")
+        room == .reading ? "" : room.count(items.count)
     }
 
     /// ONE MARK PER FEED PER DAY, IN ITS OWN FACE (prd §1144, user: "the
@@ -152,27 +148,24 @@ struct FollowingRow: View {
         }
     }
 
-    /// "About weekly · Last Oct 4 · also by mail". A room that reads from
+    /// "About weekly · Last Oct 4 · Paid in Wallet". A room that reads from
     /// several apps names the app; a follow nothing landed for says so.
     static func line(_ room: Following.Room, _ item: Following.Item) -> String {
         var parts: [String] = []
         if room != .reading || item.seat != "RSS" { parts.append(item.seat) }
-        if let cadence = MailSubscriptions.cadenceWords(item.cadenceDays) { parts.append(cadence) }
+        if let cadence = Following.cadenceWords(item.cadenceDays) { parts.append(cadence) }
         if let last = item.last {
             parts.append(String(localized: "Last \(WalletSubscriptionRow.day(last))"))
         } else {
             parts.append(String(localized: "Nothing yet"))
         }
-        let link = FollowingReading.shared.links[item.id]
-        if link?.listID != nil { parts.append(String(localized: "also by mail")) }
-        if link?.planID != nil { parts.append(String(localized: "Paid in Wallet")) }
+        if FollowingReading.shared.planIDs[item.id] != nil { parts.append(String(localized: "Paid in Wallet")) }
         return parts.joined(separator: " · ")
     }
 }
 
 /// One thing's sheet: how often it posts, the facts, the service's other
-/// pages (its mailing list in Day, its plan in the Wallet — named, never
-/// priced, §1113), its site, then Stop tracking for a follow kept here.
+/// page (its plan in the Wallet — named, never priced, §1113), its site, then Stop tracking for a follow kept here.
 struct FollowingSheet: View {
     let id: String
     let room: Following.Room
@@ -256,7 +249,7 @@ struct FollowingSheet: View {
     }
 
     private func statement(_ item: Following.Item) -> SubscriptionStatement? {
-        if let cadence = MailSubscriptions.cadenceWords(item.cadenceDays) {
+        if let cadence = Following.cadenceWords(item.cadenceDays) {
             return SubscriptionStatement(figure: cadence)
         }
         guard let figure = room.figure(item.lastMonth) else { return nil }
@@ -279,16 +272,7 @@ struct FollowingSheet: View {
 
     private func doors(_ item: Following.Item) -> [SubscriptionDoor] {
         var out: [SubscriptionDoor] = []
-        let link = FollowingReading.shared.links[item.id]
-        if let listID = link?.listID,
-           let list = MailSubscriptionsReading.shared.items.first(where: { $0.id == listID }) {
-            out.append(.init(id: "list", icon: SubscriptionWords.listGlyph,
-                             title: Text(verbatim: MailSubscriptions.writesWords(list))) {
-                dismiss()
-                chrome.open(.list(listID))
-            })
-        }
-        if let planID = link?.planID, SubscriptionsReading.shared.items.contains(where: { $0.id == planID }) {
+        if let planID = FollowingReading.shared.planIDs[item.id], SubscriptionsReading.shared.items.contains(where: { $0.id == planID }) {
             out.append(.init(id: "plan", icon: SubscriptionWords.planGlyph, title: Text("Subscription in Wallet")) {
                 dismiss()
                 chrome.open(.plan(planID))
@@ -312,7 +296,7 @@ struct FollowingSheet: View {
 }
 
 extension Following {
-    /// The door from a plan or a list to the same service where it is
+    /// The door from a plan to the same service where it is
     /// followed: "Posts in Reading", "Uploads in Media", "Updates in Work".
     static func doorWords(_ room: Room) -> LocalizedStringKey {
         switch room {

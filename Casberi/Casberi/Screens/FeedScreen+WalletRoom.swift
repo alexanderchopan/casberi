@@ -80,7 +80,7 @@ extension FeedScreen {
             walletSubscriptionsFigure
                 .task(id: walletSubscriptionsKey) {
                     // The tile's reading, and the doors to each service's
-                    // list, which its rows name (prd §1117).
+                    // other pages (prd §1113).
                     await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
                     subscriptionsProbe()
                     subscriptionsCategoryProbe()

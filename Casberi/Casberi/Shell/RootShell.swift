@@ -255,13 +255,11 @@ struct RootShell: View {
                 if let s = TokensScope.all.first(where: { $0.category == raw }) { chrome.tokensScope = s }
                 // Work's Coming up (prd §1057), for the room sweep.
                 if let s = WorkScope(rawValue: raw), !s.isVerb { chrome.workScope = s }
-                // Life's mailing lists (prd §1231; Day's until then).
-                if let s = LifeScope(rawValue: raw) { chrome.lifeScope = s }
                 // Media's Play, Read and Subscriptions (prd §1118, §1204).
                 if let s = MediaScope(rawValue: raw) { chrome.mediaScope = s }
             }
         }
-        // `-serviceDoor "plan:<plan name>" | "list:<list id>"` takes a service
+        // `-serviceDoor "plan:<plan name>"` takes a service
         // door from wherever the launch stands (`ShellChrome.open`), the walk
         // a tap on "Subscription in Wallet", "What you pay" or a plan's
         // "Writes …" row makes: the other room, its Subscriptions tile, the
@@ -272,8 +270,6 @@ struct RootShell: View {
                 NSLog("[Casberi] serviceDoor: %@", raw)
                 if raw.hasPrefix("plan:") {
                     chrome.open(.plan(Subscriptions.key(String(raw.dropFirst(5)))))
-                } else if raw.hasPrefix("list:") {
-                    chrome.open(.list(String(raw.dropFirst(5))))
                 }
             }
         }

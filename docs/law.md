@@ -68,7 +68,7 @@ Privacy, Reddit, Hegotá Frames (§1206) and Aztec's testnet room (§1688). Logo
 - The lead has no count foot, and day headers show no counts (§914).
 - Every room opens on a lead, with no exception for a shape. A room's tiles never depend on its head (`standaloneLead`) (§911).
 - Kind tiles show when a pick would change the list (§822). Tiles keep their glyphs (§938).
-- Tiles read A–Z, with All/Home first and the verbs (New, Watch, Follow, Search) last, A–Z among themselves (§995, §1039). The Wallet's are Home · Holdings · Security · Subscriptions, one row, no verb (§1107, §1111). Day's are All · Subscriptions · New (§1111). Spans of time keep their given order (`readsInTime`) (§999).
+- Tiles read A–Z, with All/Home first and the verbs (New, Watch, Follow, Search) last, A–Z among themselves (§995, §1039). The Wallet's are Home · Holdings · Security · Subscriptions, one row, no verb (§1107, §1111). Spans of time keep their given order (`readsInTime`) (§999).
 - Tiles never rise: when nothing is open, the lead holds its empty well over the tiles (§979, §997).
 - Every empty state draws a skeleton of what would fill it (`.room`/`.list`). A door appears only where it is the remedy (§771).
 - Every connected seat keeps a room, empty or not. The exceptions are `LiveRoomSources.landsNothing`: Apple Intelligence, ETH Validators and the four exchanges (§1036).
@@ -143,7 +143,6 @@ Privacy, Reddit, Hegotá Frames (§1206) and Aztec's testnet room (§1688). Logo
 - Aztec mainnet is the Wallet's, never Testnets': its contracts are named, and AZTEC staked is a Positions row per sequencer, in AZTEC, never priced. A stake is found by its withdrawer (the wallet, or its token vault's staker) and read on the Registry's canonical Rollup, never the one that queued it. Its line says its health and the wallet's share of unclaimed rewards. Withdrawable money and a stopped sequencer notify; an Aztec vote is a quiet row (§1277, §1279).
 - NFTs show only full rows of art, then one row per picked collection (§943).
 - Permissions: dollars in reach over the holders' marks, then Delegations and Approvals (§944). Positions: total at work over bars, then Lending, Liquidity and Perps (§945). Risk: Leveraged, then Worth a look. Safe signatures lead Permissions (§947).
-- Day's Subscriptions tile lists every mailing list that writes to you, found by `List-Id` or `List-Unsubscribe`, never a guess: one row per list, the most mail this month first, each with how often it writes and a way out that opens in the browser or Mail; the app never unsubscribes for you and shows no open counts (§1111). A sender with no list header joins it from its mail's sheet or Day's own tray, Track a subscription; every mail from that address files, and Stop tracking takes back only what the add filed (§1115, §1117). Both Subscriptions tiles are one tile with two measures: a statement with "a month", one line, the five-week calendar (the Wallet's ahead, Day's looking back), then Track a subscription, the category map and the rows, each row's figure trailing (cost a month, mails in thirty days) and the other room named in its line, never a price outside the Wallet (§1117). Day's tray searches every header-less sender kept, not only this month; its field says Search mail (§1134).
 - Wallet and Frames take every room's anatomy: box · tiles · account menu · list (§1039). No Actions block and no Overview rows (§1039). Four tiles each and no verb among them: a verb that adds an account is the Accounts menu's first row (Watch a wallet, New account), a verb that moves money leads Holdings (Frames' Send · Top up, Logos' Send), per §774's page rule (§1107, §1108). Wallet-family Homes stand on the Wallet's lines (§953), and the wallet crowns draw a line, not a wash (§1005).
 - Addresses rows carry one line, the corpus's own word, never a company or a role. The trailing slot holds marks, never money (§918).
 - Onchain cards share one head, `CardSpendRoom`. `CardSpendSeat` alone decides which rows are spends (§858, §868). MetaMask Card reads Monad through an index (§860).
@@ -265,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2248 of 2322 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2245 of 2323 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -1508,14 +1507,13 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1108 — Frames and Logos take four tiles: a verb that adds an account heads the Accounts menu, a verb that moves money leads…
 - §1109 — The Nostr seat is removed; Lightning keeps the relay client (amended by §1110)
 - §1110 — Farcaster leaves the app: the seat, its rows, and Farcaster as an identity in Addresses
-- §1111 — Subscriptions get a place: Apps is its own door again and Settings is Casberi's alone, the Wallet's Coming up becomes… (amended by §1112, §1113, §1115, §1117, §1136, §1160, §1201, §1480)
+- §1111 — Subscriptions get a place: Apps is its own door again and Settings is Casberi's alone, the Wallet's Coming up becomes… (amended by §1112, §1113, §1115, §1117, §1136, §1160, §1201, §1480, §2064)
 - §1112 — The Wallet's Subscriptions tile maps where the money goes: categories by monthly cost, a press filters the list (amended by §1117)
-- §1113 — One identity per service: a plan, its app and its mailing list open each other, and both Subscriptions tiles are one… (amended by §1118)
+- §1113 — One identity per service: a plan, its app and its mailing list open each other, and both Subscriptions tiles are one… (amended by §1118, §2064)
 - §1114 — A biller that is a subscription opens the Wallet's sheet from Addresses
-- §1115 — A mail's sheet adds its sender to Day's Subscriptions (amended by §1117)
 - §1116 — Apps wears four squares
-- §1117 — The two Subscriptions tiles are one tile with two measures, and the verb is Track (amended by §1120, §1134, §1136, §1160, §1707)
-- §1118 — What you follow is listed where you read it: Reading and Media get a Subscriptions tile, Work's Watch becomes Watchin… (amended by §1119, §1120, §1121, §1126, §1136)
+- §1117 — The two Subscriptions tiles are one tile with two measures, and the verb is Track (amended by §1120, §1134, §1136, §1160, §1707, §2064)
+- §1118 — What you follow is listed where you read it: Reading and Media get a Subscriptions tile, Work's Watch becomes Watchin… (amended by §1119, §1120, §1121, §1126, §1136, §2064)
 - §1119 — An app that needs only a name opens its Track tray over Apps, and every follow app's page keeps what only it can do (amended by §1120)
 - §1120 — The verb is Follow a feed, and the leftovers of the follow sweep (amended by §1121)
 - §1121 — Two verbs: Follow for everything you keep up with, Track for subscriptions
@@ -1531,7 +1529,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1131 — Threads is a seat: its own sign-in, its Activity in Social
 - §1132 — Nothing pushes on the phone: what you open rises as one sheet (amended by §1203)
 - §1133 — Two controls: the face says where, the tiles say what (amended by §1136, §1207) [+5 sub-entries]
-- §1134 — Day's Track tray searches mail
 - §1135 — An unwatched wallet's rows leave, under the name it was watched by too [+1 sub-entries]
 - §1136 — One place for lists: You is a room of four places, Settings holds everything you've connected, Home is Today then Com… (amended by §1138, §1139, §1164, §1166, §1209a, §1217, §1589)
 - §1137 — Calendars you subscribe to [+11 sub-entries]
@@ -1554,7 +1551,6 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1157 — Home's rows lead with the app's icon, as notifications do, and Settings' app rows are one line (amended by §1170)
 - §1158 — Spotify reads where the web player reads: the albums and playlists you played, and what your friends are playing, off…
 - §1159 — An app's icon in the rooms tray long-presses to Settings, its account page
-- §1160 — Day's Subscriptions fills from the mail already here, and a list that went quiet stands under Stopped
 - §1161 — Track a subscription is one tap: the cards offer what they charged twice, a typed name finds the app, and the price i… (amended by §1164)
 - §1162 — Connecting, made shorter: pasted keys reach your other devices, Paste is the commit, a wrong or refused key says why,… (amended by §1163)
 - §1163 — A seat has one name: every bridge `NetworkReach` names is its catalog name, so a refused key reaches the page, the ri…
@@ -2148,8 +2144,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1703 — Every Wallet app picked shows something in Holdings: ENS's names, CardPointers' cards, MetaMask Card's "Can spend", P… (amended by §1704, §1705)
 - §1704 — Rocket Money, picked in the Wallet, lists the accounts it tracks under Holdings, each with its balance, a card's or l…
 - §1705 — Railgun, picked, shows its two doors under Holdings: per token, what you shielded and what reached you, never a balance (amended by §1738; part superseded by §1738a)
-- §1706 — Three journeys to their target: Calendar asks iOS as it lands when the phone is the only way in, Track a mailing list…
-- §1707 — The mailing-list tray is titled "Track a mailing list", as the row that opens it is
+- §1706 — Three journeys to their target: Calendar asks iOS as it lands when the phone is the only way in, Track a mailing list… (amended by §2064)
 - §1708 — The app icon is a cursive C: the arm's exit stroke runs off the tile into an "a" you never see, its tip spirals in, i… (amended by §1711, §2050) [+1 sub-entries]
 - §1709 — Permissions and Threats stand on Wallet Home at once: Threats from the phone, Permissions from its last reading, stam…
 - §1710 — Permissions' box is your balance, reached: one disc is what the wallets hold, a delegate or module that reaches all o…
@@ -2515,12 +2510,13 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2060 — A token's page has its verbs at the foot
 - §2061 — The facts under a move's chips are lines of text, closer together
 - §2062 — Send from Aztec says where the money can go once
+- §2064 — Mailing lists have no Subscriptions
 
 ## Dead rulings → what replaced them (generated)
 
 Superseded, reversed, deleted or retired whole. Read the right-hand entry instead; the left one is history.
 
-§2→§1037 · §16→§100 · §17→§131 · §34→§1047 · §36a→§36o · §36j→§36o · §58a→§58i · §58h→§58i · §58i→§58j · §58j→§58k · §74→§1110 · §78→§114 · §113→§207 · §124a→§387 · §131→§228a/§1047 · §132→§1047 · §133→§1047 · §160→§212 · §162→§207 · §172→§1047 · §175→§1047 · §180→§1047 · §181→§336/§1047 · §184→§185 · §187→§1047 · §193→§1047 · §201→§518 · §213→§1047 · §214→§1047 · §225→§1047 · §232→§1047 · §248→§1047 · §249→§1047 · §266→§691 · §274→§1047 · §288→§1047 · §304→§1047 · §377a→§1047 · §386→§1047 · §409→§1038 · §437→§440 · §438→§440 · §488→§1038 · §547→§747 · §548→§1206 · §689→§1041 · §689b→§1041 · §689c→§1041 · §697b→§1047 · §728→§1206 · §775→§904 · §818→§916 · §877→§1047 · §922→§949 · §961→§969 · §1001→§1008 · §1002→§1015 · §1008→§1012 · §1011→§1013 · §1016a→§1017 · §1028→§1083 · §1040→§1050f · §1050g→§1111 · §1098→§1738 · §1138→§1612 · §1140→§1142 · §1141→§1154 · §1165→§1166 · §1299→§1367 · §1314→§1612 · §1317→§1612 · §1362→§1367 · §1366→§1367 · §1557→§1776
+§2→§1037 · §16→§100 · §17→§131 · §34→§1047 · §36a→§36o · §36j→§36o · §58a→§58i · §58h→§58i · §58i→§58j · §58j→§58k · §74→§1110 · §78→§114 · §113→§207 · §124a→§387 · §131→§228a/§1047 · §132→§1047 · §133→§1047 · §160→§212 · §162→§207 · §172→§1047 · §175→§1047 · §180→§1047 · §181→§336/§1047 · §184→§185 · §187→§1047 · §193→§1047 · §201→§518 · §213→§1047 · §214→§1047 · §225→§1047 · §232→§1047 · §248→§1047 · §249→§1047 · §266→§691 · §274→§1047 · §288→§1047 · §304→§1047 · §377a→§1047 · §386→§1047 · §409→§1038 · §437→§440 · §438→§440 · §488→§1038 · §547→§747 · §548→§1206 · §689→§1041 · §689b→§1041 · §689c→§1041 · §697b→§1047 · §728→§1206 · §775→§904 · §818→§916 · §877→§1047 · §922→§949 · §961→§969 · §1001→§1008 · §1002→§1015 · §1008→§1012 · §1011→§1013 · §1016a→§1017 · §1028→§1083 · §1040→§1050f · §1050g→§1111 · §1098→§1738 · §1115→§2064 · §1134→§2064 · §1138→§1612 · §1140→§1142 · §1141→§1154 · §1160→§2064 · §1165→§1166 · §1299→§1367 · §1314→§1612 · §1317→§1612 · §1362→§1367 · §1366→§1367 · §1557→§1776 · §1707→§2064
 
 ## Renumbered (generated)
 

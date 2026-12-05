@@ -10,9 +10,9 @@ screen cannot drift from them:
    and the first `DSSlabField` to appear claims it. Checked at the two places
    the rule lives, so all 32 such pages keep it without each remembering.
 
-2. WHAT YOU ADDED TO A LIST GOES FROM A HOLD ON ITS ROW. Every subscription,
-   mail list and followed row drawn in the Feed's and the Wallet's lists
-   (`WalletSubscriptionRow`, `MailSubscriptionRow`, `FollowingRow` in a
+2. WHAT YOU ADDED TO A LIST GOES FROM A HOLD ON ITS ROW. Every subscription
+   and followed row drawn in the Feed's and the Wallet's lists
+   (`WalletSubscriptionRow`, `FollowingRow` in a
    `FeedScreen*.swift`) carries a `.contextMenu` within a few lines of it.
 
 Usage:  scripts/ask-and-remove-audit.py [--self-test]
@@ -29,7 +29,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 SLAB = "Casberi/Casberi/Design/DSSlab.swift"
 PAGE = "Casberi/Casberi/Screens/AccountPage.swift"
 SCREENS = "Casberi/Casberi/Screens"
-ROWS = ("WalletSubscriptionRow(", "MailSubscriptionRow(", "FollowingRow(")
+ROWS = ("WalletSubscriptionRow(", "FollowingRow(")
 # How far below a row's constructor its menu may sit: the label's own
 # modifiers, the button style, then the menu.
 LOOKAHEAD = 14
@@ -110,7 +110,6 @@ def self_test():
         (PAGE, "return mode == .pasteKey || mode == .noAccount", "return mode == .pasteKey", "covers .pasteKey and .noAccount"),
         (PAGE, ".environment(\\.dsAskFocus, asksForField ? askFocus : nil)", "", "hands its ask"),
         (SCREENS + "/FeedScreen+Subscriptions.swift", ".contextMenu { stopTrackingMenu(item) }", "", "WalletSubscriptionRow has no hold menu"),
-        (SCREENS + "/FeedScreen+MergedRoom.swift", ".contextMenu { stopTrackingMenu(item) }", "", "MailSubscriptionRow has no hold menu"),
         (SCREENS + "/FeedScreen+Following.swift", ".contextMenu { stopFollowingMenu(item, room) }", "", "FollowingRow has no hold menu"),
         (WALLETS, "WalletUnwatch.perform(entry, context: modelContext, chrome: chrome, bridges: bridges)", "", "followed wallet's row has no hold menu"),
     ]

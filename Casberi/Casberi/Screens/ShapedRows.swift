@@ -1927,7 +1927,7 @@ struct SenderInitial: View {
 
     var body: some View {
         // A sender that IS a service we bundle a mark for (a list from Linear
-        // or Notion) wears that mark, as Day's Subscriptions tile already
+        // or Notion) wears that mark, as the Subscriptions list already
         // does for the same list (`SubscriptionFace.mark`); a person keeps
         // their letter.
         if let mark = SubscriptionFace.mark(for: Self.displayName(of: sender)) {

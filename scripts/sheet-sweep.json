@@ -574,40 +574,6 @@
    "afterSwipe": "button:=Add to Work"
   },
   {
-   "id": "life-track-mail-list",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#mailSubscriptionAdd"
-   ],
-   "launch": [
-    "demo"
-   ],
-   "steps": [
-    {
-     "wait": 2
-    },
-    {
-     "tap": "button:=Apps"
-    },
-    {
-     "swipeUp": 1
-    },
-    {
-     "tap": "button:^Life, "
-    },
-    {
-     "tap": "button:=Gmail"
-    },
-    {
-     "tap": "button:=Subscriptions"
-    },
-    {
-     "tap": "button:^Track a subscription"
-    }
-   ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:^Track a subscription"
-  },
-  {
    "id": "walletbeat-directory",
    "covers": [],
    "launch": [
@@ -1588,10 +1554,9 @@
   },
   {
    "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#mailSubscription",
     "Screens/FeedScreen+Sheets.swift:feedSheet#following"
    ],
-   "why": "NOT WALKED: on the phone Life and Media are Feed sections, so these rise only through a service door (ShellChrome.open, a sheet's Writes/Following row) by an item's id; Library's rows that swept the same sheets (sources-mail-list, sources-followed) were deleted with its box (2026-10-30)"
+   "why": "NOT WALKED: on the phone Media is a Feed section, so this rises only through a service door (ShellChrome.open, a plan's Following row) by an item's id; Library's row that swept the same sheet (sources-followed) was deleted with its box (2026-10-30)"
   },
   {
    "covers": [

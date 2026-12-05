@@ -236,10 +236,6 @@ struct ThingSheetView: View {
     /// Mirrors `MoneyActivityDriver.isTracking` for this record, so the control
     /// re-labels itself the moment it is used.
     @State private var tracking = false
-    /// The Subscriptions list this mail is on, once read (prd §1115): its
-    /// door to the list, or Track a subscription when it is on none.
-    @State private var mailList: MailSubscriptions.Item?
-    @State private var mailListRead = false
     /// What you follow that brought this in, and the room listing it (prd
     /// §1325), read once the sheet is up.
     @State private var fromFollow: Following.Item?
@@ -1135,12 +1131,6 @@ struct ThingSheetView: View {
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s6)
                     .settleIn(delay: 0.18)
-                // A MAIL'S SUBSCRIPTION (prd §1115): the list it is on is a
-                // row in From (§1325); read here, once the sheet is up.
-                if mailHead {
-                    Color.clear.frame(height: 0)
-                        .task(id: thing.id) { readMailList() }
-                }
                 if let check = approvalCheck {
                     ApprovalPrepareCard(thing: thing, check: check)
                         .padding(.horizontal, DS.Space.s4)
@@ -4497,8 +4487,7 @@ struct ThingSheetView: View {
     }
 
     /// A mail in the room's frame (prd §1188): the sender is the title, the
-    /// subject leads the box, then the tiles (the fourth tracks the sender
-    /// as a subscription while it is on no list), then the message.
+    /// subject leads the box, then the tiles, then the message.
     @ViewBuilder
     private var mailFrame: some View {
         let sender = Self.mailSender(thing)
@@ -4517,7 +4506,7 @@ struct ThingSheetView: View {
         }
             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
             .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: mailKeep,
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
                  centered: false)
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.08)
@@ -4532,17 +4521,6 @@ struct ThingSheetView: View {
             DSStamp(word: attached, glyph: "paperclip")
                 .padding(.horizontal, DSRoomChassis.leadInset)
                 .padding(.top, DS.Space.s2)
-        }
-    }
-
-    /// Track a subscription (prd §1115, the fourth tile since §1188): only
-    /// once the reading says the sender is on no list, and never for a
-    /// person — a sender at a mailbox provider (`gmail.com`, prd §1113)
-    /// writes to you; it does not bill you (prd §1363).
-    private var mailKeep: VerbDial.Keep? {
-        guard mailListRead, mailList == nil, let address = mailSubscriptionAddress else { return nil }
-        return VerbDial.Keep(label: String(localized: "Track"), glyph: SubscriptionWords.planGlyph) {
-            addMailSubscription(address)
         }
     }
 
@@ -4735,7 +4713,7 @@ struct ThingSheetView: View {
     /// click 'more' it's kind of confusing").** The names on a thing, each a
     /// door to that source's own page, which holds its controls: the feed or
     /// channel you follow (its sheet, Stop following), the person (their card,
-    /// Unfollow), the wallet, the mailing list, then the app. Sources keeps
+    /// Unfollow), the wallet, then the app. Sources keeps
     /// the full lists; this is the way in from what you are reading.
     @ViewBuilder
     private var fromCard: some View {
@@ -4751,23 +4729,18 @@ struct ThingSheetView: View {
         // A transfer's header already draws its wallet (prd §1349), and a
         // receipt's box names it in its Wallet fact.
         let wallet = moneyHasPerson ? nil : fromWallet.flatMap { fresh($0.name) ? $0 : nil }
-        // A mail's list is the one way to its list from here (the sheet's
-        // Track is for a sender on none), so it is never dropped: a name the
-        // head already says gives the row the kind's name instead.
-        let list = mailListRead ? mailList : nil
         // The follow is the one way to its page from here (§736): a name the
         // head already says (§1615's head names the source) gives the row its
-        // state for a title instead, as the mail list's does.
+        // state for a title instead.
         let follow = fromFollow
         Group {
-            if follow != nil || person != nil || contact != nil || wallet != nil || list != nil || app != nil {
+            if follow != nil || person != nil || contact != nil || wallet != nil || app != nil {
                 SheetCard(name: String(localized: "From")) {
                     VStack(alignment: .leading, spacing: 0) {
                         if let item = follow, let room = fromRoom { fromFollowRow(item, room, named: fresh(item.name)) }
                         if let person { fromPersonRow(person) }
                         if let contact { fromContactRow(contact) }
                         if let wallet { fromWalletRow(wallet) }
-                        if let list { fromListRow(list, named: fresh(list.name)) }
                         if let app { fromAppRow(app) }
                     }
                 }
@@ -4854,7 +4827,7 @@ struct ThingSheetView: View {
 
     private func fromFollowRow(_ item: Following.Item, _ room: Following.Room, named: Bool) -> some View {
         let state = room == .work ? String(localized: "Watching") : String(localized: "Following")
-        let line = [named ? state : nil, MailSubscriptions.cadenceWords(item.cadenceDays)].compactMap { $0 }
+        let line = [named ? state : nil, Following.cadenceWords(item.cadenceDays)].compactMap { $0 }
             .joined(separator: " · ")
         return sourceDoor(title: named ? item.name : state, line: line) {
             faceTarget = .followed(item.id, room)
@@ -4899,17 +4872,6 @@ struct ThingSheetView: View {
         }
     }
 
-    private func fromListRow(_ list: MailSubscriptions.Item, named: Bool) -> some View {
-        sourceDoor(title: named ? list.name : String(localized: "Mail list"),
-                   line: MailSubscriptions.writesWords(list)) {
-            dismiss()
-            chrome.open(.list(list.id))
-        } lead: {
-            DSGlyphLead(glyph: SubscriptionWords.planGlyph, tint: DS.textSecondary)
-                .frame(width: DS.Mark.row, height: DS.Mark.row)
-        }
-    }
-
     private func fromAppRow(_ app: String) -> some View {
         sourceDoor(title: app, line: String(localized: "App")) {
             dismiss()
@@ -4931,28 +4893,6 @@ struct ThingSheetView: View {
         }
         .buttonStyle(RowPress())
         .dsHover()
-    }
-
-    /// The sender's mailbox, when the mail can be tracked by it
-    /// (`MailSubscriptionsReading.trackableAddress`, the row's long press too).
-    private var mailSubscriptionAddress: String? {
-        MailSubscriptionsReading.trackableAddress(thing, sender: Self.mailSender(thing))
-    }
-
-    /// Read once the sheet is up (prd §628): the tile's own reading.
-    private func readMailList() {
-        MailSubscriptionsReading.shared.refresh(modelContext)
-        mailList = MailSubscriptionsReading.shared.item(holding: thing.id)
-        mailListRead = true
-    }
-
-    /// The one write: the sender joins the tile. The door turns into the
-    /// list's own, and the toast says where it went.
-    private func addMailSubscription(_ address: String) {
-        guard let name = MailSubscriptionsReading.shared.track(address: address, sender: Self.mailSender(thing),
-                                                               context: modelContext) else { return }
-        withAnimation(DS.Motion.standard) { readMailList() }
-        chrome.flash(String(localized: "Tracking \(name)"))
     }
 
     /// Watching an unfinished record from the lock screen (prd §369

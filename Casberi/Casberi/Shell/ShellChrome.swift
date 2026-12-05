@@ -843,8 +843,6 @@ final class ShellChrome {
     /// The Work room's standing tile (prd §1057), All or Coming up; cleared
     /// on every source change like `notesScope`.
     var workScope: WorkScope = .all
-    /// Life's tile (prd §1231): All, or the mailing lists.
-    var lifeScope: LifeScope = .all
     /// The Media room's picked tile (prd §1118, §1204): All, Play, Read or
     /// Subscriptions. Reading's own tile went with the room it folded into.
     var mediaScope: MediaScope = .all
@@ -1277,7 +1275,7 @@ final class ShellChrome {
     var connectLanding: String?
 
     /// **A door from one of a service's pages to another** (`ServiceLinks`):
-    /// a paid plan's sheet lives in the Wallet and a mailing list's in Day,
+    /// a paid plan's sheet lives in the Wallet and a follow's where you read it,
     /// and a screen holds one `.sheet`, so a row that opens the OTHER page
     /// cannot raise it where it stands. It asks here; the request lands in
     /// the other room's Subscriptions tile, and that room raises the sheet
@@ -1289,7 +1287,7 @@ final class ShellChrome {
     /// some later visit: a door answers in `serviceDoorLife` or not at all.
     struct ServiceDoor: Equatable {
         enum Target: Equatable {
-            case plan(String), list(String)
+            case plan(String)
             /// Something followed, in the room that lists it (prd §1118).
             case followed(String, Following.Room)
         }
@@ -1323,10 +1321,6 @@ final class ShellChrome {
                 walletScope = nil
                 landWallet(on: .subscriptions)
                 sourceRequest = CategoryFold.walletRoom
-            case .list:
-                mergedScope[RoomAccounts.lifeRoom] = nil
-                lifeScope = .subscriptions
-                sourceRequest = RoomAccounts.lifeRoom
             case .followed(_, let room):
                 landOnFollowing(room)
             }
@@ -1434,7 +1428,6 @@ final class ShellChrome {
         socialScope = .all
         workScope = .all
         mediaScope = .all
-        lifeScope = .all
     }
 
     /// Open one app's page: its category's, narrowed to it.

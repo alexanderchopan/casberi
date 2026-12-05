@@ -33,7 +33,7 @@ enum Following {
         var name: String
         /// The app it is followed through (`Thing.source` of its rows).
         var seat: String
-        /// Its site, for the doors to its mail and its plan (§1113's rule:
+        /// Its site, for the door to its plan (§1113's rule:
         /// a registrable domain, never a name).
         var site: String?
         /// The `authorHandle` values its rows carry (a feed's name, learned
@@ -142,17 +142,17 @@ enum Following {
         return gaps.count % 2 == 1 ? gaps[mid] : (gaps[mid - 1] + gaps[mid]) / 2
     }
 
-    /// The mailing list a followed site also writes from (§1113's rule):
-    /// a sender at the site's registrable domain, never a mailbox provider,
-    /// never by name. The lists come loudest first, so the first is the one.
-    static func list(site: String?, lists: [ServiceIdentity.List]) -> String? {
-        guard let domain = ServiceIdentity.registrable(site) else { return nil }
-        return lists.first { list in
-            guard let address = list.address, address.contains("@"),
-                  let sender = ServiceIdentity.registrable(address),
-                  !ServiceIdentity.mailboxDomains.contains(sender) else { return false }
-            return sender == domain
-        }?.id
+    /// How often, in words a person uses. nil without a cadence.
+    static func cadenceWords(_ days: Double?) -> String? {
+        guard let days else { return nil }
+        switch days {
+        case ..<1.5:  return String(localized: "Every day")
+        case ..<4.5:  return String(localized: "Several a week")
+        case ..<10:   return String(localized: "About weekly")
+        case ..<21:   return String(localized: "Every two weeks")
+        case ..<45:   return String(localized: "About monthly")
+        default:      return String(localized: "Now and then")
+        }
     }
 
     /// The paid plan a followed site is, if exactly one is: the plan whose

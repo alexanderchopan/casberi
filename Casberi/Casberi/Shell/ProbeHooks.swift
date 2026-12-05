@@ -264,7 +264,7 @@ enum ProbeHooks {
             }
             if connected == 0 { NSLog("appleReceipt| fetch: no mail account is connected (see -mailBridge)") }
         } else {
-            let members = MailSubscriptionsReading.sources
+            let members = MailProvider.allCases.map(\.source)
             let d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { members.contains($0.source) },
                                            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
             for thing in ((try? context.fetch(d)) ?? []).live {
@@ -5061,27 +5061,6 @@ enum ProbeHooks {
                 NSLog("[Casberi] holdingsWindowProbe: read 3 (expect MISS) → %@",
                       await WalletIngest.holdingsWindowRead())
                 NSLog("[Casberi] holdingsWindowProbe: done")
-            }
-        },
-        // `-mailSubscriptionAdd "<address>[,<address>…]"|clear` — add senders
-        // to Day's Subscriptions tile as the mail sheet's Track a subscription
-        // does (prd §1115), then read the tile and log each list as
-        // `mailSubscriptionAdd| <name> | <mails> | byYou|header`. `clear`
-        // forgets every added sender first.
-        Hook(key: "mailSubscriptionAdd") { spec, context in
-            if spec == "clear" {
-                MailSubscriptionStore.shared.removeAll()
-            } else {
-                for address in spec.split(separator: ",") {
-                    MailSubscriptionStore.shared.add(address: String(address), name: nil)
-                }
-            }
-            MailSubscriptionsReading.shared.refresh(context)
-            NSLog("[Casberi] mailSubscriptionAdd: %d added, %d lists",
-                  MailSubscriptionStore.shared.entries.count, MailSubscriptionsReading.shared.items.count)
-            for item in MailSubscriptionsReading.shared.items {
-                NSLog("[Casberi] mailSubscriptionAdd| %@ | %d | %@", item.name, item.count,
-                      item.byYou ? "byYou" : "header")
             }
         },
         // `-watchlistAdd "<id>|<SYMBOL>|<Name>[,…]"|clear` — watch tokens as

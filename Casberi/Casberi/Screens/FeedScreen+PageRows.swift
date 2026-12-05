@@ -65,13 +65,6 @@ extension FeedScreen {
         return FollowByName.whats[seat.name] != nil
     }
 
-    /// Mailing lists are Mail's (prd §1813): Life's Subscriptions row stands
-    /// on a mail app's page, never on Calendar's or Health's.
-    var pageAppIsMail: Bool {
-        guard let seat = selectedSeat else { return true }
-        return FeedLook.mailSources.contains(seat.name)
-    }
-
     /// What a room follows, narrowed to the app whose page this is (prd
     /// §1813): GitHub's page lists GitHub's repos, not every watch in Work.
     func followingItems(_ room: Following.Room) -> [Following.Item] {
@@ -94,8 +87,6 @@ extension FeedScreen {
             return (chrome.workScope.label, { chrome.workScope = .all })
         case RoomAccounts.mediaRoom where chrome.mediaScope != .all:
             return (chrome.mediaScope.label, { chrome.mediaScope = .all })
-        case RoomAccounts.lifeRoom where chrome.lifeScope != .all:
-            return (chrome.lifeScope.label, { chrome.lifeScope = .all })
         default:
             return nil
         }

@@ -76311,3 +76311,12 @@ Drawn on the canvas and not built: ETH's row coming apart into its places as the
 With no one picked, From's line said "To Aztec, or out to Ethereum", Reaches said it again, and Through said "Aztec" under From: Aztec. Reaches and Through wait for a recipient, and then name the one place and who carries it (`reachKnown`). A move in is unchanged.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2064 — Mailing lists have no Subscriptions (amends §1111, §1113, §1117, §1118, §1706; retires §1115, §1134, §1160, §1707) (user, 2026-12-04: "lets get rid of the 'subscritpions' for mailing lists. i don't think that feature is that helfpul anymore") — BUILT
+
+1. **Subscriptions is what you pay for.** The mail app's Subscriptions page, its tray, its sheets and its map are deleted, with Unsubscribe.
+2. **Every door to them goes too:** Track on a mail and on its row's hold, the list in a mail's From, "Track a mailing list" in Day's +, Gmail's and iCloud Mail's "A sender" in Life's +, "Writes about weekly" on a paid plan, "also by mail" on a feed, and the lists in search.
+3. **The mail itself is untouched.** Newsletters land and read as any mail does. Casberi no longer asks the server for list headers, and the senders you added are forgotten, in iCloud too.
+4. **`ThingFact.Action` keeps `list` and `unsubscribe`**, so facts already on landed mail are never drawn as rows.
+
+**Mac half (§1402).** The same: the Life room has no Subscriptions tile.

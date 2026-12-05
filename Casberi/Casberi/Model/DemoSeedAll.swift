@@ -2709,6 +2709,8 @@ enum DemoSeedAll {
             ("Re: Lisbon dates", "Sam Ellis <sam@example.com>", 6),
             ("Uma shared a file with you", "Uma Patel <uma@studio.example>", 10),
             ("Re: joinery quote (v2)", "Nils Berg <nils@joinery.example>", 16),
+            ("$0 delivery on your next order", "Uber Eats <uber@eats.example>", 0.4),
+            ("Issue 112: what the merge changed", "The Weekly Fold <hello@weeklyfold.example>", 1),
         ]
         // One mail in each seat came with a file — the fact the real ingest
         // writes, read on the sheet.
@@ -2718,54 +2720,9 @@ enum DemoSeedAll {
                 content: "Thanks — see the thread for the details.") { t in
                 // As the real ingest lands it (`MailBridge`): the display name
                 // on `authorHandle`, the mailbox on `authorEmail`.
-                t.authorHandle = MailSubscriptions.senderName(m.1) ?? m.1
-                t.authorEmail = MailSubscriptions.address(nil, sender: m.1)
+                t.authorHandle = SenderInitial.displayName(of: m.1)
+                t.authorEmail = ThingSheetView.mailAddress(m.1)
                 if let file = gmailAttached[i] { t.facts = [ThingFact(MailIngest.attachedLabel, file).encoded] }
-            }
-        }
-        // MAILING LISTS (prd §1111): each issue carries the two headers the
-        // real ingest keeps as rowless facts, so Day's Subscriptions tile
-        // has lists to count, a cadence to state and a way out to offer.
-        let lists: [(name: String, address: String, id: String, unsubscribe: String,
-                     issues: [(String, Double)])] = [
-            ("Uber Eats", "uber@eats.example", "eats.example", "https://eats.example/unsubscribe",
-             [("$0 delivery on your next order", 0.4), ("Your weekend picks are here", 2),
-              ("Lunch, sorted", 3.5), ("New near you: Rosa's", 5), ("Back by popular demand", 7),
-              ("Your favourites, 20% off", 9)]),
-            ("The Weekly Fold", "hello@weeklyfold.example", "weekly.weeklyfold.example",
-             "https://weeklyfold.example/leave",
-             [("Issue 112: what the merge changed", 1), ("Issue 111: the quiet launch", 8),
-              ("Issue 110: small teams, big tools", 15), ("Issue 109: on defaults", 22)]),
-            // Linear's own domain, not `.example`: the one demo list that is
-            // a plan you pay for AND an app you added, and `ServiceIdentity`
-            // joins a list to a service by its sender's domain alone. The
-            // way out stays on `.example`, so a tap in the demo writes to
-            // nobody.
-            ("Linear", "changelog@linear.app", "changelog.linear.app",
-             "mailto:unsubscribe@linear.example",
-             [("Changelog: faster triage", 3), ("Changelog: project updates", 17),
-              ("Changelog: cycles, reworked", 31)]),
-            ("Notion", "team@mail.notion.example", "updates.notion.example",
-             "https://notion.example/unsubscribe",
-             [("What's new in October", 6), ("What's new in September", 36)]),
-            // A weekly that went quiet ten weeks ago, so Day's tile has a
-            // list under Stopped (prd §1160).
-            ("The Sunday Loaf", "bake@sundayloaf.example", "letters.sundayloaf.example",
-             "https://sundayloaf.example/leave",
-             [("A starter that forgives you", 70), ("Rye, slowly", 77),
-              ("The case for a cold proof", 84), ("Week one: flour and water", 91)]),
-        ]
-        for (l, list) in lists.enumerated() {
-            for (i, issue) in list.issues.enumerated() {
-                out.append(row(.mail, issue.0, source: "Gmail", ref: "demo:gmail:list:\(l):\(i)",
-                               days: issue.1, hour: 8,
-                               content: "This week's issue, in full in your inbox.") { t in
-                    t.authorHandle = list.name
-                    t.authorEmail = list.address
-                    t.facts = MailIngest.listFacts(listID: "\(list.name) <\(list.id)>",
-                                                   unsubscribe: "<\(list.unsubscribe)>",
-                                                   address: list.address).map(\.encoded)
-                })
             }
         }
         let icloud: [(String, String, Double)] = [
@@ -2779,8 +2736,8 @@ enum DemoSeedAll {
         out += icloud.enumerated().map { i, m in
             row(.mail, m.0, source: "iCloud Mail", ref: "demo:icloud:\(i)", days: m.2, hour: 11,
                 content: "Opened on this device.") { t in
-                t.authorHandle = MailSubscriptions.senderName(m.1) ?? m.1
-                t.authorEmail = MailSubscriptions.address(nil, sender: m.1)
+                t.authorHandle = SenderInitial.displayName(of: m.1)
+                t.authorEmail = ThingSheetView.mailAddress(m.1)
                 if let file = icloudAttached[i] { t.facts = [ThingFact(MailIngest.attachedLabel, file).encoded] }
             }
         }

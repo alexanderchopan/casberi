@@ -8,10 +8,9 @@ import SwiftUI
 /// never pages and nothing in it claims a horizontal drag the room's pager
 /// owns.
 ///
-/// **Day's Subscriptions box is the same calendar looking BACK (prd §1117)**:
-/// the five weeks that END with this one, each list's face on the days it
-/// wrote. What is ahead of a mailing list is a guess, so it never looks
-/// forward; the days after today stay quiet instead.
+/// **What you follow is the same calendar looking BACK (prd §1118)**: the five
+/// weeks that END with this one, each follow's face on the days it posted.
+/// The days after today stay quiet.
 struct WalletCalendar: View {
     struct Mark: Identifiable, Equatable {
         let id: String
@@ -32,7 +31,7 @@ struct WalletCalendar: View {
 
     let marks: [Mark]
     var now: Date = .now
-    /// The five weeks ending with this one, not starting with it (Day's box).
+    /// The five weeks ending with this one, not starting with it (what you follow).
     var looksBack = false
     /// The small figure beside a day's face when more than one marked it.
     /// Reading draws none (prd §1144, user: "i don't think we need to count

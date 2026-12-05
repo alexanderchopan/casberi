@@ -356,6 +356,10 @@ enum SourceRename {
         // account id, Observer pairings and chat names (`logos.`), and the
         // value history its room sampled.
         "logos.", "room.value.history.Logos",
+        // Subscriptions for mail (prd §2064): the senders added by hand, and
+        // the ledgers of which mail was asked for its list headers.
+        "mailSubscriptions.", "mail.gmail.listHeaders", "mail.gmail.lastListHeaders",
+        "mail.icloudmail.listHeaders", "mail.icloudmail.lastListHeaders",
         // Privacy Pools' cover store (prd §397), deleted with the head that
         // read it (prd §1738): the live set sizes and the landing snapshots.
         // The seat's cursors and watchlist (`privacypools.` otherwise) stay.
@@ -386,10 +390,10 @@ enum SourceRename {
 
     /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,
     /// `.v4` since Farcaster joined (prd §1110), `.v5` since Hegotá Frames
-    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25): a device that ran the earlier pass would otherwise
+    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064): a device that ran the earlier pass would otherwise
     /// never clear the new seats' defaults. The work it repeats is idempotent
     /// — every delete finds nothing.
-    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v10"
+    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v11"
 
     /// Drops what the deleted seats left behind, in `sweepVoice`'s shape: the
     /// ROWS at every launch, because the store mirrors to CloudKit and a
@@ -439,6 +443,10 @@ enum SourceRename {
                 SecItemDelete(query as CFDictionary)
             }
             for key in droppedVaultKeys { TokenVault.delete(key) }
+            // The same senders' copy in iCloud key-value storage (prd §2064).
+            for key in ["mailSubscriptions.added.v1", "mailSubscriptions.added.tombstones.v1"] {
+                NSUbiquitousKeyValueStore.default.removeObject(forKey: key)
+            }
             // Lightning's health record, under its seat id (pre-§1163) and
             // its catalog name: the seat record may already be gone, so the
             // by-name forget above cannot be relied on.

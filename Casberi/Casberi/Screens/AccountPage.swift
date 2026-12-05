@@ -322,7 +322,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
         // (read here, never in a body, prd §628).
         .task(id: seat == nil) {
             guard seat != nil else { return }
-            await ServiceLinks.shared.refresh(modelContext, seats: store.bridges.map(\.name), mail: false)
+            await ServiceLinks.shared.refresh(modelContext, seats: store.bridges.map(\.name))
         }
         // A typed query is a new list, so it gets a new first screenful (prd
         // §710) — otherwise a window opened to 300 rows stays open once the

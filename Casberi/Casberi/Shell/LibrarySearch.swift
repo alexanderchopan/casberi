@@ -559,10 +559,6 @@ struct LibrarySearch: View {
                 })
             }
         }
-        for item in MailSubscriptionsReading.shared.items {
-            hits.append(Hit(id: "list:" + item.id, group: "Day", name: item.name, line: item.address,
-                            mark: .icon(item.name, symbol: nil)) { DSHaptic.selection(); close(); chrome.open(.list(item.id)) })
-        }
         // People (prd §1136 item 3): they live in Settings, so the search
         // finds them by name and lands on them there.
         for contact in ContactIndexSources.contacts
@@ -974,7 +970,6 @@ struct LibrarySearch: View {
         // People are found from the index's snapshot, which only Settings
         // and the book built; build it here so a person is found first time.
         _ = ContactIndexSources.rebuild(context: context)
-        MailSubscriptionsReading.shared.refresh(context)
         for room in Following.Room.allCases { FollowingReading.shared.refresh(room, context: context) }
         await SubscriptionsReading.shared.refresh(context)
         let kept = NoteSheetSource.keptSource, watched = TokenWatch.source

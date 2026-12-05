@@ -105,7 +105,7 @@ extension FeedScreen {
         Self.subscriptionsTiles(reading, width: subscriptionsMapWidth)
     }
 
-    /// The same layout at any measured width: Day's map has its own (§1117).
+    /// The same layout at any measured width.
     static func subscriptionsTiles(_ reading: SubscriptionCategories.Reading,
                                    width: CGFloat) -> [HoldingsTreemapLayout.Tile] {
         guard width > 0, reading.slices.count >= SubscriptionCategories.minTiles else { return [] }
@@ -168,7 +168,7 @@ extension FeedScreen {
                 Button {
                     feedSheet = .subscription(item.id)
                 } label: {
-                    WalletSubscriptionRow(item: item, writes: Self.walletSubscriptionWrites(item))
+                    WalletSubscriptionRow(item: item)
                         .contentShape(Rectangle())
                         // Just tracked: one pink pass as it lands (prd §1199).
                         .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
@@ -196,14 +196,6 @@ extension FeedScreen {
         return BridgeIcon.hasMark(base) ? base : raw
     }
 
-    /// The list this plan's service mails you from, as its row says it
-    /// (§1113's join, read by `ServiceLinks` from the tile's `.task`).
-    static func walletSubscriptionWrites(_ item: Subscriptions.Item) -> String? {
-        guard let listID = ServiceLinks.shared.byPlan[item.id]?.listID,
-              let list = MailSubscriptionsReading.shared.items.first(where: { $0.id == listID })
-        else { return nil }
-        return MailSubscriptions.writesWords(list)
-    }
 }
 
 /// The Subscriptions group's pressed category, and the set it was pressed over.
@@ -221,8 +213,6 @@ struct SubscriptionsSummary: View {
     /// Empty when there is no map to draw (fewer than two tiles).
     let tiles: [HoldingsTreemapLayout.Tile]
     let pick: String?
-    /// Day's map (prd §1117): the measure is mails a month, not dollars.
-    var mails = false
     let onPick: (String?) -> Void
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -258,14 +248,9 @@ struct SubscriptionsSummary: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// "Agents · $20.00 a month · 1 subscription"; Day's, "Work · 3 mails a
-    /// month · 2 subscriptions".
+    /// "Agents · $20.00 a month · 1 subscription".
     private func caption(_ pick: String, monthly: Double, count n: Int) -> String {
         let name = Self.name(pick)
-        if mails {
-            return [name, MailSubscriptionsFigure.statement(Int(monthly.rounded())),
-                    String(localized: "\(n) subscriptions")].joined(separator: " · ")
-        }
         let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask
                                                    : CardSpendRoom.money(monthly, code: "USD")
         return n == 1 ? String(localized: "\(name) · \(money) a month · 1 subscription")
@@ -337,22 +322,8 @@ struct SubscriptionsSummary: View {
     /// `subscriptionsMap| <Category> | <monthly> | <share>`, one line per
     /// category (DEBUG): how much of a real phone's spend lands in Other.
     /// Hide balances logs shares only.
-    static func log(_ reading: SubscriptionCategories.Reading, tiles: [HoldingsTreemapLayout.Tile],
-                    mails: Bool = false) {
+    static func log(_ reading: SubscriptionCategories.Reading, tiles: [HoldingsTreemapLayout.Tile]) {
         #if DEBUG
-        // Day's map logs its own lines (prd §1117): mails are no balance, so
-        // Hide balances does not withhold them.
-        if mails {
-            for slice in reading.slices {
-                NSLog("[Casberi] mailSubscriptionsMap| %@ | %d | %@", name(slice.key),
-                      Int(slice.monthly.rounded()), HoldingsTreemapLayout.percent(slice.share))
-            }
-            let other = tiles.first { $0.id == SubscriptionCategories.otherKey }
-            NSLog("[Casberi] mailSubscriptionsMap| %d tiles%@%@", tiles.count,
-                  tiles.isEmpty ? " (no map)" : "",
-                  other.map { " · Other tile \(HoldingsTreemapLayout.percent($0.share))" } ?? "")
-            return
-        }
         let hidden = BalancePrivacy.shared.withheld
         for slice in reading.slices {
             let share = HoldingsTreemapLayout.percent(slice.share)
@@ -376,16 +347,13 @@ struct SubscriptionsSummary: View {
 /// pays it.
 struct WalletSubscriptionRow: View {
     let item: Subscriptions.Item
-    /// How often this service's list writes, when §1113's identity found one
-    /// ("Writes every two weeks"): the row names the other room (prd §1117).
-    var writes: String? = nil
 
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // The app's own name when the card's merchant is a catalogue app
         // ("Netflix.com" is Netflix, §1113's rule), else the merchant's.
         SubscriptionRow(name: FeedScreen.shownName(item.name),
-                        line: Self.line(item, mask: mask, writes: writes)) {
+                        line: Self.line(item, mask: mask)) {
             if item.amount == 0 {
                 Text(verbatim: SubscriptionWords.free)
                     .dsText(.price17).foregroundStyle(DS.textSecondary)
@@ -403,9 +371,8 @@ struct WalletSubscriptionRow: View {
         date.formatted(.dateTime.month(.abbreviated).day())
     }
 
-    /// "Price rise · was $10.00 · Renews Oct 24 · Apple Card · Writes about
-    /// monthly".
-    static func line(_ item: Subscriptions.Item, mask: String?, writes: String? = nil) -> Text {
+    /// "Price rise · was $10.00 · Renews Oct 24 · Apple Card".
+    static func line(_ item: Subscriptions.Item, mask: String?) -> Text {
         var rest: [String] = []
         if item.isYearly, let amount = item.amount, amount > 0 {
             rest.append(String(localized: "\(mask ?? CardSpendRoom.money(amount, code: item.currency)) yearly"))
@@ -420,7 +387,6 @@ struct WalletSubscriptionRow: View {
             }
         }
         if let pays = item.paysWith { rest.append(pays) }
-        if let writes { rest.append(writes) }
         let tail = Text(verbatim: rest.joined(separator: " · "))
         guard let was = item.was else { return tail }
         let word = Text("Price rise · was \(mask ?? CardSpendRoom.money(was, code: item.currency))")
@@ -443,11 +409,6 @@ extension FeedScreen {
         StopMenus.plan(item, context: modelContext, chrome: chrome)
     }
 
-    /// A mail list you added (prd §1115), the same way.
-    @ViewBuilder
-    func stopTrackingMenu(_ item: MailSubscriptions.Item) -> some View {
-        StopMenus.list(item, context: modelContext, chrome: chrome)
-    }
 }
 
 /// **A ROW'S HOLD STOPS IT, WHEREVER THE ROW STANDS (prd §1301, §1317)**:
@@ -463,20 +424,6 @@ enum StopMenus {
                 SubscriptionStore.shared.remove(manualID)
                 // The list reads its own fetch, so it is read again now.
                 Task { await SubscriptionsReading.shared.refresh(context) }
-                chrome.flash(String(localized: "Stopped tracking \(item.name)"))
-            } label: {
-                Label(String(localized: "Stop tracking"), systemImage: "trash")
-            }
-        }
-    }
-
-    /// A mail list you added (prd §1115), the same way.
-    @ViewBuilder
-    static func list(_ item: MailSubscriptions.Item, context: ModelContext, chrome: ShellChrome) -> some View {
-        if item.byYou, let address = item.address {
-            Button(role: .destructive) {
-                MailSubscriptionStore.shared.remove(address: address)
-                MailSubscriptionsReading.shared.refresh(context)
                 chrome.flash(String(localized: "Stopped tracking \(item.name)"))
             } label: {
                 Label(String(localized: "Stop tracking"), systemImage: "trash")

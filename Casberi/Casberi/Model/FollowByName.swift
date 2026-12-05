@@ -38,18 +38,16 @@ enum FollowByName {
         "Substack": String(localized: "A newsletter"),
         "Walletbeat": String(localized: "A wallet"),
         "YouTube": String(localized: "A channel"),
-        // Life
+        // Day
         "Calendar": String(localized: "A calendar by link"),
-        "Gmail": String(localized: "A sender"),
-        "iCloud Mail": String(localized: "A sender"),
     ]
 
     /// Where a row lands, the same from the Feed and from Sources: the tray
-    /// that app's follow already runs. `.github` and `.mail` need the account
-    /// first, and open its page until it is connected; `.page` is an app
+    /// that app's follow already runs. `.github` needs the account
+    /// first, and opens its page until it is connected; `.page` is an app
     /// whose follow lives on its own page (PostHog, L2BEAT, Walletbeat).
     enum Landing: Equatable {
-        case socialFollow, reading, calendar, github, mail, page
+        case socialFollow, reading, calendar, github, page
         case track(Following.Room)
     }
 
@@ -59,7 +57,6 @@ enum FollowByName {
         case "RSS", "Substack":     return .reading
         case "Calendar":            return .calendar
         case "GitHub":              return .github
-        case "Gmail", "iCloud Mail": return .mail
         default:
             guard let target = FollowTrackTray.Target(rawValue: app) else { return .page }
             return .track(FollowTrackTray.Target.of(.work).contains(target) ? .work : .media)

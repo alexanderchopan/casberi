@@ -117,8 +117,6 @@ enum ScopeTileGlyph {
     /// The calendars you subscribe to (prd §1136e, §1137): Search's calendar
     /// hits and the Calendars page's subscribed rows.
     static let calendars    = "calendar"
-    /// The lists that write to your mail (prd §1136h).
-    static let newsletters  = "newspaper"
     /// Settings' Cards (prd §1166): the cards your card apps read.
     static let cards        = "creditcard"
     /// The Wallet's Spending list (prd §1201, §1232): what you bought, by
@@ -165,16 +163,6 @@ extension SocialScope: DSTileScope {
         case .all:    return ScopeTileGlyph.all
         case .toYou:  return ScopeTileGlyph.toYou
         case .follow: return ScopeTileGlyph.watch
-        }
-    }
-}
-
-/// Life's tiles (prd §1231): All, and the mailing lists that came with Mail.
-extension LifeScope: DSTileScope {
-    var glyph: String {
-        switch self {
-        case .all: return ScopeTileGlyph.all
-        case .subscriptions: return ScopeTileGlyph.subscriptions
         }
     }
 }

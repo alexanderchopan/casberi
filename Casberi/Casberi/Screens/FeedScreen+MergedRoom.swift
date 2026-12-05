@@ -65,11 +65,6 @@ extension FeedScreen {
             // Day says when a plan renews (prd §1327 item 3), so it tracks
             // one too: by hand, it needs nothing connected.
             case .subscription: return true
-            // The tray reads the connected mailboxes, every one, so it needs
-            // one and asks nothing about which (prd §1706). Any connected
-            // mailbox, wherever it lives (Mail is Life's, §1231), as Life's
-            // own Gmail row asks.
-            case .mailingList: return !connectedSeatNames.isDisjoint(with: ["Gmail", "iCloud Mail"])
             }
         }
     }
@@ -92,17 +87,12 @@ extension FeedScreen {
             feedSheet = .subscriptionAdd
             return
         }
-        // Track a mailing list is Life's own tray (prd §1115, §1706).
-        if make == .mailingList {
-            feedSheet = .mailSubscriptionAdd
-            return
-        }
         let url: URL? = {
             switch make {
             case .event:        return URL(string: "calshow://")
             case .reminder:     return URL(string: "x-apple-reminderkit://")
             case .email:        return dayCompose
-            case .subscription, .mailingList: return nil
+            case .subscription: return nil
             }
         }()
         if let url { openExternal(url) }
@@ -123,220 +113,10 @@ extension FeedScreen {
 // MARK: - Life (prd §1231)
 
 extension FeedScreen {
-    /// The Life room: All · Subscriptions, then what you made, kept or did —
-    /// or, on Subscriptions, the mailing lists that came with Mail (Day's
-    /// until prd §1231).
+    /// The Life room: what you made, kept or did.
     @ViewBuilder
     func lifeRoomSections(_ visible: [Thing], nextEventID: UUID?) -> some View {
-        // In the Feed the header names no Subscriptions (prd §1293), so a
-        // pick made on Life's own screen is never read there: the card is
-        // Life's rows.
-        let inFeed = Self.sectionCapNow != nil
-        let lists = !inFeed && chrome.lifeScope == .subscriptions
-        if lists {
-            Section { mailSubscriptionsBox }
-        }
-        // In the Feed's scroll the header names these choices (prd §1251);
-        // the tiles stand on the category's own screen.
-        if Self.sectionCapNow == nil, pageUnderActivity {
-            // Rows, not tiles (prd §1812); the whole page alone draws them.
-            if chrome.lifeScope == .all, pageAppIsMail {
-                Section {
-                    ForEach(LifeScope.allCases.filter { $0 != .all }) { scope in
-                        pageDoorRow(scope.label) {
-                            withAnimation(DS.Motion.standard) { chrome.lifeScope = scope }
-                        }
-                    }
-                }
-            }
-        } else if Self.sectionCapNow == nil {
-        Section {
-            DSScopeTiles(sections: LifeScope.allCases, active: chrome.lifeScope) { picked in
-                withAnimation(DS.Motion.standard) { chrome.lifeScope = picked }
-            }
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
-            .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.inset,
-                                      bottom: DSRoomChassis.leadGap,
-                                      trailing: DSRoomChassis.inset))
-        }
-        }
-        if lists {
-            mailSubscriptionsSections
-        } else {
-            groupedSections(chronoDays(visible), nextEventID: nextEventID)
-        }
-    }
-}
-
-// MARK: - Life's Subscriptions (Day's until prd §1231; prd §1111)
-
-extension FeedScreen {
-    /// The mail seats a scoped Day reads lists from: every one on All, the
-    /// picked app's on an app pick.
-    var mailSubscriptionSources: Set<String>? {
-        guard let seat = selectedSeat else { return nil }
-        return seat.source.map { [$0] } ?? []
-    }
-
-    /// The box: the figure once there are lists, the empty state once the
-    /// reading says there are none, and nothing before it lands. It starts
-    /// the reading, its own fetch, on every refresh.
-    @ViewBuilder
-    var mailSubscriptionsBox: some View {
-        let reading = MailSubscriptionsReading.shared
-        let items = reading.items(in: mailSubscriptionSources)
-        Group {
-            if items.isEmpty {
-                if reading.read {
-                    DSEmptyState(headline: DSProse.text("No subscriptions yet"),
-                                 words: Text("Newsletters and lists from your mail"),
-                                 scale: .list(rows: 3))
-                } else {
-                    Color.clear
-                }
-            } else {
-                MailSubscriptionsFigure(items: items)
-            }
-        }
-        .frame(maxWidth: .infinity, minHeight: DSRoomChassis.leadBox, maxHeight: DSRoomChassis.leadBox)
-        .dsRoomHeadBlock()
-        .task(id: mailSubscriptionsKey) {
-            // The tile's reading, and the doors to each service's plan,
-            // which its rows name (prd §1117).
-            await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
-            mailSubscriptionProbe()
-        }
-        .feedRowBackground(box: true)
-        .listRowSeparator(.hidden)
-        .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: DSRoomChassis.inset,
-                                  bottom: DSRoomChassis.leadGap, trailing: DSRoomChassis.inset))
-    }
-
-    /// What re-reads the tile: a refresh, or a sender added or removed from a
-    /// mail's sheet (prd §1115), `walletSubscriptionsKey`'s shape.
-    var mailSubscriptionsKey: String {
-        let added = MailSubscriptionStore.shared.entries
-        let stamp = added.values.map(\.at).max()?.timeIntervalSince1970 ?? 0
-        return "\(chrome.refreshPulse):\(added.count):\(stamp)"
-    }
-
-    /// `-mailSubscriptionSheet add|<name>` — raise Track a subscription's
-    /// tray (prd §1117), or one mailing list's sheet by its name, once the tile has read (DEBUG; NSLogs
-    /// `mailSubscriptionSheet:`), as `-subscriptionsSheet` does for a plan,
-    /// because a `simctl`-launched capture has no tap.
-    func mailSubscriptionProbe() {
-        #if DEBUG
-        guard !Self.mailSubscriptionProbed,
-              let raw = UserDefaults.standard.string(forKey: "mailSubscriptionSheet"), !raw.isEmpty else { return }
-        Self.mailSubscriptionProbed = true
-        let items = MailSubscriptionsReading.shared.items
-        NSLog("[Casberi] mailSubscriptionSheet: %@ (%d lists: %@)", raw, items.count,
-              items.map(\.name).joined(separator: ", "))
-        if raw == "add" {
-            // Track a subscription's tray (prd §1117), as `-subscriptionsSheet add`.
-            NSLog("[Casberi] mailSubscriptionSheet: add (%d senders: %@)",
-                  MailSubscriptionsReading.shared.candidates.count,
-                  MailSubscriptionsReading.shared.candidates.map { "\($0.name) \($0.count)" }.joined(separator: ", "))
-            feedSheet = .mailSubscriptionAdd
-        } else if let item = items.first(where: { $0.name.localizedCaseInsensitiveCompare(raw) == .orderedSame }) {
-            feedSheet = .mailSubscription(item.id)
-        }
-        #endif
-    }
-
-    /// **DAY'S SUBSCRIPTIONS LIST, THE WALLET'S ORDER (prd §1117).** Track a
-    /// subscription first (a sender whose mail carries no list header, picked
-    /// from the ones that wrote this month), then the map of where the mail
-    /// comes from, by the catalogue category of the app each list is (§1113's
-    /// identity; a list it does not name is Other), then every list, the
-    /// loudest first. A press on the map narrows the rows, as the Wallet's.
-    @ViewBuilder
-    var mailSubscriptionsSections: some View {
-        let all = MailSubscriptionsReading.shared.items(in: mailSubscriptionSources)
-        let reading = mailSubscriptionsReading(all)
-        let tiles = FeedScreen.subscriptionsTiles(reading, width: mailSubscriptionsMapWidth)
-        let drawn = tiles.map(\.id)
-        let signature = all.map(\.id).sorted().joined(separator: "|")
-        let pick = mailSubscriptionsPick.flatMap { $0.over == signature && !tiles.isEmpty ? $0.tile : nil }
-        let items: [MailSubscriptions.Item] = {
-            guard let pick else { return all }
-            // The map measures what still writes, so a pick names only that.
-            let keys = SubscriptionCategories.members(of: pick, drawn: drawn, slices: reading.slices)
-            return all.filter { !$0.stopped && keys.contains(mailSubscriptionKey($0)) }
-        }()
-        let writing = items.filter { !$0.stopped }
-        let stopped = items.filter(\.stopped)
-        Section {
-            DSDoorRow(icon: "plus", title: Text(SubscriptionWords.track)) {
-                feedSheet = .mailSubscriptionAdd
-            }
-            .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.rowInset,
-                                      bottom: 0, trailing: DSRoomChassis.rowInset))
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
-            if reading.counted > 0 {
-                SubscriptionsSummary(reading: reading, tiles: tiles, pick: pick, mails: true) { tile in
-                    mailSubscriptionsPick = tile.map { SubscriptionsPick(tile: $0, over: signature) }
-                }
-                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { mailSubscriptionsMapWidth = $0 }
-                .task(id: SubscriptionsSummary.logKey(reading, tiles: drawn) + "|\(mailSubscriptionsMapWidth > 0)") {
-                    guard mailSubscriptionsMapWidth > 0 else { return }
-                    SubscriptionsSummary.log(reading, tiles: tiles, mails: true)
-                }
-                .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: DSRoomChassis.rowInset,
-                                          bottom: DS.Space.s2, trailing: DSRoomChassis.rowInset))
-                .feedRowBackground()
-                .listRowSeparator(.hidden)
-            }
-            ForEach(writing) { item in mailSubscriptionRow(item) }
-            // What went quiet stands last, under its own name (prd §1160):
-            // still a door to its mail and its way out, counted in no figure.
-            if !stopped.isEmpty {
-                // The group header's template, not a copy of it (prd §1496).
-                DSGroupHeader(word: String(localized: "Stopped"))
-                ForEach(stopped) { item in mailSubscriptionRow(item) }
-            }
-        }
-    }
-
-    private func mailSubscriptionRow(_ item: MailSubscriptions.Item) -> some View {
-        Button {
-            feedSheet = .mailSubscription(item.id)
-        } label: {
-            MailSubscriptionRow(item: item, paid: Self.mailSubscriptionIsPaid(item))
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .contextMenu { stopTrackingMenu(item) }
-        .dsHover()
-        .listRowInsets(EdgeInsets(top: Self.rowAir, leading: DSRoomChassis.rowInset,
-                                  bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))
-        .feedRowBackground()
-        .listRowSeparator(.hidden)
-    }
-
-    /// A list's place on Day's map: the category of the app §1113's identity
-    /// names it, else Other.
-    func mailSubscriptionKey(_ item: MailSubscriptions.Item) -> String {
-        guard let offer = ServiceLinks.shared.byList[item.id]?.offer else { return SubscriptionCategories.otherKey }
-        let category = BillersSource.category(ofMerchant: offer)
-        return category == BillersSource.fallbackCategory ? SubscriptionCategories.otherKey : category
-    }
-
-    /// Lists → categories, measured in mails these thirty days; a quiet list
-    /// stays in the rows and out of the map.
-    func mailSubscriptionsReading(_ items: [MailSubscriptions.Item]) -> SubscriptionCategories.Reading {
-        SubscriptionCategories.read(measured: items.compactMap { item -> (key: String, measure: Double)? in
-            guard item.lastMonth > 0, !item.stopped else { return nil }
-            return (key: mailSubscriptionKey(item), measure: Double(item.lastMonth))
-        })
-    }
-
-    /// The service also has a plan in the Wallet (§1113), so its row says so.
-    static func mailSubscriptionIsPaid(_ item: MailSubscriptions.Item) -> Bool {
-        guard let planID = ServiceLinks.shared.byList[item.id]?.planID else { return false }
-        return SubscriptionsReading.shared.items.contains { $0.id == planID }
+        groupedSections(chronoDays(visible), nextEventID: nextEventID)
     }
 }
 
