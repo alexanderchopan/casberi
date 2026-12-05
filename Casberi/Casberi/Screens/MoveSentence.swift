@@ -1792,6 +1792,9 @@ struct MoveSentence: View, Equatable {
         // for Send; prd §1869 for the rest: Buy's Amount row stood under its
         // sentence in the short sheet).
         .onChange(of: verb, initial: true) { _, _ in if inTray { chrome.moveTall = true } }
+        // **THE PAD IS WHOLE (prd §2076):** its keys stand on the foot, so a
+        // short tray cut them off; the pad's page always opens tall.
+        .onChange(of: padShown, initial: true) { _, on in if on, inTray, open != .verb { chrome.moveTall = true } }
         // A price typed over is no longer the preset it started as (prd §1683).
         .onChange(of: priceText) { if focus == .price { whenPreset = nil } }
         .onChange(of: chrome.moveTall) { _, tall in
@@ -4015,7 +4018,8 @@ struct MoveSentence: View, Equatable {
     @ViewBuilder private func list(for which: Blank) -> some View {
         switch which {
         case .verb: verbList
-        case .with: withList
+        // From is the token's list since §2076: nothing opens `.from` alone.
+        case .with, .from: withList
         case .buy: buyList
         case .to: toList
         case .network: networkList
@@ -4033,7 +4037,6 @@ struct MoveSentence: View, Equatable {
         case .when: EmptyView()
         case .until: untilList
         case .under: underList
-        case .from: fromList
         // The amount has no list (prd §1892): its row raises the keys.
         case .amount: EmptyView()
         }
@@ -4119,12 +4122,11 @@ struct MoveSentence: View, Equatable {
         guard receipt == nil, stageOK || stage == nil, !receiveList else { return [] }
         let pick = Self.unpicked
         var rows: [(rank: Int, row: LedgerRow)] = []
-        // Where the money leaves from (prd §1779): the one visible place to
-        // step into your private balance or your private account.
-        if verb == .send, sendsPrivately || sendsFromAztec || sendsFromRailgun || sendsFromTacit {
-            rows.append((Self.rowRank(.from), LedgerRow(id: "choiceFrom", name: Self.rowName(.from, verb: verb),
-                                                        value: String(localized: "Your public account"), opens: .from)))
-        }
+        // **FROM IS THE TOKEN (prd §2076; user, 2026-12-05: "when you pick
+        // 'from' you generally pick the token", "they are kind of the same
+        // field").** Send's own From line (§1779) is deleted: the From
+        // list holds every private place and its tokens, and a pick there
+        // starts that place's send.
         var seen: Set<String> = []
         for b in sentenceBlanks {
             // The verb is the foot's back button's; the network rides its
@@ -4483,80 +4485,6 @@ struct MoveSentence: View, Equatable {
     }
     private var sendsFromAztec: Bool { AztecProver.isAvailable && AztecAccountStore.shared.shown.address != nil }
 
-    /// **FROM (prd §1779, §1976).** Every place you hold money, each named as the Wallet
-    /// names it. Picking a private one opens its own sentence, which is
-    /// where its rules are said; an Aztec address already typed goes along.
-    private var fromList: some View {
-        // **WHAT EACH PLACE HOLDS (prd §1898 item 5; user, 2026-11-27: "it
-        // shows your accounts but not what's in them").** Public is what
-        // Send can move, the tokens it read (their priced worth, once every
-        // network answered); each private place is Home's own sum
-        // (`FeedScreen.privatePlaces`). None while unknown; `money` masks it
-        // under Hide balances.
-        let places = Dictionary(uniqueKeysWithValues: FeedScreen.privatePlaces.map { ($0.id, $0.usd) })
-        let figure: (Double??) -> String? = { usd in (usd ?? nil).map { Self.money($0, whole: true) } }
-        let publicUSD: Double? = readWhole ? heldBy.values.joined().reduce(0) { $0 + ($1.usd ?? 0) } : nil
-        return VStack(alignment: .leading, spacing: 0) {
-            // **PUBLIC, THEN PRIVATE (prd §1985), as Home, Holdings and
-            // Receive group money;** each place under its group, A–Z, its
-            // network beside it.
-            listHeader(String(localized: "Public"), first: true)
-            // Every network it is on, as Receive names them (user, 2026-11-26:
-            // "why does this say Base, when it is Base Ethereum and Robinhood").
-            listRow(String(localized: "Your public account"), sub: Op.networks.map(\.name).joined(separator: ", "),
-                    trailing: publicUSD.map { Self.money($0, whole: true) }, symbol: "wallet.bifold", picked: true) {
-                withAnimation(DS.Motion.standard) { open = nil }
-                DSHaptic.selection()
-            }
-            if sendsPrivately || (sendsFromAztec && aztecCanPay) || sendsFromRailgun || sendsFromTacit {
-                listHeader(String(localized: "Private"))
-            }
-            // **NOT TO A TAG (prd §1907, user: "it still gives you the option to
-            // choose aztec if you already entered a zkmoney tag").** Your
-            // Aztec account cannot pay zk.money: a tag takes a deposit on
-            // Ethereum, or 0xDAI from a zk.money account.
-            // **PRIVATE BY WORTH (prd §2016, user, 2026-11-28: "yes switch From
-            // to worth too", amending §1985's A–Z):** richest first, as Home
-            // and Token list them; a place with no reading yet stands last.
-            let order = [(FeedScreen.homeAztecPlace, sendsFromAztec && aztecCanPay),
-                         (FeedScreen.homePoolsPlace, sendsPrivately),
-                         (FeedScreen.homeRailgunPlace, sendsFromRailgun),
-                         (FeedScreen.homeTacitPlace, sendsFromTacit)]
-                .filter(\.1).map(\.0)
-                .sorted { ((places[$0] ?? nil) ?? -1) > ((places[$1] ?? nil) ?? -1) }
-            ForEach(order, id: \.self) { id in
-                switch id {
-                case FeedScreen.homeAztecPlace:
-                    listRow("Aztec", sub: "Aztec", trailing: figure(places[FeedScreen.homeAztecPlace]), image: "brand-aztec") {
-                        let typed = to.trimmingCharacters(in: .whitespaces)
-                        // An Ethereum address read goes along too (prd §1988), so a
-                        // kept send to someone else never opens in its place.
-                        goAztec(.send, recipient: AztecAddressText.isAztec(typed) ? typed.lowercased() : resolved?.address)
-                    }
-                case FeedScreen.homePoolsPlace:
-                    listRow("Privacy Pools", sub: (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name,
-                            trailing: figure(places[FeedScreen.homePoolsPlace]), image: "brand-privacy-pools") {
-                        goPrivate(.send)
-                    }
-                case FeedScreen.homeRailgunPlace:
-                    // **ONE RULE FOR ALL FOUR (prd §1984):** a place you have shows,
-                    // empty or not.
-                    listRow("Railgun", sub: Op.ethereum.name, trailing: figure(places[FeedScreen.homeRailgunPlace]), image: "brand-railgun") {
-                        goRailgun(.takeBack, contract: nil, recipient: railgunPayee)
-                    }
-                default:
-                    listRow("Tacit", sub: String(localized: "Tacit chain"), trailing: figure(places[FeedScreen.homeTacitPlace]), image: "brand-tacit") {
-                        DSHaptic.selection()
-                        withAnimation(DS.Motion.standard) {
-                            open = nil
-                            if let typed = typedTacit { tacitPayTo = typed }
-                            tacitOutOpen = true
-                        }
-                    }
-                }
-            }
-        }
-    }
 
     /// This verb's lines in order, the one being filled at its slot.
     private var lineOrder: [SellLine] {
@@ -5682,7 +5610,8 @@ struct MoveSentence: View, Equatable {
             onRaw: {
                 withAnimation(DS.Motion.standard) { rawOpen = true }
                 DSHaptic.selection()
-            })
+            },
+            sidesSaid: sidesShown)
     }
 
     /// A public move's steps tick under its receipt (prd §2068).
@@ -7836,6 +7765,145 @@ struct MoveSentence: View, Equatable {
     /// one line per row the move asks (read off its words, as the rows were),
     /// then, once it is held, the Status line.
     @ViewBuilder private var receiptLines: some View {
+        if sidesShown, deckReady || stage != nil, with != nil, units != nil {
+            padSides.transition(.opacity)
+        } else if padShown {
+            padHead.transition(.opacity)
+        } else {
+            chipLines
+        }
+    }
+
+    // MARK: - The pad (prd §2076)
+
+    /// **SEND, SWAP AND BUY ARE A PAD (prd §2076).** A batch and a limit
+    /// order keep their lines; Send's From (your public account or a private
+    /// place) is a line under the pills, as Swap's When is.
+    private var padShown: Bool {
+        [.send, .swap, .buy, .deposit].contains(verb) && receipt == nil && items.isEmpty && !limiting
+    }
+
+    /// Send and Swap say their two sides large once answered; Buy's page
+    /// keeps its pills over its facts.
+    private var sidesShown: Bool { padShown && (verb == .send || verb == .swap) }
+
+    /// The sides, in their order: From then To on Send and Swap,
+    /// Buy's token, a gift card's Merchant and what pays.
+    private func padSideRows(_ rows: [LedgerRow]) -> [LedgerRow] {
+        let order: [Blank] = switch verb {
+        case .send: [.with, .to]
+        case .swap: [.with, .buy]
+        case .buy: [.merchant, .with]
+        default: [.depositCoin]
+        }
+        return order.compactMap { b in rows.first { $0.opens == b } }
+    }
+
+    /// A pill says the token alone: its mark's badge says the network.
+    private func padText(_ r: LedgerRow) -> String {
+        if r.value == Self.unpicked { return String(localized: "Choose") }
+        guard r.opens == .with || r.opens == .buy || r.opens == .depositCoin else { return r.value }
+        return r.value.components(separatedBy: " · ").first ?? r.value
+    }
+
+    /// While the move is being made: the two sides, then any other choice
+    /// (Swap's When) as a line; the amount stands over the keys.
+    private var padHead: some View {
+        let rows = choiceRowListAt(stageOK: true)
+        let sides = padSideRows(rows)
+        let rest = rows.filter { r in !sides.contains { $0.id == r.id } && r.opens != .amount }
+        return VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+            HStack(alignment: .bottom, spacing: MoveReceipt.gap) {
+                ForEach(sides) { r in
+                    let on = r.opens != nil && r.opens == deckOpen
+                    MovePadSide(word: r.opens.map(deckWord) ?? r.name, text: padText(r), mark: r.mark, face: chipFace(r),
+                                tone: chipTone(r, on: on), disabled: stage != nil) { lineTap(r) }
+                        .moveFlight(flightKey(r), in: flight)
+                }
+            }
+            if let o = deckOpen, Self.searchesInChip(o), sides.contains(where: { $0.opens == o }) {
+                MoveChipField { chipField(for: o) }
+                    .transition(.opacity)
+            }
+            // While a side's list is open, the list comes straight under its
+            // pill: the amount and the other lines step aside until it shuts.
+            let listing = deckOpen.map { o in sides.contains { $0.opens == o } } ?? false
+            // Any other choice (Send's From, Swap's When) is a line right
+            // under the pills: it is the move's, not the money's.
+            ForEach(listing ? [] : rest) { r in
+                receiptLine(r)
+                if let note = fieldNote(for: r) {
+                    MoveFieldNote(text: note.text, ink: note.ink)
+                }
+            }
+            // Until the move is ready, and on Buy's page always, the amount
+            // stands large under the pills, a tap from the keys.
+            if !listing, focus != .amount, rows.contains(where: { $0.opens == .amount }) {
+                padAmount
+                    .padding(.vertical, DS.Space.s3)
+                    .transition(.opacity)
+            }
+        }
+        .animation(DS.Motion.standard, value: deckOpen)
+    }
+
+    /// The amount over the keys: large, its unit under it, then what it
+    /// means; on a swap, what comes back too.
+    private var padAmount: some View {
+        let typing = focus == .amount
+        var note = amountNote
+        if verb == .swap, !over, let back = quotePrint {
+            let gets = String(localized: "You get \(back)")
+            note = (text: note.map { $0.text + "\n" + gets } ?? gets, ink: DS.textSecondary)
+        }
+        let row = choiceRowListAt(stageOK: true).first { $0.opens == .amount }
+        return MovePadAmount(text: amountChipText, placeholder: amount.isEmpty, warn: over, typing: typing,
+                             disabled: stage != nil, unit: amountSwitch, note: note) {
+            if let row { lineTap(row) }
+        }
+        .shake(on: overShakes)
+    }
+
+    /// **THE RECEIPT SAYS BOTH SIDES (prd §2076):** what leaves and where it
+    /// goes, large, each a tap from being changed.
+    @ViewBuilder private var padSides: some View {
+        let rows = choiceRowListAt(stageOK: true)
+        let amountRow = rows.first { $0.opens == .amount }
+        let toRow = rows.first { $0.opens == (verb == .send ? .to : .buy) }
+        if let with, let units, let toRow {
+            let worth = with.price.map { Self.money(Op.dollars(units, decimals: with.token.decimals, price: $0)) }
+            let fromSide = MovePadSides.Side(
+                text: Self.figure(units, decimals: with.token.decimals) + " " + with.token.symbol,
+                line: [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
+                mark: rowMark(.with), hint: Text("Changes the amount")) {
+                    if let amountRow { lineTap(amountRow) }
+                }
+            let toSide: MovePadSides.Side = {
+                if verb == .swap {
+                    let gets = readyGets
+                    let line = [String(localized: "To \(buyHome.name)"), gets?.worth].compactMap { $0 }.joined(separator: " · ")
+                    return MovePadSides.Side(text: gets?.figure ?? quotePrint ?? padText(toRow), line: line, mark: rowMark(.buy),
+                                             hint: Text("Changes what you get")) { lineTap(toRow) }
+                }
+                // An address with no name is its tail already: never said twice.
+                let tail = resolved.map { AddressTail.short($0.address) }.flatMap { $0 == padText(toRow) ? nil : $0 }
+                return MovePadSides.Side(text: padText(toRow), line: [String(localized: "To"), tail].compactMap { $0 }.joined(separator: " · "),
+                                         face: chipFace(toRow), hint: Text("Changes who gets it")) { lineTap(toRow) }
+            }()
+            MovePadSides(from: fromSide, to: toSide, disabled: stage != nil)
+            // Any other choice (Send's From, Swap's When) stays a line, so
+            // a private send or a price is a tap away on the ready page.
+            let sideKinds: [Blank] = [.amount, .with, verb == .send ? .to : .buy]
+            ForEach(rows.filter { r in !sideKinds.contains { $0 == r.opens } }) { r in
+                receiptLine(r)
+            }
+        }
+        if let word = stageWord, !stepRowsShown {
+            MoveStatusLine(word: word)
+        }
+    }
+
+    @ViewBuilder private var chipLines: some View {
         let rows = receipt != nil ? doneLines : choiceRowListAt(stageOK: true)
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             // The hold reads them in order (prd §1933); done, their fills
@@ -8390,13 +8458,19 @@ struct MoveSentence: View, Equatable {
             // the sums sit under the amount's line, the air goes above the
             // foot.
             VStack(spacing: MoveReceipt.gap) {
+                // The pad's amount stands large in the room over the keys (prd §2076).
+                if padShown {
+                    Spacer(minLength: 0)
+                    padAmount
+                    Spacer(minLength: 0)
+                }
                 let quick = quickKeys
                 if !quick.isEmpty { MoveQuickKeys(keys: quick, disabled: stage != nil) }
                 MoveKeypad(text: $amount,
                            places: amountInDollars ? 2 : min(with?.token.decimals ?? 18, 18),
                            disabled: stage != nil,
                            keyHeight: Self.bigKeyHeight, big: true)
-                Spacer(minLength: 0)
+                if !padShown { Spacer(minLength: 0) }
             }
             .transition(.opacity)
         } else if receivePlacesUp {
@@ -8589,7 +8663,7 @@ struct MoveSentence: View, Equatable {
         // tokens under its title (`lookIn`), one pick for both.
         // **TOKEN, NOT WITH (prd §1913, user, 2026-11-19: "Would 'Token' be
         // more clear?"):** the step names what is picked.
-        case (.send, .from), (.send, .network), (.send, .with): String(localized: "Token")
+        case (.send, .from), (.send, .network), (.send, .with): String(localized: "From")
         // **TOKEN ⇄ TOKEN (prd §1914, user, 2026-11-19: "make token from and
         // for", "have the word twice"):** a swap's two sides are both a
         // token, the flip between them; the sentence says which is which

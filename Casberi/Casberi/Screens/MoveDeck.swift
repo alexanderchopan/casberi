@@ -94,50 +94,82 @@ struct MoveDeckStep: Identifiable {
     let act: () -> Void
 }
 
-/// **THE STEPS AS THE RECEIPT'S LINES (prd §1931).** A private send's steps,
-/// each its word and its answer as a chip, the open one lit.
+/// **THE STEPS AS THE RECEIPT'S LINES (prd §1931), DRAWN AS THE PAD (prd
+/// §2076).** A private move's steps: its two sides as the pad's pills, what
+/// else it asks as lines under them, and the amount large, the keys under it,
+/// as Send, Swap, Buy and Earn draw theirs.
 struct MoveReceiptSteps: View {
     let steps: [MoveDeckStep]
     var disabled = false
 
     var body: some View {
+        let pair = sides
+        let rest = steps.filter { s in s.id != "amount" && !pair.contains { $0.id == s.id } }
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            ForEach(steps) { s in
-                MoveReceiptLine(label: s.word) {
-                    HStack(spacing: DS.Space.s2) {
-                        let typing = s.on && s.id == "amount"
-                        MoveChip(text: s.value ?? (typing ? "0" : String(localized: "Choose")), mark: s.mark,
-                                 tone: tone(s), caret: typing, glyph: s.glyph,
-                                 disabled: disabled || s.fixed, placeholder: typing && !s.answered,
-                                 accessory: typing ? s.accessory : nil, action: s.act)
-                        if let remove = s.remove {
-                            Spacer(minLength: 0)
-                            Button {
-                                remove()
-                                DSHaptic.selection()
-                            } label: {
-                                Image(systemName: "xmark").dsGlyph(.caption, weight: .semibold)
-                                    .foregroundStyle(DS.textSecondary)
-                                    .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .trailing)
-                                    .contentShape(Rectangle())
-                            }
-                            .buttonStyle(PressSpring())
-                            .disabled(disabled)
-                            .accessibilityLabel(Text("Remove"))
-                        }
+            if pair.count == 2 {
+                HStack(alignment: .top, spacing: DS.Space.s3) {
+                    ForEach(pair) { s in
+                        MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"), mark: s.mark,
+                                    glyph: s.mark == nil ? s.glyph : nil, tone: tone(s),
+                                    disabled: disabled || s.fixed, action: s.act)
                     }
                 }
-                // **ONE NOTE UNDER A LINE (prd §1992):** a resting line's note
-                // is the open field's caption, at its size and tucked under
-                // it; the first sweep drew a full row at the page's edge.
-                if s.on, s.id == "amount", let n = s.fieldNote {
-                    MoveFieldNote(text: n.text, ink: n.ink)
-                } else if let note = s.note {
-                    MoveFieldNote(text: note, ink: s.aztec ? DS.aztecInk : DS.textSecondary)
+                ForEach(pair.filter { $0.note != nil }) { s in
+                    MoveFieldNote(text: s.note ?? "", ink: s.aztec ? DS.aztecInk : DS.textSecondary)
                 }
+            }
+            ForEach(rest) { s in line(s) }
+            // While another step's list is open the list comes straight
+            // under the steps, the amount after it is chosen (prd §2076).
+            if !steps.contains(where: { $0.on && $0.id != "amount" }),
+               let a = steps.first(where: { $0.id == "amount" }) {
+                MovePadAmount(text: a.value ?? "0", placeholder: a.value == nil || (a.on && !a.answered),
+                              warn: a.warn, typing: a.on, disabled: disabled || a.fixed,
+                              unit: a.on ? a.accessory : nil,
+                              note: a.on ? a.fieldNote : a.note.map { (text: $0, ink: DS.textSecondary) },
+                              action: a.act)
+                    .padding(.vertical, DS.Space.s3)
             }
         }
         .animation(DS.Motion.standard, value: steps.map(\.on))
+    }
+
+    /// The move's two sides, From then To: a swap's are what leaves and what
+    /// comes back; a send's, where it leaves and who gets it. A send to more
+    /// than one person has no single To, so its steps stay lines.
+    private var sides: [MoveDeckStep] {
+        let ids = steps.contains { $0.id == "buy" } ? ["token", "buy"] : ["from", "to"]
+        let pair = ids.compactMap { id in steps.first { $0.id == id && $0.remove == nil } }
+        guard pair.count == 2, !steps.contains(where: { $0.remove != nil }) else { return [] }
+        return pair
+    }
+
+    @ViewBuilder private func line(_ s: MoveDeckStep) -> some View {
+        MoveReceiptLine(label: s.word) {
+            HStack(spacing: DS.Space.s2) {
+                MoveChip(text: s.value ?? String(localized: "Choose"), mark: s.mark,
+                         tone: tone(s), glyph: s.glyph,
+                         disabled: disabled || s.fixed, action: s.act)
+                if let remove = s.remove {
+                    Spacer(minLength: 0)
+                    Button {
+                        remove()
+                        DSHaptic.selection()
+                    } label: {
+                        Image(systemName: "xmark").dsGlyph(.caption, weight: .semibold)
+                            .foregroundStyle(DS.textSecondary)
+                            .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .trailing)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressSpring())
+                    .disabled(disabled)
+                    .accessibilityLabel(Text("Remove"))
+                }
+            }
+        }
+        if let note = s.note {
+            MoveFieldNote(text: note, ink: s.aztec ? DS.aztecInk : DS.textSecondary)
+        }
     }
 
     private func tone(_ s: MoveDeckStep) -> MoveChipTone {

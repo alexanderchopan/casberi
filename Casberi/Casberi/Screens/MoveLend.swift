@@ -342,66 +342,64 @@ struct MoveLendSentence<Head: View>: View {
     /// take back it could be withdraw"), the place on To (From, withdrawing),
     /// the token on From, the figure and its quick shares on Amount.
     private var receiptLines: some View {
+        // **EARN IS A PAD, AS SEND AND SWAP ARE (prd §2076):** its two sides
+        // as pills, the amount large under them.
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             // **TO PICKS THE PLACE (prd §1998; user, 2026-11-27: "aave isn't
             // tappable. the earn places come up when i click from").**
             // Depositing, To is where it earns, a choice under Public and
             // Private; From is your token, its network in words. Withdrawing,
             // the place is where the money comes from, so From holds it and
-            // To is your public account.
-            if move.mode == .lend {
-                if let m = market {
-                    MoveReceiptLine(label: String(localized: "To")) {
-                        MoveChip(text: String(localized: "\(m.placeName) · Public"), mark: MoveRowMark(token: m.placeName),
-                                 tone: open == .place ? .open : .answered, disabled: !live) { toggle(.place) }
+            // To is your public account, a pill that does not press (§2066).
+            HStack(alignment: .bottom, spacing: MoveReceipt.gap) {
+                if move.mode == .lend {
+                    if let m = market {
+                        MovePadSide(word: String(localized: "To"), text: m.placeName, mark: MoveRowMark(token: m.placeName),
+                                    tone: open == .place ? .open : .answered, disabled: !live) { toggle(.place) }
                     }
-                }
-                fromLine
-            } else {
-                fromLine
-                if market != nil {
-                    // One place: a chip that does not press, as Tacit's one
-                    // token is, so To reads like From (prd §2066, amends §2000).
-                    MoveReceiptLine(label: String(localized: "To")) {
-                        MoveChip(text: String(localized: "Your public account"), disabled: true) {}
-                    }
-                }
-            }
-            MoveReceiptLine(label: String(localized: "Amount")) {
-                // While typing, the field shows what was typed (2026-11-27):
-                // `figure` rounds, so "0." and "0.000" drew "0".
-                let typedShown = open == .amount && inDollars ? "$" + (dollars.isEmpty ? "0" : MoveSentence.grouped(dollars))
-                    : open == .amount && !move.all && !move.claims
-                    ? move.amount.flatMap { $0.isEmpty ? nil : "\(MoveSentence.grouped($0)) \(move.market?.symbol ?? move.symbol)" }
-                    : nil
-                MoveChip(text: typedShown ?? move.figure, tone: open == .amount ? .open : blocked != nil ? .warn : (move.units == nil ? .empty : .answered),
-                         caret: open == .amount, disabled: !live, placeholder: typedShown == nil && move.units == nil,
-                         accessory: open == .amount ? earnSwitch : nil) { toggle(.amount) }
-            }
-            // What the figure means, under the field (prd §1989).
-            if open == .amount, let m = market,
-               let n = MoveFieldNote.against(typed: typed.wrappedValue,
-                                             have: MoveFieldNote.plain(units: move.available(m), decimals: m.decimals),
-                                             symbol: m.symbol) {
-                // Typed in dollars, the token it works out to.
-                if inDollars, n.ink != DS.attentionInk, let a = move.amount, !a.isEmpty {
-                    MoveFieldNote(text: "≈ \(a) \(m.symbol)", ink: DS.textSecondary)
+                    fromSide
                 } else {
-                    MoveFieldNote(text: n.text, ink: n.ink)
+                    fromSide
+                    if market != nil {
+                        MovePadSide(word: String(localized: "To"), text: String(localized: "Your public account"), disabled: true) {}
+                    }
                 }
             }
+            // While typing, the figure shows what was typed (2026-11-27):
+            // `figure` rounds, so "0." and "0.000" drew "0".
+            let typedShown = open == .amount && inDollars ? "$" + (dollars.isEmpty ? "0" : MoveSentence.grouped(dollars))
+                : open == .amount && !move.all && !move.claims
+                ? move.amount.flatMap { $0.isEmpty ? nil : "\(MoveSentence.grouped($0)) \(move.market?.symbol ?? move.symbol)" }
+                : nil
+            MovePadAmount(text: typedShown ?? move.figure, placeholder: typedShown == nil && move.units == nil,
+                          warn: blocked != nil, typing: open == .amount, disabled: !live || move.claims, unit: open == .amount ? earnSwitch : nil,
+                          note: amountNote) { toggle(.amount) }
+                .padding(.vertical, DS.Space.s3)
         }
     }
 
-    /// From: the token and its network, in words.
-    private var fromLine: some View {
-        MoveReceiptLine(label: String(localized: "From")) {
+    /// What the figure means, under it (prd §1989): typed in dollars, the
+    /// token it works out to.
+    private var amountNote: (text: String, ink: Color)? {
+        guard open == .amount, let m = market,
+              let n = MoveFieldNote.against(typed: typed.wrappedValue,
+                                            have: MoveFieldNote.plain(units: move.available(m), decimals: m.decimals),
+                                            symbol: m.symbol) else { return nil }
+        if inDollars, n.ink != DS.attentionInk, let a = move.amount, !a.isEmpty {
+            return (text: "≈ \(a) \(m.symbol)", ink: DS.textSecondary)
+        }
+        return (text: n.text, ink: n.ink)
+    }
+
+    /// From as a pill: the token, its network on the mark's badge.
+    private var fromSide: some View {
+        Group {
             if let m = market {
-                MoveChip(text: "\(m.symbol) · \(move.network?.name ?? m.network)",
-                         mark: MoveRowMark(token: m.symbol, network: MoveSentence.networkMark(chainId: m.chainId)),
-                         tone: open == .network ? .open : .answered, disabled: !live) { toggle(.network) }
+                MovePadSide(word: String(localized: "From"), text: m.symbol,
+                            mark: MoveRowMark(token: m.symbol, network: MoveSentence.networkMark(chainId: m.chainId)),
+                            tone: open == .network ? .open : .answered, disabled: !live) { toggle(.network) }
             } else {
-                MoveChip(text: String(localized: "Choose"), tone: .empty, disabled: !live) { toggle(.network) }
+                MovePadSide(word: String(localized: "From"), text: String(localized: "Choose"), tone: .empty, disabled: !live) { toggle(.network) }
             }
         }
     }

@@ -32,11 +32,15 @@ struct MoveReadyReceipt: View {
     var open = false
     var onOpen: () -> Void = {}
     var onRaw: () -> Void = {}
+    /// **THE SIDES ARE SAID ABOVE (prd §2076):** the pad's receipt leads
+    /// with what leaves and where it goes, large; this list then drops its
+    /// title and what comes back, and its first row stands a step larger.
+    var sidesSaid = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            MoveListHeader(text: title, first: true)
-            if let gets {
+            if !sidesSaid { MoveListHeader(text: title, first: true) }
+            if let gets, !sidesSaid {
                 MoveReceiptRow(title: gets.figure, sub: getsLine(gets), rung: .heading24) {
                     MoveRowMark(token: gets.token, network: gets.network, size: MoveDeck.lead)
                 }
@@ -48,11 +52,13 @@ struct MoveReadyReceipt: View {
                 }
             }
             if let preview {
-                ForEach(Array(Self.stops(preview, through: through).enumerated()), id: \.offset) { _, stop in
-                    MoveReceiptRow(title: stop.title, sub: stop.sub) { mark(stop.exchange) }
+                let stops = Self.stops(preview, through: through)
+                ForEach(Array(stops.enumerated()), id: \.offset) { n, stop in
+                    MoveReceiptRow(title: stop.title, sub: stop.sub, rung: leadRung(n == 0)) { mark(stop.exchange) }
                 }
                 MoveReceiptRow(title: MoveDetails.feeWords(preview, usd: networkFeeUSD),
-                               sub: String(localized: "Fee on \(preview.network.name)")) {
+                               sub: String(localized: "Fee on \(preview.network.name)"),
+                               rung: leadRung(stops.isEmpty)) {
                     MoveRowMark(network: MoveSentence.networkMark(preview.network), size: MoveDeck.lead)
                 }
                 MoveDeckFacts(facts: others)
@@ -68,6 +74,9 @@ struct MoveReadyReceipt: View {
         }
         .transition(.opacity)
     }
+
+    /// The first fact under the pad's sides is a step larger (prd §2076).
+    private func leadRung(_ first: Bool) -> DSTextStyle { sidesSaid && first ? .heading24 : .heading17 }
 
     // MARK: - What comes back
 
