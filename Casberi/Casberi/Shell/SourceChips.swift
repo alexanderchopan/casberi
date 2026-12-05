@@ -1503,13 +1503,6 @@ private struct ChipSpokenLabel: ViewModifier {
     }
 }
 
-private enum ChipSelection {
-    static let id = "chipSelection"
-    /// The ring that travels BETWEEN VENUES inside an open folder — a group of
-    /// its own, since the chip's fill stays lit around it.
-    static let venueID = "venueSelection"
-}
-
 extension View {
     /// One fill for both word chips, so the circle and the capsule can never
     /// drift apart the way their COLOUR did before §358.

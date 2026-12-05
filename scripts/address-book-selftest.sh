@@ -773,35 +773,6 @@ check("a selection whose population vanished falls back to all",
 check("all always settles as itself",
       AddressBookShape.settledFilter(.all, kinds: []) == .all)
 
-// THE PASTE'S DECK (prd §502). Every failure here draws a perfectly ordinary
-// row of faces: a fan that stacks flat, a count that reports what is drawn
-// rather than what was read, or a word that claims a write happened while the
-// paste is still sitting in the field.
-print("")
-print("The deck a pasted list makes")
-check("the deck stays a deck", (3...8).contains(AddressDeck.shown))
-check("the fan cycles rather than clamping",
-      AddressDeck.tilt(0) == AddressDeck.tilt(5)
-        && AddressDeck.tilt(1) == AddressDeck.tilt(6))
-check("neighbours never share an angle",
-      (0..<AddressDeck.shown).allSatisfy { AddressDeck.tilt($0) != AddressDeck.tilt($0 + 1) })
-// A fan, not a hand held up: past about eight degrees the top card clips the
-// one behind it at DS.Face.list and the row reads as a rendering fault.
-check("the fan stays subtle",
-      (0..<12).allSatisfy { abs(AddressDeck.tilt($0)) <= 8 })
-check("a negative index cannot trap",
-      (-6...(-1)).allSatisfy { abs(AddressDeck.tilt($0)) <= 8 })
-// The tail is COUNTED, never dropped: five faces beside "5" is a silent
-// truncation wearing a number.
-check("the line reports the total, not the drawn count",
-      AddressDeck.line(count: 12) != AddressDeck.line(count: AddressDeck.shown))
-check("the line names the number it was given",
-      AddressDeck.line(count: 12).contains("12"))
-// "read", never "named": nothing has been written while this is on screen.
-check("the line claims a reading, not a write",
-      AddressDeck.line(count: 12).lowercased().contains("read")
-        && !AddressDeck.line(count: 12).lowercased().contains("named"))
-
 // The Watching chip (prd §511). It is offered only over a roster that exists,
 // its label carries the cap the deleted block used to state, and `watched`
 // travels beside `kind` rather than inside it — §461's ruling in the type
@@ -993,23 +964,6 @@ mutate "a selection outlives the population it filters" \
   'availableFilters(kinds: kinds, watching: watching).contains(selected) ? selected : .all' \
   'selected'
 
-# THE DECK (prd §502) — each renders as a perfectly ordinary row of faces.
-# A fan that clamps: every card past the fifth lies flat on the fifth's angle,
-# so a long paste's deck stops looking like a deck halfway along.
-mutate "the fan clamps instead of cycling" \
-  'return tilts[((index % tilts.count) + tilts.count) % tilts.count]' \
-  'return tilts[min(index, tilts.count - 1)]'
-# The silent truncation: five faces beside "5 addresses read" on a paste of
-# forty, which is indistinguishable from a paste of five that worked.
-mutate "the count reports what is drawn rather than what was read" \
-  'String(localized: "\(count) addresses read")' \
-  'String(localized: "\(min(count, shown)) addresses read")'
-# The word that claims the write already happened, while the paste is still
-# sitting in the field and `Add all` has not been pressed.
-mutate "the deck claims a write it has not made" \
-  'String(localized: "\(count) addresses read")' \
-  'String(localized: "\(count) addresses named")'
-# A fan wide enough that the top card clips the one behind it.
 # ── §511: the fold that DELETES a book entry ────────────────────────────────
 #
 # Every one of these renders as a perfectly ordinary list — the row is simply
@@ -1049,10 +1003,6 @@ mutate "following stops being separate from kind" \
 mutate "the chip label drops the cap" \
   'String(localized: "Following \(count)/\(limit)")' \
   'String(localized: "Following \(count)")'
-
-mutate "the fan swings wide enough to clip" \
-  'private static let tilts: [Double] = [-6, 3, -2, 5, -4]' \
-  'private static let tilts: [Double] = [-26, 13, -2, 25, -14]'
 
 # ── §549: the demo never leaves this device ─────────────────────────────────
 # The book mirrors through the SAME `KeyValueMirror` as `WalletStore`, and only

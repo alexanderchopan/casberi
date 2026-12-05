@@ -2154,18 +2154,6 @@ struct Composer: View {
         withdrawAsk(keepingWords: false)
     }
 
-    /// EDIT — the same withdrawal, with your words back in the field and the
-    /// cursor waiting (2026-09-02, user: "what if a user wants to edit their
-    /// question without having to type it over").
-    ///
-    /// It is the constructive half of the pair and the reason `stopAsk` no
-    /// longer hands the words back itself: when one verb did both, there was
-    /// no way to leave WITHOUT being handed a draft you then had to clear.
-    /// Stop means "I am done"; Edit means "I asked it wrong".
-    private func editAsk() {
-        withdrawAsk(keepingWords: true)
-    }
-
     /// The withdrawal both verbs share.
     ///
     /// The mechanism is the one this file already trusts: bumping
@@ -2383,19 +2371,6 @@ struct Composer: View {
     // read it.
 
     // MARK: - Input bar (chat grammar: pinned to the bottom)
-
-    /// The mic, the ask field, and a send button that appears once there's
-    /// something to send — a soft rounded bar so the surface feels inviting.
-    /// ROOM TO WRITE (user, 2026-08-31: one line "feels cramped, someone
-    /// wanting to type in there"). At rest the bar is a one-line door. The
-    /// moment it is focused or holds a draft it opens into a writing panel —
-    /// four lines reserved before a word is typed (a range line limit
-    /// reserves its lower bound) with the controls on their own row beneath.
-    /// It collapses back when the draft leaves and focus ends. A live
-    /// recording keeps the one-line shape: its "draft" is a transcript
-    /// preview, not writing.
-    private var writingRoom: Bool { (fieldFocused || hasDraft) && !isRecording }
-
 
 
     /// THE SURFACE TURNS BLUE WHILE YOU ARE ASKING (prd §577, 2026-09-02,
@@ -2996,44 +2971,6 @@ private extension View {
         ZStack(alignment: .leading) {
             if show { placeholder() }
             self
-        }
-    }
-}
-
-/// A minimal wrapping row — the settled answer's verb chips flow onto
-/// several lines and SwiftUI has no built-in for it at this deployment target.
-private struct FlowRow: Layout {
-    var spacing: CGFloat = 8
-
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let maxW = proposal.width ?? .infinity
-        var x: CGFloat = 0, y: CGFloat = 0, lineH: CGFloat = 0
-        for s in subviews {
-            let sz = s.sizeThatFits(.unspecified)
-            if x + sz.width > maxW, x > 0 {
-                x = 0
-                y += lineH + spacing
-                lineH = 0
-            }
-            x += sz.width + spacing
-            lineH = max(lineH, sz.height)
-        }
-        return CGSize(width: maxW, height: y + lineH)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize,
-                       subviews: Subviews, cache: inout ()) {
-        var x = bounds.minX, y = bounds.minY, lineH: CGFloat = 0
-        for s in subviews {
-            let sz = s.sizeThatFits(.unspecified)
-            if x + sz.width > bounds.maxX, x > bounds.minX {
-                x = bounds.minX
-                y += lineH + spacing
-                lineH = 0
-            }
-            s.place(at: CGPoint(x: x, y: y), proposal: ProposedViewSize(sz))
-            x += sz.width + spacing
-            lineH = max(lineH, sz.height)
         }
     }
 }

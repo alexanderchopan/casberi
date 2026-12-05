@@ -1036,13 +1036,3 @@ struct WalletLendingCard: View {
     }
 }
 
-
-/// A wallet tray's height from its measured content (prd §784): the tray's
-/// own padding, title and home-indicator allowance on top of what it draws,
-/// capped, with the estimate standing in until the first measure lands.
-enum WalletTraySize {
-    static func height(content: CGFloat, title: CGFloat, cap: CGFloat, estimate: CGFloat) -> CGFloat {
-        guard content > 0 else { return min(cap, estimate) }
-        return min(cap, content + DS.Space.s6 + title + DS.Space.s4 + DS.Space.s6 + 34)
-    }
-}

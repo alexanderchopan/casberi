@@ -1384,7 +1384,6 @@ use "$SENT" 'if menuShown(r.opens).wrappedValue, let which = r.opens {' "Move's 
 use "$SENT" 'guard let open, open != .verb, choiceRowList.contains(where: { $0.opens == open }) else { return nil }' "the verbs' menu is a popover, or a list with no row has nowhere to open (prd §1784)"
 use "$SENT" '.onDisappear { menuGone() }' "the next menu no longer waits for the last to leave (prd §1784)"
 use "$SENT" 'searches: Self.searches(o) && !Self.searchesInChip(o), which: o, named: false) { list(for: o) }' "a step's list no longer stands in the deck, or its chip is not its search (prd §1897 item 3, §1931)"
-use "Casberi/Casberi/Screens/MoveBack.swift" 'MoveMenuBox { menu(r.id) }' "the private sentences' rows no longer open their lists in place (prd §1889)"
 for f in MovePrivate MoveAztecPrivate MoveRailgunPrivate MoveLend; do
     ! grep -q 'MoveListBack' "Casberi/Casberi/Screens/$f.swift" || { echo "✗ $f opens a list in the page again (prd §1784)"; exit 1; }
 done

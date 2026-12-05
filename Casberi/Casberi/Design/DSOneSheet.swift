@@ -86,22 +86,6 @@ struct DSSheetStack<Content: View>: View {
     }
 }
 
-/// `DSSheetStack` for a stack that walks a typed path: alone it owns the
-/// path; inside a sheet's stack the caller pushes through an item instead.
-struct DSPathStack<Element: Hashable, Content: View>: View {
-    @Binding var path: [Element]
-    let alone: Bool
-    @ViewBuilder let content: () -> Content
-
-    var body: some View {
-        if alone {
-            NavigationStack(path: $path) { content() }
-        } else {
-            content()
-        }
-    }
-}
-
 extension View {
     /// Applies `transform` only when `condition` holds.
     @ViewBuilder

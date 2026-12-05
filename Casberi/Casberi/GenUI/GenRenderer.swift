@@ -1722,51 +1722,6 @@ private struct GenMediaStrip: View {
     }
 }
 
-/// Music's large form — literally full-bleed (prd 58's wording): the
-/// newest track's own art fills the card edge to edge, title/artist over
-/// a bottom scrim. The rest of the strip rides below, still tappable.
-private struct GenMusicHero: View {
-    let refs: [String]
-    let els: GenEls
-    private var lead: GenEl? { refs.first.flatMap { els[$0] } }
-    private var rest: [String] { Array(refs.dropFirst()) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            if let lead {
-                GenMediaTile(el: lead, size: nil, aspectRatio: 1.4, overlayTitle: true)
-                    .frame(height: 220)
-                    .padding(.horizontal, DS.Space.s4)
-            }
-            if !rest.isEmpty { GenMediaStrip(refs: rest, els: els) }
-        }
-    }
-}
-
-/// A media module's large form (prd 58g) — the lead image full-bleed as an
-/// editorial feature (Pinterest, screenshots), the rest a browsable strip
-/// below. The magazine's "one thing dominates," grown by the person's own
-/// pin tap. Music keeps its own GenMusicHero (title/artist split).
-private struct GenMediaHero: View {
-    let refs: [String]
-    let els: GenEls
-    private var lead: GenEl? { refs.first.flatMap { els[$0] } }
-    private var rest: [String] { Array(refs.dropFirst()) }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            if let lead {
-                GenMediaTile(el: lead, size: nil, aspectRatio: 1.5, overlayTitle: true)
-                    .frame(height: 300)
-                    .padding(.horizontal, DS.Space.s4)
-            } else {
-                GenSkeletonTile(minHeight: 300).padding(.horizontal, DS.Space.s4)
-            }
-            if !rest.isEmpty { GenMediaStrip(refs: rest, els: els) }
-        }
-    }
-}
-
 /// One media tile — reads a MediaItem's args (title, imageURL, thing id,
 /// openable). Same tap/long-press vocabulary as every other row
 /// (`pinnedRowActions`).
@@ -1931,41 +1886,6 @@ private struct GenFlexThumb: View {
         case .transientFailure, .dead:
             failed = !Task.isCancelled
         }
-    }
-}
-
-/// One face in the fold — the avatar when there is one, the handle's initial
-/// when there isn't (`AssetMark`'s no-invented-hue rule: a monogram on the
-/// neutral ramp, never a colour we guessed for a person).
-private struct PersonBadge: View {
-    let handle: String
-    let avatar: String
-    let size: CGFloat
-
-    var body: some View {
-        Group {
-            if !avatar.isEmpty {
-                RemoteArt(urlString: avatar, width: size, height: size,
-                          fallback: nil, cornerRadius: size / 2)
-            } else {
-                Circle()
-                    .fill(DS.gray100)
-                    .overlay(
-                        // The SIGIL is not an initial (prd §386g, seen on the
-                        // sim: a roster of "U N S @"). A handle may lead with
-                        // "@" on Bluesky or "/" on a channel;
-                        // the first LETTER OR DIGIT is the person's, the
-                        // punctuation is the network's.
-                        Text(String(handle.first(where: { $0.isLetter || $0.isNumber })
-                                    ?? handle.first ?? " ").uppercased())
-                            .dsText(.label12)
-                            .foregroundStyle(DS.textSecondary))
-                    .frame(width: size, height: size)
-            }
-        }
-        .clipShape(Circle())
-        .overlay(Circle().strokeBorder(DS.surfaceSheet, lineWidth: 2))
-        .accessibilityLabel(Text(handle))
     }
 }
 

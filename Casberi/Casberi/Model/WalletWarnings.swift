@@ -250,25 +250,6 @@ struct WalletLiveState: Equatable {
     }
 }
 
-/// Whether the "Just so you know" pile — spam you can recognize but can't
-/// act on — is muted (2026-07-24, the Act/Aware reframe's other half). Color
-/// that never resolves teaches nothing: a wallet with dozens of airdrops
-/// always shows red, so the person who's already recognized the pattern
-/// gets to say so, and the feed's own badge stops crying wolf for it.
-/// Persisted per install, not per wallet — recognizing spam doesn't need
-/// re-teaching per address. Plain UserDefaults, not observed: the tray
-/// mirrors it in its own `@State` for live redraws while open, and the
-/// feed card re-reads it fresh the next time it's built (a sheet dismiss
-/// already forces that).
-enum WalletAwareness {
-    private static let mutedKey = "wallet.awareness.muted"
-
-    static var isMuted: Bool {
-        get { UserDefaults.standard.bool(forKey: mutedKey) }
-        set { UserDefaults.standard.set(newValue, forKey: mutedKey) }
-    }
-}
-
 enum WalletWatch {
 
     /// Reads every live-state source in parallel and rolls the warnings up.

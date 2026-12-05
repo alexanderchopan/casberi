@@ -19,9 +19,6 @@ enum AccountLines {
     /// A line's height: the app's row and the tap minimum (§1482), never
     /// §1937's 32.
     static let pitch: CGFloat = DS.Hit.min
-    /// Money's plate rows (`MoneyPlateRows`) keep a word column; Account's
-    /// lines no longer do (§1944).
-    static let labelWidth: CGFloat = 118
 }
 
 /// What a line's end says it does (prd §1944).
