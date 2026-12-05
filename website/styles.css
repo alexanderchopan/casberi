@@ -1660,7 +1660,7 @@ a:hover { color: #FA2D48; }
    out (2026-12-05). Counted apps with no seat of their own, so the cells
    are `.also-cell`, not `.mini-cell` (catalog-sync parses those as offers),
    drawn the same. */
-.shelf > h4.also-h { font-size: 12.5px; font-weight: 650; color: var(--faint); margin: 10px 0 4px; }
+.shelf > h4.also-h { grid-column: 1 / -1; font-size: 12.5px; font-weight: 650; color: var(--faint); margin: 10px 0 4px; }
 .store-flow .also-cell { position: relative; display: inline-flex; align-items: center;
   border-radius: 10px; padding: 4px; }
 .store-flow .also-cell:hover { background: rgba(255,255,255,.09); }
