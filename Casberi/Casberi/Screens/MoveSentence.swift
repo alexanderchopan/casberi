@@ -5805,6 +5805,26 @@ struct MoveSentence: View, Equatable {
         return ([account, String(network.chainId)] + lines).joined(separator: ";")
     }
 
+    /// **MAX LEAVES THE FEE (prd §2072).** All of your ETH, sent or swapped,
+    /// leaves nothing to pay the network with, so Max was refused on every
+    /// network but Base (where the fee can come from USDC). Once the preview
+    /// has priced the operation, an amount that is all the ETH there is
+    /// becomes all of it but the most the fee can be, and a tenth more for a
+    /// price that moves before the tap. True when it changed the amount: the
+    /// sentence is asked again.
+    private func maxLeavesFee(_ p: Chain.Preview) -> Bool {
+        guard verb == .send || verb == .swap, let h = with, h.token.contract == nil, p.gasUSDC == nil,
+              let fee = p.feeWei, let u = units, u != "0", u == left(h) else { return false }
+        let keep = Op.sum(fee, Op.share(fee, percent: 10))
+        guard !Op.atMost(u, keep) else { return false }
+        inDollars = false
+        amount = Op.display(Op.difference(u, keep), decimals: h.token.decimals, places: min(h.token.decimals, 8))
+        #if DEBUG
+        NSLog("maxLeavesFee| kept %@ wei of %@ for the fee", keep, u)
+        #endif
+        return true
+    }
+
     /// Ask for the preview once the sentence settles, then again every 40
     /// seconds while it stands, so the operation kept for signing is never
     /// older than `Chain.Prepared.lifetime`: what Raw transaction shows is
@@ -5834,6 +5854,7 @@ struct MoveSentence: View, Equatable {
             first = false
             guard !Task.isCancelled, key == previewKey else { return }
             withAnimation(DS.Motion.standard) { preview = p; previewFor = key }
+            if let p, maxLeavesFee(p) { return }
             #if DEBUG
             if UserDefaults.standard.bool(forKey: "moveRawProbe") { Self.logRaw(p) }
             #endif
@@ -6027,7 +6048,7 @@ struct MoveSentence: View, Equatable {
                 } else if let mark {
                     MoveRowMark(token: mark, network: net.flatMap { Self.networkMark($0) }, size: Self.listMark)
                 }
-                }.frame(width: MoveReceipt.labelWidth, alignment: .leading) }
+                }.frame(width: MoveReceipt.wordsColumn, alignment: .leading) }
                 // The name and its line on one line where they fit (a tail,
                 // a network); a long line, a private place's rule, under it.
                 let name = Text(verbatim: title).dsText(home ? .heading17 : rung)
@@ -7118,7 +7139,7 @@ struct MoveSentence: View, Equatable {
                     .dsGlyph(.title, weight: .regular)
                     .foregroundStyle(DS.pickInk)
                     .frame(width: Self.listMark, height: Self.listMark)
-                    .frame(width: MoveReceipt.labelWidth, alignment: .leading)
+                    .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
                     .accessibilityHidden(true)
                 Text("Paste an address")
                     .dsText(.heading17)
@@ -8589,7 +8610,12 @@ struct MoveSentence: View, Equatable {
         // for", "have the word twice"):** a swap's two sides are both a
         // token, the flip between them; the sentence says which is which
         // ("of ETH for USDC"). The steps fold by `deckKey`, not the word.
-        case (.swap, .network), (.swap, .with), (.swap, .destination), (.swap, .buy): String(localized: "Token")
+        // **FROM AND TO (prd §2072, user, 2026-12-05: "we can't have pay
+        // and get that isn't how a user thinks about it need to make it
+        // from and to"):** each side names where the money goes, as Send's
+        // lines do; "Token" twice read as one row said again.
+        case (.swap, .network), (.swap, .with): String(localized: "From")
+        case (.swap, .destination), (.swap, .buy): String(localized: "To")
         case (.buy, .network), (.buy, .with): String(localized: "Pay with")
         // Each its own word on the receipt (walked 2026-11-21: both lines
         // said "Merchant"); `deckKey` still folds them into one step.
@@ -8758,7 +8784,7 @@ struct MoveSentence: View, Equatable {
                 line
                 credits
             }
-            .padding(.leading, MoveReceipt.labelWidth + 16)
+            .padding(.leading, MoveReceipt.wordsColumn)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

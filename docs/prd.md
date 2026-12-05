@@ -76381,3 +76381,12 @@ Not taken: C (what you get, what it costs).
 4. **Declined on the same canvas:** the verbs on glass, as a system menu, as a pink card of round keys, as colour bands, as a slab, with glyphs ("i think the glyphs make it more confusing"), and a ground of solid black. The five words, their size and their place are §1852's and §1912's, unchanged.
 
 **Mac half (§1402).** None: the menu rises on the phone only (`MoveMenu.rises`).
+
+## §2072 — The fee fits the ETH you hold, and Max on ETH keeps the fee (user, 2026-12-05: "it took me several attempts to swap tac to usdc when i entered 'max' b/c i would be told i need more eth"; "lets fix the fee thing") — BUILT; compiled and guarded, not yet seen on a real send
+
+1. **Max was not the cause of a TAC swap's refusal.** A token swap spends no ETH; the account must hold the most the fee can be (`YourAccountChain.operate`, the EntryPoint's prefund): the gas limits at the price offered. That price was the bundler's "fast", measured that day at 4.45 gwei over Ethereum's 2.44 base fee, so an account holding enough for the fee it would pay was refused, and a retry passed when the quote dipped.
+2. **Short at "fast", the operation offers the bundler's "slow"** (`YourAccountChain.fitted`), in the preview before its hash is asked and at the send when nothing was pinned. Slow is the lowest the bundler quotes (4.05 gwei that day, still 1.65 times the base fee), so the operation lands a block or two later, never refused for a price below the bundler's own. Never lower: the bundler's floor could not be measured without a signed operation, since it simulates before it prices.
+3. **Max on ETH keeps the fee back** (`MoveSentence.maxLeavesFee`): once the preview has priced it, all of the ETH becomes all of it but the most the fee can be and a tenth more, then the sentence is priced again. Not on Base when the fee comes from USDC (§1780).
+4. **Not done:** the session key's path (`sessionPreview`) is not fitted: the spend limit is retired (§1570, §1631), and the path runs only for an account whose network still reads a session on chain. A fee-is-high line was weighed and left, since "Add X ETH" already says what to do.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

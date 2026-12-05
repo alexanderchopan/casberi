@@ -176,13 +176,18 @@ extension YourAccountChain {
             // What can pay the fee is read while the operation is priced:
             // neither waits on the other.
             async let canPay = held(net, account: account, deployed: a.deployed)
-            let op = try await build(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
-                                     rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner)
+            let built = try await build(net, account: account, deployed: a.deployed, entry: entry, calls: a.calls,
+                                        rotateTo: a.nextKey, signerOwner: a.signer.owner, coSignerOwner: coSigner)
+            // Short at the bundler's fast price, its slow one (prd §2072):
+            // fitted before the hash is asked, since the fee is in it.
+            let paying = await canPay
+            let sentETH = a.payments.filter { $0.token.contract == nil }.reduce("0") { YourAccountOp.sum($0, $1.amount) }
+            let op = await fitted(built, on: net, ethOut: sentETH, held: paying)
             let fee = op.maxCost.map(String.init)
             // The module asked for this operation's hash now, beside the
             // balances (prd §1605), so the tap need not ask it.
             async let answer = try? moduleAnswer(net, entry: entry, op: op)
-            var refusal = short(a.payments, fee: fee, held: await canPay, net: net, deployed: a.deployed)
+            var refusal = short(a.payments, fee: fee, held: paying, net: net, deployed: a.deployed)
             // Short of ETH for the fee, on a network where it can come from
             // USDC (prd §1780): no refusal, and the fee line says so.
             var gasUSDC: String?

@@ -2239,8 +2239,14 @@ enum YourAccountChain {
             throw Failure(message: String(localized: "\(net.name) did not answer"))
         }
         let held = YourAccountOp.sum(onHand, await depositRead)
-        report("held=\(held) fee<=\(maxCost)")
         let ethOut = out[""] ?? "0"
+        // A preview's operation was fitted when it was priced; one built
+        // here is fitted now, before the rule below reads its fee.
+        if pinned == nil {
+            let fit = await fitted(op, on: net, ethOut: ethOut, held: held)
+            if fit != op, let cost = fit.maxCost { op = fit; maxCost = cost; report("fee fitted to the bundler's floor") }
+        }
+        report("held=\(held) fee<=\(maxCost)")
         var usdcFee: String?
         if !YourAccountOp.atMost(YourAccountOp.sum(ethOut, String(maxCost)), held) {
             let dollar = YourAccountOp.dollar(on: net).contract?.lowercased()
@@ -2661,6 +2667,37 @@ enum YourAccountChain {
     }
 
     /// The fee: Pimlico's own price where it answers, else the node's.
+    /// **THE FEE FITS WHAT IS HELD (prd §2072; user, 2026-12-05: "it took
+    /// me several attempts to swap tac to usdc … i would be told i need more
+    /// eth").** The account must hold the most an operation's fee can be: its
+    /// gas limits at the price it offers. That price is the bundler's "fast",
+    /// 1.8 times Ethereum's base fee as measured that day (4.45 gwei over
+    /// 2.44), so an account holding enough for the fee it would pay was
+    /// refused, and a retry passed only when the price dipped. Short at
+    /// "fast", the operation offers the bundler's "slow" instead: the lowest
+    /// price it quotes, still well over the base fee, so it lands a block or
+    /// two later rather than not at all. Never lower than the bundler's own
+    /// quote: below it the bundler refuses an operation already signed.
+    static func fitted(_ op: YourAccountOp.Op, on net: Network, ethOut: String, held: String?) async -> YourAccountOp.Op {
+        guard let held, let cost = op.maxCost,
+              !YourAccountOp.atMost(YourAccountOp.sum(ethOut, String(cost)), held),
+              let floor = await floorPrice(on: net), floor.maxFee < op.maxFeePerGas else { return op }
+        var fit = op
+        fit.maxFeePerGas = floor.maxFee
+        fit.maxPriorityFeePerGas = min(floor.tip, floor.maxFee)
+        return fit
+    }
+
+    /// The bundler's lowest quote ("slow"); nil where it gives none.
+    private static func floorPrice(on net: Network) async -> (maxFee: UInt64, tip: UInt64)? {
+        guard let price = try? await bundler(net, "pimlico_getUserOperationGasPrice", []) as? [String: Any],
+              let slow = price["slow"] as? [String: Any],
+              let maxFee = (slow["maxFeePerGas"] as? String).flatMap({ UInt64($0.dropFirst(2), radix: 16) }),
+              let tip = (slow["maxPriorityFeePerGas"] as? String).flatMap({ UInt64($0.dropFirst(2), radix: 16) })
+        else { return nil }
+        return (maxFee, tip)
+    }
+
     private static func gasPrice(on net: Network) async throws -> (maxFee: UInt64, tip: UInt64) {
         if let price = try? await bundler(net, "pimlico_getUserOperationGasPrice", []) as? [String: Any],
            let fast = price["fast"] as? [String: Any],

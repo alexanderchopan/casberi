@@ -1510,6 +1510,12 @@ swiftc -Onone "$TMP/refusal/RelayerRefusal.swift" "$TMP/refusal/main.swift" -o "
 use "$PMOVE" 'RelayerRefusal.kind(f.message) == .budgetShort ? false' "a budget short of the gas re-proves as if the fee were stale"
 use "Casberi/Casberi/Model/PrivateOnEthereum.swift" 'PrivateMove.staleRoot(f) && tries < 2' "a moved approved set is no longer proved again"
 use "$PMOVE" 'let said = RelayerRefusal.kind(failure.message).map(RelayerRefusal.words)' "a relayer refusal is no longer said in words"
+# prd §2072: the fee fits what is held (the bundler's slow price when its fast one
+# is short), in the preview before the hash and at the send; Max on ETH keeps the fee.
+use "Casberi/Casberi/Model/YourAccountChain.swift" 'let fit = await fitted(op, on: net, ethOut: ethOut, held: held)' "the send no longer fits its fee to the ETH held (prd §2072)"
+use "Casberi/Casberi/Model/YourAccountChain.swift" 'let slow = price["slow"] as? [String: Any],' "the fee's floor is no longer the bundler's own slow quote (prd §2072)"
+use "Casberi/Casberi/Model/YourAccountChain+Preview.swift" 'let op = await fitted(built, on: net, ethOut: sentETH, held: paying)' "the preview no longer fits its fee before the hash is asked (prd §2072)"
+use "$SENT" 'if let p, maxLeavesFee(p) { return }' "Max on ETH no longer keeps the fee back (prd §2072)"
 echo "  ok   0xBow's relayer: every refusal sorted and said (busy, budget, stale fee, in flight, out of gas, would revert, unreachable)"
 echo "  ok   simplified: the whole menu A–Z, a sentence that takes no touch, a row for every choice, private doors in view, Aztec in its own ink, Pay the gas, Home's places, On its way step by step, the public address's networks"
 echo "  ok   81 mutations"
