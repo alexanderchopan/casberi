@@ -732,8 +732,6 @@ guard FeedScreen.swift ".frame(width: DSRoomChassis.headGlyph)" \
   "the door's glyph left the header's column (prd §1496)"
 guard FeedScreen.swift ".dsText(.heading24)" \
   "a door's name is no longer the section rung (prd §1496)"
-guard FeedScreen.swift ".dsText(.stat24)" \
-  "a door's figure is no longer the section rung's peer (prd §1496)"
 deny FeedScreen.swift "lineTone:" \
   "a door carries a line again (prd §1496: a door has no line; its state is the figure's ink)"
 # Since prd §1969 each row says what the wallet did since you looked and opens

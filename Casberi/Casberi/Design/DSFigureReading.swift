@@ -32,7 +32,7 @@ struct DSFigureReading: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .center, spacing: DS.Space.s2) {
             // A number takes `price40` (prd §766's rung for a number in a
-            // lead); `stat24` beside a `body17` caption read as the same size.
+            // lead); `heading24` beside a `body17` caption read as the same size.
             Text(number)
                 .dsText(.price40)
                 .foregroundStyle(numberInk)

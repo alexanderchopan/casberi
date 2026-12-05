@@ -67,7 +67,7 @@ extension FeedScreen {
                 Spacer(minLength: DS.Space.s2)
                 if let figure {
                     Text(verbatim: figure)
-                        .dsText(.stat24)
+                        .dsText(.heading24)
                         .monospacedDigit()
                         .foregroundStyle(figureTone)
                         .lineLimit(1)

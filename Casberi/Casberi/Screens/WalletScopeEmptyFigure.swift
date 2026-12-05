@@ -11,7 +11,7 @@ import SwiftUI
 /// `WalletFlowEmptyFigure`, which knows WHICH of three things is true of the
 /// window; this knows only that the scope is empty, and says what it is for.
 ///
-/// **The short state over the skeleton** — the headline row's own `stat24`.
+/// **The short state over the skeleton** — the headline row's own `heading24`.
 /// `emptyBody` rides `words:`, which §769 made VoiceOver's value alone, and
 /// §799 cut to one clause. Wallet's slot passes `reservesHeadline: false`, so
 /// the row is drawn here at the chassis' own height rather than left to it,

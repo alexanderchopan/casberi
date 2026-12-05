@@ -982,7 +982,7 @@ struct AddressCard: View {
     ///
     /// §499 gave this sheet a 96pt face and then set the person's name under
     /// it at `heading40` — the rung §506 rules "sets a sentence, never a
-    /// figure", sitting between `stat24` and `price40` and matching neither.
+    /// figure", sitting between `heading24` and `price40` and matching neither.
     /// Under a hero face, on a sheet about one person, the name was the middle
     /// tier.
     ///
@@ -2070,7 +2070,7 @@ struct AddressCard: View {
                 .dsText(.label12).foregroundStyle(DS.attentionInk)
             if let figure = standing.figure {
                 Text(figure)
-                    .dsText(.stat24).foregroundStyle(DS.textPrimary)
+                    .dsText(.heading24).foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
                     .padding(.top, DS.Space.s1)
             }

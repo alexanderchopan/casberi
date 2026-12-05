@@ -141,7 +141,7 @@ struct WorkStageView: View {
     /// `.system(size: 19, design: .monospaced)`: the ramp carries the Dynamic
     /// Type scaling and the line height, and a hardcoded size is exactly the
     /// "froze while its neighbours grew" failure `DSTextStyle` documents. One
-    /// rung down from `.stat24` because a monospaced face reads noticeably
+    /// rung down from `.heading24` because a monospaced face reads noticeably
     /// larger at the same point size, and these are the longest headlines in
     /// the category.
     private var codeHeadline: some View {

@@ -317,7 +317,7 @@ enum DSRoomChassis {
 
     /// The height `DSRoomSlot` reserves for a headline, drawn or not.
     ///
-    /// `stat24`'s own line height — spelled from the ramp rather than measured,
+    /// `heading24`'s own line height — spelled from the ramp rather than measured,
     /// for `visualSlot`'s reason: a measured height settles the frame a frame
     /// late, which is the same walk arriving slower.
     ///
@@ -349,7 +349,7 @@ enum DSRoomChassis {
     /// chassis's reserved row. This is that chrome, spelled with its terms so
     /// the sum can be re-checked rather than re-guessed:
     ///
-    ///     reading      caption `label12` 16 + `s1` 4 + `stat24` 30  = 50
+    ///     reading      caption `label12` 16 + `s1` 4 + `heading24` 30  = 50
     ///     stack gap    `s1`                                         =  4
     ///     chart inset  the plot's own `.padding(.top, s1)`          =  4
     ///     stack gap    `s1`                                         =  4
@@ -535,7 +535,7 @@ struct DSRoomSlot<Figure: View>: View {
                         // font, but on all the other screens … the title is
                         // smaller. we should be consistent").**
                         //
-                        // A scope headline was `stat24` while Home's crown was
+                        // A scope headline was `heading24` while Home's crown was
                         // `price64` — TWO rungs apart on one control, so using
                         // the strip changed the type scale of the screen. The
                         // crowns come DOWN to this rung rather than this rung
@@ -552,11 +552,11 @@ struct DSRoomSlot<Figure: View>: View {
                         // range: a headline whose size depends on what it
                         // happens to say.
                         //
-                        // `stat24` carries every one of them at full size, and
+                        // `heading24` carries every one of them at full size, and
                         // it is the rung Hegotá's room — which has never had
                         // this split, because its Home draws through this slot
                         // like every other scope — has always used.
-                        .dsText(.stat24)
+                        .dsText(.heading24)
                         .foregroundStyle(DS.textPrimary)
                         .monospacedDigit()
                         .lineLimit(1)

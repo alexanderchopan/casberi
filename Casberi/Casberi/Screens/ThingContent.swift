@@ -2493,7 +2493,7 @@ private struct MomentStub: View {
             dayBlock
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(overdue ? String(localized: "Overdue") : clockLine)
-                    .dsText(.stat24)
+                    .dsText(.heading24)
                     .foregroundStyle(overdue ? DS.destructiveInk : DS.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -2514,7 +2514,7 @@ private struct MomentStub: View {
                 .dsText(.label12)
                 .foregroundStyle(overdue ? DS.destructiveInk : DS.pickInk)
             Text(start.formatted(.dateTime.day()))
-                .dsText(.stat24)
+                .dsText(.heading24)
                 .foregroundStyle(overdue ? DS.destructiveInk : DS.textPrimary)
             Text(start.formatted(.dateTime.month(.abbreviated)))
                 .dsText(.label12)
@@ -2614,7 +2614,7 @@ private struct MetricBand: View {
             ForEach(metrics) { metric in
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     Text(metric.value)
-                        .dsText(.stat24)
+                        .dsText(.heading24)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -2963,12 +2963,12 @@ private struct TokenChartContent: View {
     }
 
     /// One anatomy for every stat — the value in the rounded money voice, its
-    /// caption under it, on no plate (prd §782). Lead wears stat24; the rest
+    /// caption under it, on no plate (prd §782). Lead wears heading24; the rest
     /// demote to price17 in the same seat.
     private func statCard(label: String, value: Double, lead: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(TokenStats.compact(value))
-                .dsText(lead ? .stat24 : .price17)
+                .dsText(lead ? .heading24 : .price17)
                 .foregroundStyle(DS.textPrimary)
                 .monospacedDigit()
                 .lineLimit(1)
@@ -3312,7 +3312,7 @@ private struct PostHogMetricContent: View {
             // The window's own total, not the all-time one — the number the
             // curve above it actually draws.
             Text(PostHogIngest.formatted(reading.series.suffix(7).reduce(0, +)))
-                .dsText(.stat24).monospacedDigit()
+                .dsText(.heading24).monospacedDigit()
                 .foregroundStyle(DS.textPrimary)
             Text("\(event) · last 7 days")
                 .dsText(.subhead12).foregroundStyle(DS.textTertiary)

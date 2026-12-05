@@ -131,7 +131,7 @@ struct WalletActivityFigure: View {
                 .dsText(.label12).foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
             Text(verbatim: value)
-                .dsText(.stat24).foregroundStyle(tone)
+                .dsText(.heading24).foregroundStyle(tone)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)

@@ -76526,3 +76526,14 @@ The Safe page names this phone's keys in the address book when it reads them; de
 3. **Nothing changes on screen.** This writes down what ships.
 
 **Mac half (§1402).** The same sizes, scaled by `DSTextStyle.macScale`.
+
+## §2083 — Six heading sizes: 40, 34, 28, 24, 20, 17 (user, 2026-12-05, of the design-system draft's type ramp: "Yes, collapse them") — BUILT; iOS builds, the ramp audit and the two harnesses that name sizes pass
+
+**Why.** The ramp had nine heading-sized styles. `heading52` had no caller (Move's sentence is `sentence32` since §1679), `heading44` had one, and `stat24` was `heading24` under a second name: same size, weight and line height.
+
+1. **The headings are six:** `heading40` (a head's statement), `heading34` (a screen's name), `heading28` (a lead's large tier), `heading24` (a section, a card, and the figure beside it), `heading20` (a day), `heading17` (a switcher, a sheet's title). Move's `sentence32` is words, not a heading, and stays (§1888).
+2. **Deleted:** `heading52`; `heading44`, whose one caller, Move's amount field (`MoveChoiceRowLabel.figureRung`), takes `price40`, because it is money; `stat24`, whose 25 uses take `heading24`, pixel for pixel.
+3. **The price family stays apart** (`price17`, `price40`, `price52`, `price64`): money keeps its own sizes.
+4. **The one change on screen** is Move's amount field while it is typed: 40pt heavy, was 44pt bold.
+
+**Mac half (§1402).** The same rungs, scaled by `DSTextStyle.macScale`.

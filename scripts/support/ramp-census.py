@@ -3,7 +3,7 @@
 
 The house style is TWO TIERS: one thing enormous, everything else quiet. The
 ramp today is three — 29 sites at the head rungs, ~114 in the middle
-(`heading24`/`stat24`/`price17`), ~1,300 small — and the middle is where the
+(`heading24`/`price17`), ~1,300 small — and the middle is where the
 style stops being itself.
 
 This is the CHEAP INSTRUMENT, not a fix and not a gate. It prints every
@@ -38,7 +38,7 @@ import sys
 import pathlib
 import collections
 
-MIDDLE = ("heading24", "stat24", "price17")
+MIDDLE = ("heading24", "price17")
 HEAD = ("price64", "price40", "heading40")
 SOURCES = ["Casberi/Casberi/Screens", "Casberi/Casberi/Design",
            "Casberi/Casberi/Shell", "Casberi/CasberiWidgets"]
@@ -91,7 +91,7 @@ def census(root):
     return rows
 
 
-ORDER = ["price64", "heading40", "price40", "stat24", "heading24",
+ORDER = ["price64", "heading40", "price40", "heading24",
          "reading17", "price17", "body17", "subhead12",
          "label12"]
 RANK = {r: i for i, r in enumerate(ORDER)}

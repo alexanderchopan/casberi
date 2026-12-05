@@ -607,7 +607,7 @@ grep -q 'let width = layoutWidth(subviews, proposal.width ?? bounds.width)' "$FL
   || { echo "✗ the flow wraps against its rounded bounds, not the width it was measured for (prd §1511)"; exit 1; }
 grep -q '\.minimumScaleFactor(0.5)' "$SENTENCE" || { echo "✗ a word wider than a line no longer shrinks — it would clip (prd §1501)"; exit 1; }
 grep -q '@Environment(\\.moveRung) private var rung' "$SENTENCE" || { echo "✗ MoveWord no longer reads the flow's size (prd §1501)"; exit 1; }
-grep -rq 'dsText(.heading28)\|dsText(.heading52)\|dsText(.heading44)' "$SENTENCE" Casberi/Casberi/Screens/MoveScreen.swift "$WALK" \
+grep -rq 'dsText(.heading28)' "$SENTENCE" Casberi/Casberi/Screens/MoveScreen.swift "$WALK" \
   && { echo "✗ a Move view names a sentence size itself instead of reading the flow's (prd §1501)"; exit 1; }
 # The walk (prd §1501): the limit only with a co-signer, round-ups always,
 # Created last; Done closes Move, Receive opens it on Receive.

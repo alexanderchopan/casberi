@@ -242,17 +242,6 @@ extension DSTextStyle {
     /// the page's first line, sized as a title so the feed starts high.
     static let price52 = DSTextStyle(size: 52, weight: .heavy, tracking: 0, lineHeight: 56, relative: .largeTitle)
 
-    // ====================================================== 52 · 44 · SENTENCE
-    /// **MOVE'S SENTENCE (prd §1479, §1501).** The sentence you fill in —
-    /// "$25 of ETH / for 24.9 USDC / on Base." — and every page of the create
-    /// walk draw at ONE size, `heading52` (`MoveSentence.rung`); a phrase
-    /// wider than the line wraps inside itself rather than shrinking the
-    /// sentence. Bold, not heavy, because the sentence is words, not a head's
-    /// statement. Nothing else may take 52.
-    static let heading52 = DSTextStyle(size: 52, weight: .bold, tracking: 0, lineHeight: 58, relative: .largeTitle)
-    /// The ladder's middle rung: "on Robinhood." fits here, not at 52.
-    static let heading44 = DSTextStyle(size: 44, weight: .bold, tracking: 0, lineHeight: 50, relative: .largeTitle)
-
     // ============================================================== 40 · HEAD
     /// The head of a tray, a sheet or a room — the rung that says WHERE YOU
     /// ARE. Line height is 1.0: a head is one or two words and tight leading is
@@ -291,11 +280,9 @@ extension DSTextStyle {
     static let heading28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
 
     // ============================================================= 24 · TITLE
-    /// A card's name.
+    /// A section's name, a card's name, and a card's figure beside it: a
+    /// number and a name are peers (`stat24` was this rung under a second name, folded in by §2083).
     static let heading24 = DSTextStyle(size: 24, weight: .bold, tracking: 0, lineHeight: 28, relative: .title2)
-    /// A stat card's figure — the same rung, because a card's number and a
-    /// card's name are peers.
-    static let stat24 = DSTextStyle(size: 24, weight: .bold, tracking: 0, lineHeight: 28, relative: .title2)
 
     // ============================================================== 20 · DAY
     /// The day over a run of rows, in the brand ink (prd §740, §1006). It was

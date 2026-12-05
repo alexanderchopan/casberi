@@ -522,11 +522,11 @@ struct WalletBalanceHeadline: View {
                     // instrument, new reading"). Direction rides the value, so
                     // the roll runs the way the money moved.
                     //
-                    // **`stat24` since prd §551** (user: "on Wallet, Home,
+                    // **`heading24` since prd §551** (user: "on Wallet, Home,
                     // the balance is in such a large font, but on all the
                     // other screens … the title is smaller. we should be
                     // consistent"). It was `price64` while every OTHER scope
-                    // of this same room drew its headline at `stat24`, so the
+                    // of this same room drew its headline at `heading24`, so the
                     // scope strip — one control, one screen — moved the type
                     // two rungs each time it was used.
                     //

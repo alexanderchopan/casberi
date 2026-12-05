@@ -130,7 +130,7 @@ struct MoveChoiceRowLabel: View {
     static let lineGap: CGFloat = 2
     /// **THE AMOUNT IS THE FIGURE WHILE IT IS TYPED (prd §1892).** The typed
     /// figure was the smallest thing on the screen, at the row's far edge.
-    static let figureRung: DSTextStyle = .heading44
+    static let figureRung: DSTextStyle = .price40
     /// A row holding a typed figure and its line.
     static let typingHeight: CGFloat = 92
 

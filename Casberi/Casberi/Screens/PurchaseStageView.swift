@@ -141,7 +141,7 @@ struct PurchaseStageView: View {
     /// recorded a move, prd §1049.)
     @ViewBuilder private var priceBar: some View {
         Text(verbatim: reading.amount ?? "")
-            .dsText(.stat24)
+            .dsText(.heading24)
             .monospacedDigit()
             .foregroundStyle(DS.textPrimary)
     }
