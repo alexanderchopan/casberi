@@ -83,6 +83,8 @@ struct MoveLendSentence<Head: View>: View {
             #if DEBUG
             NSLog("[Casberi] moveLend| %@ | %@ | %@ | %@", move.mode == .lend ? "lend" : "takeBack", move.figure,
                   move.network?.name ?? "-", rateLine ?? "no rate")
+            // `-moveLendAmount <n>`: the amount answered, so the receipt shows.
+            if let n = UserDefaults.standard.string(forKey: "moveLendAmount"), !n.isEmpty { move.amount = n; open = nil }
             #endif
         }
         .onChange(of: doneHash) { _, hash in
@@ -451,56 +453,64 @@ struct MoveLendSentence<Head: View>: View {
             // fact: its one part (gas) said again behind a door, rounded
             // another way ("under $0.01" over "about $0.00"), told nothing.
             if live, stepsRun == nil {
-                VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
-                    // Claiming is not earning: the figure is the Amount's own.
-                    if hasAny, !move.claims, let have = move.haveFigure {
-                        MoveReceiptFact(label: move.mode == .lend ? String(localized: "You have") : String(localized: "Earning"),
-                                        value: have)
-                    }
-                    if let get = ollaYouGet {
-                        MoveReceiptFact(label: String(localized: "You get"), value: get)
-                    }
-                    // **WHAT IT EARNED, WITHDRAWING (prd §2000):** above what went
-                    // in, since this phone first read it; and the rate it earns.
-                    if hasAny, move.mode == .takeBack, !move.claims, let m = market {
-                        if let e = move.earned(m), let usd = move.dollars(e.units, in: m), usd >= 0.005 {
-                            MoveReceiptFact(label: String(localized: "Earned"),
-                                            value: String(localized: "\(LendMove.usd(usd)) since \(e.since.formatted(.dateTime.month(.abbreviated).day()))"))
-                        }
-                        if m.place == .aave, let rate = AaveLend.rateOnly(move.rates[LendMove.key(m)]) {
-                            MoveReceiptFact(label: String(localized: "Earns"), value: String(localized: "\(rate) today"))
-                        }
-                    }
-                    if hasAny, let fact = rateFact {
-                        MoveReceiptFact(label: fact.name, value: fact.value)
-                    }
-                    // **WHAT A YEAR WOULD BRING, AND HOW IT COMES BACK (prd
-                    // §2000):** the amount at today's rate, a figure and never
-                    // a promise; Olla's rate is the last 30 days'.
-                    if hasAny, move.mode == .lend, let m = market {
-                        if let units = move.units, let year = move.yearly(units, in: m), year >= 0.01 {
-                            MoveReceiptFact(label: String(localized: "In a year"),
-                                            value: m.place == .olla ? String(localized: "about \(LendMove.usd(year)), at the last 30 days' rate")
-                                                : String(localized: "about \(LendMove.usd(year)), at today's rate"))
-                        }
-                        MoveReceiptFact(label: String(localized: "Take back"),
-                                        value: m.place == .olla ? String(localized: "in about a day") : String(localized: "any time, at once"))
-                    }
-                    if market?.place == .olla, move.mode == .takeBack, !move.claims, hasAny {
-                        MoveReceiptFact(label: String(localized: "Then"), value: String(localized: "Claim it here, we'll tell you"))
-                    }
-                    if market?.place == .olla, move.mode == .takeBack, !move.ollaWaiting.isEmpty, let m = market {
-                        MoveReceiptFact(label: String(localized: "On its way"),
-                                        value: PrivateMoney.figure(move.ollaBack(ready: false), decimals: m.decimals, symbol: m.symbol))
-                    }
-                    if move.units != nil, let cost = move.cost {
-                        MoveReceiptFact(label: String(localized: "Fee"), value: cost.amount)
-                    }
-                }
+                MoveDeckFacts(title: facts.isEmpty ? nil : move.mode == .lend ? String(localized: "This deposit") : String(localized: "This withdrawal"),
+                              facts: facts)
                 .transition(.opacity)
             }
             line
         }
+    }
+
+    private var facts: [MoveDeckFacts.Fact] {
+        guard let m = market else { return [] }
+        let coin: MoveFactLead = .token(m.symbol)
+        var out: [MoveDeckFacts.Fact] = []
+        // Claiming is not earning: the figure is the Amount's own.
+        if hasAny, !move.claims, let have = move.haveFigure {
+            out.append(.init(name: move.mode == .lend ? String(localized: "You have") : String(localized: "Earning"), value: have, lead: coin))
+        }
+        if let get = ollaYouGet {
+            out.append(.init(name: String(localized: "You get"), value: get, lead: .brand("Olla")))
+        }
+        // **WHAT IT EARNED, WITHDRAWING (prd §2000):** above what went
+        // in, since this phone first read it; and the rate it earns.
+        if hasAny, move.mode == .takeBack, !move.claims {
+            if let e = move.earned(m), let usd = move.dollars(e.units, in: m), usd >= 0.005 {
+                out.append(.init(name: String(localized: "Earned"),
+                                 value: String(localized: "\(LendMove.usd(usd)) since \(e.since.formatted(.dateTime.month(.abbreviated).day()))"), lead: coin))
+            }
+            if m.place == .aave, let rate = AaveLend.rateOnly(move.rates[LendMove.key(m)]) {
+                out.append(.init(name: String(localized: "Earns"), value: String(localized: "\(rate) today"), lead: .symbol("percent")))
+            }
+        }
+        if hasAny, let fact = rateFact {
+            out.append(.init(name: fact.name, value: fact.value, lead: .symbol(move.mode == .lend ? "percent" : "clock.fill")))
+        }
+        // **WHAT A YEAR WOULD BRING, AND HOW IT COMES BACK (prd
+        // §2000):** the amount at today's rate, a figure and never
+        // a promise; Olla's rate is the last 30 days'.
+        if hasAny, move.mode == .lend {
+            if let units = move.units, let year = move.yearly(units, in: m), year >= 0.01 {
+                out.append(.init(name: m.place == .olla ? String(localized: "In a year, at the last 30 days' rate") : String(localized: "In a year, at today's rate"),
+                                 value: String(localized: "about \(LendMove.usd(year))"), lead: .symbol("calendar")))
+            }
+            out.append(.init(name: String(localized: "Take back"),
+                             value: m.place == .olla ? String(localized: "in about a day") : String(localized: "any time, at once"),
+                             lead: .symbol("arrow.uturn.backward")))
+        }
+        if m.place == .olla, move.mode == .takeBack {
+            if !move.claims, hasAny {
+                out.append(.init(name: String(localized: "Casberi tells you when"), value: String(localized: "Claim it here"), lead: .symbol("bell.fill")))
+            }
+            if !move.ollaWaiting.isEmpty {
+                out.append(.init(name: String(localized: "On its way"),
+                                 value: PrivateMoney.figure(move.ollaBack(ready: false), decimals: m.decimals, symbol: m.symbol), lead: coin))
+            }
+        }
+        if move.units != nil, let cost = move.cost {
+            out.append(.init(name: String(localized: "Fee"), value: cost.amount, lead: .symbol("fuelpump.fill")))
+        }
+        return out
     }
 
     /// The keypad's figure: what was typed, or all of it written out.

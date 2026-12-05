@@ -5182,7 +5182,7 @@ struct MoveSentence: View, Equatable {
                 // **SAID ONCE (prd §1892):** a first send is the amber "New"
                 // in its To row (§1805); the line under the rows said it
                 // again. Every other warning keeps its line.
-                if !saidInItsRow(warning) {
+                if !saidInItsRow(warning), !readyListed {
                     Text(verbatim: warningLine(warning))
                         .dsText(.body17)
                         .foregroundStyle(warning.red ? DS.destructiveInk : DS.attentionInk)
@@ -5448,7 +5448,7 @@ struct MoveSentence: View, Equatable {
                 let doorAt = rows.firstIndex { $0.id == "fee" } ?? rows.count - 1
                 ForEach(Array(rows.enumerated()), id: \.element.id) { n, r in
                     if door, n == doorAt {
-                        MoveCostRow(name: r.id == "fee" ? String(localized: "Cost") : r.name, value: r.value, indented: false) {
+                        MoveCostRow(name: r.id == "fee" ? String(localized: "Cost") : r.name, value: r.value) {
                             withAnimation(DS.Motion.standard) { details = true }
                         }
                     } else if let which = r.opens {
@@ -5557,14 +5557,6 @@ struct MoveSentence: View, Equatable {
     }
 
     private var leadWarning: MoveWarnings.Finding? { shownFindings.first }
-    /// The line over Ready's facts already says the lead warning (`line`'s
-    /// own order), so the facts under it do not say it again (prd §2061).
-    private var leadSaid: Bool {
-        guard let lead = leadWarning, hint == nil, verb == .send || verb == .swap,
-              !emptyEverywhere, !readFailed else { return false }
-        return !saidInItsRow(lead)
-    }
-
     private func warningLine(_ f: MoveWarnings.Finding) -> String {
         MoveWarnings.line(f, short: { YourAccountPreview.short(EIP55.checksum($0)) },
                           day: { $0.formatted(.dateTime.month(.abbreviated).day()) })
@@ -5684,21 +5676,88 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    private var moveDetails: some View { moveDetails(lines: false) }
-
-    /// `lines`: on the receipt at Ready (prd §1932), Details folded under its chip.
-    private func moveDetails(lines: Bool) -> some View {
+    private var moveDetails: some View {
         let sends = signing.compactMap { item -> String? in if case .send(let p) = item { p.to } else { nil } }
         let to = sends.reduce(into: [String]()) { list, a in if !list.contains(where: { WalletWatch.sameAddress($0, a) }) { list.append(a) } }
         return MoveDetails(preview: shownPreview, swap: verb != .send, to: to, account: account,
                            networkFeeUSD: networkFeeUSD,
-                           warnings: shownFindings.dropFirst(lines && leadSaid ? 1 : 0).map { (warningLine($0), $0.red) },
-                           checkedWith: checkedWith,
-                           lines: lines, open: receiptDetails,
-                           onOpen: { withAnimation(DS.Motion.standard) { receiptDetails.toggle() } }) {
+                           warnings: shownFindings.map { (warningLine($0), $0.red) },
+                           checkedWith: checkedWith) {
             withAnimation(DS.Motion.standard) { rawOpen = true }
             DSHaptic.selection()
         }
+    }
+
+    /// The receipt is a list, as the pickers that stood in its place are
+    /// (prd §2065); a warning is one of its rows, never a line over it too.
+    private var readyListed: Bool { offersDetails && deckReady }
+
+    private var readyReceipt: some View {
+        MoveReadyReceipt(
+            title: readyTitle,
+            gets: readyGets,
+            preview: shownPreview,
+            networkFeeUSD: networkFeeUSD,
+            others: readyFacts(listed: true),
+            through: verb == .send ? String(localized: "Round-up") : String(localized: "Through"),
+            warnings: shownFindings.map { (warningLine($0), $0.red) } + (impactWarning.map { [($0, false)] } ?? []),
+            checkedWith: checkedWith,
+            open: receiptDetails,
+            onOpen: { withAnimation(DS.Motion.standard) { receiptDetails.toggle() } },
+            onRaw: {
+                withAnimation(DS.Motion.standard) { rawOpen = true }
+                DSHaptic.selection()
+            })
+    }
+
+    private var readyTitle: String {
+        switch verb {
+        case .send: String(localized: "This send")
+        case .swap: String(localized: "This swap")
+        case .sweep: String(localized: "This sweep")
+        default: String(localized: "This purchase")
+        }
+    }
+
+    private var readyGets: MoveReadyReceipt.Gets? {
+        if verb == .sweep {
+            guard !sweepPricing, !sweepItems.isEmpty, DustSweep.isPositive(sweepBack) else { return nil }
+            return .init(figure: "≈ " + Self.short(sweepBack, decimals: Op.eth.decimals) + " " + Op.eth.symbol,
+                         token: Op.eth.symbol, network: Self.networkMark(network),
+                         worth: ethPrice.flatMap { DustSweep.dollars(sweepBack, decimals: Op.eth.decimals, price: $0) }.map { Self.money($0) })
+        }
+        guard verb == .swap, let figure = quotePrint, let token = crossBuy ?? buy?.token else { return nil }
+        return .init(figure: figure, token: token.symbol, network: Self.networkMark(buyHome), worth: backWorth)
+    }
+
+    /// The ledger's lines as the receipt's facts, each with its mark; `listed`
+    /// leaves out what the receipt says itself (what comes back, the fee,
+    /// where it goes, the price it moves).
+    private func readyFacts(listed: Bool) -> [MoveDeckFacts.Fact] {
+        ledgerRows.filter { r in
+            r.id != "total" && !(listed && (["get", "fee", "impact"].contains(r.id) || r.id.hasPrefix("through")))
+        }.map { r in
+            let lead: MoveFactLead = switch r.id {
+            case "get": .token((crossBuy ?? buy?.token)?.symbol ?? Op.eth.symbol, network: Self.networkMark(buyHome))
+            case "tagGets", "rounds", "roundsMove": .token("USDC")
+            case "arrives": .symbol("person.fill")
+            case "people": .symbol("person.2.fill")
+            case "soldBy": .brand("Bitrefill")
+            case "fee": .network(Self.networkMark(network))
+            case "impact": .status("exclamationmark.circle.fill", DS.attention)
+            default: r.marks.first.map { .brand($0) } ?? .none
+            }
+            return .init(name: r.name, value: r.value.isEmpty ? nil : r.value, ink: r.value.isEmpty ? r.ink ?? DS.textPrimary : DS.textPrimary, lead: lead)
+        }
+    }
+
+    /// What comes back in dollars, at the Wallet's own price for it; nil
+    /// with no price, and for a dollar, whose figure says it.
+    private var backWorth: String? {
+        guard let token = crossBuy ?? buy?.token, let back = buyTotal, !Self.isDollar(token) else { return nil }
+        let held = heldBy[buyHome.chainId]?.first { $0.token == token }?.price
+        guard let price = held ?? (token == Op.eth ? ethPrice : nil) else { return nil }
+        return Self.money(Op.dollars(back, decimals: token.decimals, price: price))
     }
 
     private var rawPage: some View {
@@ -8129,44 +8188,6 @@ struct MoveSentence: View, Equatable {
             .contains(t.symbol.uppercased())
     }
 
-    /// **THE FACTS AT READY ARE LINES (prd §1931):** a grey word and its
-    /// figure, the receipt's own shape; a fact that is a sentence stands
-    /// whole.
-    @ViewBuilder private var readyLines: some View {
-        let lines = ledgerRows.filter { $0.id != "total" && !(offersDetails && ($0.id == "fee" || $0.id.hasPrefix("through"))) }
-        if !lines.isEmpty {
-            // **READY IS ONE RECEIPT (prd §1932, user picked 3):** the facts
-            // continue the chips' lines, their word in the label column,
-            // their value where a chip's words start; a sentence stands
-            // where the values do.
-            let first = choiceRowListAt(stageOK: true).count
-            VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
-                ForEach(Array(lines.enumerated()), id: \.element.id) { n, r in
-                    let marks: AnyView? = r.marks.isEmpty ? nil : AnyView(HStack(spacing: DS.Space.s1) {
-                        ForEach(r.marks, id: \.self) { Self.mark(of: $0).accessibilityHidden(true) }
-                    })
-                    if r.value.isEmpty {
-                        MoveReceiptNote(text: r.name, ink: r.ink ?? DS.textSecondary, marks: marks)
-                    } else {
-                        MoveReceiptFact(label: Self.receiptWord(r), value: r.value,
-                                        ink: r.valueInk ?? r.ink ?? DS.textPrimary, marks: marks)
-                            .environment(\.moveHoldSlot, (first + n, holdLines))
-                    }
-                }
-            }
-        }
-    }
-
-    /// A ledger row's word in the receipt's label column, a word or two.
-    static func receiptWord(_ r: LedgerRow) -> String {
-        switch r.id {
-        case "get", "tagGets": String(localized: "Gets")
-        case "arrives": String(localized: "Arrives")
-        case "card": String(localized: "Card")
-        default: r.name
-        }
-    }
-
     /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (prd §1931, user: "option 1").**
     private var addAnotherWord: some View {
         Button { add() } label: {
@@ -8364,18 +8385,19 @@ struct MoveSentence: View, Equatable {
                 // The facts stand at the receipt's one pitch: nothing above
                 // them takes a gap when it draws nothing (prd §1932).
                 deckFacts
-                VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
-                    readyLines
-                    if verb == .sweep, let plan = sweepPlan {
-                        VStack(alignment: .leading, spacing: 0) {
-                            ForEach(plan.rows) { row in sweepRow(row) }
-                        }
+                VStack(alignment: .leading, spacing: 0) {
+                    if readyListed {
+                        readyReceipt
+                    } else {
+                        let facts = readyFacts(listed: false)
+                        if !facts.isEmpty { MoveDeckFacts(title: readyTitle, facts: facts) }
                     }
-                    if offersDetails {
-                        moveDetails(lines: true)
-                            .environment(\.moveHoldSlot, (holdLines - 1, holdLines))
+                    if verb == .sweep, let plan = sweepPlan {
+                        listHeader(String(localized: "Tokens"))
+                        ForEach(plan.rows) { row in sweepRow(row) }
                     }
                 }
+                .environment(\.moveHoldSlot, (holdLines - 1, holdLines))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 // What the move says back stands a step off what you chose,
                 // and off a warning over it (prd §2061).
@@ -8427,8 +8449,7 @@ struct MoveSentence: View, Equatable {
     /// How many lines the hold reads (prd §1933): the choices, then the
     /// facts at Ready, Details' rows as one.
     private var holdLines: Int {
-        let facts = ledgerRows.filter { $0.id != "total" && !(offersDetails && ($0.id == "fee" || $0.id.hasPrefix("through"))) }.count
-        return max(1, choiceRowListAt(stageOK: true).count + facts + (offersDetails ? 1 : 0))
+        choiceRowListAt(stageOK: true).count + 1
     }
 
     private var stageTrack: [MoveStageTrack.Segment]? {
@@ -8762,7 +8783,7 @@ struct MoveSentence: View, Equatable {
             }
             // A limit order's Through is a fact of its receipt (`limitLedger`):
             // in this indented column its word wrapped, "Throu / gh".
-            if shownPreview?.signerSigns == true {
+            if shownPreview?.signerSigns == true, !readyListed {
                 MoveFactRow(name: String(localized: "Your co-signer signs this too"), indented: false)
             }
         }
@@ -10693,16 +10714,7 @@ struct MoveSentence: View, Equatable {
         // **ONE AIR OVER EVERY SECTION, ONE GAP UNDER ITS NAME (prd §2019,
         // the polish pass: 66pt over the first, 39pt between, and 18pt or
         // 12pt to the first row):** `MoveDeck.sectionAir` and `headGap`.
-        Text(verbatim: text)
-            .dsText(.heading17)
-            .fontWeight(.bold)
-            .foregroundStyle(DS.textPrimary)
-            // The list's first head stands on its top: the deck's own gap
-            // under the receipt is its air.
-            .padding(.top, first ? 0 : MoveDeck.sectionAir)
-            .padding(.bottom, MoveDeck.headGap)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
+        MoveListHeader(text: text, first: first)
     }
 
     private func merchantTile(_ p: BitrefillBuy.Product) -> some View {
@@ -11150,6 +11162,8 @@ struct MoveSentence: View, Equatable {
             NSLog("moveWarnProbe: %@", probe)
         } else if let swap = d.string(forKey: "moveSwapDraft"), !swap.isEmpty {
             swapDraft(swap)
+            // The menu's pick opens the first list; a filled draft closes it.
+            if !swap.hasPrefix("none") { Task { @MainActor in try? await Task.sleep(for: .seconds(2)); open = nil } }
             // `-moveWhenDraft open|now|<price>|<n>%` (prd §1673): answered once
             // the pair is there to answer it for.
             if let w = d.string(forKey: "moveWhenDraft"), !w.isEmpty { whenDraftPending = w }
@@ -11215,6 +11229,7 @@ struct MoveSentence: View, Equatable {
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(2))
                 details = true
+                receiptDetails = true
                 if shown == "raw" { rawOpen = true }
                 NSLog("moveDetails: %@ preview=%@", shown, shownPreview == nil ? "reading" : "ready")
             }

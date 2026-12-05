@@ -21,6 +21,8 @@ enum MoveReceipt {
     /// so Ready reads on one screen.
     static let factHeight: CGFloat = 30
     static let factGap: CGFloat = 0
+    /// A receipt row: a title over its grey line, with the lists' air.
+    static let rowHeight: CGFloat = 48
     static let labelWidth: CGFloat = 78
     static let chipHeight: CGFloat = 40
     /// A chip's face or mark: the ramp's row tier (prd §1941), never a
@@ -123,8 +125,6 @@ struct MoveReceiptLine<Content: View>: View {
     var height: CGFloat = MoveReceipt.lineHeight
     @ViewBuilder let content: () -> Content
 
-    @Environment(\.moveHoldSlot) private var slot
-    @Environment(\.accessibilityReduceMotion) private var still
     /// **THE HOLD READS THE RECEIPT (prd §1933):** while the act is held
     /// each line's word turns white in turn, top to bottom, at the hold's
     /// pace; let go and they go back.
@@ -148,6 +148,18 @@ struct MoveReceiptLine<Content: View>: View {
         }
         .frame(height: height)
         .accessibilityElement(children: .contain)
+        .moveHoldReads($lit)
+    }
+}
+
+/// A line's turn in the hold's reading (prd §1933), for every line it has.
+private struct MoveHoldReads: ViewModifier {
+    @Binding var lit: Bool
+    @Environment(\.moveHoldSlot) private var slot
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    func body(content: Content) -> some View {
+        content
         .task(id: slot == nil ? false : MoveHoldState.shared.held) {
             guard let slot else { return }
             guard MoveHoldState.shared.held else {
@@ -159,6 +171,117 @@ struct MoveReceiptLine<Content: View>: View {
             guard !Task.isCancelled, MoveHoldState.shared.held else { return }
             withAnimation(.easeOut(duration: 0.15)) { lit = true }
         }
+    }
+}
+
+extension View {
+    func moveHoldReads(_ lit: Binding<Bool>) -> some View { modifier(MoveHoldReads(lit: lit)) }
+}
+
+/// **A FACT IN THE PICKER'S ROW (prd §2065).** Its mark in the label column,
+/// its words where the chips start, a grey line under them: the shape the
+/// lists that stand in the same place have (`MoveSentence.listRow`).
+struct MoveReceiptRow<Lead: View>: View {
+    let title: String
+    var sub: String?
+    var ink: Color = DS.textPrimary
+    var rung: DSTextStyle = .heading17
+    /// It opens a page.
+    var door = false
+    @ViewBuilder let lead: () -> Lead
+
+    @State private var lit = false
+
+    var body: some View {
+        HStack(spacing: 0) {
+            // A row with no mark keeps the column.
+            ZStack(alignment: .leading) {
+                Color.clear.frame(height: 1)
+                lead()
+            }
+                .frame(width: MoveReceipt.labelWidth, alignment: .leading)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title)
+                    .dsText(rung)
+                    .foregroundStyle(ink)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .fixedSize(horizontal: false, vertical: true)
+                if let sub {
+                    Text(verbatim: sub)
+                        .dsText(.fact15)
+                        .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            // The lists' air (`walletRowPitch`), on the words: around the row,
+            // Railgun's first one lost it.
+            .padding(.vertical, FeedScreen.rowAir)
+            .layoutPriority(1)
+            Spacer(minLength: DS.Space.s2)
+            if door {
+                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        // Every row one height, a line or two: the receipt keeps one beat.
+        .frame(minHeight: MoveReceipt.rowHeight)
+        .accessibilityElement(children: .combine)
+        .moveHoldReads($lit)
+    }
+}
+
+/// What leads a fact's row (prd §2065).
+enum MoveFactLead: Equatable {
+    case token(String, network: String? = nil)
+    /// A network's bundled mark (`MoveSentence.networkMark`).
+    case network(String?)
+    /// An app's or a place's mark, by its catalogue name.
+    case brand(String)
+    /// A glyph for what has no mark of its own, on the disc the lists draw.
+    case symbol(String)
+    /// A status: its glyph in its hue.
+    case status(String, Color)
+    case none
+}
+
+struct MoveFactMark: View {
+    let lead: MoveFactLead
+
+    var body: some View {
+        switch lead {
+        case .token(let t, let n): MoveRowMark(token: t, network: n, size: MoveDeck.lead)
+        case .network(let n?): MoveRowMark(network: n, size: MoveDeck.lead)
+        case .network(nil): disc("network")
+        case .brand(let b): BridgeIcon(name: b, size: DS.Face.row, circular: true)
+        case .symbol(let g): disc(g)
+        case .status(let g, let hue): MoveReceiptGlyph(symbol: g, ink: hue)
+        case .none: EmptyView()
+        }
+    }
+
+    private func disc(_ symbol: String) -> some View {
+        Circle().fill(DS.fillStrong)
+            .frame(width: MoveDeck.lead, height: MoveDeck.lead)
+            .overlay(Image(systemName: symbol).dsGlyph(.subhead, weight: .semibold).foregroundStyle(DS.textSecondary))
+    }
+}
+
+/// A row's lead when it has no mark: a glyph, the mark's size.
+struct MoveReceiptGlyph: View {
+    let symbol: String
+    let ink: Color
+
+    var body: some View {
+        // As wide as the marks over and under it, so every lead has one left edge.
+        Image(systemName: symbol)
+            .resizable()
+            .scaledToFit()
+            .foregroundStyle(ink)
+            .frame(width: MoveDeck.lead, height: MoveDeck.lead)
+            .accessibilityHidden(true)
     }
 }
 
@@ -280,28 +403,6 @@ struct MoveReceiptFact: View {
             .padding(.leading, 16)
         }
         .accessibilityElement(children: .combine)
-    }
-}
-
-/// A sentence on the receipt with no word of its own (a warning, a credit):
-/// where the chips' words start, wrapping, at least a line tall (prd §1932).
-struct MoveReceiptNote: View {
-    let text: String
-    var ink: Color = DS.textSecondary
-    var marks: AnyView? = nil
-
-    var body: some View {
-        HStack(alignment: .center, spacing: DS.Space.s2) {
-            Color.clear.frame(width: MoveReceipt.labelWidth + 16 - DS.Space.s2, height: 1)
-            if let marks { marks }
-            Text(verbatim: text)
-                .dsText(.body17)
-                .foregroundStyle(ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        // A wrapped sentence keeps the facts' air over and under it.
-        .padding(.vertical, DS.Space.s1)
-        .frame(minHeight: MoveReceipt.factHeight, alignment: .leading)
     }
 }
 

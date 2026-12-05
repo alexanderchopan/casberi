@@ -116,7 +116,7 @@ struct MoneyMoveReceipt: View {
             }
             let listed = lines.filter { !$0.leads }.map { MoveDeckFacts.Fact(name: $0.label, value: $0.value) } + facts
             if !listed.isEmpty {
-                MoveDeckFacts(facts: listed, height: MoveSentence.factHeight)
+                MoveDeckFacts(facts: listed, lines: true)
                     .padding(.top, MoveReceipt.gap)
             }
         }

@@ -3,7 +3,7 @@ import SwiftUI
 /// What a private move costs, in dollars and its parts (prd §1700y, Railgun's
 /// `RailgunMove.Cost` of §1728 item 6, one shape for both private balances).
 struct PrivateCost: Equatable {
-    struct Part: Equatable, Hashable { let words: String; let figure: String }
+    struct Part: Equatable, Hashable { let words: String; let figure: String; var brand: String? }
     let usd: Double
     let parts: [Part]
 
@@ -24,9 +24,7 @@ struct PrivateCost: Equatable {
 struct MoveCostRow: View {
     var name: String = String(localized: "Cost")
     let value: String
-    /// In the rows' column under a sentence still drawn with them; the
-    /// Deck's facts stand at the page's edge (prd §1897 item 1).
-    var indented = true
+    var lead: MoveFactLead = .symbol("fuelpump.fill")
     let act: () -> Void
 
     var body: some View {
@@ -34,30 +32,10 @@ struct MoveCostRow: View {
             act()
             DSHaptic.selection()
         } label: {
-            HStack(alignment: .center, spacing: DS.Space.s2) {
-                Text(verbatim: name).dsText(.body17).foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
-                    .layoutPriority(1)
-                Spacer(minLength: DS.Space.s3)
-                // **A FACT AMONG THE FACTS (prd §1892, amending §1876's "the
-                // figure at their size"):** at the facts' size and pitch, in
-                // the answers' column, white because it is the one that opens.
-                Text(verbatim: value)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                // A door's chevron (§1876): its list takes the rows' place,
-                // it does not open under the row.
-                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: MoveSentence.factHeight)
-            .padding(.leading, indented ? MoveChoiceRowLabel.leadColumn : 0)
-            .contentShape(Rectangle())
-            .accessibilityElement(children: .combine)
+            // A fact among the facts (prd §1892, §2065); its list takes the
+            // rows' place, so it wears a door's chevron (§1876).
+            MoveReceiptRow(title: MoveDeckFacts.opening(value), sub: name, door: true) { MoveFactMark(lead: lead) }
+                .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .accessibilityHint(Text("Shows what it costs"))
@@ -93,63 +71,32 @@ struct MoveCostList<Rows: View>: View {
     }
 }
 
-/// One part of a cost: its words grey, its figure white, at a row's pitch.
-struct MoveCostPartRow: View {
-    let part: PrivateCost.Part
-
-    var body: some View {
-        // One gap, not two: "A Railgun broadcaster sends it" and its figure
-        // fit the phone's line with 8pt between them, and wrapped with 20.
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Text(verbatim: part.words).dsText(.body17).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: DS.Space.s2)
-            Text(verbatim: part.figure).dsText(.body17).foregroundStyle(DS.textPrimary).monospacedDigit()
-                .lineLimit(1)
-                .layoutPriority(1)
-        }
-        // The public swap's Details pitch (`MoveDetails.row`), so a cost
-        // reads alike on both (user, 2026-11-18: "is it same spacing we use
-        // on the swap screen?").
-        .walletRowPitch()
-        .accessibilityElement(children: .combine)
-    }
-}
-
-/// **A PRIVATE SENTENCE'S ROWS, WITH ITS COST (prd §1876).** The page's own
-/// rows, the Cost row under them while there is a cost, and the cost's list
-/// in their place once it is opened. The page holds `open`, so its foot's
-/// back card can close the list too.
+/// **A PRIVATE SENTENCE'S ROWS, WITH ITS COST (prd §1876, amended by §2065;
+/// user, 2026-12-04: "why does send put its cost data behind a chevron?").**
+/// The page's own rows, then the total, then what it is made of, each a row:
+/// the receipt has the room, so nothing opens.
 struct MoveCostRows<Rows: View>: View {
     /// Nil while there is nothing to cost: no row.
     let cost: PrivateCost?
-    @Binding var open: Bool
-    var ink: Color = DS.pickInk
-    /// False on the Deck, whose facts stand at the page's edge (prd §1897).
-    var indented = true
+    var lead: MoveFactLead = .symbol("fuelpump.fill")
     @ViewBuilder let rows: () -> Rows
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            if open, let cost {
-                MoveCostList(value: cost.amount, ink: ink, close: { withAnimation(DS.Motion.standard) { open = false } }) {
-                    ForEach(cost.parts, id: \.self) { MoveCostPartRow(part: $0) }
-                }
-                .transition(.opacity)
-            } else {
-                VStack(alignment: .leading, spacing: 0) {
-                    rows()
-                    if let cost {
-                        MoveCostRow(value: cost.amount, indented: indented) { withAnimation(DS.Motion.standard) { open = true } }
-                            .transition(.opacity)
-                    }
-                }
-                .transition(.opacity)
-            }
+        VStack(alignment: .leading, spacing: 0) {
+            rows()
+            if let cost { MoveDeckFacts(facts: facts(cost)).transition(.opacity) }
         }
         .animation(DS.Motion.standard, value: cost == nil)
-        // The list never outlives its cost (the move began, the amount went).
-        .onChange(of: cost == nil) { _, gone in if gone { open = false } }
+    }
+
+    private func facts(_ cost: PrivateCost) -> [MoveDeckFacts.Fact] {
+        let name = String(localized: "Cost")
+        // One part is the whole cost: said on its line, never a second row.
+        if cost.parts.count == 1 {
+            return [.init(name: "\(name) · \(cost.parts[0].words)", value: cost.amount, lead: lead)]
+        }
+        return [.init(name: name, value: cost.amount, lead: .symbol("dollarsign"))]
+            + cost.parts.map { .init(name: $0.words, value: $0.figure, lead: $0.brand.map { .brand($0) } ?? lead) }
     }
 }
 

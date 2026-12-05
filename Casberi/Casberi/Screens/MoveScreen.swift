@@ -104,6 +104,8 @@ struct MoveTrayPresenter: ViewModifier {
             if UserDefaults.standard.string(forKey: "moveSendDraft")?.isEmpty == false || UserDefaults.standard.string(forKey: "peerSendTo")?.isEmpty == false { chrome.moveAsk = "send" }
             // A drafted swap opens on Swap: the menu stood over it (2026-12-04).
             else if UserDefaults.standard.string(forKey: "moveSwapDraft")?.isEmpty == false { chrome.moveAsk = "swap" }
+            else if UserDefaults.standard.string(forKey: "moveSweepDraft")?.isEmpty == false { chrome.moveAsk = "swap" }
+            else if UserDefaults.standard.string(forKey: "moveBuyDraft")?.isEmpty == false { chrome.moveAsk = "buy" }
             chrome.moveTray = true
         }
         // `-tacitFarmOpen YES` raises Withdraw on the demo's Tacit farm

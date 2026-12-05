@@ -184,10 +184,11 @@ struct TacitShieldSheet: View {
     /// private send's facts (`MoveDeckFacts`).
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(facts: [
-                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords),
-                MoveDeckFacts.Fact(name: String(localized: "You get"), value: arrivesWords),
-                MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: String(localized: "In a minute")),
+            MoveDeckFacts(title: String(localized: "This send"), facts: [
+                // What lands leads, as a swap's does (prd §2065).
+                MoveDeckFacts.Fact(name: String(localized: "You get"), value: arrivesWords, lead: .token("TAC")),
+                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords, lead: .symbol("fuelpump.fill")),
+                MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: String(localized: "In a minute"), lead: .symbol("clock.fill")),
             ] + earnFacts)
             if case .failed(let why) = shield.step {
                 // A failure in the attention ink, as every private send's.
@@ -238,18 +239,18 @@ struct TacitShieldSheet: View {
     private var earnFacts: [MoveDeckFacts.Fact] {
         guard let r = account.reading, let rate = account.earnRateOver(r), let pct = AaveLend.rateOnly(rate.apy) else { return [] }
         var out: [MoveDeckFacts.Fact] = [
-            .init(name: String(localized: "Earned"), value: String(localized: "about \(pct) a year, last \(rate.days) days")),
+            .init(name: String(localized: "Earned"), value: String(localized: "about \(pct) a year, last \(rate.days) days"), lead: .symbol("percent")),
             // How it comes back, as Aave's and Olla's say (prd §2005):
             // back to public lands in a few minutes (`TacitOutSheet`).
-            .init(name: String(localized: "Take back"), value: String(localized: "any time, in a few minutes")),
+            .init(name: String(localized: "Take back"), value: String(localized: "any time, in a few minutes"), lead: .symbol("arrow.uturn.backward")),
         ]
         if let q = shield.quote, let arrives = TacitEngineWire.tac(q.arrives) {
             let year = NSDecimalNumber(decimal: arrives).doubleValue * rate.apy
             if year >= 0.0001 {
                 let usd = account.tacPrice.map { LendMove.usd(year * $0) }
-                out.append(.init(name: String(localized: "In a year"),
-                                 value: usd.map { String(localized: "about \(Self.tacText(year)) (\($0)), at that rate") }
-                                     ?? String(localized: "about \(Self.tacText(year)), at that rate")))
+                out.append(.init(name: String(localized: "In a year, at that rate"),
+                                 value: usd.map { String(localized: "about \(Self.tacText(year)) (\($0))") }
+                                     ?? String(localized: "about \(Self.tacText(year))"), lead: .token("TAC")))
             }
         }
         return out

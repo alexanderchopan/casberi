@@ -202,7 +202,7 @@ grep -q 'if let row = missingRow { tapBlank(row) }' "$MS" \
 AZP="Casberi/Casberi/Screens/MoveAztecPrivate.swift"
 # The sentence names the token, the account and Aztec; the receipt says
 # where the money comes from, and never again what the sentence says (prd §1929).
-grep -q 'out.append((String(localized: "From"), String(localized: "Your public account on Ethereum"), DS.textPrimary))' "$AZP" \
+grep -q 'out.append(.init(name: String(localized: "From"), value: String(localized: "Your public account"), lead: .network(Self.ethereumMark)))' "$AZP" \
   || { echo "✗ Send to your private account no longer says where from (prd §1872, §1929)"; exit 1; }
 ! grep -q 'String(localized: "Ethereum to Aztec")' "$AZP" \
   || { echo "✗ Aztec's receipt repeats the sentence's network again (prd §1929)"; exit 1; }
@@ -210,9 +210,10 @@ grep -q 'out.append((String(localized: "From"), String(localized: "Your public a
 # line on Receive wraps, never shrinks.
 # prd §1892 amends the pitch: the facts are one block at `factHeight`, the
 # Cost row among them, and a side's name ("From", "To", "Pay with") is one
-# shape; a warning's line keeps the rows' pitch.
+# shape; a warning's line keeps the rows' pitch. The Cost row is a receipt row
+# since prd §2065.
 grep -q '        .frame(minHeight: Self.factHeight)$' "$MS" \
-  && grep -q '.frame(minHeight: MoveSentence.factHeight)' Casberi/Casberi/Screens/PrivateCostLine.swift \
+  && grep -q 'MoveReceiptRow(title: MoveDeckFacts.opening(value), sub: name, door: true)' Casberi/Casberi/Screens/PrivateCostLine.swift \
   && grep -q '.frame(minHeight: Self.sideHeadHeight, alignment: .bottomLeading)' "$MS" \
   && [ "$(grep -c '.frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)' "$MS")" -ge 1 ] \
   || { echo "✗ a fact, the Cost row or a side's name is off its pitch again (prd §1872, §1892)"; exit 1; }

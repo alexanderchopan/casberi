@@ -940,7 +940,6 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     @State private var inDollars = false
     @State private var dollars = ""
     /// The cost's list stands in the rows' place (prd §1876).
-    @State private var costOpen = false
     @State private var typed = ""
     @State private var notAnAddress = false
     @State private var copied = false
@@ -1030,8 +1029,9 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         // row, what leaves and where from; the facts under it.
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             // The token and its amount are the receipt's lines (prd §1931).
-            MoveCostRows(cost: live && move.amountOK ? move.cost : nil, open: $costOpen, ink: DS.aztecInk, indented: false) {
-                MoveDeckFacts(facts: facts.map { .init(name: $0.name, value: $0.value.isEmpty ? nil : $0.value, ink: $0.ink) })
+            MoveCostRows(cost: live && move.amountOK ? move.cost : nil, lead: .network(move.mode == .deposit || move.toEthereum ? Self.ethereumMark : nil)) {
+                let facts = facts
+                MoveDeckFacts(title: facts.isEmpty ? nil : String(localized: "This send"), facts: facts)
             }
         }
     }
@@ -1039,21 +1039,21 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// **THE FACTS UNDER THE SENTENCE (prd §1927):** what the rows said that
     /// is not a choice. Where it goes and comes from, its network, who signs,
     /// what Shield takes, and who carries it.
-    private var facts: [(name: String, value: String, ink: Color)] {
+    private var facts: [MoveDeckFacts.Fact] {
         switch move.stage {
         case .ready, .shieldNo(_, _, false), .needsGas: break
         default: return []
         }
-        var out: [(name: String, value: String, ink: Color)] = []
+        var out: [MoveDeckFacts.Fact] = []
         // **NOTHING THE SENTENCE SAYS (prd §1929):** it names the token,
         // the account and Aztec; the receipt says where the money comes from.
         if move.mode == .deposit {
-            out.append((String(localized: "From"), String(localized: "Your public account on Ethereum"), DS.textPrimary))
+            out.append(.init(name: String(localized: "From"), value: String(localized: "Your public account"), lead: .network(Self.ethereumMark)))
             if live, move.viaKey != nil {
-                out.append((String(localized: "Signs"), String(localized: "This iPhone"), DS.textPrimary))
+                out.append(.init(name: String(localized: "Signs"), value: String(localized: "This iPhone"), lead: .symbol("iphone")))
             } else if live, let asks = move.coSignerAsks {
-                out.append((String(localized: "Co-signer"),
-                            asks == 1 ? String(localized: "Signs once") : String(localized: "Signs \(asks) times"), DS.textPrimary))
+                out.append(.init(name: String(localized: "Co-signer"),
+                                 value: asks == 1 ? String(localized: "Signs once") : String(localized: "Signs \(asks) times"), lead: .symbol("key.fill")))
             }
         } else {
             // It reaches Aztec, or goes out to Ethereum (prd §1924): named by
@@ -1061,26 +1061,30 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // Until then From's own line says both, and this row said it again
             // (prd §2062).
             if reachKnown {
-                out.append((String(localized: "Reaches"), move.toEthereum ? "Ethereum" : "Aztec", DS.aztecInk))
+                out.append(.init(name: String(localized: "Reaches"), value: move.toEthereum ? "Ethereum" : "Aztec", ink: DS.aztecInk,
+                                 lead: move.toEthereum ? .network(Self.ethereumMark) : .brand("Aztec")))
             }
             // Out to Ethereum: who signs in to Shield (prd §1950).
             if live, move.toEthereum {
                 out.append(move.outFitsKey
-                           ? (String(localized: "Signs"), String(localized: "This iPhone"), DS.textPrimary)
-                           : (String(localized: "Over $100 a day"), String(localized: "Your co-signer signs"), DS.textPrimary))
+                           ? .init(name: String(localized: "Signs"), value: String(localized: "This iPhone"), lead: .symbol("iphone"))
+                           : .init(name: String(localized: "Over $100 a day"), value: String(localized: "Your co-signer signs"), lead: .symbol("key.fill")))
             }
             // **FINISH IS YOURS, IN THE OPEN (prd §1988 item 4).** The portal's
             // withdraw is sent from your account, so a payout to someone else
             // links your public account to it on Ethereum. Said, as a fact.
             if live, move.finishLinksYou {
-                out.append((String(localized: "Claimed from your public account, so it's linked to you"), "", DS.textPrimary))
+                out.append(.init(name: String(localized: "Claimed from your public account, so it's linked to you"), lead: .symbol("link")))
             }
         }
         if live, move.mode == .deposit || reachKnown {
-            out.append((String(localized: "Through"), move.mode == .send && !move.toEthereum ? "Aztec" : "Shield", DS.textPrimary))
+            let aztec = move.mode == .send && !move.toEthereum
+            out.append(.init(name: String(localized: "Through"), value: aztec ? "Aztec" : "Shield", lead: aztec ? .brand("Aztec") : .symbol("shield.fill")))
         }
         return out
     }
+
+    private static var ethereumMark: String? { MoveSentence.networkMark(YourAccountOp.ethereum) }
 
     /// Someone is picked, so a send has one place it goes (prd §2062).
     private var reachKnown: Bool { move.toEthereum || move.toAztec || !move.pays.isEmpty }
@@ -1244,10 +1248,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // The deck's facts, and the cost priced now, never a figure
             // written in (prd §83; the review of 2026-11-27).
             MoveDeckFacts(facts: [
-                .init(name: String(localized: "Gas"), value: String(localized: "Needed first"), ink: DS.attentionInk),
+                .init(name: String(localized: "Gas"), value: String(localized: "Needed first"), ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention)),
                 .init(name: String(localized: "Costs"), value: move.prices["AZTEC"].map {
                     String(localized: "30 AZTEC, about \((30 * $0).formatted(.currency(code: "USD").precision(.fractionLength(2))))")
-                } ?? String(localized: "30 AZTEC"), ink: DS.textSecondary),
+                } ?? String(localized: "30 AZTEC"), lead: .token("AZTEC")),
             ])
         case .failed(let words):
             // A failure the rows carry is said once, on its step.
@@ -1496,7 +1500,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, backDisabled: move.acting, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
-                if costOpen { costOpen = false } else { open = nil; back?() }
+                open = nil; back?()
             }
         }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (prd §1980).**

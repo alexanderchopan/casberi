@@ -214,10 +214,10 @@ struct TacitOutSheet: View {
             let day = since.formatted(.dateTime.month(.abbreviated).day())
             let tac = "\(TacitAccountRows.amount(earned)) TAC"
             out.append(.init(name: String(localized: "Earned"),
-                             value: usd.map { String(localized: "\(tac) (\($0)) since \(day)") } ?? String(localized: "\(tac) since \(day)")))
+                             value: usd.map { String(localized: "\(tac) (\($0)) since \(day)") } ?? String(localized: "\(tac) since \(day)"), lead: .token("TAC")))
         }
         if let rate = account.earnRateOver(r), let pct = AaveLend.rateOnly(rate.apy) {
-            out.append(.init(name: String(localized: "Earns"), value: String(localized: "about \(pct) a year, last \(rate.days) days")))
+            out.append(.init(name: String(localized: "Earns"), value: String(localized: "about \(pct) a year, last \(rate.days) days"), lead: .symbol("percent")))
         }
         return out
     }
@@ -226,10 +226,10 @@ struct TacitOutSheet: View {
     /// private send's facts (`MoveDeckFacts`).
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(facts: [
-                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords),
+            MoveDeckFacts(title: String(localized: "This send"), facts: [
+                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords, lead: .symbol("fuelpump.fill")),
                 MoveDeckFacts.Fact(name: String(localized: "Arrives"),
-                                   value: payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute")),
+                                   value: payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),
             ] + (payTo == nil ? earnFacts : []))
             // **HOW HIDDEN, WHERE YOU SEND (prd §1983, as Privacy Pools'
             // §1738):** the notes on the Tacit chain at the last reading, the

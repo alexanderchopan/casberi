@@ -102,12 +102,12 @@ struct PeerSendSheet: View {
     /// as a plain fact, and who carries it.
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            MoveDeckFacts(facts: [
+            MoveDeckFacts(title: String(localized: "This send"), facts: [
                 .init(name: String(localized: "They get"),
-                      value: units.map { String(localized: "$\(PeerSend.dollarsText($0)) on \(app.name)") }),
-                .init(name: String(localized: "Fee"), value: String(localized: "Network fee only")),
-                .init(name: String(localized: "Arrives"), value: move.waitWords(app) ?? String(localized: "When a buyer pays")),
-                .init(name: String(localized: "Through"), value: "Peer"),
+                      value: units.map { String(localized: "$\(PeerSend.dollarsText($0)) on \(app.name)") }, lead: .brand(app.name)),
+                .init(name: String(localized: "Fee"), value: String(localized: "Network fee only"), lead: .symbol("fuelpump.fill")),
+                .init(name: String(localized: "Arrives"), value: move.waitWords(app) ?? String(localized: "When a buyer pays"), lead: .symbol("clock.fill")),
+                .init(name: String(localized: "Through"), value: "Peer", lead: .brand("Peer")),
             ])
             if case .failed(let why) = move.step {
                 Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)

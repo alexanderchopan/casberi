@@ -261,24 +261,39 @@ struct MoveDeckStatus<Sentence: View, Content: View>: View {
     }
 }
 
-/// The receipt's facts, at the page's edge (prd §1897 item 1).
+/// The receipt's facts: rows in the lists' own shape (prd §2065), the value
+/// over its grey word. A finished move's sheet keeps its lines (`lines`).
 struct MoveDeckFacts: View {
     struct Fact {
         let name: String
         var value: String?
         var ink: Color = DS.textPrimary
+        var lead: MoveFactLead = .none
     }
+    /// The section's name: "This send".
+    var title: String?
     let facts: [Fact]
-    /// At the receipt's fact pitch (prd §2061); a finished move's sheet has
-    /// the room to keep its own.
-    var height: CGFloat = MoveReceipt.factHeight
+    var lines = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
+            if let title { MoveListHeader(text: title, first: true) }
             ForEach(facts.indices, id: \.self) { i in
-                MoveFactRow(name: facts[i].name, value: facts[i].value, valueInk: facts[i].ink, indented: false, height: height)
+                let f = facts[i]
+                if lines {
+                    MoveFactRow(name: f.name, value: f.value, valueInk: f.ink, indented: false, height: MoveSentence.factHeight)
+                } else {
+                    MoveReceiptRow(title: Self.opening(f.value ?? f.name), sub: f.value == nil ? nil : f.name, ink: f.ink) {
+                        MoveFactMark(lead: f.lead)
+                    }
+                }
             }
         }
+    }
+
+    /// A value that followed its word ("in about a day") opens a row now.
+    static func opening(_ value: String) -> String {
+        value.prefix(1).localizedUppercase + value.dropFirst()
     }
 }
 

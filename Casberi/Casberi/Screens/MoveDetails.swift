@@ -25,54 +25,9 @@ struct MoveDetails: View {
     /// addresses were checked against.
     var warnings: [(text: String, red: Bool)] = []
     var checkedWith: [String] = []
-    /// **READY IS ONE RECEIPT (prd §1932):** the rows continue the receipt's
-    /// lines (Fee, Check, the warnings in their ink), and what only a careful
-    /// reader wants (the lists asked, Raw transaction) waits behind Details.
-    var lines = false
-    var open = false
-    var onOpen: (() -> Void)? = nil
     let onRaw: () -> Void
 
     var body: some View {
-        if lines { linesBody } else { rowsBody }
-    }
-
-    private var linesBody: some View {
-        VStack(alignment: .leading, spacing: MoveReceipt.factGap) {
-            if let preview {
-                if swap { swapRows(preview) } else { sendRows(preview) }
-                checkedRow(preview)
-                ForEach(Array(warnings.enumerated()), id: \.offset) { _, w in
-                    MoveReceiptNote(text: w.text, ink: w.red ? DS.destructiveInk : DS.attentionInk)
-                }
-                // A chip again: the chips' air over it (prd §2061).
-                MoveReceiptLine(label: "") {
-                    MoveChip(text: String(localized: "Details"), tone: open ? .answered : .empty,
-                             trail: open ? "chevron.up" : "chevron.down") { onOpen?() }
-                }
-                .padding(.top, MoveReceipt.gap / 2)
-                if open {
-                    // One source a line: a list's own name holds commas.
-                    ForEach(Array(checkedWith.enumerated()), id: \.offset) { n, source in
-                        MoveReceiptNote(text: n == 0 ? String(localized: "Checked with \(source)") : source)
-                    }
-                    if preview.hash != nil {
-                        MoveReceiptLine(label: "") {
-                            MoveChip(text: String(localized: "Raw transaction"), tone: .answered, trail: "chevron.right", action: onRaw)
-                        }
-                    }
-                }
-            } else {
-                MoveReceiptLine(label: "") {
-                    DSSpinner()
-                    Text("Checking").dsText(.body17).foregroundStyle(DS.textSecondary)
-                }
-            }
-        }
-        .transition(.opacity)
-    }
-
-    private var rowsBody: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let preview {
                 if swap { swapRows(preview) } else { sendRows(preview) }
@@ -102,12 +57,9 @@ struct MoveDetails: View {
         // **TO IS A NAME AND A TAIL (prd §1916, user, 2026-11-19, of the
         // receipt's 42 characters):** the whole address, checksummed, is Raw
         // transaction's, where it is copied.
-        // On the receipt, To is its own line already (prd §1932).
-        if !lines {
-            ForEach(to, id: \.self) { address in
-                let name = AddressBook.shared.entry(for: address)?.name
-                row(String(localized: "To"), [name, AddressTail.short(address)].compactMap { $0 }.joined(separator: " "))
-            }
+        ForEach(to, id: \.self) { address in
+            let name = AddressBook.shared.entry(for: address)?.name
+            row(String(localized: "To"), [name, AddressTail.short(address)].compactMap { $0 }.joined(separator: " "))
         }
         // A round-up bought on the exchanges with the send (prd §1545): where,
         // its pool fee, and the exact approval it makes, as a swap's are.
@@ -124,17 +76,15 @@ struct MoveDetails: View {
     /// The network fee, its ceiling in dollars over the coin; "Not priced"
     /// with why when the bundler would not estimate it.
     private func feeRow(_ p: YourAccountChain.Preview) -> some View {
-        guard let wei = p.feeWei else {
-            return row(String(localized: "Network fee"), String(localized: "Not priced"))
-        }
+        row(String(localized: "Network fee"), Self.feeWords(p, usd: networkFeeUSD))
+    }
+
+    static func feeWords(_ p: YourAccountChain.Preview, usd: Double?) -> String {
+        guard let wei = p.feeWei else { return String(localized: "Not priced") }
         // From your USDC (prd §1780): the paymaster's most, in its dollars.
-        if let units = p.gasUSDC {
-            return row(String(localized: "Network fee"), String(localized: "Up to $\(YourAccountGas.spoken(units)) from your USDC"))
-        }
-        let coin = "\(Words.coin(wei)) ETH"
-        guard let usd = networkFeeUSD else { return row(String(localized: "Network fee"), String(localized: "Up to \(coin)")) }
-        let value = usd < 0.01 ? String(localized: "Under a cent") : String(localized: "Up to \(MoveSentence.money(usd))")
-        return row(String(localized: "Network fee"), value)
+        if let units = p.gasUSDC { return String(localized: "Up to $\(YourAccountGas.spoken(units)) from your USDC") }
+        guard let usd else { return String(localized: "Up to \(Words.coin(wei)) ETH") }
+        return usd < 0.01 ? String(localized: "Under a cent") : String(localized: "Up to \(MoveSentence.money(usd))")
     }
 
     // MARK: - A swap
@@ -246,28 +196,7 @@ struct MoveDetails: View {
     /// (§1482), the body rung.
     /// **ONE LINE A ROW (user, 2026-10-26, prd §1555):** no subtext under
     /// any row; a fact worth keeping folds into the value.
-    @ViewBuilder private func row(_ label: String, _ value: String,
-                                  ink: Color = DS.textPrimary) -> some View {
-        if lines {
-            MoveReceiptFact(label: Self.short(label), value: value, ink: ink)
-        } else {
-            wideRow(label, value, ink: ink)
-        }
-    }
-
-    /// The receipt's label column holds a word or two (prd §1932).
-    static func short(_ label: String) -> String {
-        switch label {
-        case String(localized: "Network fee"): String(localized: "Fee")
-        case String(localized: "Simulated"): String(localized: "Check")
-        case String(localized: "You get at least"): String(localized: "At least")
-        case String(localized: "Across fee"): "Across"
-        case String(localized: "Expected time"): String(localized: "Time")
-        default: label
-        }
-    }
-
-    private func wideRow(_ label: String, _ value: String,
+    private func row(_ label: String, _ value: String,
                          ink: Color = DS.textPrimary) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s4) {
             Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textSecondary)

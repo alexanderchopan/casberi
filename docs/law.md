@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2245 of 2323 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2246 of 2324 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2317,7 +2317,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1873 — Helper text fits one line
 - §1874 — Pay a zk.money tag from your private balance: the relayer pays the tag's one-time deposit address in USDC, asked fres…
 - §1875 — A swap inside your private balance: Railgun's tokens swap for Railgun's tokens in one transaction through Railgun's c… (amended by §1885, §1891, §1895, §2009)
-- §1876 — Cost is a row on every Move sentence: the lines that unfolded are retired (amended by §1892, §1896, §1914)
+- §1876 — Cost is a row on every Move sentence: the lines that unfolded are retired (amended by §1892, §1896, §1914, §2065)
 - §1877 — Send to someone's private balance and receive at your private address: a Railgun address pasted in To is "Their priva… (amended by §1895, §1965)
 - §1878 — Receive on Base or Robinhood, earn on Ethereum
 - §1879 — Send from your private balance to Base or Robinhood
@@ -2373,7 +2373,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1928 — Every Receive screen says who can pay it, and the facts stand in the sentence (amended by §1929, §1945, §1963)
 - §1929 — Move on par with Home: the plate never repeats the sentence, every receipt leads with its token, Home's money by plac… (amended by §1930, §1931, §1945, §1946, §1973, §1976)
 - §1930 — Home's head reads as two sections, Public is its networks' sum with no "Other", and the deck stands higher (amended by §1936)
-- §1931 — Move is a receipt of chips: no sentence while choosing, no panel, no steps track; every verb's page is its name, one… (amended by §1932, §1933, §1934, §1970, §1989)
+- §1931 — Move is a receipt of chips: no sentence while choosing, no panel, no steps track; every verb's page is its name, one… (amended by §1932, §1933, §1934, §1970, §1989, §2065)
 - §1932 — Move's receipt, polished: lists on the receipt's grid, the quick amounts on the keys, Ready one receipt with Details… (amended by §1933, §1989)
 - §1933 — Move's delight: every address wears its face and a lookalike says who it is not, the pick flies into its chip, too mu…
 - §1934 — Move's title is the Type: a verb with two kinds names both at the title's size, the one you are in white, the other g…
@@ -2508,9 +2508,10 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2058 — "Swap anyway" signs when held, and a warning no longer hides why a move cannot go
 - §2059 — Shield's refusal says why, and your co-signer takes a send out this iPhone's limit cannot
 - §2060 — A token's page has its verbs at the foot
-- §2061 — The facts under a move's chips are lines of text, closer together
+- §2061 — The facts under a move's chips are lines of text, closer together (amended by §2065)
 - §2062 — Send from Aztec says where the money can go once
 - §2064 — Mailing lists have no Subscriptions
+- §2065 — A move's receipt is a list in the pickers' own rows
 
 ## Dead rulings → what replaced them (generated)
 

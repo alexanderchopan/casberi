@@ -83,13 +83,14 @@ struct TacitFarmOutSheet: View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             if let position, let farms = account.farms {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("You get").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    MoveListHeader(text: String(localized: "You get"), first: true)
                     ForEach(TacitFarms.payout(position, in: farms, fee: out.feeFor == lpAsset ? out.fee : nil)) { coin in
                         coinRow(coin, about: coin.name != "wTAC")
                     }
                 }
             }
-            MoveDeckFacts(facts: facts)
+            MoveDeckFacts(title: String(localized: "This withdrawal"), facts: facts)
+                .padding(.top, MoveDeck.sectionAir)
             if case .failed(let why) = out.step, out.lpAsset == lpAsset {
                 Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
@@ -107,8 +108,9 @@ struct TacitFarmOutSheet: View {
         }
         return [
             .init(name: String(localized: "Fee"),
-                  value: cost?.amount ?? fee.map { String(localized: "about \(TacitAccountRows.amount($0.amount)) \($0.coin)") } ?? "—"),
-            .init(name: String(localized: "Arrives"), value: String(localized: "In a few minutes, private in Tacit")),
+                  value: cost?.amount ?? fee.map { String(localized: "about \(TacitAccountRows.amount($0.amount)) \($0.coin)") } ?? "—",
+                  lead: .symbol("fuelpump.fill")),
+            .init(name: String(localized: "Arrives"), value: String(localized: "In a few minutes, private in Tacit"), lead: .symbol("clock.fill")),
         ]
     }
 
@@ -118,24 +120,14 @@ struct TacitFarmOutSheet: View {
             : amount.formatted(.number.precision(.significantDigits(1...3)))
     }
 
-    /// One coin coming back: its mark, its name (wTAC says it is what it
-    /// earned), the amount; "about" until it lands.
+    /// One coin coming back: its mark and its amount (wTAC says it is what it
+    /// earned); "about" until it lands.
     private func coinRow(_ coin: TacitFarms.Coin, about: Bool) -> some View {
-        HStack(spacing: DSRoomChassis.headGap) {
-            AssetMark(name: coin.name, size: DS.Mark.row)
-                .accessibilityHidden(true)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: coin.name).dsText(.heading17).foregroundStyle(DS.textPrimary)
-                if coin.name == "wTAC" {
-                    Text("What it earned").dsText(.fact15).foregroundStyle(DS.textSecondary)
-                }
-            }
-            Spacer(minLength: DS.Space.s2)
-            Text(verbatim: about ? String(localized: "about \(Self.figure(coin.amount))") : Self.figure(coin.amount))
-                .dsText(.heading17).monospacedDigit().foregroundStyle(DS.textPrimary)
+        let figure = "\(Self.figure(coin.amount)) \(coin.name)"
+        return MoveReceiptRow(title: about ? MoveDeckFacts.opening(String(localized: "about \(figure)")) : figure,
+                              sub: coin.name == "wTAC" ? String(localized: "What it earned") : nil) {
+            MoveFactMark(lead: .token(coin.name == "wTAC" ? "TAC" : coin.name))
         }
-        .frame(minHeight: MoveDeck.rowHeight)
-        .accessibilityElement(children: .combine)
     }
 
     // MARK: - The steps

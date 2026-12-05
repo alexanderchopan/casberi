@@ -1,0 +1,209 @@
+import SwiftUI
+
+/// **A MOVE'S RECEIPT IS A LIST (prd §2065, user, 2026-12-04, of the rows
+/// drawn in the picker's own shape: "it's lovely!", then "Yes, all of
+/// them").** The space under the chips holds a list while something is chosen;
+/// once the move is answered it holds these, in the same rows: a mark in the
+/// label column, what it is, and its grey line. Every fact the text lines said
+/// is still said. Send, Swap and Sweep; the private pages' facts are
+/// `MoveDeckFacts`, the same row.
+struct MoveReadyReceipt: View {
+    /// What comes back, and where.
+    struct Gets {
+        let figure: String
+        let token: String
+        let network: String?
+        /// What it is worth, when its token has a price.
+        let worth: String?
+    }
+
+    let title: String
+    /// Nil until the quote lands, and for a send.
+    let gets: Gets?
+    /// Nil while it is being read.
+    let preview: YourAccountChain.Preview?
+    let networkFeeUSD: Double?
+    /// The ledger's other lines: the price it moves, Round-ups.
+    var others: [MoveDeckFacts.Fact] = []
+    /// What an exchange's row says it is: the swap's way, a send's round-up.
+    var through = String(localized: "Through")
+    var warnings: [(text: String, red: Bool)] = []
+    var checkedWith: [String] = []
+    var open = false
+    var onOpen: () -> Void = {}
+    var onRaw: () -> Void = {}
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            MoveListHeader(text: title, first: true)
+            if let gets {
+                MoveReceiptRow(title: gets.figure, sub: getsLine(gets), rung: .heading24) {
+                    MoveRowMark(token: gets.token, network: gets.network, size: MoveDeck.lead)
+                }
+            }
+            // A warning stands over what it warns about, never under it.
+            ForEach(Array(warnings.enumerated()), id: \.offset) { _, w in
+                MoveReceiptRow(title: w.text, ink: w.red ? DS.destructiveInk : DS.attentionInk) {
+                    MoveReceiptGlyph(symbol: "exclamationmark.circle.fill", ink: w.red ? DS.destructive : DS.attention)
+                }
+            }
+            if let preview {
+                ForEach(Array(Self.stops(preview, through: through).enumerated()), id: \.offset) { _, stop in
+                    MoveReceiptRow(title: stop.title, sub: stop.sub) { mark(stop.exchange) }
+                }
+                MoveReceiptRow(title: MoveDetails.feeWords(preview, usd: networkFeeUSD),
+                               sub: String(localized: "Fee on \(preview.network.name)")) {
+                    MoveRowMark(network: MoveSentence.networkMark(preview.network), size: MoveDeck.lead)
+                }
+                MoveDeckFacts(facts: others)
+                check(preview.checked)
+                if preview.signerSigns {
+                    MoveReceiptRow(title: String(localized: "Your co-signer signs this too")) { MoveFactMark(lead: .symbol("key.fill")) }
+                }
+                detailsDoor
+                if open { opened(preview) }
+            } else {
+                MoveReceiptRow(title: String(localized: "Checking"), ink: DS.textSecondary) { DSSpinner() }
+            }
+        }
+        .transition(.opacity)
+    }
+
+    // MARK: - What comes back
+
+    /// "$19.94 · at least 0.005143 ETH", each part when it is known: the
+    /// dollars are the figure's over them, so they come first.
+    private func getsLine(_ g: Gets) -> String? {
+        guard let least else { return g.worth }
+        guard let worth = g.worth else { return String(localized: "At least \(least)") }
+        return String(localized: "\(worth) · at least \(least)")
+    }
+
+    private var least: String? {
+        // Across pays exactly what it quoted, unless it swaps on arrival.
+        if let leg = preview?.sold.compactMap(\.across).first {
+            return leg.swap.map { "\(MoveSentence.figure($0.minimum, decimals: $0.buy.decimals)) \($0.buy.symbol)" }
+        }
+        guard case .returnsAtLeast(let units, let token) = preview?.checked else { return nil }
+        return "\(MoveSentence.figure(units, decimals: token.decimals)) \(token.symbol)"
+    }
+
+    // MARK: - Where it goes
+
+    struct Stop: Equatable {
+        let exchange: String?
+        let title: String
+        var sub: String?
+    }
+
+    /// Every exchange the swap passes through, once, with what it may take:
+    /// who may spend is a security fact, so an approval whose exchange is not
+    /// among them keeps a row of its own.
+    static func stops(_ p: YourAccountChain.Preview, through: String) -> [Stop] {
+        var out: [Stop] = []
+        func add(_ exchange: String?, _ title: String, _ sub: String? = nil) {
+            guard !out.contains(where: { $0.title == title }) else { return }
+            out.append(Stop(exchange: exchange, title: title, sub: sub))
+        }
+        for s in p.sold {
+            if let wrap = s.wrap {
+                add(nil, YourAccountSwap.words(wrap))
+            } else if let route = s.route {
+                add(route.venue.exchange, YourAccountSwap.brief(route))
+            }
+            if let leg = s.across {
+                add("Across", "Across · " + YourAccountSwap.percent(pips: leg.feePips), YourAccountAcross.time(leg.seconds))
+                if let words = YourAccountAcross.arrivalBrief(leg) { add(leg.swap?.route.venue.exchange, words) }
+            }
+        }
+        for a in p.approvals {
+            let takes = String(localized: "Can take \(a.figure) \(a.symbol)")
+            if let n = out.firstIndex(where: { $0.exchange == a.spender }) {
+                out[n].sub = [out[n].sub, takes].compactMap { $0 }.joined(separator: " · ")
+            } else {
+                out.append(Stop(exchange: a.spender, title: a.spender, sub: takes))
+            }
+        }
+        // One shape a row: an exchange with nothing more to say is what it goes through.
+        return out.map { stop in
+            var s = stop
+            if s.sub == nil, s.exchange != nil { s.sub = through }
+            return s
+        }
+    }
+
+    @ViewBuilder private func mark(_ exchange: String?) -> some View {
+        if let exchange, let asset = MoveSentence.exchangeMarks[exchange] {
+            MoveRowMark(network: asset, size: MoveDeck.lead)
+        } else {
+            MoveReceiptGlyph(symbol: "arrow.left.arrow.right.circle.fill", ink: DS.textSecondary)
+        }
+    }
+
+    // MARK: - The check
+
+    /// Green only when this exact swap was simulated (§83).
+    private func check(_ c: YourAccountPreview.Checked) -> some View {
+        let (title, ink, symbol, hue): (String, Color, String, Color) = switch c {
+        case .lands, .returnsAtLeast: (String(localized: "Succeeds"), DS.confirmInk, "checkmark.circle.fill", DS.confirm)
+        case .fails: (String(localized: "Would fail"), DS.destructiveInk, "xmark.circle.fill", DS.destructive)
+        case .notChecked: (String(localized: "Not simulated"), DS.textPrimary, "questionmark.circle.fill", DS.textSecondary)
+        }
+        return MoveReceiptRow(title: title, sub: String(localized: "Check"), ink: ink) {
+            MoveReceiptGlyph(symbol: symbol, ink: hue)
+        }
+    }
+
+    // MARK: - Details
+
+    private var detailsDoor: some View {
+        Button {
+            onOpen()
+            DSHaptic.selection()
+        } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text("Details").dsText(.body17)
+                Image(systemName: open ? "chevron.up" : "chevron.down").dsGlyph(.caption, weight: .semibold)
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(open ? DS.textPrimary : DS.textSecondary)
+            .padding(.leading, MoveReceipt.labelWidth)
+            .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+    }
+
+    @ViewBuilder private func opened(_ p: YourAccountChain.Preview) -> some View {
+        if !checkedWith.isEmpty {
+            // One source a line: a list's own name holds commas.
+            MoveReceiptRow(title: String(localized: "Checked with"), sub: checkedWith.joined(separator: "\n")) { EmptyView() }
+        }
+        if p.hash != nil {
+            Button(action: onRaw) {
+                MoveReceiptRow(title: String(localized: "Raw transaction"), door: true) { EmptyView() }
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+        }
+    }
+}
+
+/// A section's name in a Move list (prd §1916, §2019).
+struct MoveListHeader: View {
+    let text: String
+    var first = false
+
+    var body: some View {
+        Text(verbatim: text)
+            .dsText(.heading17)
+            .fontWeight(.bold)
+            .foregroundStyle(DS.textPrimary)
+            // The list's first head stands on its top: the deck's own gap
+            // under the receipt is its air.
+            .padding(.top, first ? 0 : MoveDeck.sectionAir)
+            .padding(.bottom, MoveDeck.headGap)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
+    }
+}

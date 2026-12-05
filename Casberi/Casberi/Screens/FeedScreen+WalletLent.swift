@@ -217,7 +217,12 @@ extension FeedScreen {
     }
 
     func walletLentUSD(_ m: AaveLend.Market, lend: LendMove, prices: [String: Double]) -> Double? {
-        guard let price = prices[m.symbol.lowercased()], let units = Decimal(string: lend.lent[LendMove.key(m)] ?? "") else { return nil }
+        // A dollar coin is a dollar while its price is unread: a row of USDC
+        // drew "0.00065 USDC" (user, 2026-12-04: "it shouldn't show all those
+        // decimals … and it shouldn't say usdc after it").
+        let dollar = YourAccountTokens.stablecoins.contains(m.symbol.uppercased()) && !m.symbol.uppercased().hasPrefix("EUR")
+        guard let price = prices[m.symbol.lowercased()] ?? (dollar ? 1 : nil),
+              let units = Decimal(string: lend.lent[LendMove.key(m)] ?? "") else { return nil }
         return NSDecimalNumber(decimal: units / pow(10, m.decimals)).doubleValue * price
     }
 
@@ -269,8 +274,9 @@ extension FeedScreen {
     func walletLentHolding(_ m: AaveLend.Market, lend: LendMove, mask: String?, prices: [String: Double]) -> WalletHolding {
         let units = lend.lent[LendMove.key(m)] ?? "0"
         let usd = walletLentUSD(m, lend: lend, prices: prices)
+        // Unpriced, the amount alone: the row's title names the token.
         let figure = mask ?? usd.map(WalletValue.exactMoney)
-            ?? PrivateMoney.figure(units, decimals: m.decimals, symbol: m.symbol)
+            ?? WalletValue.held(NSDecimalNumber(decimal: (Decimal(string: units) ?? 0) / pow(10, m.decimals)).doubleValue)
         // A rate is said one way on Holdings, as the private rows say it
         // (prd §2029): "Base · 5.1% on Aave"; the rate unread, "Base · Aave".
         let state = [m.network, Self.lentRate(m, lend: lend) ?? m.placeName].joined(separator: " · ")

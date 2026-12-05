@@ -76320,3 +76320,15 @@ With no one picked, From's line said "To Aztec, or out to Ethereum", Reaches sai
 4. **`ThingFact.Action` keeps `list` and `unsubscribe`**, so facts already on landed mail are never drawn as rows.
 
 **Mac half (§1402).** The same: the Life room has no Subscriptions tile.
+
+## §2065 — A move's receipt is a list in the pickers' own rows (amends §1931, §1876, §2061; user, 2026-12-04, of the rows drawn in the picker's shape: "it's lovely!", "build", then "Yes, all of them"; of the private Cost row: "why does send put its cost data behind a chevron?", and of its Σ: "why not just use $") — BUILT; every Move page seen on the simulator
+
+The space under a move's chips holds a list while something is being chosen; once the move is answered it holds the receipt in the same rows.
+
+1. **One row, everywhere** (`MoveReceiptRow`, `MoveDeckFacts`): a mark in the label column, what it is at `heading17`, its grey `fact15` word under it, one 48pt beat. Under a section name: "This send", "This swap", "This sweep", "This purchase", "This deposit", "This withdrawal". Send, Swap, Sweep, Buy (`MoveReadyReceipt`), Earn and Withdraw, Privacy Pools, Railgun, Aztec, Tacit and the payment apps. A finished move's sheet keeps its lines.
+2. **Every fact the lines said is still said.** A warning is a row at the top of the list, never a line over it too; Check and Details stay.
+3. **A private move's cost is rows, not a door** (retires §1876's list behind a chevron): the total wearing a $, then each part with its own mark (Railgun's cut, gas, the broadcaster). A cost of one part says it on the total's line ("Cost · A Railgun broadcaster sends it").
+4. **A value that was a clause reads as a row** ("In a year, at today's rate" under "About $1.02"); "Casberi tells you when", never "we'll tell you".
+5. **Holdings' Aave row prices a dollar coin at a dollar while its price is unread**, and an unpriced amount drops its unit (user, 2026-12-04: "it shouldn't show all those decimals … and it shouldn't say usdc after it").
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

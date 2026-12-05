@@ -636,7 +636,7 @@ final class RailgunMove {
         let cutText = NSDecimalNumber(decimal: cut).stringValue
         var usd = YourAccountOp.dollars(cutText, decimals: h.decimals, price: price)
         var parts = [PrivateCost.Part(words: String(localized: "Railgun"),
-                               figure: RailgunHoldings.figure(cutText, decimals: h.decimals) + " " + h.symbol)]
+                               figure: RailgunHoldings.figure(cutText, decimals: h.decimals) + " " + h.symbol, brand: "Railgun")]
         switch mode {
         case .deposit:
             guard let gas = gasUSD(RailgunPocket.shieldGas) else { return nil }
@@ -659,7 +659,7 @@ final class RailgunMove {
             // Railgun takes its fee twice: out to the exchange and back in.
             usd *= 2
             parts[0] = .init(words: String(localized: "Railgun, out and back in"),
-                             figure: RailgunPocket.percent(bps: bps * 2))
+                             figure: RailgunPocket.percent(bps: bps * 2), brand: "Railgun")
             if viaFresh {
                 guard let gas = gasUSD(FreshTx.railgunSwapGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
                 usd += gas
@@ -1050,7 +1050,6 @@ struct MoveRailgunSentence<Head: View>: View {
     @State private var inDollars = false
     @State private var dollars = ""
     /// The cost's list stands in the receipt's place (prd §1876).
-    @State private var costOpen = false
     /// The note to a private address is being written (prd §1877).
     @FocusState private var writing: Bool
     /// What is typed in the buy list's search, and what Uniswap's list found (prd §2009).
@@ -1390,18 +1389,24 @@ struct MoveRailgunSentence<Head: View>: View {
 
     /// **THE FACTS (prd §1927):** what the rows said that is not a choice,
     /// as the deck's receipt.
-    private var facts: [(name: String, value: String)] {
-        var out: [(name: String, value: String)] = []
+    private var facts: [MoveDeckFacts.Fact] {
+        var out: [MoveDeckFacts.Fact] = []
         // **NOTHING THE SENTENCE SAYS (prd §1929):** where it goes and comes
         // from are the sentence's words; a move-in names Ethereum there too.
         if move.mode != .deposit {
-            out.append((String(localized: "Network"), String(localized: "Ethereum")))
+            out.append(.init(name: String(localized: "Network"), value: String(localized: "Ethereum"), lead: .network(Self.ethereumMark)))
         }
         // What comes back, after Railgun's two fees (prd §1875).
-        if move.mode == .swap, let gets = move.getsWords { out.append((String(localized: "You get"), gets)) }
+        if move.mode == .swap, let gets = move.getsWords {
+            // "about 0.000393 WBTC": its last word is the token.
+            let token = gets.split(separator: " ").last.map(String.init)
+            out.insert(.init(name: String(localized: "You get"), value: gets, lead: token.map { .token($0) } ?? .none), at: 0)
+        }
         // "Through Railgun" is the sentence's own word now (prd §1929).
         return out
     }
+
+    private static var ethereumMark: String? { MoveSentence.networkMark(YourAccountOp.ethereum) }
 
     /// The deck's receipt: the facts, the cost a row of them (prd §1876),
     /// and where no price makes a dollar cost, Railgun's percentage.
@@ -1412,10 +1417,13 @@ struct MoveRailgunSentence<Head: View>: View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             // The token and its amount are the receipt's lines (prd §1931).
             if lineInDeck { line }
-            MoveCostRows(cost: costRow, open: $costOpen, indented: false) {
-                MoveDeckFacts(facts: facts.map { .init(name: $0.name, value: $0.value) })
+            MoveCostRows(cost: costRow, lead: .network(Self.ethereumMark)) {
+                let facts = facts
+                if !facts.isEmpty || costRow != nil {
+                    MoveDeckFacts(title: move.mode == .swap ? String(localized: "This swap") : String(localized: "This send"), facts: facts)
+                }
             }
-            if !costOpen, costRow == nil, move.stage == .ready, move.amountOK {
+            if costRow == nil, move.stage == .ready, move.amountOK {
                 Text(verbatim: readyLine).dsText(.body17).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1543,7 +1551,7 @@ struct MoveRailgunSentence<Head: View>: View {
                         inTray: inTray, backDisabled: move.acting, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
-                if costOpen { costOpen = false } else { open = nil; back?() }
+                open = nil; back?()
             }
         }, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (prd §1980).**
