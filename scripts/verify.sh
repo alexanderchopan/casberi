@@ -1817,13 +1817,6 @@ harness "Live messages self-test" "live messages self-test" "scripts/live-messag
 # account lands in the corpus, a channel or a bot reads as somebody you talk
 # to, a service line lands as a message. Also the switch and no-write rules.
 harness "Telegram messages self-test" "telegram messages self-test" "scripts/telegram-messages-selftest.sh" "the Telegram messages self-test failed — run scripts/telegram-messages-selftest.sh"
-# Duolingo's practice-day door (prd §776) — the least-measured live seat in the
-# tree, so the harness is the only thing holding its parse at all: a JWT payload
-# read as plain base64 is nil for every token carrying a `-`, a day stamped at
-# its UTC midnight files under yesterday for every reader east of Greenwich, a
-# 200 that is not a summaries array read as an empty history says "up to date"
-# over a body nobody understood, and today's row never grows.
-harness "Duolingo self-test" "Duolingo self-test" "scripts/duolingo-selftest.sh" "the Duolingo self-test failed — run scripts/duolingo-selftest.sh"
 # Fileverse (prd §1346, §1355): the dDoc read path — Yjs's integration rule,
 # the doc decryption and the chain read, held to recorded vectors, so a reader
 # that reorders racing edits fails here instead of rewriting someone's words.
@@ -2206,13 +2199,9 @@ harness "MIME self-test" "MIME self-test" "scripts/mailmime-selftest.sh" "the MI
 # What a NOTE thing sheet shows (prd §366, 2026-08-12) — the category whose
 # whole job is to show you words and which showed the fewest of them. Same
 # class again: a word count taken over a clamped body understates a real note
-# by thousands and looks exactly like a measurement; a marked passage
-# classified as an entry puts our clock on somebody else's sentence; a read
-# time on a twelve-word note is the app padding itself out. Nothing in a build
-# or a screen sweep can see any of it. Its drift guards also hold the Kindle
-# data-loss fix in place — the passage on `content`, the work where a room can
-# rank it, and the heal that is the only thing able to give back the words the
-# old importer threw away.
+# by thousands and looks exactly like a measurement; a read time on a
+# twelve-word note is the app padding itself out. Nothing in a build or a
+# screen sweep can see any of it.
 harness "Note sheet self-test" "note sheet self-test" "scripts/note-sheet-selftest.sh" "the note sheet self-test failed — run scripts/note-sheet-selftest.sh"
 harness "Note checklist self-test" "note checklist self-test" "scripts/note-checklist-selftest.sh" "the note checklist self-test failed — run scripts/note-checklist-selftest.sh"
 

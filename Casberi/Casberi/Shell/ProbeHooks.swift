@@ -69,9 +69,6 @@ enum ProbeHooks {
         // sim log while testing the feature that exists to keep keys out of
         // logs (prd §277).
         "-secretScanProbe",
-        // A Duolingo `jwt_token`: the whole credential, and a bearer for the
-        // account (prd §776). `-duolingoProbe` takes no value and is not here.
-        "-duolingoSession",
         // `<provider>:<address>:<app password>` — a mail account's IMAP
         // password and the person's address. It was printed verbatim by
         // `probeArgs:` until the Apple-receipt measurement gave this hook its
@@ -4663,7 +4660,7 @@ enum ProbeHooks {
         //
         // Five anatomies decide what a thing sheet IS, each by a DATA test
         // over the record: `SocialSheet` (post/person/save/transcript),
-        // `NoteSheet` (entry/note/passage), `AgentSheet`
+        // `NoteSheet` (entry/note), `AgentSheet`
         // (conversation/grant), `PurchaseStage` (receipt/watch) and
         // `WorkStage`. A shape no demo row can reach is a feature a
         // first-time opener cannot see, and nothing else in the tree can
@@ -6629,45 +6626,14 @@ enum ProbeHooks {
                 NSLog("Slack probe: %@ new", n.map(String.init) ?? "FAILED")
             }
         },
-        // `-duolingoSession "<jwt_token cookie>"` connects Duolingo headlessly
-        // with a token lifted from a browser — the ONE door a machine has to
-        // this seat, since its sign-in is a live human typing a password into
-        // Duolingo's own page inside a `WKWebView` no script can drive. Stores
-        // the token exactly as `DuolingoLiveLoginSheet` would, then reports
-        // what the seat makes of it.
-        //
-        // NOTHING about this seat is measured on a build host (see
-        // `DuolingoFeed`'s header): duolingo.com was unreachable from the
-        // session that wrote it, so this probe is how the first real sign-in
-        // becomes a measurement instead of a guess.
-        Hook(key: "duolingoSession") { token, context in
-            let jwt = token.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !jwt.isEmpty, jwt != "YES" else { return }
-            // Stored only if it decodes — a value that names no account is a
-            // credential every later read would refuse, and the page would say
-            // "signed in" over it forever.
-            guard DuolingoFeed.userID(fromJWT: jwt) != nil else {
-                NSLog("[Casberi] duolingo| that value is not a Duolingo JWT — no `sub` claim in its payload")
-                return
-            }
-            DuolingoLiveAuth.store(token: jwt)
-            Task { @MainActor in await DuolingoLive.diagnose(context: context) }
-        },
-        // `-duolingoProbe YES` reports the ALREADY-connected seat end to end:
-        // whether a token is stored and whose account it names, what the
-        // profile read answers, what the practice record parses to, and what a
-        // sweep lands.
         // `-fileverseSync YES` runs the Fileverse seat's pass at mount and
         // logs its counts (`fileverse|`, prd §1346): portals, live files,
         // landed, re-read, pruned, failed. Nothing is printed of a doc.
         Hook(key: "fileverseSync") { _, context in
             Task { @MainActor in _ = await FileverseLive.pass(context: context) }
         },
-        Hook(key: "duolingoProbe") { _, context in
-            Task { @MainActor in await DuolingoLive.diagnose(context: context) }
-        },
         // `-webSessionProbe YES` reads each web sign-in that replaced a key
-        // (prd §1584: Notion, Raindrop, Steam) with the stored session and
+        // (prd §1584: Notion, Steam) with the stored session and
         // logs `webSession|` per seat — stored, verified, the count each read
         // answers. Never a cookie or a title. Unmeasured until a person signs
         // in on the phone and this runs.

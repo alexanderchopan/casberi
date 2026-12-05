@@ -1,7 +1,7 @@
 import Foundation
 
 /// Reads a picked file's bytes off the main thread. Every import screen
-/// (ChatGPT/Claude/Gemini/Kindle/Day One/Bookmarks/the Casberi export) picks
+/// (ChatGPT/Claude/Gemini/Day One/Bookmarks/the Casberi export) picks
 /// a file via `.fileImporter` and then reads it with `Data(contentsOf:)`.
 /// When that file is an iCloud placeholder — not yet downloaded to this
 /// device, which is the common case for a big export saved straight into

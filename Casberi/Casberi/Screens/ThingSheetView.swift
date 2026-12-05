@@ -107,10 +107,6 @@ struct ThingSheetView: View {
 
     /// "How it landed" for a note — words, read time, where it came from.
     @State private var noteReception: NoteReception?
-    /// The other passages already landed from the same book, and the total
-    /// (which includes this one). Read once on open, never held as a promise.
-    @State private var siblingPassages: [KeyedThing] = []
-    @State private var siblingTotal = 0
     /// What else the corpus holds from the day this entry describes.
     @State private var sameDayThings: [KeyedThing] = []
     /// The same date in the other years of this journal, and the entries either
@@ -905,9 +901,7 @@ struct ThingSheetView: View {
                     // THE NOTE ANATOMIES (prd §366). Like the Work receipt
                     // above, these REPLACE the title block rather than sitting
                     // over it: an entry's title was cut out of its own first
-                    // line, so drawing both printed that line twice, and a
-                    // passage's title is an 80-character clamp of words the
-                    // shape below sets in full.
+                    // line, so drawing both printed that line twice.
                     noteHead(noteShape)
                         .padding(.top, onBack == nil ? DS.Space.s4 : DS.Space.s3)
                         .settleIn(delay: 0.06)
@@ -934,8 +928,8 @@ struct ThingSheetView: View {
                 } else if momentHead, thing.kind == .event,
                           !thing.factList.contains(where: { $0.action == .metric }),
                           // ONLY A SLOT IN A DAY (sheet sweep, 2026-10-16): a
-                          // Duolingo practice day or a Privy app is not an
-                          // hour on a calendar; it takes the moment box below.
+                          // Privy app is not an hour on a calendar; it takes
+                          // the moment box below.
                           VerbDerivation.isCalendarEvent(thing),
                           let start = momentStart {
                     // AN EVENT AS A SLICE OF ITS DAY (prd §1182): the title a
@@ -1223,20 +1217,6 @@ struct ThingSheetView: View {
                         .padding(.horizontal, DS.Space.s4)
                         .padding(.top, DS.Space.s4)
                 }
-                // MORE FROM THIS BOOK (prd §366) — what makes ONE highlight
-                // worth opening. A marked sentence out of context is a
-                // fragment, and the others from the same work were already in
-                // the corpus with nothing to reach them.
-                if !siblingPassages.isEmpty {
-                    SheetCard(name: String(localized: "More from this book")) {
-                        NoteSiblingList(rows: siblingPassages) {
-                            walkingToScope = .none
-                            walkingToNote = KeyedThing($0)
-                        }
-                    }
-                    .padding(.horizontal, DS.Space.s4)
-                    .padding(.top, DS.Space.s4)
-                }
                 // THAT DAY (prd §366) — the corpus answering a question the
                 // journal app this entry came from structurally cannot.
                 if !sameDayThings.isEmpty {
@@ -1424,19 +1404,11 @@ struct ThingSheetView: View {
             XLiveFollowing.noteOpened(thing)
             Task { replies = await SocialThread.replies(for: thing) }
             // The note anatomies (prd §366). All of it is synchronous and
-            // scoped: two bounded fetches for a passage, one bounded fetch for
-            // an entry, and nothing at all for a vault note (its graph is
+            // scoped: one bounded fetch for an entry, and nothing at all for a vault note (its graph is
             // already read below). No request, no new field, no CloudKit
             // deploy — every number here is arithmetic over what we hold.
             if let shape = noteShape {
-                if shape == .passage {
-                    let found = NoteSheetSource.siblings(of: thing, context: modelContext)
-                    siblingPassages = found.rows.keyed
-                    siblingTotal = found.total
-                }
-                noteReception = NoteSheetSource.reception(
-                    for: thing, shape: shape,
-                    siblings: shape == .passage ? siblingTotal : nil)
+                noteReception = NoteSheetSource.reception(for: thing, shape: shape)
                 // What else the corpus holds from the day this entry
                 // describes — the one reading a journal app can never make.
                 // Only for an entry: a vault note's `capturedAt` is a file
@@ -2342,38 +2314,6 @@ struct ThingSheetView: View {
                                                        title: thing.title))
                     .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.top, DS.Space.s6)
-            case .passage:
-                // The BOOK is who it is from; the passage is the headline.
-                // The locator it drew ("Marked while reading Piranesi —
-                // Susanna Clarke.") restated the book where a page belonged.
-                let cite = Self.citationParts(NoteSheetSource.citation(for: thing) ?? thing.source)
-                // The importer's locator ("page 42") rides the line.
-                let locator = (thing.summary ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-                // A PASSAGE IN THE ROOM'S FRAME (prd §1191): the book is the
-                // title, the passage the box, who wrote it and where under it.
-                let passage = NoteSheetSource.passage(for: thing)
-                // THE CENTRED HEAD (prd §1398): the app's mark, the work, the
-                // author and the locator with the day; the dial; the passage
-                // at the box's size under it.
-                SheetPartyHead(name: cite.work, day: thing.capturedAt,
-                               line: [cite.author, locator.count <= 24 && !locator.isEmpty ? locator : nil]
-                                   .compactMap { $0 }.joined(separator: " · ")) {
-                    BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
-                }
-                    .padding(.top, DS.Space.s6)
-                noteDial
-                PassageBox(passage: passage, author: cite.author, line: thing.source)
-                    .padding(.horizontal, DSRoomChassis.inset)
-                    .padding(.top, DS.Space.s6)
-                if PassageBox.cuts(passage) {
-                    Text("\u{201C}\(passage)\u{201D}")
-                        .dsText(.reading17)
-                        .foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                        .textSelection(.enabled)
-                        .padding(.horizontal, DSRoomChassis.leadInset)
-                        .padding(.top, DS.Space.s6)
-                }
             }
             if !tags.isEmpty {
                 NoteTagRow(tags: tags)
@@ -2804,20 +2744,12 @@ struct ThingSheetView: View {
                                          appInstalled: HandOffState.installedSchemes.contains("tg"))
     }
 
-    /// "Piranesi — Susanna Clarke" as its two parts — the app's one seam
-    /// (`TitleSeam`, prd §915), so a work whose own title carries a dash keeps
-    /// it and the author is the tail.
-    static func citationParts(_ citation: String) -> (work: String, author: String?) {
-        let seam = TitleSeam.split(citation)
-        return (seam.name, seam.line)
-    }
-
     /// The body, with the two per-source facts the renderer needs (prd §399):
     /// is this really markdown, and does `[[this]]` mean anything here.
     ///
     /// A tapped wikilink walks THROUGH the sheet's existing walker rather than
     /// opening a second presentation — the standing one-screen-one-`.sheet`
-    /// rule, and the same door `NoteSiblingList` and the day shelf already use.
+    /// rule, and the same door the day shelf already uses.
     /// A target that no landed note resolves does nothing at all, which is
     /// honest: `NoteLinks.resolve` never invents a destination for a link whose
     /// note has not synced (or never existed).

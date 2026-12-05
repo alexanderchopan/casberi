@@ -320,19 +320,6 @@ enum BridgeRefresh {
                 _ = await ScheduleIngest.pruneReminders(context: context)
             }
         }
-        // Duolingo's live door (prd §776), on the same ten-minute throttle as
-        // the other session-cookie seats and the same by-name pause. A
-        // practice day changes at most a handful of times a day, so a read
-        // every foreground would be asking a person's own account far more
-        // often than anything could have changed.
-        let duolingoPaused = store.bridges.contains { $0.id == "duolingo" && $0.status == .paused }
-        if DuolingoLiveAuth.connected, !duolingoPaused,
-           force || BridgeRefresh.dueForHeal("duolingo.live") {
-            let s = slot(); BridgeRefresh.landingTask { @MainActor in
-                await BridgeRefresh.stagger(s)
-                _ = await sweepTimed("duolingo.live") { await DuolingoLive.refresh(context: context) }
-            }
-        }
         // Privy Home (prd §803c) — the app list changes when you sign in to a
         // new app, and each pass also re-reads a bounded set of balances, so
         // it rides the same ten-minute throttle and by-name pause.

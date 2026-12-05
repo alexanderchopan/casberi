@@ -208,11 +208,9 @@ enum BridgeGlyph {
         case "substack":  return "doc.text.image"
         case "podcasts":  return "mic"
         case "contacts":  return "person.crop.circle"
-        case "kindle":    return "book.pages"
         // The owl is nobody's to draw, and a graduation cap says a course was
         // FINISHED. What this seat records is a day you spoke a language, so
         // the glyph is the system's own speech bubble with a character in it.
-        case "duolingo":  return "character.bubble"
         case "wallet":    return "wallet.bifold"
         case "peer":      return "arrow.left.arrow.right"
         case "privacy pools", "0xbow privacy pools": return "shield.lefthalf.filled"
@@ -265,8 +263,6 @@ enum BridgeGlyph {
         case "media":     return "play.circle"
         case "todoist":   return "checklist"
         case "slack":     return "number"
-        case "raindrop":  return "drop"
-        case "readwise":  return "book"
         case "rss":       return "dot.radiowaves.up.forward"
         case "snapchat":  return "camera.fill"
         case "telegram":  return "paperplane.fill"

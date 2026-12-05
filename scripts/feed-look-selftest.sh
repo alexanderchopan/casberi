@@ -13,7 +13,7 @@
 #   • a text file's first words taken for its size
 #   • a pull request's number said twice, in the title and the place
 #   • (§1648) an event with no hours, an issue key lost, a Done no tracker
-#     stored, a profile link as Duolingo's line, a figure with no stored fact
+#     stored, a figure with no stored fact
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -128,18 +128,7 @@ check(FeedLook.of(F(source: "Substack", kind: "link", title: "Why every app is a
 check(FeedLook.of(F(source: "RSS", kind: "link", title: "Hello", authorHandle: "RSS")) == .plain,
       "a byline that is the app's name says nothing the icon does not")
 
-// Highlights: the passage, quoted, over its book.
-check(FeedLook.of(F(source: "Kindle", kind: "note", title: "A habit is a decision.",
-                    authorHandle: "The Slow Library — R. Okafor", summary: "page 42"))
-      == .quote(passage: "A habit is a decision.", from: "The Slow Library — R. Okafor · page 42"), "a Kindle highlight")
-check(FeedLook.of(F(source: "Readwise", kind: "note", title: "Attention is rare.", content: "Essays — S. Weil"))
-      == .quote(passage: "Attention is rare.", from: "Essays — S. Weil"), "a Readwise highlight")
-
 // Figures at the edge.
-check(FeedLook.of(F(source: "Duolingo", kind: "event", title: "40 XP in Spanish",
-                    content: "https://duolingo.com/profile/x", summary: "3 lessons · 12 min · Streak extended"))
-      == .figure(title: "Spanish", line: "3 lessons · 12 min · Streak extended", figure: "40 XP", style: .bold),
-      "Duolingo's XP is the figure, never a profile link as the line")
 check(FeedLook.of(F(source: "Steam", kind: "link", title: "Played Hollow Pines",
                     summary: "1.5h past two weeks · 40.2h all time"))
       == .figure(title: "Hollow Pines", line: "past two weeks · 40.2h all time", figure: "1.5h", style: .bold),

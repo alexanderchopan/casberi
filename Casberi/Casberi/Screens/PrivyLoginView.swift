@@ -1,8 +1,8 @@
 import SwiftUI
 import WebKit
 
-/// Privy Home's sign-in, inside our own `WKWebView` (prd §803c) — Duolingo's
-/// shape (`DuolingoLiveLoginSheet`) and its reason: this door exists to read
+/// Privy Home's sign-in, inside our own `WKWebView` (prd §803c) — the
+/// session-cookie seats' shape and their reason: this door exists to read
 /// the session back, which Safari's sheet is built to prevent. A stated
 /// exception to §653, as §703, §726, §731 and §776 are.
 ///

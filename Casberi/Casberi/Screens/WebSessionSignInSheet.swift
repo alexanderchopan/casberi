@@ -2,7 +2,7 @@ import SwiftUI
 import WebKit
 
 /// The in-app sign-in for the seats that took a key until prd §1584 —
-/// Notion, Raindrop, Steam and OpenRouter. One sheet, two ways to finish:
+/// Notion, Steam and OpenRouter. One sheet, two ways to finish:
 ///
 /// - `.session`: the service's own page signs you in, and the sheet keeps the
 ///   cookies it leaves once the service itself says they are signed in

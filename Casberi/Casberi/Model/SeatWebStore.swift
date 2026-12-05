@@ -3,7 +3,7 @@ import WebKit
 
 /// One web store per signed-in app (prd §1819).
 ///
-/// The cookie seats (X, Instagram, Threads, TikTok, Duolingo, Privy) signed
+/// The cookie seats (X, Instagram, Threads, TikTok, Privy) signed
 /// in inside the app's DEFAULT `WKWebsiteDataStore`, the store the Aztec
 /// browser and the agents' pages also use. Every page opened there could be
 /// handed another seat's cookies by an embed, and one seat's sign-in page
@@ -17,7 +17,7 @@ import WebKit
 /// out. The seats here keep their session in the vault, so nothing is lost.
 enum SeatWebStore {
     enum Seat: String, CaseIterable {
-        case x, meta, tiktok, duolingo, privy
+        case x, meta, tiktok, privy
 
         /// Fixed per seat, so the store is the same one next launch.
         var id: UUID {
@@ -25,7 +25,6 @@ enum SeatWebStore {
             case .x:        return UUID(uuidString: "6A5C0E1D-7A11-4C2E-9F3B-0A1100000101")!
             case .meta:     return UUID(uuidString: "6A5C0E1D-7A11-4C2E-9F3B-0A1100000102")!
             case .tiktok:   return UUID(uuidString: "6A5C0E1D-7A11-4C2E-9F3B-0A1100000103")!
-            case .duolingo: return UUID(uuidString: "6A5C0E1D-7A11-4C2E-9F3B-0A1100000104")!
             case .privy:    return UUID(uuidString: "6A5C0E1D-7A11-4C2E-9F3B-0A1100000105")!
             }
         }
@@ -38,7 +37,6 @@ enum SeatWebStore {
             case .x:        return ["x.com", "twitter.com"]
             case .meta:     return ["instagram.com", "threads.com", "threads.net"]
             case .tiktok:   return ["tiktok.com", "tiktokv.com"]
-            case .duolingo: return ["duolingo.com"]
             case .privy:    return ["home.privy.io"]   // never privy.io whole: an app's own Privy sign-in lives there
             }
         }
@@ -46,7 +44,24 @@ enum SeatWebStore {
 
     @MainActor static func store(_ seat: Seat) -> WKWebsiteDataStore {
         retireShared()
+        retireDeleted()
         return WKWebsiteDataStore(forIdentifier: seat.id)
+    }
+
+    /// The stores of seats that were deleted — Duolingo's (…0104), cut with
+    /// the builders' scope (2026-12-05). Its sign-in left the person's cookies
+    /// there, so the store goes, once, the next time any seat's sign-in opens
+    /// (for `retireShared`'s reason: never at launch).
+    private static let deletedStores = [UUID(uuidString: "6A5C0E1D-7A11-4C2E-9F3B-0A1100000104")!]
+    private static let deletedKey = "seatWebStore.deletedRetired.v1"
+
+    @MainActor private static func retireDeleted() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: deletedKey) else { return }
+        defaults.set(true, forKey: deletedKey)
+        for id in deletedStores {
+            Task { @MainActor in try? await WKWebsiteDataStore.remove(forIdentifier: id) }
+        }
     }
 
     private static let retiredKey = "seatWebStore.sharedRetired.v1"

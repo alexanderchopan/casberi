@@ -237,7 +237,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-wiseProbe` — Wise (2026-09-16, prd §778): a personal API token, read-only, the Bitrefill/Privacy.com pattern → docs/hooks/system.md · prd §778
 - `-splitsProbe` — Splits (2026-09-18, prd §820): a Read-scoped API key, refused on save unless `whoami` scopes are exactly `read` → docs/hooks/system.md · prd §820
 - **Apple Wallet is TWO regions, and `Card` is a fact it reads (prd §779).** FinanceKit is the US on 17.4+ (Apple Card/Cash/Savings) and the UK on 18.4+. → docs/hooks/wallet.md · prd §779
-- `-duolingoSession "<jwt_token>"` `-duolingoProbe` — Duolingo's live door, the fifth seat on the session-cookie pattern → docs/hooks/bridges.md · prd §776
 - **Acorns and Rocket Money are REAL SEATS (Wallet group, `.signIn`, prd §780b)** → docs/hooks/bridges.md · prd §780b
 - **A seat may ship ahead of its evidence only if it SAYS what it doesn't know (RULE).** → docs/hooks/system.md · prd §780b
 - **Rocket Money's queries come from the live page, so "signed in" is not "connected" (prd §780b).** An empty catalogue lands nothing; the page carries a DOOR ("Teach it your pages"), never a sentence telling you to act with no way to act → prd §780b
@@ -246,7 +245,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **A seat never asks you to do its own work (RULE, prd §780c).** Rocket Money's sign-in view WALKS the account's pages itself to learn its queries. → docs/hooks/system.md · prd §780c
 - **The website's app count is derived (`app.js`) and rounded DOWN ("100+"; `catalog-sync.sh` fails either way), and its docs list is gated** → docs/hooks/system.md · prd §780b · §780c
 - **The website shelf's ROW placement is unchecked** — `catalog-sync.sh` compares name sets only; two seats landed in Reading off a Substack anchor → prd §780c
-- `-webSessionProbe YES` — Notion, Raindrop, Steam sign in on the web (`WebSession`); OpenRouter's sign-in mints a key; logs `webSession|`, UNMEASURED → prd §1584
+- `-webSessionProbe YES` — Notion and Steam sign in on the web (`WebSession`); OpenRouter's sign-in mints a key; logs `webSession|`, UNMEASURED → prd §1584
 - `-privyProbe YES` `-privyForget YES` — Privy, a sign-in seat on Privy Home (Wallet group) → docs/hooks/bridges.md · prd §803c
 - `-rocketLoginProbe YES` — open Rocket Money's sign-in headlessly (with `-deeplink casberi://account -connectTap "Rocket Money"`) and NSLog what the page drew; the site walls anything 450px wide or narrower, so the view pins a 520px desktop viewport → docs/hooks/bridges.md · prd §781
 - **Apple Intelligence is a seat (prd §833): Apple's model on Private Cloud Compute answers the composer, one tap in the Agents catalogue, no key.** → docs/hooks/system.md · prd §833

@@ -89,15 +89,8 @@ extension DS {
         case "voice":               return Color.fixed("#ff375f")   // the voice kind's own pink
         case "todoist":             return Color.fixed("#e44332")
         case "slack":               return Color.fixed("#4a154b")
-        case "raindrop":            return Color.fixed("#0db4e7")
-        case "readwise":            return Color.fixed("#087bff")
         case "rss":                 return Color.fixed("#f26522")
         case "pinterest":           return Color.fixed("#e60023")
-        // Duolingo's own "feather green" — their documented brand green, and
-        // the field the owl stands on. Stated here rather than icon-sampled
-        // because no mark is bundled: the SF glyph fallback draws white on
-        // this, which is exactly what the real tile looks like.
-        case "duolingo":            return Color.fixed("#58cc02")
         case "bluesky":             return Color.fixed("#0285ff")
         case "snapchat":            return Color.fixed("#fffc00")   // their yellow — the field IS the mark (a white ghost sits on it), so the SF fallback's white glyph reads thin until the official icon is bundled at brand-snapchat
         case "telegram":            return Color.fixed("#229ed9")   // their blue, and the tile behind the bundled brand-telegram mark
@@ -243,7 +236,6 @@ extension DS {
         case "nerdwallet":          return Color.fixed("#008254")
         case "podcasts":            return Color.fixed("#8a2be2")   // Apple Podcasts purple
         case "contacts":            return Color.fixed("#34c759")   // Contacts green
-        case "kindle":              return Color.fixed("#f2a900")   // Amazon/Kindle amber
         case "open food facts":     return Color.fixed("#7cb342")   // a fresh grocery green
         case "stocktwits":          return Color.fixed("#008fff")   // their azure (icon-sampled)
         case "bitrefill":           return Color.fixed("#002b28")   // their dark teal (icon-sampled)

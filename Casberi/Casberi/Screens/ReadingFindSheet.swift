@@ -80,8 +80,8 @@ struct ReadingFindSheet: View {
 
     @ViewBuilder private var before: some View {
         if !suggestions.isEmpty {
-            // Sites your bookmarking apps keep links from (Bookmarks,
-            // Raindrop, Readwise: `ReadingRoom.saveSources`), offered to
+            // Sites your bookmarking apps keep links from (Bookmarks:
+            // `ReadingRoom.saveSources`), offered to
             // follow; the line says where the count comes from (user,
             // 2026-10-15: "wtf does it mean 'sites you save from'", "we
             // don't save links").

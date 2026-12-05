@@ -350,9 +350,6 @@ DISPLAY_FIELDS = {
 # entry is a ruling, not a snooze — it states what the demo cannot or should
 # not fake.
 KNOWN_HONEST_ABSENCE = {
-    # A Kindle clipping carries no cover: `My Clippings.txt` has none, so
-    # inventing one shows the demo doing what the importer cannot (§366).
-    "Kindle": {"previewImageURL"},
     # Snapchat's saved chats are both people's words; the export carries no
     # engagement counts at all (§246).
     "Snapchat": {"likeCount", "repostCount", "replyCount"},

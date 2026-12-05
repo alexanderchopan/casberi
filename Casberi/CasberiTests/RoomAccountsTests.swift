@@ -65,7 +65,7 @@ struct RoomAccountsTests {
     /// under Media, and no Wallet or Play app among them.
     @Test func readHalfListsReadingsAppsAToZ() {
         let names = RoomAccounts.seats(for: RoomAccounts.readingRoom).map(\.name)
-        for app in ["RSS", "Substack", "Readwise", "Kindle", "Bookmarks", "Raindrop",
+        for app in ["RSS", "Substack", "Bookmarks",
                     "NerdWallet", "ETHBEAT", "Walletbeat"] {
             #expect(names.contains(app), "\(app) is in Media's Read half")
         }
@@ -132,7 +132,7 @@ struct RoomAccountsTests {
     @Test func lifeDayAndNotesSplit() {
         let life = Set(RoomAccounts.seats(for: RoomAccounts.lifeRoom).map(\.name))
         let day = Set(RoomAccounts.seats(for: RoomAccounts.dayRoom).map(\.name))
-        for app in ["Files", "Dropbox", "Duolingo", "Gmail", "iCloud Mail"] {
+        for app in ["Files", "Dropbox", "Gmail", "iCloud Mail"] {
             #expect(life.contains(app), "\(app) is in Life")
         }
         #expect(day == ["Calendar", "Reminders", "Todoist", "Cal.com", "Calendly"])

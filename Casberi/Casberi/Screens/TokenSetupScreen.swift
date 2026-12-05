@@ -60,8 +60,8 @@ struct TokenSetupScreen: View {
     private var deviceFlowOffered: Bool {
         bridge == .github && GitHubDeviceFlow.isAvailable
     }
-    /// Notion's and Raindrop's own sign-in page (prd §1584), which leads
-    /// their page the way the device flow leads GitHub's.
+    /// Notion's own sign-in page (prd §1584), which leads
+    /// its page the way the device flow leads GitHub's.
     private var webSeat: WebSession.Seat? { bridge.webSeat }
     /// Any sign-in at all — the device flow or a web page.
     private var signInOffered: Bool { deviceFlowOffered || webSeat != nil }
@@ -414,7 +414,7 @@ struct TokenSetupScreen: View {
                             numbered: doorURL == nil) {
                 if door, let url = doorURL {
                     // Step one, doing itself (prd §218). This screen used to
-                    // say "Open readwise.io/access_token" in body text and
+                    // say "Open <site>/access_token" in body text and
                     // then leave you to retype it — an instruction the app
                     // could have followed on your behalf the whole time. The
                     // verb+address anatomy (2026-08-14): the big words stay
@@ -550,7 +550,7 @@ struct TokenSetupScreen: View {
         }
     }
 
-    /// Notion's or Raindrop's sign-in page, in the page's one sheet.
+    /// Notion's sign-in page, in the page's one sheet.
     private func startWebSignIn() {
         DSHaptic.tap()
         result = nil

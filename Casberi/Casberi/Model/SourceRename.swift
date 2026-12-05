@@ -173,7 +173,7 @@ enum SourceRename {
         "appstoreconnect": "App Store Connect", "aws": "AWS",
         "binance": "Binance", "cardpointers": "CardPointers",
         "cloudflare": "Cloudflare", "dodopayments": "Dodo Payments",
-        "duolingo": "Duolingo", "ethvalidators": "ETH Validators",
+        "ethvalidators": "ETH Validators",
         "geminiExchange": "Gemini Exchange", "l2beat": "ETHBEAT",
         "pagerduty": "PagerDuty", "polar": "Polar",
         "posthog": "PostHog", "pypi": "PyPI", "sentry": "Sentry",
@@ -318,7 +318,7 @@ enum SourceRename {
         "Logos",
         // The builders' scope (2026-12-05): the thirteen apps cut from the
         // catalogue, their seat records and every row they landed.
-        "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify",
+        "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify", "Duolingo", "Kindle", "Readwise", "Raindrop",
     ]
 
     /// The address-book network tags those seats wrote (`AddressBook.Network`
@@ -367,6 +367,9 @@ enum SourceRename {
         // read it (prd §1738): the live set sizes and the landing snapshots.
         // The seat's cursors and watchlist (`privacypools.` otherwise) stay.
         "privacypools.cover.",
+        // The builders' scope (2026-12-05): Duolingo's remembered profile
+        // (`duolingo.live.`) and its sweep's throttle.
+        "duolingo.live.", "heal.due.duolingo.live",
     ]
 
     /// The Keychain services the devnets' signing keys lived under. Test money
@@ -390,13 +393,19 @@ enum SourceRename {
     /// Connect string (2026-11-09) the same way: read-only by the seat's own
     /// check on save, and still a secret with no reader.
     /// The builders' scope (2026-12-05) the same way: Spotify's web-player
-    /// session (`spotify.creds`), a cookie that is full account access.
-    private static let droppedVaultKeys = ["token.cursor", "token.lightning", "spotify.creds"]
+    /// session (`spotify.creds`) and Duolingo's (`duolingo.live.jwt`), cookies
+    /// that are full account access, and Readwise's and Raindrop's tokens and
+    /// Raindrop's web session.
+    private static let droppedVaultKeys = ["token.cursor", "token.lightning", "spotify.creds",
+                                           "duolingo.live.jwt", "token.readwise", "token.raindrop",
+                                           "raindrop.web.session"]
 
     /// The health records the builders' scope (2026-12-05) leaves behind,
     /// by seat id and by catalog name.
     private static let droppedHealthRecords = [
         "music", "Apple Music", "spotify", "Spotify",
+        "duolingo", "Duolingo", "kindle", "Kindle",
+        "readwise", "Readwise", "raindrop", "Raindrop",
     ]
 
     /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,

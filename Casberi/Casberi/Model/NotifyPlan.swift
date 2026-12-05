@@ -990,7 +990,7 @@ enum NotifyDigest {
         "GitHub", "GitLab", "Linear", "Notion", "Slack", "Trello", "Jira",
         "Sentry", "Vercel", "PagerDuty", "Cloudflare", "App Store Connect", "Stripe",
         "YouTube",
-        "Todoist", "Pinterest", "Day One", "Duolingo",
+        "Todoist", "Pinterest", "Day One",
         "Telegram", "Bluesky", "Instagram", "Snapchat", "TikTok", "X",
         "Steam", "Dropbox", "Twitch", "Substack",
     ]

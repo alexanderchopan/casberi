@@ -71,13 +71,10 @@ enum AppHomepages {
         "Polar": "polar.sh",
         "Dodo Payments": "dodopayments.com",
         "YouTube": "youtube.com",
-        "Duolingo": "duolingo.com",
         "Cal.com": "cal.com",
         "Calendly": "calendly.com",
         "Todoist": "todoist.com",
         "Pinterest": "pinterest.com",
-        "Raindrop": "raindrop.io",
-        "Readwise": "readwise.io",
         "Day One": "dayoneapp.com",
         "Telegram": "telegram.org",
         "Bluesky": "bsky.app",
@@ -91,7 +88,6 @@ enum AppHomepages {
         "Dropbox": "dropbox.com",
         "Twitch": "twitch.tv",
         "Substack": "substack.com",
-        "Kindle": "read.amazon.com",
         "NerdWallet": "nerdwallet.com",
     ]
 

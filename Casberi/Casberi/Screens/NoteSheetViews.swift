@@ -315,60 +315,6 @@ struct NoteTagRow: View {
     }
 }
 
-// MARK: - Passage: somebody else's words
-
-/// The other passages you marked in the same work.
-///
-/// This is what makes ONE highlight worth opening. A marked sentence out of
-/// context is a fragment; the eleven others from the same book are already in
-/// the corpus, and no Kindle screen will ever show them to you together.
-///
-/// The rows are the passages themselves, not their titles — the title is a
-/// clamp of the same words, and a list of clamped versions of a thing you can
-/// already read is a list of nothing.
-struct NoteSiblingList: View {
-    let rows: [KeyedThing]
-    var onOpen: (Thing) -> Void
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // `.live` INSIDE the closure (corollary 3): the array this
-            // `ForEach` holds was filtered when the view value was made, which
-            // is before any delete that lands while the sheet is open.
-            ForEach(rows) { row in
-                if let thing = row.live {
-                    Button { onOpen(thing) } label: {
-                        VStack(alignment: .leading, spacing: 3) {
-                            Text(NoteSheetSource.passage(for: thing))
-                                .dsText(.body17)
-                                .foregroundStyle(DS.textSecondary)
-                                .lineLimit(2)
-                                .multilineTextAlignment(.leading)
-                                .fixedSize(horizontal: false, vertical: true)
-                            Text(sublineText(thing))
-                                .dsText(.label12)
-                                .foregroundStyle(DS.textTertiary)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.vertical, DS.Space.s2)
-                        .contentShape(Rectangle())
-                    }
-                    .buttonStyle(RowPress())
-                    .dsHover()
-                }
-            }
-        }
-    }
-
-    /// "page 88 · 11 days ago", or just the age where the file named no page.
-    private func sublineText(_ thing: Thing) -> String {
-        let age = NoteSheet.relative(thing.capturedAt, now: .now)
-        guard let locator = thing.summary?.trimmingCharacters(in: .whitespacesAndNewlines),
-              !locator.isEmpty else { return age }
-        return "\(locator) · \(age)"
-    }
-}
-
 // MARK: - The vault graph
 
 /// How this note sits among the others.
@@ -524,12 +470,6 @@ struct NoteReceptionCard: View {
                     }
                     Spacer(minLength: 0)
                 }
-            }
-            if let ceiling = reception.ceiling {
-                Text(ceiling)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
             }
             // The quiet line last, in the tier the spec table's own labels
             // used — it is the footnote, not the reading.

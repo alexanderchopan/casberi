@@ -166,19 +166,7 @@ steam = ["Factorio", "Balatro", "Outer Wilds", "Slay the Spire", "Tunic"]
 for i, g in enumerate(steam):
     pic(f"steam-{i}", "sleeve", (736, 344), f"Steam library header for '{g}' — a made capsule evoking the game's world with its name in type, NOT the real key art or logo")
 
-# ── Saves: Raindrop, Pinterest (DemoSeedAll.saves) ────────────────
-raindrop = [
-    "Human Interface Guidelines — a documentation cover: soft UI shapes, layered panels",
-    "SwiftUI documentation — a cover: stacked view rectangles and a layout grid",
-    "Hackesche Höfe (Wikipedia) — an article cover: an illustrated plan of a Berlin block, its chain of inner courtyards highlighted in green",
-    "Allotment (gardening) (Wikipedia) — an article cover: a chart with months across and vegetable rows, sow and harvest bars",
-    "CSS scroll-driven animations (MDN) — a cover: a scroll bar driving a progress animation",
-    "SwiftData — a cover: model boxes linked to a database cylinder",
-]
-for i, s in enumerate(raindrop):
-    pic(f"raindrop-{i}", "cover", (800, 420), f"Bookmark cover image: {s}; no Apple or MDN logos")
-pic("raindrop-0b", "cover", (800, 420), "Second image of the HIG bookmark: a colour and typography specimen page")
-pic("raindrop-3b", "cover", (800, 420), "Second image of the planting-calendar bookmark: seed packets fanned out on a wooden table, a trowel")
+# ── Saves: Pinterest (DemoSeedAll.saves) ────────────────
 pinterest = [
     ("Kitchen — open shelving", "open kitchen shelves with jars, plates and a plant"),
     ("Studio — one lamp", "a studio corner lit by a single floor lamp, armchair"),
@@ -220,18 +208,6 @@ notion = [
 ]
 for i, s in notion:
     pic(f"notion-{i}", "cover", (900, 360), f"Notion page cover, {s}; no words")
-
-# ── Book covers (DemoSeedAll.bookCover) ───────────────────────────────────
-# Made covers, never the real jacket: title and author in type over a motif.
-# These were SF-symbol tiles from `make-demo-art.swift`, which read as app
-# icons beside a column of highlights.
-covers = [
-    ("state", "Seeing Like a State — James C. Scott", "a surveyor's grid laid over winding old streets"),
-    ("timeless", "The Timeless Way of Building — Christopher Alexander", "a simple house and a path drawn as a pattern"),
-    ("systems", "Thinking in Systems — Donella Meadows", "a stock-and-flow diagram: a tank, a tap and a loop arrow"),
-]
-for key, book, motif in covers:
-    pic(f"cover-{key}", "cover", (400, 600), f"A made book cover for '{book}' — title and author in type, motif: {motif}; NOT the real jacket", asset=f"sample-cover-{key}")
 
 # ── Privy: the demo's app wallets (DemoSeedAll, prd §1338) ─────────────────
 # Made-up apps, so their marks are drawn, never a real product's logo.

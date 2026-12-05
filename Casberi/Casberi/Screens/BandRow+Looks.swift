@@ -149,24 +149,6 @@ extension BandRow {
                     .lineLimit(1)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-        case let .quote(passage, from):
-            VStack(alignment: .leading, spacing: 2) {
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
-                    Text(verbatim: "“")
-                        .dsText(.heading24)
-                        .foregroundStyle(DS.brandInk)
-                        .accessibilityHidden(true)
-                    Text(verbatim: passage)
-                        .dsText(.body17)
-                        .lineLimit(3)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                Text(verbatim: from)
-                    .dsText(.subhead12)
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
         case let .review(title, by, stars):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
@@ -276,7 +258,7 @@ extension FeedLook {
     /// A look whose words run past one line stands its lead at the top.
     var isTall: Bool {
         switch self {
-        case .post, .mail, .code, .byline, .quote: true
+        case .post, .mail, .code, .byline: true
         default: false
         }
     }

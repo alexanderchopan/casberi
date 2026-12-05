@@ -25,11 +25,11 @@ import SwiftData
 /// publisher you chose. Drawing the body (pass 1) made the question real, so
 /// the rule is written here rather than left in the shape of a `Set`:
 ///
-///   1. **A page the PERSON chose, one at a time.** A link they pasted, shared,
-///      bookmarked or saved to Raindrop. This is not new ground — `LinkTitle.
-///      enrich` has scraped every pasted link for a year and the share
-///      extension stores Safari's own reader text — so `Bookmarks` and
-///      `Raindrop` are the imported form of a decision the app already acts on.
+///   1. **A page the PERSON chose, one at a time.** A link they pasted, shared
+///      or bookmarked. This is not new ground — `LinkTitle.enrich` has scraped
+///      every pasted link for a year and the share extension stores Safari's
+///      own reader text — so `Bookmarks` is the imported form of a decision
+///      the app already acts on.
 ///   2. **A page a PUBLISHER they chose sent them, whose whole point is
 ///      prose.** RSS and Substack.
 ///
@@ -70,7 +70,7 @@ enum FeedArticleText {
 
     /// The sources whose rows link to a page it is fair to read. See the type
     /// doc for the rule, and for why the three feed bridges below it abstain.
-    static let sources: Set<String> = ["RSS", "Substack", "Bookmarks", "Raindrop"]
+    static let sources: Set<String> = ["RSS", "Substack", "Bookmarks"]
 
     struct Report {
         var enriched = 0

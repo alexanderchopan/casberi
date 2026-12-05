@@ -2,9 +2,9 @@ import SwiftUI
 
 /// THE REST OF THE SHEETS IN THE ROOM'S FRAME (prd §1191, the design canvas
 /// "The rest, the Apple pass"): an agent chat, a chat with a person, a
-/// journal entry, a vault note, a marked passage, and anything else. Every
-/// word is the record's own — the reply's first words, the journal's day, the
-/// passage — never a summary written for it.
+/// journal entry, a vault note, and anything else. Every word is the
+/// record's own — the reply's first words, the journal's day — never a
+/// summary written for it.
 
 // MARK: - An agent chat
 
@@ -147,35 +147,6 @@ struct JournalEntryBox: View {
         }
         return parts.joined(separator: " · ")
     }
-}
-
-// MARK: - A marked passage
-
-struct PassageBox: View {
-    let passage: String
-    let author: String?
-    let line: String
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
-            Text(verbatim: "\u{201C}\(passage)\u{201D}")
-                .dsText(.heading20)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(6)
-                .fixedSize(horizontal: false, vertical: true)
-                .textSelection(.enabled)
-            Spacer(minLength: 0)
-            Text(verbatim: line)
-                .dsText(.label12)
-                .foregroundStyle(DS.textSecondary)
-                .lineLimit(1)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .accessibilityElement(children: .combine)
-    }
-
-    /// A passage too long for the box's six lines is set whole under the tiles.
-    static func cuts(_ passage: String) -> Bool { passage.count > 220 }
 }
 
 // MARK: - What the box drew

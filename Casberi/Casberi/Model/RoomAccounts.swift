@@ -195,8 +195,8 @@ enum RoomAccounts {
             .sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
     }
 
-    /// Reading's (prd §1049): RSS, Substack, Readwise, Kindle, Bookmarks,
-    /// Raindrop, NerdWallet, L2BEAT and Walletbeat (§1051a). Since §1204 not a
+    /// Reading's (prd §1049): RSS, Substack, Bookmarks, NerdWallet, L2BEAT
+    /// and Walletbeat (§1051a). Since §1204 not a
     /// room but Media's Read half: the apps whose catalogue group is Reading
     /// or Saves, which the catalogue files under Media.
     private static let reading: [Seat] = media.filter { seat in
@@ -215,7 +215,7 @@ enum RoomAccounts {
     private static let media = catalogSeats(mediaRoom)
 
     /// Life's (prd §1049, thinner since §1347): Gmail and iCloud Mail, Files,
-    /// Dropbox, Duolingo. The
+    /// Dropbox. The
     /// journals and Obsidian are the Notes category's (§1347), the calendars
     /// and to-dos Day's.
     private static let life = catalogSeats(lifeRoom)

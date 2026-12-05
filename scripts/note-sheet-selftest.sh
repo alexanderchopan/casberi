@@ -17,8 +17,6 @@
 #   · a word count taken over a CLAMPED body understates a real note by
 #     thousands while looking exactly like a measurement — the whole reason the
 #     `+` valve exists, and the reading a person would trust instantly
-#   · a passage classified as an entry draws a date hero over somebody else's
-#     sentence, putting our clock on their words
 #   · a vault note classified as an entry loses its name and leads with the
 #     modification time of a file, which is a fact about your editor
 #   · a read time on a twelve-word note is the app padding itself out, and no
@@ -35,9 +33,8 @@ SHEET="Casberi/Casberi/Model/NoteSheet.swift"
 SOURCE="Casberi/Casberi/Model/NoteSheetSource.swift"
 VIEWS="Casberi/Casberi/Screens/NoteSheetViews.swift"
 VIEW="Casberi/Casberi/Screens/ThingSheetView.swift"
-KINDLE="Casberi/Casberi/Model/KindleImport.swift"
 CATALOG="Casberi/Casberi/Model/BridgeCatalog.swift"
-for f in "$SHEET" "$SOURCE" "$VIEWS" "$VIEW" "$KINDLE" "$CATALOG"; do
+for f in "$SHEET" "$SOURCE" "$VIEWS" "$VIEW" "$CATALOG"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 
@@ -126,8 +123,7 @@ guard "note prose is set in primary ink" \
 guard "the sheet draws the note's own tags" 'NoteTagRow\(tags: tags\)' "$VIEW"
 guard "the kind tag is filtered out of them" 'typeTags\.contains' "$SOURCE"
 
-# The two shelves, and the graph reading.
-guard "the passage shelf is drawn" 'NoteSiblingList\(rows: siblingPassages' "$VIEW"
+# The day shelf, and the graph reading.
 guard "the same-day shelf is drawn" 'NoteSameDayShelf\(rows: sameDayThings' "$VIEW"
 guard "the vault graph counts are drawn" 'NoteGraphCounts\(linksOut:' "$VIEW"
 # The two directions are never summed — a note that both links to and is linked
@@ -135,39 +131,13 @@ guard "the vault graph counts are drawn" 'NoteGraphCounts\(linksOut:' "$VIEW"
 absent "the graph counts are not summed" \
   'linksOut \+ linkedFrom' "$VIEWS"
 
-# THE KINDLE DATA-LOSS FIX. Three halves, each independently able to fail
-# silently: the passage must land on `content`, the work must land where a room
-# can rank it, and an already-landed row must be REPAIRED rather than skipped —
-# without the heal the fix reaches only files imported from today on, and every
-# existing row stays truncated forever.
-guard "the Kindle importer lands the passage as the body" \
-  'content: body,' "$KINDLE"
-guard "the Kindle importer lands the work on authorHandle" \
-  'thing\.authorHandle = work' "$KINDLE"
-guard "the Kindle importer heals a row it has already seen" \
-  'if let existing = landed\[ref\], heal\(existing' "$KINDLE"
-guard "a heal-only pass still saves" 'added > 0 \|\| healed > 0' "$KINDLE"
-guard "a repaired row is re-indexed" \
-  'if changed \{ SpotlightIndex\.index\(\[thing\]\) \}' "$KINDLE"
-guard "the repair is reported to the person" 'summary\.healed' \
-  "Casberi/Casberi/Screens/KindleImportScreen.swift"
-
 # NEGATIVE GUARDS read a COMMENT-STRIPPED copy. Every file here DOCUMENTS what
-# it must no longer do by naming it — `KindleImport.swift` explains at length
-# that it used to write `content = "Book — Author"` — so a guard grepping raw
-# source fires against the prose explaining itself (the Obsidian/Cursor lesson,
-# now paid for a fifth time).
+# it must no longer do by naming it, so a guard grepping raw source fires
+# against the prose explaining itself (the Obsidian/Cursor lesson, now paid
+# for a fifth time).
 strip() { sed -E 's://.*$::' "$1" | sed -E '/^[[:space:]]*\/\/\//d'; }
-strip "$KINDLE" > "$TMP/kindle.nc"
 strip "$VIEWS"  > "$TMP/views.nc"
 
-# The exact line that destroyed the passage for a month.
-absent "the Kindle importer no longer files the book as the body" \
-  'content: source,' "$TMP/kindle.nc"
-# A ref Set cannot heal — only the map can. Reverting this quietly turns the
-# repair off while every other guard above still passes.
-absent "the Kindle importer no longer walks a bare ref set" \
-  'existingSourceRefs\(context, source: "Kindle"\)' "$TMP/kindle.nc"
 # The clamp this pass replaced with a real disclosure.
 absent "note prose carries no fixed twelve-line clamp" \
   'lineLimit\(12\)$' "$TMP/views.nc"
@@ -198,17 +168,12 @@ if missing:
     print("  \u2717 catalog Notes seats missing from NoteSheetSource.sources: "
           + ", ".join(sorted(missing)))
     sys.exit(1)
-# Kindle browses under Reading and is notes all the same — named here so a
-# rename is caught too. Voice is NOT in the set (prd §972): no source carries
-# the name, and a voice note takes the kept-note anatomy under `You`.
-for extra in ("Kindle",):
-    if extra not in listed:
-        print("  \u2717 %s is missing from NoteSheetSource.sources" % extra)
-        sys.exit(1)
+# Voice is NOT in the set (prd §972): no source carries the name, and a
+# voice note takes the kept-note anatomy under `You`.
 if "Voice" in listed:
     print("  \u2717 Voice is back in NoteSheetSource.sources — no source carries it (prd §972)")
     sys.exit(1)
-print("  \u2713 every catalog Notes seat is in NoteSheetSource.sources (%d + Kindle, no Voice)"
+print("  \u2713 every catalog Notes seat is in NoteSheetSource.sources (%d, no Voice)"
       % len(offers))
 PY
 
@@ -261,7 +226,7 @@ guard "…and only when it is a note, typed or recorded (prd §972)" \
 # NOT by joining `sources`, which the catalog guard below checks against the
 # Notes group — `You` is not a catalog seat.
 absent "You is not smuggled into the catalog-checked source set" \
-  '"Obsidian", "Day One", "Apple Journal", "Kindle", "You"' "$SOURCE"
+  '"Obsidian", "Day One", "Apple Journal", "Fileverse", "You"' "$SOURCE"
 # The day shelf excludes SIBLINGS, not the whole source — the old rule hid every
 # screenshot, link and voice note from the same day in the room this widened to.
 guard "the day shelf excludes same source AND same kind" \
@@ -279,8 +244,8 @@ func check(_ name: String, _ ok: Bool) {
 }
 
 func facts(notes: Bool = true, kind: String = "note",
-           cited: Bool = false, named: Bool = false) -> NoteSheet.Facts {
-    .init(notes: notes, kind: kind, cited: cited, named: named)
+           named: Bool = false) -> NoteSheet.Facts {
+    .init(notes: notes, kind: kind, named: named)
 }
 
 print("Shape — the gate is a data test, never a source list")
@@ -289,18 +254,12 @@ print("Shape — the gate is a data test, never a source list")
 check("a non-notes source has no shape",
       NoteSheet.shape(facts(notes: false, kind: "note")) == nil)
 
-// The three shapes, each reached on the strength of the record alone.
+// The two shapes, each reached on the strength of the record alone.
 check("a journal entry is an entry", NoteSheet.shape(facts()) == .entry)
 check("a voice note is an entry", NoteSheet.shape(facts(kind: "voice")) == .entry)
 check("a vault note is a note", NoteSheet.shape(facts(named: true)) == .note)
-check("a marked passage is a passage", NoteSheet.shape(facts(cited: true)) == .passage)
 
-// ORDER. A citation outranks a name: a highlight is somebody else's writing
-// however the record is filed, and it is the one shape where a date hero would
-// put OUR clock on THEIR sentence.
-check("a citation outranks a name",
-      NoteSheet.shape(facts(cited: true, named: true)) == .passage)
-// …and a name outranks the kind, or a vault note leads with a file's
+// ORDER. A name outranks the kind, or a vault note leads with a file's
 // modification time instead of the name the person gave it.
 check("a name outranks the kind",
       NoteSheet.shape(facts(kind: "note", named: true)) == .note)
@@ -375,16 +334,12 @@ print("How it landed — the block that replaced one spec row")
 
 func input(shape: NoteSheet.Shape = .entry, source: String = "Day One",
            origin: NoteReception.Origin = .export, act: NoteSheet.Act = .wrote,
-           originFile: String? = nil,
            path: String? = nil, words: Int? = nil, clamped: Bool = false,
-           editedAt: Date? = nil, markedAt: Date? = nil, siblings: Int? = nil,
-           writtenAt: Date? = nil, landedAt: Date? = nil,
-           truncatedPassage: Bool = false) -> NoteReception.Input {
+           editedAt: Date? = nil,
+           writtenAt: Date? = nil, landedAt: Date? = nil) -> NoteReception.Input {
     .init(shape: shape, source: source, origin: origin, act: act,
-          originFile: originFile,
           path: path, words: words, clamped: clamped, editedAt: editedAt,
-          markedAt: markedAt, siblings: siblings, writtenAt: writtenAt,
-          landedAt: landedAt, truncatedPassage: truncatedPassage, now: today)
+          writtenAt: writtenAt, landedAt: landedAt, now: today)
 }
 
 // THE HONESTY VALVE — the reading this whole card exists to get right. A body
@@ -423,22 +378,6 @@ check("an entry has no edited reading",
       NoteReception.compose(input(words: 318, editedAt: today))?
         .readings.contains(where: { $0.noun.contains("edited") }) == false)
 
-// A PASSAGE measures something else entirely. "24 words" says nothing about a
-// sentence somebody chose to mark; how many you have marked in that work, and
-// when, are the two facts worth stating.
-let passage = NoteReception.compose(input(shape: .passage, source: "Kindle",
-                                          originFile: "My Clippings.txt",
-                                          words: 24, markedAt: old, siblings: 12))
-check("a passage reports its siblings", passage?.readings.first?.text == "12")
-check("a passage reports when you marked it",
-      passage?.readings.count == 2)
-check("a passage never reports a word count",
-      passage?.readings.contains(where: { $0.noun == "words" }) == false)
-check("a lone passage still gets a cell",
-      NoteReception.compose(input(shape: .passage, source: "Kindle",
-                                  markedAt: old, siblings: 1))?
-        .readings.first?.text == "1")
-
 print("")
 print("The sentence — three grammars")
 
@@ -457,10 +396,6 @@ check("a device note has NO sentence (prd §632) — nothing for it to name",
 check("an export names the source",
       NoteReception.compose(input(words: 318))?
         .provenance == "From your Day One export.")
-check("an export with one named file names the file",
-      NoteReception.compose(input(shape: .passage, source: "Kindle",
-                                  originFile: "My Clippings.txt", markedAt: old))?
-        .provenance == "From My Clippings.txt, written by your Kindle.")
 
 // THE IMPORT CLAUSE. An export brings years of entries in one afternoon, and
 // the gap between the two dates is the fact worth stating. Where they agree —
@@ -482,21 +417,6 @@ check("a vault sentence never carries an import clause",
                                   path: "a.md", words: 300,
                                   writtenAt: old, landedAt: today))?
         .provenance?.contains("Imported") == false)
-
-print("")
-print("The ceiling — the one stated limit")
-
-check("a passage stored clipped says so",
-      NoteReception.compose(input(shape: .passage, source: "Kindle",
-                                  markedAt: old, siblings: 3,
-                                  truncatedPassage: true))?.ceiling != nil)
-check("a whole passage states no limit",
-      NoteReception.compose(input(shape: .passage, source: "Kindle",
-                                  markedAt: old, siblings: 3))?.ceiling == nil)
-// Never anywhere else: saying it over a journal entry would be inventing a
-// limitation the record does not have.
-check("an entry never states the passage limit",
-      NoteReception.compose(input(words: 318, truncatedPassage: true))?.ceiling == nil)
 
 // Nothing honest to say means no card at all — never a spinner, never a zero.
 // TRUE AT LAST (prd §632): this check asserted `!= nil` under its own name
@@ -795,13 +715,6 @@ PY
   echo "  ✓ $name"
 }
 
-# THE ORDER. A citation outranking a name is what keeps our clock off somebody
-# else's sentence; swapping them is the plausible "tidy" that breaks it.
-mutate "a name is checked before a citation" \
-  'if f.cited { return .passage }
-        if f.named { return .note }' \
-  'if f.named { return .note }
-        if f.cited { return .passage }'
 # A vault note demoted to an entry — it loses the name the person gave it and
 # leads with a file modification time instead.
 mutate "a vault note falls through to an entry" \
@@ -848,12 +761,6 @@ mutate "a read time can round to zero" \
   'return max(1, Int((Double(words) / Double(wordsPerMinute)).rounded()))' \
   'return Int((Double(words) / Double(wordsPerMinute)).rounded())'
 
-# A PASSAGE measuring words — the reading that says nothing about a sentence
-# somebody chose to mark, and which would displace the two that do.
-mutate "a passage starts counting words" \
-  'if i.shape == .passage {' \
-  'if false {'
-
 # THE YEAR RULE, both directions. Stating this year is the obvious in the
 # loudest slot; omitting an old year makes a 2024 entry read as this week.
 mutate "the dateline always states the year" \
@@ -878,16 +785,6 @@ mutate "the import clause never fires" \
 mutate "the vault sentence drops its path" \
   'return String(localized: "Read from your vault at \(path).")' \
   'return String(localized: "Read from your Obsidian vault.")'
-
-# The stated ceiling escaping its one case, which would invent a limitation
-# every journal entry in the corpus does not have.
-mutate "the ceiling escapes the passage shape" \
-  'guard i.shape == .passage, i.truncatedPassage else { return nil }' \
-  'guard i.truncatedPassage else { return nil }'
-# …and disappearing, which leaves a clipped passage claiming to be whole.
-mutate "the ceiling never fires" \
-  'guard i.shape == .passage, i.truncatedPassage else { return nil }' \
-  'guard false else { return nil }'
 
 # NOT MUTATED, deliberately, and worth recording rather than faking: the
 # negative age (a device whose clock moved back, a vault file stamped in the

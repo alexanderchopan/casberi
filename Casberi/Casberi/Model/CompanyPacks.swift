@@ -127,7 +127,6 @@ enum CompanyPacks {
             "Calendly": own("Calendly"),
             "Contacts": apple,
             "Dropbox": ("Dropbox", .stock("DBX")),
-            "Duolingo": ("Duolingo", .stock("DUOL")),
             "Files": apple,
             "Gmail": alphabet,
             "Photos": apple,
@@ -161,9 +160,6 @@ enum CompanyPacks {
             "TikTok": own("ByteDance"),
             "X": own("X"),
             // Reading
-            "Kindle": amazon,
-            "Raindrop": own("Raindrop"),
-            "Readwise": own("Readwise"),
             "Substack": own("Substack"),
             // Shopping
             "Bitrefill": own("Bitrefill"),

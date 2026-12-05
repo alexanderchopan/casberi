@@ -92,9 +92,6 @@ enum BridgeRouter {
         case obsidian
         case files
         case dropbox
-        // The practice-day seat (prd §776) — a web sign-in, so it finishes on
-        // connect like every other one-account seat below.
-        case duolingo
         case acorns
         case rocketMoney
         // Privy Home (prd §803c) — a web sign-in, one account.
@@ -108,7 +105,6 @@ enum BridgeRouter {
         case youtube
         case podcasts
         case telegram
-        case kindle
         case dayOne
         case appleJournal
         case bookmarks
@@ -262,7 +258,7 @@ enum BridgeRouter {
         /// deciding you were done. Those stay up until they're closed.
         var finishesOnConnect: Bool {
             switch self {
-            case .token, .steam, .obsidian, .files, .dropbox, .threads, .duolingo, .privy, .fileverse, .twitch, .slack,
+            case .token, .steam, .obsidian, .files, .dropbox, .threads, .privy, .fileverse, .twitch, .slack,
                  .icloudMail, .gmail, .exchange,
                  // Grok is `OpenRouterSetupScreen` structurally (its own
                  // doc-comment says so) and was missed here when it landed
@@ -272,7 +268,7 @@ enum BridgeRouter {
                  // Tacit's Add is one tap and lands on its Wallet page.
                  .tacit,
                  .chatgpt, .claude, .claudeCode, .gemini,
-                 .kindle, .dayOne, .appleJournal, .bookmarks:
+                 .dayOne, .appleJournal, .bookmarks:
                 true
             // Snapchat is an import, but NOT a one-shot: landing the export
             // is the first of two acts, and the second (fetching the
@@ -334,7 +330,6 @@ enum BridgeRouter {
             case .obsidian:       "obsidian"
             case .files:          "files"
             case .dropbox:        "dropbox"
-            case .duolingo:       "duolingo"
             case .acorns:         AcornsLive.seatID
             case .rocketMoney:    RocketMoneyLive.seatID
             case .privy:          PrivyHomeFeed.seatID
@@ -346,7 +341,6 @@ enum BridgeRouter {
             case .youtube:        "youtube"
             case .podcasts:       "podcasts"
             case .telegram:       "telegram"
-            case .kindle:         "kindle"
             case .dayOne:         "dayone"
             case .appleJournal:   "journal"
             case .bookmarks:      "bookmarks"
@@ -447,7 +441,6 @@ enum BridgeRouter {
         Row(offer: "Obsidian",  id: "obsidian", destination: .obsidian),
         Row(offer: "Files",     id: "files",  destination: .files),
         Row(offer: "Dropbox",   id: "dropbox", destination: .dropbox),
-        Row(offer: "Duolingo",  id: "duolingo", destination: .duolingo),
         Row(offer: "Acorns", id: AcornsLive.seatID, destination: .acorns),
         Row(offer: "Rocket Money", id: RocketMoneyLive.seatID, destination: .rocketMoney),
         Row(offer: "Privy", id: PrivyHomeFeed.seatID, destination: .privy),
@@ -459,7 +452,6 @@ enum BridgeRouter {
         Row(offer: "YouTube",   id: "youtube",  destination: .youtube),
         Row(offer: "Podcasts",  id: "podcasts", destination: .podcasts),
         Row(offer: "Telegram",  id: "telegram", destination: .telegram),
-        Row(offer: "Kindle",    id: "kindle",   destination: .kindle),
         Row(offer: "Day One",   id: "dayone", destination: .dayOne),
         Row(offer: "Apple Journal", id: "journal", destination: .appleJournal),
         // Apple Notes never registers a seat (nothing to connect) — the row
@@ -633,7 +625,6 @@ struct BridgeDestinationView: View {
         case .obsidian:       ObsidianScreen()
         case .files:          FilesScreen()
         case .dropbox:        DropboxScreen()
-        case .duolingo:       DuolingoScreen()
         case .acorns:         AcornsScreen()
         case .rocketMoney:    RocketMoneyScreen()
         case .privy:          PrivyScreen()
@@ -645,7 +636,6 @@ struct BridgeDestinationView: View {
         case .youtube:        HandleSetupScreen(bridge: .youtube)
         case .podcasts:       HandleSetupScreen(bridge: .podcasts)
         case .telegram:       HandleSetupScreen(bridge: .telegram)
-        case .kindle:         KindleImportScreen()
         case .dayOne:         DayOneImportScreen()
         case .appleJournal:   JournalImportScreen()
         case .bookmarks:      BookmarksImportScreen()

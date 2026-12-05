@@ -45,7 +45,7 @@ final class AccessibilityAuditTests: XCTestCase {
         Screen(name: "accounts", args: ["-deeplink", "casberi://account"]),
         Screen(name: "settings", args: ["-openSettings", "YES"]),
         Screen(name: "composer", args: ["-openComposer", "YES"]),
-        Screen(name: "setup-readwise", args: ["-openSetup", "Readwise", "-deeplink", "casberi://account"]),
+        Screen(name: "setup-todoist", args: ["-openSetup", "Todoist", "-deeplink", "casberi://account"]),
     ]
 
     static let sizes: [(name: String, category: String)] = [

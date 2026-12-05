@@ -8,16 +8,9 @@ import Foundation
 /// is to show you words, and it was the one showing the fewest of them.
 /// Measured off the shipped importers rather than guessed:
 ///
-/// - **Kindle destroys the passage at import.** `title = titleLine(body)` cuts
-///   at 80 characters and appends an ellipsis, and `content` holds `"Book —
-///   Author"` instead. The rest of the highlight is stored NOWHERE. So the
-///   sheet drew a truncated quotation at `heading40` as though it were a
-///   headline, and the book's name in gray underneath as though it were the
-///   body — exactly inverted, over a record that had already lost the thing
-///   you opened it to read.
-/// - **Four of six sources clamp the body at twelve lines.** Obsidian got an
-///   `enrichedText` exception on 2026-08-09; Day One, Apple Journal, Kindle
-///   and shared notes never did. The app will index a 900-word journal entry,
+/// - **The sources clamped the body at twelve lines.** Obsidian got an
+///   `enrichedText` exception on 2026-08-09; Day One, Apple Journal and
+///   shared notes never did. The app will index a 900-word journal entry,
 ///   answer questions about it and surface it in search — then refuse to show
 ///   you more than a dozen lines of it, with no "more" and nothing to scroll.
 /// - **Prose is set as a caption.** Every body here draws at `body17` in
@@ -40,25 +33,24 @@ import Foundation
 /// Same ruling §363 made one category over, for the same reason: a source list
 /// has to be remembered every time a seat lands a note, and a data test covers
 /// the vault that ships next month for free. `shape(_:)` asks only about the
-/// record — does it quote somebody else's work, and is its title a NAME the
-/// person chose or a first line we derived from its own body.
+/// record — is its title a NAME the person chose or a first line we derived
+/// from its own body.
 ///
 /// ## Why this file is Foundation-only
 ///
 /// So `scripts/note-sheet-selftest.sh` can compile it WHOLE and unmodified.
 /// Every failure here is a SILENT WRONG ANSWER that renders perfectly: a word
 /// count taken over a clamped body understates a note by thousands and looks
-/// like a measurement; a passage classified as an entry draws a date hero over
-/// somebody else's sentence; a read time on a twelve-word note is a claim
+/// like a measurement; a read time on a twelve-word note is a claim
 /// nobody can catch. Nothing in a build or a screen sweep can see any of it.
 /// Everything touching `Thing` lives in `NoteSheetSource.swift`.
 enum NoteSheet {
 
     // MARK: - Shape
 
-    /// The anatomy a note thing wears. Three, and there is deliberately no
-    /// fourth: a shape exists only where the sheet would otherwise draw the
-    /// wrong noun. Voice is NOT a fourth — it is an entry whose body happens
+    /// The anatomy a note thing wears. Two, and there is deliberately no
+    /// third: a shape exists only where the sheet would otherwise draw the
+    /// wrong noun. Voice is NOT a third — it is an entry whose body happens
     /// to have audio above it, and it already had the only working anatomy in
     /// the category.
     enum Shape: String, Equatable {
@@ -72,10 +64,6 @@ enum NoteSheet {
         /// the person chose and whose neighbours are written in everybody
         /// else's text. The NAME is the identity, so it leads.
         case note
-        /// Somebody else's words that you marked. A Kindle highlight. **The
-        /// passage is the hero and the work is the identity** — today those
-        /// two are swapped in the record itself.
-        case passage
     }
 
     /// The facts the shape decision reads. A value type on purpose: the
@@ -87,10 +75,6 @@ enum NoteSheet {
         var notes: Bool
         /// `ThingKind.rawValue`, so this file needs no SwiftData.
         var kind: String
-        /// Does the record quote a work somebody else wrote — a book, with an
-        /// author? Proven at the source layer off the citation field, and
-        /// true only when a citation was actually read.
-        var cited: Bool
         /// Is the title a NAME the person gave this thing, rather than a line
         /// we cut out of its own body? Proven, never guessed: the source layer
         /// answers yes only when the record carries a file path whose last
@@ -103,20 +87,15 @@ enum NoteSheet {
     ///
     /// Order is load-bearing and each step earns its place:
     ///
-    /// 1. **A citation outranks everything.** A marked passage is somebody
-    ///    else's writing no matter what else the record carries, and it is the
-    ///    one shape where leading with a date would put OUR clock on THEIR
-    ///    sentence.
-    /// 2. **Then a name.** A title that is a filename is an identity; a title
+    /// 1. **A name first.** A title that is a filename is an identity; a title
     ///    that is a first line is a repetition. Only the path test can tell
     ///    them apart, and it is a proof rather than a heuristic.
-    /// 3. **Then, and only then, the kind decides.** Everything left that is
+    /// 2. **Then, and only then, the kind decides.** Everything left that is
     ///    written text — a note or a voice note — is an entry, which is the
     ///    widening: Day One, Apple Journal and Voice all reach it on the
     ///    strength of their own record with no source named anywhere.
     static func shape(_ f: Facts) -> Shape? {
         guard f.notes else { return nil }
-        if f.cited { return .passage }
         if f.named { return .note }
         if f.kind == "note" || f.kind == "voice" { return .entry }
         return nil
@@ -162,7 +141,7 @@ enum NoteSheet {
     /// What the person did, which is the verb the dateline and the provenance
     /// sentence both turn on.
     enum Act: String, Equatable {
-        case wrote, recorded, marked
+        case wrote, recorded
         /// A note that arrived under `You` — the share sheet, a drop, a
         /// capture (prd §399, 2026-08-17).
         ///
@@ -181,7 +160,6 @@ enum NoteSheet {
             switch self {
             case .wrote:    return String(localized: "written")
             case .recorded: return String(localized: "recorded")
-            case .marked:   return String(localized: "marked")
             case .kept:     return String(localized: "kept")
             }
         }
@@ -613,13 +591,9 @@ struct NoteReception: Equatable {
     var readings: [Reading] = []
     /// One sentence saying how this arrived. Replaces the `From` spec row.
     var provenance: String?
-    /// What the record structurally cannot give us, said out loud, for the one
-    /// shape where a short body reads as a broken import rather than a stated
-    /// limit.
-    var ceiling: String?
 
     var isEmpty: Bool {
-        readings.isEmpty && provenance == nil && ceiling == nil
+        readings.isEmpty && provenance == nil
     }
 
     /// Everything the sentence and the readings are built from. One struct
@@ -633,10 +607,6 @@ struct NoteReception: Equatable {
         /// origin, where "Recorded here" and "Kept here" are the difference
         /// between a claim we can make and one we can't (prd §399).
         var act: NoteSheet.Act = .wrote
-        /// The one file this source's export IS, where naming it tells the
-        /// person something they can act on ("My Clippings.txt"). nil where
-        /// the export is a folder of many.
-        var originFile: String?
         /// The vault-relative path, for a `.vault` origin.
         var path: String?
         /// Words in the body we HOLD. nil when there is no body to measure.
@@ -647,10 +617,6 @@ struct NoteReception: Equatable {
         var clamped: Bool = false
         /// A vault note's own modification time.
         var editedAt: Date?
-        /// When the person marked a passage.
-        var markedAt: Date?
-        /// Other passages already landed from the same work.
-        var siblings: Int?
         /// When the entry was written, and when the row was created here. The
         /// pair is what licenses the "imported on" clause: an export brought
         /// years of entries in one afternoon, and saying so is the difference
@@ -658,10 +624,6 @@ struct NoteReception: Equatable {
         /// the reading.
         var writtenAt: Date?
         var landedAt: Date?
-        /// Was the passage stored under the pre-§366 importer, which kept only
-        /// the first 80 characters? Proven at the source layer off the stored
-        /// text, never assumed from a date.
-        var truncatedPassage: Bool = false
         var now: Date
     }
 
@@ -670,34 +632,14 @@ struct NoteReception: Equatable {
         var out = NoteReception()
         out.readings = readings(i)
         out.provenance = sentence(i)
-        out.ceiling = ceiling(i)
         return out.isEmpty ? nil : out
     }
 
     // MARK: - The readings
 
     /// Fixed order, absent excluded, and each shape measures what it can.
-    ///
-    /// A `.passage` deliberately gets NO word count: a marked sentence is as
-    /// long as it is, "24 words" says nothing about it, and the two facts
-    /// worth stating are how many you have marked in that work and when.
     private static func readings(_ i: Input) -> [Reading] {
         var out: [Reading] = []
-        if i.shape == .passage {
-            // The count INCLUDES this one, so it reads as a position in a
-            // collection ("12 marked in this book") rather than as a tally of
-            // other things — which is also why a lone highlight still gets a
-            // cell reading "1" instead of the section vanishing.
-            if let siblings = i.siblings, siblings > 0 {
-                out.append(Reading(text: siblings.formatted(.number),
-                                   noun: String(localized: "marked in this book")))
-            }
-            if let marked = i.markedAt {
-                out.append(Reading(text: shortDay(marked),
-                                   noun: String(localized: "you marked it")))
-            }
-            return out
-        }
         // A count under the read-time floor is a glance, not a reading (prd
         // §632, user on an "8 words" cell: "what the heck is this") — the cell
         // exists to say how LONG a thing is, and nothing under a hundred words
@@ -749,12 +691,7 @@ struct NoteReception: Equatable {
             // those. The dateline above it already says when.
             return nil
         case .export:
-            let head: String
-            if let file = i.originFile, !file.isEmpty {
-                head = String(localized: "From \(file), written by your \(i.source).")
-            } else {
-                head = String(localized: "From your \(i.source) export.")
-            }
+            let head = String(localized: "From your \(i.source) export.")
             guard let clause = importedClause(i) else { return head }
             return "\(head) \(clause)"
         }
@@ -774,20 +711,6 @@ struct NoteReception: Equatable {
         return String(localized: "Imported \(day(landed)).")
     }
 
-    // MARK: - The ceiling
-
-    /// What the record cannot give us, for the one case where a short body
-    /// reads as a bad import rather than a stated limit.
-    ///
-    /// Scoped to a passage stored under the pre-§366 Kindle importer, and only
-    /// then: every other note in the corpus really does hold what it claims
-    /// to, so saying this anywhere else would be inventing a limitation.
-    private static func ceiling(_ i: Input) -> String? {
-        guard i.shape == .passage, i.truncatedPassage else { return nil }
-        return String(localized:
-            "Stored before whole passages were kept — import My Clippings.txt again for the rest.")
-    }
-
     // MARK: - Dates
     //
     // Spelled out rather than taken from a shared formatter: this file is
@@ -799,11 +722,5 @@ struct NoteReception: Equatable {
     /// sentence already naming the source. The year belongs on the hero.
     private static func day(_ d: Date) -> String {
         d.formatted(.dateTime.day().month(.wide))
-    }
-
-    /// "4 Aug" — the abbreviated form, for a reading where the cell is narrow
-    /// and the noun beneath it carries the meaning.
-    private static func shortDay(_ d: Date) -> String {
-        d.formatted(.dateTime.day().month(.abbreviated))
     }
 }

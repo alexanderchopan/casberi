@@ -1002,9 +1002,9 @@ enum DemoSeedAll {
         switch provider {
         case .anthropic:
             [AgentTurn(question: "What did I save about attention and reading this month?",
-                       answer: "Three things, and they disagree with each other. The Substack piece argues long reading is a habit you rebuild deliberately; the Readwise highlights you kept are mostly from a book making the opposite case, that attention follows interest and can't be trained directly. The third is your own note from the 4th, which sides with the book."),
-             AgentTurn(question: "Which one did I keep the most from?",
-                       answer: "The book — eleven highlights against the article's one. You kept nothing from the second half of the article.")]
+                       answer: "Three things, and they disagree with each other. The Substack piece argues long reading is a habit you rebuild deliberately; the RSS essay you saved makes the opposite case, that attention follows interest and can't be trained directly. The third is your own note from the 4th, which sides with the essay."),
+             AgentTurn(question: "Which one did I save first?",
+                       answer: "The essay, eight days before the Substack piece. Your note came last.")]
         case .openai:
             [AgentTurn(question: "What was in that screenshot of the pricing page?",
                        answer: "Three tiers: $0, $20 and $99 a month, with the middle one marked most popular. The annual toggle takes about 17% off. The footnote says seats are billed per active user, not per invited one."),
@@ -2441,74 +2441,8 @@ enum DemoSeedAll {
 
     // MARK: Rooms that lead with a leaderboard
 
-    /// A demo book's cover ref. Nil for a title with no generated spine —
-    /// Kindle's books have none on purpose, since a My Clippings.txt import
-    /// carries no cover and inventing one would show the demo doing something
-    /// the real importer cannot.
-    private static func bookCover(_ bookAndAuthor: String) -> String? {
-        if bookAndAuthor.hasPrefix("Seeing Like a State") { return "sample:cover-state" }
-        if bookAndAuthor.hasPrefix("The Timeless Way") { return "sample:cover-timeless" }
-        if bookAndAuthor.hasPrefix("Thinking in Systems") { return "sample:cover-systems" }
-        return nil
-    }
-
     private static func reading() -> [Thing] {
         var out: [Thing] = []
-        // Readwise / Kindle group on "Book — Author" in `content`.
-        let highlights: [(String, String, Double)] = [
-            ("Seeing Like a State — James C. Scott", "Legibility is the state's way of seeing.", 3),
-            ("Seeing Like a State — James C. Scott", "Local knowledge resists the map.", 9),
-            ("The Timeless Way — Christopher Alexander", "The quality has no name.", 14),
-            ("The Timeless Way — Christopher Alexander", "Patterns are alive or they are dead.", 21),
-            ("Thinking in Systems — Donella Meadows", "The system is what it does.", 28),
-            ("Thinking in Systems — Donella Meadows", "Leverage points are counterintuitive.", 44),
-        ]
-        out += highlights.enumerated().map { i, h in
-            row(.note, h.1, source: "Readwise", ref: "demo:readwise:\(i)", days: h.2, hour: 8,
-                content: h.0) { t in
-                // The book's cover, which the real bridge stamps from the
-                // book `cover` field (2026-08-12). On the book's NEWEST
-                // highlight only (prd §1005, user: no picture repeats anywhere
-                // in the demo) — two rows sharing one spine read as a stock
-                // image cycled, not as one book.
-                let newest = highlights.firstIndex { $0.0 == h.0 } == i
-                t.previewImageURL = newest ? bookCover(h.0) : nil
-                // The note you wrote under the highlight (2026-08-17).
-                // `TokenBridges` stamps Readwise's `note` onto `summary` as
-                // display copy; without it the demo's highlights were quotes
-                // with nothing of yours attached, which is half of what a
-                // read-later room is for.
-                t.summary = "Why it stuck: \(h.0) says this better than I would."
-            }
-        }
-        let kindle: [(String, String, Double)] = [
-            ("Piranesi — Susanna Clarke", "The beauty of the house is immeasurable.", 4),
-            ("Piranesi — Susanna Clarke", "The kindness of the sea is infinite.", 11),
-            ("Project Hail Mary — Andy Weir", "Science is a process, not a fact.", 18),
-            ("Project Hail Mary — Andy Weir", "Rocky reads the spectrometer.", 33),
-            ("Piranesi — Susanna Clarke", "I am the beloved child of the house.", 49),
-        ]
-        out += kindle.enumerated().map { i, k in
-            // The passage on `content`, as `KindleImport` writes it (prd §893):
-            // the demo wrote the WORK there, so the sheet drew the book's name
-            // as the passage.
-            row(.note, k.1, source: "Kindle", ref: "demo:kindle:\(i)", days: k.2, hour: 22,
-                content: k.1) { t in
-                // The work, on `authorHandle` — where §366's importer stamps
-                // it and where a room can rank it. `NoteSheetSource.citation`
-                // still reads `content` as its legacy fallback, so the
-                // `.passage` shape was reachable either way; stamping it
-                // means the demo shows the era the app WRITES rather than the
-                // older one it tolerates.
-                t.authorHandle = k.0
-                // §366's importer stamps a passage's note onto `summary`, and
-                // the demo set none — so the room showed passages with no
-                // reader in them (2026-08-17).
-                // A locator, as the importer's `summary` is ("page 42") — the
-                // old stand-in restated the book (prd §893).
-                t.summary = "page \(40 + i * 37)"
-            }
-        }
         // Substack and RSS lead with the BYLINE (`postAuthor`) when enough
         // items name one, and fall back to the publication (`authorHandle`).
         let substack: [(String, String, String, Double)] = [
@@ -2599,21 +2533,6 @@ enum DemoSeedAll {
 
     private static func listening() -> [Thing] {
         var out: [Thing] = []
-        // Duolingo practice days (prd §776) — `.event`, one per DAY, with the
-        // lessons and the minutes in `content`, tagged `Practice` to match
-        // `DuolingoLive`. Consecutive days on purpose: the seat's whole
-        // subject is a streak, and a demo with gaps in it would show the one
-        // thing this seat exists to make visible as broken.
-        let duolingo: [(Int, Int, Int, Double)] = [
-            (38, 3, 14, 1), (20, 2, 9, 2), (55, 4, 21, 3),
-            (15, 1, 6, 4), (42, 3, 17, 5), (30, 2, 11, 6),
-        ]
-        out += duolingo.enumerated().map { i, d in
-            let line = d.1 == 1 ? "1 lesson · \(d.2) min" : "\(d.1) lessons · \(d.2) min"
-            return row(.event, "\(d.0) XP in Spanish", source: "Duolingo",
-                       ref: "demo:duolingo:\(i)", days: d.3, hour: 19,
-                       content: line, tags: ["Practice"])
-        }
         let shows: [(String, String, Double)] = [
             ("The one about compilers", "Signals and Threads", 2),
             ("Latency, end to end", "Signals and Threads", 11),
@@ -2698,55 +2617,12 @@ enum DemoSeedAll {
 
     private static func saves() -> [Thing] {
         var out: [Thing] = []
-        // Every bookmark is a real, stable page — not `example.com`
-        // (2026-08-08, P4) — and carries the TITLE Raindrop stores for it.
-        // Titles were derived from the URL's last path component until
-        // 2026-09-30, which drew "Readme.Md" and "Css_Scroll
-        // Driven_Animations" as two rows' titles.
-        let raindrop: [(title: String, url: String, days: Double)] = [
-            ("Human Interface Guidelines",
-             "https://developer.apple.com/design/human-interface-guidelines", 2),
-            ("SwiftUI", "https://developer.apple.com/documentation/swiftui", 7),
-            ("Hackesche Höfe", "https://en.wikipedia.org/wiki/Hackesche_H%C3%B6fe", 11),
-            ("Allotment (gardening)", "https://en.wikipedia.org/wiki/Allotment_(gardening)", 19),
-            ("CSS scroll-driven animations",
-             "https://developer.mozilla.org/en-US/docs/Web/CSS/CSS_scroll-driven_animations", 26),
-            ("SwiftData", "https://developer.apple.com/documentation/swiftdata", 34),
-        ]
-        // Raindrop stamps the save's own TYPE and tags, and its excerpt on
-        // `summary` (2026-08-12) — the sheet renders that excerpt, and the
-        // type is what makes a Raindrop room filterable at all. The demo
-        // carried neither, so every save was an untyped, untagged, wordless
-        // link where the real room shows what kind of thing it saved.
-        let raindropTags = [["Article", "Design"], ["Article", "SwiftUI"], ["Article", "Berlin"],
-                            ["Article", "Garden"], ["Article", "CSS"], ["Article", "SwiftUI"]]
-        let raindropNotes = [
-            "The platform conventions, in one place.",
-            "Declarative views, state and layout.",
-            "Eight courtyards in a row, and the way through all of them.",
-            "What to sow when, for a plot with a cold spring.",
-            "Animations driven by scroll position rather than time.",
-            "Persistence with the model layer Swift already knows.",
-        ]
-        out += raindrop.enumerated().map { i, u in
-            row(.link, u.title,
-                source: "Raindrop", ref: "demo:raindrop:\(i)", days: u.days, hour: 15,
-                content: u.url, tags: raindropTags[i % raindropTags.count]) { t in
-                t.summary = raindropNotes[i % raindropNotes.count]
-                // The saved page's cover (2026-08-17). `RaindropBridge` stamps
-                // the bookmark's own `cover` and its media list, and the demo
-                // set neither — so a room of saved ARTICLES drew as a column
-                // of bare titles, which is the §313 X finding one room over.
-                t.previewImageURL = art("raindrop-\(i)")
-                if i % 3 == 0 { t.imageURLs = [art("raindrop-\(i)"), art("raindrop-\(i)b")] }
-            }
-        }
         let bookmarks: [(String, String, Double)] = [
             ("Bauhaus-Archiv", "https://en.wikipedia.org/wiki/Bauhaus_Archive", 5),
             ("Nasu dengaku", "https://en.wikipedia.org/wiki/Nasu_dengaku", 13),
             // No real page named "The grid system" exists to link — title
-            // and URL are independent fields here, unlike `raindrop` above,
-            // so the P4 fix is to drop the URL rather than invent a match.
+            // and URL are independent fields here, so the P4 fix is to drop
+            // the URL rather than invent a match.
             ("The grid system", "", 29),
         ]
         out += bookmarks.enumerated().map { i, b in
@@ -5388,11 +5264,7 @@ enum DemoSeedAll {
         ("RSS", "4 feeds", "Follows any feed you add."),
         ("Substack", "2 publications", "Follows writers you read."),
         ("Podcasts", "3 shows", "Follows shows you listen to."),
-        ("Duolingo", "Synced 15m ago", "Reads the days you practised."),
         ("Steam", "Synced 2h ago", "Reads what you played."),
-        ("Readwise", "Synced 1h ago", "Brings your highlights in."),
-        ("Kindle", "Synced 3h ago", "Brings your highlights in."),
-        ("Raindrop", "Synced 30m ago", "Reads your bookmarks."),
         ("Bookmarks", "Imported 3 links", "Holds the bookmarks you imported."),
         ("Pinterest", "Synced 1h ago", "Reads your pins."),
         ("iCloud Mail", "Synced 8m ago", "Reads your mail."),

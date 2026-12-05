@@ -806,8 +806,8 @@ extension FeedScreen {
         }
     }
 
-    /// The door to a room's own share card — a week on GitHub, a streak on
-    /// Duolingo (`RoomShareCard.doorLabel`). One row in the rows' column,
+    /// The door to a room's own share card — a week on GitHub
+    /// (`RoomShareCard.doorLabel`). One row in the rows' column,
     /// under the tiles, never at the top of the screen (prd §752). The tap
     /// copies the rows' bare facts out, so the sheet never holds a `Thing`.
     @ViewBuilder func roomShareDoor(_ visible: [Thing]) -> some View {

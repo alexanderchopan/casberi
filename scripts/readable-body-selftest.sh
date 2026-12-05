@@ -530,8 +530,8 @@ PY
 
 # 10. An abstention taken back wholesale — the plausible "we widened it anyway".
 mutate_article "YouTube back in the source list" \
-  '"RSS", "Substack", "Bookmarks", "Raindrop"' \
-  '"RSS", "Substack", "Bookmarks", "Raindrop", "YouTube"'
+  '"RSS", "Substack", "Bookmarks"' \
+  '"RSS", "Substack", "Bookmarks", "YouTube"'
 
 # 11. The receipts label back to a fallback, which mislabels a bookmark's host.
 mutate_article "the receipts label back to a fallback" \

@@ -954,15 +954,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Podcasts"),
                  purpose: "Finds a show in Apple's public podcast directory, reads its feed for new episodes, and plays an episode when you press Play. The feed and the audio come from that show's own site; show art comes from Apple's artwork CDN.",
                  hosts: ["itunes.apple.com", "mzstatic.com", "the shows you follow"]),
-        // Duolingo signs in through its own page inside \(DS.device) (the
-        // connect screen's sheet), and \(DS.device) then reads the web app's
-        // own endpoints as you: your profile, and the record of which days you
-        // practised. One host for all of it. No developer app, no key, no
-        // server — the session lives only on this device.
-        Endpoint(service: "Duolingo",
-                 reach: .whenConnected(bridge: "Duolingo"),
-                 purpose: "Reads the days you practised and your streak, using the same session you signed in with. The requests carry only that session — no account of ours, no key, no server.",
-                 hosts: ["www.duolingo.com"]),
 
         // MARK: Work
 
@@ -990,14 +981,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Todoist"),
                  purpose: "Reads your tasks with an API token you provide.",
                  hosts: ["api.todoist.com"]),
-        Endpoint(service: "Readwise",
-                 reach: .whenConnected(bridge: "Readwise"),
-                 purpose: "Reads your highlights with an API token you provide.",
-                 hosts: ["readwise.io"]),
-        Endpoint(service: "Raindrop",
-                 reach: .whenConnected(bridge: "Raindrop"),
-                 purpose: "Reads your saved bookmarks with your own Raindrop sign-in, or a token you provide.",
-                 hosts: ["api.raindrop.io"]),
         Endpoint(service: "Cal.com",
                  reach: .whenConnected(bridge: "Cal.com"),
                  purpose: "Reads your bookings with an API key you provide.",

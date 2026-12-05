@@ -106,7 +106,7 @@ check(work("not a link") == nil, "a row with no link names nothing")
 // ── Reading: one article, many saves ─────────────────────────────────
 let art = reading("https://www.example.com/posts/why-rust?utm_source=rss")
 check(art == "read:example.com/posts/why-rust", "an article keys on its canonical link (got \(art ?? "nil"))")
-check(reading("http://example.com/posts/why-rust/", "Raindrop") == art, "a save of it elsewhere is the same article")
+check(reading("http://example.com/posts/why-rust/", "Bookmarks") == art, "a save of it elsewhere is the same article")
 check(reading("https://example.com/posts/why-rust", "ETHBEAT") == nil, "ETHBEAT's rows are ratings, never articles")
 check(reading("https://example.com/posts/why-rust", "Walletbeat") == nil, "Walletbeat's rows are ratings, never articles")
 check(reading("https://example.com") == nil, "a bare site is not an article")

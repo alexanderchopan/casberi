@@ -6,8 +6,7 @@
 #   Casberi/Casberi/Model/MediaScope.swift     (compiled whole)
 #
 # WHY A HARNESS. Both failures render as a calm list. Highlights that miss the
-# passages you kept yourself, or that take a Readwise article for a passage,
-# look like a short list; Follow suggestions that offer a site you already
+# passages you kept yourself look like a short list; Follow suggestions that offer a site you already
 # follow, a social network, or a rating board's own home page look like
 # advice. Which rows are highlights and which saves make a habit are rules,
 # and only a case-by-case statement of them says they are right.
@@ -93,7 +92,7 @@ let many = (0..<8).flatMap { i in [ReadingRoom.Save(url: "https://s\(i).example/
 check(ReadingRoom.suggestions(saves: many, followed: [], now: now).count == ReadingRoom.suggestionCap, "at most five")
 check(ReadingRoom.suggestions(saves: many, followed: [], now: now).map(\.host)
       == ["s0.example", "s1.example", "s2.example", "s3.example", "s4.example"], "ties read A to Z")
-check(ReadingRoom.saveSources == ["Bookmarks", "Raindrop", "Readwise"], "only saving apps count as saves")
+check(ReadingRoom.saveSources == ["Bookmarks"], "only saving apps count as saves")
 
 // ── A typed site ─────────────────────────────────────────────────────
 check(ReadingRoom.site(in: "stratechery.com") == "stratechery.com", "an address names a site")

@@ -12,10 +12,8 @@ enum NoteSheetSource {
 
     /// The sources whose things are notes — writing kept to be read back.
     ///
-    /// The catalog's `Notes` group (Obsidian, Day One, Apple Journal) plus
-    /// **Kindle**, which browses under `Reading` because that is
-    /// where you would look for it but lands marked passages — a note all the
-    /// same. **Voice** left this set with its source (prd §972): a voice note
+    /// The catalog's `Notes` group (Obsidian, Day One, Apple Journal) and
+    /// Fileverse. **Voice** left this set with its source (prd §972): a voice note
     /// is kept under `You` and takes the kept-note anatomy (`isKeptNote`).
     ///
     /// **Apple Notes left with its seat (prd §1036)**: it was share-sheet
@@ -27,7 +25,7 @@ enum NoteSheetSource {
     /// `note-sheet-selftest.sh`, so a renamed or added `Notes` seat fails the
     /// build rather than silently losing its anatomy.
     static let sources: Set<String> = [
-        "Obsidian", "Day One", "Apple Journal", "Kindle", "Fileverse",
+        "Obsidian", "Day One", "Apple Journal", "Fileverse",
     ]
 
     static func isNotes(_ source: String) -> Bool { sources.contains(source) }
@@ -62,9 +60,6 @@ enum NoteSheetSource {
         thing.source == keptSource && (thing.kind == .note || thing.kind == .voice)
     }
 
-    /// The one source whose export is a single named file worth naming.
-    static let clippingsFile = "My Clippings.txt"
-
     // MARK: - Shape
 
     /// What anatomy this thing's sheet wears, or nil for none.
@@ -81,7 +76,6 @@ enum NoteSheetSource {
             notes: (isNotes(thing.source) || isKeptNote(thing))
                 && !Corpus.isImportReceipt(thing),
             kind: thing.kind.rawValue,
-            cited: citation(for: thing) != nil,
             named: isNamed(thing))
     }
 
@@ -97,63 +91,6 @@ enum NoteSheetSource {
         let name = (path as NSString).lastPathComponent
         let stem = (name as NSString).deletingPathExtension
         return !stem.isEmpty && stem == thing.title
-    }
-
-    // MARK: - The passage shape
-
-    /// The work a marked passage came from — "Piranesi — Susanna Clarke".
-    ///
-    /// **Two eras, read without a migration.** Since §366 the importer stamps
-    /// the book on `authorHandle`, where a room can rank it. Before that it
-    /// put the book in `content` and the (truncated) passage in `title`, which
-    /// is the wrong way round in the record itself. Reading both here means a
-    /// corpus imported last month gets the right sheet today with no heal
-    /// pass, no done-flag, and no chance of a chunked rewrite touching rows it
-    /// shouldn't — the re-import is still the real fix, and it is the only
-    /// thing that can restore the words the old importer threw away.
-    ///
-    /// Scoped to Kindle rather than to "any `authorHandle`": every other
-    /// source in this set uses that field for nothing, and a citation is the
-    /// gate that decides a shape, so a stray value must not be able to turn a
-    /// journal entry into somebody else's book.
-    static func citation(for thing: Thing) -> String? {
-        guard thing.source == "Kindle" else { return nil }
-        let stamped = (thing.authorHandle ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !stamped.isEmpty { return stamped }
-        let legacy = thing.content.trimmingCharacters(in: .whitespacesAndNewlines)
-        return legacy.isEmpty ? nil : legacy
-    }
-
-    /// The marked words themselves.
-    ///
-    /// Post-§366 the passage is `content` and the book is `authorHandle`, so
-    /// `content` is the answer. Pre-§366 `content` held the book — which the
-    /// citation read above has already claimed — so the passage is whatever is
-    /// left, the clamped `title`. Decided by whether the book was STAMPED, not
-    /// by a date: a date test would misread any row synced from a device on
-    /// the other side of the change.
-    static func passage(for thing: Thing) -> String {
-        let stamped = (thing.authorHandle ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
-        if !stamped.isEmpty {
-            let body = thing.content.trimmingCharacters(in: .whitespacesAndNewlines)
-            if !body.isEmpty { return body }
-        }
-        return thing.title
-    }
-
-    /// Was this passage stored by the importer that kept only its first 80
-    /// characters?
-    ///
-    /// The proof is in the text, not the calendar: `IngestSupport.titleLine`
-    /// cuts at exactly 80 and appends one ellipsis character, so a passage of
-    /// exactly 81 characters ending in `…` is one it truncated. A passage that
-    /// really ends in an ellipsis and happens to be 81 characters long is a
-    /// false positive we can live with — the sentence it earns invites a
-    /// re-import, which costs nothing and changes nothing for a row that was
-    /// already whole.
-    static func isTruncatedPassage(_ thing: Thing) -> Bool {
-        let words = passage(for: thing)
-        return words.count == 81 && words.hasSuffix("…")
     }
 
     // MARK: - The body
@@ -190,7 +127,7 @@ enum NoteSheetSource {
     /// (`DayOneImport.unescapeMarkdown` exists because it backslash-escapes
     /// markdown punctuation on the way out) and an Obsidian vault is markdown by
     /// definition. Apple Journal's body is HTML run through
-    /// `plainText(fromHTML:)`, a Kindle passage is a sentence from a book, and a
+    /// `plainText(fromHTML:)`, and a
     /// `You` note is whatever somebody typed or shared. Rendering those as
     /// markdown would eat a literal asterisk somebody meant and promote a dash
     /// into a bullet.
@@ -234,28 +171,24 @@ enum NoteSheetSource {
     /// The "how it landed" reading for one thing, or nil when there is nothing
     /// honest to say.
     static func reception(for thing: Thing, shape: NoteSheet.Shape,
-                          siblings: Int?, now: Date = .now) -> NoteReception? {
+                          now: Date = .now) -> NoteReception? {
         let origin = origin(for: thing.source)
-        let measured = shape == .passage ? nil : body(for: thing)
+        let measured = body(for: thing)
         return NoteReception.compose(.init(
             shape: shape,
             source: thing.source,
             origin: origin,
             act: act(for: thing),
-            originFile: thing.source == "Kindle" ? clippingsFile : nil,
             path: ObsidianLink.relativePath(from: thing.sourceRef),
-            words: measured.map { NoteSheet.words(in: $0.text) },
-            clamped: measured?.clamped ?? false,
+            words: NoteSheet.words(in: measured.text),
+            clamped: measured.clamped,
             // A vault note's `capturedAt` IS the file's modification date
             // (`ObsidianIngest` stamps it), so this needs no new field and
             // costs no read — it is the same date the eyebrow is already
             // showing, said in the one place it means something.
             editedAt: shape == .note ? thing.capturedAt : nil,
-            markedAt: shape == .passage ? thing.capturedAt : nil,
-            siblings: siblings,
             writtenAt: thing.capturedAt,
             landedAt: thing.createdAt,
-            truncatedPassage: shape == .passage && isTruncatedPassage(thing),
             now: now))
     }
 
@@ -277,7 +210,6 @@ enum NoteSheetSource {
         switch thing.kind {
         case .voice: return .recorded
         default:
-            if thing.source == "Kindle" { return .marked }
             // "kept", never "written" (prd §399): a `You` note may have been
             // typed here or shared in from another app, the record cannot tell
             // them apart, and a dateline claiming you wrote somebody else's
@@ -288,41 +220,6 @@ enum NoteSheetSource {
     }
 
     // MARK: - Fetches
-
-    /// The other passages already landed from the same work, newest first,
-    /// plus the total.
-    ///
-    /// This is what makes ONE highlight worth opening: a marked sentence out
-    /// of context is a fragment, and the eleven others from the same book are
-    /// already in the corpus. Scoped by source AND citation with a hard
-    /// `fetchLimit` — never a corpus walk ("no screen reads the whole corpus
-    /// to say one thing").
-    ///
-    /// The count is `total`, which INCLUDES this passage, and the rows exclude
-    /// it: a shelf that listed the thing you are looking at would read as a
-    /// duplicate, and a count that excluded it would disagree with the book's
-    /// own room.
-    @MainActor
-    static func siblings(of thing: Thing, context: ModelContext,
-                         limit: Int = 4) -> (rows: [Thing], total: Int) {
-        guard let book = citation(for: thing) else { return ([], 0) }
-        let id = thing.id
-        // Both eras again: the book is on `authorHandle` after §366 and in
-        // `content` before it, and a corpus can hold both at once.
-        var d = FetchDescriptor<Thing>(
-            predicate: #Predicate { $0.source == "Kindle"
-                && ($0.authorHandle == book || $0.content == book) },
-            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        d.fetchLimit = limit + 1
-        let found = ((try? context.fetch(d)) ?? []).live
-        let total = (try? context.fetchCount(FetchDescriptor<Thing>(
-            predicate: #Predicate { $0.source == "Kindle"
-                && ($0.authorHandle == book || $0.content == book) }))) ?? found.count
-        // `.live` at the boundary (corollary 4): this array is handed onward
-        // to a view, so the guarantee is made here rather than promised to
-        // every reader downstream.
-        return (Array(found.filter { $0.id != id }.prefix(limit)), total)
-    }
 
     /// Everything else in the corpus from the same calendar day.
     ///

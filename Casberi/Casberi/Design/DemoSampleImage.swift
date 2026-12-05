@@ -52,14 +52,6 @@ extension UIImage {
             return BrandMark.image(for: symbol)
                 ?? UIImage(named: ref.replacingOccurrences(of: "sample:", with: "sample-"))
         }
-        // Book covers, keyed by BOOK (2026-08-12). A Readwise highlight
-        // carries the cover of the book it came from, so a real reading room
-        // is a column of spines; the demo drew six identical source glyphs
-        // for three books. Keyed rather than numbered because the demo quotes
-        // each book more than once and one title must wear one cover.
-        if ref.hasPrefix("sample:cover-") {
-            return UIImage(named: ref.replacingOccurrences(of: "sample:", with: "sample-"))
-        }
         // Stream frames — the Twitch hero's backdrop. Same reason as the
         // product stills: the bundled sample photos are of the real world,
         // and one of them under "Software and Game Development" put a

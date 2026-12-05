@@ -101,7 +101,7 @@ KNOWN_NON_REACH=(
   # since prd §653 (Safari's engine and its own store; still nothing this
   # app requests, reads or receives) — or in Safari itself from the door's
   # long press, and always on the Mac.
-  app.privacy.com app.raindrop.io calendly.com linear.app www.notion.so
+  app.privacy.com calendly.com linear.app www.notion.so
   # wise.com — the settings page where a personal API token is minted. Never
   # fetched: the read is `api.transferwise.com`, a different host by
   # construction, and it IS disclosed in NetworkReach (prd §778).

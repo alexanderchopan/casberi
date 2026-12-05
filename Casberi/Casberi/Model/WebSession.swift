@@ -1,7 +1,7 @@
 import Foundation
 
-/// The web sign-ins that replaced a pasted key (prd §1584): Notion, Raindrop
-/// and Steam. Each signs in on the service's own page in a `WKWebView`
+/// The web sign-ins that replaced a pasted key (prd §1584): Notion and
+/// Steam. Each signs in on the service's own page in a `WKWebView`
 /// (`WebSessionSignInSheet`), keeps the cookies that page leaves as one
 /// `Cookie:` header, and reads the endpoints the service's own web app reads.
 /// The key each seat used to ask for is still taken, behind the Your key
@@ -12,10 +12,8 @@ import Foundation
 /// reason), so these slots are never on its allowlist.
 ///
 /// **UNMEASURED** (prd §780b: a seat that ships ahead of its evidence says
-/// so). No account here has signed in through any of the three. What each
-/// reads is what its web app calls: Raindrop's bundle sends
-/// `credentials: "include"` to `api.raindrop.io/v1/` (read 2026-10-28);
-/// Notion's `/api/v3` and Steam's `ajaxgetasyncconfig` answer 401 and an empty
+/// so). No account here has signed in through either. What each
+/// reads is what its web app calls: Notion's `/api/v3` and Steam's `ajaxgetasyncconfig` answer 401 and an empty
 /// `data` signed out (measured 2026-10-28), and their signed-in shapes are the
 /// well-known ones. How long a session lasts is not known for any of them;
 /// Steam's access token is the likeliest to be short. `-webSessionProbe`
@@ -29,13 +27,12 @@ enum WebSession {
         /// Muse, ChatGPT and Claude are agents, not token bridges (prd
         /// §1619, §1623, §1624): their sessions are used by their own pages
         /// (`MuseWeb`, `AgentChatPage`), never sent as a header.
-        case notion, raindrop, steam, muse, chatgpt, claude, grok, gemini
+        case notion, steam, muse, chatgpt, claude, grok, gemini
 
         /// The catalogue name, for the sheet's title.
         var name: String {
             switch self {
             case .notion: "Notion"
-            case .raindrop: "Raindrop"
             case .steam: "Steam"
             case .muse: "Muse"
             case .chatgpt: "ChatGPT"
@@ -49,7 +46,6 @@ enum WebSession {
         var loginURL: URL {
             switch self {
             case .notion: URL(string: "https://www.notion.so/login")!
-            case .raindrop: URL(string: "https://app.raindrop.io/account/login")!
             case .steam: URL(string: "https://store.steampowered.com/login/")!
             case .muse: MuseWeb.home
             // OpenAI's own sign-in (auth.openai.com), back to chatgpt.com.
@@ -66,7 +62,6 @@ enum WebSession {
         var domain: String {
             switch self {
             case .notion: "notion.so"
-            case .raindrop: "raindrop.io"
             case .steam: "steampowered.com"
             case .muse: MuseWeb.domain
             case .chatgpt: ChatGPTWeb.domain
@@ -81,7 +76,6 @@ enum WebSession {
         var apiHost: String {
             switch self {
             case .notion: "www.notion.so"
-            case .raindrop: "api.raindrop.io"
             case .steam: "store.steampowered.com"
             case .muse: "muse.ai"
             case .chatgpt: "chatgpt.com"
@@ -92,12 +86,10 @@ enum WebSession {
         }
 
         /// A cookie the signed-in jar must hold before the service is asked —
-        /// a signed-out visit writes cookies too. Raindrop's session cookie is
-        /// not named anywhere it publishes, so it is asked on any jar.
+        /// a signed-out visit writes cookies too.
         var gateCookie: String? {
             switch self {
             case .notion: "token_v2"
-            case .raindrop: nil
             case .steam: "steamLoginSecure"
             // Muse's session cookies are HttpOnly and named nowhere it
             // publishes; its own check is asked on any jar.
@@ -167,10 +159,6 @@ enum WebSession {
     /// close the sheet on a signed-out jar.
     static func verify(_ seat: Seat, header: String) async -> Bool {
         switch seat {
-        case .raindrop:
-            let me = await IngestSupport.getJSON("https://api.raindrop.io/v1/user",
-                                                 headers: ["Cookie": header]) as? [String: Any]
-            return (me?["result"] as? Bool) == true && me?["user"] != nil
         case .notion:
             return !(await NotionWeb.spaces(cookie: header)).isEmpty
         case .steam:
@@ -203,10 +191,6 @@ enum WebSession {
             switch seat {
             case .notion:
                 read = (await NotionWeb.pages(cookie: cookie)).map { "pages=\($0.count)" } ?? "pages=nil"
-            case .raindrop:
-                let root = await IngestSupport.getJSON("https://api.raindrop.io/v1/raindrops/0?perpage=30",
-                                                       headers: ["Cookie": cookie]) as? [String: Any]
-                read = (root?["items"] as? [Any]).map { "items=\($0.count)" } ?? "items=nil"
             case .steam:
                 if let id = SteamWeb.steamID(cookie: cookie), let token = await SteamWeb.token(cookie: cookie) {
                     let root = await IngestSupport.getJSON(
@@ -228,11 +212,6 @@ enum WebSession {
     /// Whose account the session reads, for the account page (prd §1162).
     static func who(_ seat: Seat, cookie: String) async -> String? {
         switch seat {
-        case .raindrop:
-            let me = await IngestSupport.getJSON("https://api.raindrop.io/v1/user",
-                                                 headers: ["Cookie": cookie]) as? [String: Any]
-            let user = me?["user"] as? [String: Any]
-            return (user?["fullName"] as? String) ?? (user?["email"] as? String)
         case .notion:
             return await NotionWeb.spaces(cookie: cookie).first?.name
         case .steam, .muse, .chatgpt, .claude, .grok, .gemini:

@@ -1,16 +1,14 @@
 import Foundation
 import SwiftData
 
-/// The token bridges (2026-07-07) — Readwise, GitHub, Todoist, Raindrop.
+/// The token bridges (2026-07-07) — GitHub, Todoist and the rest.
 /// Each of these apps hands its users a personal access token in settings;
 /// pasting it here is the sanctioned client-side way in — no OAuth server,
 /// no secrets of ours to hold. The token goes to the Keychain (TokenVault)
 /// and every fetch goes straight from this iPhone to the app's own API.
 enum TokenBridge: String, CaseIterable, Identifiable {
-    case readwise = "Readwise"
     case github   = "GitHub"
     case todoist  = "Todoist"
-    case raindrop = "Raindrop"
     case calcom   = "Cal.com"
     case calendly = "Calendly"
     case notion   = "Notion"
@@ -76,10 +74,8 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// BridgeStore id, and the connected-strip route.
     var bridgeID: String {
         switch self {
-        case .readwise: "readwise"
         case .github:   "github"
         case .todoist:  "todoist"
-        case .raindrop: "raindrop"
         case .calcom:   "calcom"
         case .calendly: "calendly"
         case .notion:   "notion"
@@ -113,7 +109,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     var webSeat: WebSession.Seat? {
         switch self {
         case .notion: .notion
-        case .raindrop: .raindrop
         default: nil
         }
     }
@@ -136,7 +131,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// its bot filter, not a 404 — it's the address its own docs give).
     var setupURL: URL? {
         switch self {
-        case .readwise:  URL(string: "https://readwise.io/access_token")
         // NOT pre-filled, deliberately (prd §1162). GitHub documents a
         // pre-filled form only for FINE-GRAINED tokens, and those are refused
         // by `/notifications` (403) — which the Notifications feed reads by
@@ -145,7 +139,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // digest. The door stays on the page where either kind is made.
         case .github:    URL(string: "https://github.com/settings/tokens")
         case .todoist:   URL(string: "https://app.todoist.com/app/settings/integrations/developer")
-        case .raindrop:  URL(string: "https://app.raindrop.io/settings/integrations")
         case .calcom:    URL(string: "https://app.cal.com/settings/developer/api-keys")
         case .calendly:  URL(string: "https://calendly.com/integrations/api_webhooks")
         case .notion:    URL(string: "https://www.notion.so/my-integrations")
@@ -250,7 +243,7 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // Notion is the one door here that doesn't hand back a credential on
         // arrival — you make an integration first, and its secret is the paste.
         case .notion: String(localized: "Create your integration")
-        case .readwise, .github, .todoist, .raindrop, .calendly, .gitlab,
+        case .github, .todoist, .calendly, .gitlab,
              .vercel, .sentry, .jira, .cloudflare:
             String(localized: "Get your token")
         case .calcom, .linear, .bitrefill, .privacy, .posthog,
@@ -294,15 +287,9 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// 1Claw's did the same until its seat was deleted (2026-09-06).
     var steps: [String] {
         switch self {
-        case .readwise: []
         case .github: [
             "Read-only: repositories, gists, profile"]
         case .todoist: []
-        // The tab IS named here — raindrop's door lands on Integrations, and
-        // the token hides one tab over (the trail used to live in the door's
-        // own label, which is a route map no button should carry).
-        case .raindrop: [
-            "For Developers → create an app"]
         case .calcom: []
         case .calendly: []
         case .notion: [
@@ -427,10 +414,8 @@ enum TokenBridge: String, CaseIterable, Identifiable {
 
     var placeholder: String {
         switch self {
-        case .readwise: "Access token"
         case .github:   "github_pat_…"
         case .todoist:  "API token"
-        case .raindrop: "Test token"
         case .calcom:   "cal_live_…"
         case .calendly: "Personal access token"
         case .notion:   "ntn_…"
@@ -487,10 +472,8 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// that costs trust on the one screen that's about trust.
     var credentialNoun: String {
         switch self {
-        case .readwise: "access token"
         case .github:   "personal access token"
         case .todoist:  "API token"
-        case .raindrop: "test token"
         case .calcom:   "API key"
         case .calendly: "personal access token"
         case .notion:   "integration secret"
@@ -519,10 +502,8 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// What lands, for proof lines: "12 highlights in".
     var noun: String {
         switch self {
-        case .readwise: "highlights"
         case .github:   "items"
         case .todoist:  "tasks"
-        case .raindrop: "bookmarks"
         case .calcom:   "bookings"
         case .calendly: "meetings"
         case .notion:   "pages"
@@ -878,7 +859,7 @@ enum TrelloAuth {
 
 /// Jira Cloud's credentials — a site, an email, and an API token minted
 /// against that email (2026-08-08). Three values because Jira's REST API has
-/// no single bearer secret the way Readwise's or Todoist's do: a token minted
+/// no single bearer secret the way Todoist's does: a token minted
 /// at `id.atlassian.com` names an ATLASSIAN ACCOUNT, and that account can sit
 /// on any number of sites (`<name>.atlassian.net`), so the token alone names
 /// neither which site to read nor whose issues "assigned to you" means.
@@ -1201,10 +1182,8 @@ enum TokenIngest {
     @MainActor
     private static func fetch(_ bridge: TokenBridge, token: String, context: ModelContext) async -> [Thing]? {
         switch bridge {
-        case .readwise: await readwise(token)
         case .github:   await github(token, context: context)
         case .todoist:  await todoist(token)
-        case .raindrop: await raindrop(token)
         case .calcom:   await calcom(token)
         case .calendly: await calendly(token)
         case .notion:   await notion(token)
@@ -1245,93 +1224,6 @@ enum TokenIngest {
     private static func ownSweepUnreachable(_ bridge: TokenBridge) -> [Thing]? {
         assertionFailure("\(bridge.rawValue) owns its own sweep — refresh should have routed it")
         return nil
-    }
-
-    /// Readwise export API — books with nested highlights. Newest 30 land.
-    private static func readwise(_ token: String) async -> [Thing]? {
-        guard let root = await IngestSupport.getJSON("https://readwise.io/api/v2/export/",
-                                   auth: "Token \(token)") as? [String: Any],
-              let books = root["results"] as? [[String: Any]] else { return nil }
-        var all: [(Date, Thing)] = []
-        for book in books {
-            let source = [book["title"] as? String, book["author"] as? String]
-                .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " — ")
-            // The book's cover leads every one of its highlights — scrolling
-            // groups them visually by what you were reading.
-            let cover = IngestSupport.imageURL(book["cover_image_url"] as? String)
-            // The book's own shelf words, shared by every highlight under it:
-            // the tags you put on the BOOK, and Readwise's own category — the
-            // one fixed word that tells a book from an article, a tweet and a
-            // podcast in a room where every row is a paragraph of prose.
-            let bookTags = names(in: book["book_tags"])
-            let category = readwiseCategory(book["category"] as? String)
-            let sourceURL = httpLink(book["source_url"])
-            for h in (book["highlights"] as? [[String: Any]]) ?? [] {
-                guard let id = h["id"], let text = h["text"] as? String, !text.isEmpty
-                else { continue }
-                let when = IngestSupport.isoDate(h["highlighted_at"]) ?? .now
-                let thing = Thing(
-                    kind: .note,
-                    title: IngestSupport.titleLine(text),
-                    content: source,
-                    source: "Readwise",
-                    capturedAt: when,
-                    sourceRef: "readwise:\(id)"
-                )
-                thing.previewImageURL = cover
-                // The WHOLE highlight, and your own note on it (2026-07-22).
-                // `title` is `titleLine`'s 80-character clamp, so until now a
-                // long highlight was truncated at ingest and the rest was
-                // simply lost — the one thing a highlight archive exists to
-                // keep. Only carried when the clamp actually cut something.
-                let full = text.trimmingCharacters(in: .whitespacesAndNewlines)
-                let note = (h["note"] as? String)?
-                    .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-                var parts: [String] = []
-                if full.count > thing.title.count { parts.append(full) }
-                if !note.isEmpty { parts.append(note) }
-                if !parts.isEmpty { thing.summary = parts.joined(separator: "\n\n") }
-                // WHERE IT CAME FROM (2026-08-06). Until now a highlight
-                // carried no address anywhere: `content` holds "Book — Author",
-                // which is prose and what groups a book's highlights visually,
-                // so the sheet had nothing to open even though the payload
-                // carries three links. It rides `externalLink` rather than
-                // `content` for exactly that reason — moving a URL into
-                // `content` would replace the book line on every row and take
-                // the grouping with it.
-                //
-                // `readwise_url` leads because it names THIS highlight and
-                // every highlight has one; the highlight's own `url` and the
-                // book's `source_url` exist only for things that were on the
-                // web, and are the better answer when they do.
-                thing.externalLink = httpLink(h["readwise_url"])
-                    ?? httpLink(h["url"]) ?? sourceURL
-                // Readwise's category, then your own tags on the highlight,
-                // then the book's — see `tagList` for why that order.
-                thing.tags = tagList(category + names(in: h["tags"]) + bookTags)
-                all.append((when, thing))
-            }
-        }
-        return all.sorted { $0.0 > $1.0 }.prefix(30).map(\.1)
-    }
-
-    /// Readwise's own `category` → one word for the tag rail, or none.
-    ///
-    /// The values are Readwise's fixed vocabulary rather than anything a person
-    /// types, which is what makes a fixed map safe here in a way that reading a
-    /// Trello list name never is (see `trelloMark`). An unrecognized value
-    /// lands NOTHING rather than a machine plural: Readwise adding a sixth kind
-    /// should read as a highlight with no category, not as a tag whose spelling
-    /// we invented.
-    private static func readwiseCategory(_ raw: String?) -> [String] {
-        switch raw {
-        case "books":         ["Book"]
-        case "articles":      ["Article"]
-        case "tweets":        ["Tweet"]
-        case "podcasts":      ["Podcast"]
-        case "supplementals": ["Supplemental"]
-        default:              []
-        }
     }
 
     /// GitHub — the feeds the person turned on (Stars, New releases, Gists,
@@ -1959,8 +1851,8 @@ enum TokenIngest {
     /// reads its frontmatter can never quietly re-tag every bookmark.
     ///
     /// ORDER IS THE CONTRACT, because the cap truncates: a caller passes the
-    /// service's own FIXED words first (a Readwise category, a Todoist P1, a
-    /// Raindrop type — words nobody typed, meaning the same thing on every
+    /// service's own FIXED words first (a Todoist P1, a GitHub
+    /// state — words nobody typed, meaning the same thing on every
     /// account), then the person's own tags, then the container the thing sits
     /// in (a project, a shelf). A pathological item loses its container name,
     /// never the word that says what it is.
@@ -1980,8 +1872,8 @@ enum TokenIngest {
         return out
     }
 
-    /// The `name` field out of a list of objects — the shape four of these
-    /// services hand tags over in (Readwise's `{id, name}`, a Trello label, a
+    /// The `name` field out of a list of objects — the shape three of these
+    /// services hand tags over in (a Trello label, a
     /// Notion multi-select option, a Linear label node). An entry with no name
     /// yields nothing rather than a placeholder.
     private static func names(in raw: Any?) -> [String] {
@@ -2510,107 +2402,5 @@ enum TokenIngest {
             changed = true
         }
         if changed { context.saveHonestly() }
-    }
-
-    /// Raindrop — newest 30 bookmarks across all collections, then the
-    /// collections themselves (two more GETs) so a bookmark can name the shelf
-    /// it sits on.
-    private static func raindrop(_ token: String) async -> [Thing]? {
-        // A web sign-in (prd §1584) reads the paths raindrop.io's own app
-        // reads, `/v1/`, with its cookies; a key reads the published
-        // `/rest/v1/`. Same answers, same parse.
-        let cookie = WebSession.cookie(inCredential: token)
-        let api = cookie == nil ? "https://api.raindrop.io/rest/v1/" : "https://api.raindrop.io/v1/"
-        let auth = cookie == nil ? "Bearer \(token)" : nil
-        let headers = cookie.map { ["Cookie": $0] } ?? [:]
-        guard let root = await IngestSupport.getJSON(api + "raindrops/0?perpage=30",
-                                   auth: auth, headers: headers) as? [String: Any],
-              let items = root["items"] as? [[String: Any]] else { return nil }
-        // Shelf names, id → title (2026-08-06). Two more GETs — Raindrop serves
-        // top-level collections and nested ones on separate endpoints — in the
-        // Trello board-name shape and for its reason: a failure leaves a
-        // bookmark without its shelf, which is worse-labelled, not wrong.
-        //
-        // System collections are skipped by their own sign: Raindrop numbers
-        // "Unsorted" -1 and "Trash" -99, and neither is a shelf anyone chose.
-        var collections: [Int: String] = [:]
-        for path in ["collections", "collections/childrens"] {
-            guard let list = (await IngestSupport.getJSON(
-                api + path, auth: auth, headers: headers) as? [String: Any])?["items"] as? [[String: Any]]
-            else { continue }
-            for collection in list {
-                guard let id = collection["_id"] as? Int, id > 0,
-                      let title = (collection["title"] as? String)?
-                        .trimmingCharacters(in: .whitespacesAndNewlines),
-                      !title.isEmpty else { continue }
-                collections[id] = title
-            }
-        }
-        return items.compactMap { item in
-            guard let id = item["_id"], let link = item["link"] as? String else { return nil }
-            let title = (item["title"] as? String).flatMap { $0.isEmpty ? nil : $0 } ?? link
-            let thing = Thing(
-                kind: .link,
-                title: title,
-                content: link,
-                source: "Raindrop",
-                capturedAt: IngestSupport.isoDate(item["created"]) ?? .now,
-                sourceRef: "raindrop:\(id)"
-            )
-            // Raindrop's cover is the bookmark's og:image — the pin pattern.
-            thing.previewImageURL = IngestSupport.imageURL(item["cover"] as? String)
-            // The bookmark's excerpt — Raindrop's own description of the page,
-            // plus whatever note you left on it (2026-07-22).
-            let excerpt = (item["excerpt"] as? String)?
-                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let note = (item["note"] as? String)?
-                .trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-            let both = [note, excerpt].filter { !$0.isEmpty }.joined(separator: "\n\n")
-            if !both.isEmpty { thing.summary = both }
-            // YOUR TAGS (2026-08-06). Raindrop's are first-class — the field
-            // its whole interface is organized around, and the plainest thing
-            // this bridge was dropping. Raindrop's own `type` leads them (a
-            // fixed word nobody typed) and the shelf trails; see `tagList`.
-            let shelf = (((item["collection"] as? [String: Any])?["$id"] as? Int)
-                         ?? (item["collectionId"] as? Int)).flatMap { collections[$0] }
-            thing.tags = tagList(raindropType(item["type"] as? String)
-                                 + ((item["tags"] as? [String]) ?? [])
-                                 + [shelf].compactMap { $0 })
-            // Every picture Raindrop found on the page, not just the cover
-            // (`media` is its own extraction, and the cover is usually its
-            // first entry). `previewImageURL` above stays the row's single
-            // thumb — this is the set a bigger surface would lay out, the way
-            // a social post's has since 2026-07-16. An entry that names a type
-            // other than an image is skipped rather than filed as one.
-            var images: [String] = []
-            for entry in (item["media"] as? [[String: Any]]) ?? [] {
-                let type = entry["type"] as? String
-                guard type == nil || type == "image",
-                      let url = IngestSupport.imageURL(entry["link"] as? String),
-                      !images.contains(url) else { continue }
-                images.append(url)
-            }
-            thing.imageURLs = images
-            return thing
-        }
-    }
-
-    /// Raindrop's own `type` → one word for the tag rail, or none.
-    ///
-    /// Six fixed values, not free text, so a fixed map is safe here the way
-    /// `readwiseCategory`'s is. "link" lands NOTHING on purpose: every Raindrop
-    /// row is already a `.link` kind, so the tag would separate nothing from
-    /// nothing. An unrecognized value lands nothing either — Raindrop adding a
-    /// seventh kind should read as a bookmark with no type, never as a word
-    /// whose spelling we guessed.
-    private static func raindropType(_ raw: String?) -> [String] {
-        switch raw {
-        case "article":  ["Article"]
-        case "image":    ["Image"]
-        case "video":    ["Video"]
-        case "document": ["Document"]
-        case "audio":    ["Audio"]
-        default:         []
-        }
     }
 }

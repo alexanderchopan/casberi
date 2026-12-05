@@ -229,15 +229,11 @@ struct BandRow: View {
         // WHICH ONE IT IS — the container a row belongs to (2026-08-14, user
         // ruling: "name the thing, not the class").
         //
-        // A Kindle row's title is the HIGHLIGHT itself and its `authorHandle`
-        // is the work, so without this a shelf of highlights is a wall of
-        // disembodied sentences — the strongest case in this slot, since the
-        // label is what makes the row legible rather than merely richer. A
-        // TikTok row's title is the caption and its handle is the creator,
+        // A TikTok row's title is the caption and its handle is the creator,
         // stamped by the faces pass (`-tiktokFaces`), so the label fills in
         // when that runs and is simply absent until then.
         //
-        // The rule these two answer to, and the reason Spotify and Apple Music
+        // The rule this answers to, and the reason Spotify and Apple Music
         // are NOT here despite stamping the same field: name a THING that has
         // a proper name, never a class — and never a fact the row already
         // tells. Both of those build their title as "Track — Artist", so the
@@ -251,28 +247,6 @@ struct BandRow: View {
         case "TikTok":
             let name = thing.authorHandle?.trimmingCharacters(in: .whitespaces) ?? ""
             return name.isEmpty ? nil : name
-        // WHICH BOOK a highlight came from — the two highlight rooms, whose
-        // rows are otherwise disembodied sentences.
-        //
-        // Readwise joined 2026-08-14 for the same reason as Kindle and by a
-        // different field: it builds the identical "Book — Author" string but
-        // puts it on `content` (where it is prose that groups a book's
-        // highlights), so nothing drew it as a word. Its rows DO lead with the
-        // book's cover, but a cover at 26pt is a colored square, not a title —
-        // the initial-circle argument for mail above, one room over.
-        //
-        // THE AUTHOR IS TRIMMED OFF, both rooms. The stored string keeps it —
-        // it is the grouping key the rooms rank by, and this is display only —
-        // but the book alone identifies the work, and the pair is the one
-        // value this slot has ever held that is long enough to truncate. Split
-        // on the separator each importer builds in ONE place (`" — "`), never
-        // parsed out of a localized string; a book whose own title contains
-        // that separator loses its tail, which costs a few characters of a
-        // label rather than a wrong fact.
-        case "Kindle", "Readwise":
-            let work = thing.source == "Readwise" ? thing.content : (thing.authorHandle ?? "")
-            let book = TitleSeam.name(work).trimmingCharacters(in: .whitespaces)
-            return book.isEmpty ? nil : book
         // WHAT THE ROW IS (user ruling, 2026-09-11) — "Pull request", "Issue",
         // "Release", "Star", "Gist", "Activity", "Watching". The GitHub room is
         // a plain feed now: no head card, no chip strip, no sections of its own,

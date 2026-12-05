@@ -19,7 +19,7 @@ enum ReadingRoom {
     /// The apps a link is SAVED in. A feed's or a rating board's own rows
     /// (RSS, Substack, L2BEAT, Walletbeat, NerdWallet) link to the site that
     /// published them, so they would suggest following what you already read.
-    static let saveSources: Set<String> = ["Bookmarks", "Raindrop", "Readwise"]
+    static let saveSources: Set<String> = ["Bookmarks"]
 
     /// How far back a save counts, and how many make a habit.
     static let window: TimeInterval = 60 * 86_400

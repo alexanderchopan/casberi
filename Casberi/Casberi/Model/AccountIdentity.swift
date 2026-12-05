@@ -52,7 +52,7 @@ enum AccountIdentity {
 
 /// The token bridges' "who am I" (prd §1162): one read per provider that
 /// documents one, on the host the bridge already reads, so nothing new is
-/// reached. Nil where a provider has none (Readwise, Bitrefill, Privacy, Dodo,
+/// reached. Nil where a provider has none (Bitrefill, Privacy, Dodo,
 /// PagerDuty) or the read fails — a missing name draws nothing, never a guess.
 enum TokenWhoAmI {
     static func name(_ bridge: TokenBridge, token: String) async -> String? {
@@ -80,10 +80,6 @@ enum TokenWhoAmI {
         case .todoist:
             let me = await IngestSupport.getJSON("https://api.todoist.com/api/v1/user", auth: "Bearer \(token)") as? [String: Any]
             return (me?["full_name"] as? String) ?? (me?["email"] as? String)
-        case .raindrop:
-            let me = await IngestSupport.getJSON("https://api.raindrop.io/rest/v1/user", auth: "Bearer \(token)") as? [String: Any]
-            let user = me?["user"] as? [String: Any]
-            return (user?["fullName"] as? String) ?? (user?["email"] as? String)
         case .calcom:
             let me = await IngestSupport.getJSON("https://api.cal.com/v2/me", auth: "Bearer \(token)",
                                                  headers: ["cal-api-version": "2026-05-01"]) as? [String: Any]

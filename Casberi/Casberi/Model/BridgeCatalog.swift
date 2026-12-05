@@ -458,13 +458,6 @@ enum BridgeCatalog {
               needsSetup: true, added: day(2026, 8, 30)),
         Offer(name: "YouTube",     tagline: "",                    group: "Watching",  connectable: true,
               needsSetup: true),
-        // Duolingo (2026-09-16, prd §776) — the first seat in "Learning", and
-        // its own group rather than a lodger in Fitness: a practice day is a
-        // habit, but a shelf that files a language course under exercise says
-        // something untrue about both. The group joins the Life category, so
-        // nothing about the dock, its glyphs or the website's categories moves.
-        Offer(name: "Duolingo",    tagline: "",                group: "Learning",  connectable: true,
-              needsSetup: true, added: day(2026, 9, 16)),
         Offer(name: "Cal.com",     tagline: "",            group: "Schedule",  connectable: true,
               needsSetup: true),
         Offer(name: "Calendly",    tagline: "",             group: "Schedule",  connectable: true,
@@ -472,10 +465,6 @@ enum BridgeCatalog {
         Offer(name: "Todoist",     tagline: "",               group: "Schedule",  connectable: true,
               needsSetup: true),
         Offer(name: "Pinterest",   tagline: "",       group: "Images",    connectable: true,
-              needsSetup: true),
-        Offer(name: "Raindrop",    tagline: "",             group: "Saves",     connectable: true,
-              needsSetup: true),
-        Offer(name: "Readwise",    tagline: "",              group: "Reading",   connectable: true,
               needsSetup: true),
         Offer(name: "Apple Journal", tagline: "",              group: "Notes",     connectable: true,
               needsSetup: true),
@@ -590,15 +579,13 @@ enum BridgeCatalog {
               needsSetup: true),
         Offer(name: "Substack",    tagline: "",                group: "Reading",   connectable: true,
               needsSetup: true),
-        Offer(name: "Kindle",      tagline: "Import your highlights",                group: "Reading",   connectable: true,
-              needsSetup: true),
         // READING (prd §1049, built §1052), reversing §780c's Wallet: news
         // has no dollar figure, so it cannot sit in the One Wallet, and
         // finance is its topic, not its kind. See `NerdWalletBridge` for why
         // it is one switch and not a follow list.
         Offer(name: "NerdWallet",  tagline: "Personal-finance news", group: "Reading",  connectable: true,
               needsSetup: true, added: day(2026, 9, 15)),
-        // Reading group, beside Kindle (2026-07-28, prd §224, corrected same
+        // Reading group (2026-07-28, prd §224, corrected same
         // day from an initial Notes placement) — both are import-only, no
         // live read. Safari has no bookmarks API at all, and Chrome's own
         // export never includes its separate Reading List store. Both
@@ -999,9 +986,9 @@ enum BridgeSetupMode {
     /// X, Instagram and TikTok sign in since §701/§726/§731 — each keeps its
     /// export as a second act, but the word on the catalogue is the first door.
     static let signInSeats: Set<String> = ["Dropbox", "Slack", "Twitch", "CardPointers", "GitHub", "X",
-        "Instagram", "TikTok", "Threads", "Duolingo", "Acorns", "Rocket Money", "Bankr", "Privy", "Fileverse",
+        "Instagram", "TikTok", "Threads", "Acorns", "Rocket Money", "Bankr", "Privy", "Fileverse",
         // A sign-in that replaced a pasted key (prd §1584).
-        "Notion", "Raindrop", "Steam", "OpenRouter",
+        "Notion", "Steam", "OpenRouter",
         // Muse signs in on muse.ai, as Beeper connects it (prd §1619), and
         // ChatGPT on chatgpt.com (§1623), Claude on claude.ai (§1624), Grok
         // on grok.com (§1626) and Gemini on gemini.google.com (§1627): no key,
@@ -1016,7 +1003,7 @@ enum BridgeSetupMode {
     /// the same way; the audit is why that cannot recur. (Instagram and TikTok
     /// moved to `signInSeats` with their live doors, prd §726/§731.)
     static let importSeats: Set<String> = ["Claude Code",
-        "Day One", "Apple Journal", "Kindle", "Bookmarks",
+        "Day One", "Apple Journal", "Bookmarks",
         "Snapchat"]
 
     /// A system permission or a folder on this device, behind a setup screen
