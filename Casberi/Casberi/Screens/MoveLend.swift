@@ -171,9 +171,6 @@ struct MoveLendSentence<Head: View>: View {
                         Text(move.mode == .lend ? String(localized: "No \(market.symbol) on \(market.network) to earn with")
                              : String(localized: "Nothing earning on \(market.network)"))
                             .dsText(.body17).foregroundStyle(DS.textTertiary)
-                    } else if move.ollaUnderMinimum {
-                        Text("Olla takes back 100 stAZTEC or more")
-                            .dsText(.body17).foregroundStyle(DS.attentionInk)
                     } else if move.mode == .lend {
                         // **THE AUDIT GAP, SAID ONCE (prd §1970):** Olla's own docs
                         // say its live StakingManager carries an unaudited change;
@@ -363,10 +360,10 @@ struct MoveLendSentence<Head: View>: View {
             } else {
                 fromLine
                 if market != nil {
-                    // Nothing to pick: words, never a chip that looks tappable (prd §2000).
+                    // One place: a chip that does not press, as Tacit's one
+                    // token is, so To reads like From (prd §2066, amends §2000).
                     MoveReceiptLine(label: String(localized: "To")) {
-                        Text("Your public account").dsText(.body17).foregroundStyle(DS.textPrimary)
-                            .frame(minHeight: MoveReceipt.chipHeight)
+                        MoveChip(text: String(localized: "Your public account"), disabled: true) {}
                     }
                 }
             }
@@ -465,6 +462,12 @@ struct MoveLendSentence<Head: View>: View {
         guard let m = market else { return [] }
         let coin: MoveFactLead = .token(m.symbol)
         var out: [MoveDeckFacts.Fact] = []
+        // Olla's floor is the withdrawal's first row, never a line under the
+        // receipt (prd §2066).
+        if move.ollaUnderMinimum {
+            out.append(.init(name: String(localized: "Olla takes back 100 stAZTEC or more"), ink: DS.attentionInk,
+                             lead: .status("exclamationmark.circle.fill", DS.attention)))
+        }
         // Claiming is not earning: the figure is the Amount's own.
         if hasAny, !move.claims, let have = move.haveFigure {
             out.append(.init(name: move.mode == .lend ? String(localized: "You have") : String(localized: "Earning"), value: have, lead: coin))
@@ -480,11 +483,11 @@ struct MoveLendSentence<Head: View>: View {
                                  value: String(localized: "\(LendMove.usd(usd)) since \(e.since.formatted(.dateTime.month(.abbreviated).day()))"), lead: coin))
             }
             if m.place == .aave, let rate = AaveLend.rateOnly(move.rates[LendMove.key(m)]) {
-                out.append(.init(name: String(localized: "Earns"), value: String(localized: "\(rate) today"), lead: .symbol("percent")))
+                out.append(.init(name: String(localized: "Earns"), value: String(localized: "\(rate) today"), lead: .none))
             }
         }
         if hasAny, let fact = rateFact {
-            out.append(.init(name: fact.name, value: fact.value, lead: .symbol(move.mode == .lend ? "percent" : "clock.fill")))
+            out.append(.init(name: fact.name, value: fact.value, lead: move.mode == .lend ? .none : .symbol("clock.fill")))
         }
         // **WHAT A YEAR WOULD BRING, AND HOW IT COMES BACK (prd
         // §2000):** the amount at today's rate, a figure and never
@@ -492,15 +495,15 @@ struct MoveLendSentence<Head: View>: View {
         if hasAny, move.mode == .lend {
             if let units = move.units, let year = move.yearly(units, in: m), year >= 0.01 {
                 out.append(.init(name: m.place == .olla ? String(localized: "In a year, at the last 30 days' rate") : String(localized: "In a year, at today's rate"),
-                                 value: String(localized: "about \(LendMove.usd(year))"), lead: .symbol("calendar")))
+                                 value: String(localized: "about \(LendMove.usd(year))"), lead: .none))
             }
             out.append(.init(name: String(localized: "Take back"),
                              value: m.place == .olla ? String(localized: "in about a day") : String(localized: "any time, at once"),
-                             lead: .symbol("arrow.uturn.backward")))
+                             lead: .none))
         }
         if m.place == .olla, move.mode == .takeBack {
             if !move.claims, hasAny {
-                out.append(.init(name: String(localized: "Casberi tells you when"), value: String(localized: "Claim it here"), lead: .symbol("bell.fill")))
+                out.append(.init(name: String(localized: "Casberi tells you when"), value: String(localized: "Claim it here"), lead: .none))
             }
             if !move.ollaWaiting.isEmpty {
                 out.append(.init(name: String(localized: "On its way"),
@@ -508,7 +511,7 @@ struct MoveLendSentence<Head: View>: View {
             }
         }
         if move.units != nil, let cost = move.cost {
-            out.append(.init(name: String(localized: "Fee"), value: cost.amount, lead: .symbol("fuelpump.fill")))
+            out.append(.init(name: String(localized: "Fee"), value: cost.amount, lead: .symbol("dollarsign")))
         }
         return out
     }

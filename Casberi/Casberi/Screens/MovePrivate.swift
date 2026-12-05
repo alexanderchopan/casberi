@@ -413,7 +413,7 @@ struct MovePrivateSentence<Head: View>: View {
         // To someone with a private account of their own, it stays private:
         // balance to balance (prd §1567), nothing paid out.
         if move.balanceToBalance == true, !move.away {
-            facts.append(.init(name: String(localized: "Arrives"), value: String(localized: "in their private balance"), lead: .symbol("lock.fill")))
+            facts.append(.init(name: String(localized: "Arrives"), value: String(localized: "in their private balance"), lead: .none))
             // **THE RELAYER IS PAID HERE TOO (prd §1988):** a transfer is
             // relayed as a withdrawal is, and the line said nothing of it.
             if let fee { facts.append(.init(name: String(localized: "Relayer fee"), value: fee, lead: coin)) }
@@ -425,7 +425,7 @@ struct MovePrivateSentence<Head: View>: View {
         if let earlier = move.finishing {
             let left = earlier.amount.map { PrivateMoney.figure($0, decimals: earlier.symbol == "USDC" ? 6 : 18, symbol: earlier.symbol ?? "ETH") }
             facts.append(.init(name: left.map { String(localized: "Finishing your earlier send of \($0)") }
-                               ?? String(localized: "Finishing your earlier send"), lead: .symbol("arrow.clockwise")))
+                               ?? String(localized: "Finishing your earlier send"), lead: .none))
         }
         if let fee, move.finishing == nil { facts.append(.init(name: String(localized: "Relayer fee"), value: fee, lead: coin)) }
         // Paid out: say where, as balance to balance does.
@@ -433,7 +433,7 @@ struct MovePrivateSentence<Head: View>: View {
         // flip to "private balance" a moment later (prd §1988).
         if let to = move.recipient, move.tag == nil, !move.away, move.balanceToBalance == false {
             facts.insert(.init(name: String(localized: "Arrives"), value: PrivateMove.isYours(to)
-                ? String(localized: "in your public account") : String(localized: "in their public account"), lead: .symbol("person.fill")), at: 0)
+                ? String(localized: "in your public account") : String(localized: "in their public account"), lead: .none), at: 0)
         }
         if move.away {
             // To Base or Robinhood, Across and a one-time sender's gas (prd §1879).

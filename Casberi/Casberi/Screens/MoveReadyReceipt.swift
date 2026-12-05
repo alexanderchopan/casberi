@@ -58,7 +58,7 @@ struct MoveReadyReceipt: View {
                 MoveDeckFacts(facts: others)
                 check(preview.checked)
                 if preview.signerSigns {
-                    MoveReceiptRow(title: String(localized: "Your co-signer signs this too")) { MoveFactMark(lead: .symbol("key.fill")) }
+                    MoveReceiptRow(title: String(localized: "Your co-signer signs this too")) { MoveFactMark(lead: .none) }
                 }
                 detailsDoor
                 if open { opened(preview) }

@@ -240,7 +240,11 @@ enum MoveFactLead: Equatable {
     case network(String?)
     /// An app's or a place's mark, by its catalogue name.
     case brand(String)
-    /// A glyph for what has no mark of its own, on the disc the lists draw.
+    /// A glyph for what has no mark of its own, on the disc the lists draw:
+    /// `dollarsign` for what it costs, `clock.fill` for how long, and no
+    /// other. A glyph a person has to decode is no mark (user, 2026-12-04, of
+    /// a Σ: "what is this", "why not just use $"); such a row leaves the
+    /// column empty.
     case symbol(String)
     /// A status: its glyph in its hue.
     case status(String, Color)
@@ -632,7 +636,8 @@ struct MoveQuickKeys: View {
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
-                        .foregroundStyle(k.on ? onInk : DS.textPrimary)
+                        // A key that cannot act looks it (prd §83).
+                        .foregroundStyle(disabled ? DS.textTertiary : k.on ? onInk : DS.textPrimary)
                         .frame(maxWidth: .infinity, minHeight: MoveReceipt.lineHeight)
                         .background(k.on ? DS.fillStrong : DS.fillFaint, in: Capsule())
                         .contentShape(Capsule())

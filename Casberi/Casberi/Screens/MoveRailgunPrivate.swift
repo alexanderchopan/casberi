@@ -1392,10 +1392,8 @@ struct MoveRailgunSentence<Head: View>: View {
     private var facts: [MoveDeckFacts.Fact] {
         var out: [MoveDeckFacts.Fact] = []
         // **NOTHING THE SENTENCE SAYS (prd §1929):** where it goes and comes
-        // from are the sentence's words; a move-in names Ethereum there too.
-        if move.mode != .deposit {
-            out.append(.init(name: String(localized: "Network"), value: String(localized: "Ethereum"), lead: .network(Self.ethereumMark)))
-        }
+        // from are the sentence's words, and the token's chip names Ethereum
+        // ("DAI · Ethereum"), so no Network row repeats it (prd §2066).
         // What comes back, after Railgun's two fees (prd §1875).
         if move.mode == .swap, let gets = move.getsWords {
             // "about 0.000393 WBTC": its last word is the token.

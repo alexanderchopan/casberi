@@ -1050,10 +1050,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         if move.mode == .deposit {
             out.append(.init(name: String(localized: "From"), value: String(localized: "Your public account"), lead: .network(Self.ethereumMark)))
             if live, move.viaKey != nil {
-                out.append(.init(name: String(localized: "Signs"), value: String(localized: "This iPhone"), lead: .symbol("iphone")))
+                out.append(.init(name: String(localized: "Signs"), value: String(localized: "This iPhone"), lead: .none))
             } else if live, let asks = move.coSignerAsks {
                 out.append(.init(name: String(localized: "Co-signer"),
-                                 value: asks == 1 ? String(localized: "Signs once") : String(localized: "Signs \(asks) times"), lead: .symbol("key.fill")))
+                                 value: asks == 1 ? String(localized: "Signs once") : String(localized: "Signs \(asks) times"), lead: .none))
             }
         } else {
             // It reaches Aztec, or goes out to Ethereum (prd §1924): named by
@@ -1067,19 +1067,19 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // Out to Ethereum: who signs in to Shield (prd §1950).
             if live, move.toEthereum {
                 out.append(move.outFitsKey
-                           ? .init(name: String(localized: "Signs"), value: String(localized: "This iPhone"), lead: .symbol("iphone"))
-                           : .init(name: String(localized: "Over $100 a day"), value: String(localized: "Your co-signer signs"), lead: .symbol("key.fill")))
+                           ? .init(name: String(localized: "Signs"), value: String(localized: "This iPhone"), lead: .none)
+                           : .init(name: String(localized: "Over $100 a day"), value: String(localized: "Your co-signer signs"), lead: .none))
             }
             // **FINISH IS YOURS, IN THE OPEN (prd §1988 item 4).** The portal's
             // withdraw is sent from your account, so a payout to someone else
             // links your public account to it on Ethereum. Said, as a fact.
             if live, move.finishLinksYou {
-                out.append(.init(name: String(localized: "Claimed from your public account, so it's linked to you"), lead: .symbol("link")))
+                out.append(.init(name: String(localized: "Claimed from your public account, so it's linked to you"), lead: .none))
             }
         }
         if live, move.mode == .deposit || reachKnown {
             let aztec = move.mode == .send && !move.toEthereum
-            out.append(.init(name: String(localized: "Through"), value: aztec ? "Aztec" : "Shield", lead: aztec ? .brand("Aztec") : .symbol("shield.fill")))
+            out.append(.init(name: String(localized: "Through"), value: aztec ? "Aztec" : "Shield", lead: aztec ? .brand("Aztec") : .none))
         }
         return out
     }

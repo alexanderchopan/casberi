@@ -76332,3 +76332,16 @@ The space under a move's chips holds a list while something is being chosen; onc
 5. **Holdings' Aave row prices a dollar coin at a dollar while its price is unread**, and an unpriced amount drops its unit (user, 2026-12-04: "it shouldn't show all those decimals … and it shouldn't say usdc after it").
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2066 — Move's polish pass: a key lit only by what was typed, a mark only for a cost or a time, one fixed chip for Withdraw's To, Olla's floor as a row, the done page in the ready page's rows (amends §2000's To words, §2065; user, 2026-12-04, of a design canvas of nine findings: "All nine"; of the done page: "we should have the 'see in your activity' be indented the same as the above") — BUILT; seen on the simulator
+
+1. **A quick key is lit only when the amount typed is its share** (`MoveQuickKeys`): with nothing held, or nothing typed, no key is lit and the keys are grey and inert. Peer, Tacit out and Tacit shield alike.
+2. **A fact wears a mark only when the mark says something**: a token, a network, a brand, a status, a cost (`dollarsign`) or how long (`clock.fill`). Percent, key, person, phone, shield, lock, link, calendar, bell, the gas pump and the like are gone; their rows keep the column empty.
+3. **Railgun drops its Network row**: the token chip already says Ethereum.
+4. **Withdraw's To is a chip that does not press** ("Your public account"), as Tacit's one token is, so To reads like From (amends §2000's words).
+5. **Olla's floor is the withdrawal's first row** ("Olla takes back 100 stAZTEC or more", amber, the warning mark), never a line under the receipt.
+6. **Done reads as ready did**: the facts as rows under "This send" (a cost's $, a time's clock), then Name, Save, Send again, Make private, the explorer and See in your activity, every row's words in the same column (`MoveReceiptRow`). `-moveDoneSample YES` draws a landed send's receipt on the simulator.
+
+Not taken from the canvas, each already ruled: the steps' track (§1914 and its declines), Aztec's lime and its rule (`aztecInRule`, §1779), and the one explaining sentence (§748).
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

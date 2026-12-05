@@ -37,10 +37,12 @@ struct PeerSendSheet: View {
             Group {
                 if open == .amount, !sending {
                     MoveDeckKeys {
+                        // Nothing held: no share to take, so no key lights or acts
+                        // (the empty figure matched the empty amount and lit all three).
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                             let text = shareText(p)
-                            return .share(p, on: amount == text) { amount = text }
-                        })
+                            return .share(p, on: !text.isEmpty && amount == text) { amount = text }
+                        }, disabled: (move.heldUnits ?? 0) == 0)
                         MoveKeypad(text: $amount, places: 2, keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }
                 } else {
@@ -105,7 +107,7 @@ struct PeerSendSheet: View {
             MoveDeckFacts(title: String(localized: "This send"), facts: [
                 .init(name: String(localized: "They get"),
                       value: units.map { String(localized: "$\(PeerSend.dollarsText($0)) on \(app.name)") }, lead: .brand(app.name)),
-                .init(name: String(localized: "Fee"), value: String(localized: "Network fee only"), lead: .symbol("fuelpump.fill")),
+                .init(name: String(localized: "Fee"), value: String(localized: "Network fee only"), lead: .symbol("dollarsign")),
                 .init(name: String(localized: "Arrives"), value: move.waitWords(app) ?? String(localized: "When a buyer pays"), lead: .symbol("clock.fill")),
                 .init(name: String(localized: "Through"), value: "Peer", lead: .brand("Peer")),
             ])

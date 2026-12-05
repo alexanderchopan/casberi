@@ -4931,6 +4931,14 @@ struct MoveSentence: View, Equatable {
             again = Again(to: "ana.eth", address: "0x8ba1f109551bD432803012645Ac136ddd64DBA72", chainId: 8453,
                           symbol: "USDC", tokenID: "usdc", amount: "20", at: Date().addingTimeInterval(-2 * 86_400))
         }
+        // `-moveDoneSample YES`: a landed send's receipt, so the done page
+        // can be seen without sending (prd §2066).
+        if UserDefaults.standard.bool(forKey: "moveDoneSample") {
+            receipt = Receipt(past: String(localized: "Sent"),
+                              lines: [.init(glue: nil, text: "20 USDC"), .init(glue: String(localized: "to"), text: "ana.eth"),
+                                      .init(glue: String(localized: "on"), text: "Base.")],
+                              detail: "Fee under $0.01 · Arrived in 4 seconds", names: ["0x8ba1f109551bD432803012645Ac136ddd64DBA72"])
+        }
         #endif
         readPeople()
     }
@@ -5062,37 +5070,10 @@ struct MoveSentence: View, Equatable {
         if let hint {
             hintText(hint)
         } else if let receipt {
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                // One fact a row, as the ledger before it (prd §1754).
-                ForEach(receipt.detail.components(separatedBy: " · ").filter { !$0.isEmpty }, id: \.self) { fact in
-                    Text(verbatim: Self.lineCase(fact)).dsText(.body17).foregroundStyle(DS.textSecondary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                // The explorer and Activity are the deck's rows now (prd
-                // §1904 item 7): `receiptRows`.
-                // A first send to an unnamed address: name it here, and the
-                // next send is a pick from your book (prd §1586).
-                ForEach(receipt.names, id: \.self) { address in
-                    DSDoorRow(icon: "person.crop.circle.badge.plus", title: Text("Name \(AddressTail.short(address))")) {
-                        nameDraft = ""
-                        naming = address
-                    }
-                    .transition(.opacity)
-                }
-                // A tag you paid and have not saved: one tap keeps it as a
-                // contact, under the tag's own name (prd §1767). Contacts
-                // renames it.
-                ForEach(receipt.tags, id: \.self) { tag in
-                    DSDoorRow(icon: "person.crop.circle.badge.plus", title: Text("Save \(tag)")) {
-                        let name = tag
-                        ContactBook.shared.save(Identity.make(.zkMoney, tag), name: name)
-                        withAnimation(DS.Motion.standard) { self.receipt?.tags.removeAll { $0 == tag } }
-                        DSHaptic.success()
-                        say(String(localized: "Saved \(name)"))
-                    }
-                    .transition(.opacity)
-                }
-            }
+            // Its facts, Name and Save are the deck's rows, as ready's were,
+            // beside the explorer and Activity (prd §1904 item 7, §2066):
+            // `receiptRows`.
+            EmptyView()
         } else if verb == .deposit {
             depositLine
         } else if emptyEverywhere, verb != .receive {
@@ -5740,8 +5721,8 @@ struct MoveSentence: View, Equatable {
             let lead: MoveFactLead = switch r.id {
             case "get": .token((crossBuy ?? buy?.token)?.symbol ?? Op.eth.symbol, network: Self.networkMark(buyHome))
             case "tagGets", "rounds", "roundsMove": .token("USDC")
-            case "arrives": .symbol("person.fill")
-            case "people": .symbol("person.2.fill")
+            case "arrives": .none
+            case "people": .none
             case "soldBy": .brand("Bitrefill")
             case "fee": .network(Self.networkMark(network))
             case "impact": .status("exclamationmark.circle.fill", DS.attention)
@@ -8201,23 +8182,66 @@ struct MoveSentence: View, Equatable {
         .accessibilityHint(Text("Keeps this in the transaction and starts the next one"))
     }
 
+    /// A done fact's mark, as ready's: a cost wears the $, how long the
+    /// clock; anything else stands in the rows' column with no mark.
+    static func doneLead(_ fact: String) -> MoveFactLead {
+        if fact.contains("$") { return .symbol("dollarsign") }
+        if fact.rangeOfCharacter(from: .decimalDigits) != nil,
+           ["second", "minute", "hour", "day"].contains(where: fact.localizedLowercase.contains) { return .symbol("clock.fill") }
+        return .none
+    }
+
     /// **DONE STAYS ON THE PAGE (prd §1904 item 7).** The sentence is in the
     /// past tense and the facts are its receipt; the deck offers what comes
     /// next: the same send again, the explorer, Activity, the receipt shared.
     @ViewBuilder private func receiptRows(_ r: Receipt) -> some View {
+        // One fact a row, in the ready page's rows under its title (prd
+        // §1754, §2066): done reads as ready did, then what comes next.
+        let done = r.detail.components(separatedBy: " · ").filter { !$0.isEmpty }
+        if !done.isEmpty {
+            MoveDeckFacts(title: readyTitle, facts: done.map { .init(name: Self.lineCase($0), lead: Self.doneLead($0)) })
+        }
         VStack(alignment: .leading, spacing: 0) {
+            // A first send to an unnamed address: name it here, and the
+            // next send is a pick from your book (prd §1586).
+            ForEach(r.names, id: \.self) { address in
+                Button {
+                    nameDraft = ""
+                    naming = address
+                } label: {
+                    MoveReceiptRow(title: String(localized: "Name \(AddressTail.short(address))")) { receiptGlyph("person.crop.circle.badge.plus") }
+                }
+                .buttonStyle(RowPress())
+                .transition(.opacity)
+            }
+            // A tag you paid and have not saved: one tap keeps it as a
+            // contact, under the tag's own name (prd §1767). Contacts
+            // renames it.
+            ForEach(r.tags, id: \.self) { tag in
+                Button {
+                    let name = tag
+                    ContactBook.shared.save(Identity.make(.zkMoney, tag), name: name)
+                    withAnimation(DS.Motion.standard) { self.receipt?.tags.removeAll { $0 == tag } }
+                    DSHaptic.success()
+                    say(String(localized: "Saved \(name)"))
+                } label: {
+                    MoveReceiptRow(title: String(localized: "Save \(tag)")) { receiptGlyph("person.crop.circle.badge.plus") }
+                }
+                .buttonStyle(RowPress())
+                .transition(.opacity)
+            }
             if verb == .send, let a = Again.read(account) {
                 Button {
                     withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil }
                     takeAgain(a)
                 } label: {
-                    MoveDeckRowLabel(name: String(localized: "Send again")) { receiptGlyph("arrow.clockwise") }
+                    MoveReceiptRow(title: String(localized: "Send again")) { receiptGlyph("arrow.clockwise") }
                 }
                 .buttonStyle(RowPress())
             }
             if let link = r.link, let name = r.linkName {
                 Button { openURL(link) } label: {
-                    MoveDeckRowLabel(name: r.linkTitle ?? String(localized: "View on \(name)")) { receiptGlyph("arrow.up.right") }
+                    MoveReceiptRow(title: r.linkTitle ?? String(localized: "View on \(name)")) { receiptGlyph("arrow.up.right") }
                 }
                 .buttonStyle(RowPress())
             }
@@ -8227,7 +8251,7 @@ struct MoveSentence: View, Equatable {
                 chrome.moveTray = false
                 chrome.openWalletActivity()
             } label: {
-                MoveDeckRowLabel(name: String(localized: "See in your activity")) { receiptGlyph("list.bullet") }
+                MoveReceiptRow(title: String(localized: "See in your activity")) { receiptGlyph("list.bullet") }
             }
             .buttonStyle(RowPress())
         }

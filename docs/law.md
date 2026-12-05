@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2246 of 2324 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2247 of 2325 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2446,7 +2446,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1997 — Earn opens on the last reading and reads everything at once; its foot names no act while it reads (amends §1970's Oll…
 - §1998 — Earn: To picks the place, From is your token with its network in words, and places stand under Public and Private (am…
 - §1999 — Tacit's row in Earn says its rate: what a share earned, read off the marks this phone kept (amends §1986's "the row d…
-- §2000 — Earn opens on your money; Deposit says what a year brings and how it comes back; Withdraw says what it earned; a plac…
+- §2000 — Earn opens on your money; Deposit says what a year brings and how it comes back; Withdraw says what it earned; a plac… (amended by §2066)
 - §2001 — Earn's title is Earn · Deposit · Withdraw, always; "Earn more" is "Ready to earn" (amends §1934's A–Z order and its "…
 - §2002 — Tacit's rate is what a share earned over the last 30 days, read off the Tacit chain's contract (amends §1999's marks-…
 - §2003 — Earn and Tacit go behind their sheets: the capsule says the rest, the toast the end (extends §1806 and the 2026-11-27… (amended by §2044, §2057)
@@ -2511,7 +2511,8 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2061 — The facts under a move's chips are lines of text, closer together (amended by §2065)
 - §2062 — Send from Aztec says where the money can go once
 - §2064 — Mailing lists have no Subscriptions
-- §2065 — A move's receipt is a list in the pickers' own rows
+- §2065 — A move's receipt is a list in the pickers' own rows (amended by §2066)
+- §2066 — Move's polish pass: a key lit only by what was typed, a mark only for a cost or a time, one fixed chip for Withdraw's…
 
 ## Dead rulings → what replaced them (generated)
 

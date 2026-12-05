@@ -109,7 +109,7 @@ struct TacitFarmOutSheet: View {
         return [
             .init(name: String(localized: "Fee"),
                   value: cost?.amount ?? fee.map { String(localized: "about \(TacitAccountRows.amount($0.amount)) \($0.coin)") } ?? "—",
-                  lead: .symbol("fuelpump.fill")),
+                  lead: .symbol("dollarsign")),
             .init(name: String(localized: "Arrives"), value: String(localized: "In a few minutes, private in Tacit"), lead: .symbol("clock.fill")),
         ]
     }

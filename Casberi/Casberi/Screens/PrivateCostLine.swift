@@ -24,7 +24,7 @@ struct PrivateCost: Equatable {
 struct MoveCostRow: View {
     var name: String = String(localized: "Cost")
     let value: String
-    var lead: MoveFactLead = .symbol("fuelpump.fill")
+    var lead: MoveFactLead = .symbol("dollarsign")
     let act: () -> Void
 
     var body: some View {
@@ -78,7 +78,7 @@ struct MoveCostList<Rows: View>: View {
 struct MoveCostRows<Rows: View>: View {
     /// Nil while there is nothing to cost: no row.
     let cost: PrivateCost?
-    var lead: MoveFactLead = .symbol("fuelpump.fill")
+    var lead: MoveFactLead = .symbol("dollarsign")
     @ViewBuilder let rows: () -> Rows
 
     var body: some View {

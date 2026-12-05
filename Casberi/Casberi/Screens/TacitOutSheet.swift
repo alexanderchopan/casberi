@@ -57,8 +57,8 @@ struct TacitOutSheet: View {
                     MoveDeckKeys {
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                             let text = TacitShieldSheet.maxText(most * Double(p) / 100)
-                            return .share(p, on: amount == text) { inDollars = false; amount = text }
-                        })
+                            return .share(p, on: most > 0 && amount == text) { inDollars = false; amount = text }
+                        }, disabled: most <= 0)
                         MoveKeypad(text: inDollars ? Binding(get: { dollars }, set: { dollars = $0; amount = TacitDollars.tac(fromUSD: $0) }) : $amount,
                                    places: inDollars ? 2 : 8, keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }
@@ -217,7 +217,7 @@ struct TacitOutSheet: View {
                              value: usd.map { String(localized: "\(tac) (\($0)) since \(day)") } ?? String(localized: "\(tac) since \(day)"), lead: .token("TAC")))
         }
         if let rate = account.earnRateOver(r), let pct = AaveLend.rateOnly(rate.apy) {
-            out.append(.init(name: String(localized: "Earns"), value: String(localized: "about \(pct) a year, last \(rate.days) days"), lead: .symbol("percent")))
+            out.append(.init(name: String(localized: "Earns"), value: String(localized: "about \(pct) a year, last \(rate.days) days"), lead: .none))
         }
         return out
     }
@@ -227,7 +227,7 @@ struct TacitOutSheet: View {
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             MoveDeckFacts(title: String(localized: "This send"), facts: [
-                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords, lead: .symbol("fuelpump.fill")),
+                MoveDeckFacts.Fact(name: String(localized: "Fee"), value: feeWords, lead: .symbol("dollarsign")),
                 MoveDeckFacts.Fact(name: String(localized: "Arrives"),
                                    value: payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),
             ] + (payTo == nil ? earnFacts : []))
