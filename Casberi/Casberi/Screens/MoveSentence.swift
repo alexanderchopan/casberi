@@ -6315,7 +6315,9 @@ struct MoveSentence: View, Equatable {
                     out.append(("aztec|" + h.name, h.name, "Aztec", FeedScreen.aztecFigure(h, units: h.privateUnits),
                                 aztec.usd(h, units: h.privateUnits), { [self] in
                         aztecMove.symbol = h.name
-                        goAztec(.send, recipient: resolved?.address)
+                        // An Aztec address already typed in To goes along (prd §1988).
+                        let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
+                        goAztec(.send, recipient: AztecAddressText.isAztec(typed) ? typed.lowercased() : resolved?.address)
                     }))
                 }
             }
@@ -7872,9 +7874,16 @@ struct MoveSentence: View, Equatable {
         let toRow = rows.first { $0.opens == (verb == .send ? .to : .buy) }
         if let with, let units, let toRow {
             let worth = with.price.map { Self.money(Op.dollars(units, decimals: with.token.decimals, price: $0)) }
+            let tokens = Self.figure(units, decimals: with.token.decimals) + " " + with.token.symbol
+            // **IN THE UNIT IT WAS TYPED (prd §2076 item 3; user, 2026-12-05):**
+            // "$20" typed leads with $20, the token's figure under it; a
+            // figure typed in the token leads with the token, its worth under.
+            let typedDollars = amountInDollars && !amount.isEmpty
             let fromSide = MovePadSides.Side(
-                text: Self.figure(units, decimals: with.token.decimals) + " " + with.token.symbol,
-                line: [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
+                text: typedDollars ? heroFigure(with) : tokens,
+                line: typedDollars
+                    ? [tokens, String(localized: "From \(network.name)")].joined(separator: " · ")
+                    : [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
                 mark: rowMark(.with), hint: Text("Changes the amount")) {
                     if let amountRow { lineTap(amountRow) }
                 }

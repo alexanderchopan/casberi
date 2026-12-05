@@ -1474,7 +1474,9 @@ wmutate "money short of gas reads as moving in" 's/current: needsGas \? 1 : 2/cu
 wmutate "a row counts from zero" 's/step \\\(current \+ 1\) of/step \\(current) of/'
 wmutate "a waiting step hides what it needs" 's/let step = needs \?\? steps\[current\]/let step = steps[current]/'
 wmutate "approval waits on you" 's/steps: addressSteps, current: 3, needs: nil/steps: addressSteps, current: 3, needs: "Waiting"/'
-use "$SENT" 'LedgerRow(id: "choiceFrom", name: Self.rowName(.from, verb: verb),' "Send lost its From row (prd §1779)"
+# Send's From is the token since prd §2076 item 6: the pad's sides are the
+# token list and To, and the token list's Aztec pick carries the address.
+use "$SENT" 'case .send: [.with, .to]' "Send's From is no longer the token list (prd §1779, §2076)"
 use "$SENT" 'goAztec(.send, recipient: AztecAddressText.isAztec(typed) ? typed.lowercased() : resolved?.address)' "From's private account drops the address already typed (prd §1779, §1988)"
 # ── 0xBow's relayer, in words (2026-11-28) ─────────────────────────────────
 # Every refusal 0xBow's own site sorts (services/transfer-outcome.ts) is sorted
