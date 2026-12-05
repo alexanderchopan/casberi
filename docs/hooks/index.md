@@ -20,7 +20,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-roomScope "<room>|seat:<Name>"` — pick an app in a merged room's menu at launch (`chrome.mergedScope`; NSLogs `roomScope:`), the room sweep's door to every app pick, as `-walletScope` is the Wallet's (prd §1067)
 - `-sectionAdd "<Category>[|<App>]"` — log a Feed section's + rows (`sectionAdd|`) and take one (`Model/FollowByName.swift`) → prd §1300
 - `-openSection <raw>` — with `-openRoom`, land on a wallet-family tile (Wallet's `subscriptions` is a page, no tile, §1232), or Work's at launch, no tap (DEBUG) → docs/hooks/system.md · prd §953
-- **The folded rooms' own views are deleted (prd §1059): the kind tiles (`RoomKindTiles`), Reminders' and Mail's tiles, the Calendar agenda and every room-level arm only a folded app reached; `FeedScreen.Shape` and `rowShape` stay for the rows. A mail's `Attached` fact stays (`MailIngest.attachedLabel`): the sheet and search read it** → prd §1059
+- **Folded apps have no room views (prd §1059); `FeedScreen.Shape` and `rowShape` stay for the rows, and a mail's `Attached` fact stays (`MailIngest.attachedLabel`) for the sheet and search** → prd §1059
 - `-connectReminders YES` — the real Reminders connect, seat included (relaunch to see it; `simctl privacy … grant reminders` first, `-demo.corpusAllowed NO` on a fresh install or the dev seed pours four) → prd §993
 - **Shares file by kind (`ShareHome`)** → prd §1200
 - **The Wallet's Home lists, five rows and a door (`FeedScreen+WalletHome.swift`); Spending is this month by place (`Spending`, `SpendingSource`), never a move of your own, a swap or a contract; Needs you takes a stuck Wise transfer and a price rise; a swap or Safe row's name fits its line (`WalletRowWords`)** → prd §1201 · §1414
@@ -36,7 +36,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-openAddresses YES` — push the Contacts app's page over Library (`ContactsPage`; Library has no box and Contacts is Social's, prd §1612).
 - `-openAddressCard <0x…>` — raise the address card for a book entry when the Wallet page appears (`Screens/WalletScreen.swift`; its door is `-deeplink casberi://account -connectTap Peer`, `-openSetup` being gone; NSLogs `openAddressCard:`).
 - `-openReach YES` `-seedReceipts YES` `-reachScope "<Category>"` — present What this app reaches (`HomeRoute.Node.reach`); seed the ledger through `-seedReceipts`, never `defaults write` → docs/hooks/system.md · prd §967 · §1222
-- **Two controls (prd §1133, its tray retired by §1714): the tiles say WHAT; the rooms tray and its Search are deleted, Apps' field finds (§1715)** → docs/hooks/design.md · prd §1127 · §1129 · §1133 · §1714
 - **Pages, not sheets, on the phone (prd §1321, retiring §1132/§1208m/§1220): Notes, Sources, Markets and Wallet tiles are pages under the band; a step deeper pushes (`HomeRoute.pushes`, one `path.append`); titles "Feed Sources", "Wallet · Holdings", "Sources · Data" (`DSTitleBack`); a tray app still rises** → prd §1321
 - **Phone Home (§1843): the feed's page with the Wallet at its head (`FeedScreen+HomeHead.swift`, `PhoneHome.isOn`), the bar Move alone; Move's hooks (`-openMove` `-movePreview` `-moveSendDraft` `-moveSwapDraft`, the other seventeen and signing's, listed whole) → docs/hooks/wallet.md**
 - `-contactJoin "<address>:<name>"` — join an address to a contact; logs whether it wears the card's photo → prd §1967
@@ -53,7 +52,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-openSettings YES` — open the Account page, where settings are (prd §1808; `casberi://settings` too); the apps are `casberi://apps`.
 - `-icloud.sync YES` — AppStorage override for the sync toggle copy.
 - `-onboarded YES` — AppStorage override that skips first-launch onboarding (fresh installs otherwise land on it, hiding the screen you deep-linked to).
-- `-connectTap "<Offer name>"` — with `-deeplink casberi://account`, its Add row in Sources (`route.openSetup`); NSLogs `connectTap|` for verify-mac (8f4cb144). `-openSetup` is gone
+- `-connectTap "<Offer name>"` — with `-deeplink casberi://account`, its Add row in Sources (`route.openSetup`); NSLogs `connectTap|` for verify-mac (8f4cb144)
 - `-theme.light` — AppStorage theme override; always pass explicitly for light/dark screenshots (the sim's stored value sticks) → docs/hooks/system.md · prd §204
 - `-howItWorksCTA <s>` — lift the first-launch cover after a delay (`Screens/IntroCover.swift`) → docs/hooks/system.md · prd §620
 - **The dock is CONTINUOUS — the fold tracks the scroll, folders open in place, the page follows the finger, press-and-slide picks (2026-09-05)** → docs/hooks/system.md · prd §621
@@ -64,11 +63,11 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **`GestureGate` is the one fact about the hand (prd §666, 2026-09-09).** Any deferrable main-actor work. → docs/hooks/system.md · prd §666
 - **The Apple polish pass: a title's ONE seam is ` — ` (`TitleSeam`, `title-seam-audit.py`), a screen's name `heading34`** → docs/hooks/design.md · prd §915
 - **The All feed's Apple pass (prd §902, §1017): `DSFeedRow` draws one 60pt HEAD with the 46pt lead centred, one-line titles, no ages, no fold counts, no source name in the line, the day divider alone** → docs/hooks/design.md · prd §902
-- **Home groups by app (prd §1103): every app a header in each day, each as its NEWEST thing (`AppGroups.rowCap = 1`, `Model/AppGroups.swift`), the header is a grey `label12` over its item and no row under it draws a lead (`\.dsGroupedSource` in `DSFeedRow`, §1103a); the folds (§377–§903) are deleted from view and model (`feed-groups-selftest.sh`)** → prd §1103
+- **Home groups by app (prd §1103): every app a header in each day, each as its NEWEST thing (`AppGroups.rowCap = 1`, `Model/AppGroups.swift`), the header is a grey `label12` over its item and no row under it draws a lead (`\.dsGroupedSource` in `DSFeedRow`, §1103a; `feed-groups-selftest.sh`)** → prd §1103
 - **An Activity row is its app's icon and newest thing, no name; with no feed Home lists the Wallet's six latest moves (`needs-you-selftest.sh`)** → prd §1864
 - **Home is by category (prd §1152): today's rows stand in category sections in `CategoryOrder.current` (the Feed's Reorder tile, §1345), each name a door to its combined page, the app's label carrying its time; no away split on Home, and no "Your day" or Coming up door under it since §1154 (`AppGroups.byCategory`, `feed-groups-selftest.sh`)** → prd §1152 · §1154
 - **The All feed's days are FELT, and the floor draws the mark (prd §866, §866a).** `FeedSeam` ticks once as a day divider passes the viewport top. → docs/hooks/design.md · prd §866 · §866a
-- **The picture grid stands UNDER the day (prd §910): `daySection` tiles its own pictures under its header, three to a `List` row, in the room's shape (`PhotoCell.Shape`, a screenshot cropped from the top), caption under the picture, no pill, no scrim; `photoGridSection` is deleted** → docs/hooks/design.md · prd §910
+- **The picture grid stands UNDER the day (prd §910): `daySection` tiles its own pictures under its header, three to a `List` row, in the room's shape (`PhotoCell.Shape`, a screenshot cropped from the top), caption under the picture, no pill, no scrim** → docs/hooks/design.md · prd §910
 - **A row lead turns to its APP's mark and back, once (its category's glyph if it already wears the mark) — on landing while you look, or a title moving in place (`Design/LeadCycle.swift`, `lead-cycle-audit.py`).** On the Feed the cover's disc and Newest's app icon turn (§1691) → docs/hooks/design.md · prd §1691 · §1689 · §901
 - **Feed-seam self-test (scripts/feed-seam-selftest.sh) — those guards over a counting `DSHaptic` stub, plus the drift nothing else sees: a counter bumped with no `.sensoryFeedback` mapping compiles, runs and is never felt. **A guard asserts the USE, not the declaration** → prd §866 · §866a
 - **A crown's line pays for its own range chips through `DSRoomChassis.crownChart(box:chips:)`.** The class: a fix applied to a shared template reaches only what goes through it, so check what still draws that shape by hand → docs/hooks/design.md · prd §720 · §688
@@ -101,7 +100,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The keyed agent got tools, a receipt, a model choice and a librarian** → docs/hooks/agent.md
 - **The keyed agent stopped re-paying for its own prompt, learned to read a saved page, and got a ceiling** → docs/hooks/agent.md · prd §415
 - **The agent rooms, past §367 — and the fold that already existed** → docs/hooks/agent.md · prd §418
-- **The ask is DELETED (2026-10-01, user: "re the ask side, we don't need it"): the on-device model reads, never answers; the composer stays as Find and the keyed agents' and Apple Intelligence's door (§833); `SourceRename.sweepRetiredAsk` clears what the ask stored** → docs/hooks/agent.md · prd §1047
+- **No ask: the on-device model reads, never answers; the composer is Find and the keyed agents' and Apple Intelligence's door (§833)** → docs/hooks/agent.md · prd §1047
 - `-ghWatchPerson "<login|@login|profile URL>"` `-ghPeopleProbe` — watch a PERSON on GitHub → docs/hooks/bridges.md · prd §519
 - **A wallet-family room's verbs are ROWS, never tiles (prd §1108 over §1039): adding an account is the Accounts menu's first row (`accountAction`: Watch a wallet, New account), moving money leads Holdings on All and your own account's page, never a stranger's** → docs/hooks/devnets.md · prd §1108 · §1206
 - `-ghClientID <id>` — override the GitHub device-flow client id; `-ghDeviceProbe YES` — start the device flow, NSLog the user code (`Model/GitHubDeviceFlow.swift`).
@@ -125,7 +124,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Every setup door opens the in-app Safari sheet; a slab that opens a page passes `url:`, never a closure calling the screen's `openURL`** (`catalog-mode-audit.py`) → docs/hooks/system.md · prd §653
 - **Every bridge setup screen is ONE account page (`Screens/AccountPage.swift`, `account-page-selftest.sh`)** → docs/hooks/system.md · prd §639
 - **Nothing on an account page is boxed but the entry well.** A row states a fact, a footer explains it, anything you change opens, and Notes stays inline. A line stays only if the door and the fields don't already say it (`setup-copy-audit.py` check 8) → docs/hooks/system.md · prd §708 · §729
-- **"What it reaches" is DELETED from every account page (2026-09-11); the app's hosts are stated ONCE, in settings; `NetworkReach` and `network-reach-audit.sh` stay a ship gate** → prd §702
+- **An account page lists no hosts; the app's hosts are stated ONCE, in settings; `NetworkReach` and `network-reach-audit.sh` stay a ship gate** → prd §702
 - **Every connect screen is on `AccountPage`, and the connect-family audits discover screens by `AccountPage(`** → docs/hooks/system.md · prd §639b
 - **The trip to the provider's site is ONE `BridgeSetupCard` (door + steps), drawn only where there is a door; a step fits one line (`MAX_STEP_CHARS` in `setup-copy-audit.py`)** → docs/hooks/system.md · prd §640b · §729
 - **An account page's act draws rows, not slabs, through one environment flag (`Design/DSAccountAct.swift`); `dsAccountAct()` is set in two places only** → docs/hooks/system.md · prd §640
@@ -159,7 +158,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-stripeRoomProbe` `-posthogRoomProbe` — the two room heads' readings line by line (prd §298, 2026-08-04; one NSLog per line, the -todayProbe truncation → docs/hooks/rooms.md · prd §298
 - **The note THING SHEETS, past §366** → docs/hooks/rooms.md · prd §399
 - **The journals' three shipped defects, fixed in the same pass** → docs/hooks/imports.md · prd §398
-- `-peerRoomProbe` `-safeRoomProbe` — the wallet-riding readings; the Privacy Pools, Railgun and Safe heads are deleted (§1738) → docs/hooks/wallet.md · prd §349
+- `-peerRoomProbe` `-safeRoomProbe` — the wallet-riding readings → docs/hooks/wallet.md · prd §349
 - **The onchain card head is SHARED (prd §858, 2026-09-20): `CardSpendRoom` serves every onchain card, drawn by one `CardSpendRoomCard(room:seat:)` behind one `FeedScreen` case `.cardSpend(_, seat:)`.** → docs/hooks/wallet.md · prd §858
 - **`CardSpendSeat` is the ONE rule for which rows in a card's room are SPENDS (prd §868, `-etherfiCashRoomProbe`), read by all three sources and the door under the card** → docs/hooks/wallet.md · prd §868 · §858
 - `-tiktokImport` `-tiktokFaces` — import a TikTok export (the user_data_tiktok.json file itself, or a folder holding it), -tiktokFaces <limit|YES> → docs/hooks/imports.md · prd §279
@@ -173,7 +172,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Feeds (RSS + the three feed-follow bridges)** (`-feedFollow` `-feedHealthProbe`) → docs/hooks/bridges.md · prd §312
 - **The reading rooms, past §312** → docs/hooks/rooms.md · prd §455
 - **The vault (Obsidian)** (`-obsidianVault` `-obsidianProbe`) → docs/hooks/imports.md · prd §320
-- **The folder a file is saved in (user feedback: "would be great to be able to press here and it takes you to folder where the file is saved") — the disc says the FOLDER since §736 (`Show in Receipts`), and the From row that carried it is deleted** (`-filesRevealProbe`) → docs/hooks/imports.md · prd §408 · §736
+- **The folder a file is saved in (user feedback: "would be great to be able to press here and it takes you to folder where the file is saved") — the disc says the FOLDER since §736 (`Show in Receipts`)** (`-filesRevealProbe`) → docs/hooks/imports.md · prd §408 · §736
 - **The email a mail row came from (user: "see how this says from your inbox? Can we make it so that if you tap it, it takes the user to the email in the inbox")** → docs/hooks/bridges.md · prd §735 · §736
 - **A connected folder's images could not be read at all, and iCloud was never why** (`-filesHealProbe`); reads are coordinated (§1376) → docs/hooks/imports.md · prd §604 · §1376
 - **Telegram, through the two doors §57 never weighed** → docs/hooks/bridges.md · prd §456
@@ -254,15 +253,15 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **The website shelf's ROW placement is unchecked** — `catalog-sync.sh` compares name sets only; two seats landed in Reading off a Substack anchor → prd §780c
 - `-webSessionProbe YES` — Notion, Raindrop, Steam sign in on the web (`WebSession`); OpenRouter's sign-in mints a key; logs `webSession|`, UNMEASURED → prd §1584
 - `-privyProbe YES` `-privyForget YES` — Privy, a sign-in seat on Privy Home (Wallet group) → docs/hooks/bridges.md · prd §803c
-- `-rocketLoginProbe YES` — open Rocket Money's sign-in headlessly (with `-deeplink casberi://account -connectTap "Rocket Money"`; `-openSetup` is gone) and NSLog what the page drew; the site walls anything 450px wide or narrower, so the view pins a 520px desktop viewport → docs/hooks/bridges.md · prd §781
+- `-rocketLoginProbe YES` — open Rocket Money's sign-in headlessly (with `-deeplink casberi://account -connectTap "Rocket Money"`) and NSLog what the page drew; the site walls anything 450px wide or narrower, so the view pins a 520px desktop viewport → docs/hooks/bridges.md · prd §781
 - **Apple Intelligence is a seat (prd §833): Apple's model on Private Cloud Compute answers the composer, one tap in the Agents catalogue, no key.** → docs/hooks/system.md · prd §833
 - `-holdingsLens all|private|public` — land Holdings on a view (`HoldingsAssets`) → prd §2046
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line (§1825, §1569a) on a simulator
-- `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>` → prd §1273 · §1277 · §1279 · §1281 · §1384 · §1688 (the testnet room is deleted)
+- `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>` → prd §1273 · §1277 · §1279 · §1281 · §1384 · §1688
 - `-tacitAfterSwapSample <TAC>` — the toast a swap that bought TAC shows once it lands, Make private its action, the sheet opening on that amount (`TacitAfterSwap`; NSLogs `tacitAfterSwap|`) → prd §2069
 - `-tacitNameSample "<name.wei>=<tacit1…>"` — on the demo, Send's To answers that .wei name with that Tacit address, as a real name's `finance.tacit` record would (prd §2031)
-- `-tacitEngineProbe identity|load|open|read|chain|stretch|defi|all` `-tacitEngineKey <0x…>` `-tacitSample open|closed|tac|dated|stale|missed|paid|clear` — Tacit, an app (prd §1971): an account you already have, opened by your co-signer; its money in Holdings › Private, its verbs in Move, its addresses on Receive (its page deleted, prd §1981); the probe opens a random account, nothing sent (`tacitEngine|`, `tacit-engine-selftest.sh`)
-- `-aztecAppsSample "<host>[,…]"` — the tiles of connected Aztec apps in Library's Wallet folder, on a simulator with no Your account (`AztecApps.tilesShown`, `aztec-apps-selftest.sh`); Aztec's directory is deleted → prd §1757 · §1821
+- `-tacitEngineProbe identity|load|open|read|chain|stretch|defi|all` `-tacitEngineKey <0x…>` `-tacitSample open|closed|tac|dated|stale|missed|paid|clear` — Tacit, an app (prd §1971): an account you already have, opened by your co-signer; its money in Holdings › Private, its verbs in Move, its addresses on Receive (no page of its own, prd §1981); the probe opens a random account, nothing sent (`tacitEngine|`, `tacit-engine-selftest.sh`)
+- `-aztecAppsSample "<host>[,…]"` — the tiles of connected Aztec apps in Library's Wallet folder, on a simulator with no Your account (`AztecApps.tilesShown`, `aztec-apps-selftest.sh`) → prd §1757 · §1821
 - `-aztecEngineProbe YES|used|recycle|appgas|contracts|activity` `-aztecGrantsSample` `-aztecNFTSample` `-aztecArrivingSample` — your Aztec account's engine, headless, and its samples → docs/hooks/wallet.md · prd §1700
 - **An Aztec app finds Casberi at once: discovery is answered unasked; Connect and the emoji check come when you pick Casberi (`connect-gate.js`, `aztec-connect-selftest.sh`)** → prd §1700j
 - `-railgunEngineProbe load|open|sync|shield|unshield|all` — the Railgun engine on Ethereum, a random wallet, nothing sent (`railgunEngine|`) → prd §1713
