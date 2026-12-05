@@ -169,13 +169,34 @@ page_reads="$(grep -oE 'id="catalog" data-protocols="[0-9]+"' "$INDEX" | grep -o
 if [ "$page_reads" != "$reads_n" ]; then
   bad "the shelf says it reads $page_reads protocols; the Wallet offer reads $reads_n (data-protocols on #catalog)"
 fi
-total_n=$(( shelf_n + reads_n ))
+# And so do the ones Move goes through and the apps Peer's Send cashes out to
+# (user, 2026-12-05): the Wallet offer's `alsoMoves` and `alsoSends`, drawn
+# under the Wallet shelf as `.also-cell`s (not `.mini-cell`s, which are
+# offers) and carried as `data-moves` / `data-sends`. The cells must name
+# exactly the lists, and the attributes must count them.
+wallet_offer="$(grep -A4 'Offer(name: "Wallet",' "$CATALOG")"
+for kind in moves sends; do
+  key="also$(echo "${kind:0:1}" | tr a-z A-Z)${kind:1}"
+  printf '%s\n' "$wallet_offer" | grep -oE "$key: \[[^]]*\]" | grep -oE '"[^"]+"' | tr -d '"' | sort > "$tmp/also_$kind"
+  awk '/id="catalog"/{f=1} f' "$INDEX" | grep "also-cell\" data-also=\"$kind\"" \
+    | grep -oE '<span>[^<]+</span>' | sed -E 's|<span>([^<]+)</span>|\1|' | sort > "$tmp/also_page_$kind"
+  if ! diff -q "$tmp/also_$kind" "$tmp/also_page_$kind" >/dev/null; then
+    bad "the Wallet shelf's $kind row differs from the Wallet offer's $key: $(diff "$tmp/also_$kind" "$tmp/also_page_$kind" | grep '^[<>]' | tr '\n' ' ')"
+  fi
+  n="$(wc -l < "$tmp/also_$kind" | tr -d ' ')"
+  page_n="$(grep -oE "id=\"catalog\"[^>]* data-$kind=\"[0-9]+\"" "$INDEX" | grep -oE "data-$kind=\"[0-9]+\"" | grep -oE '[0-9]+' || echo 0)"
+  if [ "$page_n" != "$n" ]; then
+    bad "the shelf says it $kind through $page_n; the Wallet offer's $key names $n (data-$kind on #catalog)"
+  fi
+  eval "${kind}_n=$n"
+done
+total_n=$(( shelf_n + reads_n + moves_n + sends_n ))
 stated_n="$(grep -oE 'id="bk-count">[0-9]+\+? apps' "$INDEX" | grep -oE '[0-9]+' || echo 0)"
 want_n=$(( total_n / 10 * 10 ))
 if [ "$stated_n" != "$want_n" ]; then
-  bad "the home page says ${stated_n}+ apps; the shelf holds $shelf_n and the Wallet reads $reads_n protocols, so it should say ${want_n}+"
+  bad "the home page says ${stated_n}+ apps; the shelf holds $shelf_n, the Wallet reads $reads_n protocols, moves through $moves_n and sends to $sends_n, so it should say ${want_n}+"
 else
-  say "  ✓ ${stated_n}+ apps, the floor of the shelf's $shelf_n and the Wallet's $reads_n protocols"
+  say "  ✓ ${stated_n}+ apps, the floor of the shelf's $shelf_n, the Wallet's $reads_n protocols, $moves_n it moves through and $sends_n it sends to"
 fi
 
 # === Check 2: every marquee name resolves to a real offer ================

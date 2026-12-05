@@ -25,6 +25,15 @@ enum BridgeCatalog {
         /// the defect §515 removed, arriving from the other side.
         var alsoReads: [String] = []
 
+        /// The protocols Move goes through (`alsoMoves`) and the apps Peer's
+        /// Send cashes out to (`alsoSends`) — the Wallet offer's alone (user,
+        /// 2026-12-05). Like `alsoReads`, names with no seat of their own;
+        /// unlike it, data only: the website draws them under the Wallet
+        /// shelf ("Moves through", "Sends to") and counts them as apps, and
+        /// `scripts/catalog-sync.sh` holds the page to these lists.
+        var alsoMoves: [String] = []
+        var alsoSends: [String] = []
+
         /// True when connecting needs the person's input first (feed URLs,
         /// a pasted token) — Connect opens the bridge's setup screen instead
         /// of firing a permission ask. Setup bridges skip onboarding's
@@ -122,6 +131,8 @@ enum BridgeCatalog {
         Offer(name: "Reminders",   tagline: "",                   group: "Schedule",  connectable: true),
         Offer(name: "Wallet",      tagline: "",          group: "Wallet",    connectable: true,
               alsoReads: ["Aave", "Morpho", "Uniswap", "Hyperliquid", "Aerodrome", "Spark"],
+              alsoMoves: ["Across", "CoW", "Relay", "Safe", "Railgun", "Privacy Pools", "Aztec", "zk.money", "Olla", "Nymis"],
+              alsoSends: ["Venmo", "Cash App", "Revolut", "Zelle", "PayPal"],
               needsSetup: true),
         // (Privacy Pools and Railgun were offers here, the Wallet group's,
         // from 2026-07-21 and 2026-08-01 until prd §1975. They are places in

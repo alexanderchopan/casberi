@@ -548,8 +548,13 @@
   // "protocols are apps"): Aave, Morpho and the rest have no cell of their
   // own (prd §515), so the shelf says how many it reads (`data-protocols`,
   // pinned to the catalogue by catalog-sync.sh).
+  // So are the ones Move goes through and the apps Send cashes out to
+  // (2026-12-05), drawn under the Wallet shelf as `.also-cell`s and
+  // counted the same way (`data-moves`, `data-sends`).
   var n = shelf.querySelectorAll('.mini-cell').length
-    + (parseInt(shelf.getAttribute('data-protocols'), 10) || 0);
+    + (parseInt(shelf.getAttribute('data-protocols'), 10) || 0)
+    + (parseInt(shelf.getAttribute('data-moves'), 10) || 0)
+    + (parseInt(shelf.getAttribute('data-sends'), 10) || 0);
   if (n <= 0) { return; }
   var floored = Math.floor(n / 10) * 10;
   el.textContent = (floored >= 10 ? floored + '+' : String(n)) + ' apps';
