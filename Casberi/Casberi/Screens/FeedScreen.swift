@@ -139,6 +139,11 @@ struct FeedScreen: View {
 
     /// across the person's own swipes instead of all at once on launch.
     @State private var everBuilt = false
+    /// The title row has scrolled under the top edge, so the bar carries it
+    /// (prd §2070, `FeedScreen+BandTitle.swift`).
+    @State var titleScrolledOff = false
+    /// Which page put the bar's title there, so only it takes it away.
+    @State var bandTitleOwner = UUID()
     /// The room's own share card, raised by the door under its tiles
     /// (docs/specs/social-spec.md section 6, item 3). Presented from the screen's
     /// root, never from the row that asks for it.
@@ -1664,6 +1669,8 @@ struct FeedScreen: View {
         // The feed's panel, behind the rows (prd §1858).
         .background(alignment: .top) { if homeHeadShown { HomePanelFade() } }
         .overlay(alignment: .top) { feedSectionPill(proxy) }
+        // The title rides the bar once it scrolls away (prd §2070).
+        .bandTitleHooks(self, proxy)
         // Markets' and Notes' tiles left the floating bar (prd §1209a): the
         // band is face · bar · Wallet on every page (§1278), Notes' tiles stand under its
         // box as every page's do, and Markets' Watchlist and Alerts stand in

@@ -309,6 +309,12 @@ final class ShellChrome {
     var pivot: PivotQuery?
     /// The face pressed on the Feed (prd §1280): the Feed returns to its top.
     var feedTop = 0
+    /// **THE PAGE'S TITLE RIDES THE BAR ONCE IT SCROLLS AWAY (prd §2070,
+    /// user: "i like B a lot").** Set by the page in front whose title row
+    /// has left the top edge; drawn to Move's left (`BandTitleView`).
+    var bandTitle: BandTitle?
+    /// The bar's title's last name pressed: the page returns to its top.
+    var bandTitleTop = 0
     struct AppSheet: Identifiable, Equatable {
         let source: String
         /// A Wallet tile's own page (prd §1220): Holdings, Security or

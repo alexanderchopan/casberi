@@ -151,6 +151,11 @@ struct PlaceTabBar: View {
         // stand side by side (`places`) so Activity's swipe right lands on a
         // live Home; Home never swipes forward to it (prd §1836).
         HStack(spacing: DS.Space.s2) {
+            // The page's title, once it has scrolled away (prd §2070).
+            if let title = chrome.bandTitle, !chrome.moveMenu {
+                BandTitleView(title: title, height: size)
+                    .transition(.opacity)
+            }
             Spacer(minLength: 0)
             // **MOVE ALONE (prd §1814, retiring §1812's Home seat; user: "now
             // that activity no longer has category pages, do we need to have

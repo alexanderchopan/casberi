@@ -76363,3 +76363,12 @@ Not taken: C (what you get, what it costs).
 3. **Measured and left:** the DeFi pool's first read on a phone is 4–8 minutes through Tor (about a minute on a Mac without it, Tacit's IPFS snapshot taken), then about 30 s; your farm positions about 1 s; the farms about 2–3 s. Serving Tacit's memo and tree workers to the engine page made no measured difference (216 and 376 s without, 490 s and one past 10 minutes with) and was taken out. What is left of the first read is Tacit's own pacing of its log reads over Tor.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2070 — A page's title rides the bar once it scrolls away (amends §767's "scrolls away with the rows" on the phone; user, 2026-12-04: "is it possible to make it so when user scrolls up the home. and holdings stay in the header on all pages?", "not just on this page but on all of them"; of a design canvas, pinned at the top (A) or in the bottom band (B): "in b how does the top come back", then "i like B a lot. lets do it") — BUILT; seen on the simulator over the demo, Holdings and Activity
+
+1. **Every page whose title is a path ("Home · Holdings", "Home · Activity", "Activity · Bluesky") keeps it on screen.** The title row stays first in the list and scrolls away with the rows (§767); once it is under the top edge, the same path stands to Move's left in the bottom band, on Move's glass at Move's height (`BandTitleView`, `FeedScreen+BandTitle.swift`). Nothing stands at the top edge (§752 holds).
+2. **The bar's title presses as the page's does.** The grey names go back (Home goes home); the last name returns the page to its top, where the title takes its place again and the bar's goes. One title on screen at a time.
+3. **Only the page in front publishes it** (`ShellChrome.bandTitle`, owned by the page that set it, taken away when it is covered or leaves); Home names nothing (§1843) and puts nothing there; the Move menu open hides it.
+4. **Not changed here:** the pages drawn as trays (Settings, Contacts, Calendars, Licenses) keep their title as they drew it.
+
+**Mac half (§1402).** None: the Mac's rail has no bottom band, and its pages keep their title in the pane.

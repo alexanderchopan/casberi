@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2249 of 2327 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2250 of 2328 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -1115,7 +1115,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §764 — One row anatomy in every room: regular titles, a 12pt line, 24pt sections (part superseded by §796)
 - §765 — The section tiles land at one height on every page, because the chrome draws the figure
 - §766 — Every room's lead is one well: a statement, a body, and a foot pinned to the bottom (amended by §905, §1381; part superseded by §914)
-- §767 — The shell around the rows speaks the rooms' grammar: the dock's seat is the way back, a pushed screen names itself in… (amended by §1132, §1472)
+- §767 — The shell around the rows speaks the rooms' grammar: the dock's seat is the way back, a pushed screen names itself in… (amended by §1132, §1472, §2070)
 - §768 — The load screen says hello
 - §769 — An empty scope draws its own figure as a skeleton, its short state centred on it, and its list as skeleton rows (amended by §771)
 - §770 — Notifications are one digest, twice a day at most, with one switch per category (part superseded by §809, §870)
@@ -2515,6 +2515,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2066 — Move's polish pass: a key lit only by what was typed, a mark only for a cost or a time, one fixed chip for Withdraw's… (amended by §2068)
 - §2068 — Done keeps ready's rows, the foot says why a move can't go, and a public move's steps tick under its receipt
 - §2069 — TAC you just bought offers Make private; Tacit's two networks are read at once
+- §2070 — A page's title rides the bar once it scrolls away
 
 ## Dead rulings → what replaced them (generated)
 
