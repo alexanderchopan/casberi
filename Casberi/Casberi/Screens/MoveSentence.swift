@@ -7837,7 +7837,7 @@ struct MoveSentence: View, Equatable {
             // Any other choice (Send's From, Swap's When) is a line right
             // under the pills: it is the move's, not the money's.
             ForEach(listing ? [] : rest) { r in
-                receiptLine(r)
+                padLine(r)
                 if let note = fieldNote(for: r) {
                     MoveFieldNote(text: note.text, ink: note.ink)
                 }
@@ -7913,7 +7913,7 @@ struct MoveSentence: View, Equatable {
             // a private send or a price is a tap away on the ready page.
             let sideKinds: [Blank] = [.amount, .with, toSideKind]
             ForEach(rows.filter { r in !sideKinds.contains { $0 == r.opens } }) { r in
-                receiptLine(r)
+                padLine(r)
             }
         }
         if let word = stageWord, !stepRowsShown {
@@ -7972,12 +7972,48 @@ struct MoveSentence: View, Equatable {
 
     /// One line: its word, and the answer as a chip; the open line's chip is
     /// lit, or is the search where its list searches.
+    /// **A PAD'S OTHER CHOICES ARE PILLS TOO (prd §2076 item 10, user:
+    /// "When as a pill"):** Swap's When, a gift card's Category, a send's
+    /// From stand as the sides do, their word over a full-width pill. Open,
+    /// a field keeps its word over it: the custom price and a search type in it.
+    @ViewBuilder private func padLine(_ r: LedgerRow) -> some View {
+        let which = r.opens
+        let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))
+        let word = which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name
+        if on, let which, Self.searchesInChip(which) || (which == .when && receipt == nil) || which == .amount {
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+                Text(verbatim: word)
+                    .dsText(.fact15)
+                    .foregroundStyle(DS.textSecondary)
+                    .padding(.leading, MoveReceipt.chipInset)
+                    .accessibilityHidden(true)
+                receiptChip(r)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        } else {
+            MovePadSide(word: word,
+                        text: chipText(r, on: on), mark: r.mark, face: chipFace(r),
+                        tone: receipt != nil ? .done : chipTone(r, on: on),
+                        disabled: stage != nil || receipt != nil) { lineTap(r) }
+                .moveFlight(flightKey(r), in: flight)
+        }
+    }
+
     @ViewBuilder private func receiptLine(_ r: LedgerRow) -> some View {
         let which = r.opens
         let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))
         // From keeps its own word: the deck folded it into Token (prd §1909),
         // but on the receipt it is where the money leaves.
         MoveReceiptLine(label: which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name) {
+            receiptChip(r)
+        }
+    }
+
+    /// A line's chip, under whichever label stands over it.
+    @ViewBuilder private func receiptChip(_ r: LedgerRow) -> some View {
+        let which = r.opens
+        let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))
+        Group {
             if on, let which, Self.searchesInChip(which) {
                 MoveChipField { chipField(for: which) }
             } else if on, which == .when, receipt == nil {
