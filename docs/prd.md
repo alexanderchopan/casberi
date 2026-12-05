@@ -491,6 +491,8 @@ marks chronological position within the pair.
 | §1654 | Permissions' box is a pack: one circle per app, its area the dollars it reaches, ringed in amber when it has no limit; eight, then one More; the lists stay under it | retired by §2080 — Permissions moved under Risks in the one-wallet pass (§1843), and the pack went with it |
 | §1669 | Needs you's box states what the asks hold up, not how many: "Held up", the money, since when, one bar split by ask and a line per ask; quantity where there is no price, the asks with no money counted | retired by §2080 — Needs you has no Held up box (§1827) |
 | §786 | World ID gets a SEAT, and it is a different subject from §785's read | retired by §2080 — the seat is not buildable (§787) |
+| §1017 (one circle size: every mark and face is 46pt) | rows drew the 46pt face too | amended by §2081 — a row's lead is 30pt in a 32pt head; 46pt is a page head's lead and the faces |
+| §1071 (one 30pt icon for rows, the tray and the account list) | a 30pt lead in a 44pt head | amended by §2081 — the head is 32pt, as `DSFeed.headHeight` draws it |
 
 ## §1 — Thesis
 
@@ -76514,3 +76516,13 @@ The Safe page names this phone's keys in the address book when it reads them; de
 3. **Not done here:** 536 live rulings name at least one type the code no longer has. Many are renames or one clause; each is read before it is retired.
 
 **Mac half (§1402).** None: the ledger only.
+
+## §2081 — A row is a 30pt lead in a 32pt head (amends §1017 and §1071) (user, 2026-12-05, of the design-system draft's first decision: "Yes, 30 in 32") — RECORDED; the code already draws it
+
+**Why.** The rules named three sizes for one row: §1017's 46pt for every mark, §902's 60pt head, §1071's 44pt head. The code draws one: `DSFeedRow`, `walletListRow` and `TokenRowLabel` put a 30pt lead (`DS.Mark.row`) in a 32pt head (`DSFeed.headHeight`). The wallet design session measured Holdings and the Wallet rows at that size.
+
+1. **A row's lead is 30pt (`DS.Face.row`, `DS.Mark.row`) in a 32pt head (`DSFeed.headHeight`)**, in every list: the feed, the Wallet, Move, Account.
+2. **46pt (`DS.Face.seat`) is a page head's lead and a face button's**, never a row's. §1017 stands for those.
+3. **Nothing changes on screen.** This writes down what ships.
+
+**Mac half (§1402).** The same sizes, scaled by `DSTextStyle.macScale`.

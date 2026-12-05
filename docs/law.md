@@ -32,7 +32,7 @@ Privacy, Reddit, Hegotá Frames (§1206) and Aztec's testnet room (§1688). Logo
 - Copy says "Apps" for the catalogue. The wallet family's "Accounts" tiles are real accounts and keep the word (§1033).
 
 ### 2. Design system
-- One circle size: every mark and face is 46pt (`DS.Face.seat`). Also: `badge` 20 inside a pill, `profile` 76, `Mark.hero` 60 for a screen's own head (§1017).
+- Faces and a page head's lead are 46pt (`DS.Face.seat`); a row's lead is 30pt (§2081). Also: `badge` 20 inside a pill, `profile` 76, `Mark.hero` 60 for a screen's own head (§1017).
 - Type: a screen's name is `heading34`, a section `heading24`, a switcher `heading17` (§915). A lead's large statement tier is `heading28` (§1006). Glyphs take a `DSGlyph` rung, never a number (§762).
 - No plates under any spelling: air separates blocks. `dsWell` holds only typed input, a monospaced value, or a small control face (§782); the top box draws none (§1381). The elevated card is off every block (§759).
 - No hairlines anywhere (§478; the tray in §1013).
@@ -76,7 +76,7 @@ Privacy, Reddit, Hegotá Frames (§1206) and Aztec's testnet room (§1688). Logo
 - A day whose only row is the cover draws no header (§938).
 
 ### 5. The All feed and feed rows
-- Every row is one anatomy, `DSFeedRow` (§744): a 46pt lead centred in a 60pt head (§1017).
+- Every row is one anatomy, `DSFeedRow` (§744): a 30pt lead in a 32pt head (§2081).
 - Titles are one line. Rows show no age: the right slot holds only money or a clock still ahead of you. No fold counts. The line never names the source. The day divider stands alone (§902).
 - Money trails the title on the right, and blue is only for taps (§900).
 - Home groups by app inside each category: each app stands as its newest thing, and nothing folds (§1103, §1152). Each row reads as a notification: the app's icon leads at `DS.Mark.notice` (38pt), top-aligned, its own door to the app's room; the app's name and the time are the row's top line, the time trailing; the row draws no lead of its own, its words start at the column's edge, and a picture of the thing rides the right as a thumbnail (§1103a, §1103b, §1157). A thing by a person — a social post or notice, a GitHub event — wears their face small before its title (§1103c). Settings' app rows are one line: the name, its state trailing (§1157).
@@ -261,7 +261,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2170 of 2338 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2171 of 2339 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -1309,7 +1309,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1013 — The tray is one grid: headers above, every button the face's size, and a Recent line (amended by §1014, §1015, §1016a, §1050l, §1093; part superseded by §1050j)
 - §1014 — The tray is solid black, its doors the room head's charcoal, and its first column is the face's axis
 - §1016 — Logos: a Rewards tile, mining read off your node, and the app's first own symbol (amended by §1155)
-- §1017 — One circle size: every mark and face is the face button's 46pt, and the row breathes
+- §1017 — One circle size: every mark and face is the face button's 46pt, and the row breathes (amended by §2081)
 - §1018 — The share sheet's link is `public.url` bytes, never a proxied `URL` (amended by §1193)
 - §1019 — The mail rooms carry All · Attachments · New, Gmail and iCloud Mail alike
 - §1020 — Highlights: a passage you keep off a reading page is a note of yours
@@ -1378,7 +1378,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1068 — Social is one room
 - §1069 — A Safe leads with its balance (amended by §1194, §1614)
 - §1070 — A post's cover never prints its link
-- §1071 — One 30pt icon for rows, the tray and the account list (amended by §1094, §1157)
+- §1071 — One 30pt icon for rows, the tray and the account list (amended by §1094, §1157, §2081)
 - §1072 — Respond on 0xBow stands under Privacy Pools' headline
 - §1073 — The app sweep
 - §1074 — The detail-sheet sweep
@@ -2433,6 +2433,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2078 — A deleted key's name leaves the address book (applies §83, §2052)
 - §2079 — A swap's own USDC pays Ethereum's fee
 - §2080 — Thirty-eight rulings whose feature is gone are retired
+- §2081 — A row is a 30pt lead in a 32pt head
 
 ## Dead rulings → what replaced them (generated)
 
