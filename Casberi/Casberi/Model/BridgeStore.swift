@@ -466,7 +466,7 @@ final class BridgeStore {
     private static let knownSeatIDs: [String: String] = [
         "Photos": "pho", "Calendar": "cal", "Reminders": "rem",
         "Contacts": "contacts",
-        "Acorns": "acorns", "Apple Intelligence": "appleintelligence", "Bankr": "bankr",
+        "Acorns": "acorns", "Apple Intelligence": "appleintelligence",
         "Bookmarks": "bookmarks", "Claude": "claude", "Claude Code": "claudecode",
         "Day One": "dayone", "Dropbox": "dropbox", "Files": "files",
         "Gemini": "gemini", "ChatGPT": "gpt", "Grok": "grok", "Hugging Face": "huggingface",

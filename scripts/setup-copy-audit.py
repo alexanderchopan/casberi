@@ -472,21 +472,20 @@ KNOWN_LANDS_NOTHING = {
     # happened in the composer and then stopped existing — which is exactly why
     # a keyed seat had no room, no dock chip, and no door but three taps into
     # Accounts. `AgentConversationLanding` lands one chat thing per composer
-    # session under the provider's own `agent` name, so Bankr, Venice, Grok and
+    # session under the provider's own `agent` name, so Venice, Grok and
     # OpenRouter all have rooms now and all pass `lands: true`.
     #
     # Their sources are absent from SOURCE_LITERALS for the reason that list
     # documents: the source is `AgentProvider.agent`, computed, so no
-    # `source: "Bankr"` literal exists to find. They are hand-written there.
+    # `source: "Venice"` literal exists to find. They are hand-written there.
     # Apple Intelligence (prd §833) is a switch over WHICH model answers the
     # composer; an answer stores nothing, so there is no source to hold.
     "AppleIntelligenceScreen.swift": "a model switch — an answer lands no rows",
-    # Two seats whose money is REAL and whose rows do not exist: both fold
+    # A seat whose money is REAL and whose rows do not exist: it folds
     # holdings into `WalletPortfolio` (the Wallet room's balance card) without
-    # ever constructing a `Thing`. `Model/ExchangeBridge.swift` and
-    # `Model/EthValidatorWatch.swift` contain zero `Thing(` between them.
+    # ever constructing a `Thing`. `Model/ExchangeBridge.swift` contains no
+    # `Thing(`.
     "ExchangeSetupScreen.swift": "holdings fold into the Wallet balance; lands no rows",
-    "EthValidatorScreen.swift": "balances fold into the Wallet balance; lands no rows",
     # Tacit is an account read in place, on its own Wallet page: `TacitAccount`
     # keeps a reading, never a `Thing`.
     "TacitScreen.swift": "an account read on its own Wallet page; lands no rows",
@@ -1264,7 +1263,7 @@ def self_test() -> bool:
                   '    var agent: String {\n'
                   '        switch self {\n'
                   '        case .anthropic:  "Claude"\n'
-                  '        case .bankr:      "Bankr"\n'
+                  '        case .venice:     "Venice"\n'
                   '        }\n'
                   '    }\n'
                   '    var company: String {\n'
@@ -1280,8 +1279,8 @@ def self_test() -> bool:
             print("  ✓ no landing file means the agent sources are not stamped")
         open(os.path.join(d, "AgentConversationLanding.swift"), "w").write("enum X {}\n")
         got = agent_landed_sources(d)
-        if got != {"Claude", "Bankr"}:
-            print(f"  ✗ derived {sorted(got)}, wanted Bankr + Claude"); ok = False
+        if got != {"Claude", "Venice"}:
+            print(f"  ✗ derived {sorted(got)}, wanted Venice + Claude"); ok = False
         else:
             print("  ✓ derives the agent sources off AgentProvider.agent")
         # The `company` switch below it must NOT bleed in — it names vendors,

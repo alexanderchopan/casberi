@@ -167,7 +167,7 @@ struct RoomAccountsTests {
     /// shelf, and Watching follows only through seats Work holds (prd §1118).
     @Test func workHoldsEveryBuilderSeat() {
         let work = Set(RoomAccounts.seats(for: RoomAccounts.workRoom).map(\.name))
-        for app in ["GitHub", "GitLab", "Radicle", "Hugging Face", "Linear", "Jira", "Trello",
+        for app in ["GitHub", "GitLab", "Hugging Face", "Linear", "Jira", "Trello",
                     "Slack", "Sentry", "Vercel", "PagerDuty", "Cloudflare", "AWS",
                     "npm", "PyPI", "App Store Connect", "PostHog", "Stripe", "Polar",
                     "Dodo Payments"] {

@@ -57,7 +57,7 @@ WALLET_VIEWS = (
     # are deleted, so their entries named nothing (2026-10-01). The Railgun,
     # Privacy Pools and Safe head cards went with their picks (prd §1738).
     "CardSpendRoomCard.swift", "PeerRoomCard.swift", "SafeQueueCard.swift",
-    "TokenQuickSheet.swift", "EthValidatorScreen.swift", "WalletRow.swift",
+    "TokenQuickSheet.swift", "WalletRow.swift",
     "ApprovalPrepareCard.swift",
 )
 

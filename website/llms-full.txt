@@ -4,7 +4,7 @@
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
-Last updated: December 2, 2026 · Describes Casberi 3.0.51. The App Store may be a version behind.
+Last updated: December 2, 2026 · Describes Casberi 3.0.52. The App Store may be a version behind.
 
 ## What Casberi does
 
@@ -260,7 +260,7 @@ Your data is all on your device. Export, import or delete it anytime, and turn i
 
 Notifications are two switches, Wallet and Feed. They arrive as Casberi finds them, one per app.
 
-An agent you bring — Claude, ChatGPT, Gemini, Venice, Bankr, OpenRouter, Grok, NEAR AI or Muse — connects from Apps like every other app. Its key lives in the Keychain, and what it sends goes from your device straight to that provider, billed to you. Your own model is a server you run that speaks OpenAI's format: give its address, a key only if it asks for one, and pick a model. Apple Intelligence needs no key. In the composer, the agent you connected is picked; Send asks it, and if it fails, it says so. There is no Casberi server in between.
+An agent you bring — Claude, ChatGPT, Gemini, Venice, OpenRouter, Grok, NEAR AI or Muse — connects from Apps like every other app. Its key lives in the Keychain, and what it sends goes from your device straight to that provider, billed to you. Your own model is a server you run that speaks OpenAI's format: give its address, a key only if it asks for one, and pick a model. Apple Intelligence needs no key. In the composer, the agent you connected is picked; Send asks it, and if it fails, it says so. There is no Casberi server in between.
 
 ### If something's missing
 
@@ -285,7 +285,7 @@ Over a hundred apps, in eight catalog categories: Wallet, Work, Agents, Day, Not
 - What do I need to run it? — An iPhone or iPad. Nothing is billed, and no question goes to a model unless you connect an agent and send to it — then it goes straight to that provider, or to your own server. Connected apps do reach their own services to fetch your things; that traffic goes from your device to them, never through a Casberi server.
 - Does Casberi hold my money? — No. Your account is a Safe that only your keys can move: this device's key, a recovery key in your iCloud Keychain, and a co-signer in another wallet if you add one. Export a private key and the account opens in another wallet without Casberi.
 - Is there a seed phrase? — No. This device's key lives in its Secure Enclave, never leaves it and signs only with Face ID, and each send moves your account to a fresh one. Your recovery key is in your iCloud Keychain. Casberi can also co-sign a Safe you share with others: it adds a signature and can never move money on its own.
-- Can it act without asking? — No. Typed text never saves silently, and any write that leaves the app waits for a tap. Following an account is read-only — it can never trade or move funds. Your account moves money only when you hold the act in Move and Face ID signs; if you require your co-signer, it approves every send and swap too, and a round-up buys only inside a move you approved. A Safe signature leaves only when you tap Sign and pass Face ID, and can never execute a transaction on its own. Bankr is only ever asked questions, never given instructions.
+- Can it act without asking? — No. Typed text never saves silently, and any write that leaves the app waits for a tap. Following an account is read-only — it can never trade or move funds. Your account moves money only when you hold the act in Move and Face ID signs; if you require your co-signer, it approves every send and swap too, and a round-up buys only inside a move you approved. A Safe signature leaves only when you tap Sign and pass Face ID, and can never execute a transaction on its own.
 - What if I lose my phone? — Your account's recovery key is in your iCloud Keychain, so the account opens on a new device signed in to the same Apple account. If you require your co-signer, getting it back needs it too: its wallet shows a code to approve, and Casberi shows the same code to match. Your things come back only if you turned iCloud sync on; apps you connected can be connected again.
 - What does a swap cost? — The network's fee, and the exchange pool's fee, which is in the price. A swap to another network adds Across's fee, and a private swap inside Railgun pays Railgun 0.5% and its broadcaster. Casberi takes nothing. Move shows each before Face ID.
 - Is it audited? — Casberi's own code has not been independently audited. It deploys no contract of its own: your account is built from Safe's audited contracts, and swaps call Uniswap, Aerodrome and Across contracts directly. Every move is run on the network before Face ID, and the source is public under the GPLv3.

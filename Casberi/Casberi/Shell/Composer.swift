@@ -1391,7 +1391,6 @@ struct Composer: View {
         }
         let ground: String
         switch AskSubject.ground(forAgent: activeAskAgent?.rawValue) {
-        case .ownAccount:     ground = String(localized: "its own account")
         case .corpus, .search: ground = String(localized: "on your things")
         }
         return "\(who) · \(ground)"
@@ -2285,12 +2284,7 @@ struct Composer: View {
         }
         askGeneration += 1
         let gen = askGeneration
-        // Bankr answers through an async job that can genuinely run a minute
-        // (submit → poll), so it says so rather than leaving the same
-        // "Asking…" line sitting for 90 seconds looking stuck.
-        let waitLine = AgentKey.active == .bankr
-            ? "Asking Bankr — this can take a minute."
-            : "Asking with your key…"
+        let waitLine = "Asking with your key…"
         answerStream.paint(["root = Stack([w])", "w = Insight(\"\(waitLine)\")"])
         Task { @MainActor in
             // Prose arrives live over the network now (2026-07-21) — paint

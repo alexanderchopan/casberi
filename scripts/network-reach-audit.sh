@@ -87,11 +87,6 @@ KNOWN_NON_REACH=(
   # as the door when an account turns out not to have the subscription. NEVER
   # fetched: every request this app makes goes to `mcp.cardpointers.com`,
   # which IS declared, and that includes the device-flow endpoints.
-  # Radicle's public explorer (prd §400) — where a patch or issue row opens on
-  # tap. NEVER fetched: the bridge reads a SEED NODE's `radicle-httpd` API, and
-  # those hosts ARE disclosed in NetworkReach (the "Radicle" entry names both
-  # default seeds). The explorer is only ever a link written into a row.
-  radicle.network
   # ether.fi's own app — where an unstake row's "claim" and a Cash row open on
   # tap. Never fetched: the reads are public RPC hosts, and those ARE disclosed
   # in NetworkReach (the "ether.fi" and "ether.fi Cash" entries).
@@ -106,9 +101,6 @@ KNOWN_NON_REACH=(
   # fetched: the read is `api.transferwise.com`, a different host by
   # construction, and it IS disclosed in NetworkReach (prd §778).
   wise.com
-  # app.splits.org — the settings page where a Splits API key is created.
-  # Never fetched: the read is `api.splits.org` (prd §820).
-  app.splits.org
   # Blockscan's cross-chain address page — a Privy app wallet's "Explorer"
   # door (prd §803e). Opened, never fetched: the balances come from the
   # wallet holdings read already disclosed.
@@ -120,7 +112,7 @@ KNOWN_NON_REACH=(
   # Move › Buy's sellers (prd §1599): Stripe's and Ramp's own pages,
   # opened in the in-app Safari sheet for the card, never fetched.
   crypto.link.com app.ramp.network
-  venice.ai bankr.bot www.kraken.com portal.cdp.coinbase.com
+  venice.ai www.kraken.com portal.cdp.coinbase.com
   www.binance.com exchange.gemini.com console.x.ai
   # www.binance.us — Binance.US's key page, the door for a US person
   # (`ExchangeBridge.binanceUS`). Never fetched: the read is `api.binance.us`,

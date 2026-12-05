@@ -85,7 +85,6 @@ extension DS {
         case "geckoterminal":       return Color.fixed("#7556f6")   // the gecko's purple (sampled from the bundled icon)
         case "markets":              return Color.fixed("#0b0b0b")   // ink — the mark is a green chart on black (user ruling 2026-07-17; the near-zero saturation makes washHue nil, so the token sheet is pure ink ON PURPOSE — a gold/green wash fought the chart's own red)
         case "venice":              return Color.fixed("#0e2942")   // sampled from their deep-blue mark
-        case "bankr":               return Color.fixed("#a78bfa")   // the terminal's lavender field (sampled from the bundled icon)
         case "voice":               return Color.fixed("#ff375f")   // the voice kind's own pink
         case "todoist":             return Color.fixed("#e44332")
         case "slack":               return Color.fixed("#4a154b")
@@ -205,11 +204,6 @@ extension DS {
         // saturated pixel in the bundled icon (86k of them) — sampled and
         // documented agreeing exactly, which is rare enough to note.
         case "hugging face":        return Color.fixed("#ffd21e")
-        // Radicle's own blue, taken from its mark (prd §400). The bundled
-        // artwork sits on a near-black field, so the HUE is the blue rather
-        // than the background — a gray "app" default here would read as a
-        // seat whose art failed to load (report 2026-08-03).
-        case "radicle":             return Color.fixed("#5555ff")
         case "cal.com":             return Color.fixed("#292929")
         case "calendly":            return Color.fixed("#006bff")
         case "steam":               return Color.fixed("#1b2838")   // their dark navy
@@ -245,13 +239,11 @@ extension DS {
         // is an SF Symbol on this ground (prd §778). Re-sample if a mark is
         // ever bundled.
         case "wise":                return Color.fixed("#9fe870")
-        case "splits":              return Color.fixed("#000000")   // their icon's black field (icon-sampled)
         case "simplefin":           return Color.fixed("#ffffff")   // their mark's white field (`brand-simplefin`, prd §1663)
         case "coinbase":            return Color.fixed("#0052ff")   // their official brand blue
         case "kraken":              return Color.fixed("#773bf5")   // their mascot's purple (icon-sampled)
         case "binance":             return Color.fixed("#0b0e11")   // their near-black app-icon field
         case "gemini exchange":     return Color.fixed("#ff6511")   // their orange (sampled from the official app icon)
-        case "eth validators":      return Color.fixed("#627eea")   // Ethereum's own brand blue-purple
         // CardPointers' own violet, icon-sampled from the bundled mark
         // (found missing auditing the pour rules, 2026-08-24 — its product
         // and setup pages both called for a wash and got the gray default).

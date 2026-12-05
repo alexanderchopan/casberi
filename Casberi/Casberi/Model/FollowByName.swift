@@ -29,7 +29,6 @@ enum FollowByName {
         "npm": String(localized: "A package"),
         "PostHog": String(localized: "An event"),
         "PyPI": String(localized: "A package"),
-        "Radicle": String(localized: "A repo"),
         // Media
         "ETHBEAT": String(localized: "A chain"),
         "Pinterest": String(localized: "A board or a person"),

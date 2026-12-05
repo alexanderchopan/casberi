@@ -324,7 +324,7 @@ func transcript(_ pairs: [(String, String)], assistant: String) -> String {
 
 // EVERY keyed seat round-trips. A seat whose source and speaker label differ
 // by one character parses to nothing, and the sheet draws one giant turn.
-for source in ["Bankr", "Venice", "OpenRouter", "Grok", "Claude", "ChatGPT", "Gemini"] {
+for source in ["Venice", "OpenRouter", "Grok", "Claude", "ChatGPT", "Gemini"] {
     guard let assistant = AgentSheet.assistant(for: source) else {
         check(false, "\(source) has an assistant label"); continue
     }
@@ -340,7 +340,7 @@ for source in ["Bankr", "Venice", "OpenRouter", "Grok", "Claude", "ChatGPT", "Ge
 
 // A multi-paragraph answer is ONE turn — the `ChatBubbles` defect the sheet's
 // own parser exists to avoid, reached here through the landing's grammar.
-if let a = AgentSheet.assistant(for: "Bankr") {
+if let a = AgentSheet.assistant(for: "OpenRouter") {
     let body = transcript([("explain", "First line.\nSecond line.\nThird.")], assistant: a)
     let turns = AgentSheet.turns(body, assistant: a)
     check(turns.count == 2, "a multi-line answer stays one turn")
@@ -409,7 +409,7 @@ mutate() {  # name, perl-expr
 }
 
 mutate "a keyed seat losing its speaker label is caught" \
-  's/case "Bankr":       return "Bankr"//'
+  's/case "OpenRouter":  return "OpenRouter"//'
 mutate "a label that disagrees with the source is caught" \
   's/case "Venice":      return "Venice"/case "Venice":      return "venice"/'
 # The parser's own line rule. A transcript is split on newlines and a line

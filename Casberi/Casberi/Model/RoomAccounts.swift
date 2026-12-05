@@ -178,11 +178,9 @@ enum RoomAccounts {
     private static let safes = String(localized: "Safes")
     private static let appWallets = String(localized: "App accounts")
     private static let exchanges = String(localized: "Exchanges and banks")
-    private static let staking = String(localized: "Staking")
     private static let cards = String(localized: "Cards")
     private static let trades = String(localized: "Trades and privacy")
     private static let names = String(localized: "Names")
-    private static let teams = String(localized: "Teams")
 
     /// A category's catalogue members as seats, A to Z (§995's order for a
     /// room's picks): a room whose apps have no money to slice and no screen
@@ -273,8 +271,6 @@ enum RoomAccounts {
              holder: SimpleFINShape.holderPrefix, group: exchanges, mark: "SimpleFIN"),
         Seat(name: "Acorns", source: AcornsLive.source,
              holder: nil, group: exchanges, mark: "Acorns"),
-        Seat(name: "ETH Validators", source: nil,
-             holder: WalletPortfolio.validatorHolderID, group: staking, mark: "ETH Validators"),
         Seat(name: "Apple Wallet", source: AppleWalletBridge.sourceName,
              holder: WalletCash.holderPrefix + "applewallet:", group: cards, mark: "Apple Wallet"),
         Seat(name: "MetaMask Card", source: MetaMaskCardBridge.source,
@@ -301,7 +297,5 @@ enum RoomAccounts {
              holder: nil, group: trades, mark: TacitAccount.name, landing: .privateHoldings),
         Seat(name: "ENS", source: ENSWatch.source,
              holder: nil, group: names, mark: "ENS"),
-        Seat(name: "Splits", source: SplitsShape.source,
-             holder: nil, group: teams, mark: "Splits"),
     ]
 }

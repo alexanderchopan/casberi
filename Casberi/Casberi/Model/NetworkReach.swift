@@ -477,17 +477,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "CardPointers"),
                  purpose: "Reads the offers on your cards and their expiry dates, using a token you granted by signing in on CardPointers' own page. Carries that token and nothing else; no password ever reaches this app.",
                  hosts: ["mcp.cardpointers.com"]),
-        // Radicle (prd §400) — the ONLY entry here whose host the person can
-        // change. Radicle has no central host: a seed node is chosen, and a
-        // seed someone else names cannot be declared in advance, which is the
-        // §289 case. The two Radicle ships as its preferred pair are listed;
-        // every request also names this service to `NetworkLedger`, so a
-        // self-chosen seed is ATTRIBUTED on the receipts screen rather than
-        // reading as an undeclared reach.
-        Endpoint(service: "Radicle",
-                 reach: .whenConnected(bridge: "Radicle"),
-                 purpose: "Reads the patches and issues of the repos you follow, from the seed node you name. Carries only the repo ids you asked for; there is no account and no key, so nothing identifies you — but the seed you pick does see which repos you ask about.",
-                 hosts: ["rosa.radicle.network", "iris.radicle.network", "the seed you name"]),
         // Reach WALLET since prd §1975: Privacy Pools is no app but a place in
         // Your account, read with the Wallet's own reads.
         Endpoint(service: "Privacy Pools",
@@ -777,11 +766,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Gemini Exchange"),
                  purpose: "Reads your Gemini balance for the combined total. Auditor-role key, checked before it's stored.",
                  hosts: ["api.gemini.com"]),
-        Endpoint(service: "ETH Validators",
-                 reach: .whenConnected(bridge: "ETH Validators"),
-                 purpose: "Reads the balance and status of the validator indices you follow, off a public beacon-chain API. No account, no key.",
-                 hosts: ["ethereum-beacon-api.publicnode.com"],
-                 throughTor: true),
         // Reach is WALLET, not a Bitcoin-specific seat — Bitcoin has no
         // connect switch of its own, it rides watched wallet addresses the
         // same way MetaMask Card's entry above does.
@@ -854,12 +838,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "SimpleFIN"),
                  purpose: "Claims the one-time Setup Token you make at SimpleFIN Bridge, then reads your connected banks' accounts, balances and posted transactions with the address it hands back — your own subscription, paid to SimpleFIN, about once an hour at most. Each bank's icon is asked once of that bank's own website (the address SimpleFIN names for it), so no logo service learns which bank you use. Nothing here can move money: SimpleFIN has no way to. bridge.simplefin.org is where the token is made — opened in your browser.",
                  hosts: ["simplefin.org", "beta-bridge.simplefin.org", "bridge.simplefin.org"]),
-        // Splits (2026-09-18, prd §820) — one host, fixed. `app.splits.org`
-        // is the settings page the setup door OPENS, never fetched.
-        Endpoint(service: "Splits",
-                 reach: .whenConnected(bridge: "Splits"),
-                 purpose: "Reads your team's accounts, their balances, your transactions and your contacts — with an API key you create yourself, which must have the Read scope only. Nothing here can propose, sign or send a transaction.",
-                 hosts: ["api.splits.org"]),
         // Host is user-configurable (Sentry's EU region answers on
         // de.sentry.io, and self-hosted installs exist) — PostHog's shape
         // exactly: the default cloud host is what's disclosed, and a host the
@@ -1164,17 +1142,6 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Your own model"),
                  purpose: "Only when you ask, your question and the matched things go to the address you gave. Casberi can't see what that server keeps.",
                  hosts: ["the address you give it"]),
-
-        // Bankr stays split out of the line above (2026-08-29, prd §529)
-        // even now that its acting path is gone (2026-09-03), because the
-        // GROUND still differs: the other six answer from what you saved,
-        // Bankr answers from its own wallet and live markets. The rail is
-        // named here rather than merely kept in code, since this screen
-        // exists so a promise can be checked rather than believed.
-        Endpoint(service: "Bankr",
-                 reach: .onTapWithKey,
-                 purpose: "Only when you tap. Your question goes out prefixed answer only — never execute. Casberi sends Bankr nothing else and never sends it an instruction.",
-                 hosts: ["api.bankr.bot"]),
 
         // Apple Intelligence (prd §833). The one agent whose calls this app
         // does not make: the system's Foundation Models framework carries

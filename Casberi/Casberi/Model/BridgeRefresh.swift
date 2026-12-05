@@ -570,7 +570,7 @@ enum BridgeRefresh {
                 _ = await AppleWalletBridge.refresh(context: context, store: store)
             }
         }
-        let walletTokens: Set<TokenBridge> = [.bitrefill, .privacy, .wise, .splits, .simplefin]
+        let walletTokens: Set<TokenBridge> = [.bitrefill, .privacy, .wise, .simplefin]
         for bridge in TokenBridge.allCases where bridge.connected && (wallet || !walletTokens.contains(bridge)) {
             let s = slot(); BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
@@ -760,16 +760,6 @@ enum BridgeRefresh {
             let s = slot(); BridgeRefresh.landingTask { @MainActor in
                 await BridgeRefresh.stagger(s)
                 _ = await HuggingFaceIngest.refresh(context: context)
-            }
-        }
-        // Radicle (prd §400). A quiet pass is one `GET /repos/:rid` per
-        // watched repo — the snapshot diff decides whether walking patches or
-        // issues is worth a request at all — so this is cheap to run every
-        // foreground even against a volunteer-run seed.
-        if RadicleStore.shared.connected {
-            let s = slot(); BridgeRefresh.landingTask { @MainActor in
-                await BridgeRefresh.stagger(s)
-                _ = await RadicleIngest.refresh(context: context)
             }
         }
         // npm and PyPI are keyless watch lists, so — like Hugging Face

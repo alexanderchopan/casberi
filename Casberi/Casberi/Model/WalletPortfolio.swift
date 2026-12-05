@@ -102,13 +102,8 @@ struct WalletPortfolio: Equatable, Codable {
         positions.first { $0.symbol == symbol }?.holders ?? []
     }
 
-    /// The `Holder.address` a validator balance is filed under. There is no
-    /// real address for staked ETH, and inventing one would put a "name this
-    /// address" verb on something that isn't one (see `from`).
-    static let validatorHolderID = "ethvalidators"
-
     /// Whether a holder is a PLACE rather than a watched wallet — a connected
-    /// exchange venue, the validator pool, a cash account (`cash:`) or a Privy
+    /// exchange venue, a cash account (`cash:`) or a Privy
     /// app (`privy:`), prd §1048.
     ///
     /// Matched against the known sentinels rather than by asking whether the
@@ -116,7 +111,7 @@ struct WalletPortfolio: Equatable, Codable {
     /// on screen (once as a face chip, once as a venue), and the set of things
     /// that aren't wallets is small, closed and known right here.
     static func isVenue(_ holderID: String) -> Bool {
-        holderID == validatorHolderID || ExchangeBridge.Venue(rawValue: holderID) != nil
+        ExchangeBridge.Venue(rawValue: holderID) != nil
             || holderID.hasPrefix(WalletCash.holderPrefix) || holderID.hasPrefix(privyHolderPrefix)
             || holderID == privateHolderID || holderID == lentHolderID
     }
@@ -176,14 +171,8 @@ struct WalletPortfolio: Equatable, Codable {
     /// "in M wallets", and an exchange is not a wallet. Saying otherwise would
     /// be the honesty rule's own failure mode — a true-sounding number that
     /// isn't counting what it says.
-    /// `validatorsUSD` is ETH held in watched beacon-chain validators
-    /// (`EthValidatorRead.totalUSD()`) — folded in the same shape `exchange`
-    /// is: a `Holder` with no real address (there isn't one to name), under
-    /// the plain `ETH` symbol, since it's the same asset as everything else
-    /// counted there, just sitting in a different kind of account.
     static func from(groups: [WalletIngest.HoldingsGroup],
                      exchange: [(symbol: String, usd: Double, venue: ExchangeBridge.Venue)] = [],
-                     validatorsUSD: Double = 0,
                      venues: [(symbol: String, usd: Double, holderID: String, label: String)] = [],
                      asOf: Date? = nil)
     -> WalletPortfolio {
@@ -208,12 +197,6 @@ struct WalletPortfolio: Equatable, Codable {
             holdersBySymbol[holding.symbol, default: []]
                 .append(Holder(address: holding.venue.rawValue,
                                label: holding.venue.display, usd: holding.usd))
-        }
-
-        if validatorsUSD > 0 {
-            usdBySymbol["ETH", default: 0] += validatorsUSD
-            holdersBySymbol["ETH", default: []]
-                .append(Holder(address: "ethvalidators", label: "ETH Validators", usd: validatorsUSD))
         }
 
         for group in groups {

@@ -155,7 +155,6 @@ enum AgentSheet {
         // `agent` spellings are "Claude", "ChatGPT" and "Gemini", already
         // answered above. That is the same agent whether its words arrived by
         // export or by your own key, and one room for it is the point.
-        case "Bankr":       return "Bankr"
         case "Venice":      return "Venice"
         case "NEAR AI":     return "NEAR AI"
         case "Muse":        return "Muse"

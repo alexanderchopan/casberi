@@ -958,7 +958,7 @@ print -P "%F{green}✓ verb-row audit%f"
 # A landed row carries its door (prd §909, §912). `Thing.init` defaults
 # `content` to "", so a row with nowhere to go is the path of least resistance
 # and looks like every other row in every screenshot — the Safe signature that
-# asks you to go and sign shipped that way, beside Splits, Wise and Privy, each
+# asks you to go and sign shipped that way, beside Wise and Privy, each
 # with the hash or id naming its page in hand. Only a grep over the
 # constructions catches it; the root-page case is §912's per-bridge list.
 step "Empty-door audit"
@@ -1825,10 +1825,6 @@ harness "Fileverse self-test" "Fileverse self-test" "scripts/fileverse-selftest.
 # refresh token stored, a millisecond date in the year 57000, and every empty
 # wallet re-read each pass on the shared Zerion allowance.
 harness "Privy self-test" "Privy self-test" "scripts/privy-selftest.sh" "the Privy self-test failed — run scripts/privy-selftest.sh"
-# Splits (prd §820) — a Write key kept, the "data" wrapper missed so every
-# read parses to nothing, address-poisoning dust landed as news, and a
-# proposal waiting on signatures drawn as done.
-harness "Splits self-test" "Splits self-test" "scripts/splits-selftest.sh" "the Splits self-test failed — run scripts/splits-selftest.sh"
 # SimpleFIN (prd §1663) — a pasted token followed off simplefin.org with the
 # person's bank credentials, a read past the bridge's ~24 a day (it turns the
 # token off), one transaction id in two accounts landed once, and a transfer
@@ -1845,11 +1841,6 @@ harness "Nymis self-test" "Nymis self-test" "scripts/nymis-selftest.sh" "the Nym
 # a closed card, an allowance taken for a balance or an unpriced token
 # stated as dollars each read as a good-looking page.
 harness "Seat holdings self-test" "seat holdings" "scripts/seat-holdings-selftest.sh" "the seat-holdings self-test failed — run scripts/seat-holdings-selftest.sh"
-# Bankr's key, made in the app (prd §800) — the request asks for Agent API
-# and read-only and nothing else, a key that comes back wider is never
-# stored (an ABSENT flag included), and the sign-in's jar never outlives the
-# sheet. The key reaches a wallet's agent; that is why its scope is a test.
-harness "Bankr key-mint self-test" "Bankr key-mint self-test" "scripts/bankr-mint-selftest.sh" "the Bankr key-mint self-test failed — run scripts/bankr-mint-selftest.sh"
 # Muse through the person's own muse.ai chat (prd §1619) — the reply is every
 # assistant message after the one sent, once the page goes quiet, and only the
 # question is ever typed into it: never a saved thing, never a log line.
@@ -1951,19 +1942,6 @@ harness "Rocket Money read-only self-test" "rocket money self-test" "scripts/roc
 # partial read reporting live records as deleted, a proxy flag flipped off
 # passing as no change, a second change to a record deduping into the first.
 harness "Cloudflare pure-logic self-test" "cloudflare self-test" "scripts/cloudflare-selftest.sh" "the Cloudflare logic self-test failed — run scripts/cloudflare-selftest.sh"
-
-# Bankr is the one keyed agent in this catalog with a wallet behind it, so a
-# wrong guard here is not a bad answer, it is money moving. It got a second
-# verb that could ACT on 2026-08-29 (prd §529) and lost it again on 2026-09-03
-# after Apple's macOS review named the surface that advertised it. Four things
-# a build or a screen sweep cannot see: EVERY prompt must carry the answer-only
-# rail, and carry it above the question; there must be exactly one prompt
-# builder and one verb, or there is a path to the wire that walks around the
-# rail; corpus text must never ride along; and nothing anywhere may promote
-# this seat or offer an action in its copy. Every failure renders as a
-# perfectly ordinary screen. `-bankrProbe` is the live proof; this is the
-# proof that runs on every build.
-harness "Bankr pure-logic self-test" "bankr self-test" "scripts/bankr-selftest.sh" "the Bankr logic self-test failed — run scripts/bankr-selftest.sh"
 
 # (Circle x402's harness, `x402-selftest.sh`, ran between here and the App
 # Store Connect one from 2026-08-06 until 2026-09-06 — deleted with the seat's
@@ -2411,20 +2389,6 @@ harness "Readable-body self-test" "readable-body self-test" "scripts/readable-bo
 # shape.
 harness "Feed-walk self-test" "feed-walk self-test" "scripts/feed-walk-selftest.sh" "the feed-walk self-test failed — run scripts/feed-walk-selftest.sh"
 
-# Radicle (prd §400, 2026-08-18). The ONLY proof this bridge has: nothing on
-# this host can open a patch, merge one or close an issue, so no probe and no
-# sweep can ever exercise its landing paths — one degree weaker than Stripe's
-# and PostHog's situation, since those could at least be measured by anyone
-# willing to mint a key and Radicle has no key to mint. Every failure it
-# catches renders as a perfectly good-looking room: a timestamp read as
-# milliseconds files every patch in 1970; the `payloads` nesting flattened
-# (which is the shape §400's own first draft documented, before it was
-# measured) yields nil for every field and an EMPTY ROOM WITH NO ERROR; a
-# guessed close date drops years-old issues into today's feed. It also carries
-# the conduct guard for the strongest read-only promise in the catalog — no
-# credential at all — and the guard that keeps `/activity` unread, since that
-# endpoint is a trailing 365-day window and a span strip fed from it would
-# re-commit the bug §398 had just fixed for the journals.
 # The GitHub room's ROW TAG and WATCH SCOPE (user ruling, 2026-09-11). This
 # replaces the §401 room-head harness, which went with the card it guarded: the
 # room draws no head at all now, and what that card was ranking is carried by
@@ -2573,7 +2537,6 @@ harness "ENS pure-logic self-test" "ens self-test" "scripts/ens-selftest.sh" "th
 # well-formed transaction a wallet will sign and a chain will execute.
 harness "ENS renewal encoding self-test" "ens renew self-test" "scripts/ens-renew-selftest.sh" "the ENS renewal encoding self-test failed — run scripts/ens-renew-selftest.sh"
 
-harness "Radicle pure-logic self-test" "radicle self-test" "scripts/radicle-selftest.sh" "the Radicle logic self-test failed — run scripts/radicle-selftest.sh"
 harness "zk.money pure-logic self-test" "zkmoney self-test" "scripts/zkmoney-selftest.sh" "the zk.money logic self-test failed — run scripts/zkmoney-selftest.sh"
 # The Aztec testnet signer (prd §1276): the phone rebuilds the hash from the calls and
 # refuses anything not on an Aztec testnet, so a mainnet request or a blind hash never
@@ -3063,7 +3026,7 @@ harness "Ask destination self-test" "16 mutations, 47 drift guards — incl. the
 # must recognise the ONE document shape it can safely re-set — a false positive
 # takes a brief, a Find or an answer with things attached and draws it as a
 # bare paragraph, silently dropping every row — and `split` must never cut
-# inside a number, because Bankr writes about money and a decimal read as a
+# inside a number, because an agent writes about money and a decimal read as a
 # sentence end puts "Swapped 0." at 40pt across the top of the screen. Both
 # failures render as a perfectly ordinary answer.
 harness "Agent reply self-test" "32 assertions, 10 mutations, 7 drift guards — the prose split behind the terminal" "scripts/agent-reply-selftest.sh" "the agent reply self-test failed — run scripts/agent-reply-selftest.sh"

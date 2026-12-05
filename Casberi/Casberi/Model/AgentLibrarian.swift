@@ -60,9 +60,7 @@ enum AgentLibrarian {
         set { UserDefaults.standard.set(newValue, forKey: enabledKey) }
     }
 
-    /// Whether a keyed librarian call may actually be made. Bankr is excluded
-    /// for the same reason `AgentAnswer.complete` refuses it: it answers from
-    /// a wallet, not from text somebody handed it.
+    /// Whether a keyed librarian call may actually be made.
     ///
     /// A month's ceiling stops it too (2026-08-20, `AgentBudget`) — and only
     /// this. An ASK is never capped: the person is standing there and chose to
@@ -71,7 +69,6 @@ enum AgentLibrarian {
     /// spends on the app's own schedule, so this is the path a ceiling governs.
     static var canRun: Bool {
         guard isEnabled, let provider = AgentKey.active else { return false }
-        guard provider != .bankr else { return false }
         return !AgentBudget.pausesLibrarian(provider)
     }
 

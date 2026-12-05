@@ -8,14 +8,9 @@ import Foundation
 /// like every bridge token.
 ///
 /// The key is an AGENT key, never "the Anthropic key" (user ruling
-/// 2026-07-14): seven providers speak here — Claude, ChatGPT, Gemini,
-/// Venice, Bankr, OpenRouter, and Grok — one request shape each, one
-/// contract for all. Bankr (2026-07-16) is the one agent that isn't a bare
-/// model: it's a wallet-attached trading agent, so its answers may ALSO draw
-/// on the wallet and live markets (the sanctioned grounding divergence), and
-/// every prompt it gets is hard-prefixed "answer only — never execute"
-/// (the answer verb stays a read; writes would be separate consented
-/// verbs, unbuilt). OpenRouter (2026-07-24) is the multi-model divergence:
+/// 2026-07-14): the providers speak here — Claude, ChatGPT, Gemini,
+/// Venice, OpenRouter, Grok and the rest — one request shape each, one
+/// contract for all. OpenRouter (2026-07-24) is the multi-model divergence:
 /// it never pins one model, riding its own `openrouter/auto` router
 /// instead, so it stays honestly text-only/no-search rather than claiming
 /// a capability whichever model it lands on might not have.
@@ -44,7 +39,6 @@ enum AgentProvider: String, CaseIterable, Identifiable {
     case openai
     case google
     case venice
-    case bankr
     case openrouter
     case grok
     case nearai
@@ -63,7 +57,6 @@ enum AgentProvider: String, CaseIterable, Identifiable {
         case .openai:     "ChatGPT"
         case .google:     "Gemini"
         case .venice:     "Venice"
-        case .bankr:      "Bankr"
         case .openrouter: "OpenRouter"
         case .grok:       "Grok"
         case .nearai:     "NEAR AI"
@@ -81,7 +74,6 @@ enum AgentProvider: String, CaseIterable, Identifiable {
         case .openai:     "OpenAI"
         case .google:     "Google"
         case .venice:     "Venice"
-        case .bankr:      "Bankr"
         case .openrouter: "OpenRouter"
         case .grok:       "xAI"
         case .nearai:     "NEAR AI"
@@ -112,7 +104,6 @@ enum AgentProvider: String, CaseIterable, Identifiable {
         case .openai:     "platform.openai.com"
         case .google:     "aistudio.google.com"
         case .venice:     "venice.ai"
-        case .bankr:      "bankr.bot/api-keys"
         case .openrouter: "openrouter.ai/keys"
         // console.x.ai answers 403 to a scripted request (bot-protected SPA,
         // verified 2026-07-31) rather than 404/unreachable — a real,
@@ -142,7 +133,6 @@ enum AgentProvider: String, CaseIterable, Identifiable {
         case .openai:     "sk-…"
         case .google:     "AIza…"
         case .venice:     "Paste your Venice key"
-        case .bankr:      "Paste your Bankr key"
         case .openrouter: "Paste your OpenRouter key"
         case .grok:       "xai-…"
         // MEASURED off Meta's own authentication page (2026-09-20): a Model
@@ -200,8 +190,6 @@ enum AgentProvider: String, CaseIterable, Identifiable {
         case .openai:     "gpt-4o"
         case .google:     "gemini-2.5-flash"
         case .venice:     "llama-3.3-70b"
-        // Bankr picks its own model per job — this names no request.
-        case .bankr:      "bankr-agent"
         // OpenRouter's own router — picks whichever of its 400+ models fits
         // the request, so the app never pins one model or exposes a picker.
         case .openrouter: "openrouter/auto"
@@ -251,9 +239,8 @@ enum AgentProvider: String, CaseIterable, Identifiable {
 
     /// Whether this agent can look at a screenshot's own picture, not just
     /// its OCR'd text (2026-07-21). Claude, ChatGPT, and Gemini are
-    /// multimodal on the models above; Venice's pinned model is text-only
-    /// and Bankr answers from the wallet, not the corpus — both stay
-    /// honestly text-only rather than silently dropping a photo. OpenRouter's
+    /// multimodal on the models above; Venice's pinned model is text-only,
+    /// so it stays honestly text-only rather than silently dropping a photo. OpenRouter's
     /// auto router can land on a text-only model, so it stays honestly
     /// text-only too rather than gambling a photo on whichever model it
     /// picked. Stated on the connect screens, never assumed.
@@ -298,7 +285,7 @@ enum AgentProvider: String, CaseIterable, Identifiable {
         // Your own model: false, and no listing raises it — `/v1/models` on
         // an Ollama answers `{id, object, created, owned_by}` and nothing
         // about modalities (MEASURED 2026-10-23).
-        case .venice, .bankr, .openrouter, .grok, .nearai, .meta, .ownModel: false
+        case .venice, .openrouter, .grok, .nearai, .meta, .ownModel: false
         }
     }
 
@@ -306,8 +293,7 @@ enum AgentProvider: String, CaseIterable, Identifiable {
     /// the things saved here (2026-07-21) — a real divergence from "grounded
     /// in your things," so it's named on the connect screens. ChatGPT's
     /// search needs a different API (the Responses API, not the chat
-    /// endpoint this app calls) and isn't wired up yet; Bankr already
-    /// grounds on live markets its own way and doesn't need a second path.
+    /// endpoint this app calls) and isn't wired up yet.
     /// OpenRouter's search is an OPT-IN since 2026-08-23 (prd §459): this
     /// entry's own comment used to name the gap — a paid search plugin "this
     /// app doesn't append" — and it is now appended, but only when somebody has
@@ -338,7 +324,7 @@ enum AgentProvider: String, CaseIterable, Identifiable {
         // shipped example of what writing search code against an unread spec
         // costs: Grok's entry above, unbuilt to this day for exactly that
         // reason. Nothing here or on the setup screen claims it.
-        case .openai, .bankr, .grok, .nearai, .meta, .ownModel: false
+        case .openai, .grok, .nearai, .meta, .ownModel: false
         }
     }
 
@@ -365,7 +351,7 @@ enum AgentProvider: String, CaseIterable, Identifiable {
     var fetchesLinks: Bool {
         switch self {
         case .anthropic: true
-        case .openai, .google, .venice, .bankr, .openrouter, .grok, .nearai,
+        case .openai, .google, .venice, .openrouter, .grok, .nearai,
              .meta, .ownModel: false
         }
     }
@@ -373,10 +359,7 @@ enum AgentProvider: String, CaseIterable, Identifiable {
     /// What this agent can additionally do, beyond a plain text answer —
     /// shown on the connect screens so a person picks (or expects) the right
     /// thing (2026-07-21). Every provider here remembers a keyed
-    /// conversation's prior turns, Bankr included since 2026-08-31 — its
-    /// history rides prose in the prompt rather than a messages array, since
-    /// its wire is one string (see `bankrAnswer`), but it's the same "still
-    /// means something" continuity every other provider gets.
+    /// conversation's prior turns.
     var capabilityLine: String? {
         switch self {
         case .anthropic:
@@ -387,8 +370,6 @@ enum AgentProvider: String, CaseIterable, Identifiable {
             "Also sees your screenshots' own pictures, and remembers this chat's answers so far."
         case .venice:
             "Remembers this chat's answers so far, and can search the web when your things fall short — screenshots stay text-only."
-        case .bankr:
-            "Remembers this chat's answers so far, and grounds on your accounts and live markets instead of your saved things — screenshots and web search stay off. It can also act, not just answer, once you turn that on in its own setup screen."
         case .openrouter:
             // Rewritten 2026-08-23 (prd §459). The old sentence's whole second
             // half described refusals that were only true of `openrouter/auto`
@@ -479,7 +460,7 @@ enum AgentKey {
     /// Exists because `set` doubled as the only way to change the active
     /// provider, which meant re-becoming active required re-pasting a key
     /// that hadn't changed. With more than one key ever stored — a real
-    /// case once Venice/Bankr/OpenRouter/Grok all sit in the same "Agent"
+    /// case once Venice/OpenRouter/Grok all sit in the same "Agent"
     /// catalog group — reconnecting via any ONE tile silently answered with
     /// whichever provider happened to be saved last, and nothing on any of
     /// those screens said so.
@@ -490,12 +471,6 @@ enum AgentKey {
 
     static func clear(_ provider: AgentProvider) {
         TokenVault.delete(provider.vaultKey)
-        // Bankr's permission to ACT goes with Bankr's key (2026-08-29, prd
-        // §529). A stored `true` outliving its credential describes a
-        // capability that no longer exists, and it would silently re-arm the
-        // day a new key is pasted — a permission nobody granted, for a key
-        // nobody has seen.
-        if provider == .bankr { BankrAgent.forget() }
         // Your own model's address and its tool-less memory go with the seat
         // (prd §1478): a remembered refusal describes a server that is gone.
         if provider == .ownModel { OwnModel.forget() }
@@ -689,17 +664,6 @@ enum AgentAnswerFailure: Error, Sendable {
     /// the backends the setting exists to avoid.
     case privacyUnroutable
 
-    /// Bankr's job was still going when this app stopped polling it (~90s) —
-    /// NOT the same fact as `unreachable`. The two used to collapse to one
-    /// case (`BankrAgent.Failure.answerFailure`, until 2026-08-31), which told
-    /// somebody their swap "couldn't be reached" when it may have been sitting
-    /// in a chain confirmation the whole time. `BankrChatScreen`'s own failure
-    /// copy kept the honest distinction from the start; this brings the
-    /// composer's path up to the same honesty.
-    /// A keyed job outran the poll. It carries the job id when the provider
-    /// gave us one, because "still running" is advice somebody may want to act
-    /// on and the id is the only way to find the job again.
-    case stillRunning(String?)
     /// Your own model has an address but no model chosen (prd §1478). The
     /// seat has no default pin to fall back to, so nothing goes out.
     case noModel
@@ -741,15 +705,6 @@ enum AgentAnswerFailure: Error, Sendable {
             String(localized: "Your agent won't spend against that key — the account has no credits or no spending limit set. Add credits with the provider, then ask again.")
         case .privacyUnroutable:
             String(localized: "OpenRouter couldn't route that. Either the model has been retired, or nobody serving it will agree not to keep your question — pick another model, or turn off private routing on OpenRouter's account page.")
-        case .stillRunning(let jobID):
-            // The id is NAMED when there is one (prd §577b). "Check Bankr for
-            // the outcome" is advice you cannot follow across a page of jobs
-            // without knowing which; with the id it is one search. Never
-            // invented — a provider that gave us no id gets the sentence
-            // without it rather than a placeholder.
-            jobID.map {
-                String(localized: "Bankr is still working on that after 90 seconds. It may still land — the job is \($0). Check Bankr for the outcome, or ask again in a moment.")
-            } ?? String(localized: "Bankr is still working on that after 90 seconds — check Bankr for the outcome, or ask again in a moment.")
         case .noModel:
             String(localized: "Pick a model on Your own model's page first.")
         case .toolsUnsupported:
@@ -865,13 +820,6 @@ enum AgentAnswer {
             // Venice rotates model names — the list endpoint outlives any one.
             request = URLRequest(url: URL(string: "https://api.venice.ai/api/v1/models")!)
             request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
-        case .bankr:
-            // Bankr has no free "who am I" read, but auth is checked before
-            // the job lookup: a good key asking for a job that doesn't exist
-            // gets 404, a bad key gets 401/403 — so a bogus job id validates
-            // the key without submitting (and billing) a prompt.
-            request = URLRequest(url: URL(string: "https://api.bankr.bot/agent/job/casberi-key-check")!)
-            request.setValue(key, forHTTPHeaderField: "X-API-Key")
         case .openrouter:
             // Echoes back the key's own limits/usage — a free read, no model
             // call, no tokens billed.
@@ -936,9 +884,6 @@ enum AgentAnswer {
         NetworkLedger.shared.record(request)
         guard let (data, response) = try? await URLSession.shared.data(for: request),
               let http = response as? HTTPURLResponse else { return .unreachable }
-        // Bankr's bogus job id: a good key gets 404, which is the whole trick
-        // (see the request above).
-        if provider == .bankr, http.statusCode == 404 { return .accepted }
         let verdict = classify(status: http.statusCode)
         // Grok needs the BODY, not just the status (MEASURED 2026-07-31 with a
         // real key): `/v1/api-key` answers **200** for a perfectly real key
@@ -1131,11 +1076,6 @@ enum AgentAnswer {
     /// gives the composer; nil means the caller only wants the final text
     /// (the headless `-byokProbe` hook).
     ///
-    /// (Bankr carries its own two divergences, documented on `bankrAnswer` —
-    /// async job flow, wallet/market grounding — and gets only ONE of the
-    /// three above: history, folded into `extra` as prose since its wire is a
-    /// single string with no messages array. No images, no search tool,
-    /// since its whole answer already isn't bound to the candidate list.)
     /// A fourth divergence since 2026-08-06, and the one that changes what the
     /// key BUYS: when the caller hands over a `corpus` snapshot, the request
     /// carries `AgentCorpusTools` and the answer runs as a bounded tool loop —
@@ -1190,8 +1130,7 @@ enum AgentAnswer {
         // that grounds the answer is scrubbed FIRST — and a candidate whose
         // text was scrubbed also drops its PICTURE, since a screenshot of a
         // recovery phrase would sail past every text rule straight into a
-        // multimodal request. Before the Bankr fork on purpose: it posts the
-        // same candidates.
+        // multimodal request.
         //
         // The on-device path deliberately does NOT do this. It never leaves,
         // and "what's my wifi password?" is a fair question to ask your own
@@ -1214,13 +1153,6 @@ enum AgentAnswer {
                 carriesSecret: candidate.carriesSecret)
         }
 
-        // Bankr diverges twice, both sanctioned (2026-07-16): it answers
-        // through an async job (submit → poll), and it may ground on the
-        // wallet and live markets — so an empty candidate list still asks.
-        if provider == .bankr {
-            return await bankrAnswer(query: query, candidates: candidates,
-                                     history: history, onPartial: onPartial, key: key)
-        }
         // With tools the model can reach things the local retriever missed, so
         // an empty candidate list is a starting point rather than a dead end.
         // Without them it is the whole evidence set, and a bigger model over
@@ -1477,17 +1409,12 @@ enum AgentAnswer {
     /// wire-shape fix reaches both paths. `streamText` is still what reads the
     /// response — a non-streamed request would need a fourth response parser
     /// per provider for no benefit, since nothing here is watching it arrive.
-    ///
-    /// Bankr is refused rather than attempted: it is a wallet agent that
-    /// answers from holdings and live markets, so asking it to name a
-    /// screenshot would spend a job on a question it has no way to answer.
     static func complete(system: String, prompt: String,
                          provider explicitProvider: AgentProvider? = nil,
                          maxTokens: Int = 256,
                          task: AgentTask = .ask)
     async -> Result<String, AgentAnswerFailure> {
-        guard let provider = explicitProvider ?? AgentKey.active,
-              provider != .bankr else { return .failure(.noKey) }
+        guard let provider = explicitProvider ?? AgentKey.active else { return .failure(.noKey) }
         let key: String
         switch AgentKey.requestKey(for: provider, task: task) {
         case .success(let resolved): key = resolved
@@ -1609,10 +1536,9 @@ enum AgentAnswer {
         case rawAssistant([[String: Any]])
     }
 
-    /// One round's request plus the parser for its stream. Returns nil only
-    /// for Bankr, which never reaches here (it returns from `synthesize`
-    /// above) — spelled as an explicit case rather than a `default` so a
-    /// future eighth provider fails to compile instead of silently landing in
+    /// One round's request plus the parser for its stream. Every provider is
+    /// spelled as an explicit case rather than a `default` so a
+    /// future provider fails to compile instead of silently landing in
     /// somebody else's branch.
     private static func makeRequest(provider: AgentProvider, key: String, system: String,
                                     history: [AgentTurn], userText: String,
@@ -1833,8 +1759,6 @@ enum AgentAnswer {
             }
             request.httpBody = try? JSONSerialization.data(withJSONObject: body)
             parse = geminiDelta
-        case .bankr:
-            return nil // unreachable — bankr returns from `synthesize` above
         }
         // The model is returned rather than re-derived by the caller: NEAR AI's
         // verification asks the signature endpoint about a specific model, and
@@ -2828,94 +2752,13 @@ enum AgentAnswer {
         return parts
     }
 
-    // MARK: - Bankr (async job: submit the prompt, poll until it answers)
-
-    /// The Bankr ANSWER path. One non-negotiable rides every prompt here:
-    /// ANSWER ONLY — the same key could trade, and the answer verb is a read.
-    ///
-    /// The submit/poll machinery moved to `BankrAgent` (2026-08-29, prd §529)
-    /// when Bankr gained a second verb that can act. Two pollers would drift,
-    /// and then an answer and an action would disagree about what "completed"
-    /// means — the duplicated-parser class this repo keeps paying for. This
-    /// function keeps the ONE thing the acting path must never do: paste the
-    /// person's own saved things into the prompt.
-    ///
-    /// `history` (2026-08-31) rides the same `extra` slot the candidates
-    /// already use, capped at the last 6 turns — Bankr's wire is one string
-    /// with no messages array, so continuity has to be prose, and an
-    /// unbounded transcript would make every later question in a long chat
-    /// cost more than the first for no benefit past what a follow-up
-    /// actually needs. `onPartial`, when given, is told the elapsed wait in
-    /// words rather than nothing — there is no partial prose to stream from
-    /// an async job, only the fact that it is still going.
-    private static func bankrAnswer(query: String,
-                                    candidates: [OnDeviceModel.Candidate],
-                                    history: [AgentTurn],
-                                    onPartial: ((String) -> Void)?,
-                                    key: String)
-    async -> Result<AgentAnswerResult, AgentAnswerFailure> {
-        var extra = LanguageStore.shared.llmLanguageDirective
-        if !history.isEmpty {
-            let recent = history.suffix(6)
-            extra += """
-
-
-            This chat's prior turns, oldest first — "it"/"that"/"those" in \
-            the question below may refer back to one of these:
-            \(recent.map { "Q: \($0.question)\nA: \($0.answer)" }.joined(separator: "\n\n"))
-            """
-        }
-        if !candidates.isEmpty {
-            extra += """
-
-
-            Things they saved, numbered — use any that bear on the question \
-            (an indented quote under a thing is its own text):
-            \(OnDeviceModel.numberedCandidates(candidates))
-            """
-        }
-        // NO TICK (prd §577, 2026-09-02). This forwarded "Still waiting on
-        // Bankr… (44s)" into `onPartial`, which is the PROSE channel — so
-        // every poll painted a line of fake document, and two things followed
-        // that nobody wanted. The composer's own skeleton stood down at the
-        // two-second mark because its gate is an empty stream, leaving a
-        // rewriting sentence as the whole loading state; and `paintPartial`
-        // sets `currentStreamed`, which marks an answer keepable AS TEXT — so
-        // a Bankr job that then timed out offered to keep a countdown.
-        //
-        // The wait is drawn by the composer now (`askWorking`), off the moment
-        // the ask committed, which is a truer clock anyway: it counts the
-        // submit request too, where the poll's own counter starts at the first
-        // poll two seconds in.
-        switch await BankrAgent.ask(query, extra: extra) {
-        case .success(let reply):
-            // Bankr grounds on the wallet and live markets, never on the
-            // numbered candidates — so it points at no things, and its own
-            // grounding isn't the web search the other agents run.
-            //
-            // `model: "Bankr"` (2026-08-31) is a small honest stretch of a
-            // field meant for a real model id — Bankr "picks its own model
-            // per job" (`defaultModel`'s own words) and there is no per-job
-            // id to report — but it is the cheapest fix for a real problem: a
-            // person who couldn't tell whether an answer about their own
-            // wallet balance came from the phone (which cannot see a live
-            // chain) or from Bankr (which can). `AgentKey.active?.model` for
-            // Bankr resolves to the placeholder "bankr-agent", which this
-            // value always differs from, so `provenanceBadge`'s existing
-            // "answered by something other than what you'd expect" rule
-            // fires and names it — no new field, no new call sites.
-            return .success(AgentAnswerResult(text: reply.text, picks: [], model: "Bankr"))
-        case .failure(let failure):
-            return .failure(failure.answerFailure)
-        }
-    }
 }
 
 extension AgentAnswer {
     /// Muse through the person's own muse.ai chat (prd §1619). Only the
     /// question goes: Muse keeps one chat for good and acts on what is in it,
     /// so no saved thing and no earlier turn is pasted in — Muse remembers
-    /// its own chat. `model: "Muse"` names who answered, as Bankr's does.
+    /// its own chat. `model: "Muse"` names who answered.
     fileprivate static func museAnswer(query: String)
     async -> Result<AgentAnswerResult, AgentAnswerFailure> {
         switch await MuseWeb.shared.ask(SecretScan.redacted(query)) {
@@ -2972,25 +2815,3 @@ extension AgentAnswer {
     }
 }
 
-extension BankrAgent.Failure {
-    /// The answer path speaks `AgentAnswerFailure`, which has no case for
-    /// `emptyInstruction` — unreachable from `ask`, and mapped to `refused`
-    /// defensively. A TIMEOUT
-    /// keeps its own honest case (`stillRunning`, since 2026-08-31) rather
-    /// than folding into `unreachable`: a job Bankr is still running and a
-    /// dead connection are different problems with different advice, and
-    /// collapsing them told somebody their question "couldn't be reached"
-    /// when the job may have still been running the whole time.
-    var answerFailure: AgentAnswerFailure {
-        switch self {
-        case .noKey:                       .noKey
-        case .rejectedKey:                 .rejectedKey
-        case .rateLimited:                 .rateLimited
-        case .empty:                       .empty
-        case .unreachable:                 .unreachable
-        case .timedOut(let jobID):         .stillRunning(jobID)
-        case .providerError(let status):   .providerError(status)
-        case .refused, .emptyInstruction:  .refused
-        }
-    }
-}

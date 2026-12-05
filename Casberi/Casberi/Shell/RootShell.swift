@@ -1423,39 +1423,6 @@ struct RootShell: View {
             // hooks run in list order and each must read a store that is
             // already seeded.
             AgentModelStore.seedFromLaunchArgs()
-            // `-bankrProbe "<question>"` asks Bankr and dumps the RAW job
-            // envelope keys — the measure tool for an API this project has
-            // never held a key for. There is no acting arm and no `-bankrAct`
-            // (retired 2026-09-03 with the feature): every prompt this app
-            // sends carries `BankrAgent.prompt`'s answer-only rail, and a
-            // probe that could bypass it would be a second path to Bankr,
-            // which is exactly what that file promises does not exist.
-            //
-            // The envelope keys are the point. If Bankr reports what it did in
-            // structured form — a hash, an order id, a status — then the
-            // conversation's receipt can stop being a transcript and start
-            // being a record. Until that is measured, it does not pretend.
-            if let text = UserDefaults.standard.string(forKey: "bankrProbe") {
-                Task {
-                    let start = Date()
-                    let outcome = await BankrAgent.ask(text)
-                    let ms = Int(Date().timeIntervalSince(start) * 1000)
-                    NSLog("[Casberi] bankrProbe| verb=ask keyed=%d %dms",
-                          AgentKey.isConfigured(.bankr) ? 1 : 0, ms)
-                    switch outcome {
-                    case .success(let reply):
-                        // Three NSLogs, not one — a joined multi-line message
-                        // gets truncated by the log reader mid-document (the
-                        // `-todayProbe` lesson).
-                        NSLog("[Casberi] bankrProbe| job=%@", reply.jobID)
-                        NSLog("[Casberi] bankrProbe| envelope=%@",
-                              reply.envelopeKeys.joined(separator: ","))
-                        NSLog("[Casberi] bankrProbe| reply=%@", reply.text)
-                    case .failure(let failure):
-                        NSLog("[Casberi] bankrProbe| failed=%@", String(describing: failure))
-                    }
-                }
-            }
             if let q = UserDefaults.standard.string(forKey: "byokProbe") {
                 Task {
                     await EmbeddingIndex.indexPending(context: modelContext)
@@ -4173,7 +4140,7 @@ struct RootShell: View {
 
     /// The BYO-key retry (prd §67) — the same question over the SAME evidence
     /// the on-device answer saw (`lastAnswerHits`), synthesized by the person's
-    /// own agent key (Claude, ChatGPT, Gemini, Venice, or Bankr), device→API
+    /// own agent key (Claude, ChatGPT, Gemini, Venice and the rest), device→API
     /// direct. `onProseDoc` paints each growing chunk as it streams in, the
     /// same live contract `answer`/`streamSynthesis` already give the
     /// composer (2026-07-21) — defaulted so the headless `-byokProbe` hook
@@ -4191,9 +4158,8 @@ struct RootShell: View {
                                      freshEvidence: Bool = false,
                                      onProseDoc: @escaping ([String]) -> Void = { _ in })
     async -> Result<KeyedAnswer, AgentAnswerFailure> {
-        // Bankr answers from the wallet and live markets too, so an empty
-        // corpus match still asks; every other agent only re-reads the same
-        // evidence, so an empty match gets the honest line instead.
+        // An agent only re-reads the same evidence, so an empty match gets
+        // the honest line instead.
         let provider = explicitProvider ?? AgentKey.active
         // **A DIFFERENT AGENT IS A DIFFERENT CONVERSATION, AND THIS IS THE
         // PLACE THAT DECIDES IT (prd §841).** §840 put this reset on the ROOM's
@@ -4235,13 +4201,10 @@ struct RootShell: View {
         let hits = (!freshEvidence && sameQuestion && !lastAnswerHits.isEmpty)
             ? lastAnswerHits : retrieve(query)
         // The corpus tools (2026-08-06) — the whole corpus flattened, the same
-        // snapshot the on-device tool path already builds. Bankr gets none: it
-        // answers from the wallet and live markets rather than from the
-        // candidate list at all, so a corpus search is no use to it.
+        // snapshot the on-device tool path already builds.
         let reader = provider.map { AccountReaders.ID.agent($0.rawValue) }
             ?? AccountReaders.ID.device
-        let corpus = provider == .bankr
-            ? [] : toolSnapshot(terms: Retriever.contentTerms(query), reader: reader)
+        let corpus = toolSnapshot(terms: Retriever.contentTerms(query), reader: reader)
         // The honest line used to fire whenever the local retrieval came back
         // empty. With tools it fires only for a genuinely empty corpus — an
         // empty retrieval is now exactly the case where a second,
@@ -4260,7 +4223,7 @@ struct RootShell: View {
         // anything does nada"). It is a model you run, not a librarian over
         // your things: a question nothing kept matches is still a question,
         // and it answers from what it knows (`AgentAnswer.openInstructions`).
-        guard !hits.isEmpty || provider == .bankr || provider == .ownModel
+        guard !hits.isEmpty || provider == .ownModel
                 || !corpus.isEmpty else {
             return .failure(.nothingKept(agent: provider?.agent ?? String(localized: "your agent")))
         }

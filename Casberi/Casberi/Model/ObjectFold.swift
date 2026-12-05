@@ -141,11 +141,6 @@ enum ObjectFold {
             guard parts.count == 3 else { return nil }
             return "vercel:\(parts.joined(separator: "/").lowercased())"
 
-        case host.contains("radicle"):
-            if let id = after("patches") { return "radicle:patch:\(id)" }
-            if let id = after("issues") { return "radicle:issue:\(id)" }
-            return nil
-
         case host == "appstoreconnect.apple.com":
             // A build's TestFlight page (apps/<app>/testflight/ios/<build>).
             // The version page is the app's, not a version's, so it is no key.

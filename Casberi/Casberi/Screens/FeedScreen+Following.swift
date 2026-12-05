@@ -45,7 +45,7 @@ extension FeedScreen {
                            &+ PinterestStore.shared.follows.count &* 961
         case .work:    GitHubWatchStore.shared.watches.count
                            &+ PackageStore.shared.watched.values.reduce(0) { $0 + $1.count } &* 31
-                           &+ HuggingFaceStore.shared.authors.count &* 961 &+ RadicleStore.shared.repos.count &* 29_791
+                           &+ HuggingFaceStore.shared.authors.count &* 961
         }
         return "\(room.rawValue):\(chrome.refreshPulse):\(lists)"
     }

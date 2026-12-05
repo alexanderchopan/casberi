@@ -41,7 +41,7 @@ grep -q 'OwnModel.namesToolRefusal(body) ? .toolsUnsupported : .providerError(40
 # nada"): nothing matched is an open ask under its own contract, never a
 # request withheld — at the shell's gate, the loop's guard and the tool-less
 # retry alike.
-grep -q 'guard !hits.isEmpty || provider == .bankr || provider == .ownModel' "$SHELL_FILE" \
+grep -q 'guard !hits.isEmpty || provider == .ownModel' "$SHELL_FILE" \
   || { echo "✗ the shell withholds your own model's question when nothing kept matched"; exit 1; }
 grep -q 'let openAsk = provider == .ownModel && candidates.isEmpty' "$ANSWER" \
   || { echo "✗ an open ask is no longer your own model's alone"; exit 1; }
@@ -98,7 +98,7 @@ grep -q 'if provider == .ownModel { OwnModel.forget() }' "$ANSWER" \
 grep -q 'var billed: Bool { self != .ownModel }' "$ANSWER" \
   && [[ $(grep -c 'if provider.billed' "$ANSWER") -ge 2 ]] \
   || { echo "✗ the seat writes a spend row — there is no bill"; exit 1; }
-grep -q '\$0 != .bankr && \$0 != .ownModel' "$VAULT" \
+grep -q '\$0 != .ownModel' "$VAULT" \
   || { echo "✗ the seat's key syncs through iCloud Keychain without its address"; exit 1; }
 grep -q 'case .ownModel:' "$MODELS" \
   || { echo "✗ the models list has no branch for the seat"; exit 1; }

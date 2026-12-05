@@ -2330,7 +2330,7 @@ enum WalletIngest {
                                  excluding: [String]? = nil) async
         -> (read: (doc: [String], portfolio: WalletPortfolio)?, failed: Bool, readAt: Date?) {
         // Following (prd §1536) reads every wallet you follow and nothing
-        // that is not a wallet: no exchange, cash, validators or Privy app.
+        // that is not a wallet: no exchange, cash or Privy app.
         let combined = address == nil && only == nil
         // **THE DEMO READS NOTHING, SO IT BUILDS ITS OWN** (prd §483). Without
         // this the Holdings scope is absent from the demo entirely — the room's
@@ -2374,7 +2374,6 @@ enum WalletIngest {
         let privatelyOn = combined || yours
         let lentAccount: String? = privatelyOn && AaveLend.on ? YourAccountDemo.shownAddress : nil
         async let exchangeRead = combined ? await ExchangeBridge.pricedBalances() : []
-        async let validatorsRead = combined ? (await EthValidatorRead.totalUSD() ?? 0) : 0
         async let cashRead = Self.cashIfCombined(combined)
         async let pooledRead = privatelyOn ? await PrivateMoneyStore.shared.walletHolding() : []
         async let railgunRead = privatelyOn ? await RailgunHoldings.shared.walletHolding() : []
@@ -2430,9 +2429,6 @@ enum WalletIngest {
         // feed scoped to one wallet is answering "what does THIS address hold",
         // and folding a Kraken balance into that would make the scope a lie.
         let exchange = await exchangeRead
-        // Watched validators merge into the COMBINED read only, same reasoning
-        // as exchanges above — they aren't scoped to any one address.
-        let validatorsUSD = await validatorsRead
         // Cash at a bank — Wise and Apple Wallet's asset accounts — joins the
         // COMBINED read, as the exchanges do (prd §1048, user: "top number
         // should include cash and exchange balances").
@@ -2474,9 +2470,8 @@ enum WalletIngest {
                            holdingsMs: perfHoldings.timeIntervalSince(perfT0) * 1000,
                            extrasMs: Date().timeIntervalSince(perfHoldings) * 1000,
                            combined: combined, counts: WalletPerf.since(perfStart))
-        guard !groups.isEmpty || !exchange.isEmpty || validatorsUSD > 0 || !cash.isEmpty || ((!privately.isEmpty || !lent.isEmpty) && read.unreached == 0) else { return (read: nil, failed: read.unreached > 0, readAt: nil) }
+        guard !groups.isEmpty || !exchange.isEmpty || !cash.isEmpty || ((!privately.isEmpty || !lent.isEmpty) && read.unreached == 0) else { return (read: nil, failed: read.unreached > 0, readAt: nil) }
         var portfolio = WalletPortfolio.from(groups: groups, exchange: exchange,
-                                             validatorsUSD: validatorsUSD,
                                              venues: cash + privy + privately + lent,
                                              asOf: asOf)
         portfolio.unpricedCash = unpricedCash
@@ -2490,9 +2485,9 @@ enum WalletIngest {
         // More than one PLACE, not more than one wallet — a single wallet plus
         // a connected exchange is exactly the case this feature exists for.
         // `groups.isEmpty` also routes here even with only one other source
-        // (exchange-only, or validators-only): the per-wallet branch below
+        // (exchange-only, say): the per-wallet branch below
         // builds its doc by indexing INTO `groups`, so with none to index a
-        // portfolio that's real (exchange/validator balances) would otherwise
+        // portfolio that's real (exchange balances) would otherwise
         // fall through to an empty, broken `root = Stack([])` document.
         // Yours with private money is two places too (prd §1590).
         if address == nil || !privately.isEmpty || !lent.isEmpty, groups.count + (exchange.isEmpty ? 0 : 1) + (cash.isEmpty ? 0 : 1)

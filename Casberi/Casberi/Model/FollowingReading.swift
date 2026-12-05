@@ -76,7 +76,7 @@ final class FollowingReading {
         switch seat {
         case "RSS", "Substack": .reading
         case "YouTube", "Podcasts", "Pinterest": .media
-        case PackageRegistry.npm.displayName, PackageRegistry.pypi.displayName, "Hugging Face", "Radicle": .work
+        case PackageRegistry.npm.displayName, PackageRegistry.pypi.displayName, "Hugging Face": .work
         default: nil
         }
     }
@@ -87,7 +87,7 @@ final class FollowingReading {
         case .reading: ["RSS", "Substack"]
         case .media:   ["YouTube", "Podcasts", "Pinterest", "Twitch"]
         case .work:    ["GitHub", PackageRegistry.npm.displayName, PackageRegistry.pypi.displayName,
-                        "Hugging Face", "Radicle"]
+                        "Hugging Face"]
         }
     }
 
@@ -160,11 +160,6 @@ final class FollowingReading {
             FollowPrune.remove(source: "Hugging Face", context: context) {
                 $0.authorHandle?.caseInsensitiveCompare(key) == .orderedSame
             }
-        case "Radicle":
-            RadicleStore.shared.remove(key)
-            FollowPrune.remove(source: "Radicle", context: context) {
-                $0.sourceRef?.contains(":\(key):") == true
-            }
         case "GitHub":
             // The watch IS its row (`GitHubRepoWatch`): deleting it unwatches.
             let doomed = (try? context.fetch(FetchDescriptor<Thing>(
@@ -232,21 +227,14 @@ final class FollowingReading {
                 Following.Followed(id: "hf:\(author.lowercased())", name: author, seat: "Hugging Face",
                                    handles: [author], page: "https://huggingface.co/\(author)", removeKey: author)
             }
-            let radicle = RadicleStore.shared.repos.map { rid in
-                Following.Followed(id: "radicle:\(rid)", name: RadicleStore.shared.names[rid] ?? rid,
-                                   seat: "Radicle",
-                                   refPrefixes: ["radicle:patch:\(rid):", "radicle:issue:\(rid):"],
-                                   removeKey: rid)
-            }
-            return github + packages + authors + radicle
+            return github + packages + authors
         }
     }
 
     /// One follow per app and name the rows carry, read-only. Only where a
     /// row names what was followed: a feed's name (`authorHandle`), a
     /// package's (its ref), an author on Hugging Face. A GitHub watch is a
-    /// row of its own, so it reads as it does outside the demo; a Radicle
-    /// row names its author, never its repo, so the demo lists none.
+    /// row of its own, so it reads as it does outside the demo.
     private static func landed(_ posts: [Following.Post], room: Following.Room,
                                context: ModelContext) -> [Following.Followed] {
         var seen = Set<String>()
@@ -259,7 +247,7 @@ final class FollowingReading {
                 if let name {
                     prefixes = ["\(registry.rawValue):release:\(name):", "\(registry.rawValue):deprecated:\(name)"]
                 }
-            } else if post.source != "Radicle", post.source != "GitHub" {
+            } else if post.source != "GitHub" {
                 name = post.handle?.trimmingCharacters(in: .whitespaces)
             }
             guard let name, !name.isEmpty else { continue }

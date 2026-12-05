@@ -132,9 +132,9 @@ WAIT="${APP_PAGES_WAIT:-16}"
 # so a new app is swept the night it lands. The Wallet's apps open inside the
 # Wallet (its menu, prd §1048b) on each of four tiles; the Wallet itself and
 # Contacts (Social's page, §1612) are no app page.
-# Apple Intelligence and ETH Validators are in `LiveRoomSources.landsNothing`
-# and hold no money in the demo: no page to land on (Library pushes their own
-# screens), so they are not swept. The exchanges are in that set too, but
+# Apple Intelligence is in `LiveRoomSources.landsNothing`
+# and holds no money in the demo: no page to land on (Library pushes its own
+# screen), so it is not swept. The exchanges are in that set too, but
 # their balances make them a Wallet pick, so they stay.
 # A Wallet app that is NO PICK (prd §1738: Safe, Privacy Pools, Railgun, whose
 # doors land on Holdings › Private or Your account) has no page of its own:
@@ -164,7 +164,7 @@ nothing = set(re.findall(r'"([^"]+)"', re.search(r'landsNothing: Set<String> = \
 for name, group in re.findall(r'Offer\(name: "([^"]+)",\s*tagline: "[^"]*",\s*group: "([^"]+)"', s):
     if name in ("Wallet", "Contacts"):
         continue
-    if name in nothing and name in ("Apple Intelligence", "ETH Validators"):
+    if name in nothing and name == "Apple Intelligence":
         continue
     if name in no_pick:
         continue

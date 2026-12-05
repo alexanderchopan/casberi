@@ -126,17 +126,9 @@ enum AgentModels {
     /// Asks the provider what it offers. Returns nil when the read failed for
     /// any reason — the caller keeps the pin and says the list is unavailable,
     /// which is a different sentence from "this provider offers nothing".
-    ///
-    /// Bankr returns an EMPTY list rather than nil, and that distinction is
-    /// load-bearing: it isn't a model, it's an agent that picks its own model
-    /// per job (`defaultModel` there names no request at all), so there is
-    /// genuinely nothing to choose and the screen should say so rather than
-    /// showing a broken picker.
     static func list(provider: AgentProvider, key: String) async -> [AgentModelInfo]? {
         var request: URLRequest
         switch provider {
-        case .bankr:
-            return []
         case .anthropic:
             request = URLRequest(url: URL(string: "https://api.anthropic.com/v1/models?limit=100")!)
             request.setValue(key, forHTTPHeaderField: "x-api-key")

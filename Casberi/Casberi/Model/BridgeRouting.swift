@@ -21,7 +21,6 @@ enum BridgeRouter {
         /// (`casberi://pair`) pushes it.
         case safe
         case exchange(ExchangeBridge.Venue)
-        case ethValidators
         /// ENS (prd §534) — keyless with a FOLLOW list on screen, Walletbeat's
         /// exact reason: as `.token` it would inherit `finishesOnConnect ==
         /// true` and the raised sheet would dismiss itself the moment the first
@@ -47,7 +46,6 @@ enum BridgeRouter {
         /// `finishesOnConnect` would dismiss straight past.
         case cardPointers
         case huggingFace
-        case radicle
         case icloudMail
         case gmail
         case rss
@@ -60,7 +58,6 @@ enum BridgeRouter {
         case claudeCode
         case gemini
         case venice
-        case bankr
         /// Apple's model on Private Cloud Compute answering the composer
         /// (prd §833) — a switch, not a key.
         case appleIntelligence
@@ -156,9 +153,6 @@ enum BridgeRouter {
         /// shape, and its exact reason: riding `.token` would finish the
         /// connect the moment the token landed, with no profile picked.
         case wise
-        /// Splits checks the key's SCOPES before keeping it (a Write key is
-        /// refused), so the save is more than the generic paste — Wise's reason.
-        case splits
         /// Tacit adds with one tap and opens with your co-signer's signature.
         case tacit
         /// SimpleFIN CLAIMS the pasted token for an Access URL and checks it
@@ -264,7 +258,7 @@ enum BridgeRouter {
                  // doc-comment says so) and was missed here when it landed
                  // 2026-07-31 — so a verified key left the raised sheet sitting
                  // there, alone among the agent seats (audit, 2026-07-31).
-                 .venice, .bankr, .appleIntelligence, .openRouter, .grok, .nearAI, .muse, .ownModel,
+                 .venice, .appleIntelligence, .openRouter, .grok, .nearAI, .muse, .ownModel,
                  // Tacit's Add is one tap and lands on its Wallet page.
                  .tacit,
                  .chatgpt, .claude, .claudeCode, .gemini,
@@ -293,13 +287,11 @@ enum BridgeRouter {
             // The venue's own raw value IS the seat id ("kraken", "coinbase"),
             // so the Row above and this can't drift apart.
             case .exchange(let venue): venue.rawValue
-            case .ethValidators:  "ethvalidators"
             case .ens:            "ens"
             case .walletbeat:     "walletbeat"
             case .l2beat:         "l2beat"
             case .cardPointers:   "cardpointers"
             case .huggingFace:    "huggingface"
-            case .radicle:        "radicle"
             case .icloudMail:     "icloudmail"
             case .gmail:          "gmail"
             case .rss:            "rss"
@@ -308,7 +300,6 @@ enum BridgeRouter {
             case .claudeCode:     "claudecode"
             case .gemini:         "gemini"
             case .venice:         "venice"
-            case .bankr:          "bankr"
             case .appleIntelligence: "appleintelligence"
             case .tacit:          TacitAccount.seatID
             case .openRouter:     "openrouter"
@@ -353,7 +344,6 @@ enum BridgeRouter {
             case .appStoreConnect: TokenBridge.appStoreConnect.bridgeID
             case .aws:             TokenBridge.aws.bridgeID
             case .wise:            TokenBridge.wise.bridgeID
-            case .splits:          TokenBridge.splits.bridgeID
             case .simplefin:       TokenBridge.simplefin.bridgeID
             // The registry's own raw value IS the seat id ("npm", "pypi"), so
             // the Row and this can't drift apart — `.exchange`'s rule.
@@ -408,13 +398,11 @@ enum BridgeRouter {
         Row(offer: "Kraken",    id: "kraken",   destination: .exchange(.kraken)),
         Row(offer: "Binance",   id: "binance",  destination: .exchange(.binance)),
         Row(offer: "Gemini Exchange", id: "geminiExchange", destination: .exchange(.geminiExchange)),
-        Row(offer: "ETH Validators", id: "ethvalidators", destination: .ethValidators),
         Row(offer: "ENS",        id: "ens",        destination: .ens),
         Row(offer: "Walletbeat", id: "walletbeat", destination: .walletbeat),
         Row(offer: "ETHBEAT",     id: "l2beat",     destination: .l2beat),
         Row(offer: "CardPointers", id: "cardpointers", destination: .cardPointers),
         Row(offer: "Hugging Face", id: "huggingface", destination: .huggingFace),
-        Row(offer: "Radicle",    id: "radicle",    destination: .radicle),
         Row(offer: "iCloud Mail", id: "icloudmail",  destination: .icloudMail),
         Row(offer: "Gmail",       id: "gmail",       destination: .gmail),
         Row(offer: "RSS",       id: "rss",    destination: .rss),
@@ -424,7 +412,6 @@ enum BridgeRouter {
         Row(offer: "Claude Code", id: "claudecode", destination: .claudeCode),
         Row(offer: "Gemini",    id: "gemini", destination: .gemini),
         Row(offer: "Venice",    id: "venice", destination: .venice),
-        Row(offer: "Bankr",     id: "bankr",  destination: .bankr),
         Row(offer: "Apple Intelligence", id: "appleintelligence", destination: .appleIntelligence),
         Row(offer: "OpenRouter", id: "openrouter", destination: .openRouter),
         Row(offer: "Grok",       id: "grok",   destination: .grok),
@@ -465,7 +452,6 @@ enum BridgeRouter {
         Row(offer: "App Store Connect", id: "appstoreconnect", destination: .appStoreConnect),
         Row(offer: "AWS", id: "aws", destination: .aws),
         Row(offer: "Wise", id: "wise", destination: .wise),
-        Row(offer: "Splits", id: "splits", destination: .splits),
         Row(offer: TacitAccount.name, id: TacitAccount.seatID, destination: .tacit),
         Row(offer: "SimpleFIN", id: "simplefin", destination: .simplefin),
         Row(offer: "npm",  id: "npm",  destination: .packages(.npm)),
@@ -473,7 +459,7 @@ enum BridgeRouter {
     ] + TokenBridge.allCases.filter {
         $0 != .posthog && $0 != .stripe && $0 != .polar && $0 != .sentry
             && $0 != .appStoreConnect && $0 != .aws
-            && $0 != .wise && $0 != .splits && $0 != .simplefin
+            && $0 != .wise && $0 != .simplefin
     }.map {
         Row(offer: $0.rawValue, id: $0.bridgeID, destination: .token($0))
     }
@@ -591,13 +577,11 @@ struct BridgeDestinationView: View {
         case .wallet:         WalletScreen()
         case .peer:           PeerScreen()
         case .safe:           SafeScreen()
-        case .ethValidators:  EthValidatorScreen()
         case .ens:            ENSScreen()
         case .walletbeat:     WalletbeatScreen()
         case .l2beat:         L2beatScreen()
         case .cardPointers:   CardPointersScreen()
         case .huggingFace:    HuggingFaceScreen()
-        case .radicle:        RadicleScreen()
         case .icloudMail:     MailScreen(provider: .icloud)
         case .gmail:          MailScreen(provider: .gmail)
         case .rss:            RSSScreen()
@@ -607,7 +591,6 @@ struct BridgeDestinationView: View {
         case .claudeCode:     ClaudeCodeImportScreen()
         case .gemini:         GeminiImportScreen()
         case .venice:         VeniceSetupScreen()
-        case .bankr:          BankrSetupScreen()
         case .appleIntelligence: AppleIntelligenceScreen()
         case .openRouter:     OpenRouterSetupScreen()
         case .grok:           GrokSetupScreen()
@@ -648,7 +631,6 @@ struct BridgeDestinationView: View {
         case .appStoreConnect: AppStoreConnectScreen()
         case .aws:             AWSScreen()
         case .wise:            WiseScreen()
-        case .splits:          SplitsScreen()
         case .tacit:           TacitScreen()
         case .simplefin:       SimpleFINScreen()
         case .packages(let r): PackageWatchScreen(registry: r)

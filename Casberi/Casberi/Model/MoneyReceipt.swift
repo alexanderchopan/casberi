@@ -226,7 +226,7 @@ struct MoneyReceipt: Equatable {
     var finality: Finality
     var hue: Hue
     /// A record of something that happened, or a READING of where things
-    /// stand (prd §1341): an Acorns account's balance or a Splits account (a
+    /// stand (prd §1341): an Acorns account's balance (a
     /// Rocket Money plan is a bill, a record, since §1341's amendment). A reading draws the box and nothing after it:
     /// no tiles, no history, no lock screen. Last, so every record arm keeps
     /// its call as it was.
@@ -342,7 +342,7 @@ struct MoneyReceipt: Equatable {
         // EVERY MONEY ROW IN THE WALLET OPENS THE RECEIPT (prd §1341, user,
         // of an Acorns account in Home's Transactions: "they all look like
         // that").
-        "Privy", "Splits", "MetaMask Card", "Plasma One",
+        "Privy", "MetaMask Card", "Plasma One",
         "Acorns", "Rocket Money", "SimpleFIN",
     ]
 
@@ -358,10 +358,9 @@ struct MoneyReceipt: Equatable {
 
     /// The rows a money app lands as a STATE — what it says you have or pay
     /// right now, updated in place — rather than as something that happened
-    /// (prd §1341): an Acorns account and its balance, a Splits account. They open the receipt's calm form (`reading`).
+    /// (prd §1341): an Acorns account and its balance. They open the receipt's calm form (`reading`).
     static func isReading(source: String, ref: String?) -> Bool {
         source == "Acorns"
-            || (source == "Splits" && ref?.hasPrefix("splits:account:") == true)
     }
 
     /// A Rocket Money plan is a BILL, not a balance (prd §1341 amended): what
@@ -391,8 +390,7 @@ struct MoneyReceipt: Equatable {
         return ahead.contains { bare.hasPrefix($0) }
     }
 
-    /// A state is never a transaction (prd §1341): an account (Acorns', a
-    /// Splits team's), or an app that made you a wallet (`privy:app:`,
+    /// A state is never a transaction (prd §1341): an account (Acorns'), or an app that made you a wallet (`privy:app:`,
     /// Holdings' Apps since §1124). Home's Transactions and the history
     /// behind it leave these out, and Holdings lists them.
     ///
@@ -402,7 +400,6 @@ struct MoneyReceipt: Equatable {
     /// vanish.
     static func isState(source: String, ref: String?) -> Bool {
         source == "Acorns"
-            || (source == "Splits" && ref?.hasPrefix("splits:account:") == true)
             || ref?.hasPrefix("privy:app:") == true
     }
 
@@ -463,7 +460,6 @@ struct MoneyReceipt: Equatable {
         case "Safe":                         return safe(f)
         case "Wise":                         return wise(f)
         case "Privy":                        return privy(f)
-        case "Splits":                       return splits(f)
         case "SimpleFIN":                    return bank(f)
         default:                             return wallet(f)
         }
@@ -840,57 +836,10 @@ struct MoneyReceipt: Equatable {
             hue: .wallet)
     }
 
-    // MARK: Splits (prd §1341)
-
-    /// A Splits team's transaction (`SplitsBridge`): the account it moved
-    /// in on `authorHandle`, the direction, the dollars Splits displayed, and
-    /// Splits' own title ("Received $12,000 (12,000 USDC) from Acme Labs"),
-    /// which names the token and the other side and is drawn as written,
-    /// never read back. A proposal still waiting on signatures is open.
-    private static func splits(_ f: Facts) -> MoneyReceipt {
-        let waiting = f.tags.contains("Waiting")
-        let failed = f.tags.contains(String(localized: "Not executed"))
-        let received = f.direction == "received"
-        // Splits' own words, without the stage this app put in front of them
-        // (`SplitsShape.rowTitle`: "<stage> · <Splits' title>").
-        var words = f.title
-        if waiting || failed, let seam = words.range(of: " · ") {
-            words = String(words[seam.upperBound...])
-        }
-        // A figure needs a direction to wear a sign: Splits names none for
-        // a shape it has not shown us (`SplitsShape.direction`), and then the
-        // row leads with Splits' own words.
-        let directed = f.direction == "received" || f.direction == "sent"
-        let figure = directed ? f.usd.flatMap { $0 > 0 ? $0 : nil } : nil
-        return MoneyReceipt(
-            subject: .named("Splits"),
-            mine: nil,
-            lead: failed ? String(localized: "Not executed")
-                : waiting ? String(localized: "Waiting to send from")
-                : !directed ? String(localized: "In")
-                : received ? String(localized: "Received into") : String(localized: "Sent from"),
-            // Splits writes "<state> · <sentence>"; the state is the stamp.
-            party: figure == nil || failed ? f.authorHandle.flatMap { $0.isEmpty ? nil : $0 }
-                : actionTitle(f.title.components(separatedBy: " · ").last ?? f.title),
-            titleFallback: figure == nil || failed ? words : nil,
-            amount: failed ? nil : figure.map {
-                Amount(number: (received ? "+" : "−") + fiat($0), unit: nil,
-                       tone: received ? .gain : .plain, numeric: $0)
-            },
-            secondary: figure == nil || failed ? nil : words,
-            sentence: waiting
-                ? String(localized: "Proposed \(dayPhrase(f.capturedAt)). Nothing has moved yet.")
-                : placeSentence(failed ? String(localized: "Proposed")
-                                : received ? String(localized: "Landed") : String(localized: "Left"), f),
-            stamp: failed ? nil : waiting ? .pending : .settled,
-            finality: waiting ? .open : .torn,
-            hue: .wallet)
-    }
-
     // MARK: Readings (prd §1341)
 
-    /// WHERE THINGS STAND, NOT WHAT HAPPENED: an account's balance (Acorns),
-    /// an account (Splits). The receipt's calm
+    /// WHERE THINGS STAND, NOT WHAT HAPPENED: an account's balance (Acorns).
+    /// The receipt's calm
     /// form: the account's name, the figure the app read, and when. No sign,
     /// no stamp, no sentence about a move that never happened.
     ///
@@ -912,7 +861,6 @@ struct MoneyReceipt: Equatable {
         }()
         // A balance below zero keeps its sign.
         let figure = priced.map { (f.priceValue ?? 0) < 0 ? "−" + $0 : $0 } ?? words
-        let account = f.source == "Splits"
         let lead: String
         switch f.source {
         case "Acorns":       lead = String(localized: "Balance in Acorns")
@@ -923,16 +871,13 @@ struct MoneyReceipt: Equatable {
             mine: nil,
             lead: lead,
             party: name.isEmpty ? nil : name,
-            // A Splits account carries no figure: its line says what it is
-            // ("Account", "Archived account").
-            titleFallback: figure == nil ? (account && !f.content.isEmpty ? f.content : lead) : nil,
+            titleFallback: figure == nil ? lead : nil,
             amount: figure.map {
                 Amount(number: $0, unit: nil, tone: .plain,
                        numeric: priced == nil ? nil : f.priceValue)
             },
             secondary: nil,
-            sentence: account ? String(localized: "An account in your Splits team.")
-                : String(localized: "As of \(dayPhrase(f.capturedAt))."),
+            sentence: String(localized: "As of \(dayPhrase(f.capturedAt))."),
             stamp: nil,
             finality: .torn,
             hue: .neutral,

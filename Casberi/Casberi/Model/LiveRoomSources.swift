@@ -47,9 +47,9 @@ enum LiveRoomSources {
     /// The seats that land no row under a source of their own, ever — so no
     /// room, and Apps keeps their row's door (prd §1036). The exchanges'
     /// balances ride the wallet; an answer from
-    /// Apple Intelligence stores nothing; the validator is read in place.
+    /// Apple Intelligence stores nothing.
     static let landsNothing: Set<String> = [
-        "Apple Intelligence", "ETH Validators",
+        "Apple Intelligence",
         "Kraken", "Coinbase", "Binance", "Gemini Exchange",
     ]
 

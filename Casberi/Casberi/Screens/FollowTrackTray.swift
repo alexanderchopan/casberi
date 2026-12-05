@@ -5,7 +5,7 @@ import SwiftData
 /// subscription and Work's Watch something: pick the app, type the name, and
 /// it joins the list the tray closes onto. Each app follows through the add
 /// and the read its own page already has (`HandleBridge`, `PackageStore`,
-/// `HuggingFaceStore`, `RadicleStore`), so the page and the tray never
+/// `HuggingFaceStore`), so the page and the tray never
 /// disagree about what a follow is. GitHub follows a person or a repo here
 /// too once it is connected (`GitHubWatchAdd`, prd §1300), the same verb its
 /// own tray (§1030) runs; before that its chip opens GitHub's page.
@@ -15,7 +15,7 @@ import SwiftData
 struct FollowTrackTray: View {
     enum Target: String, CaseIterable, Identifiable {
         case youtube = "YouTube", podcasts = "Podcasts", pinterest = "Pinterest"
-        case github = "GitHub", npm = "npm", pypi = "PyPI", huggingFace = "Hugging Face", radicle = "Radicle"
+        case github = "GitHub", npm = "npm", pypi = "PyPI", huggingFace = "Hugging Face"
 
         var id: String { rawValue }
 
@@ -23,7 +23,7 @@ struct FollowTrackTray: View {
             switch room {
             case .reading: []
             case .media:   [.youtube, .podcasts, .pinterest]
-            case .work:    [.github, .npm, .pypi, .huggingFace, .radicle]
+            case .work:    [.github, .npm, .pypi, .huggingFace]
             }
         }
 
@@ -45,7 +45,6 @@ struct FollowTrackTray: View {
             case .npm:         String(localized: "A package on npm")
             case .pypi:        String(localized: "A package on PyPI")
             case .huggingFace: String(localized: "An author on Hugging Face")
-            case .radicle:     String(localized: "A Radicle repo id")
             }
         }
     }
@@ -247,21 +246,6 @@ struct FollowTrackTray: View {
             name = outcome.name ?? raw
             GitHubWatchStore.shared.refresh(context: modelContext)
             added = await TokenIngest.refresh(.github, context: modelContext)
-        } else if target == .radicle {
-            guard let rid = RadicleWire.normalizeRID(raw) else {
-                failure = String(localized: "That isn't a Radicle repo id.")
-                return
-            }
-            guard RadicleStore.shared.add(rid) else {
-                failure = String(localized: "Already following that repo.")
-                return
-            }
-            name = RadicleStore.shared.name(for: rid) ?? rid
-            added = await RadicleIngest.refresh(context: modelContext)
-            store?.registerConnected(
-                id: "radicle", name: "Radicle", proof: String(localized: "Synced just now"),
-                can: ["Reads patches and issues from the repos you follow, on the seed you name.",
-                      "Read-only — the gateway has no credential and no way to write."])
         } else {
             return
         }

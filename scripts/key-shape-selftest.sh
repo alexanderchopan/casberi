@@ -5,7 +5,7 @@
 #
 # WHY A HARNESS. Both failures look like a working field. A prefix list that
 # claims too much refuses a person's real key before the provider is ever
-# asked (a bare `sk_` would turn every Splits key into "That's a Stripe key");
+# asked (a bare `sk_` would turn every other `sk_` key into "That's a Stripe key");
 # a list in the wrong order names the wrong issuer (`sk-` before `sk-ant-`).
 # And the check must be WIRED: a function no connect path calls catches
 # nothing.
@@ -54,7 +54,7 @@ check(KeyShape.belongsElsewhere("lin_api_xyz", pastedInto: "Linear") == nil, "Li
 check(KeyShape.belongsElsewhere("gho_device", pastedInto: "GitHub") == nil, "a GitHub OAuth token passes GitHub")
 // An unstamped key is never refused: the provider decides.
 check(KeyShape.belongsElsewhere("0123456789abcdef0123456789abcdef01234567", pastedInto: "Todoist") == nil, "a 40-hex Todoist key passes")
-check(KeyShape.belongsElsewhere("sk_9f8e7d", pastedInto: "Splits") == nil, "a bare sk_ (Splits) is nobody's by prefix")
+check(KeyShape.belongsElsewhere("sk_9f8e7d", pastedInto: "Wise") == nil, "a bare sk_ is nobody's by prefix")
 check(KeyShape.belongsElsewhere("sk-abc", pastedInto: "Venice") == nil, "a bare sk- is nobody's by prefix")
 check(KeyShape.issuer(of: "") == nil, "an empty paste names no one")
 // The list is longest-first, so no prefix is shadowed by a shorter one.

@@ -532,7 +532,7 @@ def check_l_seat_names_resolve_at_runtime(files_text):
 # which is the same assertion without the seat.
 # Seats whose rows `agentChats()` pours by looping `AgentProvider`, so no
 # literal names them; check O proves that loop (prd §1065).
-PROVIDER_ROW_SEAT = {"Venice", "Bankr", "OpenRouter", "Grok", "NEAR AI", "Muse", "Your own model"}
+PROVIDER_ROW_SEAT = {"Venice", "OpenRouter", "Grok", "NEAR AI", "Muse", "Your own model"}
 
 KNOWN_ROWLESS_SEAT = {
     "Coinbase", "Kraken", "Binance", "Gemini Exchange",
@@ -910,32 +910,14 @@ KNOWN_BYOK_PROVIDER = {
     # at all — Apple's model on Private Cloud Compute answers the composer —
     # and unlike the rest it lands nothing and has NO room, so it is exempt
     # from O as well, deliberately (see O's own docstring).
-    "Apple Intelligence", "Bankr", "Grok", "Muse", "NEAR AI", "OpenRouter",
+    "Apple Intelligence", "Grok", "Muse", "NEAR AI", "OpenRouter",
     "Venice",
 }
-KNOWN_BALANCE_ONLY = {
-    # Merges into the Wallet room's holdings read (`WalletPortfolio`) and
-    # lands no `Thing` of its own — but that is NO LONGER a reason to be
-    # exempt, and this set shrank from ten names to one on 2026-08-26
-    # (prd §484, user: *"the demo mode does not show all sources active, for
-    # example, wallet is missing coinbase kraken … shouldn't we have ALL"*).
-    # The old reasoning conflated two different things: landing no rows means
-    # a seat cannot be proven by check E, not that it cannot be FURNISHED.
-    # Nine of the ten now have demo fixtures and real seats, proven by check
-    # M via `KNOWN_ROWLESS_SEAT` below.
-    #
-    # ETH VALIDATORS IS THE ONE THAT STAYS, and the reason is arithmetic
-    # rather than plumbing. A beacon-chain validator's minimum activation
-    # balance is 32 ETH — at the demo's own seeded ETH price ($3,180,
-    # `DemoSeedAll.tokenSeeds`) that is ~$102,000 against a demo portfolio of
-    # ~$19,700 across three wallets. Seeding one would not add a reading to
-    # the wallet room, it would REPLACE it: the crown grows six-fold, the
-    # treemap collapses to a single ETH cell, and every other holding the
-    # room exists to show becomes a sliver. There is no smaller honest
-    # number, because 32 ETH is what a validator is. Revisit if the demo's
-    # money story is ever scaled up to a size that can carry one.
-    "ETH Validators",
-}
+# Seats that merge into the Wallet room's holdings read (`WalletPortfolio`)
+# and land no `Thing` of their own, and cannot be furnished. Its last member,
+# ETH Validators, left the catalogue with the builders' scope (2026-12-05);
+# the set stays so a new one is a conscious exemption.
+KNOWN_BALANCE_ONLY: set = set()
 # Its one member, Apple Notes, left the catalogue (prd §1036): it was share-
 # sheet instructions with nothing to connect, which is why it never had a seat.
 KNOWN_CHIPLESS_CAPTURE: set = set()
@@ -1195,9 +1177,6 @@ NON_REF_LABELS = ("content:", "externalLink", "previewImageURL",
 # Each entry names the prefix that covers the assembled form; a new one is a
 # conscious "this is a piece, not a ref".
 KNOWN_REF_FRAGMENT = {
-    # The demo repository id, interpolated INTO `radicle:\(kind):\(rid):…`,
-    # which `radicle:patch:rad:zDEMO`/`radicle:issue:rad:zDEMO` cover.
-    "rad:zDEMOheartwood0000000000001": "radicle:",
 }
 
 # `ref:` arguments built by a function. The value is the prefix in
@@ -1518,7 +1497,7 @@ def self_test():
     ok &= verify_fixture(
         "an agent whose demo conversation is empty is caught",
         lambda f: f.__setitem__("DemoSeedAll", re.sub(
-            r"(\n        case \.bankr:\n)(.*?)(\n        case \.)",
+            r"(\n        case \.venice:\n)(.*?)(\n        case \.)",
             r"\1            []\3", f["DemoSeedAll"], count=1, flags=re.S)),
         check_o_keyed_agents_have_demo_chats, True)
 
@@ -1527,7 +1506,7 @@ def self_test():
         # A list cannot grow a case for a provider nobody added it to — check
         # F's own gap, one level up.
         lambda f: f.__setitem__("DemoSeedAll", f["DemoSeedAll"].replace(
-            "AgentProvider.allCases.compactMap", "[AgentProvider.bankr].compactMap", 1)),
+            "AgentProvider.allCases.compactMap", "[AgentProvider.venice].compactMap", 1)),
         check_o_keyed_agents_have_demo_chats, True)
 
     ok &= verify_fixture(

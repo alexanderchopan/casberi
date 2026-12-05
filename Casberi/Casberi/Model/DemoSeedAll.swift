@@ -245,9 +245,6 @@ enum DemoSeedAll {
                               // the freshness re-stamp need this entry or they
                               // outlive the demo looking like real transfers.
                               "wise:transfer:demo",
-                              // Splits (prd §820) — the real seat's ref
-                              // shapes, so the same teardown reasoning.
-                              "splits:account:demo", "splits:tx:demo",
                               // SimpleFIN (prd §1663) — the real seat's
                               // escaped ref shape with "demo" as the bank.
                               "simplefin:txn:demo",
@@ -302,19 +299,11 @@ enum DemoSeedAll {
                               "ig-live:notif:demo-", "tiktok:live:notif:demo-",
                               "peer:demo", "privacypools:dep:demo",
                               "privacypools:ragequit:demo",
-                              // Radicle (prd §401), same reasoning again: the
-                              // rows carry the real `radicle:<kind>:<rid>:…`
-                              // shape so the head's tap can find them, and the
-                              // demo RID is what scopes teardown to this
-                              // file's rows. Two entries because the KIND sits
-                              // before the rid, so no single prefix covers a
-                              // patch and an issue.
-                              "radicle:patch:rad:zDEMO",
-                              // GitLab's two families (prd §911), the Radicle reason.
+                              // GitLab's two families (prd §911): the real
+                              // seat's ref shapes with the demo marker inside.
                               "gitlab:issue:demo", "gitlab:mr:demo",
-                              "radicle:issue:rad:zDEMO",
                               // Walletbeat (prd §419) carries the REAL ref
-                              // shapes for the same reason as Radicle above —
+                              // shapes for the same reason as GitLab above —
                               // the room head joins a watch to its stored card
                               // by the wallet id inside the ref, so a "demo"
                               // segment would make every seeded wallet resolve
@@ -526,6 +515,11 @@ enum DemoSeedAll {
         "zerion:0xa1", "zerion:0xa2", "zerion:0xa3", "zerion:0xa4",
         // …and its one Bankr fixture, from before that seat existed.
         "bankr:ask-01",
+        // The builders' scope (2026-12-05) deleted Splits and Radicle; their
+        // demo rows wore the real seats' ref shapes, so a build that seeded
+        // them is swept by these until every install has run once.
+        "splits:account:demo", "splits:tx:demo",
+        "radicle:patch:rad:zDEMO", "radicle:issue:rad:zDEMO",
     ]
 
     /// The repair for installs that already carry them (prd §510a, 2026-08-28).
@@ -846,9 +840,6 @@ enum DemoSeedAll {
         PolarState.set(PolarState.Reading())
         UserDefaults.standard.removeObject(forKey: "polar.orgName")
         UserDefaults.standard.removeObject(forKey: "polar.orgSlug")
-        // BY NAME (prd §401) — a dev install watches real repos through this
-        // same store, so a blanket wipe would take them with it.
-        RadicleStore.shared.forgetDemo(rid: "rad:zDEMOheartwood0000000000001")
         // BY NAME (prd §401), same reasoning: a dev install may watch these very
         // wallets for real through this same store.
         WalletbeatState.forgetDemo(demoWalletbeatIDs)
@@ -981,7 +972,6 @@ enum DemoSeedAll {
         case .nearai:     2
         case .meta:       3
         case .openai:     4
-        case .bankr:      5
         case .google:     8
         case .openrouter: 11
         case .venice:     13
@@ -1020,11 +1010,6 @@ enum DemoSeedAll {
                        answer: "Four notes. The lease ends on the 30th, the deposit is £1,800 and you've written twice that you want to photograph the flat before handing the keys back. There's no date set for the van."),
              AgentTurn(question: "What haven't I booked yet?",
                        answer: "The van, and the standing-order cancellation. Both are still unticked.")]
-        case .bankr:
-            [AgentTurn(question: "How are my accounts doing this week?",
-                       answer: "Up 4.1% across the addresses you follow, mostly from ETH. Your largest position is still the Base stablecoin balance, which hasn't moved. One approval you granted in March is still open on a contract you haven't touched since."),
-             AgentTurn(question: "What's that open approval?",
-                       answer: "An unlimited USDC spend on a router you last used six months ago. It's the kind of thing worth revoking, and the Wallet's approvals card has the door.")]
         case .openrouter:
             [AgentTurn(question: "Which repos have open pull requests waiting on me?",
                        answer: "Two. One has been open eleven days with a review requested from you on the first day; the other you opened yourself and CI has been red on it since Tuesday."),
@@ -3621,36 +3606,6 @@ enum DemoSeedAll {
             }
         }
 
-        // Splits (prd §820). Two accounts, so the Accounts tile has rows, and
-        // four transactions, one still waiting on signatures so the Activity
-        // tile's dot shows. The inbound titles follow the shape measured on a
-        // real team ("Received <$0.01 (<0.001 ETH) from 0x2F60"); an OUTBOUND
-        // title has not been seen yet, so those two are this file's best
-        // reading of Splits' own wording, and the waiting prefix is exactly
-        // what `SplitsShape.rowTitle` composes.
-        out += [("Treasury", 120.0), ("Payroll", 64.0)].enumerated().map { i, a in
-            row(.event, a.0, source: "Splits", ref: "splits:account:demo\(i)",
-                days: a.1, hour: 9, content: "Account")
-        }
-        let splits: [(String, Double, String, [String], String, Double)] = [
-            ("Waiting for signatures · Sent $4,500 (4,500 USDC) to Dana Ortiz", 4_500, "sent",
-             ["Transfer", "Waiting"], "Payroll", 1),
-            ("Received $12,000 (12,000 USDC) from Acme Labs", 12_000, "received",
-             ["Transfer"], "Treasury", 3),
-            ("Sent $4,500 (4,500 USDC) to Dana Ortiz", 4_500, "sent",
-             ["Transfer"], "Payroll", 31),
-            ("Received $2,400 (0.8 ETH) from Fabrikam", 2_400, "received",
-             ["Transfer"], "Treasury", 44),
-        ]
-        out += splits.enumerated().map { i, x in
-            row(.transaction, x.0, source: "Splits", ref: "splits:tx:demo\(i)",
-                days: x.5, hour: 14, tags: x.3) { t in
-                t.transferUSD = x.1
-                t.transferDirection = x.2
-                t.authorHandle = x.4
-            }
-        }
-
         // SimpleFIN (prd §1663). A bank's rows as the seat lands them: shops
         // carry Purchase or Refund (Spending reads those), a paycheck is a
         // Deposit, a card payment off checking carries neither, so Spending
@@ -4174,38 +4129,6 @@ enum DemoSeedAll {
                     t.previewImageURL = art("hf-paper-\(i)")
                     t.authorHandle = "Rin Adeyemi"
                 }
-            }
-        }
-        // Radicle (prd §400) — the row shape the real bridge lands: the REPO
-        // leads, then the verb, then the patch or issue title, with the
-        // author's alias on `authorHandle`. Refs carry the real
-        // `radicle:<kind>:<rid>:<id>:<event>` shape rather than a `demo:`
-        // prefix — §349's lesson, where demo rows wearing a demo ref were
-        // silently dropped by room heads matching on the bridge's real one.
-        // No mark: Radicle publishes no avatar for a DID, so there is nothing
-        // to show and inventing one would be a claim.
-        // A DEMO rid, not heartwood's real one. Two reasons, both the
-        // `cloudflare:cert:demo` reasoning: it is what lets `refPrefixes`
-        // scope teardown to rows this file wrote, and it means a dev install
-        // that genuinely watches heartwood can never have its real rows swept
-        // up by `clear`/`teardown`. Shaped so `RadicleWire.normalizeRID`
-        // accepts it.
-        let radicleRID = "rad:zDEMOheartwood0000000000001"
-        let radicle: [(String, String, [String], Double)] = [
-            ("heartwood · merged · Fix seed discovery on cold start", "lorenz", ["Patch", "Merged"], 1),
-            ("heartwood · patch · Cache the inventory read", "fintohaps", ["Patch", "Proposed"], 3),
-            ("heartwood · issue · NO_COLOR disables all styling", "ade", ["Issue", "Opened"], 7),
-            ("heartwood · issue · Cloning over Tor stalls", "ade", ["Issue", "Opened"], 4),
-            ("heartwood · merged · Faster patch diffs", "lorenz", ["Patch", "Merged"], 10),
-        ]
-        out += radicle.enumerated().map { i, r in
-            let kind = r.2.first == "Issue" ? "issue" : "patch"
-            let event = r.2.last?.lowercased() ?? "opened"
-            return row(.link, r.0, source: "Radicle",
-                ref: "radicle:\(kind):\(radicleRID):demo\(i):\(event == "proposed" ? "opened" : event)",
-                days: r.3, hour: 11) { t in
-                t.authorHandle = r.1
-                t.tags = r.2
             }
         }
         let posthog: [(String, Double)] = [
@@ -5082,11 +5005,6 @@ enum DemoSeedAll {
         UserDefaults.standard.set("Quillmark", forKey: "polar.orgName")
         UserDefaults.standard.set("quillmark", forKey: "polar.orgSlug")
 
-        // Radicle's watched repo, so the seat reads as connected over the
-        // patch and issue rows above.
-        RadicleStore.shared.seedDemo(rid: "rad:zDEMOheartwood0000000000001",
-                                     name: "heartwood")
-
         // 3 · A visit history, so the panel ranks on something.
         ChipMemory.seedDemo(demoVisits)
 
@@ -5307,8 +5225,6 @@ enum DemoSeedAll {
         // which is what `WiseWatch.registerBridge` really composes — never
         // their money, which is the Wallet's alone (prd §1111).
         ("Wise", "2 balances", "Reads your balances and transfers."),
-        // Splits (prd §820): what `SplitsWatch.proof` composes — never a total.
-        ("Splits", "Northwind Labs · 2 accounts", "Reads your team's accounts and payments."),
         // SimpleFIN (prd §1663): the banks `SimpleFINWatch` names.
         ("SimpleFIN", "Chase", "Reads your banks' balances and transactions."),
         ("Tacit", "Read only", "Reads your Tacit account when your co-signer opens it."),
@@ -5343,7 +5259,6 @@ enum DemoSeedAll {
         // for every `AgentProvider`, so these six had rows and no seat: the
         // Agents room's menu, which lists connected apps, never showed them.
         ("Venice", "Key on this phone", "Answers with your things, on your key."),
-        ("Bankr", "Key on this phone", "Answers with your things, on your key."),
         ("OpenRouter", "Key on this phone", "Answers with your things, on your key."),
         ("Grok", "Key on this phone", "Answers with your things, on your key."),
         ("NEAR AI", "Key on this phone", "Answers with your things, on your key."),
@@ -5353,7 +5268,6 @@ enum DemoSeedAll {
         ("Notion", "Synced 25m ago", "Reads your pages."),
         ("Slack", "3 channels", "Reads the channels you name."),
         ("Trello", "Synced 40m ago", "Reads cards assigned to you."),
-        ("Radicle", "1 repo", "Reads patches and issues, keyless."),
         ("Walletbeat", "3 wallets", "Reads public wallet reviews, keyless."),
         ("ENS", "3 names followed", "Reads when a followed name expires, keyless."),
         ("ETHBEAT", "3 chains", "Reads public layer-2 risk reviews, keyless."),

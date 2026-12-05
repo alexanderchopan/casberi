@@ -26,7 +26,7 @@ enum MoneyReceiptSource {
     static func receipt(for thing: Thing,
                         safe: SafeBridge.Check? = nil) -> MoneyReceipt? {
         // A move is a `.transaction`; a READING (an Acorns balance, a Rocket
-        // Money plan, a Splits account) lands as whatever kind its seat
+        // Money plan) lands as whatever kind its seat
         // writes and opens the receipt's calm form (prd §1341).
         guard thing.isLive,
               thing.kind == .transaction

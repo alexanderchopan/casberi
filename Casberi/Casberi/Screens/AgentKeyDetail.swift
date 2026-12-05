@@ -7,10 +7,6 @@ import SwiftData
 ///
 /// Renders nothing until the provider is configured: there is no model choice
 /// to offer for a key that doesn't exist, and the list read needs that key.
-/// Bankr renders nothing either, and that is a real answer rather than a gap —
-/// it picks its own model per job, so there is genuinely nothing to choose
-/// (`AgentModels.list` returns an empty list for it, which is deliberately
-/// distinct from the nil it returns when a read FAILED).
 ///
 /// The list is fetched on demand, never on appear. It is a free read on every
 /// provider here, but it is still somebody's network and somebody's rate
@@ -32,7 +28,7 @@ struct AgentModelRow: View {
     @State private var tick = 0
 
     var body: some View {
-        if AgentKey.isConfigured(provider), provider != .bankr {
+        if AgentKey.isConfigured(provider) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 HStack(spacing: DS.Space.s2) {
                     Text(task == .librarian ? "Model for organizing" : "Model")
@@ -298,7 +294,7 @@ struct AgentLibrarianRow: View {
     @State private var tick = 0
 
     var body: some View {
-        if AgentKey.active == provider, provider != .bankr, !AgentLibrarian.deviceCanDoIt {
+        if AgentKey.active == provider, !AgentLibrarian.deviceCanDoIt {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 DSToggleRow(title: Text("Let your key organize"),
                             detail: DSProse.text("Names screenshots and reads long chats."),

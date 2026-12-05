@@ -217,7 +217,7 @@ listed = set(re.findall(r'"([^"]+)"', re.search(
 # The seats that deliberately land nothing (keys, not sources). Each is a
 # conscious ruling, not a gap.
 # Apple Intelligence (prd §833) switches which model answers; it lands nothing.
-known = {"Venice", "OpenRouter", "Grok", "Bankr", "1Claw", "Apple Intelligence"}
+known = {"Venice", "OpenRouter", "Grok", "1Claw", "Apple Intelligence"}
 missing = offers - listed - known
 if missing:
     print("  \u2717 catalog Agent seats in neither chatSources nor the ruled-out set: "

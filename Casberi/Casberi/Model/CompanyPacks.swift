@@ -84,7 +84,6 @@ enum CompanyPacks {
             "Coinbase": ("Coinbase", .stock("COIN")),
             "Dodo Payments": own("Dodo Payments"),
             "ENS": coin("ENS", "ENS", "ens-ethereum-name-service"),
-            "ETH Validators": coin("Ethereum", "ETH", "eth-ethereum"),
             "Gemini Exchange": ("Gemini", .stock("GEMI")),
             "Kraken": own("Kraken"),
             "ETHBEAT": own("ETHBEAT"),
@@ -98,7 +97,6 @@ enum CompanyPacks {
             "Rocket Money": ("Rocket Companies", .stock("RKT")),
             "Safe": coin("Safe", "SAFE", "safe-safe"),
             "SimpleFIN": own("SimpleFIN"),
-            "Splits": own("Splits"),
             "Wise": own("Wise"),
             "ether.fi": coin("ether.fi", "ETHFI", "ethfi-etherfi"),
             // Work
@@ -114,7 +112,6 @@ enum CompanyPacks {
             "PagerDuty": ("PagerDuty", .stock("PD")),
             "Polar": own("Polar"),
             "PostHog": own("PostHog"),
-            "Radicle": coin("Radicle", "RAD", "rad-radicle"),
             "Sentry": own("Sentry"),
             "Slack": ("Salesforce", .stock("CRM")),
             "Stripe": own("Stripe"),
@@ -135,7 +132,6 @@ enum CompanyPacks {
             "iCloud Mail": apple,
             // Agents
             "Apple Intelligence": apple,
-            "Bankr": coin("Bankr", "BNKR", "bnkr-bankrcoin"),
             "ChatGPT": own("OpenAI"),
             "Claude": anthropic,
             "Claude Code": anthropic,

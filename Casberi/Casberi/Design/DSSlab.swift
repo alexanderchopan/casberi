@@ -188,17 +188,6 @@ struct DSSlabField: View {
     /// address book's ADD, live only when the typed text is an addable
     /// address, not any old search term).
     var isArmed: Bool? = nil
-    /// A SECOND verb inside the same slab (prd §212, 2026-07-25) — the quieter
-    /// one, shown only while `secondaryArmed`. It exists because the Wallet
-    /// manager has two real things to do with a typed address (watch it, which
-    /// is capped and starts syncing; or just name it, which is neither), and
-    /// the second one was a floating text button on its own line under the
-    /// field — a fifth block on a page whose whole problem was block count.
-    /// Two verbs in one slab is still one control for one act; a second line
-    /// was two.
-    var secondaryLabel: String? = nil
-    var secondaryArmed = false
-    var secondaryAction: () -> Void = { }
     /// A LEADING glyph inside the well — in practice `magnifyingglass`, which
     /// is the whole reason five screens hand-rolled this field instead of
     /// using it (2026-08-28). Absent by default: a setup slab's placeholder
@@ -230,8 +219,7 @@ struct DSSlabField: View {
     /// clipboard's string to this closure; the caller validates and previews
     /// exactly as it would a typed one — the paste FILLS, it never commits.
     ///
-    /// A `PasteButton` rather than a `UIPasteboard` read for the reason
-    /// `BankrSetupScreen` gives: the system reads the clipboard, so no paste
+    /// A `PasteButton` rather than a `UIPasteboard` read: the system reads the clipboard, so no paste
     /// banner is raised and the app never sees a clipboard it was not handed.
     /// It also disables itself when the clipboard holds no text, so an empty
     /// clipboard shows a dimmed control rather than a verb that does nothing.
@@ -329,13 +317,7 @@ struct DSSlabField: View {
             // that width to the ellipsis. It starts where the discs do now;
             // the rows around it keep their own inset.
             .dsActRowFrame()
-            // The quieter second verb (§212) keeps a row of its own: two
-            // discs in one well would be two commits for one act.
-            if let secondaryLabel, secondaryArmed {
-                verbRow(secondaryLabel, act: secondaryAction)
-            }
         }
-        .animation(DS.Motion.standard, value: secondaryArmed)
         .animation(DS.Motion.standard, value: hasText)
     }
 
@@ -366,16 +348,6 @@ struct DSSlabField: View {
         .disabled(!armed)
         .accessibilityLabel(Text(LocalizedStringKey(actionLabel)))
         .transition(.opacity)
-    }
-
-    private func verbRow(_ label: String, act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            Text(LocalizedStringKey(label))
-                .dsText(.heading17)
-                .foregroundStyle(DS.textSecondary)
-                .dsActRowFrame(glyphless: true)
-        }
-        .buttonStyle(RowPress())
     }
 
     /// THE ENTRY, ITS PLACEHOLDER WRAPPED (prd §1027, user: "it says node …
@@ -469,15 +441,6 @@ struct DSSlabField: View {
             if busy { ProgressView().controlSize(.small) }
             if let paste, !hasText { pasteButton(paste) }
             if clearable, hasText { clearButton }
-            if let secondaryLabel, secondaryArmed {
-                Button(action: secondaryAction) {
-                    Text(secondaryLabel)
-                        .dsText(.subhead12)
-                        .foregroundStyle(DS.textSecondary)
-                }
-                .buttonStyle(RowPress())
-                .transition(.opacity)
-            }
             // An EMPTY verb means this slab is one of a pair — the first of
             // two inputs a single act needs (Steam's profile beside its key,
             // Mail's address beside its app password). The verb belongs to the
@@ -494,7 +457,6 @@ struct DSSlabField: View {
                 .disabled(!armed)
             }
         }
-        .animation(DS.Motion.standard, value: secondaryArmed)
         .padding(.horizontal, size.padding)
         // **A FLOOR, NOT A FIXED HEIGHT (prd §545, 2026-08-31, reported: "the
         // search and paste field is clipped or messed up somehow").** `.frame

@@ -235,7 +235,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-rainPulse <s>` — bump `ShellChrome.refreshPulse` after a delay (NSLogs `rainPulse: dealt N tiles`); deal rain only through `ShellChrome.rain(sources:)` → docs/verify.md · prd §655
 - `-hfWatch` `-hfPapers` `-hfProbe` — the Hugging Face bridge (2026-08-03, prd §290, Model/HuggingFaceBridge.swift; screen → docs/hooks/bridges.md · prd §290
 - `-wiseProbe` — Wise (2026-09-16, prd §778): a personal API token, read-only, the Bitrefill/Privacy.com pattern → docs/hooks/system.md · prd §778
-- `-splitsProbe` — Splits (2026-09-18, prd §820): a Read-scoped API key, refused on save unless `whoami` scopes are exactly `read` → docs/hooks/system.md · prd §820
 - **Apple Wallet is TWO regions, and `Card` is a fact it reads (prd §779).** FinanceKit is the US on 17.4+ (Apple Card/Cash/Savings) and the UK on 18.4+. → docs/hooks/wallet.md · prd §779
 - **Acorns and Rocket Money are REAL SEATS (Wallet group, `.signIn`, prd §780b)** → docs/hooks/bridges.md · prd §780b
 - **A seat may ship ahead of its evidence only if it SAYS what it doesn't know (RULE).** → docs/hooks/system.md · prd §780b

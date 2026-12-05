@@ -3,7 +3,7 @@
 
 `Thing.content` is the page the row's disc opens. Four bridges built rows with
 none at all — the Safe signature that asks you to go and sign, a Splits
-transfer, a Wise transfer, a Privy app wallet's activity — while the payload in
+transfer (a seat since deleted), a Wise transfer, a Privy app wallet's activity — while the payload in
 hand carried the transaction hash, the chain and the id that name that page.
 The row read as a fact with nowhere to go, which is §83's dead control one
 layer down: the disc draws, the tap does nothing.

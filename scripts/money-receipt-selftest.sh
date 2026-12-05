@@ -308,8 +308,8 @@ PY
 coverage_check "$RECEIPT" || exit 1
 # The check bites: a copy without Privy's entry must fail it. (Lightning's
 # entry was the one mutated until its seat was deleted, 2026-11-09.)
-sed 's/"Privy", "Splits",/"Splits",/' "$RECEIPT" > "$TMP/no-privy.swift"
-grep -q '"Privy"' "$TMP/no-privy.swift" && ! grep -q '"Privy", "Splits"' "$TMP/no-privy.swift" \
+sed 's/"Privy", "MetaMask Card",/"MetaMask Card",/' "$RECEIPT" > "$TMP/no-privy.swift"
+grep -q '"Privy"' "$TMP/no-privy.swift" && ! grep -q '"Privy", "MetaMask Card"' "$TMP/no-privy.swift" \
   || { echo "✗ the coverage mutation did not apply"; exit 1; }
 if coverage_check "$TMP/no-privy.swift" > /dev/null 2>&1; then
   echo "✗ the coverage check passed with Privy's entry gone — it checks nothing"; exit 1
@@ -322,9 +322,6 @@ grep -q 'static let activityPrefix = "private:"' "Casberi/Casberi/Model/PrivateM
   || { echo "✗ a private move's or a Privacy Pools deposit's ref prefix moved — MoneyReceipt.privateTwins spells them"; exit 1; }
 grep -q 'static let refPrefix = "privy:app:"' "Casberi/Casberi/Model/PrivyHomeFeed.swift" \
   || { echo "✗ PrivyHomeFeed.refPrefix moved — MoneyReceipt.isState spells it"; exit 1; }
-grep -q 'static let accountPrefix = "splits:account:"' "Casberi/Casberi/Model/SplitsShape.swift" \
-  && grep -q 'static let waitingTag = "Waiting"' "Casberi/Casberi/Model/SplitsShape.swift" \
-  || { echo "✗ SplitsShape's account prefix or waiting tag moved — MoneyReceipt spells them"; exit 1; }
 grep -q 'static let source = "Acorns"' "Casberi/Casberi/Model/AcornsLive.swift" \
   && grep -q 'static let source = "Rocket Money"' "Casberi/Casberi/Model/RocketMoneyLive.swift" \
   || { echo "✗ the reading seats' source names moved — MoneyReceipt.isReading spells them"; exit 1; }
@@ -1003,38 +1000,6 @@ do {
     check(p?.secondary?.contains("12.40") == true, "worth at landing")
     check(p?.mine == nil, "an app's wallet is not one you watch: no tucked face")
 
-    // Splits: a proposal waiting on signatures, then one that went out.
-    var sp = MoneyReceipt.Facts(source: "Splits",
-                                title: "Waiting for signatures · Sent $4,500 (4,500 USDC) to Dana Ortiz")
-    sp.capturedAt = realAt(1)
-    sp.direction = "sent"
-    sp.usd = 4500
-    sp.authorHandle = "Payroll"
-    sp.tags = ["Transfer", "Waiting"]
-    sp.sourceRef = "splits:tx:1"
-    guard let wait = MoneyReceipt.compose(sp) else {
-        print("  ✗ a Splits transaction composes nothing"); failures += 1; exit(1)
-    }
-    check(wait.stamp == .pending && wait.finality == .open, "a proposal is pending and open")
-    check(wait.party == "Sent $4,500 to Dana Ortiz", "a Splits move is titled by its sentence, the state and the restated USDC dropped (prd §1357)")
-    check(wait.amount?.number.hasPrefix("−") == true, "money leaving wears a minus")
-    check(wait.secondary == "Sent $4,500 (4,500 USDC) to Dana Ortiz",
-          "Splits' own words under the figure, without the stage this app put first")
-    check(wait.sentence.contains("Nothing has moved"), "it says nothing has moved yet")
-    sp.tags = ["Transfer"]
-    sp.title = "Received $12,000 (12,000 USDC) from Acme Labs"
-    sp.direction = "received"
-    sp.usd = 12000
-    let got = MoneyReceipt.compose(sp)
-    check(got?.finality == .torn && got?.amount?.number.hasPrefix("+") == true, "an executed receive tears, plus")
-    sp.direction = nil
-    let undirected = MoneyReceipt.compose(sp)
-    check(undirected?.amount == nil && undirected?.titleFallback == sp.title,
-          "no direction: no signed figure, Splits' own words lead")
-    sp.direction = "received"
-    sp.usd = nil
-    check(MoneyReceipt.compose(sp)?.amount == nil, "no dollars displayed: no figure invented")
-
     // The onchain cards: no shop on the chain, so a void.
     var mm = card("MetaMask Card", tags: [], merchant: nil)
     mm.priceValue = nil
@@ -1089,16 +1054,8 @@ do {
     check(r?.stamp == nil, "and stamps nothing: a plan does not settle")
     check(!MoneyReceipt.isReading(source: "Rocket Money", ref: "rocketmoney:1"), "a bill is not a reading")
 
-    var acct = MoneyReceipt.Facts(source: "Splits", title: "Treasury", content: "Account")
-    acct.sourceRef = "splits:account:0xabc"
-    let t = MoneyReceipt.compose(acct)
-    check(t?.form == .reading && t?.party == "Treasury", "a Splits account is a reading")
-    check(t?.amount == nil && t?.titleFallback == "Account", "no figure: it says what it is")
-
     // Which rows are states, never transactions.
     check(MoneyReceipt.isState(source: "Acorns", ref: "acorns:/v1/accounts:3"), "an Acorns account is a state")
-    check(MoneyReceipt.isState(source: "Splits", ref: "splits:account:0xabc"), "a Splits account is a state")
-    check(!MoneyReceipt.isState(source: "Splits", ref: "splits:tx:1"), "a Splits transaction is not")
     check(MoneyReceipt.isState(source: "Privy", ref: "privy:app:zora"), "an app that made you a wallet is a state")
     check(!MoneyReceipt.isState(source: "Privy", ref: "privy:tx:zora:0x1:in:eth"), "what moved in it is not")
     check(!MoneyReceipt.isState(source: "Rocket Money", ref: "rocketmoney:1"),
@@ -1328,16 +1285,9 @@ mutate "a reading is composed as a record" receipt \
 # An Acorns balance listed under Transactions again.
 mutate "an Acorns account stops being a state" receipt \
   'source == "Acorns"
-            || (source == "Splits"' \
+            || ref?.hasPrefix("privy:app:")' \
   'source == "Acorns!"
-            || (source == "Splits"'
-
-# A Splits proposal claiming finality before anyone signed.
-mutate "a waiting Splits proposal is torn" receipt \
-  'finality: waiting ? .open : .torn,
-            hue: .wallet)' \
-  'finality: .torn,
-            hue: .wallet)'
+            || ref?.hasPrefix("privy:app:")'
 
 # A WETH spend printed as a bare number.
 mutate "a token card spend drops its unit" receipt \

@@ -48,11 +48,9 @@ struct WalletTokenSheet: View {
             }
         }
 
-        /// A holder that is not a watched wallet, by its id. Validators are
-        /// ETH staked on Ethereum itself.
-        static func of(holder id: String) -> Kind {
-            id == WalletPortfolio.validatorHolderID ? .network : .account
-        }
+        /// A holder that is not a watched wallet, by its id: an account
+        /// someone else holds for you.
+        static func of(holder id: String) -> Kind { .account }
     }
 
     struct Place: Identifiable, Equatable {

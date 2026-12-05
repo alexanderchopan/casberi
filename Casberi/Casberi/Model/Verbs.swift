@@ -112,7 +112,6 @@ enum VerbDerivation {
                                     action: .openURL(URL(string: "calshow://")!)))
                 }
             } else if thing.source != PrivyHomeFeed.source,
-                      thing.source != SplitsShape.source,
                       calendarWorthy(thing) {
                 // ONLY A MOMENT STILL AHEAD (sheet sweep, 2026-10-16): "Send to Calendar"
                 // on a run you finished this morning, or a practice day last
@@ -652,7 +651,7 @@ enum VerbDerivation {
     static let ownApps: Set<String> = [
         "Todoist", "Trello", "Jira", "Linear", "GitLab", "GitHub", "Notion", "Slack",
         "Sentry", "Vercel", "PagerDuty", "PostHog", "Cloudflare", "Stripe", "Polar",
-        "Dodo Payments", "App Store Connect", "npm", "PyPI", "Hugging Face", "Radicle", "AWS",
+        "Dodo Payments", "App Store Connect", "npm", "PyPI", "Hugging Face", "AWS",
     ]
 
     /// The word after "Open in" — the place, as people call it.

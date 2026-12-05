@@ -20,7 +20,7 @@ import SwiftData
 enum AgentSheetSource {
 
     /// The catalog's `Agent` group, as a source test — but only the seats that
-    /// actually LAND something. Venice, OpenRouter, Grok and Bankr are keys
+    /// actually LAND something. Venice, OpenRouter and Grok are keys
     /// rather than sources: they buy a better answer and never write a row, so
     /// there is no sheet of theirs to shape.
     ///
@@ -33,7 +33,7 @@ enum AgentSheetSource {
     /// you have in the composer lands as a chat thing, so its row wears the
     /// chat anatomy exactly as an imported one does.
     static let chatSources: Set<String> = ["ChatGPT", "Claude", "Claude Code", "Gemini",
-                                           "Bankr", "Venice", "OpenRouter", "Grok",
+                                           "Venice", "OpenRouter", "Grok",
                                            "NEAR AI", "Muse", "Your own model"]
 
     /// Seats whose rows GROW — a re-import appends to the same row rather than
@@ -45,7 +45,7 @@ enum AgentSheetSource {
     /// so a row you are looking at can gain turns while you read it. "This is
     /// everything" would be a claim with a shelf life — here, of seconds.
     static let growingSources: Set<String> = ["Claude Code",
-                                              "Bankr", "Venice", "OpenRouter", "Grok",
+                                              "Venice", "OpenRouter", "Grok",
                                               "NEAR AI", "Muse", "Your own model",
                                               "Claude", "ChatGPT", "Gemini"]
 

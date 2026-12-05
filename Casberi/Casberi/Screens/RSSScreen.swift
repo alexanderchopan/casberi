@@ -242,8 +242,8 @@ struct RSSScreen: View {
         let summary = OPMLImport.land(feeds)
         guard summary.added > 0 else {
             // Not a failure — nothing was wrong with the file, you're just
-            // already following all of it. See `EthValidatorScreen` for the
-            // ruling that settled this across the family (2026-07-31).
+            // already following all of it (the family ruling,
+            // 2026-07-31).
             lastResult = .says(String(localized: "Already following every feed in that file."))
             return
         }

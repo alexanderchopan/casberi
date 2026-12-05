@@ -187,7 +187,6 @@ enum BridgeGlyph {
         // single fact that distinguishes this seat is that there is no central
         // host — repos replicate between nodes, and the seed you name is only
         // one of them. The GitLab reasoning one line up, for the same reason.
-        case "radicle":   return "point.3.filled.connected.trianglepath.dotted"
         case "linear":    return "list.bullet.rectangle"
         // The lists ARE the mark — a board read as columns. Both this and the
         // hue exist so a seat whose bundled art ever fails to load still reads
@@ -220,7 +219,6 @@ enum BridgeGlyph {
         // the same object (the npm/PyPI rule), so they do not share a mark.
         case "wise":      return "arrow.left.arrow.right.circle"
         // The mark's own idea — a field of dots — without drawing the mark.
-        case "splits":    return "circle.hexagongrid"
         // A bank: what SimpleFIN reads is your banks, not a brand's mark.
         case "simplefin": return "building.columns"
         // Tacit: money kept out of sight, its page's own glyph (`ScopeTileGlyph.tacit`).
@@ -254,7 +252,6 @@ enum BridgeGlyph {
         case "geckoterminal": return "flame.fill"
         case "markets":    return "chart.line.uptrend.xyaxis"
         case "venice":    return "wand.and.stars"
-        case "bankr":     return "brain.head.profile"
         case "voice":     return "waveform"
         case "you":       return "person"
         // A share filed in the room itself (prd §1200, `ShareHome`): the
@@ -295,7 +292,6 @@ enum BridgeGlyph {
         // Wallet), and reusing one would file this beside them as a third card.
         case "cardpointers": return "rosette"
         case "coinbase", "kraken", "binance", "gemini exchange": return "building.columns"
-        case "eth validators": return "checkmark.shield"
         case "1claw":     return "lock.shield"
         // An issue that came back is the row this seat exists for, and an
         // exclamation inside a bubble is what every crash reporter's own UI

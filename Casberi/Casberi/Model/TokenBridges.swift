@@ -21,11 +21,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
     /// profile id (`WiseAuth.configured`), and because a transfer's status
     /// changes after it lands. See `WiseAuth`.
     case wise     = "Wise"
-    /// Splits (2026-09-18, prd §820) — a team's self-custodied accounts, over
-    /// a Read-scoped API key. Its sweep is its own because a transaction is a
-    /// PROPOSAL whose status moves after it lands, and its screen checks the
-    /// key's scopes before keeping it. See `SplitsAuth`.
-    case splits   = "Splits"
     /// SimpleFIN (2026-11-02, prd §1663) — the person's banks and cards,
     /// through a SimpleFIN Bridge subscription they pay for themselves. The
     /// "token" is a one-time Setup Token the screen CLAIMS for an Access URL,
@@ -83,7 +78,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         case .bitrefill: "bitrefill"
         case .privacy:  "privacy"
         case .wise:     "wise"
-        case .splits:   "splits"
         case .simplefin: "simplefin"
         case .posthog:  "posthog"
         case .stripe:   "stripe"
@@ -152,7 +146,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // click).
         case .wise:      URL(string: "https://wise.com/settings/")
         // The API-keys page itself: the step below only has to name the scope.
-        case .splits:    URL(string: "https://app.splits.org/settings/team/api-keys/")
         // The bridge's own "create" page: where a Setup Token is made, and
         // where a person with no subscription is asked for one first.
         case .simplefin: URL(string: SimpleFINShape.createURL)
@@ -251,7 +244,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
              .dodoPayments:
             String(localized: "Get your API key")
         case .wise:      String(localized: "Get your API token")
-        case .splits:    String(localized: "Get your API key")
         case .simplefin: String(localized: "Get a Setup Token")
         case .aws:
             // "IAM" dropped to fit the 26-char door-label budget — the address
@@ -305,10 +297,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         case .wise: [
             "Integrations and tools → API tokens",
             "Read-only is enough"]
-        // The scope is the whole step: a Write or Owner key is refused on
-        // save (`SplitsShape.isReadOnly`), so saying so first saves a trip.
-        case .splits: [
-            "Create a key with the Read scope only"]
         // The subscription is named because it is the person's to pay
         // (prd §1663), and the order because a token made before any bank
         // is connected reads nothing.
@@ -423,7 +411,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         case .bitrefill: "API key"
         case .privacy:  "API key"
         case .wise:     "API token"
-        case .splits:   "sk_…"
         case .simplefin: "Setup Token"
         case .posthog:  "phx_…"
         case .stripe:   "rk_live_…"
@@ -481,7 +468,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         case .bitrefill: "API key"
         case .privacy:  "API key"
         case .wise:     "API token"
-        case .splits:   "API key"
         case .simplefin: "Setup Token"
         case .posthog:  "personal API key"
         case .stripe:   "restricted key"
@@ -511,7 +497,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         case .bitrefill: "orders"
         case .privacy:  "purchases"
         case .wise:     "transfers"
-        case .splits:   "transactions"
         case .simplefin: "transactions"
         case .posthog:  "updates"
         case .stripe:   "updates"
@@ -589,10 +574,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         // indistinguishable from a broken connection.
         case .wise:
             String(localized: "Wise answered — no transfers in that window.")
-        // A new team reads empty, and so does one whose only arrivals were
-        // dust — which this seat drops on purpose, so the page says it did.
-        case .splits:
-            String(localized: "Splits answered — no transactions yet. Sends under a cent from strangers are left out on purpose.")
         case .trello:
             String(localized: "Trello answered — no cards are assigned to you. Only cards you're a member of are read, so add yourself to one and sync again.")
         // A new or quiet product legitimately reads empty for a while — the
@@ -687,10 +668,6 @@ enum TokenBridge: String, CaseIterable, Identifiable {
         case .wise:
             WiseState.clear()
             TokenVault.delete(WiseAuth.profileVaultKey)
-        // A fresh key may belong to a different team, whose balances and
-        // contacts must not inherit the old one's.
-        case .splits:
-            SplitsState.clear()
         // A fresh token may reach different banks.
         case .simplefin:
             SimpleFINState.clear()
@@ -1097,9 +1074,6 @@ enum TokenIngest {
         // alone cannot establish that it is really connected
         // (`WiseAuth.configured`).
         if bridge == .wise { return await WiseIngest.refresh(context: context) }
-        // Splits owns its pass for Wise's reason: a proposal's status moves
-        // after it lands, and the balances are a state written beside it.
-        if bridge == .splits { return await SplitsIngest.refresh(context: context) }
         // SimpleFIN owns its pass: the Access URL is checked before it reads,
         // and the bridge's daily rate gates every read (`readGap`).
         if bridge == .simplefin { return await SimpleFINIngest.refresh(context: context) }
@@ -1208,7 +1182,6 @@ enum TokenIngest {
         case .appStoreConnect: ownSweepUnreachable(.appStoreConnect)
         case .aws:      ownSweepUnreachable(.aws)
         case .wise:     ownSweepUnreachable(.wise)
-        case .splits:   ownSweepUnreachable(.splits)
         case .simplefin: ownSweepUnreachable(.simplefin)
         case .jira:     await jira(token)
         }

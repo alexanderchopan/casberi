@@ -173,11 +173,10 @@ enum SourceRename {
         "appstoreconnect": "App Store Connect", "aws": "AWS",
         "binance": "Binance", "cardpointers": "CardPointers",
         "cloudflare": "Cloudflare", "dodopayments": "Dodo Payments",
-        "ethvalidators": "ETH Validators",
         "geminiExchange": "Gemini Exchange", "l2beat": "ETHBEAT",
         "pagerduty": "PagerDuty", "polar": "Polar",
         "posthog": "PostHog", "pypi": "PyPI", "sentry": "Sentry",
-        "slack": "Slack", "splits": "Splits",
+        "slack": "Slack",
         "stripe": "Stripe", "vercel": "Vercel", "walletbeat": "Walletbeat",
         "wise": "Wise",
     ]
@@ -318,7 +317,7 @@ enum SourceRename {
         "Logos",
         // The builders' scope (2026-12-05): the thirteen apps cut from the
         // catalogue, their seat records and every row they landed.
-        "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify", "Duolingo", "Kindle", "Readwise", "Raindrop",
+        "Apple Health", "Strava", "Garmin", "Apple Music", "Spotify", "Duolingo", "Kindle", "Readwise", "Raindrop", "Bankr", "Radicle", "Splits", "ETH Validators",
     ]
 
     /// The address-book network tags those seats wrote (`AddressBook.Network`
@@ -370,6 +369,11 @@ enum SourceRename {
         // The builders' scope (2026-12-05): Duolingo's remembered profile
         // (`duolingo.live.`) and its sweep's throttle.
         "duolingo.live.", "heal.due.duolingo.live",
+        // …and Splits' standing balances and its seen flag (`splits.`), the
+        // validator indices ETH Validators followed, Radicle's seed, repos,
+        // names and snapshots (`radicle.`), and Bankr's act switch and its
+        // DEBUG fake replies.
+        "splits.", "eth.validators", "radicle.", "bankr.canAct", "bankrFake",
     ]
 
     /// The Keychain services the devnets' signing keys lived under. Test money
@@ -395,10 +399,10 @@ enum SourceRename {
     /// The builders' scope (2026-12-05) the same way: Spotify's web-player
     /// session (`spotify.creds`) and Duolingo's (`duolingo.live.jwt`), cookies
     /// that are full account access, and Readwise's and Raindrop's tokens and
-    /// Raindrop's web session.
+    /// Raindrop's web session; Splits' read key and Bankr's agent key.
     private static let droppedVaultKeys = ["token.cursor", "token.lightning", "spotify.creds",
                                            "duolingo.live.jwt", "token.readwise", "token.raindrop",
-                                           "raindrop.web.session"]
+                                           "raindrop.web.session", "token.splits", "token.bankr-key"]
 
     /// The health records the builders' scope (2026-12-05) leaves behind,
     /// by seat id and by catalog name.
@@ -406,6 +410,8 @@ enum SourceRename {
         "music", "Apple Music", "spotify", "Spotify",
         "duolingo", "Duolingo", "kindle", "Kindle",
         "readwise", "Readwise", "raindrop", "Raindrop",
+        "bankr", "Bankr", "radicle", "Radicle", "splits", "Splits",
+        "ethvalidators", "ETH Validators",
     ]
 
     /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,

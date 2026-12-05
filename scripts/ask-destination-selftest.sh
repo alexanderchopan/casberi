@@ -49,30 +49,30 @@ func check(_ ok: Bool, _ what: String) {
 }
 
 // ---- split: the shown/overflow arithmetic -------------------------------
-let three = ["anthropic", "openai", "bankr"]
+let three = ["anthropic", "openai", "google"]
 
 // No keys: the capsule is the device pill alone.
 let none = AskDestination.split(configured: [], recent: [])
 check(none.shown.isEmpty && none.overflow.isEmpty, "no configured providers yields nothing")
 
 // Under the slot count: everything shows, nothing overflows.
-let one = AskDestination.split(configured: ["bankr"], recent: [])
-check(one.shown == ["bankr"] && one.overflow.isEmpty, "a single provider shows")
+let one = AskDestination.split(configured: ["google"], recent: [])
+check(one.shown == ["google"] && one.overflow.isEmpty, "a single provider shows")
 
-let two = AskDestination.split(configured: ["anthropic", "bankr"], recent: [])
-check(two.shown == ["anthropic", "bankr"] && two.overflow.isEmpty, "two providers both show")
+let two = AskDestination.split(configured: ["anthropic", "google"], recent: [])
+check(two.shown == ["anthropic", "google"] && two.overflow.isEmpty, "two providers both show")
 
 // Over the slot count: the rest OVERFLOW — they are never dropped. A provider
 // that vanishes because a third key was added is a key you cannot spend.
 let over = AskDestination.split(configured: three, recent: [])
 check(over.shown.count == AskDestination.agentSlots, "shown is capped at the slot count")
 check(over.shown == ["anthropic", "openai"], "canonical order fills the slots with no history")
-check(over.overflow == ["bankr"], "the remainder overflows rather than disappearing")
+check(over.overflow == ["google"], "the remainder overflows rather than disappearing")
 check(Set(over.shown + over.overflow) == Set(three), "every configured provider is reachable")
 
 // Recency leads, and the rest keep canonical order behind it.
-let recent = AskDestination.split(configured: three, recent: ["bankr"])
-check(recent.shown == ["bankr", "anthropic"], "the most recent agent leads")
+let recent = AskDestination.split(configured: three, recent: ["google"])
+check(recent.shown == ["google", "anthropic"], "the most recent agent leads")
 check(recent.overflow == ["openai"], "the displaced one overflows")
 
 // DISPLAY ORDER IS FIXED (2026-09-02, user: "i don't like how these chips
@@ -80,23 +80,23 @@ check(recent.overflow == ["openai"], "the displaced one overflows")
 // that is active"). `split` decides membership from recency; `display` puts
 // the survivors back where they always sit. A key that moves under the thumb
 // makes you read the whole row before every tap.
-let declared = ["anthropic", "bankr", "openai"]
-check(AskDestination.display(["bankr", "anthropic"], configured: declared)
-        == ["anthropic", "bankr"],
+let declared = ["anthropic", "google", "openai"]
+check(AskDestination.display(["google", "anthropic"], configured: declared)
+        == ["anthropic", "google"],
       "display restores declared order whatever the pick was")
-check(AskDestination.display(["openai", "bankr", "anthropic"], configured: declared)
+check(AskDestination.display(["openai", "google", "anthropic"], configured: declared)
         == declared,
       "a fully shuffled row comes back in declared order")
 let promoted = AskDestination.split(configured: declared, recent: [], active: "openai")
 check(AskDestination.display(promoted.shown + promoted.overflow, configured: declared)
         == declared,
       "the active agent keeps its position — the fill says it is chosen, not the place")
-check(AskDestination.display(["ghost", "bankr"], configured: declared)
-        == ["bankr", "ghost"],
+check(AskDestination.display(["ghost", "google"], configured: declared)
+        == ["google", "ghost"],
       "an unknown destination sorts last and is never dropped")
 
-let recentTwo = AskDestination.split(configured: three, recent: ["bankr", "openai"])
-check(recentTwo.shown == ["bankr", "openai"], "two recents fill both slots in recency order")
+let recentTwo = AskDestination.split(configured: three, recent: ["google", "openai"])
+check(recentTwo.shown == ["google", "openai"], "two recents fill both slots in recency order")
 check(recentTwo.overflow == ["anthropic"], "canonical order survives in the overflow")
 
 // A STALE recency entry — a key that was cleared — is dropped, never shown.
@@ -107,8 +107,8 @@ check(stale.shown == ["anthropic"], "a cleared key is not resurrected by the led
 check(stale.overflow.isEmpty, "and does not linger in the overflow")
 
 // A duplicate cannot draw twice (two segments, one destination).
-let dupe = AskDestination.split(configured: ["anthropic", "anthropic", "bankr"], recent: ["bankr", "bankr"])
-check(dupe.shown == ["bankr", "anthropic"], "duplicates collapse")
+let dupe = AskDestination.split(configured: ["anthropic", "anthropic", "google"], recent: ["google", "google"])
+check(dupe.shown == ["google", "anthropic"], "duplicates collapse")
 check(dupe.overflow.isEmpty, "and do not pad the overflow")
 
 // TOTAL ORDER: the same inputs must produce byte-identical output every call.
@@ -155,8 +155,8 @@ check(zero.shown.isEmpty && zero.overflow == three, "zero slots overflows everyt
 // `recent: ["openai"]` alone the row would read openai, anthropic — so this
 // case fails if `active` is ignored AND passes every other rule here, which
 // is the only way it tests the rule it names.
-let activeLeads = AskDestination.split(configured: three, recent: ["openai"], active: "bankr")
-check(activeLeads.shown == ["bankr", "openai"], "the active agent leads even the most recent one")
+let activeLeads = AskDestination.split(configured: three, recent: ["openai"], active: "google")
+check(activeLeads.shown == ["google", "openai"], "the active agent leads even the most recent one")
 check(activeLeads.overflow == ["anthropic"], "recency still orders behind it")
 
 // ORDERING, NEVER INCLUSION: an active raw value that is not configured is
@@ -167,8 +167,8 @@ check(activeStale.shown == ["anthropic"], "an unconfigured active agent mints no
 check(activeStale.overflow.isEmpty, "and does not linger in the overflow")
 
 // One list, so the active agent cannot also draw as its own recency entry.
-let activeDupe = AskDestination.split(configured: three, recent: ["bankr"], active: "bankr")
-check(activeDupe.shown == ["bankr", "anthropic"], "the active agent is not listed twice")
+let activeDupe = AskDestination.split(configured: three, recent: ["google"], active: "google")
+check(activeDupe.shown == ["google", "anthropic"], "the active agent is not listed twice")
 check(activeDupe.overflow == ["openai"], "nor padded into the overflow")
 
 // A resting capsule (no ask in flight, no keyed conversation) is EXACTLY what
@@ -190,11 +190,11 @@ check(AskDestination.deviceLabel(isMac: true, isPad: true) == "Mac", "mac beats 
 let suite = UserDefaults(suiteName: "ask-destination-selftest")!
 AskDestination.forget(suite)
 check(AskDestination.recent(suite).isEmpty, "an unwritten ledger reads empty")
-AskDestination.used("bankr", suite)
+AskDestination.used("google", suite)
 AskDestination.used("openai", suite)
-check(AskDestination.recent(suite) == ["openai", "bankr"], "newest first")
-AskDestination.used("bankr", suite)
-check(AskDestination.recent(suite) == ["bankr", "openai"], "re-asking promotes rather than duplicating")
+check(AskDestination.recent(suite) == ["openai", "google"], "newest first")
+AskDestination.used("google", suite)
+check(AskDestination.recent(suite) == ["google", "openai"], "re-asking promotes rather than duplicating")
 for i in 0..<20 { AskDestination.used("p\(i)", suite) }
 check(AskDestination.recent(suite).count <= 8, "the ledger is bounded")
 AskDestination.forget(suite)

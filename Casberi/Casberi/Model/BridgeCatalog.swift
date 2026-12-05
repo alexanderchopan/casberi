@@ -221,11 +221,6 @@ enum BridgeCatalog {
         // with no balance has no context.
         Offer(name: "Wise",        tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 9, 16)),
-        // Splits (prd §820, 2026-09-18) — a team's self-custodied accounts
-        // over a Read-scoped key: the accounts, what they hold, and what
-        // moved, proposals included while they wait on signatures.
-        Offer(name: "Splits",      tagline: "Your team's accounts and payments", group: "Wallet", connectable: true,
-              needsSetup: true, added: day(2026, 9, 18)),
         // SimpleFIN (prd §1663, 2026-11-02) — your banks and cards through a
         // SimpleFIN Bridge subscription the person pays for themselves:
         // balances into the Wallet's total, shop charges into Spending.
@@ -253,13 +248,6 @@ enum BridgeCatalog {
         // user-facing (this tile, the venue's display name, the website) so
         // the two are never confused for one another.
         Offer(name: "Gemini Exchange", tagline: "", group: "Wallet", connectable: true,
-              needsSetup: true, added: day(2026, 7, 27)),
-        // A validator can't be FOUND from a wallet address the way a Solana
-        // stake account can (see EthValidatorWatch.swift) — the only free
-        // path is asking for the index directly, which is why this is a
-        // named watch-list like Tokens rather than something that
-        // rides a watched wallet automatically.
-        Offer(name: "ETH Validators", tagline: "", group: "Wallet", connectable: true,
               needsSetup: true, added: day(2026, 7, 27)),
         Offer(name: "Gmail",       tagline: "",                  group: "Mail",      connectable: true,
               needsSetup: true),
@@ -353,13 +341,6 @@ enum BridgeCatalog {
               needsSetup: true, added: day(2026, 7, 22)),
         Offer(name: "Venice",      tagline: "Private answers with your key",         group: "Agent",     connectable: true,
               needsSetup: true),
-        // "Nothing here trades" went false on 2026-08-29 (prd §529) and is
-        // true again (2026-09-03): the second verb is gone and every prompt
-        // carries the answer-only rail. The summary says what Bankr IS, whose
-        // account it uses, and that Casberi only ever asks it questions —
-        // the strongest fact last, because it is the one that holds.
-        Offer(name: "Bankr",       tagline: "An agent that knows the market", group: "Agent", connectable: true,
-              needsSetup: true),
         // Apple Intelligence (prd §833): Apple's own model on Private Cloud
         // Compute answering the composer — no key, no account, no bill, so it
         // is the one agent here a person can turn on in a tap, and the first
@@ -413,13 +394,6 @@ enum BridgeCatalog {
         // seat's job three rows up, so it sits beside it.
         Offer(name: "Hugging Face", tagline: "",       group: "Work",      connectable: true,
               needsSetup: true, added: day(2026, 8, 3)),
-        // Peer-to-peer Git (prd §400). Work, beside GitHub and Hugging Face —
-        // it is the same "what happened to the code" read pointed at a network
-        // with no central host in it. Keyless in the strongest grade here:
-        // `radicle-httpd` has no credential at all, so unlike GitHub's
-        // read-only token there is nothing to mint and nothing to leak.
-        Offer(name: "Radicle", tagline: "Peer-to-peer Git", group: "Work", connectable: true,
-              needsSetup: true, added: day(2026, 8, 18)),
         Offer(name: "Linear",      tagline: "",             group: "Work",      connectable: true,
               needsSetup: true),
         Offer(name: "Notion",      tagline: "",                group: "Notes",     connectable: true,
@@ -986,7 +960,7 @@ enum BridgeSetupMode {
     /// X, Instagram and TikTok sign in since §701/§726/§731 — each keeps its
     /// export as a second act, but the word on the catalogue is the first door.
     static let signInSeats: Set<String> = ["Dropbox", "Slack", "Twitch", "CardPointers", "GitHub", "X",
-        "Instagram", "TikTok", "Threads", "Acorns", "Rocket Money", "Bankr", "Privy", "Fileverse",
+        "Instagram", "TikTok", "Threads", "Acorns", "Rocket Money", "Privy", "Fileverse",
         // A sign-in that replaced a pasted key (prd §1584).
         "Notion", "Steam", "OpenRouter",
         // Muse signs in on muse.ai, as Beeper connects it (prd §1619), and
@@ -1025,9 +999,9 @@ enum BridgeSetupMode {
     /// A handle, an address, a feed URL — public reads, no key.
     static let noAccountSeats: Set<String> = ["Wallet", "YouTube",
         "RSS", "Substack", "Podcasts", "Pinterest", "Bluesky",
-        "Telegram", "Hugging Face", "Radicle",
+        "Telegram", "Hugging Face",
         "npm", "PyPI", "Walletbeat", "ETHBEAT", "ENS",
-        "ETH Validators", "NerdWallet",
+        "NerdWallet",
         // No key and no account — Apple's model, turned on (prd §833).
         "Apple Intelligence",
         // An address, and a key only if the server asks (prd §1478).

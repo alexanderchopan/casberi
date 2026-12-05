@@ -16,7 +16,7 @@ import Foundation
 /// Prefixes are the issuers' published ones (the `SecretScan.apiKeyPattern`
 /// set and each seat's own placeholder), longest first so `sk-ant-` is
 /// Anthropic's before any shorter `sk-` could claim it. A bare `sk-` or `sk_`
-/// is deliberately absent: OpenAI, Splits and others share it.
+/// is deliberately absent: OpenAI and others share it.
 /// Foundation-only, compiled whole by `scripts/key-shape-selftest.sh`.
 enum KeyShape {
     /// (prefix, the catalogue name of the service that issues it).
