@@ -22,7 +22,6 @@ struct MoveKeysWalk: View {
     /// `intro` opens the walk and is no step (prd §1741a): it says what the
     /// wallet holds, has nothing to choose, and wears no counter.
     enum Step: Int { case intro = 0, recovery, signer, limit, roundUps, created }
-    typealias Period = MoveSecurity.LimitPeriod
 
     @State private var step: Step
     @State private var choice = YourAccountSetup.Choice()

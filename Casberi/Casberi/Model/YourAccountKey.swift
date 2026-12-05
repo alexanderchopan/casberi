@@ -380,22 +380,26 @@ enum YourAccountKey {
         try await sign(digest, item: item(index), reason: reason)
     }
 
-    // MARK: - The spend limit's key
+    // MARK: - The spend limit, retired (prd §1570, §1631, §2074)
 
-    /// The spend limit's own key (prd §1447 item 14): one Enclave key under
-    /// the account's policy, that Smart Sessions alone answers to and only
-    /// within the limit. Never an owner of the Safe, never rotated: a
-    /// session names it, and a new key is a new session.
+    /// What the spend limit kept on this phone: its own Enclave key, that
+    /// key's policy stamp, and each network's plan. Nothing signs with or
+    /// reads any of them since §2074 deleted the session path. A session left
+    /// standing on chain is removed by the next co-signer change
+    /// (`YourAccountChain.requireCoSigner`, `turnOffLimit`, `turnOffAlone`);
+    /// without its key it can sign nothing meanwhile.
     private static let sessionName = "session-key"
+    private static let retiredLimitKey = "yourAccount.spendLimitRetired.v1"
 
-    /// Its public half, made on first ask.
-    static func sessionKey() throws -> (x: [UInt8], y: [UInt8]) {
-        let xy = try make(item(named: sessionName), domain: "yourAccount.domainState.session", biometric: biometric)
-        return (Array(xy[0..<32]), Array(xy[32..<64]))
-    }
-
-    static func signSession(_ digest: [UInt8], reason: String) async throws -> (r: [UInt8], s: [UInt8]) {
-        try await sign(digest, item: item(named: sessionName), reason: reason)
+    /// Drops it once, at launch.
+    static func forgetSpendLimit() {
+        guard !UserDefaults.standard.bool(forKey: retiredLimitKey) else { return }
+        SecItemDelete(item(named: sessionName) as CFDictionary)
+        for key in UserDefaults.standard.dictionaryRepresentation().keys
+        where key.hasPrefix("yourAccount.spendLimit.") || key == "yourAccount.domainState.session" {
+            UserDefaults.standard.removeObject(forKey: key)
+        }
+        UserDefaults.standard.set(true, forKey: retiredLimitKey)
     }
 
     private static func sign(_ digest: [UInt8], item: [String: Any], reason: String) async throws -> (r: [UInt8], s: [UInt8]) {

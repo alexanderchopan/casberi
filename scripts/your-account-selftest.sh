@@ -104,45 +104,21 @@ check(Keccak256.hexString(YourAccountOp.safeOpHash(aop, chainId: 8453)) == "1d95
 var amod = aop; amod.entry = .module4337
 check(YourAccountOp.safeOpHash(amod, chainId: 8453) != YourAccountOp.safeOpHash(aop, chainId: 8453), "the adapter's hash does not take its own domain")
 check(YourAccountOp.firstBytes(YourAccount.w(32) + YourAccount.w(3) + [1, 2, 3] + [UInt8](repeating: 0, count: 29)) == [1, 2, 3], "an answer's first bytes are not read")
-// The spend limit's session (prd §1447 item 14), each pinned to bytes
-// re-derived apart from this code and proven on Base: the passkey config
-// packed into Smart Sessions' 320 bytes, the session's id, the session, the
-// dollar transfer, and a session op's hash as the EntryPoint answered it.
-let sx = [UInt8](repeating: 0x11, count: 32), sy = [UInt8](repeating: 0x22, count: 32)
-let svi = YourAccount7579.validatorInitData(x: sx, y: sy)
-check(svi.count == 320, "the session key's config no longer fits Smart Sessions' 320 bytes")
-check(Keccak256.hexString(k(svi)) == "ce8b39a70ac8d8be4c45ed41d887c2cc38c659d2ecb29018deb7013bab3a93af", "the session key's packed config changed")
+// The spend limit's session is deleted (prd §2074). What stays: an approval
+// to Multicall3 is refused, since anyone can make it spend what it is given.
 let susdc = "0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"
-// A period limit (prd §1447 item 15): one session per window, the dollar
-// by `transfer` and ETH through Multicall3, each a total within the window.
-let swin = YourAccount7579.Window(from: 1792560060, until: 1792560660)
-let splan = YourAccount7579.Plan(chainId: 8453, dollar: susdc, dollarCap: "600000", ethCap: "2000000000000", windows: [swin])
-check(SafeABI.hex(YourAccount7579.timeFrameInit(swin)) == "0x00006ad84e1400006ad84bbc", "a window's time frame is not validUntil then validAfter, six bytes each")
-check(Keccak256.hexString(YourAccount7579.permissionId(validatorInit: svi, salt: YourAccount7579.salt(splan, swin)))
-      == "22de65785c1c0634061ef98a5e609853cb7ca904ea19b329ebe33add6b88fad7", "a window's permission id changed")
-check(Keccak256.hexString(k(YourAccount7579.session(validatorInit: svi, plan: splan, window: swin)!))
-      == "6c5a443b08d2faee2e9ae231c2ed4a737f745aece0de9a712e563c97e2b90d75", "a window's session bytes changed")
-check(YourAccount7579.windows(start: 100, seconds: 10, count: 3) == [.init(from: 100, until: 110), .init(from: 110, until: 120), .init(from: 120, until: 130)],
-      "windows are not back to back")
-check(splan.window(at: 1792560660) == nil && splan.window(at: 1792560060) == swin, "a window does not hold its start and drop its end")
 let sacct = "0x82d443cb2dc0F924f5Cc5156e557ECB202283Dc6"
-check(Keccak256.hexString(k(YourAccount7579.ethSendCall(to: sacct, wei: "1500000000000")!))
-      == "0f786ad4dae2db1d610f549ea6a7f1e87a37be14b2ce0700d61e59e517886d93", "ETH under the limit no longer goes through Multicall3 as built")
 let mApprove = YourAccountOp.Call(operation: 0, to: susdc, value: YourAccount.w(0),
                                   data: YourAccount.sel("approve(address,uint256)") + YourAccount.w(YourAccount7579.multicall3) + YourAccount.w(1))
 let otherApprove = YourAccountOp.Call(operation: 0, to: susdc, value: YourAccount.w(0),
                                       data: YourAccount.sel("approve(address,uint256)") + YourAccount.w(sacct) + YourAccount.w(1))
 check(YourAccount7579.approvesMulticall3(mApprove) && !YourAccount7579.approvesMulticall3(otherApprove),
       "an approval to Multicall3 is not caught, or another is")
-let stc = YourAccount7579.transferCall(token: susdc, to: "0x82d443cb2dc0F924f5Cc5156e557ECB202283Dc6", units: "500000")!
-check(Keccak256.hexString(k(stc)) == "e7ac0d56f0e885a1c04b91ad63d5ba08cfb27a6281c837ac0675b8e6d27dd0be", "the session's transfer call changed")
-var sop = YourAccountOp.Op(sender: "0x82d443cb2dc0F924f5Cc5156e557ECB202283Dc6", nonce: 7, factory: nil, factoryData: [], callData: stc)
-sop.nonceKey = YourAccount7579.sessionNonceKey
-sop.verificationGasLimit = 500000; sop.callGasLimit = 100000; sop.preVerificationGas = 60000
-sop.maxFeePerGas = 2000000; sop.maxPriorityFeePerGas = 1000000
-check(Keccak256.hexString(YourAccountOp.userOpHash(sop, chainId: 8453)) == "d59bff9f0a72eb2cdb01e14642cc07c376eaf838ea00ae8478e9697f0abec4b9",
-      "a session op's hash is not what the EntryPoint on Base answered")
-check(sop.json["nonce"] as? String == "0x8bdaba73cd9815d79069c247eb4bda000000000000000000000007", "a session op's nonce is not its key then its sequence")
+// A keyed nonce, as Smart Sessions' was: its key, then its sequence.
+var sop = aop
+sop.nonce = 7
+sop.nonceKey = YourAccount.addressBytes(YourAccount7579.smartSession) + [0, 0, 0, 0]
+check(sop.json["nonce"] as? String == "0x8bdaba73cd9815d79069c247eb4bda000000000000000000000007", "a keyed op's nonce is not its key then its sequence")
 // Both keys (prd §1447 item 16): Safe takes signatures by owner, ascending,
 // 65-byte static parts, the passkey's assertion after them at offset 130.
 let ecdsa = [UInt8](repeating: 0xAB, count: 64) + [27]
@@ -429,26 +405,25 @@ grep -v '^[[:space:]]*//' Casberi/Casberi/Model/YourAccountProtection.swift | gr
 # The nudge moved with Home's lists to the pages file (prd §1480); the guard followed it 2026-10-24.
 grep -q 'RecoveryKeyNudge().listRow' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift || { echo "✗ the Wallet's Home no longer draws the recovery-key row (prd §1442m)"; exit 1; }
 
-# The spend limit (prd §1455): Smart Sessions on Safe's adapter, never a
-# contract of ours; turning it on refuses an account with no Signer (every send
-# over it would wait on nobody); the row is drawn in every build (no hidden
-# feature, §1435); the adapter's publish stays a throwaway's alone.
-grep -q 'Add a signer first: over the limit, a send waits on it' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ turning the limit on no longer refuses an account with no Signer (prd §1455)"; exit 1; }
+# The spend limit is deleted (prd §2074, after §1570 retired it): nothing
+# makes, signs with or reads a session; a session left on chain is only ever
+# removed, by a co-signer change. The co-signer row is drawn in every build (no
+# hidden feature, §1435); the adapter's publish stays a throwaway's alone.
+! grep -qE 'sessionSend|sessionBuild|sessionPreview|limitState|installLimit|signSession|knownHasSessions' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift Casberi/Casberi/Shell/*.swift || { echo "✗ the spend limit's session path is back (prd §2074)"; exit 1; }
+grep -q 'YourAccountKey.forgetSpendLimit()' Casberi/Casberi/Shell/RootShell.swift || { echo "✗ the spend limit's key and plans are no longer dropped at launch (prd §2074)"; exit 1; }
+grep -q 'sessionIds(net, account).map(YourAccount7579.removeSessionCall)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a co-signer change no longer removes a session left on chain (prd §2074)"; exit 1; }
+grep -q 'if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {' Casberi/Casberi/Model/RoundUpsPot+Chain.swift || { echo "✗ Round-ups' own move no longer waits where the co-signer is required (prd §2074)"; exit 1; }
 grep -q '^                coSignerSwitchRow$' "$SEC" || { echo "✗ the co-signer switch is not drawn in every build (prd §1570, §1435)"; exit 1; }
 grep -A9 'static func publishAdapter' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'guard dryRun || throwaway(account) else' || { echo "✗ publishing Safe's adapter runs outside the throwaway (prd §1447 item 18)"; exit 1; }
 grep -q 'YourAccountSigning\|AllowanceModule' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift && { echo "✗ the dropped Allowance-module design is back (prd §1447 item 9, §1455)"; exit 1; }
-grep -q 'guard !calls.contains(where: YourAccount7579.approvesMulticall3) else' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ operations no longer refuse an approval to Multicall3, which would ride the spend limit's ETH route (prd §1447 item 15)"; exit 1; }
+grep -q 'guard !calls.contains(where: YourAccount7579.approvesMulticall3) else' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ operations no longer refuse an approval to Multicall3, which anyone could then spend through it (prd §1447 item 15)"; exit 1; }
 grep -q '(c\["vmType"\] as? String) == "evm", (c\["depositAddressEnabled"\] as? Bool) == true' Casberi/Casberi/Model/YourAccountElsewhere.swift || { echo "✗ receiving from another network offers a network Relay takes no keyless deposit address on (prd §1453: EVM only, no Relay key)"; exit 1; }
 grep -q 'WalletWatch.sameAddress(recipient, account)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a Relay deposit address is taken without Relay naming the account as the one that gets it (prd §1452, §1453)"; exit 1; }
 # Round-ups on the exchanges (prd §1545, user 2026-10-26): a Face ID send buys
-# a token on its own network through the direct swap; the spend limit's
-# session key never buys on the exchanges and is never widened to (its change
-# keeps counting); Relay is only for a token on another network; an exchange
+# a token on its own network through the direct swap; Relay is only for a
+# token on another network; an exchange
 # buy is noted before Face ID so its own transaction reads as the buy.
 CHAIN="Casberi/Casberi/Model/YourAccountChain.swift"
-grep -q 'if let roundUp = sessionRoundUp(roundUp, on: net) {' "$CHAIN" || { echo "✗ the session key's calls carry a round-up buy on the exchanges (prd §1545: the session is send-only)"; exit 1; }
-grep -q 'let roundUp = sessionRoundUp(roundUp, on: net)' "$CHAIN" || { echo "✗ a session send keeps a round-up it cannot buy (prd §1545)"; exit 1; }
-grep -q 'let roundUp = sessionRoundUp(asked, on: net)' Casberi/Casberi/Model/YourAccountChain+Preview.swift || { echo "✗ the session preview shows a round-up buy the session never makes (prd §1545)"; exit 1; }
 grep -q 'if roundUp.target.onExchanges(from: net.chainId) {' "$CHAIN" || { echo "✗ a round-up on the send's own network is not bought on the exchanges (prd §1545)"; exit 1; }
 grep -q 'let quote = try await swapQuote(net, sell: dollar, buy: buy, amount: roundUp.units, account: account)' "$CHAIN" || { echo "✗ a round-up's exchange buy is not quoted off the pools like a swap (prd §1545)"; exit 1; }
 grep -q 'guard let checked = YourAccountSwap.checked(quote, sell: dollar, amount: roundUp.units, chainId: net.chainId)' "$CHAIN" || { echo "✗ a round-up's exchange buy is signed without the swap's check (prd §1542, §1545)"; exit 1; }
@@ -464,7 +439,6 @@ MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
 grep -qF 'let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)' "$MOVE" \
   && grep -qF 'RoundUpsPot.owed = after.owed' "$MOVE" \
   || { echo "✗ a send whose set-aside did not ride forgets the change (prd §1690)"; exit 1; }
-grep -q 'return Chain.Transacted(sent: sent, roundUpWaits: roundUp != nil && Chain.sessionRoundUp(roundUp, on: net) == nil)' "$MOVE" || { echo "✗ a session send's round-up is counted as bought (prd §1545)"; exit 1; }
 grep -q 'case .swap, .send: false' "$MOVE" || { echo "✗ a send or swap says Relay carries it: round-ups buy nothing since §1690"; exit 1; }
 
 # Receive from another network, widened (prd §1470): what they send is every
@@ -549,7 +523,7 @@ CH=Casberi/Casberi/Model/YourAccountChain.swift
 grep -q 'if !deployed, let setup = try await setupCalls(net, account)' "$CH" || { echo "✗ the keys chosen at Create ride an operation on a network the account is already on (prd §1457)"; exit 1; }
 awk '/static func setupCalls/,/^    }$/' "$CH" | awk '/addRecoveryCalls/{a=NR}/addOwnerCall/{b=NR}/changeThreshold/{e=NR}/installCalls|limitCalls/{x=1}END{exit !(a<b && b<e && !x)}' \
   || { echo "✗ setupCalls no longer adds recovery, the co-signer, then both keys last, with no allowance (prd §1457, §1570)"; exit 1; }
-grep -q 'guard signer != nil, let limitDollars' Casberi/Casberi/Model/YourAccountSetup.swift || { echo "✗ a spend limit chosen at Create can stand with no Signer to sign over it (prd §1457)"; exit 1; }
+grep -q 'var required: Bool { signer != nil && (requiresCoSigner == true || (limitDollars ?? 0) > 0) }' Casberi/Casberi/Model/YourAccountSetup.swift || { echo "✗ a limit an older build kept no longer counts as requiring the co-signer, or stands with no Signer (prd §1457, §2074)"; exit 1; }
 awk '/static func setupCalls/,/^    }$/' Casberi/Casberi/Model/YourAccountChain.swift | grep -q 'limitPlan' && { echo "✗ the opening operation sets up an allowance again — the co-signer is required or not (prd §1570)"; exit 1; }
 # A bundler's refusal reaches the person in the app's words (prd §1461 item 4).
 grep -q 'last = worded(error, on: net)' Casberi/Casberi/Model/YourAccountChain.swift && grep -q 'lower.contains("max gas")' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a bundler's raw refusal (\"UserOperation max gas … is larger than\") reaches the person (prd §1461 item 4)"; exit 1; }

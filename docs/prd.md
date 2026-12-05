@@ -76399,3 +76399,14 @@ Not taken: C (what you get, what it costs).
 4. **Declined on the same canvas:** equal pills with the label inside, a two-by-two grid, and the amount leading the page ("user needs to enter the tokens first before the value").
 
 **Mac half (§1402).** The same: Move's page is one view on both.
+
+## §2074 — The spend limit's session path is deleted (applies §1570, §1631, §723; amends §2072 item 4) (user, 2026-12-05: "we don't use session keys and spending limits do we?" then "delete that code") — BUILT; compiled, the four self-tests that pinned it pass, not run on a device
+
+**Why.** §1570 retired the allowance and §1631 took it off the screens, but the model under it stayed: every send and every preview still asked `limitState`, and a network whose plan this phone had kept and whose chain still read a session would send under the session key. §723: a feature deleted from the surface is deleted from the model.
+
+1. **Deleted:** the session send and preview (`sessionSend`, `sessionBuild`, `sessionOperation`, `sessionPreview`, the `.session` route), the plan and its storage (`plan`, `savePlan`, `limitPlan`, `LimitState`, `limitState`), turning it on, changing and renewing it (`turnOnLimit`, `changeLimit`, `installLimit`, `limitCalls`, `renewal`, the renew flag through `transact` and `assemble`), the session key (`YourAccountKey.sessionKey`, `signSession`), the session bytes in `YourAccount7579` (plans, windows, policies, `useSignature`, `checkCall`, the session's calls and nonce key), the sessions fact (`knownHasSessions`), Security's limit read and "Allowance on", the demo's plan, `RoundUps.sessionCarries` and `privateRoute`'s `bySession`, Move's "Add a co-signer" hint door that only the session's refusal raised, and the `-limitInstallProbe` and `-limitSendProbe` hooks.
+2. **Kept:** a session left standing on chain is only ever removed: `sessionIds` and `removeSessionCall`, in `requireCoSigner`, `turnOffLimit` and `turnOffAlone`. Without its key it signs nothing meanwhile. The refusal of an approval to Multicall3 stays, since anyone can make Multicall3 spend what it holds. A limit an older build kept at Create still counts as requiring the co-signer (`YourAccountSetup.Choice.limitDollars`, read only).
+3. **Dropped at launch, once** (`YourAccountKey.forgetSpendLimit`): the session key in the Keychain, its policy stamp and every network's saved plan.
+4. **A fix it exposed:** Round-ups' own move on Base asked the limit to mean "the co-signer is required", which since §1570 missed every account requiring it with no allowance; it reads the threshold now.
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

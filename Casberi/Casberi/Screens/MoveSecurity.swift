@@ -42,8 +42,6 @@ struct MoveSecurity: View {
         let exported: [String]
         /// How many keys a send needs (prd §1447); nil when not there yet.
         let threshold: Int?
-        /// The spend limit there (prd §1455); nil when it could not be read.
-        let limit: Chain.LimitState?
         var id: Int { network.chainId }
     }
 
@@ -657,16 +655,13 @@ struct MoveSecurity: View {
     @discardableResult
     private func read(_ nets: [Op.Network] = Op.networks) async -> [Op.Network] {
         // The demo's account (§1475): every network on, its key here, the
-        // recovery key and a Signer on, the limit standing — read off no node,
+        // recovery key and a Signer required — read off no node,
         // and nothing of it noted for this phone's own account.
         if YourAccountDemo.isDemo(account) {
             hasRecoveryKey = true
-            let now = Int(Date().timeIntervalSince1970)
             standings = Op.networks.filter { !$0.isTest }.map { net in
-                let plan = YourAccountDemo.plan(on: net)
-                return Standing(network: net, deployed: true, keyIndex: 3, recovery: .added,
-                                outside: [YourAccountDemo.signer], exported: [], threshold: 2,
-                                limit: .on(plan, current: plan.window(at: now)))
+                Standing(network: net, deployed: true, keyIndex: 3, recovery: .added,
+                         outside: [YourAccountDemo.signer], exported: [], threshold: 2)
             }
             #if DEBUG
             raiseTrayIfAsked()
@@ -692,15 +687,14 @@ struct MoveSecurity: View {
                     guard let deployed = try? await Chain.isDeployed(net, account) else { return (net.chainId, nil) }
                     guard deployed else {
                         return (net.chainId, Standing(network: net, deployed: false, keyIndex: nil, recovery: .notThere,
-                                                      outside: [], exported: [], threshold: nil, limit: nil))
+                                                      outside: [], exported: [], threshold: nil))
                     }
                     guard !signerUnread else { return (net.chainId, nil) }
                     // **ASKED AT ONCE, EACH ONCE.** Every read here went one
                     // after another over Tor (~1–2s each), and the recovery
-                    // state and the limit asked the code, the owners and the
-                    // threshold again: eleven round trips a network before the
-                    // page said anything. The owners answer the recovery key
-                    // too; the threshold feeds the limit.
+                    // state asked the code, the owners and the threshold
+                    // again: eleven round trips a network before the page
+                    // said anything. The owners answer the recovery key too.
                     async let configured = Chain.configuredX(net, account)
                     async let ownersRead = Chain.owners(net, account)
                     async let spending = Self.spending(net, account)
@@ -728,10 +722,10 @@ struct MoveSecurity: View {
                     }
                     guard !isContract.contains(where: { $0 == nil }) else { return (net.chainId, nil) }
                     let outside = zip(asked, isContract).filter { $0.1 == false }.map { $0.0 }
-                    let (threshold, limit) = await spending
+                    let threshold = await spending
                     guard threshold != nil else { return (net.chainId, nil) }
                     return (net.chainId, Standing(network: net, deployed: deployed, keyIndex: index, recovery: state,
-                                                  outside: outside, exported: exported, threshold: threshold, limit: limit))
+                                                  outside: outside, exported: exported, threshold: threshold))
                 }
             }
             for await (id, s) in group {
@@ -763,7 +757,7 @@ struct MoveSecurity: View {
             await YourAccountProtection.check(force: true)
         }
         #if DEBUG
-        NSLog("spendLimit| %@", standings.map { "\($0.network.name):\($0.threshold.map(String.init) ?? "-"):\(plan(of: $0) == nil ? "off" : "on")" }.joined(separator: ","))
+        NSLog("coSigner| %@", standings.map { "\($0.network.name):\($0.threshold.map(String.init) ?? "-")" }.joined(separator: ","))
         raiseTrayIfAsked()
         #endif
         return nets.filter { failed.contains($0.chainId) }
@@ -779,59 +773,25 @@ struct MoveSecurity: View {
     }
     #endif
 
-    /// How many keys a send needs on `net`, then the limit that implies: one
-    /// chain of reads, run beside the key and the owners.
-    private static func spending(_ net: Op.Network, _ account: String) async -> (threshold: Int?, limit: Chain.LimitState?) {
-        let threshold = try? await Chain.threshold(net, account)
-        let limit = threshold == 2 ? try? await Chain.limitState(net, account, threshold: 2) : .off
-        return (threshold, limit)
+    /// How many keys a send needs on `net`; nil when it could not be read.
+    private static func spending(_ net: Op.Network, _ account: String) async -> Int? {
+        try? await Chain.threshold(net, account)
     }
 
-    // MARK: - The spend limit (prd §1455)
-
-    /// How often the limit starts again: a day, a week or a month (prd
-    /// §1447 item 15; per send dropped, user: "a period limit already caps
-    /// every single send").
-    enum LimitPeriod: CaseIterable {
-        case day, week, month
-        var minutes: Int {
-            switch self {
-            case .day: 60 * 24
-            case .week: 60 * 24 * 7
-            case .month: 60 * 24 * 30
-            }
-        }
-        var word: String {
-            switch self {
-            case .day: String(localized: "day")
-            case .week: String(localized: "week")
-            case .month: String(localized: "month")
-            }
-        }
-        static func of(seconds: Int) -> LimitPeriod {
-            allCases.min { abs($0.minutes * 60 - seconds) < abs($1.minutes * 60 - seconds) } ?? .month
-        }
-    }
-
-    /// Networks a limit can stand on: the account there, and this phone signing for it.
-    private var limitNetworks: [Standing] { live.filter { $0.keyIndex != nil } }
-
-    private func plan(of s: Standing) -> (plan: YourAccount7579.Plan, current: YourAccount7579.Window?)? {
-        if case .on(let plan, let current) = s.limit { return (plan, current) }
-        return nil
-    }
+    /// Networks this phone signs on: the account there, and its key here.
+    private var signingNetworks: [Standing] { live.filter { $0.keyIndex != nil } }
 
     /// The networks the co-signer can be required on: the account there,
     /// this phone signing for it, and a co-signer standing.
-    private var coSignerNetworks: [Standing] { limitNetworks.filter { !$0.outside.isEmpty } }
+    private var coSignerNetworks: [Standing] { signingNetworks.filter { !$0.outside.isEmpty } }
 
     /// Every network read, a co-signer on each: the switch stands.
     private var coSignerSwitchable: Bool {
         unsettled == nil && outsideOwner != nil && outsideTargets.isEmpty && !coSignerNetworks.isEmpty
     }
 
-    /// Required where both keys sign everything: two keys, no allowance left.
-    private func required(_ s: Standing) -> Bool { s.threshold == 2 && plan(of: s) == nil }
+    /// Required where both keys sign everything: two keys.
+    private func required(_ s: Standing) -> Bool { s.threshold == 2 }
 
     private var coSignerRequired: Bool { coSignerNetworks.allSatisfy(required) }
     private var notRequired: [Standing] { coSignerNetworks.filter { !required($0) } }
@@ -877,8 +837,8 @@ struct MoveSecurity: View {
     }
 
     /// The networks that ask the co-signer: off, only where this iPhone
-    /// cannot turn it off alone; on, only where an allowance stands under
-    /// both keys.
+    /// cannot turn it off alone; on, only where a session left from the spend
+    /// limit stands under both keys.
     private func coSignerAsked(on: Bool) -> [Standing] {
         coSignerTargets(on: on).filter { $0.threshold == 2 && (on || !offAlone($0)) }
     }
@@ -945,8 +905,7 @@ struct MoveSecurity: View {
         case .failed(let why): return (why, DS.attentionInk)
         case nil:
             if s.threshold != 2 { return (String(localized: "Face ID alone"), DS.textSecondary) }
-            return plan(of: s) != nil ? (String(localized: "Allowance on"), DS.textSecondary)
-                : (String(localized: "Required"), DS.textSecondary)
+            return (String(localized: "Required"), DS.textSecondary)
         }
     }
 

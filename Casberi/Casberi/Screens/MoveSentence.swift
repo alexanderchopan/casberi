@@ -359,9 +359,6 @@ struct MoveSentence: View, Equatable {
     /// (§1442c). Cleared after a few seconds, or by the next one.
     struct Hint: Equatable {
         let text: String; let failure: Bool; var from: String? = nil
-        /// A refusal with a way forward carries its door (prd §1586):
-        /// over the limit with no co-signer opens Your account's keys.
-        var opensKeys = false
         let id = UUID()
     }
     @State private var hint: Hint?
@@ -469,13 +466,13 @@ struct MoveSentence: View, Equatable {
     @State private var sweepLeftOut: Set<String> = []
 
     private func say(_ text: String, failure: Bool = false, seconds: Double = 3, from: String? = nil) {
-        let h = Hint(text: text, failure: failure, from: from, opensKeys: text == Self.needsCoSigner)
+        let h = Hint(text: text, failure: failure, from: from)
         withAnimation(DS.Motion.standard) { hint = h }
         // A refusal is felt as well as read (prd §1586).
         if failure { DSHaptic.failure() }
         Task {
             // A door stays long enough to be taken.
-            try? await Task.sleep(for: .seconds(h.opensKeys ? max(seconds, 12) : seconds))
+            try? await Task.sleep(for: .seconds(seconds))
             if hint?.id == h.id { withAnimation(DS.Motion.standard) { hint = nil } }
         }
     }
@@ -548,22 +545,9 @@ struct MoveSentence: View, Equatable {
                     .foregroundStyle(h.failure ? DS.attentionInk : DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            if h.opensKeys {
-                Button {
-                    DSHaptic.selection()
-                    chrome.moveTray = false
-                    chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)
-                } label: {
-                    Text("Add a co-signer").dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
-                }
-                .buttonStyle(RowPress())
-            }
         }
         .transition(.opacity)
     }
-
-    /// Over the limit with no co-signer (`spend`): said with a door to it.
-    static let needsCoSigner = String(localized: "Add a co-signer first: over the limit, a send waits on it")
 
     /// Bumped to shake the To word once: an address that imitates a book entry.
     @State private var shake = 0
@@ -9902,50 +9886,14 @@ struct MoveSentence: View, Equatable {
         return nil
     }
 
-    /// **UNDER THE LIMIT, FACE ID ALONE; OVER IT, THE SIGNER TOO (prd §1455).**
-    /// With the spend limit on, sends of the dollar and ETH go on the session
-    /// key; one the limit refuses (over the window's total, or a token it does
-    /// not cover) and every swap are signed by this phone and the Signer, whose
-    /// wallet is asked through the Signer sheet. A refusal before Face ID sends
-    /// nothing, so asking both keys next pays nothing twice.
+    /// Signs the batch with Face ID; where the account needs both keys,
+    /// `operate` asks the co-signer itself (prd §1570). The spend limit's
+    /// session key is deleted (prd §2074).
     static func spend(_ batch: [Chain.Item], on net: Op.Network, account: String, roundUp: Chain.RoundUpBuy?,
                       ride: [(to: String, data: String, value: String)] = [],
                       reason: String, said: @escaping @Sendable (String) async -> Void,
                       stage: @escaping @Sendable (Chain.Stage) async -> Void) async throws -> Chain.Transacted {
-        // The Signer is read beside the limit (prd §1601), not after it, and
-        // only where a limit can be on: this phone set its plan.
-        func signersIfLimited() async throws -> [String] { Chain.plan(net) == nil ? [] : try await Chain.knownSigners(net, account) }
-        async let signers = signersIfLimited()
-        // **A ROUND-UPS MOVE GOES WITH FACE ID (prd §1988):** the session
-        // key carries no ride, so a send whose change moves to Privacy Pools
-        // is never sent by it, and what the receipt promised is what happens.
-        guard ride.isEmpty, case .on = (try? await Chain.limitState(net, account)) ?? .off else {
-            return try await Chain.transact(batch, reason: reason, roundUp: roundUp, ride: ride, stage: stage)
-        }
-        let sends = batch.compactMap { if case .send(let p) = $0 { p } else { nil } }
-        if sends.count == batch.count {
-            let signed = SignedFlag()
-            do {
-                let sent = try await Chain.sessionSend(sends, roundUp: roundUp, reason: reason) { s in
-                    if s == .signing { await signed.mark() }
-                    await stage(s)
-                }
-                // The session buys only to another network (prd §1545).
-                return Chain.Transacted(sent: sent, roundUpWaits: roundUp != nil && Chain.sessionRoundUp(roundUp, on: net) == nil)
-            } catch let failure as Chain.Failure {
-                // A send the simulation refuses fails on both keys too.
-                guard await !signed.value, !failure.settled else { throw failure }
-                #if DEBUG
-                NSLog("moveSpend: over the limit, both keys: %@", failure.message)
-                #endif
-                await said(String(localized: "Over your limit: your co-signer signs too"))
-            }
-        }
-        guard let signer = try await signers.first else {
-            throw Chain.Failure(message: needsCoSigner)
-        }
-        return try await Chain.transact(batch, reason: reason, coSigner: SignerRequestSheet.coSigner(owner: signer, chainId: net.chainId),
-                                        roundUp: roundUp, renew: true, ride: ride, stage: stage)
+        try await Chain.transact(batch, reason: reason, roundUp: roundUp, ride: ride, stage: stage)
     }
 
     /// What this operation's own sends and swaps take of `token`, so a

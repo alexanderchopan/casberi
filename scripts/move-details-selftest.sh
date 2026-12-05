@@ -121,7 +121,7 @@ xcrun swiftc -O -o "$TMP/t" "Casberi/Shared/AddressTail.swift" "$PREVIEW" "$ACCO
 "$TMP/t" || exit 1
 
 # The wiring. Every send is simulated before Face ID (§1509 item 3): the
-# owner path through `assemble` and `require`, the session key's in sessionSend.
+# owner path through `assemble` and `require` (the session key's is deleted, §2074).
 # Since 0b53ba3f5 the simulation starts beside the other reads and is
 # awaited before the send is assembled: the same calls, still before Face ID.
 grep -q 'async let simulating = check(net, account: account, approvals: approvalCalls, steps: simulatedSteps, symbols: simulatedSymbols)' "$CHAIN" \
@@ -129,18 +129,14 @@ grep -q 'async let simulating = check(net, account: account, approvals: approval
   || { echo "✗ assemble no longer simulates every step — sends would go unchecked again (prd §1509)"; exit 1; }
 grep -q 'try require(a.simulated, on: net, swaps:' "$CHAIN" \
   || { echo "✗ transact signs without reading the simulation"; exit 1; }
-awk '/static func sessionSend\(/,/^    }$/' "$CHAIN" | grep -q 'try require(await check(' \
-  || { echo "✗ a send under the spend limit is no longer simulated"; exit 1; }
 # A node that will not simulate refuses a swap and lets a send go, never the reverse.
 awk '/static func require\(/,/^    }$/' "$CHAIN" | grep -A1 'case .notChecked:' | grep -q 'if swaps { throw' \
   || { echo "✗ 'not checked' no longer refuses a swap only (§1440 keeps the swap's proof)"; exit 1; }
 
-# What Details showed is what is signed: the kept preview is taken by both
-# signing paths, and its gas pinned only when the bytes are the same.
+# What Details showed is what is signed: the kept preview is taken by the
+# signing path, and its gas pinned only when the bytes are the same.
 grep -q 'await Prepared.take(items, roundUp: roundUp, route: route)' "$CHAIN" \
   || { echo "✗ transact no longer signs the kept preview — Raw transaction's hash would not be Face ID's"; exit 1; }
-grep -q 'await Prepared.take(payments.map(Item.send), roundUp: roundUp, route: .session)' "$CHAIN" \
-  || { echo "✗ the session key no longer signs the kept preview"; exit 1; }
 grep -q 'pinned.callData == op.callData' "$CHAIN" \
   || { echo "✗ a pinned preview is no longer checked byte for byte before its gas is reused"; exit 1; }
 grep -q 'static let lifetime: TimeInterval = 60' "$CHAINPREVIEW" \

@@ -237,16 +237,6 @@ enum YourAccountPreview {
     static var addsRecovery: Step { Step(words: String(localized: "Adds your recovery key")) }
     static var addsSigner: Step { Step(words: String(localized: "Adds your Signer as a second key")) }
 
-    static func setsLimit(periods: Int) -> Step {
-        Step(words: String(localized: "Sets your spend limit"),
-             detail: String(localized: "\(periods) periods ahead. Over it, and for a swap or a private move, your Signer signs too."))
-    }
-
-    static func renewsLimit(periods: Int) -> Step {
-        Step(words: String(localized: "Renews your spend limit"),
-             detail: String(localized: "\(periods) periods ahead"))
-    }
-
     /// The session key signs under the limit: no key change rides it.
     static var underLimit: Step {
         Step(words: String(localized: "Signed by your spend limit's key"),

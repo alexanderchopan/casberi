@@ -126,7 +126,10 @@ extension RoundUpsPot {
         // **A CO-SIGNER REQUIRED ON BASE SIGNS THERE TOO.** This operation is
         // this phone's alone, so where every send needs the co-signer it is
         // not tried: the move rides the next send on Base, which asks both.
-        if case .on = (try? await Chain.limitState(base, account)) ?? .off {
+        // Read off the threshold (prd §2074): the spend limit this asked
+        // before is deleted, and since §1570 it missed a co-signer required
+        // with no allowance.
+        if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {
             throw Chain.Failure(message: String(localized: "Round-ups moves with your next send on Base"))
         }
         let mv = try await move(account: account)
