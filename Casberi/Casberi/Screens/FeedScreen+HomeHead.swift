@@ -804,6 +804,12 @@ extension FeedScreen {
                 homeDoors(apps: apps, bare: bare)
                 if let copy { HomeCopyAction(address: copy) }
             }
+            // Closer together before the address drops a line: Risks' count
+            // alone made the row a few points too wide (2026-12-04).
+            HStack(alignment: .center, spacing: DS.Space.s2) {
+                homeDoors(apps: apps, bare: bare)
+                if let copy { HomeCopyAction(address: copy) }
+            }
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .center, spacing: DS.Space.s4) {
                     homeDoors(apps: apps, bare: bare)
