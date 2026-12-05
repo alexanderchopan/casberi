@@ -264,7 +264,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 
 ## Live rulings, every one (generated)
 
-2252 of 2330 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
+2253 of 2331 H2 rulings in `docs/prd.md` are not superseded, reversed, deleted or retired WHOLE by anything the ledger records (the Superseded index, Known stale, Renumbered, and each heading's own parenthetical). "Part superseded" means a CLAUSE of the ruling was replaced — read the later entry before citing that clause. Numbers 1–33 are the original spec chapters. A ruling outgrown with no phrase anywhere still reads as live here; the by-area section above is the judgement layer.
 
 - §1 — Thesis
 - §3 — Goals (amended by §1103a, §1568, §1681, §1700a, §1758, §1881, §1931, §1964b, §2048, §2055)
@@ -2355,7 +2355,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1911 — A verb's kinds are chips over its steps, back is the menu, and Move's lists run to the home indicator (amended by §1931)
 - §1912 — Move's menu words are an act's size and one width
 - §1913 — Send and Swap open on their tokens, Send's step is Token, and Swap's sides flip (amended by §1914, §1915)
-- §1914 — The receipt is the deck at ready, Swap's steps are Token ⇄ Token, and the deck is taller (amended by §1916)
+- §1914 — The receipt is the deck at ready, Swap's steps are Token ⇄ Token, and the deck is taller (amended by §1916, §2073)
 - §1915 — Swap's flip is a pick, never a button
 - §1916 — Move's deck on three sizes and one rhythm: segmented steps, one token grid, the amount's line over its keys, a receip… (amended by §1923, §1928, §1931)
 - §1917 — Move in Home's language: a hero figure, Home's token rows, what changes, two inks, stages on the track (amended by §1931, §1933, §1972, §2068)
@@ -2373,7 +2373,7 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §1928 — Every Receive screen says who can pay it, and the facts stand in the sentence (amended by §1929, §1945, §1963)
 - §1929 — Move on par with Home: the plate never repeats the sentence, every receipt leads with its token, Home's money by plac… (amended by §1930, §1931, §1945, §1946, §1973, §1976)
 - §1930 — Home's head reads as two sections, Public is its networks' sum with no "Other", and the deck stands higher (amended by §1936)
-- §1931 — Move is a receipt of chips: no sentence while choosing, no panel, no steps track; every verb's page is its name, one… (amended by §1932, §1933, §1934, §1970, §1989, §2065)
+- §1931 — Move is a receipt of chips: no sentence while choosing, no panel, no steps track; every verb's page is its name, one… (amended by §1932, §1933, §1934, §1970, §1989, §2065, §2073)
 - §1932 — Move's receipt, polished: lists on the receipt's grid, the quick amounts on the keys, Ready one receipt with Details… (amended by §1933, §1989)
 - §1933 — Move's delight: every address wears its face and a lookalike says who it is not, the pick flies into its chip, too mu… (amended by §2068)
 - §1934 — Move's title is the Type: a verb with two kinds names both at the title's size, the one you are in white, the other g…
@@ -2511,13 +2511,14 @@ None open. The four recorded here on 2026-10-01 were ruled the same day: `enrich
 - §2061 — The facts under a move's chips are lines of text, closer together (amended by §2065)
 - §2062 — Send from Aztec says where the money can go once
 - §2064 — Mailing lists have no Subscriptions
-- §2065 — A move's receipt is a list in the pickers' own rows (amended by §2066)
+- §2065 — A move's receipt is a list in the pickers' own rows (amended by §2066, §2073)
 - §2066 — Move's polish pass: a key lit only by what was typed, a mark only for a cost or a time, one fixed chip for Withdraw's… (amended by §2068)
 - §2068 — Done keeps ready's rows, the foot says why a move can't go, and a public move's steps tick under its receipt
 - §2069 — TAC you just bought offers Make private; Tacit's two networks are read at once
 - §2070 — A page's title rides the bar once it scrolls away
 - §2071 — Move's menu stands on a fade, never a wash
 - §2072 — The fee fits the ETH you hold, and Max on ETH keeps the fee
+- §2073 — Every word on Move's page starts at one edge, and Swap's sides are From and To
 
 ## Dead rulings → what replaced them (generated)
 

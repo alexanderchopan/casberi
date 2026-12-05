@@ -24,6 +24,14 @@ enum MoveReceipt {
     /// A receipt row: a title over its grey line, with the lists' air.
     static let rowHeight: CGFloat = 48
     static let labelWidth: CGFloat = 78
+    /// How far into its pill a chip's words stand.
+    static let chipInset: CGFloat = 16
+    /// **ONE EDGE FOR EVERY WORD (prd §2073, user, 2026-12-05: "the words
+    /// don't line exactly up b/c they are in pills … we'd need to push the
+    /// receipt ones out further").** A chip's words start `chipInset` into
+    /// the pill, so every word under the chips (a receipt row, a list row,
+    /// Details) starts there too; their marks keep the label column.
+    static let wordsColumn: CGFloat = labelWidth + chipInset
     static let chipHeight: CGFloat = 40
     /// A chip's face or mark: the ramp's row tier (prd §1941), never a
     /// number of its own.
@@ -199,7 +207,7 @@ struct MoveReceiptRow<Lead: View>: View {
                 Color.clear.frame(height: 1)
                 lead()
             }
-                .frame(width: MoveReceipt.labelWidth, alignment: .leading)
+                .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
@@ -328,12 +336,12 @@ struct MoveChipLabel: View {
     var trail: String?
 
     var body: some View {
+        // **THE WORDS LEAD, THE MARK FOLLOWS (prd §2073):** a mark before
+        // the words put them 28pt further in than a chip without one, so the
+        // chips' words stood on two edges. Every chip's words start at
+        // `chipInset`; a face or mark ends the chip.
         HStack(spacing: DS.Space.s2) {
-            if let face {
-                face.frame(width: MoveReceipt.chipMark, height: MoveReceipt.chipMark)
-            } else if let mark {
-                MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MoveReceipt.chipMark)
-            } else if let glyph {
+            if face == nil, mark == nil, let glyph {
                 Image(systemName: glyph).dsGlyph(.caption, weight: .semibold).accessibilityHidden(true)
             }
             Text(verbatim: text)
@@ -349,13 +357,18 @@ struct MoveChipLabel: View {
                 Capsule().fill(tone == .warn ? DS.attentionInk : DS.pickInk).frame(width: 2, height: 18)
                     .accessibilityHidden(true)
             }
+            if let face {
+                face.frame(width: MoveReceipt.chipMark, height: MoveReceipt.chipMark)
+            } else if let mark {
+                MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MoveReceipt.chipMark)
+            }
             if let trail {
                 Image(systemName: trail).dsGlyph(.caption, weight: .semibold).accessibilityHidden(true)
             }
         }
         .foregroundStyle(ink)
-        .padding(.leading, (mark != nil || face != nil) ? 6 : (compact ? 10 : 16))
-        .padding(.trailing, compact ? 10 : 16)
+        .padding(.leading, compact ? 10 : MoveReceipt.chipInset)
+        .padding(.trailing, (mark != nil || face != nil) ? 6 + badgeRoom : (compact ? 10 : MoveReceipt.chipInset))
         .frame(height: MoveReceipt.chipHeight)
         .background(fill, in: Capsule())
         .contentShape(Capsule())
@@ -363,6 +376,10 @@ struct MoveChipLabel: View {
         // beside it give way.
         .fixedSize(horizontal: caret || compact, vertical: false)
     }
+
+    /// A network's badge sits off the mark's corner (`MoveRowMark`); at the
+    /// chip's end it needs the room, or it stands past the pill.
+    private var badgeRoom: CGFloat { mark?.network != nil && mark?.token != nil ? MoveReceipt.chipMark / 6 : 0 }
 
     private var ink: Color {
         switch tone {
@@ -547,7 +564,7 @@ struct MoveFieldNote: View {
             .lineLimit(1...3)
             .fixedSize(horizontal: false, vertical: true)
             .contentTransition(.numericText())
-            .padding(.leading, MoveReceipt.labelWidth + 16)
+            .padding(.leading, MoveReceipt.wordsColumn)
             .frame(maxWidth: .infinity, minHeight: MoveReceipt.lineHeight / 2, alignment: .leading)
             .padding(.top, -MoveReceipt.gap / 2)
             .animation(DS.Motion.standard, value: text)

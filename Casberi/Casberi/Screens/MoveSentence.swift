@@ -8610,7 +8610,7 @@ struct MoveSentence: View, Equatable {
         // for", "have the word twice"):** a swap's two sides are both a
         // token, the flip between them; the sentence says which is which
         // ("of ETH for USDC"). The steps fold by `deckKey`, not the word.
-        // **FROM AND TO (prd §2072, user, 2026-12-05: "we can't have pay
+        // **FROM AND TO (prd §2073, user, 2026-12-05: "we can't have pay
         // and get that isn't how a user thinks about it need to make it
         // from and to"):** each side names where the money goes, as Send's
         // lines do; "Token" twice read as one row said again.

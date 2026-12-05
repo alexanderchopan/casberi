@@ -76390,3 +76390,12 @@ Not taken: C (what you get, what it costs).
 4. **Not done:** the session key's path (`sessionPreview`) is not fitted: the spend limit is retired (§1570, §1631), and the path runs only for an account whose network still reads a session on chain. A fee-is-high line was weighed and left, since "Add X ETH" already says what to do.
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2073 — Every word on Move's page starts at one edge, and Swap's sides are From and To (amends §1931's chip, §2065's row column, §1914's "Token" twice; user, 2026-12-05, of a design canvas of Move's chips: "a is the cleanest but even still the words don't line exactly up b/c they are in pills … we'd need to push th receipt ones out further or remove the chips", "we used the chips before because we wanted to make it feel tapable and i believe it does", "we can't have pay and get that isn't how a user thinks about it need to make it from and to") — BUILT; seen on the simulator over the demo, Send and Swap
+
+1. **A chip's words lead and its mark ends it** (`MoveChipLabel`). A mark before the words put them 28pt further in than a chip without one, so the chips' words stood on two edges.
+2. **Every word under the chips starts where a chip's words do** (`MoveReceipt.wordsColumn`, the label column plus `chipInset`): the receipt's rows, every list in Move, Details, and Receive's places. Their marks stay in the label column. The chips stay: they say what is tapped (declined: no chips, the values as plain words).
+3. **Swap's two sides are From and To**, as Send's lines read; a private Railgun swap's too. "Token" twice read as one row said again; Pay and Get were declined.
+4. **Declined on the same canvas:** equal pills with the label inside, a two-by-two grid, and the amount leading the page ("user needs to enter the tokens first before the value").
+
+**Mac half (§1402).** The same: Move's page is one view on both.

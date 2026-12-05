@@ -72,7 +72,7 @@ struct ReceiveFactLine<Trailing: View>: View {
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
-                .frame(width: MoveReceipt.labelWidth, alignment: .leading)
+                .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
             Text(verbatim: value)
                 .dsText(.fact15)
                 .foregroundStyle(ink)
@@ -156,7 +156,7 @@ struct ReceivePoolsPlace: View {
                 if payGas != nil, waitsForGas(entry), !DemoMode.isActive {
                     // What paying costs in privacy, said where it is offered (prd §1779).
                     DSFootnote("From your account, in the open. It links this address to you.")
-                        .padding(.leading, MoveReceipt.labelWidth)
+                        .padding(.leading, MoveReceipt.wordsColumn)
                 }
             }
         }

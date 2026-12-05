@@ -1644,11 +1644,12 @@ struct MoveRailgunSentence<Head: View>: View {
             break
         }
         let held = move.holding.map { MoveRowMark(token: $0.symbol, network: MoveSentence.networkMark(chainId: 1)) }
-        out.append(MoveDeckStep(id: "token", word: String(localized: "Token"),
+        // A swap's two sides are From and To, as public Swap's (prd §2073).
+        out.append(MoveDeckStep(id: "token", word: move.mode == .swap ? String(localized: "From") : String(localized: "Token"),
                                 on: open == .token, answered: move.holding != nil,
                                 value: move.holding.map { "\($0.symbol) · Ethereum" }, mark: held) { toggle(.token) })
         if move.mode == .swap {
-            out.append(MoveDeckStep(id: "buy", word: String(localized: "Token"), on: open == .buy, answered: move.buy != nil,
+            out.append(MoveDeckStep(id: "buy", word: String(localized: "To"), on: open == .buy, answered: move.buy != nil,
                                     value: move.buy.map { "\($0.symbol) · Railgun" },
                                     mark: move.buy.map { MoveRowMark(token: $0.symbol) }) { toggle(.buy) })
         }

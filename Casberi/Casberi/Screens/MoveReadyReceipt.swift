@@ -167,7 +167,7 @@ struct MoveReadyReceipt: View {
                     .accessibilityHidden(true)
             }
             .foregroundStyle(open ? DS.textPrimary : DS.textSecondary)
-            .padding(.leading, MoveReceipt.labelWidth)
+            .padding(.leading, MoveReceipt.wordsColumn)
             .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
             .contentShape(Rectangle())
         }
