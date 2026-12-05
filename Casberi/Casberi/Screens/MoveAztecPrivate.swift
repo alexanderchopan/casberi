@@ -1624,8 +1624,16 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                     // Typed in dollars, the token it works out to.
                                     let worked = inDollars && !over && !move.amount.isEmpty
                                     return (text: worked ? "≈ \(move.amount) \(move.symbol)" : line, ink: over ? DS.attentionInk : DS.textSecondary)
-                                }) { toggle(.amount) })
+                                }, warn: blocked != nil) { toggle(.amount) })
         return out
+    }
+
+    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// would be, amber, while the keys are down; typing, the field says it.
+    private var blocked: String? {
+        guard open != .amount, move.stage == .ready, let units = move.units.flatMap({ Decimal(string: $0) }), units > 0,
+              units > (Decimal(string: move.available ?? "0") ?? 0) else { return nil }
+        return String(localized: "More than you have")
     }
 
     /// **THE FOOT'S ONE WORD (prd §1897 item 7):** Hold to send in Aztec's
@@ -1667,6 +1675,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             MoveFootWord(word: footVerb, ink: DS.textSecondary)
         case .reading, .nothingPrivate:
             EmptyView()
+        case _ where blocked != nil:
+            MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
                          ink: DS.aztecInk, enabled: ready) {

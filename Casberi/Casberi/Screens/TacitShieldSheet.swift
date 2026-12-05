@@ -142,7 +142,7 @@ struct TacitShieldSheet: View {
                                         if on { dollars = TacitDollars.usd(fromTAC: amount) }
                                     }
                                 }),
-                                fieldNote: TacitDollars.note(amount: amount, have: Self.maxText(held), inDollars: inDollars)) { toggle(.amount) })
+                                fieldNote: TacitDollars.note(amount: amount, have: Self.maxText(held), inDollars: inDollars), warn: blocked != nil) { toggle(.amount) })
         return out
     }
 
@@ -344,9 +344,18 @@ struct TacitShieldSheet: View {
 
     // MARK: - The foot
 
+    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// would be, amber, while the keys are down; typing, the field says it.
+    private var blocked: String? {
+        guard open != .amount, TacitDollars.note(amount: amount, have: Self.maxText(held), inDollars: false)?.ink == DS.attentionInk else { return nil }
+        return String(localized: "More than you have")
+    }
+
     @ViewBuilder private var foot: some View {
         Group {
             switch shield.step {
+            case .ready where blocked != nil:
+                MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
             case .ready:
                 MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
                              enabled: canSend) {

@@ -374,7 +374,7 @@ struct MoveLendSentence<Head: View>: View {
                     : open == .amount && !move.all && !move.claims
                     ? move.amount.flatMap { $0.isEmpty ? nil : "\(MoveSentence.grouped($0)) \(move.market?.symbol ?? move.symbol)" }
                     : nil
-                MoveChip(text: typedShown ?? move.figure, tone: open == .amount ? .open : (move.units == nil ? .empty : .answered),
+                MoveChip(text: typedShown ?? move.figure, tone: open == .amount ? .open : blocked != nil ? .warn : (move.units == nil ? .empty : .answered),
                          caret: open == .amount, disabled: !live, placeholder: typedShown == nil && move.units == nil,
                          accessory: open == .amount ? earnSwitch : nil) { toggle(.amount) }
             }
@@ -462,12 +462,6 @@ struct MoveLendSentence<Head: View>: View {
         guard let m = market else { return [] }
         let coin: MoveFactLead = .token(m.symbol)
         var out: [MoveDeckFacts.Fact] = []
-        // Olla's floor is the withdrawal's first row, never a line under the
-        // receipt (prd §2066).
-        if move.ollaUnderMinimum {
-            out.append(.init(name: String(localized: "Olla takes back 100 stAZTEC or more"), ink: DS.attentionInk,
-                             lead: .status("exclamationmark.circle.fill", DS.attention)))
-        }
         // Claiming is not earning: the figure is the Amount's own.
         if hasAny, !move.claims, let have = move.haveFigure {
             out.append(.init(name: move.mode == .lend ? String(localized: "You have") : String(localized: "Earning"), value: have, lead: coin))
@@ -993,6 +987,10 @@ struct MoveLendSentence<Head: View>: View {
             // depositing").** Deposit · Withdraw is drawn once the read says
             // something is earning; until then the foot names no verb.
             EmptyView()
+        case .ready where blocked != nil:
+            // **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** the act's place
+            // holds the reason, amber, and nothing to press.
+            MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready:
             MoveHoldWord(word: move.claims ? String(localized: "Hold to claim")
                          : move.mode == .lend ? String(localized: "Hold to deposit") : String(localized: "Hold to withdraw"),
@@ -1005,6 +1003,16 @@ struct MoveLendSentence<Head: View>: View {
 
     // No credit under the act (prd §1754, retiring §1685's): the sentence
     // already says "on Aave".
+
+    /// What stops the move, said where its act would be: Olla's floor, or
+    /// more than there is. Typing, the field's own note says it.
+    private var blocked: String? {
+        guard open != .amount, live else { return nil }
+        if move.ollaUnderMinimum { return String(localized: "Withdraw 100 or more") }
+        if let m = market, let have = MoveFieldNote.plain(units: move.available(m), decimals: m.decimals).flatMap({ Decimal(string: $0) }),
+           let t = Decimal(string: typed.wrappedValue), t > have { return String(localized: "More than you have") }
+        return nil
+    }
 
     private var footVerb: String {
         switch move.stage {

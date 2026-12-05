@@ -1527,6 +1527,17 @@ struct MoveRailgunSentence<Head: View>: View {
     }
 
     /// The picked token is under Railgun's floor: the floor and your figure.
+    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// would be, amber, while the keys are down; typing, the field says it.
+    private var blocked: String? {
+        guard open != .amount, move.stage == .ready else { return nil }
+        if move.pickedUnder != nil { return String(localized: "\(RailgunMove.floorText) or more") }
+        guard let h = move.holding,
+              MoveFieldNote.against(typed: move.amount, have: MoveFieldNote.plain(units: h.units, decimals: h.decimals), symbol: h.symbol)?.ink == DS.attentionInk
+        else { return nil }
+        return String(localized: "More than you have")
+    }
+
     private var underWords: String? {
         guard let usd = move.pickedUnder, let h = move.holding else { return nil }
         return String(localized: "Railgun takes \(RailgunMove.floorText) or more. Your \(h.symbol) is \(RailgunMove.usd(usd)).")
@@ -1647,8 +1658,9 @@ struct MoveRailgunSentence<Head: View>: View {
                                     : move.amount.isEmpty ? (open == .amount ? "0 \(move.holding?.symbol ?? "")" : nil)
                                     : "\(move.amount) \(move.holding?.symbol ?? "")",
                                 // The floor is a rule no menu shows: under Amount (prd §1992).
-                                note: move.mode == .deposit && open != .amount
-                                    ? (underWords ?? (RailgunMove.floorUSD > 0 ? String(localized: "\(RailgunMove.floorText) or more") : nil)) : nil,
+                                // Under it, the foot says so instead (prd §2068).
+                                note: move.mode == .deposit && open != .amount && move.pickedUnder == nil && RailgunMove.floorUSD > 0
+                                    ? String(localized: "\(RailgunMove.floorText) or more") : nil,
                                 accessory: move.holding.flatMap { h in
                                     guard (h.price ?? 0) > 0, !["USDC", "USDT", "DAI"].contains(h.symbol.uppercased()) else { return nil }
                                     return AnyView(MoveUnitSwitch(symbol: h.symbol, dollars: inDollars) { on in
@@ -1666,7 +1678,7 @@ struct MoveRailgunSentence<Head: View>: View {
                                         return (text: "≈ \(move.amount) \(h.symbol)", ink: DS.textSecondary)
                                     }
                                     return against
-                                }) { toggle(.amount) })
+                                }, warn: blocked != nil) { toggle(.amount) })
         if move.toPrivate {
             out.append(MoveDeckStep(id: "note", word: String(localized: "Note"), on: open == .note,
                                     answered: !move.note.isEmpty, value: move.note.isEmpty ? nil : move.note) { toggle(.note) })
@@ -1706,6 +1718,8 @@ struct MoveRailgunSentence<Head: View>: View {
             }
         case .working:
             MoveFootWord(word: footVerb, ink: DS.textSecondary)
+        case _ where blocked != nil:
+            MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
                             : move.mode == .swap ? String(localized: "Hold to swap") : String(localized: "Hold to send"),

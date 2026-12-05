@@ -89,6 +89,8 @@ struct MoveDeckStep: Identifiable {
     /// Its answer is fixed (Tacit's one token): drawn as a chip that does
     /// not press, never one whose tap does nothing (prd §83).
     var fixed = false
+    /// What it holds stops the move (prd §2068): amber until changed.
+    var warn = false
     let act: () -> Void
 }
 
@@ -139,8 +141,9 @@ struct MoveReceiptSteps: View {
     }
 
     private func tone(_ s: MoveDeckStep) -> MoveChipTone {
-        if s.aztec { return s.on ? .aztecOpen : .aztec }
-        if s.on { return .open }
+        if s.on { return s.aztec ? .aztecOpen : .open }
+        if s.warn { return .warn }
+        if s.aztec { return .aztec }
         return s.value == nil ? .empty : .answered
     }
 }
@@ -1135,4 +1138,49 @@ struct MoveHoldFill: ViewModifier {
 
 extension View {
     func moveHoldFill() -> some View { modifier(MoveHoldFill()) }
+}
+
+/// **THE STEPS TICK UNDER THE RECEIPT (prd §2068).** While a public move
+/// runs, the receipt stays where Ready drew it and its three steps stand
+/// under it in the receipt's rows: Sign, Send, Arrive, each a circle to
+/// come, a spinner while it runs, a tick once done. Done folds them into
+/// the receipt's Arrived row.
+struct MoveStageRows: View {
+    let stage: YourAccountChain.Stage
+    var coSigner = false
+
+    private var current: Int {
+        switch stage {
+        case .preparing, .signing, .cosigning: 0
+        case .sending: 1
+        case .landing: 2
+        }
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(0..<3, id: \.self) { i in
+                let done = i < current
+                MoveReceiptRow(title: done ? Self.done[i] : Self.running[i],
+                               sub: i == 0 && stage == .cosigning ? String(localized: "Waiting for your co-signer") : nil,
+                               ink: i > current ? DS.textTertiary : DS.textPrimary) {
+                    Group {
+                        if done {
+                            Image(systemName: "checkmark.circle.fill").dsGlyph(.body).foregroundStyle(DS.confirm)
+                        } else if i == current {
+                            DSSpinner(size: .small)
+                        } else {
+                            Image(systemName: "circle").dsGlyph(.body, weight: .regular).foregroundStyle(DS.textTertiary)
+                        }
+                    }
+                    .frame(width: MoveDeck.lead)
+                    .accessibilityHidden(true)
+                }
+            }
+        }
+        .animation(DS.Motion.standard, value: current)
+    }
+
+    private static let running = [String(localized: "Signing"), String(localized: "Sending"), String(localized: "Arriving")]
+    private static let done = [String(localized: "Signed"), String(localized: "Sent"), String(localized: "Arrived")]
 }

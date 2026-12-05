@@ -651,6 +651,34 @@
         }
       }
     },
+    "Withdraw 100 or more" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retira 100 o más"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100以上を引き出してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 이상 출금하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "请提取 100 或以上"
+          }
+        }
+      }
+    },
     "\"Ask Bankr\" now appears when you type." : {
       "localizations" : {
         "es" : {

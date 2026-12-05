@@ -4931,6 +4931,14 @@ struct MoveSentence: View, Equatable {
             again = Again(to: "ana.eth", address: "0x8ba1f109551bD432803012645Ac136ddd64DBA72", chainId: 8453,
                           symbol: "USDC", tokenID: "usdc", amount: "20", at: Date().addingTimeInterval(-2 * 86_400))
         }
+        // `-moveStageSample signing|sending|landing`: the page mid-send,
+        // the receipt with its steps under it (prd §2068).
+        switch UserDefaults.standard.string(forKey: "moveStageSample") {
+        case "signing": stage = .signing
+        case "sending": stage = .sending
+        case "landing": stage = .landing
+        default: break
+        }
         // `-moveDoneSample YES`: a landed send's receipt, so the done page
         // can be seen without sending (prd §2066).
         if UserDefaults.standard.bool(forKey: "moveDoneSample") {
@@ -5206,8 +5214,8 @@ struct MoveSentence: View, Equatable {
                 // While the keys are up the hero's row carries Use all and the
                 // foot says by how much (prd §1917), so the note steps away.
                 if verb == .send || verb == .swap, over, !heroShown {
+                    // The foot says it (prd §2068); here, the fix.
                     VStack(alignment: .leading, spacing: DS.Space.s1) {
-                        Text("More than you have").dsText(.body17).foregroundStyle(DS.attentionInk)
                         Button {
                             // In the token's units: dollars round, and could
                             // land a cent over what is there.
@@ -5671,7 +5679,7 @@ struct MoveSentence: View, Equatable {
 
     /// The receipt is a list, as the pickers that stood in its place are
     /// (prd §2065); a warning is one of its rows, never a line over it too.
-    private var readyListed: Bool { offersDetails && deckReady }
+    private var readyListed: Bool { offersDetails && (deckReady || stepRowsShown) }
 
     private var readyReceipt: some View {
         MoveReadyReceipt(
@@ -5689,6 +5697,11 @@ struct MoveSentence: View, Equatable {
                 withAnimation(DS.Motion.standard) { rawOpen = true }
                 DSHaptic.selection()
             })
+    }
+
+    /// A public move's steps tick under its receipt (prd §2068).
+    private var stepRowsShown: Bool {
+        receipt == nil && stage != nil && !limiting && (verb == .send || verb == .swap || verb == .sweep || verb == .buy)
     }
 
     private var readyTitle: String {
@@ -7442,9 +7455,7 @@ struct MoveSentence: View, Equatable {
 
     @ViewBuilder private func limitLine(_ with: Tokens.Held) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s6) {
-            if over {
-                Text("More than you have").dsText(.body17).foregroundStyle(DS.attentionInk)
-            }
+            // Over what you have: the foot says it (prd §2068).
             // One line, two words in it that act: the pink figure and Until.
             Text(limitLineText)
                 .dsText(.body17)
@@ -7830,7 +7841,8 @@ struct MoveSentence: View, Equatable {
                     MoveFieldNote(text: note.text, ink: note.ink)
                 }
             }
-            if let word = stageWord {
+            // The steps' rows say it once they show (prd §2068).
+            if let word = stageWord, !stepRowsShown {
                 MoveStatusLine(word: word)
             }
             // **SENT KEEPS ITS LINES (prd §1932, user picked 6):** the
@@ -8209,7 +8221,7 @@ struct MoveSentence: View, Equatable {
                     nameDraft = ""
                     naming = address
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Name \(AddressTail.short(address))")) { receiptGlyph("person.crop.circle.badge.plus") }
+                    MoveReceiptRow(title: String(localized: "Name \(AddressTail.short(address))"), ink: DS.pickInk) { EmptyView() }
                 }
                 .buttonStyle(RowPress())
                 .transition(.opacity)
@@ -8225,7 +8237,7 @@ struct MoveSentence: View, Equatable {
                     DSHaptic.success()
                     say(String(localized: "Saved \(name)"))
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Save \(tag)")) { receiptGlyph("person.crop.circle.badge.plus") }
+                    MoveReceiptRow(title: String(localized: "Save \(tag)"), ink: DS.pickInk) { EmptyView() }
                 }
                 .buttonStyle(RowPress())
                 .transition(.opacity)
@@ -8235,13 +8247,13 @@ struct MoveSentence: View, Equatable {
                     withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil }
                     takeAgain(a)
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Send again")) { receiptGlyph("arrow.clockwise") }
+                    MoveReceiptRow(title: String(localized: "Send again"), ink: DS.pickInk) { EmptyView() }
                 }
                 .buttonStyle(RowPress())
             }
             if let link = r.link, let name = r.linkName {
                 Button { openURL(link) } label: {
-                    MoveReceiptRow(title: r.linkTitle ?? String(localized: "View on \(name)")) { receiptGlyph("arrow.up.right") }
+                    MoveReceiptRow(title: r.linkTitle ?? String(localized: "View on \(name)"), ink: DS.pickInk) { EmptyView() }
                 }
                 .buttonStyle(RowPress())
             }
@@ -8251,7 +8263,7 @@ struct MoveSentence: View, Equatable {
                 chrome.moveTray = false
                 chrome.openWalletActivity()
             } label: {
-                MoveReceiptRow(title: String(localized: "See in your activity")) { receiptGlyph("list.bullet") }
+                MoveReceiptRow(title: String(localized: "See in your activity"), ink: DS.pickInk) { EmptyView() }
             }
             .buttonStyle(RowPress())
         }
@@ -8294,9 +8306,6 @@ struct MoveSentence: View, Equatable {
         .buttonStyle(RowPress())
     }
 
-    private func receiptGlyph(_ name: String) -> some View {
-        Image(systemName: name).dsGlyph(.title, weight: .semibold).foregroundStyle(DS.brandInk).accessibilityHidden(true)
-    }
 
     /// "Sent 25 USDC to ana.eth on Base.": the receipt as one sentence.
     static func receiptWords(_ r: Receipt) -> String {
@@ -8317,6 +8326,22 @@ struct MoveSentence: View, Equatable {
     @ViewBuilder private func deckBody(room: CGFloat) -> some View {
         if let receipt {
             factsOver { receiptRows(receipt) }.transition(.opacity)
+        } else if let stage, stepRowsShown {
+            // **READY, SENDING, DONE ON ONE PAGE (prd §2068):** the receipt
+            // stays where Ready drew it; the steps tick in under it.
+            factsOver {
+                VStack(alignment: .leading, spacing: 0) {
+                    if offersDetails {
+                        readyReceipt
+                    } else {
+                        let facts = readyFacts(listed: false)
+                        if !facts.isEmpty { MoveDeckFacts(title: readyTitle, facts: facts) }
+                    }
+                    MoveStageRows(stage: stage)
+                }
+                .padding(.top, DS.Space.s2)
+            }
+            .transition(.opacity)
         } else if stage != nil {
             // The receipt's lines and its Status line say it (prd §1931).
             factsOver { EmptyView() }
@@ -9071,7 +9096,12 @@ struct MoveSentence: View, Equatable {
                     } label: { actCard(String(localized: "Done"), on: true, fill: DS.fillStrong) }
                         .buttonStyle(PressSpring())
                 }
-                if verb != .receive, verb != .deposit, !nothingToMove, focus != .amount, !typingNotReady, let missingRow {
+                if verb == .send || verb == .swap, over, stage == nil, focus != .amount {
+                    // **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** the
+                    // act's place holds the reason, amber, nothing to press;
+                    // the receipt keeps the fix (Max).
+                    HStack { Spacer(minLength: 0); MoveFootWord(word: String(localized: "More than you have"), ink: DS.attentionInk) }
+                } else if verb != .receive, verb != .deposit, !nothingToMove, focus != .amount, !typingNotReady, let missingRow {
                     // **THE BUTTON NAMES WHAT IS MISSING (prd §1805):** never
                     // a grey verb that does nothing; it opens that row.
                     Button {

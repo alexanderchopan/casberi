@@ -76345,3 +76345,13 @@ The space under a move's chips holds a list while something is being chosen; onc
 Not taken from the canvas, each already ruled: the steps' track (§1914 and its declines), Aztec's lime and its rule (`aztecInRule`, §1779), and the one explaining sentence (§748).
 
 **Mac half (§1402).** None: the Mac carries no wallet (§1893).
+
+## §2068 — Done keeps ready's rows, the foot says why a move can't go, and a public move's steps tick under its receipt (amends §2066 item 5, §1933's Status line while the steps show, §1917; user, 2026-12-04, of a design canvas of four directions: "A, B, D"; of the sending page: "this says first send twice and the indentations arent aligned") — BUILT; seen on the simulator
+
+1. **Done's acts are pink words with no mark** (Name, Save, Send again, Make private, the explorer, See in your activity), in the facts' column, so a fact and a door never look alike.
+2. **The foot says why it can't act**: with the keys down, the act's place holds the reason in amber with nothing to press ("Withdraw 100 or more", "More than you have", Railgun's "$X or more", Privacy Pools' "More than you can send"), and the Amount chip turns amber (`MoveDeckStep.warn`, `MoveChipTone.warn`). Typing, the field's note says it. Olla's floor leaves the receipt (amends §2066 item 5); Send's receipt keeps its fix (Max) without the words; Railgun's floor note under Amount yields to the foot. Earn, Send, Swap, Privacy Pools, Railgun, Aztec, Tacit out and Tacit shield; Peer already did.
+3. **Ready, sending and done on one page** (`MoveStageRows`): while a public Send, Swap, Sweep or Buy runs, the receipt stays where Ready drew it and Signing → Sending → Arriving stand under it, a circle, a spinner, a tick; the Status line steps away while they show. Done folds them into the receipt's Arrived row. A warning is said once, in the receipt's column. `-moveStageSample signing|sending|landing` draws it.
+
+Not taken: C (what you get, what it costs).
+
+**Mac half (§1402).** None: the Mac carries no wallet (§1893).

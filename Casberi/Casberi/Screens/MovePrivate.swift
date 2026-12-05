@@ -520,7 +520,7 @@ struct MovePrivateSentence<Head: View>: View {
                                         : typing ? "\(MoveSentence.grouped(move.amount)) \(move.symbol)" : figure),
                                 note: typing ? nil : ((move.symbol == "USDC" ? move.usdcShort : nil) ?? depositNote),
                                 accessory: flips ? AnyView(MoveUnitSwitch(symbol: move.symbol, dollars: inDollars) { setDollars($0) }) : nil,
-                                fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil) { if !fixed { toggle(.amount) } })
+                                fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil, warn: blocked != nil) { if !fixed { toggle(.amount) } })
         return out
     }
 
@@ -736,6 +736,15 @@ struct MovePrivateSentence<Head: View>: View {
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 
+    /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
+    /// would be, amber, while the keys are down; typing, the field says it.
+    private var blocked: String? {
+        guard open != .amount, move.symbol != "USDC" || move.usdcShort == nil else { return nil }
+        let line = amountLine
+        guard line.ink == DS.attentionInk else { return nil }
+        return line.words.components(separatedBy: " · ").first
+    }
+
     private var amountLine: (words: String, ink: Color) {
         if move.symbol == "USDC", let short = move.usdcShort { return (short, DS.attentionInk) }
         let typedFigure = inDollars ? "$\(dollars.isEmpty ? "0" : dollars)" : "\(move.amount.isEmpty ? "0" : move.amount) \(move.symbol)"
@@ -923,6 +932,8 @@ struct MovePrivateSentence<Head: View>: View {
             EmptyView()
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) { Task { await move.read() } }
+        case .ready where blocked != nil:
+            MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready:
             if move.mode == .send, move.recipient == nil, move.tag == nil {
                 // The word names what is missing (prd §1805).
