@@ -68,6 +68,26 @@ check((await w.scan(mine, swapped, { from: 0, keep: false })).notes.length === 0
   check(stops.join(',') === '2,4,5', `stretches stop at 2, 4, 5 (${stops})`);
   check(last.notes.length === 3 && sum(last) === 800_000_000n, `stretched, your three notes add up to 8 TAC (${last.notes.length}, ${sum(last)})`);
 }
+// The next pages are asked for early: each once, in order, never past the
+// stretch, and one that failed early is asked again in its turn.
+{
+  const asked = [];
+  let fails = 1;
+  const list = async (at, limit) => {
+    asked.push(`${at}+${limit}`);
+    if (at === 20 && fails-- > 0) throw new Error('lost');
+    const to = Math.min(at + limit, 100);
+    return { from: at, leaves: Array(to - at).fill('x'), memos: [], next: to, total: 100 };
+  };
+  const st = stretched(list, 0, 55);
+  await st.notes(0, 10);
+  check(asked.join(' ') === '0+10 10+10 20+10 30+10', `three pages are asked for early (${asked})`);
+  let at = 10, read = 10;
+  while (at < 55) { const p = await st.notes(at, 10); read += p.leaves.length; at = p.next; if (at >= p.total) break; }
+  check(read === 55 && st.seen() === 100, `the stretch is read whole and no further (${read})`);
+  check([...asked].sort().join(' ') === '0+10 10+10 20+10 20+10 30+10 40+10 50+5',
+    `each page is asked once, the lost one twice (${asked})`);
+}
 // Shares are worth the pool's rate, rounded down.
 check(worthOf(800_000_000n, { pool: 27979219725395n, shares: 27511884039471n }) === 813_589_297n, `8 shares at the rate read on 2026-11-24 (${worthOf(800_000_000n, { pool: 27979219725395n, shares: 27511884039471n })})`);
 
