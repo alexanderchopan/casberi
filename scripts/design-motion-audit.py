@@ -80,6 +80,10 @@ KNOWN_EXEMPT = {
     # no release build and nobody using Reduce Motion will ever reach it.
     # A conscious ruling, not a snooze.
     "RootShell.swift:RootShell": "the -openAppsDelay probe hook, DEBUG-only",
+    # PadPhoneColumn scales the whole iPad shell to the screen's width
+    # (2026-12-05). Its `scaleEffect` reads the window's size, not data: it is
+    # layout, and an entrance on it would animate the entire app in.
+    "PadLayout.swift:PadPhoneColumn": "the iPad's whole-shell scale; layout, not a drawing",
     # DialFigure's entrance is real and lives one struct UP: `FigureView` owns
     # the one `paint` clock (with the Reduce Motion collapse the first check
     # demands) and hands it down as `ring`/`sweep`; DialFigure gates each

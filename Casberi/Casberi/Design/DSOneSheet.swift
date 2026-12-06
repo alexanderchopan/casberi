@@ -14,7 +14,7 @@ struct DSOneSheet<Route: Identifiable, Raised: View, Pushed: View>: ViewModifier
     func body(content: Content) -> some View {
         content
             .sheet(item: Binding(get: { route.flatMap { pushes($0) ? nil : $0 } },
-                                 set: { route = $0 })) { raised($0) }
+                                 set: { route = $0 })) { raised($0).padSheet() }
             .navigationDestination(isPresented: Binding(get: { route.map(pushes) ?? false },
                                                         set: { if !$0 { route = nil } })) {
                 if let current = route { pushed(current).dsSheetStep() }
@@ -35,7 +35,7 @@ extension View {
                                    @ViewBuilder content: @escaping () -> Content) -> some View {
         self
             .sheet(isPresented: Binding(get: { isPresented.wrappedValue && !pushes },
-                                        set: { isPresented.wrappedValue = $0 }), content: content)
+                                        set: { isPresented.wrappedValue = $0 })) { content().padSheet() }
             .navigationDestination(isPresented: Binding(get: { isPresented.wrappedValue && pushes },
                                                         set: { isPresented.wrappedValue = $0 })) {
                 content().environment(\.dsInPane, true).dsSheetStep()

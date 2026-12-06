@@ -172,7 +172,7 @@ final class HomeRoute {
         #if targetEnvironment(macCatalyst)
         true
         #else
-        UIDevice.current.userInterfaceIdiom == .phone
+        true   // the iPad is the phone, centred (2026-12-05)
         #endif
     }
 

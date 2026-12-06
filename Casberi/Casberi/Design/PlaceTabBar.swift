@@ -260,19 +260,14 @@ struct FeedTabFrame: View {
 /// Read off the machine, not `UIDevice`, so the shell's model (not on the
 /// main actor) and the views ask one fact; fixed for the launch.
 enum PhoneHome {
+    /// **THE iPAD IS THE PHONE, CENTRED (2026-12-05).** Every iOS device
+    /// draws the phone's Home; the iPad draws it in one column
+    /// (`PadLayout.phoneColumn`). Only the Mac keeps the rail.
     static let isOn: Bool = {
         #if targetEnvironment(macCatalyst)
         return false
         #else
-        if let simulated = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] {
-            return simulated.hasPrefix("iPhone")
-        }
-        var size = 0
-        sysctlbyname("hw.machine", nil, &size, nil, 0)
-        guard size > 0 else { return false }
-        var machine = [CChar](repeating: 0, count: size)
-        sysctlbyname("hw.machine", &machine, &size, nil, 0)
-        return String(cString: machine).hasPrefix("iPhone")
+        return true
         #endif
     }()
 }

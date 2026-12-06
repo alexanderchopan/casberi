@@ -2872,6 +2872,7 @@ struct RootShell: View {
             .environment(bridges)
             .environment(chrome)
             .environment(\.locale, LanguageStore.shared.locale)
+            .padSheet()
     }
 
     /// casberi:// routing — one place, used by onOpenURL and the debug hook.
@@ -4968,6 +4969,7 @@ private struct AppSheetHost: ViewModifier {
                 .environment(\.locale, LanguageStore.shared.locale)
                 .presentationDragIndicator(.visible)
                 .presentationBackground(DS.themedPage)
+                .padSheet()
         }
         #if DEBUG
         // `-pivot "<words>"` composes the first page the words resolve to,
@@ -5014,6 +5016,7 @@ private struct AppSheetHost: ViewModifier {
                 .environment(\.locale, LanguageStore.shared.locale)
                 .presentationDragIndicator(.visible)
                 .presentationBackground(DS.themedPage)
+                .padSheet()
         }
     }
 }

@@ -154,8 +154,12 @@ under a thing is a guess.
 
 ## iPad
 
-The same app with Home's cards (`DSHomeCard`) and Activity side by side; every
-phone rule holds unless this page says otherwise.
+The phone, scaled to the iPad (2026-12-05, user: "it needs to fit the
+ipad"): the phone's shell laid out 620pt wide and scaled up, type, marks and
+spacing together, to fill the screen less a 20pt margin a side (at most
+1.6×; `PadPhoneColumn`). Sheets scale the same way (`padSheet`). No rail, no
+pane, no card grid; Move is the one circle, pages push. Every phone rule
+holds.
 
 ## Not in Casberi
 

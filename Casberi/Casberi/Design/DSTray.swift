@@ -469,7 +469,8 @@ enum DSSheetSize {
     /// only fight them.
     static var sizesSheets: Bool {
         switch UIDevice.current.userInterfaceIdiom {
-        case .pad, .mac: true
+        // The iPad scales the phone's sheets instead (`padSheet`, 2026-12-05).
+        case .mac: true
         default: false
         }
     }

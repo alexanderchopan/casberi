@@ -29,6 +29,20 @@ enum PadLayout {
     /// matching the horizontal strip's own `s4` leading inset.
     static let railWidth: CGFloat = 88
 
+    /// **THE iPAD IS THE PHONE, CENTRED (2026-12-05, user).** The iPad draws
+    /// the phone's shell (`PhoneHome.isOn`) in one column this wide, centred
+    /// on the page's ground, in portrait and landscape: no rail, no pane.
+    /// The Mac, which does not ship, keeps the rail and pane below.
+    static let phoneColumn: CGFloat = 620
+    /// The iPad's scale: the column fills the width less `s5` a side, never
+    /// smaller than the phone's own size, never past 1.6.
+    static let padScaleMax: CGFloat = 1.6
+    static let padMargin: CGFloat = 20
+    static func padScale(width: CGFloat) -> CGFloat {
+        guard width > 0 else { return 1 }
+        return min(padScaleMax, max(1, (width - 2 * padMargin) / phoneColumn))
+    }
+
     /// Below this total width the detail pane is not offered and a row tap
     /// falls back to the sheet. Chosen so the narrowest configuration that
     /// DOES get a pane (iPad Pro 13" portrait, 1032pt) still leaves the list
@@ -297,5 +311,49 @@ final class PadDetailSelection {
     /// Drops a selection whose model died under us (see the class note).
     func pruneIfDead() {
         if let t = thing, !t.isLive { thing = nil }
+    }
+}
+
+/// **THE iPAD IS THE PHONE, SCALED UP (2026-12-05, user: "it needs to fit
+/// the ipad").** The shell lays out at `PadLayout.phoneColumn` wide, reading
+/// a COMPACT width as the phone's does, so every phone branch draws; then the
+/// whole column (type, marks, spacing) scales to fill the screen less a
+/// margin, up to `PadLayout.padScaleMax`. A no-op on the phone and the Mac.
+struct PadPhoneColumn: ViewModifier {
+    /// The air either side; a sheet's own box is its margin.
+    var margin: CGFloat = PadLayout.padMargin
+    func body(content: Content) -> some View {
+        if DS.isPad {
+            GeometryReader { g in
+                let k = PadLayout.padScale(width: g.size.width + 2 * (PadLayout.padMargin - margin))
+                let width = max(1, g.size.width - 2 * margin) / k
+                content
+                    .environment(\.horizontalSizeClass, .compact)
+                    .frame(width: width, height: g.size.height / k)
+                    .scaleEffect(k, anchor: .topLeading)
+                    .frame(width: width * k, height: g.size.height, alignment: .topLeading)
+                    .frame(width: g.size.width, height: g.size.height)
+            }
+            .background(DS.page.ignoresSafeArea())
+        } else {
+            content
+        }
+    }
+}
+
+extension View {
+    /// A sheet on the iPad: the column's scale inside it (`PadPhoneColumn`)
+    /// and the column's width less a sheet's top air, so Move and every
+    /// sheet read as the phone's, scaled as Home is. A no-op elsewhere.
+    @ViewBuilder
+    func padSheet() -> some View {
+        if DS.isPad {
+            let screen = UIScreen.main.bounds.size
+            modifier(PadPhoneColumn(margin: 0))
+                .presentationSizing(DSSheetSize.Sizing(width: screen.width - 2 * PadLayout.padMargin,
+                                                       height: screen.height - 6 * PadLayout.padMargin))
+        } else {
+            self
+        }
     }
 }

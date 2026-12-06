@@ -88,6 +88,7 @@ struct MoveTrayPresenter: ViewModifier {
                 .environment(bridges)
                 .environment(\.modelContext, context)
                 .environment(\.locale, LanguageStore.shared.locale)
+                .padSheet()
         }
         #if DEBUG
         // `-openMove YES`: raise Move at mount, no tap (prd §1473), so a

@@ -3541,6 +3541,7 @@ struct MainSurface: View {
                 .environment(filter)
                 .environment(detail)
                 .environment(\.locale, LanguageStore.shared.locale)
+                .padSheet()
         }
         // The rail (2026-08-10) — see `body` and `railInset`. On the STACK,
         // deliberately, not inside its content closure like the `.top` strip

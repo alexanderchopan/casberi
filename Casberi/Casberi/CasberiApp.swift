@@ -220,6 +220,7 @@ struct CasberiApp: App {
     var body: some Scene {
         WindowGroup {
             RootShell()
+                .modifier(PadPhoneColumn())
                 #if targetEnvironment(macCatalyst)
                 // Mac window sizing (2026-07-28): with no explicit frame,
                 // Catalyst launches the window at the iPhone's simulated

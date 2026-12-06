@@ -126,7 +126,8 @@ Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 | Holdings by value | `HoldingsTreemap`; words by count `UnitTreemap` |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |
-| Home on iPad and Mac | `DSHomeCard`, `DSHomeDoor` |
+| The iPad | the phone's shell scaled by `PadPhoneColumn`; sheets `padSheet()` |
+| Home on the Mac (not shipped) | `DSHomeCard`, `DSHomeDoor` |
 
 ## Bans
 
