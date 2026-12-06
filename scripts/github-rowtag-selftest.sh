@@ -133,7 +133,7 @@ grep -q 'GitHubRoomCard' "$TMP/feedscreen.stripped" \
 
 # The watched repo's open work is FETCHED. Without it the repo half of the rail
 # scopes to a release every few weeks — §83's dead control with a face on it.
-grep -q 'openWorkFor(watchedRepos, token: token)' "$FEEDS" \
+grep -q 'openWorkFor(GitHubFeeds.openWorkRepos(watchedRepos,' "$FEEDS" \
   || { echo "✗ a watched repo no longer fetches its open issues and pull requests —"; \
        echo "  the repo half of the room's rail has nothing to show"; exit 1; }
 # …in ONE call, and keeping the shared ref namespace so an issue that also

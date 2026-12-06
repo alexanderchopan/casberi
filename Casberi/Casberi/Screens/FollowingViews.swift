@@ -178,6 +178,9 @@ struct FollowingSheet: View {
     /// Its three newest, read once the sheet is up (prd §1325, §628).
     @State private var recent: [Thing] = []
     @State private var opened: Thing?
+    /// The repos followed on GitHub, read with the sheet, for the cap's line.
+    @State private var watchedRepos: [String] = []
+    @Bindable private var githubFeeds = GitHubFeeds.shared
     /// Inside a sheet's stack the next step pushes (prd §1315).
     @Environment(\.dsInSheetStack) private var inSheetStack
 
@@ -192,6 +195,7 @@ struct FollowingSheet: View {
             await ServiceLinks.shared.refresh(modelContext, seats: store.bridges.map(\.name))
             FollowingReading.shared.refresh(room, context: modelContext)
             loadRecent()
+            watchedRepos = GitHubRepoWatch.watchedRepos(context: modelContext)
         }
         .dsOneSheet(item: $opened, pushes: { _ in inSheetStack }) { thing in
             ThingSheetView(thing: thing)
@@ -210,6 +214,7 @@ struct FollowingSheet: View {
     private func content(_ item: Following.Item) -> some View {
         SubscriptionPage(name: item.name, face: item.avatar, statement: statement(item),
                          facts: facts(item), doors: doors(item)) {
+            if let repo = Self.githubRepo(item) { releasesOnly(repo) }
             // EVERYTHING FROM IT, NEWEST FIRST (prd §1325): a thing's From
             // card leads here, so the page answers "what is this source".
             if !recent.live.isEmpty {
@@ -219,6 +224,38 @@ struct FollowingSheet: View {
                     }
                 }
             }
+        }
+    }
+
+    /// `owner/repo` for a followed GitHub repo, nil for anything else.
+    static func githubRepo(_ item: Following.Item) -> String? {
+        guard item.seat == "GitHub", let page = item.page,
+              let path = GitHubLinks.repoPath(fromWebURL: page),
+              path.split(separator: "/").count == 2 else { return nil }
+        return path
+    }
+
+    /// Releases only, for this repo (2026-12-06). Off, a repo past the cap
+    /// brings releases anyway, and the line says so rather than leaving a
+    /// switch that does nothing.
+    private func releasesOnly(_ repo: String) -> some View {
+        let on = githubFeeds.isReleasesOnly(repo: repo)
+        let capped = !on && !watchedRepos.isEmpty
+            && !GitHubFeeds.openWorkRepos(watchedRepos, releasesOnly: githubFeeds.releasesOnlyRepos)
+                .contains(repo.lowercased())
+        return SheetCard(name: String(localized: "Updates")) {
+            DSToggleRow(
+            title: Text("Releases only"),
+            detail: capped
+                ? Text("Only \(GitHubFeeds.openWorkCap) repos bring issues and pull requests, the first by name; this one brings releases.")
+                : Text("Its new releases, not its issues and pull requests."),
+            detailTone: capped ? DS.attentionInk : DS.textTertiary,
+            isOn: Binding(get: { on }, set: { new in
+                githubFeeds.setReleasesOnly(new, repo: repo)
+                DSHaptic.tap()
+                Task { _ = await TokenIngest.refresh(.github, context: modelContext) }
+            }))
+            .padding(.vertical, DS.Space.s2)
         }
     }
 

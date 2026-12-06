@@ -192,6 +192,7 @@ struct TokenSetupScreen: View {
                                     : String(localized: "Looking it up…"),
                                  proof: watchResult,
                                  faces: watchFaces, faceFallback: bridge.rawValue)
+            GitHubSearchResults(query: watchQuery) { followChoice($0) }
             DSSlabNote(text: "Private. Nobody is followed or notified.")
             if !rows.isEmpty { FollowListDoor(room: .work, count: rows.count) }
         } else if let webSeat, WebSession.signedIn(webSeat) {
@@ -623,7 +624,7 @@ struct TokenSetupScreen: View {
                                 }))
             }
             DSSlabSwitch(title: String(localized: "Releases only"),
-                         detail: String(localized: "A followed repo brings its new releases, not its issues and pull requests."),
+                         detail: String(localized: "A repo you follow brings its new releases, not its issues and pull requests. Each repo's page can change it."),
                          isOn: Binding(
                             get: { githubFeeds.releasesOnly },
                             set: { on in
@@ -640,7 +641,9 @@ struct TokenSetupScreen: View {
     /// account — nothing is starred, subscribed or followed.
     private func watchEither() {
         let q = watchQuery.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty, !watching, !watchingPerson else { return }
+        // A word searches as it is typed (`GitHubSearchResults`); only a
+        // tapped row follows it.
+        guard !q.isEmpty, !watching, !watchingPerson, !GitHubWatchAdd.isSearch(q) else { return }
         let repo = TokenSetupScreen.looksLikeRepo(q)
         DSHaptic.tap()
         if repo { watching = true } else { watchingPerson = true }
@@ -650,6 +653,23 @@ struct TokenSetupScreen: View {
             watching = false
             watchingPerson = false
             guard let outcome else { return }
+            watchResult = outcome.proof
+            guard outcome.added else { return }
+            watchQuery = ""
+            watchFaces = outcome.faces
+            readRows()
+            await sync()
+        }
+    }
+
+    private func followChoice(_ choice: GitHubWatchAdd.Choice) {
+        guard !watching, !watchingPerson else { return }
+        DSHaptic.tap()
+        watching = true
+        watchFaces = []
+        Task {
+            let outcome = await GitHubWatchAdd.follow(choice, context: modelContext)
+            watching = false
             watchResult = outcome.proof
             guard outcome.added else { return }
             watchQuery = ""

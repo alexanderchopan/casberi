@@ -114,10 +114,14 @@ section: Life is one section, what is coming first (calendars, to-dos), then eac
 other Life app's newest, your notes included.
 
 **Following on GitHub** is private (nobody is followed or notified). A typed
-word searches and lists repos and people, and only a tapped one is followed;
-`owner/repo`, a link or `@login` follows at once. A followed repo brings its
-releases and its open issues and pull requests, or its releases alone with
-"Releases only" on.
+word searches: organisations first (one named exactly the word leads), then
+repos, then people; an organisation opens its repos, and only a tapped repo or
+person is followed. `owner/repo`, a link or `@login` follows at once. A
+followed repo brings its releases and its open issues and pull requests, or its
+releases alone: "Releases only" is each repo's choice, on its page, and the
+follow trays' switch is what a new follow starts with. At most 20 repos (the
+first by name) bring issues and pull requests; a repo past that says so on its
+page.
 
 **The count.** The website says "100+ apps": the catalogue (83), plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,

@@ -79,25 +79,48 @@ final class GitHubFeeds {
 
     private(set) var enabled: Set<GitHubFeed>
 
-    /// A followed repo brings its RELEASES only, not its open issues and
-    /// pull requests (2026-12-06, user: "i don't want to be inundated").
-    /// Off by default, so a follow still means everything open in the repo.
+    /// RELEASES ONLY, PER REPO (2026-12-06, user: "i don't want to be
+    /// inundated"). A repo in `releasesOnlyRepos` brings its releases and
+    /// not its open issues and pull requests; each repo's page switches it.
+    /// `releasesOnly` is the choice a NEW follow starts with (the follow
+    /// trays' switch), off by default, so a follow still means everything.
     private static let releasesOnlyKey = "github.watch.releasesOnly"
+    private static let releasesOnlyReposKey = "github.watch.releasesOnlyRepos"
     private(set) var releasesOnly: Bool
+    private(set) var releasesOnlyRepos: Set<String>
+
+    /// At most this many followed repos bring their issues and pull requests
+    /// (one request each per refresh), the first by name; the rest bring
+    /// releases, and their page says so.
+    static let openWorkCap = 20
 
     private init() {
         enabled = Self.enabledFromDefaults()
-        releasesOnly = Self.releasesOnlyFromDefaults()
+        releasesOnly = UserDefaults.standard.bool(forKey: Self.releasesOnlyKey)
+        releasesOnlyRepos = Self.releasesOnlyReposFromDefaults()
     }
 
     /// Read straight off UserDefaults, for the fetch layer (as `enabledFromDefaults`).
-    static func releasesOnlyFromDefaults() -> Bool {
-        UserDefaults.standard.bool(forKey: releasesOnlyKey)
+    static func releasesOnlyReposFromDefaults() -> Set<String> {
+        Set((UserDefaults.standard.array(forKey: releasesOnlyReposKey) as? [String]) ?? [])
+    }
+
+    /// The followed repos that bring issues and pull requests: not releases
+    /// only, first by name, capped. `watched` is `owner/repo`, any case.
+    static func openWorkRepos(_ watched: [String], releasesOnly: Set<String>) -> [String] {
+        Array(Set(watched.map { $0.lowercased() }).subtracting(releasesOnly).sorted().prefix(openWorkCap))
     }
 
     func setReleasesOnly(_ on: Bool) {
         releasesOnly = on
         UserDefaults.standard.set(on, forKey: Self.releasesOnlyKey)
+    }
+
+    func isReleasesOnly(repo: String) -> Bool { releasesOnlyRepos.contains(repo.lowercased()) }
+
+    func setReleasesOnly(_ on: Bool, repo: String) {
+        if on { releasesOnlyRepos.insert(repo.lowercased()) } else { releasesOnlyRepos.remove(repo.lowercased()) }
+        UserDefaults.standard.set(releasesOnlyRepos.sorted(), forKey: Self.releasesOnlyReposKey)
     }
 
     /// The persisted selection, read straight off UserDefaults — thread-safe,
@@ -289,8 +312,9 @@ enum GitHubFeedFetch {
         // a watched repo landed its newest RELEASE and nothing else, so picking
         // it showed one row every couple of months. See `openWorkFor`.
         async let repoOpenWork: [Thing] =
-            watchedRepos.isEmpty || GitHubFeeds.releasesOnlyFromDefaults()
-                ? [] : openWorkFor(watchedRepos, token: token)
+            openWorkFor(GitHubFeeds.openWorkRepos(watchedRepos,
+                                                  releasesOnly: GitHubFeeds.releasesOnlyReposFromDefaults()),
+                        token: token)
 
         var things = await feedBatches.flatMap { $0 }
         things += await extraReleases
@@ -666,10 +690,10 @@ enum GitHubFeedFetch {
     /// reason: the two passes share a ref, so a prefix here would mean the same
     /// logical row read differently depending on which one saw it first.
     ///
-    /// Budget: at most 10 repos × 1 request. GitHub's authenticated REST budget
+    /// Budget: at most `GitHubFeeds.openWorkCap` (20) repos × 1 request. GitHub's authenticated REST budget
     /// is 5,000/hour and `GitHubRateLimit` already reports when it runs low.
     private static func openWorkFor(_ names: [String], token: String) async -> [Thing] {
-        let capped = Array(names.prefix(10))
+        let capped = names   // capped by `GitHubFeeds.openWorkRepos`
         let batches = await IngestSupport.boundedGather(capped, maxConcurrent: 4) { full -> [Thing] in
             guard let items = await IngestSupport.getJSON(
                 "\(api)/repos/\(full)/issues?state=open&sort=updated&per_page=30",

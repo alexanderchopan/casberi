@@ -24,27 +24,33 @@ enum GitHubWatchAdd {
         var name: String? = nil
     }
 
-    /// One search hit: a repo or a person, followed only when TAPPED.
+    /// One search hit. A repo or a person is followed only when TAPPED; an
+    /// organisation is a door to its repos (2026-12-06: "safe" found
+    /// strangers' repos, while the org `safe-global` is what was meant).
     enum Choice: Identifiable {
         case repo(GitHubRepoWatch.Resolved)
         case person(GitHubPersonWatch.Resolved)
+        case org(login: String, avatarURL: String?)
 
         var id: String {
             switch self {
-            case .repo(let r):   "repo:\(r.fullName.lowercased())"
-            case .person(let p): "person:\(p.login.lowercased())"
+            case .repo(let r):      "repo:\(r.fullName.lowercased())"
+            case .person(let p):    "person:\(p.login.lowercased())"
+            case .org(let login, _): "org:\(login.lowercased())"
             }
         }
         var title: String {
             switch self {
-            case .repo(let r):   r.fullName
-            case .person(let p): p.login
+            case .repo(let r):      r.fullName
+            case .person(let p):    p.login
+            case .org(let login, _): login
             }
         }
         var avatarURL: String? {
             switch self {
-            case .repo(let r):   r.avatarURL
-            case .person(let p): p.avatarURL
+            case .repo(let r):      r.avatarURL
+            case .person(let p):    p.avatarURL
+            case .org(_, let url):  url
             }
         }
     }
@@ -58,30 +64,30 @@ enum GitHubWatchAdd {
         return !q.isEmpty && !q.hasPrefix("@") && !q.contains("/")
     }
 
-    /// Repos first, then people, best match first. Empty when nothing
-    /// matches, the key is missing or GitHub would not answer.
+    /// Organisations first (one named exactly the word leads), then repos by
+    /// GitHub's best match, then people. A project is usually its org, so
+    /// that is where the word most often means. Empty when nothing matches,
+    /// the key is missing or GitHub would not answer.
     static func search(_ query: String) async -> [Choice] {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !q.isEmpty, let token = TokenVault.get(TokenBridge.github.tokenKey) else { return [] }
-        func get(_ path: String, _ perPage: Int) async -> [[String: Any]] {
+        func get(_ path: String, _ terms: String, _ perPage: Int) async -> [[String: Any]] {
             var c = URLComponents(string: "https://api.github.com/search/\(path)")
-            c?.queryItems = [URLQueryItem(name: "q", value: q),
+            c?.queryItems = [URLQueryItem(name: "q", value: terms),
                              URLQueryItem(name: "per_page", value: String(perPage))]
             guard let u = c?.url?.absoluteString else { return [] }
             return (await IngestSupport.getJSON(u, auth: "Bearer \(token)") as? [String: Any])?["items"]
                 as? [[String: Any]] ?? []
         }
-        let repos = await get("repositories", 6)
-            .compactMap { repo -> Choice? in
-                guard let full = repo["full_name"] as? String,
-                      let html = repo["html_url"] as? String else { return nil }
-                return .repo(.init(fullName: full, htmlURL: html,
-                                   avatarURL: IngestSupport.imageURL(
-                                    (repo["owner"] as? [String: Any])?["avatar_url"] as? String),
-                                   language: repo["language"] as? String,
-                                   stars: repo["stargazers_count"] as? Int ?? 0))
+        let orgs = await get("users", "\(q) type:org", 3)
+            .compactMap { org -> Choice? in
+                guard let login = org["login"] as? String else { return nil }
+                return .org(login: login, avatarURL: IngestSupport.imageURL(org["avatar_url"] as? String))
             }
-        let people = await get("users", 3)
+        let exact = { (c: Choice) in c.title.caseInsensitiveCompare(q) == .orderedSame }
+        let orgsLed = orgs.filter(exact) + orgs.filter { !exact($0) }
+        let repos = await get("repositories", q, 6).compactMap(repo)
+        let people = await get("users", "\(q) type:user", 2)
             .compactMap { user -> Choice? in
                 guard let login = user["login"] as? String,
                       let html = user["html_url"] as? String else { return nil }
@@ -89,17 +95,52 @@ enum GitHubWatchAdd {
                                      avatarURL: IngestSupport.imageURL(user["avatar_url"] as? String),
                                      bio: nil))
             }
-        return repos + people
+        return orgsLed + repos + people
+    }
+
+    /// An organisation's repos, most starred first, archived ones left out.
+    static func repos(ofOrg login: String) async -> [Choice] {
+        guard let token = TokenVault.get(TokenBridge.github.tokenKey),
+              let safe = login.addingPercentEncoding(withAllowedCharacters: .urlPathAllowed),
+              let items = await IngestSupport.getJSON(
+                "https://api.github.com/orgs/\(safe)/repos?sort=pushed&per_page=50",
+                auth: "Bearer \(token)") as? [[String: Any]] else { return [] }
+        return items
+            .filter { !(($0["archived"] as? Bool) ?? false) }
+            .sorted { ($0["stargazers_count"] as? Int ?? 0) > ($1["stargazers_count"] as? Int ?? 0) }
+            .prefix(12)
+            .compactMap(repo)
+    }
+
+    private static func repo(_ repo: [String: Any]) -> Choice? {
+        guard let full = repo["full_name"] as? String,
+              let html = repo["html_url"] as? String else { return nil }
+        return .repo(.init(fullName: full, htmlURL: html,
+                           avatarURL: IngestSupport.imageURL(
+                            (repo["owner"] as? [String: Any])?["avatar_url"] as? String),
+                           language: repo["language"] as? String,
+                           stars: repo["stargazers_count"] as? Int ?? 0))
+    }
+
+    /// A repo just followed starts releases-only when the trays' switch says
+    /// so (`GitHubFeeds.releasesOnly`); its page changes it after.
+    private static func startRepo(_ fullName: String) {
+        let feeds = GitHubFeeds.shared
+        if feeds.releasesOnly { feeds.setReleasesOnly(true, repo: fullName) }
     }
 
     /// Follows a tapped hit. A person is read again in full first, so the row
     /// carries their name and bio as a pasted login's does.
     static func follow(_ choice: Choice, context: ModelContext) async -> Outcome {
         switch choice {
+        case .org(let login, _):
+            // Not followable: the results open its repos instead.
+            return Outcome(proof: .failed(String(localized: "Pick one of \(login)'s repos.")))
         case .repo(let r):
             guard let thing = GitHubRepoWatch.add(r, context: context) else {
                 return Outcome(proof: .failed(String(localized: "\(r.fullName) is already followed.")))
             }
+            startRepo(r.fullName)
             return Outcome(proof: .says(String(localized: "Following \(thing.title)")), added: true,
                            name: thing.title)
         case .person(let p):
@@ -130,6 +171,7 @@ enum GitHubWatchAdd {
             guard let thing = GitHubRepoWatch.add(resolved, context: context) else {
                 return Outcome(proof: .failed(String(localized: "\(resolved.fullName) is already followed.")))
             }
+            startRepo(resolved.fullName)
             return Outcome(proof: .says(String(localized: "Following \(thing.title)")), added: true,
                            name: thing.title)
         }
@@ -166,7 +208,6 @@ struct GitHubWatchTray: View {
     @State private var busy = false
     @State private var result: BridgeProof?
     @State private var faces: [String] = []
-    @State private var choices: [GitHubWatchAdd.Choice] = []
 
     var body: some View {
         DSTray(title: String(localized: "Follow on GitHub"), height: 620,
@@ -177,9 +218,7 @@ struct GitHubWatchTray: View {
                                     String(localized: "a repo or person")),
                                 text: $query, actionLabel: String(localized: "Follow"),
                                 busy: busy, action: watch)
-                    ForEach(choices) { choice in
-                        GitHubChoiceRow(choice: choice) { follow(choice) }
-                    }
+                    GitHubSearchResults(query: query) { follow($0) }
                     BridgeSyncStatusRows(syncing: busy,
                                          syncingLine: TokenSetupScreen.looksLikeRepo(query)
                                             ? String(localized: "Looking it up…")
@@ -188,7 +227,7 @@ struct GitHubWatchTray: View {
                                          faces: faces, faceFallback: TokenBridge.github.rawValue)
                     DSSlabNote(text: "Private. Nobody is followed or notified.")
                     DSSlabSwitch(title: String(localized: "Releases only"),
-                                 detail: String(localized: "A followed repo brings its new releases, not its issues and pull requests."),
+                                 detail: String(localized: "A repo you follow brings its new releases, not its issues and pull requests. Each repo's page can change it."),
                                  isOn: Binding(
                                     get: { feeds.releasesOnly },
                                     set: { on in
@@ -215,31 +254,17 @@ struct GitHubWatchTray: View {
             }
             .scrollIndicators(.hidden)
         }
-        .task(id: query) {
-            guard GitHubWatchAdd.isSearch(query) else { choices = []; return }
-            try? await Task.sleep(for: .milliseconds(400))
-            guard !Task.isCancelled else { return }
-            let found = await GitHubWatchAdd.search(query)
-            guard !Task.isCancelled else { return }
-            choices = found
-        }
     }
 
     private func watch() {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !q.isEmpty, !busy else { return }
+        // A word searches as it is typed (`GitHubSearchResults`); only a
+        // tapped row follows it.
+        guard !q.isEmpty, !busy, !GitHubWatchAdd.isSearch(q) else { return }
         DSHaptic.tap()
         busy = true
         faces = []
         Task {
-            if GitHubWatchAdd.isSearch(q) {
-                // A word searches; only a tapped row follows.
-                choices = await GitHubWatchAdd.search(q)
-                busy = false
-                result = choices.isEmpty
-                    ? .failed(String(localized: "Nothing on GitHub matches “\(q)”.")) : nil
-                return
-            }
             let outcome = await GitHubWatchAdd.watch(q, context: modelContext)
             busy = false
             guard let outcome else {
@@ -266,7 +291,6 @@ struct GitHubWatchTray: View {
         result = outcome.proof
         guard outcome.added else { return }
         query = ""
-        choices = []
         faces = outcome.faces
         // The room's menu reads this store; refreshed here so the face
         // is in the menu when the tray comes down, and the watched
@@ -276,23 +300,87 @@ struct GitHubWatchTray: View {
     }
 }
 
-/// One GitHub search hit as a row: its face, its name, a follow mark. Shared
-/// by both GitHub follow trays so they draw a hit the same way.
-struct GitHubChoiceRow: View {
-    let choice: GitHubWatchAdd.Choice
-    let follow: () -> Void
+/// What a typed word finds on GitHub, as rows under the field: an org
+/// opens its repos in place, a repo or person carries a follow mark. ONE
+/// view for every GitHub follow field (the tray, Work's Follow, GitHub's
+/// page), so a word means the same thing everywhere. It searches itself,
+/// after a pause, whenever `query` is a bare word (`GitHubWatchAdd.isSearch`).
+struct GitHubSearchResults: View {
+    let query: String
+    let follow: (GitHubWatchAdd.Choice) -> Void
+    var inset: CGFloat = 0
+
+    @State private var hits: [GitHubWatchAdd.Choice] = []
+    @State private var org: String?
+    @State private var searched = false
 
     var body: some View {
-        HStack(spacing: DS.Space.s3) {
-            WatchFace(url: choice.avatarURL, lettered: choice.title)
-            Text(verbatim: choice.title).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
-            Spacer(minLength: DS.Space.s2)
-            Button(action: follow) {
-                DSFollowMark(on: false)
+        VStack(alignment: .leading, spacing: 0) {
+            if let org {
+                DSMoreLink(title: Text("All results for “\(query)”"), opens: false) {
+                    self.org = nil
+                    Task { await run() }
+                }
+                .accessibilityHint(Text("Leaves \(org)'s repos"))
+                .padding(.horizontal, inset)
             }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text("Follow \(choice.title)"))
+            ForEach(hits) { choice in row(choice).padding(.horizontal, inset) }
+            if searched, hits.isEmpty, GitHubWatchAdd.isSearch(query) {
+                // A state, not an explanation: drawn as a row's words.
+                Text("Nothing on GitHub matches “\(query)”.")
+                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .frame(minHeight: DSFeed.headHeight)
+                    .padding(.horizontal, inset)
+            }
         }
-        .frame(minHeight: DSFeed.headHeight)
+        .task(id: query) {
+            org = nil
+            searched = false
+            guard GitHubWatchAdd.isSearch(query), !DemoMode.isActive else { hits = []; return }
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            await run()
+        }
+    }
+
+    private func run() async {
+        let found = await GitHubWatchAdd.search(query)
+        guard !Task.isCancelled, org == nil else { return }
+        hits = found
+        searched = true
+    }
+
+    @ViewBuilder private func row(_ choice: GitHubWatchAdd.Choice) -> some View {
+        if case .org(let login, _) = choice {
+            Button {
+                DSHaptic.tap()
+                org = login
+                Task {
+                    let repos = await GitHubWatchAdd.repos(ofOrg: login)
+                    if org == login { hits = repos }
+                }
+            } label: {
+                HStack(spacing: DS.Space.s3) {
+                    WatchFace(url: choice.avatarURL, lettered: choice.title)
+                    Text(verbatim: choice.title).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    Spacer(minLength: DS.Space.s2)
+                    DSPushRowTrail()
+                }
+                .frame(minHeight: DSFeed.headHeight)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .accessibilityLabel(Text("\(choice.title)'s repos"))
+        } else {
+            HStack(spacing: DS.Space.s3) {
+                WatchFace(url: choice.avatarURL, lettered: choice.title)
+                Text(verbatim: choice.title).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Spacer(minLength: DS.Space.s2)
+                Button { follow(choice) } label: { DSFollowMark(on: false) }
+                    .buttonStyle(PressSpring())
+                    .accessibilityLabel(Text("Follow \(choice.title)"))
+            }
+            .frame(minHeight: DSFeed.headHeight)
+        }
     }
 }
