@@ -38,6 +38,18 @@ extension FeedScreen {
         feedSheet = .walletToken(position.symbol)
     }
 
+    /// What Holdings' All counts of a token, place by place, for its page
+    /// to sum the same (walk 2026-12-05): your own money only, from the
+    /// same tokens and entries All reads. Nil on an app's pick or a
+    /// followed wallet, whose page is the position as read.
+    func walletTokenHoldings(_ symbol: String) -> [HoldingsAssets.Entry]? {
+        guard walletHoldingsLensOn, walletOnAll else { return nil }
+        let tokens = portfolioShown?.tokensOnly(appsApart: true).positions ?? []
+        let entries = walletAssetEntries(tokens: tokens, lent: walletLentStanding, mask: nil).entries
+            .filter { $0.symbol == symbol }
+        return entries.isEmpty ? nil : entries
+    }
+
     /// The one drawing this scope leads with, in the box (prd §483, §1107).
     ///
     /// **The rule, in the user's own words: "above the toggles is always a

@@ -74,7 +74,8 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
 ### Wallet pages
 Pages behind Home, each with a way back by swiping right.
 - **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
-  figure is Home's balance, Accounts included.
+  figure is Home's balance, Accounts included. A token's page totals what its
+  All row totals, by Networks and Private; exchanges stay on the Accounts line.
 - **Activity:** every move, by day, named as it happened.
 - **Spending:** this month by place, the top five then See all; fees and
   round-ups as doors; then Subscriptions on the same page, as Cash App does:

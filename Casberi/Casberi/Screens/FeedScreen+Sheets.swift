@@ -291,7 +291,8 @@ extension FeedScreen {
                     // Called once this sheet has gone (§872): one sheet at a time.
                     chrome.moveDraft = draft
                     chrome.moveTray = true
-                }, open: { feedSheet = .thing($0, walk: .none) })
+                }, open: { feedSheet = .thing($0, walk: .none) },
+                   holdings: walletTokenHoldings(symbol))
             }
         case .walletHolding(let holding):
             // The verb runs once this sheet has gone (§872).

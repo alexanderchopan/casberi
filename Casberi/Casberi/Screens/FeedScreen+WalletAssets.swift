@@ -115,9 +115,11 @@ extension FeedScreen {
         typealias Entry = HoldingsAssets.Entry
         var out: [Entry] = []
         var opens: [String: () -> Void] = [:]
+        var inPrivate = false
         func add(_ entry: Entry, opens open: (() -> Void)? = nil) {
             var entry = entry
             entry.key = String(out.count)
+            entry.privately = inPrivate
             out.append(entry)
             if let open { opens[entry.key] = open }
         }
@@ -151,6 +153,7 @@ extension FeedScreen {
             }
         }
         guard walletShowsPrivatePlaces else { return (out, opens) }
+        inPrivate = true
         let pools = PrivateMoneyStore.shared
         for row in pools.rows {
             // Its row's own fact: what it earns, or the state it is in.

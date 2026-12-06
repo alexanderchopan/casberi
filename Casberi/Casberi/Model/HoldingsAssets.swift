@@ -38,6 +38,9 @@ enum HoldingsAssets {
         /// The fact is a warning or waits on you: said in amber, and by the
         /// closed row above it, so All hides nothing the places say.
         var warns = false
+        /// Held in a private place, not on a network: the token page names
+        /// the two apart (Networks, Private).
+        var privately = false
         /// Which row it is among all that were listed, so All opens what the
         /// row opens under its place (prd §2048). Set by who lists them.
         var key = ""

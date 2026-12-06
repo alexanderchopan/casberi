@@ -15,6 +15,12 @@ struct WalletTokenSheet: View {
     let move: (MoveSentence.Draft) -> Void
     /// One of its moves, opened as its own sheet.
     let open: (Thing) -> Void
+    /// **WHAT HOLDINGS COUNTS OF IT (walk 2026-12-05).** Opened from your
+    /// own money on All, the page sums what Holdings' row for the token
+    /// sums: each network and each private place, never an exchange's
+    /// (those are Holdings' Accounts line). ETH's page said $7,417, its row
+    /// $3,266. Nil elsewhere: the position as read.
+    var holdings: [HoldingsAssets.Entry]? = nil
     @Environment(\.dismiss) private var dismiss
     /// Send or Swap was tapped: Move rises as this sheet leaves, never on a
     /// timer. Raised while the sheet was still closing, Move mounted twice,
@@ -38,11 +44,12 @@ struct WalletTokenSheet: View {
     /// exchange, Wise, an app — one word for all (prd §1670, user: "is Wise a
     /// bank? Maybe we just create one generic word for all").
     enum Kind: Int, CaseIterable {
-        case network, wallet, account
+        case network, privately, wallet, account
 
         var title: String {
             switch self {
             case .network: String(localized: "Networks")
+            case .privately: String(localized: "Private")
             case .wallet:  String(localized: "Wallets")
             case .account: String(localized: "Accounts")
             }
@@ -104,8 +111,34 @@ struct WalletTokenSheet: View {
         }
     }
 
+    /// Holdings' entries for the token, by place under Networks or Private,
+    /// each biggest first; what the total does not count is left out, as
+    /// the row leaves it out.
+    static func places(_ entries: [HoldingsAssets.Entry]) -> [(Kind, [Place])] {
+        var sums: [String: (kind: Kind, usd: Double)] = [:]
+        for e in entries where e.counted && e.usd > 0 {
+            let kind: Kind = e.privately ? .privately : .network
+            let key = "\(kind.rawValue):\(e.place)"
+            sums[key] = (kind, (sums[key]?.usd ?? 0) + e.usd)
+        }
+        let places = sums.map { key, v in
+            Place(id: key, name: String(key.split(separator: ":", maxSplits: 1).last ?? ""),
+                  mark: "", usd: v.usd, kind: v.kind)
+        }
+        return Kind.allCases.compactMap { kind in
+            let rows = places.filter { $0.kind == kind }
+                .sorted { $0.usd == $1.usd ? $0.name < $1.name : $0.usd > $1.usd }
+            return rows.isEmpty ? nil : (kind, rows)
+        }
+    }
+
     var body: some View {
-        let groups = Self.places(position) { HiddenTokens.place("\($0):native") }
+        let mine = holdings.flatMap { $0.isEmpty ? nil : $0 }
+        let groups = mine.map(Self.places) ?? Self.places(position) { HiddenTokens.place("\($0):native") }
+        let usd = mine.map { $0.filter(\.counted).reduce(0) { $0 + $1.usd } } ?? position.usd
+        // A count only when every place has one, never a short one.
+        let amount = mine.map { m in m.contains { $0.counted && $0.amount == nil } ? nil
+            : m.filter(\.counted).reduce(0) { $0 + ($1.amount ?? 0) } } ?? position.amount
         let lone = groups.count == 1 && groups[0].1.count == 1 ? groups[0].1[0].name : nil
         // **ACT WHERE YOU LOOK (prd §1684):** what your account holds of it
         // sends or swaps from here, Move's sentence filled in on the network
@@ -116,8 +149,8 @@ struct WalletTokenSheet: View {
         let swap = MoveSentence.holdingDraft(.swap, symbol: position.symbol, parts: position.parts, account: account)
         TokenPage(symbol: position.symbol,
                   title: position.symbol,
-                  figure: WalletValue.exactMoney(position.usd),
-                  line: [position.amount.map { WalletValue.token($0, position.symbol) }, lone]
+                  figure: WalletValue.exactMoney(usd),
+                  line: [amount.map { WalletValue.token($0, position.symbol) }, lone]
                       .compactMap { $0 }.joined(separator: " · "),
                   route: chartRoute,
                   accounts: Set(position.holders.map { $0.address.lowercased() }),
