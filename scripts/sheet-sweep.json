@@ -75,7 +75,7 @@
      "wait": 8
     },
     {
-     "tap": "button:^Subscriptions. "
+     "swipeUp": 2
     },
     {
      "tap": "button:^Hulu, "
@@ -137,7 +137,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Wallet, "
+     "tap": "button:^Apps, "
     },
     {
      "tap": "button:=Acorns"
@@ -201,7 +201,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Wallet, "
+     "tap": "button:^Apps, "
     },
     {
      "tap": "button:=ENS"
@@ -238,7 +238,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Wallet, "
+     "tap": "button:^Apps, "
     },
     {
      "tap": "button:=Acorns"
@@ -309,7 +309,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Wallet, "
+     "tap": "button:^Apps, "
     },
     {
      "tap": "button:=Acorns"
@@ -345,7 +345,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Wallet, "
+     "tap": "button:^Apps, "
     },
     {
      "tap": "button:=Rocket Money"
@@ -1005,7 +1005,7 @@
      "wait": 8
     },
     {
-     "tap": "button:^Subscriptions. "
+     "swipeUp": 2
     },
     {
      "tap": "button:^Netflix, $12.99"
@@ -1073,7 +1073,7 @@
      "wait": 8
     },
     {
-     "tap": "button:^Subscriptions. "
+     "swipeUp": 3
     },
     {
      "tap": "button:=Track a subscription"
