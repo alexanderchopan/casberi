@@ -2135,6 +2135,27 @@ body { overflow-x: clip; }
   #catalog .store-flow .shelf::after { top: 22px; right: 16px; }
 }
 
+/* the cards as a bento (2026-12-06): Wallet, the tallest (its Moves through and
+   Sends to), stands the full height on the left; Build runs across the top beside it on
+   twelve columns and the four small cards fill the rest, so no column ends in empty space. The shelves
+   are in the catalogue's order: Wallet, Build, Agents, Social, Media, Life. */
+@media (min-width: 1001px) {
+  #catalog .store-flow { grid-template-areas: "wal bui bui" "wal age soc" "wal med lif"; }
+  #catalog .store-flow .shelf:nth-child(2) { grid-template-columns: repeat(12, 34px); }
+}
+@media (min-width: 641px) and (max-width: 1000px) {
+  #catalog .store-flow { grid-template-areas: "wal bui" "wal age" "soc med" "lif lif"; }
+  #catalog .store-flow .shelf:last-child:nth-child(odd) { grid-column: auto; }
+}
+@media (min-width: 641px) {
+  #catalog .store-flow .shelf:nth-child(1) { grid-area: wal; }
+  #catalog .store-flow .shelf:nth-child(2) { grid-area: bui; }
+  #catalog .store-flow .shelf:nth-child(3) { grid-area: age; }
+  #catalog .store-flow .shelf:nth-child(4) { grid-area: soc; }
+  #catalog .store-flow .shelf:nth-child(5) { grid-area: med; }
+  #catalog .store-flow .shelf:nth-child(6) { grid-area: lif; }
+}
+
 
 /* ===== what it does: the tl;dr card's rows, under the reel ===== */
 .what { max-width: 1040px; margin: 0 auto; }
