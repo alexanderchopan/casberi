@@ -443,8 +443,18 @@ extension FeedScreen {
         if !apps.isEmpty {
             homeSideHead(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD),
                          after: !networks.isEmpty || !places.isEmpty)
-            ForEach(apps) { place in
+            // **THE THREE BIGGEST (user, 2026-12-05: "we should only show
+            // top 3 b/c that could be a lot"):** the rest is one row, its
+            // sum, so the section still adds up; it opens Holdings.
+            let shown = apps.count > 4 ? Array(apps.prefix(3)) : apps
+            ForEach(shown) { place in
                 homePlaceRow(place, figure: mask ?? WalletValue.exactMoney(place.usd ?? 0))
+            }
+            if shown.count < apps.count {
+                let rest = apps.dropFirst(shown.count)
+                let usd = rest.reduce(0) { $0 + ($1.usd ?? 0) }
+                homePlaceRow(HomePlace(id: "accounts.more", name: String(localized: "\(rest.count) more"), usd: usd),
+                             figure: mask ?? WalletValue.exactMoney(usd))
             }
         }
     }
