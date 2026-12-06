@@ -351,6 +351,9 @@ struct MoveSentence: View, Equatable {
     /// networks Relay takes deposits on, and which token.
     @State private var elsewhere: YourAccountElsewhere.Route?
     @State private var elsewhereNetworks: [YourAccountElsewhere.Network] = []
+    /// Relay was asked and listed nothing: said, with Try again, never a
+    /// spinner that never stops (2026-12-05 walk).
+    @State private var elsewhereUnanswered = false
     /// What you picked to receive (prd §1470); nil takes the default, the
     /// network's dollar, or ETH for ETH.
     @State private var elsewhereArrives: Op.Token?
@@ -6830,7 +6833,14 @@ struct MoveSentence: View, Equatable {
             if receiveOther { otherNetworkList(q) } else { elsewhereAll(q) }
         }
         // Relay's networks are asked for outside the demo only (§1475).
-        .task { if elsewhereNetworks.isEmpty, !YourAccountDemo.isOn { elsewhereNetworks = await YourAccountElsewhere.networks() } }
+        .task { await askRelayNetworks() }
+    }
+
+    private func askRelayNetworks() async {
+        guard elsewhereNetworks.isEmpty, !YourAccountDemo.isOn else { return }
+        elsewhereUnanswered = false
+        elsewhereNetworks = await YourAccountElsewhere.networks()
+        elsewhereUnanswered = elsewhereNetworks.isEmpty
     }
 
     /// **FROM ANOTHER NETWORK IS NETWORKS ONLY (prd §1928, user: "can't a
@@ -6852,11 +6862,18 @@ struct MoveSentence: View, Equatable {
                 }
             }
             if elsewhereNetworks.isEmpty, !YourAccountDemo.isOn {
-                HStack(spacing: DS.Space.s2) {
-                    DSSpinner()
-                    Text("Asking Relay").dsText(.body17).foregroundStyle(DS.textSecondary)
+                if elsewhereUnanswered {
+                    listRow(String(localized: "Relay didn't answer"), sub: String(localized: "Try again"),
+                            symbol: "arrow.clockwise", subInk: DS.pickInk) {
+                        Task { await askRelayNetworks() }
+                    }
+                } else {
+                    HStack(spacing: DS.Space.s2) {
+                        DSSpinner()
+                        Text("Asking Relay").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    }
+                    .frame(minHeight: DSFeed.headHeight)
                 }
-                .frame(minHeight: DSFeed.headHeight)
             }
         }
     }
@@ -6939,11 +6956,18 @@ struct MoveSentence: View, Equatable {
                 }
             })])
             if elsewhereNetworks.isEmpty, !YourAccountDemo.isOn {
-                HStack(spacing: DS.Space.s2) {
-                    DSSpinner()
-                    Text("Asking Relay").dsText(.body17).foregroundStyle(DS.textSecondary)
+                if elsewhereUnanswered {
+                    listRow(String(localized: "Relay didn't answer"), sub: String(localized: "Try again"),
+                            symbol: "arrow.clockwise", subInk: DS.pickInk) {
+                        Task { await askRelayNetworks() }
+                    }
+                } else {
+                    HStack(spacing: DS.Space.s2) {
+                        DSSpinner()
+                        Text("Asking Relay").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    }
+                    .frame(minHeight: DSFeed.headHeight)
                 }
-                .frame(minHeight: DSFeed.headHeight)
             }
         }
     }
@@ -7762,6 +7786,7 @@ struct MoveSentence: View, Equatable {
                         // under the pills' marks.
                         .padding(.horizontal, padListing ? MoveReceipt.chipInset : 0)
                         .environment(\.moveWordsColumn, MoveReceipt.column(chipsAbove: chipLinesShown))
+                        .environment(\.moveMarkCentred, !chipLinesShown && sidesShown)
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }

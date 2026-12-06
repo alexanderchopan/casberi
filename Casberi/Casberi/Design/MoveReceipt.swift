@@ -61,12 +61,19 @@ struct MoveChipLinesKey: PreferenceKey {
 }
 
 private struct MoveWordsColumnKey: EnvironmentKey { static let defaultValue: CGFloat = MoveReceipt.wordsColumn }
+private struct MoveMarkCentredKey: EnvironmentKey { static let defaultValue = false }
 
 extension EnvironmentValues {
     /// Where a receipt row's words start (`MoveReceipt.column(chipsAbove:)`).
     var moveWordsColumn: CGFloat {
         get { self[MoveWordsColumnKey.self] }
         set { self[MoveWordsColumnKey.self] = newValue }
+    }
+    /// Under the pad's two sides a receipt row's mark stands centred under
+    /// their 44pt marks; under chip lines it keeps the label's left edge.
+    var moveMarkCentred: Bool {
+        get { self[MoveMarkCentredKey.self] }
+        set { self[MoveMarkCentredKey.self] = newValue }
     }
 }
 
@@ -235,16 +242,17 @@ struct MoveReceiptRow<Lead: View>: View {
     @ViewBuilder let lead: () -> Lead
 
     @Environment(\.moveWordsColumn) private var column
+    @Environment(\.moveMarkCentred) private var centred
     @State private var lit = false
 
     var body: some View {
         HStack(spacing: 0) {
-            // A row with no mark keeps the column. Its mark stands centred
-            // under the pad's marks (`MovePad.sideMark`; user, 2026-12-05:
-            // "these should align too").
+            // A row with no mark keeps the column. Under the pad's sides its
+            // mark stands centred under theirs (`MovePad.sideMark`; user,
+            // 2026-12-05: "these should align too").
             ZStack(alignment: .leading) {
                 Color.clear.frame(height: 1)
-                lead().frame(width: MovePad.sideMark)
+                lead().frame(width: centred ? MovePad.sideMark : nil)
             }
                 .frame(width: column, alignment: .leading)
                 .accessibilityHidden(true)
@@ -313,7 +321,8 @@ enum MoveFactLead: Equatable {
         case String(localized: "Earned"), String(localized: "Earns"): "chart.line.uptrend.xyaxis"
         case String(localized: "Casberi tells you when"): "bell.fill"
         case String(localized: "Take back"): "arrow.uturn.backward"
-        case String(localized: "From"): "wallet.bifold"
+        // Where a buy lands is an account, as From is (2026-12-05 walk).
+        case String(localized: "From"), String(localized: "Arrives in"): "wallet.bifold"
         case String(localized: "To"): "person"
         default:
             name.hasPrefix(String(localized: "In a year")) ? "chart.line.uptrend.xyaxis"
