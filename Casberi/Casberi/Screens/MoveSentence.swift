@@ -7891,17 +7891,21 @@ struct MoveSentence: View, Equatable {
         let rest = others.filter { r in !leads.contains { $0.id == r.id } }
         return VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             ForEach(leads) { r in padLine(r) }
-            HStack(alignment: .bottom, spacing: MoveReceipt.gap) {
-                ForEach(sides) { r in
+            // **ONE WELL (user, 2026-12-05: "build B for all of move"):** the
+            // sides stack, and the open one is the search itself.
+            MovePadWell(joined: sides.count == 2) {
+                ForEach(Array(sides.enumerated()), id: \.element.id) { i, r in
                     let on = r.opens != nil && r.opens == deckOpen
-                    MovePadSide(word: r.opens.map(deckWord) ?? r.name, text: padText(r), mark: r.mark, face: chipFace(r),
-                                tone: chipTone(r, on: on), disabled: stage != nil) { lineTap(r) }
-                        .moveFlight(flightKey(r), in: flight)
+                    let seat: MovePadSeat = sides.count < 2 ? .alone : i == 0 ? .top : .bottom
+                    let word = r.opens.map(deckWord) ?? r.name
+                    if on, let o = r.opens, Self.searchesInChip(o) {
+                        MovePadFieldRow(word: word, seat: seat, close: { lineTap(r) }) { chipField(for: o) }
+                    } else {
+                        MovePadSide(word: word, text: padText(r), mark: r.mark, face: chipFace(r),
+                                    tone: chipTone(r, on: on), disabled: stage != nil, seat: seat) { lineTap(r) }
+                            .moveFlight(flightKey(r), in: flight)
+                    }
                 }
-            }
-            if let o = deckOpen, Self.searchesInChip(o), sides.contains(where: { $0.opens == o }) {
-                MoveChipField { chipField(for: o) }
-                    .transition(.opacity)
             }
             // While a side's list is open, the list comes straight under its
             // pill: the amount and the other lines step aside until it shuts.
@@ -8064,7 +8068,9 @@ struct MoveSentence: View, Equatable {
         let which = r.opens
         let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))
         let word = which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name
-        if on, let which, Self.searchesInChip(which) || (which == .when && receipt == nil) || which == .amount {
+        if on, let which, Self.searchesInChip(which) {
+            MovePadFieldRow(word: word, close: { lineTap(r) }) { chipField(for: which) }
+        } else if on, let which, (which == .when && receipt == nil) || which == .amount {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(verbatim: word)
                     .dsText(.fact15)

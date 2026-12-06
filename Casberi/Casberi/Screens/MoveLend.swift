@@ -351,19 +351,19 @@ struct MoveLendSentence<Head: View>: View {
             // Private; From is your token, its network in words. Withdrawing,
             // the place is where the money comes from, so From holds it and
             // To is your public account, a pill that does not press (§2066).
-            HStack(alignment: .bottom, spacing: MoveReceipt.gap) {
+            MovePadWell(joined: market != nil) {
                 if move.mode == .lend {
                     // From leads, as on every Move page: what leaves, then
                     // where it goes (Earn is how you arrive at the place).
                     fromSide
                     if let m = market {
                         MovePadSide(word: String(localized: "To"), text: m.placeName, mark: MoveRowMark(token: m.placeName),
-                                    tone: open == .place ? .open : .answered, disabled: !live) { toggle(.place) }
+                                    tone: open == .place ? .open : .answered, disabled: !live, seat: .bottom) { toggle(.place) }
                     }
                 } else {
                     fromSide
                     if market != nil {
-                        MovePadSide(word: String(localized: "To"), text: String(localized: "Your public account"), disabled: true) {}
+                        MovePadSide(word: String(localized: "To"), text: String(localized: "Your public account"), disabled: true, seat: .bottom) {}
                     }
                 }
             }
@@ -399,7 +399,7 @@ struct MoveLendSentence<Head: View>: View {
             if let m = market {
                 MovePadSide(word: String(localized: "From"), text: m.symbol,
                             mark: MoveRowMark(token: m.symbol, network: MoveSentence.networkMark(chainId: m.chainId)),
-                            tone: open == .network ? .open : .answered, disabled: !live) { toggle(.network) }
+                            tone: open == .network ? .open : .answered, disabled: !live, seat: .top) { toggle(.network) }
             } else {
                 MovePadSide(word: String(localized: "From"), text: String(localized: "Choose"), tone: .empty, disabled: !live) { toggle(.network) }
             }

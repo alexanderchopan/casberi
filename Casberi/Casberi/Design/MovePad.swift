@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// **SEND AND SWAP ARE A PAD (prd §2076, user, 2026-12-05: "i want to go with
-/// A. i like it").** Two sides on top, each its word over one wide pill; the
+/// A. i like it").** Two sides on top, stacked in one well (`MovePadWell`); the
 /// amount large in the middle with the keys under it; and, once answered, the
 /// two sides said large on the receipt itself ("in the receipt it doesn't
 /// really say what you are swapping or sending to"), the rest of it a step
@@ -11,12 +11,69 @@ enum MovePad {
     static let pillHeight: CGFloat = 52
     /// The mark at a pill's end.
     static let pillMark: CGFloat = 32
+    /// A side's row in the well.
+    static let rowHeight: CGFloat = 60
+    /// The gap between the well's two rows, and its corners there.
+    static let seam: CGFloat = 3
+    static let seamRadius: CGFloat = 6
+    static let wellRadius: CGFloat = DS.Radius.widget
+    /// The arrow's hole on the seam.
+    static let arrowDisc: CGFloat = 30
+    /// The word's column, so From's answer and To's start together.
+    static let wordWidth: CGFloat = 44
     /// A side said on the receipt: its mark.
     static let sideMark: CGFloat = 44
 }
 
-/// One side of the move: its word, then its pill. The words lead and the mark
-/// ends the pill, as every Move chip's do (prd §2073).
+/// Where a side sits in the well: the seam's corners are tight, the well's
+/// own are round.
+enum MovePadSeat {
+    case top, bottom, alone
+
+    func shape() -> UnevenRoundedRectangle {
+        let o = MovePad.wellRadius, i = MovePad.seamRadius
+        return switch self {
+        case .top: UnevenRoundedRectangle(topLeadingRadius: o, bottomLeadingRadius: i, bottomTrailingRadius: i, topTrailingRadius: o, style: .continuous)
+        case .bottom: UnevenRoundedRectangle(topLeadingRadius: i, bottomLeadingRadius: o, bottomTrailingRadius: o, topTrailingRadius: i, style: .continuous)
+        case .alone: UnevenRoundedRectangle(topLeadingRadius: o, bottomLeadingRadius: o, bottomTrailingRadius: o, topTrailingRadius: o, style: .continuous)
+        }
+    }
+}
+
+/// **ONE WELL (user, 2026-12-05: "i like B", "build B for all of move").**
+/// The sides stack, From over To, as two rows of one well: a thin seam
+/// between them, an arrow on it saying which way the money goes. The seam
+/// is a gap, never a line.
+struct MovePadWell<Rows: View>: View {
+    /// Two rows stand in it: the arrow rides their seam.
+    var joined = true
+    @ViewBuilder let rows: () -> Rows
+
+    var body: some View {
+        VStack(spacing: MovePad.seam) { rows() }
+            .overlay {
+                if joined {
+                    Circle()
+                        .frame(width: MovePad.arrowDisc, height: MovePad.arrowDisc)
+                        .blendMode(.destinationOut)
+                        .allowsHitTesting(false)
+                }
+            }
+            .compositingGroup()
+            .overlay {
+                if joined {
+                    Image(systemName: "arrow.down")
+                        .dsGlyph(.caption, weight: .bold)
+                        .foregroundStyle(DS.textSecondary)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+            }
+    }
+}
+
+/// One side of the move, a row of the well: its word, what it holds, its
+/// mark at the end (prd §2073).
 struct MovePadSide: View {
     let word: String
     let text: String
@@ -26,60 +83,96 @@ struct MovePadSide: View {
     var glyph: String?
     var tone: MoveChipTone = .answered
     var disabled = false
+    var seat: MovePadSeat = .alone
     let action: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text(verbatim: word)
-                .dsText(.fact15)
-                .foregroundStyle(DS.textSecondary)
-                .padding(.leading, MoveReceipt.chipInset)
-                .accessibilityHidden(true)
-            Button {
-                action()
-                DSHaptic.selection()
-            } label: {
-                HStack(spacing: DS.Space.s2) {
-                    if let glyph {
-                        Image(systemName: glyph)
-                            .dsGlyph(.caption, weight: .semibold)
-                            .accessibilityHidden(true)
-                    }
-                    Text(verbatim: text)
-                        .dsText(.heading17)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.6)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    if let face {
-                        face.frame(width: MovePad.pillMark, height: MovePad.pillMark)
-                    } else if let mark {
-                        MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.pillMark)
-                            .padding(.trailing, mark.network != nil && mark.token != nil ? MovePad.pillMark / 6 : 0)
-                    }
+        Button {
+            action()
+            DSHaptic.selection()
+        } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: word)
+                    .dsText(.fact15)
+                    .foregroundStyle(tone == .open ? DS.pickInk : DS.textSecondary)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: MovePad.wordWidth, alignment: .leading)
+                if let glyph {
+                    Image(systemName: glyph)
+                        .dsGlyph(.caption, weight: .semibold)
+                        .accessibilityHidden(true)
                 }
-                .foregroundStyle(ink)
-                .padding(.leading, MoveReceipt.chipInset)
-                .padding(.trailing, (mark != nil || face != nil) ? 10 : MoveReceipt.chipInset)
-                .frame(maxWidth: .infinity, minHeight: MovePad.pillHeight, maxHeight: MovePad.pillHeight)
-                .background(tone == .open ? DS.fillStrong : DS.fillFaint, in: Capsule())
-                .contentShape(Capsule())
+                Text(verbatim: text)
+                    .dsText(.heading20)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                if let face {
+                    face.frame(width: MovePad.pillMark, height: MovePad.pillMark)
+                } else if let mark {
+                    MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.pillMark)
+                        .padding(.trailing, mark.network != nil && mark.token != nil ? MovePad.pillMark / 6 : 0)
+                }
             }
-            .buttonStyle(PressSpring())
-            .disabled(disabled)
-            .accessibilityLabel(Text(verbatim: "\(word), \(text)"))
-            .accessibilityAddTraits(tone == .open ? [.isSelected] : [])
+            .foregroundStyle(ink)
+            .padding(.leading, MoveReceipt.chipInset)
+            .padding(.trailing, (mark != nil || face != nil) ? 14 : MoveReceipt.chipInset)
+            .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight)
+            .background(tone == .open ? DS.fillStrong : DS.fillFaint, in: seat.shape())
+            .contentShape(seat.shape())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .buttonStyle(PressSpring())
+        .disabled(disabled)
+        .accessibilityLabel(Text(verbatim: "\(word), \(text)"))
+        .accessibilityAddTraits(tone == .open ? [.isSelected] : [])
     }
 
     private var ink: Color {
         switch tone {
-        case .open: DS.pickInk
         case .empty: DS.textSecondary
         case .warn: DS.attentionInk
         case .aztec, .aztecOpen: DS.aztecInk
-        case .answered, .done: DS.textPrimary
+        case .open, .answered, .done: DS.textPrimary
         }
+    }
+}
+
+/// **THE OPEN ROW IS THE SEARCH (prd §1931, in the well).** The row you
+/// tapped keeps its place and its word, now the pick's ink, and the field
+/// types where its answer stood; a tap on the word shuts it.
+struct MovePadFieldRow<Field: View>: View {
+    let word: String
+    var seat: MovePadSeat = .alone
+    let close: () -> Void
+    @ViewBuilder let field: () -> Field
+
+    var body: some View {
+        HStack(spacing: DS.Space.s2) {
+            Button {
+                close()
+                DSHaptic.selection()
+            } label: {
+                Text(verbatim: word)
+                    .dsText(.fact15)
+                    .foregroundStyle(DS.pickInk)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: MovePad.wordWidth, minHeight: MovePad.rowHeight, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text(verbatim: word))
+            .accessibilityHint(Text("Closes the list"))
+            field()
+            Image(systemName: "magnifyingglass")
+                .dsGlyph(.body, weight: .semibold)
+                .foregroundStyle(DS.textSecondary)
+                .accessibilityHidden(true)
+        }
+        .padding(.horizontal, MoveReceipt.chipInset)
+        .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight, alignment: .leading)
+        .background(DS.fillStrong, in: seat.shape())
     }
 }
 

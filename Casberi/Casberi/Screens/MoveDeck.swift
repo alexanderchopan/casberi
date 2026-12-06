@@ -111,13 +111,13 @@ struct MoveReceiptSteps: View {
         let rest = steps.filter { s in s.id != "amount" && !(s.id == "token" && s.fixed && Self.ownCoins.values.contains(s.mark?.token ?? "")) && !pair.contains { $0.id == s.id } }
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             if pair.count == 2 {
-                HStack(alignment: .top, spacing: DS.Space.s3) {
+                MovePadWell {
                     ForEach(pair) { s in
                         let place = s.mark == nil ? s.value.flatMap { Self.placeMarks[$0] } : nil
                         MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"),
                                     mark: s.mark ?? place.map { MoveRowMark(network: $0) },
                                     glyph: s.mark == nil && place == nil ? s.glyph : nil, tone: tone(s),
-                                    disabled: disabled || s.fixed, action: s.act)
+                                    disabled: disabled || s.fixed, seat: s.id == pair.first?.id ? .top : .bottom, action: s.act)
                     }
                 }
                 ForEach(pair.filter { $0.note != nil }) { s in

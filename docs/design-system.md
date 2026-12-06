@@ -190,6 +190,13 @@ draw through `DSStepRow`/`DSStepMark`.
    stands without a lead: a fact with no token, network or app mark takes its
    glyph (`MoveFactLead.glyph(forFact:)`: This iPhone signs, the route, the
    time, the cost), and Shield wears its own mark (`brand-shield`).
+6. **The pad's sides are one well (2026-12-05):** From over To as two rows of
+   `MovePadWell`, each its grey word, its answer and its mark at the end; a
+   thin gap between them (never a line) with an arrow on it. The open row is
+   the search: its word turns the pick's ink and the field types where the
+   answer stood (`MovePadFieldRow`); a tap on the word shuts it. A choice
+   alone (When, Category) is the same row by itself. Send, Swap, Buy, Earn
+   and every `MoveReceiptDeck` page draw it.
    Receive reads as Home's balances: groups in Home's side head, each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
    the word grey at the leading edge and its value at the trailing. Every
