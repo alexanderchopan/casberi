@@ -128,8 +128,17 @@ enum Subscriptions {
 
     /// The merge key: the merchant's name as `AppleWalletRoom` groups it, so a
     /// name added by hand matches the same merchant found on a card.
+    ///
+    /// A card's descriptor names the merchant's website where a bill or a
+    /// hand names the service ("Netflix.com" and "Netflix" were two rows,
+    /// 2026-12-05), so a web suffix is dropped, as `ServiceIdentity.names`
+    /// reads a descriptor.
     static func key(_ name: String) -> String {
-        AppleWalletRoom.merchantKey(name)
+        let k = AppleWalletRoom.merchantKey(name)
+        guard let dot = k.lastIndex(of: "."), dot > k.startIndex else { return k }
+        let suffix = k[k.index(after: dot)...]
+        guard (2...4).contains(suffix.count), suffix.allSatisfy(\.isLetter) else { return k }
+        return String(k[..<dot])
     }
 
     // MARK: - What counts

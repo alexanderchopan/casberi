@@ -2000,11 +2000,16 @@ struct PhotoCell: View {
         /// TOP the way Pinterest's grid cuts a long pin: its headline is up
         /// there.
         case pin
+        /// A Steam header capsule — 460×215, the store's own, drawn whole and
+        /// one to a row: a square cut the game's name off both ends
+        /// (2026-12-05).
+        case header
 
         var ratio: CGFloat {
             switch self {
             case .square: 1
             case .pin: 2.0 / 3.0
+            case .header: 460.0 / 215.0
             }
         }
         var anchor: Alignment { self == .square ? .center : .top }

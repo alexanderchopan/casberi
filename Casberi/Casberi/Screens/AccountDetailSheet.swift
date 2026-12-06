@@ -186,7 +186,7 @@ struct AccountDetailSheet: View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             // "What this app reaches" left this card for the box's proof line
             // (prd §1611): the claim and its evidence stand together.
-            SectionPanelCard(name: String(localized: "Your data"), glyph: "folder") {
+            SectionPanelCard(name: String(localized: "Your data"), glyph: "folder", inset: Self.cardInset) {
                 exportControl
                 DSPushRow(title: Text("Import an export"),
                           subtitle: Text("Adds what isn't here, replaces nothing"),
@@ -197,7 +197,7 @@ struct AccountDetailSheet: View {
             // DELETE AS ROWS (prd §1226): one red row per wipe, stacked,
             // each its own verb — never two words side by side. Each says
             // how much it takes, trailing (prd §1611).
-            SectionPanelCard(name: String(localized: "Delete"), glyph: "trash") {
+            SectionPanelCard(name: String(localized: "Delete"), glyph: "trash", inset: Self.cardInset) {
                 DSPushRow(title: Text("Delete things"),
                           fact: Text(thingCount.formatted(.number.grouping(.automatic))),
                           tint: DS.destructiveInk, opens: false,
@@ -239,7 +239,7 @@ struct AccountDetailSheet: View {
                         .settleIn()
                 }
             }
-            .padding(.leading, DSRoomChassis.rowInset + Self.textColumn)
+            .padding(.leading, Self.cardInset + Self.textColumn)
             // The tripwire's sentence is deleted (prd §1611, user: "this is
             // unecessary too"); `SecretScan` (§277) still does what it said.
         }
@@ -249,6 +249,10 @@ struct AccountDetailSheet: View {
     /// a switch, a note and a door read down one edge (prd §1611, user: "make
     /// sure all this text is indented the same").
     private static let textColumn = DSRoomChassis.headGlyph + DSRoomChassis.headGap
+    /// The cards' names stand on the box's edge, the figure's (2026-12-05):
+    /// the bare cards took the Feed's row inset on top of the page's, so
+    /// every section stood further in than the page's own head.
+    private static let cardInset = DS.Space.s4
 
     /// A row's glyph in the section name's own column; `DSPushRowLabel`'s
     /// gap is `headGap`, so its words land where the name's do.
@@ -523,7 +527,7 @@ struct AccountDetailSheet: View {
             // Data's box, without its well (prd §1381).
             // Two threats, two sections (prd §1611): where your copy lives,
             // and who can read your screen. They were one "Privacy" card.
-            SectionPanelCard(name: String(localized: "Where it's kept"), glyph: "icloud") {
+            SectionPanelCard(name: String(localized: "Where it's kept"), glyph: "icloud", inset: Self.cardInset) {
             // iCloud sync. The container binds at launch, so a fresh flip says
             // WHEN it goes live instead of pretending it is. RULE (2026-07-27):
             // this used to read the toggle's own INTENT ("Synced to your
@@ -600,7 +604,7 @@ struct AccountDetailSheet: View {
                 }
             }
             }
-            SectionPanelCard(name: String(localized: "On screen"), glyph: "eye.slash") {
+            SectionPanelCard(name: String(localized: "On screen"), glyph: "eye.slash", inset: Self.cardInset) {
             toggleRow("Hide previews", "In the app switcher",
                       isOn: Binding(get: { hidePreviews }, set: { hidePreviews = $0; DSHaptic.tap() }))
             // Its sibling (prd §374): the same threat — somebody reading your

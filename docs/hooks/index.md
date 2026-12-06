@@ -19,7 +19,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-subscriptionsCategory "<Category>"|Other` — with `-openRoom Wallet -openSection subscriptions`, press that tile on the category map; logs `subscriptionsMap|` per category → docs/hooks/wallet.md · prd §1112
 - `-roomScope "<room>|seat:<Name>"` — pick an app in a merged room's menu at launch (`chrome.mergedScope`; NSLogs `roomScope:`), the room sweep's door to every app pick, as `-walletScope` is the Wallet's (prd §1067)
 - `-sectionAdd "<Category>[|<App>]"` — log a Feed section's + rows (`sectionAdd|`) and take one (`Model/FollowByName.swift`) → prd §1300
-- `-openSection <raw>` — with `-openRoom`, land on a wallet-family tile (Wallet's `subscriptions` is a page, no tile, §1232), or Work's at launch, no tap (DEBUG) → docs/hooks/system.md · prd §953
+- `-openSection <raw>` — with `-openRoom`, land on a wallet-family tile (Wallet's `subscriptions` is a page, no tile, §1232), or Work's at launch, no tap (DEBUG); it lands about 6s after mount, so a screenshot sooner shows Home → docs/hooks/system.md · prd §953
 - **Folded apps have no room views (prd §1059); `FeedScreen.Shape` and `rowShape` stay for the rows, and a mail's `Attached` fact stays (`MailIngest.attachedLabel`) for the sheet and search** → prd §1059
 - `-connectReminders YES` — the real Reminders connect, seat included (relaunch to see it; `simctl privacy … grant reminders` first, `-demo.corpusAllowed NO` on a fresh install or the dev seed pours four) → prd §993
 - **Shares file by kind (`ShareHome`)** → prd §1200
@@ -248,7 +248,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-privyProbe YES` `-privyForget YES` — Privy, a sign-in seat on Privy Home (Wallet group) → docs/hooks/bridges.md · prd §803c
 - `-rocketLoginProbe YES` — open Rocket Money's sign-in headlessly (with `-deeplink casberi://account -connectTap "Rocket Money"`) and NSLog what the page drew; the site walls anything 450px wide or narrower, so the view pins a 520px desktop viewport → docs/hooks/bridges.md · prd §781
 - **Apple Intelligence is a seat (prd §833): Apple's model on Private Cloud Compute answers the composer, one tap in the Agents catalogue, no key.** → docs/hooks/system.md · prd §833
-- `-holdingsLens all|private|public` — land Holdings on a view (`HoldingsAssets`) → prd §2046
+- `-holdingsLens all|private|public` — with `-openRoom Wallet -openSection holdings`, land Holdings on a view (`HoldingsAssets`); alone it does nothing → prd §2046
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line (§1825, §1569a) on a simulator
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>` → prd §1273 · §1277 · §1279 · §1281 · §1384 · §1688
 - `-tacitAfterSwapSample <TAC>` — the toast a swap that bought TAC shows once it lands, Make private its action, the sheet opening on that amount (`TacitAfterSwap`; NSLogs `tacitAfterSwap|`) → prd §2069

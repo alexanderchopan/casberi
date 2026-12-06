@@ -111,6 +111,9 @@ extension FeedScreen {
     /// picture is a square tile — a photo, a screenshot, a pin, a video's or
     /// an album's art — and a row with none stays a row, because a tile
     /// promises a picture. The stored pixels are read last (the note above).
+    /// Steam's seat, whose pictures are store headers (`PhotoCell.Shape.header`).
+    static let steamSource = "Steam"
+
     static func isMediaTile(_ thing: Thing) -> Bool {
         guard thing.isLive else { return false }
         if !(thing.previewImageURL ?? "").isEmpty { return true }
@@ -202,7 +205,11 @@ extension FeedScreen {
     @ViewBuilder
     func tileRows(_ tiles: [Thing], shape: PhotoCell.Shape) -> some View {
         let items = tiles.live
-        let perRow = 3
+        // A run of Steam headers draws them whole, one to a row: a header is
+        // a wide picture whose words reach both ends (2026-12-05).
+        let shape: PhotoCell.Shape = !items.isEmpty && items.allSatisfy { $0.source == Self.steamSource }
+            ? .header : shape
+        let perRow = shape == .header ? 1 : 3
         let rows = stride(from: 0, to: items.count, by: perRow).map {
             Array(items[$0..<min($0 + perRow, items.count)])
         }

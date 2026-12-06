@@ -2,7 +2,8 @@ import SwiftUI
 
 /// **APPS: RECENT, THE WALLET, THEN THE FEED (prd §1974, retiring §1316's
 /// grid of folders).** Recent leads; the Wallet is its own section, two rows
-/// of its apps; the Feed's categories follow A–Z, one line each. Yours are
+/// of its apps; the Feed's categories follow in the product's order
+/// (`CategoryOrder`, 2026-12-05), one line each. Yours are
 /// lit and the rest step back (§1733). A tap on a section or a line springs
 /// its folder open in place, over the page (`SourcesOpenFolder`, §1316):
 /// yours first, the rest with a plus.
@@ -52,9 +53,12 @@ struct SourcesLibrary: View {
             // a different section than the feed ones").** A crypto user
             // scanned nine folders to find Wallet among the feeds. Now the
             // Wallet stands first under its own word, then the Feed's
-            // categories under theirs, A–Z: every one the same row (§1974a).
+            // categories under theirs, in order: every one the same row
+            // (§1974a). Never "Wallet" under "Wallet" (prd §1839): the
+            // Wallet's line reads Apps.
             if let wallet = folders.first(where: { $0.category == CategoryFold.walletCategory }) {
-                section(String(localized: "Wallet"), [wallet])
+                section(String(localized: "Wallet"), [wallet],
+                        name: { _ in String(localized: "Apps") })
             }
             let feed = folders.filter { $0.category != CategoryFold.walletCategory }
             if !feed.isEmpty {
@@ -65,14 +69,17 @@ struct SourcesLibrary: View {
         }
     }
 
-    private func section(_ name: String, _ folders: [Folder]) -> some View {
+    private func section(_ name: String, _ folders: [Folder],
+                         name rowName: @escaping (Folder) -> String? = { _ in nil }) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: name)
                 .dsText(.heading24).foregroundStyle(DS.headInk)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, DS.Space.s1)
             ForEach(folders) { folder in
-                SourcesCategoryRow(folder: folder, has: has, needs: needs) { open(folder.category) }
+                SourcesCategoryRow(folder: folder, has: has, needs: needs, name: rowName(folder)) {
+                    open(folder.category)
+                }
             }
         }
     }
@@ -309,6 +316,8 @@ struct SourcesCategoryRow: View {
     let needs: (String) -> Bool
     /// The words in the name's place, when they are not the category's.
     var title: String? = nil
+    /// The line's name when it is not the category's, keeping its count.
+    var name: String? = nil
     let action: () -> Void
 
     static let mark: CGFloat = 28
@@ -322,7 +331,7 @@ struct SourcesCategoryRow: View {
             action()
         } label: {
             HStack(spacing: DS.Space.s3) {
-                Text(verbatim: title ?? folder.category)
+                Text(verbatim: title ?? name ?? folder.category)
                     .dsText(.body17)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
@@ -368,7 +377,7 @@ struct SourcesCategoryRow: View {
         }
         .buttonStyle(RowPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: title ?? "\(folder.category), \(fact.text)"))
+        .accessibilityLabel(Text(verbatim: title ?? "\(name ?? folder.category), \(fact.text)"))
         .accessibilityAddTraits(.isButton)
     }
 }

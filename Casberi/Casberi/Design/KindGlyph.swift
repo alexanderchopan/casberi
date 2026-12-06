@@ -170,6 +170,9 @@ enum BridgeGlyph {
         // Two plans with no App Store app to take a mark from (prd §1164).
         case "icloud+":   return "icloud"
         case "apple one": return "square.stack"
+        // A plan you can still track after the app left the catalogue
+        // (2026-12-05); Apple's own icon is not ours to bundle.
+        case "apple music": return "music.note"
         // An "Apple" charge (App Store, Apple Store) wears Apple's own mark,
         // by the user's ruling (prd §1202): the one row where the logo
         // refers to Apple itself, which SF Symbols' terms allow.

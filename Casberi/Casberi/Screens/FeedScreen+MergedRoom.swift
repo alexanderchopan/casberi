@@ -127,8 +127,12 @@ extension FeedScreen {
     func dayRenewals(now: Date = .now) -> [Subscriptions.Item] {
         let today = Self.groupingCalendar.startOfDay(for: now)
         let end = WalletCalendar.window(now: now, calendar: Self.groupingCalendar).end
+        // One app's page lists that app's own plan only (2026-12-05: Todoist's
+        // page drew the Gym's renewal): the renewals are the whole Wallet's.
+        let app = selectedSeat.map { Subscriptions.key($0.name) }
         return SubscriptionsReading.shared.items
             .filter { $0.next.map { $0 >= today && $0 < end } ?? false }
+            .filter { app == nil || Subscriptions.key($0.name) == app }
             .sorted { FeedScreen.shownName($0.name) < FeedScreen.shownName($1.name) }
     }
 

@@ -374,6 +374,13 @@ enum SourceRename {
         // names and snapshots (`radicle.`), and Bankr's act switch and its
         // DEBUG fake replies.
         "splits.", "eth.validators", "radicle.", "bankr.canAct", "bankrFake",
+        // …and the connect bloom's seen flag (`bloom.seen.<source>`,
+        // `MainSurface`) of every app the cut took, Peer's included.
+        "bloom.seen.Apple Health", "bloom.seen.Strava", "bloom.seen.Garmin",
+        "bloom.seen.Apple Music", "bloom.seen.Spotify", "bloom.seen.Duolingo",
+        "bloom.seen.Kindle", "bloom.seen.Readwise", "bloom.seen.Raindrop",
+        "bloom.seen.Bankr", "bloom.seen.Radicle", "bloom.seen.Splits",
+        "bloom.seen.ETH Validators", "bloom.seen.Peer",
     ]
 
     /// The Keychain services the devnets' signing keys lived under. Test money
@@ -416,10 +423,10 @@ enum SourceRename {
 
     /// `.v2` since prd §1049 added three seats, `.v3` since Nostr joined,
     /// `.v4` since Farcaster joined (prd §1110), `.v5` since Hegotá Frames
-    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064), `.v12` since the builders' scope cut thirteen apps (2026-12-05): a device that ran the earlier pass would otherwise
+    /// joined (prd §1206), `.v6` since Gnosis Pay joined (prd §1318), `.v7` since Markets joined (prd §1529), `.v8` since Aztec's testnet room joined (prd §1688), `.v9` since Lightning joined (2026-11-09), `.v10` since Logos joined (2026-11-25), `.v11` since Subscriptions for mail joined (prd §2064), `.v12` since the builders' scope cut thirteen apps (2026-12-05), `.v13` since their bloom flags joined (the same day): a device that ran the earlier pass would otherwise
     /// never clear the new seats' defaults. The work it repeats is idempotent
     /// — every delete finds nothing.
-    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v12"
+    private static let droppedLocalKey = "sourceRename.droppedSeats.local.v13"
 
     /// THE SIX CATEGORIES (user ruling 2026-12-05): what this device stored
     /// under the old category names moves to the new ones, once. Work is

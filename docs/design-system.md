@@ -177,3 +177,9 @@ draw through `DSStepRow`/`DSStepMark`.
 3. **Plates:** one exception, Account's lines; `MoneyPlateRows` is deleted.
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
    sheet.
+6. **Apps and Notes (2026-12-05):** Apps' Feed categories follow the product's
+   order (`CategoryOrder`), not A–Z; the Wallet's line under the Wallet's word
+   reads Apps. No row in the Notes page carries an age (§902 everywhere).
+   Steam's pictures are store headers, drawn whole one to a row
+   (`PhotoCell.Shape.header`); a plan with no mark letters its art at the
+   art's size.

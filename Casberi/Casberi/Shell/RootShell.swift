@@ -1108,8 +1108,11 @@ struct RootShell: View {
             // app's page since Library's box was deleted (2026-10-30).
             if UserDefaults.standard.bool(forKey: "openAddresses") {
                 // `-contactsQuery "<words>"` lands with the search typed.
-                chrome.settingsLanding = .contacts(UserDefaults.standard.string(forKey: "contactsQuery") ?? "")
-                sceneState.route.present(.casberi)
+                // Pushed straight, as `-openReach` presents its page: the
+                // landing it set waited for Apps' page, which this launch
+                // never mounts, so the hook stood on Home (2026-12-05).
+                sceneState.route.push(.contacts(UserDefaults.standard.string(forKey: "contactsQuery") ?? ""))
+                NSLog("[Casberi] openAddresses: pushed")
             }
             // `-openReach YES` — the reach screen, the same shape (prd §967).
             // `-seedReceipts YES` records a week's worth of receipts through

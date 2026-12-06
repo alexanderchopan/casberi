@@ -194,13 +194,29 @@ struct SubscriptionFace: View {
             WatchFace(url: url, lettered: name, size: size)
         } else if let mark = Self.mark(for: name) {
             BridgeIcon(name: mark, size: size, circular: circular)
+        } else if size > DS.Face.row {
+            // A plan with no mark as a page's art (a gym, a club): the
+            // letter grows with the face and takes the art's own corner, as
+            // `WatchFace` letters a watched token (2026-12-05: a 12pt "G" sat
+            // in a 120pt circle).
+            Text(verbatim: initial)
+                .font(.system(size: size * 0.42, weight: .semibold))
+                .foregroundStyle(DS.textSecondary)
+                .frame(width: size, height: size)
+                .background(RoundedRectangle(cornerRadius: circular ? size / 2 : size * 0.225,
+                                             style: .continuous).fill(DS.fillFaint))
+                .accessibilityHidden(true)
         } else {
-            Text(verbatim: String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased())
+            Text(verbatim: initial)
                 .dsText(.badgeInitial12).foregroundStyle(DS.textSecondary)
                 .frame(width: size, height: size)
                 .background(Circle().fill(DS.fillFaint))
                 .accessibilityHidden(true)
         }
+    }
+
+    private var initial: String {
+        String(name.trimmingCharacters(in: .whitespaces).prefix(1)).uppercased()
     }
 
     /// The name a mark is bundled under: the name as written, else without

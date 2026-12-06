@@ -90,6 +90,7 @@ extension DS {
         case "slack":               return Color.fixed("#4a154b")
         case "rss":                 return Color.fixed("#f26522")
         case "pinterest":           return Color.fixed("#e60023")
+        case "apple music":         return Color.fixed("#fc3c44")   // a trackable plan (SubscriptionPlans), Apple's coral-red
         case "bluesky":             return Color.fixed("#0285ff")
         case "snapchat":            return Color.fixed("#fffc00")   // their yellow — the field IS the mark (a white ghost sits on it), so the SF fallback's white glyph reads thin until the official icon is bundled at brand-snapchat
         case "telegram":            return Color.fixed("#229ed9")   // their blue, and the tile behind the bundled brand-telegram mark

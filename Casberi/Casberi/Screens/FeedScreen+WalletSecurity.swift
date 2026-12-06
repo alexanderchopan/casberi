@@ -117,6 +117,10 @@ extension FeedScreen {
                 .padding(.top, DS.Space.s4)
                 .walletStackRow()
                 SettingsRows(style: .colophon)
+                    // The page's last line stands clear of the back seat's
+                    // title, which rides the bottom band once the page has
+                    // scrolled (2026-12-05: the version sat under it).
+                    .padding(.bottom, DS.Space.s6)
                     .walletStackRow()
             }
             .id(ShellChrome.settingsAnchor)

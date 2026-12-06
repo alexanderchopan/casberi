@@ -694,13 +694,11 @@ extension FeedScreen {
                     BandRow(thing: thing,
                             emphasized: thing.id == nextEventID,
                             live: isLive(thing),
-                            // The Notes room has no day dividers, so the
-                            // row carries its own time (prd §969).
-                            // NOT ON THE FEED (prd §1737, amending §1347's
-                            // "the same row"): its Notes rows were the only
-                            // ones in the Feed with an age at the right; no
-                            // other section's rows carry one (§902).
-                            stamp: !timed && Pinboard.isPinnedRoom(source) ? thing.capturedAt : nil,
+                            // NO AGE, the Notes page included (2026-12-05,
+                            // retiring §969's clock): some of its rows drew
+                            // one and others none, and no other list's rows
+                            // carry one (§902, §1737). Newest first says
+                            // the order; a note's page says when.
                             // What a note of yours says (prd §983).
                             notePreview: (Pinboard.isPinnedRoom(source) || source == "All") && Pinboard.isNote(thing),
                             imageOnly: imageOnly,

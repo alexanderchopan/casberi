@@ -328,7 +328,10 @@ struct MoveSecurity: View {
     private func savingsGoalRow(_ open: @escaping () -> Void) -> some View {
         let goal = SavingsGoalStore.shared.shown
         let saved = SavingsGoal.savedNow()
+        // Past the goal, "$1K of $500" read backwards (2026-12-05): a goal
+        // met says so, at the goal's own figure.
         let word = goal.map { BalancePrivacy.shared.withheld ? SavingsGoal.percent(saved: saved, goal: $0)
+            : saved >= $0.dollars ? String(localized: "\(WalletValue.money($0.dollars)) reached")
             : String(localized: "\(WalletValue.money(saved)) of \(WalletValue.money($0.dollars))") } ?? String(localized: "Set")
         // Unset, "Set" is the line's verb; set, the figure opens its tray.
         return AccountLine(label: String(localized: "Goal"), value: goal == nil ? nil : word,

@@ -369,18 +369,24 @@ struct SettingsHome: View {
 
     // MARK: - Apps
 
-    /// Every app the search admits, under its category: categories A–Z,
-    /// Other last; apps A–Z.
+    /// Every app the search admits, under its category: categories in the
+    /// product's order, Other last; apps A–Z.
     private var appCategories: [(category: String, apps: [BridgeCatalog.Offer])] {
         let offers = BridgeCatalog.offers.filter { Self.inLibrary($0) }
         let other = String(localized: "Other")
         let byCategory = Dictionary(grouping: offers) { BridgeCatalog.category(of: $0) }
-        // **A–Z (prd §1974, amending §1347's shared order).** Apps no longer
-        // follows the Feed's reorder: its Feed categories read A–Z, and the
-        // Wallet, drawn first as its own section, is pulled out of the list
-        // by `SourcesLibrary`. Other is last.
+        // **THE SIX IN ORDER (2026-12-05, product.md: Wallet · Build ·
+        // Agents · Social · Media · Life; retires §1974's A–Z).** The order
+        // the Feed and Apps' search read (`CategoryOrder`); the Wallet, drawn
+        // first as its own section, is pulled out of the list by
+        // `SourcesLibrary`. A name the order does not know sorts A–Z after
+        // it; Other is last.
+        let order = CategoryOrder.current
         let named = byCategory.keys.filter { $0 != other }
-            .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+            .sorted { a, b in
+                let ra = CategoryOrder.rank(of: a, in: order), rb = CategoryOrder.rank(of: b, in: order)
+                return ra != rb ? ra < rb : a.localizedStandardCompare(b) == .orderedAscending
+            }
         return (named + (byCategory[other] == nil ? [] : [other]))
             .map { category in
                 (category, (byCategory[category] ?? []).sorted {

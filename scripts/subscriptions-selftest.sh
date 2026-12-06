@@ -94,6 +94,13 @@ let bill = Subscriptions.Bill(name: "CLAUDE", amount: 20, currency: "USD", due: 
 let items3 = compose(found(claude), bills: [bill])
 check(items3.count == 1 && items3.first?.foundIn == ["Apple Wallet", "Rocket Money"],
       "a bill and a card charge for one plan are one subscription, found twice")
+// A card's descriptor names the website; the bill names the service.
+let web = series("Netflix.com", [(12.99, 65), (12.99, 35), (12.99, 5)])
+let netflixBill = Subscriptions.Bill(name: "Netflix", amount: 22.99, currency: "USD", due: ago(-20), source: "Rocket Money")
+check(compose(found(web), bills: [netflixBill]).count == 1,
+      "a descriptor's web suffix and the service's name are one subscription")
+check(Subscriptions.key("Cal.com") == "cal" && Subscriptions.key("iCloud+") == "icloud+",
+      "only a web suffix is dropped from the key")
 
 // A bill alone has no known cadence: listed, never totalled.
 let gym = Subscriptions.Bill(name: "Gym", amount: 40, currency: "USD", due: ago(-3), source: "Rocket Money")
