@@ -64,6 +64,19 @@ enum AgentConversationLanding {
     /// Chat tile opens showing an imported conversation as the live one.
     static let refPrefix = "agentchat:"
 
+    /// The site's chat this conversation was asked in, if it was asked on a
+    /// site in this run.
+    @MainActor
+    static func webChatURL(_ provider: AgentProvider, firstQuestion: String) -> URL? {
+        switch provider {
+        case .openai: ChatGPTWeb.shared.chatURL(firstQuestion: firstQuestion)
+        case .anthropic: ClaudeWeb.shared.chatURL(firstQuestion: firstQuestion)
+        case .grok: GrokWeb.shared.chatURL(firstQuestion: firstQuestion)
+        case .google: GeminiWeb.chatURL(firstQuestion: firstQuestion)
+        default: nil
+        }
+    }
+
     /// Land or update the conversation `turns` belongs to.
     ///
     /// `@MainActor` because it is handed the main `ModelContext` — walking one
@@ -128,6 +141,14 @@ enum AgentConversationLanding {
             thing.topicsAt = nil
         }
         thing.messageCount = transcript.messages
+        // ASKED ON THE SITE, OPENED ON THE SITE (2026-12-06): a conversation
+        // answered through the person's own chatgpt.com, claude.ai, grok.com
+        // or Gemini session lives there too, and its sheet opens it, where it
+        // carries on with everything the site keeps. A keyed conversation
+        // has no page and keeps Continue.
+        if thing.externalLink == nil, let url = webChatURL(provider, firstQuestion: opening) {
+            thing.externalLink = url.absoluteString
+        }
         SpotlightIndex.index([thing])
         return thing
     }

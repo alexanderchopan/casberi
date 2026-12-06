@@ -80,6 +80,12 @@ enum GeminiWeb {
         return (await page.run(signedInJS) as? Bool) == true
     }
 
+    /// Gemini's own page for the chat `firstQuestion` started in this run.
+    static func chatURL(firstQuestion: String) -> URL? {
+        chats[ChatGPTThread.chatKey(firstQuestion: firstQuestion)]
+            .flatMap { URL(string: "https://gemini.google.com/app/\($0)") }
+    }
+
     static func ask(_ text: String, firstQuestion: String) async -> Result<String, Failure> {
         guard !asking else { return .failure(.couldNotSend) }
         asking = true

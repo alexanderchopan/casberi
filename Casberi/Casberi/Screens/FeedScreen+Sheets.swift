@@ -458,6 +458,14 @@ extension FeedScreen {
             withAnimation(DS.Motion.standard) { chrome.docToRead = thing.id }
             return
         }
+        // A CLAUDE CODE SESSION OPENS WHERE IT RUNS (2026-12-06): the row
+        // already says all Casberi holds of it, and what you do next (answer
+        // it, read the diff) happens in the session, so a sheet was one
+        // tap more for nothing. The Claude app takes the link if installed.
+        if let url = Self.sessionURL(thing) {
+            openExternal(url)
+            return
+        }
         let walk = rowWalk
         guard !detail.present(thing, walk: walk) else { return }
         feedSheet = .thing(thing, walk: walk)
@@ -467,6 +475,13 @@ extension FeedScreen {
     /// a doc whose words were read (a row landed before its body has none).
     static func opensAsDocPage(_ thing: Thing) -> Bool {
         thing.isLive && thing.source == FileverseLive.source && !(thing.enrichedText ?? "").isEmpty
+    }
+
+    /// A Claude Code cloud session's own page, which a tap opens.
+    static func sessionURL(_ thing: Thing) -> URL? {
+        guard thing.isLive, FeedLook.isCloudSession(thing.sourceRef),
+              let link = thing.externalLink, link.hasPrefix("https://claude.ai/code/") else { return nil }
+        return URL(string: link)
     }
 
     /// Whether a tap opens this thing on the note page (prd §1099).

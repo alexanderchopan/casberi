@@ -3920,6 +3920,22 @@ struct ThingSheetView: View {
         return Verb(label: "Dropbox", icon: "arrow.up.forward.app", action: .openURL(url))
     }
 
+    /// THE DOOR BACK TO THE CHAT (2026-12-06): an agent conversation that
+    /// also lives on its site (an export's id, a chat asked through your
+    /// web session) opens there, where it carries on. Scoped to the four
+    /// agent sites, never by "there is an `externalLink`" (`episodeVerb`).
+    private var agentChatVerb: Verb? {
+        guard thing.isLive, thing.kind == .chat,
+              let raw = thing.externalLink?.trimmingCharacters(in: .whitespacesAndNewlines),
+              let url = URL(string: raw), url.scheme == "https",
+              let host = url.host,
+              let name = ["chatgpt.com": "ChatGPT", "claude.ai": "Claude",
+                          "grok.com": "Grok", "gemini.google.com": "Gemini"][host]
+        else { return nil }
+        return Verb(label: String(localized: "Open in \(name)"), icon: "arrow.up.forward.app",
+                    action: .openURL(url))
+    }
+
     private var xPostVerb: Verb? {
         guard thing.isLive, thing.kind == .note,
               thing.source == "X",
@@ -4579,7 +4595,7 @@ struct ThingSheetView: View {
             // the link is the reviewer's or the network's own page.
             derived[0] = Verb(label: thing.source, icon: "arrow.up.right", action: first.action)
         }
-        let extras = [joinVerb, episodeVerb, xPostVerb, dropboxVerb].compactMap { $0} + privyVerbs
+        let extras = [joinVerb, episodeVerb, xPostVerb, agentChatVerb, dropboxVerb].compactMap { $0} + privyVerbs
         guard !extras.isEmpty else { return derived }
         return Array((extras + derived).prefix(4))
     }

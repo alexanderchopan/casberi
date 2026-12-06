@@ -53,7 +53,7 @@ enum ClaudeCodeCloudIngest {
     }
 
     @MainActor
-    private static func land(_ sessions: [ClaudeCodeCloud.Session], context: ModelContext) -> Int {
+    static func land(_ sessions: [ClaudeCodeCloud.Session], context: ModelContext) -> Int {
         var existing = IngestSupport.thingsByRef(context, source: ClaudeCodeCloud.source)
         var added = 0
         var touched = false
@@ -66,18 +66,21 @@ enum ClaudeCodeCloudIngest {
                 thing.title = title
                 thing.content = session.line
                 thing.tags = session.tags
+                // A session stands at its LAST MOVE: one that changed is
+                // news today, not on the day it began (2026-12-06).
+                if let updated = session.updated, updated > thing.capturedAt { thing.capturedAt = updated }
                 thing.embedding = nil
                 indexed.append(thing)
                 touched = true
                 continue
             }
-            // Dated when the session started, as the folder import dates its
-            // sessions: a session that moved does not jump the feed.
+            // Dated at its last move (2026-12-06, was its start): a session
+            // you are waiting on is today's, not the day it began.
             let thing = Thing(kind: .chat,
                               title: title,
                               content: session.line,
                               source: ClaudeCodeCloud.source,
-                              capturedAt: session.created ?? session.updated ?? .now,
+                              capturedAt: session.updated ?? session.created ?? .now,
                               tags: session.tags,
                               sourceRef: session.ref)
             thing.externalLink = session.link

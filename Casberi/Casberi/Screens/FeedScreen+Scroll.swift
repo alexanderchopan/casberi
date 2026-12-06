@@ -555,6 +555,11 @@ extension FeedScreen {
             switch sectionOf[thing.source] {
             case RoomAccounts.workRoom:
                 return WorkAsk.needsYou(WorkStage.Row(thing), at: thing.capturedAt, now: now)
+            case RoomAccounts.agentsRoom:
+                // A Claude Code session that asked you something or broke,
+                // by Claude's own read (`ClaudeCodeCloud.State`).
+                guard FeedLook.isCloudSession(thing.sourceRef) else { return false }
+                return thing.tags.contains("Needs you") || thing.tags.contains("Failed")
             case RoomAccounts.socialRoom:
                 guard thing.socialContext == "reply" || thing.socialContext == "mention" else { return false }
                 return SocialToYou.isToYou(Self.toYouRow(thing), myHandles: mine)

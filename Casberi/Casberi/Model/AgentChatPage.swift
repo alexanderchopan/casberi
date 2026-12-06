@@ -120,6 +120,12 @@ final class AgentChatPage {
     /// Sends `text` into a chat — the one `firstQuestion`'s conversation
     /// started, else a new one — and returns the answer once the site's own
     /// chat says it finished.
+    /// The site's own page for the chat `firstQuestion` started in this run
+    /// of the app, which a row of that conversation opens.
+    func chatURL(firstQuestion: String) -> URL? {
+        chats[ChatGPTThread.chatKey(firstQuestion: firstQuestion)].map(site.chatURL)
+    }
+
     func ask(_ text: String, firstQuestion: String,
              timeout: Double = AgentChatPage.wholeReplyTimeout) async -> Result<String, Failure> {
         guard !asking else { return .failure(.couldNotSend) }

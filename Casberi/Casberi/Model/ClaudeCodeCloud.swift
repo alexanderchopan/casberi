@@ -24,8 +24,9 @@ import Foundation
 ///
 /// So a session lands as a row that says what Claude says of it, and one
 /// Claude is waiting on is tagged "Needs you" by Claude's own `need_input`,
-/// never a guess. (Work's Needs you reads Work's rows only, and Claude Code
-/// sits in Agents, so it does not reach there.)
+/// never a guess. A session that needs you or failed stands in Home's Needs
+/// you (`activityNeedThings`), and every one not done leads its page
+/// (`liftingLiveSessions`); `FeedLook.session` draws the row.
 enum ClaudeCodeCloud {
 
     static let source = "Claude Code"

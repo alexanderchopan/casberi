@@ -27,7 +27,8 @@ extension BandRow {
             source: source,
             kind: thing.kind.rawValue,
             title: source == "GitHub" ? TitleSeam.split(thing.title).name : thing.title,
-            content: isAgent || FeedLook.contentSources.contains(source) ? thing.content : "",
+            content: isAgent || FeedLook.contentSources.contains(source)
+                || FeedLook.isCloudSession(thing.sourceRef) ? thing.content : "",
             tags: thing.tags,
             mark: thing.mark.rawValue,
             sourceRef: thing.sourceRef,
@@ -59,6 +60,9 @@ extension BandRow {
             if groupedSource == nil {
                 if case let .file(_, type, _) = look {
                     FileTypeMark(type: type)
+                } else if case let .session(_, _, state?) = look {
+                    SessionStateMark(tone: state.tone)
+                        .frame(width: DS.Mark.row, height: DS.Mark.row)
                 } else {
                     leaderView
                         .frame(width: DS.Mark.row, height: DS.Mark.row)
@@ -78,6 +82,24 @@ extension BandRow {
             EmptyView()
         case .agentAsk(let question):
             DSChatBubble(feedText: question, fromSelf: true)
+        case let .session(title, line, state):
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: title)
+                    .dsText(.body17)
+                    .lineLimit(1)
+                if !line.isEmpty, !titleOnly {
+                    Text(verbatim: line)
+                        .dsText(.body17)
+                        .foregroundStyle(DS.textSecondary)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            // Said once: where the row leads with the state's glyph (and its
+            // page heads it with the state's word) the edge stays empty; under
+            // an app header, which draws no lead, the word says it.
+            if let state, groupedSource != nil { statusWord(state) }
         case let .post(name, context, words):
             VStack(alignment: .leading, spacing: 2) {
                 (Text(verbatim: name).fontWeight(.semibold)
@@ -258,8 +280,34 @@ extension FeedLook {
     /// A look whose words run past one line stands its lead at the top.
     var isTall: Bool {
         switch self {
-        case .post, .mail, .code, .byline: true
+        case .post, .mail, .code, .byline, .session: true
         default: false
+        }
+    }
+}
+
+/// A live Claude Code session leads with its state, not the app's mark: the
+/// page already names the app, and what you need to know is whether it waits
+/// on you, is working, or broke. A finished session keeps the app's mark.
+struct SessionStateMark: View {
+    let tone: FeedLook.Tone
+
+    var body: some View {
+        switch tone {
+        case .neutral:
+            DSSpinner(size: .small)
+        case .waiting:
+            Image(systemName: "exclamationmark.bubble.fill")
+                .dsGlyph(.body)
+                .foregroundStyle(DS.attention)
+        case .failed:
+            Image(systemName: "xmark.octagon.fill")
+                .dsGlyph(.body)
+                .foregroundStyle(DS.destructive)
+        case .landed:
+            Image(systemName: "checkmark.circle")
+                .dsGlyph(.body)
+                .foregroundStyle(DS.textSecondary)
         }
     }
 }

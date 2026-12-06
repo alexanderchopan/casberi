@@ -34,6 +34,9 @@ enum FeedLook: Equatable {
     case plain
     /// Your opening question to an agent.
     case agentAsk(String)
+    /// A Claude Code cloud session: its name over what Claude says of it, and
+    /// its state at the edge while it is not done (`sessionLook`).
+    case session(title: String, line: String, state: Status?)
     /// Who, why it's here (nil for a post you follow), then their words.
     case post(name: String, context: String?, words: String)
     case mail(sender: String, subject: String)
@@ -132,6 +135,10 @@ enum FeedLook: Equatable {
     static func of(_ f: Facts) -> FeedLook {
         let title = f.title.trimmingCharacters(in: .whitespacesAndNewlines)
 
+        // A cloud session's `content` is Claude's READ of where it stands,
+        // never your question, so it is not your bubble.
+        if let session = sessionLook(f, title: title) { return session }
+
         // Your OPENING QUESTION, never the conversation's name: the
         // importers keep it in `content`, left empty only when it is the
         // title word for word. A name ("Trip plan: Lisbon") is not your
@@ -224,6 +231,37 @@ enum FeedLook: Equatable {
         }
 
         return .plain
+    }
+
+    // MARK: - Claude Code cloud sessions
+
+    /// `ClaudeCodeCloud.Session.ref`'s prefix, spelled here so this file
+    /// still compiles alone.
+    static let cloudSessionPrefix = "claudecode:cloud:"
+
+    /// Whether a ref is a Claude Code cloud session.
+    static func isCloudSession(_ ref: String?) -> Bool {
+        ref?.hasPrefix(cloudSessionPrefix) == true
+    }
+
+    /// A session's state, off `ClaudeCodeCloud.State`'s stable tag; nil once
+    /// it is done, which needs no word.
+    static func sessionState(_ tags: [String]) -> Status? {
+        if tags.contains("Needs you") { return Status(word: String(localized: "Needs you"), tone: .waiting) }
+        if tags.contains("Failed") { return Status(word: String(localized: "Failed"), tone: .failed) }
+        if tags.contains("Running") { return Status(word: String(localized: "Running"), tone: .neutral) }
+        return nil
+    }
+
+    static func sessionLook(_ f: Facts, title: String) -> FeedLook? {
+        // Every Claude Code row, cloud or imported from its folder: a
+        // session is named, and an unnamed one's title is "project · ask",
+        // which in your bubble put words in your mouth (2026-12-06). The ask
+        // stands under the name in the secondary ink instead.
+        guard f.kind == "chat", !title.isEmpty,
+              isCloudSession(f.sourceRef) || f.source == "Claude Code" else { return nil }
+        let line = f.content.trimmingCharacters(in: .whitespacesAndNewlines)
+        return .session(title: title, line: line, state: sessionState(f.tags))
     }
 
     // MARK: - The parsers, each over a stored string

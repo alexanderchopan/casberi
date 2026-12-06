@@ -851,7 +851,7 @@ extension FeedScreen {
     /// consistently, and `filter.tag` — the one input that moves it between
     /// them — is part of the key.
     func chronoDays(_ roomThings: [Thing]) -> [(String, [Thing])] {
-        let days = chronoPastDays(roomThings)
+        let days = Self.liftingLiveSessions(chronoPastDays(roomThings))
         // **A CALENDAR'S ROOM SHOWS WHAT IS AHEAD (user, 2026-10-31: "Yes, show
         // upcoming").** `dayGroups` drops future days because a feed reads
         // from today back and Home's Coming up lane held the rest (2026-07-19);
@@ -875,6 +875,34 @@ extension FeedScreen {
         let today = String(localized: "Today")
         guard let first = days.first, first.0 == today else { return aheadDays + days }
         return [first] + aheadDays + days.dropFirst()
+    }
+
+    /// **A SESSION THAT IS NOT DONE STANDS ABOVE THE DAYS (2026-12-06).** A
+    /// Claude Code cloud session is dated when it started, so one waiting on
+    /// you sat under that day with the finished ones ("Should I run it?"
+    /// under Nov 22). Waiting, broken and working sessions lead, each under
+    /// its state's word, newest first; the days keep the finished ones.
+    static func liftingLiveSessions(_ days: [(String, [Thing])]) -> [(String, [Thing])] {
+        var lifted: [FeedLook.Tone: [Thing]] = [:]
+        var found = false
+        let rest: [(String, [Thing])] = days.map { label, rows in
+            (label, rows.filter { (thing: Thing) -> Bool in
+                guard thing.isLive, FeedLook.isCloudSession(thing.sourceRef),
+                      let state = FeedLook.sessionState(thing.tags) else { return true }
+                lifted[state.tone, default: []].append(thing)
+                found = true
+                return false
+            })
+        }
+        guard found else { return days }
+        let order: [(FeedLook.Tone, String)] = [(.waiting, String(localized: "Needs you")),
+                                                (.failed, String(localized: "Failed")),
+                                                (.neutral, String(localized: "Running"))]
+        let head = order.compactMap { tone, word -> (String, [Thing])? in
+            guard let rows = lifted[tone], !rows.isEmpty else { return nil }
+            return (word, rows.sorted { $0.capturedAt > $1.capturedAt })
+        }
+        return head + rest.filter { !$0.1.isEmpty }
     }
 
     /// What starts after today, soonest first, within five weeks.

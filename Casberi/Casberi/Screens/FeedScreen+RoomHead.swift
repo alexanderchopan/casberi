@@ -349,7 +349,14 @@ extension FeedScreen {
 
     /// Whether the room is an agent room: one agent's, or the Agents room
     /// while any agent there can answer.
-    var agentRoomShown: Bool { roomAgent != nil || !answeringAgents.isEmpty }
+    ///
+    /// **An app picked in the menu is that app's page (2026-12-06).** Where
+    /// the pick cannot answer (Claude Code: Casberi reads its sessions and
+    /// never writes one), New would have opened a chat with some other agent
+    /// on its page, so the page draws no tiles, as it does off the demo.
+    var agentRoomShown: Bool {
+        roomAgent != nil || (selectedSeat == nil && !answeringAgents.isEmpty)
+    }
 
     /// New in the Agents room: straight in on the picked agent, on the one
     /// agent that can answer, or a question when there are several.

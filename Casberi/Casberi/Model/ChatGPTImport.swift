@@ -84,6 +84,8 @@ enum ChatGPTImport {
                 // (the ForEach/`isLive` corollary chain; a CloudKit-merged
                 // duplicate can be deduped away under an open import).
                 guard already.isLive else { summary.skipped += 1; continue }
+                // Rows landed before the link was kept get it on re-import.
+                if already.externalLink == nil { already.externalLink = chatLink(convo) }
                 if ChatImportLanding.apply(script, to: already) {
                     summary.healed += 1
                 } else {
@@ -106,6 +108,7 @@ enum ChatGPTImport {
                 capturedAt: stamp.map { Date(timeIntervalSince1970: $0) } ?? .now,
                 sourceRef: ref
             )
+            thing.externalLink = chatLink(convo)
             context.insert(thing)
             ChatImportLanding.apply(script, to: thing)
             SpotlightIndex.index([thing])
@@ -233,6 +236,14 @@ enum ChatGPTImport {
     private static let nodeCap = 4_000
 
     /// The opening ask — the one line that reminds you what the chat was.
+    /// The conversation's page on chatgpt.com, from the export's own id;
+    /// nil when the export names none (the ref then is a made-up key).
+    static func chatLink(_ convo: [String: Any]) -> String? {
+        guard let id = (convo["id"] as? String) ?? (convo["conversation_id"] as? String),
+              !id.isEmpty, id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }) else { return nil }
+        return "https://chatgpt.com/c/\(id)"
+    }
+
     private static func firstUserLine(_ convo: [String: Any]) -> String {
         guard let mapping = convo["mapping"] as? [String: [String: Any]] else { return "" }
         var earliest: (time: Double, text: String)?

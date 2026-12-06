@@ -37,6 +37,27 @@ check(FeedLook.of(F(source: "Claude", kind: "chat", title: "How much did I train
 check(FeedLook.of(F(source: "ChatGPT", kind: "chat", title: "Trip plan: Lisbon",
                     content: "Plan four days in Lisbon in March", isAgent: true))
       == .agentAsk("Plan four days in Lisbon in March"), "a named chat shows your question, not its name")
+// A Claude Code cloud session is its name over Claude's read, never a bubble:
+// its content is not your question.
+check(FeedLook.of(F(source: "Claude Code", kind: "chat", title: "Fix the receipt sheet",
+                    content: "Should I run it?", tags: ["Session", "Needs you"],
+                    sourceRef: "claudecode:cloud:cse_1", isAgent: true))
+      == .session(title: "Fix the receipt sheet", line: "Should I run it?",
+                  state: FeedLook.Status(word: "Needs you", tone: .waiting)),
+      "a session that asks says Needs you, in the amber")
+check(FeedLook.of(F(source: "Claude Code", kind: "chat", title: "Ship 3.0.53",
+                    content: "Pushed to main", tags: ["Session", "Completed"],
+                    sourceRef: "claudecode:cloud:cse_2", isAgent: true))
+      == .session(title: "Ship 3.0.53", line: "Pushed to main", state: nil),
+      "a finished session draws no word")
+check(FeedLook.of(F(source: "Claude Code", kind: "chat", title: "Ask from the folder import",
+                    content: "Why is the build slow?", sourceRef: "claudecode:local:abc", isAgent: true))
+      == .session(title: "Ask from the folder import", line: "Why is the build slow?", state: nil),
+      "an imported session is its name over your ask, never a bubble")
+check(FeedLook.of(F(source: "Claude Code", kind: "chat", title: "quillmark · fix the paste freeze",
+                    sourceRef: "claudecode:local:def", isAgent: true))
+      == .session(title: "quillmark · fix the paste freeze", line: "", state: nil),
+      "an unnamed imported session's title is never drawn as your words")
 check(FeedLook.of(F(source: "Telegram", kind: "chat", title: "Chat with Mia")) == .plain,
       "a chat with a person is not an agent's (ChatFace draws it)")
 
@@ -159,3 +180,10 @@ if ! grep -q 'word: "Done", tone: .landed' "$work/mut2.swift"; then print "✗ m
 swiftc -O -o "$work/mut2" "$work/mut2.swift" "$SEAM" "$work/main.swift" 2>/dev/null || { print "✗ mutant 2 did not compile"; exit 1; }
 if "$work/mut2" >/dev/null; then print "✗ mutation survived: a finished issue said Done"; exit 1; fi
 print "  ✓ mutation caught: an issue state the tracker never stored"
+
+# A session's state must be the one Claude stored: say Running for one waiting on you, and it fails.
+sed 's/if tags.contains("Needs you") { return Status(word: String(localized: "Needs you"), tone: .waiting) }/if tags.contains("Needs you") { return Status(word: "Running", tone: .neutral) }/' "$SRC" > "$work/mut3.swift"
+if ! grep -q 'return Status(word: "Running", tone: .neutral) }' "$work/mut3.swift"; then print "✗ mutation 3 did not apply"; exit 1; fi
+swiftc -O -o "$work/mut3" "$work/mut3.swift" "$SEAM" "$work/main.swift" 2>/dev/null || { print "✗ mutant 3 did not compile"; exit 1; }
+if "$work/mut3" >/dev/null; then print "✗ mutation survived: a session waiting on you said Running"; exit 1; fi
+print "  ✓ mutation caught: a session waiting on you said Running"

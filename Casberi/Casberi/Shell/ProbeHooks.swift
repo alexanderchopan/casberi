@@ -6531,6 +6531,39 @@ enum ProbeHooks {
                       states.sorted { $0.key < $1.key }.map { "\($0.key)=\($0.value)" }.joined(separator: " "))
             }
         },
+        // `-claudeCodeCloudSample YES` — land four cloud sessions, one in each
+        // state, through the real ingest, so the session rows can be seen on
+        // a simulator with no claude.ai sign-in (logs `claudeCodeCloudSample|`).
+        Hook(key: "claudeCodeCloudSample") { _, context in
+            Task { @MainActor in
+                let now = Date.now
+                func at(_ hours: Double) -> String {
+                    ISO8601DateFormatter().string(from: now.addingTimeInterval(-hours * 3600))
+                }
+                func raw(_ id: String, _ title: String, running: Bool, category: String,
+                         needs: String = "", detail: String, started: Double, moved: Double) -> [String: Any] {
+                    ["id": id, "title": title, "worker_status": running ? "running" : "idle",
+                     "created_at": at(started), "updated_at": at(moved),
+                     "config": ["sources": [["type": "git_repository", "url": "https://github.com/quillmark/quillmark"]]],
+                     "external_metadata": ["post_turn_summary": ["status_category": category,
+                                                                  "needs_action": needs,
+                                                                  "status_detail": detail]]]
+                }
+                let sessions = [
+                    raw("cse_sample1", "Migrate the export to the new renderer", running: false, category: "need_input",
+                        needs: "Should I run the full migration on main?", detail: "", started: 30, moved: 2),
+                    raw("cse_sample2", "Chase the sync race on launch", running: true, category: "completed",
+                        detail: "Reproducing with 200 launches", started: 1, moved: 0.1),
+                    raw("cse_sample3", "Footnotes in the PDF export", running: false, category: "failed",
+                        detail: "Tests fail on the footnote fixture", started: 50, moved: 26),
+                    raw("cse_sample4", "Tidy the settings code", running: false, category: "completed",
+                        detail: "Merged to main; nothing left", started: 80, moved: 72),
+                ].compactMap(ClaudeCodeCloud.session)
+                let added = ClaudeCodeCloudIngest.land(sessions, context: context)
+                NSLog("claudeCodeCloudSample| added=%d | %@", added,
+                      sessions.map(\.state.rawValue).joined(separator: ","))
+            }
+        },
         // `-grokProbe YES|"<question>"` — the same for Grok (prd §1626), and
         // then the SHAPE of the chat's JSON (keys and the last response's
         // fields, never words), what Grok's reader was checked against.

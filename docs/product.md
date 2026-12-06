@@ -123,6 +123,18 @@ follow trays' switch is what a new follow starts with. At most 20 repos (the
 first by name) bring issues and pull requests; a repo past that says so on its
 page.
 
+**Claude Code sessions in the cloud** are rows that say what Claude says of
+them, never a bubble: the session's name over Claude's read, and its state at
+the edge while it is not done (Needs you, Failed, Running), which also leads
+the row in place of the app's mark. On Claude Code's page the sessions not done
+stand above the days, under their state; one that needs you or failed is in
+Home's Needs you. A session is dated by its last move, and a tap opens it on
+claude.ai (the Claude app, if installed).
+Claude Code sessions imported from the folder draw the same way: the
+session's name over your first ask, never your bubble. A ChatGPT, Claude, Grok
+or Gemini conversation that also lives on its site (an export's id, or a chat
+asked through your web session) has "Open in <site>" on its sheet.
+
 **The count.** The website says "100+ apps": the catalogue (83), plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,
 Morpho, Uniswap, Hyperliquid, Aerodrome, Spark), the protocols Move runs

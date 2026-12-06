@@ -75,6 +75,8 @@ enum ClaudeImport {
             if let already = existing[ref] {
                 // A held `Thing` — liveness before any stored read.
                 guard already.isLive else { summary.skipped += 1; continue }
+                // Rows landed before the link was kept get it on re-import.
+                if already.externalLink == nil { already.externalLink = chatLink(convo) }
                 if ChatImportLanding.apply(script, to: already) {
                     summary.healed += 1
                 } else {
@@ -95,6 +97,7 @@ enum ClaudeImport {
                 capturedAt: when ?? .now,
                 sourceRef: ref
             )
+            thing.externalLink = chatLink(convo)
             context.insert(thing)
             ChatImportLanding.apply(script, to: thing)
             SpotlightIndex.index([thing])
@@ -149,6 +152,14 @@ enum ClaudeImport {
 
     /// The opening ask — the first human message, the one line that reminds you
     /// what the chat was. `chat_messages` is already chronological.
+    /// The conversation's page on claude.ai, from the export's own uuid;
+    /// nil when the export names none.
+    static func chatLink(_ convo: [String: Any]) -> String? {
+        guard let id = convo["uuid"] as? String, !id.isEmpty,
+              id.allSatisfy({ $0.isLetter || $0.isNumber || $0 == "-" }) else { return nil }
+        return "https://claude.ai/chat/\(id)"
+    }
+
     private static func firstHumanLine(_ convo: [String: Any]) -> String {
         guard let messages = convo["chat_messages"] as? [[String: Any]] else { return "" }
         for message in messages {
