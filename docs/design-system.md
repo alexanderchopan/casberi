@@ -226,17 +226,22 @@ draw through `DSStepRow`/`DSStepMark`.
    The paper and the stamp's outline are the two exceptions to "no plates"
    and "no lines", here only. A receipt's ends join with an arrow, as the
    review's sides do.
-   **A move that finished behind its sheet prints its receipt out of the
-   toast (`MoveStepCapsule`; user, 2026-12-06: "you will never see the
-   receipt b/c we made it so transactions finish in the background").** The
-   toast reads Checking, Signing, Sending; when the move lands, a short strip
-   of the same paper feeds up out of its top edge a tick a line, tears, and
-   its stamp lands with a thump in its own row at the strip's head: what
-   moved, to whom, and on which network (a swap its pair; a private move its
-   recipient and the place, or the toast's own words where it names no one).
-   It stands two and a half seconds, drops back into the toast, and they go
-   together. A tap on either opens Activity. A move that failed prints
-   nothing; under Move's open sheet the toast's words still say it.
+   **A move behind its sheet is a slip of paper (`MoveSlip`,
+   `MoveStepCapsule`; user, 2026-12-06: "you will never see the receipt b/c
+   we made it so transactions finish in the background", then of the mock
+   "the toast is paper from the start": "that is great!").** No glass toast:
+   the receipt's paper comes up out of the bottom edge of the screen, left of
+   Move. Its head is what moves and to whom ("120 USDC", "To ana.eth ·
+   Base"; a swap its pair), then a line prints per step as it is reached,
+   the paper feeding up in a printer's steps with a tick: a step done grey
+   with a green tick, the one under way white with its seconds, one waiting
+   on you pink, a failure amber with its reason and Try again. The top is a
+   clean rounded edge. Landed, the stamp lands beside the amount with a
+   thump; it stands two seconds, tears off at the edge (teeth only then,
+   where it left the roll), lifts a touch and falls away. A tap opens that
+   move's receipt once the wallet has read it, Activity until then and while
+   it runs; a failed slip stays and its tap tries again. Under Move's open
+   sheet the toast's words say it instead.
    **A private move's amount goes under bars while its proof is made
    (`MovePrivateCover`, `MovePrivateBars`; user, 2026-12-06, of the canvas
    "Money arrives, money goes private": "build them").** Into a private

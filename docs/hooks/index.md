@@ -262,7 +262,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-moveToPrivate YES` `-movePrivateSend YES` `-privateMoneySample YES|mainnet|clear` — Send, privately (Sepolia, DEBUG): Holdings' Private section; `-moveHiddenPreview soon|<n>`: How hidden, in the foot (§1738) → docs/hooks/wallet.md · prd §1554
 - `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's bars (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`)
-- `-awayReceiptSample send|swap|private` — a move behind its sheet with nothing sent, landing ~10s after mount, so its receipt prints out of the toast (`MoveStepCapsule`; NSLogs `awayReceipt:`)
+- `-awayReceiptSample send|swap|private` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 
 Deep links: `casberi://home`, `casberi://feed`, `casberi://feed/type/<Tag>` (internal, no UI produces it, prd §269), `casberi://account`, `casberi://settings`, `casberi://note` (a new note, prd §982), `casberi://room/<category | Your notes>` (the Category widget's door), `casberi://thing/<id>`, `casberi://person/<Bluesky|X>/<handle>`.
 

@@ -1,4 +1,5 @@
 import SwiftUI
+import SwiftData
 
 /// **A PRIVATE SEND'S STEPS AS ROWS (prd §1700w, §1700x).** One view for every
 /// private balance (Aztec's and Railgun's), so the two read the same: a step
@@ -269,58 +270,55 @@ struct MoveStepCapsule: View {
     @State private var steps = PrivateSendSteps.shared
     @State private var railgunSync = RailgunSync.shared
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.modelContext) private var context
+    @Environment(\.openURL) private var openURL
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// **ITS RECEIPT PRINTS OUT OF THE TOAST (user, 2026-12-06: "you will
-    /// never see the receipt b/c we made it so transactions finish in the
-    /// background").** The move that landed behind its sheet, by its start:
-    /// its strip feeds up out of the card a tick a line, tears, and takes its
-    /// stamp; it stands `holds` seconds, drops back in and they go together.
-    @State private var printing: Date?
-    /// The strip is going back into the card.
-    @State private var dropping = false
-    /// How long the printed strip stands before it drops back in.
-    static let holds: TimeInterval = 2.5
-    /// How far below its place the strip starts: past its own height, so it
-    /// comes out of the card's top edge.
-    static let stripTravel: CGFloat = 190
-    /// The stamp takes its own row at the strip's head: a strip this short
-    /// has no column to spare beside its answers, and pressed off the edge
-    /// it stood over the page's words.
-    static let stampTop: CGFloat = 4
-    static let stampRow: CGFloat = 34
-
-    /// The card stands open until then; past it, it rests as its ring and
-    /// seconds (prd §2026).
-    @State private var openUntil = Date.distantPast
-    /// How long a step's beginning, or a tap, holds the card open.
-    static let opens: TimeInterval = 2
-    /// How long the landed card stays before it goes.
-    static let lands: TimeInterval = 2
+    /// **THE TOAST IS A SLIP OF PAPER (user, 2026-12-06, of the mock "the
+    /// toast is paper from the start": "that is great!").** A move behind
+    /// its sheet prints out of the bottom edge of the screen: what is
+    /// moving and to whom at its head, then a line per step as it is
+    /// reached, the one under way counting its seconds. Landed, the stamp
+    /// lands beside the amount with a thump; it stands `holds` seconds,
+    /// tears off at the edge and falls away. Failed, its line is amber with
+    /// the reason, and it stays for its tap to try again.
+    ///
+    /// The landed move whose stamp is down, by its start.
+    @State private var stamped: Date?
+    /// Torn off at the edge, lifting before it falls.
+    @State private var torn: Date?
+    /// Falling away.
+    @State private var dropped: Date?
+    /// How long the stamped slip stands before it tears.
+    static let holds: TimeInterval = 2
+    /// From landing until the slip has fallen away: its last line, the
+    /// stamp, the hold, the tear and the fall. A toast after it waits this.
+    static let lands: TimeInterval = 0.45 + 0.14 + holds + 0.24 + 0.45
+    /// Clear of the tab bar (62 pt and its gap). On the phone the bar is
+    /// Move alone (prd §1809), so the slip stands in Move's own row, at the
+    /// left, clear of the button (prd §2026), its paper running on past the
+    /// screen's edge it prints from.
+    static var overBand: CGFloat { PhoneHome.isOn ? 13 : 84 }
+    /// The Move button's column on the phone: its disc and the gap before it.
+    static let moveColumn: CGFloat = 86
 
     var body: some View {
         ZStack {
             if let run = steps.away {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    capsule(run, now: context.date)
+                    slip(run, now: context.date)
                 }
                 .frame(maxWidth: .infinity, alignment: PhoneHome.isOn ? .leading : .center)
                 .padding(.leading, DSRoomChassis.leadInset)
                 .padding(.trailing, PhoneHome.isOn ? Self.moveColumn : DSRoomChassis.leadInset)
-                .transition(.move(edge: .bottom).combined(with: .opacity))
+                // It comes up out of the edge it prints from.
+                .transition(.move(edge: .bottom))
             }
         }
         .animation(DS.Motion.standard, value: steps.away != nil)
-        // **IT RESTS SMALL (prd §2026).** A card over your page for a minute
-        // is a lot: it opens when a step begins, then settles to its ring.
-        .onChange(of: Self.beat(steps.away)) { _, beat in
-            guard beat != nil else { return }
-            openUntil = Date().addingTimeInterval(Self.opens)
-        }
-        // **LANDED IN PLACE (prd §2026, amending §1806's toast):** the same
-        // card turns green and says where it went, holds, then goes. The
-        // move's own code already felt the success. Under Move's sheet the
-        // card is covered, so the toast still says it there.
+        // **LANDED (prd §2026, amending §1806's toast):** the stamp, the
+        // hold, the tear. Under Move's sheet the slip is covered, so the
+        // toast still says it there.
         .onChange(of: steps.away?.ok) { _, ok in
             guard ok == true, let run = steps.away else { return }
             let words = steps.awayLanded ?? run.plan.steps[run.currentIndex].done
@@ -332,19 +330,10 @@ struct MoveStepCapsule: View {
                 chrome.flash(words)
                 return
             }
-            // The receipt prints; its own end puts the card away
-            // (`printed`). A strip that never got to print still goes.
-            dropping = false
-            printing = run.started
-            let started = run.started
-            Task { @MainActor in
-                try? await Task.sleep(for: .seconds(Self.lands + Self.holds + 6))
-                guard steps.away?.started == started, steps.away?.ok == true else { return }
-                withAnimation(DS.Motion.standard) { steps.clearAway() }
-            }
+            land(run.started)
         }
         .onChange(of: steps.away == nil) { _, gone in
-            if gone { printing = nil; dropping = false }
+            if gone { stamped = nil; torn = nil; dropped = nil }
         }
         #if DEBUG
         .task { await Self.playSample() }
@@ -357,191 +346,172 @@ struct MoveStepCapsule: View {
             NSLog("railgunSync| first sync ready")
         }
     }
-    /// Clear of the tab bar (62 pt and its gap), under the toast's line. On
-    /// the phone the bar is Move alone (prd §1809), so the card stands in
-    /// Move's own row, at the left, clear of the button (prd §2026).
-    static var overBand: CGFloat { PhoneHome.isOn ? 13 : 84 }
-    /// The Move button's column on the phone: its disc and the gap before it.
-    static let moveColumn: CGFloat = 86
 
-    @ViewBuilder private func capsule(_ run: PrivateSendSteps.Run, now: Date) -> some View {
-        if run.ok == false {
-            Button {
-                // The sentence it came from, with its reason and Try again;
-                // with no sentence kept, there is only the word to put away.
-                if AztecMove.kept != nil, steps.awayFrom == .aztec {
-                    chrome.moveAztec = .send
-                    chrome.moveTray = true
-                } else if let kept = RailgunMove.kept, steps.awayFrom == .railgun {
-                    chrome.moveRailgun = .init(contract: kept.wanted, takeBack: kept.mode != .swap, recipient: kept.recipient,
-                                               swap: kept.mode == .swap)
-                    chrome.moveTray = true
-                } else if let kept = LendMove.kept, steps.awayFrom == .earn {
-                    // Earn on the market that failed, the reason said again
-                    // (prd §2003): a new deck reads it fresh.
-                    let why = run.reason
-                    withAnimation(DS.Motion.standard) { steps.clearAway() }
-                    LendMove.opening = (kept.chainId, kept.symbol)
-                    LendMove.kept = nil
-                    chrome.moveLend = kept.mode
-                    chrome.moveTray = true
-                    if let why { chrome.flash(why, tone: .failure, seconds: 6) }
-                } else if steps.awayFrom == .tacitIn, TacitShield.shared.step == .readyToSign {
-                    // Proved behind the sheet (prd §2006): the sheet again, on
-                    // its steps, Hold to sign in the foot.
-                    withAnimation(DS.Motion.standard) { steps.bringBack() }
-                    chrome.moveTacitIn = true
-                    chrome.moveTray = true
-                } else if steps.awayFrom == .tacitIn || steps.awayFrom == .tacitOut {
-                    // Tacit's own sheet again, the reason said once more
-                    // (prd §2005): it opens fresh, as every Move page does.
-                    let why = run.reason
-                    let into = steps.awayFrom == .tacitIn
-                    withAnimation(DS.Motion.standard) { steps.clearAway() }
-                    if into { chrome.moveTacitIn = true } else { chrome.moveTacitOut = true }
-                    chrome.moveTray = true
-                    if let why { chrome.flash(why, tone: .failure, seconds: 6) }
-                } else if steps.awayFrom == .tacitFarm, let lpAsset = TacitFarmOut.shared.lpAsset {
-                    // The farm's Withdraw again (prd §2006): running, its
-                    // rows; failed, its reason and Try again.
-                    withAnimation(DS.Motion.standard) { steps.bringBack() }
-                    chrome.moveTacitFarm = lpAsset
-                    chrome.moveTray = true
-                } else if steps.awayFrom == .move {
-                    // Move again, on the sentence it kept (`moveDraft`), the
-                    // reason said once more (prd §2007).
-                    let why = run.reason
-                    withAnimation(DS.Motion.standard) { steps.clearAway() }
-                    // Straight onto its verb, past the phone's menu.
-                    if let d = chrome.moveDraft { chrome.moveAsk = d.verb == .send ? "send" : "swap" }
-                    chrome.moveTray = true
-                    if let why { chrome.flash(why, tone: .failure, seconds: 6) }
-                } else if steps.awayFrom == .privacyPools {
-                    // Privacy Pools keeps no sentence: its Send again, the
-                    // reason said once more (the review of 2026-11-27).
-                    let why = run.reason
-                    withAnimation(DS.Motion.standard) { steps.clearAway() }
-                    chrome.movePrivately = .send
-                    chrome.moveTray = true
-                    if let why { chrome.flash(why, tone: .failure, seconds: 6) }
-                } else {
-                    withAnimation(DS.Motion.standard) { steps.clearAway() }
-                }
-            } label: { StepCardLabel(run: run, now: now, subject: subject) }
-                .buttonStyle(PressSpring())
-                .accessibilityHint(Text("Opens the send"))
-        } else {
-            // Open while a step has just begun, while it waits on you, and
-            // once it lands; shut, a tap opens it again.
-            let open = run.ok == true || run.waitingOnYou != nil || now < openUntil
-            VStack(alignment: .leading, spacing: 0) {
-                if run.ok == true, printing == run.started {
-                    receipt(run)
-                }
-                card(run, now: now, open: open)
-            }
-            .frame(maxWidth: open ? 400 : nil, alignment: .leading)
-        }
-    }
-
-    /// The move's strip of paper, fed up out of the card's top edge: what
-    /// moved, to whom, on which network, and the stamp. A tap is the card's.
-    @ViewBuilder private func receipt(_ run: PrivateSendSteps.Run) -> some View {
-        let facts = Self.facts(from: steps.awayFrom, subject: subject, swap: run.swap,
-                               network: Self.networkName(chrome), landed: steps.awayLanded)
-        Button(action: openActivity) {
-            MoveReceiptPaper(stamp: facts.stamp, prints: true,
-                             stampTop: Self.stampTop, travel: Self.stripTravel, onPrinted: { printed(run.started) }) {
-                VStack(alignment: .leading, spacing: 0) {
-                    ForEach(Array(facts.lines.enumerated()), id: \.offset) { _, line in
-                        MoveReceiptPaperLine(name: line.name, value: line.value)
-                    }
-                }
-                .padding(.top, Self.stampRow)
-            }
-            .offset(y: dropping ? Self.stripTravel : 0)
-        }
-        .buttonStyle(PressSpring())
-        .padding(.horizontal, DS.Space.s2)
-        // Out of the card's edge: nothing of it shows below its own slot.
-        .mask { Rectangle().padding(.top, -120).padding(.horizontal, -60) }
-        .accessibilityElement(children: .combine)
-        .accessibilityLabel(Text(verbatim: ([facts.stamp] + facts.lines.map { [$0.name, $0.value].compactMap { $0 }.joined(separator: " ") }).joined(separator: ", ")))
-        .accessibilityHint(Text("Opens Activity"))
-    }
-
-    /// The strip is out and stamped: it stands, drops back in, and the card
-    /// goes with it.
-    private func printed(_ started: Date) {
+    /// The stamp, a hold, the tear, the fall, then the run goes.
+    private func land(_ started: Date) {
         Task { @MainActor in
-            try? await Task.sleep(for: .seconds(Self.holds))
-            guard printing == started, steps.away?.started == started else { return }
-            NSLog("moveStepCapsule| receipt back in")
-            withAnimation(reduceMotion ? nil : .easeIn(duration: 0.32)) { dropping = true }
-            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 340))
+            // The last step's line prints first.
+            try? await Task.sleep(for: .milliseconds(450))
             guard steps.away?.started == started else { return }
+            withAnimation(reduceMotion ? .linear(duration: 0.2) : .easeIn(duration: 0.14)) { stamped = started }
+            try? await Task.sleep(for: .milliseconds(140))
+            DSHaptic.lift()
+            NSLog("moveStepCapsule| stamped")
+            try? await Task.sleep(for: .seconds(Self.holds))
+            // A send that reverted meanwhile stays, amber, for its tap.
+            guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; return }
+            if !reduceMotion {
+                DSHaptic.selection()
+                withAnimation(.easeOut(duration: 0.18)) { torn = started }
+                try? await Task.sleep(for: .milliseconds(240))
+                withAnimation(.easeIn(duration: 0.45)) { dropped = started }
+                try? await Task.sleep(for: .milliseconds(450))
+            }
+            guard steps.away?.started == started, steps.away?.ok == true else { return }
             withAnimation(DS.Motion.standard) { steps.clearAway() }
         }
     }
 
-    /// The row it became is in Activity (prd §2026).
-    private func openActivity() {
+    @ViewBuilder private func slip(_ run: PrivateSendSteps.Run, now: Date) -> some View {
+        let head = Self.head(from: steps.awayFrom, subject: subject, swap: run.swap, network: Self.networkName(chrome))
+        let stamp = stamped == run.started ? head.stamp : nil
+        let isTorn = torn == run.started
+        let isDropped = dropped == run.started
+        Button { tapped(run) } label: {
+            MoveSlip(run: run, now: now, head: head, stamp: stamp, torn: isTorn)
+        }
+        .buttonStyle(PressSpring())
+        .rotationEffect(.degrees(isDropped ? -5 : isTorn ? -1.5 : 0), anchor: .bottomLeading)
+        .offset(y: isDropped ? 420 : isTorn ? -10 : 0)
+        .accessibilityHint(Text(run.ok == false ? "Opens the send" : "Opens Activity"))
+    }
+
+    private func tapped(_ run: PrivateSendSteps.Run) {
+        if run.ok == false { retry(run); return }
+        DSHaptic.selection()
+        guard run.ok == true else {
+            // Under way: Activity holds it, its steps and its seconds.
+            chrome.openWalletActivity()
+            return
+        }
+        // Landed: its own receipt once the wallet has read it, Activity
+        // until then.
+        let thing = Self.landedThing(since: run.started, in: context)
         withAnimation(DS.Motion.standard) { steps.clearAway() }
-        chrome.openWalletActivity()
+        if let thing, let url = URL(string: "casberi://thing/\(thing.uuidString)") {
+            openURL(url)
+        } else {
+            chrome.openWalletActivity()
+        }
     }
 
-    @ViewBuilder private func card(_ run: PrivateSendSteps.Run, now: Date, open: Bool) -> some View {
-            Button {
-                if run.ok == true {
-                    openActivity()
-                } else {
-                    DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { openUntil = Date().addingTimeInterval(Self.opens * 2) }
-                }
-            } label: {
-                StepCardLabel(run: run, now: now, subject: subject, expanded: open, landed: steps.awayLanded)
-            }
-            .buttonStyle(PressSpring())
-            .animation(DS.Motion.standard, value: open)
-            .accessibilityHint(Text(run.ok == true ? "Opens Activity" : "Shows the send"))
+    /// The move the wallet has read since `started`: the newest money
+    /// moved, sent or swapped, at or after it began.
+    static func landedThing(since started: Date, in context: ModelContext) -> UUID? {
+        let since = started.addingTimeInterval(-120)
+        var d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.capturedAt >= since && $0.transferDirection != nil },
+                                       sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+        d.fetchLimit = 8
+        let things = ((try? context.fetch(d)) ?? []).filter { $0.isLive && $0.transferDirection != "received" }
+        return things.first?.id
     }
 
-    /// The strip's lines and its stamp. The stamp says how it ended, once:
-    /// no line repeats it (the paper's rule), so a place with nothing more
-    /// to say than the toast's words says those.
-    struct ReceiptFacts: Equatable {
-        struct Line: Equatable { let name: String; var value: String? }
+    /// The send that failed: the sentence it came from, with its reason
+    /// and Try again; with no sentence kept, only the word to put away.
+    private func retry(_ run: PrivateSendSteps.Run) {
+        // The sentence it came from, with its reason and Try again;
+        // with no sentence kept, there is only the word to put away.
+        if AztecMove.kept != nil, steps.awayFrom == .aztec {
+            chrome.moveAztec = .send
+            chrome.moveTray = true
+        } else if let kept = RailgunMove.kept, steps.awayFrom == .railgun {
+            chrome.moveRailgun = .init(contract: kept.wanted, takeBack: kept.mode != .swap, recipient: kept.recipient,
+                                       swap: kept.mode == .swap)
+            chrome.moveTray = true
+        } else if let kept = LendMove.kept, steps.awayFrom == .earn {
+            // Earn on the market that failed, the reason said again
+            // (prd §2003): a new deck reads it fresh.
+            let why = run.reason
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            LendMove.opening = (kept.chainId, kept.symbol)
+            LendMove.kept = nil
+            chrome.moveLend = kept.mode
+            chrome.moveTray = true
+            if let why { chrome.flash(why, tone: .failure, seconds: 6) }
+        } else if steps.awayFrom == .tacitIn, TacitShield.shared.step == .readyToSign {
+            // Proved behind the sheet (prd §2006): the sheet again, on
+            // its steps, Hold to sign in the foot.
+            withAnimation(DS.Motion.standard) { steps.bringBack() }
+            chrome.moveTacitIn = true
+            chrome.moveTray = true
+        } else if steps.awayFrom == .tacitIn || steps.awayFrom == .tacitOut {
+            // Tacit's own sheet again, the reason said once more
+            // (prd §2005): it opens fresh, as every Move page does.
+            let why = run.reason
+            let into = steps.awayFrom == .tacitIn
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            if into { chrome.moveTacitIn = true } else { chrome.moveTacitOut = true }
+            chrome.moveTray = true
+            if let why { chrome.flash(why, tone: .failure, seconds: 6) }
+        } else if steps.awayFrom == .tacitFarm, let lpAsset = TacitFarmOut.shared.lpAsset {
+            // The farm's Withdraw again (prd §2006): running, its
+            // rows; failed, its reason and Try again.
+            withAnimation(DS.Motion.standard) { steps.bringBack() }
+            chrome.moveTacitFarm = lpAsset
+            chrome.moveTray = true
+        } else if steps.awayFrom == .move {
+            // Move again, on the sentence it kept (`moveDraft`), the
+            // reason said once more (prd §2007).
+            let why = run.reason
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            // Straight onto its verb, past the phone's menu.
+            if let d = chrome.moveDraft { chrome.moveAsk = d.verb == .send ? "send" : "swap" }
+            chrome.moveTray = true
+            if let why { chrome.flash(why, tone: .failure, seconds: 6) }
+        } else if steps.awayFrom == .privacyPools {
+            // Privacy Pools keeps no sentence: its Send again, the
+            // reason said once more (the review of 2026-11-27).
+            let why = run.reason
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            chrome.movePrivately = .send
+            chrome.moveTray = true
+            if let why { chrome.flash(why, tone: .failure, seconds: 6) }
+        } else {
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+        }
+    }
+
+    /// The slip's head: what moved, and where. The stamp says how it ended,
+    /// once: no line repeats it.
+    struct SlipHead: Equatable {
+        let title: String
+        var line: String?
         let stamp: String
-        let lines: [Line]
     }
 
-    static func facts(from source: PrivateSendSteps.Source?, subject: StepSubject, swap: Bool,
-                      network: String?, landed: String?) -> ReceiptFacts {
-        let net = network.map { ReceiptFacts.Line(name: String(localized: "Network"), value: $0) }
+    static func head(from source: PrivateSendSteps.Source?, subject: StepSubject, swap: Bool,
+                     network: String?) -> SlipHead {
         switch source {
         case .move:
             if swap {
-                return ReceiptFacts(stamp: String(localized: "Swapped"),
-                                    lines: [.init(name: String(localized: "Swap"), value: subject.name)] + [net].compactMap { $0 })
+                return SlipHead(title: subject.name, line: network, stamp: String(localized: "Swapped"))
             }
-            let amount = subject.amount.map { ReceiptFacts.Line(name: String(localized: "Amount"), value: String($0.drop { $0 == "−" })) }
-            return ReceiptFacts(stamp: String(localized: "Sent"),
-                                lines: [amount, .init(name: String(localized: "To"), value: subject.name), net].compactMap { $0 })
+            let to = network.map { String(localized: "To \(subject.name) · \($0)") } ?? String(localized: "To \(subject.name)")
+            guard let amount = subject.amount else { return SlipHead(title: subject.name, line: network, stamp: String(localized: "Sent")) }
+            return SlipHead(title: String(amount.drop { $0 == "−" }), line: to, stamp: String(localized: "Sent"))
         case .aztec, .railgun:
             let place = subject.brand ?? subject.name
             if subject.name != place {
-                return ReceiptFacts(stamp: swap ? String(localized: "Swapped") : String(localized: "Sent"),
-                                    lines: [.init(name: String(localized: "To"), value: subject.name),
-                                            .init(name: String(localized: "Privately on"), value: place)])
+                return SlipHead(title: subject.name, line: String(localized: "Privately on \(place)"),
+                                stamp: swap ? String(localized: "Swapped") : String(localized: "Sent"))
             }
-            return ReceiptFacts(stamp: swap ? String(localized: "Swapped") : String(localized: "Done"),
-                                lines: [.init(name: landed ?? place)])
+            return SlipHead(title: place, stamp: swap ? String(localized: "Swapped") : String(localized: "Done"))
         case .privacyPools:
-            return ReceiptFacts(stamp: String(localized: "Sent"), lines: [.init(name: landed ?? subject.name)])
+            return SlipHead(title: subject.name, stamp: String(localized: "Sent"))
         case .tacitIn:
-            return ReceiptFacts(stamp: String(localized: "Private"), lines: [.init(name: landed ?? subject.name)])
+            return SlipHead(title: subject.name, stamp: String(localized: "Private"))
         case .tacitOut, .tacitFarm, .earn, nil:
-            return ReceiptFacts(stamp: String(localized: "Done"), lines: [.init(name: landed ?? subject.name)])
+            return SlipHead(title: subject.name, stamp: String(localized: "Done"))
         }
     }
 
