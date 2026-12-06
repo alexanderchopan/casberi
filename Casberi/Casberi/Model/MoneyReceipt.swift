@@ -95,6 +95,10 @@ struct MoneyReceipt: Equatable {
         case unshielded
         /// A Safe proposal a rival transaction took the nonce from.
         case replaced
+        /// A transfer on its way (Wise): its row says "Sending", so its
+        /// sheet does too (2026-12-05 walk: the row said Sending, the
+        /// stamp Pending).
+        case sending
 
         var word: String {
             switch self {
@@ -114,6 +118,7 @@ struct MoneyReceipt: Equatable {
             case .waiting:      return String(localized: "Waiting")
             case .unshielded:   return String(localized: "Unshielded")
             case .replaced:     return String(localized: "Replaced")
+            case .sending:      return String(localized: "Sending")
             }
         }
 
@@ -124,7 +129,7 @@ struct MoneyReceipt: Equatable {
         var weight: Weight {
             switch self {
             case .settled, .filled, .cleared:            return .good
-            case .pending, .settling, .screening:        return .waiting
+            case .pending, .settling, .screening, .sending: return .waiting
             case .yourTurn, .needsProof, .openPosition:  return .urgent
             case .refund:                                return .quiet
             case .replaced:                              return .quiet
@@ -803,7 +808,7 @@ struct MoneyReceipt: Equatable {
                 : pending ? String(localized: "On its way since \(started).")
                 : returned ? String(localized: "The money came back. Started \(started).")
                 : String(localized: "Sent \(started)."),
-            stamp: stuck ? .yourTurn : pending ? .pending : returned ? .refund : .settled,
+            stamp: stuck ? .yourTurn : pending ? .sending : returned ? .refund : .settled,
             finality: stuck || pending ? .open : .torn,
             hue: .neutral)
     }

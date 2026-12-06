@@ -418,7 +418,7 @@ extension FeedScreen {
                 // here, as Holdings does, so Home's networks count it.
                 .task { if AaveLend.on, let account = YourAccountDemo.shownAddress { await LendMove.holdings.read(account: account) } }
             ForEach(networks) { place in
-                homePlaceRow(place, figure: mask ?? ((place.usd ?? 0) < 0.01 ? "$0" : WalletValue.exactMoney(place.usd ?? 0)))
+                homePlaceRow(place, lens: .publicly, figure: mask ?? ((place.usd ?? 0) < 0.01 ? "$0" : WalletValue.exactMoney(place.usd ?? 0)))
             }
         }
         if !places.isEmpty {
@@ -433,7 +433,7 @@ extension FeedScreen {
             ForEach(places) { place in
                 // Unpriced is not $0 (§83): the figure waits for its price.
                 // Tacit's first read says so rather than nothing (§2040).
-                homePlaceRow(place, figure: place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) }
+                homePlaceRow(place, lens: .privately, figure: place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) }
                                  ?? (place.id == Self.homeTacitPlace && TacitAccount.shared.isBusy ? String(localized: "Reading…") : ""))
             }
         }
@@ -634,13 +634,16 @@ extension FeedScreen {
 
     /// **A PLACE ON HOME (prd §1929).** The place's mark in the rows' lead
     /// column, its name, everything there; one line, no line under it. A tap
-    /// opens Holdings, where its tokens are.
-    private func homePlaceRow(_ place: HomePlace, figure: String) -> some View {
+    /// opens Holdings, where its tokens are, on its own side: a network
+    /// on Public, a private place on Private (2026-12-05 walk: Base opened
+    /// All, with Base nowhere at the top).
+    private func homePlaceRow(_ place: HomePlace, lens: HoldingsLens = .all, figure: String) -> some View {
         let empty = (place.usd ?? 0) < 0.01
         return Button {
             DSHaptic.selection()
             // Every place's money is in Holdings, Tacit's too (prd §1981).
             homeOpen(.holdings)
+            if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
         } label: {
             // **NO MARK (prd §1929, user: "i don't think we can show these
             // icons … b/c they are also tokens"):** Ethereum's, Railgun's and

@@ -218,7 +218,8 @@ extension FeedScreen {
                 guard let reading = tacit.reading, tacit.countedUSD != nil else { continue }
                 // Its ETH states what is held; its verbs are Move's (§1981).
                 if reading.ethAll > 0 {
-                    add(Entry(symbol: "ETH", place: place.name, amount: reading.ethAll, usd: tacit.usd ?? 0))
+                    add(Entry(symbol: "ETH", place: place.name, amount: reading.ethAll, usd: tacit.usd ?? 0),
+                        opens: { walletOpenHolding(walletTacitCoinHolding("ETH", amount: reading.ethAll, usd: tacit.usd, mask: mask)) })
                 }
                 if let tac = reading.privateTACAll, tac > 0 {
                     add(Entry(symbol: "TAC", place: place.name, fact: Self.tacitEarnedFact(reading),
@@ -245,7 +246,8 @@ extension FeedScreen {
                 for coin in reading.defiOthers {
                     let usd = tacit.usd(coin: coin.name, coin.amount)
                     add(Entry(symbol: coin.name, place: place.name, amount: coin.amount,
-                              usd: usd ?? 0, counted: usd != nil))
+                              usd: usd ?? 0, counted: usd != nil),
+                        opens: { walletOpenHolding(walletTacitCoinHolding(coin.name, amount: coin.amount, usd: usd, mask: mask)) })
                 }
                 for position in reading.farmed ?? [] {
                     add(Entry(symbol: TacitFarms.name(position.pair), place: place.name, fact: Self.tacitFarmFact(position),

@@ -474,7 +474,7 @@ struct ThingContentView: View {
                 Text(ProseLinks.rendered(thing.content))
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
                     .lineLimit(6)
-                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.bottom, DS.Space.s3)
             }
         case .chat:
@@ -613,7 +613,7 @@ struct ThingContentView: View {
                 Text(ProseLinks.rendered(words))
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
                     .lineLimit(12)
-                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.bottom, DS.Space.s3)
             }
         case .approval:
@@ -640,7 +640,7 @@ struct ThingContentView: View {
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.bottom, DS.Space.s3)
             }
             // Obsidian notes get the same exception, for a different reason
@@ -663,7 +663,7 @@ struct ThingContentView: View {
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.bottom, DS.Space.s3)
             } else if case let words = SheetRepeat.dropping(thing.content, heads: heads),
                       !words.isEmpty, !Self.bareLinkBody(thing),
@@ -694,7 +694,7 @@ struct ThingContentView: View {
                           tier: .body17,
                           ink: DS.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.horizontal, DS.Space.s4)
+                    .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.bottom, DS.Space.s3)
             }
         }

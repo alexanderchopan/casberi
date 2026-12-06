@@ -1838,7 +1838,12 @@ extension FeedScreen {
         // A card spend with no account named says its card (prd §2039):
         // "Privacy.com", so no row on Activity is one line.
         let cardLine = account == nil && verb == nil && WalletCards.isSpend(thing) ? seat : nil
-        let line = peerLine ?? [verb, account ?? cardLine, arrived == nil ? quantity : nil].compactMap { $0 }.joined(separator: " · ")
+        // A card charge still pending says so (walk 2026-12-05): the day's
+        // net leaves it out, as Spending does, and the row was the only
+        // place that could say why the figure above it is smaller.
+        let held = WalletCards.isSpend(thing) || thing.source == AppleWalletBridge.sourceName
+            ? (thing.tags.contains("Pending") ? String(localized: "Pending") : nil) : nil
+        let line = peerLine ?? [verb, account ?? cardLine, held, arrived == nil ? quantity : nil].compactMap { $0 }.joined(separator: " · ")
         // Money that stayed yours (into a private place, a move) is unsigned
         // and grey (prd §2025): it did not leave you.
         let stays = acted?.stayed == true && acted?.spent != true

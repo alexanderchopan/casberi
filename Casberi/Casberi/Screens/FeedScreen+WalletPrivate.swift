@@ -263,7 +263,8 @@ extension FeedScreen {
             // Dollars where there is a price, else how many.
             if reading.ethAll > 0 {
                 walletTacitLine("ETH", held: WalletValue.held(reading.ethAll), fact: nil,
-                                figure: priced(tacit.usd).map { mask ?? WalletValue.exactMoney($0) })
+                                figure: priced(tacit.usd).map { mask ?? WalletValue.exactMoney($0) },
+                                holding: walletTacitCoinHolding("ETH", amount: reading.ethAll, usd: tacit.usd, mask: mask))
             }
             // **ON ITS WAY, AS RAILGUN'S AND AZTEC'S (prd §1983):** a deposit
             // handed and not yet taken, and TAC going back to public or to
@@ -304,7 +305,9 @@ extension FeedScreen {
             // pool holds for you, its amount, dollars only for Tacit's USD.
             ForEach(reading.defiOthers) { coin in
                 walletTacitLine(coin.name, held: WalletValue.held(coin.amount), fact: nil,
-                                figure: priced(tacit.usd(coin: coin.name, coin.amount)).map { mask ?? WalletValue.exactMoney($0) })
+                                figure: priced(tacit.usd(coin: coin.name, coin.amount)).map { mask ?? WalletValue.exactMoney($0) },
+                                holding: walletTacitCoinHolding(coin.name, amount: coin.amount,
+                                                                usd: tacit.usd(coin: coin.name, coin.amount), mask: mask))
             }
             // **YOUR FARMS (prd §1993):** each position its pair, with the TAC
             // it has earned and not claimed; its worth counts in Private. Its
@@ -341,6 +344,20 @@ extension FeedScreen {
                              usd: mask == nil ? usd : nil,
                              amount: "\(TacitAccountRows.amount(tac)) TAC",
                              line: String(localized: "Tacit chain · Tacit"), verbs: [.tacitSend])
+    }
+
+    /// **EVERY TACIT ROW OPENS (2026-12-05 walk: its ETH row pressed and
+    /// nothing happened, as TAC's did on 2026-11-26).** Private ETH, or a
+    /// coin a farm paid back: its page, its price and moves; the verbs that
+    /// move it are Move's (§1981), so the page lists none.
+    func walletTacitCoinHolding(_ symbol: String, amount: Double, usd: Double?, mask: String?) -> WalletHolding {
+        let tacit = TacitAccount.shared
+        let usd = tacit.isCurrent ? usd : nil
+        let held = "\(TacitAccountRows.amount(amount)) \(symbol)"
+        return WalletHolding(id: "tacit:" + symbol, symbol: symbol,
+                             figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
+                             usd: mask == nil ? usd : nil, amount: held,
+                             line: String(localized: "Tacit chain · Tacit"), verbs: [])
     }
 
     /// A farm's page, Withdraw on it (prd §2006), from either list.

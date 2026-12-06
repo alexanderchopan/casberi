@@ -23,7 +23,12 @@ enum AddressTail {
     /// whole, so it is returned unchanged.
     static func short(_ id: String, wholeUpTo: Int = 12) -> String {
         guard id.count > max(wholeUpTo, shown) else { return id }
-        return dots + String(id.suffix(shown))
+        let tail = String(id.suffix(shown))
+        // Hex is case-blind, and a checksummed address's capitals made one
+        // account read "...A324" on Send's review and "...a324" in the
+        // list it was picked from (walk 2026-12-05). Base58 and bech32 keep
+        // their case: there it is part of the id.
+        return dots + (id.lowercased().hasPrefix("0x") ? tail.lowercased() : tail)
     }
 
     /// Does `text` READ as a shortened id rather than a name — this spelling,
