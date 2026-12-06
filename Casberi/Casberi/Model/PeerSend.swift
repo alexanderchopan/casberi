@@ -165,4 +165,6 @@ enum PeerSend {
 struct PeerPick: Equatable, Hashable {
     let app: PeerApp
     let handle: String
+    /// An amount already typed (DEBUG's `-peerSendTo "pick:<id>:<handle>|<amount>"`).
+    var amount: String? = nil
 }

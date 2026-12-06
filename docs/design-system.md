@@ -179,7 +179,17 @@ draw through `DSStepRow`/`DSStepMark`.
    sheet.
 5. **Lists and lines in Move (2026-12-05):** a Move list row's words stand one
    gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent
-   under its name. The receipt's big marks keep `MoveReceipt.wordsColumn`.
+   under its name. A receipt row's words stand where the words above them do:
+   under chip lines (a grey word in the label column, its answer a pill) at
+   `MoveReceipt.wordsColumn`, under the pad's two sides at `listColumn`, one
+   gap after the mark. A chip line says so itself (`MoveChipLinesKey`), so
+   every Move page follows (`MoveReceiptDeck`, Send's own deck). A send to a
+   payment app (Peer, §2034) is a pad too: From is USDC (Base on its badge),
+   To the handle on its app's mark; a handle left unpicked on Send's own pad
+   says Next, which carries it and its dollars to that page. No receipt row
+   stands without a lead: a fact with no token, network or app mark takes its
+   glyph (`MoveFactLead.glyph(forFact:)`: This iPhone signs, the route, the
+   time, the cost), and Shield wears its own mark (`brand-shield`).
    Receive reads as Home's balances: groups in Home's side head, each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
    the word grey at the leading edge and its value at the trailing. Every

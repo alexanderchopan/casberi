@@ -37,6 +37,9 @@ struct MoveReadyReceipt: View {
     /// title and what comes back, and its first row stands a step larger.
     var sidesSaid = false
 
+    /// Where the words above stand (`MoveReceipt.column(chipsAbove:)`).
+    @Environment(\.moveWordsColumn) private var column
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if !sidesSaid { MoveListHeader(text: title, first: true) }
@@ -64,7 +67,7 @@ struct MoveReadyReceipt: View {
                 MoveDeckFacts(facts: others)
                 check(preview.checked)
                 if preview.signerSigns {
-                    MoveReceiptRow(title: String(localized: "Your co-signer signs this too")) { MoveFactMark(lead: .none) }
+                    MoveReceiptRow(title: String(localized: "Your co-signer signs this too")) { MoveFactMark(lead: .symbol("key.fill")) }
                 }
                 detailsDoor
                 if open { opened(preview) }
@@ -176,7 +179,7 @@ struct MoveReadyReceipt: View {
                     .accessibilityHidden(true)
             }
             .foregroundStyle(open ? DS.textPrimary : DS.textSecondary)
-            .padding(.leading, MoveReceipt.wordsColumn)
+            .padding(.leading, column)
             .frame(maxWidth: .infinity, minHeight: DS.Hit.min, alignment: .leading)
             .contentShape(Rectangle())
         }
@@ -186,11 +189,11 @@ struct MoveReadyReceipt: View {
     @ViewBuilder private func opened(_ p: YourAccountChain.Preview) -> some View {
         if !checkedWith.isEmpty {
             // One source a line: a list's own name holds commas.
-            MoveReceiptRow(title: String(localized: "Checked with"), sub: checkedWith.joined(separator: "\n")) { EmptyView() }
+            MoveReceiptRow(title: String(localized: "Checked with"), sub: checkedWith.joined(separator: "\n")) { MoveFactMark(lead: .symbol("checkmark.shield.fill")) }
         }
         if p.hash != nil {
             Button(action: onRaw) {
-                MoveReceiptRow(title: String(localized: "Raw transaction"), door: true) { EmptyView() }
+                MoveReceiptRow(title: String(localized: "Raw transaction"), door: true) { MoveFactMark(lead: .symbol("doc.text")) }
                     .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())

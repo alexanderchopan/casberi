@@ -39,10 +39,35 @@ enum MoveReceipt {
     /// Holdings' row, its words one gap after its mark. The receipt's big
     /// marks keep `wordsColumn`.
     static let listColumn: CGFloat = DS.Mark.row + DS.Space.s3
+    /// **A RECEIPT'S WORDS STAND WHERE THE WORDS ABOVE THEM DO (2026-12-05
+    /// walk, of a payment-app send: "a wide empty gap between icon and
+    /// text").** Under chip lines (a grey word in the label column, its answer
+    /// a pill) a receipt row's words line up with the chips' words, at
+    /// `wordsColumn` (prd §2073); under the pad's two sides, with no label
+    /// column over them, they stand one gap after the mark, at `listColumn`,
+    /// as Holdings' rows do. A page says which through `moveWordsColumn`;
+    /// `MoveReceiptDeck` reads it off its own lines (`MoveChipLinesKey`).
+    static func column(chipsAbove: Bool) -> CGFloat { chipsAbove ? wordsColumn : listColumn }
     static let chipHeight: CGFloat = 40
     /// A chip's face or mark: the ramp's row tier (prd §1941), never a
     /// number of its own.
     static let chipMark: CGFloat = DS.Face.row
+}
+
+/// A chip line stands in this page's lines (`MoveReceipt.column(chipsAbove:)`).
+struct MoveChipLinesKey: PreferenceKey {
+    static let defaultValue = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) { value = value || nextValue() }
+}
+
+private struct MoveWordsColumnKey: EnvironmentKey { static let defaultValue: CGFloat = MoveReceipt.wordsColumn }
+
+extension EnvironmentValues {
+    /// Where a receipt row's words start (`MoveReceipt.column(chipsAbove:)`).
+    var moveWordsColumn: CGFloat {
+        get { self[MoveWordsColumnKey.self] }
+        set { self[MoveWordsColumnKey.self] = newValue }
+    }
 }
 
 // MARK: - The pick flies (prd §1933)
@@ -138,6 +163,9 @@ struct MoveReceiptLine<Content: View>: View {
     var labelInk: Color = DS.textSecondary
     /// A chip's line, or a fact's (`MoveReceipt.factHeight`).
     var height: CGFloat = MoveReceipt.lineHeight
+    /// Its answer is a chip, so the receipt's words under it start where the
+    /// chip's do (`MoveChipLinesKey`).
+    var chip = false
     @ViewBuilder let content: () -> Content
 
     /// **THE HOLD READS THE RECEIPT (prd §1933):** while the act is held
@@ -164,6 +192,7 @@ struct MoveReceiptLine<Content: View>: View {
         .frame(height: height)
         .accessibilityElement(children: .contain)
         .moveHoldReads($lit)
+        .preference(key: MoveChipLinesKey.self, value: chip)
     }
 }
 
@@ -194,7 +223,7 @@ extension View {
 }
 
 /// **A FACT IN THE PICKER'S ROW (prd §2065).** Its mark in the label column,
-/// its words where the chips start, a grey line under them: the shape the
+/// its words where the words above start (`moveWordsColumn`), a grey line under them: the shape the
 /// lists that stand in the same place have (`MoveSentence.listRow`).
 struct MoveReceiptRow<Lead: View>: View {
     let title: String
@@ -205,6 +234,7 @@ struct MoveReceiptRow<Lead: View>: View {
     var door = false
     @ViewBuilder let lead: () -> Lead
 
+    @Environment(\.moveWordsColumn) private var column
     @State private var lit = false
 
     var body: some View {
@@ -214,7 +244,7 @@ struct MoveReceiptRow<Lead: View>: View {
                 Color.clear.frame(height: 1)
                 lead()
             }
-                .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
+                .frame(width: column, alignment: .leading)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
@@ -256,14 +286,41 @@ enum MoveFactLead: Equatable {
     /// An app's or a place's mark, by its catalogue name.
     case brand(String)
     /// A glyph for what has no mark of its own, on the disc the lists draw:
-    /// `dollarsign` for what it costs, `clock.fill` for how long, and no
-    /// other. A glyph a person has to decode is no mark (user, 2026-12-04, of
-    /// a Σ: "what is this", "why not just use $"); such a row leaves the
-    /// column empty.
+    /// `dollarsign` for what it costs, `clock.fill` for how long. A glyph a
+    /// person has to decode is no mark (user, 2026-12-04, of a Σ: "what is
+    /// this", "why not just use $"), so each one says its row plainly.
+    /// **NO ROW WITHOUT ONE (user, 2026-12-05, of Aztec's "This iPhone ·
+    /// Signs" and "Shield · Through": "we should have glyphs for things …
+    /// there shouldn't be an empty row like that looks weird"):** a fact
+    /// with no lead takes `MoveFactLead.glyph(forFact:)`.
     case symbol(String)
     /// A status: its glyph in its hue.
     case status(String, Color)
     case none
+
+    /// A fact's glyph by its name, where it names no token, network or app:
+    /// who signs, the route, the time, the cost, what it earns.
+    static func glyph(forFact name: String) -> String {
+        switch name {
+        case String(localized: "Signs"): "iphone"
+        case String(localized: "Co-signer"), String(localized: "Over $100 a day"): "key.fill"
+        case String(localized: "Through"), String(localized: "Round-up"): "arrow.triangle.branch"
+        case String(localized: "Arrives"), String(localized: "On its way"): "clock.fill"
+        case String(localized: "Fee"), String(localized: "Fees"), String(localized: "Cost"), String(localized: "Costs"),
+             String(localized: "Network fee"), String(localized: "zk.money keeps"): "dollarsign"
+        case String(localized: "Earned"), String(localized: "Earns"): "chart.line.uptrend.xyaxis"
+        case String(localized: "Casberi tells you when"): "bell.fill"
+        case String(localized: "Take back"): "arrow.uturn.backward"
+        case String(localized: "From"): "wallet.bifold"
+        case String(localized: "To"): "person"
+        default:
+            name.hasPrefix(String(localized: "In a year")) ? "chart.line.uptrend.xyaxis"
+                : name.hasPrefix(String(localized: "Gas from")) ? "fuelpump.fill"
+                : name.hasPrefix(String(localized: "Finishing")) ? "arrow.clockwise"
+                : name.hasPrefix(String(localized: "Claimed")) ? "eye.fill"
+                : "info.circle"
+        }
+    }
 }
 
 struct MoveFactMark: View {

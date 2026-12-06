@@ -140,6 +140,9 @@ struct MoveSentence: View, Equatable {
     @State private var peerPick: PeerPick?
     /// An app tapped in To's row of apps: the field takes that app's handle.
     @State private var peerApp: PeerApp?
+    /// Chip lines stand over the deck's body (`MoveChipLinesKey`): the
+    /// receipt's words line up under them; under the pad, by their marks.
+    @State private var chipLinesShown = false
     /// The apps Peer found the typed handle on, and the handle they answer.
     @State private var peerFound: (handle: String, apps: [PeerApp]) = ("", [])
     /// Withdraw from a Tacit farm (prd §2006), by its pool's LP-share id.
@@ -1595,7 +1598,7 @@ struct MoveSentence: View, Equatable {
                 }, finished: {
                     // Done: Send again, empty (user, 2026-12-01).
                     withAnimation(DS.Motion.standard) { peerPick = nil; peerApp = nil; to = ""; resolved = nil; open = nil }
-                })
+                }, draft: pick.amount)
                 .transition(.opacity)
             }
             if tacitOpen, privateMode == nil, open != .verb {
@@ -6105,10 +6108,26 @@ struct MoveSentence: View, Equatable {
         withAnimation(DS.Motion.standard) { peerFound = (typed, found.sorted { $0.rawValue < $1.rawValue }) }
     }
 
-    private func pickPeer(_ app: PeerApp, _ handle: String) {
+    private func pickPeer(_ app: PeerApp, _ handle: String, amount: String? = nil) {
         DSHaptic.selection()
         textFocus = nil
-        withAnimation(DS.Motion.standard) { open = nil; peerPick = PeerPick(app: app, handle: handle) }
+        withAnimation(DS.Motion.standard) { open = nil; peerPick = PeerPick(app: app, handle: handle, amount: amount) }
+    }
+
+    /// **A PAYMENT APP'S HANDLE IS SENT BY PEER'S OWN SEND (prd §2034;
+    /// 2026-12-05 walk).** Typed on an app and left unpicked, the pad stood
+    /// with a grey Hold to send that could never act and Add another under
+    /// it: Next carries the handle, and a dollar figure, to Peer's page.
+    private var peerHandoff: (app: PeerApp, handle: String)? {
+        guard verb == .send, let app = peerApp, resolved == nil else { return nil }
+        let handle = to.trimmingCharacters(in: .whitespaces)
+        return handle.isEmpty ? nil : (app, handle)
+    }
+
+    /// The figure in dollars, for Peer's page: typed in dollars, or in USDC.
+    private var peerDollars: String? {
+        guard amountAboveZero else { return nil }
+        return amountInDollars || with?.token.symbol == "USDC" ? amount : nil
     }
 
     /// An app's bundled mark, or nil where none is bundled yet.
@@ -7731,11 +7750,13 @@ struct MoveSentence: View, Equatable {
             }
             receiptLines
                 .padding(.top, MoveReceipt.gap)
+                .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
             // What the open line asks, down to the foot; a list runs under
             // the foot and fades there (§1904 item 9).
             ZStack(alignment: .bottom) {
                 GeometryReader { geo in
                     deckBody(room: geo.size.height)
+                        .environment(\.moveWordsColumn, MoveReceipt.column(chipsAbove: chipLinesShown))
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
                 }
@@ -8067,7 +8088,7 @@ struct MoveSentence: View, Equatable {
         let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))
         // From keeps its own word: the deck folded it into Token (prd §1909),
         // but on the receipt it is where the money leaves.
-        MoveReceiptLine(label: which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name) {
+        MoveReceiptLine(label: which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name, chip: true) {
             receiptChip(r)
         }
     }
@@ -8399,6 +8420,9 @@ struct MoveSentence: View, Equatable {
             Text("+ Add another")
                 .dsText(.heading17)
                 .foregroundStyle(DS.textSecondary)
+                // One line: it broke over two beside Hold to send (2026-12-05 walk).
+                .lineLimit(1)
+                .fixedSize()
                 .frame(minHeight: DS.Hit.min)
                 .contentShape(Rectangle())
         }
@@ -8433,7 +8457,7 @@ struct MoveSentence: View, Equatable {
                     nameDraft = ""
                     naming = address
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Name \(AddressTail.short(address))"), ink: DS.pickInk) { EmptyView() }
+                    MoveReceiptRow(title: String(localized: "Name \(AddressTail.short(address))"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("person.crop.circle.badge.plus")) }
                 }
                 .buttonStyle(RowPress())
                 .transition(.opacity)
@@ -8449,7 +8473,7 @@ struct MoveSentence: View, Equatable {
                     DSHaptic.success()
                     say(String(localized: "Saved \(name)"))
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Save \(tag)"), ink: DS.pickInk) { EmptyView() }
+                    MoveReceiptRow(title: String(localized: "Save \(tag)"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("person.crop.circle.badge.plus")) }
                 }
                 .buttonStyle(RowPress())
                 .transition(.opacity)
@@ -8459,7 +8483,7 @@ struct MoveSentence: View, Equatable {
                     withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil }
                     takeAgain(a)
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Send again"), ink: DS.pickInk) { EmptyView() }
+                    MoveReceiptRow(title: String(localized: "Send again"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("arrow.clockwise")) }
                 }
                 .buttonStyle(RowPress())
             }
@@ -8468,13 +8492,13 @@ struct MoveSentence: View, Equatable {
                     TacitAfterSwap.opening = tac
                     withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil; tacitOpen = true }
                 } label: {
-                    MoveReceiptRow(title: TacitAfterSwap.verb, ink: DS.pickInk) { EmptyView() }
+                    MoveReceiptRow(title: TacitAfterSwap.verb, ink: DS.pickInk) { MoveFactMark(lead: .brand("Tacit")) }
                 }
                 .buttonStyle(RowPress())
             }
             if let link = r.link, let name = r.linkName {
                 Button { openURL(link) } label: {
-                    MoveReceiptRow(title: r.linkTitle ?? String(localized: "View on \(name)"), ink: DS.pickInk) { EmptyView() }
+                    MoveReceiptRow(title: r.linkTitle ?? String(localized: "View on \(name)"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("safari")) }
                 }
                 .buttonStyle(RowPress())
             }
@@ -8484,7 +8508,7 @@ struct MoveSentence: View, Equatable {
                 chrome.moveTray = false
                 chrome.openWalletActivity()
             } label: {
-                MoveReceiptRow(title: String(localized: "See in your activity"), ink: DS.pickInk) { EmptyView() }
+                MoveReceiptRow(title: String(localized: "See in your activity"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("list.bullet")) }
             }
             .buttonStyle(RowPress())
         }
@@ -8899,7 +8923,7 @@ struct MoveSentence: View, Equatable {
     /// Add another can keep this line (prd §1900 item 7).
     private var canAddAnother: Bool {
         (verb == .send || verb == .swap) && !nothingToMove && !limiting && !tagConverts && !tagCrosses
-            && crossTo == nil && stage == nil && receipt == nil && missingRow == nil
+            && crossTo == nil && stage == nil && receipt == nil && missingRow == nil && peerHandoff == nil
     }
 
     /// **ADD ANOTHER IS THE DECK'S FIRST ROW AT READY (prd §1900 item 7).**
@@ -9171,6 +9195,8 @@ struct MoveSentence: View, Equatable {
                     advance()
                 }
             }
+        } else if let peer = peerHandoff {
+            MoveFootWord(word: String(localized: "Next")) { pickPeer(peer.app, peer.handle, amount: peerDollars) }
         } else if let ask = footAsk {
             MoveFootWord(word: missingWords(ask), ink: DS.textSecondary) {
                 tapBlank(ask == .amount && with == nil && (verb == .send || verb == .swap) ? .with : ask)
@@ -11442,7 +11468,7 @@ struct MoveSentence: View, Equatable {
             verb = .send
             sendDraft()
         } else if let peer = d.string(forKey: "peerSendTo"), !peer.isEmpty {
-            // `-peerSendTo "<typed>" | "app:<id>" | "pick:<id>:<handle>"`
+            // `-peerSendTo "<typed>" | "app:<id>[:<handle>[|<amount>]]" | "pick:<id>:<handle>[|<amount>]"`
             // (prd §2034): Send's To open with a handle typed, an app picked
             // first, or Peer's own Send raised on a handle.
             verb = .send
@@ -11450,9 +11476,15 @@ struct MoveSentence: View, Equatable {
                 try? await Task.sleep(for: .seconds(1))
                 let parts = peer.split(separator: ":", maxSplits: 2).map(String.init)
                 if parts.first == "app", parts.count > 1, let app = PeerApp(rawValue: parts[1]) {
-                    peerApp = app; to = parts.count > 2 ? parts[2] : ""; open = .to
+                    // `app:<id>:<handle>|<amount>`: the handle left unpicked
+                    // and a USDC amount typed, so Send's own page stands
+                    // with the app as its To side.
+                    let rest = (parts.count > 2 ? parts[2] : "").split(separator: "|", maxSplits: 1).map(String.init)
+                    peerApp = app
+                    if rest.count > 1 { sendDraft("\(rest[1])|\(rest[0])|USDC") } else { to = rest.first ?? ""; open = .to }
                 } else if parts.first == "pick", parts.count > 2, let app = PeerApp(rawValue: parts[1]) {
-                    peerPick = PeerPick(app: app, handle: parts[2])
+                    let rest = parts[2].split(separator: "|", maxSplits: 1).map(String.init)
+                    peerPick = PeerPick(app: app, handle: rest.first ?? "", amount: rest.count > 1 ? rest[1] : nil)
                 } else {
                     to = peer == "open" ? "" : peer; open = .to
                 }

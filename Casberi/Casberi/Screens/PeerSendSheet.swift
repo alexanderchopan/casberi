@@ -2,7 +2,7 @@ import SwiftUI
 
 /// **SEND TO A PAYMENT-APP HANDLE (prd §2034), drawn inside Move as Tacit's
 /// own Send is (§1976).** To is the handle on its app, picked in Send's To;
-/// Token is USDC on Base, fixed; Amount is dollars on Move's keys. Ready is
+/// From is USDC on Base, fixed; Amount is dollars on Move's keys. Ready is
 /// the receipt's facts (They get, Fee, Arrives, Through); after the hold,
 /// Status is one word that turns into the next (prd §1933).
 struct PeerSendSheet: View {
@@ -12,6 +12,9 @@ struct PeerSendSheet: View {
     var leave: () -> Void
     /// Done: Send again, empty.
     var finished: (() -> Void)? = nil
+    /// An amount already typed: Ready at once (DEBUG's `-peerSendTo
+    /// "pick:<id>:<handle>|<amount>"`, so the page is seen on a simulator).
+    var draft: String? = nil
 
     @State private var amount = ""
     @State private var open: Open? = .amount
@@ -58,6 +61,7 @@ struct PeerSendSheet: View {
             move.app = app
             move.handle = handle
             move.reset()
+            if let draft, !draft.isEmpty { amount = draft; open = nil }
         }
     }
 
@@ -67,12 +71,15 @@ struct PeerSendSheet: View {
 
     // MARK: - The lines
 
+    /// **THE PAD'S TWO SIDES (prd §2076), AS EVERY SIBLING SEND DRAWS THEM
+    /// (2026-12-05 walk):** From is the one token it can leave as, USDC on
+    /// Base (its mark's badge), fixed; To is the handle on its app.
     private var steps: [MoveDeckStep] {
         [
-            MoveDeckStep(id: "to", word: String(localized: "To"), answered: true,
-                         value: "\(shown) · \(app.name)", mark: MoveRowMark(brand: app.name)) { leave() },
-            MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true, value: "USDC · Base",
+            MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "USDC",
                          mark: MoveRowMark(token: "USDC", network: MoveSentence.networkMark(YourAccountOp.base)), fixed: true) {},
+            MoveDeckStep(id: "to", word: String(localized: "To"), answered: true,
+                         value: shown, mark: MoveRowMark(brand: app.name)) { leave() },
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount, answered: !amount.isEmpty,
                          value: amount.isEmpty ? (open == .amount ? nil : String(localized: "Choose")) : (inDollars ? "$\(amount)" : "\(amount) USDC"),
                          accessory: AnyView(MoveUnitSwitch(symbol: "USDC", dollars: inDollars) { on in

@@ -179,7 +179,7 @@ struct MoveReceiptSteps: View {
     }
 
     @ViewBuilder private func line(_ s: MoveDeckStep) -> some View {
-        MoveReceiptLine(label: s.word) {
+        MoveReceiptLine(label: s.word, chip: true) {
             HStack(spacing: DS.Space.s2) {
                 MoveChip(text: s.value ?? String(localized: "Choose"), mark: s.mark,
                          tone: tone(s), glyph: s.glyph,
@@ -231,6 +231,10 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     @ViewBuilder let content: () -> Content
     @ViewBuilder let word: () -> Word
 
+    /// A chip line stands in `lines` (`MoveChipLinesKey`): the receipt's words
+    /// line up under its chips; with only the pad's sides, by their marks.
+    @State private var chipsAbove = false
+
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let header {
@@ -246,8 +250,10 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
             }
             lines()
                 .padding(.top, MoveReceipt.gap)
+                .onPreferenceChange(MoveChipLinesKey.self) { chipsAbove = $0 }
             ZStack(alignment: .bottom) {
                 content()
+                    .environment(\.moveWordsColumn, MoveReceipt.column(chipsAbove: chipsAbove))
                     .safeAreaPadding(.bottom, MoveDeck.footHeight)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                     .padding(.top, MoveReceipt.gap)
@@ -353,7 +359,8 @@ struct MoveDeckFacts: View {
                     MoveFactRow(name: f.name, value: f.value, valueInk: f.ink, indented: false, height: MoveSentence.factHeight)
                 } else {
                     MoveReceiptRow(title: Self.opening(f.value ?? f.name), sub: f.value == nil ? nil : f.name, ink: f.ink) {
-                        MoveFactMark(lead: f.lead)
+                        // No empty column: a fact with no mark takes its glyph.
+                        MoveFactMark(lead: f.lead == .none ? .symbol(MoveFactLead.glyph(forFact: f.name)) : f.lead)
                     }
                 }
             }
