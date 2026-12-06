@@ -66,6 +66,10 @@ check(AddressTail.short("abcdefghij", wholeUpTo: 10) == "abcdefghij", "…at the
 check(AddressTail.short("abcde", wholeUpTo: 4) == "...bcde", "a floor of four cuts five")
 check(AddressTail.short("abcd", wholeUpTo: 0) == "abcd", "never a tail longer than the id")
 check(AddressTail.short("") == "", "empty is empty")
+// Hex is case-blind: a checksummed address is one spelling everywhere
+// (walk 2026-12-05: "...A324" on Send's review, "...a324" in its list).
+check(AddressTail.short("0x1a2B8f0c4E7d9A61b3C5e2F04d8a7B93c6E19cD0") == "...9cd0", "a hex tail is lowercase")
+check(AddressTail.short("7xKXtg2CW87d97TXJSDpbD5jBkheTqA83TZRuJosgAsU") == "...gAsU", "a base58 tail keeps its case")
 
 // A name is not a tail; both spellings of a tail are.
 check(AddressTail.isTail("…e07a"), "the … spelling written before 2026-10-26 still reads as a tail")
@@ -108,14 +112,20 @@ mutate "the … character back" \
   'static let dots = "..."' \
   'static let dots = "…"'
 mutate "head and tail (0x4b19…e07a)" \
-  'return dots + String(id.suffix(shown))' \
-  'return String(id.prefix(6)) + dots + String(id.suffix(shown))'
+  'return dots + (id.lowercased().hasPrefix("0x") ? tail.lowercased() : tail)' \
+  'return String(id.prefix(6)) + dots + tail'
 mutate "bare four, no mark" \
-  'return dots + String(id.suffix(shown))' \
-  'return String(id.suffix(shown))'
+  'return dots + (id.lowercased().hasPrefix("0x") ? tail.lowercased() : tail)' \
+  'return tail'
 mutate "the head instead of the tail" \
-  'return dots + String(id.suffix(shown))' \
-  'return dots + String(id.prefix(shown))'
+  'let tail = String(id.suffix(shown))' \
+  'let tail = String(id.prefix(shown))'
+mutate "a checksummed hex tail keeps its capitals" \
+  'return dots + (id.lowercased().hasPrefix("0x") ? tail.lowercased() : tail)' \
+  'return dots + tail'
+mutate "a base58 tail loses its case" \
+  'return dots + (id.lowercased().hasPrefix("0x") ? tail.lowercased() : tail)' \
+  'return dots + tail.lowercased()'
 mutate "six of the tail" \
   'static let shown = 4' \
   'static let shown = 6'

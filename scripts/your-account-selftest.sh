@@ -176,7 +176,7 @@ check(Keccak256.hexString(k(YourAccountOp.callData(calls: [YourAccountOp.recover
       "recovery is not the spike's operation (a delegate call re-configuring the shared signer)")
 check(YourAccountOp.dummySignature(owner: recoverySigner) != YourAccountOp.dummySignature,
       "the recovery key's estimate signs as the shared signer")
-check(YourAccount.short(want) == "...29Ce", "an address is its last four or the whole of it (prd §495)")
+check(YourAccount.short(want) == "...29ce", "an address is its last four or the whole of it (prd §495)")
 
 // Swap, straight to the exchanges (prd §1539, §1542): the phone writes the
 // calls; `direct-swap-selftest.sh` pins them byte for byte against swaps

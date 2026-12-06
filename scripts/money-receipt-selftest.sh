@@ -124,7 +124,7 @@ MODEL="Casberi/Casberi/Model/MoneyReceipt.swift"
 quiet_arm=$(grep -o 'case \.refund: *return \.quiet' "$MODEL" | head -1)
 [[ -n "$quiet_arm" ]] \
   || { echo "✗ the quiet stamp arm changed — an unfinished receipt may now stamp quietly (prd §583)"; exit 1; }
-grep -qE 'case \.pending, \.settling, \.screening: *return \.waiting' "$MODEL" \
+grep -qE 'case \.pending, \.settling, \.screening(, \.sending)?: *return \.waiting' "$MODEL" \
   || { echo "✗ pending/settling/screening no longer stamp in attention ink (prd §583)"; exit 1; }
 grep -qE 'case \.yourTurn, \.needsProof, \.openPosition: *return \.urgent' "$MODEL" \
   || { echo "✗ yourTurn/needsProof/openPosition no longer stamp urgent (prd §583)"; exit 1; }
