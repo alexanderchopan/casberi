@@ -176,7 +176,7 @@ extension FeedScreen {
                                        : String(localized: "\(network.count) transactions")
         guard mask == nil else { return count }
         guard let earlier = network.earlier, earlier > 0 else {
-            return "\(count) · \(String(localized: "first time"))"
+            return "\(count) · \(spendingNoneBefore(window, now: now))"
         }
         return "\(count) · \(spendingAgainst(network.usd, earlier: earlier, window: window, now: now, point: false))"
     }

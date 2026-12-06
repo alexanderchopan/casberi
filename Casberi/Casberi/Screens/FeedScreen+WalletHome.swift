@@ -379,8 +379,9 @@ extension FeedScreen {
     static let spendingSameShare = 0.10
 
     /// A place's line (prd §1468): how many times, then how it compares with
-    /// the last window — more, less, about the same, "first time" when it
-    /// had nothing then, "recurring" for a plan or a bill. Under Hide
+    /// the last window — more, less, about the same, "none in November" when
+    /// it had nothing then (2026-12-05 walk: "2 times · first time" read as
+    /// a contradiction), "recurring" for a plan or a bill. Under Hide
     /// balances the count alone.
     static func spendingPlaceLine(_ place: Spending.Place, window: Spending.Window,
                                   now: Date = .now, mask: String?) -> String {
@@ -388,7 +389,7 @@ extension FeedScreen {
         guard mask == nil else { return times }
         if place.recurring { return "\(times) · \(String(localized: "recurring"))" }
         guard let earlier = place.earlier, earlier > 0 else {
-            return "\(times) · \(String(localized: "first time"))"
+            return "\(times) · \(spendingNoneBefore(window, now: now))"
         }
         return "\(times) · \(spendingAgainst(place.usd, earlier: earlier, window: window, now: now, point: false))"
     }
@@ -401,6 +402,14 @@ extension FeedScreen {
                 .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .walletListRow()
+    }
+
+    /// "none in November" / "none last week": the window before held nothing.
+    static func spendingNoneBefore(_ window: Spending.Window, now: Date = .now) -> String {
+        switch window {
+        case .month: String(localized: "none in \(spendingLastWindow(window, now: now))")
+        case .week: String(localized: "none last week")
+        }
     }
 
     static func spendingTimes(_ count: Int) -> String {
