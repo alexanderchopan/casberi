@@ -58,6 +58,43 @@ enum BridgeIconArt {
         return found
     }
 
+    private static var darkEdges: [String: Bool] = [:]
+
+    /// **A BLACK ICON STANDS ON A TILE (user, 2026-12-05).** Grok's icon is a
+    /// black square, and on the black page it was a glyph with no tile. Art
+    /// whose border is near-black is drawn a little inset on a lifted tile,
+    /// so its edge shows; a fill, never a line (no hairlines). Read once per
+    /// asset off an 8×8 render of its border.
+    static func hasDarkEdge(_ asset: String) -> Bool {
+        if let hit = darkEdges[asset] { return hit }
+        var dark = false
+        if let art = image(asset) {
+            let side = 8
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1
+            // Eight bits a channel: `.automatic` renders extended range on
+            // a wide-gamut screen, half-floats this read would misread.
+            format.preferredRange = .standard
+            let small = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+                art.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+            }
+            if let cg = small.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) {
+                let row = cg.bytesPerRow, step = cg.bitsPerPixel / 8
+                var total = 0.0, count = 0.0
+                for y in 0..<side {
+                    for x in 0..<side where x == 0 || y == 0 || x == side - 1 || y == side - 1 {
+                        let i = y * row + x * step
+                        total += (Double(bytes[i]) + Double(bytes[i + 1]) + Double(bytes[i + 2])) / 3
+                        count += 1
+                    }
+                }
+                dark = count > 0 && total / count < 28
+            }
+        }
+        darkEdges[asset] = dark
+        return dark
+    }
+
     private static var menuImages: [String: UIImage?] = [:]
 
     /// The app's art at a menu row's size, rounded, in its own colours (prd
@@ -150,11 +187,27 @@ struct BridgeIcon: View {
 
     var body: some View {
         if symbol == nil, let ui = BridgeIconArt.image(assetName) {
-            Image(uiImage: ui)
-                .resizable()
-                .scaledToFill()
-                .frame(width: size, height: size)
-                .clipShape(shape)
+            if BridgeIconArt.hasDarkEdge(assetName) {
+                // A black icon on the black page: its art a little inset on
+                // a lifted tile, so the app still reads as a tile.
+                let inset = size - size / 7
+                shape
+                    .fill(Color.white.opacity(0.2))
+                    .frame(width: size, height: size)
+                    .overlay(
+                        Image(uiImage: ui)
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: inset, height: inset)
+                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(inset), style: .continuous))
+                    )
+            } else {
+                Image(uiImage: ui)
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: size, height: size)
+                    .clipShape(shape)
+            }
         } else if let symbol {
             // A NOTE OF YOURS wears the tray's You door (user, 2026-09-29:
             // "this should be black and pink like it is in the tray"; prd

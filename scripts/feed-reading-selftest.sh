@@ -349,8 +349,9 @@ grep -q 'photoGridSection' "$FEED" \
 grep -q 'if !tiles.isEmpty { tileRows(tiles, shape: tileShape) }' "$FEED" \
   || { echo "✗ the day section no longer draws its tiles under its header (prd §910)"; exit 1; }
 # One List row per three tiles, and the count is FIXED — the grid used to
-# reflow from two-up to three-up on the day a room grew past twelve.
-grep -q 'let perRow = 3$' "$FEED" \
+# reflow from two-up to three-up on the day a room grew past twelve. A store
+# header (Steam's) is drawn whole, one to a row (2026-12-05), by its shape.
+grep -q 'let perRow = shape == .header ? 1 : 3$' "$FEED" \
   || { echo "✗ the grid's column count is no longer a fixed three (prd §910)"; exit 1; }
 grep -q 'perRow = items.count > 12' "$FEED" \
   && { echo "✗ the grid reflows on its count again (prd §910)"; exit 1; }

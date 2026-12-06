@@ -45,7 +45,8 @@ One scroll and the only root.
   category's name is a word, not a door (categories have no page on the phone),
   and the circles above jump to its section. Life holds the day's calendars and
   to-dos, your notes and Life's apps, as one section. An app's row is its icon
-  and its newest thing, and opens the app's page.
+  and its newest thing, and opens the app's page. Every category with an app
+  stays, with its chip: a row you have seen goes grey, it never leaves.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new.
 - Empty, Home draws the start: set up your wallet, set up your feed.

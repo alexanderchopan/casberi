@@ -953,8 +953,7 @@ extension FeedScreen {
         for category in activityCategories {
             let life = category == RoomAccounts.lifeRoom ? lifeActivityRows(byCategory, asked: asked) : nil
             let drawn = life.map { !$0.coming.isEmpty || !$0.newest.isEmpty }
-                ?? Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
-                    .contains { !ActivitySeen.shared.isHidden($0.id) }
+                ?? !Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) }).isEmpty
             if drawn { names.append(category) }
         }
         // Apps is a jump only while its panel is on the page (prd §1848).
@@ -1024,7 +1023,7 @@ extension FeedScreen {
             return (life.coming + life.newest).first?.source
         }
         return Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
-            .first { !ActivitySeen.shared.isHidden($0.id) }?.source
+            .first?.source
     }
 
     /// The circles drawn for the page's sections: every section standing on

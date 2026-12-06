@@ -170,11 +170,13 @@ extension FeedScreen {
                     activitySection(category, life.coming + life.newest, nextEventID: nextEventID, open: nil,
                                     keeps: Set(life.coming.map(\.id)))
                 } else {
+        // **EVERY CATEGORY STAYS (user, 2026-12-05):** a category whose
+        // apps you have seen no longer leaves Home and takes its chip with
+        // it; its rows stand grey (`activityAppRow`'s `seen`, prd §1816).
                 let isDay = category == RoomAccounts.dayRoom
                 activitySection(category,
                                 isDay ? Self.nextPerApp(dayFeedRows.live)
-                                    : Self.newestPerApp(rows.filter { !needs.contains($0.source) })
-                                        .filter { !ActivitySeen.shared.isHidden($0.id) },
+                                    : Self.newestPerApp(rows.filter { !needs.contains($0.source) }),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection)
                 }
@@ -210,7 +212,6 @@ extension FeedScreen {
         let comingApps = Set(coming.map(\.source))
         let newest = Self.newestPerApp((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
             .filter { !asked.contains($0.source) && !comingApps.contains($0.source) })
-            .filter { !ActivitySeen.shared.isHidden($0.id) }
         return (coming, newest)
     }
 

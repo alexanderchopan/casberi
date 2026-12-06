@@ -125,8 +125,9 @@ use "$SENT" '}) { verbWord(title(.send)) }' "the private sentence no longer lead
 # Its own mark since prd §1984, under Private since §1985.
 use "$SENT" 'toRow("Privacy Pools", sub: privateNet, image: "brand-privacy-pools") {' "Privacy Pools is no longer a recipient at the top of To (prd §1923, §1929, §1984)"
 use "$SENT" 'toRow("Railgun", sub: String(localized: "Ethereum"), image: "brand-railgun") {' "Railgun is no longer a recipient for the tokens that go there (prd §1929)"
-# Named by its chain alone, as every place, since prd §1985.
-use "$SENT" 'toRow("Aztec", sub: "Aztec", image: "brand-aztec") {' "your private account on Aztec is no longer a recipient in To (prd §1779, §1923, §1985)"
+# Named by its chain alone, as every place, since prd §1985; no subtitle
+# repeating the name (2026-12-05 walk: "Aztec / Aztec").
+use "$SENT" 'toRow("Aztec", image: "brand-aztec") {' "your private account on Aztec is no longer a recipient in To (prd §1779, §1923, §1985)"
 use "$SENT" 'MoveTokenPlace(id: "aztec", title: "Aztec", group: String(localized: "Private"),' "your private account on Aztec is no longer a From in Send's token list, or lost its own noun (prd §1779, §1985, §2076)"
 # No Private switch in Send (prd §1700f item 11), and no private "network"
 # either (prd §1719): private money is rows in Send's token list.
@@ -1397,7 +1398,9 @@ use "$SENT" 'if let d = chrome.moveDraft, Date().timeIntervalSince(d.at) < 5 * 6
 # prd §1946: Receive draws every place through ReceivePlace, in its order.
 use "$SENT" 'ReceivePoolsPlace(facts: receiveFacts(.pools), payGas:' "Receive lost Privacy Pools (prd §1779, §1946)"
 use "$SENT" 'ReceivePlace(name: ReceiveWords.name(.railgun), facts: receiveFacts(.railgun),' "Receive lost Railgun (prd §1877, §1946)"
-use "$SENT" 'ReceivePlace(name: ReceiveWords.name(.aztec), facts: receiveFacts(.aztec), ink: DS.aztecInk,' "Receive's Aztec place is hidden again or lost its ink (prd §1779, §1946)"
+# Grey like every place since 2026-12-05 (colour is a move or a warning,
+# never a place, prd §1973 item 3): no ink of its own.
+use "$SENT" 'ReceivePlace(name: ReceiveWords.name(.aztec), facts: receiveFacts(.aztec),' "Receive's Aztec place is hidden again (prd §1779, §1946)"
 use "Casberi/Casberi/Screens/ReceivePlace.swift" 'chrome.flash(String(localized: "Copied · new address each time"), tone: .success)' "copying Privacy Pools' address no longer says it is new each time (prd §1892, §1946)"
 use "$FRESHV" '} else if let payGas, waitsForGas(entry), !DemoMode.isActive {' "a token waiting for gas is a dead end again (prd §1779), or Pay the gas stands where no account can pay (prd §1823)"
 use "$FRESHV" 'case .failed: entry.symbol != nil && shortOfGas.contains(entry.id)' "a failed token move short of gas has no way on (prd §1823)"

@@ -78,7 +78,15 @@ struct Identity: Hashable, Codable {
         var body = raw.trimmingCharacters(in: .whitespacesAndNewlines)
         if body.hasPrefix(kind.prefix), !kind.prefix.isEmpty { body.removeFirst(kind.prefix.count) }
         if body.hasPrefix("@") { body.removeFirst() }
-        return kind.prefix + body.lowercased()
+        body = body.lowercased()
+        // A biller is keyed as `Subscriptions.key` merges ("Netflix.com" and
+        // "Netflix" are one, 2026-12-05): a web suffix is dropped. Spelled
+        // here because this file compiles without Subscriptions.
+        if kind == .biller, let dot = body.lastIndex(of: "."), dot > body.startIndex {
+            let suffix = body[body.index(after: dot)...]
+            if (2...4).contains(suffix.count), suffix.allSatisfy(\.isLetter) { body = String(body[..<dot]) }
+        }
+        return kind.prefix + body
     }
 
     static func make(_ kind: Kind, _ raw: String) -> Identity {

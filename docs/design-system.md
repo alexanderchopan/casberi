@@ -190,3 +190,8 @@ draw through `DSStepRow`/`DSStepMark`.
    Steam's pictures are store headers, drawn whole one to a row
    (`PhotoCell.Shape.header`); a plan with no mark letters its art at the
    art's size.
+7. **A black icon stands on a tile (2026-12-05):** app art whose border is
+   near-black (Grok's) is drawn a little inset on a lifted fill
+   (`BridgeIconArt.hasDarkEdge`), so it still reads as a tile on the black
+   page; a fill, never a line. Claude Code wears Claude's spark in orange on a
+   dark tile, apart from Claude's.

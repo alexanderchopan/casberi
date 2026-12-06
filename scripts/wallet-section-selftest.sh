@@ -518,11 +518,12 @@ guard FeedScreen.swift "case .holdings:" \
 guard FeedScreen.swift "walletComingUpDays(upcoming)" \
   "Needs you no longer lists what's ahead (prd §1041, §1480)"
 # Spending's doors are groups' sums through Hide balances, never one purchase
-# (prd §1246, §1480).
-guard FeedScreen.swift "figure: mask ?? AppleWalletRoom.money(page.recurring, \"USD\")" \
-  "Spending's Subscriptions door no longer leads with what recurs, through Hide balances (prd §1480)"
-guard FeedScreen.swift "figure: mask ?? AppleWalletRoom.money(page.rest, \"USD\")" \
-  "Spending's Places door no longer leads with the rest, through Hide balances (prd §1480)"
+# (prd §1246, §1480). Its Subscriptions and Places doors went when the two
+# pages became one (f3fbdb83b); Fees and Round-ups are the doors left.
+guard FeedScreen.swift "walletDoor(.fees, figure: mask ?? AppleWalletRoom.money(page.feesTotal, \"USD\"))" \
+  "Spending's Fees door no longer leads with its sum, through Hide balances (prd §1480)"
+guard FeedScreen.swift "walletDoor(.roundUps, figure: mask ?? AppleWalletRoom.money(page.roundUpsTotal, \"USD\"))" \
+  "Spending's Round-ups door no longer leads with its sum, through Hide balances (prd §1480)"
 deny FeedScreen.swift "SpendingReading.shared.latest" \
   "a Spending door is one purchase again — the same row and figure as Activity's (prd §1246)"
 # Home is the overview, no list (prd §1480): the stream is Activity's.
@@ -620,9 +621,11 @@ deny DSSectionSwitcher.swift "WalletSection" \
 # until it is named WITH its reason, which is the part that gets skipped).
 # The door, its page's title and its card take the one name (#609): a door
 # named Places must not open a page titled The rest.
-grep -q 'walletDoor(.places, name: WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
-  Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
-  || fail "drift: Spending's places door no longer takes its name from what stands beside it (#609)"
+# Since Spending and Subscriptions became one page (f3fbdb83b) the places
+# door is "See all" and the card on Spending's page carries the name.
+grep -q 'walletCard(WalletSection.placesLabel(alone: plans.isEmpty)' \
+  Casberi/Casberi/Screens/FeedScreen+Spending.swift \
+  || fail "drift: Spending's places card no longer takes its name from what stands beside it (#609)"
 grep -q 'walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
   || fail "drift: the places card is not named as its door (#609)"

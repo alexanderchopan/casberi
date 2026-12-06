@@ -423,8 +423,8 @@ mutate "the mirror carries a contact edge" "$LINKS" \
   'links.filter { $0.value.isPublic }' \
   'links'
 mutate "keys stop folding case" "$INDEX" \
-  'return kind.prefix + body.lowercased()' \
-  'return kind.prefix + body'
+  'body = body.lowercased()' \
+  'body = body'
 mutate "a display name becomes a merge key" "$INDEX" \
   '        for link in links where link.merges {' \
   '        var links = links
