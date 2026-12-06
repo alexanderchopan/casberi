@@ -90,6 +90,11 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
     /// where the mode's own line would be wrong: Tacit's sign-in is your
     /// co-signer's wallet, not "their site". nil keeps the mode's line.
     var connectLine: String? = nil
+    /// WHAT THIS APP READS, one sentence under the tiles on every app page
+    /// (user, 2026-12-06: "if some still do then we can add a line for what
+    /// pages read"). nil takes `AppReads.line(for: name)`; a page reached on
+    /// another app's behalf (a card app's Wallet page) says so here.
+    var reads: String? = nil
     /// The rows under "Watching". The caller composes them from its own
     /// store; the chassis sorts and labels them.
     var rows: [AccountPageShape.Row] = []
@@ -449,6 +454,14 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.08)
             .frameRow()
+        }
+        if let line = reads ?? AppReads.line(for: name) {
+            // In the cards' column, under their names, not the tiles'.
+            DSFootnote(prose: line, scale: .page)
+                .padding(.horizontal, DSRoomChassis.rowInset)
+                .padding(.top, DSRoomChassis.leadGap)
+                .settleIn(delay: 0.1)
+                .frameRow()
         }
     }
 

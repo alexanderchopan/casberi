@@ -383,8 +383,15 @@ final class HomeRoute {
             present(.apps)
             return
         }
+        // A card app has no page of its own: it reads the accounts the
+        // Wallet follows, so its page is the Wallet's, saying so.
+        walletForOffer = (dest == .wallet && name != "Wallet") ? name : nil
         openAccount(dest)
     }
+
+    /// The app whose Connect opened the Wallet's page (MetaMask Card, Plasma
+    /// One, ether.fi), read once by that page and cleared.
+    @ObservationIgnored var walletForOffer: String?
 
     /// An account page, by the same rule Connect takes (prd §1033): raised
     /// over where you stand, or pushed for the wallet room. The room's own

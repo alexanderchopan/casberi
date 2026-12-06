@@ -52,6 +52,8 @@ struct WalletScreen: View {
     /// `.card` sheet raises. Not part of the id: the id is a stable string
     /// the sheet is keyed on, and this is the payload it draws.
     @State private var sharedAccounts: [WalletConnectBridge.ConnectedAccount] = []
+    /// The card app this page was opened for, if any (`HomeRoute.walletForOffer`).
+    @State private var forOffer: String?
 
     var body: some View {
         AccountPage(
@@ -73,6 +75,7 @@ struct WalletScreen: View {
             // book's own door in the act slot says where to add a second, and
             // the state line says whether anything is being read.
             mode: .noAccount,
+            reads: forOffer.map { String(localized: "\($0) follows the accounts you add here.") },
             // The connect picker, through the page's ONE presentation.
             // **THE DIRECTORY (prd §690).** Every address you watch or have
             // named, as rows on this page — the accounts-door redesign made
@@ -105,6 +108,12 @@ struct WalletScreen: View {
             more: { moreBlock },
             keySheet: { EmptyView() }
         )
+        .onAppear {
+            if let asked = route.walletForOffer {
+                forOffer = asked
+                route.walletForOffer = nil
+            }
+        }
         #if DEBUG
         // `-openAddressCard <0x…>` — raise the card for one book entry the
         // moment this page appears (prd §916's screenshots): the card is the

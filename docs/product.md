@@ -105,7 +105,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
 The catalogue and your library in one list: its search field (which finds apps,
 accounts, people, notes and things), Recent, the Wallet's apps, then the
 categories. Tapping an app you have opens its page; one you don't have opens
-its connect page.
+its connect page. Every app's page says, in one line under its tiles, what it
+reads; a card app (MetaMask Card, Plasma One, ether.fi) has no page of its own,
+so its Connect opens the Wallet's, saying it follows the accounts added there.
 
 **Six categories, in this order:** Wallet · Build (code, shipping, monitoring,
 revenue) · Agents · Social (networks, people, mail) · Media · Life (calendars,
