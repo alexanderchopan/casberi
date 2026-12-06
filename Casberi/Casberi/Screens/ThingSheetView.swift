@@ -4154,6 +4154,8 @@ struct ThingSheetView: View {
         }
         // When is the receipt's own line, under its amount (prd §2056).
         let when = thing.capturedAt
+        // Only a move that is over is stamped (prd §83).
+        let settled = moneyMoveState(r) == nil
 
         // A private move: its row's own words, read by their writer.
         if PrivateMoney.isActivity(thing.sourceRef) {
@@ -4211,6 +4213,8 @@ struct ThingSheetView: View {
             var ends: (from: MoneyMoveReceipt.End, to: MoneyMoveReceipt.End)?
             if let out = paid.mark, let into = got.mark { ends = (.init(mark: out), .init(mark: into)) }
             return MoneyMoveReceipt(title: String(localized: "Swapped from \(paid.value)"), ends: ends, when: when,
+                                    stamp: settled ? String(localized: "Swapped") : nil,
+                                    sub: String(localized: "From \(paid.value)"),
                                     lines: lines, facts: facts)
         }
 
@@ -4242,7 +4246,11 @@ struct ThingSheetView: View {
             // A row that says its own verb ("Deposited to …187a") keeps it.
             let title = t.said != nil ? t.theirName
                 : t.sent ? String(localized: "Sent to \(t.theirName)") : String(localized: "Received from \(t.theirName)")
+            // The stamp says the verb once; a row with its own verb keeps its title.
+            let stamped = settled && t.said == nil
             return MoneyMoveReceipt(title: title, ends: t.sent ? (mine, theirs) : (theirs, mine), when: when,
+                                    stamp: stamped ? (t.sent ? String(localized: "Sent") : String(localized: "Received")) : nil,
+                                    sub: t.sent ? String(localized: "To \(t.theirName)") : String(localized: "From \(t.theirName)"),
                                     lines: lines, facts: facts)
         }
 

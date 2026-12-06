@@ -52,6 +52,9 @@ extension FeedScreen {
                     YourAccountFirstOpen.makeIfFresh()
                     WalletWhoseSwitch.applyLaunchChoice(chrome)
                     RecoveryCheckState.shared.refresh()
+                    // Money that arrived is taken before the balance draws,
+                    // so the figure starts where it stood (`HomeArrivalBalance`).
+                    MoneyArrivalSource.queueIfNeeded(modelContext)
                     await PrivateMoneyStore.shared.refresh()
                 }
             // Three groups (user: "balance and card; account and watchlist;
@@ -153,24 +156,10 @@ extension FeedScreen {
                 // A last reading says when it was read (§825, §1593).
                 let stamp = WalletIngest.subline(totalUSD: shown.totalUSD, tokenCount: 0, stale: shown.asOf)
                 Button { homeOpen(.holdings) } label: {
-                    HStack(spacing: DS.Space.s2) {
-                        // Whole dollars, as the rows under it (prd §1930):
-                        // "$3,151", never "$3K", so the sides add up to it.
-                        Text(verbatim: mask ?? WalletValue.exactMoney(homeBalanceUSD(shown)))
-                            .dsText(.price52)
-                            .monospacedDigit()
-                            .foregroundStyle(DS.textPrimary)
-                            .contentTransition(.numericText())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.45)
-                        // The one door to Holdings wears its chevron again
-                        // (prd §1858, §1815): no "Holdings" word stands on
-                        // Home to say so for it.
-                        Image(systemName: "chevron.right")
-                            .dsGlyph(.tick, weight: .bold)
-                            .foregroundStyle(DS.textSecondary)
-                            .accessibilityHidden(true)
-                        Spacer(minLength: DS.Space.s2)
+                    // Whole dollars, as the rows under it (prd §1930):
+                    // "$3,151", never "$3K", so the sides add up to it.
+                    // Money that arrived drops into it (`HomeArrivalBalance`).
+                    HomeArrivalBalance(balanceUSD: homeBalanceUSD(shown), mask: mask) {
                         // The day beside the balance; a last reading says
                         // when it was read (§825, §1593).
                         if shown.asOf != nil, stamp.hasPrefix("as of") {
@@ -1091,5 +1080,154 @@ private struct HomeCopyAction: View {
         }
         .buttonStyle(RowPress())
         .accessibilityLabel(Text("Copy address"))
+    }
+}
+
+/// **MONEY ARRIVING DROPS INTO THE BALANCE (2026-12-06, `MoneyArrival`).**
+/// The token's mark falls from above into the figure, the figure dips to
+/// catch it with one tap, only the digits that changed roll, and what came
+/// in stands where the day's pill does, in green, for two seconds. The first
+/// money an account gets drops larger and leaves a line under the balance
+/// saying where it came from. Reduce Motion: no drop, the figure and the
+/// green words only.
+struct HomeArrivalBalance<Trailing: View>: View {
+    let balanceUSD: Double
+    let mask: String?
+    @ViewBuilder let trailing: () -> Trailing
+
+    @Environment(\.modelContext) private var context
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var arrival: MoneyArrival?
+    /// The figure before the arrival, while the mark is falling.
+    @State private var held: Double?
+    @State private var fallen = false
+    @State private var caught = false
+    @State private var dip = false
+    @State private var plus: String?
+    /// The first money's line, which stays while Home does.
+    @State private var firstLine: MoneyArrival?
+
+    /// How far above the figure the mark starts.
+    static var drop: CGFloat { 180 }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: mask ?? WalletValue.exactMoney(figure))
+                    .dsText(.price52)
+                    .monospacedDigit()
+                    .foregroundStyle(DS.textPrimary)
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.45)
+                    .offset(y: dip ? 5 : 0)
+                    .overlay { mark }
+                // The one door to Holdings wears its chevron again
+                // (prd §1858, §1815): no "Holdings" word stands on
+                // Home to say so for it.
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+                Spacer(minLength: DS.Space.s2)
+                if let plus {
+                    Text(verbatim: plus)
+                        .dsText(.heading20)
+                        .monospacedDigit()
+                        .foregroundStyle(DS.confirmInk)
+                        .transition(.opacity.combined(with: .offset(y: 6)))
+                } else {
+                    trailing()
+                }
+            }
+            if let first = firstLine {
+                HStack(spacing: DS.Space.s2) {
+                    AssetMark(name: first.symbol, size: 20)
+                    Text(verbatim: Self.firstWords(first))
+                        .dsText(.body17)
+                        .foregroundStyle(DS.textSecondary)
+                        .lineLimit(1)
+                }
+                .transition(.opacity.combined(with: .offset(y: 8)))
+                .accessibilityElement(children: .combine)
+            }
+        }
+        // A new balance asks whether money arrived. What was taken waits in
+        // `MoneyArrivalSource.queued` until a show finishes, so a balance
+        // view replaced mid-launch (the loading card giving way) never
+        // swallows it: the one on screen plays it.
+        // Money landing while Home is in front: the figure that was on
+        // screen holds until the show rolls it.
+        .onChange(of: balanceUSD) { was, _ in
+            guard arrival == nil, mask == nil, MoneyArrivalSource.queued == nil else { return }
+            MoneyArrivalSource.queueIfNeeded(context)
+            if MoneyArrivalSource.queued != nil { held = was }
+        }
+        .task(id: Int(balanceUSD)) {
+            guard arrival == nil, mask == nil, balanceUSD > 0 else { return }
+            MoneyArrivalSource.queueIfNeeded(context)
+            guard let a = MoneyArrivalSource.queued else { return }
+            await play(a)
+            if !Task.isCancelled { MoneyArrivalSource.queued = nil }
+        }
+    }
+
+    /// What the balance draws: before a queued arrival plays, the figure as
+    /// it stood, so the show never starts with a jump.
+    private var figure: Double {
+        if let held { return held }
+        if arrival == nil, plus == nil, let q = MoneyArrivalSource.queued, !reduceMotion {
+            return max(0, balanceUSD - q.usd)
+        }
+        return balanceUSD
+    }
+
+    @ViewBuilder private var mark: some View {
+        if let arrival, !caught {
+            AssetMark(name: arrival.symbol, size: arrival.first ? 64 : 44)
+                .offset(y: fallen ? 0 : -Self.drop)
+                .opacity(fallen || held != nil ? 1 : 0)
+                .accessibilityHidden(true)
+                .transition(.scale(scale: 0.3).combined(with: .opacity))
+        }
+    }
+
+    /// "Your first money · 120 USDC from ana.eth" in its parts.
+    static func firstWords(_ a: MoneyArrival) -> String {
+        let figure = MoneyArrival.plus(a.usd).dropFirst()
+        if let from = a.from, !from.isEmpty {
+            return String(localized: "Your first money, \(String(figure)) from \(from)")
+        }
+        return String(localized: "Your first money, \(String(figure))")
+    }
+
+    private func play(_ a: MoneyArrival) async {
+        NSLog("[Casberi] arrival: play %@ %.2f first=%d", a.symbol, a.usd, a.first ? 1 : 0)
+        // Home settles first: the drop is seen, never mid-scroll.
+        try? await Task.sleep(for: .milliseconds(600))
+        guard !Task.isCancelled else { return }
+        AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(a.usd)) arrived")).post()
+        if !reduceMotion {
+            if held == nil { held = max(0, balanceUSD - a.usd) }
+            fallen = false
+            caught = false
+            arrival = a
+            try? await Task.sleep(for: .milliseconds(30))
+            withAnimation(.easeIn(duration: a.first ? 0.6 : 0.5)) { fallen = true }
+            try? await Task.sleep(for: .milliseconds(a.first ? 600 : 500))
+            DSHaptic.tap()
+            withAnimation(.easeIn(duration: 0.16)) { caught = true }
+            withAnimation(.spring(duration: 0.18, bounce: 0)) { dip = true }
+            try? await Task.sleep(for: .milliseconds(160))
+            withAnimation(.spring(duration: 0.4, bounce: 0.5)) { dip = false }
+        }
+        withAnimation(.spring(duration: 0.7, bounce: 0)) {
+            held = nil
+            plus = MoneyArrival.plus(a.usd)
+            if a.first { firstLine = a }
+        }
+        try? await Task.sleep(for: .seconds(2))
+        withAnimation(.easeOut(duration: 0.5)) { plus = nil }
+        arrival = nil
     }
 }

@@ -91,6 +91,8 @@ struct MoveDeckStep: Identifiable {
     var fixed = false
     /// What it holds stops the move (prd §2068): amber until changed.
     var warn = false
+    /// The amount of a private move under way goes under bars (`MovePrivateCover`).
+    var cover: MovePrivateCover? = nil
     let act: () -> Void
 }
 
@@ -133,7 +135,7 @@ struct MoveReceiptSteps: View {
                               warn: a.warn, typing: a.on, disabled: disabled || a.fixed,
                               unit: a.on ? a.accessory : nil,
                               note: a.on ? a.fieldNote : a.note.map { (text: $0, ink: DS.textSecondary) },
-                              action: a.act)
+                              cover: a.cover, action: a.act)
                     .padding(.vertical, DS.Space.s3)
             }
         }
@@ -349,6 +351,8 @@ struct MoveDeckFacts: View {
     var title: String?
     let facts: [Fact]
     var lines = false
+    /// A line's height; a receipt's, with no door among them, sits closer.
+    var lineHeight: CGFloat = MoveSentence.factHeight
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -356,7 +360,7 @@ struct MoveDeckFacts: View {
             ForEach(facts.indices, id: \.self) { i in
                 let f = facts[i]
                 if lines {
-                    MoveFactRow(name: f.name, value: f.value, valueInk: f.ink, indented: false, height: MoveSentence.factHeight)
+                    MoveFactRow(name: f.name, value: f.value, valueInk: f.ink, indented: false, height: lineHeight)
                 } else {
                     MoveReceiptRow(title: Self.opening(f.value ?? f.name), sub: f.value == nil ? nil : f.name, ink: f.ink) {
                         // No empty column: a fact with no mark takes its glyph.

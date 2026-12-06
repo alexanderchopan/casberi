@@ -47,6 +47,11 @@ struct MoneyMoveReceipt: View {
     /// has no mark to wear (a private move's "Private").
     var ends: (from: End, to: End)? = nil
     var when: Date? = nil
+    /// How it ended, as the paper's stamp ("Swapped"): only a move that is
+    /// over wears one, and then `sub` says the rest of the title ("From
+    /// 1,240 USDC") so the word is said once.
+    var stamp: String? = nil
+    var sub: String? = nil
     let lines: [Line]
     let facts: [MoveDeckFacts.Fact]
 
@@ -68,7 +73,28 @@ struct MoneyMoveReceipt: View {
         when.map { "\(FeedScreen.dayWord($0)), \($0.formatted(date: .omitted, time: .shortened))" }
     }
 
+    /// The grey line under the amount: the title, or with a stamp the part
+    /// of it the stamp does not say.
+    private var said: String { stamp != nil ? (sub ?? title) : title }
+
     var body: some View {
+        // **ON PAPER (user, 2026-12-05: "i like the receipt with dark
+        // paper"):** the strip Move printed when it landed, as it was left.
+        MoveReceiptPaper(stamp: stamp, stampTop: MoveReceiptPaperMetrics.inset + (DS.Face.sheet - 36) / 2) { sheet }
+            .padding(.horizontal, DSRoomChassis.leadInset + DS.Space.s1)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .accessibilityElement(children: .contain)
+            .onAppear {
+                guard !arrived else { return }
+                if reduceMotion {
+                    arrived = true
+                } else {
+                    withAnimation(DS.Motion.folder.delay(DS.Motion.duration)) { arrived = true }
+                }
+            }
+    }
+
+    private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let ends {
                 endsRow(ends)
@@ -81,7 +107,7 @@ struct MoneyMoveReceipt: View {
                         if let place = lines.first(where: { !$0.leads && $0.mark != nil })?.mark {
                             markView(place, badge: true)
                                 .padding(DS.Space.s1 / 2)
-                                .background(DS.page, in: Circle())
+                                .background(DS.receiptPaper, in: Circle())
                                 .offset(x: DS.Space.s2, y: DS.Space.s1)
                         }
                     }
@@ -95,7 +121,7 @@ struct MoneyMoveReceipt: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text(verbatim: [title, whenWords].compactMap { $0 }.joined(separator: " · "))
+                Text(verbatim: [said, whenWords].compactMap { $0 }.joined(separator: " · "))
                     .dsText(.fact15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(2)
@@ -114,23 +140,16 @@ struct MoneyMoveReceipt: View {
                         .padding(.top, DS.Space.s1)
                 }
             }
+            // **THE LINES SIT CLOSE (user, 2026-12-05: "collapse the lines so
+            // there is no space"):** nothing here is a door, so no line keeps
+            // the 48pt a finger needs.
             let listed = lines.filter { !$0.leads }.map { MoveDeckFacts.Fact(name: $0.label, value: $0.value) } + facts
             if !listed.isEmpty {
-                MoveDeckFacts(facts: listed, lines: true)
+                MoveDeckFacts(facts: listed, lines: true, lineHeight: MoveReceiptPaperMetrics.lineHeight)
                     .padding(.top, MoveReceipt.gap)
             }
         }
-        .padding(.horizontal, DSRoomChassis.leadInset)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .onAppear {
-            guard !arrived else { return }
-            if reduceMotion {
-                arrived = true
-            } else {
-                withAnimation(DS.Motion.folder.delay(DS.Motion.duration)) { arrived = true }
-            }
-        }
     }
 
     /// Between the two ends: the chevron's room, and how far the token goes.
@@ -139,7 +158,9 @@ struct MoneyMoveReceipt: View {
     private func endsRow(_ ends: (from: End, to: End)) -> some View {
         HStack(spacing: 0) {
             end(ends.from)
-            Image(systemName: "chevron.right")
+            // The review's arrow, turned to run with the ends (canvas "Move:
+            // things to tighten", item 6): it drew ↓ there and › here.
+            Image(systemName: "arrow.right")
                 .dsGlyph(.body, weight: .semibold)
                 .foregroundStyle(DS.textSecondary)
                 .frame(width: Self.between)
@@ -150,7 +171,7 @@ struct MoneyMoveReceipt: View {
             if let traveller {
                 AssetMark(name: traveller, size: DS.Face.row)
                     .padding(DS.Space.s1 / 2)
-                    .background(DS.page, in: Circle())
+                    .background(DS.receiptPaper, in: Circle())
                     .offset(x: DS.Face.sheet - DS.Face.row + DS.Space.s1
                                + (arrived ? DS.Face.sheet + Self.between : 0),
                             y: DS.Space.s1)

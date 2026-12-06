@@ -1,0 +1,202 @@
+import SwiftUI
+
+/// **A MOVE'S RECEIPT IS A STRIP OF PAPER (user, 2026-12-05, of the canvas
+/// "Review turns into a receipt": "i like the receipt with dark paper").**
+/// One strip with a torn end, set a degree off straight, its facts name at
+/// the left and answer at the right, set close. A move that just landed
+/// feeds it up out of the foot in a printer's steps, tears it off, and
+/// presses its stamp on: the one word that says how it ended.
+///
+/// The two things nothing else in the app draws, both here only and both
+/// ruled on that canvas: a plate under content (the paper) and an outline
+/// (the stamp's). No barcode ("the barcode is meaningless": the explorer's
+/// door is a line of the receipt), and the stamp's word is said once, never
+/// again under the amount.
+struct MoveReceiptPaper<Content: View>: View {
+    /// How it ended, pressed on once it is over; nil stamps nothing (a move
+    /// still waiting, or one not seen yet, is not stamped: prd §83).
+    let stamp: String?
+    /// Feeds up from the foot once as it appears: a move that just landed.
+    /// A receipt opened later lies as it was left.
+    let prints: Bool
+    /// How far down the stamp stands, so it clears the receipt's lead.
+    let stampTop: CGFloat
+    let onPrinted: () -> Void
+    let content: Content
+
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var fed: CGFloat
+    @State private var torn: Bool
+    @State private var stamped: Bool
+    @State private var started = false
+
+    init(stamp: String? = nil, prints: Bool = false, stampTop: CGFloat = MoveReceiptPaperMetrics.inset,
+         onPrinted: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
+        self.stamp = stamp
+        self.prints = prints
+        self.stampTop = stampTop
+        self.onPrinted = onPrinted
+        self.content = content()
+        _fed = State(initialValue: prints ? 0 : 1)
+        _torn = State(initialValue: !prints)
+        _stamped = State(initialValue: !prints)
+    }
+
+    var body: some View {
+        content
+            .padding(.horizontal, MoveReceiptPaperMetrics.inset)
+            .padding(.top, MoveReceiptPaperMetrics.inset)
+            .padding(.bottom, MoveReceiptPaperMetrics.inset + MoveReceiptTornEdge.depth)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(DS.receiptPaper, in: MoveReceiptTornEdge())
+            .overlay(alignment: .topTrailing) {
+                if let stamp {
+                    MoveReceiptStamp(word: stamp)
+                        .scaleEffect(stamped ? 1 : 1.8)
+                        .opacity(stamped ? 1 : 0)
+                        .padding(.top, stampTop)
+                        .padding(.trailing, MoveReceiptPaperMetrics.inset)
+                }
+            }
+            .rotationEffect(.degrees(torn ? MoveReceiptPaperMetrics.tilt : 0))
+            .modifier(MoveReceiptFeed(progress: fed))
+            .onAppear(perform: print)
+    }
+
+    private func print() {
+        guard prints, !started else { return }
+        started = true
+        guard !reduceMotion else {
+            fed = 1
+            torn = true
+            stamped = true
+            onPrinted()
+            return
+        }
+        withAnimation(.linear(duration: MoveReceiptPaperMetrics.feedSeconds)) { fed = 1 }
+        Task { @MainActor in
+            // A tick as the lines come out, as a printer's head would.
+            let ticks = 6
+            for _ in 0..<ticks {
+                DSHaptic.selection()
+                try? await Task.sleep(for: .milliseconds(Int(MoveReceiptPaperMetrics.feedSeconds * 1000) / ticks))
+            }
+            withAnimation(DS.Motion.folder) { torn = true }
+            try? await Task.sleep(for: .milliseconds(320))
+            withAnimation(.easeIn(duration: 0.14)) { stamped = true }
+            try? await Task.sleep(for: .milliseconds(140))
+            if stamp != nil { DSHaptic.lift() }
+            onPrinted()
+        }
+    }
+}
+
+enum MoveReceiptPaperMetrics {
+    /// The paper's own margin.
+    static let inset: CGFloat = DS.Space.s4
+    /// A fact line's height: a line of `body17` and a little air, since
+    /// nothing on the paper's lines is a door.
+    static let lineHeight: CGFloat = 30
+    /// Torn off by hand: a degree off straight.
+    static let tilt: Double = -1.2
+    static let feedSeconds: Double = 1.2
+    /// The feed's steps, and how far below its place it starts (past the
+    /// foot on any phone).
+    static let steps: CGFloat = 20
+    static let travel: CGFloat = 900
+}
+
+/// The paper's outline: straight at the top and sides, torn into teeth at
+/// its end.
+struct MoveReceiptTornEdge: Shape {
+    static let depth: CGFloat = 7
+    private static let tooth: CGFloat = 13
+
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        let teeth = max(1, Int((rect.width / Self.tooth).rounded()))
+        let step = rect.width / CGFloat(teeth)
+        for n in 0..<teeth {
+            let x = rect.maxX - CGFloat(n) * step
+            p.addLine(to: CGPoint(x: x - step / 2, y: rect.maxY - Self.depth))
+            p.addLine(to: CGPoint(x: x - step, y: rect.maxY))
+        }
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// How the move ended, as an inked stamp: its word inside its own outline,
+/// pressed on at an angle. Green, the ink a status word takes (user,
+/// 2026-12-05: "should 'swapped' be in green since it is a success"): the
+/// pick's pink is a thing to tap, and the explorer's door under it is one.
+struct MoveReceiptStamp: View {
+    let word: String
+
+    var body: some View {
+        Text(verbatim: word)
+            .dsText(.heading20)
+            .foregroundStyle(DS.confirmInk)
+            .lineLimit(1)
+            .fixedSize()
+            .padding(.horizontal, DS.Space.s3)
+            .padding(.vertical, DS.Space.s1)
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(DS.confirmInk, lineWidth: 3))
+            .rotationEffect(.degrees(-9))
+    }
+}
+
+/// One line of the paper: its name grey at the left, its answer at the
+/// right, a mark before the answer where it has one.
+struct MoveReceiptPaperLine<Mark: View>: View {
+    let name: String
+    var value: String?
+    var ink: Color = DS.textPrimary
+    @ViewBuilder var mark: () -> Mark
+
+    var body: some View {
+        HStack(alignment: .center, spacing: DS.Space.s2) {
+            Text(verbatim: name)
+                .dsText(.body17)
+                .foregroundStyle(value == nil ? ink : DS.textSecondary)
+                .lineLimit(value == nil ? 2 : 1)
+            if let value {
+                Spacer(minLength: DS.Space.s2)
+                mark()
+                Text(verbatim: value)
+                    .dsText(.body17)
+                    .foregroundStyle(ink)
+                    .monospacedDigit()
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .layoutPriority(1)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: MoveReceiptPaperMetrics.lineHeight, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension MoveReceiptPaperLine where Mark == EmptyView {
+    init(name: String, value: String? = nil, ink: Color = DS.textPrimary) {
+        self.init(name: name, value: value, ink: ink) { EmptyView() }
+    }
+}
+
+/// The paper comes out in steps, as a printer feeds it: `progress` runs
+/// 0…1 evenly and the paper moves only on each step.
+private struct MoveReceiptFeed: ViewModifier, Animatable {
+    var progress: CGFloat
+    var animatableData: CGFloat {
+        get { progress }
+        set { progress = newValue }
+    }
+
+    func body(content: Content) -> some View {
+        let stepped = (progress * MoveReceiptPaperMetrics.steps).rounded(.down) / MoveReceiptPaperMetrics.steps
+        content.offset(y: (1 - min(1, stepped)) * MoveReceiptPaperMetrics.travel)
+    }
+}

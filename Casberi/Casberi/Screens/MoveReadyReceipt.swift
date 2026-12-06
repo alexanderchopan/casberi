@@ -157,7 +157,7 @@ struct MoveReadyReceipt: View {
         case .fails: (String(localized: "Would fail"), DS.destructiveInk, "xmark.circle.fill", DS.destructive)
         case .notChecked: (String(localized: "Not simulated"), DS.textPrimary, "questionmark.circle.fill", DS.textSecondary)
         }
-        return MoveReceiptRow(title: title, sub: String(localized: "Check"), ink: ink) {
+        return MoveReceiptRow(title: title, sub: String(localized: "Simulation"), ink: ink) {
             MoveReceiptGlyph(symbol: symbol, ink: hue)
         }
     }

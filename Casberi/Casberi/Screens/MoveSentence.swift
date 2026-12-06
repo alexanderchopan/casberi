@@ -415,6 +415,8 @@ struct MoveSentence: View, Equatable {
     /// page keeps them, flat, once it is done (prd §1932); and when.
     @State private var doneLines: [LedgerRow] = []
     @State private var doneAt: Date?
+    /// The receipt's paper is out and stamped: what comes next shows under it.
+    @State private var receiptPrinted = false
     @State private var rawOpen = false
 
     // MARK: - Warnings (prd §1509 item 2, §1513)
@@ -4867,7 +4869,9 @@ struct MoveSentence: View, Equatable {
             receipt = Receipt(past: String(localized: "Sent"),
                               lines: [.init(glue: nil, text: "20 USDC"), .init(glue: String(localized: "to"), text: "ana.eth"),
                                       .init(glue: String(localized: "on"), text: "Base.")],
-                              detail: "Fee under $0.01 · Arrived in 4 seconds", names: ["0x8ba1f109551bD432803012645Ac136ddd64DBA72"])
+                              detail: "Fee under $0.01 · Arrived in 4 seconds",
+                              link: URL(string: "https://basescan.org"), linkName: "Basescan",
+                              names: ["0x8ba1f109551bD432803012645Ac136ddd64DBA72"])
         }
         #endif
         readPeople()
@@ -7763,8 +7767,9 @@ struct MoveSentence: View, Equatable {
                 MoveKindTitle(kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                     MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) { pickVerb(v) }
                 }, disabled: stage != nil)
-            } else {
-                Text(verbatim: receipt.map { $0.past.trimmingCharacters(in: CharacterSet(charactersIn: ",")) } ?? pageTitle(verb))
+            } else if receipt == nil {
+                // Done, the paper says how it ended (its stamp, or its head).
+                Text(verbatim: pageTitle(verb))
                     .dsText(.heading34)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(2)
@@ -7832,6 +7837,7 @@ struct MoveSentence: View, Equatable {
             }
         }
         .onChange(of: receipt?.id) { _, id in
+            receiptPrinted = false
             if id == nil {
                 doneLines = []
                 doneAt = nil
@@ -7866,7 +7872,10 @@ struct MoveSentence: View, Equatable {
     /// one line per row the move asks (read off its words, as the rows were),
     /// then, once it is held, the Status line.
     @ViewBuilder private var receiptLines: some View {
-        if sidesShown, deckReady || stage != nil, with != nil, units != nil {
+        if receipt != nil {
+            // Done, the lines are the paper's (`donePaper`).
+            EmptyView()
+        } else if sidesShown, deckReady || stage != nil, with != nil, units != nil {
             padSides.transition(.opacity)
         } else if padShown {
             padHead.transition(.opacity)
@@ -7953,7 +7962,9 @@ struct MoveSentence: View, Equatable {
             ForEach(listing ? [] : rest) { r in
                 padLine(r)
                 if let note = fieldNote(for: r) {
-                    MoveFieldNote(text: note.text, ink: note.ink, inset: MoveReceipt.chipInset)
+                    // When's word is in its well: its note starts under the figure.
+                    MoveFieldNote(text: note.text, ink: note.ink,
+                                  inset: r.opens == .when ? MoveReceipt.wordsColumn : MoveReceipt.chipInset)
                 }
             }
             // Until the move is ready, and on Buy's page always, the amount
@@ -8136,7 +8147,12 @@ struct MoveSentence: View, Equatable {
         let word = which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name
         if on, let which, Self.searchesInChip(which) {
             MovePadFieldRow(word: word, close: { lineTap(r) }) { chipField(for: which, rung: .heading20) }
-        } else if on, let which, (which == .when && receipt == nil) || which == .amount {
+        } else if on, which == .when, receipt == nil {
+            // **WHEN KEEPS ITS WORD IN ITS WELL, AS FROM AND TO DO (user,
+            // 2026-12-05, "do 1-7" of the canvas "Move: things to
+            // tighten"):** it stood over the well, the one open line that did.
+            MovePadFieldRow(word: word, searches: false, close: { lineTap(r) }) { priceField(r) }
+        } else if on, let which, which == .amount {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(verbatim: word)
                     .dsText(.fact15)
@@ -8165,6 +8181,28 @@ struct MoveSentence: View, Equatable {
         }
     }
 
+    /// **A CUSTOM PRICE IS TYPED ON MOVE'S KEYS (prd §1989, retiring
+    /// §1683's Custom row and the iPhone's keyboard):** the When chip is the
+    /// field, + / − before a percent, % | $ at its end. The figure carries no
+    /// % of its own: the switch says the unit, once.
+    private func priceField(_ r: LedgerRow, bare: Bool = true) -> some View {
+        MoveField(text: priceFieldFigure, tone: limitMet ? .warn : .open,
+                  placeholder: priceDigits.wrappedValue.isEmpty,
+                  lead: priceInPercent ? AnyView(priceSign) : nil,
+                  accessory: AnyView(MoveUnitSwitch(symbol: "$", dollars: priceInPercent, disabled: stage != nil, first: "%") {
+                      setPriceUnit(percent: $0)
+                  }),
+                  disabled: stage != nil, bare: bare) { lineTap(r) }
+    }
+
+    /// The price field's figure: `priceFieldText` without its "%", which
+    /// the % | $ switch beside it already says.
+    private var priceFieldFigure: String {
+        let digits = priceDigits.wrappedValue
+        if priceInPercent { return digits.isEmpty ? "0" : digits }
+        return digits.isEmpty ? "$0" : "$" + Self.grouped(digits)
+    }
+
     /// A line's chip, under whichever label stands over it.
     @ViewBuilder private func receiptChip(_ r: LedgerRow) -> some View {
         let which = r.opens
@@ -8173,16 +8211,7 @@ struct MoveSentence: View, Equatable {
             if on, let which, Self.searchesInChip(which) {
                 MoveChipField { chipField(for: which) }
             } else if on, which == .when, receipt == nil {
-                // **A CUSTOM PRICE IS TYPED ON MOVE'S KEYS (prd §1989,
-                // retiring §1683's Custom row and the iPhone's keyboard):**
-                // the When chip is the field, + / − before a percent, % | $
-                // at its end.
-                MoveChip(text: priceFieldText, tone: limitMet ? .warn : .open, caret: true, disabled: stage != nil,
-                         placeholder: priceDigits.wrappedValue.isEmpty,
-                         lead: priceInPercent ? AnyView(priceSign) : nil,
-                         accessory: AnyView(MoveUnitSwitch(symbol: "$", dollars: priceInPercent, disabled: stage != nil, first: "%") {
-                             setPriceUnit(percent: $0)
-                         })) { lineTap(r) }
+                priceField(r, bare: false)
             } else {
                 let typing = on && which == .amount
                 MoveChip(text: chipText(r, on: on), mark: r.mark, face: chipFace(r),
@@ -8201,15 +8230,15 @@ struct MoveSentence: View, Equatable {
     /// **EVERY ADDRESS WEARS ITS FACE (prd §1933):** To's chip carries the
     /// face the Wallet draws for that address, so a lookalike looks like
     /// someone else.
-    private func chipFace(_ r: LedgerRow) -> AnyView? {
+    private func chipFace(_ r: LedgerRow, size: CGFloat = DS.Face.row) -> AnyView? {
         guard r.opens == .to, r.mark == nil, let a = resolved?.address, ENS.isHexAddress(a),
               !WalletWatch.sameAddress(a, account) else { return nil }
         // A company in the book wears its logo here as in To's list (prd
         // §1534, §2076 item 14), never a generated face.
         if let name = resolved?.name, AssetMark.hasAsset(name) {
-            return AnyView(MoveRowMark(token: name, size: DS.Face.row).accessibilityHidden(true))
+            return AnyView(MoveRowMark(token: name, size: size).accessibilityHidden(true))
         }
-        return AnyView(WalletFace(address: a, size: DS.Face.row, circular: true).accessibilityHidden(true))
+        return AnyView(WalletFace(address: a, size: size, circular: true).accessibilityHidden(true))
     }
 
     /// The token chip's flight key: its row in the list shares it.
@@ -8249,9 +8278,11 @@ struct MoveSentence: View, Equatable {
         let both = dollars.map { Self.isDollar(with.token) ? token : $0 + " · " + token } ?? token
         if amount.isEmpty || units == nil { return (String(localized: "You have \(both)"), DS.textSecondary) }
         if over { return (String(localized: "You have \(both)"), DS.attentionInk) }
+        // "You have" before a digit and after it (canvas "Move: things to
+        // tighten", item 3): "of 0.0842 ETH" changed the line's grammar mid-typing.
         let other = Self.isDollar(with.token) ? nil : otherUnit(with).map { "≈ " + $0 }
-        let of = String(localized: "of \(amountInDollars ? (dollars ?? token) : token)")
-        return ([other, of].compactMap { $0 }.joined(separator: " · "), DS.textSecondary)
+        let have = String(localized: "You have \(amountInDollars ? (dollars ?? token) : token)")
+        return ([other, have].compactMap { $0 }.joined(separator: " · "), DS.textSecondary)
     }
 
     /// The price as typed, in its unit: "5 %", "$3,700"; "0 %" before a digit.
@@ -8517,12 +8548,8 @@ struct MoveSentence: View, Equatable {
     /// past tense and the facts are its receipt; the deck offers what comes
     /// next: the same send again, the explorer, Activity, the receipt shared.
     @ViewBuilder private func receiptRows(_ r: Receipt) -> some View {
-        // One fact a row, in the ready page's rows under its title (prd
-        // §1754, §2066): done reads as ready did, then what comes next.
-        let done = r.detail.components(separatedBy: " · ").filter { !$0.isEmpty }
-        if !done.isEmpty {
-            MoveDeckFacts(title: readyTitle, facts: done.map { .init(name: Self.lineCase($0), lead: Self.doneLead($0)) })
-        }
+        // The facts and the explorer's door are the paper's (`donePaper`);
+        // here, what comes next, once the paper is out.
         VStack(alignment: .leading, spacing: 0) {
             // A first send to an unnamed address: name it here, and the
             // next send is a pick from your book (prd §1586).
@@ -8570,12 +8597,6 @@ struct MoveSentence: View, Equatable {
                 }
                 .buttonStyle(RowPress())
             }
-            if let link = r.link, let name = r.linkName {
-                Button { openURL(link) } label: {
-                    MoveReceiptRow(title: r.linkTitle ?? String(localized: "View on \(name)"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("safari")) }
-                }
-                .buttonStyle(RowPress())
-            }
             // Where the move is kept (prd §1805).
             Button {
                 DSHaptic.selection()
@@ -8586,7 +8607,134 @@ struct MoveSentence: View, Equatable {
             }
             .buttonStyle(RowPress())
         }
-        .padding(.top, DS.Space.s2)
+        .padding(.top, DS.Space.s3)
+        .opacity(receiptPrinted ? 1 : 0)
+        .allowsHitTesting(receiptPrinted)
+    }
+
+    // MARK: - The paper (canvas "Review turns into a receipt", 2026-12-05)
+
+    /// The word the paper's stamp presses on: how it ended, only once it
+    /// has (prd §83). Not seen yet, an order still open and a move that was
+    /// never sent wear none, and say it in the paper's head.
+    private func doneStamp(_ r: Receipt) -> String? {
+        guard r.link != nil, !r.past.hasSuffix(","), orderShown?.state != .open else { return nil }
+        return r.past
+    }
+
+    /// **DONE IS A RECEIPT THE PAGE PRINTS (user, 2026-12-05: "Build
+    /// it").** The move's lines, how it went and the explorer's door on one
+    /// strip of paper that feeds up out of the foot as it lands, then its
+    /// stamp. What a swap got leads; what it paid is said under it.
+    @ViewBuilder private func donePaper(_ r: Receipt) -> some View {
+        let stamp = doneStamp(r)
+        let several = r.lines.contains(where: \.starts)
+        let first = several ? nil : r.lines.first { $0.glue == nil }
+        let got = several || verb != .swap ? nil : r.lines.first { $0.glue == String(localized: "for") }
+        let lead = (got ?? first).map { Self.paperValue($0.text) }
+        let sub = got != nil ? first.map { String(localized: "From \(Self.paperValue($0.text))") } : nil
+        let head = [stamp == nil ? r.past.trimmingCharacters(in: CharacterSet(charactersIn: ",")) : pageTitle(verb),
+                    doneAt.map { "\(FeedScreen.dayWord($0)), \($0.formatted(date: .omitted, time: .shortened))" }]
+            .compactMap { $0 }.joined(separator: " · ")
+        let rows = several ? [] : doneLines.filter { $0.opens != .amount }
+        let said = r.lines.filter { l in rows.isEmpty && l.text != first?.text && l.text != got?.text }
+        let status = doneStatus(r)
+        let done = r.detail.components(separatedBy: " · ").filter { !$0.isEmpty }
+        let from = rows.first { $0.opens == .with }
+        let to = rows.first { $0.opens == toSideKind }
+        MoveReceiptPaper(stamp: stamp, prints: true, stampTop: MoveReceiptPaperMetrics.inset + DS.Space.s6,
+                         onPrinted: { withAnimation(DS.Motion.standard) { receiptPrinted = true } }) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: head)
+                    .dsText(.fact15)
+                    .foregroundStyle(DS.textSecondary)
+                    .lineLimit(1)
+                // The two ends, and the room the stamp stands in.
+                if from?.mark != nil || stamp != nil {
+                    HStack(spacing: DS.Space.s2) {
+                        if let m = from?.mark {
+                            MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: Self.paperEnd)
+                            if let to, to.mark != nil || chipFace(to, size: Self.paperEnd) != nil {
+                                Image(systemName: "arrow.right")
+                                    .dsGlyph(.caption, weight: .semibold)
+                                    .foregroundStyle(DS.textSecondary)
+                                if let face = chipFace(to, size: Self.paperEnd) {
+                                    face
+                                } else if let m = to.mark {
+                                    MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: Self.paperEnd)
+                                }
+                            }
+                        }
+                    }
+                    .frame(height: Self.paperEnd, alignment: .leading)
+                    .padding(.top, DS.Space.s3)
+                    .accessibilityHidden(true)
+                }
+                if let lead {
+                    Text(verbatim: lead)
+                        .dsText(.price40)
+                        .foregroundStyle(DS.textPrimary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .padding(.top, DS.Space.s3)
+                }
+                if let sub {
+                    Text(verbatim: sub)
+                        .dsText(.fact15)
+                        .foregroundStyle(DS.textSecondary)
+                        .lineLimit(1)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(rows) { row in
+                        MoveReceiptPaperLine(name: row.opens.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? row.name,
+                                             value: row.value) {
+                            if let m = row.mark {
+                                MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: 20)
+                            }
+                        }
+                    }
+                    ForEach(Array(said.enumerated()), id: \.offset) { _, l in
+                        MoveReceiptPaperLine(name: Self.lineCase(l.glue ?? r.past), value: Self.paperValue(l.text))
+                    }
+                    // How it stands, where the stamp does not already say it.
+                    if status.word != stamp {
+                        MoveReceiptPaperLine(name: String(localized: "Status"), value: status.word, ink: status.ink)
+                    }
+                    ForEach(done, id: \.self) { fact in
+                        MoveReceiptPaperLine(name: Self.lineCase(fact))
+                    }
+                    // The explorer's door, a line of the receipt (user: "the
+                    // barcode is meaningless … it could be a link to the explorer").
+                    if let link = r.link, let name = r.linkName {
+                        Button { openURL(link) } label: {
+                            HStack(spacing: DS.Space.s1) {
+                                Text(verbatim: r.linkTitle ?? String(localized: "View on \(name)"))
+                                    .dsText(.heading17)
+                                Image(systemName: "arrow.up.right")
+                                    .dsGlyph(.caption, weight: .semibold)
+                                    .accessibilityHidden(true)
+                            }
+                            .foregroundStyle(DS.pickInk)
+                            .frame(minHeight: DS.Hit.min, alignment: .leading)
+                            .contentShape(Rectangle())
+                        }
+                        .buttonStyle(RowPress())
+                    }
+                }
+                .padding(.top, DS.Space.s3)
+            }
+        }
+        .id(r.id)
+        .zIndex(1)
+    }
+
+    /// An end's mark on the paper.
+    private static let paperEnd: CGFloat = 40
+
+    /// A sentence's last word ends in its stop ("Base."); a line's does not.
+    static func paperValue(_ text: String) -> String {
+        text.hasSuffix(".") ? String(text.dropLast()) : text
     }
 
     /// **DONE FOLDS THE RECEIPT INTO ACTIVITY (prd §1935, user: "oh that is
@@ -8644,7 +8792,11 @@ struct MoveSentence: View, Equatable {
     /// places, or at Ready, Add another.
     @ViewBuilder private func deckBody(room: CGFloat) -> some View {
         if let receipt {
-            factsOver { receiptRows(receipt) }.transition(.opacity)
+            factsOver {
+                donePaper(receipt)
+                receiptRows(receipt)
+            }
+            .transition(.opacity)
         } else if let stage, stepRowsShown {
             // **READY, SENDING, DONE ON ONE PAGE (prd §2068):** the receipt
             // stays where Ready drew it; the steps tick in under it.

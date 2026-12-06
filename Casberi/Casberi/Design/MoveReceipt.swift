@@ -551,6 +551,9 @@ struct MoveField: View {
     var lead: AnyView? = nil
     var accessory: AnyView? = nil
     var disabled = false
+    /// Inside a pad row's well (When, open): the row draws the fill and the
+    /// word, so the field draws neither.
+    var bare = false
     let action: () -> Void
 
     var body: some View {
@@ -589,10 +592,10 @@ struct MoveField: View {
             .accessibilityHint(Text("Closes the keys"))
             if let accessory { accessory }
         }
-        .padding(.leading, lead == nil ? 16 : 5)
-        .padding(.trailing, accessory == nil ? 16 : 2)
+        .padding(.leading, bare ? 0 : lead == nil ? 16 : 5)
+        .padding(.trailing, bare ? 0 : accessory == nil ? 16 : 2)
         .frame(maxWidth: .infinity, minHeight: MoveReceipt.chipHeight, maxHeight: MoveReceipt.chipHeight, alignment: .leading)
-        .background(tone == .aztecOpen ? DS.aztecInk.opacity(0.18) : DS.fillStrong, in: Capsule())
+        .background(bare ? AnyShapeStyle(Color.clear) : AnyShapeStyle(tone == .aztecOpen ? DS.aztecInk.opacity(0.18) : DS.fillStrong), in: Capsule())
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(.isSelected)
     }

@@ -204,7 +204,45 @@ draw through `DSStepRow`/`DSStepMark`.
    and every `MoveReceiptDeck` page draw it. Once the sides are said (the
    review), When stops asking as From and To do: it is the first fact row, a
    clock, its answer in white with "When" under it, no chevron, at the facts'
-   pitch; a tap opens it (user, 2026-12-05: "stick with white").
+   pitch; a tap opens it (user, 2026-12-05: "stick with white"). Opened,
+   When keeps its word in its well as From and To do (`MovePadFieldRow`, no
+   magnifier); its figure carries no %, the % | $ switch says the unit once.
+   The amount's note says "You have" before a digit and after it. A warning
+   of one sentence is a row and ends without a stop. The check's row is its
+   verdict over "Simulation".
+   **A move's receipt is a strip of paper (`MoveReceiptPaper`; user,
+   2026-12-05, of the canvas "Review turns into a receipt": "i like the
+   receipt with dark paper"):** one plate (`DS.receiptPaper`) with a torn end,
+   a degree off straight, the amount leading, its facts as lines, name at the
+   left and answer at the right, set close (30pt; "collapse the lines so
+   there is no space"). A move that is over wears a stamp, its past word
+   ("Swapped") in the status green inside its own outline, and then the line
+   under the amount does not say the word again; a move still waiting or not
+   seen wears none. The explorer's door is a line of the paper, never a
+   barcode. When a move lands in Move the paper feeds up out of the foot in a
+   printer's steps, a tick as it comes, tears off, and the stamp lands with
+   one thump; what comes next (Name, Send again, See in your activity) shows
+   under it after. Opened later from Activity it is the same paper, still.
+   The paper and the stamp's outline are the two exceptions to "no plates"
+   and "no lines", here only. A receipt's ends join with an arrow, as the
+   review's sides do.
+   **A private move's amount goes under bars while its proof is made
+   (`MovePrivateCover`, `MovePrivateBars`; user, 2026-12-06, of the canvas
+   "Money arrives, money goes private": "build them").** Into a private
+   place, a bar covers the figure a character at a time, a tick each, and the
+   last waits for the proof itself; out of one, the figure goes under at once
+   and the bars lift from the right; private to private stays under. The unit
+   stays readable. The bars stand for the balance from here on: the deposit
+   itself can still be read on the network, so no word says it is hidden.
+   Privacy Pools, Railgun and Aztec; Reduce Motion draws the end state.
+   **Money that arrives drops into Home's balance (`MoneyArrival`,
+   `HomeArrivalBalance`, same ruling).** Once per arrival, the next time Home
+   is in front: the token's mark falls into the figure, the figure dips to
+   catch it with one tap, the digits that changed roll, and "+$120" stands in
+   the day pill's place in the status green for two seconds. Several
+   arrivals play as one; dust, flagged and unpriced money never play (the
+   notifier's own rule). The first money an account ever gets drops larger,
+   once, and leaves "Your first money, $120 from ana.eth" under the balance.
    Receive reads as Home's balances: groups in Home's side head, each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
    the word grey at the leading edge and its value at the trailing. Every

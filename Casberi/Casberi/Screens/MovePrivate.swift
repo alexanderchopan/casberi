@@ -53,6 +53,8 @@ struct MovePrivateSentence<Head: View>: View {
     @State private var hidden: HiddenWords?
     #if DEBUG
     @State private var hiddenPreview = false
+    /// `-privateCoverSample`'s walk: 0 the review, 1 the proof, 2 proven.
+    @State private var coverSample = 0
     #endif
     @Environment(\.openURL) private var openURL
     @Environment(\.modelContext) private var context
@@ -113,6 +115,21 @@ struct MovePrivateSentence<Head: View>: View {
             await PrivacyPoolsCrowd.refresh()
             hidden = hiddenWords()
         }
+        #if DEBUG
+        .task {
+            guard let raw = UserDefaults.standard.string(forKey: "privateCoverSample"), !raw.isEmpty else { return }
+            while !Task.isCancelled {
+                coverSample = 0
+                try? await Task.sleep(for: .seconds(2))
+                coverSample = 1
+                NSLog("[Casberi] privateCover: %@ proving", raw)
+                try? await Task.sleep(for: .seconds(5))
+                coverSample = 2
+                NSLog("[Casberi] privateCover: %@ proven", raw)
+                try? await Task.sleep(for: .seconds(4))
+            }
+        }
+        #endif
         .task(id: move.mode) {
             move.context = context
             await move.read()
@@ -520,8 +537,30 @@ struct MovePrivateSentence<Head: View>: View {
                                         : typing ? "\(MoveSentence.grouped(move.amount)) \(move.symbol)" : figure),
                                 note: typing ? nil : ((move.symbol == "USDC" ? move.usdcShort : nil) ?? depositNote),
                                 accessory: flips ? AnyView(MoveUnitSwitch(symbol: move.symbol, dollars: inDollars) { setDollars($0) }) : nil,
-                                fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil, warn: blocked != nil) { if !fixed { toggle(.amount) } })
+                                fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil, warn: blocked != nil,
+                                cover: cover) { if !fixed { toggle(.amount) } })
         return out
+    }
+
+    /// **THE AMOUNT GOES UNDER BARS WHILE THE PROOF IS MADE (2026-12-06).**
+    /// Into Privacy Pools, or to someone's private balance, it ends under
+    /// them; to a public address, it comes out from under them.
+    private var cover: MovePrivateCover {
+        let to = move.mode == .deposit || move.tag != nil || (move.balanceToBalance == true && !move.away)
+        var working = false, proven = false
+        switch move.stage {
+        case .preparing, .registering, .proving: working = true
+        case .sending, .done: proven = true
+        default: break
+        }
+        #if DEBUG
+        // `-privateCoverSample go|back|stay`: the bars on the review, walked
+        // through the proof with nothing sent (NSLogs `privateCover:`).
+        if let raw = UserDefaults.standard.string(forKey: "privateCoverSample"), !raw.isEmpty {
+            return MovePrivateCover(from: raw != "go", to: raw != "back", working: coverSample == 1, proven: coverSample == 2)
+        }
+        #endif
+        return MovePrivateCover(from: move.mode == .send, to: to, working: working, proven: proven)
     }
 
     /// The deck's receipt, nothing open (prd §1927): where it goes and from,

@@ -271,6 +271,9 @@ final class RailgunMove {
     }
 
     var acting: Bool { if case .working = stage { true } else { false } }
+    /// The words of a move under way, for its amount's bars (`MovePrivateCover`).
+    var stageWords: String? { if case .working(let words) = stage { words } else { nil } }
+    var isDone: Bool { if case .done = stage { true } else { false } }
 
     /// Reads what can move: your account's tokens on Ethereum (in) or your
     /// Railgun wallet's spendable tokens (back), and Railgun's fee.
@@ -1679,7 +1682,8 @@ struct MoveRailgunSentence<Head: View>: View {
                                         return (text: "≈ \(move.amount) \(h.symbol)", ink: DS.textSecondary)
                                     }
                                     return against
-                                }, warn: blocked != nil) { toggle(.amount) })
+                                }, warn: blocked != nil,
+                                cover: MovePrivateCover.working(from: move.mode != .deposit, to: move.mode != .takeBack || move.toPrivate, stage: move.stageWords, done: move.isDone)) { toggle(.amount) })
         if move.toPrivate {
             out.append(MoveDeckStep(id: "note", word: String(localized: "Note"), on: open == .note,
                                     answered: !move.note.isEmpty, value: move.note.isEmpty ? nil : move.note) { toggle(.note) })

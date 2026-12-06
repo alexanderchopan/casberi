@@ -146,6 +146,9 @@ struct MovePadSide: View {
 struct MovePadFieldRow<Field: View>: View {
     let word: String
     var seat: MovePadSeat = .alone
+    /// A list's search wears the magnifier; a typed figure (When's price)
+    /// does not.
+    var searches = true
     let close: () -> Void
     @ViewBuilder let field: () -> Field
 
@@ -165,12 +168,14 @@ struct MovePadFieldRow<Field: View>: View {
             }
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text(verbatim: word))
-            .accessibilityHint(Text("Closes the list"))
+            .accessibilityHint(searches ? Text("Closes the list") : Text("Closes the keys"))
             field()
-            Image(systemName: "magnifyingglass")
-                .dsGlyph(.body, weight: .semibold)
-                .foregroundStyle(DS.textSecondary)
-                .accessibilityHidden(true)
+            if searches {
+                Image(systemName: "magnifyingglass")
+                    .dsGlyph(.body, weight: .semibold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
         }
         .padding(.horizontal, MoveReceipt.chipInset)
         .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight, alignment: .leading)
@@ -189,6 +194,9 @@ struct MovePadAmount: View {
     var disabled = false
     var unit: AnyView?
     var note: (text: String, ink: Color)?
+    /// A private move under way: its figure goes under bars as the proof is
+    /// made, or comes out from under them (`MovePrivateCover`).
+    var cover: MovePrivateCover? = nil
     let action: () -> Void
 
     var body: some View {
@@ -203,6 +211,9 @@ struct MovePadAmount: View {
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.4)
+                    .overlay(alignment: .leading) {
+                        if let cover, !placeholder { MovePrivateBars(figure: parts.figure, cover: cover) }
+                    }
                     .layoutPriority(1)
                 if typing {
                     MoveCaret(ink: warn ? DS.attentionInk : DS.pickInk, width: 3, height: 52)
@@ -227,6 +238,7 @@ struct MovePadAmount: View {
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text(verbatim: placeholder ? "0" : text))
+            .accessibilityValue(cover?.said ?? Text(verbatim: ""))
             .accessibilityHint(typing ? Text("Closes the keys") : Text("Opens the keys"))
             .accessibilityAction { if !disabled { action() } }
             if let unit { unit }
@@ -331,5 +343,104 @@ struct MovePadSides: View {
         .disabled(disabled)
         .accessibilityElement(children: .combine)
         .accessibilityHint(s.hint)
+    }
+}
+
+/// **THE AMOUNT GOES UNDER BARS AS IT GOES PRIVATE (2026-12-06, user, of the
+/// mock: "build them").** While a private move's proof is made on the phone,
+/// a bar covers its figure one character at a time, a tick each, and the
+/// last waits for the proof itself, so the bars never finish before the work
+/// does. Coming out of a private place is the mirror: the figure goes under
+/// at once and the bars lift from the right. Private to private stays under.
+///
+/// **WHAT IT CLAIMS (§83).** On Privacy Pools, Railgun and Tacit the deposit
+/// itself can be read on the network; what goes dark is what the money does
+/// next. So the bars stand for the balance from here on, the words around
+/// them say "Private", and nothing says this deposit is hidden.
+struct MovePrivateCover: Equatable {
+    /// The money leaves a private place.
+    let from: Bool
+    /// The money arrives in one.
+    let to: Bool
+    /// The proof is being made (or the move is otherwise under way).
+    let working: Bool
+    /// The proof is made: sending, or done.
+    let proven: Bool
+
+    /// A move that says its stage in words (Railgun's, Aztec's): under way
+    /// once past Face ID and the co-signer, proven once done, since its
+    /// proof and its send are one step.
+    static func working(from: Bool, to: Bool, stage: String?, done: Bool) -> MovePrivateCover {
+        let waiting = [String(localized: "Confirm with Face ID"), String(localized: "Waiting for your co-signer")]
+        let busy = stage.map { !waiting.contains($0) } ?? false
+        return MovePrivateCover(from: from, to: to, working: busy, proven: done)
+    }
+
+    /// Nothing to draw: not under way, or public to public.
+    var drawn: Bool { (working || proven) && (from || to) }
+
+    /// The bars over `count` characters at `step` (0 at the start).
+    func bars(count: Int, step: Int) -> Int {
+        guard drawn, count > 0 else { return 0 }
+        if from && to { return count }
+        // The last bar (or the last lift) waits for the proof.
+        let moved = proven ? count : min(step, count - 1)
+        return to ? moved : count - moved
+    }
+
+    var said: Text? {
+        guard drawn else { return nil }
+        if from && to { return Text("Private") }
+        return proven ? (to ? Text("Private") : Text("Public")) : Text("Making the proof")
+    }
+}
+
+/// The bars themselves, laid over the figure character by character.
+struct MovePrivateBars: View {
+    let figure: String
+    let cover: MovePrivateCover
+    @State private var step = 0
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// Seconds between bars, about the proof's pace on a phone (6–9 s).
+    static let pace: Double = 0.65
+
+    var body: some View {
+        let chars = Array(figure)
+        let shown = reduceMotion && !cover.proven ? (cover.to ? 0 : chars.count) : cover.bars(count: chars.count, step: step)
+        // Twins of the figure's characters, invisible, each wearing its bar.
+        HStack(spacing: 0) {
+            ForEach(Array(chars.enumerated()), id: \.offset) { i, c in
+                Text(verbatim: String(c))
+                    .dsText(.price64)
+                    .monospacedDigit()
+                    .foregroundStyle(.clear)
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 4, style: .continuous)
+                            .fill(DS.textPrimary)
+                            // On the digits' own height and a hair over each
+                            // one's width: a glyph's ink runs past its advance,
+                            // so any gap shows the digit's edge.
+                            .padding(.vertical, 14)
+                            .padding(.horizontal, -0.5)
+                            .scaleEffect(x: i < shown ? 1 : 0, anchor: cover.to ? .leading : .trailing)
+                            .animation(.easeOut(duration: 0.16), value: shown)
+                    }
+            }
+        }
+        .lineLimit(1)
+        .fixedSize()
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+        .onChange(of: shown) { was, now in if was != now { DSHaptic.selection() } }
+        .task(id: cover) {
+            guard cover.drawn, !cover.proven, !(cover.from && cover.to), !reduceMotion else { return }
+            step = 0
+            while !Task.isCancelled, step < chars.count - 1 {
+                try? await Task.sleep(for: .seconds(Self.pace))
+                if Task.isCancelled { return }
+                step += 1
+            }
+        }
     }
 }

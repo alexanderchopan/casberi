@@ -500,6 +500,9 @@ final class AztecMove {
     }
     var amountOK: Bool { units != nil && amountProblem == nil }
     var acting: Bool { if case .working = stage { true } else { false } }
+    /// The words of a move under way, for its amount's bars (`MovePrivateCover`).
+    var stageWords: String? { if case .working(let words) = stage { words } else { nil } }
+    var isDone: Bool { if case .done = stage { true } else { false } }
 
     /// Whether `recipient` is an Aztec account (a private send) or an
     /// Ethereum address (out through Shield).
@@ -1624,7 +1627,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                     // Typed in dollars, the token it works out to.
                                     let worked = inDollars && !over && !move.amount.isEmpty
                                     return (text: worked ? "≈ \(move.amount) \(move.symbol)" : line, ink: over ? DS.attentionInk : DS.textSecondary)
-                                }, warn: blocked != nil) { toggle(.amount) })
+                                }, warn: blocked != nil,
+                                cover: MovePrivateCover.working(from: move.mode == .send, to: move.mode == .deposit || move.toAztec, stage: move.stageWords, done: move.isDone)) { toggle(.amount) })
         return out
     }
 

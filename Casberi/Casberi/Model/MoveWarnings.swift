@@ -80,9 +80,9 @@ enum MoveWarnings {
         case .fails(let words):
             return words
         case .scam:
-            return String(localized: "Reported as a scam address.")
+            return String(localized: "Reported as a scam address")
         case .sanctioned:
-            return String(localized: "On the US sanctions list.")
+            return String(localized: "On the US sanctions list")
         case .lookalike(let real, let name, let paid):
             if let name { return String(localized: "Looks like \(name)'s — check it") }
             if let paid {
@@ -92,7 +92,7 @@ enum MoveWarnings {
         case .contract(let token, let unverified, let ageDays, let neverUsed):
             return contractLine(token: token, unverified: unverified, ageDays: ageDays, neverUsed: neverUsed) ?? ""
         case .firstSend:
-            return String(localized: "First send to this address.")
+            return String(localized: "First send to this address")
         }
     }
 
