@@ -67,6 +67,7 @@ struct FollowTrackTray: View {
     private let seatPicked: Bool
     @State private var query = ""
     @State private var hits: [UserSearch.Hit] = []
+    @State private var githubHits: [GitHubWatchAdd.Choice] = []
     @State private var busy = false
     @State private var failure: String?
     @FocusState private var fieldFocused: Bool
@@ -98,6 +99,12 @@ struct FollowTrackTray: View {
                     if target == .podcasts, !hits.isEmpty {
                         ForEach(hits) { hit in hitRow(hit) }
                     }
+                    if target == .github, !githubHits.isEmpty {
+                        ForEach(githubHits) { choice in
+                            GitHubChoiceRow(choice: choice) { Task { await follow(choice) } }
+                                .padding(.horizontal, DS.Space.s4)
+                        }
+                    }
                     if let failure {
                         DSFootnote(Text(verbatim: failure))
                             .padding(.horizontal, DS.Space.s4)
@@ -126,6 +133,17 @@ struct FollowTrackTray: View {
             guard !Task.isCancelled else { return }
             hits = Array(await HandleBridge.podcasts.search(q).prefix(8))
         }
+        .task(id: target == .github ? query : "") {
+            // A word searches GitHub; only a tapped row follows (2026-12-06).
+            guard target == .github, GitHubWatchAdd.isSearch(query), !DemoMode.isActive else {
+                githubHits = []; return
+            }
+            try? await Task.sleep(for: .milliseconds(400))
+            guard !Task.isCancelled else { return }
+            let found = await GitHubWatchAdd.search(query)
+            guard !Task.isCancelled else { return }
+            githubHits = found
+        }
     }
 
     /// One app at a time, the room's apps in the catalogue's words.
@@ -146,6 +164,7 @@ struct FollowTrackTray: View {
                             target = t
                             failure = nil
                             hits = []
+                            githubHits = []
                         }
                     } label: {
                         Chip(text: t.rawValue, selected: target == t)
@@ -234,6 +253,12 @@ struct FollowTrackTray: View {
                                      can: ["Reads new models, datasets and Spaces from the authors you follow.",
                                            "Read-only — never publishes, stars, or downloads weights."])
         } else if target == .github {
+            // A word searches and shows rows; it never follows on its own.
+            if GitHubWatchAdd.isSearch(raw) {
+                githubHits = await GitHubWatchAdd.search(raw)
+                if githubHits.isEmpty { failure = String(localized: "Nothing on GitHub matches “\(raw)”.") }
+                return
+            }
             // The verb GitHub's own tray runs (§1030): a person, or a repo.
             guard let outcome = await GitHubWatchAdd.watch(raw, context: modelContext) else {
                 failure = String(localized: "Connect GitHub first.")
@@ -251,6 +276,25 @@ struct FollowTrackTray: View {
         }
         _ = added
         landed(name)
+    }
+
+    private func follow(_ choice: GitHubWatchAdd.Choice) async {
+        guard !DemoMode.isActive else {
+            chrome?.flash(String(localized: "Following works once you leave the demo."))
+            return
+        }
+        guard !busy else { return }
+        busy = true
+        defer { busy = false }
+        failure = nil
+        let outcome = await GitHubWatchAdd.follow(choice, context: modelContext)
+        guard outcome.added else {
+            if case .failed(let words) = outcome.proof { failure = words }
+            return
+        }
+        GitHubWatchStore.shared.refresh(context: modelContext)
+        Task { _ = await TokenIngest.refresh(.github, context: modelContext) }
+        landed(outcome.name ?? choice.title)
     }
 
     private func track(hit: UserSearch.Hit) async {
