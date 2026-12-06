@@ -119,12 +119,12 @@ final class JourneyTests: XCTestCase {
         // The Feed's section tiles (prd §1328) take you to Day's section,
         // whose header carries the + (`SectionAddControl`).
         // Home draws no Day section and no + since categories became words
-        // on Activity (prd §1813). The Wallet's Subscriptions list adds from
-        // its header (§1386): Home's Spending row (§1870), Subscriptions,
-        // then its +.
+        // on Activity (prd §1813). Subscriptions stand whole on Spending's
+        // page, Track last (f3fbdb83b, "as Cash App does"): Home's Spending
+        // row (§1870), then down the page to Track.
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Spending"), "Spending row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Spending"), "Spending row")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Track a subscription"), "Track on Spending")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
         w.focus(w.el(.textField, "placeholderValue == %@", "Search, or type any name"), "tray search field")
         w.type("Hulu\n", "type Hulu, Return")
@@ -146,13 +146,13 @@ final class JourneyTests: XCTestCase {
     @MainActor func testWallet() {
         let w = Walk("wallet", launch: [], test: self)
         leaveDemo(w)
-        // "Follow an account" is the Wallet Home's (prd §1480); Library's box
-        // is deleted (§1612), and the Feed's ways in are gone once `connect`
-        // has added a calendar.
-        w.tap(w.el(.button, "label == %@", "Wallet"), "Wallet tab")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Follow an account"), "Follow an account")
-        w.focus(w.el(.textField, "placeholderValue == %@", "An address or a name"), "address field")
+        // Apps has no Wallet row to open since the six categories (c92eb8414:
+        // Wallet is a header over its apps), so the address goes where a
+        // person pastes it: Apps' field, which offers "Follow this account"
+        // for a typed address (`LibrarySearch.addressHits`).
+        w.focus(w.el(.textField, "label == %@ OR placeholderValue == %@", "Search", "Search"), "tray search field")
         w.type("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045", "type an address")
+        w.tap(w.visible(.any, "label BEGINSWITH %@", "Follow this account"), "Follow this account")
         // The row names the address short ("...6045").
         w.tap(w.el(.button, "label BEGINSWITH %@ AND label ENDSWITH %@", "Follow ", "6045"), "Follow")
         w.see(w.el(.button, "label BEGINSWITH %@ AND label ENDSWITH %@", "Following ", "6045"), "wallet followed")
@@ -303,11 +303,13 @@ final class JourneyTests: XCTestCase {
         // Move alone (§1809), so there is no Wallet tab to take first.
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Spending"), "Spending row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Spending"), "Spending row")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions row")
-        // The row under the box is one element named for the plan (prd §1317).
-        w.hold(w.visible(.any, "label == %@", "Hulu"), "hold Hulu")
+        // Subscriptions stand whole on Spending's page (f3fbdb83b); each plan
+        // is one button named for it first ("Hulu, $15.99, Renews …"), its
+        // menu holding Stop tracking.
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu on Spending")
+        w.hold(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), "hold Hulu")
         w.tap(w.visible(.button, "label == %@", "Stop tracking"), "Stop tracking")
-        w.gone(w.visible(.any, "label == %@", "Hulu"), within: 8, "Hulu gone")
+        w.gone(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), within: 8, "Hulu gone")
         w.finish()
     }
 

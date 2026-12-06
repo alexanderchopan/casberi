@@ -57,6 +57,16 @@ extension FeedScreen {
                     MoneyArrivalSource.queueIfNeeded(modelContext)
                     await PrivateMoneyStore.shared.refresh()
                 }
+                // Apps' field offers "Follow this account" for a typed
+                // address and lands on the Wallet, which is Home on the phone
+                // (prd §1843). The Wallet room's head raised the tray, and
+                // Home never mounts it, so the tap landed on Home with no
+                // tray (journey "wallet", 2026-12-06): Home raises it too.
+                .onChange(of: chrome.walletFollowPending, initial: true) { _, pending in
+                    guard pending else { return }
+                    chrome.walletFollowPending = false
+                    feedSheet = .walletFollow
+                }
             // Three groups (user: "balance and card; account and watchlist;
             // feed and chips"): the two lines stand close as one row, and
             // the wide gap is above the chips, which belong to the feed.
