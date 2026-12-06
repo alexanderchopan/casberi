@@ -2185,7 +2185,3 @@ body { overflow-x: clip; }
   .hero-words .hero-pay, .hero-words .hero-keep { margin-left: auto; margin-right: auto; }
   .story-phone { height: auto; width: min(400px, 82vw); border-radius: 44px; }
 }
-.tour { margin-top: 72px; }
-.tour video { display: block; width: 100%; max-width: 1040px; margin: 20px auto 0; aspect-ratio: 16 / 9;
-  border-radius: 24px; background: #0b0b0d; }
-@media (max-width: 560px) { .tour video { border-radius: 16px; } }
