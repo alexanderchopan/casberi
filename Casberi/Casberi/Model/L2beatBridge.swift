@@ -350,6 +350,9 @@ enum L2beatIngest {
 		var existing = IngestSupport.existingSourceRefs(context, source: source)
 		var added = 0
 		var reachedAny = false
+		// Whether any read was DUE: inside both windows nothing is asked, and that
+		// is "up to date", never "couldn't reach" (the Walletbeat page's false alarm).
+		var asked = false
 		let now = Date()
 
 		// ---- The bundled incident history, once ------------------------------------
@@ -370,6 +373,7 @@ enum L2beatIngest {
 		// ---- Risk assessments, one request for all of them --------------------------
 		let lastSummary = L2beatState.summaryReadAt
 		if lastSummary == nil || now.timeIntervalSince(lastSummary!) >= summaryWindow {
+			asked = true
 			let fresh = await L2beatFetch.summary()
 			if !fresh.isEmpty {
 				reachedAny = true
@@ -405,6 +409,7 @@ enum L2beatIngest {
 		let lastMilestones = L2beatState.milestonesReadAt
 		if lastMilestones == nil || now.timeIntervalSince(lastMilestones!) >= milestonesWindow {
 			let targets = milestoneTargets(watched: watched)
+			asked = asked || !targets.isEmpty
 			let batches = await IngestSupport.boundedGather(targets, maxConcurrent: 4) {
 				await L2beatFetch.milestones(projectID: $0)
 			}
@@ -432,7 +437,7 @@ enum L2beatIngest {
 		}
 
 		if added > 0 || reachedAny { _ = context.saveHonestly() }
-		return reachedAny ? added : nil
+		return reachedAny || !asked ? added : nil
 	}
 
 	/// Which revisions reach the feed at which tier.

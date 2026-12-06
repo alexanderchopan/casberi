@@ -4,7 +4,7 @@
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
-Last updated: December 2, 2026 · Describes Casberi 3.0.52. The App Store may be a version behind.
+Last updated: December 6, 2026 · Describes Casberi 3.0.53. The App Store may be a version behind.
 
 ## What Casberi does
 

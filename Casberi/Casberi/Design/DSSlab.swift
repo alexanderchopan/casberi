@@ -363,7 +363,10 @@ struct DSSlabField: View {
         } else {
             ZStack(alignment: Alignment(horizontal: .leading, vertical: .firstTextBaseline)) {
                 if !hasText {
-                    Text(LocalizedStringKey(placeholder))
+                    // Looked up, never parsed as markdown: a `LocalizedStringKey`
+                    // turns "you@gmail.com" into a pink mail link that a tap
+                    // follows out of the app instead of focusing the field.
+                    Text(String(localized: String.LocalizationValue(placeholder)))
                         .dsText(.body17)
                         .foregroundStyle(DS.textTertiary)
                         .lineLimit(nil)

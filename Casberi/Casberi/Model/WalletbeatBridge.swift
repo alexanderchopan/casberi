@@ -359,6 +359,10 @@ enum WalletbeatIngest {
 		var existing = IngestSupport.existingSourceRefs(context, source: source)
 		var added = 0
 		var reachedAny = false
+		// Whether any read was DUE. A sync inside both windows asks nothing, and
+		// that is "up to date", never "couldn't reach" (the page said "check your
+		// connection" to anyone who opened it twice in three hours).
+		var asked = false
 
 		// ---- Ratings, per watched wallet -------------------------------------------
 		var stored = WalletbeatState.cards()
@@ -366,6 +370,7 @@ enum WalletbeatIngest {
 		for walletID in watched {
 			let last = stored[walletID]?.fetchedAt
 			if let last, now.timeIntervalSince(last) < ratingsWindow { continue }
+			asked = true
 			guard let fresh = await WalletbeatFetch.card(walletID: walletID) else { continue }
 			reachedAny = true
 
@@ -392,6 +397,7 @@ enum WalletbeatIngest {
 		// ---- Incidents --------------------------------------------------------------
 		let lastNews = WalletbeatState.newsReadAt
 		if lastNews == nil || now.timeIntervalSince(lastNews!) >= newsWindow {
+			asked = true
 			if let files = await WalletbeatFetch.newsFiles() {
 				reachedAny = true
 				WalletbeatState.newsReadAt = now
@@ -421,7 +427,7 @@ enum WalletbeatIngest {
 		}
 
 		if added > 0 || reachedAny { _ = context.saveHonestly() }
-		return reachedAny ? added : nil
+		return reachedAny || !asked ? added : nil
 	}
 
 	// MARK: Landing

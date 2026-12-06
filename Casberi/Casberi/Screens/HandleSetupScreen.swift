@@ -840,7 +840,7 @@ struct HandleSetupScreen: View {
                kind.store.entries.contains(where: { !$0.feedURL.isEmpty }) {
                 result = .says(String(localized: "Saved — \(bridge.rawValue) didn't answer just now. It'll fill in on the next refresh."))
             } else {
-                result = .says(String(localized: "Couldn't find that \(bridge.nameNoun) — check the spelling."))
+                result = .failed(String(localized: "Couldn't find that \(bridge.nameNoun) — check the spelling."))
             }
             return
         }

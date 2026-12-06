@@ -310,7 +310,7 @@ struct PostHogScreen: View {
             guard let found, !found.isEmpty else {
                 // The honest split the probe also draws: a rejected key and an
                 // unreachable host are different problems with different fixes.
-                result = found == nil ? .says(String(localized: "PostHog refused that key — check it and the host.")) : .says(String(localized: "That key can't see any project."))
+                result = found == nil ? .failed(String(localized: "PostHog refused that key — check it and the host.")) : .failed(String(localized: "That key can't see any project."))
                 return
             }
             TokenVault.set(key, for: TokenBridge.posthog.tokenKey)
