@@ -7775,6 +7775,9 @@ struct MoveSentence: View, Equatable {
             receiptLines
                 .padding(.top, MoveReceipt.gap)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
+                // Over the deck: When's fact row tucks into the deck's top
+                // air (`whenFact`), and the deck drawn over it took its tap.
+                .zIndex(1)
             // What the open line asks, down to the foot; a list runs under
             // the foot and fades there (§1904 item 9).
             ZStack(alignment: .bottom) {
@@ -8036,7 +8039,11 @@ struct MoveSentence: View, Equatable {
             // was how to find one, not part of what is bought.
             let sideKinds: [Blank] = [.amount, .with, toSideKind] + (verb == .buy ? [.group] : [])
             ForEach(rows.filter { r in !sideKinds.contains { $0 == r.opens } }) { r in
-                padLine(r)
+                if r.opens == .when, deckOpen != .when {
+                    whenFact(r)
+                } else {
+                    padLine(r)
+                }
             }
         }
         if let word = stageWord, !stepRowsShown {
@@ -8099,6 +8106,30 @@ struct MoveSentence: View, Equatable {
     /// "When as a pill"):** Swap's When, a gift card's Category, a send's
     /// From stand as the sides do, their word over a full-width pill. Open,
     /// a field keeps its word over it: the custom price and a search type in it.
+    /// **WHEN IS A FACT ONCE THE SIDES ARE SAID (user, 2026-12-05: "it
+    /// should look different" on the review; "stick with white"):** a box
+    /// asks, and From and To stop asking when they turn into the sides, so
+    /// When stops too: the first fact row, its clock, its answer in white,
+    /// "When" under it. A tap still opens it.
+    private func whenFact(_ r: LedgerRow) -> some View {
+        Button { lineTap(r) } label: {
+            MoveReceiptRow(title: r.value, sub: Self.rowName(.when, verb: verb)) {
+                MoveFactMark(lead: .symbol("clock.fill"))
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .disabled(stage != nil)
+        .environment(\.moveWordsColumn, MoveReceipt.wordsColumn)
+        .environment(\.moveMarkCentred, true)
+        // It leads the facts' column, so it takes their pitch: the deck
+        // under it opens with its own air (a receipt gap and the facts'
+        // s2, measured on the simulator: 20pt), which here split one
+        // column in two.
+        .padding(.bottom, -(MoveReceipt.gap + DS.Space.s2))
+        .accessibilityHint(Text("Changes when"))
+    }
+
     @ViewBuilder private func padLine(_ r: LedgerRow) -> some View {
         let which = r.opens
         let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))

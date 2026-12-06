@@ -200,7 +200,10 @@ draw through `DSStepRow`/`DSStepMark`.
    the search: its word turns the pick's ink and the field types where the
    answer stood (`MovePadFieldRow`); a tap on the word shuts it. A choice
    alone (When, Category) is the same row by itself. Send, Swap, Buy, Earn
-   and every `MoveReceiptDeck` page draw it.
+   and every `MoveReceiptDeck` page draw it. Once the sides are said (the
+   review), When stops asking as From and To do: it is the first fact row, a
+   clock, its answer in white with "When" under it, no chevron, at the facts'
+   pitch; a tap opens it (user, 2026-12-05: "stick with white").
    Receive reads as Home's balances: groups in Home's side head, each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
    the word grey at the leading edge and its value at the trailing. Every
