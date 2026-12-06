@@ -112,7 +112,7 @@ nav { display: flex; align-items: center; justify-content: space-between; paddin
    dropped onto the near-black page it would otherwise float with no tile at
    all (checked in the browser). */
 .ai-coinbase  { background: #0052ff; }
-.ai-kraken    { background: #fff; }
+.ai-kraken    { background: #8552f7; }
 .ai-binance   { background: #0b0e11; }   /* their near-black, own SVG carries the yellow mark */
 /* Gemini Exchange's tile is .tilefull (full-bleed official app icon), so no
    background class is needed here — see .ai-geminiexchange in AppIconTile.swift
@@ -201,7 +201,7 @@ nav { display: flex; align-items: center; justify-content: space-between; paddin
 .ai-appstoreconnect { background: #0a84ff; font-size: 23px; }
 /* AWS's own real mark (the user's saved icon file, inlined per the site's
    no-hotlink rule), on AWS's own dark navy ("Squid Ink") ground. */
-.ai-aws { background: #232f3e; }
+.ai-aws { background: #fff; }
 .ai-sentry    { background: #fff; }
 .ai-vercel    { background: #000; }
 .ai-pagerduty { background: #04ac38; }
