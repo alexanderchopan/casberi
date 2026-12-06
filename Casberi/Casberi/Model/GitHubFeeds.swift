@@ -79,7 +79,26 @@ final class GitHubFeeds {
 
     private(set) var enabled: Set<GitHubFeed>
 
-    private init() { enabled = Self.enabledFromDefaults() }
+    /// A followed repo brings its RELEASES only, not its open issues and
+    /// pull requests (2026-12-06, user: "i don't want to be inundated").
+    /// Off by default, so a follow still means everything open in the repo.
+    private static let releasesOnlyKey = "github.watch.releasesOnly"
+    private(set) var releasesOnly: Bool
+
+    private init() {
+        enabled = Self.enabledFromDefaults()
+        releasesOnly = Self.releasesOnlyFromDefaults()
+    }
+
+    /// Read straight off UserDefaults, for the fetch layer (as `enabledFromDefaults`).
+    static func releasesOnlyFromDefaults() -> Bool {
+        UserDefaults.standard.bool(forKey: releasesOnlyKey)
+    }
+
+    func setReleasesOnly(_ on: Bool) {
+        releasesOnly = on
+        UserDefaults.standard.set(on, forKey: Self.releasesOnlyKey)
+    }
 
     /// The persisted selection, read straight off UserDefaults — thread-safe,
     /// so the nonisolated fetch layer never reaches across an actor into the
@@ -270,7 +289,8 @@ enum GitHubFeedFetch {
         // a watched repo landed its newest RELEASE and nothing else, so picking
         // it showed one row every couple of months. See `openWorkFor`.
         async let repoOpenWork: [Thing] =
-            watchedRepos.isEmpty ? [] : openWorkFor(watchedRepos, token: token)
+            watchedRepos.isEmpty || GitHubFeeds.releasesOnlyFromDefaults()
+                ? [] : openWorkFor(watchedRepos, token: token)
 
         var things = await feedBatches.flatMap { $0 }
         things += await extraReleases

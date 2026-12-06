@@ -113,6 +113,12 @@ to-dos, the apps you write in, files). On Home there is no Day or Notes
 section: Life is one section, what is coming first (calendars, to-dos), then each
 other Life app's newest, your notes included.
 
+**Following on GitHub** is private (nobody is followed or notified). A typed
+word searches and lists repos and people, and only a tapped one is followed;
+`owner/repo`, a link or `@login` follows at once. A followed repo brings its
+releases and its open issues and pull requests, or its releases alone with
+"Releases only" on.
+
 **The count.** The website says "100+ apps": the catalogue (83), plus what the
 Wallet integrates without a catalogue entry: the protocols it reads (Aave,
 Morpho, Uniswap, Hyperliquid, Aerodrome, Spark), the protocols Move runs

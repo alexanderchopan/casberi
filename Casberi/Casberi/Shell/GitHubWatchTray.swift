@@ -187,6 +187,14 @@ struct GitHubWatchTray: View {
                                          proof: result,
                                          faces: faces, faceFallback: TokenBridge.github.rawValue)
                     DSSlabNote(text: "Private. Nobody is followed or notified.")
+                    DSSlabSwitch(title: String(localized: "Releases only"),
+                                 detail: String(localized: "A followed repo brings its new releases, not its issues and pull requests."),
+                                 isOn: Binding(
+                                    get: { feeds.releasesOnly },
+                                    set: { on in
+                                        feeds.setReleasesOnly(on)
+                                        DSHaptic.tap()
+                                    }))
                     Text("Feeds")
                         .dsText(.subhead12).foregroundStyle(DS.textTertiary)
                         .padding(.top, DS.Space.s3)

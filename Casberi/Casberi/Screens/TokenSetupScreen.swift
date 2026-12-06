@@ -622,6 +622,14 @@ struct TokenSetupScreen: View {
                                     Task { await sync() }
                                 }))
             }
+            DSSlabSwitch(title: String(localized: "Releases only"),
+                         detail: String(localized: "A followed repo brings its new releases, not its issues and pull requests."),
+                         isOn: Binding(
+                            get: { githubFeeds.releasesOnly },
+                            set: { on in
+                                githubFeeds.setReleasesOnly(on)
+                                DSHaptic.tap()
+                            }))
         }
     }
 
