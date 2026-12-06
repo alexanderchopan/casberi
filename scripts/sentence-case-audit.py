@@ -334,6 +334,9 @@ KNOWN_PROPER: set[str] = {
     # The Wallet's Holdings page, named by a door to it ("See them in
     # Holdings", a farm's Withdraw done, prd §2006).
     "Holdings",
+    # The Wallet's Activity page, named by the receipt that opens it
+    # ("Opens Activity", a finished move's paper, 402c3429f; prd §1828).
+    "Activity",
     # Facet tags (§308) — naming a tag, not describing an action.
     "Release", "Review",
     # Weekday and month abbreviations: a date stamp, not a shout.
