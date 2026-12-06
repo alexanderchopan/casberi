@@ -254,7 +254,22 @@ def icon_masks(size=1024, ss=4):
     return im.resize((size, size), Image.LANCZOS)
 
 
+def icon_svg(ground="#000", ink="#FA2D48", size=32):
+    """The app icon as an SVG, drawn as `icon_masks` draws it: the website's
+    favicon (2026-12-06; the tab showed the arm §1708 retired)."""
+    contour, holes = icon_arm()
+    k, o = ICON["zoom"], 50 - 50 * ICON["zoom"]
+    d = "M" + " L".join(f"{_f(o + x * k)},{_f(o + y * k)}" for x, y in contour) + " Z"
+    rings = "".join(
+        f'<circle cx="{_f(o + x * k)}" cy="{_f(o + y * k)}" r="{_f(r * k)}" fill="{ground}"/>'
+        f'<circle cx="{_f(o + x * k)}" cy="{_f(o + y * k)}" r="{_f(r * k * ICON["ring"])}" fill="{ink}"/>'
+        for x, y, r in holes)
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 100 100">'
+            f'<rect width="100" height="100" fill="{ground}"/><path d="{d}" fill="{ink}"/>{rings}</svg>\n')
+
+
 def main():
+    open(os.path.join(HERE, "casberi-favicon.svg"), "w").write(icon_svg())
     open(os.path.join(HERE, "casberi-mark.svg"), "w").write(svg(FULL))
     open(os.path.join(HERE, "casberi-mark-small.svg"), "w").write(svg(CLEAN, size=29))
     x0, y0, x1, y1 = bbox(CLEAN)
