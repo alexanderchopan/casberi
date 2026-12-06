@@ -188,19 +188,22 @@ struct BridgeIcon: View {
     var body: some View {
         if symbol == nil, let ui = BridgeIconArt.image(assetName) {
             if BridgeIconArt.hasDarkEdge(assetName) {
-                // A black icon on the black page: its art a little inset on
-                // a lifted tile, so the app still reads as a tile.
-                let inset = size - size / 7
+                // A black icon on the black page is a full-size lifted tile:
+                // the art LIGHTENS onto it, so its black takes the tile's grey
+                // and the glyph keeps its own ink. No inset, so no ring
+                // (user, 2026-12-05: the inset ring "looks bad").
                 shape
-                    .fill(Color.white.opacity(0.2))
+                    .fill(Color(white: 0.17))
                     .frame(width: size, height: size)
                     .overlay(
                         Image(uiImage: ui)
                             .resizable()
                             .scaledToFill()
-                            .frame(width: inset, height: inset)
-                            .clipShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(inset), style: .continuous))
+                            .frame(width: size, height: size)
+                            .blendMode(.lighten)
                     )
+                    .clipShape(shape)
+                    .compositingGroup()
             } else {
                 Image(uiImage: ui)
                     .resizable()
