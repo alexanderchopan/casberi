@@ -266367,12 +266367,12 @@
         }
       }
     },
-    "mobile top-ups" : {
+    "Mobile top-ups" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "recargas móviles"
+            "value" : "Recargas móviles"
           }
         },
         "ja" : {
@@ -272037,7 +272037,7 @@
         }
       }
     },
-    "prepaid Visa and Mastercard" : {
+    "Prepaid Visa and Mastercard" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {

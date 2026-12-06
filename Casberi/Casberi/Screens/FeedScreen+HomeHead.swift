@@ -556,8 +556,17 @@ extension FeedScreen {
             out.append(HomePlace(id: id, name: name, usd: value))
         }
         out.sort { ($0.usd ?? 0) != ($1.usd ?? 0) ? ($0.usd ?? 0) > ($1.usd ?? 0) : $0.name < $1.name }
+        // Send's From reads these same figures (2026-12-05 walk: Base said
+        // $692 there and $848 here), so publish what All draws.
+        if walletOnAll, selectedSeat == nil, selectedWallet == nil {
+            Self.publicPlaceFigures = Dictionary(out.map { ($0.name, $0.usd ?? 0) }, uniquingKeysWith: +)
+        }
         return out
     }
+
+    /// Home's Public rows on All, network name to dollars, as last drawn:
+    /// the one figure a network's money has, read by Send's From.
+    @MainActor static var publicPlaceFigures: [String: Double] = [:]
 
     /// Privacy Pools, Railgun and Aztec, each where it exists for you, with
     /// everything private there; an empty one stays, at $0 (user: "ya 0 for

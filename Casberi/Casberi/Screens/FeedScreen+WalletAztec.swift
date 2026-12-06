@@ -377,12 +377,25 @@ extension FeedScreen {
         }
         // The account is yours from the start (prd §1700t): its line stands
         // from the first frame; its copy waits on the address it reads.
+        // Grey like every place: colour is a move or a warning, never a
+        // place (prd §1973 item 3, retiring §1779's ink here too).
         if store.isShown {
-            AccountCopyRow(name: "Aztec", line: AccountNetworks.on(["Aztec"]), ink: DS.aztecInk,
+            AccountCopyRow(name: "Aztec", line: AccountNetworks.on(["Aztec"]),
                            copy: aztec.map { address -> () -> Void in {
                                if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
                                DSPasteboard.copy(address)
                                chrome.flash(String(localized: "Copied · paid from Aztec only"), tone: .success)
+                           } })
+        }
+        // Your Tacit account, as Home's Private lists it (prd §1981): its
+        // Tacit chain address, the one a Tacit account pays.
+        if TacitAccount.shared.shownInHoldings {
+            let address = TacitAccount.shared.reading?.chainAddress
+            AccountCopyRow(name: TacitAccount.name, line: AccountNetworks.on([TacitAccount.name]),
+                           copy: address.map { address -> () -> Void in {
+                               if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
+                               DSPasteboard.copy(address)
+                               chrome.flash(String(localized: "Address copied"), tone: .success)
                            } })
         }
         if store.isShown, aztec == nil, !DemoMode.isActive, AztecProver.isAvailable {
@@ -393,6 +406,6 @@ extension FeedScreen {
 
     /// Whether Account has a private place to list.
     var walletHasPrivatePlaces: Bool {
-        PrivateMove.freshAvailable || AztecAccountStore.shared.isShown
+        PrivateMove.freshAvailable || AztecAccountStore.shared.isShown || TacitAccount.shared.shownInHoldings
     }
 }

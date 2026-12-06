@@ -88,7 +88,11 @@ Pages behind Home, each with a way back by swiping right.
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
-- Account holds Following, Settings, Keys and Spending limits.
+- Account holds Your accounts (Public: the Safe and Safes you sign for;
+  Private: each private place, Tacit included; Following), each with its copy;
+  Security (where it signs, Backup, the co-signer, Export keys, Tor); Saving
+  (Round-ups, Goal); and App. The keys are Security's lines; there is no
+  spending-limits setting.
 
 ### Apps
 The catalogue and your library in one list: its search field (which finds apps,

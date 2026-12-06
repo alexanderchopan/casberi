@@ -32,6 +32,13 @@ enum MoveReceipt {
     /// the pill, so every word under the chips (a receipt row, a list row,
     /// Details) starts there too; their marks keep the label column.
     static let wordsColumn: CGFloat = labelWidth + chipInset
+    /// **A LIST ROW'S WORDS STAND BY ITS MARK (2026-12-05 screen walk: "a
+    /// wide empty column between icon and name").** Since §2076 the sides
+    /// are pills above the list, so no chip's words stand at `wordsColumn`
+    /// over a list: a list row (a token, a place, a person, a category) is
+    /// Holdings' row, its words one gap after its mark. The receipt's big
+    /// marks keep `wordsColumn`.
+    static let listColumn: CGFloat = DS.Mark.row + DS.Space.s3
     static let chipHeight: CGFloat = 40
     /// A chip's face or mark: the ramp's row tier (prd §1941), never a
     /// number of its own.

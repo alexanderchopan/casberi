@@ -44,6 +44,8 @@ enum PeerApp: String, CaseIterable, Codable, Hashable, Sendable {
 }
 
 enum PeerSend {
+    /// Who carries a send to a payment app: a name, never translated.
+    static let through = "Peer"
 
     /// Send offers payment apps (prd §2034). One switch, so the row and the
     /// rows can be taken out together.

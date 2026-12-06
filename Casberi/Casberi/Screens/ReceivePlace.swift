@@ -3,8 +3,9 @@ import SwiftUI
 
 /// **ONE PLACE ON RECEIVE (prd §1946).** Its name, Copy at the end (the head
 /// is the copy's whole target), then its labelled lines (`ReceiveWords.Fact`)
-/// in Move's receipt column, so every place on the page reads the same way
-/// and none needs a page or an ⓘ of its own. Aztec's words wear its ink.
+/// at Home's place-row pitch, so every place on the page reads the same way
+/// and none needs a page or an ⓘ of its own. Every place is grey, Aztec's
+/// too: colour is a move or a warning, never a place (prd §1973 item 3).
 struct ReceivePlace<Extra: View>: View {
     let name: String
     let facts: [ReceiveWords.Fact]
@@ -14,7 +15,13 @@ struct ReceivePlace<Extra: View>: View {
     var copy: (() -> Void)?
     @ViewBuilder var extra: () -> Extra
 
-    static var lineHeight: CGFloat { 30 }
+    /// **HOME'S PITCH (user, 2026-12-05: "on receive, i think we can
+    /// collapse the line height so they are like the balances are on the
+    /// home screen"):** every line at Home's place row's 26pt, fact15, the
+    /// word grey at the leading edge and its value at the trailing.
+    static var lineHeight: CGFloat { FeedScreen.homePlacePitch }
+    /// The place's name: Home's side-head height, Copy at its end.
+    static var headHeight: CGFloat { 30 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -34,7 +41,7 @@ struct ReceivePlace<Extra: View>: View {
                             .contentTransition(.opacity)
                     }
                 }
-                .frame(minHeight: DS.Hit.min)
+                .frame(minHeight: Self.headHeight)
                 .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
@@ -46,7 +53,7 @@ struct ReceivePlace<Extra: View>: View {
             }
             extra()
         }
-        .padding(.bottom, DS.Space.s3)
+        .padding(.bottom, DS.Space.s4)
     }
 }
 
@@ -57,8 +64,9 @@ extension ReceivePlace where Extra == EmptyView {
     }
 }
 
-/// A labelled line under a place: its word grey in the receipt's column,
-/// its value beside it, wrapping rather than shrinking.
+/// A labelled line under a place, as Home's place rows: its word grey at
+/// the leading edge, its value at the trailing, wrapping rather than
+/// shrinking.
 struct ReceiveFactLine<Trailing: View>: View {
     let label: String
     let value: String
@@ -66,18 +74,18 @@ struct ReceiveFactLine<Trailing: View>: View {
     @ViewBuilder var trailing: () -> Trailing
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: label)
                 .dsText(.fact15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
+                .fixedSize()
             Text(verbatim: value)
                 .dsText(.fact15)
                 .foregroundStyle(ink)
+                .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .trailing)
             trailing()
         }
         .frame(minHeight: ReceivePlace<EmptyView>.lineHeight)
@@ -313,17 +321,23 @@ struct ReceivePoolsPlace: View {
 /// Where Privacy Pools' one-time address is watched: Base, Ethereum and
 /// Robinhood on Ethereum's home chain (prd §1878), else its one network.
 enum ReceivePools {
+    /// Whether the pools stand on Ethereum's home chain as a release build
+    /// serves them. The demo is a real account's picture, so a DEBUG build's
+    /// Sepolia never names itself there (2026-12-05 walk: "On Sepolia").
+    private static var onHome: Bool {
+        let net = PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)
+        return net?.chainId == FreshTx.homeChain || net == nil || DemoMode.isActive
+    }
+
     /// The same, one name each, for a sentence ("On Base, Ethereum and Robinhood").
     static var names: [String] {
-        let net = PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)
-        return net?.chainId == FreshTx.homeChain || net == nil
-            ? ["Base", "Ethereum", "Robinhood"] : [net?.name ?? ""]
+        onHome ? ["Base", "Ethereum", "Robinhood"]
+            : [PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? ""]
     }
 
     static var networks: String {
-        let net = PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)
-        return net?.chainId == FreshTx.homeChain || net == nil
-            ? String(localized: "Base, Ethereum, Robinhood") : net?.name ?? ""
+        onHome ? String(localized: "Base, Ethereum, Robinhood")
+            : PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork)?.name ?? ""
     }
 }
 

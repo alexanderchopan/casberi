@@ -876,10 +876,14 @@ struct MoveLendSentence<Head: View>: View {
             // One line, no more (user, 2026-11-27: "clipping"): the rates;
             // the day stands in To's head for the farms.
             // The rates, the day they stop, and that joining leaves the app.
-            let line = live ? [Self.farmSpan(rates), String(localized: "to \(day)")]
-                .compactMap { $0 }.joined(separator: " · ") : String(localized: "ended \(day)")
+            // With the pools' count trailing, the day went to "to De…"
+            // (2026-12-05): the rates alone, the day in the farms' own head.
+            let line = live ? (Self.farmSpan(rates) ?? String(localized: "to \(day)")) : String(localized: "ended \(day)")
+            // Its trailing word is what the row opens (2026-12-05 walk: the
+            // row stood with no figure where every other row has one).
+            let pools = farms.pools.count == 1 ? String(localized: "1 pool") : String(localized: "\(farms.pools.count) pools")
             rows.append(MoveTokenChoice(id: "farms", symbol: String(localized: "Tacit farms"), network: String(localized: "Ethereum"),
-                                        line: line) {
+                                        line: line, door: pools) {
                 withAnimation(DS.Motion.standard) {
                     move.mode = .lend
                     move.home = false

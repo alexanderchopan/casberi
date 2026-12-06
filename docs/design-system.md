@@ -177,6 +177,13 @@ draw through `DSStepRow`/`DSStepMark`.
 3. **Plates:** one exception, Account's lines; `MoneyPlateRows` is deleted.
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
    sheet.
+5. **Lists and lines in Move (2026-12-05):** a Move list row's words stand one
+   gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent
+   under its name. The receipt's big marks keep `MoveReceipt.wordsColumn`.
+   Receive reads as Home's balances: groups in Home's side head, each place's
+   lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
+   the word grey at the leading edge and its value at the trailing. Every
+   place is grey, Aztec's too; colour is a move or a warning, never a place.
 6. **Apps and Notes (2026-12-05):** Apps' Feed categories follow the product's
    order (`CategoryOrder`), not A–Z; the Wallet's line under the Wallet's word
    reads Apps. No row in the Notes page carries an age (§902 everywhere).

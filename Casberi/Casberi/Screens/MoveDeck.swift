@@ -1036,6 +1036,10 @@ struct MoveTokenGrid: View {
                         DSHaptic.selection()
                     } label: {
                         Self.row(c, flies: c.flies && flies.contains(c.id))
+                            // An open place's tokens stand under its name, not
+                            // its mark (2026-12-05 walk: Base's tokens read as
+                            // more places).
+                            .padding(.leading, folding ? MoveReceipt.listColumn : 0)
                     }
                     .buttonStyle(RowPress())
                     .disabled(c.dim)
@@ -1051,7 +1055,7 @@ struct MoveTokenGrid: View {
                     } label: {
                         Text(verbatim: more.words).dsText(.body17).foregroundStyle(DS.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .padding(.leading, MoveReceipt.wordsColumn)
+                            .padding(.leading, MoveReceipt.listColumn)
                             .walletRowPitch()
                             .contentShape(Rectangle())
                     }
@@ -1079,7 +1083,7 @@ struct MoveTokenGrid: View {
                             .clipShape(Circle())
                     }
                 }
-                .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
+                .frame(width: MoveReceipt.listColumn, alignment: .leading)
                 .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)

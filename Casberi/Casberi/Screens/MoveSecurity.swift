@@ -264,11 +264,13 @@ struct MoveSecurity: View {
                         action: { guideOpen = true })
             AccountSubhead(text: String(localized: "Public"))
             if unread.isEmpty || reading {
-                AccountCopyRow(name: "Safe", line: AccountNetworks.on(Self.publicNetworks),
-                               copy: YourAccountDemo.isDemo(account) ? nil : {
-                                   DSPasteboard.copy(account)
-                                   chrome.flash(String(localized: "Address copied"), tone: .success)
-                               })
+                // Its copy glyph stands on the demo too, as the private
+                // places' do: the demo says it acts later (2026-12-05 walk).
+                AccountCopyRow(name: "Safe", line: AccountNetworks.on(Self.publicNetworks), copy: {
+                    if YourAccountDemo.isDemo(account) { chrome.flash(YourAccountDemo.actsLater); return }
+                    DSPasteboard.copy(account)
+                    chrome.flash(String(localized: "Address copied"), tone: .success)
+                })
             } else {
                 // A network that did not answer says so, with its fix (prd §1548).
                 row(title: "Safe", value: networksValue, tone: DS.attentionInk, short: networksShort,

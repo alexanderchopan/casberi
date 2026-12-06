@@ -193,8 +193,8 @@ enum BitrefillBuy {
             case .travel: "Airbnb, Delta, Hotels.com, Uber"
             case .games: "Steam, PlayStation, Xbox, Roblox"
             case .entertainment: "Netflix, Spotify, StubHub"
-            case .phone: String(localized: "mobile top-ups")
-            case .money: String(localized: "prepaid Visa and Mastercard")
+            case .phone: String(localized: "Mobile top-ups")
+            case .money: String(localized: "Prepaid Visa and Mastercard")
             }
         }
 

@@ -2683,9 +2683,9 @@ struct MoveSentence: View, Equatable {
             }
             // A–Z under Private, as every Move list (prd §1985).
             if let aztec {
-                // Aztec's words in its own ink (prd §1779): "From: Another
-                // Aztec account only" is its address's rule.
-                ReceivePlace(name: ReceiveWords.name(.aztec), facts: receiveFacts(.aztec), ink: DS.aztecInk,
+                // Grey like every place (prd §1973 item 3, retiring §1779's
+                // ink here): "From: Another Aztec account only" says its rule.
+                ReceivePlace(name: ReceiveWords.name(.aztec), facts: receiveFacts(.aztec),
                              copied: copiedPlace == "aztec",
                              copy: {
                                  if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
@@ -2801,12 +2801,14 @@ struct MoveSentence: View, Equatable {
     /// A group's name over its places (prd §1928): the section rung, at the edge.
     private func receiveGroup(_ name: String) -> some View {
         // Public and Private wear every Move list's head (prd §1985).
+        // Home's side head (`homeSideHead`): Receive reads as Home's
+        // balances do (user, 2026-12-05).
         Text(verbatim: name)
-            .dsText(.heading17)
-            .fontWeight(.bold)
+            .dsText(.heading20)
+            .fontWeight(.heavy)
             .foregroundStyle(DS.textPrimary)
             .padding(.top, DS.Space.s3)
-            .frame(minHeight: DS.Hit.min, alignment: .bottomLeading)
+            .frame(minHeight: 30, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -5961,7 +5963,7 @@ struct MoveSentence: View, Equatable {
                 } else if let mark {
                     MoveRowMark(token: mark, network: net.flatMap { Self.networkMark($0) }, size: Self.listMark)
                 }
-                }.frame(width: MoveReceipt.wordsColumn, alignment: .leading) }
+                }.frame(width: MoveReceipt.listColumn, alignment: .leading) }
                 // The name and its line on one line where they fit (a tail,
                 // a network); a long line, a private place's rule, under it.
                 let name = Text(verbatim: title).dsText(home ? .heading17 : rung)
@@ -6006,29 +6008,30 @@ struct MoveSentence: View, Equatable {
     /// The payment apps' icons in one sideways row, A–Z (prd §2034 item 2):
     /// the one row of tiles in To, since app names are one short word.
     private var peerAppStrip: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(alignment: .top, spacing: DS.Space.s4) {
-                ForEach(PeerApp.allCases, id: \.self) { app in
-                    Button {
-                        DSHaptic.selection()
-                        withAnimation(DS.Motion.standard) { peerApp = app; to = "" }
-                        textFocus = .to
-                    } label: {
-                        VStack(spacing: DS.Space.s1) {
-                            MoveRowMark(brand: app.name, size: 44)
-                            Text(verbatim: app.name).dsText(.label12).foregroundStyle(DS.textPrimary).lineLimit(1)
-                        }
-                        .frame(width: 60)
-                        .contentShape(Rectangle())
+        // **ALL FIVE IN THE COLUMN (2026-12-05 walk: Zelle stood cut at the
+        // trailing edge):** the deck's scroll clips at the column, so the
+        // apps share its width rather than scroll past it.
+        HStack(alignment: .top, spacing: 0) {
+            ForEach(PeerApp.allCases, id: \.self) { app in
+                Button {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { peerApp = app; to = "" }
+                    textFocus = .to
+                } label: {
+                    VStack(spacing: DS.Space.s1) {
+                        MoveRowMark(brand: app.name, size: 44)
+                        Text(verbatim: app.name).dsText(.label12).foregroundStyle(DS.textPrimary)
+                            .lineLimit(1).minimumScaleFactor(0.8)
                     }
-                    .buttonStyle(PressSpring())
-                    .accessibilityLabel(Text("Send to \(app.name)"))
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
                 }
+                .buttonStyle(PressSpring())
+                .accessibilityLabel(Text("Send to \(app.name)"))
             }
-            .padding(.top, DS.Space.s2)
-            .padding(.bottom, DS.Space.s4)
         }
-        .scrollClipDisabled()
+        .padding(.top, DS.Space.s2)
+        .padding(.bottom, DS.Space.s4)
         .task { await PeerSendMove.shared.loadWaits() }
     }
 
@@ -6121,14 +6124,54 @@ struct MoveSentence: View, Equatable {
                 home: true, titleInk: titleInk, subInk: subInk, act: act)
     }
 
+    /// Sweep's trust rule (`DustSweep.Holding.trusted`) with Holdings' dust
+    /// line: the network's coin, its dollar, a token on its list, one a swap
+    /// here bought or an app's own (TAC) is trusted; anything else worth
+    /// under `WalletIngest.holdingFloor` is spam. Before the list is read,
+    /// nothing is judged.
+    static func looksLikeSpam(_ h: Tokens.Held, on net: Op.Network, listed: [Tokens.Listed]?) -> Bool {
+        guard let listed, let contract = h.token.contract?.lowercased() else { return false }
+        guard let usd = h.usd, usd < WalletIngest.holdingFloor else { return false }
+        if contract == Op.dollar(on: net).contract?.lowercased() { return false }
+        if listed.contains(where: { $0.onList && $0.id == h.id }) { return false }
+        if (Tokens.appTokens[net.chainId] ?? []).contains(where: { $0.id == h.id }) { return false }
+        if Tokens.remembered(on: net).contains(where: { $0.contract?.lowercased() == contract }) { return false }
+        return true
+    }
+
+    /// The network Privacy Pools stands on, as a list names it. The demo
+    /// names a real account's (Ethereum), never a DEBUG build's Sepolia
+    /// (2026-12-05 walk).
+    static var poolsNetworkName: String {
+        DemoMode.isActive ? Op.ethereum.name
+            : (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name
+    }
+
+    /// **ONE FIGURE PER PLACE (2026-12-05 walk: Base $692 here, $848 on
+    /// Home):** a network's total on Send and Swap is Home's Public row for
+    /// it (`FeedScreen.publicPlaceFigures`, Aave's lending counted there),
+    /// printed as Home prints it; Spend's list, which holds only what pays,
+    /// keeps its own sum, as does any page Home has not drawn for.
+    private func placeTotal(_ net: Op.Network, worth: Double) -> String? {
+        if verb != .buy, let home = FeedScreen.publicPlaceFigures[net.name], home >= 0.01 {
+            return WalletValue.exactMoney(home)
+        }
+        return worth > 0 ? Self.money(worth, whole: true) : nil
+    }
+
     private var withList: some View {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         // Spend looks on every network (prd §1666): what pays is turned into
         // USDC on Base first, wherever it is. Send, Swap and Spend list every
         // network's tokens, one pick for both (prd §1909, §1910).
-        let rows: [(key: String, net: Op.Network, held: Tokens.Held)] = lookIn.flatMap { n in
+        let all: [(key: String, net: Op.Network, held: Tokens.Held)] = lookIn.flatMap { n in
             (heldBy[n.chainId] ?? []).map { ("\(n.chainId)|\($0.id)", n, $0) }
         }
+        // **NO AIRDROP SPAM (2026-12-05 screen walk: PEPE2 was offered):** a
+        // token off the network's list, never bought here, worth under
+        // Holdings' floor, is what an airdrop leaves; it is not offered.
+        let trusted = all.filter { row in !Self.looksLikeSpam(row.held, on: row.net, listed: listedBy[row.net.chainId]) }
+        let rows: [(key: String, net: Op.Network, held: Tokens.Held)] = trusted
         .filter { q.isEmpty || $0.held.token.symbol.lowercased().hasPrefix(q) }
         // What the whole swap buys is never also what it sells.
         .filter { row in lockedBuy.map { row.held.token != $0 || verb != .swap } ?? true }
@@ -6167,7 +6210,7 @@ struct MoveSentence: View, Equatable {
                                        picked: with?.id == h.id && networkPicked && row.net == network) {
                     pick { takeToken(h, on: row.net) }
                 }
-            }, mark: Self.networkMark(net), word: count, total: worth > 0 ? Self.money(worth, whole: true) : nil)
+            }, mark: Self.networkMark(net), word: count, total: placeTotal(net, worth: worth))
         }
         // **TWO PRIVATE PLACES, TWO TITLES (prd §1908):** your private balance
         // (Privacy Pools, Railgun) by network, then your private account on
@@ -6193,12 +6236,14 @@ struct MoveSentence: View, Equatable {
         // Each private place's line as From draws it: its mark, its network
         // and Home's own sum for it (`FeedScreen.privatePlaces`).
         let held = Dictionary(uniqueKeysWithValues: FeedScreen.privatePlaces.map { ($0.id, $0.usd) })
-        let sum: (String) -> String? = { id in (held[id] ?? nil).map { Self.money($0, whole: true) } }
-        let privateNet = (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name
+        // Home's figure, as Home prints it (whole dollars, rounded alike).
+        let sum: (String) -> String? = { id in (held[id] ?? nil).map { $0 < 0.01 ? "$0" : WalletValue.exactMoney($0) } }
+        let privateNet = Self.poolsNetworkName
         let privatePlaces: [MoveTokenPlace] = [
             MoveTokenPlace(id: "aztec", title: "Aztec", group: String(localized: "Private"),
                            choices: privateChoices(aztec) { _ in "brand-aztec" },
-                           mark: "brand-aztec", word: "Aztec", total: sum(FeedScreen.homeAztecPlace)),
+                           // Its name says where it is: no word repeats it.
+                           mark: "brand-aztec", word: nil, total: sum(FeedScreen.homeAztecPlace)),
             MoveTokenPlace(id: "pools", title: "Privacy Pools", group: String(localized: "Private"), choices: privateChoices(pools, badge: badge),
                            mark: "brand-privacy-pools", word: privateNet, total: sum(FeedScreen.homePoolsPlace)),
             MoveTokenPlace(id: "railgun", title: "Railgun", group: String(localized: "Private"), choices: privateChoices(railgunHeld, badge: badge),
@@ -6206,7 +6251,7 @@ struct MoveSentence: View, Equatable {
             // **TACIT, A PLACE OF ITS OWN (prd §1977):** its private TAC on
             // the Tacit chain, sent back to public by Tacit's other Send.
             MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitFromChoices,
-                           mark: "brand-tacit", word: String(localized: "Tacit chain"), total: sum(FeedScreen.homeTacitPlace)),
+                           mark: "brand-tacit", word: nil, total: sum(FeedScreen.homeTacitPlace)),
         ]
         // **PRIVATE BY WORTH, AS PUBLIC (prd §2016, user, 2026-11-28: "private
         // should be ordered by amount just like public is"):** richest first,
@@ -6483,7 +6528,7 @@ struct MoveSentence: View, Equatable {
             let recent = q.isEmpty ? recentTo.filter { a in
                 !(above.map { WalletWatch.sameAddress($0.to, a) || $0.toName?.caseInsensitiveCompare(a) == .orderedSame } ?? false)
             } : []
-            let privateNet = (PrivacyNetwork.current(debugAsks: PrivateMove.debugNetwork) ?? .ethereum).name
+            let privateNet = Self.poolsNetworkName
             let picked = with?.token.symbol.uppercased()
             let searched: (String) -> Bool = { name in q.isEmpty || name.lowercased().contains(q) }
             // **EACH PLACE ON ITS OWN RULE (prd §1976, the Move audit of
@@ -6636,7 +6681,7 @@ struct MoveSentence: View, Equatable {
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
                 // picked already keeps to what it takes (`aztecHere`).
-                toRow("Aztec", sub: "Aztec", image: "brand-aztec") {
+                toRow("Aztec", image: "brand-aztec") {
                     goAztec(.deposit)
                 }
             }
@@ -6651,7 +6696,7 @@ struct MoveSentence: View, Equatable {
                 }
             }
             if takesTacit {
-                toRow("Tacit", sub: String(localized: "Tacit chain"), image: "brand-tacit") {
+                toRow("Tacit", image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
                 }
@@ -7054,7 +7099,7 @@ struct MoveSentence: View, Equatable {
                     .dsGlyph(.title, weight: .regular)
                     .foregroundStyle(DS.pickInk)
                     .frame(width: Self.listMark, height: Self.listMark)
-                    .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
+                    .frame(width: MoveReceipt.listColumn, alignment: .leading)
                     .accessibilityHidden(true)
                 Text("Paste an address")
                     .dsText(.heading17)
@@ -7908,6 +7953,16 @@ struct MoveSentence: View, Equatable {
                 if verb == .buy {
                     return MovePadSides.Side(text: padText(toRow), line: String(localized: "Gift card"), mark: rowMark(.merchant),
                                              hint: Text("Changes what you get")) { lineTap(toRow) }
+                }
+                // A handle on a payment app (Venmo, Cash App): the app's
+                // mark and its name, cashed out through Peer (2026-12-05
+                // walk: the ready page said "testuser · To", no app).
+                if let app = peerApp, resolved == nil {
+                    let handle = to.trimmingCharacters(in: .whitespaces)
+                    return MovePadSides.Side(text: handle.isEmpty ? padText(toRow) : app.shown(handle),
+                                             line: String(localized: "On \(app.name) · \(PeerSend.through)"),
+                                             mark: MoveRowMark(brand: app.name),
+                                             hint: Text("Changes who gets it")) { lineTap(toRow) }
                 }
                 // An address with no name is its tail already: never said twice.
                 let tail = resolved.map { AddressTail.short($0.address) }.flatMap { $0 == padText(toRow) ? nil : $0 }
@@ -9102,6 +9157,10 @@ struct MoveSentence: View, Equatable {
             // grey act; how much is over, in amber, and Use all on the row
             // over it.
             MoveFootWord(word: words, ink: DS.attentionInk)
+        } else if typingNotReady, !amountAboveZero {
+            // **NO NEXT AT NOTHING (2026-12-05 walk, §83's dead control):**
+            // at $0 Next is grey and does nothing until a figure is typed.
+            MoveFootWord(word: String(localized: "Next"), ink: DS.textTertiary)
         } else if typingNotReady {
             MoveFootWord(word: String(localized: "Next")) {
                 focus = nil
@@ -9172,6 +9231,11 @@ struct MoveSentence: View, Equatable {
     /// A figure is being typed and the move is not whole yet (a row still
     /// asks, a quote is out, the figure is over what you have): the foot
     /// shows Done. Whole, the act itself stands there (prd §1896).
+    /// A figure above zero is typed.
+    private var amountAboveZero: Bool {
+        (Decimal(string: amount, locale: Locale(identifier: "en_US_POSIX")) ?? 0) > 0
+    }
+
     private var typingNotReady: Bool { focus == .amount && (!footOn || missingRow != nil || limiting) }
 
     /// A row's list is open under it, or its figure is being typed: the
