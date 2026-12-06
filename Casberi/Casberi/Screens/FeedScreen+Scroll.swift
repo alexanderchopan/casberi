@@ -87,6 +87,9 @@ extension FeedScreen {
     @MainActor static func scrollCategory(ofSource source: String) -> String? {
         if RoomAccounts.host(ofSource: source)?.room == RoomAccounts.dayRoom { return RoomAccounts.dayRoom }
         guard let category = BridgeCatalog.category(forSource: source) else { return nil }
+        // What you kept yourself is Life's, as your notes are (the six
+        // categories, 2026-12-05): no "You" section.
+        if category == NoteSheetSource.keptSource { return RoomAccounts.lifeRoom }
         return category == RoomAccounts.readingRoom ? RoomAccounts.mediaRoom : category
     }
 
@@ -136,7 +139,8 @@ extension FeedScreen {
         // there. that's just weird", "notes live in the folder").** On the
         // phone's Activity your notes are the Notes folder's first cell, on
         // Apps' panel; the word that stood here alone is gone.
-        let categories = quietActivity ? activityCategories : scrollCategories
+        // One Life on every Feed (2026-12-05), the iPad's and the Mac's too.
+        let categories = activityCategories
         ForEach(categories.map(Self.sectionID), id: \.self) { id in
             let category = String(id.dropFirst(Self.sectionPrefix.count))
             // Live again inside the closure: `List` may run it after a heal
@@ -180,13 +184,37 @@ extension FeedScreen {
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection)
                 }
+            } else if category == RoomAccounts.lifeRoom {
+                lifeFeedSection(rows, nextEventID: nextEventID)
             } else {
-                scrollSection(category,
-                              category == HomeScope.notesSection || category == RoomAccounts.dayRoom
-                                  ? rows : Self.newestPerApp(rows),
-                              nextEventID: nextEventID)
+                scrollSection(category, Self.newestPerApp(rows), nextEventID: nextEventID)
             }
         }
+    }
+
+    /// **ONE LIFE BESIDE A PANE TOO (2026-12-05).** The iPad's and the Mac's
+    /// Feed drew Day, Notes and Life as three sections; they are one, under
+    /// Life's word: what is ahead (Day's week and next things), your notes and
+    /// the apps you write in, then Life's own apps. Beside a pane the week
+    /// stands in the pane (prd §1403), so the list column draws the rest, and
+    /// the pane's one section is Life's, its week alone.
+    @ViewBuilder
+    func lifeFeedSection(_ things: [Thing], nextEventID: UUID?) -> some View {
+        let life = RoomAccounts.lifeRoom
+        let cap = sectionCaps[life] ?? Self.sectionFirstRows
+        panelSection(life, glyph: CategoryFold.glyph(for: life), things: things) {
+            if roomBoxPlace != .listWithoutBox {
+                dayFeedSections(nextEventID: nextEventID)
+                    .environment(\.dsPaneBoxRow, true)
+            }
+            if roomBoxPlace != .paneBox {
+                notesFeedSection(notesFeedRows.live, nextEventID: nextEventID)
+                let _ = { Self.sectionCapNow = (life, cap) }()
+                lifeRoomSections(Self.newestPerApp(things), nextEventID: nextEventID)
+                let _ = { Self.sectionCapNow = nil }()
+            }
+        }
+        .environment(\.dsTitleOnly, true)
     }
 
     /// **ONE LIFE (user, 2026-12-05: "i also still see 'Day' but we got rid
@@ -197,12 +225,17 @@ extension FeedScreen {
     var activityCategories: [String] {
         var seenLife = false
         return scrollCategories.compactMap { name -> String? in
-            let isLife = name == RoomAccounts.dayRoom || name == HomeScope.notesSection || name == RoomAccounts.lifeRoom
-            guard isLife else { return name }
+            guard Self.isLifeName(name) else { return name }
             guard !seenLife else { return nil }
             seenLife = true
             return RoomAccounts.lifeRoom
         }
+    }
+
+    /// Day, Notes and what you kept yourself are Life's (2026-12-05).
+    static func isLifeName(_ name: String) -> Bool {
+        name == RoomAccounts.dayRoom || name == HomeScope.notesSection
+            || name == RoomAccounts.lifeRoom || name == NoteSheetSource.keptSource
     }
 
     /// Life's rows on Activity: what is coming leads and is never left out;

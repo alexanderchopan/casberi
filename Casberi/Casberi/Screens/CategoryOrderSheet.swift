@@ -119,8 +119,16 @@ struct CategoryOrderSheet: View {
     /// on Done, so backing out with the swipe-down gesture — which never
     /// reaches a Done handler — cannot silently discard the rearrangement.
     /// The Feed's sections, in the order in force.
+    /// Day and Notes are Life's (the six categories, 2026-12-05): one Life
+    /// row, in the slot the first of them held.
     @MainActor static func feedOrder(_ chrome: ShellChrome) -> [String] {
-        HomeScope.feedCategories(chips: chrome.chipOrder)
+        var seenLife = false
+        return HomeScope.feedCategories(chips: chrome.chipOrder).compactMap { name in
+            guard FeedScreen.isLifeName(name) else { return name }
+            guard !seenLife else { return nil }
+            seenLife = true
+            return RoomAccounts.lifeRoom
+        }
     }
 
     private func commit() {
