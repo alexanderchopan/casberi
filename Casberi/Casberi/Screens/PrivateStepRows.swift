@@ -269,6 +269,26 @@ struct MoveStepCapsule: View {
     @State private var steps = PrivateSendSteps.shared
     @State private var railgunSync = RailgunSync.shared
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// **ITS RECEIPT PRINTS OUT OF THE TOAST (user, 2026-12-06: "you will
+    /// never see the receipt b/c we made it so transactions finish in the
+    /// background").** The move that landed behind its sheet, by its start:
+    /// its strip feeds up out of the card a tick a line, tears, and takes its
+    /// stamp; it stands `holds` seconds, drops back in and they go together.
+    @State private var printing: Date?
+    /// The strip is going back into the card.
+    @State private var dropping = false
+    /// How long the printed strip stands before it drops back in.
+    static let holds: TimeInterval = 2.5
+    /// How far below its place the strip starts: past its own height, so it
+    /// comes out of the card's top edge.
+    static let stripTravel: CGFloat = 190
+    /// The stamp takes its own row at the strip's head: a strip this short
+    /// has no column to spare beside its answers, and pressed off the edge
+    /// it stood over the page's words.
+    static let stampTop: CGFloat = 4
+    static let stampRow: CGFloat = 34
 
     /// The card stands open until then; past it, it rests as its ring and
     /// seconds (prd §2026).
@@ -312,13 +332,23 @@ struct MoveStepCapsule: View {
                 chrome.flash(words)
                 return
             }
+            // The receipt prints; its own end puts the card away
+            // (`printed`). A strip that never got to print still goes.
+            dropping = false
+            printing = run.started
             let started = run.started
             Task { @MainActor in
-                try? await Task.sleep(for: .seconds(Self.lands))
+                try? await Task.sleep(for: .seconds(Self.lands + Self.holds + 6))
                 guard steps.away?.started == started, steps.away?.ok == true else { return }
                 withAnimation(DS.Motion.standard) { steps.clearAway() }
             }
         }
+        .onChange(of: steps.away == nil) { _, gone in
+            if gone { printing = nil; dropping = false }
+        }
+        #if DEBUG
+        .task { await Self.playSample() }
+        #endif
         // The first Railgun sync on this phone finished (prd §1885): said
         // where Move is not open; open, its row already turned to the price.
         .onChange(of: railgunSync.firstReady) { _, _ in
@@ -404,11 +434,66 @@ struct MoveStepCapsule: View {
             // Open while a step has just begun, while it waits on you, and
             // once it lands; shut, a tap opens it again.
             let open = run.ok == true || run.waitingOnYou != nil || now < openUntil
+            VStack(alignment: .leading, spacing: 0) {
+                if run.ok == true, printing == run.started {
+                    receipt(run)
+                }
+                card(run, now: now, open: open)
+            }
+            .frame(maxWidth: open ? 400 : nil, alignment: .leading)
+        }
+    }
+
+    /// The move's strip of paper, fed up out of the card's top edge: what
+    /// moved, to whom, on which network, and the stamp. A tap is the card's.
+    @ViewBuilder private func receipt(_ run: PrivateSendSteps.Run) -> some View {
+        let facts = Self.facts(from: steps.awayFrom, subject: subject, swap: run.swap,
+                               network: Self.networkName(chrome), landed: steps.awayLanded)
+        Button(action: openActivity) {
+            MoveReceiptPaper(stamp: facts.stamp, prints: true,
+                             stampTop: Self.stampTop, travel: Self.stripTravel, onPrinted: { printed(run.started) }) {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(Array(facts.lines.enumerated()), id: \.offset) { _, line in
+                        MoveReceiptPaperLine(name: line.name, value: line.value)
+                    }
+                }
+                .padding(.top, Self.stampRow)
+            }
+            .offset(y: dropping ? Self.stripTravel : 0)
+        }
+        .buttonStyle(PressSpring())
+        .padding(.horizontal, DS.Space.s2)
+        // Out of the card's edge: nothing of it shows below its own slot.
+        .mask { Rectangle().padding(.top, -120).padding(.horizontal, -60) }
+        .accessibilityElement(children: .combine)
+        .accessibilityLabel(Text(verbatim: ([facts.stamp] + facts.lines.map { [$0.name, $0.value].compactMap { $0 }.joined(separator: " ") }).joined(separator: ", ")))
+        .accessibilityHint(Text("Opens Activity"))
+    }
+
+    /// The strip is out and stamped: it stands, drops back in, and the card
+    /// goes with it.
+    private func printed(_ started: Date) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(Self.holds))
+            guard printing == started, steps.away?.started == started else { return }
+            NSLog("moveStepCapsule| receipt back in")
+            withAnimation(reduceMotion ? nil : .easeIn(duration: 0.32)) { dropping = true }
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 340))
+            guard steps.away?.started == started else { return }
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+        }
+    }
+
+    /// The row it became is in Activity (prd §2026).
+    private func openActivity() {
+        withAnimation(DS.Motion.standard) { steps.clearAway() }
+        chrome.openWalletActivity()
+    }
+
+    @ViewBuilder private func card(_ run: PrivateSendSteps.Run, now: Date, open: Bool) -> some View {
             Button {
                 if run.ok == true {
-                    // The row it became is in Activity (prd §2026).
-                    withAnimation(DS.Motion.standard) { steps.clearAway() }
-                    chrome.openWalletActivity()
+                    openActivity()
                 } else {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { openUntil = Date().addingTimeInterval(Self.opens * 2) }
@@ -419,8 +504,80 @@ struct MoveStepCapsule: View {
             .buttonStyle(PressSpring())
             .animation(DS.Motion.standard, value: open)
             .accessibilityHint(Text(run.ok == true ? "Opens Activity" : "Shows the send"))
+    }
+
+    /// The strip's lines and its stamp. The stamp says how it ended, once:
+    /// no line repeats it (the paper's rule), so a place with nothing more
+    /// to say than the toast's words says those.
+    struct ReceiptFacts: Equatable {
+        struct Line: Equatable { let name: String; var value: String? }
+        let stamp: String
+        let lines: [Line]
+    }
+
+    static func facts(from source: PrivateSendSteps.Source?, subject: StepSubject, swap: Bool,
+                      network: String?, landed: String?) -> ReceiptFacts {
+        let net = network.map { ReceiptFacts.Line(name: String(localized: "Network"), value: $0) }
+        switch source {
+        case .move:
+            if swap {
+                return ReceiptFacts(stamp: String(localized: "Swapped"),
+                                    lines: [.init(name: String(localized: "Swap"), value: subject.name)] + [net].compactMap { $0 })
+            }
+            let amount = subject.amount.map { ReceiptFacts.Line(name: String(localized: "Amount"), value: String($0.drop { $0 == "−" })) }
+            return ReceiptFacts(stamp: String(localized: "Sent"),
+                                lines: [amount, .init(name: String(localized: "To"), value: subject.name), net].compactMap { $0 })
+        case .aztec, .railgun:
+            let place = subject.brand ?? subject.name
+            if subject.name != place {
+                return ReceiptFacts(stamp: swap ? String(localized: "Swapped") : String(localized: "Sent"),
+                                    lines: [.init(name: String(localized: "To"), value: subject.name),
+                                            .init(name: String(localized: "Privately on"), value: place)])
+            }
+            return ReceiptFacts(stamp: swap ? String(localized: "Swapped") : String(localized: "Done"),
+                                lines: [.init(name: landed ?? place)])
+        case .privacyPools:
+            return ReceiptFacts(stamp: String(localized: "Sent"), lines: [.init(name: landed ?? subject.name)])
+        case .tacitIn:
+            return ReceiptFacts(stamp: String(localized: "Private"), lines: [.init(name: landed ?? subject.name)])
+        case .tacitOut, .tacitFarm, .earn, nil:
+            return ReceiptFacts(stamp: String(localized: "Done"), lines: [.init(name: landed ?? subject.name)])
         }
     }
+
+    #if DEBUG
+    /// `-awayReceiptSample send|swap|private`: a move behind its sheet with
+    /// nothing sent, Checking, Signing, Sending a second and a half apart,
+    /// then landed, so its receipt prints out of the card (NSLogs
+    /// `awayReceipt:`).
+    nonisolated(unsafe) static var sample: StepSubject?
+    nonisolated(unsafe) static var sampleNetwork: String?
+    private static var sampled = false
+    @MainActor private static func playSample() async {
+        guard !sampled, let raw = UserDefaults.standard.string(forKey: "awayReceiptSample"), !raw.isEmpty else { return }
+        sampled = true
+        try? await Task.sleep(for: .seconds(6))
+        let steps = PrivateSendSteps.shared
+        let swap = raw == "swap"
+        let source: PrivateSendSteps.Source = raw == "private" ? .railgun : .move
+        sample = raw == "private" ? StepSubject(name: "ana.eth", brand: "Railgun")
+            : swap ? StepSubject(name: "ETH → USDC", network: "base")
+            : StepSubject(name: "ana.eth", amount: "−120 USDC", network: "base")
+        sampleNetwork = "Base"
+        let done = swap ? "Swapped on Base" : "Sent on Base"
+        steps.forget(.move)
+        steps.begin(.move, plan: .init(steps: [.checking, .signing, .init(key: .sent, running: swap ? "Swapping on Base" : "Sending on Base", done: done)]), swap: swap)
+        steps.sendAway(from: source, landed: done)
+        NSLog("[Casberi] awayReceipt: sample %@", raw)
+        try? await Task.sleep(for: .seconds(1.5))
+        steps.mark(.signing, from: source)
+        try? await Task.sleep(for: .seconds(1.5))
+        steps.mark(.sent, from: source)
+        try? await Task.sleep(for: .seconds(1.5))
+        steps.finish(from: source)
+        NSLog("[Casberi] awayReceipt: landed")
+    }
+    #endif
 
     /// What changes when the card should open: the step, a wait, the end.
     static func beat(_ run: PrivateSendSteps.Run?) -> String? {
@@ -430,6 +587,9 @@ struct MoveStepCapsule: View {
     /// Who the send behind the sheet is to, read off the sentence its sheet
     /// kept; a place's own name where no one is named (prd §2026).
     private var subject: StepSubject {
+        #if DEBUG
+        if let sample = Self.sample { return sample }
+        #endif
         switch steps.awayFrom {
         case .move:
             guard let d = chrome.moveDraft else { return StepSubject(name: String(localized: "Move")) }
@@ -455,6 +615,14 @@ struct MoveStepCapsule: View {
         case nil:
             return StepSubject(name: String(localized: "Move"))
         }
+    }
+
+    /// The network the sentence kept, by name.
+    private static func networkName(_ chrome: ShellChrome) -> String? {
+        #if DEBUG
+        if let sampleNetwork { return sampleNetwork }
+        #endif
+        return chrome.moveDraft?.network.name
     }
 
     /// A recipient as a name: an address by its tail, a name as written.

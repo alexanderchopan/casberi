@@ -138,7 +138,10 @@ strip_comments "$FEEDSCREEN" > "$TMP/feedscreen.nc"
 strip_comments "$HOMEHEAD" > "$TMP/homehead.nc"
 grep -q '.onChange(of: homeWidgetFigures, initial: true)' "$TMP/feedscreen.nc" \
   || { print -u2 "✗ Home no longer hands its figures to the Wallet tile (prd §1881)"; exit 1; }
-grep -q 'exactMoney(homeBalanceUSD(shown))' "$TMP/homehead.nc" \
+# Home prints its balance through `HomeArrivalBalance`, which rolls money
+# arriving into the same figure (2026-12-06): that call is the printed total.
+grep -q 'HomeArrivalBalance(balanceUSD: homeBalanceUSD(shown)' "$TMP/homehead.nc" \
+  && grep -q 'WalletValue.exactMoney(figure)' "$TMP/homehead.nc" \
   && grep -q 'total: homeBalanceUSD(shown),' "$TMP/homehead.nc" \
   || { print -u2 "✗ the Wallet tile's total is no longer the balance Home prints (prd §1881)"; exit 1; }
 grep -qE 'combinedValueSamples|WidgetWalletLine' "$TMP/publish.nc" \

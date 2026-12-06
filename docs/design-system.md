@@ -226,6 +226,17 @@ draw through `DSStepRow`/`DSStepMark`.
    The paper and the stamp's outline are the two exceptions to "no plates"
    and "no lines", here only. A receipt's ends join with an arrow, as the
    review's sides do.
+   **A move that finished behind its sheet prints its receipt out of the
+   toast (`MoveStepCapsule`; user, 2026-12-06: "you will never see the
+   receipt b/c we made it so transactions finish in the background").** The
+   toast reads Checking, Signing, Sending; when the move lands, a short strip
+   of the same paper feeds up out of its top edge a tick a line, tears, and
+   its stamp lands with a thump in its own row at the strip's head: what
+   moved, to whom, and on which network (a swap its pair; a private move its
+   recipient and the place, or the toast's own words where it names no one).
+   It stands two and a half seconds, drops back into the toast, and they go
+   together. A tap on either opens Activity. A move that failed prints
+   nothing; under Move's open sheet the toast's words still say it.
    **A private move's amount goes under bars while its proof is made
    (`MovePrivateCover`, `MovePrivateBars`; user, 2026-12-06, of the canvas
    "Money arrives, money goes private": "build them").** Into a private

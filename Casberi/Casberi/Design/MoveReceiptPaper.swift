@@ -21,6 +21,9 @@ struct MoveReceiptPaper<Content: View>: View {
     let prints: Bool
     /// How far down the stamp stands, so it clears the receipt's lead.
     let stampTop: CGFloat
+    /// How far below its place the feed starts: past the foot for a page,
+    /// a strip's own height for one fed out of the toast.
+    let travel: CGFloat
     let onPrinted: () -> Void
     let content: Content
 
@@ -31,10 +34,11 @@ struct MoveReceiptPaper<Content: View>: View {
     @State private var started = false
 
     init(stamp: String? = nil, prints: Bool = false, stampTop: CGFloat = MoveReceiptPaperMetrics.inset,
-         onPrinted: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
+         travel: CGFloat = MoveReceiptPaperMetrics.travel, onPrinted: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
         self.stamp = stamp
         self.prints = prints
         self.stampTop = stampTop
+        self.travel = travel
         self.onPrinted = onPrinted
         self.content = content()
         _fed = State(initialValue: prints ? 0 : 1)
@@ -59,7 +63,7 @@ struct MoveReceiptPaper<Content: View>: View {
                 }
             }
             .rotationEffect(.degrees(torn ? MoveReceiptPaperMetrics.tilt : 0))
-            .modifier(MoveReceiptFeed(progress: fed))
+            .modifier(MoveReceiptFeed(progress: fed, travel: travel))
             .onAppear(perform: print)
     }
 
@@ -190,6 +194,7 @@ extension MoveReceiptPaperLine where Mark == EmptyView {
 /// 0…1 evenly and the paper moves only on each step.
 private struct MoveReceiptFeed: ViewModifier, Animatable {
     var progress: CGFloat
+    let travel: CGFloat
     var animatableData: CGFloat {
         get { progress }
         set { progress = newValue }
@@ -197,6 +202,6 @@ private struct MoveReceiptFeed: ViewModifier, Animatable {
 
     func body(content: Content) -> some View {
         let stepped = (progress * MoveReceiptPaperMetrics.steps).rounded(.down) / MoveReceiptPaperMetrics.steps
-        content.offset(y: (1 - min(1, stepped)) * MoveReceiptPaperMetrics.travel)
+        content.offset(y: (1 - min(1, stepped)) * travel)
     }
 }
