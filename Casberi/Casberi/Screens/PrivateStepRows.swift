@@ -463,3 +463,36 @@ struct MoveStepCapsule: View {
         return r.count > 20 && !r.contains(".") ? AddressTail.short(r) : r
     }
 }
+
+/// **THE MOVE BEHIND ITS SHEET, IN ACTIVITY (user, 2026-12-05: "it should be
+/// in the feed in activity").** While a move runs behind its sheet
+/// (`PrivateSendSteps.away`), Activity's Under way group leads with it: the
+/// step under way, the steps done and its seconds. Landed, the row goes and
+/// the transfer it became takes its place in the day; failed, the capsule
+/// keeps it, with its tap to try again. It is a fact, not a control.
+struct MoveUnderWayRow: View {
+    @State private var steps = PrivateSendSteps.shared
+
+    /// A move is running behind its sheet.
+    @MainActor static var shown: Bool { PrivateSendSteps.shared.away?.isRunning == true }
+
+    var body: some View {
+        if let run = steps.away, run.isRunning {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                DSFeedRow(name: run.waitingOnYou ?? run.plan.steps[run.currentIndex].running,
+                          line: Text(verbatim: Self.line(run, now: context.date))) {
+                    DSSpinner(size: .small)
+                } trailing: {
+                    EmptyView()
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    /// "Checked · Signed · 12 s": the steps behind it, then the seconds.
+    static func line(_ run: PrivateSendSteps.Run, now: Date) -> String {
+        let done = run.plan.steps.prefix(run.currentIndex).map(\.done)
+        return (done + [PrivateStepRows.seconds(run.started, now)]).joined(separator: " · ")
+    }
+}

@@ -7756,6 +7756,11 @@ struct MoveSentence: View, Equatable {
             ZStack(alignment: .bottom) {
                 GeometryReader { geo in
                     deckBody(room: geo.size.height)
+                        // **A SIDE'S LIST STANDS IN ITS PILL'S EDGES (user,
+                        // 2026-12-05: "would be great if these were aligned"):**
+                        // its marks start under From's word, its figures end
+                        // under the pills' marks.
+                        .padding(.horizontal, padListing ? MoveReceipt.chipInset : 0)
                         .environment(\.moveWordsColumn, MoveReceipt.column(chipsAbove: chipLinesShown))
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -7851,6 +7856,11 @@ struct MoveSentence: View, Equatable {
         [.send, .swap, .buy, .deposit].contains(verb) && receipt == nil && items.isEmpty && !limiting
     }
 
+    /// A side's list is open under the pad's pills.
+    private var padListing: Bool {
+        padShown && deckOpen.map { [.with, .buy, .to, .merchant, .depositCoin].contains($0) } == true
+    }
+
     /// Send, Swap and a gift card say their two sides large once answered;
     /// Buy's tokens keep their pill over their facts.
     private var sidesShown: Bool { padShown && (verb == .send || verb == .swap || (verb == .buy && buyProduct != nil)) }
@@ -7899,7 +7909,7 @@ struct MoveSentence: View, Equatable {
                     let seat: MovePadSeat = sides.count < 2 ? .alone : i == 0 ? .top : .bottom
                     let word = r.opens.map(deckWord) ?? r.name
                     if on, let o = r.opens, Self.searchesInChip(o) {
-                        MovePadFieldRow(word: word, seat: seat, close: { lineTap(r) }) { chipField(for: o) }
+                        MovePadFieldRow(word: word, seat: seat, close: { lineTap(r) }) { chipField(for: o, rung: .heading20) }
                     } else {
                         MovePadSide(word: word, text: padText(r), mark: r.mark, face: chipFace(r),
                                     tone: chipTone(r, on: on), disabled: stage != nil, seat: seat) { lineTap(r) }
@@ -8069,7 +8079,7 @@ struct MoveSentence: View, Equatable {
         let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))
         let word = which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name
         if on, let which, Self.searchesInChip(which) {
-            MovePadFieldRow(word: word, close: { lineTap(r) }) { chipField(for: which) }
+            MovePadFieldRow(word: word, close: { lineTap(r) }) { chipField(for: which, rung: .heading20) }
         } else if on, let which, (which == .when && receipt == nil) || which == .amount {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(verbatim: word)
@@ -8321,7 +8331,9 @@ struct MoveSentence: View, Equatable {
 
     /// The open chip's field: a name, an ENS name or an address for To; a
     /// token's name or a pasted contract for the others.
-    @ViewBuilder private func chipField(for which: Blank) -> some View {
+    /// `rung` is the answer's size where the field stands: a pad pill's
+    /// heading20, a chip's heading17, so Search reads as Choose does.
+    @ViewBuilder private func chipField(for which: Blank, rung: DSTextStyle = .heading17) -> some View {
         if which == .to {
             HStack(spacing: DS.Space.s2) {
             // An app tapped in To's row (prd §2034 item 4): its mark leads the
@@ -8339,7 +8351,7 @@ struct MoveSentence: View, Equatable {
             }
             ZStack(alignment: .leading) {
                 if to.isEmpty {
-                    Text(verbatim: peerApp?.askFor ?? (PeerSend.offered && verb == .send ? String(localized: "Name, address or handle") : String(localized: "Name, ENS or address"))).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: peerApp?.askFor ?? (PeerSend.offered && verb == .send ? String(localized: "Name, address or handle") : String(localized: "Name, ENS or address"))).dsText(rung).foregroundStyle(DS.textSecondary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }
@@ -8349,7 +8361,7 @@ struct MoveSentence: View, Equatable {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .onSubmit { if resolved != nil { pick {} } }
-                    .dsText(.heading17)
+                    .dsText(rung)
                     .foregroundStyle(DS.textPrimary)
             }
             }
@@ -8357,7 +8369,7 @@ struct MoveSentence: View, Equatable {
             let prompt = which == .buy ? String(localized: "Search or paste an address") : String(localized: "Search")
             ZStack(alignment: .leading) {
                 if search.isEmpty {
-                    Text(verbatim: prompt).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: prompt).dsText(rung).foregroundStyle(DS.textSecondary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }
@@ -8367,7 +8379,7 @@ struct MoveSentence: View, Equatable {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .task(id: search) { await lookUpPasted() }
-                    .dsText(.heading17)
+                    .dsText(rung)
                     .foregroundStyle(DS.textPrimary)
             }
         }

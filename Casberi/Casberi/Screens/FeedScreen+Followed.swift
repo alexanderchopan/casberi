@@ -185,7 +185,7 @@ extension FeedScreen {
         let stream = walletStream(moves, cap: 5)
         if !stream.rows.isEmpty {
             walletCard(String(localized: "Activity"), glyph: WalletSection.activity.glyph) {
-                walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID)
+                walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID, yours: false)
                 if moves.count > 5 {
                     DSMoreRow(title: Text("All activity")) {
                         withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }

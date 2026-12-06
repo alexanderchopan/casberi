@@ -19,8 +19,10 @@ enum MovePad {
     static let wellRadius: CGFloat = DS.Radius.widget
     /// The arrow's hole on the seam.
     static let arrowDisc: CGFloat = 30
-    /// The word's column, so From's answer and To's start together.
-    static let wordWidth: CGFloat = 44
+    /// The word's column, so From's answer and To's start together, at the
+    /// receipt's words column (`MoveReceipt.wordsColumn`): "Now" stands
+    /// over "Uniswap", never between it and the sides' figures.
+    static var wordWidth: CGFloat { MoveReceipt.wordsColumn - MoveReceipt.chipInset - DS.Space.s2 }
     /// A side said on the receipt: its mark.
     static let sideMark: CGFloat = 44
 }

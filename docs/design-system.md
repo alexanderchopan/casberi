@@ -181,15 +181,19 @@ draw through `DSStepRow`/`DSStepMark`.
    gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent
    under its name. A receipt row's words stand where the words above them do:
    under chip lines (a grey word in the label column, its answer a pill) at
-   `MoveReceipt.wordsColumn`, under the pad's two sides at `listColumn`, one
-   gap after the mark. A chip line says so itself (`MoveChipLinesKey`), so
+   `MoveReceipt.wordsColumn`, and under the pad's two sides at the same
+   column, where the sides' words and a pad line's answer (When's Now) stand. A chip line says so itself (`MoveChipLinesKey`), so
    every Move page follows (`MoveReceiptDeck`, Send's own deck). A send to a
    payment app (Peer, §2034) is a pad too: From is USDC (Base on its badge),
    To the handle on its app's mark; a handle left unpicked on Send's own pad
    says Next, which carries it and its dollars to that page. No receipt row
    stands without a lead: a fact with no token, network or app mark takes its
    glyph (`MoveFactLead.glyph(forFact:)`: This iPhone signs, the route, the
-   time, the cost), and Shield wears its own mark (`brand-shield`).
+   time, the cost), and Shield wears its own mark (`brand-shield`). Every receipt
+   row is one size (`heading17`): none leads larger. A receipt row's mark stands centred
+   under the pad's marks, and a side's open list stands in its pill's edges
+   (`chipInset` either side): its marks under From's word, its figures under
+   the pills' marks. Search types at the pill's answer size (`heading20`).
 6. **The pad's sides are one well (2026-12-05):** From over To as two rows of
    `MovePadWell`, each its grey word, its answer and its mark at the end; a
    thin gap between them (never a line) with an arrow on it. The open row is

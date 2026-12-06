@@ -1474,11 +1474,17 @@ extension FeedScreen {
     @ViewBuilder
     func walletStreamSections(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing] = [:],
                               panelled: Bool = false,
-                              nextEventID: UUID?) -> some View {
+                              nextEventID: UUID?, yours: Bool = true) -> some View {
         let layout = walletStreamLayout(rows, ownMoves: ownMoves)
-        walletDaySections(layout.groups, boundary: nil, ownMoves: ownMoves,
+        // A move running behind its sheet leads Under way, a group of its
+        // own when nothing stored is moving (`MoveUnderWayRow`).
+        let moving = yours && MoveUnderWayRow.shown
+        let groups = moving && layout.groups.first?.0 != Self.underWayGroup
+            ? [(Self.underWayGroup, [FeedRow]())] + layout.groups : layout.groups
+        walletDaySections(groups, boundary: nil, ownMoves: ownMoves,
                           named: [Self.underWayGroup], panelled: panelled,
-                          nets: layout.nets, fresh: layout.fresh, nextEventID: nextEventID)
+                          nets: layout.nets, fresh: layout.fresh, nextEventID: nextEventID,
+                          movingLeads: moving)
     }
 
     /// The stream's groups, each day's net and the new rows' count.
@@ -1573,7 +1579,8 @@ extension FeedScreen {
                            panelled: Bool = false,
                            nets: [String: Double] = [:],
                            fresh: (id: String, count: Int)? = nil,
-                           nextEventID: UUID?) -> some View {
+                           nextEventID: UUID?,
+                           movingLeads: Bool = false) -> some View {
         ForEach(Array(groups.enumerated()), id: \.element.0) { groupIndex, group in
             let (label, dayRows) = group
             // Rows in a day share ONE card silhouette (2026-07-21); a single
@@ -1630,6 +1637,10 @@ extension FeedScreen {
                     .listRowInsets(EdgeInsets())
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
+                }
+                if movingLeads, label == Self.underWayGroup {
+                    MoveUnderWayRow()
+                        .walletListRow()
                 }
                 ForEach(Array(dayRows.enumerated()), id: \.element.id) { i, row in
                     if row.id == boundary { newSinceDivider }

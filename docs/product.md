@@ -76,7 +76,9 @@ Pages behind Home, each with a way back by swiping right.
 - **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
   figure is Home's balance, Accounts included. A token's page totals what its
   All row totals, by Networks and Private; exchanges stay on the Accounts line.
-- **Activity:** every move, by day, named as it happened.
+- **Activity:** every move, by day, named as it happened. A move still running
+  behind its sheet leads Under way, its step, the steps done and its seconds,
+  until it lands as the row it became (never on Home's head).
 - **Spending:** this month by place, the top five then See all; fees and
   round-ups as doors; then Subscriptions on the same page, as Cash App does:
   what they cost a month, the five weeks with each renewal on its day, every

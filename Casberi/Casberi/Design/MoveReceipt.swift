@@ -43,11 +43,11 @@ enum MoveReceipt {
     /// walk, of a payment-app send: "a wide empty gap between icon and
     /// text").** Under chip lines (a grey word in the label column, its answer
     /// a pill) a receipt row's words line up with the chips' words, at
-    /// `wordsColumn` (prd §2073); under the pad's two sides, with no label
-    /// column over them, they stand one gap after the mark, at `listColumn`,
-    /// as Holdings' rows do. A page says which through `moveWordsColumn`;
-    /// `MoveReceiptDeck` reads it off its own lines (`MoveChipLinesKey`).
-    static func column(chipsAbove: Bool) -> CGFloat { chipsAbove ? wordsColumn : listColumn }
+    /// `wordsColumn` (prd §2073); under the pad's two sides too, whose words
+    /// stand there (user, 2026-12-05: "the fact rows could line up w/ the
+    /// stuff at the top"), and the pad's own lines (When) start their answer
+    /// there (`MovePad.wordWidth`). One column, whatever stands above.
+    static func column(chipsAbove: Bool) -> CGFloat { wordsColumn }
     static let chipHeight: CGFloat = 40
     /// A chip's face or mark: the ramp's row tier (prd §1941), never a
     /// number of its own.
@@ -239,10 +239,12 @@ struct MoveReceiptRow<Lead: View>: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            // A row with no mark keeps the column.
+            // A row with no mark keeps the column. Its mark stands centred
+            // under the pad's marks (`MovePad.sideMark`; user, 2026-12-05:
+            // "these should align too").
             ZStack(alignment: .leading) {
                 Color.clear.frame(height: 1)
-                lead()
+                lead().frame(width: MovePad.sideMark)
             }
                 .frame(width: column, alignment: .leading)
                 .accessibilityHidden(true)
