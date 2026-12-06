@@ -48,7 +48,84 @@ extension FeedScreen {
             await GestureGate.idle()
             guard !Task.isCancelled else { return }
             await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
+            // Each plan's name and mark, as the Subscriptions page reads them (prd §1113).
+            await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
             await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)
+        }
+    }
+
+    /// How many places Spending lists before its door to the rest.
+    static let spendingPlacesShown = 5
+
+    /// **SPENDING AND SUBSCRIPTIONS, ONE PAGE (user, 2026-12-05: "combine
+    /// the spending and subscription page so subscriptions is on same
+    /// page", like Cash App).** Under the box: the largest places, Fees and
+    /// Round-ups as doors, then Subscriptions whole: what they cost a month
+    /// and the five weeks with each renewal on its day, every plan, and
+    /// Track last. The Subscriptions page stays for its own doors (a
+    /// service's page, a deep link); this page no longer opens it.
+    @ViewBuilder
+    var walletSpendingPage: some View {
+        let reading = SpendingReading.shared
+        let page = reading.page
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        let subs = SubscriptionsReading.shared
+        let plans = subs.items(in: walletSubscriptionSources)
+        if !page.places.isEmpty {
+            walletCard(WalletSection.placesLabel(alone: plans.isEmpty), glyph: WalletSection.places.glyph) {
+                ForEach(page.places.prefix(Self.spendingPlacesShown), id: \.name) { place in
+                    spendingPlaceRow(place, window: reading.window, mask: mask)
+                }
+                if page.places.count > Self.spendingPlacesShown {
+                    walletDoor(.places, name: String(localized: "See all"))
+                }
+            }
+        }
+        let roundUps = !page.roundUps.isEmpty || page.roundUpsWaiting > 0
+        if !page.fees.isEmpty || roundUps {
+            walletDoorsSection {
+                if !page.fees.isEmpty {
+                    walletDoor(.fees, figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"))
+                }
+                if roundUps {
+                    if page.roundUps.isEmpty {
+                        walletDoor(.roundUps, word: Self.spendingRoundUpWaiting(page.roundUpsWaiting, mask: mask))
+                    } else {
+                        walletDoor(.roundUps, figure: mask ?? AppleWalletRoom.money(page.roundUpsTotal, "USD"))
+                    }
+                }
+            }
+        }
+        if page.places.isEmpty && page.fees.isEmpty && !roundUps && plans.isEmpty && reading.read {
+            walletSkeletonRowsSection
+        }
+        walletCard(WalletSection.subscriptions.label, glyph: WalletSection.subscriptions.glyph) {
+            if !plans.isEmpty {
+                WalletSubscriptionsFigure(subscriptions: plans, monthly: subs.total(of: plans))
+                    .walletListRow()
+                ForEach(plans) { item in
+                    Button {
+                        feedSheet = .subscription(item.id)
+                    } label: {
+                        WalletSubscriptionRow(item: item)
+                            .contentShape(Rectangle())
+                            .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
+                    }
+                    .buttonStyle(RowPress())
+                    .contextMenu { stopTrackingMenu(item) }
+                    .dsHover()
+                    .walletListRow()
+                }
+            }
+            // The verb ends the list here: the plans are what the page is
+            // about, and Track adds one more.
+            DSDoorRow(icon: "plus", title: Text(SubscriptionWords.track)) {
+                feedSheet = .subscriptionAdd
+            }
+            .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.rowInset,
+                                      bottom: 0, trailing: DSRoomChassis.rowInset))
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
         }
     }
 

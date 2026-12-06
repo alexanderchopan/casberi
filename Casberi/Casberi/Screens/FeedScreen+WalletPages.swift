@@ -789,48 +789,6 @@ extension FeedScreen {
             + walletLive.zfiOrders.orders.count
     }
 
-    // MARK: - Spending's doors
-
-    /// **SPENDING, A READING OF ACTIVITY (prd §1480 item 5).** The window's
-    /// total in the box, then the doors: Subscriptions, Places, Fees — one
-    /// name per group, the box's Recurring and The rest retired — and
-    /// Round-ups (prd §1523), what the change bought, outside the total.
-    @ViewBuilder
-    var walletSpendingDoors: some View {
-        let reading = SpendingReading.shared
-        let page = reading.page
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let roundUps = !page.roundUps.isEmpty || page.roundUpsWaiting > 0
-        if !(page.places.isEmpty && page.subscriptions.isEmpty && page.fees.isEmpty) || roundUps {
-            walletDoorsSection {
-                if !page.subscriptions.isEmpty {
-                    walletDoor(.subscriptions, figure: mask ?? AppleWalletRoom.money(page.recurring, "USD"))
-                }
-                if !page.places.isEmpty {
-                    walletDoor(.places, name: WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
-                               figure: mask ?? AppleWalletRoom.money(page.rest, "USD"))
-                }
-                if !page.fees.isEmpty {
-                    // Not in the total (prd §1476 item 1): the Fees page's box
-                    // says so (`feesLine`); a door carries no line (§1496).
-                    walletDoor(.fees, figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"))
-                }
-                if roundUps {
-                    // What the change bought this window, never in the total
-                    // (prd §1523): kept, not spent. Nothing bought yet, the
-                    // door says what waits instead of a zero.
-                    if page.roundUps.isEmpty {
-                        walletDoor(.roundUps, word: Self.spendingRoundUpWaiting(page.roundUpsWaiting, mask: mask))
-                    } else {
-                        walletDoor(.roundUps, figure: mask ?? AppleWalletRoom.money(page.roundUpsTotal, "USD"))
-                    }
-                }
-            }
-        } else if reading.read {
-            walletSkeletonRowsSection
-        }
-    }
-
     // MARK: - The pages
 
     /// **THE LIST UNDER A PAGE (prd §1480).** Each page draws the sections

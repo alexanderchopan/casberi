@@ -41,8 +41,11 @@ One scroll and the only root.
   as a line. The balance is every dollar you have, once: your wallets, your
   private money and what apps (exchanges, cash, Privy's apps) hold for you; the
   three sections add up to it.
-- **Then what is new:** today's things from your apps, grouped by category; each
-  category's name opens its page. An app's row is its icon and its newest thing.
+- **Then what is new:** today's things from your apps, grouped by category; a
+  category's name is a word, not a door (categories have no page on the phone),
+  and the circles above jump to its section. Life holds the day's calendars and
+  to-dos, your notes and Life's apps, as one section. An app's row is its icon
+  and its newest thing, and opens the app's page.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new.
 - Empty, Home draws the start: set up your wallet, set up your feed.
@@ -72,9 +75,13 @@ Pages behind Home, each with a way back by swiping right.
 - **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
   figure is Home's balance, Accounts included.
 - **Activity:** every move, by day, named as it happened.
-- **Spending:** this month by place; fees as their own row.
+- **Spending:** this month by place, the top five then See all; fees and
+  round-ups as doors; then Subscriptions on the same page, as Cash App does:
+  what they cost a month, the five weeks with each renewal on its day, every
+  plan, and Track last.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
-  added by hand. The verb is Track.
+  added by hand. The verb is Track. Its own page stays for a service's door
+  and deep links; Spending no longer opens it.
 - **Risks:** permissions (approvals, delegations) and threats (address
   poisoning, fake tokens, fake transfers).
 - **Following:** wallets you watch. A wallet you follow is never your money.

@@ -484,8 +484,9 @@ extension FeedScreen {
                 // the last window; no cap and no door, the tile is the page.
                 // **FOUR DOORS (prd §1480 item 5, §1523):** Subscriptions,
                 // Places, Fees, Round-ups, each its own page.
+                // Spending and Subscriptions are one page (2026-12-05).
                 case .spending:
-                    walletSpendingDoors
+                    walletSpendingPage
                 // **WHOSE, THEN WHAT (prd §1480 item 4, §1503):** You,
                 // Following, Apps, each its total, then Tokens, Positions,
                 // NFTs — the lists behind them each on its page.
