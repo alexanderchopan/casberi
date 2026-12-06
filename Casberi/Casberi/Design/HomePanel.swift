@@ -19,6 +19,13 @@ final class HomePanelPlace {
     var capY: CGFloat?
     /// The cap's top plus the scroll when its row last left.
     var leftAt: CGFloat?
+    /// The cap's top plus the scroll at its LAST REPORT: where it stands in
+    /// the content. A jump (a circle's `scrollTo`) moves the List's offset in
+    /// one step and recycles the cap without a last report, so the offset
+    /// read when the row leaves is already the new one; the cap's last place
+    /// plus that put the panel where the cap stood BEFORE the jump, mid-list
+    /// (#581, reproduced by a real tap 2026-12-05).
+    var capContent: CGFloat?
     /// The List's content offset.
     var offset: CGFloat = 0
 
@@ -45,11 +52,13 @@ struct HomePanelCap: View {
         Color.clear
             .frame(height: HomePanelMetrics.cap)
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { y in
-                HomePanelPlace.shared.capY = y
+                let place = HomePanelPlace.shared
+                place.capY = y
+                place.capContent = y + place.offset
             }
             .onDisappear {
                 let place = HomePanelPlace.shared
-                if let y = place.capY { place.leftAt = y + place.offset }
+                if let content = place.capContent { place.leftAt = content }
                 place.capY = nil
             }
             .accessibilityHidden(true)

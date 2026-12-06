@@ -1254,7 +1254,9 @@ struct MainSurface: View {
         let fresh: (labels: [String], venues: [String: [String]], sources: [String])
         if let cached = ChipOrderCache.load(), !cached.labels.isEmpty {
             // A cache written before prd §1127 still holds Notes and Markets.
-            fresh = (cached.labels.filter { !HomeScope.leavesWalk($0) }, cached.venues, cached.sources)
+            // One written before the six categories holds Day (2026-12-05).
+            fresh = (cached.labels.filter { !HomeScope.leavesWalk($0) && $0 != RoomAccounts.dayRoom },
+                     cached.venues, cached.sources)
         } else {
             fresh = computedChips()
         }
@@ -1429,7 +1431,11 @@ struct MainSurface: View {
         // these venues — and the merged room stands in for them even when
         // nothing has landed under its own name (a card alone still opens a
         // Wallet).
-        let hosts = Set(ordered.compactMap { RoomAccounts.host(ofSource: $0)?.room })
+        // **DAY IS NO CHIP (the six categories, 2026-12-05; user: "i also
+        // still see 'Day' but we got rid of that as a section name").** Its
+        // calendars and to-dos are Life's apps, so they stand under Life's.
+        let hosts = Set(ordered.compactMap { RoomAccounts.host(ofSource: $0)?.room }
+            .map { $0 == RoomAccounts.dayRoom ? RoomAccounts.lifeRoom : $0 })
         ordered.removeAll { RoomAccounts.host(ofSource: $0) != nil }
         for room in RoomAccounts.mergedRooms where hosts.contains(room) && !ordered.contains(room) {
             ordered.append(room)

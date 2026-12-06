@@ -292,7 +292,10 @@ extension FeedScreen {
         // receive usdc from railgun it shows me the railgun icon ... it also
         // has a verb which we got rid of"): the glyph, the place, the amount.
         let acted = Self.actsInRoom.contains(thing.source) ? WalletRowWords.read(words).flatMap { $0.act == nil ? nil : $0 } : nil
-        return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? app : words)),
+        // A screenshot with no words yet says what it is, never its app's
+        // name beside its app's icon ("Photos" under the Photos mark).
+        let wordless = thing.kind == .screenshot ? String(localized: "Screenshot") : app
+        return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? wordless : words)),
                          fact: acted?.figure.map { Text(verbatim: $0) },
                          factTone: seen ? DS.textSecondary : DS.textPrimary,
                          tint: seen ? DS.textSecondary : DS.textPrimary,
@@ -760,7 +763,12 @@ extension FeedScreen {
         // you are no category and stay labels.
         let door: (() -> Void)? = CategoryFold.isCategory(category) && category != CategoryFold.walletRoom
             ? { openCategory(category) } : nil
-        return SectionPanelName(name: category, glyph: glyph, choices: choices,
+        // Day is no category since the six (2026-12-05; user: "i also still
+        // see 'Day' but we got rid of that as a section name"): on a page,
+        // its calendars and to-dos are Life's. The iPad and Mac Feed keep the
+        // word, where Day and Life stand as two sections side by side.
+        let shown = category == RoomAccounts.dayRoom && source != "All" ? RoomAccounts.lifeRoom : category
+        return SectionPanelName(name: shown, glyph: glyph, choices: choices,
                                 adds: sectionAdds(category), open: door) {
             if fresh > 0 {
                 HStack(spacing: DS.Space.s1) {
