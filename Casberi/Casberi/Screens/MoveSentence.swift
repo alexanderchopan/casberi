@@ -8230,7 +8230,11 @@ struct MoveSentence: View, Equatable {
     /// **EVERY ADDRESS WEARS ITS FACE (prd §1933):** To's chip carries the
     /// face the Wallet draws for that address, so a lookalike looks like
     /// someone else.
-    private func chipFace(_ r: LedgerRow, size: CGFloat = DS.Face.row) -> AnyView? {
+    /// `paper`: the receipt's end, a circle standing on its own (`shelf`);
+    /// otherwise beside a chip's words (`row`). Named here, never passed in
+    /// as a number, so every face stays on the ramp (`face-ramp-audit.py`).
+    private func chipFace(_ r: LedgerRow, paper: Bool = false) -> AnyView? {
+        let size = paper ? DS.Face.shelf : DS.Face.row
         guard r.opens == .to, r.mark == nil, let a = resolved?.address, ENS.isHexAddress(a),
               !WalletWatch.sameAddress(a, account) else { return nil }
         // A company in the book wears its logo here as in To's list (prd
@@ -8654,11 +8658,11 @@ struct MoveSentence: View, Equatable {
                     HStack(spacing: DS.Space.s2) {
                         if let m = from?.mark {
                             MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: Self.paperEnd)
-                            if let to, to.mark != nil || chipFace(to, size: Self.paperEnd) != nil {
+                            if let to, to.mark != nil || chipFace(to, paper: true) != nil {
                                 Image(systemName: "arrow.right")
                                     .dsGlyph(.caption, weight: .semibold)
                                     .foregroundStyle(DS.textSecondary)
-                                if let face = chipFace(to, size: Self.paperEnd) {
+                                if let face = chipFace(to, paper: true) {
                                     face
                                 } else if let m = to.mark {
                                     MoveRowMark(token: m.token, network: m.network, brand: m.brand, size: Self.paperEnd)
@@ -8729,8 +8733,9 @@ struct MoveSentence: View, Equatable {
         .zIndex(1)
     }
 
-    /// An end's mark on the paper.
-    private static let paperEnd: CGFloat = 40
+    /// An end's mark on the paper: a circle standing on its own, the face
+    /// ramp's `shelf` (was 40, off the ramp).
+    private static let paperEnd: CGFloat = DS.Face.shelf
 
     /// A sentence's last word ends in its stop ("Base."); a line's does not.
     static func paperValue(_ text: String) -> String {
