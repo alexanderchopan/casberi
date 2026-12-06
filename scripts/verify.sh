@@ -4014,7 +4014,7 @@ fi
 #
 # Seven anatomies decide what a thing sheet IS, each by a DATA test over the
 # record: `SocialSheet` (post/person/save/transcript), `NoteSheet`
-# (entry/note/passage), `AgentSheet` (conversation/grant), `PurchaseStage`
+# (entry/note), `AgentSheet` (conversation/grant), `PurchaseStage`
 # (receipt/watch), `WorkStage` (by FACE — words/code/money/stars),
 # `MoneyReceipt`, and §365's structured `facts` behind the Life sheets. A
 # shape no demo row can reach is a feature a first-time opener cannot see,
@@ -4066,9 +4066,11 @@ else
   # `purchase.watch` left with Deals and Shopify (prd §1051): no seat lands a
   # product row any more, so the demo cannot reach it by ruling. The archetype
   # stays for rows already stored until the dead-view cleanup removes it.
+  # `note.passage` left with Kindle and Readwise (8f52392d8, 2026-12-05):
+  # `NoteSheet.Shape` has no passage case, so nothing can draw it.
   EXPECTED_SHAPES=(
     social.post social.person social.save social.transcript
-    note.entry note.note note.passage
+    note.entry note.note
     agent.conversation
     purchase.receipt
     work.words work.code work.money work.stars
