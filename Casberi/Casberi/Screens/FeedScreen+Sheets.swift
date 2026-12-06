@@ -84,6 +84,8 @@ extension FeedScreen {
         case delegation(WalletDelegation)
         /// What Nymis read about one address, from Threats' Privacy (prd §1701).
         case nymisReading(address: String, name: String)
+        /// What Walletbeat or ETHBEAT read, from Risks' Ratings (`BeatScan`).
+        case beatReading(BeatScan.Kind)
 
         var id: String {
             switch self {
@@ -115,6 +117,7 @@ extension FeedScreen {
             case .githubWatch: "githubWatch"
             case .delegation(let d): "delegation:\(d.delegate)"
             case .nymisReading(let address, _): "nymis:\(address)"
+            case .beatReading(let kind): "beat:\(kind.rawValue)"
             }
         }
     }
@@ -364,6 +367,8 @@ extension FeedScreen {
             WalletDelegationSheet(delegation: d)
         case .nymisReading(let address, let name):
             NymisReadingSheet(address: address, name: name)
+        case .beatReading(let kind):
+            BeatReadingSheet(kind: kind)
         case .nftPicks(let address, let label):
             WalletNFTPickerSheet(wallet: address, label: label)
         case .person(let source, let handle):

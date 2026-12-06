@@ -807,6 +807,19 @@ enum NetworkReach {
                  reach: .always,
                  purpose: "When you tap Scan on an address in Wallet › Risks, and once on its own when your own account's first transaction lands: sends that address to Nymis, which reads what its public activity gives away by looking it up with blockchain providers and, for names tied to it, search services. Casberi then reads Nymis's findings, facts and summaries once the scan is done. The reading is kept on this phone.",
                  hosts: ["nymis.io"]),
+        // Walletbeat and ETHBEAT as scans (2026-12-06, `BeatScan`) — no seat:
+        // Wallet › Risks' Ratings rows, reached only when you tap Scan.
+        // Walletbeat is asked per wallet by its public id; ETHBEAT's chains
+        // summary and its Privacy summary page list every project, so they
+        // carry nothing about which ones are yours.
+        Endpoint(service: "Walletbeat scan",
+                 reach: .always,
+                 purpose: "When you tap Scan on Your wallets in Wallet › Risks: reads Walletbeat's public review of Casberi and of each wallet app you connected or follow, asked by the wallet's public name. Nothing about you is sent; the reading is kept on this phone.",
+                 hosts: ["beta.walletbeat.eth.limo"]),
+        Endpoint(service: "ETHBEAT scan",
+                 reach: .always,
+                 purpose: "When you tap Scan on Where your money sits in Wallet › Risks: reads ETHBEAT's public ratings of every chain and privacy project it covers, two pages that list them all, then picks out the ones you use on this phone. Nothing about you is sent.",
+                 hosts: ["ethbeat.org"]),
         // SimpleFIN (2026-11-02, prd §1663) — the claim host is whatever the
         // pasted Setup Token names and the read host whatever the claim hands
         // back, so the FAMILY is declared, AWS's way; `SimpleFINShape.

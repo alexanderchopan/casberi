@@ -4473,6 +4473,42 @@ enum ProbeHooks {
                 NSLog("[Casberi] nymis| sample | %@", NymisScan.key(address))
             }
         },
+        // `-beatScanSample YES` — made-up Walletbeat and ETHBEAT readings, so
+        // Risks' Ratings rows and their sheets draw with no scan (`BeatScan`).
+        Hook(key: "beatScanSample") { _, _ in
+            Task { @MainActor in
+                BeatScans.shared.seedSample()
+                NSLog("[Casberi] beatScan| sample")
+            }
+        },
+        // `-beatScan walletbeat|ethbeat` — the Scan control's own path, headless:
+        // your private places and switched-on networks (ETHBEAT), Casberi and
+        // the wallets you connected (Walletbeat). Logs `beatScan| <kind> |
+        // <place> | <grade> | <line>` per place once the reading lands.
+        Hook(key: "beatScan") { spec, context in
+            Task { @MainActor in
+                guard let kind = BeatScan.Kind(rawValue: spec.lowercased()) else { return }
+                switch kind {
+                case .ethbeat:
+                    let on = Set(WalletChainStore.effectiveIDs())
+                    BeatScans.shared.scanEthbeat(
+                        networks: WalletChainStore.selectable.filter { on.contains($0.id) },
+                        privatePlaces: FeedScreen.privatePlaces.map { (id: $0.id, name: $0.name) })
+                case .walletbeat:
+                    var wallets: [(id: String, name: String, role: String)] = [("casberi", "Casberi", "This app")]
+                    wallets += WalletbeatWatch.watchedIDs(context: context).map { ($0, $0, "You follow") }
+                    BeatScans.shared.scanWalletbeat(wallets: wallets)
+                }
+                while BeatScans.shared.state(kind) == .scanning { try? await Task.sleep(for: .milliseconds(500)) }
+                guard let reading = BeatScans.shared.reading(kind) else {
+                    NSLog("[Casberi] beatScan| %@ | failed", kind.rawValue); return
+                }
+                NSLog("[Casberi] beatScan| %@ | %@", kind.rawValue, reading.rowLine)
+                for place in reading.places {
+                    NSLog("[Casberi] beatScan| %@ | %@ | %@ | %@", kind.rawValue, place.name, place.tone.word, place.line)
+                }
+            }
+        },
         // `-nymisScan <0x…>` — the Scan control's own path, headless: asks
         // Nymis's API, follows the scan, logs `nymis| <address> | read|failed`
         // (or `nymis| busy | until …`). The scan token is never logged.

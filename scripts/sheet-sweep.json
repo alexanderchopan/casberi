@@ -1057,6 +1057,27 @@
    "anchor": "text:=Nymis's reading"
   },
   {
+   "id": "wallet-beat-reading",
+   "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#beatReading"
+   ],
+   "launch": [
+    "demo",
+    "-beatScanSample",
+    "YES",
+    "-openRoom",
+    "Wallet",
+    "-openSection",
+    "threats"
+   ],
+   "steps": [
+    {
+     "tap": "button:^Where your money sits"
+    }
+   ],
+   "anchor": "text:=Since your last scan"
+  },
+  {
    "id": "wallet-track-subscription",
    "covers": [
     "Screens/FeedScreen+Sheets.swift:feedSheet#subscriptionAdd"

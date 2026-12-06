@@ -823,11 +823,13 @@ extension FeedScreen {
             // What gives your addresses away, by Nymis (prd §1701).
             let privacy = walletPrivacySlots
             walletPrivacySection(privacy)
+            // What Walletbeat and ETHBEAT say about what you use (`BeatScan`).
+            walletBeatSection
             // Empty rows only while the whole page is empty: with a
             // permission under it the page has rows (prd §1809).
             let allowed = selectedSeat == nil && !walletOnFollowing
                 && (counts(\.delegations) + counts(\.approvals) > 0 || walletShowsAztecGrants)
-            if walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed { walletSkeletonRowsSection }
+            if walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans { walletSkeletonRowsSection }
             // **PERMISSIONS ARE RISKS' (prd §1809, user: "we can finally
             // combine permissions and risk").** Both answer "is anything
             // unsafe?". The order is the user's: privacy, then what you
