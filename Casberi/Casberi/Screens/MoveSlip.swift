@@ -3,19 +3,23 @@ import SwiftUI
 /// **A MOVE BEHIND ITS SHEET IS A SLIP OF PAPER (user, 2026-12-06, of the
 /// mock "the toast is paper from the start": "that is great!").** The same
 /// paper Activity's receipt is printed on (`DS.receiptPaper`), coming up out
-/// of the bottom edge of the screen as a printer feeds it: what is moving
-/// and to whom at its head, then a line per step as it is reached. A step
-/// done says so with a green tick; the one under way counts its seconds;
-/// one waiting on you is the pick's pink; a failure is amber with its
-/// reason. Landed, the stamp lands beside the amount. The top is a clean
-/// edge; the teeth come only when it is torn off, at the edge it left.
+/// of the bottom edge of the screen as a printer feeds it: its mark, what is
+/// moving and to whom at its head, then two lines at most: the steps done
+/// folded into one with a green tick, and the one under way with the pick's
+/// dot and its seconds. One waiting on you is the pick's pink; a failure is
+/// amber with its reason. Each new line comes up from the edge in one smooth
+/// pull (2026-12-06, of the reel: "less polished than the mockups"; four
+/// hard steps read as dropped frames). Landed, the stamp lands beside the
+/// amount and the paper gives under it; then it lifts off its roll, the
+/// teeth showing at the edge it left, rests, and falls.
 struct MoveSlip: View {
     let run: PrivateSendSteps.Run
     let now: Date
     let head: MoveStepCapsule.SlipHead
     /// Pressed on once the move is over (prd §83: never before).
     let stamp: String?
-    /// Torn off at the edge: its end is teeth, no longer the roll.
+    /// Torn off at the edge: the roll it came from drops away, and its end
+    /// is teeth.
     let torn: Bool
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -23,49 +27,93 @@ struct MoveSlip: View {
     /// How far the paper runs on below its last line, past the screen's
     /// edge, while it is still on the roll.
     static let roll: CGFloat = 240
+    /// The mark at its head.
+    static let mark: CGFloat = 36
 
     var body: some View {
         let lines = Self.lines(run, now: now)
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: DS.Space.s2) {
-                Text(verbatim: head.title)
-                    .dsText(.heading28)
-                    .foregroundStyle(DS.textPrimary)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Spacer(minLength: DS.Space.s2)
+                if head.brand != nil || head.network != nil || head.token != nil {
+                    MoveRowMark(token: head.token, network: head.network, brand: head.brand, size: Self.mark)
+                        .accessibilityHidden(true)
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: head.title)
+                        .dsText(.heading28)
+                        .foregroundStyle(DS.textPrimary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                    if let line = head.line {
+                        Text(verbatim: line)
+                            .dsText(.fact15)
+                            .foregroundStyle(DS.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                    }
+                }
+                Spacer(minLength: DS.Space.s1)
                 if let stamp {
                     MoveReceiptStamp(word: stamp)
-                        .transition(reduceMotion ? .opacity : .scale(scale: 1.8).combined(with: .opacity))
+                        .transition(reduceMotion ? .opacity : .scale(scale: 1.7).combined(with: .opacity))
                 }
-            }
-            if let line = head.line {
-                Text(verbatim: line)
-                    .dsText(.fact15)
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
             }
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 ForEach(lines) { line in
                     MoveSlipLine(line: line)
                         .transition(.identity)
                 }
+                if stamp != nil {
+                    // Landed: when it began, and the door to its receipt.
+                    HStack(spacing: DS.Space.s1) {
+                        Text(verbatim: run.started.formatted(date: .abbreviated, time: .shortened))
+                            .dsText(.fact15)
+                            .foregroundStyle(DS.textSecondary)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.75)
+                        Spacer(minLength: DS.Space.s2)
+                        Text("Details").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
+                        Image(systemName: "chevron.right")
+                            .dsGlyph(.caption, weight: .semibold)
+                            .foregroundStyle(DS.textPrimary)
+                            .accessibilityHidden(true)
+                    }
+                    .transition(.identity)
+                }
             }
-            .padding(.top, DS.Space.s2)
+            .padding(.top, DS.Space.s3)
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, DS.Space.s3)
         .padding(.bottom, DS.Space.s3)
         .frame(maxWidth: 400, alignment: .leading)
         .background {
-            MoveSlipEdge(torn: torn)
-                .fill(DS.receiptPaper)
-                .padding(.bottom, torn ? -MoveReceiptTornEdge.depth : -Self.roll)
+            ZStack(alignment: .bottom) {
+                // The slip always ends in teeth; on the roll they are
+                // covered, and show only once the roll has gone.
+                MoveSlipEdge(torn: true)
+                    .fill(DS.receiptPaper)
+                    .padding(.bottom, -MoveReceiptTornEdge.depth)
+                Rectangle()
+                    .fill(DS.receiptPaper)
+                    .frame(height: Self.roll)
+                    .offset(y: Self.roll + (torn ? 160 : 0))
+            }
         }
-        // Each line feeds the paper up in a printer's steps, a tick each.
-        .animation(reduceMotion ? nil : Animation(MoveSlipFeed()), value: lines.count)
+        // The stamp lands: the paper gives under it, once.
+        .keyframeAnimator(initialValue: CGFloat(0), trigger: stamp != nil) { view, dip in
+            view.offset(y: reduceMotion ? 0 : dip)
+        } keyframes: { _ in
+            KeyframeTrack {
+                LinearKeyframe(0, duration: 0.1)
+                LinearKeyframe(3, duration: 0.05)
+                SpringKeyframe(0, duration: 0.3, spring: .snappy)
+            }
+        }
+        // Each line feeds the paper up in one smooth pull, a tick as it comes.
+        .animation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1), value: lines.count + (stamp == nil ? 0 : 1))
         .sensoryFeedback(.selection, trigger: lines.count)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: ([head.title, head.line, stamp].compactMap { $0 } + lines.map(\.words)).joined(separator: ", ")))
@@ -74,64 +122,97 @@ struct MoveSlip: View {
     /// One printed line: what it says, what stands at its right, its ink.
     struct Line: Identifiable, Equatable {
         enum Tone { case done, now, waiting, failed }
+        /// Its place on the paper: a line changes its words where it stands.
         let id: Int
         let words: String
         var trailing: String?
         let tone: Tone
     }
 
-    /// The steps printed so far: every one reached, the one under way last.
+    /// Two lines at most: the steps behind it folded into one, ticked, and
+    /// under it the step under way (or how it ended).
     static func lines(_ run: PrivateSendSteps.Run, now: Date) -> [Line] {
-        let last = run.ok == true ? run.plan.steps.count - 1 : run.currentIndex
+        let steps = run.plan.steps
+        let last = run.ok == true ? steps.count - 1 : min(run.currentIndex, steps.count - 1)
         let count = run.part.flatMap { k in run.parts.map { String(localized: " · \(k) of \($0)") } } ?? ""
-        return (0...max(0, last)).map { i in
-            let step = run.plan.steps[i]
-            if i < run.currentIndex || run.ok == true {
-                return Line(id: i, words: step.done, tone: .done)
-            }
-            if run.ok == false {
-                return Line(id: i, words: run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent")),
-                            tone: .failed)
-            }
-            if let waiting = run.waitingOnYou {
-                return Line(id: i, words: waiting, tone: .waiting)
-            }
-            return Line(id: i, words: step.running + count,
-                        trailing: PrivateStepRows.seconds(run.started, now), tone: .now)
+        var lines: [Line] = []
+        if last > 0 {
+            lines.append(Line(id: 0, words: steps.prefix(last).map(\.done).joined(separator: " · "), tone: .done))
         }
+        let step = steps[max(0, last)]
+        let id = lines.count
+        if run.ok == true {
+            lines.append(Line(id: id, words: step.done, tone: .done))
+        } else if run.ok == false {
+            lines.append(Line(id: id, words: run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent")),
+                              tone: .failed))
+        } else if let waiting = run.waitingOnYou {
+            lines.append(Line(id: id, words: waiting, tone: .waiting))
+        } else {
+            lines.append(Line(id: id, words: step.running + count,
+                              trailing: PrivateStepRows.seconds(run.started, now), tone: .now))
+        }
+        return lines
     }
 }
 
-/// A printed line of the slip.
+/// A printed line of the slip: its sign at the left (a tick once done, the
+/// pick's dot while it runs), its words, its seconds at the right.
 private struct MoveSlipLine: View {
     let line: MoveSlip.Line
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(spacing: DS.Space.s2) {
+                sign
+                    .frame(width: 14)
+                    .accessibilityHidden(true)
                 Text(verbatim: line.words)
                     .dsText(.fact15)
+                    .fontWeight(line.tone == .now ? .semibold : .regular)
                     .foregroundStyle(ink)
                     .lineLimit(line.tone == .failed ? nil : 1)
                     .minimumScaleFactor(line.tone == .failed ? 1 : 0.75)
                     .fixedSize(horizontal: false, vertical: true)
                 Spacer(minLength: DS.Space.s2)
-                if line.tone == .done {
-                    Image(systemName: "checkmark")
-                        .dsGlyph(.caption, weight: .semibold)
-                        .foregroundStyle(DS.confirmInk)
-                } else if let trailing = line.trailing {
+                if let trailing = line.trailing {
                     // Fixed digits, so the line never changes width.
                     Text(verbatim: trailing)
                         .dsText(.fact15)
                         .foregroundStyle(DS.textSecondary)
                         .monospacedDigit()
+                        .contentTransition(.numericText())
+                        .animation(reduceMotion ? nil : .default, value: trailing)
                 }
             }
             if line.tone == .failed {
                 // A verb is a word (prd §746): the slip is the button.
                 Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.pickInk)
+                    .padding(.leading, 14 + DS.Space.s2)
             }
+        }
+        // The words change at once (a crossfade laid "Sending" over "Sent");
+        // the sign beside them carries the change.
+        .animation(reduceMotion ? nil : DS.Motion.standard, value: line.tone)
+    }
+
+    @ViewBuilder private var sign: some View {
+        switch line.tone {
+        case .done:
+            Image(systemName: "checkmark")
+                .dsGlyph(.caption, weight: .semibold)
+                .foregroundStyle(DS.confirmInk)
+                .transition(.scale(scale: 0.4).combined(with: .opacity))
+        case .now, .waiting:
+            Circle().fill(DS.pickInk).frame(width: 8, height: 8)
+                .phaseAnimator([1.0, 0.35]) { dot, phase in
+                    dot.opacity(reduceMotion ? 1 : phase)
+                } animation: { _ in .easeInOut(duration: 0.7) }
+        case .failed:
+            Image(systemName: "exclamationmark")
+                .dsGlyph(.caption, weight: .semibold)
+                .foregroundStyle(DS.attentionInk)
         }
     }
 
@@ -176,17 +257,5 @@ struct MoveSlipEdge: Shape {
         }
         p.closeSubpath()
         return p
-    }
-}
-
-/// A printer's feed: the paper moves in four steps, never a glide.
-struct MoveSlipFeed: CustomAnimation {
-    var duration: TimeInterval = 0.28
-    var steps: Double = 4
-
-    func animate<V: VectorArithmetic>(value: V, time: TimeInterval, context: inout AnimationContext<V>) -> V? {
-        guard time < duration else { return nil }
-        let reached = min(steps, (time / duration * steps).rounded(.down) + 1)
-        return value.scaled(by: reached / steps)
     }
 }

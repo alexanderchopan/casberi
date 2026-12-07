@@ -231,17 +231,54 @@ draw through `DSStepRow`/`DSStepMark`.
    we made it so transactions finish in the background", then of the mock
    "the toast is paper from the start": "that is great!").** No glass toast:
    the receipt's paper comes up out of the bottom edge of the screen, left of
-   Move. Its head is what moves and to whom ("120 USDC", "To ana.eth ·
-   Base"; a swap its pair), then a line prints per step as it is reached,
-   the paper feeding up in a printer's steps with a tick: a step done grey
-   with a green tick, the one under way white with its seconds, one waiting
-   on you pink, a failure amber with its reason and Try again. The top is a
-   clean rounded edge. Landed, the stamp lands beside the amount with a
-   thump; it stands two seconds, tears off at the edge (teeth only then,
-   where it left the roll), lifts a touch and falls away. A tap opens that
-   move's receipt once the wallet has read it, Activity until then and while
-   it runs; a failed slip stays and its tap tries again. Under Move's open
+   Move. Its head is its mark, what moves and to whom ("120 USDC", "To
+   ana.eth · Base"; a swap its pair), then two lines at most: the steps done
+   folded into one, grey with a green tick ("Checked · Signed"), and the one
+   under way, the pick's dot before it and its seconds after; one waiting on
+   you is pink, a failure amber with its reason and Try again. A new line
+   comes up from the edge in one smooth pull with a tick, never in steps
+   (2026-12-06, of the reel: "less polished than it did in your mockups").
+   The top is a clean rounded edge. Landed, the stamp lands beside the
+   amount and the paper gives under it; when it began and "Details" print
+   under; then it lifts off its roll (the roll drops away, teeth showing
+   where it left), rests two seconds and falls. A tap opens that move's
+   receipt once the wallet has read it, Activity until then and while it
+   runs; a failed slip stays and its tap tries again. Under Move's open
    sheet the toast's words say it instead.
+   **Ready is the same paper (user, 2026-12-06, of the canvas "Ready as the
+   slip"; `paperOn`, `\.movePaper`).** Once Send, Swap or a gift card is
+   answered, the page under its title is the paper, come up from the foot:
+   the two sides as the pad says them (mark, word over answer, `heading34`),
+   then every fact a printed line, name grey at the left and answer at the
+   right, no marks down the left ("i do prefer how it doesn't have all those
+   icons"); a warning is a line in its ink; the steps keep their ticks. The
+   hold is at its foot. Paper, the slip, the toasts and Account's plates are
+   one colour in dark (`DS.receiptPaper` = `SectionPanel.fill`, `#111113`).
+   **The pad's rows are taller, the word over its answer, the mark leading
+   (user, 2026-12-06, of pad D: "D for sure").** 66pt rows (a choice alone 56, so the keys keep their room), 40pt marks,
+   `heading24` answers; the open row's magnifier stands where the mark
+   does. The list under it speaks the pad's language: a group's word
+   ("Public", "Private") is grey `fact15` as From and To are, a place is its
+   40pt mark, its name (`heading20`) over its grey word, its total plain at
+   the right.
+   **The amount is a row of the pad, as When is (user, 2026-12-06: "like
+   how 'when' is?", "yes"; retiring §2076's large figure).** "Amount" over
+   its figure, `heading24`, the last row of the From and To well (user,
+   2026-12-06: "yes do that"; When stays apart, under it); open, the word turns the
+   pick's ink, the caret stands in the figure, the figure in the other
+   unit at the row's end. The keys stand on the foot. Send,
+   Swap, Buy, Earn and every private page draw it (`MovePadAmount`).
+   **The pad's rows stand on nothing (user, 2026-12-06, of the canvas "A2,
+   four looks": "lets do bare"; retiring the well's fill).** One column of
+   leads, every word starting together (`MovePad.leadColumn`): a side's
+   mark, a faint disc with a glyph where there is none (When's clock, the
+   open search's magnifier), the amount's unit small in its disc. Only the
+   open row takes a fill, `fillFaint`, rounded whole. The arrow stands
+   between From's and To's marks. Each row's fact is at its end
+   (`MovePadFact`: a grey `label12` word over a `body17` figure, amber when
+   it stops the move): "You have" on From, "You get" on a swap's To, and on
+   the amount the figure in the other unit, a tap flipping to it (retiring
+   the $ | token switch on Send and Swap). No caption under the well.
    **A private move's amount goes under bars while its proof is made
    (`MovePrivateCover`, `MovePrivateBars`; user, 2026-12-06, of the canvas
    "Money arrives, money goes private": "build them").** Into a private

@@ -136,7 +136,6 @@ struct MoveReceiptSteps: View {
                               unit: a.on ? a.accessory : nil,
                               note: a.on ? a.fieldNote : a.note.map { (text: $0, ink: DS.textSecondary) },
                               cover: a.cover, action: a.act)
-                    .padding(.vertical, DS.Space.s3)
             }
         }
         .animation(DS.Motion.standard, value: steps.map(\.on))
@@ -1015,10 +1014,13 @@ struct MoveTokenGrid: View {
                     : place.title.map { ($0, place.ink) }
                 if let head {
                     // The list's head, as `listHeader` draws it (prd §2019).
+                    // A group's word is the pad's word, grey (user,
+                    // 2026-12-06: "the pad and the list below it don't
+                    // seem to go together"); a place's own title keeps its ink.
                     Text(verbatim: head.0)
-                        .dsText(.heading17)
-                        .fontWeight(.bold)
-                        .foregroundStyle(head.1)
+                        .dsText(grouped ? .fact15 : .heading17)
+                        .fontWeight(grouped ? .medium : .bold)
+                        .foregroundStyle(grouped ? DS.textSecondary : head.1)
                         .padding(.top, n == 0 ? 0 : MoveDeck.sectionAir)
                         .padding(.bottom, MoveDeck.headGap)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -1086,20 +1088,22 @@ struct MoveTokenGrid: View {
                 touched = true
             }
         } label: {
-            HStack(alignment: .center, spacing: 0) {
+            // The pad's own row, plain: its mark where the pad's stand,
+            // its name over its word where the pad's answers do.
+            HStack(alignment: .center, spacing: DS.Space.s3) {
                 Group {
                     if let mark = place.mark {
                         Image(mark).resizable().scaledToFill()
-                            .frame(width: MoveDeck.lead, height: MoveDeck.lead)
+                            .frame(width: MovePad.pillMark, height: MovePad.pillMark)
                             .clipShape(Circle())
                     }
                 }
-                .frame(width: MoveReceipt.listColumn, alignment: .leading)
+                .frame(width: MovePad.pillMark, alignment: .leading)
                 .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: title).dsText(.heading20).foregroundStyle(DS.textPrimary)
                     if let word = place.word {
-                        Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
+                        Text(verbatim: word).dsText(.fact15).foregroundStyle(DS.textSecondary)
                     }
                 }
                 .lineLimit(1)
@@ -1107,10 +1111,11 @@ struct MoveTokenGrid: View {
                 .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if let total = place.total {
-                    Text(verbatim: total).dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    Text(verbatim: total).dsText(.body17).monospacedDigit().foregroundStyle(DS.textPrimary)
                         .lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }
+            .padding(.horizontal, MoveReceipt.chipInset)
             .walletRowPitch()
             .contentShape(Rectangle())
             .opacity(openPlace != nil && !open ? 0.5 : 1)
@@ -1244,7 +1249,7 @@ struct MoveStageRows: View {
                 let done = i < current
                 MoveReceiptRow(title: done ? Self.done[i] : Self.running[i],
                                sub: i == 0 && stage == .cosigning ? String(localized: "Waiting for your co-signer") : nil,
-                               ink: i > current ? DS.textTertiary : DS.textPrimary) {
+                               ink: i > current ? DS.textTertiary : DS.textPrimary, paperLead: true) {
                     (done ? DSStepMark.done : i == current ? .now : .next).mark
                     .frame(width: MoveDeck.lead)
                     .accessibilityHidden(true)

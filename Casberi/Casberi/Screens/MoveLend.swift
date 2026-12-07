@@ -376,7 +376,6 @@ struct MoveLendSentence<Head: View>: View {
             MovePadAmount(text: typedShown ?? move.figure, placeholder: typedShown == nil && move.units == nil,
                           warn: blocked != nil, typing: open == .amount, disabled: !live || move.claims, unit: open == .amount ? earnSwitch : nil,
                           note: amountNote) { toggle(.amount) }
-                .padding(.vertical, DS.Space.s3)
         }
     }
 

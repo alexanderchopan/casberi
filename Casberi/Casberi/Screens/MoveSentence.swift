@@ -7783,8 +7783,9 @@ struct MoveSentence: View, Equatable {
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
+            VStack(alignment: .leading, spacing: 0) {
             receiptLines
-                .padding(.top, MoveReceipt.gap)
+                .padding(.top, paperOn ? DS.Space.s4 : MoveReceipt.gap)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
                 // Over the deck: When's fact row tucks into the deck's top
                 // air (`whenFact`), and the deck drawn over it took its tap.
@@ -7799,7 +7800,7 @@ struct MoveSentence: View, Equatable {
                         // its marks start under From's word, its figures end
                         // under the pills' marks.
                         .padding(.horizontal, padListing ? MoveReceipt.chipInset : 0)
-                        .environment(\.moveWordsColumn, MoveReceipt.column(chipsAbove: chipLinesShown))
+                        .environment(\.moveWordsColumn, paperOn ? 0 : MoveReceipt.column(chipsAbove: chipLinesShown))
                         .environment(\.moveMarkCentred, !chipLinesShown && sidesShown)
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
                         .frame(width: geo.size.width, height: geo.size.height, alignment: .topLeading)
@@ -7812,6 +7813,23 @@ struct MoveSentence: View, Equatable {
                     footWord
                 }
             }
+            .frame(maxHeight: .infinity)            }
+            .environment(\.movePaper, paperOn)
+            // **READY IS THE PAPER (user, 2026-12-06, of the canvas's "Ready
+            // as the slip"):** the same paper the slip and the receipt are,
+            // come up from the foot once the move is answered; the hold is
+            // at its foot, and what prints after is this sheet.
+            .background(alignment: .top) {
+                if paperOn {
+                    MoveSlipEdge(torn: false)
+                        .fill(DS.receiptPaper)
+                        .padding(.horizontal, -DS.Space.s3)
+                        .padding(.top, MoveReceipt.gap)
+                        .ignoresSafeArea(edges: .bottom)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                }
+            }
+            .animation(DS.Motion.standard, value: paperOn)
             .frame(maxHeight: .infinity)
         }
         // Done folds the page down into Activity (prd §1935).
@@ -7906,6 +7924,9 @@ struct MoveSentence: View, Equatable {
 
     /// Send, Swap and a gift card say their two sides large once answered;
     /// Buy's tokens keep their pill over their facts.
+    /// Ready, and while it is sent: the page under the title is the paper.
+    private var paperOn: Bool { sidesShown && (deckReady || stage != nil) && with != nil && units != nil && receipt == nil }
+
     private var sidesShown: Bool { padShown && (verb == .send || verb == .swap || (verb == .buy && buyProduct != nil)) }
 
     /// The side the move goes to: who gets it, what a swap buys, the
@@ -7944,27 +7965,40 @@ struct MoveSentence: View, Equatable {
         let rest = others.filter { r in !leads.contains { $0.id == r.id } }
         return VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             ForEach(leads) { r in padLine(r) }
-            // **ONE WELL (user, 2026-12-05: "build B for all of move"):** the
-            // sides stack, and the open one is the search itself.
-            MovePadWell(joined: sides.count == 2) {
-                ForEach(Array(sides.enumerated()), id: \.element.id) { i, r in
-                    let on = r.opens != nil && r.opens == deckOpen
-                    let seat: MovePadSeat = sides.count < 2 ? .alone : i == 0 ? .top : .bottom
-                    let word = r.opens.map(deckWord) ?? r.name
-                    if on, let o = r.opens, Self.searchesInChip(o) {
-                        MovePadFieldRow(word: word, seat: seat, close: { lineTap(r) }) { chipField(for: o, rung: .heading20) }
-                    } else {
-                        MovePadSide(word: word, text: padText(r), mark: r.mark, face: chipFace(r),
-                                    tone: chipTone(r, on: on), disabled: stage != nil, seat: seat) { lineTap(r) }
-                            .moveFlight(flightKey(r), in: flight)
-                    }
-                }
-            }
             // While a side's list is open, the list comes straight under its
             // pill: the amount and the other lines step aside until it shuts.
             let listing = deckOpen.map { o in sides.contains { $0.opens == o } } ?? false
-            // Any other choice (Send's From, Swap's When) is a line right
-            // under the pills: it is the move's, not the money's.
+            let amountShown = !listing && rows.contains(where: { $0.opens == .amount })
+            // **ONE WELL (user, 2026-12-05: "build B for all of move"):** the
+            // sides stack, and the open one is the search itself. **The
+            // amount closes it (user, 2026-12-06):** how much leaves From is
+            // the well's last row, a seam under To.
+            VStack(alignment: .leading, spacing: MovePad.seam) {
+                MovePadWell(joined: sides.count == 2) {
+                    ForEach(Array(sides.enumerated()), id: \.element.id) { i, r in
+                        let on = r.opens != nil && r.opens == deckOpen
+                        let last = i == sides.count - 1
+                        let seat: MovePadSeat = i == 0 && !(last && amountShown)
+                            ? (last ? .alone : .top)
+                            : last ? (amountShown ? (i == 0 ? .top : .middle) : .bottom) : .middle
+                        let word = r.opens.map(deckWord) ?? r.name
+                        if on, let o = r.opens, Self.searchesInChip(o) {
+                            MovePadFieldRow(word: word, seat: seat, close: { lineTap(r) }) { chipField(for: o, rung: .heading24) }
+                        } else {
+                            MovePadSide(word: word, text: padText(r), mark: r.mark, face: chipFace(r),
+                                        tone: chipTone(r, on: on), disabled: stage != nil, seat: seat,
+                                        fact: padFact(r)) { lineTap(r) }
+                                .moveFlight(flightKey(r), in: flight)
+                        }
+                    }
+                }
+                if amountShown {
+                    padAmount(seat: sides.isEmpty ? .alone : .bottom)
+                        .transition(.opacity)
+                }
+            }
+            // Any other choice (Send's From, Swap's When) is a line under
+            // the well: it is the move's, not the money's.
             ForEach(listing ? [] : rest) { r in
                 padLine(r)
                 if let note = fieldNote(for: r) {
@@ -7973,29 +8007,42 @@ struct MoveSentence: View, Equatable {
                                   inset: r.opens == .when ? MoveReceipt.wordsColumn : MoveReceipt.chipInset)
                 }
             }
-            // Until the move is ready, and on Buy's page always, the amount
-            // stands large under the pills, a tap from the keys.
-            if !listing, focus != .amount, rows.contains(where: { $0.opens == .amount }) {
-                padAmount
-                    .padding(.vertical, DS.Space.s3)
-                    .transition(.opacity)
-            }
         }
         .animation(DS.Motion.standard, value: deckOpen)
     }
 
-    /// The amount over the keys: large, its unit under it, then what it
-    /// means; on a swap, what comes back too.
-    private var padAmount: some View {
-        let typing = focus == .amount
-        var note = amountNote
-        if verb == .swap, !over, let back = quotePrint {
-            let gets = String(localized: "You get \(back)")
-            note = (text: note.map { $0.text + "\n" + gets } ?? gets, ink: DS.textSecondary)
+    /// **THE FACTS STAND IN THEIR ROWS (user, 2026-12-06, of the canvas's
+    /// "A2": "functionally what we want"):** what you have at From's end,
+    /// what comes back at To's, never a caption under the well.
+    private func padFact(_ r: LedgerRow) -> MovePadFact? {
+        guard receipt == nil, let with, verb == .send || verb == .swap else { return nil }
+        if r.opens == .with {
+            let token = Op.spoken(left(with), decimals: with.token.decimals)
+            let dollars = with.price != nil ? with.usd.map { Self.money($0) } : nil
+            let value = Self.isDollar(with.token) ? (dollars ?? token) : amountInDollars ? (dollars ?? token) : token
+            return MovePadFact(word: String(localized: "You have"), value: value, warn: over)
         }
+        if r.opens == .buy, verb == .swap, !over, let back = quoteFigure {
+            return MovePadFact(word: String(localized: "You get"), value: back)
+        }
+        return nil
+    }
+
+    /// The amount, the well's last row: its unit leading, the figure in the
+    /// other unit at its end, a tap flipping to it.
+    private func padAmount(seat: MovePadSeat) -> some View {
+        let typing = focus == .amount
         let row = choiceRowListAt(stageOK: true).first { $0.opens == .amount }
+        let sends = verb == .send || verb == .swap
+        let flip: (word: String, value: String, act: () -> Void)? = {
+            guard flips, let with, stage == nil, !Self.isDollar(with.token), let other = otherUnit(with) else { return nil }
+            return (word: inDollars ? with.token.symbol : String(localized: "In dollars"), value: other,
+                    act: { setDollars(!inDollars, with) })
+        }()
         return MovePadAmount(text: amountChipText, placeholder: amount.isEmpty, warn: over, typing: typing,
-                             disabled: stage != nil, unit: amountSwitch, note: note) {
+                             disabled: stage != nil, unit: sends ? nil : amountSwitch, note: sends ? nil : amountNote, seat: seat,
+                             lead: with.map { MoveRowMark(token: $0.token.symbol) },
+                             leadDollars: amountInDollars, flip: sends ? flip : nil) {
             if let row { lineTap(row) }
         }
         .shake(on: overShakes)
@@ -8152,12 +8199,12 @@ struct MoveSentence: View, Equatable {
         let on = which != nil && (which == deckOpen || (which == .amount && focus == .amount))
         let word = which.map { $0 == .from ? Self.rowName(.from, verb: verb) : deckWord($0) } ?? r.name
         if on, let which, Self.searchesInChip(which) {
-            MovePadFieldRow(word: word, close: { lineTap(r) }) { chipField(for: which, rung: .heading20) }
+            MovePadFieldRow(word: word, close: { lineTap(r) }) { chipField(for: which, rung: .heading24) }
         } else if on, which == .when, receipt == nil {
             // **WHEN KEEPS ITS WORD IN ITS WELL, AS FROM AND TO DO (user,
             // 2026-12-05, "do 1-7" of the canvas "Move: things to
             // tighten"):** it stood over the well, the one open line that did.
-            MovePadFieldRow(word: word, searches: false, close: { lineTap(r) }) { priceField(r) }
+            MovePadFieldRow(word: word, searches: false, glyph: "clock", close: { lineTap(r) }) { priceField(r) }
         } else if on, let which, which == .amount {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(verbatim: word)
@@ -8171,6 +8218,7 @@ struct MoveSentence: View, Equatable {
         } else {
             MovePadSide(word: word,
                         text: chipText(r, on: on), mark: r.mark, face: chipFace(r),
+                        glyph: r.mark == nil && chipFace(r) == nil && which == .when ? "clock" : nil,
                         tone: receipt != nil ? .done : chipTone(r, on: on),
                         disabled: stage != nil || receipt != nil) { lineTap(r) }
                 .moveFlight(flightKey(r), in: flight)
@@ -8856,19 +8904,17 @@ struct MoveSentence: View, Equatable {
             // the sums sit under the amount's line, the air goes above the
             // foot.
             VStack(spacing: MoveReceipt.gap) {
-                // The pad's amount stands large in the room over the keys (prd §2076).
-                if padShown {
-                    Spacer(minLength: 0)
-                    padAmount
-                    Spacer(minLength: 0)
-                }
+                // The pad's amount is its own row above (2026-12-06): the
+                // keys come right under it, as on every other verb, and the
+                // air goes over the foot (pushed down, the last row sat
+                // under the foot's fade).
                 let quick = quickKeys
                 if !quick.isEmpty { MoveQuickKeys(keys: quick, disabled: stage != nil) }
                 MoveKeypad(text: $amount,
                            places: amountInDollars ? 2 : min(with?.token.decimals ?? 18, 18),
                            disabled: stage != nil,
                            keyHeight: Self.bigKeyHeight, big: true)
-                if !padShown { Spacer(minLength: 0) }
+                Spacer(minLength: 0)
             }
             .transition(.opacity)
         } else if receivePlacesUp {

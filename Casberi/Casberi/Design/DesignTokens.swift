@@ -260,10 +260,12 @@ enum DS {
     /// re-derivation instead of a one-line day. **Do not reach for it** — a new
     /// raised container wants `dsWell()`, `surfaceSheet`, or the ink paper.
     static let surfaceRaised = Color.adaptive(dark: "#1a1a1c", light: "#f8f8f8")
-    /// A move's receipt, the one strip of paper in the app
-    /// (`MoveReceiptPaper`): a step off the page in either theme, so its
-    /// torn end reads.
-    static let receiptPaper = Color.adaptive(dark: "#1e1e20", light: "#efeff2")
+    /// A move's paper: its receipt (`MoveReceiptPaper`), the slip behind
+    /// its sheet (`MoveSlip`), Ready, and every toast (`ToastWindow`). The
+    /// SAME colour as Account's plates (`SectionPanel.fill`; user,
+    /// 2026-12-06: "same color as the account plates"), a step off the page
+    /// in either theme, so its torn end reads.
+    static let receiptPaper = Color.adaptive(dark: "#111113", light: "#ffffff")
 
     /// The lift under a `surfaceRaised` container. **Transparent in DARK on
     /// purpose** — `cardShadow` is calibrated for a card on the BLACK page,

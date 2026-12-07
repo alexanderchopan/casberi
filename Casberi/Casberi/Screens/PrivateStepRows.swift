@@ -245,7 +245,7 @@ struct MoveStepCapsule: View {
     static let holds: TimeInterval = 2
     /// From landing until the slip has fallen away: its last line, the
     /// stamp, the hold, the tear and the fall. A toast after it waits this.
-    static let lands: TimeInterval = 0.45 + 0.14 + holds + 0.24 + 0.45
+    static let lands: TimeInterval = 0.45 + 0.12 + 0.6 + holds + 0.45
     /// Clear of the tab bar (62 pt and its gap). On the phone the bar is
     /// Move alone (prd §1809), so the slip stands in Move's own row, at the
     /// left, clear of the button (prd §2026), its paper running on past the
@@ -299,23 +299,26 @@ struct MoveStepCapsule: View {
         }
     }
 
-    /// The stamp, a hold, the tear, the fall, then the run goes.
+    /// The stamp, the tear off its roll, a rest, the fall, then the run goes.
     private func land(_ started: Date) {
         Task { @MainActor in
             // The last step's line prints first.
             try? await Task.sleep(for: .milliseconds(450))
             guard steps.away?.started == started else { return }
-            withAnimation(reduceMotion ? .linear(duration: 0.2) : .easeIn(duration: 0.14)) { stamped = started }
-            try? await Task.sleep(for: .milliseconds(140))
+            withAnimation(reduceMotion ? .linear(duration: 0.2) : .spring(duration: 0.3, bounce: 0.4)) { stamped = started }
+            try? await Task.sleep(for: .milliseconds(120))
             DSHaptic.lift()
             NSLog("moveStepCapsule| stamped")
-            try? await Task.sleep(for: .seconds(Self.holds))
+            try? await Task.sleep(for: .milliseconds(600))
             // A send that reverted meanwhile stays, amber, for its tap.
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; return }
             if !reduceMotion {
                 DSHaptic.selection()
-                withAnimation(.easeOut(duration: 0.18)) { torn = started }
-                try? await Task.sleep(for: .milliseconds(240))
+                withAnimation(.spring(duration: 0.4, bounce: 0.3)) { torn = started }
+            }
+            try? await Task.sleep(for: .seconds(Self.holds))
+            guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; torn = nil; return }
+            if !reduceMotion {
                 withAnimation(.easeIn(duration: 0.45)) { dropped = started }
                 try? await Task.sleep(for: .milliseconds(450))
             }
@@ -325,7 +328,7 @@ struct MoveStepCapsule: View {
     }
 
     @ViewBuilder private func slip(_ run: PrivateSendSteps.Run, now: Date) -> some View {
-        let head = Self.head(from: steps.awayFrom, subject: subject, swap: run.swap, network: Self.networkName(chrome))
+        let head = marked(Self.head(from: steps.awayFrom, subject: subject, swap: run.swap, network: Self.networkName(chrome)))
         let stamp = stamped == run.started ? head.stamp : nil
         let isTorn = torn == run.started
         let isDropped = dropped == run.started
@@ -334,8 +337,18 @@ struct MoveStepCapsule: View {
         }
         .buttonStyle(PressSpring())
         .rotationEffect(.degrees(isDropped ? -5 : isTorn ? -1.5 : 0), anchor: .bottomLeading)
-        .offset(y: isDropped ? 420 : isTorn ? -10 : 0)
+        .offset(y: isDropped ? 420 : isTorn ? -30 : 0)
         .accessibilityHint(Text(run.ok == false ? "Opens the send" : "Opens Activity"))
+    }
+
+    /// The head with its subject's mark.
+    private func marked(_ head: SlipHead) -> SlipHead {
+        var head = head
+        head.token = subject.amount.flatMap { a in a.split(separator: " ").last.map(String.init) }
+            .flatMap { $0.contains(where: \.isLetter) ? $0 : nil }
+        head.network = subject.network
+        head.brand = subject.brand
+        return head
     }
 
     private func tapped(_ run: PrivateSendSteps.Run) {
@@ -439,6 +452,11 @@ struct MoveStepCapsule: View {
         let title: String
         var line: String?
         let stamp: String
+        /// Its mark: the token moving on its network's badge, else the
+        /// network's, or the place's own.
+        var token: String?
+        var network: String?
+        var brand: String?
     }
 
     static func head(from source: PrivateSendSteps.Source?, subject: StepSubject, swap: Bool,
@@ -483,8 +501,8 @@ struct MoveStepCapsule: View {
         let swap = raw == "swap"
         let source: PrivateSendSteps.Source = raw == "private" ? .railgun : .move
         sample = raw == "private" ? StepSubject(name: "ana.eth", brand: "Railgun")
-            : swap ? StepSubject(name: "ETH → USDC", network: "base")
-            : StepSubject(name: "ana.eth", amount: "−120 USDC", network: "base")
+            : swap ? StepSubject(name: "ETH → USDC", network: MoveSentence.networkMark(chainId: 8453))
+            : StepSubject(name: "ana.eth", amount: "−120 USDC", network: MoveSentence.networkMark(chainId: 8453))
         sampleNetwork = "Base"
         let done = swap ? "Swapped on Base" : "Sent on Base"
         steps.forget(.move)

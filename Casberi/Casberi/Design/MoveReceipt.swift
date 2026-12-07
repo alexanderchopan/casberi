@@ -62,12 +62,21 @@ struct MoveChipLinesKey: PreferenceKey {
 
 private struct MoveWordsColumnKey: EnvironmentKey { static let defaultValue: CGFloat = MoveReceipt.wordsColumn }
 private struct MoveMarkCentredKey: EnvironmentKey { static let defaultValue = false }
+private struct MovePaperKey: EnvironmentKey { static let defaultValue = false }
 
 extension EnvironmentValues {
     /// Where a receipt row's words start (`MoveReceipt.column(chipsAbove:)`).
     var moveWordsColumn: CGFloat {
         get { self[MoveWordsColumnKey.self] }
         set { self[MoveWordsColumnKey.self] = newValue }
+    }
+    /// **READY IS THE PAPER (user, 2026-12-06: "i do prefer how it doesn't
+    /// have all those icons down the left"):** on it a receipt row is a
+    /// printed line, its name grey at the left and its answer at the right,
+    /// no mark leading.
+    var movePaper: Bool {
+        get { self[MovePaperKey.self] }
+        set { self[MovePaperKey.self] = newValue }
     }
     /// Under the pad's two sides a receipt row's mark stands centred under
     /// their 44pt marks; under chip lines it keeps the label's left edge.
@@ -239,13 +248,58 @@ struct MoveReceiptRow<Lead: View>: View {
     var rung: DSTextStyle = .heading17
     /// It opens a page.
     var door = false
+    /// On the paper its lead still stands before its words: a step's tick.
+    var paperLead = false
     @ViewBuilder let lead: () -> Lead
 
     @Environment(\.moveWordsColumn) private var column
     @Environment(\.moveMarkCentred) private var centred
+    @Environment(\.movePaper) private var paper
     @State private var lit = false
 
     var body: some View {
+        if paper { printed } else { listed }
+    }
+
+    /// A line of the paper: the name (the row's grey line) at the left, the
+    /// answer at the right; a row of one line is that line, in its ink.
+    private var printed: some View {
+        HStack(alignment: .center, spacing: DS.Space.s2) {
+            if paperLead { lead().accessibilityHidden(true) }
+            if let sub {
+                Text(verbatim: sub.replacingOccurrences(of: "\n", with: ", "))
+                    .dsText(.body17)
+                    .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Spacer(minLength: DS.Space.s2)
+                Text(verbatim: title)
+                    .dsText(.body17)
+                    .foregroundStyle(ink)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .layoutPriority(1)
+            } else {
+                Text(verbatim: title)
+                    .dsText(.body17)
+                    .foregroundStyle(ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: DS.Space.s2)
+            }
+            if door {
+                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .frame(maxWidth: .infinity, minHeight: MoveReceiptPaperMetrics.lineHeight, alignment: .leading)
+        .accessibilityElement(children: .combine)
+        .moveHoldReads($lit)
+    }
+
+    private var listed: some View {
         HStack(spacing: 0) {
             // A row with no mark keeps the column. Under the pad's sides its
             // mark stands centred under theirs (`MovePad.sideMark`; user,

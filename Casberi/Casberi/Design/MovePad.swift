@@ -10,9 +10,11 @@ enum MovePad {
     /// A side's pill: taller than a line's chip, half the page wide.
     static let pillHeight: CGFloat = 52
     /// The mark at a pill's end.
-    static let pillMark: CGFloat = 32
+    static let pillMark: CGFloat = 40
     /// A side's row in the well.
-    static let rowHeight: CGFloat = 60
+    static let rowHeight: CGFloat = 66
+    /// A choice alone in its well (When, Category).
+    static let aloneHeight: CGFloat = 56
     /// The gap between the well's two rows, and its corners there.
     static let seam: CGFloat = 3
     static let seamRadius: CGFloat = 6
@@ -23,6 +25,9 @@ enum MovePad {
     /// receipt's words column (`MoveReceipt.wordsColumn`): "Now" stands
     /// over "Uniswap", never between it and the sides' figures.
     static var wordWidth: CGFloat { MoveReceipt.wordsColumn - MoveReceipt.chipInset - DS.Space.s2 }
+    /// The leads' column: a mark and the room its network badge takes, so
+    /// every row's words start together, badge or none.
+    static var leadColumn: CGFloat { pillMark + pillMark / 6 }
     /// A side said on the receipt: its mark.
     static let sideMark: CGFloat = 44
 }
@@ -30,12 +35,13 @@ enum MovePad {
 /// Where a side sits in the well: the seam's corners are tight, the well's
 /// own are round.
 enum MovePadSeat {
-    case top, bottom, alone
+    case top, middle, bottom, alone
 
     func shape() -> UnevenRoundedRectangle {
         let o = MovePad.wellRadius, i = MovePad.seamRadius
         return switch self {
         case .top: UnevenRoundedRectangle(topLeadingRadius: o, bottomLeadingRadius: i, bottomTrailingRadius: i, topTrailingRadius: o, style: .continuous)
+        case .middle: UnevenRoundedRectangle(topLeadingRadius: i, bottomLeadingRadius: i, bottomTrailingRadius: i, topTrailingRadius: i, style: .continuous)
         case .bottom: UnevenRoundedRectangle(topLeadingRadius: i, bottomLeadingRadius: o, bottomTrailingRadius: o, topTrailingRadius: i, style: .continuous)
         case .alone: UnevenRoundedRectangle(topLeadingRadius: o, bottomLeadingRadius: o, bottomTrailingRadius: o, topTrailingRadius: o, style: .continuous)
         }
@@ -43,9 +49,10 @@ enum MovePadSeat {
 }
 
 /// **ONE WELL (user, 2026-12-05: "i like B", "build B for all of move").**
-/// The sides stack, From over To, as two rows of one well: a thin seam
-/// between them, an arrow on it saying which way the money goes. The seam
-/// is a gap, never a line.
+/// The sides stack, From over To, an arrow between their marks saying which
+/// way the money goes. **The rows stand on nothing (user, 2026-12-06, of the
+/// canvas's "A2, four looks": "lets do bare")**: only the open one takes a
+/// fill, so the well is the column of marks and words, never a slab.
 struct MovePadWell<Rows: View>: View {
     /// Two rows stand in it: the arrow rides their seam.
     var joined = true
@@ -53,20 +60,14 @@ struct MovePadWell<Rows: View>: View {
 
     var body: some View {
         VStack(spacing: MovePad.seam) { rows() }
-            .overlay {
+            .overlay(alignment: .leading) {
                 if joined {
-                    Circle()
-                        .frame(width: MovePad.arrowDisc, height: MovePad.arrowDisc)
-                        .blendMode(.destinationOut)
-                        .allowsHitTesting(false)
-                }
-            }
-            .compositingGroup()
-            .overlay {
-                if joined {
+                    // In the marks' column, in the air between them.
                     Image(systemName: "arrow.down")
                         .dsGlyph(.caption, weight: .bold)
                         .foregroundStyle(DS.textSecondary)
+                        .frame(width: MovePad.pillMark)
+                        .padding(.leading, MoveReceipt.chipInset)
                         .allowsHitTesting(false)
                         .accessibilityHidden(true)
                 }
@@ -86,6 +87,9 @@ struct MovePadSide: View {
     var tone: MoveChipTone = .answered
     var disabled = false
     var seat: MovePadSeat = .alone
+    /// What the row's answer means at its end: "You have 0.0842", "You get
+    /// ≈ 191.92" (canvas "A2": the facts stand in their rows).
+    var fact: MovePadFact? = nil
     let action: () -> Void
 
     var body: some View {
@@ -93,40 +97,44 @@ struct MovePadSide: View {
             action()
             DSHaptic.selection()
         } label: {
-            HStack(spacing: DS.Space.s2) {
-                Text(verbatim: word)
-                    .dsText(.fact15)
-                    .foregroundStyle(tone == .open ? DS.pickInk : DS.textSecondary)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(minWidth: MovePad.wordWidth, alignment: .leading)
-                if let glyph {
-                    Image(systemName: glyph)
-                        .dsGlyph(.caption, weight: .semibold)
-                        .accessibilityHidden(true)
+            // **THE WORD OVER ITS ANSWER, THE MARK LEADING (user,
+            // 2026-12-06, of the canvas's pad D: "D for sure"):** a taller
+            // row, read as the lists under it are, mark then words.
+            HStack(spacing: DS.Space.s3) {
+                Group {
+                    if let face {
+                        face.frame(width: MovePad.pillMark, height: MovePad.pillMark)
+                    } else if let mark {
+                        MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.pillMark)
+                    } else {
+                        MovePadLead(glyph: glyph)
+                    }
                 }
-                Text(verbatim: text)
-                    .dsText(.heading20)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                if let face {
-                    face.frame(width: MovePad.pillMark, height: MovePad.pillMark)
-                } else if let mark {
-                    MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.pillMark)
-                        .padding(.trailing, mark.network != nil && mark.token != nil ? MovePad.pillMark / 6 : 0)
+                .frame(width: MovePad.leadColumn, alignment: .leading)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: word)
+                        .dsText(.fact15)
+                        .foregroundStyle(tone == .open ? DS.pickInk : DS.textSecondary)
+                        .lineLimit(1)
+                    Text(verbatim: text)
+                        .dsText(.heading24)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                if let fact { fact.fixedSize() }
             }
             .foregroundStyle(ink)
             .padding(.leading, MoveReceipt.chipInset)
-            .padding(.trailing, (mark != nil || face != nil) ? 14 : MoveReceipt.chipInset)
-            .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight)
-            .background(tone == .open ? DS.fillStrong : DS.fillFaint, in: seat.shape())
-            .contentShape(seat.shape())
+            .padding(.trailing, MoveReceipt.chipInset)
+            .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight,
+                   maxHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight)
+            .background(tone == .open ? DS.fillFaint : .clear, in: MovePadSeat.alone.shape())
+            .contentShape(MovePadSeat.alone.shape())
         }
         .buttonStyle(PressSpring())
         .disabled(disabled)
-        .accessibilityLabel(Text(verbatim: "\(word), \(text)"))
+        .accessibilityLabel(Text(verbatim: ([word, text] + (fact.map { [$0.word, $0.value] } ?? [])).joined(separator: ", ")))
         .accessibilityAddTraits(tone == .open ? [.isSelected] : [])
     }
 
@@ -149,43 +157,97 @@ struct MovePadFieldRow<Field: View>: View {
     /// A list's search wears the magnifier; a typed figure (When's price)
     /// does not.
     var searches = true
+    /// A typed figure's own lead (When's clock), where there is no search.
+    var glyph: String? = nil
     let close: () -> Void
     @ViewBuilder let field: () -> Field
 
     var body: some View {
-        HStack(spacing: DS.Space.s2) {
-            Button {
-                close()
-                DSHaptic.selection()
-            } label: {
-                Text(verbatim: word)
-                    .dsText(.fact15)
-                    .foregroundStyle(DS.pickInk)
-                    .lineLimit(1)
-                    .fixedSize()
-                    .frame(minWidth: MovePad.wordWidth, minHeight: MovePad.rowHeight, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text(verbatim: word))
-            .accessibilityHint(searches ? Text("Closes the list") : Text("Closes the keys"))
-            field()
-            if searches {
-                Image(systemName: "magnifyingglass")
-                    .dsGlyph(.body, weight: .semibold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
+        HStack(spacing: DS.Space.s3) {
+            MovePadLead(glyph: searches ? "magnifyingglass" : glyph)
+                .frame(width: MovePad.leadColumn, alignment: .leading)
+            VStack(alignment: .leading, spacing: 0) {
+                Button {
+                    close()
+                    DSHaptic.selection()
+                } label: {
+                    Text(verbatim: word)
+                        .dsText(.fact15)
+                        .foregroundStyle(DS.pickInk)
+                        .lineLimit(1)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressSpring())
+                .accessibilityLabel(Text(verbatim: word))
+                .accessibilityHint(searches ? Text("Closes the list") : Text("Closes the keys"))
+                field()
             }
         }
         .padding(.horizontal, MoveReceipt.chipInset)
-        .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight, alignment: .leading)
-        .background(DS.fillStrong, in: seat.shape())
+        .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight,
+               maxHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight, alignment: .leading)
+        .background(DS.fillFaint, in: MovePadSeat.alone.shape())
     }
 }
 
-/// **THE AMOUNT, LARGE (prd §2076).** The figure as it is typed, its unit a
-/// step down, a caret while the keys are up; the unit it is typed in under
-/// it, then what the figure means. Tapped, the keys go down.
+/// A row's lead where it has no mark: a faint disc, its glyph grey in it.
+struct MovePadLead: View {
+    var glyph: String?
+
+    var body: some View {
+        Circle().fill(DS.fillFaint)
+            .frame(width: MovePad.pillMark, height: MovePad.pillMark)
+            .overlay {
+                if let glyph {
+                    Image(systemName: glyph)
+                        .dsGlyph(.body, weight: .semibold)
+                        .foregroundStyle(DS.textSecondary)
+                }
+            }
+            .accessibilityHidden(true)
+    }
+}
+
+/// A row's fact at its end: a grey word over its figure, a step under the
+/// answer so it never competes with it; amber when it stops the move.
+struct MovePadFact: View {
+    let word: String
+    let value: String
+    var warn = false
+    /// The figure is a door (the amount's other unit): the flip glyph leads it.
+    var flips = false
+
+    var body: some View {
+        VStack(alignment: .trailing, spacing: 0) {
+            Text(verbatim: word)
+                .dsText(.label12)
+                .foregroundStyle(warn ? DS.attentionInk : DS.textSecondary)
+                .lineLimit(1)
+            HStack(spacing: DS.Space.s1) {
+                if flips {
+                    Image(systemName: "arrow.up.arrow.down")
+                        .dsGlyph(.caption, weight: .semibold)
+                        .foregroundStyle(DS.textSecondary)
+                        .accessibilityHidden(true)
+                }
+                Text(verbatim: value)
+                    .dsText(.body17)
+                    .foregroundStyle(warn ? DS.attentionInk : flips ? DS.textSecondary : DS.textPrimary)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            }
+        }
+        .animation(DS.Motion.standard, value: value)
+    }
+}
+
+/// **THE AMOUNT (prd §2076; a row of the pad since 2026-12-06).** The
+/// figure as it is typed, its unit beside it, a caret while the keys are up,
+/// the unit it is typed in at the row's end, then what the figure means.
+/// Tapped, the keys go down.
 struct MovePadAmount: View {
     let text: String
     var placeholder = false
@@ -197,64 +259,114 @@ struct MovePadAmount: View {
     /// A private move under way: its figure goes under bars as the proof is
     /// made, or comes out from under them (`MovePrivateCover`).
     var cover: MovePrivateCover? = nil
+    /// Its place in the well: under the sides, the well's last row.
+    var seat: MovePadSeat = .alone
+    /// Its lead: the unit it is typed in, the token's mark small in a disc,
+    /// or "$" (canvas "A2"), so the column of marks runs on down the well.
+    var lead: MoveRowMark? = nil
+    var leadDollars = false
+    /// The figure in the other unit at the row's end; a tap flips to it
+    /// (retiring the $ | token switch).
+    var flip: (word: String, value: String, act: () -> Void)? = nil
     let action: () -> Void
 
+    /// **THE AMOUNT IS A ROW OF THE PAD, AS WHEN IS (user, 2026-12-06:
+    /// "like how 'when' is?", "yes").** Its word over its figure in a well
+    /// of its own; open, the word turns the pick's ink and the caret stands
+    /// in the figure, the $ | token switch at the row's end, what it means
+    /// under it. No hero figure: the page reads one row shape, top to foot.
     var body: some View {
-        VStack(spacing: DS.Space.s3) {
-            // The figure is words, not a tile: a tap on it raises or closes
-            // the keys, with no fill to paint (hero-tint audit, prd §83).
-            HStack(alignment: .firstTextBaseline, spacing: 0) {
-                Text(verbatim: parts.figure)
-                    .dsText(.price64)
-                    .monospacedDigit()
-                    .foregroundStyle(figureInk)
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.4)
-                    .overlay(alignment: .leading) {
-                        if let cover, !placeholder { MovePrivateBars(figure: parts.figure, cover: cover) }
-                    }
-                    .layoutPriority(1)
-                if typing {
-                    MoveCaret(ink: warn ? DS.attentionInk : DS.pickInk, width: 3, height: 52)
-                        .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 6 }
-                        .padding(.leading, 3)
+        VStack(alignment: .leading, spacing: DS.Space.s2) {
+            HStack(spacing: DS.Space.s3) {
+                if lead != nil || leadDollars {
+                    Circle().fill(DS.fillFaint)
+                        .frame(width: MovePad.pillMark, height: MovePad.pillMark)
+                        .overlay {
+                            if leadDollars {
+                                Text(verbatim: "$").dsText(.heading20).foregroundStyle(DS.textSecondary)
+                            } else if let lead {
+                                MoveRowMark(token: lead.token, brand: lead.brand, size: MovePad.pillMark * 0.55)
+                            }
+                        }
+                        .frame(width: MovePad.leadColumn, alignment: .leading)
+                        .accessibilityHidden(true)
                 }
-                if let u = parts.unit {
-                    Text(verbatim: u)
-                        .dsText(.heading24)
-                        .foregroundStyle(DS.textSecondary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("Amount")
+                        .dsText(.fact15)
+                        .foregroundStyle(typing ? DS.pickInk : DS.textSecondary)
                         .lineLimit(1)
-                        .padding(.leading, DS.Space.s2)
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        Text(verbatim: parts.figure)
+                            .dsText(.heading24)
+                            .monospacedDigit()
+                            .foregroundStyle(figureInk)
+                            .contentTransition(.numericText())
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.5)
+                            .overlay(alignment: .leading) {
+                                if let cover, !placeholder { MovePrivateBars(figure: parts.figure, cover: cover) }
+                            }
+                            .layoutPriority(1)
+                        if typing {
+                            MoveCaret(ink: warn ? DS.attentionInk : DS.pickInk, width: 2, height: 24)
+                                .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 3 }
+                                .padding(.leading, 2)
+                        }
+                        if let u = parts.unit {
+                            Text(verbatim: u)
+                                .dsText(.heading24)
+                                .foregroundStyle(DS.textSecondary)
+                                .lineLimit(1)
+                                .padding(.leading, DS.Space.s2)
+                        }
+                    }
                 }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    guard !disabled else { return }
+                    action()
+                    DSHaptic.selection()
+                }
+                .accessibilityElement(children: .ignore)
+                .accessibilityAddTraits(.isButton)
+                .accessibilityLabel(Text(verbatim: String(localized: "Amount") + ", " + (placeholder ? "0" : text)))
+                .accessibilityValue(cover?.said ?? Text(verbatim: ""))
+                .accessibilityHint(typing ? Text("Closes the keys") : Text("Opens the keys"))
+                .accessibilityAction { if !disabled { action() } }
+                if let flip {
+                    Button {
+                        flip.act()
+                    } label: {
+                        MovePadFact(word: flip.word, value: flip.value, flips: true)
+                            .frame(minHeight: DS.Hit.min)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressSpring())
+                    .disabled(disabled)
+                    .fixedSize()
+                    .accessibilityLabel(Text(verbatim: flip.word + ", " + flip.value))
+                    .accessibilityHint(Text("Types the amount in the other unit"))
+                } else if let unit { unit }
             }
-            .frame(maxWidth: .infinity)
-            .contentShape(Rectangle())
-            .onTapGesture {
-                guard !disabled else { return }
-                action()
-                DSHaptic.selection()
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text(verbatim: placeholder ? "0" : text))
-            .accessibilityValue(cover?.said ?? Text(verbatim: ""))
-            .accessibilityHint(typing ? Text("Closes the keys") : Text("Opens the keys"))
-            .accessibilityAction { if !disabled { action() } }
-            if let unit { unit }
+            .padding(.horizontal, MoveReceipt.chipInset)
+            .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight, alignment: .leading)
+            // Bare at rest, as every row is; open, the one fill on the pad.
+            .background(typing ? DS.fillFaint : .clear, in: MovePadSeat.alone.shape())
             if let note {
                 Text(verbatim: note.text)
                     .dsText(.fact15)
                     .foregroundStyle(note.ink)
                     .monospacedDigit()
-                    .multilineTextAlignment(.center)
-                    .lineLimit(1...2)
+                    .lineLimit(1...3)
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.numericText())
                     .animation(DS.Motion.standard, value: note.text)
+                    .padding(.leading, MoveReceipt.chipInset)
             }
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// "0.05 ETH" is a figure and its unit; "$50" and "12.5" are a figure.
@@ -293,13 +405,11 @@ struct MovePadSides: View {
     var disabled = false
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        // **THE PAD'S SIDES, PRINTED (user, 2026-12-06, of the canvas's
+        // "Ready as the slip"):** each its mark, its word over its answer,
+        // as the pad's rows read; no arrow, From stands over To.
+        VStack(alignment: .leading, spacing: DS.Space.s3) {
             side(from)
-            Image(systemName: "arrow.down")
-                .dsGlyph(.body, weight: .semibold)
-                .foregroundStyle(DS.textSecondary)
-                .frame(width: MovePad.sideMark, height: DS.Space.s6)
-                .accessibilityHidden(true)
             side(to)
         }
     }
@@ -309,7 +419,7 @@ struct MovePadSides: View {
             s.action()
             DSHaptic.selection()
         } label: {
-            HStack(spacing: 0) {
+            HStack(spacing: DS.Space.s3) {
                 Group {
                     if let face = s.face {
                         face.frame(width: MovePad.sideMark, height: MovePad.sideMark)
@@ -319,20 +429,19 @@ struct MovePadSides: View {
                         Color.clear.frame(width: MovePad.sideMark, height: MovePad.sideMark)
                     }
                 }
-                // The words stand where the rows' under them do.
-                .frame(width: MoveReceipt.wordsColumn, alignment: .leading)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: s.text)
-                        .dsText(.heading40)
-                        .foregroundStyle(DS.textPrimary)
-                        .monospacedDigit()
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
+                .frame(width: MovePad.sideMark)
+                VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: s.line)
                         .dsText(.fact15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
+                    Text(verbatim: s.text)
+                        .dsText(.heading34)
+                        .foregroundStyle(DS.textPrimary)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
                 }
                 Spacer(minLength: 0)
             }
