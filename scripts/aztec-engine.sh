@@ -60,8 +60,9 @@ ensure_engine() {
   [[ -f $ENGINE/index.html && "$(cat $ENGINE/.stamp 2>/dev/null)" == $want ]] && return
   print -u2 "aztec-engine: building the engine page"
   (cd $SRC && npx vite build >/dev/null)
-  # The page relay: Aztec's content-script half, one classic script the app
-  # adds to an Aztec app's page in an isolated world (AztecBrowser).
+  # The page relay: Aztec's content-script half, one classic script. Still
+  # built with the pinned bundle, but no page is given it since Casberi
+  # stopped connecting to Aztec apps (2026-12-06).
   (cd $SRC && node_modules/.bin/esbuild src/relay.js --bundle --format=iife --target=safari17 \
      --outfile=../../$ENGINE/relay.js --log-level=warning)
   print $want > $ENGINE/.stamp

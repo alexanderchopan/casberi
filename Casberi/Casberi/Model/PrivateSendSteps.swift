@@ -8,8 +8,8 @@ import UIKit
 /// (`tools/aztec-engine/src/steps.js`: the prover's first command, the
 /// node's `sendTx`) and Railgun's, both as one `engineStep` message
 /// `{step, kind, sent, reason}`. The screen that started the send draws
-/// it: Move's rows (`PrivateStepRows`), the Aztec browser's capsule
-/// (`AztecStepCapsule`). Real seconds, never a percentage it cannot know.
+/// it: Move's rows (`PrivateStepRows`). Real seconds, never a percentage
+/// it cannot know.
 ///
 /// One model for both, so the two private balances read the same (user,
 /// 2026-11-09: "i want to make sure we are consistent"). A send's PLAN is
@@ -20,8 +20,10 @@ import UIKit
 final class PrivateSendSteps {
     static let shared = PrivateSendSteps()
 
-    /// Who started the send: Move, or an app in the Aztec browser.
-    enum Kind: String { case move, app }
+    /// Who started the send: Move. The pinned engine also says `app` for an
+    /// Aztec app's transaction, which no app can start now (2026-12-06);
+    /// that word reads as no kind, and its steps move no run.
+    enum Kind: String { case move }
 
     /// Whose engine proves a send behind its sheet, so only its words reach it.
     /// Whose move a run is. Earn (Aave, Olla) and Tacit go behind their
@@ -245,8 +247,8 @@ final class PrivateSendSteps {
         awayLanded = nil
     }
 
-    /// One `engineStep` message from Aztec's engine. `plan` is the engine's
-    /// own, for a send it began itself (an app's transaction in the browser).
+    /// One `engineStep` message from Aztec's engine, for the plan of the
+    /// send that asked it.
     func received(_ body: [String: Any], plan: Plan) {
         guard let step = body["step"] as? String, let kind = Kind(rawValue: body["kind"] as? String ?? "") else { return }
         // The engine's words about a send behind its sheet go to it there

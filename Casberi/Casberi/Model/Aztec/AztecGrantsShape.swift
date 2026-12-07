@@ -1,14 +1,14 @@
 import Foundation
 
-/// **THE AUTHORIZATIONS YOU HAVE GIVEN ON AZTEC (prd §1762).** An app asks
-/// for one (§1760), you approve it, and until now nothing listed it: no way
-/// to see what an app may still do in your name, and no way to take it back.
-/// Each one approved in Casberi is kept on this phone with the hash that
-/// names it in Aztec's public registry; Wallet › Permissions lists the ones
-/// the registry still holds and takes one back with one transaction.
+/// **THE AUTHORIZATIONS YOU HAVE GIVEN ON AZTEC (prd §1762).** An app asked
+/// for one (§1760), you approved it, and it was kept on this phone with the
+/// hash that names it in Aztec's public registry; Wallet › Permissions lists
+/// the ones the registry still holds and takes one back with one transaction.
+/// Casberi no longer connects to Aztec apps (2026-12-06), so no new one is
+/// added: the list is what was approved before, kept so it can be revoked.
 ///
 /// This file is the part with no screen, no store and no chain: the record,
-/// how the list is kept, and which records a reading of the registry leaves.
+/// what its app is called, and which records a reading of the registry leaves.
 enum AztecGrantsShape {
     struct Grant: Codable, Equatable, Identifiable {
         /// The hash Aztec's registry holds: what a take-back names.
@@ -25,16 +25,9 @@ enum AztecGrantsShape {
         var id: String { hash }
     }
 
-    /// At most this many are kept; the oldest goes first.
-    static let cap = 40
     /// A record this young is kept whatever the registry says: its own
     /// transaction may not be in a block the node has read yet.
     static let settling: TimeInterval = 10 * 60
-
-    /// The list after an approval: that one first, once.
-    static func added(_ grants: [Grant], _ grant: Grant) -> [Grant] {
-        Array(([grant] + grants.filter { $0.hash.lowercased() != grant.hash.lowercased() }).prefix(cap))
-    }
 
     static func removed(_ grants: [Grant], hash: String) -> [Grant] {
         grants.filter { $0.hash.lowercased() != hash.lowercased() }
@@ -52,25 +45,26 @@ enum AztecGrantsShape {
         }
     }
 
-    /// One app's authorizations, for the Permissions box: a circle an app,
-    /// its area how many it holds.
-    struct AppShare: Equatable, Identifiable {
-        let host: String
-        let count: Int
-        var id: String { host }
-    }
+    /// The names Aztec's own directory gave its apps, by host (read
+    /// 2026-11-12), for the apps a kept authorization can be from.
+    static let names: [String: String] = [
+        "dfaztec-s1.dfarchon.xyz": "Dark Forest",
+        "privateinference.gg": "Galactica",
+        "nemi.fi": "Nemi",
+        "olla.finance": "Olla",
+        "app.olla.finance": "Olla",
+        "app.ravenhouse.xyz": "RavenHouse",
+        "rolling.chat": "RollingChat",
+        "xochi.fi": "Xochi",
+    ]
 
-    /// The apps that hold authorizations, the one with the most first, then
-    /// by the newest; five at most, as the box's other lists are.
-    static func byApp(_ grants: [Grant]) -> [AppShare] {
-        var counts: [String: Int] = [:], order: [String] = []
-        for grant in grants {
-            if counts[grant.host] == nil { order.append(grant.host) }
-            counts[grant.host, default: 0] += 1
-        }
-        return order.enumerated()
-            .sorted { a, b in counts[a.element]! != counts[b.element]! ? counts[a.element]! > counts[b.element]! : a.offset < b.offset }
-            .prefix(5).map { AppShare(host: $0.element, count: counts[$0.element]!) }
+    /// What the app that asked is called: the directory's name for it, else
+    /// the site's own address. Never the page's title: a page writes its own.
+    static func appName(host: String) -> String {
+        var h = host.lowercased()
+        if let known = names[h] { return known }
+        if h.hasPrefix("www.") { h.removeFirst(4) }
+        return names[h] ?? h
     }
 
     /// The row's line: the call and who may make it. "set authorized · ...63f2".

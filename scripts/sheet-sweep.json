@@ -1746,35 +1746,19 @@
   },
   {
    "covers": [
-    "Screens/AztecBrowser.swift:model.ask#connect",
-    "Screens/AztecBrowser.swift:model.ask#emoji",
-    "Screens/AztecBrowser.swift:model.ask#send"
-   ],
-   "why": "an Aztec app's asks (prd §1700 item 6): each is raised only by a live app page in Casberi's browser asking your Aztec account to connect, confirm the emoji or approve a transaction; the demo opens no app and the sweep cannot be one (seen on the simulator 2026-11-04 with `-aztecBrowser`)"
-  },
-  {
-   "covers": [
     "Screens/AztecBrowser.swift:model.ask#ethConnect",
     "Screens/AztecBrowser.swift:model.ask#ethSign",
     "Screens/AztecBrowser.swift:model.ask#ethSend",
     "Screens/AztecBrowser.swift:model.ask#ethTopUp",
-    "Screens/MoveAztecPrivate.swift:passport",
-    "Screens/ThingSheetView.swift:aztecApp"
+    "Screens/MoveAztecPrivate.swift:passport"
    ],
-   "why": "your account on Human Passport's page (prd §1700e): the page opens only from Move's Shield line when Shield finds the account's score short, which the demo never asks, and its two asks are raised only by that live page asking to connect or sign; the demo refuses every account request there (seen on the simulator 2026-11-04 with `-aztecBrowserEthereum`); an Ethereum app's transaction ask (prd §1700k), raised only by a live app page in Apps on Aztec's browser, which the demo never opens and where the demo refuses every account request; the co-signer's top-up ask (prd §1700l item 10), raised only when such a page's send runs on a co-signer connection whose co-signer holds too little ETH, which needs a live page, a paired co-signer and a chain read the demo never makes; and an Aztec app's link opened from a thing's sheet (prd §1700c), which the demo never routes and holds no such link"
+   "why": "your account on Human Passport's page (prd §1700e): the page opens only from Move's Shield line when Shield finds the account's score short, which the demo never asks, and its two asks are raised only by that live page asking to connect or sign; the demo refuses every account request there (seen on the simulator 2026-11-04 with `-aztecBrowserEthereum`); an Ethereum app's transaction ask (prd §1700k), raised only by a live page opened with sending on, which since Aztec apps went (2026-12-06) only DEBUG's `-aztecAppEthereum` does; and the co-signer's top-up ask (prd §1700l item 10), raised only when such a page's send runs on a co-signer connection whose co-signer holds too little ETH, which needs a live page, a paired co-signer and a chain read the demo never makes"
   },
   {
    "covers": [
     "Screens/ThingSheetView.swift:zkMoneyClaim"
    ],
-   "why": "zk.money's claim page in Casberi's browser (prd §1822): raised only by Claim to your account on a kept zk.money payment link, whose secret lives in this device's Keychain and is never seeded into the demo, so the sweep's demo launch never has one; the sheet is the same `AztecBrowserView` every Aztec link raises"
-  },
-  {
-   "covers": [
-    "Screens/SettingsHome.swift:aztecLink",
-    "Screens/SettingsHome.swift:aztecLink@2"
-   ],
-   "why": "a connected Aztec app's tile in Library's Wallet folder (prd §1757; the directory tile is deleted, §1821): it stands only with Your account on an iPhone and never in the demo (§1700s) (`AztecApps.tilesShown`), so the sweep's demo launch never draws it; the sheet is the same `AztecBrowserView` a saved Aztec link raises"
+   "why": "zk.money's claim page in Casberi's browser (prd §1822): raised only by Claim to your account on a kept zk.money payment link, whose secret lives in this device's Keychain and is never seeded into the demo, so the sweep's demo launch never has one; the sheet is the same `AztecBrowserView` Human Passport raises"
   },
   {
    "covers": [

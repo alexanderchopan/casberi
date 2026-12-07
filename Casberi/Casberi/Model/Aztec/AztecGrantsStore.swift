@@ -1,9 +1,10 @@
 import Foundation
 import SwiftUI
 
-/// The authorizations approved in Casberi's browser, kept on this phone
-/// (prd §1762), and the two things done with them: read which still stand,
-/// and take one back.
+/// The authorizations approved in Casberi's browser before Casberi stopped
+/// connecting to Aztec apps (2026-12-06), kept on this phone (prd §1762),
+/// and the two things done with them: read which still stand, and take one
+/// back. Nothing adds to the list any more.
 @MainActor
 @Observable
 final class AztecGrantsStore {
@@ -40,17 +41,6 @@ final class AztecGrantsStore {
             if UserDefaults.standard.string(forKey: "aztecGrantsSample") == "one" { grants = Array(grants.prefix(1)) }
         }
         #endif
-    }
-
-    /// The engine's word that an approved authorization was sent.
-    func add(_ body: [String: Any]) {
-        guard let hash = body["hash"] as? String, let caller = body["caller"] as? String,
-              let contract = body["contract"] as? String, let method = body["method"] as? String else { return }
-        let host = (body["origin"] as? String).flatMap { URL(string: $0)?.host(percentEncoded: false) } ?? ""
-        grants = AztecGrantsShape.added(grants, .init(hash: hash, host: host, caller: caller, contract: contract, method: method,
-                                                    args: body["args"] as? [String] ?? [],
-                                                    transaction: body["tx"] as? String ?? "", at: .now))
-        save()
     }
 
     /// Which still stand in Aztec's registry: the rest were used or taken

@@ -14,19 +14,11 @@ enum AztecEngineProbe {
         // Wallet's row and Holdings › Private › Aztec show (prd §1700a).
         // `recycle`: then fail one call as a dead store does, and read the
         // account and the chain again from the page that replaces it.
-        // `appgas`: then measure one harmless call as an app's transaction is
-        // paid, the private payment in front of it (prd §1759). Nothing sent.
         // `contracts`: then list every contract the wallet knows by its
-        // interface's name and functions: what an app registered.
+        // interface's name and functions.
         // `claims`: then say of each waiting deposit whether Aztec has it, whether
         // it was claimed, and why its claim would fail (prd §2043). Nothing sent.
-        // `activity`: land one sample app row in the Wallet's Activity (prd §1764).
-        if raw == "activity" {
-            AztecAppActivity.land(origin: "https://app.ravenhouse.xyz", calls: ["mint_to_private"],
-                                  transaction: "0x5a3b1e" + String(Int(Date().timeIntervalSince1970)), authorization: false)
-            return
-        }
-        guard ["YES", "1", "used", "recycle", "appgas", "contracts", "claims"].contains(raw) else { return }
+        guard ["YES", "1", "used", "recycle", "contracts", "claims"].contains(raw) else { return }
         // A phone that locks ends the app mid-read.
         UIApplication.shared.isIdleTimerDisabled = true
         Task { @MainActor in
@@ -70,12 +62,6 @@ enum AztecEngineProbe {
                         say("claim", "none waiting; made up: runs \(run?["ok"] ?? "?") · \(run?["error"] ?? "")")
                     }
                 }
-                if raw == "appgas" {
-                    let probe = try await AztecEngine.shared.call("appGasProbe") as? [String: Any]
-                    let measured = probe?["measured"] as? Bool == true
-                    say("appGas", "sheet says \(probe?["kind"] ?? "?") · payer named: \((probe?["payer"] as? String ?? "").isEmpty ? "none" : "yes") · "
-                        + (measured ? "measured l2 \(probe?["l2"] ?? "?") da \(probe?["da"] ?? "?")" : "not measured: \(probe?["error"] ?? "?")"))
-                }
                 if raw == "contracts" {
                     let probe = try await AztecEngine.shared.call("contractsProbe") as? [String: Any]
                     for contract in probe?["contracts"] as? [[String: Any]] ?? [] {
@@ -108,20 +94,18 @@ enum AztecEngineProbe {
 import SwiftUI
 import UIKit
 
-/// `-aztecBrowser <url>` — open an Aztec app in Casberi's browser at mount
-/// (prd §1700 step 3), over everything, with a Close button; DEBUG's door
-/// until Library and the account's page carry the real ones. `-autoApprove
-/// YES` is not honoured here: every ask waits for a hand.
-/// `-aztecBrowserEthereum <url>` opens the page with your account as its
-/// Ethereum provider instead (Human Passport's door, prd §1700e).
-/// `-aztecAppEthereum <url>` opens it as Apps on Aztec does, sending on
-/// (prd §1700k); `-coSignerSample <0x…>` stands in for your co-signer there,
+/// `-aztecBrowserEthereum <url>` — open a page in Casberi's browser at mount
+/// with your account as its Ethereum provider (Human Passport's door, prd
+/// §1700e). `-autoApprove YES` is not honoured here: every ask waits for a
+/// hand. `-aztecAppEthereum <url>` opens it sending on (prd §1700k), the
+/// one door left to that mode since Aztec apps went (2026-12-06);
+/// `-coSignerSample <0x…>` stands in for your co-signer there,
 /// so Connect's quiet line shows on the simulator (prd §1700l);
 /// `-connectRetrySample YES` makes the first Connect the retry after a
 /// sign-in the app turned down, co-signer first.
 enum AztecBrowserProbe {
     @MainActor
-    static func open(_ raw: String, ethereum: Bool = false, sends: Bool = false) {
+    static func open(_ raw: String, sends: Bool = false) {
         guard let url = URL(string: raw), url.scheme == "https" || url.host == "localhost" || url.host == "127.0.0.1" else { return }
         Task { @MainActor in
             try? await Task.sleep(for: .seconds(2))
@@ -129,13 +113,12 @@ enum AztecBrowserProbe {
                 .flatMap(\.windows).first(where: \.isKeyWindow)?.rootViewController else { return }
             var top = root
             while let next = top.presentedViewController { top = next }
-            // Presented as the real doors present it (`SettingsHome`, a
-            // thing's sheet): a sheet with its grabber, pulled down to
+            // Presented as the real doors present it (a thing's sheet): a sheet with its grabber, pulled down to
             // close. It was a full-screen cover under a navigation bar with
             // a Close button, so a walk on the simulator judged chrome the
             // phone never draws (2026-11-12).
             let host = UIHostingController(rootView:
-                AztecBrowserView(url: url, aztec: !ethereum || sends, ethereum: ethereum, sends: sends))
+                AztecBrowserView(url: url, ethereum: true, sends: sends))
             host.modalPresentationStyle = .pageSheet
             host.sheetPresentationController?.detents = [.large()]
             host.sheetPresentationController?.prefersGrabberVisible = true

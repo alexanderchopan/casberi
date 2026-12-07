@@ -54,10 +54,8 @@ struct ThingSheetView: View {
     @Environment(\.modelContext) private var modelContext
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var systemOpenURL
-    /// An Aztec app's link, open in Casberi's browser (prd §1700c item 2).
-    @State private var aztecApp: AztecAppLink?
     /// A zk.money payment link opened to claim into your account (prd §1822).
-    @State private var zkMoneyClaim: AztecAppLink?
+    @State private var zkMoneyClaim: BrowserLink?
     @Environment(ShellChrome.self) private var chrome
     /// For the Track tray a repeating charge raises (prd §1181); optional, since a
     /// Catalyst sheet may not carry it (§872), and then Track is not offered.
@@ -1312,14 +1310,10 @@ struct ThingSheetView: View {
         .onChange(of: openedLock != nil) { _, _ in if pagedNote, inPane { publishNoteKeys() } }
         .onDisappear { if pagedNote, inPane { chrome.clearPaneVerbs(owner: thing.id.uuidString) } }
         .sheet(isPresented: $paneNoteSharing) { ShareTray(thing: thing) }
-        .sheet(item: $aztecApp) { link in
-            AztecBrowserView(url: link.url, ethereum: true, sends: true)
-                .presentationDragIndicator(.visible)
-        }
         // zk.money's own claim page: your account is the wallet it pays,
         // offered and never sending; no Aztec account (prd §1822).
         .sheet(item: $zkMoneyClaim) { link in
-            AztecBrowserView(url: link.url, aztec: false, ethereum: true, desktop: true)
+            AztecBrowserView(url: link.url, ethereum: true, desktop: true)
                 .presentationDragIndicator(.visible)
         }
         .background {
@@ -5339,15 +5333,11 @@ struct ThingSheetView: View {
         }.prefix(6))
     }
 
-    /// Every link this sheet opens: an Aztec app's in Casberi's browser,
-    /// where it finds your Aztec account (prd §1700c item 2); any other as
-    /// the system opens it.
+    /// Every link this sheet opens, as the system opens it. An Aztec app's
+    /// link is no exception: Casberi no longer connects to Aztec apps
+    /// (2026-12-06).
     private func openURL(_ url: URL) {
-        if AztecApps.opens(url), AztecProver.isAvailable, !DemoMode.isActive {
-            aztecApp = AztecAppLink(url: url)
-        } else {
-            systemOpenURL(url)
-        }
+        systemOpenURL(url)
     }
 
     // MARK: - Verb execution
@@ -5430,7 +5420,7 @@ struct ThingSheetView: View {
             // Casberi's browser: the money lands in your account (prd §1822).
             if let url = ZkMoneyClaims.link(for: thing.id) {
                 verbResult = nil
-                zkMoneyClaim = AztecAppLink(url: url)
+                zkMoneyClaim = BrowserLink(url: url)
             } else {
                 verbResult = String(localized: "The claim link is no longer on this device.")
                 verbResultIsError = true
@@ -5576,4 +5566,10 @@ struct FlowLayout: Layout {
             rowH = max(rowH, size.height)
         }
     }
+}
+
+/// A page the sheet opens in Casberi's browser: zk.money's claim (prd §1822).
+struct BrowserLink: Identifiable, Equatable {
+    let url: URL
+    var id: String { url.absoluteString }
 }

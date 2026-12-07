@@ -1435,7 +1435,6 @@ for kind in 'OnItsWay.waitingApproval(' 'OnItsWay.railgun('; do
     use "$HOLD" "$kind" "a kind of waiting lost its steps in Holdings: $kind (prd §1787)"
 done
 use "Casberi/Casberi/Screens/MoveSecurity.swift" 'let all = Op.networks.filter { !$0.isTest }.map(\.name)' "the public address no longer says which networks it is good on (prd §1779, on Money's Public since §1937)"
-use "Casberi/Casberi/Screens/AztecBrowser.swift" 'tint: asksAztec ? DS.aztecFill : DS.pickInk,' "an Aztec app's ask wears the pick's pink again (prd §1779)"
 
 # On its way's steps, run: which step each trip is on, and the row's count.
 WAY="Casberi/Casberi/Model/OnItsWay.swift"

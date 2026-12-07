@@ -2545,12 +2545,12 @@ harness "Aztec staking self-test" "aztec staking self-test" "scripts/aztec-stake
 # deposit and withdraw bytes against viem, the outbox's leaf id, the deposit's event, the
 # exit's proxy authwit and content selector, and Passport only (never Clean Hands' ID).
 harness "Shield bridge self-test" "shield bridge self-test" "scripts/shield-bridge-selftest.sh" "the Shield bridge self-test failed — run scripts/shield-bridge-selftest.sh"
-# An Aztec app in Casberi's browser finds Casberi (prd §1700j): Aztec's own wallet-sdk on both
-# sides, a 5 s discovery window, and no call answered before Connect and the emoji check.
+# Your Aztec account's engine (the old connect self-test; Aztec apps are not connected since
+# 2026-12-06): the account keeps its address, a send's steps, private gas.
 harness "Aztec connect self-test" "aztec connect self-test" "scripts/aztec-connect-selftest.sh" "the Aztec connect self-test failed — run scripts/aztec-connect-selftest.sh"
-# The Aztec apps you have connected stand as tiles in Library (prd §1757): named by the
-# directory or by their own address, never by a page's title; one front-page door each.
-harness "Aztec apps self-test" "aztec apps self-test" "scripts/aztec-apps-selftest.sh" "the Aztec apps self-test failed — run scripts/aztec-apps-selftest.sh"
+# The authorizations given to Aztec apps before 2026-12-06 (prd §1762): kept until used or
+# revoked, an unread one never dropped, a revoke behind Face ID and the co-signer.
+harness "Aztec authorizations self-test" "aztec authorizations self-test" "scripts/aztec-grants-selftest.sh" "the Aztec authorizations self-test failed — run scripts/aztec-grants-selftest.sh"
 # zFi's order boards and Tacit's pools (prd §1281): a stranger's or a closed order drawn
 # as yours, an expired one read as open, a router's leg titled as a pool move.
 harness "zFi + Tacit self-test" "zfi + tacit self-test" "scripts/zfi-selftest.sh" "the zFi + Tacit self-test failed — run scripts/zfi-selftest.sh"

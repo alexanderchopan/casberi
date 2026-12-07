@@ -50,8 +50,8 @@ for whoever changes the code.
 - **Without the co-signer**: this iPhone after Face ID. Anyone holding your Apple
   account and a device passcode holds the root, so can spend from Aztec.
 - **With the co-signer required**: Casberi asks it before every Aztec transaction it
-  makes (a private send, an exit's Aztec half, an Aztec app's transaction, Reveal
-  key): a readable EIP-712 statement through its wallet, recovered and checked
+  makes (a private send, an exit's Aztec half, revoking an app's authorization,
+  Reveal key): a readable EIP-712 statement through its wallet, recovered and checked
   against the Signer before proving; fails closed. **Aztec does not enforce this.**
   Casberi does, and the root is readable only by Casberi, so it stands on every
   ordinary path. A jailbroken phone or an altered copy of Casberi could skip it.
@@ -86,20 +86,18 @@ for whoever changes the code.
 
 ## Apps
 
-- An Aztec app opened in Casberi's browser (from a link to a host in `AztecApps`)
-  talks to the engine through Aztec's wallet-sdk relay, injected into an isolated
-  content world the page cannot reach; the shell names the page's origin, never
-  the page. Every connect, the emoji check (Aztec's own `hashToEmoji`) and every
-  transaction ask, then the co-signer.
-- Discovery is answered unasked (prd §1700j): the page learns Casberi's name, id
-  and icon, which it knows already by being in Casberi's browser, and no address.
-  Connect and the emoji check are asked when the person picks Casberi in the app,
-  and every call of the app's waits until both are yes
-  (`tools/aztec-engine/src/connect-gate.js`, `aztec-connect-selftest.sh`).
+- Aztec apps do not reach your Aztec account (2026-12-06). No page in Casberi's
+  browser is given Aztec's wallet-sdk relay, so no app can discover the engine,
+  connect or ask for a transaction; an Aztec app's link opens as any link does.
+  The pinned engine bundle still holds the app door (its wallet-sdk handler,
+  `tools/aztec-engine/src/connect-gate.js`), unreached, and the shell listens for
+  none of its messages. Authorizations approved before stay in Wallet › Risks
+  until used or revoked; a revoke is the account's own transaction, behind Face
+  ID and the co-signer.
 - The Ethereum provider (`BrowserEthereum`, Human Passport's door) connects on an
   ask, signs only messages (personal_sign, Ethereum typed data), never sends.
-- In Aztec's directory browser (Library's Aztec directory tile and a saved Aztec app's link)
-  the same provider also sends (prd §1700k): one `eth_sendTransaction` call at a
+- Opened with sending on (DEBUG's `-aztecAppEthereum` only, since Aztec apps
+  went on 2026-12-06), the same provider also sends (prd §1700k): one `eth_sendTransaction` call at a
   time, from your account on Ethereum to a named address, never a raw
   transaction or a batch. The sheet says what it does (an approval read with its
   limit, any other call through `ClearSign`, or "Casberi cannot read what this

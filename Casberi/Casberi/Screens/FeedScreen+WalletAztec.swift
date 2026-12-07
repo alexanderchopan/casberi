@@ -275,7 +275,10 @@ extension FeedScreen {
     /// app's word for a permission taken away (user, 2026-11-12: "revoke
     /// permissions"). "Take back" is Lend's word, for money.
     /// Read against Aztec's registry when the page appears, so one an app
-    /// has used is gone.
+    /// has used is gone. Each was approved before Casberi stopped connecting
+    /// to Aztec apps (2026-12-06); none is added now, and the section goes
+    /// once the last is used or revoked. The app's own icon is not kept, so
+    /// every row wears Aztec's mark.
     @ViewBuilder
     var walletAztecGrantsSection: some View {
         if walletShowsAztecGrants {
@@ -283,19 +286,11 @@ extension FeedScreen {
             walletCard(String(localized: "Aztec apps"), glyph: "checkmark.seal", anchor: "aztecGrants") {
                 ForEach(store.grants) { grant in
                     HStack(spacing: DS.Space.s3) {
-                        Group {
-                            if let icon = AztecAppsStore.shared.icons[grant.host] {
-                                Image(uiImage: icon).resizable().scaledToFill()
-                                    .frame(width: DS.Face.list, height: DS.Face.list)
-                                    .clipShape(RoundedRectangle(cornerRadius: DS.Face.list * 0.2237, style: .continuous))
-                            } else {
-                                ProtocolInlineMark(mark: "aztec")
-                            }
-                        }
-                        .frame(width: DS.Face.list)
+                        ProtocolInlineMark(mark: "aztec")
+                            .frame(width: DS.Face.list)
                         .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(verbatim: AztecAppsShape.name(host: grant.host))
+                            Text(verbatim: AztecGrantsShape.appName(host: grant.host))
                                 .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
                             Text(verbatim: AztecGrantsShape.line(grant))
                                 .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
@@ -336,7 +331,7 @@ extension FeedScreen {
         .buttonStyle(RowPress())
         .disabled(store.takingBack != nil || DemoMode.isActive)
         .layoutPriority(1)
-        .accessibilityLabel(Text("Revoke \(AztecAppsShape.name(host: grant.host))'s authorization"))
+        .accessibilityLabel(Text("Revoke \(AztecGrantsShape.appName(host: grant.host))'s authorization"))
     }
 
     /// **THE PRIVATE PLACES ARE DOORS (prd §1786, of a canvas: "Build and

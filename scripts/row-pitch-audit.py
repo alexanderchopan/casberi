@@ -41,7 +41,7 @@ ALLOWED = {
     "Casberi/Casberi/Screens/AccountDetailSheet.swift": 1,
     "Casberi/Casberi/Screens/AddressBookViews.swift": 2,
     "Casberi/Casberi/Screens/AddressesScreen.swift": 1,
-    "Casberi/Casberi/Screens/AztecBrowser.swift": 3,
+    "Casberi/Casberi/Screens/AztecBrowser.swift": 1,
     "Casberi/Casberi/Screens/CategoryOrderSheet.swift": 1,
     "Casberi/Casberi/Screens/ChatFace.swift": 1,
     "Casberi/Casberi/Screens/CheckSheets.swift": 1,

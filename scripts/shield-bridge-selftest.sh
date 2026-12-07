@@ -380,24 +380,19 @@ xcrun swiftc -Onone -o "$TMP/prov" "$PROVIDER" "$TMP/prov.d/main.swift" 2>"$TMP/
 if grep -n "eth_sendRawTransaction\|wallet_sendCalls" "$PROVIDER" | grep -v '^\s*[0-9]*:\s*///' | grep -q .; then
   echo "✗ the provider names a raw or batch send: one call per eth_sendTransaction only (prd §1700k)"; exit 1
 fi
-# Sending is on where Aztec's directory opens a page, and nowhere else (prd §1700k, §1700p).
+# Sending is on nowhere a shipped build reaches (prd §1700k, §1700p): Casberi
+# stopped connecting to Aztec apps (2026-12-06), whose links and tiles were
+# its doors. ProbeHooks is DEBUG's (`-aztecAppEthereum`, prd §1700l),
+# compiled out of every shipped build.
 DOORS=$(grep -rln "sends: true" Casberi/Casberi '--include=*.swift' | sort | tr '\n' ' ')
-# ProbeHooks is DEBUG's door (`-aztecAppEthereum`, prd §1700l), compiled out of every shipped build.
-# SettingsHome is Library's Wallet folder, the Aztec apps you connected (prd §1757; no directory, §1821).
-[[ "$DOORS" == "Casberi/Casberi/Screens/SettingsHome.swift Casberi/Casberi/Screens/ThingSheetView.swift Casberi/Casberi/Shell/ProbeHooks.swift " ]] \
-  || { echo "✗ sending is on beyond Apps on Aztec's doors: $DOORS"; exit 1; }
-# One sheet serves each connected app's tile (prd §1757), so the guard holds
-# both halves: a tile raises the sheet, and the sheet offers the account.
-grep -q "aztecLink = URL(string: app.door).map(AztecAppLink.init(url:))" Casberi/Casberi/Screens/SettingsHome.swift \
-  && grep -q "AztecBrowserView(url: link.url, ethereum: true, sends: true)" Casberi/Casberi/Screens/SettingsHome.swift \
-  || { echo "✗ a connected Aztec app's tile no longer offers your account to an Ethereum app"; exit 1; }
+[[ "$DOORS" == "Casberi/Casberi/Shell/ProbeHooks.swift " ]] \
+  || { echo "✗ sending is on beyond DEBUG's door: $DOORS"; exit 1; }
+# Aztec apps are not connected any more (2026-12-06): no relay, no tiles.
+! grep -rqE 'AztecAppsStore|AztecApps\.|casberiRelay' Casberi/Casberi '--include=*.swift' \
+  || { echo "✗ Aztec apps are connected to your Aztec account again (removed 2026-12-06)"; exit 1; }
 # Aztec's directory is deleted (prd §1821): of its thirteen apps, one worked on a phone.
 ! grep -rq 'aztec.network/apps' Casberi/Casberi \
   || { echo "✗ Aztec's directory is back (prd §1821)"; exit 1; }
-# A tile may not wait for the Aztec account to have been used (prd §1700s).
-grep -q 'YourAccountKey.address != nil && AztecProver.isAvailable && !DemoMode.isActive' Casberi/Casberi/Model/Aztec/AztecApps.swift \
-  && ! awk '/static var tilesShown/,/^    }/' Casberi/Casberi/Model/Aztec/AztecApps.swift | grep -q 'isShown' \
-  || { echo "✗ a connected Aztec app's tile waits for an Aztec account already used"; exit 1; }
 # The account shows once you have it, and a pull never starts the engine cold (prd §1700t).
 grep -q 'shown.used || (YourAccountKey.address != nil && AztecProver.isAvailable)' Casberi/Casberi/Model/Aztec/AztecAccountStore.swift \
   && grep -q 'guard isShown, shown.used || addressKnown else { return false }' Casberi/Casberi/Model/Aztec/AztecAccountStore.swift \
@@ -419,7 +414,7 @@ grep -q 'if ethereum && (sends || desktop) {' Casberi/Casberi/Screens/AztecBrows
   || { echo "✗ Apps on Aztec's browser sends the phone's agent: RainbowKit's phone picker drops Casberi (prd §1700n)"; exit 1; }
 # The Mac agent without sending is zk.money's claim page alone, which never sends (prd §1822).
 [[ "$(grep -rl 'desktop: true' Casberi/Casberi --include='*.swift' | tr '\n' ' ')" == "Casberi/Casberi/Screens/ThingSheetView.swift " ]] \
-  && grep -q 'AztecBrowserView(url: link.url, aztec: false, ethereum: true, desktop: true)' Casberi/Casberi/Screens/ThingSheetView.swift \
+  && grep -q 'AztecBrowserView(url: link.url, ethereum: true, desktop: true)' Casberi/Casberi/Screens/ThingSheetView.swift \
   || { echo "✗ a page other than zk.money's claim says it is a Mac without sending, or the claim page may send (prd §1822)"; exit 1; }
 [[ $(grep -c 'customUserAgent' Casberi/Casberi/Screens/AztecBrowser.swift) -eq 1 ]] \
   || { echo "✗ the browser's agent is set more than once (prd §1700n)"; exit 1; }

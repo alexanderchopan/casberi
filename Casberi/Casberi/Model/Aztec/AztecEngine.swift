@@ -13,9 +13,10 @@ import WebKit
 /// `tools/aztec-dapp-spike` (simulator and iPhone, 2026-11-04; the spike
 /// is in the repository's history, removed 2026-11-11).
 ///
-/// Casberi's own reads go through `call`; Aztec apps in Casberi's browser
-/// reach the same wallet through Aztec's wallet-sdk handler in the page, and
-/// every connect and transaction of theirs asks the person first.
+/// Casberi's own reads and sends go through `call`. Aztec apps no longer
+/// reach this wallet (2026-12-06): no page is given the relay, so the
+/// bundle's app door (its wallet-sdk handler, `connect-gate.js`) is never
+/// reached, and the shell listens for none of its messages.
 @MainActor
 final class AztecEngine: NSObject {
 
@@ -45,10 +46,6 @@ final class AztecEngine: NSObject {
         }
         return nil
     }
-
-    /// The Aztec app open in Casberi's browser, if any: where the relay's
-    /// answers and the person's asks go (one browser at a time).
-    weak var browser: AztecBrowserModel?
 
     private var server: AztecEngineServer?
     private var webView: WKWebView?
@@ -132,9 +129,11 @@ final class AztecEngine: NSObject {
         if window == nil { NSLog("aztecEngine| page | no window to ride yet") }
     }
 
-    static let messages = ["engineReady", "engineLog", "engineNeedsRoot", "engineReply",
-                           "engineToTab", "engineConnect", "engineApprove", "engineEmoji", "engineStep",
-                           "engineBroken", "engineAskGone", "engineAppPaid", "engineAppGranted", "engineAppSent"]
+    /// The page's messages the shell listens for. The pinned bundle also
+    /// posts its app door's (`engineConnect`, `engineApprove`, …) only when
+    /// an app reaches it, which none can now; it posts through optional
+    /// chaining, so a name nobody listens for is dropped, never thrown.
+    static let messages = ["engineReady", "engineLog", "engineNeedsRoot", "engineReply", "engineStep"]
 
     // MARK: - A store that stopped answering
 
@@ -155,14 +154,6 @@ final class AztecEngine: NSObject {
 
     private var lastRecycle: Date?
 
-    /// The wallet inside the page is starting (a PXE, seconds on a phone)
-    /// while a connected app waits on it: the browser's band says so. A
-    /// wallet warming under a page nobody has connected says nothing.
-    private var walletStarting = false { didSet { tellBrowser() } }
-    private var appWaiting = false { didSet { tellBrowser() } }
-    var appWaitsOnWallet: Bool { walletStarting && appWaiting }
-    private func tellBrowser() { browser?.wallet(starting: appWaitsOnWallet) }
-
     /// Throws the page away for a new one, once a minute at most: storage
     /// that is really gone (a full disk) fails again and is said, never
     /// looped on. True when it did.
@@ -172,8 +163,6 @@ final class AztecEngine: NSObject {
         lastRecycle = Date()
         NSLog("aztecEngine| store | recycling the page | %@", String(why.prefix(200)))
         isReady = false
-        walletStarting = false
-        appWaiting = false
         let message = String(localized: "Your Aztec account restarted. Try again.")
         for waiter in readyWaiters { waiter.resume(throwing: Failure(message: message)) }
         readyWaiters = []
@@ -265,157 +254,17 @@ final class AztecEngine: NSObject {
                 ?? (body["detail"]).flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.fragmentsAllowed]) }
                     .map { String(decoding: $0, as: UTF8.self) } ?? ""
             NSLog("aztecEngine| %@ | %@", event, String(detail.prefix(600)))
-            // The page's band says the wallet is starting until it has
-            // an account or has answered (prd §1756).
-            switch event {
-            case "walletStarting": walletStarting = true
-            case "accountReady": walletStarting = false
-            case "connected": appWaiting = true
-            case "answered", "refused": walletStarting = false; appWaiting = false
-            default: break
-            }
-        case "engineAskGone":
-            // The app ended the session its Connect or emoji check was for
-            // (RavenHouse gives up on a slow wallet and starts over): a
-            // sheet left standing asked about nothing (prd §1756).
-            if let id = body["id"] as? String { browser?.withdraw(session: id) }
-        case "engineBroken":
-            // An app's call found the store dead; the app has its answer,
-            // and the next page is made now.
-            // The app's page is loaded again once it is: an app may not let
-            // Casberi be picked twice.
-            if recycle(body["error"] as? String ?? "?") {
-                Task {
-                    try? await start()
-                    browser?.engineRestarted()
-                }
-            }
         case "engineStep":
             // A send's steps, for the screen that started it (prd §1700w).
             PrivateSendSteps.shared.received(body, plan: .send(.aztec))
-        case "engineToTab":
-            guard let inner = body["message"], let data = try? JSONSerialization.data(withJSONObject: inner) else { return }
-            browser?.deliver(String(decoding: data, as: UTF8.self))
-        case "engineConnect":
-            // Asked when the person picks Casberi in the app, never on the
-            // app's discovery, which the engine answers at once (prd §1700j).
-            guard let requestId = body["requestId"] as? String else { return }
-            guard let browser else {
-                // No browser to ask in: a connect nobody can see is declined.
-                answer(.connect(requestId: requestId, host: ""), yes: false)
-                return
-            }
-            // A site you have connected before connects again unasked: its
-            // tile in Apps is the standing yes (prd §1765).
-            if AztecAppsStore.shared.remembers(origin: body["origin"] as? String) {
-                NSLog("aztecEngine| app | reconnected | %@", Self.host(body["origin"]))
-                answer(.connect(requestId: requestId, host: Self.host(body["origin"])), yes: true)
-                return
-            }
-            browser.enqueue(.connect(requestId: requestId, host: Self.host(body["origin"])))
-        case "engineEmoji":
-            guard let sessionId = body["sessionId"] as? String, let emoji = body["emoji"] as? String else { return }
-            guard let browser else {
-                answer(.emoji(sessionId: sessionId, host: "", emoji: emoji), yes: false)
-                return
-            }
-            // …and its emoji check with it, when the page connected by itself:
-            // an app reconnecting as it loads shows no grid to compare with
-            // (RavenHouse, measured 2026-11-12). A connect you tapped shows
-            // the page's grid, so Casberi's is shown beside it (prd §1769).
-            if AztecAppsStore.shared.remembers(origin: body["origin"] as? String) {
-                let ask = AztecBrowserModel.Request.emoji(sessionId: sessionId, host: Self.host(body["origin"]), emoji: emoji)
-                Task { @MainActor in
-                    if await browser.personTapped() {
-                        NSLog("aztecEngine| app | emoji shown | %@", Self.host(body["origin"]))
-                        browser.enqueue(ask)
-                    } else {
-                        self.answer(ask, yes: true)
-                    }
-                }
-                return
-            }
-            browser.enqueue(.emoji(sessionId: sessionId, host: Self.host(body["origin"]), emoji: emoji))
-        case "engineApprove":
-            guard let id = body["id"] as? Int else { return }
-            guard let browser else {
-                // No browser to ask in: a transaction nobody can see is declined.
-                webView?.callAsyncJavaScript("casberiEngine.answerApproval(id, false)", arguments: ["id": id], in: nil, in: .page) { _ in }
-                return
-            }
-            // An authorization (prd §1760) carries who it is for and the
-            // call's arguments; a send carries neither.
-            let grant = body["grant"] as? [String: Any]
-            let calls = (body["calls"] as? [[String: Any]] ?? []).map {
-                AztecBrowserModel.Request.Call(name: $0["name"] as? String ?? "?", to: $0["to"] as? String ?? "",
-                                           isPublic: ($0["type"] as? String) == "public",
-                                           grantee: grant?["caller"] as? String,
-                                           // Each call's arguments in words, by its contract's
-                                           // own interface (prd §1763); none when it has none.
-                                           args: $0["args"] as? [String] ?? grant?["args"] as? [String] ?? [])
-            }
-            // How its gas is paid (prd §1759), the engine's word. A deposit
-            // still on its way is the phone's to know: the engine is handed
-            // the list only with the answer.
-            var fee = body["fee"] as? String ?? ""
-            if fee == "none", AztecGas.unminted != "[]" { fee = "arriving" }
-            browser.enqueue(.send(id: id, host: Self.host(body["origin"]), calls: calls, fee: fee))
-        case "engineAppPaid":
-            // An app's transaction minted a gas deposit: it is spent (prd §1759).
-            AztecGas.spent(by: body)
-            NSLog("aztecEngine| app | paid | %@", body["paid"] as? String ?? "?")
-        case "engineAppGranted":
-            // Kept for Wallet › Permissions (prd §1762), and one Activity row.
-            AztecGrantsStore.shared.add(body)
-            AztecAppActivity.land(origin: body["origin"] as? String, calls: [body["method"] as? String ?? ""],
-                                  transaction: body["tx"] as? String ?? "", authorization: true)
-        case "engineAppSent":
-            AztecAppActivity.land(origin: body["origin"] as? String, calls: body["calls"] as? [String] ?? [],
-                                  transaction: body["tx"] as? String ?? "", authorization: false)
         default:
             break
-        }
-    }
-
-    private static func host(_ origin: Any?) -> String {
-        (origin as? String).flatMap { URL(string: $0)?.host(percentEncoded: false) } ?? String(localized: "This site")
-    }
-
-    // MARK: - Apps' door
-
-    /// A message from an app page's relay, with the tab and the page's URL as
-    /// the browser read them.
-    func fromPage(_ json: String, tabID: Int, url: String) {
-        webView?.callAsyncJavaScript("casberiEngine.fromContent(json, tabId, url)",
-                                     arguments: ["json": json, "tabId": tabID, "url": url], in: nil, in: .page) { _ in }
-    }
-
-    /// The person's answer to an ask.
-    func answer(_ ask: AztecBrowserModel.Request, yes: Bool) {
-        switch ask {
-        case .connect(let requestId, _):
-            webView?.callAsyncJavaScript("casberiEngine.answerConnect(r, yes)", arguments: ["r": requestId, "yes": yes], in: nil, in: .page) { _ in }
-            if yes {
-                // A connect is a use (prd §1700a item 2): the row appears.
-                Task { if let address = try? await accountAddress() { AztecAccountStore.shared.markUsed(address: address) } }
-            }
-        case .emoji(let sessionId, _, _):
-            webView?.callAsyncJavaScript("casberiEngine.confirmEmoji(s, match)", arguments: ["s": sessionId, "match": yes], in: nil, in: .page) { _ in }
-        case .send(let id, _, _, _):
-            // With the gas deposits nobody has minted yet, as Casberi's own
-            // sends are handed them: an app's transaction pays the same way.
-            webView?.callAsyncJavaScript("casberiEngine.answerApproval(id, yes, gas)",
-                                         arguments: ["id": id, "yes": yes, "gas": AztecGas.unminted], in: nil, in: .page) { _ in }
-        case .ethConnect, .ethSign, .ethSend, .ethTopUp:
-            break // the browser answers its own Ethereum asks
         }
     }
 
     fileprivate func pageFailed(_ message: String) {
         NSLog("aztecEngine| page | %@", message)
         isReady = false
-        walletStarting = false
-        appWaiting = false
         for waiter in readyWaiters { waiter.resume(throwing: Failure(message: message)) }
         readyWaiters = []
         for (_, done) in calls { done.resume(throwing: Failure(message: message)) }

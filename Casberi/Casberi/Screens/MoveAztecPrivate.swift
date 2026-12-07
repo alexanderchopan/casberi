@@ -1008,7 +1008,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         // Back from Human Passport, Shield is asked again. While the page is
         // open the co-signer's score is read under it (prd §1820).
         .sheet(isPresented: $passport, onDismiss: { Task { await move.read() } }) {
-            AztecBrowserView(url: HumanPassport.site, aztec: false, ethereum: true,
+            AztecBrowserView(url: HumanPassport.site, ethereum: true,
                              above: move.coSigner.map { address in
                                  AnyView(PassportScoreBand(address: address, threshold: shieldThreshold) { passport = false })
                              })

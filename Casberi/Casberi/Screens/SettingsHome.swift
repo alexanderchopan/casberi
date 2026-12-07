@@ -39,9 +39,6 @@ struct SettingsHome: View {
     /// The Track tray of an app that needs only a name (prd §1119), raised
     /// by a door that named it (prd §1234; the Apps screen's until then).
     @State private var trackPick: TrackPick?
-    /// Aztec's directory, raised from the Wallet folder (prd §1700m).
-    /// Aztec's directory, or one app you have connected (prd §1757), in Casberi's browser.
-    @State private var aztecLink: AztecAppLink?
     /// **APPS STANDS UNDER ACTIVITY TOO (prd §1839).** The same view in
     /// three shapes: its own page (`.page`); Activity's panel, its heading,
     /// field and folders with no title (`.panel`); and the folder that panel
@@ -94,29 +91,23 @@ struct SettingsHome: View {
         .onChange(of: searching) { _, on in
             if on { chrome.feedJump = FeedScreen.appsPanelName }
         }
-        .modifier(RisesOnActivity(aztecLink: $aztecLink, trackPick: $trackPick,
+        .modifier(RisesOnActivity(trackPick: $trackPick,
                                   tray: { AnyView(trackTray($0)) }))
     }
 
-    /// What an app opened from Activity's panel or its folder raises: a
-    /// connected Aztec app in Casberi's browser (prd §1757) and an app's
-    /// Track tray (prd §1119). Inside Activity's list they only rise; a
+    /// What an app opened from Activity's panel or its folder raises: an
+    /// app's Track tray (prd §1119). Inside Activity's list it only rises; a
     /// `navigationDestination` belongs to no lazy container.
     private func risesOnActivity<V: View>(_ content: V) -> some View {
-        content.modifier(RisesOnActivity(aztecLink: $aztecLink, trackPick: $trackPick,
+        content.modifier(RisesOnActivity(trackPick: $trackPick,
                                   tray: { AnyView(trackTray($0)) }))
     }
 
     private struct RisesOnActivity: ViewModifier {
-        @Binding var aztecLink: AztecAppLink?
         @Binding var trackPick: TrackPick?
         let tray: (TrackPick) -> AnyView
         func body(content: Content) -> some View {
             content
-                .sheet(item: $aztecLink) { link in
-                    AztecBrowserView(url: link.url, ethereum: true, sends: true)
-                        .presentationDragIndicator(.visible)
-                }
                 .sheet(item: $trackPick) { tray($0) }
         }
     }
@@ -134,11 +125,7 @@ struct SettingsHome: View {
                               // The Notes folder leads with the Notes
                               // page, pushed beside Library (prd §1347).
                               notesPage: category == BridgeCatalog.notesCategory
-                                  ? { route.push(.notes) } : nil,
-                              // The Aztec apps you have connected; no
-                              // directory (prd §1757, §1821).
-                              aztecApp: category == CategoryFold.walletCategory && AztecApps.tilesShown
-                                  ? { app in aztecLink = URL(string: app.door).map(AztecAppLink.init(url:)) } : nil)
+                                  ? { route.push(.notes) } : nil)
                 .transition(folderSpring)
         }
     }
@@ -252,11 +239,6 @@ struct SettingsHome: View {
             }
         }
         #endif
-        // A connected Aztec app in Casberi's browser, raised over Library (prd §1757).
-        .sheet(item: $aztecLink) { link in
-            AztecBrowserView(url: link.url, ethereum: true, sends: true)
-                .presentationDragIndicator(.visible)
-        }
         .modifier(DSOneSheet(route: $trackPick, pushes: { _ in route.sheet != nil },
                              raised: { trackTray($0) },
                              pushed: { trackTray($0).environment(\.dsInPane, true) }))

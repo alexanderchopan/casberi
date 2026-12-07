@@ -77,54 +77,6 @@ struct PrivateStepRows: View {
     }
 }
 
-/// **THE AZTEC BROWSER'S CAPSULE (prd §1700w, the canvas's C).** After Approve
-/// the sheet goes and the app's page waits on Casberi; this floats above the
-/// page's foot while the transaction is checked, proved and handed to Aztec,
-/// says "Sent to Aztec" with its seconds, and goes two seconds later. A
-/// failure stays until tapped. A call that never needs a second (an
-/// authorisation, no proof) never draws it. Glass: it is the floating layer.
-struct AztecStepCapsule: View {
-    @State private var steps = PrivateSendSteps.shared
-
-    var body: some View {
-        TimelineView(.periodic(from: .now, by: 1)) { context in
-            let run = steps.run
-            let shown = run.map { Self.shows($0, at: context.date) } ?? false
-            ZStack {
-                if shown, let run {
-                    capsule(run, now: context.date)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
-            }
-            .animation(DS.Motion.standard, value: shown)
-        }
-    }
-
-    /// An app's send, once it has taken a second or passed its first step;
-    /// its success for two seconds after; its failure until put away.
-    static func shows(_ run: PrivateSendSteps.Run, at now: Date) -> Bool {
-        guard run.kind == .app else { return false }
-        guard let ended = run.ended else {
-            return run.currentIndex > 0 || now.timeIntervalSince(run.started) >= 1
-        }
-        if run.ok == false { return true }
-        return run.reachedNetwork && now.timeIntervalSince(ended) < 2
-    }
-
-    /// An app's transaction names no one: Aztec is where it goes.
-    static let subject = StepSubject(name: "Aztec", brand: "Aztec")
-
-    @ViewBuilder private func capsule(_ run: PrivateSendSteps.Run, now: Date) -> some View {
-        if run.ok == false {
-            Button { withAnimation(DS.Motion.standard) { steps.clear() } } label: { StepCardLabel(run: run, now: now, subject: Self.subject) }
-                .buttonStyle(PressSpring())
-                .accessibilityHint(Text("Dismisses"))
-        } else {
-            StepCardLabel(run: run, now: now, subject: Self.subject).allowsHitTesting(false)
-        }
-    }
-}
-
 /// Who a send behind its sheet is to, how much, and whose mark it wears
 /// (prd §2026): the card is the Activity row the send is about to become.
 struct StepSubject: Equatable {

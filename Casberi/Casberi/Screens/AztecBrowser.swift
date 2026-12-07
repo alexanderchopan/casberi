@@ -1,26 +1,19 @@
 import SwiftUI
 import WebKit
 
-/// **AN AZTEC APP IN CASBERI'S BROWSER (prd §1700 item 5).** The app's page in
-/// a web view, with Aztec's content-script relay (`AztecEngine/relay.js`)
-/// added at document start in an isolated script world the page cannot reach;
-/// the relay's messages go to `AztecEngine`, which holds the session keys and
-/// the wallet, and this view names the page's origin itself — the page cannot
-/// claim one. Every connect, the emoji check and every transaction ask here,
-/// one sheet at a time (item 6). Proved first in `tools/aztec-dapp-spike`
-/// (in the repository's history, removed 2026-11-11).
-/// Opened with `ethereum`, the page also gets your account as an Ethereum
+/// **A PAGE IN CASBERI'S BROWSER (prd §1700 item 5).** A site in a web view,
+/// with this view naming the page's origin itself — the page cannot claim
+/// one. Opened with `ethereum`, the page gets your account as an Ethereum
 /// provider (`BrowserEthereum`): connect, then each message signed, asked
-/// here the same way. With `sends` (Apps on Aztec, prd §1700k) a page may
-/// also send a transaction on Ethereum: the sheet says what it does, then
-/// Face ID and, when the account needs both keys, the Signer.
+/// here one sheet at a time (Human Passport, prd §1700e; zk.money's claim,
+/// §1822). With `sends` (prd §1700k) a page may also send a transaction on
+/// Ethereum: the sheet says what it does, then Face ID and, when the account
+/// needs both keys, the Signer. Aztec apps are no longer connected to your
+/// Aztec account here (2026-12-06): the relay and its asks are deleted.
 @MainActor
-final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandler, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
+final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandlerWithReply, WKNavigationDelegate {
 
     enum Request: Identifiable, Equatable {
-        case connect(requestId: String, host: String)
-        case emoji(sessionId: String, host: String, emoji: String)
-        case send(id: Int, host: String, calls: [Call], fee: String)
         case ethConnect(id: String, host: String)
         case ethSign(id: String, host: String, text: String)
         /// An app's transaction on Ethereum, in words: what it does, its
@@ -30,21 +23,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         /// your account first (prd §1700l item 10). Amounts in wei.
         case ethTopUp(id: String, host: String, signer: String, amount: String, holds: String, needs: String)
 
-        struct Call: Equatable {
-            let name: String; let to: String; let isPublic: Bool
-            /// Set when the call is not sent but AUTHORIZED (prd §1760): the
-            /// tail of who may make it in your name.
-            var grantee: String? = nil
-            /// The call's arguments in short words, named by its contract's
-            /// own interface (prd §1763); none when that is not known.
-            var args: [String] = []
-        }
-
         var id: String {
             switch self {
-            case .connect(let r, _): "connect-\(r)"
-            case .emoji(let s, _, _): "emoji-\(s)"
-            case .send(let i, _, _, _): "send-\(i)"
             case .ethConnect(let i, _): "eth-connect-\(i)"
             case .ethSign(let i, _, _): "eth-sign-\(i)"
             case .ethSend(let i, _, _, _, _): "eth-send-\(i)"
@@ -53,12 +33,8 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         }
     }
 
-    static let relayWorld = WKContentWorld.world(name: "casberi")
-    static let tabID = 1
-
     let start: URL
     let page: WKWebView
-    let aztec: Bool
     let ethereum: Bool
     /// Whether this page may send a transaction from your account (prd §1700k).
     let sends: Bool
@@ -92,10 +68,6 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     @Published var ask: Request? {
         didSet { if ask != nil { askSheetUp = true } }
     }
-    /// The approval sheet's Add gas is buying it (prd §1761), and why it
-    /// could not: said on the sheet, where the tap was.
-    @Published private(set) var addingGas = false
-    @Published private(set) var gasFailed: String?
     /// An ask sheet is on screen or still leaving it. The Signer sheet is
     /// raised over whatever is on top, so it waits for this one to go: raised
     /// while it slides away, it went with it and nothing showed (build 951,
@@ -107,46 +79,33 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     /// The page is loading, and whether there is a page to go back to: the
     /// band under the page says both (prd §1756).
     @Published private(set) var loading = false
-    /// The engine is starting and the page is not asked for yet.
+    /// The page is not asked for yet.
     @Published private(set) var opening = true
     @Published private(set) var canGoBack = false
-    /// Your Aztec account's wallet is starting for this page's first call:
-    /// a cold one takes long enough that an app can give up waiting, and
-    /// nothing on screen said Casberi was at work (RavenHouse, 2026-11-12).
-    @Published private(set) var walletStarting = false
     private var watching: [NSKeyValueObservation] = []
-    /// An app's transaction on its way, said under the page.
+    /// A transaction on its way, said under the page.
     @Published var sending: String?
     private var queue: [Request] = []
 
-    init(url: URL, aztec: Bool = true, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false) {
+    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false) {
         start = url
-        self.aztec = aztec
         self.ethereum = ethereum
         self.sends = ethereum && sends
         host = url.host(percentEncoded: false) ?? ""
-        let relay = (Bundle.main.url(forResource: "AztecEngine", withExtension: nil)?
-            .appendingPathComponent("relay.js")).flatMap { try? String(contentsOf: $0, encoding: .utf8) } ?? ""
         let controller = WKUserContentController()
-        if aztec {
-            controller.addUserScript(WKUserScript(source: relay, injectionTime: .atDocumentStart,
-                                                  forMainFrameOnly: true, in: Self.relayWorld))
-            controller.addUserScript(WKUserScript(source: Self.tapClock, injectionTime: .atDocumentStart,
-                                                  forMainFrameOnly: true, in: Self.relayWorld))
-        }
         if ethereum {
             controller.addUserScript(WKUserScript(source: BrowserEthereum.script, injectionTime: .atDocumentStart,
                                                   forMainFrameOnly: true, in: .page))
         }
         let config = WKWebViewConfiguration()
         config.userContentController = controller
-        // The app's site keeps its own storage, apart from the engine's origin.
+        // The site keeps its own storage, apart from the engine's origin.
         config.websiteDataStore = .default()
         page = WKWebView(frame: .zero, configuration: config)
-        // Apps on Aztec's browser says it is a Mac, so a RainbowKit picker
-        // (Olla's) draws Casberi under Installed (prd §1700n). A page that
-        // only needs your address (zk.money's claim, prd §1822) says so too,
-        // and can still send nothing.
+        // A page that may send says it is a Mac, so a RainbowKit picker
+        // draws Casberi under Installed (prd §1700n). A page that only needs
+        // your address (zk.money's claim, prd §1822) says so too, and can
+        // still send nothing.
         if ethereum && (sends || desktop) {
             page.customUserAgent = BrowserEthereum.desktopAgent(majorVersion: ProcessInfo.processInfo.operatingSystemVersion.majorVersion)
         }
@@ -162,16 +121,12 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         page.isInspectable = true
         #endif
         super.init()
-        if aztec { controller.add(self, contentWorld: Self.relayWorld, name: "casberiRelay") }
         if ethereum { controller.addScriptMessageHandler(self, contentWorld: .page, name: "casberiEthereum") }
         page.navigationDelegate = self
         watching = [
             page.observe(\.isLoading, options: [.initial, .new]) { [weak self] view, _ in
                 let now = view.isLoading
-                Task { @MainActor in
-                    self?.loading = now
-                    if !now { self?.askIconIfMissing() }
-                }
+                Task { @MainActor in self?.loading = now }
             },
             page.observe(\.canGoBack, options: [.initial, .new]) { [weak self] view, _ in
                 let now = view.canGoBack
@@ -182,26 +137,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
 
     func goBack() { page.goBack() }
 
-    /// When the person last touched the page, kept in Casberi's own world:
-    /// a real touch only, never one the page's script made up.
-    private static let tapClock = """
-        window.__casberiTapAt = 0;
-        addEventListener('pointerdown', e => { if (e.isTrusted) window.__casberiTapAt = Date.now(); }, { capture: true, passive: true });
-        """
-
-    /// **A CONNECT YOU STARTED SHOWS ITS EMOJI CHECK, KEPT SITE OR NOT (prd
-    /// §1769, user: "ravenouse showed the emojis but connected w/o our app
-    /// showing them").** Whether the person touched the page in the last
-    /// `seconds`: a kept site that connects by itself as its page loads shows
-    /// no grid and is answered for (§1765); one whose Connect you tapped
-    /// shows its grid, so Casberi shows its own to compare.
-    func personTapped(within seconds: Double = 45) async -> Bool {
-        let since = (try? await page.callAsyncJavaScript("return Date.now() - (window.__casberiTapAt || 0)", arguments: [:],
-                                                         in: nil, contentWorld: Self.relayWorld)) as? Double
-        return since.map { $0 < seconds * 1_000 } ?? false
-    }
-
-    /// The page again, from the network: the way to try a connect an app
+    /// The page again, from the network: the way to try a connect a site
     /// will not offer twice.
     func reload() {
         ask = nil
@@ -209,97 +145,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         page.reload()
     }
 
-    /// The engine says its wallet is starting, or has answered.
-    func wallet(starting: Bool) {
-        if walletStarting != starting { walletStarting = starting }
-    }
-
-    /// **A CONNECTED APP BECOMES A TILE, WEARING ITS OWN ICON (prd §1757).**
-    /// The site is kept by its address, and its icon is asked of the page
-    /// itself, here, while you are on it: the page's own request for its
-    /// own file, so no new host is reached and no artwork is bundled. A
-    /// vector icon is drawn to a picture in the page. An icon the page will
-    /// not give (another origin's) leaves the tile its initials.
-    private func rememberApp() {
-        guard let url = page.url else { return }
-        AztecAppsStore.shared.connected(url)
-        askIcon()
-    }
-
-    /// A kept site whose tile still wears its initials is asked again each
-    /// time its page finishes loading: one connected before its icon could
-    /// be read (a vector one, before 3.0.30) gets it on the next visit.
-    private func askIconIfMissing() {
-        guard let host = page.url?.host(percentEncoded: false)?.lowercased(),
-              AztecAppsStore.shared.lacksIcon(host) else { return }
-        askIcon()
-    }
-
-    private func askIcon() {
-        guard let host = page.url?.host(percentEncoded: false)?.lowercased() else { return }
-        Task { [weak self] in
-            guard let self, let text = try? await page.callAsyncJavaScript(Self.iconScript, arguments: ["most": AztecAppsStore.iconBytes],
-                                                                         in: nil, contentWorld: .defaultClient) as? String,
-                  let comma = text.firstIndex(of: ","), text.hasPrefix("data:image/"),
-                  let data = Data(base64Encoded: String(text[text.index(after: comma)...])) else { return }
-            AztecAppsStore.shared.setIcon(data, host: host)
-        }
-    }
-
-    /// The page's own icon as a data URL: its home-screen one first, then a
-    /// vector one (drawn here to a picture: most Aztec apps declare only an
-    /// SVG, and a tile cannot keep one), then its largest, else its favicon;
-    /// null when it is too large or not there.
-    private static let iconScript = """
-        const size = l => Math.max(0, ...String(l.getAttribute('sizes') || '').split(/\\s+/).map(s => parseInt(s, 10) || 0));
-        const vector = l => /\\.svg(\\?|#|$)/i.test(l.href) || /svg/i.test(l.type || '');
-        const rank = l => l.rel.includes('apple') ? 3 : vector(l) ? 2 : 1;
-        const links = [...document.querySelectorAll('link[rel~="apple-touch-icon"], link[rel~="icon"]')]
-          .filter(l => l.href)
-          .sort((a, b) => (rank(b) - rank(a)) || (size(b) - size(a)));
-        const href = links[0]?.href ?? new URL('/favicon.ico', location.origin).href;
-        const reply = await fetch(href, { credentials: 'omit' });
-        if (!reply.ok) return null;
-        const blob = await reply.blob();
-        if (blob.size > most || !/^image\\//.test(blob.type)) return null;
-        if (/svg/i.test(blob.type)) {
-          // Drawn as a picture, never run: an <img> runs no script of the file's.
-          const address = URL.createObjectURL(blob);
-          try {
-            const picture = new Image();
-            picture.src = address;
-            await picture.decode();
-            const side = 360, canvas = document.createElement('canvas');
-            canvas.width = canvas.height = side;
-            const ink = canvas.getContext('2d');
-            ink.fillStyle = '#ffffff';
-            ink.fillRect(0, 0, side, side);
-            ink.drawImage(picture, 0, 0, side, side);
-            return canvas.toDataURL('image/png');
-          } catch { return null; } finally { URL.revokeObjectURL(address); }
-        }
-        return await new Promise(done => {
-          const reader = new FileReader();
-          reader.onload = () => done(String(reader.result));
-          reader.onerror = () => done(null);
-          reader.readAsDataURL(blob);
-        });
-        """
-
-    /// The app ended the session an ask was for: the ask goes with it.
-    func withdraw(session: String) {
-        func isFor(_ r: Request) -> Bool {
-            switch r {
-            case .connect(let id, _): id == session
-            case .emoji(let id, _, _): id == session
-            default: false
-            }
-        }
-        queue.removeAll(where: isFor)
-        if let ask, isFor(ask) { self.ask = nil }
-    }
-
-    /// Starts the engine first, so the relay's first message has somewhere to go.
+    /// Loads the page, after reading your co-signer for a page that may send.
     func open() async {
         if ethereum, sends, let account = YourAccountKey.address, !DemoMode.isActive {
             #if DEBUG
@@ -313,22 +159,10 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             }
         }
         defer { opening = false }
-        guard aztec else { page.load(URLRequest(url: start)); return }
-        do {
-            try await AztecEngine.shared.start()
-            AztecEngine.shared.browser = self
-            wallet(starting: AztecEngine.shared.appWaitsOnWallet)
-            // The wallet warms while the page loads (prd §1756): a cold one
-            // outlasted an app's own wait for it.
-            Task { _ = try? await AztecEngine.shared.accountAddress() }
-            page.load(URLRequest(url: start))
-        } catch {
-            failed = error.localizedDescription
-        }
+        page.load(URLRequest(url: start))
     }
 
     func close() {
-        if AztecEngine.shared.browser === self { AztecEngine.shared.browser = nil }
         page.configuration.userContentController.removeAllScriptMessageHandlers()
         for (_, answer) in ethAnswers { answer.resume(returning: false) }
         ethAnswers.removeAll()
@@ -673,31 +507,10 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         }
     }
 
-    // MARK: - The relay
-
-    func userContentController(_ c: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "casberiRelay", message.world == Self.relayWorld,
-              message.frameInfo.isMainFrame, let body = message.body as? String else { return }
-        // The origin is this view's reading of the page, never the page's word.
-        AztecEngine.shared.fromPage(body, tabID: Self.tabID, url: page.url?.absoluteString ?? "")
-    }
-
-    /// What the engine sends back to the page's relay, into its world only.
-    func deliver(_ json: String) {
-        page.callAsyncJavaScript("window.__casberiDeliver(json)", arguments: ["json": json],
-                                 in: nil, in: Self.relayWorld) { _ in }
-    }
+    // MARK: - The page
 
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         host = webView.url?.host(percentEncoded: false) ?? host
-    }
-
-    /// The engine started over under this page (prd §1753): the page's
-    /// session with it is gone, and an app may not offer Casberi a second
-    /// time (RavenHouse, on a phone, 2026-11-12: its picker took no second
-    /// tap). So the page is loaded again and finds a wallet that answers.
-    func engineRestarted() {
-        reload()
     }
 
     // MARK: - Asking
@@ -713,23 +526,6 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         ask = queue.removeFirst()
     }
 
-    /// **ADD GAS, WHERE IT IS FOUND MISSING (prd §1761).** An app's
-    /// transaction met an account with no gas and the sheet could only say
-    /// so. The same top-up Send's "Add gas" makes, from the sheet; the ask
-    /// stays, and its gas line says the deposit is on its way.
-    func addGas() async {
-        guard !addingGas, case .send(let id, let host, let calls, "none")? = ask else { return }
-        addingGas = true
-        gasFailed = nil
-        defer { addingGas = false }
-        do {
-            _ = try await AztecGas.topUp { _ in }
-            if case .send(id, _, _, _)? = ask { ask = .send(id: id, host: host, calls: calls, fee: "arriving") }
-        } catch {
-            gasFailed = AztecEngine.words(error)
-        }
-    }
-
     /// The connect sheet's quiet line: connect as your co-signer (prd §1700l).
     func connectAsCoSigner(_ ask: Request) async {
         guard case .ethConnect = ask, coSigner != nil else { return }
@@ -738,39 +534,15 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     }
 
     func answer(_ ask: Request, yes: Bool) async {
-        if case .send(_, let host, let calls, _) = ask, yes {
-            do {
-                try await PrivateRootKey.unlock(reason: String(localized: "Approve this Aztec transaction"))
-                // The co-signer approves an app's transaction too (prd §1700f item 4).
-                // An authorization is named as one to the co-signer too (prd §1760).
-                let names = calls.map(\.name).joined(separator: ", ")
-                try await AztecCoSign.approve(calls.first?.grantee.map { String(localized: "\(host): authorize \($0) to call \(names)") }
-                                              ?? String(localized: "\(host): \(names)"))
-            } catch {
-                failed = AztecEngine.words(error)
-                return
-            }
-        }
-        // A site you connect stands in Library from now (prd §1757).
-        if yes { switch ask { case .connect, .ethConnect: rememberApp(); default: break } }
         queue.removeAll { $0.id == ask.id }
-        // A declined connect ends the session: its emoji check is not asked
-        // (the session's id is the connect's request id, prd §1700j).
-        if case .connect(let session, _) = ask, !yes {
-            queue.removeAll { if case .emoji(session, _, _) = $0 { true } else { false } }
-        }
-        if let waiting = ethAnswers.removeValue(forKey: ask.id) {
-            waiting.resume(returning: yes)
-        } else {
-            AztecEngine.shared.answer(ask, yes: yes)
-        }
+        ethAnswers.removeValue(forKey: ask.id)?.resume(returning: yes)
         if self.ask?.id == ask.id { self.ask = nil }
     }
 }
 
 /// **THE BROWSER'S ONE BAND (prd §1756).** Under the page, never over it and
-/// never at the top (prd §752): which site this is, whether it or your
-/// Aztec account is still at work, the way back a page, and the page again.
+/// never at the top (prd §752): which site this is, whether it is still at
+/// work, the way back a page, and the page again.
 /// The browser had none of the four: a loading page was a blank sheet, a
 /// tapped link looked dead, and an app that would not offer Casberi twice
 /// left no way to try again but closing (seen walking Aztec's directory,
@@ -791,12 +563,12 @@ private struct AztecBrowserBand: View {
                 .transition(.opacity)
             }
             HStack(spacing: DS.Space.s2) {
-                if model.opening || model.loading || model.walletStarting {
+                if model.opening || model.loading {
                     DSSpinner(size: .small).transition(.opacity)
                 }
-                Text(verbatim: model.walletStarting ? String(localized: "Starting your Aztec account") : model.host)
+                Text(verbatim: model.host)
                     .dsText(.body17)
-                    .foregroundStyle(model.walletStarting ? DS.textPrimary : DS.textSecondary)
+                    .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.head)
             }
@@ -815,7 +587,6 @@ private struct AztecBrowserBand: View {
         .animation(DS.Motion.standard, value: model.canGoBack)
         .animation(DS.Motion.standard, value: model.loading)
         .animation(DS.Motion.standard, value: model.opening)
-        .animation(DS.Motion.standard, value: model.walletStarting)
     }
 }
 
@@ -830,8 +601,8 @@ struct AztecBrowserView: View {
     /// score (prd §1820); nil for every other page.
     private let above: AnyView?
 
-    init(url: URL, aztec: Bool = true, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, above: AnyView? = nil) {
-        _model = StateObject(wrappedValue: AztecBrowserModel(url: url, aztec: aztec, ethereum: ethereum, sends: sends, desktop: desktop))
+    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, above: AnyView? = nil) {
+        _model = StateObject(wrappedValue: AztecBrowserModel(url: url, ethereum: ethereum, sends: sends, desktop: desktop))
         self.above = above
     }
 
@@ -840,10 +611,6 @@ struct AztecBrowserView: View {
     var body: some View {
         VStack(spacing: 0) {
             AztecPage(view: model.page)
-                // An approved transaction's steps float over the page's foot (prd §1700w).
-                .overlay(alignment: .bottom) {
-                    if model.aztec { AztecStepCapsule().padding(.bottom, DS.Space.s6) }
-                }
             if let sending = model.sending {
                 Text(verbatim: sending).dsText(.subhead12).foregroundStyle(DS.textSecondary).padding()
             }
@@ -864,8 +631,6 @@ struct AztecBrowserView: View {
         .sheet(item: $model.ask, onDismiss: { model.sheetGone() }) { ask in
             AztecAskSheet(ask: ask, sends: model.sends, coSigner: model.coSigner, asCoSigner: model.ethCoSigner != nil, reconnecting: model.reconnecting,
                           remembered: model.rememberedCoSigner,
-                          addingGas: model.addingGas, gasFailed: model.gasFailed,
-                          addGas: { Task { await model.addGas() } },
                           useCoSigner: { Task { await model.connectAsCoSigner(ask) } },
                           addCoSigner: chrome.map { chrome in {
                               // No co-signer to sign in with (prd §1700u): turn
@@ -885,7 +650,7 @@ private struct AztecPage: UIViewRepresentable {
     func updateUIView(_ uiView: WKWebView, context: Context) {}
 }
 
-/// One ask: connect, the emoji check, or a transaction. Two choices each:
+/// One ask: connect, a signature, a transaction or a top-up. Two choices each:
 /// the yes is the act's tile (`DSActVerb`), the no a door row under it, the
 /// `SafeAskSheet` shape, on ink like every other ask the wallet raises.
 struct AztecAskSheet: View {
@@ -900,10 +665,6 @@ struct AztecAskSheet: View {
     var reconnecting = false
     /// You signed in here with your co-signer before (prd §1700l item 11).
     var remembered = false
-    /// Add gas, offered where a transaction's gas is missing (prd §1761).
-    var addingGas = false
-    var gasFailed: String? = nil
-    var addGas: () -> Void = {}
     var useCoSigner: () -> Void = {}
     /// Where an app turned your account down and there is no co-signer to
     /// sign in with instead: Your account's keys (prd §1700u). Nil where the
@@ -934,7 +695,6 @@ struct AztecAskSheet: View {
 
     var body: some View {
         DSTray(title: title, height: height, ink: true) {
-            if case .emoji = ask { emojiCheck } else {
             VStack(alignment: .leading, spacing: DS.Space.s6) {
                 content
                 // ONE hero verb (hero-tint-audit): the co-signer leads when the
@@ -942,10 +702,7 @@ struct AztecAskSheet: View {
                 DSActVerb(title: leadsWithCoSigner ? String(localized: "Use your co-signer")
                                  : needsCoSigner ? String(localized: "Add a co-signer") : acceptWord,
                           glyph: leadsWithCoSigner || needsCoSigner ? "person.badge.key" : acceptGlyph,
-                          // An Aztec ask wears Aztec's own fill (prd §1779); one
-                          // your account answers on Ethereum keeps the pick's.
-                          tint: asksAztec ? DS.aztecFill : DS.pickInk,
-                          ink: asksAztec ? DS.onAztecFill : .white) {
+                          tint: DS.pickInk, ink: .white) {
                     if leadsWithCoSigner { useCoSigner() }
                     else if needsCoSigner, let addCoSigner { addCoSigner() }
                     else { answer(true) }
@@ -961,50 +718,10 @@ struct AztecAskSheet: View {
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            }
         }
         // An app's ask is answered, never swiped away unanswered: the two
         // verbs are the way out (way-back-audit ALLOWED).
         .interactiveDismissDisabled()
-    }
-
-    /// **THE EMOJI CHECK LEAVES THE SITE IN VIEW (prd §1756).** The check is
-    /// a comparison, and the sheet stood over the site's own nine: three of
-    /// them showed above it (RavenHouse, 2026-11-12), so "They match" was a
-    /// guess. Now the nine and the two answers on one foot, no slab: short
-    /// enough that a grid in the middle of the page stays whole above it.
-    /// **HOW AN APP'S TRANSACTION PAYS ITS GAS (prd §1759)**, in the words
-    /// Move uses, from the engine's one word. It read "Paid from your Fee
-    /// Juice" whatever paid, and for a request that sends nothing.
-    static func gasLine(_ kind: String) -> (words: String, missing: Bool)? {
-        switch kind {
-        case "private": (String(localized: "Private gas"), false)
-        case "own": (String(localized: "Gas, from your account, in the open"), false)
-        case "app": (String(localized: "Gas, paid by the app"), false)
-        case "arriving": (String(localized: "Gas is on its way to Aztec. Approve in a few minutes."), false)
-        case "none": (String(localized: "Your Aztec account has no gas."), true)
-        default: nil
-        }
-    }
-
-    private var emojiCheck: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s4) {
-            content
-            HStack(alignment: .firstTextBaseline) {
-                Button { answer(false) } label: {
-                    Text(verbatim: declineWord).dsText(.heading24).foregroundStyle(DS.textSecondary)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(RowPress())
-                Spacer(minLength: DS.Space.s4)
-                Button { answer(true) } label: {
-                    Text(verbatim: acceptWord).dsText(.heading24).foregroundStyle(DS.aztecInk)
-                        .frame(minHeight: 44)
-                }
-                .buttonStyle(RowPress())
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
     }
 
     /// A site's name that breaks at its dots, never inside a word: "Connect
@@ -1015,57 +732,6 @@ struct AztecAskSheet: View {
 
     @ViewBuilder private var content: some View {
         switch ask {
-        case .connect:
-            DSProse.text("It sees your address and can ask to send.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-        case .emoji(_, _, let emoji):
-            // The nine in one row, the way they are read: left to right.
-            Text(verbatim: emoji)
-                .dsText(.heading24)
-                .lineLimit(1).minimumScaleFactor(0.5)
-                .frame(maxWidth: .infinity, alignment: .leading)
-        case .send(_, _, let calls, let fee):
-            // An authorization says who gets it before what it is for (prd §1760).
-            if let grantee = calls.first?.grantee {
-                DSProse.text("\(grantee) can make this call once, publicly.")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            ForEach(Array(calls.enumerated()), id: \.offset) { _, call in
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-                    Image(systemName: call.isPublic ? "eye" : "lock.fill")
-                        .foregroundStyle(call.isPublic ? DS.attention : DS.textSecondary)
-                        .frame(width: 22)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(verbatim: call.name.replacingOccurrences(of: "_", with: " "))
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
-                        // What the call says (prd §1763): "to ...4f2a · amount 5 USDC".
-                        if !call.args.isEmpty {
-                            Text(verbatim: call.args.joined(separator: " · "))
-                                .dsText(.subhead12).foregroundStyle(DS.textPrimary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Text(verbatim: "\(call.isPublic ? String(localized: "Public") : String(localized: "Private")) · \(call.to)")
-                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                    }
-                }
-            }
-            if let gas = Self.gasLine(fee) {
-                Text(verbatim: gas.words).dsText(.subhead12)
-                    .foregroundStyle(gas.missing ? DS.attentionInk : DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                // Where the gas is missing, the way to add it (prd §1761).
-                if gas.missing {
-                    DSDoorRow(icon: "fuelpump", title: Text(addingGas ? "Adding gas…" : "Add gas")) { addGas() }
-                        .disabled(addingGas || DemoMode.isActive)
-                    // A top-up that could not be made says why, here (§83).
-                    if let gasFailed {
-                        Text(verbatim: gasFailed).dsText(.subhead12).foregroundStyle(DS.attentionInk)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-            }
         case .ethConnect where needsCoSigner:
             DSProse.text("It needs a co-signer wallet to sign in.")
                 .dsText(.body17).foregroundStyle(DS.textSecondary)
@@ -1154,10 +820,6 @@ struct AztecAskSheet: View {
 
     private var title: String {
         switch named {
-        case .connect(_, let host): String(localized: "Connect \(host)?")
-        case .emoji: String(localized: "Do these match?")
-        case .send(_, let host, let calls, _) where calls.first?.grantee != nil: String(localized: "\(host) asks for an authorization")
-        case .send(_, let host, _, _): String(localized: "\(host) wants to send")
         case .ethConnect(_, let host): (leadsWithCoSigner || needsCoSigner) && reconnecting ? String(localized: "\(host) doesn't accept Aztec accounts or Safes")
                                      : leadsWithCoSigner ? String(localized: "Connect \(host) with your co-signer?")
                                      : String(localized: "Connect \(host) to your account?")
@@ -1174,56 +836,31 @@ struct AztecAskSheet: View {
     /// The ask with its site's name made breakable at the dots, for a title.
     private var named: AztecBrowserModel.Request {
         switch ask {
-        case .connect(let r, let host): .connect(requestId: r, host: Self.breaking(host))
-        case .send(let id, let host, let calls, let fee): .send(id: id, host: Self.breaking(host), calls: calls, fee: fee)
         case .ethConnect(let id, let host): .ethConnect(id: id, host: Self.breaking(host))
         case .ethSign(let id, let host, let text): .ethSign(id: id, host: Self.breaking(host), text: text)
         case .ethSend(let id, let host, let says, let lines, let unread):
             .ethSend(id: id, host: Self.breaking(host), says: says, lines: lines, unread: unread)
-        case .emoji, .ethTopUp: ask
+        case .ethTopUp: ask
         }
     }
 
     private var height: CGFloat {
-        switch ask { case .connect: 400; case .ethConnect: leadsWithCoSigner || needsCoSigner ? 600 : (coSigner == nil ? 400 : 460); case .emoji: 190; case .ethSign: signIn != nil && !whole ? 560 : 720; case .send(_, _, let calls, let fee): Self.sendHeight(calls, fee: fee, failed: gasFailed != nil); case .ethSend, .ethTopUp: 520 }
-    }
-
-    /// An Aztec approval's height: the sheet's own, and a little room for
-    /// what it now says (prd §1760, §1761, §1763). The tray already grows to
-    /// its content (measured on the simulator: the 520 sheet drew the whole
-    /// authorization, a little tight under the grabber), so these are small.
-    static func sendHeight(_ calls: [AztecBrowserModel.Request.Call], fee: String, failed: Bool) -> CGFloat {
-        var height: CGFloat = 520
-        if calls.first?.grantee != nil { height += 24 }
-        height += CGFloat(max(0, calls.count - 1)) * 48
-        if failed, gasLine(fee)?.missing == true { height += 44 }
-        return min(height, 760)
-    }
-
-    /// Whether this sheet answers for your private account on Aztec, rather
-    /// than for your account on Ethereum (prd §1779).
-    private var asksAztec: Bool {
-        switch ask {
-        case .connect, .emoji, .send: true
-        case .ethConnect, .ethSend, .ethTopUp, .ethSign: false
-        }
+        switch ask { case .ethConnect: leadsWithCoSigner || needsCoSigner ? 600 : (coSigner == nil ? 400 : 460); case .ethSign: signIn != nil && !whole ? 560 : 720; case .ethSend, .ethTopUp: 520 }
     }
 
     private var acceptWord: String {
         switch ask {
-        case .connect, .ethConnect: String(localized: "Connect")
-        case .emoji: String(localized: "They match")
-        case .send, .ethSend: String(localized: "Approve")
+        case .ethConnect: String(localized: "Connect")
+        case .ethSend: String(localized: "Approve")
         case .ethTopUp(_, _, _, let amount, _, _): String(localized: "Move \(YourAccountOp.spoken(amount, decimals: 18)) ETH")
         case .ethSign: String(localized: "Sign")
         }
     }
     private var acceptGlyph: String {
         switch ask {
-        case .connect, .ethConnect: "link"
-        case .emoji: "checkmark"
+        case .ethConnect: "link"
         case .ethSign where asCoSigner, .ethSend where asCoSigner: "signature"
-        case .send, .ethSign, .ethSend, .ethTopUp: "faceid"
+        case .ethSign, .ethSend, .ethTopUp: "faceid"
         }
     }
     /// A sign-in's chain in words: Ethereum for 1, else its number.
@@ -1241,7 +878,5 @@ struct AztecAskSheet: View {
         return date.map { $0.formatted(date: .abbreviated, time: .shortened) } ?? iso
     }
 
-    private var declineWord: String {
-        switch ask { case .emoji: String(localized: "They don't"); default: String(localized: "Decline") }
-    }
+    private var declineWord: String { String(localized: "Decline") }
 }
