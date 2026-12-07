@@ -81,11 +81,20 @@ extension YourAccountTokens {
     }
 
     /// Every network's warm reading, or nil if any is missing or too old.
-    @MainActor static func warmHoldings(_ account: String) -> [Int: [Held]]? {
+    /// **SHOWN AT ONCE, READ UNDERNEATH (user, 2026-12-07: "whenever i go to
+    /// swap it always lags to load the public balances").** The warm-up runs
+    /// once a minute and its reading opens Move for 30 s, so Swap opened
+    /// from Home a minute on read every network cold, over Tor, with Public
+    /// empty until each answered. A reading up to `shownLife` old is drawn
+    /// while Move reads again; a send still reads its own balances at the tap,
+    /// and `forgetShared` drops it after one.
+    static let shownLife: TimeInterval = 10 * 60
+
+    @MainActor static func warmHoldings(_ account: String, within life: TimeInterval = holdingsLife) -> [Int: [Held]]? {
         var out: [Int: [Held]] = [:]
         for net in Op.networks {
             guard let k = warm[sharedKey(account, net)],
-                  Date().timeIntervalSince(k.at) < holdingsLife else { return nil }
+                  Date().timeIntervalSince(k.at) < life else { return nil }
             out[net.chainId] = k.held
         }
         return out

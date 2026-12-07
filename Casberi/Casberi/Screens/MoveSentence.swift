@@ -10745,6 +10745,11 @@ struct MoveSentence: View, Equatable {
             Task { reach = await YourAccountReach.usable(account) }
             return
         }
+        // An older reading draws now, whole, and the read below replaces it
+        // network by network (`Tokens.shownLife`).
+        if shared, heldBy.isEmpty, let last = Tokens.warmHoldings(account, within: Tokens.shownLife) {
+            landHoldings(last, failed: [])
+        }
         // Every network at once: one slow node holds none of the others.
         var found: [Int: [Tokens.Held]] = [:]
         var failed: Set<Int> = []
