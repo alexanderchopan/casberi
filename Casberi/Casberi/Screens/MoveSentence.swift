@@ -4971,6 +4971,16 @@ struct MoveSentence: View, Equatable {
     /// The rows' own height, so a short list draws a short box (§1442b).
     @State private var rowsHeight: CGFloat = 0
 
+    /// Contacts the blank To list leaves out so it fits over the foot
+    /// (prd §2016): a long Again line or four private places push the last
+    /// row, Paste, under the fade (user, 2026-12-06: "the 'paste address'
+    /// is clipped at the bottom"). Measured, not guessed: `choices` adds one
+    /// while the rows overflow, and the list's going sets it back to 0.
+    @State private var toRestTrim = 0
+    /// The latest height change's turn: only its check runs, so two changes
+    /// in one beat drop one contact, not two.
+    @State private var toFitTick = 0
+
     /// A blank's choices, standing on the tray in the sentence's column
     /// with no surface of their own (prd §1616, retiring the glass card it
     /// borrowed from the rooms tray, §1203: over the tray's solid ground the
@@ -4995,8 +5005,23 @@ struct MoveSentence: View, Equatable {
                 rows()
                     .padding(.vertical, DS.Space.s2)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { rowsHeight = $0 }
+                    .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { h in
+                        rowsHeight = h
+                        // The blank To list fits the screen (prd §2016): one
+                        // contact fewer while its rows run under the foot,
+                        // judged a beat later, off the height that settled
+                        // (the first pass is a placeholder's, and dropped both).
+                        if which == .to {
+                            toFitTick &+= 1
+                            let tick = toFitTick
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                                if tick == toFitTick { fitToList(room - head, inset: inset) }
+                            }
+                        }
+                    }
             }
+            // A new room (the keyboard up or down) starts the fit again.
+            .onChange(of: room) { if which == .to { toRestTrim = 0 } }
             .scrollIndicators(.hidden)
             // Scrolled to the end, the last row clears the home bar.
             .contentMargins(.bottom, inset, for: .scrollContent)
@@ -6750,15 +6775,14 @@ struct MoveSentence: View, Equatable {
             let tacitSaved = !TacitOut.isTacitAddress(q) && ((TacitAccount.shared.reading?.privateTAC ?? 0) > 0 || DemoMode.isActive)
                 ? AddressBook.shared.tacitAccounts.filter { q.isEmpty || $0.name.lowercased().contains(q) || $0.address.lowercased().hasPrefix(q) }
                 : []
-            if !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
-                listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty)
-            }
             // At rest the book's rows share one small budget, in the order
             // they are drawn (prd §2016); a search keeps each list's own cap.
-            // One fewer where Again and all four private places already
-            // stand above them, so the last row still clears the foot.
-            let full = againShows && [aztecHere, poolsHere, railgunHere, takesTacit].filter { $0 }.count >= 4
-            let cap = atRest ? Self.toRestContacts - (full ? 1 : 0) : Int.max
+            // Fewer where the rows above already reach the foot
+            // (`toRestTrim`, measured), so the last row, Paste, clears it.
+            let cap = atRest ? max(0, Self.toRestContacts - toRestTrim) : Int.max
+            if cap > 0, !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
+                listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty)
+            }
             let tacitShown = Array(tacitSaved.prefix(min(8, cap)))
             let afterTacit = cap - tacitShown.count
             let railgunShown = Array(railgunSaved.prefix(min(8, afterTacit)))
@@ -6830,6 +6854,9 @@ struct MoveSentence: View, Equatable {
             }
             pasteRow { to = $0; pastedTo = true }
         }
+        // Reset as the list goes, never as it comes: an appear lands after
+        // the first measure and undid its trim (walked 2026-12-06).
+        .onDisappear { toRestTrim = 0 }
     }
 
 
@@ -7134,6 +7161,14 @@ struct MoveSentence: View, Equatable {
         return usable.enumerated()
             .sorted { ($0.element.isTest ? 1 : 0, -worth($0.element), $0.offset) < ($1.element.isTest ? 1 : 0, -worth($1.element), $1.offset) }
             .map(\.element)
+    }
+
+    /// One contact fewer at rest while the To list's settled rows run past
+    /// `space` (prd §2016; `toRestTrim`).
+    private func fitToList(_ space: CGFloat, inset: CGFloat) {
+        guard open == .to, to.trimmingCharacters(in: .whitespaces).isEmpty,
+              rowsHeight + inset > space, toRestTrim < Self.toRestContacts else { return }
+        toRestTrim += 1
     }
 
     private func pasteRow(_ put: @escaping (String) -> Void) -> some View {
