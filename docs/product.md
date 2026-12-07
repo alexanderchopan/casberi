@@ -166,6 +166,10 @@ Pages behind Home, each with a way back by swiping right.
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
+- The first open makes the account and backs it up to iCloud Keychain, then
+  shows one opening page and Ready: where your money is (Public on its
+  networks, Private with its places) and one optional "Add a co-signer" row
+  (2026-12-07). No backup key is asked for; recovery trusts Apple.
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
 - Privacy Pools holds ETH, USDC and USDT, each earning on Aave through
   0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,

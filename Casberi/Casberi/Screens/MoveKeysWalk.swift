@@ -55,9 +55,12 @@ struct MoveKeysWalk: View {
         if !inert, let kept = YourAccountSetup.choice(for: account) { _choice = State(initialValue: kept) }
         #if DEBUG
         if inert {
-            // The preview draws every key chosen.
-            _choice = State(initialValue: .init(recovery: true, signer: "0x2F60D2BB84Eb8df6951F7215ef035eF052BA2725",
-                                                requiresCoSigner: true))
+            // The preview draws every key chosen; `-keysNoSigner YES` draws
+            // none, so Ready offers its "Add a co-signer" row.
+            let noSigner = UserDefaults.standard.bool(forKey: "keysNoSigner")
+            _choice = State(initialValue: .init(recovery: true,
+                                                signer: noSigner ? nil : "0x2F60D2BB84Eb8df6951F7215ef035eF052BA2725",
+                                                requiresCoSigner: !noSigner))
         }
         #endif
     }
@@ -117,7 +120,7 @@ struct MoveKeysWalk: View {
             guard auto, step == .intro else { return }
             try? await Task.sleep(for: Self.autoHold)
             guard !Task.isCancelled, step == .intro else { return }
-            done(.close)
+            act()
         }
         .onAppear {
             #if DEBUG
@@ -233,6 +236,15 @@ struct MoveKeysWalk: View {
             if roundedUp {
                 small(String(localized: "Round-ups are on: your change is saved privately. Turn it off in Account."))
             }
+            // The co-signer, offered once and optional: its own step (connect,
+            // then require it), which returns here. Gone once one is chosen.
+            if choice.signer == nil {
+                DSDoorRow(icon: "person.badge.key", label: "Add a co-signer") {
+                    note = nil
+                    withAnimation(DS.Motion.standard) { step = .signer }
+                }
+                .padding(.top, DS.Space.s6)
+            }
         }
     }
 
@@ -306,11 +318,16 @@ struct MoveKeysWalk: View {
         case .intro:
             // Everything was done for you (prd §2027, user: "rain tiles
             // then the wallet and apps privately onboarding screen then
-            // land on the new home"): one page, and Home. A send's own page
+            // land on the new home"): the opening page, then Ready. A send's own page
             // shows its round-up before you confirm it.
+            // **THEN READY, WITH THE CO-SIGNER OFFERED (user, 2026-12-07:
+            // "we could give them the option on that page to set up
+            // cosigner").** The opening no longer closes onto Home: it moves
+            // to Ready, which says where your money is and offers a co-signer
+            // as one row, never a step you must answer.
             if brief, backedUp, roundedUp {
                 DSHaptic.success()
-                done(.close)
+                withAnimation(DS.Motion.standard) { step = .created }
                 return
             }
             advance()
