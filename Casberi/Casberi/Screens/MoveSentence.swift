@@ -260,10 +260,8 @@ struct MoveSentence: View, Equatable {
     /// every network until one is picked (§1442a).
     @State private var found: [Int: [Tokens.Listed]] = [:]
     @State private var with: Tokens.Held?
-    /// Send picked a private From itself once (`prePickPrivate`).
-    @State private var prePickedPrivate = false
     /// The To whose address named its network (`ChainAddress`): Send stays
-    /// on that network, so no private place is picked for it.
+    /// on that network.
     @State private var networkFromAddress: String?
     @State private var buy: Tokens.Listed?
     /// Where what Swap buys arrives, when that is another network (prd
@@ -1970,7 +1968,6 @@ struct MoveSentence: View, Equatable {
         }
         .task(id: checkKey) { await recheck() }
         .task(id: "\(to)|\(zkMoneyFresh)") { await resolve() }
-        .onChange(of: resolved) { _, _ in prePickPrivate() }
         // A deposit address's proof holds for its day, and how long the
         // operator watches one is unmeasured: one left standing ten minutes
         // is spent and asked for afresh (prd §1692).
@@ -6175,11 +6172,48 @@ struct MoveSentence: View, Equatable {
         return UIImage(named: name) != nil ? name : nil
     }
 
-    private func toRow(_ title: String, sub: String? = nil, mark: String? = nil, image: String? = nil,
+    private func toRow(_ title: String, sub: String? = nil, trailing: String? = nil, mark: String? = nil, image: String? = nil,
                        symbol: String? = nil, face: String? = nil, bareSymbol: Bool = false,
                        titleInk: Color = DS.textPrimary, subInk: Color? = nil, act: @escaping () -> Void) -> some View {
-        listRow(title, sub: sub, mark: mark, image: image, symbol: symbol, face: face, bareSymbol: bareSymbol,
+        listRow(title, sub: sub, trailing: trailing, mark: mark, image: image, symbol: symbol, face: face, bareSymbol: bareSymbol,
                 home: true, titleInk: titleInk, subInk: subInk, act: act)
+    }
+
+    /// **EACH OF YOUR PLACES SAYS WHAT IT HOLDS (user, 2026-12-07, of To's
+    /// Private rows: "it also doesn't show their balances").** Home's own
+    /// sum for each place (`FeedScreen.privatePlaces`), as From's lines
+    /// print it, so the two lists never disagree.
+    private var yourPlaceTotals: [String: Double] {
+        let held = Dictionary(FeedScreen.privatePlaces.map { ($0.id, $0.usd) }, uniquingKeysWith: { a, _ in a })
+        let ids = ["aztec": FeedScreen.homeAztecPlace, "pools": FeedScreen.homePoolsPlace,
+                   "railgun": FeedScreen.homeRailgunPlace, "tacit": FeedScreen.homeTacitPlace]
+        return ids.compactMapValues { id in held[id] ?? nil }
+    }
+
+    /// Your public money, as Home's Public rows print it (`placeTotal`),
+    /// or what Move read on each network before Home has drawn.
+    private var yourPublicTotal: Double {
+        let home = FeedScreen.publicPlaceFigures.values.reduce(0, +)
+        if home >= 0.01 { return home }
+        return heldBy.values.joined().reduce(0) { $0 + ($1.usd ?? 0) }
+    }
+
+    private func placeFigure(_ usd: Double?) -> String? {
+        guard let usd, usd >= 0.01 else { return nil }
+        return WalletValue.exactMoney(usd)
+    }
+
+    /// **BACK TO YOUR PUBLIC ACCOUNT (user, 2026-12-07: "shouldn't public
+    /// also be there? i mean you can send from private to public").** To
+    /// becomes you, as typing your own address does, and From's list,
+    /// Private's places first, says which pays; every private place already
+    /// takes money back to you when you are the recipient.
+    private func takeBackToPublic() {
+        DSHaptic.selection()
+        let address = EIP55.checksum(account)
+        to = address
+        resolved = Recipient(address: address, name: String(localized: "yourself"), imitates: nil)
+        pick {}
     }
 
     /// Sweep's trust rule (`DustSweep.Holding.trusted`) with Holdings' dust
@@ -6736,29 +6770,44 @@ struct MoveSentence: View, Equatable {
             // The first head in the list stands on the list's top (prd §2019):
             // no row above it but Again, the last send whole.
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit
+            let totals = privateShown ? yourPlaceTotals : [:]
             if privateShown { listHeader(String(localized: "Private"), first: !stripShown && !againShows && recentShown.isEmpty) }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
                 // picked already keeps to what it takes (`aztecHere`).
-                toRow("Aztec", image: "brand-aztec") {
+                toRow("Aztec", trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
                     goAztec(.deposit)
                 }
             }
             if poolsHere {
-                toRow("Privacy Pools", sub: privateNet, image: "brand-privacy-pools") {
+                toRow("Privacy Pools", sub: privateNet, trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
                     goPrivate(.deposit)
                 }
             }
             if railgunHere {
-                toRow("Railgun", sub: String(localized: "Ethereum"), image: "brand-railgun") {
+                toRow("Railgun", sub: String(localized: "Ethereum"), trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {
                     goRailgun(.deposit, contract: with?.token.contract)
                 }
             }
             if takesTacit {
-                toRow("Tacit", image: "brand-tacit") {
+                toRow("Tacit", trailing: placeFigure(totals["tacit"]), image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
+                }
+            }
+            // **PUBLIC (user, 2026-12-07):** your own account, under its own
+            // head as Receive and From group it, offered while a private place
+            // holds money to take back and no public token is picked.
+            let mayTakeBack = verb == .send && with == nil && items.isEmpty && (YourAccountKey.address != nil || DemoMode.isActive)
+            let backTotal = mayTakeBack ? (privateShown ? totals : yourPlaceTotals).values.reduce(0, +) : 0
+            let publicShown = mayTakeBack && backTotal >= 0.01
+                && (searched(String(localized: "Public")) || searched(String(localized: "Your public account")))
+            if publicShown {
+                listHeader(String(localized: "Public"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty)
+                toRow(String(localized: "Your public account"), sub: AddressTail.short(account),
+                      trailing: placeFigure(yourPublicTotal), face: account) {
+                    takeBackToPublic()
                 }
             }
             // Your book under its own word, so no row of the book reads as
@@ -11086,30 +11135,6 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// **PRIVATE BY DEFAULT (2026-12-06, user: "Pre-pick private From";
-    /// Walletbeat's "Private Transfers").** Once To names someone and nothing
-    /// pays yet, Send picks your richest private place that can pay them, as
-    /// a tap on its row would; that sentence's From goes back to the list,
-    /// public included. Once per Send, so going public sticks; never to
-    /// yourself (that is taking money back, not paying).
-    private func prePickPrivate() {
-        guard verb == .send, let r = resolved, with == nil, !prePickedPrivate,
-              networkFromAddress != to.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
-              r.address.caseInsensitiveCompare(account) != .orderedSame,
-              privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOutOpen, peerPick == nil else { return }
-        let rows = privateWithRows("").filter { row in
-            guard (row.usd ?? 0) > 0 else { return false }
-            if row.key.hasPrefix("aztec|") { return aztecCanPay }
-            if row.key.hasPrefix("railgun|") { return sendsFromRailgun }
-            return true
-        }
-        guard let top = rows.first else { return }
-        prePickedPrivate = true
-        #if DEBUG
-        NSLog("prePickPrivate: %@ of %d", top.key, rows.count)
-        #endif
-        top.act()
-    }
 
 
     // MARK: - Buy (prd §1473)
@@ -12037,7 +12062,7 @@ struct MoveSentence: View, Equatable {
         Task { @MainActor in
             for _ in 0..<50 where held.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
             for (n, parts) in lines.enumerated() {
-                // A token of "none" leaves From unpicked, for private by default.
+                // A token of "none" leaves From unpicked.
                 if parts.count > 2, parts[2] == "none" {
                 } else {
                     if parts.count > 2, let h = held.first(where: { $0.token.symbol == parts[2] }) { with = h }
