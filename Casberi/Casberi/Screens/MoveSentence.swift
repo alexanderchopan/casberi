@@ -4025,9 +4025,12 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// The lists that lead with a search field.
+    /// The lists that lead with a search field. **FROM IS A PICK, NEVER A
+    /// SEARCH (user, 2026-12-07: "from shouldn't be search!", "To would be
+    /// the search"):** what you hold is listed whole, Private then Public,
+    /// so From (Send's, Swap's, Spend's Pay with) asks nothing typed.
     static func searches(_ which: Blank) -> Bool {
-        which == .with || which == .buy || which == .to || which == .arrives || which == .merchant || which == .elsewhere || which == .elsewhereCoin
+        which == .buy || which == .to || which == .arrives || which == .merchant || which == .elsewhere || which == .elsewhereCoin
     }
 
     /// One blank's list, wherever it is drawn.
@@ -6317,7 +6320,9 @@ struct MoveSentence: View, Equatable {
             "aztec": (held[FeedScreen.homeAztecPlace] ?? nil) ?? -1, "pools": (held[FeedScreen.homePoolsPlace] ?? nil) ?? -1,
             "railgun": (held[FeedScreen.homeRailgunPlace] ?? nil) ?? -1, "tacit": (held[FeedScreen.homeTacitPlace] ?? nil) ?? -1,
         ]
-        let places = publicPlaces + privatePlaces.sorted { (worthOf[$0.id] ?? -1) > (worthOf[$1.id] ?? -1) }
+        // **PRIVATE FIRST (user, 2026-12-07):** private is the default, so
+        // its places lead and Public follows, one tap away.
+        let places = privatePlaces.sorted { (worthOf[$0.id] ?? -1) > (worthOf[$1.id] ?? -1) } + publicPlaces
         // **EVERY PLACE ARRIVES FOLDED (prd §2016, user, 2026-11-28: "it
         // should show under public Base, Ethereum, Robinhood collapsible like
         // Aztec, Privacy Pools, Railgun and Tacit are").** Public's networks
@@ -7921,7 +7926,7 @@ struct MoveSentence: View, Equatable {
     /// The lines whose chip turns into the search when open; their lists
     /// lead with no bar of their own.
     static func searchesInChip(_ which: Blank) -> Bool {
-        which == .with || which == .buy || which == .to || which == .merchant
+        which == .buy || which == .to || which == .merchant
     }
 
     /// A key of the big keypad: four rows in a little under two fifths of

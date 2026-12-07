@@ -62,7 +62,9 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
   then a receipt that says both sides large. Hold to send; Face ID is asked at
   the hold. From always leads To. A side with one answer (Tacit's TAC) is not
-  drawn as a choice.
+  drawn as a choice. From is a pick, never a search: what you hold, Private's
+  places first, then Public's networks (Send, Swap and Buy's Pay with alike);
+  To is the one search (2026-12-07).
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
