@@ -1462,9 +1462,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
-                .padding(.horizontal, DS.Space.s3)
-                .frame(minHeight: DS.Hit.min)
-                .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                .moveFieldBar()
                 .task(id: buySearch) { await findBuys() }
             MoveTokenGrid(places: [MoveTokenPlace(id: "railgun", title: "Railgun", group: String(localized: "Private"), choices: shownBuys.map { b in
                 MoveTokenChoice(id: b.contract, symbol: b.symbol, network: "Ethereum", badge: MoveSentence.networkMark(chainId: 1),
@@ -1560,7 +1558,7 @@ struct MoveRailgunSentence<Head: View>: View {
     /// **RAILGUN'S DECK (prd §1927, as Earn's §1901).**
     private var deck: some View {
         MoveReceiptDeck(title: move.mode == .swap ? String(localized: "Swap") : String(localized: "Send"),
-                        inTray: inTray, backDisabled: move.acting, back: {
+                        inTray: inTray, backDisabled: move.acting, paper: open == nil && picking && !isDone, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()

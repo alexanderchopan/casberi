@@ -830,16 +830,10 @@ struct MovePrivateSentence<Head: View>: View {
             .dsText(.body17)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .frame(minHeight: MoveDeck.rowHeight)  // every Move row, 40pt (prd §1984)
+            .moveFieldBar()
+            .padding(.vertical, DS.Space.s1)
             .onSubmit { take(typed) }
-        Button {
-            take(UIPasteboard.general.string ?? "")
-        } label: {
-            Text("Paste").dsText(.body17).foregroundStyle(DS.pickInk)
-                .frame(maxWidth: .infinity, minHeight: MoveDeck.rowHeight, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
+        MovePasteRow(ink: DS.pickInk) { take(UIPasteboard.general.string ?? "") }
     }
 
     /// Your public account first, then the book's Ethereum-style addresses,
@@ -914,7 +908,7 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// **PRIVACY POOLS' DECK (prd §1927, as Earn's §1901).**
     private var deck: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, paper: open == nil && move.stage == .ready, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()

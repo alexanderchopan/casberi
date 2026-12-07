@@ -641,6 +641,8 @@ struct ThingSheetView: View {
                             // A MOVE READS AS MOVE'S RECEIPT (prd §2022): its
                             // title, its lines, its facts, then the tiles.
                             move
+                        } else if let plain = moneyPlainReceipt(moneyReceipt) {
+                            plain
                         } else {
                             // ONE HEAD FOR EVERY MONEY SHEET (prd §1394): the
                             // party row, the figure, its line, its state —
@@ -4123,7 +4125,7 @@ struct ThingSheetView: View {
     @ViewBuilder
     private func moneyFactRows(_ r: MoneyReceipt) -> some View {
         // A move's facts stand in its receipt, over the tiles (prd §2022).
-        if moneyFlag == nil, moneyMoveReceipt(r) == nil {
+        if moneyFlag == nil, moneyMoveReceipt(r) == nil, moneyPlainReceipt(r) == nil {
             let cells = moneyCells(r)
             if !cells.isEmpty {
                 DSSpecTable {
@@ -4280,6 +4282,48 @@ struct ThingSheetView: View {
                                     when: when, lines: lines, facts: facts)
         }
         return nil
+    }
+
+    /// **EVERY MONEY RECORD IS A RECEIPT (user, 2026-12-07, of a Whole Foods
+    /// charge: "how come the non crypto activity items don't have
+    /// receipts", then "yes give it to all of them").** A card charge, a
+    /// bank row, a bill: what it was and when over the paper, the amount on
+    /// it with its app's mark, the card a line, the details its lines. It
+    /// lies as it was handed over, never printed (Casberi made no move); a
+    /// settled one is stamped Paid or Received, a pending one says so in
+    /// amber and is not stamped (prd §83). A reading (a balance) keeps its
+    /// head: nothing happened.
+    private func moneyPlainReceipt(_ r: MoneyReceipt) -> MoneyMoveReceipt? {
+        guard r.form == .record, moneyFlag == nil, moneyMoveReceipt(r) == nil,
+              thing.sourceRef?.hasPrefix("wallet:approval:") != true,
+              thing.sourceRef?.hasPrefix("wallet:safeconfig:") != true,
+              moneyTransfer(r) == nil, moneySwap == nil else { return nil }
+        let card = moneyCard
+        let shop = r.party?.trimmingCharacters(in: .whitespaces) ?? ""
+        let shopNamed = card.map { !shop.isEmpty && shop != $0.source && shop != $0.name } ?? false
+        let name = card.map { shopNamed ? shop : MoneySheetHead.cardLabel($0) }
+            ?? MoneySheetHead.nameWithoutFigure(MoneySheetHead.title(r), amount: r.amount)
+        var lines: [MoneyMoveReceipt.Line] = []
+        if let amount = r.amount {
+            let value = [amount.number, amount.unit ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+            var lead = MoneyMoveReceipt.Line(label: String(localized: "Amount"), value: value, mark: .app(thing.source))
+            lead.leads = true
+            lines.append(lead)
+        }
+        if let card, shopNamed {
+            lines.append(.init(label: String(localized: "Card"), value: MoneySheetHead.cardLabel(card)))
+        }
+        var facts: [MoveDeckFacts.Fact] = []
+        let state = moneyMoveState(r)
+        if let state { facts.append(state) }
+        for cell in moneyCells(r) where !(state != nil && cell.label == String(localized: "Status")) {
+            facts.append(.init(name: cell.label, value: cell.value, ink: cell.wants ? DS.attentionInk : DS.textPrimary))
+        }
+        let settled = state == nil && (r.stamp == .settled || r.stamp == .filled)
+        let stamp = settled ? (r.amount?.tone == .gain ? String(localized: "Received") : String(localized: "Paid")) : nil
+        return MoneyMoveReceipt(title: name,
+                                when: MoneyReceipt.isBill(source: thing.source) ? nil : thing.capturedAt,
+                                stamp: stamp, lines: lines, facts: facts, prints: false)
     }
 
     /// Where a move stands, when it is not over: its stamp's word in the

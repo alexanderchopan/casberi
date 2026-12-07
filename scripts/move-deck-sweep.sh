@@ -12,6 +12,7 @@
 # Usage: scripts/move-deck-sweep.sh [--self-test]
 #   MOVE_DECKS="pools-send,earn"   narrows the run to those targets.
 #   MOVE_DECKS_DEVICE=<udid>       runs on that simulator (default: verify's).
+#   MOVE_DECKS_DD=<path>           builds into that DerivedData (a warm one).
 # Output: scripts/output/move-decks-<ts>/ — one png and log per target,
 #   sheet.png, report.txt.
 #
@@ -24,7 +25,14 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 
 # name · the line its raise logs · launch args
 TARGETS=(
+  "menu|openMove: raised|-openMove YES"
   "send|openMove: raised|-openMove YES -moveSendDraft 20|0x8ba1f109551bd432803012645ac136ddd64dba72|USDC@Base"
+  "swap|openMove: raised|-openMove YES -moveSwapDraft 0.05|ETH|USDC"
+  "sweep|moveSweepDraft:|-openMove YES -moveSweepDraft 5"
+  "buy-card|openMove: raised|-openMove YES -moveDepositDraft 50|USDC"
+  "gift-card|openMove: raised|-openMove YES -bitrefillSample YES -moveBuyDraft Amazon|25"
+  "receive|openMove: raised|-openMove YES -moveReceiveFrom list"
+  "slip|awayReceipt:|-awayReceiptSample swap"
   "pools-in|movePrivately: raised deposit|-moveToPrivate YES"
   "pools-send|movePrivately: raised send|-movePrivateSend YES -privateMoneySample YES -movePrivateTo 0x8ba1f109551bd432803012645ac136ddd64dba72"
   "railgun-in|moveRailgun: raised in|-moveRailgun in"
@@ -64,7 +72,7 @@ zsh "$0" --self-test >/dev/null || { print -P "%F{red}✗ the sweep's own self-t
 OUT="$ROOT/scripts/output/move-decks-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 BUNDLE="com.casberi.app"
-DD="$HOME/Library/Developer/Xcode/DerivedData/CasberiMoveDecks"
+DD="${MOVE_DECKS_DD:-$HOME/Library/Developer/Xcode/DerivedData/CasberiMoveDecks}"
 DEV="${MOVE_DECKS_DEVICE:-$(python3 "$ROOT/scripts/sim-device.py" "iPhone 17 Pro")}" || {
   print -P "%F{red}✗ could not resolve a simulator%f"; exit 1; }
 WAIT="${MOVE_DECKS_WAIT:-12}"

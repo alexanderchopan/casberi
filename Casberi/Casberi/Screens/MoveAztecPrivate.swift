@@ -1421,14 +1421,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             .dsText(.body17)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
-            .frame(minHeight: MoveDeck.rowHeight)
+            .moveFieldBar()
+            .padding(.vertical, DS.Space.s1)
             .onSubmit { take(typed) }
-        Button { take(UIPasteboard.general.string ?? "") } label: {
-            Text("Paste").dsText(.body17).foregroundStyle(DS.aztecInk)
-                .frame(maxWidth: .infinity, minHeight: MoveDeck.rowHeight, alignment: .leading)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
+        MovePasteRow(ink: DS.aztecInk) { take(UIPasteboard.general.string ?? "") }
     }
 
     private struct Suggestion { let name: String; let line: String; let address: String }
@@ -1500,7 +1496,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// **AZTEC'S DECK (prd §1927, as Earn's §1901):** the steps on Home's
     /// panel, the list or Move's keys under them, the foot's word held to act.
     private var deck: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, backDisabled: move.acting, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && live, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()

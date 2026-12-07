@@ -54,6 +54,9 @@ struct MoneyMoveReceipt: View {
     var sub: String? = nil
     let lines: [Line]
     let facts: [MoveDeckFacts.Fact]
+    /// Feeds out as the sheet opens: a move Casberi made. A charge or a bank
+    /// row Casberi only read lies on the page as it was handed over.
+    var prints = true
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// The coin has dropped into the amount.
@@ -83,7 +86,7 @@ struct MoneyMoveReceipt: View {
         // **THE SLIP PRINTS AGAIN (user, 2026-12-06, of the canvas "Wallet
         // activity sheets": "i like B"):** what happened and when stand
         // over the paper as the page's name; the paper Move printed when it
-        // landed feeds down out of its slot as the sheet opens, the coin
+        // landed feeds down from under them as the sheet opens, the coin
         // drops into the amount, the stamp lands last.
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: title)
@@ -98,27 +101,23 @@ struct MoneyMoveReceipt: View {
                     .foregroundStyle(DS.textSecondary)
                     .padding(.top, DS.Space.s1 / 2)
             }
-            Capsule()
-                .fill(DS.fillFaint)
-                .frame(height: Self.slot)
-                .padding(.top, DS.Space.s4)
-                .accessibilityHidden(true)
-            MoveReceiptPaper(stamp: stamp, prints: true, travel: -MoveReceiptPaperMetrics.travel) { sheet }
-                .padding(.horizontal, DS.Space.s2)
-                .padding(.top, -Self.slot / 2)
-                // Out of the slot: nothing of the paper shows above it.
+            // No slot (user, 2026-12-07: "do we even need it?"): the paper
+            // comes out of an edge no one sees, under the time; the feed's
+            // steps say it prints.
+            MoveReceiptPaper(stamp: stamp, prints: prints, travel: -MoveReceiptPaperMetrics.travel) { sheet }
                 .mask(alignment: .top) {
                     Rectangle()
                         .padding(.horizontal, -DS.Space.s6)
                         .padding(.bottom, -DS.Space.s6)
                 }
+                .padding(.top, DS.Space.s4)
         }
         .padding(.horizontal, DSRoomChassis.leadInset + DS.Space.s1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
         .onAppear {
             guard !dropped else { return }
-            if reduceMotion {
+            if reduceMotion || !prints {
                 dropped = true
             } else {
                 // Once most of the paper is out, before the stamp.
@@ -128,8 +127,6 @@ struct MoneyMoveReceipt: View {
         }
     }
 
-    /// The slot the paper comes out of.
-    private static let slot: CGFloat = DS.Space.s2
     /// What the stamp at the paper's top right takes from the amount's line.
     private static let stampRoom: CGFloat = 96
 

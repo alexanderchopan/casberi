@@ -143,6 +143,12 @@ extension FeedScreen {
                     add(Entry(symbol: "USDC", place: String(localized: "Round-ups"), fact: "Aave",
                               amount: Self.wholeUnits(units, decimals: RoundUpsPot.decimals), usd: usd),
                         opens: { walletOpenHolding(walletRoundUpsHolding(units, mask: mask)) })
+                case .lentReading(_, let asOf):
+                    // Aave's last reading, no market named yet: Aave's own line.
+                    add(Entry(symbol: "Aave", place: network,
+                              fact: asOf.map { $0.formatted(.relative(presentation: .named, unitsStyle: .abbreviated)) },
+                              amount: nil, usd: usd),
+                        opens: { chrome.moveLend = .takeBack; chrome.moveTray = true })
                 case .ollaBack(let units, let ready):
                     guard let m = AaveLend.olla else { continue }
                     add(Entry(symbol: m.symbol, place: network,
@@ -471,6 +477,8 @@ extension FeedScreen {
             walletRoundUpsRow(units, mask: mask)
         case .ollaBack(let units, let ready):
             if let lent { walletOllaBackRow(units, ready: ready, lend: lent.lend, mask: mask) }
+        case .lentReading(let usd, let asOf):
+            walletLentReadingRow(usd: usd, asOf: asOf, mask: mask)
         }
     }
 

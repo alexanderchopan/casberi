@@ -265,6 +265,10 @@ struct MovePadAmount: View {
     /// or "$" (canvas "A2"), so the column of marks runs on down the well.
     var lead: MoveRowMark? = nil
     var leadDollars = false
+    /// Where its word starts at rest: under chip lines, at their labels'
+    /// edge (user, 2026-12-07: "these rows aren't aligned"); open, the well
+    /// keeps its inset.
+    var restInset: CGFloat = MoveReceipt.chipInset
     /// The figure in the other unit at the row's end; a tap flips to it
     /// (retiring the $ | token switch).
     var flip: (word: String, value: String, act: () -> Void)? = nil
@@ -350,7 +354,7 @@ struct MovePadAmount: View {
                     .accessibilityHint(Text("Types the amount in the other unit"))
                 } else if let unit { unit }
             }
-            .padding(.horizontal, MoveReceipt.chipInset)
+            .padding(.horizontal, typing ? MoveReceipt.chipInset : restInset)
             .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight, alignment: .leading)
             // Bare at rest, as every row is; open, the one fill on the pad.
             .background(typing ? DS.fillFaint : .clear, in: MovePadSeat.alone.shape())
@@ -363,7 +367,7 @@ struct MovePadAmount: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.numericText())
                     .animation(DS.Motion.standard, value: note.text)
-                    .padding(.leading, MoveReceipt.chipInset)
+                    .padding(.leading, typing ? MoveReceipt.chipInset : restInset)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

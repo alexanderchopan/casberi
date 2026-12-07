@@ -44,6 +44,8 @@ enum MoveDeck {
     /// A row of a step's list: the Wallet's 40pt pitch (§1482; user,
     /// 2026-11-26: "the denser rows are actually more easy to scan").
     static let rowHeight: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir
+    /// A field's bar (`moveFieldBar`).
+    static let fieldRadius: CGFloat = 12
     /// A row's lead: a mark, a face or a glyph.
     static let lead: CGFloat = 30
     /// Over every section's name in a Move list, the first included (prd
@@ -135,7 +137,11 @@ struct MoveReceiptSteps: View {
                               warn: a.warn, typing: a.on, disabled: disabled || a.fixed,
                               unit: a.on ? a.accessory : nil,
                               note: a.on ? a.fieldNote : a.note.map { (text: $0, ink: DS.textSecondary) },
-                              cover: a.cover, action: a.act)
+                              cover: a.cover,
+                              // One column of leads down the pad (prd §2076, "A2"): the
+                              // amount's unit, small in its disc, under From's mark.
+                              lead: pair.count == 2 ? pair.first?.mark : nil,
+                              restInset: pair.count == 2 ? MoveReceipt.chipInset : 0, action: a.act)
             }
         }
         .animation(DS.Motion.standard, value: steps.map(\.on))
@@ -164,6 +170,23 @@ struct MoveReceiptSteps: View {
     /// holds every place's tokens. A From that is a choice of its own (Tacit's
     /// public account or co-signer) stays its own pill.
     private var merged: [MoveDeckStep] {
+        // **INTO A PRIVATE PLACE IS THE PAD'S TWO SIDES (user, 2026-12-07, of
+        // Make private drawn as lines: "this isn't how you mocked it").** With
+        // no From, the token leaving your account is From and the place To,
+        // as every pad says it (Privacy Pools, Railgun, Aztec).
+        if !steps.contains(where: { $0.id == "from" || $0.id == "buy" }),
+           steps.contains(where: { $0.id == "to" }),
+           let t = steps.firstIndex(where: { $0.id == "token" }) {
+            let token = steps[t]
+            var side = MoveDeckStep(id: "from", word: String(localized: "From"), on: token.on, answered: token.answered,
+                                    value: token.value, mark: token.mark, aztec: token.aztec, glyph: token.glyph,
+                                    note: token.note, act: token.act)
+            side.fixed = token.fixed
+            var out = steps
+            out.remove(at: t)
+            out.insert(side, at: 0)
+            return out
+        }
         guard !steps.contains(where: { $0.id == "buy" }),
               let from = steps.first(where: { $0.id == "from" }), !from.on,
               let place = from.value.flatMap({ Self.placeMarks[$0] }),
@@ -222,6 +245,11 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     var titleInk: Color = DS.textPrimary
     var inTray = false
     var backDisabled = false
+    /// **READY IS THE PAPER ON EVERY DECK (user, 2026-12-07, of Privacy
+    /// Pools' Send: "this isn't how you mocked it").** Public Send's Ready
+    /// paper (the canvas's A) under the lines and the receipt, ending torn
+    /// where the receipt ends.
+    var paper = false
     let back: () -> Void
     /// A second word beside back: Add another (prd §1952, as Send's §1931).
     var lead: AnyView? = nil
@@ -231,6 +259,8 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     @ViewBuilder let lines: () -> Lines
     @ViewBuilder let content: () -> Content
     @ViewBuilder let word: () -> Word
+
+    @State private var paperEnd: CGFloat = 0
 
     /// A chip line stands in `lines` (`MoveChipLinesKey`): the receipt's words
     /// line up under its chips; with only the pad's sides, by their marks.
@@ -249,19 +279,28 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                     .accessibilityAddTraits(.isHeader)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            lines()
-                .padding(.top, MoveReceipt.gap)
-                .onPreferenceChange(MoveChipLinesKey.self) { chipsAbove = $0 }
-            ZStack(alignment: .bottom) {
-                content()
-                    .environment(\.moveWordsColumn, MoveReceipt.column(chipsAbove: chipsAbove))
-                    .safeAreaPadding(.bottom, MoveDeck.footHeight)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            VStack(alignment: .leading, spacing: 0) {
+                lines()
                     .padding(.top, MoveReceipt.gap)
-                    .deckUnderFoot()
-                MoveDeckFoot(backDisabled: backDisabled, back: back, lead: lead) { word() }
+                    .onPreferenceChange(MoveChipLinesKey.self) { chipsAbove = $0 }
+                ZStack(alignment: .bottom) {
+                    content()
+                        .environment(\.moveWordsColumn, paper ? 0 : MoveReceipt.column(chipsAbove: chipsAbove))
+                        .safeAreaPadding(.bottom, MoveDeck.footHeight)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+                        .padding(.top, MoveReceipt.gap)
+                        .deckUnderFoot()
+                    MoveDeckFoot(backDisabled: backDisabled, back: back, lead: lead) { word() }
+                }
+                .frame(maxHeight: .infinity)
             }
-            .frame(maxHeight: .infinity)
+            .environment(\.movePaper, paper)
+            .onPreferenceChange(MovePaperEndKey.self) { paperEnd = $0 }
+            .background(alignment: .top) {
+                if paper { MoveReadyPaper(end: paperEnd, top: MoveReceipt.gap - DS.Space.s2) }
+            }
+            .coordinateSpace(.named(MovePaperEndKey.space))
+            .animation(DS.Motion.standard, value: paper)
         }
         .padding(.horizontal, MoveSentence.sideInset(inTray))
         .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
@@ -297,18 +336,88 @@ struct MoveDeckKeys<Content: View>: View {
 
 /// A list or the receipt: one scroll, the same gap from the lines and the
 /// same fade over the foot on every page.
+/// **EVERY FIELD ON MOVE IS ONE BAR (user, 2026-12-07: "make sure nothing
+/// is handrolled").** Public Swap's search, Railgun's, and the private
+/// pages' address fields drew three shapes: one well, the entry well Apps'
+/// field stands on (prd §708).
+extension View {
+    func moveFieldBar() -> some View {
+        padding(.horizontal, DS.Space.s3)
+            .frame(minHeight: DS.Hit.min)
+            .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: MoveDeck.fieldRadius, style: .continuous))
+    }
+}
+
+/// **PASTE AN ADDRESS IS ONE ROW ON EVERY MOVE PAGE (prd §2019; user,
+/// 2026-12-07: "make sure nothing is handrolled").** Its glyph in the mark
+/// column, its words where every row's words start, in the pick's ink (an
+/// Aztec page's own).
+struct MovePasteRow: View {
+    var ink: Color = DS.pickInk
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 0) {
+                Image(systemName: "doc.on.clipboard")
+                    .dsGlyph(.title, weight: .regular)
+                    .foregroundStyle(ink)
+                    .frame(width: MoveSentence.listMark, height: MoveSentence.listMark)
+                    .frame(width: MoveReceipt.listColumn, alignment: .leading)
+                    .accessibilityHidden(true)
+                Text("Paste an address")
+                    .dsText(.heading17)
+                    .foregroundStyle(ink)
+                Spacer(minLength: 0)
+            }
+            .walletRowPitch()
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+    }
+}
+
+/// **READY'S PAPER, ONE SHAPE (canvas "Ready page as a receipt", A).** The
+/// slip's paper from `top`, as tall as its lines (`end`, in the page's
+/// space), then torn; public Send and Swap and every deck page lay it.
+struct MoveReadyPaper: View {
+    let end: CGFloat
+    var top: CGFloat = MoveReceipt.gap
+
+    var body: some View {
+        MoveSlipEdge(torn: true)
+            .fill(DS.receiptPaper)
+            .frame(height: end > 0 ? end - top + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
+            .padding(.horizontal, -DS.Space.s3)
+            .padding(.top, top)
+            .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+}
+
+/// Where a deck's paper ends: the bottom of its scroll's words, in the
+/// deck's own space (`MoveReceiptDeck.paper`).
+struct MovePaperEndKey: PreferenceKey {
+    static let space = "moveDeckPaper"
+    static let defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
+}
+
 struct MoveDeckScroll<Content: View>: View {
     var spacing: CGFloat = 0
     @ViewBuilder let content: () -> Content
+    @Environment(\.movePaper) private var paper
+    @State private var end: CGFloat = 0
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: spacing) { content() }
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(MovePaperEndKey.space)).maxY } action: { end = $0 }
                 .padding(.vertical, DS.Space.s2)
         }
         .scrollIndicators(.hidden)
         .contentMargins(.bottom, MoveDeck.fade, for: .scrollContent)
+        .preference(key: MovePaperEndKey.self, value: paper ? end : 0)
         .transition(.opacity)
     }
 }

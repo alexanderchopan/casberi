@@ -3953,9 +3953,7 @@ struct MoveSentence: View, Equatable {
         // **THE FIELD IS A BAR (user, 2026-11-19: "the name search bar should
         // also be in its own bar, not just letters to tap"):** the entry well
         // Apps' field stands on, the one box a page draws (prd §708).
-        .padding(.horizontal, DS.Space.s3)
-        .frame(minHeight: DS.Hit.min)
-        .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .moveFieldBar()
         .padding(.vertical, DS.Space.s1)
         .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { searchHeight = $0 }
     }
@@ -7177,32 +7175,14 @@ struct MoveSentence: View, Equatable {
     }
 
     private func pasteRow(_ put: @escaping (String) -> Void) -> some View {
-        Button {
+        MovePasteRow {
             guard let text = UIPasteboard.general.string?.trimmingCharacters(in: .whitespacesAndNewlines),
                   !text.isEmpty else {
                 say(String(localized: "Nothing to paste"))
                 return
             }
             put(text)
-        } label: {
-            // **A ROW LIKE THE OTHERS (prd §2019):** its glyph in the mark
-            // column, its words where every row's words start.
-            HStack(spacing: 0) {
-                Image(systemName: "doc.on.clipboard")
-                    .dsGlyph(.title, weight: .regular)
-                    .foregroundStyle(DS.pickInk)
-                    .frame(width: Self.listMark, height: Self.listMark)
-                    .frame(width: MoveReceipt.listColumn, alignment: .leading)
-                    .accessibilityHidden(true)
-                Text("Paste an address")
-                    .dsText(.heading17)
-                    .foregroundStyle(DS.pickInk)
-                Spacer(minLength: 0)
-            }
-            .walletRowPitch()
-            .contentShape(Rectangle())
         }
-        .buttonStyle(RowPress())
     }
 
     private func pick(_ change: () -> Void) {
@@ -7863,14 +7843,7 @@ struct MoveSentence: View, Equatable {
             // as a receipt": "i like A"):** as tall as its lines, then torn,
             // as the slip in the toast is; run to the floor it read as a slab.
             .background(alignment: .top) {
-                if paperOn {
-                    MoveSlipEdge(torn: true)
-                        .fill(DS.receiptPaper)
-                        .frame(height: paperEnd > 0 ? paperEnd - MoveReceipt.gap + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
-                        .padding(.horizontal, -DS.Space.s3)
-                        .padding(.top, MoveReceipt.gap)
-                        .transition(.move(edge: .bottom).combined(with: .opacity))
-                }
+                if paperOn { MoveReadyPaper(end: paperEnd) }
             }
             .coordinateSpace(.named(Self.paperSpace))
             .animation(DS.Motion.standard, value: paperOn)

@@ -37,8 +37,12 @@ extension FeedScreen {
         case roundUps(String)
         /// AZTEC asked back from Olla (prd §1970): waiting, or ready to claim.
         case ollaBack(units: String, ready: Bool)
+        /// What Aave holds that no market row says yet: the last reading,
+        /// dated, while this launch's read has not answered.
+        case lentReading(usd: Double, asOf: Date?)
         var id: String {
             switch self {
+            case .lentReading: "lent:reading"
             case .held(let p, let network, _, _): "held:" + network + ":" + p.id
             case .lent(let m): "lent:" + m.aToken
             case .roundUps: "roundups"
@@ -114,6 +118,19 @@ extension FeedScreen {
             }
             if let units = lent.roundUps {
                 by["base-mainnet", default: []].append((RoundUpsPot.dollars(units), .roundUps(units)))
+            }
+            // **A NETWORK'S ROWS ADD UP TO ITS LINE (user, 2026-12-07: "balances
+            // on base don't add up").** Home's line counts Aave's whole
+            // standing, the last reading while this launch's read has not
+            // answered, and puts what no market names on Base; that money is
+            // a row here too, dated, never left out of the column.
+            if let standing = lent.lend.standing(account: lent.account) {
+                let named = lent.rows.reduce(0.0) { $0 + (lent.lend.dollars(lent.lend.lent[LendMove.key($1)] ?? "0", in: $1) ?? 0) }
+                    + (lent.roundUps.map(RoundUpsPot.dollars) ?? 0)
+                let rest = standing.usd - named
+                if rest >= 0.01 {
+                    by["base-mainnet", default: []].append((rest, .lentReading(usd: rest, asOf: standing.asOf)))
+                }
             }
             if let m = AaveLend.olla {
                 for ready in [true, false] {
@@ -238,6 +255,36 @@ extension FeedScreen {
     /// "5.1% on Aave"; nil while the rate is unread.
     static func lentRate(_ m: AaveLend.Market, lend: LendMove) -> String? {
         AaveLend.rateOnly(lend.rates[LendMove.key(m)]).map { String(localized: "\($0) on \(m.placeName)") }
+    }
+
+    /// Aave's last reading as a row of Base (`PublicRow.lentReading`): "Aave"
+    /// over when it was read ("1h ago"; never "Lent", user, 2026-12-07: "we
+    /// got rid of that"), its dollars; a tap opens Earn, which reads it.
+    func walletLentReadingRow(usd: Double, asOf: Date?, mask: String?) -> some View {
+        let figure = mask ?? WalletValue.exactMoney(usd)
+        let title = "Aave"
+        let line = asOf.map { $0.formatted(.relative(presentation: .named, unitsStyle: .abbreviated)) } ?? String(localized: "Earning")
+        return Button {
+            chrome.moveLend = .takeBack
+            chrome.moveTray = true
+        } label: {
+            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+                AssetMark(name: "Aave", size: DS.Mark.row)
+                    .frame(width: DSRoomChassis.headGlyph)
+                    .accessibilityHidden(true)
+                walletLedgerWords(title, fact: line)
+                Spacer(minLength: DS.Space.s2)
+                walletRowFigure(figure)
+            }
+            .frame(minHeight: WalletCardStyle.ledgerHead)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .dsHover()
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: [title, line, figure].joined(separator: ". ")))
+        .walletListRow()
     }
 
     func walletLentRow(_ m: AaveLend.Market, lend: LendMove, mask: String?, prices: [String: Double]) -> some View {

@@ -264,10 +264,24 @@ draw through `DSStepRow`/`DSStepMark`.
    **Activity's receipt prints again (user, 2026-12-06, of the canvas
    "Wallet activity sheets": "i like B"; `MoneyMoveReceipt`).** What
    happened and when stand over the paper as the sheet's name; the paper
-   feeds down out of a slot under them as the sheet opens, the coin drops
+   feeds down from just under them as the sheet opens (no slot drawn, 2026-12-07), the coin drops
    into the amount's line beside its word ("Got", "Amount"), the amount
    under them at the paper's width, the other side a line that opens its
    address card, then the facts; the stamp lands last.
+   **Every money record is a receipt (user, 2026-12-07: "yes give it to all
+   of them").** A card charge, a bank row or a bill draws the same paper
+   (`moneyPlainReceipt`): the shop or what it was and when over it, the
+   amount on it beside its app's mark, the card a line, the details its
+   lines. It lies on the page as handed over, never printed (Casberi made
+   no move); a settled one is stamped Paid or Received, a pending one says
+   so in amber and wears no stamp. A balance reading keeps its head.
+   **Every Move page is the template (user, 2026-12-07: "make sure nothing
+   is handrolled").** The private pages (Privacy Pools, Railgun, Aztec)
+   take Ready's paper through `MoveReceiptDeck(paper:)`, one shape
+   (`MoveReadyPaper`); a move into a private place is the pad's two sides,
+   what leaves From and the place To; the amount leads with its unit's disc
+   under From's mark. Every field on Move is one bar (`moveFieldBar`) and
+   Paste an address one row (`MovePasteRow`).
    Paper, the slip, the toasts and Account's plates are
    one colour in dark (`DS.receiptPaper` = `SectionPanel.fill`, `#111113`).
    **The pad's rows are taller, the word over its answer, the mark leading
