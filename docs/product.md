@@ -113,7 +113,10 @@ Pages behind Home, each with a way back by swiping right.
   "All of November", and back returns to this month (2026-12-07). Places
   keeps the spending line against last month and every place, and a place
   opens its visits in a tray; Fees counts sends and what one cost, each
-  network with its share. Round-ups is not on it and never part of Spent:
+  network with its share: "Fees in December" over the figure, its sends
+  and what one cost, the comparison on its own line (green when fees came
+  down), Week · Month trailing, then By network, each with its mark
+  (2026-12-07, the canvas's mockup A). Round-ups is not on it and never part of Spent:
   its page leads with what it waits for as the figure, a bar to the move
   under it with "to go" at its end (2026-12-07, was a ring: the list now
   starts on the first screen), and where it came from, no section name, the

@@ -1116,9 +1116,11 @@ extension FeedScreen {
                 }
             }
         case .fees:
-            if reading.page.fees.isEmpty { walletSkeletonRowsSection }
+            // The skeleton stands only until the first read (it stood
+            // forever over a window with no sends).
+            if reading.page.fees.isEmpty && !reading.read { walletSkeletonRowsSection }
             if !reading.page.fees.isEmpty {
-                walletCard(WalletSection.fees.label, glyph: WalletSection.fees.glyph) {
+                walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
                     ForEach(Array(reading.page.fees.enumerated()), id: \.element.name) { rank, network in
                         statementFeeRow(network, rank: rank, of: reading.page.feesTotal, mask: mask)
                     }

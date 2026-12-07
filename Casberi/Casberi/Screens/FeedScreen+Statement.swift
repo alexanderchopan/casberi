@@ -221,21 +221,51 @@ extension FeedScreen {
         let reading = SpendingReading.shared
         let page = reading.page
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        let now = SpendingReading.clock(month: reading.month, now: .now)
+        // **MOCKUP A (user, 2026-12-07: "for fees lets do A"):** what the
+        // window is, the figure, its sends, then the comparison on its own
+        // line, green when fees came down; the window trails (prd §1731).
         VStack(alignment: .leading, spacing: DS.Space.s1) {
+            Text(verbatim: Self.feesWindowName(reading.window, month: reading.month, now: now))
+                .dsText(.fact15).foregroundStyle(DS.textSecondary)
             Text(verbatim: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"))
                 .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
                 .contentTransition(.numericText(value: page.feesTotal))
-            Text(verbatim: Self.feesWords(page, window: reading.window,
-                                          now: SpendingReading.clock(month: reading.month, now: .now), mask: mask))
+            Text(verbatim: Self.feesWords(page, window: reading.window, now: now, mask: mask))
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
+            if mask == nil, let earlier = page.earlierFees, earlier > 0 {
+                Text(verbatim: Self.spendingAgainst(page.feesTotal, earlier: earlier, window: reading.window,
+                                                    now: now, point: false))
+                    .dsText(.fact15).fontWeight(.semibold)
+                    .foregroundStyle(page.feesTotal < earlier ? DS.confirmInk : DS.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            if reading.month == nil {
+                HStack {
+                    Spacer(minLength: 0)
+                    DSRangeChips(ranges: Spending.Window.allCases, range: reading.window,
+                                 label: WalletSpendingFigure.label, slim: true, reads: true) { picked in
+                        withAnimation(DS.Motion.standard) { SpendingReading.shared.pick(picked) }
+                    }
+                    .fixedSize(horizontal: true, vertical: false)
+                }
+                .padding(.top, DS.Space.s2)
+            }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
-    /// "14 sends · 89¢ a send · $3 less than November"; under Hide balances
-    /// the count alone.
+    /// "Fees in December", "Fees this week", "Fees in November" on a past month.
+    static func feesWindowName(_ window: Spending.Window, month: Date?, now: Date) -> String {
+        if window == .week && month == nil { return String(localized: "Fees this week") }
+        let name = (month ?? now).formatted(.dateTime.month(.wide))
+        return String(localized: "Fees in \(name)")
+    }
+
+    /// "14 sends · 89¢ a send"; under Hide balances the count alone. The
+    /// comparison is its own line under it (mockup A, 2026-12-07).
     static func feesWords(_ page: Spending.Reading, window: Spending.Window,
                           now: Date = .now, mask: String?) -> String {
         let sends = page.fees.reduce(0) { $0 + $1.count }
@@ -244,10 +274,27 @@ extension FeedScreen {
         if sends > 0 {
             parts.append(String(localized: "\(spendingFeeEach(page.feesTotal / Double(sends))) a send"))
         }
-        if let earlier = page.earlierFees, earlier > 0 {
-            parts.append(spendingAgainst(page.feesTotal, earlier: earlier, window: window, now: now, point: false))
-        }
         return parts.joined(separator: " · ")
+    }
+
+    /// A network's bundled mark by its name (`MoveSentence.networkMark`'s
+    /// set), else its first letter on a disc.
+    @ViewBuilder
+    static func feeNetworkMark(_ name: String) -> some View {
+        let key = name.lowercased().replacingOccurrences(of: " ", with: "")
+        let asset = key == "ethereum" ? "brand-eth" : "brand-l2b-" + key
+        if UIImage(named: asset) != nil {
+            Image(asset).resizable().scaledToFill()
+                .frame(width: DS.Face.row, height: DS.Face.row)
+                .clipShape(Circle())
+                .accessibilityHidden(true)
+        } else {
+            Text(verbatim: String(name.prefix(1)))
+                .dsText(.badgeInitial12).foregroundStyle(DS.textSecondary)
+                .frame(width: DS.Face.row, height: DS.Face.row)
+                .background(Circle().fill(DS.fillFaint))
+                .accessibilityHidden(true)
+        }
     }
 
     static func statementSends(_ count: Int) -> String {
@@ -260,15 +307,21 @@ extension FeedScreen {
         let share = total > 0 ? min(1, network.usd / total) : 0
         let each = network.count > 0 && mask == nil
             ? " · " + String(localized: "\(Self.spendingFeeEach(network.usd / Double(network.count))) a send") : ""
-        return VStack(alignment: .leading, spacing: 0) {
-            DSPushRowLabel(title: Text(verbatim: network.name),
-                           subtitle: Text(verbatim: Self.statementSends(network.count) + each),
-                           fact: Text(verbatim: mask ?? AppleWalletRoom.money(network.usd, "USD")),
-                           factTone: DS.textPrimary, opens: false, factFits: true)
-            ShareBar(fraction: share, index: rank, fill: DS.textPrimary, reduceMotion: reduceMotion)
-                .frame(height: 6)
-                .padding(.bottom, DS.Space.s2)
-                .accessibilityHidden(true)
+        let percent = mask == nil ? " · " + HoldingsTreemapLayout.percent(share) : ""
+        // Each network wears its mark, and the bar stands in the words'
+        // column under it (mockup A, 2026-12-07).
+        return HStack(alignment: .center, spacing: DS.Space.s3) {
+            Self.feeNetworkMark(network.name)
+            VStack(alignment: .leading, spacing: 0) {
+                DSPushRowLabel(title: Text(verbatim: network.name),
+                               subtitle: Text(verbatim: Self.statementSends(network.count) + each + percent),
+                               fact: Text(verbatim: mask ?? AppleWalletRoom.money(network.usd, "USD")),
+                               factTone: DS.textPrimary, opens: false, factFits: true)
+                ShareBar(fraction: share, index: rank, fill: DS.textPrimary, reduceMotion: reduceMotion)
+                    .frame(height: 6)
+                    .padding(.bottom, DS.Space.s2)
+                    .accessibilityHidden(true)
+            }
         }
         .accessibilityElement(children: .combine)
         .walletListRow()
