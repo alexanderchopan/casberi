@@ -129,7 +129,7 @@ extension FeedScreen {
                 .minimumScaleFactor(0.7)
                 .layoutPriority(1)
             Spacer(minLength: DS.Space.s2)
-            walletRowFigure(figure, tone: DS.textSecondary, style: rung.map(Self.holdingsName) ?? .price17)
+            walletRowFigure(figure, tone: DS.textSecondary, style: rung.map(Self.holdingsFigure) ?? .price17)
         }
         .padding(.top, first ? DS.Space.s2 : DS.Space.s4)
         .accessibilityElement(children: .ignore)

@@ -379,8 +379,15 @@ extension FeedScreen {
         }
     }
 
+    /// The dollars beside it, on the money rungs at the name's size: the
+    /// figure keeps its weight as the row grows.
     static func holdingsFigure(_ rung: HoldingsAssets.Rung) -> DSTextStyle {
-        rung == .plain ? .price17 : holdingsName(rung)
+        switch rung {
+        case .hero: .price40
+        case .large: .price28
+        case .medium: .price20
+        case .plain: .price17
+        }
     }
 
     /// A rung's row height: the ledger's, and the room its type needs.

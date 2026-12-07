@@ -278,6 +278,10 @@ extension DSTextStyle {
     /// a section's (`heading24`). `heading28` was retired by §762 as a second
     /// name for 40; this is a different size, so the name is free again.
     static let heading28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
+    /// Money at the lead's size: a Holdings row worth a tenth of its view
+    /// (prd §2055). Bold, as every price under 40 is, so a figure never
+    /// weighs less than the `price17` rows under it.
+    static let price28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
 
     // ============================================================= 24 · TITLE
     /// A section's name, a card's name, and a card's figure beside it: a
@@ -291,6 +295,10 @@ extension DSTextStyle {
     /// Every day header, the Calendar room's month title (§999) and the
     /// folded tail's lighter weight (§254) ride it.
     static let heading20 = DSTextStyle(size: 20, weight: .semibold, tracking: 0, lineHeight: 25, relative: .title3)
+    /// Money at the day's size: a Holdings row worth a twentieth of its view
+    /// (prd §2055). Bold, where `heading20` is semibold: the dollars of a
+    /// bigger row never read lighter than a plain row's `price17`.
+    static let price20 = DSTextStyle(size: 20, weight: .bold, tracking: 0, lineHeight: 25, relative: .title3)
 
     // ============================================================== 17 · BODY
     /// Emphasis at the body size — a heading inside running text, a sheet's

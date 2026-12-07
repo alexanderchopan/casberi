@@ -58,7 +58,7 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | `heading20` | a day |
 | `heading17` | a switcher, a sheet's title |
 | `sentence32` | Move's sentence (words, regular weight) |
-| `price17` · `price40` · `price52` · `price64` | money, by size |
+| `price17` · `price20` · `price28` · `price40` · `price52` · `price64` | money, by size; Holdings' size-is-worth figures take 20 and 28 (§2055), bold so a bigger row never weighs less |
 | `body17` · `reading17` · `reading22` | a row's title, body text, reading |
 | `fact15` · `tile15` | a fact, a tile's word |
 | `subhead12` · `label12` | a row's second line, small labels |
