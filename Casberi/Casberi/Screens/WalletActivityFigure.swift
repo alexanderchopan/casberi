@@ -80,18 +80,22 @@ struct WalletActivityFigure: View {
         // tall day and a floor of blanks on a record of small moves, and the
         // days under the box now stand on their own slips, each with its
         // total, so the box says the two figures and the line between them.
+        // In, then Out, as a statement reads (user, 2026-12-07: "shouldn't in
+        // come before out?"); the comparison stays under Out, whose it is.
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            figure(window == .week ? String(localized: "Out this week") : String(localized: "Out this month"),
-                   WalletValue.payment(reading.flow.outUSD), value: reading.flow.outUSD, tone: DS.textPrimary)
-            // Less out than last time is the good direction (as Places says it).
-            Text(verbatim: compareLine(reading))
-                .dsText(.fact15).foregroundStyle(earlierLess ? DS.confirmInk : DS.textSecondary)
-                .lineLimit(1).minimumScaleFactor(0.8)
+            // "In", never "In this month": Week · Month under it names the
+            // window already (user, 2026-12-07).
             figure(String(localized: "In"),
                    reading.flow.inUSD > 0 ? "+" + WalletValue.payment(reading.flow.inUSD) : WalletValue.payment(0),
                    value: reading.flow.inUSD,
                    tone: reading.flow.inUSD > 0 ? DS.confirmInk : DS.textPrimary)
+            figure(String(localized: "Out"),
+                   WalletValue.payment(reading.flow.outUSD), value: reading.flow.outUSD, tone: DS.textPrimary)
                 .padding(.top, DS.Space.s3)
+            // Less out than last time is the good direction (as Places says it).
+            Text(verbatim: compareLine(reading))
+                .dsText(.fact15).foregroundStyle(earlierLess ? DS.confirmInk : DS.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
             Spacer(minLength: 0)
             HStack(spacing: DS.Space.s4) {
                 // Yours · Everything leads the foot (prd §1526).
@@ -109,8 +113,8 @@ struct WalletActivityFigure: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// A caption over a figure, at the Wallet pages' head: "Out this month"
-    /// over "$270.43", as Places and Fees set theirs.
+    /// A caption over a figure, at the Wallet pages' head: "In" over
+    /// "+$270.43", as Places and Fees set theirs.
     private func figure(_ caption: String, _ words: String, value: Double, tone: Color) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(verbatim: caption)
@@ -127,7 +131,7 @@ struct WalletActivityFigure: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "$58 less out than by now last month"; the count while there is
+    /// "$58 less than by now last month", under Out, whose it is; the count while there is
     /// nothing to compare (the line is one line, and the money leads).
     private func compareLine(_ reading: Reading) -> String {
         let n = reading.total
@@ -138,9 +142,9 @@ struct WalletActivityFigure: View {
             : String(localized: "in \(FeedScreen.spendingLastWindow(.month))")
         // Whole dollars: a comparison is a size, not a receipt.
         let diff = (reading.flow.outUSD - earlier).rounded()
-        if diff == 0 { return String(localized: "The same out as by now \(last)") }
+        if diff == 0 { return String(localized: "The same as by now \(last)") }
         let size = WalletValue.exactMoney(abs(diff))
-        return diff > 0 ? String(localized: "\(size) more out than by now \(last)")
-                        : String(localized: "\(size) less out than by now \(last)")
+        return diff > 0 ? String(localized: "\(size) more than by now \(last)")
+                        : String(localized: "\(size) less than by now \(last)")
     }
 }

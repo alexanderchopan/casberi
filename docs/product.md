@@ -100,9 +100,9 @@ Pages behind Home, each with a way back by swiping right.
   a move and stays on its card. A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
   until it lands as the row it became (never on Home's head). The head is
-  two figures and no chart (2026-12-07): "Out this month" over the money
-  out, the line against last month (green when less), then "In" over the
-  money in, Week · Month trailing, in the Wallet's one box. Each settled
+  two figures and no chart (2026-12-07): "In" over the money in, then
+  "Out" (Week · Month names the window) over the money out and the line against last month (green
+  when less), as a statement reads, Week · Month trailing, in the Wallet's one box. Each settled
   day stands on its own torn slip with its total; Under way stays off the
   paper, because that money is still moving.
 - **Statement (2026-12-06, was Spending):** the month as a statement. A
