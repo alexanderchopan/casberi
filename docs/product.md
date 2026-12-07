@@ -99,7 +99,12 @@ Pages behind Home, each with a way back by swiping right.
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
   a move and stays on its card. A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
-  until it lands as the row it became (never on Home's head).
+  until it lands as the row it became (never on Home's head). The head is
+  two figures and no chart (2026-12-07): "Out this month" over the money
+  out, the line against last month (green when less), then "In" over the
+  money in, Week · Month trailing, in the Wallet's one box. Each settled
+  day stands on its own torn slip with its total; Under way stays off the
+  paper, because that money is still moving.
 - **Statement (2026-12-06, was Spending):** the month as a statement. A
   straight torn slip: places and Subscriptions, what they add up to as
   Spent, then Fees and what came in to your wallets, each shown only when

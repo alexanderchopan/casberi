@@ -4,10 +4,9 @@ import SwiftUI
 /// §1480 item 3's count).** "27 transactions this month" said how busy the
 /// money was, never how much moved, over a month of empty bars on the 2nd.
 /// The box leads with the window's money out and in, the line says it
-/// against the last window to the same point and keeps the count, and the
-/// bars are the dollars out each day, today's in the primary ink, the days
-/// still ahead an empty floor. Week · Month as slim words, as Spending's box
-/// (§942, §1468).
+/// against the last window to the same point and keeps the count. No bars
+/// since 2026-12-07: the days below stand on slips with their totals.
+/// Week · Month as slim words, as Spending's box (§942, §1468).
 ///
 /// It sums `WalletActivityMoney`'s entries, the same the day headers add, so
 /// the box, the days and the rows can never disagree. A move that stayed
@@ -75,38 +74,25 @@ struct WalletActivityFigure: View {
 
     var body: some View {
         let reading = Self.read(entries, window: window)
-        // Dollars out where any day spent; a window of unpriced moves
-        // (tokens alone) keeps the count's bars, never an empty floor.
-        let byMoney = reading.days.contains { $0.out > 0 }
-        let busiest = max(byMoney ? 0.01 : 1, reading.days.map { byMoney ? $0.out : Double($0.count) }.max() ?? 1)
+        let earlierLess = reading.earlierOut.map { reading.flow.outUSD < $0 - 0.5 } ?? false
+        // **NO CHART (2026-12-07).** The user: "should or shouldn't we have a
+        // chart … if not then we just have in and out." The bars drew one
+        // tall day and a floor of blanks on a record of small moves, and the
+        // days under the box now stand on their own slips, each with its
+        // total, so the box says the two figures and the line between them.
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s6) {
-                figure(window == .week ? String(localized: "Out this week") : String(localized: "Out this month"),
-                       WalletValue.payment(reading.flow.outUSD), tone: DS.textPrimary)
-                figure(String(localized: "In"),
-                       reading.flow.inUSD > 0 ? "+" + WalletValue.payment(reading.flow.inUSD) : WalletValue.payment(0),
-                       tone: reading.flow.inUSD > 0 ? DS.confirmInk : DS.textPrimary)
-            }
+            figure(window == .week ? String(localized: "Out this week") : String(localized: "Out this month"),
+                   WalletValue.payment(reading.flow.outUSD), value: reading.flow.outUSD, tone: DS.textPrimary)
+            // Less out than last time is the good direction (as Places says it).
             Text(verbatim: compareLine(reading))
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
-                .lineLimit(1)
-            GeometryReader { geo in
-                HStack(alignment: .bottom, spacing: window == .week ? DS.Space.s2 : 2) {
-                    ForEach(Array(reading.days.enumerated()), id: \.offset) { _, day in
-                        let isToday = Calendar.current.isDateInToday(day.day)
-                        let value = byMoney ? day.out : Double(day.count)
-                        RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .fill(day.ahead ? DS.fillFaint
-                                  : (isToday ? DS.textPrimary : DS.textTertiary.opacity(0.55)))
-                            .frame(height: day.ahead ? 3
-                                   : max(3, geo.size.height * CGFloat(value / busiest)))
-                    }
-                }
-                .frame(maxHeight: .infinity, alignment: .bottom)
-            }
-            .padding(.top, DS.Space.s2)
-            .accessibilityElement()
-            .accessibilityLabel(Text(byMoney ? "Money out each day" : "Transactions each day"))
+                .dsText(.fact15).foregroundStyle(earlierLess ? DS.confirmInk : DS.textSecondary)
+                .lineLimit(1).minimumScaleFactor(0.8)
+            figure(String(localized: "In"),
+                   reading.flow.inUSD > 0 ? "+" + WalletValue.payment(reading.flow.inUSD) : WalletValue.payment(0),
+                   value: reading.flow.inUSD,
+                   tone: reading.flow.inUSD > 0 ? DS.confirmInk : DS.textPrimary)
+                .padding(.top, DS.Space.s3)
+            Spacer(minLength: 0)
             HStack(spacing: DS.Space.s4) {
                 // Yours · Everything leads the foot (prd §1526).
                 WalletWhoseSwitch()
@@ -119,24 +105,24 @@ struct WalletActivityFigure: View {
                 }
                 .fixedSize(horizontal: true, vertical: false)
             }
-            .padding(.top, DS.Space.s2)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
-    /// A caption over a figure: "Out this month" over "$270.43".
-    private func figure(_ caption: String, _ value: String, tone: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+    /// A caption over a figure, at the Wallet pages' head: "Out this month"
+    /// over "$270.43", as Places and Fees set theirs.
+    private func figure(_ caption: String, _ words: String, value: Double, tone: Color) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(verbatim: caption)
-                .dsText(.label12).foregroundStyle(DS.textSecondary)
+                .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
-            Text(verbatim: value)
-                .dsText(.heading24).foregroundStyle(tone)
+            Text(verbatim: words)
+                .dsText(.price40).foregroundStyle(tone)
                 .monospacedDigit()
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
+                .minimumScaleFactor(0.6)
                 // A figure that changes rolls, never pops (prd §1587).
-                .contentTransition(.numericText())
+                .contentTransition(.numericText(value: value))
         }
         .accessibilityElement(children: .combine)
     }

@@ -133,6 +133,7 @@ struct FeedRowBackground: ViewModifier {
     @Environment(\.feedSectionPanelFilled) private var panelFilled
     @Environment(\.dsRoomBoxPlace) private var place
     @Environment(\.dsPaneBoxRow) private var paneRow
+    @Environment(\.daySlipPiece) private var slip
 
     @ViewBuilder
     func body(content: Content) -> some View {
@@ -141,6 +142,9 @@ struct FeedRowBackground: ViewModifier {
         let boxRow = box || paneRow
         if !splits, (place == .paneBox && !boxRow) || (place == .listWithoutBox && boxRow) {
             EmptyView()
+        } else if let slip {
+            // A Transactions day stands on its slip (`DaySlip`).
+            content.listRowBackground(DaySlipPiece(part: slip.part, above: slip.above))
         } else if panel {
             content.listRowBackground(SectionPanel(part: .middle, inset: panelInset, filled: panelFilled))
         } else {

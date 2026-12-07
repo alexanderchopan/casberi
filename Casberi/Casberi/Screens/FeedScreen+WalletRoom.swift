@@ -1615,6 +1615,10 @@ extension FeedScreen {
                            movingLeads: Bool = false) -> some View {
         ForEach(Array(groups.enumerated()), id: \.element.0) { groupIndex, group in
             let (label, dayRows) = group
+            // Each settled day on its slip (`DaySlip`, 2026-12-07):
+            // Transactions only, never Under way or Needs you, which still move.
+            let slips = chrome.walletSection == .activity && !headless
+                && label != Self.underWayGroup && label != Self.needsYouGroup
             // Rows in a day share ONE card silhouette (2026-07-21); a single
             // that stands alone breaks the run, and a fold — like the All
             // room's bundles — merges into it like any row-shaped thing.
@@ -1664,11 +1668,13 @@ extension FeedScreen {
                     // macro pad belongs BETWEEN days, not above the first one, and
                     // spending it there opened a ~45pt dead band on Activity that
                     // Home (whose lead section is a small header) never had.
-                    .padding(.top, groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
+                    .padding(.top, slips ? DaySlip.gap + DS.Space.s3
+                             : groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
                     .padding(.bottom, DS.Space.s1)
                     .listRowInsets(EdgeInsets())
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
+                    .daySlip(slips ? .head : nil, above: DaySlip.gap)
                 }
                 if movingLeads, label == Self.underWayGroup {
                     MoveUnderWayRow()
@@ -1677,6 +1683,8 @@ extension FeedScreen {
                 ForEach(Array(dayRows.enumerated()), id: \.element.id) { i, row in
                     if row.id == boundary { newSinceDivider }
                     if let fresh, row.id == fresh.id { walletFreshLine(fresh.count) }
+                    let last = i == dayRows.count - 1
+                    Group {
                     switch row.kind {
                     case .single(let item):
                         // `live` INSIDE the closure, before any read
@@ -1701,6 +1709,9 @@ extension FeedScreen {
                         // The stream holds singles only since prd §942.
                         EmptyView()
                     }
+                    }
+                    .padding(.bottom, slips && last ? DaySlip.tail : 0)
+                    .daySlip(slips ? (last ? .tail : .middle) : nil)
                 }
             }
         }

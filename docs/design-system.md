@@ -179,7 +179,9 @@ draw through `DSStepRow`/`DSStepMark`.
 3. **Plates:** one exception, Account's lines; `MoneyPlateRows` is deleted.
    Receipt paper is not a plate: Move's receipts and slips, and Statement's
    slip (2026-12-06, straight, no tilt, no stamp: a page's statement, not a
-   receipt just printed).
+   receipt just printed), and Transactions' days (2026-12-07, `DaySlip`:
+   each settled day one straight slip, painted row by row through
+   `FeedRowBackground`, torn under its last row; Under way off the paper).
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
    sheet.
 5. **Lists and lines in Move (2026-12-05):** a Move list row's words stand one
