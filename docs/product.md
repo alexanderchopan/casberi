@@ -61,7 +61,13 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
-  privately.
+  privately. Private by default: once To names someone, Send picks your
+  richest private place that can pay them, and its From goes back to the
+  list, public included. An address or name may carry its network
+  (ERC-7828 `alice.eth@base`, `0x…@eip155:1#checksum`; ERC-7831
+  `alice.eth:base`): Send takes that network and then stays public on it; a
+  checksum that doesn't match, or a network Casberi doesn't send on, is
+  refused.
 - **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
   through Across; limit orders through CoW.
 - **Receive:** one page; every place with its name, Copy, and its lines.

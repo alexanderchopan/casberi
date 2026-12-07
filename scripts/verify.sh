@@ -2570,6 +2570,7 @@ harness "Walletbeat pure-logic self-test" "walletbeat self-test" "scripts/wallet
 # Walletbeat and ETHBEAT as scans on Risks (`BeatScan`, 2026-12-06): ETHBEAT's privacy page
 # parse, the grades, an unrated place said rather than dropped, and what moved.
 harness "Beat scan self-test" "beat scan self-test" "scripts/beat-scan-selftest.sh" "the Walletbeat/ETHBEAT scan self-test failed — run scripts/beat-scan-selftest.sh"
+harness "Chain address self-test" "chain address self-test" "scripts/chain-address-selftest.sh" "the chain-specific address self-test failed — run scripts/chain-address-selftest.sh"
 
 # L2BEAT (prd §428). Walletbeat's twin one layer down, and the failures it catches are the
 # same class wearing different words: a sentiment that silently defaults to good paints a

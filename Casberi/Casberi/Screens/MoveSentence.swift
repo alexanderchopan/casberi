@@ -260,6 +260,11 @@ struct MoveSentence: View, Equatable {
     /// every network until one is picked (§1442a).
     @State private var found: [Int: [Tokens.Listed]] = [:]
     @State private var with: Tokens.Held?
+    /// Send picked a private From itself once (`prePickPrivate`).
+    @State private var prePickedPrivate = false
+    /// The To whose address named its network (`ChainAddress`): Send stays
+    /// on that network, so no private place is picked for it.
+    @State private var networkFromAddress: String?
     @State private var buy: Tokens.Listed?
     /// Where what Swap buys arrives, when that is another network (prd
     /// §1555): picked from "Get <token> on"; nil is the sending network.
@@ -1965,6 +1970,7 @@ struct MoveSentence: View, Equatable {
         }
         .task(id: checkKey) { await recheck() }
         .task(id: "\(to)|\(zkMoneyFresh)") { await resolve() }
+        .onChange(of: resolved) { _, _ in prePickPrivate() }
         // A deposit address's proof holds for its day, and how long the
         // operator watches one is unmeasured: one left standing ten minutes
         // is spent and asked for afresh (prd §1692).
@@ -10871,6 +10877,27 @@ struct MoveSentence: View, Equatable {
             to = mended
             return
         }
+        // **A NETWORK IN THE ADDRESS (2026-12-06, ERC-7828 / ERC-7831):**
+        // `alice.eth@base`, `0x…@eip155:1#…`, `(alice.eth:optimism)` picks
+        // that network and leaves the address or name, read as typed.
+        if let chain = ChainAddress.parse(text) {
+            guard let id = chain.chainId, let net = Op.networks.first(where: { $0.chainId == id }) else {
+                withAnimation(DS.Motion.standard) {
+                    lookup = .refused(String(localized: "Casberi doesn't send on \(chain.chain)"))
+                }
+                return
+            }
+            guard chain.checksumOK != false else {
+                withAnimation(DS.Motion.standard) {
+                    lookup = .refused(String(localized: "This address's check doesn't match \(net.name)"))
+                }
+                return
+            }
+            switchNetwork(net)
+            networkFromAddress = chain.recipient.lowercased()
+            to = chain.recipient
+            return
+        }
         if text.lowercased().hasPrefix("0x") {
             guard ENS.isHexAddress(text), AddressSafety.checksum(text) != .failed else {
                 // Said once the typing pauses, so it never flickers mid-word.
@@ -10966,6 +10993,31 @@ struct MoveSentence: View, Equatable {
             lookup = nil
             resolved = Recipient(address: EIP55.checksum(address), name: text, imitates: nil)
         }
+    }
+
+    /// **PRIVATE BY DEFAULT (2026-12-06, user: "Pre-pick private From";
+    /// Walletbeat's "Private Transfers").** Once To names someone and nothing
+    /// pays yet, Send picks your richest private place that can pay them, as
+    /// a tap on its row would; that sentence's From goes back to the list,
+    /// public included. Once per Send, so going public sticks; never to
+    /// yourself (that is taking money back, not paying).
+    private func prePickPrivate() {
+        guard verb == .send, let r = resolved, with == nil, !prePickedPrivate,
+              networkFromAddress != to.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+              r.address.caseInsensitiveCompare(account) != .orderedSame,
+              privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOutOpen, peerPick == nil else { return }
+        let rows = privateWithRows("").filter { row in
+            guard (row.usd ?? 0) > 0 else { return false }
+            if row.key.hasPrefix("aztec|") { return aztecCanPay }
+            if row.key.hasPrefix("railgun|") { return sendsFromRailgun }
+            return true
+        }
+        guard let top = rows.first else { return }
+        prePickedPrivate = true
+        #if DEBUG
+        NSLog("prePickPrivate: %@ of %d", top.key, rows.count)
+        #endif
+        top.act()
     }
 
 
@@ -11894,8 +11946,12 @@ struct MoveSentence: View, Equatable {
         Task { @MainActor in
             for _ in 0..<50 where held.isEmpty { try? await Task.sleep(for: .milliseconds(100)) }
             for (n, parts) in lines.enumerated() {
-                if parts.count > 2, let h = held.first(where: { $0.token.symbol == parts[2] }) { with = h }
-                if with == nil { with = held.first }
+                // A token of "none" leaves From unpicked, for private by default.
+                if parts.count > 2, parts[2] == "none" {
+                } else {
+                    if parts.count > 2, let h = held.first(where: { $0.token.symbol == parts[2] }) { with = h }
+                    if with == nil { with = held.first }
+                }
                 // "none" leaves that word unpicked, to show the sentence's gap.
                 amount = parts.first == "none" ? "" : parts.first ?? ""
                 inDollars = false

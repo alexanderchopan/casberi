@@ -1,6 +1,34 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Casberi doesn't send on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casberi no envía en %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casberi は %@ では送金できません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casberi는 %@에서 보내지 않습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Casberi 不在 %@ 上发送"
+          }
+        }
+      }
+    },
     "Finishing" : {
       "comment" : "A prefix of a Move receipt fact's name; picks the fact's glyph (MoveFactLead).",
       "localizations" : {
@@ -902,6 +930,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Relay 没有回应"
+          }
+        }
+      }
+    },
+    "This address's check doesn't match %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La verificación de esta dirección no coincide con %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアドレスのチェックが %@ と一致しません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 주소의 확인 값이 %@와 일치하지 않습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此地址的校验与 %@ 不符"
           }
         }
       }
