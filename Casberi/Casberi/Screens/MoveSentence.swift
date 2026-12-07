@@ -7819,16 +7819,20 @@ struct MoveSentence: View, Equatable {
             // as the slip"):** the same paper the slip and the receipt are,
             // come up from the foot once the move is answered; the hold is
             // at its foot, and what prints after is this sheet.
+            // **THE PAPER ENDS (user, 2026-12-06, of the canvas "Ready page
+            // as a receipt": "i like A"):** as tall as its lines, then torn,
+            // as the slip in the toast is; run to the floor it read as a slab.
             .background(alignment: .top) {
                 if paperOn {
-                    MoveSlipEdge(torn: false)
+                    MoveSlipEdge(torn: true)
                         .fill(DS.receiptPaper)
+                        .frame(height: paperEnd > 0 ? paperEnd - MoveReceipt.gap + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
                         .padding(.horizontal, -DS.Space.s3)
                         .padding(.top, MoveReceipt.gap)
-                        .ignoresSafeArea(edges: .bottom)
                         .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
             }
+            .coordinateSpace(.named(Self.paperSpace))
             .animation(DS.Motion.standard, value: paperOn)
             .frame(maxHeight: .infinity)
         }
@@ -7925,6 +7929,10 @@ struct MoveSentence: View, Equatable {
     /// Send, Swap and a gift card say their two sides large once answered;
     /// Buy's tokens keep their pill over their facts.
     /// Ready, and while it is sent: the page under the title is the paper.
+    /// Where the Ready paper's last line ends, in `paperSpace`.
+    @State private var paperEnd: CGFloat = 0
+    private static let paperSpace = "movePaper"
+
     private var paperOn: Bool { sidesShown && (deckReady || stage != nil) && with != nil && units != nil && receipt == nil }
 
     private var sidesShown: Bool { padShown && (verb == .send || verb == .swap || (verb == .buy && buyProduct != nil)) }
@@ -8985,8 +8993,10 @@ struct MoveSentence: View, Equatable {
                 // What the move says back stands a step off what you chose,
                 // and off a warning over it (prd §2061).
                 .padding(.top, DS.Space.s2)
-                .padding(.bottom, MoveDeck.listClearance)
                 }
+                // Where the paper ends: under its last line.
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { paperEnd = $0 }
+                .padding(.bottom, MoveDeck.listClearance)
             }
             .scrollIndicators(.hidden)
             .scrollBounceBehavior(.basedOnSize)

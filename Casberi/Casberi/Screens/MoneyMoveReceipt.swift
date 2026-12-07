@@ -56,16 +56,22 @@ struct MoneyMoveReceipt: View {
     let facts: [MoveDeckFacts.Fact]
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var arrived = false
+    /// The coin has dropped into the amount.
+    @State private var dropped = false
 
     private var lead: Line? { lines.last(where: \.leads) }
 
-    /// The token that crosses: the leading amount's own, when both ends are
-    /// places it can cross between (a swap's ends are its two tokens).
-    private var traveller: String? {
-        guard let ends, case .asset(let symbol)? = lead?.mark else { return nil }
-        if case .asset = ends.from.mark { return nil }
-        return symbol
+    /// The coin that drops into the amount: the leading amount's own token,
+    /// else the end the money went to.
+    private var coin: Mark? { lead?.mark ?? ends?.to.mark }
+
+    /// The other side's door, as a line of the paper: the end that opens
+    /// what you know about an address.
+    private var door: (label: String, end: End)? {
+        guard let ends else { return nil }
+        if ends.to.open != nil { return (String(localized: "To"), ends.to) }
+        if ends.from.open != nil { return (String(localized: "From"), ends.from) }
+        return nil
     }
 
     /// The day as the feed says it, and the clock.
@@ -73,47 +79,78 @@ struct MoneyMoveReceipt: View {
         when.map { "\(FeedScreen.dayWord($0)), \($0.formatted(date: .omitted, time: .shortened))" }
     }
 
-    /// The grey line under the amount: the title, or with a stamp the part
-    /// of it the stamp does not say.
-    private var said: String { stamp != nil ? (sub ?? title) : title }
-
     var body: some View {
-        // **ON PAPER (user, 2026-12-05: "i like the receipt with dark
-        // paper"):** the strip Move printed when it landed, as it was left.
-        MoveReceiptPaper(stamp: stamp, stampTop: MoveReceiptPaperMetrics.inset + (DS.Face.sheet - 36) / 2) { sheet }
-            .padding(.horizontal, DSRoomChassis.leadInset + DS.Space.s1)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .accessibilityElement(children: .contain)
-            .onAppear {
-                guard !arrived else { return }
-                if reduceMotion {
-                    arrived = true
-                } else {
-                    withAnimation(DS.Motion.folder.delay(DS.Motion.duration)) { arrived = true }
-                }
+        // **THE SLIP PRINTS AGAIN (user, 2026-12-06, of the canvas "Wallet
+        // activity sheets": "i like B"):** what happened and when stand
+        // over the paper as the page's name; the paper Move printed when it
+        // landed feeds down out of its slot as the sheet opens, the coin
+        // drops into the amount, the stamp lands last.
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title)
+                .dsText(.heading28)
+                .foregroundStyle(DS.textPrimary)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+            if let whenWords {
+                Text(verbatim: whenWords)
+                    .dsText(.fact15)
+                    .foregroundStyle(DS.textSecondary)
+                    .padding(.top, DS.Space.s1 / 2)
             }
+            Capsule()
+                .fill(DS.fillFaint)
+                .frame(height: Self.slot)
+                .padding(.top, DS.Space.s4)
+                .accessibilityHidden(true)
+            MoveReceiptPaper(stamp: stamp, prints: true, travel: -MoveReceiptPaperMetrics.travel) { sheet }
+                .padding(.horizontal, DS.Space.s2)
+                .padding(.top, -Self.slot / 2)
+                // Out of the slot: nothing of the paper shows above it.
+                .mask(alignment: .top) {
+                    Rectangle()
+                        .padding(.horizontal, -DS.Space.s6)
+                        .padding(.bottom, -DS.Space.s6)
+                }
+        }
+        .padding(.horizontal, DSRoomChassis.leadInset + DS.Space.s1)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .onAppear {
+            guard !dropped else { return }
+            if reduceMotion {
+                dropped = true
+            } else {
+                // Once most of the paper is out, before the stamp.
+                withAnimation(.spring(duration: 0.55, bounce: 0.3)
+                                .delay(MoveReceiptPaperMetrics.feedSeconds * 0.8)) { dropped = true }
+            }
+        }
     }
+
+    /// The slot the paper comes out of.
+    private static let slot: CGFloat = DS.Space.s2
+    /// What the stamp at the paper's top right takes from the amount's line.
+    private static let stampRoom: CGFloat = 96
 
     private var sheet: some View {
         VStack(alignment: .leading, spacing: 0) {
-            if let ends {
-                endsRow(ends)
-                    .padding(.bottom, DS.Space.s4)
-            } else if let token = lead?.mark {
-                // With one end to show (a private move), the token and the
-                // place it went into or came from.
-                markView(token)
-                    .overlay(alignment: .bottomTrailing) {
-                        if let place = lines.first(where: { !$0.leads && $0.mark != nil })?.mark {
-                            markView(place, badge: true)
-                                .padding(DS.Space.s1 / 2)
-                                .background(DS.receiptPaper, in: Circle())
-                                .offset(x: DS.Space.s2, y: DS.Space.s1)
-                        }
-                    }
-                    .accessibilityHidden(true)
-                    .padding(.bottom, DS.Space.s4)
+            // The coin and what the amount is, clear of the stamp; the amount
+            // under them, the paper's width.
+            HStack(alignment: .center, spacing: DS.Space.s2) {
+                if let coin {
+                    markView(coin, badge: true)
+                        .rotation3DEffect(.degrees(dropped ? 720 : 0), axis: (x: 1, y: 0, z: 0), perspective: 0.5)
+                        .offset(y: dropped ? 0 : -DS.Space.s8)
+                        .opacity(dropped ? 1 : 0)
+                        .accessibilityHidden(true)
+                }
+                Text(verbatim: lead?.label ?? sub ?? "")
+                    .dsText(.fact15)
+                    .foregroundStyle(DS.textSecondary)
+                    .lineLimit(1)
             }
+            .padding(.trailing, stamp == nil ? 0 : Self.stampRoom)
             if let lead {
                 Text(verbatim: lead.value)
                     .dsText(.price40)
@@ -121,24 +158,11 @@ struct MoneyMoveReceipt: View {
                     .monospacedDigit()
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
-                Text(verbatim: [said, whenWords].compactMap { $0 }.joined(separator: " · "))
-                    .dsText(.fact15)
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(2)
                     .padding(.top, DS.Space.s1)
-            } else {
-                // A move whose row carries no amount: its words lead.
-                Text(verbatim: title)
-                    .dsText(.heading34)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(2)
-                    .minimumScaleFactor(0.7)
-                if let whenWords {
-                    Text(verbatim: whenWords)
-                        .dsText(.fact15)
-                        .foregroundStyle(DS.textSecondary)
-                        .padding(.top, DS.Space.s1)
-                }
+            }
+            if let door {
+                end(door.end, label: door.label)
+                    .padding(.top, MoveReceipt.gap)
             }
             // **THE LINES SIT CLOSE (user, 2026-12-05: "collapse the lines so
             // there is no space"):** nothing here is a door, so no line keeps
@@ -146,56 +170,27 @@ struct MoneyMoveReceipt: View {
             let listed = lines.filter { !$0.leads }.map { MoveDeckFacts.Fact(name: $0.label, value: $0.value) } + facts
             if !listed.isEmpty {
                 MoveDeckFacts(facts: listed, lines: true, lineHeight: MoveReceiptPaperMetrics.lineHeight)
-                    .padding(.top, MoveReceipt.gap)
+                    .padding(.top, door == nil ? MoveReceipt.gap : 0)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Between the two ends: the chevron's room, and how far the token goes.
-    private static let between: CGFloat = DS.Hit.min
-
-    private func endsRow(_ ends: (from: End, to: End)) -> some View {
-        HStack(spacing: 0) {
-            end(ends.from)
-            // The review's arrow, turned to run with the ends (canvas "Move:
-            // things to tighten", item 6): it drew ↓ there and › here.
-            Image(systemName: "arrow.right")
-                .dsGlyph(.body, weight: .semibold)
-                .foregroundStyle(DS.textSecondary)
-                .frame(width: Self.between)
-                .accessibilityHidden(true)
-            end(ends.to)
-        }
-        .overlay(alignment: .bottomLeading) {
-            if let traveller {
-                AssetMark(name: traveller, size: DS.Face.row)
-                    .padding(DS.Space.s1 / 2)
-                    .background(DS.receiptPaper, in: Circle())
-                    .offset(x: DS.Face.sheet - DS.Face.row + DS.Space.s1
-                               + (arrived ? DS.Face.sheet + Self.between : 0),
-                            y: DS.Space.s1)
-                    .accessibilityHidden(true)
+    /// The other side, a line of the paper that opens what you know about
+    /// its address: its name grey at the left, its face and name at the right.
+    private func end(_ end: End, label: String) -> some View {
+        Button {
+            end.open?()
+            DSHaptic.selection()
+        } label: {
+            MoveReceiptPaperLine(name: label, value: end.name) {
+                markView(end.mark, badge: true)
             }
+            .frame(minHeight: DSFeed.headHeight)
+            .contentShape(Rectangle())
         }
-    }
-
-    @ViewBuilder
-    private func end(_ end: End) -> some View {
-        if let open = end.open {
-            Button {
-                open()
-                DSHaptic.selection()
-            } label: {
-                markView(end.mark)
-            }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text(verbatim: end.name))
-            .accessibilityHint(Text("Opens what you know about this address"))
-        } else {
-            markView(end.mark)
-                .accessibilityHidden(true)
-        }
+        .buttonStyle(RowPress())
+        .accessibilityHint(Text("Opens what you know about this address"))
     }
 
     @ViewBuilder
@@ -205,8 +200,7 @@ struct MoneyMoveReceipt: View {
         case .asset(let symbol):
             AssetMark(name: symbol, size: size)
         case .address(let address):
-            // Always an end, never a badge: a badge is a place.
-            WalletFace(address: address, size: DS.Face.sheet, circular: true)
+            WalletFace(address: address, size: size, circular: true)
         case .app(let name):
             BridgeIcon(name: name, size: size)
         case .aztec:

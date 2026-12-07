@@ -179,9 +179,9 @@ grep -q 'if let run = steps.away {' $ROWS_SWIFT \
 grep -q 'guard steps.away?.started == started, steps.away?.ok == true else { return }' $ROWS_SWIFT \
   || { echo "✗ a landed card never goes, or takes a newer send with it (prd §2026)"; exit 1; }
 # Since 2026-12-06 the card is a slip of paper (`MoveSlip`): its steps print
-# as lines, the last one's own words saying where it landed, then a stamp.
+# one step at a time, the last one's own words saying where it landed, then a stamp.
 grep -q 'MoveSlip(run: run, now: now, head: head, stamp: stamp, torn: isTorn)' $ROWS_SWIFT \
-  && grep -q 'lines.append(Line(id: id, words: step.done, tone: .done))' Casberi/Casberi/Screens/MoveSlip.swift \
+  && grep -q 'return \[Line(id: id + 1, words: step.done, tone: .done)\]' Casberi/Casberi/Screens/MoveSlip.swift \
   || { echo "✗ the slip no longer prints where a send landed (prd §2026)"; exit 1; }
 grep -q 'if chrome.moveTray {' $ROWS_SWIFT \
   || { echo "✗ a send that lands under Move's sheet says nothing (prd §1806, §2026)"; exit 1; }

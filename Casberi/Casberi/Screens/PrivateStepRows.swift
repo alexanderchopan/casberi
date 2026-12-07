@@ -285,7 +285,11 @@ struct MoveStepCapsule: View {
             land(run.started)
         }
         .onChange(of: steps.away == nil) { _, gone in
-            if gone { stamped = nil; torn = nil; dropped = nil }
+            if gone { stamped = nil; torn = nil; dropped = nil; kept = nil }
+        }
+        .onChange(of: liveSubject, initial: true) { _, live in
+            guard let live, let started = steps.away?.started else { return }
+            kept = (started, live)
         }
         #if DEBUG
         .task { await Self.playSample() }
@@ -526,13 +530,26 @@ struct MoveStepCapsule: View {
 
     /// Who the send behind the sheet is to, read off the sentence its sheet
     /// kept; a place's own name where no one is named (prd §2026).
+    /// **THE SLIP NAMES WHAT MOVES, NEVER "MOVE" (user, 2026-12-06: "i
+    /// HATE that it says 'move' b/c nobody knows what that means").** The
+    /// sentence is read while Move is open; once its sheet closes the draft
+    /// is gone, so the subject read then is kept for the run.
     private var subject: StepSubject {
+        if let live = liveSubject { return live }
+        if let kept, kept.started == steps.away?.started { return kept.subject }
+        return StepSubject(name: steps.away?.swap == true ? String(localized: "Swap") : String(localized: "Send"))
+    }
+
+    /// The subject read while it is still on the page.
+    @State private var kept: (started: Date, subject: StepSubject)?
+
+    private var liveSubject: StepSubject? {
         #if DEBUG
         if let sample = Self.sample { return sample }
         #endif
         switch steps.awayFrom {
         case .move:
-            guard let d = chrome.moveDraft else { return StepSubject(name: String(localized: "Move")) }
+            guard let d = chrome.moveDraft else { return nil }
             let network = MoveSentence.networkMark(d.network)
             if d.verb == .swap, let buy = d.buy?.token.symbol {
                 return StepSubject(name: d.symbol.map { "\($0) → \(buy)" } ?? "→ \(buy)", network: network)
@@ -553,7 +570,7 @@ struct MoveStepCapsule: View {
         case .earn:
             return StepSubject(name: String(localized: "Earn"))
         case nil:
-            return StepSubject(name: String(localized: "Move"))
+            return nil
         }
     }
 

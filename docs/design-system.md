@@ -232,12 +232,14 @@ draw through `DSStepRow`/`DSStepMark`.
    "the toast is paper from the start": "that is great!").** No glass toast:
    the receipt's paper comes up out of the bottom edge of the screen, left of
    Move. Its head is its mark, what moves and to whom ("120 USDC", "To
-   ana.eth · Base"; a swap its pair), then two lines at most: the steps done
-   folded into one, grey with a green tick ("Checked · Signed"), and the one
-   under way, the pick's dot before it and its seconds after; one waiting on
-   you is pink, a failure amber with its reason and Try again. A new line
-   comes up from the edge in one smooth pull with a tick, never in steps
-   (2026-12-06, of the reel: "less polished than it did in your mockups").
+   ana.eth · Base"; a swap its pair), never the word "Move" (user,
+   2026-12-06: "nobody knows what that means"; the subject is kept for the
+   run once Move's sheet closes), then ONE line: the step under way, the
+   pick's dot before it and its seconds after; one waiting on you is pink,
+   a failure amber with its reason and Try again (user, 2026-12-06: "only
+   one thing should show at a time eg when checked is done it is replaced
+   with signing"). Each new step pushes the last out of its place with a
+   tick.
    The top is a clean rounded edge. Landed, the stamp lands beside the
    amount and the paper gives under it; when it began and "Details" print
    under; then it lifts off its roll (the roll drops away, teeth showing
@@ -252,7 +254,17 @@ draw through `DSStepRow`/`DSStepMark`.
    then every fact a printed line, name grey at the left and answer at the
    right, no marks down the left ("i do prefer how it doesn't have all those
    icons"); a warning is a line in its ink; the steps keep their ticks. The
-   hold is at its foot. Paper, the slip, the toasts and Account's plates are
+   hold is at its foot. The paper is as tall as its lines and ends in the
+   slip's torn teeth (user, 2026-12-06, of the canvas "Ready page as a
+   receipt": "i like A"; run to the floor it read as "a big slab").
+   **Activity's receipt prints again (user, 2026-12-06, of the canvas
+   "Wallet activity sheets": "i like B"; `MoneyMoveReceipt`).** What
+   happened and when stand over the paper as the sheet's name; the paper
+   feeds down out of a slot under them as the sheet opens, the coin drops
+   into the amount's line beside its word ("Got", "Amount"), the amount
+   under them at the paper's width, the other side a line that opens its
+   address card, then the facts; the stamp lands last.
+   Paper, the slip, the toasts and Account's plates are
    one colour in dark (`DS.receiptPaper` = `SectionPanel.fill`, `#111113`).
    **The pad's rows are taller, the word over its answer, the mark leading
    (user, 2026-12-06, of pad D: "D for sure").** 66pt rows (a choice alone 56, so the keys keep their room), 40pt marks,

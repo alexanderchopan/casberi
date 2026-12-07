@@ -62,7 +62,7 @@ struct MoveSlip: View {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 ForEach(lines) { line in
                     MoveSlipLine(line: line)
-                        .transition(.identity)
+                        .transition(reduceMotion ? .opacity : .push(from: .bottom))
                 }
                 if stamp != nil {
                     // Landed: when it began, and the door to its receipt.
@@ -83,6 +83,8 @@ struct MoveSlip: View {
                     .transition(.identity)
                 }
             }
+            // A step pushed out leaves inside the slip's lines, never over its head.
+            .clipped()
             .padding(.top, DS.Space.s3)
         }
         .padding(.horizontal, DS.Space.s4)
@@ -113,8 +115,8 @@ struct MoveSlip: View {
             }
         }
         // Each line feeds the paper up in one smooth pull, a tick as it comes.
-        .animation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1), value: lines.count + (stamp == nil ? 0 : 1))
-        .sensoryFeedback(.selection, trigger: lines.count)
+        .animation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1), value: (lines.first?.id ?? 0) + (stamp == nil ? 0 : 1000))
+        .sensoryFeedback(.selection, trigger: lines.first?.id)
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: ([head.title, head.line, stamp].compactMap { $0 } + lines.map(\.words)).joined(separator: ", ")))
     }
@@ -129,30 +131,27 @@ struct MoveSlip: View {
         let tone: Tone
     }
 
-    /// Two lines at most: the steps behind it folded into one, ticked, and
-    /// under it the step under way (or how it ended).
+    /// **ONE STEP AT A TIME (user, 2026-12-06: "only one thing should show
+    /// at a time eg when checked is done it is replaced with signing"):** the
+    /// step under way, or how it ended; each new step pushes the last one
+    /// out, in its place.
     static func lines(_ run: PrivateSendSteps.Run, now: Date) -> [Line] {
         let steps = run.plan.steps
         let last = run.ok == true ? steps.count - 1 : min(run.currentIndex, steps.count - 1)
         let count = run.part.flatMap { k in run.parts.map { String(localized: " · \(k) of \($0)") } } ?? ""
-        var lines: [Line] = []
-        if last > 0 {
-            lines.append(Line(id: 0, words: steps.prefix(last).map(\.done).joined(separator: " · "), tone: .done))
-        }
         let step = steps[max(0, last)]
-        let id = lines.count
+        // A new id per step, so the step before leaves as this one comes.
+        let id = max(0, last) * 4
         if run.ok == true {
-            lines.append(Line(id: id, words: step.done, tone: .done))
+            return [Line(id: id + 1, words: step.done, tone: .done)]
         } else if run.ok == false {
-            lines.append(Line(id: id, words: run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent")),
-                              tone: .failed))
+            return [Line(id: id + 2, words: run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent")),
+                         tone: .failed)]
         } else if let waiting = run.waitingOnYou {
-            lines.append(Line(id: id, words: waiting, tone: .waiting))
-        } else {
-            lines.append(Line(id: id, words: step.running + count,
-                              trailing: PrivateStepRows.seconds(run.started, now), tone: .now))
+            return [Line(id: id + 3, words: waiting, tone: .waiting)]
         }
-        return lines
+        return [Line(id: id, words: step.running + count,
+                     trailing: PrivateStepRows.seconds(run.started, now), tone: .now)]
     }
 }
 
