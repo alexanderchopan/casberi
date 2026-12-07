@@ -7946,7 +7946,12 @@ struct MoveSentence: View, Equatable {
     @State private var paperEnd: CGFloat = 0
     private static let paperSpace = "movePaper"
 
-    private var paperOn: Bool { sidesShown && (deckReady || stage != nil) && with != nil && units != nil && receipt == nil }
+    /// Sweep's Ready is the paper too (user, 2026-12-07: "Yes, paper").
+    private var paperOn: Bool {
+        guard receipt == nil, deckReady || stage != nil else { return false }
+        if verb == .sweep { return !sweepItems.isEmpty }
+        return sidesShown && with != nil && units != nil
+    }
 
     private var sidesShown: Bool { padShown && (verb == .send || verb == .swap || (verb == .buy && buyProduct != nil)) }
 

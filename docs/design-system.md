@@ -253,7 +253,8 @@ draw through `DSStepRow`/`DSStepMark`.
    sheet the toast's words say it instead.
    **Ready is the same paper (user, 2026-12-06, of the canvas "Ready as the
    slip"; `paperOn`, `\.movePaper`).** Once Send, Swap or a gift card is
-   answered, the page under its title is the paper, come up from the foot:
+   answered (and Sweep, 2026-12-07: "Yes, paper"), the page under its title
+   is the paper, come up from the foot:
    the two sides as the pad says them (mark, word over answer, `heading34`),
    then every fact a printed line, name grey at the left and answer at the
    right, no marks down the left ("i do prefer how it doesn't have all those
