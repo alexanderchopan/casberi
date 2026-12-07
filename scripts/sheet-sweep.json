@@ -1507,6 +1507,28 @@
    "offscreen": true,
    "control": "button:=Back",
    "afterControl": "text:=Abstract"
+  },
+  {
+   "id": "spending-place",
+   "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#spendingPlace"
+   ],
+   "launch": [
+    "demo",
+    "-openRoom",
+    "Wallet",
+    "-openSection",
+    "places"
+   ],
+   "steps": [
+    {
+     "wait": 8
+    },
+    {
+     "tap": "button:^Blue Bottle"
+    }
+   ],
+   "anchor": "text:=Today"
   }
  ],
  "exempt": [

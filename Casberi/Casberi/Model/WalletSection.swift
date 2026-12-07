@@ -172,7 +172,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // 2026-11-14): this is the spend that is not one. "Everything
         // else" is past the 13 characters a label gets, and its page's
         // title would cut off.
-        case .places:          return String(localized: "The rest")
+        case .places:          return String(localized: "Places")
         case .fees:            return String(localized: "Fees")
         case .roundUps:        return String(localized: "Round-ups")
         case .recoveryKey:     return String(localized: "Recovery key")
@@ -180,12 +180,11 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         }
     }
 
-    /// Spending's places, named for what stands beside them: "The rest"
-    /// under Subscriptions, "Places" when nothing recurring was charged in
-    /// the window and there is nothing for it to be the rest of. The door,
-    /// its page's title and its card read this one name.
+    /// Statement's places: "Places", beside Subscriptions or alone (the
+    /// canvas, 2026-12-07, retiring #609's "The rest"). The door, its
+    /// page's title and its card read this one name.
     static func placesLabel(alone: Bool) -> String {
-        alone ? String(localized: "Places") : WalletSection.places.label
+        WalletSection.places.label
     }
 
     /// What a scope holds, for the accessibility label and the tooltip.

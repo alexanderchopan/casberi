@@ -126,7 +126,7 @@ Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 | Holdings by value | `HoldingsTreemap`; words by count `UnitTreemap` |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |
-| A statement (Statement's slip) | `DS.receiptPaper` in `MoveReceiptTornEdge`, straight, 28pt lines |
+| A statement (Statement's slip) | `MoveReceiptPaper(tilts: false)` holding `AccountLine`s; a line that cannot open `MoveReceiptPaperLine` |
 | The iPad | the phone's shell scaled by `PadPhoneColumn`; sheets `padSheet()` |
 | Home on the Mac (not shipped) | `DSHomeCard`, `DSHomeDoor` |
 

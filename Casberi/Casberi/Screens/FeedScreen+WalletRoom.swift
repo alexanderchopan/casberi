@@ -11,6 +11,20 @@ import SwiftData
 // in another file reads cannot be `private`, and every declaration below was
 // `private` where it lived before.
 extension FeedScreen {
+    /// Statement and its pages hug what they hold (the canvas, 2026-12-07).
+    static func statementHugs(_ section: WalletSection) -> Bool {
+        section == .spending || section == .places || section == .fees || section == .roundUps
+    }
+
+    /// What changes the slip's height: whether the reading landed, which
+    /// month, and which lines open. A cheap key, read once per row.
+    static var statementShape: String {
+        let reading = SpendingReading.shared
+        let page = reading.page
+        return ":\(reading.read)\(reading.fed)\(page.places.count)\(page.subscriptions.count)\(page.fees.count)"
+            + (reading.month.map { "\($0.timeIntervalSince1970)" } ?? "")
+    }
+
     /// Every token the treemap maps, as rows (prd §483).
     ///
     /// **The half this scope never had.** The room has drawn a holdings BOARD
@@ -81,9 +95,11 @@ extension FeedScreen {
         // A wallet you follow draws its money in its first rows (prd §1969).
         case .followedWallet:
             EmptyView()
-        // Spending's pages keep Spending's box: the window and its total.
+        // Statement's pages each lead with their own figure (the canvas,
+        // 2026-12-07): Places its total and line, Fees its total and
+        // words, Round-ups its ring.
         case .places, .fees, .roundUps:
-            walletSpendingFigure
+            walletSpendingFigure(page: section)
         // **SUBSCRIPTIONS, AND ONLY THEM (prd §1111).** The calendar shows
         // each renewal on its day and the statement what they cost a month;
         // what waits on you and the dated rows moved to Home. It starts the
@@ -104,7 +120,7 @@ extension FeedScreen {
         // **STATEMENT (2026-12-06): the slip in the box**, under the
         // Spending reading's own start and its empty states.
         case .spending:
-            walletSpendingFigure(statement: true)
+            walletSpendingFigure(page: .spending)
         // **AN APP'S OWN MONEY IS ITS HOLDINGS (prd §1618 item 2).** An app
         // picked whose money the portfolio does not carry (Acorns' accounts,
         // Splits' team accounts, Privy's apps) maps what it read, never
@@ -240,7 +256,10 @@ extension FeedScreen {
                     // the switch shows it alone, hugged below.
                     || (active == .nfts && !WalletWhoseSwitch.shows(chrome)),
                 // Holdings with no line yet is its number alone (prd §2028).
-                hugsLead: (active == .holdings && walletHoldingsLineless) || active == .nfts,
+                hugsLead: (active == .holdings && walletHoldingsLineless) || active == .nfts
+                    // Statement and its pages hug what they hold: the slip
+                    // whole, teeth and all (the canvas, 2026-12-07).
+                    || Self.statementHugs(active),
                 // Instant, for the reason §495 states at length: animating a
                 // swap between two slots of different natural height moves
                 // everything below and settles it back.
@@ -342,7 +361,10 @@ extension FeedScreen {
                     // `reservesHeadline: false` (prd §495): Wallet's figures
                     // name themselves inside their own drawing.
                     DSRoomSlot(headline: nil, reservesHeadline: false,
-                               hugs: (scope == .holdings && walletHoldingsLineless) || scope == .nfts) {
+                               hugs: (scope == .holdings && walletHoldingsLineless) || scope == .nfts
+                                   // The slip whole, teeth and all: the slot
+                                   // clipped its last 10pt (2026-12-07).
+                                   || Self.statementHugs(scope)) {
                         walletScopeVisualSection(scope, visible: visible, upcoming: upcoming)
                     }
                 }
@@ -364,7 +386,13 @@ extension FeedScreen {
             // Still keyed on the total, since nothing else rebuilds the row; a
             // remount rolls from the figure on screen rather than replaying
             // the entrance (`WalletBalanceHeadline.lastShown`, prd §1587).
-            .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(boxUSD)" + boxLens)
+            // A hugging page (Statement and its pages) is keyed on itself
+            // too: the List kept the fixed box's height for the slip and
+            // clipped it under Fees (2026-12-07, measured). And on the
+            // reading's shape, because the slip measured while the reading
+            // was still empty kept that height once it landed.
+            .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(boxUSD)" + boxLens
+                + (Self.statementHugs(active) ? active.rawValue + Self.statementShape : ""))
             .listRowSeparator(.hidden)
             .task { walletFollowProbe() }
             .task { watchTokenProbe() }

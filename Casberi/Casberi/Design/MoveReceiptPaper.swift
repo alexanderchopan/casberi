@@ -25,6 +25,9 @@ struct MoveReceiptPaper<Content: View>: View {
     /// a strip's own height for one fed out of the toast.
     let travel: CGFloat
     let onPrinted: () -> Void
+    /// Set a degree off straight, as a receipt just torn off lies; a page's
+    /// statement stands straight (Statement, 2026-12-07).
+    let tilts: Bool
     let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -34,7 +37,9 @@ struct MoveReceiptPaper<Content: View>: View {
     @State private var started = false
 
     init(stamp: String? = nil, prints: Bool = false, stampTop: CGFloat = MoveReceiptPaperMetrics.inset,
-         travel: CGFloat = MoveReceiptPaperMetrics.travel, onPrinted: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
+         travel: CGFloat = MoveReceiptPaperMetrics.travel, tilts: Bool = true,
+         onPrinted: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
+        self.tilts = tilts
         self.stamp = stamp
         self.prints = prints
         self.stampTop = stampTop
@@ -62,7 +67,7 @@ struct MoveReceiptPaper<Content: View>: View {
                         .padding(.trailing, MoveReceiptPaperMetrics.inset)
                 }
             }
-            .rotationEffect(.degrees(torn ? MoveReceiptPaperMetrics.tilt : 0))
+            .rotationEffect(.degrees(torn && tilts ? MoveReceiptPaperMetrics.tilt : 0))
             .modifier(MoveReceiptFeed(progress: fed, travel: travel))
             .onAppear(perform: print)
     }

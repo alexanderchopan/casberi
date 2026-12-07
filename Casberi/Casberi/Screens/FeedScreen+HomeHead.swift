@@ -466,10 +466,8 @@ extension FeedScreen {
                     .accessibilityHidden(true)
             }
             .lineLimit(1)
-            .frame(minHeight: 30)
+            .frame(minHeight: Self.homeSideLinePitch)
             .contentShape(Rectangle())
-            // A tighter line than a row: the hit reaches the 44pt floor.
-            .dsTapTarget()
         }
         .buttonStyle(RowPress())
         .accessibilityLabel(Text(verbatim: [name, figure].joined(separator: ", ")))
@@ -485,6 +483,10 @@ extension FeedScreen {
     /// The gap above each of the head's groups: Public, Private, Accounts,
     /// Activity.
     static let homeGroupGap: CGFloat = DS.Space.s3
+    /// Public's and Private's line: as tight as the Activity lines are, so
+    /// the head reads as one block (user, 2026-12-07: "those should be
+    /// together"). Rows stand flush, so the whole block takes a tap.
+    static let homeSideLinePitch: CGFloat = 30
 
     // MARK: - Activity, the head's third group
 
@@ -527,8 +529,6 @@ extension FeedScreen {
             }
             .frame(minHeight: Self.homePlacePitch)
             .contentShape(Rectangle())
-            // A tighter line than a row: the hit reaches the 44pt floor.
-            .dsTapTarget()
         }
         .buttonStyle(RowPress())
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
@@ -794,7 +794,7 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let spent = !(reading.page.places.isEmpty && reading.page.subscriptions.isEmpty)
         homeActivityLine(WalletSection.spending.label,
-                         figure: spent ? Text(verbatim: Self.spendingTotal(reading.page, window: reading.window, mask: mask)) : nil) {
+                         figure: spent ? Text(verbatim: Self.statementSpentWords(reading.page, window: reading.window, mask: mask)) : nil) {
             homeOpen(.spending)
         }
         // Whose money Home shows, as the page reads it (prd §1524), then

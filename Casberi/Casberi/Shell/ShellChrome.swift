@@ -628,6 +628,7 @@ final class ShellChrome {
     /// Open a Wallet page from a door outside the Wallet's own (a search
     /// hit, Move, a link, a hook): a new trail, whatever room is on screen.
     func landWallet(on section: WalletSection) {
+        MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
         if section == .holdings { MainActor.assumeIsolated { HoldingsFold.shared.land() } }
         walletTraceOff = true
         walletSection = section
@@ -652,6 +653,9 @@ final class ShellChrome {
     /// The word for where the page on screen goes back to: "Home",
     /// "Activity" or the page's own name.
     func walletBackWord(_ section: WalletSection) -> String {
+        if section == .spending, MainActor.assumeIsolated({ SpendingReading.shared.month != nil }) {
+            return section.label
+        }
         switch walletBackStep(section) {
         case .activity: return PhoneHome.isOn ? PlaceTab.wallet.label : PlaceTab.feed.label
         case .page(.home): return PlaceTab.wallet.label
@@ -689,6 +693,11 @@ final class ShellChrome {
     /// One step back from the Wallet page on screen: the title's grey word
     /// and the swipe right (prd §1814, §1827).
     func walletGoBack() {
+        // A past month goes back to this one, on the same page (2026-12-07).
+        if walletSection == .spending, MainActor.assumeIsolated({ SpendingReading.shared.month != nil }) {
+            MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
+            return
+        }
         if walletBacksToActivity {
             walletNamesActivityReturn()
             sourceRequest = "All"

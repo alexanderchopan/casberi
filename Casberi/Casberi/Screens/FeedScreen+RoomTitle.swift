@@ -384,6 +384,10 @@ extension FeedScreen {
                     ?? WalletStore.shortAddress(address)
             }
             // The page is named as its door was (`WalletSection.placesLabel`).
+            // A past month's statement is named by its month (2026-12-07).
+            if section == .spending, let month = SpendingReading.shared.month {
+                return month.formatted(.dateTime.month(.wide))
+            }
             if section == .places {
                 return WalletSection.placesLabel(alone: SpendingReading.shared.page.subscriptions.isEmpty)
             }

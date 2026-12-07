@@ -11,12 +11,13 @@ extension FeedScreen {
     /// half is what those already believe, then the charges. Nothing spent
     /// draws the scope's empty state once the reading has landed, and
     /// nothing before it, as Subscriptions does.
-    var walletSpendingFigure: some View { walletSpendingFigure(statement: false) }
+    var walletSpendingFigure: some View { walletSpendingFigure(page: nil) }
 
-    /// `statement`: Statement's page draws the slip (`walletStatementFigure`)
-    /// where the other pages draw the total and its line.
+    /// `page`: Statement draws the slip, Places its figure and line, Fees its
+    /// figure and words, Round-ups its ring (the canvas, 2026-12-07); nil, an
+    /// app's pick, draws the total and its line.
     @ViewBuilder
-    func walletSpendingFigure(statement: Bool) -> some View {
+    func walletSpendingFigure(page: WalletSection?) -> some View {
         let reading = SpendingReading.shared
         Group {
             if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
@@ -37,8 +38,14 @@ extension FeedScreen {
                     // Fed, and nothing spent this window: the state, said.
                     WalletScopeEmptyFigure(section: .spending)
                 }
-            } else if statement {
+            } else if page == .spending {
                 walletStatementFigure
+            } else if page == .places {
+                walletPlacesFigure
+            } else if page == .fees {
+                walletFeesFigure
+            } else if page == .roundUps {
+                walletRoundUpsFigure
             } else {
                 WalletSpendingFigure(reading: reading.page, window: reading.window) { picked in
                     withAnimation(DS.Motion.standard) { SpendingReading.shared.pick(picked) }

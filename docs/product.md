@@ -99,9 +99,13 @@ Pages behind Home, each with a way back by swiping right.
   straight torn slip: places and Subscriptions, what they add up to as
   Spent, then Fees and what came in to your wallets, each shown only when
   there is something; every line with a page is a door. Under it, Earlier:
-  up to six months as bars and as rows. Places keeps the spending line
-  against last month and every place; Fees counts sends and what one cost.
-  Round-ups is not on it and never part of Spent.
+  up to six months as bars and as rows; a month opens as its own Statement,
+  "All of November", and back returns to this month (2026-12-07). Places
+  keeps the spending line against last month and every place, and a place
+  opens its visits in a tray; Fees counts sends and what one cost, each
+  network with its share. Round-ups is not on it and never part of Spent:
+  its page is the ring, what it waits for, and where it came from, the
+  sends that rounded up, kept on the phone until the pot moves private.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
   added by hand. The verb is Track. Statement's Subscriptions line opens it.
 - **Risks:** permissions (approvals, delegations) and threats (address

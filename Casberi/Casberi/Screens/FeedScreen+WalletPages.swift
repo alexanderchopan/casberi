@@ -1111,7 +1111,7 @@ extension FeedScreen {
                 walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty),
                            glyph: WalletSection.places.glyph) {
                     ForEach(reading.page.places, id: \.name) { place in
-                        spendingPlaceRow(place, window: reading.window, mask: mask)
+                        statementPlaceRow(place, mask: mask)
                     }
                 }
             }
@@ -1119,24 +1119,25 @@ extension FeedScreen {
             if reading.page.fees.isEmpty { walletSkeletonRowsSection }
             if !reading.page.fees.isEmpty {
                 walletCard(WalletSection.fees.label, glyph: WalletSection.fees.glyph) {
-                    ForEach(reading.page.fees, id: \.name) { network in
-                        spendingFeeRow(network, window: reading.window, mask: mask)
+                    ForEach(Array(reading.page.fees.enumerated()), id: \.element.name) { rank, network in
+                        statementFeeRow(network, rank: rank, of: reading.page.feesTotal, mask: mask)
+                    }
+                    statementDoor(String(localized: "Every send and its fee")) {
+                        chrome.walletSection = .activity
                     }
                 }
             }
         case .roundUps:
-            // **WHAT THE CHANGE BOUGHT (prd §1523):** the change still
-            // waiting first, then each buy, newest first.
-            let page = reading.page
-            if page.roundUps.isEmpty && page.roundUpsWaiting <= 0 { walletSkeletonRowsSection }
-            if !page.roundUps.isEmpty || page.roundUpsWaiting > 0 {
-                walletCard(WalletSection.roundUps.label, glyph: WalletSection.roundUps.glyph) {
-                    if page.roundUpsWaiting > 0 {
-                        spendingRoundUpWaitingRow(page.roundUpsWaiting, mask: mask)
-                    }
-                    ForEach(page.roundUps, id: \.tx) { buy in
-                        spendingRoundUpRow(buy, mask: mask)
-                    }
+            // **THE RING, WHERE IT CAME FROM, THEN TWO DOORS (the canvas's
+            // "Round-ups page (2)", 2026-12-07):** each send's change, then
+            // what it bought (Transactions) and how it works (Account).
+            walletRoundUpsFrom
+            Section {
+                statementDoor(String(localized: "Its buys are in Transactions")) {
+                    chrome.walletSection = .activity
+                }
+                statementDoor(String(localized: "Settings")) {
+                    chrome.openSettings()
                 }
             }
         default:

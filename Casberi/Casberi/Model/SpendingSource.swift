@@ -22,6 +22,9 @@ final class SpendingReading {
     private(set) var page = Spending.Reading(total: 0, earlier: nil, places: [])
     /// The window the tile stands on; Month until picked.
     private(set) var window: Spending.Window = .month
+    /// **A PAST MONTH (2026-12-07):** Earlier's row opened it, so the page
+    /// reads that month whole; nil is this window, so far.
+    private(set) var month: Date? = nil
     /// **WHOSE (prd §1524):** All, or the account the search tray picked.
     /// Home's `reading` is always All.
     private(set) var scope: Spending.Scope = .all
@@ -135,6 +138,35 @@ final class SpendingReading {
         read = true
     }
 
+    /// Open a past month's statement, or nil for this window again: re-read
+    /// from the cached charges (the fetch reaches back six months), no fetch.
+    func show(month: Date?, now: Date = .now, calendar: Calendar = .current) {
+        guard month != self.month else { return }
+        self.month = month
+        if month != nil { window = .month }
+        readPage(now: now, calendar: calendar)
+    }
+
+    /// **ONE PLACE'S CHARGES (2026-12-07):** the place's row opens them,
+    /// newest first, in the window and the account the page reads.
+    func charges(at place: String, now real: Date = .now, calendar: Calendar = .current) -> [Spending.Charge] {
+        let now = Self.clock(month: month, now: real, calendar: calendar)
+        guard let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) else { return [] }
+        let key = place.lowercased()
+        let scope = self.scope
+        return (charges + tracked)
+            .filter { $0.place.lowercased() == key && $0.at >= start && $0.at <= now
+                && scope.holds(app: $0.app, wallet: $0.wallet) }
+            .sorted { $0.at > $1.at }
+    }
+
+    /// The clock a page is read at: now, or a past month's last second.
+    static func clock(month: Date?, now: Date, calendar: Calendar = .current) -> Date {
+        guard let month, let span = calendar.dateInterval(of: .month, for: month), span.end <= now
+        else { return now }
+        return span.end.addingTimeInterval(-1)
+    }
+
     /// The tile's window (prd §1468): re-read from the cached charges, no fetch.
     func pick(_ window: Spending.Window, now: Date = .now, calendar: Calendar = .current) {
         guard window != self.window else { return }
@@ -150,7 +182,8 @@ final class SpendingReading {
         readPage(now: now, calendar: calendar)
     }
 
-    private func readPage(now: Date, calendar: Calendar) {
+    private func readPage(now real: Date, calendar: Calendar) {
+        let now = Self.clock(month: month, now: real, calendar: calendar)
         let keys = recurringKeys
         let scope = self.scope
         func holds(_ app: String?, _ wallet: String?) -> Bool { scope.holds(app: app, wallet: wallet) }
@@ -165,11 +198,11 @@ final class SpendingReading {
                                  roundUpsWaiting: scope == .all || yours ? roundUpsWaiting : 0)
         if next != page { page = next }
         let months = Spending.months((charges + tracked).filter { holds($0.app, $0.wallet) },
-                                     now: now, calendar: calendar)
+                                     now: real, calendar: calendar)
         if months != self.months { self.months = months }
         var cameIn: Double = 0
         if let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) {
-            for m in arrivals where m.at >= start && holds(SpendingReading.walletSource, m.wallet) {
+            for m in arrivals where m.at >= start && m.at <= now && holds(SpendingReading.walletSource, m.wallet) {
                 cameIn += m.usd ?? 0
             }
         }

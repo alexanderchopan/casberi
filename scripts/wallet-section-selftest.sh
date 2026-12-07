@@ -92,11 +92,11 @@ check(WalletSection.holdingsDoors == [.holdingAccounts, .apps, .positions, .nfts
       "Holdings' pages are Following, Apps, Positions, NFTs (You narrows, Tokens is its sheet) (prd §1503)")
 check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps],
       "Spending's doors are Subscriptions, Places, Fees, Round-ups (prd §1480, §1523)")
-// "The rest" needs something to be the rest of (#609): with no subscription
-// charged in the window, the same door is "Places".
-check(WalletSection.placesLabel(alone: false) == WalletSection.places.label
-      && WalletSection.placesLabel(alone: true) != WalletSection.places.label,
-      "Spending's places are The rest under Subscriptions, Places alone (#609)")
+// The Statement names them Places, beside Subscriptions or alone (the
+// canvas, 2026-12-07, retiring #609's "The rest").
+check(WalletSection.placesLabel(alone: false) == "Places"
+      && WalletSection.placesLabel(alone: true) == "Places",
+      "Statement's places are Places, beside Subscriptions or alone")
 check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes],
       "Your account's doors are the recovery key's check and Nodes (prd §1515, §1517)")
 // A page goes back to the page it opened from (prd §1480 item 9).
@@ -240,8 +240,8 @@ mutate "what you follow is named Accounts again, beside Holdings' Accounts (prd 
   's/case \.following:       return String\(localized: "Following"\)/case .following:       return String(localized: "Accounts")/'
 mutate "home loses its empty copy again, so the wallet room says nothing when nothing came back (prd §761)" \
   's/case \.home:            return String\(localized: "No balance yet"\)/case .home:            return nil/'
-mutate "The rest stands alone again, the rest of nothing (#609)" \
-  's/alone \? String\(localized: "Places"\) : WalletSection\.places\.label/WalletSection.places.label/'
+mutate "the Statement's Places is The rest again (the canvas, 2026-12-07)" \
+  's/case \.places:          return String\(localized: "Places"\)/case .places:          return String(localized: "The rest")/'
 mutate "home's empty copy promises a load state it cannot know (§83)" \
   's/What these accounts are worth, and the line it traces\./The balance will appear once the read lands./'
 
@@ -472,8 +472,10 @@ guard DSRoomChassis.swift "minHeight: DSRoomChassis.visualSlot" \
   "DSRoomSlot no longer pins its floor to visualSlot — the Home crown shrinks below every other room's lead (§760)"
 # §2028: the slots that may hug are Holdings' with no line yet and NFTs', whose
 # box is the switch alone (§2048); every other page's figure keeps the fixed
-# box, so the call names those two conditions and no other.
-perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: \(scope == \.holdings && walletHoldingsLineless\) \|\| scope == \.nfts\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
+# box, so the call names those two conditions and no other. Since 2026-12-07
+# Statement and its pages hug too (`statementHugs`): the slip is its own
+# height, teeth and all, and the slot clipped its last 10pt.
+perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: \(scope == \.holdings && walletHoldingsLineless\) \|\| scope == \.nfts\s*\|\| Self\.statementHugs\(scope\)\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
   || fail "drift: the wallet's OFF-Home figure lost the fixed slot — a drawing sized for the whole box is clipped along its bottom (§757/§495)"
 
 # EVERY empty-state gate must be the section's OWN render gate, spelled the same
@@ -520,7 +522,7 @@ guard FeedScreen.swift "walletComingUpDays(upcoming)" \
 # Statement's lines are groups' sums through Hide balances, never one
 # purchase (prd §1246, §1480). Since Statement (2026-12-06) Fees is a line
 # of the slip and Round-ups Home's own line, never part of Spent.
-guard FeedScreen.swift 'statementLine(WalletSection.fees.label, figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD")' \
+guard FeedScreen.swift 'AccountLine(label: WalletSection.fees.label, value: mask ?? AppleWalletRoom.money(page.feesTotal, "USD")' \
   "Statement's Fees line no longer leads with its sum, through Hide balances (prd §1480)"
 guard FeedScreen.swift "spendingRoundUpWaiting(waiting, mask: mask)" \
   "Home's Round-ups line no longer says what waits, through Hide balances (prd §1690)"
@@ -622,7 +624,7 @@ deny DSSectionSwitcher.swift "WalletSection" \
 # The door, its page's title and its card take the one name (#609): a door
 # named Places must not open a page titled The rest.
 # Since Statement (2026-12-06) the places door is the slip's first line.
-grep -q 'statementLine(WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
+grep -q 'AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+Statement.swift \
   || fail "drift: Statement's places line no longer takes its name from what stands beside it (#609)"
 grep -q 'walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty)' \

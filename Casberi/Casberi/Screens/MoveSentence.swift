@@ -10199,6 +10199,10 @@ struct MoveSentence: View, Equatable {
                         let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)
                         RoundUpsPot.pot = after.pot
                         RoundUpsPot.owed = after.owed
+                        // Where Round-ups came from (the Round-ups page): this
+                        // send's change, or a fresh list once it moved.
+                        if made != nil { RoundUpsLedger.clear() }
+                        RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change))
                         if rodeAside, net.chainId != RoundUpsPot.home { RoundUpsPot.carriedAt = Date() }
                         if let made {
                             moved = made.moved
@@ -10224,6 +10228,7 @@ struct MoveSentence: View, Equatable {
                             if case .dryRun = alone.sent.outcome {} else {
                                 RoundUpsPot.pot = RoundUpsPot.after(RoundUpsPot.Step(change: "0", carry: "0", moves: true),
                                                                     pot: RoundUpsPot.pot, setAside: false, moved: alone.move.moved).pot
+                                RoundUpsLedger.clear()
                                 moved = alone.move.moved
                                 Self.keepRoundUpsMove(alone.move, outcome: alone.sent.outcome, followed: alone.followed,
                                                       chainId: RoundUpsPot.home, account: account, context: context)

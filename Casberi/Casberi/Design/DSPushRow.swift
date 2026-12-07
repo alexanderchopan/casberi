@@ -80,10 +80,11 @@ extension DSPushRowLabel where Leading == EmptyView {
     init(title: Text, subtitle: Text? = nil, fact: Text? = nil,
          factTone: Color = DS.textTertiary,
          subtitleTone: Color = DS.textTertiary,
-         tint: Color = DS.textPrimary, busy: Bool = false, opens: Bool = true) {
+         tint: Color = DS.textPrimary, busy: Bool = false, opens: Bool = true,
+         factFits: Bool = false) {
         self.init(title: title, subtitle: subtitle, fact: fact, factTone: factTone,
                   subtitleTone: subtitleTone, tint: tint,
-                  busy: busy, opens: opens) { EmptyView() }
+                  busy: busy, opens: opens, factFits: factFits) { EmptyView() }
     }
 }
 

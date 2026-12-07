@@ -113,6 +113,11 @@ enum Spending {
         /// so the last point is `total`. A place whose refunds cancelled it
         /// is left out here as it is from `total`.
         var running: [Double] = []
+        /// The running line for Places alone: the same days, the
+        /// subscriptions left out, so it ends at `rest` (2026-12-07).
+        var restRunning: [Double] = []
+        /// The last window's, whole, for Places' line behind it.
+        var lastRestRunning: [Double] = []
         /// **THE PACE (prd §1662, user: "Spending pace first"):** the last
         /// window WHOLE — never to the same point, that is `earlier` — as
         /// the bar to beat, so nobody sets a budget. Its total, nil when
@@ -468,14 +473,19 @@ enum Spending {
         let dayCount = (calendar.dateComponents([.day], from: firstDay,
                                                 to: calendar.startOfDay(for: now)).day ?? 0) + 1
         var perDay = [Double](repeating: 0, count: max(1, dayCount))
+        var restPerDay = perDay
         for charge in charges where charge.at >= start && charge.at <= now
             && counted.contains(charge.place.lowercased()) {
             let i = calendar.dateComponents([.day], from: firstDay,
                                             to: calendar.startOfDay(for: charge.at)).day ?? 0
-            perDay[min(max(0, i), perDay.count - 1)] += charge.usd
+            let day = min(max(0, i), perDay.count - 1)
+            perDay[day] += charge.usd
+            if !isRecurring(charge.place.lowercased()) { restPerDay[day] += charge.usd }
         }
         var sum: Double = 0
         reading.running = perDay.map { sum += $0; return sum }
+        var restSum: Double = 0
+        reading.restRunning = restPerDay.map { restSum += $0; return restSum }
         // The pace (prd §1662): the last window whole, by day, and how long
         // this one runs. A month is the calendar's (30 or 31, February's
         // 28); a week is seven days.
@@ -486,16 +496,21 @@ enum Spending {
         let lastFirstDay = calendar.startOfDay(for: lastStart)
         let lastDays = max(1, calendar.dateComponents([.day], from: lastFirstDay, to: firstDay).day ?? 1)
         var lastPerDay = [Double](repeating: 0, count: lastDays)
+        var lastRestPerDay = lastPerDay
         var sawLast = false
         for charge in charges where charge.at >= lastStart && charge.at < start {
             let i = calendar.dateComponents([.day], from: lastFirstDay,
                                             to: calendar.startOfDay(for: charge.at)).day ?? 0
-            lastPerDay[min(max(0, i), lastDays - 1)] += charge.usd
+            let day = min(max(0, i), lastDays - 1)
+            lastPerDay[day] += charge.usd
+            if !isRecurring(charge.place.lowercased()) { lastRestPerDay[day] += charge.usd }
             sawLast = true
         }
         if sawLast {
             var lastSum: Double = 0
             reading.lastRunning = lastPerDay.map { lastSum += $0; return max(0, lastSum) }
+            var lastRestSum: Double = 0
+            reading.lastRestRunning = lastRestPerDay.map { lastRestSum += $0; return max(0, lastRestSum) }
             reading.lastWhole = max(0, lastSum)
         }
         // Fees (prd §1476): by network, this window and the last.

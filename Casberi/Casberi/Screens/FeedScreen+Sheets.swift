@@ -59,6 +59,8 @@ extension FeedScreen {
         case socialFollow
         /// The Wallet's Follow (prd §1090), the Watch tile since prd §1105.
         case walletFollow
+        /// One place's charges, from its Places row (2026-12-07).
+        case spendingPlace(String)
         case walletTokens
         /// Set or change the savings goal on your private balance (prd §1667).
         case savingsGoal
@@ -103,6 +105,7 @@ extension FeedScreen {
             case .feedOrder: "feedOrder"
             case .socialFollow: "socialFollow"
             case .walletFollow: "walletFollow"
+            case .spendingPlace(let name): "spendingPlace:\(name)"
             case .walletTokens: "walletTokens"
             case .savingsGoal: "savingsGoal"
             case .ownNodes: "ownNodes"
@@ -306,6 +309,8 @@ extension FeedScreen {
             SocialFollowSheet()
         case .walletFollow:
             WalletFollowSheet(landsOnClose: true)
+        case .spendingPlace(let name):
+            StatementPlaceTray(name: name)
         case .watchToken:
             WatchTokenSheet(held: walletHeldTokens)
         case .savingsGoal:
