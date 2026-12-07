@@ -605,7 +605,7 @@
      "wait": 2
     },
     {
-     "tap": "button:^Accounts"
+     "tap": "button:=Accounts"
     },
     {
      "swipeUp": 3
