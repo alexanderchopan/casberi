@@ -395,6 +395,15 @@ struct MoneyReceipt: Equatable {
         return ahead.contains { bare.hasPrefix($0) }
     }
 
+    /// **A CARD'S OFFER IS NOT A MOVE (2026-12-07 polish sweep).** CardPointers
+    /// lands "$5 back on rides" as a row of the Wallet's sources, and it stood
+    /// among the day's charges with no figure. It belongs to its card's room
+    /// and to Statement's reading (`SpendingSource`), never to Transactions.
+    /// Not a state either: Holdings' account list must not take it.
+    static func isOffer(ref: String?) -> Bool {
+        ref?.hasPrefix("cardpointers:offer:") == true
+    }
+
     /// A state is never a transaction (prd §1341): an account (Acorns'), or an app that made you a wallet (`privy:app:`,
     /// Holdings' Apps since §1124). Home's Transactions and the history
     /// behind it leave these out, and Holdings lists them.

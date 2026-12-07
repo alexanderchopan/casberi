@@ -17,7 +17,9 @@ extension FeedScreen {
     /// A Privacy Pools deposit your own private move already says is left
     /// out too: one move, one row (`MoneyReceipt.privateTwins`, prd §1829).
     static func walletMoves(_ things: [Thing]) -> [Thing] {
-        let moves = things.filter { !MoneyReceipt.isState(source: $0.source, ref: $0.sourceRef) }
+        let moves = things.filter {
+            !MoneyReceipt.isState(source: $0.source, ref: $0.sourceRef) && !MoneyReceipt.isOffer(ref: $0.sourceRef)
+        }
         let twins = MoneyReceipt.privateTwins(moves.map { ($0.sourceRef, $0.content) })
         guard !twins.isEmpty else { return moves }
         return moves.enumerated().filter { !twins.contains($0.offset) }.map(\.element)
@@ -363,8 +365,10 @@ extension FeedScreen {
     static func spendingAgainst(_ now_: Double, earlier: Double, window: Spending.Window,
                                 now: Date = .now, point: Bool) -> String {
         let last = spendingLastWindow(window, now: now)
-        let name = point && window == .month ? String(localized: "this point in \(last)")
-                 : point ? String(localized: "this point \(last)") : last
+        // "By now", the one phrase Statement, Places and Transactions all
+        // say it in (polish sweep, 2026-12-07: three wordings, one wrapping).
+        let name = point && window == .month ? String(localized: "by now in \(last)")
+                 : point ? String(localized: "by now \(last)") : last
         let diff = now_ - earlier
         if abs(diff) < 1 || abs(diff) <= max(now_, earlier) * spendingSameShare {
             return String(localized: "about the same as \(name)")

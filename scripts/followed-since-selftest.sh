@@ -66,6 +66,8 @@ check(FollowedSince.line([m("Sent 1 ETH", 1), m("Received 2 USDC", 2), m("Minted
                           m("Claimed 4 CRV from Curve", 4), m("Withdrew 5 DAI from Aave", 5)])
       == "Withdrew DAI from Aave · Claimed CRV from Curve · Minted Foo #1 · 2 more",
       "three, then how many more")
+check(FollowedSince.line([m("Sent 1 ETH", 1), m("Swapped 1 ETH → 3,000 USDC", 2)], naming: 1)
+      == "Swapped ETH for USDC · 1 more", "Following's row names the newest alone, then how many more")
 
 // Since when, in words.
 var cal = Calendar(identifier: .gregorian)

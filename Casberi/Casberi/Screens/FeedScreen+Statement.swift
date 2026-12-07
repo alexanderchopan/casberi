@@ -42,23 +42,25 @@ extension FeedScreen {
             MoveReceiptPaper(tilts: false) {
                 VStack(spacing: 0) {
                     AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
-                                value: mask ?? AppleWalletRoom.money(page.rest, "USD"), ink: DS.textPrimary,
+                                value: mask ?? Self.statementMoney(page.rest), ink: DS.textPrimary,
                                 end: page.places.isEmpty ? .states : .opens,
                                 action: page.places.isEmpty ? nil : { chrome.walletSection = .places })
-                    AccountLine(label: WalletSection.subscriptions.label,
-                                value: mask ?? AppleWalletRoom.money(page.recurring, "USD"), ink: DS.textPrimary,
+                    // What charged in the window, not a month's worth: the
+                    // Subscriptions page's head is that (polish sweep, 2026-12-07).
+                    AccountLine(label: Self.statementSubscriptionsLabel,
+                                value: mask ?? Self.statementMoney(page.recurring), ink: DS.textPrimary,
                                 end: .opens, action: { chrome.walletSection = .subscriptions })
                     // Fees and Came in only when there is something (product.md).
                     if page.feesTotal > 0 || !page.fees.isEmpty {
-                    AccountLine(label: WalletSection.fees.label, value: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"), ink: DS.textPrimary,
+                    AccountLine(label: WalletSection.fees.label, value: mask ?? Self.statementMoney(page.feesTotal), ink: DS.textPrimary,
                                 end: page.fees.isEmpty ? .states : .opens,
                                 action: page.fees.isEmpty ? nil : { chrome.walletSection = .fees })
                     }
                     AccountLine(label: String(localized: "Spent"),
-                                value: mask ?? AppleWalletRoom.money(spent, "USD"), ink: DS.textPrimary)
+                                value: mask ?? Self.statementMoney(spent), ink: DS.textPrimary)
                     if reading.cameIn > 0 {
                         MoveReceiptPaperLine(name: String(localized: "Came in"),
-                                             value: mask ?? AppleWalletRoom.money(reading.cameIn, "USD"),
+                                             value: mask ?? Self.statementMoney(reading.cameIn),
                                              ink: DS.textSecondary)
                     }
                 }
@@ -81,8 +83,21 @@ extension FeedScreen {
         case .week: lead = String(localized: "This week so far")
         }
         guard mask == nil, let earlier = reading.earlier else { return lead }
-        return "\(lead) · \(spendingAgainst(reading.total, earlier: earlier, window: window, now: at, point: !past))"
+        let against = spendingAgainst(reading.total, earlier: earlier, window: window, now: at, point: !past)
+        // This window's comparison already says "by now", so it stands alone
+        // on one line; a past month keeps its "All of November".
+        return past ? "\(lead) · \(against)" : against.prefix(1).uppercased() + against.dropFirst()
     }
+
+    /// The slip's money: cents on every line, as a receipt prints them
+    /// (polish sweep, 2026-12-07: "$1,144" stood over "$51.97").
+    static func statementMoney(_ usd: Double) -> String {
+        usd.formatted(.currency(code: "USD").precision(.fractionLength(2)))
+    }
+
+    /// Subscriptions on the slip is what charged in the window; the page's
+    /// head is a month's worth, so the line says which it is.
+    static var statementSubscriptionsLabel: String { String(localized: "Subscriptions charged") }
 
     /// **EARLIER:** the months as bars, this one white, then each past month
     /// as a line, newest first, each a door to that month's statement.
@@ -101,7 +116,7 @@ extension FeedScreen {
                 // chevrons): the page reads that month whole, back returns.
                 ForEach(months.dropLast().reversed(), id: \.start) { month in
                     AccountLine(label: month.start.formatted(.dateTime.month(.wide)),
-                                value: mask ?? AppleWalletRoom.money(month.usd, "USD"), ink: DS.textPrimary,
+                                value: mask ?? Self.statementMoney(month.usd), ink: DS.textPrimary,
                                 end: .opens,
                                 action: { withAnimation(DS.Motion.standard) { SpendingReading.shared.show(month: month.start) } })
                         .walletListRow()
@@ -184,7 +199,8 @@ extension FeedScreen {
     }
 
     static func statementVisits(_ count: Int) -> String {
-        count == 1 ? String(localized: "One visit") : String(localized: "\(count) visits")
+        // Numerals for every count, one column (polish sweep, 2026-12-07).
+        count == 1 ? String(localized: "1 visit") : String(localized: "\(count) visits")
     }
 
     // MARK: - Fees: the figure and its words, then by network
@@ -224,7 +240,7 @@ extension FeedScreen {
     }
 
     static func statementSends(_ count: Int) -> String {
-        count == 1 ? String(localized: "One send") : String(localized: "\(count) sends")
+        count == 1 ? String(localized: "1 send") : String(localized: "\(count) sends")
     }
 
     /// A network's fees: its name and dollars, its sends and what one cost
@@ -255,16 +271,54 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         if !entries.isEmpty {
             walletCard(String(localized: "Where it came from"), glyph: WalletSection.roundUps.glyph) {
-                ForEach(entries) { entry in
-                    DSPushRowLabel(title: Text(verbatim: entry.words),
-                                   subtitle: Text(verbatim: Self.statementDay(entry.at)),
-                                   fact: Text(verbatim: mask ?? "+" + AppleWalletRoom.money(entry.change, "USD")),
-                                   factTone: DS.textPrimary, opens: false, factFits: true)
+                // Every Wallet list's row (polish sweep, 2026-12-07): the
+                // figure at the title's rung, on its line, not a caption
+                // floating between the words and the day.
+                // Grouped by day, each day's sum beside its name, as
+                // Transactions groups its moves (2026-12-07).
+                ForEach(Self.roundUpsDays(entries), id: \.day) { group in
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                        Text(verbatim: group.day).dsText(.heading20).foregroundStyle(DS.headInk)
+                        Spacer(minLength: DS.Space.s2)
+                        // A day of one send says its sum on the row alone.
+                        if group.entries.count > 1 {
+                            Text(verbatim: mask ?? "+" + AppleWalletRoom.money(group.total, "USD"))
+                                .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                .monospacedDigit().lineLimit(1)
+                        }
+                    }
+                    .accessibilityElement(children: .combine)
+                    .accessibilityAddTraits(.isHeader)
+                    .walletListRow()
+                    ForEach(group.entries) { entry in
+                        DSFeedRow(name: entry.words, line: nil) {
+                            EmptyView()
+                        } trailing: {
+                            walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
+                        }
                         .accessibilityElement(children: .combine)
                         .walletListRow()
+                    }
                 }
             }
         }
+    }
+
+    /// Round-ups' entries by day, newest first as the ledger keeps them: the
+    /// day's words, its sum, its entries.
+    static func roundUpsDays(_ entries: [RoundUpsLedger.Entry], now: Date = .now)
+        -> [(day: String, total: Double, entries: [RoundUpsLedger.Entry])] {
+        var out: [(day: String, total: Double, entries: [RoundUpsLedger.Entry])] = []
+        for entry in entries {
+            let day = statementDay(entry.at, now: now)
+            if let i = out.firstIndex(where: { $0.day == day }) {
+                out[i].total += entry.change
+                out[i].entries.append(entry)
+            } else {
+                out.append((day, entry.change, [entry]))
+            }
+        }
+        return out
     }
 
     /// "Today", "Yesterday", "Dec 4".
@@ -291,31 +345,33 @@ extension FeedScreen {
         let target = max(1, RoundUpsPot.dollars(RoundUpsPot.shownTarget))
         let waiting = page.roundUpsWaiting
         let progress = min(1, max(0, waiting / target))
-        VStack(spacing: DS.Space.s3) {
-            ZStack {
-                Circle().stroke(DS.fillFaint, lineWidth: 14)
-                Circle().trim(from: 0, to: progress)
-                    .stroke(DS.textPrimary, style: StrokeStyle(lineWidth: 14, lineCap: .round))
-                    .rotationEffect(.degrees(-90))
-                VStack(spacing: 2) {
-                    Text(verbatim: mask ?? AppleWalletRoom.money(waiting, "USD"))
-                        .dsText(.price28).monospacedDigit().foregroundStyle(DS.textPrimary)
-                    if mask == nil {
-                        Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
-                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+        // The figure leads, as on every Wallet page; the ring became a bar
+        // under it, so the list starts on the first screen (2026-12-07).
+        VStack(alignment: .leading, spacing: DS.Space.s3) {
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
+                Text(verbatim: mask ?? AppleWalletRoom.money(waiting, "USD"))
+                    .dsText(.price28).monospacedDigit().foregroundStyle(DS.textPrimary)
+                GeometryReader { geo in
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(DS.fillFaint)
+                        Capsule().fill(DS.textPrimary)
+                            .frame(width: progress > 0 ? max(8, geo.size.width * progress) : 0)
                     }
                 }
+                .frame(height: 8)
+                if mask == nil {
+                    Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                }
             }
-            .frame(width: 180, height: 180)
             .chartArrival(index: 0, reduceMotion: reduceMotion)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: Self.spendingRoundUpWaiting(waiting, mask: mask)))
             Text(verbatim: String(localized: "Set aside on Aave, earning. At \(RoundUpsPot.targetWords) it moves into your private balance."))
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, DS.Space.s2)
     }
 }
@@ -338,10 +394,13 @@ struct StatementMonthBars: View {
                             Spacer(minLength: 0)
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
                                 .fill(last ? DS.textPrimary : DS.fillStrong)
-                                .frame(height: max(4, geo.size.height * month.usd / top))
+                                .frame(height: Self.height(month.usd, of: top, in: geo.size.height))
                         }
                     }
-                    Text(verbatim: month.start.formatted(.dateTime.month(.abbreviated)))
+                    // This month is the only bar with no row under the
+                    // chart, and it is not over: it says so.
+                    Text(verbatim: last ? String(localized: "So far")
+                                        : month.start.formatted(.dateTime.month(.abbreviated)))
                         .dsText(.subhead12)
                         .foregroundStyle(last ? DS.textPrimary : DS.textSecondary)
                 }
@@ -351,6 +410,13 @@ struct StatementMonthBars: View {
         }
         .accessibilityElement()
         .accessibilityLabel(Text("Spent each month"))
+    }
+
+    /// A month that spent anything stands clear of the floor (polish sweep,
+    /// 2026-12-07: $33 beside $1,196 drew as the empty floor's 4pt).
+    static func height(_ usd: Double, of top: Double, in room: CGFloat) -> CGFloat {
+        let scaled = room * usd / top
+        return usd > 0 ? max(10, scaled) : 4
     }
 }
 

@@ -1060,6 +1060,10 @@ do {
     check(!MoneyReceipt.isState(source: "Privy", ref: "privy:tx:zora:0x1:in:eth"), "what moved in it is not")
     check(!MoneyReceipt.isState(source: "Rocket Money", ref: "rocketmoney:1"),
           "a Rocket Money plan stays listed until it has another place")
+    check(MoneyReceipt.isOffer(ref: "cardpointers:offer:42"), "a card's offer is not a move")
+    check(!MoneyReceipt.isState(source: "CardPointers", ref: "cardpointers:offer:42"),
+          "nor a state: Holdings' accounts never list it")
+    check(!MoneyReceipt.isOffer(ref: "cardpointers:tx:42"), "the card's own charges stay moves")
 
     // One move, one row (prd §1829): the seat's deposit row is the twin of
     // your private move's own row on the same transaction.

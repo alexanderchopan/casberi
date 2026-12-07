@@ -812,9 +812,13 @@ extension FeedScreen {
 
     /// **TRANSACTIONS:** every move, the newest one's words beside it. It is
     /// the door the Activity section's word and its moves were.
+    /// The newest move's name alone: a stuck transfer's "Needs attention · "
+    /// is Needs you's to say, which leads the new under it (polish sweep
+    /// 2026-12-07: the word cut the amounts off the line).
     func homeTransactionsLine(_ visible: [Thing]) -> some View {
         let newest = Self.walletMoves(activityMoneyRows(visible)).max { $0.capturedAt < $1.capturedAt }
-        return homeActivityLine(String(localized: "Transactions"), figure: newest.map { Text(verbatim: $0.title) }) {
+        return homeActivityLine(WalletSection.activity.label,
+                                figure: newest.map { Text(verbatim: NeedsYouWords.name($0.title)) }) {
             chrome.openWalletActivity(fromActivity: Self.homeWalletName)
         }
     }
@@ -988,8 +992,16 @@ extension FeedScreen {
     /// The Wallet's moves on Home, as their section says it: Activity
     /// (prd §1857, was "Wallet" under §1812). The rail's Activity page keeps
     /// "Wallet", where Activity is the page itself.
-    /// The door and the page it opens say one word (prd §2025).
-    static var homeWalletName: String { WalletSection.activity.label }
+    /// Since 2026-12-06 the group's name is not a door: its Transactions
+    /// line is, and that line and its page say one word (prd §2025), so the
+    /// group keeps "Activity" and the page is "Transactions".
+    static var homeWalletName: String {
+        #if targetEnvironment(macCatalyst)
+        WalletSection.activity.label
+        #else
+        String(localized: "Activity")
+        #endif
+    }
 
     /// The risks found and not yet seen: Home's ask (prd §1843), the count
     /// Home's Risks card wore.

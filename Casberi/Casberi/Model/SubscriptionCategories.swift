@@ -82,6 +82,12 @@ enum SubscriptionCategories {
     /// Whether a map of these drawn tiles says anything.
     static func drawsMap(tiles: Int) -> Bool { tiles >= minTiles }
 
+    /// **A MAP THAT MOSTLY SAYS "OTHER" SAYS NOTHING (polish sweep,
+    /// 2026-12-07):** the strip draws only while the categories it names
+    /// hold at least half the month; past that its biggest tile names
+    /// nothing, and the total above stands alone.
+    static func namesMost(otherShare: Double) -> Bool { otherShare <= 0.5 }
+
     /// The categories a drawn tile stands for: its own; for Other, the
     /// fallback AND every category the layout folded into it, because those
     /// draw no tile of their own.

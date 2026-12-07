@@ -113,7 +113,9 @@ extension FeedScreen {
             reading.slices.map { (id: $0.key, share: $0.share) },
             in: CGRect(x: 0, y: 0, width: width, height: SubscriptionsSummary.mapHeight),
             gap: HoldingsTreemap.gap, minSide: HoldingsTreemap.minSide)
-        return SubscriptionCategories.drawsMap(tiles: tiles.count) ? tiles : []
+        let other = tiles.first { $0.id == SubscriptionCategories.otherKey }?.share ?? 0
+        return SubscriptionCategories.drawsMap(tiles: tiles.count)
+            && SubscriptionCategories.namesMost(otherShare: other) ? tiles : []
     }
 
     /// **THE SUBSCRIPTIONS TILE'S LIST (prd §1111).** Add first, for anything
@@ -142,13 +144,14 @@ extension FeedScreen {
         Section {
             // The tile names the list (prd §1111), so no group header; Add
             // leads, because the list is the person's to build up.
-            DSDoorRow(icon: "plus", title: Text(SubscriptionWords.track)) {
+            // The Wallet's one verb row (polish sweep, 2026-12-07): a pink
+            // + and pink words, as Watch a token and Follow an account.
+            DSPushRow(title: Text(SubscriptionWords.track), tint: DS.pickInk, opens: false) {
                 feedSheet = .subscriptionAdd
+            } leading: {
+                walletDoorLead(ScopeTileGlyph.new)
             }
-            .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.rowInset,
-                                      bottom: 0, trailing: DSRoomChassis.rowInset))
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
+            .walletListRow()
             // Only what has a monthly cost is totalled (§83): with none, the
             // list is Add and its rows, as before.
             if reading.counted > 0 {

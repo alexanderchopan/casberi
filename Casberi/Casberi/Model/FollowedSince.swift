@@ -17,13 +17,16 @@ enum FollowedSince {
     /// How many phrases the line names before "N more".
     static let phrases = 3
 
-    /// The line, newest first; nil when nothing happened since.
-    static func line(_ moves: [Move]) -> String? {
+    /// The line, newest first; nil when nothing happened since. `naming`
+    /// caps the phrases before "N more": Following's row names one, so its
+    /// line ends whole (polish sweep 2026-12-07: "Swapped USDC…"), and the
+    /// wallet's own page, with the room, names `phrases`.
+    static func line(_ moves: [Move], naming: Int = phrases) -> String? {
         var said: [String] = []
         var extra = 0
         for move in moves.sorted(by: { $0.at > $1.at }) {
             guard let phrase = phrase(move.title), !said.contains(phrase) else { continue }
-            if said.count < phrases { said.append(phrase) } else { extra += 1 }
+            if said.count < naming { said.append(phrase) } else { extra += 1 }
         }
         guard !said.isEmpty else { return nil }
         if extra > 0 { said.append(extra == 1 ? String(localized: "1 more") : String(localized: "\(extra) more")) }

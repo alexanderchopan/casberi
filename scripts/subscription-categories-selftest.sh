@@ -115,6 +115,9 @@ let r5 = read([item("Netflix", 98), item("Claude", 2)])   // Agents at 2% folds 
 check(!SubscriptionCategories.drawsMap(tiles: tiles(r5).count), "everything folded into Other: no map")
 check(SubscriptionCategories.drawsMap(tiles: tiles(r1).count), "two categories: a map")
 check(read([]) == .empty, "none: nothing to draw")
+check(!SubscriptionCategories.namesMost(otherShare: 0.57), "Other over half: the map says nothing")
+check(SubscriptionCategories.namesMost(otherShare: 0.5), "Other at half: the named half draws")
+check(SubscriptionCategories.namesMost(otherShare: 0), "no Other: a map")
 
 // The filter's sum.
 let r6 = read([item("Claude", 20), item("Cursor", 20), item("Linear", 10), item("Netflix", 15)])

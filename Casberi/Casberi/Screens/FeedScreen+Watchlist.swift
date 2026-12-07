@@ -184,8 +184,15 @@ extension FeedScreen {
             DSFeedRow(name: token.symbol, line: watchlistLine(line, change: quote?.change)) {
                 AssetMark(name: token.symbol, size: DS.Face.row)
             } trailing: {
-                walletRowFigure(quote.map { PriceCommentary.money($0.price) } ?? "—",
-                                tone: quote == nil ? DS.textTertiary : DS.textPrimary)
+                HStack(spacing: DS.Space.s3) {
+                    // The day as a small line, in the change's ink
+                    // (2026-12-07); none when the day was not read.
+                    if let closes = WatchlistPrices.shared.sparks[token.id] {
+                        WatchlistSpark(closes: closes, ink: watchlistInk(quote?.change))
+                    }
+                    walletRowFigure(quote.map { PriceCommentary.money($0.price) } ?? "—",
+                                    tone: quote == nil ? DS.textTertiary : DS.textPrimary)
+                }
             }
             .contentShape(Rectangle())
         }
@@ -208,8 +215,14 @@ extension FeedScreen {
     private func watchlistLine(_ words: String, change: Double?) -> Text {
         guard let change else { return Text(verbatim: words) }
         let c = WatchlistRules.change(change)
-        let ink = c.tone == .up ? DS.confirmInk : c.tone == .down ? DS.destructiveInk : DS.textSecondary
-        return Text(verbatim: words + " · ") + Text(verbatim: c.words).foregroundStyle(ink)
+        return Text(verbatim: words + " · ") + Text(verbatim: c.words).foregroundStyle(watchlistInk(change))
+    }
+
+    /// The day's change as an ink: green, red, or grey when it rounds to zero.
+    private func watchlistInk(_ change: Double?) -> Color {
+        guard let change else { return DS.textSecondary }
+        let tone = WatchlistRules.change(change).tone
+        return tone == .up ? DS.confirmInk : tone == .down ? DS.destructiveInk : DS.textSecondary
     }
 
     func stopWatching(_ token: WatchedToken) {
@@ -229,6 +242,30 @@ extension FeedScreen {
     /// (`watchlist-selftest.sh`).
     func walletWatchlistRefresh(_ tokens: [WatchedToken]) async {
         await WatchlistPrices.shared.refreshIfStale(tokens)
+    }
+}
+
+/// A watched token's day as a small line on its row, scaled to its own low
+/// and high. Decoration beside the change the line already states.
+private struct WatchlistSpark: View {
+    let closes: [Double]
+    let ink: Color
+
+    var body: some View {
+        Canvas { context, size in
+            guard closes.count > 1, let lo = closes.min(), let hi = closes.max() else { return }
+            let span = hi - lo
+            var path = Path()
+            for (i, v) in closes.enumerated() {
+                let x = size.width * CGFloat(i) / CGFloat(closes.count - 1)
+                let y = span > 0 ? size.height * (1 - CGFloat((v - lo) / span)) : size.height / 2
+                if i == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
+            }
+            context.stroke(path, with: .color(ink),
+                           style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
+        }
+        .frame(width: 48, height: 18)
+        .accessibilityHidden(true)
     }
 }
 

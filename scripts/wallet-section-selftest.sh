@@ -70,7 +70,7 @@ for gone in ["security", "comingUp", "risk", "watch", "cards", "accounts", "mark
     check(WalletSection(rawValue: gone) == nil, "\(gone) is not a scope (prd §1107, §1480)")
 }
 check(WalletSection.order.count == 1, "the wallet draws no tile row: one place is a label, not a control (prd §1807, §83)")
-check(WalletSection.activity.label == "Activity", "the money's stream reads Activity, the word its door on Home says (prd §2025)")
+check(WalletSection.activity.label == "Transactions", "the money's stream reads Transactions, the word its door on Home says (prd §2025, 2026-12-07)")
 check(WalletSection.spending.label == "Statement", "the page reads Statement, the month as a statement (2026-12-06)")
 // **EVERY OTHER CASE IS A PAGE BEHIND A DOOR (prd §1480).** Home's five,
 // Holdings' four and Spending's four; together with the tiles they are
@@ -522,7 +522,7 @@ guard FeedScreen.swift "walletComingUpDays(upcoming)" \
 # Statement's lines are groups' sums through Hide balances, never one
 # purchase (prd §1246, §1480). Since Statement (2026-12-06) Fees is a line
 # of the slip and Round-ups Home's own line, never part of Spent.
-guard FeedScreen.swift 'AccountLine(label: WalletSection.fees.label, value: mask ?? AppleWalletRoom.money(page.feesTotal, "USD")' \
+guard FeedScreen.swift 'AccountLine(label: WalletSection.fees.label, value: mask ?? Self.statementMoney(page.feesTotal)' \
   "Statement's Fees line no longer leads with its sum, through Hide balances (prd §1480)"
 guard FeedScreen.swift "spendingRoundUpWaiting(waiting, mask: mask)" \
   "Home's Round-ups line no longer says what waits, through Hide balances (prd §1690)"

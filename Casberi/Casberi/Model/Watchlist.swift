@@ -84,6 +84,10 @@ final class WatchlistPrices {
 
     private(set) var quotes: [String: WatchlistRules.Quote] = [:]
     private(set) var readAt: Date?
+    /// Each id's day as closes, for the row's small line (2026-12-07): one
+    /// DeFiLlama read for all of them beside the quotes, never CoinGecko
+    /// (its keyless limit is the token page's). An id with none draws no line.
+    private(set) var sparks: [String: [Double]] = [:]
     private var reading = false
     /// The ids the last read asked for: a token added since is read at once.
     private var readIDs: Set<String> = []
@@ -96,13 +100,18 @@ final class WatchlistPrices {
         // The demo reaches nothing (§217): round prices, under its marking.
         if DemoMode.isActive {
             quotes = Self.demoQuotes(ids)
+            sparks = Dictionary(uniqueKeysWithValues: ids.compactMap { id in
+                Self.demoChart(id: id, range: .day).map { (id, $0.closes) }
+            })
             readAt = .now
             readIDs = ids
             return
         }
         reading = true
         defer { reading = false }
+        async let days = Self.llamaCharts(ids: Array(ids), range: .day)
         let read = await Self.read(Array(ids))
+        sparks.merge(await days) { $1 }
         guard !read.isEmpty else { return }
         quotes.merge(read) { $1 }
         readAt = .now
@@ -130,19 +139,27 @@ final class WatchlistPrices {
         return TokenChart.from(closes: closes)
     }
 
+    /// DeFiLlama's half of `charts`: one read for every id, none for an id
+    /// it has no window for.
+    nonisolated static func llamaCharts(ids: [String], range: TokenRange) async -> [String: [Double]] {
+        guard !ids.isEmpty, let q = WatchlistRules.chartQuery(range.rawValue),
+              let body = await text("https://coins.llama.fi/chart/\(ids.joined(separator: ","))?span=\(q.span)&period=\(q.period)")
+        else { return [:] }
+        var out: [String: [Double]] = [:]
+        for id in ids {
+            let closes = WatchlistRules.parseChart(Data(body.utf8), id: id)
+            if closes.count >= 2 { out[id] = closes }
+        }
+        return out
+    }
+
     /// Each id's closes for a range, keyless: one DeFiLlama read for all of
     /// them, then CoinGecko for a coin DeFiLlama has no window for (MUSEGOD's
     /// day, measured 2026-10-31), averaged to DeFiLlama's own count for the
     /// range so every line is drawn at one grain. An id with no line is left out.
     nonisolated static func charts(ids: [String], range: TokenRange) async -> [String: [Double]] {
         guard !ids.isEmpty, let q = WatchlistRules.chartQuery(range.rawValue) else { return [:] }
-        var out: [String: [Double]] = [:]
-        if let body = await text("https://coins.llama.fi/chart/\(ids.joined(separator: ","))?span=\(q.span)&period=\(q.period)") {
-            for id in ids {
-                let closes = WatchlistRules.parseChart(Data(body.utf8), id: id)
-                if closes.count >= 2 { out[id] = closes }
-            }
-        }
+        var out = await llamaCharts(ids: ids, range: range)
         for id in ids where out[id] == nil {
             // A contract DeFiLlama has no window for (a token watched from
             // what you hold, AZTEC on Ethereum): the coin CoinGecko lists it

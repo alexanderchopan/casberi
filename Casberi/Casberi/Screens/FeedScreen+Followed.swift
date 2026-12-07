@@ -13,9 +13,39 @@ extension FeedScreen {
         let slots = walletFollowingSlots
         let order = news.ordered(slots.map(\.id))
         let ordered = order.compactMap { id in slots.first { $0.id == id } }
+        // **SPLIT BY NEWS (2026-12-07):** the wallets that moved since you
+        // looked stand under their own name, the rest under Quiet, so Home's
+        // "2 new" is a group here, not something read off the rows' ink.
+        // One kind alone keeps the page's own name.
+        let fresh = ordered.filter { !(news.moves[$0.id] ?? []).isEmpty }
+        let quiet = ordered.filter { (news.moves[$0.id] ?? []).isEmpty }
         if slots.isEmpty { walletSkeletonRowsSection }
-        walletCard(WalletSection.following.label, glyph: WalletSection.following.glyph) {
-            ForEach(ordered) { slot in walletFollowedRow(slot) }
+        if fresh.isEmpty || quiet.isEmpty {
+            walletCard(WalletSection.following.label, glyph: WalletSection.following.glyph) {
+                ForEach(ordered) { slot in walletFollowedRow(slot) }
+            }
+        } else {
+            walletCard(String(localized: "New since you looked"), glyph: WalletSection.following.glyph) {
+                ForEach(fresh) { slot in walletFollowedRow(slot) }
+            }
+            walletCard(String(localized: "Quiet"), glyph: WalletSection.following.glyph) {
+                ForEach(quiet) { slot in walletFollowedRow(slot) }
+            }
+        }
+        // The read and the rename ride the Follow section, the one part of
+        // the page always drawn, now the list is one card or two.
+        Section {
+            DSPushRow(title: Text("Follow an account"), tint: DS.pickInk, opens: false) {
+                DSHaptic.selection()
+                feedSheet = .walletFollow
+            } leading: {
+                // The verb's +, as every add row on the Wallet's pages.
+                walletDoorLead(ScopeTileGlyph.new)
+            }
+            .walletListRow()
+            // The limit, said up front (§170), under the verb it limits.
+            DSFootnote(prose: String(localized: "\(slots.count) of \(WalletStore.watchLimit) you can follow"))
+                .walletListRow()
         }
         .task { news.refresh(modelContext) }
         .alert(String(localized: "Name this account"),
@@ -26,18 +56,6 @@ extension FeedScreen {
         } message: {
             Text(String(localized: "Blank shows the address instead."))
         }
-        Section {
-            DSPushRow(title: Text("Follow an account"), tint: DS.pickInk, opens: false) {
-                DSHaptic.selection()
-                feedSheet = .walletFollow
-            } leading: {
-                walletDoorLead(ScopeTileGlyph.wallets)
-            }
-            .walletListRow()
-            // The limit, said up front (§170), under the verb it limits.
-            DSFootnote(prose: String(localized: "\(slots.count) of \(WalletStore.watchLimit) you can follow"))
-                .walletListRow()
-        }
     }
 
     /// One wallet you follow: the news since you looked on its line, and
@@ -47,13 +65,19 @@ extension FeedScreen {
         let address = slot.id
         let moves = FollowedNews.shared.moves[address] ?? []
         let seen = FollowedNews.seenAt(address)
-        let line = FollowedSince.line(moves) ?? FollowedSince.nothingNew(seen, now: .now)
+        let news = FollowedSince.line(moves, naming: 1)
+        let line = news ?? FollowedSince.nothingNew(seen, now: .now)
         let figure = walletFollowedFigureWords(address, since: seen, moved: !moves.isEmpty)
         Button {
             DSHaptic.selection()
             chrome.openFollowedWallet(address)
         } label: {
-            DSFeedRow(name: slot.name, line: Text(verbatim: line), trailingBesideLine: true) {
+            // **WEIGHT CARRIES THE FACT (§764; polish sweep 2026-12-07):**
+            // Home says "2 new", so the rows with news say it in the primary
+            // ink and "Nothing new since …" stays grey.
+            DSFeedRow(name: slot.name,
+                      line: Text(verbatim: line).foregroundStyle(news == nil ? DS.textTertiary : DS.textPrimary),
+                      trailingBesideLine: true) {
                 WalletFace(address: address, size: DS.Face.row, circular: true)
             } trailing: {
                 if let figure {

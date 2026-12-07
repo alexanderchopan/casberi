@@ -147,7 +147,9 @@ struct WalletActivityFigure: View {
         let n = reading.total
         let count = n == 1 ? String(localized: "1 transaction") : String(localized: "\(n) transactions")
         guard let earlier = reading.earlierOut else { return count }
-        let last = window == .week ? String(localized: "last week") : String(localized: "last month")
+        // The last window by name, as Statement and Places say it.
+        let last = window == .week ? String(localized: "last week")
+            : String(localized: "in \(FeedScreen.spendingLastWindow(.month))")
         // Whole dollars: a comparison is a size, not a receipt.
         let diff = (reading.flow.outUSD - earlier).rounded()
         if diff == 0 { return String(localized: "The same out as by now \(last)") }

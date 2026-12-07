@@ -139,11 +139,14 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // home it's listed as Activity, but when you open it the title is
         // Wallet. probably they should be the same").** The Mac's rail names
         // the Feed Activity, so the Mac keeps Wallet.
+        // **TRANSACTIONS (2026-12-07):** Home's door to it became the
+        // Transactions line of the Activity group (2026-12-06), so the page
+        // takes the door's word, §2025's rule kept.
         case .activity:
             #if targetEnvironment(macCatalyst)
             return String(localized: "Wallet")
             #else
-            return String(localized: "Activity")
+            return String(localized: "Transactions")
             #endif
         case .holdings:        return String(localized: "Holdings")
         // A statement of the month (2026-12-06, was Spending).
