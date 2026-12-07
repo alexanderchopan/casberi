@@ -13,6 +13,7 @@
 		CE0000000000000000000005 /* ReownAppKit in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE0000000000000000000004 /* ReownAppKit */; };
 		CE0000000000000000000007 /* P256K in Frameworks */ = {isa = PBXBuildFile; productRef = CE0000000000000000000006 /* P256K */; };
 		CE000000000000000000000B /* TorShim in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE000000000000000000000A /* TorShim */; };
+		CE000000000000000000000E /* HeliosShim in Frameworks */ = {isa = PBXBuildFile; platformFilter = ios; productRef = CE000000000000000000000D /* HeliosShim */; };
 		CF0000000000000000000001 /* NotificationContent.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = CF0000000000000000000003 /* NotificationContent.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		D30000000000000000000002 /* TDJSON.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = D30000000000000000000001 /* TDJSON.xcframework */; };
 		D40000000000000000000001 /* AztecEngine in Resources */ = {isa = PBXBuildFile; fileRef = D40000000000000000000002 /* AztecEngine */; };
@@ -174,6 +175,7 @@
 				CE0000000000000000000007 /* P256K in Frameworks */,
 				D30000000000000000000002 /* TDJSON.xcframework in Frameworks */,
 				CE000000000000000000000B /* TorShim in Frameworks */,
+				CE000000000000000000000E /* HeliosShim in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -272,6 +274,7 @@
 				CE0000000000000000000002 /* WalletConnect */,
 				CE0000000000000000000004 /* ReownAppKit */,
 				CE000000000000000000000A /* TorShim */,
+				CE000000000000000000000D /* HeliosShim */,
 			);
 			productName = Casberi;
 			productReference = CA0000000000000000000004 /* Casberi.app */;
@@ -431,6 +434,7 @@
 				CE0000000000000000000003 /* XCRemoteSwiftPackageReference "reown-swift" */,
 				CE0000000000000000000008 /* XCLocalSwiftPackageReference "../Vendor/swift-secp256k1" */,
 				CE0000000000000000000009 /* XCLocalSwiftPackageReference "../Vendor/TorKit" */,
+				CE000000000000000000000C /* XCLocalSwiftPackageReference "../Vendor/HeliosKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = CA0000000000000000000003 /* Products */;
@@ -1128,6 +1132,10 @@
 			isa = XCLocalSwiftPackageReference;
 			relativePath = ../Vendor/TorKit;
 		};
+		CE000000000000000000000C /* XCLocalSwiftPackageReference "../Vendor/HeliosKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = ../Vendor/HeliosKit;
+		};
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
@@ -1161,6 +1169,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = CE0000000000000000000009 /* XCLocalSwiftPackageReference "../Vendor/TorKit" */;
 			productName = TorShim;
+		};
+		CE000000000000000000000D /* HeliosShim */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = CE000000000000000000000C /* XCLocalSwiftPackageReference "../Vendor/HeliosKit" */;
+			productName = HeliosShim;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

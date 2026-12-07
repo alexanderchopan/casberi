@@ -649,9 +649,21 @@ enum NetworkReach {
         // request names this service to `NetworkLedger` (the §289 rule).
         Endpoint(service: "Your own node",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "When you turn on your own node, your account reads that network from the address you give it, and from nothing else, directly rather than through Tor. Your node sees your account's address and what it reads. Sending still goes through the public bundlers.",
+                 purpose: "When you turn on your own node, your account reads that network from the address you give it, and from nothing else, directly rather than through Tor. Your node sees your account's address and what it reads. Sending still goes through the public bundlers. A beacon node you give it is asked for Ethereum's beacon chain instead of the public one, directly.",
                  hosts: ["the node address you give it"],
                  credentialed: false),
+        // Chain verification (`ChainVerify`, Walletbeat's "Chain
+        // verification"): Helios, in the app, follows Ethereum's beacon chain
+        // and proves the account's Ethereum reads against it. The beacon data
+        // is the same for everyone and names no wallet; it still goes through
+        // Tor, so the host cannot tell who follows the chain. The proofs are
+        // asked of Your account's own node (declared above).
+        Endpoint(service: "Chain verification",
+                 reach: .whenConnected(bridge: "Wallet"),
+                 purpose: "Checks what your account reads on Ethereum against Ethereum's beacon chain, in this phone, with Helios (an Ethereum light client): the beacon chain's validators sign each new block, and every answer your account's node gives is proven against that block before it is used. Asks publicnode's beacon API for those signatures through Tor, unless you give your own beacon node; when this phone has not been opened for 13 days, it also asks it where to start. Carries nothing about you or your account.",
+                 hosts: ["ethereum-beacon-api.publicnode.com"],
+                 credentialed: false,
+                 throughTor: true),
         // Move's checks (prd §1509 item 2, §1513): what a send or a swap is
         // looked up against before you sign. GoPlus names the address you
         // are about to pay, and Blockscout the contract, so both go through

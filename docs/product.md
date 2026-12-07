@@ -117,6 +117,18 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Security (where it signs, Backup, the co-signer, Export keys, Tor); Saving
   (Round-ups, Goal); and App. The keys are Security's lines; there is no
   spending-limits setting.
+- **Chain verification (Ethereum only):** the account's Ethereum reads
+  (balance, nonce, code, storage, calls such as the Safe's owners) are proven
+  against the beacon chain by Helios, a light client in the app, before they
+  are used. The beacon host and the node asked for proofs are reached through
+  Tor unless they are your own (the Nodes page takes a beacon node). A read
+  that cannot be proven reads from the node as before, and Nodes says "Not
+  verified". Base and Robinhood are not verified: Base's light client trusts
+  a16z's sequencer-commitment server and the sequencer's key, and nothing
+  verifies Robinhood (Arbitrum Orbit). Two light clients, on purpose: Helios
+  for the account's own reads (no proof server, works with your own nodes),
+  and Kohaku's verified provider (Colibri) where it already checks private
+  notes and holdings inside the privacy engine.
 
 ### Apps
 The catalogue and your library in one list: its search field (which finds apps,

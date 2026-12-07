@@ -52,7 +52,20 @@ enum YourAccountChain {
     /// A node's answer: the first host that answers wins; a refusal (an
     /// `error` object) is the answer too, since the next host would refuse it
     /// the same way.
-    static func rpc(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
+    static func rpc(_ net: Network, _ method: String, _ params: [Any], verify: Bool = true) async throws -> Any {
+        // CHAIN VERIFICATION (`ChainVerify`): Ethereum's balance, nonce,
+        // code, storage and calls are proven against the beacon chain by
+        // Helios, which asks the same node (yours, or the public one) for the
+        // proofs. One it could not prove reads from the node below, and the
+        // Nodes page says "Not verified". `verify: false` is for the reads an
+        // operation is built from (its nonce, whether the account exists):
+        // Helios answers at its verified head, a block or so behind, which
+        // could build the next send on the last one's nonce, and the
+        // EntryPoint checks both itself, so a lie there fails, never spends.
+        if verify, ChainVerify.verifies(chainId: net.chainId, method: method),
+           let verified = await ChainVerifyStore.read(method, params) {
+            return verified
+        }
         // YOUR OWN NODE (prd §1517): that network's reads go to it and to
         // nothing else, directly — falling back to the list would send your
         // address where you said not to.
@@ -156,8 +169,9 @@ enum YourAccountChain {
         return error
     }
 
-    static func ethCall(_ net: Network, to: String, data: [UInt8]) async throws -> String {
-        guard let hex = try await rpc(net, "eth_call", [["to": to, "data": SafeABI.hex(data)], "latest"]) as? String
+    static func ethCall(_ net: Network, to: String, data: [UInt8], verify: Bool = true) async throws -> String {
+        guard let hex = try await rpc(net, "eth_call", [["to": to, "data": SafeABI.hex(data)], "latest"],
+                                      verify: verify) as? String
         else { throw Failure(message: "\(net.name) gave no answer") }
         return hex
     }
@@ -188,7 +202,7 @@ enum YourAccountChain {
     }
 
     static func isDeployed(_ net: Network, _ account: String) async throws -> Bool {
-        let code = try await rpc(net, "eth_getCode", [account, "latest"]) as? String ?? "0x"
+        let code = try await rpc(net, "eth_getCode", [account, "latest"], verify: false) as? String ?? "0x"
         return code.count > 2
     }
 
@@ -206,7 +220,7 @@ enum YourAccountChain {
     static func nonce(_ net: Network, _ account: String, key: [UInt8] = []) async throws -> UInt64 {
         let keyWord = key.count == 24 ? [UInt8](repeating: 0, count: 8) + key : YourAccount.w(0)
         let data = YourAccount.sel("getNonce(address,uint192)") + YourAccount.w(account) + keyWord
-        let word = try await ethCall(net, to: YourAccount.entryPoint, data: data)
+        let word = try await ethCall(net, to: YourAccount.entryPoint, data: data, verify: false)
         return UInt64(word.suffix(16), radix: 16) ?? 0
     }
 

@@ -2861,6 +2861,10 @@ harness "Recovery check self-test" "recovery-check self-test" "scripts/recovery-
 # Your own node (prd §1517): the address rule, the chain-id check (a wrong
 # chain never kept), the switch; and no fall-through to Casberi's list.
 harness "Own node self-test" "own-node self-test" "scripts/own-node-selftest.sh" "your own node drifted — run scripts/own-node-selftest.sh"
+# Chain verification (Walletbeat Stage 2): Ethereum's state reads proven by
+# Helios before your node or the list, the checkpoint's 13 days, mainnet's
+# beacon chain or none, a revert apart from a failure; 9 mutations.
+harness "Chain verification self-test" "chain-verify self-test" "scripts/chain-verify-selftest.sh" "chain verification drifted — run scripts/chain-verify-selftest.sh"
 
 harness "Money-receipt pure-logic self-test" "money-receipt self-test" "scripts/money-receipt-selftest.sh" "the money-receipt logic self-test failed — run scripts/money-receipt-selftest.sh"
 

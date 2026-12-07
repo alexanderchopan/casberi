@@ -1,0 +1,192 @@
+import Foundation
+
+/// **CHAIN VERIFICATION (Walletbeat Stage 2, "Chain verification").** Your
+/// account's Ethereum reads (balance, nonce, code, storage, `eth_call`: the
+/// Safe's owners, threshold and nonce) are checked against the beacon chain
+/// before they are used, by Helios (a16z's light client, `Vendor/HeliosKit`)
+/// running in the app: the beacon chain's sync committee signs each new head,
+/// and every answer the node gives is proven against that head's state root.
+/// A node that lies is caught; a node that will not prove is not believed.
+///
+/// Ethereum only (spike 2026-12-06): Base's light client trusts a16z's
+/// sequencer-commitment server (down when measured) and the sequencer's own
+/// key, and nothing verifies Robinhood (Arbitrum Orbit), so those read as
+/// before, from your node or the public ones.
+///
+/// Pure (Foundation): which reads are checked, the hosts, the checkpoint rule,
+/// the beacon node's check and the words. `chain-verify-selftest.sh` holds
+/// them; the session is `ChainVerifyStore`'s.
+enum ChainVerify {
+    /// The one network checked: Ethereum mainnet.
+    static let chainId = 1
+
+    /// The reads Helios proves. Anything else (`eth_simulateV1`, receipts,
+    /// transactions by hash, fees) reads from the node as before.
+    static let methods: Set<String> = [
+        "eth_getBalance", "eth_getTransactionCount", "eth_getCode", "eth_getStorageAt", "eth_call",
+    ]
+
+    static func verifies(chainId: Int, method: String) -> Bool {
+        chainId == Self.chainId && methods.contains(method)
+    }
+
+    /// The beacon host when you have none: publicnode's beacon API, over Tor.
+    /// It serves the light-client routes over HTTPS (measured). a16z's default
+    /// redirects to plain HTTP, Lodestar's ran 119s behind, lightclientdata.org
+    /// answered 503: none is used.
+    static let publicBeacon = "https://ethereum-beacon-api.publicnode.com"
+
+    /// The node Helios asks for proofs when you have none of your own: it
+    /// must prove a block a few behind the head, which `ethereum-rpc.publicnode.com`
+    /// refuses ("distance to target block exceeds maximum proof window"), so
+    /// only the first of Ethereum's two public nodes serves.
+    static let publicExecution = "https://rpc.mevblocker.io"
+
+    static func execution(own: String?) -> String { own ?? publicExecution }
+    static func beacon(own: String?) -> String { own ?? publicBeacon }
+
+    /// Where your beacon node is kept, beside your nodes (`OwnNode.Settings`):
+    /// never a chain id, and never counted as a network.
+    static let beaconKey = -1
+
+    // MARK: - The checkpoint
+
+    /// A finalized beacon block root Helios starts from, and when it was
+    /// learned. Helios refuses one older than 14 days (weak subjectivity); a
+    /// day short of that is the app's limit, so a session never starts on
+    /// one about to be refused.
+    struct Checkpoint: Codable, Equatable, Sendable {
+        var root: String
+        var at: Date
+    }
+
+    static let checkpointLife: TimeInterval = 13 * 86_400
+
+    /// The kept checkpoint, if it can still start a session.
+    static func usable(_ kept: Checkpoint?, now: Date) -> Checkpoint? {
+        guard let kept, isRoot(kept.root) else { return nil }
+        let age = now.timeIntervalSince(kept.at)
+        return age >= 0 && age < checkpointLife ? kept : nil
+    }
+
+    /// A block root: `0x` and 64 hex digits, not all zero.
+    static func isRoot(_ text: String) -> Bool {
+        let t = text.lowercased()
+        guard t.hasPrefix("0x"), t.count == 66 else { return false }
+        let digits = t.dropFirst(2)
+        return digits.allSatisfy(\.isHexDigit) && digits.contains { $0 != "0" }
+    }
+
+    /// The root in a beacon node's `/eth/v1/beacon/headers/finalized` answer.
+    static func finalizedRoot(_ json: Any?) -> String? {
+        guard let data = (json as? [String: Any])?["data"] as? [String: Any],
+              let root = data["root"] as? String, isRoot(root) else { return nil }
+        return root.lowercased()
+    }
+
+    // MARK: - The session
+
+    /// How long a first sync may take before the read goes to the node
+    /// unchecked: 1.1–1.3s measured from a fresh checkpoint on the simulator,
+    /// plus Tor.
+    static let syncWait = 20
+    /// A session with no read for this long is stopped: while it runs it
+    /// fetches every new block whole (~71 KB gzipped every 12s, measured).
+    static let idleStop: TimeInterval = 90
+    /// After a failure, reads go to the node unchecked for this long rather
+    /// than each waiting out another `syncWait`.
+    static let coolOff: TimeInterval = 120
+
+    /// Whether a read should ask Helios now, given the last failure.
+    static func shouldTry(lastFailure: Date?, now: Date) -> Bool {
+        guard let lastFailure else { return true }
+        return now.timeIntervalSince(lastFailure) >= coolOff || now < lastFailure
+    }
+
+    /// Helios's answer (the JSON a node gives: `"0x…"`) as `rpc` returns it.
+    static func value(_ json: String) -> Any? {
+        guard let data = json.data(using: .utf8),
+              let v = try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed),
+              !(v is NSNull) else { return nil }
+        return v
+    }
+
+    // MARK: - Your beacon node
+
+    /// Mainnet's genesis validators root: a beacon node answering with any
+    /// other is another chain's, and never used.
+    static let mainnetGenesisRoot = "0x4b363db94e286120d76eb905340fdd4e54bfe9f06bf33ff6cf5ad27f511bfe95"
+
+    /// What a beacon node said to the two questions: its genesis (`/eth/v1/beacon/genesis`)
+    /// and the light client's finality update, whose attested slot says it
+    /// serves the routes Helios needs.
+    static func beaconVerdict(genesis: Any?, update: Any?) -> OwnNode.Verdict {
+        guard let g = (genesis as? [String: Any])?["data"] as? [String: Any],
+              let root = (g["genesis_validators_root"] as? String)?.lowercased() else { return .noAnswer }
+        guard root == mainnetGenesisRoot else { return .wrongChain(0) }
+        guard let data = (update as? [String: Any])?["data"] as? [String: Any],
+              let header = (data["attested_header"] as? [String: Any])?["beacon"] as? [String: Any],
+              let slot = Int(header["slot"] as? String ?? "") else { return .noAnswer }
+        return .answers(chainId: chainId, block: slot)
+    }
+
+    /// The beacon block's words: "Ethereum · slot 13,201,664", or the refusal.
+    static func beaconWords(_ v: OwnNode.Verdict) -> (text: String, ok: Bool) {
+        switch v {
+        case .answers(_, let slot):
+            return (String(localized: "Ethereum · slot \(slot.formatted(.number.grouping(.automatic)))"), true)
+        case .wrongChain:
+            return (String(localized: "Not Ethereum's beacon chain"), false)
+        case .noAnswer:
+            return (String(localized: "Did not answer as a beacon node"), false)
+        case .notAnAddress:
+            return (String(localized: "Not an address"), false)
+        }
+    }
+
+    // MARK: - What the page says
+
+    enum State: Equatable, Sendable {
+        /// Not part of this build (the Mac), or not asked yet.
+        case idle
+        case checking
+        /// The last read was proven against this block.
+        case verified(block: Int)
+        /// The last read could not be proven; it was read from the node as
+        /// before, and this says why.
+        case notVerified(String)
+    }
+
+    static var title: String { String(localized: "Checked against Ethereum") }
+    static var beaconTitle: String { String(localized: "Beacon chain") }
+    static var beaconPrompt: String { String(localized: "Your beacon node's address, https://…") }
+
+    /// The line under Ethereum's block, and whether it is the green one.
+    static func words(_ s: State) -> (label: String, text: String, ok: Bool)? {
+        switch s {
+        case .idle: return nil
+        case .checking: return (title, String(localized: "Checking"), true)
+        case .verified(let block):
+            return (title, String(localized: "Block \(block.formatted(.number.grouping(.automatic)))"), true)
+        case .notVerified(let why):
+            return (String(localized: "Not verified"), why, false)
+        }
+    }
+
+    /// The call itself was refused (a revert), proven like any answer: the
+    /// node is asked and refuses it the same way, and nothing failed.
+    static func isRefusal(_ raw: String) -> Bool {
+        raw.lowercased().contains("revert")
+    }
+
+    /// A failure's reason, in a few words: Helios's own text is a chain of
+    /// Rust errors, never shown whole.
+    static func reason(_ raw: String) -> String {
+        let t = raw.lowercased()
+        if t.contains("did not sync") || t.contains("out of sync") { return String(localized: "The beacon chain did not answer in time") }
+        if t.contains("checkpoint") { return String(localized: "The checkpoint was refused") }
+        if t.contains("proof") || t.contains("invalid") || t.contains("mismatch") { return String(localized: "The node's answer did not prove") }
+        if t.contains("tor") { return String(localized: "Tor did not connect") }
+        return String(localized: "The node or beacon chain did not answer")
+    }
+}

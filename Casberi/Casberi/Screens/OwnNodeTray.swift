@@ -14,6 +14,8 @@ struct OwnNodeTray: View {
         let id: Int
         let name: String
         let mark: String?
+        var prompt = OwnNode.fieldPrompt
+        var words: ((OwnNode.Verdict) -> (text: String, ok: Bool))?
         let check: () async -> Void
         let useList: () -> Void
     }
@@ -29,6 +31,15 @@ struct OwnNodeTray: View {
             all.append(Line(id: net.chainId, name: net.name, mark: MoveSentence.networkMark(net),
                             check: { await model.check(net) }, useList: { model.useList(net) }))
         }
+        // Chain verification (`ChainVerify`): the beacon chain Ethereum's
+        // reads are checked against, yours or a public one.
+        if ChainVerifyStore.available {
+            all.append(Line(id: ChainVerify.beaconKey, name: ChainVerify.beaconTitle,
+                            mark: MoveSentence.networkMark(YourAccountOp.ethereum),
+                            prompt: ChainVerify.beaconPrompt, words: ChainVerify.beaconWords,
+                            check: { await model.checkBeacon() },
+                            useList: { model.useList(key: ChainVerify.beaconKey) }))
+        }
         return all
     }
 
@@ -38,6 +49,7 @@ struct OwnNodeTray: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(lines) { line in
                         row(line)
+                        if line.id == ChainVerify.chainId { verification }
                         if editing == line.id { field(line) }
                     }
                     DSFootnote("Your own node sees your address, even over Tor.")
@@ -81,10 +93,25 @@ struct OwnNodeTray: View {
         .accessibilityHint(Text("Changes it"))
     }
 
+    /// Under Ethereum: its last read checked against the beacon chain, or why
+    /// not (`ChainVerifyModel`).
+    @ViewBuilder private var verification: some View {
+        if ChainVerifyStore.available, let said = ChainVerify.words(ChainVerifyModel.shared.state) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                Text(verbatim: said.label).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Spacer(minLength: DS.Space.s2)
+                Text(verbatim: said.text).dsText(.body17)
+                    .foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
+                    .multilineTextAlignment(.trailing)
+            }
+            .padding(.bottom, DS.Space.s2)
+        }
+    }
+
     /// One network's field and what its check said, under its row.
     @ViewBuilder private func field(_ line: Line) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            TextField(OwnNode.fieldPrompt,
+            TextField(line.prompt,
                       text: Binding(get: { model.typed[line.id] ?? "" },
                                     set: { model.type($0, key: line.id, check: line.check) }))
                 .dsText(.mono17)
@@ -103,7 +130,7 @@ struct OwnNodeTray: View {
                     Text("Asking it").dsText(.body17).foregroundStyle(DS.textSecondary)
                 }
             } else if let v = model.verdicts[line.id] {
-                let said = OwnNode.words(v, network: line.name, expected: line.id)
+                let said = line.words?(v) ?? OwnNode.words(v, network: line.name, expected: line.id)
                 Text(verbatim: said.text).dsText(.body17)
                     .foregroundStyle(said.ok ? DS.confirmInk : DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)

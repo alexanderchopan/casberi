@@ -65,6 +65,26 @@ final class OwnNodeModel {
         if !demo { OwnNodeStore.save(settings) }
     }
 
+    /// Your beacon node (`ChainVerify`): it must be Ethereum mainnet's and
+    /// serve the light client's routes. Helios asks it from the next read.
+    func checkBeacon() async {
+        let key = ChainVerify.beaconKey
+        let text = typed[key] ?? ""
+        guard !checking.contains(key) else { return }
+        if demo {
+            verdicts[key] = OwnNode.normalized(text) == nil ? .notAnAddress : .answers(chainId: 1, block: 13_201_664)
+            return
+        }
+        checking.insert(key)
+        defer { checking.remove(key) }
+        let (verdict, url) = await ChainVerifyStore.checkBeacon(text)
+        verdicts[key] = verdict
+        if case .answers = verdict, let url {
+            settings.nodes[String(key)] = url
+            OwnNodeStore.save(settings)
+        }
+    }
+
     /// Aztec's node (prd §1700f item 3): checked for Aztec mainnet first. The
     /// engine reads it from its next start.
     func checkAztec() async {
@@ -91,7 +111,7 @@ struct OwnNodeFigure: View {
     let model = OwnNodeModel.shared
 
     var body: some View {
-        let n = model.settings.nodes.count
+        let n = model.settings.networks
         DSFigureReading(number: "\(n)",
                         caption: n == 0 ? String(localized: "networks read from your node")
                                         : n == 1 ? String(localized: "network reads from your node")
@@ -109,6 +129,14 @@ struct OwnNodeRows: View {
             ForEach(YourAccountOp.networks) { net in
                 network(net).walletListRow()
             }
+            // Chain verification (`ChainVerify`): Ethereum's reads are
+            // checked against the beacon chain, from yours or a public one.
+            if ChainVerifyStore.available {
+                block(name: ChainVerify.beaconTitle, key: ChainVerify.beaconKey, prompt: ChainVerify.beaconPrompt,
+                      words: ChainVerify.beaconWords,
+                      check: { await model.checkBeacon() }, useList: { model.useList(key: ChainVerify.beaconKey) })
+                    .walletListRow()
+            }
             // Your Aztec account reads Aztec (prd §1700f item 3).
             if AztecAccountStore.shared.isShown {
                 block(name: String(localized: "Aztec"), key: OwnNodeStore.aztecKey,
@@ -124,12 +152,28 @@ struct OwnNodeRows: View {
         block(name: net.name, key: net.chainId, check: { await model.check(net) }, useList: { model.useList(net) })
     }
 
+    /// Ethereum's line: its last read checked against the beacon chain, or
+    /// why not.
+    @ViewBuilder private func verification(_ key: Int) -> some View {
+        if key == ChainVerify.chainId, ChainVerifyStore.available,
+           let said = ChainVerify.words(ChainVerifyModel.shared.state) {
+            HStack(alignment: .firstTextBaseline) {
+                Text(verbatim: said.label).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Spacer(minLength: DS.Space.s2)
+                Text(verbatim: said.text).dsText(.body17).foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
+                    .multilineTextAlignment(.trailing)
+            }
+        }
+    }
+
     /// One network's block: its name, the address, what the check said.
-    @ViewBuilder private func block(name: String, key: Int, check: @escaping () async -> Void,
+    @ViewBuilder private func block(name: String, key: Int, prompt: String = OwnNode.fieldPrompt,
+                                    words: ((OwnNode.Verdict) -> (text: String, ok: Bool))? = nil,
+                                    check: @escaping () async -> Void,
                                     useList: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(verbatim: name).dsText(.body17).foregroundStyle(DS.textPrimary)
-            TextField(OwnNode.fieldPrompt,
+            TextField(prompt,
                       text: Binding(get: { model.typed[key] ?? "" }, set: { model.type($0, key: key, check: check) }))
                 .dsText(.mono17)
                 .foregroundStyle(DS.textPrimary)
@@ -146,7 +190,7 @@ struct OwnNodeRows: View {
                     Text("Asking it").dsText(.body17).foregroundStyle(DS.textSecondary)
                 }
             } else if let v = model.verdicts[key] {
-                let said = OwnNode.words(v, network: name, expected: key)
+                let said = words?(v) ?? OwnNode.words(v, network: name, expected: key)
                 HStack(alignment: .firstTextBaseline) {
                     Text(said.ok ? "Answers" : "Not used").dsText(.body17).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
@@ -154,6 +198,7 @@ struct OwnNodeRows: View {
                         .multilineTextAlignment(.trailing)
                 }
             }
+            verification(key)
             if !(model.typed[key] ?? "").isEmpty || model.settings.nodes[String(key)] != nil {
                 HStack(spacing: DS.Space.s6) {
                     Button { Task { await check() } } label: {

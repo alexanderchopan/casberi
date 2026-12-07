@@ -155,6 +155,17 @@ final class TorClient: @unchecked Sendable {
         }
     }
 
+    /// The circuit as a SOCKS address, for a client that is not a URLSession
+    /// (Helios, `ChainVerifyStore`): `socks5h://<circuit>:casberi@127.0.0.1:<port>`,
+    /// `h` so the host name is resolved by Tor, never on this phone. Nil
+    /// exactly when `session(isolation:)` would be: no Tor, or no connect.
+    func proxyURL(isolation key: String) async -> String? {
+        guard await session(isolation: key) != nil else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        guard let port = socksPort else { return nil }
+        return "socks5h://\(Self.circuitName(circuitKey(key))):casberi@127.0.0.1:\(port)"
+    }
+
     /// The second circuit a request tries when its first gave no answer:
     /// same wallet, another key.
     static func retryKey(_ key: String) -> String { key + "#retry" }

@@ -1,0 +1,300 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Casberi <casberi@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 17:41:22 -0800
+Subject: [PATCH 2/2] Casberi: per-session proxies (Tor), one proof at a time,
+ no hickory-dns, no OpenSSL, no RPC server
+
+---
+  Cargo.toml                          |  3 +--
+  cli/Cargo.toml                      |  2 +-
+  common/src/lib.rs                   |  1 +
+  common/src/net.rs                   | 23 +++++++++++++++++++++++
+  core/Cargo.toml                     | 10 ++++++++--
+  core/src/client/mod.rs              |  8 +++++---
+  core/src/client/node.rs             |  4 ++--
+  core/src/execution/constants.rs     |  5 ++++-
+  core/src/execution/providers/rpc.rs | 19 +++++++++++++++++--
+  core/src/lib.rs                     |  2 +-
+  ethereum/Cargo.toml                 |  1 -
+  ethereum/src/rpc/http_rpc.rs        | 18 ++++++++++++------
+  opstack/Cargo.toml                  |  2 +-
+  13 files changed, 76 insertions(+), 22 deletions(-)
+
+diff --git a/Cargo.toml b/Cargo.toml
+index f63a001..fd6182b 100644
+--- a/Cargo.toml
++++ b/Cargo.toml
+@@ -69,7 +69,7 @@ futures = "0.3.23"
+ tokio = { version = "1", features = ["rt", "sync", "macros"] }
+ 
+ # io
+-reqwest = { version = "0.12.4", features = ["json", "gzip", "deflate", "zstd", "brotli", "hickory-dns"] }
++reqwest = { version = "0.12.4", features = ["json", "gzip", "deflate", "zstd", "brotli", "socks"] }
+ reqwest-middleware = { version = "0.4.2", features = ["json"] }
+ reqwest-retry = "0.7.0"
+ url = { version = "2.5.2", features = ["serde"] }
+@@ -84,7 +84,6 @@ tracing = "0.1.37"
+ chrono = "0.4.23"
+ thiserror = "1.0.37"
+ superstruct = "0.7.0"
+-openssl = { version = "0.10", features = ["vendored"] }
+ retri = "0.1.1"
+ typenum = "1.17.0"
+ wasmtimer = "0.4.3"
+diff --git a/cli/Cargo.toml b/cli/Cargo.toml
+index 6e90056..6b8af94 100644
+--- a/cli/Cargo.toml
++++ b/cli/Cargo.toml
+@@ -28,6 +28,6 @@ chrono = "0.4"
+ 
+ # self crates
+ helios-common = { path = "../common" }
+-helios-core = { path = "../core" }
++helios-core = { path = "../core", features = ["server"] }
+ helios-ethereum = { path = "../ethereum" }
+ helios-opstack = { path = "../opstack" }
+diff --git a/common/src/lib.rs b/common/src/lib.rs
+index d4eef83..3501eab 100644
+--- a/common/src/lib.rs
++++ b/common/src/lib.rs
+@@ -2,3 +2,4 @@ pub mod execution_provider;
+ pub mod fork_schedule;
+ pub mod network_spec;
+ pub mod types;
++pub mod net;
+diff --git a/common/src/net.rs b/common/src/net.rs
+new file mode 100644
+index 0000000..f7ffb93
+--- /dev/null
++++ b/common/src/net.rs
+@@ -0,0 +1,23 @@
++//! Where this process's Helios sends its requests (Casberi patch). A proxy is
++//! set per session before a client is built, so each session takes the Tor
++//! circuit it was given, and a host with no proxy is reached directly. Every
++//! client is built with `no_proxy()` first: nothing is read from the
++//! environment, and a proxy that cannot be used is an error, never a direct
++//! request.
++use std::sync::RwLock;
++
++static CONSENSUS_PROXY: RwLock<Option<String>> = RwLock::new(None);
++static EXECUTION_PROXY: RwLock<Option<String>> = RwLock::new(None);
++
++pub fn set_proxies(consensus: Option<String>, execution: Option<String>) {
++    *CONSENSUS_PROXY.write().unwrap() = consensus;
++    *EXECUTION_PROXY.write().unwrap() = execution;
++}
++
++pub fn consensus_proxy() -> Option<String> {
++    CONSENSUS_PROXY.read().unwrap().clone()
++}
++
++pub fn execution_proxy() -> Option<String> {
++    EXECUTION_PROXY.read().unwrap().clone()
++}
+diff --git a/core/Cargo.toml b/core/Cargo.toml
+index 9df6e67..e8a3e86 100644
+--- a/core/Cargo.toml
++++ b/core/Cargo.toml
+@@ -3,6 +3,11 @@ name = "helios-core"
+ version.workspace = true
+ edition = "2021"
+ 
++[features]
++# The local JSON-RPC server (the CLI's). Off for the app, which asks the
++# client directly (Casberi patch).
++server = ["jsonrpsee/server", "jsonrpsee/macros"]
++
+ [dependencies]
+ # self crates
+ helios-common = { path = "../common" }
+@@ -19,6 +24,8 @@ tokio.workspace = true
+ 
+ # io
+ reqwest.workspace = true
++# The execution client is alloy's reqwest (0.13): SOCKS for Tor (Casberi patch).
++reqwest013 = { package = "reqwest", version = "0.13", default-features = false, features = ["socks"] }
+ serde.workspace = true
+ serde_json.workspace = true
+ 
+@@ -33,8 +40,7 @@ thiserror.workspace = true
+ url.workspace = true
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+-jsonrpsee = { version = "0.19.0", features = ["server", "macros", "client-core"] }
+-openssl.workspace = true
++jsonrpsee = { version = "0.19.0", features = ["client-core"] }
+ 
+ [target.'cfg(target_arch = "wasm32")'.dependencies]
+ wasm-bindgen-futures = "0.4.33"
+diff --git a/core/src/client/mod.rs b/core/src/client/mod.rs
+index 5f4152b..94a6f02 100644
+--- a/core/src/client/mod.rs
++++ b/core/src/client/mod.rs
+@@ -2,14 +2,14 @@
+ use std::net::SocketAddr;
+ use std::{ops::Deref, sync::Arc};
+ 
+-#[cfg(not(target_arch = "wasm32"))]
++#[cfg(all(not(target_arch = "wasm32"), feature = "server"))]
+ use futures::future::pending;
+ use helios_common::{
+     execution_provider::ExecutionProvider, fork_schedule::ForkSchedule, network_spec::NetworkSpec,
+ };
+ 
+ use crate::consensus::Consensus;
+-#[cfg(not(target_arch = "wasm32"))]
++#[cfg(all(not(target_arch = "wasm32"), feature = "server"))]
+ use crate::jsonrpc;
+ 
+ use self::{api::HeliosApi, node::Node};
+@@ -30,7 +30,9 @@ impl<N: NetworkSpec> HeliosClient<N> {
+     ) -> Self {
+         let inner = Arc::new(Node::new(consensus, execution, fork_schedule));
+ 
+-        #[cfg(not(target_arch = "wasm32"))]
++        #[cfg(all(not(target_arch = "wasm32"), not(feature = "server")))]
++        let _ = rpc_address;
++        #[cfg(all(not(target_arch = "wasm32"), feature = "server"))]
+         if let Some(rpc_address) = rpc_address {
+             let inner_ref = inner.clone();
+             tokio::spawn(async move {
+diff --git a/core/src/client/node.rs b/core/src/client/node.rs
+index 62bd324..7f4b016 100644
+--- a/core/src/client/node.rs
++++ b/core/src/client/node.rs
+@@ -105,7 +105,7 @@ impl<N: NetworkSpec, C: Consensus<N::BlockResponse>, E: ExecutionProvider<N>> No
+                             warn!(target: "helios::client", error = %err, "failed to resolve trusted latest block");
+                             if !matches!(*latest_block_send.borrow(), BlockSyncStatus::Ready) {
+                                 latest_block_send.send_replace(BlockSyncStatus::Failed(format!(
+-                                    "failed to resolve initial latest block: {err}"
++                                    "failed to resolve initial latest block: {err:#}"
+                                 )));
+                             }
+                             continue;
+@@ -146,7 +146,7 @@ impl<N: NetworkSpec, C: Consensus<N::BlockResponse>, E: ExecutionProvider<N>> No
+                             warn!(target: "helios::client", error = %err, "failed to resolve trusted finalized block");
+                             if !matches!(*finalized_block_send.borrow(), BlockSyncStatus::Ready) {
+                                 finalized_block_send.send_replace(BlockSyncStatus::Failed(
+-                                    format!("failed to resolve initial finalized block: {err}"),
++                                    format!("failed to resolve initial finalized block: {err:#}"),
+                                 ));
+                             }
+                             continue;
+diff --git a/core/src/execution/constants.rs b/core/src/execution/constants.rs
+index 606b44e..d696af2 100644
+--- a/core/src/execution/constants.rs
++++ b/core/src/execution/constants.rs
+@@ -1,3 +1,6 @@
+-pub const PARALLEL_QUERY_BATCH_SIZE: usize = 20;
++// Casberi patch: one proof at a time. A public node (rpc.mevblocker.io,
++// measured 2026-12-06) answered two of four concurrent eth_getProof and held the
++// others 60 s; one at a time each answered in ~0.2 s.
++pub const PARALLEL_QUERY_BATCH_SIZE: usize = 1;
+ 
+ pub const MAX_STATE_HISTORY_LENGTH: usize = 256;
+diff --git a/core/src/execution/providers/rpc.rs b/core/src/execution/providers/rpc.rs
+index 8db972a..dea2d37 100644
+--- a/core/src/execution/providers/rpc.rs
++++ b/core/src/execution/providers/rpc.rs
+@@ -83,7 +83,7 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>>
+     ) -> RpcExecutionProvider<N, B, ()> {
+         let client = ClientBuilder::default()
+             .layer(RetryBackoffLayer::new(100, 50, 300))
+-            .http(rpc_url);
++            .http_with_client(execution_http_client(), rpc_url);
+ 
+         let provider = ProviderBuilder::<_, _, N>::default().connect_client(client);
+ 
+@@ -103,7 +103,7 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>>
+     ) -> Self {
+         let client = ClientBuilder::default()
+             .layer(RetryBackoffLayer::new(100, 50, 300))
+-            .http(rpc_url);
++            .http_with_client(execution_http_client(), rpc_url);
+ 
+         let provider = ProviderBuilder::<_, _, N>::default().connect_client(client);
+ 
+@@ -526,3 +526,18 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>> Executi
+         Ok(account_map)
+     }
+ }
++
++/// The execution node's HTTP client: the session's proxy (Tor) or direct, never
++/// the environment's (Casberi patch, see `helios_common::net`).
++fn execution_http_client() -> alloy::transports::http::reqwest::Client {
++    use alloy::transports::http::reqwest;
++    let builder = reqwest::Client::builder()
++        .no_proxy()
++        .timeout(std::time::Duration::from_secs(15))
++        .connect_timeout(std::time::Duration::from_secs(10));
++    let builder = match helios_common::net::execution_proxy() {
++        Some(proxy) => builder.proxy(reqwest::Proxy::all(proxy).expect("execution proxy")),
++        None => builder,
++    };
++    builder.build().expect("execution http client")
++}
+diff --git a/core/src/lib.rs b/core/src/lib.rs
+index 3293cf3..2d26a0c 100644
+--- a/core/src/lib.rs
++++ b/core/src/lib.rs
+@@ -4,5 +4,5 @@ pub mod errors;
+ pub mod execution;
+ pub mod time;
+ 
+-#[cfg(not(target_arch = "wasm32"))]
++#[cfg(all(not(target_arch = "wasm32"), feature = "server"))]
+ pub mod jsonrpc;
+diff --git a/ethereum/Cargo.toml b/ethereum/Cargo.toml
+index b5a53f6..08215f4 100644
+--- a/ethereum/Cargo.toml
++++ b/ethereum/Cargo.toml
+@@ -47,7 +47,6 @@ wasm-bindgen-futures = "0.4.37"
+ getrandom = { version = "0.3.1", features = ["wasm_js"] }
+ 
+ [target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+-openssl.workspace = true
+ dirs = "5.0.1"
+ 
+ [target.wasm32-unknown-unknown.dependencies]
+diff --git a/ethereum/src/rpc/http_rpc.rs b/ethereum/src/rpc/http_rpc.rs
+index 1e46525..769ede5 100644
+--- a/ethereum/src/rpc/http_rpc.rs
++++ b/ethereum/src/rpc/http_rpc.rs
+@@ -71,12 +71,18 @@ impl HttpRpc {
+ impl<S: ConsensusSpec> ConsensusRpc<S> for HttpRpc {
+     fn new(rpc: &str) -> Self {
+         #[cfg(not(target_arch = "wasm32"))]
+-        let client = reqwest::Client::builder()
+-            .timeout(Duration::from_secs(30)) // Add request timeout
+-            .connect_timeout(Duration::from_secs(10)) // Add connection timeout
+-            .pool_idle_timeout(Duration::from_secs(60)) // Clean up idle connections
+-            .build()
+-            .unwrap_or_else(|_| reqwest::Client::new());
++        let client = {
++            let builder = reqwest::Client::builder()
++                .no_proxy()
++                .timeout(Duration::from_secs(30)) // Add request timeout
++                .connect_timeout(Duration::from_secs(10)) // Add connection timeout
++                .pool_idle_timeout(Duration::from_secs(60)); // Clean up idle connections
++            let builder = match helios_common::net::consensus_proxy() {
++                Some(proxy) => builder.proxy(reqwest::Proxy::all(proxy).expect("consensus proxy")),
++                None => builder,
++            };
++            builder.build().expect("consensus http client")
++        };
+ 
+         #[cfg(target_arch = "wasm32")]
+         let client = reqwest::Client::new();
+diff --git a/opstack/Cargo.toml b/opstack/Cargo.toml
+index 27a510c..27a6e0e 100644
+--- a/opstack/Cargo.toml
++++ b/opstack/Cargo.toml
+@@ -47,7 +47,7 @@ figment = { version = "0.10.7", features = ["toml", "env"] }
+ 
+ # self crates
+ helios-common = { path = "../common" }
+-helios-core = { path = "../core" }
++helios-core = { path = "../core", features = ["server"] }
+ helios-ethereum = { path = "../ethereum" }
+ helios-consensus-core = { path = "../ethereum/consensus-core" }
+ helios-revm-utils = { path = "../revm-utils" }

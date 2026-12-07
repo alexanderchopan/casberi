@@ -379,7 +379,7 @@ struct SettingsRows: View {
     /// page. Drawn only where the page can raise its tray (`openNodes`).
     private var nodesRows: [RowSpec] {
         guard let openNodes else { return [] }
-        let mine = OwnNodeModel.shared.settings.nodes.count
+        let mine = OwnNodeModel.shared.settings.networks
         return [RowSpec(title: "Nodes",
                         value: mine == 0 ? OwnNode.publicWord
                             : mine == 1 ? String(localized: "1 of yours") : String(localized: "\(mine) of yours"),

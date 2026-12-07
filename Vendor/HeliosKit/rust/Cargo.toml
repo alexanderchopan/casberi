@@ -1,0 +1,29 @@
+# Casberi's C interface to Helios (a16z/helios), built by scripts/helios-build.sh
+# beside a patched checkout of Helios (`../helios`). Ethereum mainnet only.
+[package]
+name = "casberi_helios"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[lib]
+crate-type = ["staticlib"]
+
+[dependencies]
+helios-ethereum = { path = "../helios/ethereum" }
+helios-core = { path = "../helios/core" }
+helios-common = { path = "../helios/common" }
+alloy = { version = "2.1.0", features = ["rpc-types", "network"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+serde = "1"
+serde_json = "1"
+eyre = "0.6.8"
+
+[patch.crates-io]
+ethereum_hashing = { git = "https://github.com/ncitron/ethereum_hashing", rev = "7ee70944ed4fabe301551da8c447e4f4ae5e6c35" }
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "unwind"

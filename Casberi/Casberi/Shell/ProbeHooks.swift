@@ -4027,6 +4027,54 @@ enum ProbeHooks {
                 log("receipts rpc.mevblocker.io · \(entry?.throughTor ?? 0) of \(entry?.count ?? 0) through Tor")
             }
         },
+        // `-chainVerifyProbe YES|lie|direct|<0x…>` — chain verification (`ChainVerify`):
+        // a Safe's balance, nonce, code, threshold and owners through Helios,
+        // each timed, against the node's own answer. `lie` points Helios at
+        // Base's node for Ethereum's reads: nothing may prove, and every read
+        // must come back nil. Logs `chainVerify|` lines.
+        Hook(key: "chainVerifyProbe") { raw, _ in
+            Task {
+                func log(_ line: String) { NSLog("chainVerify| %@", line) }
+                guard ChainVerifyStore.available else { log("no Helios in this build"); return }
+                let lie = raw == "lie"
+                // `direct`: the public hosts without Tor, to tell Tor's cost
+                // from Helios's.
+                UserDefaults.standard.set(raw == "direct", forKey: "chainVerify.direct")
+                if lie { UserDefaults.standard.set("https://mainnet.base.org", forKey: "chainVerify.execution") }
+                else { UserDefaults.standard.removeObject(forKey: "chainVerify.execution") }
+                await ChainVerifySession.shared.reset()
+                // A cold Tor on a loaded Mac takes longer than one wait (86s
+                // measured): warm it first, so the reads time Helios, not Tor.
+                if raw != "direct" {
+                    for _ in 0..<3 where await TorClient.shared.proxyURL(isolation: "chain-verification") == nil {}
+                }
+                let safe = raw.hasPrefix("0x") ? raw : "0x03916D54Cd6287325B6cF6A9A02a12F79676266C"
+                let reads: [(String, String, [Any])] = [
+                    ("balance", "eth_getBalance", [safe, "latest"]),
+                    ("nonce", "eth_getTransactionCount", [safe, "latest"]),
+                    ("code", "eth_getCode", [safe, "latest"]),
+                    ("threshold", "eth_call", [["to": safe, "data": "0xe75235b8"], "latest"]),
+                    ("owners", "eth_call", [["to": safe, "data": "0xa0e67e2b"], "latest"]),
+                    ("threshold again", "eth_call", [["to": safe, "data": "0xe75235b8"], "latest"]),
+                ]
+                var proven = 0
+                for (name, method, params) in reads {
+                    let start = Date()
+                    // The session itself: the demo's guard in `read` would
+                    // answer nil on a simulator standing in the demo.
+                    let json = (try? JSONSerialization.data(withJSONObject: params)).map { String(decoding: $0, as: UTF8.self) } ?? "[]"
+                    let v = await ChainVerifySession.shared.read(method, json)
+                    if v != nil { proven += 1 }
+                    let text = (v as? String).map { $0.count > 74 ? String($0.prefix(74)) + "…" : $0 } ?? "nil"
+                    log(String(format: "%@ %@ in %.2fs", name, text, Date().timeIntervalSince(start)))
+                    if lie { await ChainVerifySession.shared.reset() }
+                }
+                let state = await MainActor.run { ChainVerifyModel.shared.state }
+                log("\(lie ? "lie" : "truth") · \(proven) of \(reads.count) proven · state \(state) · demo \(YourAccountDemo.isOn)")
+                UserDefaults.standard.removeObject(forKey: "chainVerify.execution")
+                UserDefaults.standard.removeObject(forKey: "chainVerify.direct")
+            }
+        },
         // `-recoveryNudgePreview "<chainId,…>"` — draw Needs you's recovery-key
         // row for these networks (prd §1442m) on a phone that cannot fix them.
         Hook(key: "recoveryNudgePreview") { raw, _ in

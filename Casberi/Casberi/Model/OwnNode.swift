@@ -26,6 +26,10 @@ enum OwnNode {
 
         func address(for chainId: Int) -> String? { nodes[String(chainId)] }
 
+        /// How many networks read from your node: a beacon node
+        /// (`ChainVerify.beaconKey`, below zero) is kept here and is not one.
+        var networks: Int { nodes.keys.filter { (Int($0) ?? 0) > 0 }.count }
+
         private enum CodingKeys: String, CodingKey { case on, nodes }
 
         init(from decoder: Decoder) throws {

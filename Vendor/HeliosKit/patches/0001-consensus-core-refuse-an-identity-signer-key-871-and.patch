@@ -1,0 +1,102 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Casberi <casberi@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 17:41:22 -0800
+Subject: [PATCH 1/2] consensus-core: refuse an identity signer key (#871) and
+ check an empty finalized header's branch (#872)
+
+Both diffs as attached to the upstream issues, unchanged.
+---
+ ethereum/consensus-core/src/consensus_core.rs | 14 ++++++++++++++
+ ethereum/consensus-core/src/proof.rs          |  8 +++++---
+ ethereum/consensus-core/src/types/bls.rs      |  8 ++++++++
+ ethereum/consensus-core/src/utils.rs          |  6 ++++++
+ 4 files changed, 33 insertions(+), 3 deletions(-)
+
+diff --git a/ethereum/consensus-core/src/consensus_core.rs b/ethereum/consensus-core/src/consensus_core.rs
+index 78264b1..437d34f 100644
+--- a/ethereum/consensus-core/src/consensus_core.rs
++++ b/ethereum/consensus-core/src/consensus_core.rs
+@@ -319,6 +319,20 @@ pub fn verify_generic_update<S: ConsensusSpec>(
+         } else {
+             return Err(ConsensusError::InvalidFinalityProof.into());
+         }
++    } else if let Some(finality_branch) = &update.finality_branch {
++        // A finality update whose finalized checkpoint is the genesis one: the branch must prove
++        // the zero root.
++        let is_valid = is_finality_proof_valid(
++            update.attested_header.beacon(),
++            &B256::ZERO,
++            finality_branch,
++            update_attested_epoch,
++            forks,
++        );
++
++        if !is_valid {
++            return Err(ConsensusError::InvalidFinalityProof.into());
++        }
+     }
+ 
+     if update.next_sync_committee.is_some() != update.next_sync_committee_branch.is_some() {
+diff --git a/ethereum/consensus-core/src/proof.rs b/ethereum/consensus-core/src/proof.rs
+index 1a6b2df..aca5c63 100644
+--- a/ethereum/consensus-core/src/proof.rs
++++ b/ethereum/consensus-core/src/proof.rs
+@@ -7,9 +7,11 @@ use crate::{
+     types::{BeaconBlockHeader, ExecutionPayloadHeader, Forks, SyncCommittee},
+ };
+ 
+-pub fn is_finality_proof_valid(
++/// `finality_leaf` is the finalized header's beacon header, or the zero root when the attested
++/// state's finalized checkpoint is the genesis one.
++pub fn is_finality_proof_valid<T: TreeHash>(
+     attested_header: &BeaconBlockHeader,
+-    finality_header: &BeaconBlockHeader,
++    finality_leaf: &T,
+     finality_branch: &[B256],
+     current_epoch: u64,
+     forks: &Forks,
+@@ -24,7 +26,7 @@ pub fn is_finality_proof_valid(
+ 
+     is_proof_valid(
+         attested_header.state_root,
+-        finality_header,
++        finality_leaf,
+         finality_branch,
+         depth,
+         index,
+diff --git a/ethereum/consensus-core/src/types/bls.rs b/ethereum/consensus-core/src/types/bls.rs
+index a9167c1..58be949 100644
+--- a/ethereum/consensus-core/src/types/bls.rs
++++ b/ethereum/consensus-core/src/types/bls.rs
+@@ -24,6 +24,14 @@ pub struct Signature {
+ }
+ 
+ impl PublicKey {
++    /// Whether this is the compressed encoding of the identity (the only one `from_compressed`
++    /// accepts), which KeyValidate refuses.
++    pub(crate) fn is_identity(&self) -> bool {
++        let mut identity = [0u8; 48];
++        identity[0] = 0xc0;
++        self.inner.inner[..] == identity[..]
++    }
++
+     pub(crate) fn point(&self) -> Result<G1Affine> {
+         let bytes = self.inner.inner.to_vec();
+         let bytes = bytes.as_slice().try_into()?;
+diff --git a/ethereum/consensus-core/src/utils.rs b/ethereum/consensus-core/src/utils.rs
+index bff559b..df5d61b 100644
+--- a/ethereum/consensus-core/src/utils.rs
++++ b/ethereum/consensus-core/src/utils.rs
+@@ -66,6 +66,12 @@ pub fn get_participating_aggregate_pubkey<S: ConsensusSpec>(
+     if participating == 0 {
+         return Err(eyre::eyre!("no participating keys"));
+     }
++    // FastAggregateVerify requires KeyValidate on every participant's key.
++    for (i, bit) in bitfield.iter().enumerate() {
++        if bit && committee.pubkeys[i].is_identity() {
++            return Err(eyre::eyre!("participating key is the identity"));
++        }
++    }
+ 
+     if participating > total / 2 {
+         let mut agg = G1Projective::from(committee.aggregate_pubkey.point()?);
