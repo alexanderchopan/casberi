@@ -21,8 +21,8 @@ button style.
    it, the sentence goes.
 5. **No dead controls, no fake status.** A disabled control looks disabled; a
    figure never claims more than its data.
-6. **Glass on the floating layer only** (the Move bar, toasts, the composer),
-   never on content.
+6. **Glass on the floating layer only** (the Move bar, the composer),
+   never on content. Toasts are paper, the Move slip's `DS.receiptPaper`.
 7. **Nothing at the top edge.** Pickers, scopes and back controls sit in the
    content or the bottom band.
 

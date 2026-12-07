@@ -106,61 +106,49 @@ struct ToastLayer: View {
     }
 }
 
-/// Transient chrome floating over content — it wears glass.
-///
-/// The pill and its one action are concentric glass — a tinted prominent
-/// capsule (the drop-capture Undo) riding inside the clear glass pill —
-/// so they live in a `DSGlassContainer`: the container is what lets the
-/// inner button lens against the SAME backdrop sample as the pill instead
-/// of compositing as an unrelated glass layer stacked on top (2026-07-23,
-/// the first real use of the container the design system already shipped).
+/// Transient chrome: paper, as the Move slip is (user, 2026-12-06: "if our
+/// slips are the color they are shouldn't our toasts be that too instead of
+/// glass?"). One surface for everything that arrives at the bottom edge: the
+/// receipt paper, a tile's corners, its one action a pink word as the slip's
+/// Try again is (a verb is a word, prd §746). It rises from the bottom edge
+/// on the window's own transition; no glass, so nothing to materialize.
 struct ToastPill: View {
     let chrome: ShellChrome
     let text: String
 
     var body: some View {
-        DSGlassContainer(spacing: DS.Space.s2) {
-            HStack(spacing: DS.Space.s2) {
-                // The first thing ever gets the mark (§8). Once. The first-ever
-                // kept ask (composer delight, 2026-07-21) shares the treatment —
-                // both are "your first standing X with Casberi" moments.
-                if text == "Your first thing" || text.hasPrefix("Your first standing question") {
-                    CasberiMark(size: 18)
-                } else if let mark = chrome.toastMark {
-                    // A moment's toast wears the brand it's about (prd §384) —
-                    // whose news this is, said before a word is read.
-                    BridgeIcon(name: mark, size: DS.Face.badge, circular: true)
-                }
-                Text(DSProse.unorphaned(text))
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textPrimary)
-                if let action = chrome.toastAction {
-                    // The pane's one action reads as ITS interactive part —
-                    // a tinted glass capsule riding the glass pill.
-                    // DRAWN 28, TARGETED 44: the glass rides the label so it keeps
-                    // the capsule's size, and the floor goes on after it.
-                    Button(action: action.run) {
-                        Text(action.label)
-                            .dsText(.label12)
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, DS.Space.s3)
-                            .frame(minHeight: 28)
-                            .dsGlassProminent(tint: DS.pickInk, cornerRadius: DS.Radius.control)
-                            .dsTapTarget(RoundedRectangle(cornerRadius: DS.Radius.control, style: .continuous))
-                    }
-                    .buttonStyle(PressSpring())
-                }
+        HStack(spacing: DS.Space.s2) {
+            // The first thing ever gets the mark (§8). Once. The first-ever
+            // kept ask (composer delight, 2026-07-21) shares the treatment —
+            // both are "your first standing X with Casberi" moments.
+            if text == "Your first thing" || text.hasPrefix("Your first standing question") {
+                CasberiMark(size: 18)
+            } else if let mark = chrome.toastMark {
+                // A moment's toast wears the brand it's about (prd §384) —
+                // whose news this is, said before a word is read.
+                BridgeIcon(name: mark, size: DS.Face.badge, circular: true)
             }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
-            // A tile's corners, never a pill (user: "they should be square like
-            // not pill shaped"): wrapped, a pill's ends swell into a lozenge.
-            .dsGlass(cornerRadius: DS.Radius.widget)
-            // It MATERIALIZES (2026-08-06). A toast is the one piece of chrome
-            // here that exists ONLY as an arrival — it appears because
-            // something just happened and then it's gone. Applied inside the
-            // container so the pill and its Undo capsule form together.
-            .dsGlassMaterialize()
+            Text(DSProse.unorphaned(text))
+                .dsText(.body17)
+                .foregroundStyle(DS.textPrimary)
+            if let action = chrome.toastAction {
+                // The one action is a word in the pick's ink, as the slip's
+                // Try again is; drawn on the paper, targeted 44.
+                Button(action: action.run) {
+                    Text(action.label)
+                        .dsText(.fact15)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(DS.pickInk)
+                        .padding(.leading, DS.Space.s2)
+                        .dsTapTarget(Rectangle())
+                }
+                .buttonStyle(RowPress())
+            }
         }
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.vertical, DS.Space.s2)
+        // A tile's corners, never a pill (user: "they should be square like
+        // not pill shaped"): wrapped, a pill's ends swell into a lozenge.
+        .background(DS.receiptPaper, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
     }
 }
