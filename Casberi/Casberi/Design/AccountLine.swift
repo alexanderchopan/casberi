@@ -43,6 +43,13 @@ struct AccountLine<Trailing: View>: View {
     var end: AccountLineEnd = .states
     var action: (() -> Void)? = nil
     var labelInk: Color = DS.textPrimary
+    /// A slip's total (Statement's Spent): label and value in semibold, as a
+    /// receipt sets what the lines above add up to.
+    var strong = false
+    /// A line that states, among lines that open, keeps its value in their
+    /// column: an unseen chevron's width at its end (Statement's Spent and
+    /// Came in, 2026-12-07).
+    var aligns = false
     @ViewBuilder var trailing: () -> Trailing
 
     private var busy: Bool {
@@ -68,6 +75,7 @@ struct AccountLine<Trailing: View>: View {
         HStack(spacing: DS.Space.s2) {
             Text(verbatim: label)
                 .dsText(.body17)
+                .fontWeight(strong ? .semibold : nil)
                 .foregroundStyle(labelInk)
                 .lineLimit(1)
                 .layoutPriority(2)
@@ -79,14 +87,23 @@ struct AccountLine<Trailing: View>: View {
                     Text(verbatim: short ?? value).lineLimit(1).minimumScaleFactor(short == nil ? 0.7 : 1)
                 }
                 .dsText(.body17)
+                .fontWeight(strong ? .semibold : nil)
                 .foregroundStyle(ink)
                 .layoutPriority(1)
             }
             trailing()
             endMark
+            if aligns { Self.chevron.hidden() }
         }
         .frame(minHeight: AccountLines.pitch)
         .accessibilityElement(children: .contain)
+    }
+
+    static var chevron: some View {
+        Image(systemName: "chevron.right")
+            .dsGlyph(.subhead, weight: .semibold)
+            .foregroundStyle(DS.textTertiary)
+            .accessibilityHidden(true)
     }
 
     @ViewBuilder private var endMark: some View {
@@ -94,10 +111,7 @@ struct AccountLine<Trailing: View>: View {
         case .states:
             EmptyView()
         case .opens:
-            Image(systemName: "chevron.right")
-                .dsGlyph(.subhead, weight: .semibold)
-                .foregroundStyle(DS.textTertiary)
-                .accessibilityHidden(true)
+            Self.chevron
         case .leaves:
             Image(systemName: "arrow.up.right")
                 .dsGlyph(.caption, weight: .semibold)
@@ -119,9 +133,10 @@ struct AccountLine<Trailing: View>: View {
 extension AccountLine where Trailing == EmptyView {
     init(label: String, value: String? = nil, ink: Color = DS.textSecondary, short: String? = nil,
          end: AccountLineEnd = .states, labelInk: Color = DS.textPrimary,
+         strong: Bool = false, aligns: Bool = false,
          action: (() -> Void)? = nil) {
         self.init(label: label, value: value, ink: ink, short: short, end: end, action: action,
-                  labelInk: labelInk) { EmptyView() }
+                  labelInk: labelInk, strong: strong, aligns: aligns) { EmptyView() }
     }
 }
 

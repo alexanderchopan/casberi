@@ -61,15 +61,20 @@ extension FeedScreen {
                                 end: page.fees.isEmpty ? .states : .opens,
                                 action: page.fees.isEmpty ? nil : { chrome.walletSection = .fees })
                     }
+                    // The total: semibold, as a receipt sets it, and in the
+                    // doors' column (user, 2026-12-07: "isn't indented on the
+                    // right the same"). Never green: green is money that came
+                    // in or went up, and this went out.
                     AccountLine(label: String(localized: "Spent"),
-                                value: mask ?? Self.statementMoney(spent), ink: DS.textPrimary)
+                                value: mask ?? Self.statementMoney(spent), ink: DS.textPrimary,
+                                strong: true, aligns: true)
                     if let against = words.against {
                         MoveReceiptPaperLine(name: against, ink: DS.textSecondary)
                     }
                     if reading.cameIn > 0 {
-                        MoveReceiptPaperLine(name: String(localized: "Came in"),
-                                             value: mask ?? Self.statementMoney(reading.cameIn),
-                                             ink: DS.textSecondary)
+                        AccountLine(label: String(localized: "Came in"),
+                                    value: mask ?? Self.statementMoney(reading.cameIn),
+                                    ink: DS.textSecondary, labelInk: DS.textSecondary, aligns: true)
                     }
                 }
             }

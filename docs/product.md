@@ -107,7 +107,8 @@ Pages behind Home, each with a way back by swiping right.
   cents on every line, its Subscriptions line is "Subscriptions charged" (the
   page's head is a month's worth), and the comparison is one phrase on
   every page: "$X more than by now in November", a grey line on the slip
-  under Spent. Under it, Earlier: up to six months as bars (this month's
+  under Spent. Spent is the slip's total: semibold, its figure in the
+  doors' column, never green (green is money in or up). Under it, Earlier: up to six months as bars (this month's
   says "So far"; a past month's bar opens it) and as rows; a month opens as its own Statement,
   "All of November", and back returns to this month (2026-12-07). Places
   keeps the spending line against last month and every place, and a place
