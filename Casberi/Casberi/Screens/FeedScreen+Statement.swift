@@ -35,10 +35,15 @@ extension FeedScreen {
         let page = reading.page
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let spent = Self.statementSpent(page)
+        let words = Self.statementWords(page, window: reading.window, mask: mask)
         VStack(alignment: .leading, spacing: DS.Space.s4) {
-            Text(verbatim: Self.statementWords(page, window: reading.window, mask: mask))
-                .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            // A past month names itself over the slip; the comparison is
+            // Spent's line, inside the slip (2026-12-07).
+            if let month = words.month {
+                Text(verbatim: month)
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
             MoveReceiptPaper(tilts: false) {
                 VStack(spacing: 0) {
                     AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
@@ -58,6 +63,9 @@ extension FeedScreen {
                     }
                     AccountLine(label: String(localized: "Spent"),
                                 value: mask ?? Self.statementMoney(spent), ink: DS.textPrimary)
+                    if let against = words.against {
+                        MoveReceiptPaperLine(name: against, ink: DS.textSecondary)
+                    }
                     if reading.cameIn > 0 {
                         MoveReceiptPaperLine(name: String(localized: "Came in"),
                                              value: mask ?? Self.statementMoney(reading.cameIn),
@@ -70,23 +78,17 @@ extension FeedScreen {
         .accessibilityElement(children: .contain)
     }
 
-    /// "December so far · $280 less than this point in November", "This
-    /// week so far"; under Hide balances the window alone.
+    /// A past month's name over the slip ("All of November"), and the
+    /// comparison Spent's line carries ("$280 less than by now in
+    /// November"); under Hide balances no comparison.
     static func statementWords(_ reading: Spending.Reading, window: Spending.Window,
-                               now: Date = .now, mask: String?) -> String {
+                               now: Date = .now, mask: String?) -> (month: String?, against: String?) {
         let past = SpendingReading.shared.month != nil
         let at = SpendingReading.clock(month: SpendingReading.shared.month, now: now)
-        let lead: String
-        switch window {
-        case _ where past: lead = String(localized: "All of \(at.formatted(.dateTime.month(.wide)))")
-        case .month: lead = String(localized: "\(now.formatted(.dateTime.month(.wide))) so far")
-        case .week: lead = String(localized: "This week so far")
-        }
-        guard mask == nil, let earlier = reading.earlier else { return lead }
+        let month = past ? String(localized: "All of \(at.formatted(.dateTime.month(.wide)))") : nil
+        guard mask == nil, let earlier = reading.earlier else { return (month, nil) }
         let against = spendingAgainst(reading.total, earlier: earlier, window: window, now: at, point: !past)
-        // This window's comparison already says "by now", so it stands alone
-        // on one line; a past month keeps its "All of November".
-        return past ? "\(lead) · \(against)" : against.prefix(1).uppercased() + against.dropFirst()
+        return (month, against.prefix(1).uppercased() + against.dropFirst())
     }
 
     /// The slip's money: cents on every line, as a receipt prints them
@@ -107,8 +109,12 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         if months.count > 1, SpendingReading.shared.month == nil {
             walletCard(String(localized: "Earlier"), glyph: WalletSection.spending.glyph) {
-                StatementMonthBars(months: months)
-                    .frame(height: 96)
+                // The chart height every page's figure uses, plus the
+                // month names; a bar opens its month (2026-12-07).
+                StatementMonthBars(months: months) { month in
+                    withAnimation(DS.Motion.standard) { SpendingReading.shared.show(month: month.start) }
+                }
+                    .frame(height: DSRoomChassis.figureHeight + 20)
                     .padding(.top, DS.Space.s3)
                     .padding(.bottom, DS.Space.s2)
                     .walletListRow()
@@ -270,37 +276,40 @@ extension FeedScreen {
         let entries = RoundUpsLedger.shown
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         if !entries.isEmpty {
-            walletCard(String(localized: "Where it came from"), glyph: WalletSection.roundUps.glyph) {
-                // Every Wallet list's row (polish sweep, 2026-12-07): the
-                // figure at the title's rung, on its line, not a caption
-                // floating between the words and the day.
-                // Grouped by day, each day's sum beside its name, as
-                // Transactions groups its moves (2026-12-07).
+            // **THE DAYS ARE THE LIST (2026-12-07):** no section name over
+            // the day names; each day and its sends stand as one stack, so a
+            // day of one send reads as one unit, not two loose rows. The
+            // figure at the title's rung, on its line (polish sweep).
+            Section {
                 ForEach(Self.roundUpsDays(entries), id: \.day) { group in
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        Text(verbatim: group.day).dsText(.heading20).foregroundStyle(DS.headInk)
-                        Spacer(minLength: DS.Space.s2)
-                        // A day of one send says its sum on the row alone.
-                        if group.entries.count > 1 {
-                            Text(verbatim: mask ?? "+" + AppleWalletRoom.money(group.total, "USD"))
-                                .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                                .monospacedDigit().lineLimit(1)
+                    VStack(alignment: .leading, spacing: 0) {
+                        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                            Text(verbatim: group.day).dsText(.heading20).foregroundStyle(DS.headInk)
+                            Spacer(minLength: DS.Space.s2)
+                            // A day of one send says its sum on the row alone.
+                            if group.entries.count > 1 {
+                                Text(verbatim: mask ?? "+" + AppleWalletRoom.money(group.total, "USD"))
+                                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                    .monospacedDigit().lineLimit(1)
+                            }
                         }
-                    }
-                    .accessibilityElement(children: .combine)
-                    .accessibilityAddTraits(.isHeader)
-                    .walletListRow()
-                    ForEach(group.entries) { entry in
-                        DSFeedRow(name: entry.words, line: nil) {
-                            EmptyView()
-                        } trailing: {
-                            walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
-                        }
+                        .padding(.top, DS.Space.s4)
                         .accessibilityElement(children: .combine)
-                        .walletListRow()
+                        .accessibilityAddTraits(.isHeader)
+                        ForEach(group.entries) { entry in
+                            DSFeedRow(name: entry.words, line: nil) {
+                                EmptyView()
+                            } trailing: {
+                                walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
+                            }
+                            .accessibilityElement(children: .combine)
+                            .walletRowPitch()
+                        }
                     }
+                    .walletStackRow()
                 }
             }
+            .environment(\.feedSectionPanelFilled, false)
         }
     }
 
@@ -351,17 +360,22 @@ extension FeedScreen {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 Text(verbatim: mask ?? AppleWalletRoom.money(waiting, "USD"))
                     .dsText(.price28).monospacedDigit().foregroundStyle(DS.textPrimary)
-                GeometryReader { geo in
-                    ZStack(alignment: .leading) {
-                        Capsule().fill(DS.fillFaint)
-                        Capsule().fill(DS.textPrimary)
-                            .frame(width: progress > 0 ? max(8, geo.size.width * progress) : 0)
+                // What is left to go stands at the bar's end, at the
+                // sentence's size, never a caption under it (2026-12-07).
+                HStack(spacing: DS.Space.s3) {
+                    GeometryReader { geo in
+                        ZStack(alignment: .leading) {
+                            Capsule().fill(DS.fillFaint)
+                            Capsule().fill(DS.textPrimary)
+                                .frame(width: progress > 0 ? max(8, geo.size.width * progress) : 0)
+                        }
                     }
-                }
-                .frame(height: 8)
-                if mask == nil {
-                    Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .frame(height: 8)
+                    if mask == nil {
+                        Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
+                            .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                            .monospacedDigit().lineLimit(1).fixedSize()
+                    }
                 }
             }
             .chartArrival(index: 0, reduceMotion: reduceMotion)
@@ -381,6 +395,8 @@ extension FeedScreen {
 /// figures.
 struct StatementMonthBars: View {
     let months: [Spending.Month]
+    /// A past month's bar opens it, as its row under the chart does.
+    var onOpen: (Spending.Month) -> Void = { _ in }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -388,7 +404,7 @@ struct StatementMonthBars: View {
         HStack(alignment: .bottom, spacing: DS.Space.s3) {
             ForEach(Array(months.enumerated()), id: \.element.start) { i, month in
                 let last = i == months.count - 1
-                VStack(spacing: DS.Space.s1) {
+                let column = VStack(spacing: DS.Space.s1) {
                     GeometryReader { geo in
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
@@ -405,6 +421,19 @@ struct StatementMonthBars: View {
                         .foregroundStyle(last ? DS.textPrimary : DS.textSecondary)
                 }
                 .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
+                Group {
+                    if last {
+                        column
+                    } else {
+                        Button {
+                            DSHaptic.selection()
+                            onOpen(month)
+                        } label: { column }
+                        .buttonStyle(PressSpring())
+                        .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
+                    }
+                }
                 .chartArrival(index: i, reduceMotion: reduceMotion)
             }
         }

@@ -346,9 +346,23 @@ enum WalletRowWords {
             let first = amounts.components(separatedBy: " → ").first?
                 .trimmingCharacters(in: .whitespaces)
             let back = stage == "Returned"
+            let figure = first.flatMap { $0.contains(where: \.isNumber) ? (back ? "+" : "−") + $0 : nil }
+            // **THE AMOUNT ONCE (2026-12-07):** the figure says what left, so
+            // the line says only what it became: "Sending · €141 arrives",
+            // "Sent · €141 arrived"; a one-currency send, the stage alone.
+            let became = amounts.components(separatedBy: " → ").dropFirst().first?
+                .trimmingCharacters(in: .whitespaces)
+            let line: String
+            switch (figure, became) {
+            case (nil, _): line = "\(said) · \(amounts)"
+            case (_, nil): line = said
+            case (_, let to?) where stage == "Sending": line = String(localized: "Sending · \(to) arrives")
+            case (_, let to?) where stage == "Sent": line = String(localized: "Sent · \(to) arrived")
+            case (_, let to?): line = "\(said) · \(to)"
+            }
             return Words(name: reference.isEmpty ? "Wise" : reference,
-                         figure: first.flatMap { $0.contains(where: \.isNumber) ? (back ? "+" : "−") + $0 : nil },
-                         clause: "\(said) · \(amounts)",
+                         figure: figure,
+                         clause: line,
                          qualifier: seam.line, spoken: seam.name,
                          received: back,
                          waits: stage == "Sending")

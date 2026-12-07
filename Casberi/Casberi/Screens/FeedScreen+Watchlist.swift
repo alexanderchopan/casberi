@@ -185,10 +185,14 @@ extension FeedScreen {
                 AssetMark(name: token.symbol, size: DS.Face.row)
             } trailing: {
                 HStack(spacing: DS.Space.s3) {
-                    // The day as a small line, in the change's ink
-                    // (2026-12-07); none when the day was not read.
-                    if let closes = WatchlistPrices.shared.sparks[token.id] {
-                        WatchlistSpark(closes: closes, ink: watchlistInk(quote?.change))
+                    // The box's window as a small line, in its own
+                    // direction's ink (2026-12-07); none when it was not
+                    // read, and none for a lone token, whose line the box
+                    // above already draws.
+                    if Watchlist.shared.tokens.count > 1,
+                       let closes = WatchlistPrices.shared.sparks[token.id],
+                       let first = closes.first, let last = closes.last, first > 0 {
+                        WatchlistSpark(closes: closes, ink: watchlistInk((last - first) / first * 100))
                     }
                     walletRowFigure(quote.map { PriceCommentary.money($0.price) } ?? "—",
                                     tone: quote == nil ? DS.textTertiary : DS.textPrimary)

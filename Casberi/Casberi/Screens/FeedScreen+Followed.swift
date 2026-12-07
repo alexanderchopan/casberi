@@ -42,6 +42,9 @@ extension FeedScreen {
                 // The verb's +, as every add row on the Wallet's pages.
                 walletDoorLead(ScopeTileGlyph.new)
             }
+            // The gap between sections, so the verb never reads as one
+            // more wallet under Quiet (2026-12-07).
+            .padding(.top, DS.Space.s4)
             .walletListRow()
             // The limit, said up front (§170), under the verb it limits.
             DSFootnote(prose: String(localized: "\(slots.count) of \(WalletStore.watchLimit) you can follow"))

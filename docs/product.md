@@ -93,7 +93,8 @@ Pages behind Home, each with a way back by swiping right.
   figure is Home's balance, Accounts included. A token's page totals what its
   All row totals, by Networks and Private; exchanges stay on the Accounts line.
 - **Transactions (2026-12-07, was Activity: the page takes its door's
-  word):** every move, by day, named as it happened. A card's offer is not
+  word):** every move, by day, named as it happened; a Wise transfer says
+  its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
   a move and stays on its card. A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
   until it lands as the row it became (never on Home's head).
@@ -103,20 +104,25 @@ Pages behind Home, each with a way back by swiping right.
   there is something; every line with a page is a door. The slip prints
   cents on every line, its Subscriptions line is "Subscriptions charged" (the
   page's head is a month's worth), and the comparison is one phrase on
-  every page: "$X more than by now in November". Under it, Earlier:
-  up to six months as bars (this month's says "So far") and as rows; a month opens as its own Statement,
+  every page: "$X more than by now in November", a grey line on the slip
+  under Spent. Under it, Earlier: up to six months as bars (this month's
+  says "So far"; a past month's bar opens it) and as rows; a month opens as its own Statement,
   "All of November", and back returns to this month (2026-12-07). Places
   keeps the spending line against last month and every place, and a place
   opens its visits in a tray; Fees counts sends and what one cost, each
   network with its share. Round-ups is not on it and never part of Spent:
   its page leads with what it waits for as the figure, a bar to the move
-  under it (2026-12-07, was a ring: the list now starts on the first
-  screen), and where it came from, the sends that rounded up grouped by day
-  with each day's sum, kept on the phone until the pot moves private.
+  under it with "to go" at its end (2026-12-07, was a ring: the list now
+  starts on the first screen), and where it came from, no section name, the
+  sends that rounded up grouped by day, a day's sum only over two or more,
+  kept on the phone until the pot moves private.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
   added by hand. The verb is Track. Statement's Subscriptions line opens it.
-  The category map draws only while named categories hold at least half the
-  month. Every add row on the Wallet's pages (Watch a token, Follow an
+  The list is in the order they next charge; what the monthly total leaves
+  out (no price or no cadence, grey) stands last under "Not in the monthly
+  total". A calendar day with two or more stacks their faces, no count. No
+  category map (2026-12-07, user: it "isn't supposed to be there"; deleted
+  with its model). Every add row on the Wallet's pages (Watch a token, Follow an
   account, Track a subscription) is one look: a pink + and pink words.
 - **Risks:** permissions (approvals, delegations) and threats (address
   poisoning, fake tokens, fake transfers). Three scans, each run only on a
@@ -131,9 +137,12 @@ Pages behind Home, each with a way back by swiping right.
 - **Following:** wallets you watch. A wallet you follow is never your money.
   The ones that moved since you looked stand under "New since you looked",
   the rest under "Quiet"; one kind alone keeps the page's name (2026-12-07).
-- **Watchlist:** tokens you watch, with their price and day's move. Each row
-  draws its day as a small line in the move's ink, read with the prices from
-  DeFiLlama only; a token it has no day for draws none (2026-12-07).
+  A row names its first move and counts the rest ("1 more move").
+- **Watchlist:** tokens you watch, with their price and day's move. With two
+  or more, each row draws a small line over the box's window (1D, 1W…), in
+  the ink of its move over that window; a token with no window draws none,
+  and one token alone draws no line under its box's own (2026-12-07). The
+  box's window chips trail.
 
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,

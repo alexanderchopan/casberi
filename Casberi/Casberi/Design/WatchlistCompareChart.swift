@@ -68,7 +68,11 @@ struct WatchlistCompareChart: View {
                 }
                 .frame(maxHeight: .infinity)
             }
-            rangeChips
+            // The window trails, as on every Wallet page (prd §1731).
+            HStack(spacing: 0) {
+                Spacer(minLength: 0)
+                rangeChips
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .task(id: readKey) { await read() }
@@ -181,5 +185,8 @@ struct WatchlistCompareChart: View {
         guard !Task.isCancelled, key == readKey else { return }
         series = closes.mapValues(WatchlistRules.percentSeries).filter { !$0.value.isEmpty }
         readFor = key
+        // The rows' small lines draw this same window (2026-12-07).
+        await WatchlistPrices.shared.showSparks(closes, range: range,
+                                                ids: Watchlist.shared.tokens.map(\.id))
     }
 }

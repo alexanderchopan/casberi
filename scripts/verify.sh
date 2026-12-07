@@ -2719,12 +2719,6 @@ harness "Wallet-row words self-test" "wallet-row words" "scripts/wallet-row-word
 # the screens keep: All is your money, no switch. Six mutations.
 harness "Followed-since self-test" "followed-since" "scripts/followed-since-selftest.sh" "the followed-since self-test failed — run scripts/followed-since-selftest.sh"
 
-# Subscriptions by category, the tile's map (prd §1112): which category each
-# subscription's monthly cost lands in, and what a pressed tile reads. Every
-# failure is an ordinary-looking map: a "Wallet" tile for merchants the
-# catalogue does not know, two Other tiles side by side, a bill with no
-# cadence counted, a one-tile map drawn, a pressed Other that forgets the tail.
-harness "Subscription categories pure-logic self-test" "subscription categories" "scripts/subscription-categories-selftest.sh" "the subscription-categories self-test failed — run scripts/subscription-categories-selftest.sh"
 # One identity per service (prd §1113): a plan is an app by name, an app
 # known by its own registrable domain only. Every failure is a wrong door:
 # "Apple Store" opening Apple Music, a provider's domain naming the seat.

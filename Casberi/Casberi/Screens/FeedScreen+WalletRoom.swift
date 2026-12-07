@@ -111,7 +111,6 @@ extension FeedScreen {
                     // other pages (prd §1113).
                     await ServiceLinks.shared.refresh(modelContext, seats: bridges.bridges.map(\.name))
                     subscriptionsProbe()
-                    subscriptionsCategoryProbe()
                 }
         // **SPENDING'S BOX IS A STATEMENT (prd §1468):** the window's total,
         // the line against the last one, the recurring half and the rest,

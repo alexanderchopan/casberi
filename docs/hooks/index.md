@@ -16,7 +16,6 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-subscriptionTrack "<Name>:<price>"` — track one by hand, to drive Edit (prd §1172)
 - `-serviceDoor "plan:<plan name>"` — with `-openRoom`, take a service door 8s after mount (`ShellChrome.open`): the other room, its Subscriptions tile, the sheet (NSLogs `serviceDoor:`)
 - **One identity per service (prd §1113, `Model/ServiceIdentity.swift`, `service-identity-selftest.sh`): a plan is an app by NAME; `ServiceLinks` draws the doors, no price outside the Wallet**
-- `-subscriptionsCategory "<Category>"|Other` — with `-openRoom Wallet -openSection subscriptions`, press that tile on the category map; logs `subscriptionsMap|` per category → docs/hooks/wallet.md · prd §1112
 - `-roomScope "<room>|seat:<Name>"` — pick an app in a merged room's menu at launch (`chrome.mergedScope`; NSLogs `roomScope:`), the room sweep's door to every app pick, as `-walletScope` is the Wallet's (prd §1067)
 - `-sectionAdd "<Category>[|<App>]"` — log a Feed section's + rows (`sectionAdd|`) and take one (`Model/FollowByName.swift`) → prd §1300
 - `-openSection <raw>` — with `-openRoom`, land on a wallet-family tile (Wallet's `subscriptions` is a page, no tile, §1232), or Work's at launch, no tap (DEBUG); it lands about 6s after mount, so a screenshot sooner shows Home → docs/hooks/system.md · prd §953

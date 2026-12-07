@@ -33,7 +33,7 @@ struct WalletCalendar: View {
     var now: Date = .now
     /// The five weeks ending with this one, not starting with it (what you follow).
     var looksBack = false
-    /// The small figure beside a day's face when more than one marked it.
+    /// The faces stacked behind a day's first when more than one marked it.
     /// Reading draws none (prd §1144, user: "i don't think we need to count
     /// the number of feeds per day").
     var counts = true
@@ -102,28 +102,28 @@ struct WalletCalendar: View {
                 // A dated thing TAKES its day (the box is 206pt, prd §919):
                 // the face stands where the number would, the grid says which
                 // day it is, and today keeps its tint as a ring.
-                HStack(spacing: 2) {
-                    SubscriptionFace(name: first.face, size: partner == nil ? Self.faceSize : Self.pairSize,
-                                     url: first.url)
-                        .overlay {
-                            if marks.contains(where: \.attention) || isToday {
-                                Circle().strokeBorder(marks.contains(where: \.attention) ? DS.attention : DS.pickInk,
-                                                      lineWidth: 2)
-                                    .padding(-2)
-                            }
-                        }
-                    if let partner {
-                        SubscriptionFace(name: partner.face, size: Self.pairSize, url: partner.url)
+                // More on the day stand behind the first, up to two, each a
+                // step up and right (2026-12-07: a "2" beside a face read as
+                // a date, not a second renewal).
+                let behind = counts && partner == nil ? Array(marks.dropFirst().prefix(2)) : []
+                ZStack {
+                    ForEach(Array(behind.enumerated()).reversed(), id: \.offset) { i, mark in
+                        SubscriptionFace(name: mark.face, size: Self.faceSize, url: mark.url)
+                            .offset(x: CGFloat(i + 1) * 4, y: -CGFloat(i + 1) * 3)
                     }
-                }
-                .overlay(alignment: .bottomTrailing) {
-                    if counts, marks.count > (partner == nil ? 1 : 2) {
-                        Text(verbatim: "\(marks.count)")
-                            .dsText(.dockCaption10).monospacedDigit()
-                            .foregroundStyle(DS.textPrimary)
-                            .frame(width: 13, height: 13)
-                            .background(Circle().fill(DS.surfaceRaised))
-                            .offset(x: 6, y: 3)
+                    HStack(spacing: 2) {
+                        SubscriptionFace(name: first.face, size: partner == nil ? Self.faceSize : Self.pairSize,
+                                         url: first.url)
+                            .overlay {
+                                if marks.contains(where: \.attention) || isToday {
+                                    Circle().strokeBorder(marks.contains(where: \.attention) ? DS.attention : DS.pickInk,
+                                                          lineWidth: 2)
+                                        .padding(-2)
+                                }
+                            }
+                        if let partner {
+                            SubscriptionFace(name: partner.face, size: Self.pairSize, url: partner.url)
+                        }
                     }
                 }
             } else {

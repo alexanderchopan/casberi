@@ -88,7 +88,27 @@ final class WatchlistPrices {
     /// DeFiLlama read for all of them beside the quotes, never CoinGecko
     /// (its keyless limit is the token page's). An id with none draws no line.
     private(set) var sparks: [String: [Double]] = [:]
+    /// The window the rows' lines draw: the Watchlist box's pick, so a row
+    /// never shows the day under a box showing the month (2026-12-07).
+    private(set) var sparkRange: TokenRange = .day
     private var reading = false
+
+    /// The box read `closes` for `range`: the rows draw the same windows,
+    /// and a token the box leaves out (past its five) is read for it here,
+    /// DeFiLlama only.
+    func showSparks(_ closes: [String: [Double]], range: TokenRange, ids: [String]) async {
+        if range != sparkRange { sparks = [:]; sparkRange = range }
+        sparks.merge(closes) { $1 }
+        let missing = ids.filter { sparks[$0] == nil }
+        guard !missing.isEmpty else { return }
+        if DemoMode.isActive {
+            for id in missing { sparks[id] = Self.demoChart(id: id, range: range)?.closes }
+            return
+        }
+        let read = await Self.llamaCharts(ids: missing, range: range)
+        guard range == sparkRange else { return }
+        sparks.merge(read) { $1 }
+    }
     /// The ids the last read asked for: a token added since is read at once.
     private var readIDs: Set<String> = []
 
@@ -101,7 +121,7 @@ final class WatchlistPrices {
         if DemoMode.isActive {
             quotes = Self.demoQuotes(ids)
             sparks = Dictionary(uniqueKeysWithValues: ids.compactMap { id in
-                Self.demoChart(id: id, range: .day).map { (id, $0.closes) }
+                Self.demoChart(id: id, range: sparkRange).map { (id, $0.closes) }
             })
             readAt = .now
             readIDs = ids
@@ -109,7 +129,7 @@ final class WatchlistPrices {
         }
         reading = true
         defer { reading = false }
-        async let days = Self.llamaCharts(ids: Array(ids), range: .day)
+        async let days = Self.llamaCharts(ids: Array(ids), range: sparkRange)
         let read = await Self.read(Array(ids))
         sparks.merge(await days) { $1 }
         guard !read.isEmpty else { return }

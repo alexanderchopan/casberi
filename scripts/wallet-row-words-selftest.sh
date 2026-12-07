@@ -142,14 +142,16 @@ check(WalletRowWords.read("Revoked OpenSea's access to all Doodles")?.clause == 
 // the line, the pounds out on the right; "Needs attention · " stays for the
 // Needs-you trim.
 check(WalletRowWords.read("Sending · £120.00 → €141.00 · Invoice 204")
-      == W(name: "Invoice 204", figure: "−£120.00", clause: "Sending · £120.00 → €141.00",
+      == W(name: "Invoice 204", figure: "−£120.00", clause: "Sending · €141.00 arrives",
            spoken: "Sending · £120.00 → €141.00 · Invoice 204", waits: true),
-      "a Wise send is named by its reference, still waiting in the attention ink")
+      "a Wise send is named by its reference, the line what arrives, the pounds said once")
+check(WalletRowWords.read("Sent · £820 → €961 · Rent")?.clause == "Sent · €961 arrived",
+      "a sent conversion says what arrived")
 check(WalletRowWords.read("Sent · £50.00")
-      == W(name: "Wise", figure: "−£50.00", clause: "Sent · £50.00", spoken: "Sent · £50.00"),
-      "no reference: Wise names it")
+      == W(name: "Wise", figure: "−£50.00", clause: "Sent", spoken: "Sent · £50.00"),
+      "no reference: Wise names it; one currency, the figure says it")
 check(WalletRowWords.read("Returned · £300 → €351")
-      == W(name: "Wise", figure: "+£300", clause: "Came back · £300 → €351", spoken: "Returned · £300 → €351", received: true),
+      == W(name: "Wise", figure: "+£300", clause: "Came back · €351", spoken: "Returned · £300 → €351", received: true),
       "a return came back in")
 
 // A buy is a swap from money; a refill is Bitrefill's; a name is the name

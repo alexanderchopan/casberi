@@ -29,7 +29,7 @@ enum FollowedSince {
             if said.count < naming { said.append(phrase) } else { extra += 1 }
         }
         guard !said.isEmpty else { return nil }
-        if extra > 0 { said.append(extra == 1 ? String(localized: "1 more") : String(localized: "\(extra) more")) }
+        if extra > 0 { said.append(extra == 1 ? String(localized: "1 more move") : String(localized: "\(extra) more moves")) }
         return said.joined(separator: " · ")
     }
 
