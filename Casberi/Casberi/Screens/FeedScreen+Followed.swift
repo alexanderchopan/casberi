@@ -84,12 +84,8 @@ extension FeedScreen {
                 WalletFace(address: address, size: DS.Face.row, circular: true)
             } trailing: {
                 if let figure {
-                    Text(verbatim: figure.words)
-                        .dsText(.body17)
-                        .fontWeight(.semibold)
-                        .monospacedDigit()
-                        .foregroundStyle(figure.ink)
-                        .lineLimit(1)
+                    // Every Wallet row's figure (Activity sweep, 2026-12-07).
+                    walletRowFigure(figure.words, tone: figure.ink)
                 }
             }
             .contentShape(Rectangle())
@@ -168,7 +164,7 @@ extension FeedScreen {
                     Text(verbatim: FollowedSince.sinceHead(seen, now: .now))
                         .dsText(.fact15).foregroundStyle(DS.textSecondary)
                     Text(verbatim: FollowedSince.line(moves) ?? String(localized: "Nothing new"))
-                        .dsText(.body17).fontWeight(.semibold)
+                        .dsText(.heading17)
                         .foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

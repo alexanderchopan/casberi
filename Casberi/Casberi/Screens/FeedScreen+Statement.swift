@@ -372,18 +372,12 @@ extension FeedScreen {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 Text(verbatim: mask ?? AppleWalletRoom.money(waiting, "USD"))
-                    .dsText(.price28).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
                 // What is left to go stands at the bar's end, at the
                 // sentence's size, never a caption under it (2026-12-07).
                 HStack(spacing: DS.Space.s3) {
-                    GeometryReader { geo in
-                        ZStack(alignment: .leading) {
-                            Capsule().fill(DS.fillFaint)
-                            Capsule().fill(DS.textPrimary)
-                                .frame(width: progress > 0 ? max(8, geo.size.width * progress) : 0)
-                        }
-                    }
-                    .frame(height: 8)
+                    // The app's one bar (Activity sweep, 2026-12-07).
+                    ShareBar(fraction: progress, fill: DS.textPrimary, reduceMotion: reduceMotion)
                     if mask == nil {
                         Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
                             .dsText(.fact15).foregroundStyle(DS.textSecondary)
