@@ -423,6 +423,25 @@ check("ResolverNotFound (an unregistered name) is no address",
       U.answer(revertData: "0x77209fe80000000000000000000000000000000000000000000000000000000000000020") == .noAddress)
 check("a revert with no data is unreadable", U.answer(revertData: nil) == .unreadable)
 
+// --- a name on another network (ERC-7828, ENSIP-11/19) -------------------------
+// Measured 2026-12-06 through rpc.mevblocker.io: vitalik.eth sets no Base and
+// no default EVM record (an empty `bytes`); ur.integration-tests.eth answers
+// 0x2222… for both.
+print("A name on another network")
+check("Base's own coin type, then the default EVM one, never 60",
+      U.coinTypes(chainId: 8453) == [0x8000_2105, 0x8000_0000])
+check("addr(namehash, coinType) inside resolve, byte for byte",
+      U.calldata(for: "vitalik.eth", coinType: 0x8000_2105)
+      == "0x9061b92300000000000000000000000000000000000000000000000000000000000000400000000000000000000000000000000000000000000000000000000000000080000000000000000000000000000000000000000000000000000000000000000d07766974616c696b0365746800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000044f1cb7e06ee6c4522aab0003e8d14cd40a6af439055fd2577951148c14b6cea9a534758350000000000000000000000000000000000000000000000000000000080002105" + String(repeating: "0", count: 56))
+let noBase = "0x0000000000000000000000000000000000000000000000000000000000000040000000000000000000000000394d8eb4a4fdf599384deab25f31d111d755c398000000000000000000000000000000000000000000000000000000000000004000000000000000000000000000000000000000000000000000000000000000200000000000000000000000000000000000000000000000000000000000000000"
+check("vitalik.eth on Base has no address — not his Ethereum one", U.answer(coinResult: noBase) == .noAddress)
+let urtBase = "0x00000000000000000000000000000000000000000000000000000000000000400000000000000000000000002bb00420fc75adf5a68f3d657348e01ba2fc708e0000000000000000000000000000000000000000000000000000000000000060000000000000000000000000000000000000000000000000000000000000002000000000000000000000000000000000000000000000000000000000000000142222222222222222222222222222222222222222000000000000000000000000"
+check("ur.integration-tests.eth on Base reads 0x2222…", U.answer(coinResult: urtBase)
+      == .address("0x2222222222222222222222222222222222222222"))
+check("a coin read is not read as an addr(bytes32) one", U.answer(result: urtBase) != .address("0x2222222222222222222222222222222222222222"))
+check("a short coin return is unreadable", U.answer(coinResult: "0x") == .unreadable)
+check("a zero coin record is no address", U.answer(coinResult: String(urtBase.dropLast(64)) + String(repeating: "0", count: 64)) == .noAddress)
+
 print(failures == 0 ? "\nAll assertions passed." : "\n\(failures) FAILED")
 exit(failures == 0 ? 0 : 1)
 SWIFT
@@ -580,6 +599,27 @@ mutate "OffchainLookup read as no address" \
 # 18. The zero address believed — an unset record followed as a wallet.
 mutate "the zero address believed" \
   'if address.allSatisfy({ $0 == 0 }) { return .noAddress }' \
+  ''
+
+# 19. A name on Base read as its Ethereum address (ERC-7828) — a Safe there
+#     may be another account, or nobody's.
+mutate "the ETH record asked for another network" \
+  '[evmDefault | chainId, evmDefault]' \
+  '[60]'
+
+# 20. The default EVM record asked before the network's own.
+mutate "the default record ahead of the network's own" \
+  '[evmDefault | chainId, evmDefault]' \
+  '[evmDefault, evmDefault | chainId]'
+
+# 21. An empty record believed as an address.
+mutate "an empty coin record read as an address" \
+  'if count == 0 { return .noAddress }' \
+  ''
+
+# 22. The zero address believed on another network.
+mutate "a zero coin record believed" \
+  'if evm.allSatisfy({ $0 == 0 }) { return .noAddress }' \
   ''
 
 echo

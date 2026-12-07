@@ -102,6 +102,15 @@ enum NameResolve {
         }
     }
 
+    /// A name written with its network (`alice.eth@base`, ERC-7828): only
+    /// ENS says where a name is on another network, so the other families
+    /// answer there with nothing rather than their Ethereum address.
+    static func resolve(_ raw: String, chainId: Int) async -> String? {
+        guard chainId != 1 else { return await resolve(raw) }
+        guard family(of: raw) == .ens else { return nil }
+        return await ENS.resolve(raw, chainId: chainId)
+    }
+
     // MARK: - Reverse
 
     /// One primary name an address has chosen, with the service that says so.

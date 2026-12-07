@@ -11025,14 +11025,21 @@ struct MoveSentence: View, Equatable {
         withAnimation(DS.Motion.standard) { lookup = .looking(text) }
         // A .wei name may also carry a Tacit address (prd §2031), read beside it.
         async let tacitAnswer = WeiNamesSource.tacitAddress(text)
-        let answer = await NameResolve.resolve(text)
+        // A name written with its network (`alice.eth@base`) reads that
+        // network's record, never its Ethereum address (ERC-7828).
+        let onNetwork = networkFromAddress == text.lowercased() && network.chainId != 1
+        let answer = onNetwork ? await NameResolve.resolve(text, chainId: network.chainId)
+                               : await NameResolve.resolve(text)
         let tacit = await tacitAnswer
         // The field may have changed while the resolver answered: an old
         // name's address must never stand for what the field says now.
         guard !Task.isCancelled, text == to.trimmingCharacters(in: .whitespacesAndNewlines) else { return }
         if let tacit { tacitByName[text.lowercased()] = tacit }
         guard let address = answer, ENS.isHexAddress(address) else {
-            withAnimation(DS.Motion.standard) { lookup = tacit == nil ? .missing(text) : nil }
+            withAnimation(DS.Motion.standard) {
+                lookup = onNetwork ? .refused(String(localized: "\(text) has no address on \(network.name)"))
+                                   : tacit == nil ? .missing(text) : nil
+            }
             return
         }
         withAnimation(DS.Motion.standard) {

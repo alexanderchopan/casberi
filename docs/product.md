@@ -67,7 +67,10 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
   (ERC-7828 `alice.eth@base`, `0x…@eip155:1#checksum`; ERC-7831
   `alice.eth:base`): Send takes that network and then stays public on it; a
   checksum that doesn't match, or a network Casberi doesn't send on, is
-  refused.
+  refused. A name with a network other than Ethereum reads the address it
+  set for that network, else its default EVM address (ENSIP-11, ENSIP-19),
+  never its Ethereum one: a name with neither is refused ("has no address
+  on Base"), since a Safe's address differs by network.
 - **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
   through Across; limit orders through CoW.
 - **Receive:** one page; every place with its name, Copy, and its lines.

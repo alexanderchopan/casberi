@@ -454,6 +454,21 @@ extension ENSName {
         static let resolveSelector: [UInt8] = [0x90, 0x61, 0xb9, 0x23]
         /// `addr(bytes32)`, the ETH address record.
         static let addrSelector: [UInt8] = [0x3b, 0x3b, 0x57, 0xde]
+        /// `addr(bytes32,uint256)`, the record for one coin type (ENSIP-9).
+        static let addrCoinSelector: [UInt8] = [0xf1, 0xcb, 0x7e, 0x06]
+        /// ENSIP-19's default EVM coin type: the address a name sets for
+        /// every EVM network that has no record of its own.
+        static let evmDefault = 0x8000_0000
+
+        /// **A NAME ON ONE NETWORK (ERC-7828, ENSIP-11, ENSIP-19).** The
+        /// coin types asked, in order, for a name on `chainId` other than
+        /// Ethereum: that network's own record (`0x80000000 | chainId`), then
+        /// the default EVM one. Never the ETH record (coin 60): it may be a
+        /// different account on another network (a Safe's address is per
+        /// chain), so a name with neither resolves nothing there.
+        static func coinTypes(chainId: Int) -> [Int] {
+            [evmDefault | chainId, evmDefault]
+        }
         /// `OffchainLookup(address,string[],bytes,bytes4,bytes)` — the name
         /// answers through a gateway (EIP-3668), which this read does not follow.
         static let offchainLookup = "556f1830"
@@ -501,6 +516,35 @@ extension ENSName {
             body += word(dns.count) + padded(dns)
             body += word(inner.count) + padded(inner)
             return "0x" + Keccak256.hexString(resolveSelector + body)
+        }
+
+        /// `resolve(dnsName, addr(namehash, coinType))` as `eth_call` data.
+        static func calldata(for raw: String, coinType: Int) -> String? {
+            let name = raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+            guard name.contains("."), let dns = dnsEncoded(name) else { return nil }
+            let inner = addrCoinSelector + namehash(name) + word(coinType)
+            var body = word(64) + word(64 + 32 + padded(dns).count)
+            body += word(dns.count) + padded(dns)
+            body += word(inner.count) + padded(inner)
+            return "0x" + Keccak256.hexString(resolveSelector + body)
+        }
+
+        /// The return of a coin-type read: `(bytes result, address resolver)`,
+        /// `result` itself ABI `bytes` — empty for no record, 20 bytes for an
+        /// EVM address.
+        static func answer(coinResult hex: String) -> Answer {
+            guard let b = bytes(hex), b.count >= 96,
+                  let offset = int(b, at: 0), offset + 32 <= b.count,
+                  let length = int(b, at: offset), length >= 64,
+                  offset + 32 + length <= b.count
+            else { return .unreadable }
+            let inner = Array(b[(offset + 32)..<(offset + 32 + length)])
+            guard int(inner, at: 0) == 32, let count = int(inner, at: 32) else { return .unreadable }
+            if count == 0 { return .noAddress }
+            guard count == 20, inner.count >= 84 else { return .unreadable }
+            let evm = Array(inner[64..<84])
+            if evm.allSatisfy({ $0 == 0 }) { return .noAddress }
+            return .address("0x" + Keccak256.hexString(evm))
         }
 
         /// The call's return, `(bytes result, address resolver)`, read to the
