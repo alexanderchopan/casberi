@@ -887,6 +887,28 @@ final class TacitAccount {
     /// no key: read it as the app comes forward, once per ten minutes, for
     /// anyone with a Tacit reading.
     /// A pull is a person asking (`force`): the price now, whatever its age.
+    /// **THE POOL'S PUBLIC LOGS, READ AHEAD.** Make private
+    /// waits at the hold for every TAC Wrap log, and fetching them there
+    /// took minutes on a phone (user, 2026-12-06: "it took 260s"). With
+    /// Tacit connected they are fetched ahead, with no key and nothing
+    /// signed, at most every `within` seconds; one in flight is joined.
+    func warmIfStale(within: TimeInterval = 900) async {
+        guard !DemoMode.isActive, connected, !warming,
+              warmedAt.map({ Date.now.timeIntervalSince($0) > within }) ?? true else { return }
+        warming = true
+        defer { warming = false }
+        let t = Date()
+        do {
+            let w = try await TacitEngine.shared.warm()
+            warmedAt = .now
+            TacitTiming.log.log("tacitEngine| warm | \(w.ms, privacy: .public) ms in the page, \(Int(Date().timeIntervalSince(t) * 1000), privacy: .public) ms with the engine's start")
+        } catch {
+            TacitTiming.log.log("tacitEngine| warm | failed after \(Int(Date().timeIntervalSince(t) * 1000), privacy: .public) ms")
+        }
+    }
+    @ObservationIgnored private var warming = false
+    @ObservationIgnored private var warmedAt: Date?
+
     func readPriceIfStale(force: Bool = false) async {
         guard !DemoMode.isActive, liveReading != nil, !readingPrice,
               force || (priceReadAt.map({ Date.now.timeIntervalSince($0) > 600 }) ?? true) else { return }

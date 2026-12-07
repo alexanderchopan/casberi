@@ -185,6 +185,11 @@ enum TacitEngineProbe {
                         let t = Date()
                         let r = try await TacitEngine.shared.farms()
                         log("farms", ms(t), "\(r.pools.count) pools · active \(r.active) · \(r.pools.map(\.pair).joined(separator: ","))")
+                    case "warm":
+                        // Keyless: Make private's public Wrap logs, read ahead.
+                        let t = Date()
+                        let r = try await TacitEngine.shared.warm()
+                        log("warm", ms(t), "page \(r.ms) ms")
                     default:
                         log(step, 0, "unknown step")
                     }

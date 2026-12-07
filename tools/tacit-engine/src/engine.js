@@ -256,6 +256,20 @@ const methods = {
   },
 
 
+  // THE POOL'S PUBLIC WRAP LOGS, READ AHEAD: the slot a Make
+  // private's return path needs comes from every TAC Wrap log, and a phone
+  // fetching them at the hold waited minutes (user, 2026-12-06: "it took
+  // 260s"). No key: the same query the slot asks, kept in the app's log
+  // store, so the slot then fetches only the blocks after this.
+  async warm() {
+    const t = now();
+    say('warm begins');
+    await poolUx().warmWrapLogs({ ticker: 'TAC' });
+    const ms = Math.round(now() - t);
+    say(`warm done at ${ms} ms`);
+    return { ms };
+  },
+
   // Tacit's farms (prd §1993): each LP pool's TAC emission over a year, the
   // shares staked in it, and the pool's own reserves, as Tacit's farm
   // program reads them for anyone. No key: the account need not be open.

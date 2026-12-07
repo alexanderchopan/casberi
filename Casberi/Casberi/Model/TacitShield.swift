@@ -140,6 +140,8 @@ final class TacitShield {
         step = .quoting
         do {
             quote = try await TacitEngine.shared.shieldQuote(units: u)
+            // The return slot's public logs, fetched while you read the fee.
+            Task { await TacitAccount.shared.warmIfStale(within: 120) }
             if units == u {
                 step = .ready
                 proveAhead()
@@ -167,11 +169,14 @@ final class TacitShield {
         }
         if !TacitEngine.shared.isOpen {
             step = .opening
+            let opening = Date()
             // Opened, not read (prd §2044): the proof reads what it needs.
             await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
             for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
                 try? await Task.sleep(for: .milliseconds(500))
             }
+            let took = String(format: "%.1f", Date().timeIntervalSince(opening))
+            TacitTiming.log.log("tacitShield| opened at the hold in \(took, privacy: .public) s, signing included")
             justOpened = true
             guard TacitEngine.shared.isOpen else { step = .failed(String(localized: "Your Tacit account didn't open. Try again")); return }
             step = .ready
@@ -340,7 +345,8 @@ final class TacitShield {
             let t = Date()
             let p = try await TacitEngine.shared.shieldProve(units: units)
             let inbox = try await Self.inbox(p)
-            NSLog("tacitShield| proved %@ in %.1f s", a === self.ahead ? "ahead" : "(replaced)", Date().timeIntervalSince(t))
+            let took = String(format: "%.1f", Date().timeIntervalSince(t))
+            TacitTiming.log.log("tacitShield| proved \(a === self.ahead ? "ahead" : "(replaced)", privacy: .public) in \(took, privacy: .public) s")
             a.proved = (p, inbox)
             return (p, inbox)
         }
@@ -358,7 +364,7 @@ final class TacitShield {
         if let made = ahead, made.units == units, made.fresh { a = made } else { a = startProof(units: units) }
         defer { if ahead === a { ahead = nil } }
         if let done = a.proved {
-            NSLog("tacitShield| proof was ready at the hold")
+            TacitTiming.log.log("tacitShield| proof was ready at the hold")
             return done
         }
         guard let task = a.task else { throw Stop.proofFailed }

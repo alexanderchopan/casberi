@@ -125,7 +125,10 @@ final class TacitEngine: NSObject {
             readyWaiters = []
             return
         }
-        NSLog("tacitEngine| page | %@", line)
+        // Unredacted: the page's lines are stage names and
+        // times, never a key, note or address, and a TestFlight build's
+        // log must say which stage a slow Make private waited on.
+        TacitTiming.log.log("tacitEngine| page | \(line, privacy: .public)")
     }
 
     fileprivate func pageFailed(_ error: Error) {
@@ -179,6 +182,13 @@ final class TacitEngine: NSObject {
     /// Your private TAC in Tacit's DeFi pool. About 20 to 40 seconds.
     func defi() async throws -> Wire.DefiReading {
         try await call(.defi, Wire.Empty(), as: Wire.DefiReading.self)
+    }
+
+    /// The pool's public TAC Wrap logs, fetched into the app's log store so
+    /// Make private's return slot reads only what came after.
+    /// No key: the account need not be open.
+    func warm() async throws -> Wire.Warmed {
+        try await call(.warm, Wire.Empty(), as: Wire.Warmed.self)
     }
 
     /// Tacit's farms: rates' inputs, read for anyone, no key (prd §1993).
@@ -400,10 +410,16 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
         if let text = body["body"] as? String { request.httpBody = Data(text.utf8) }
         request.timeoutInterval = 60
         Task { @MainActor in
+            // Each read's host, time and status, readable in a TestFlight
+            // build's log: where a slow Make private spends its wait.
+            let began = Date()
+            let host = url.host ?? "?"
             guard let (data, http) = await Self.send(request) else {
-                replyHandler(nil, "no answer from \(url.host ?? "?")")
+                TacitTiming.log.log("tacitEngine| net | \(host, privacy: .public) | no answer after \(Self.seconds(since: began), privacy: .public) s")
+                replyHandler(nil, "no answer from \(host)")
                 return
             }
+            TacitTiming.log.log("tacitEngine| net | \(host, privacy: .public) | \(http.statusCode, privacy: .public) | \(data.count, privacy: .public) bytes | \(Self.seconds(since: began), privacy: .public) s")
             var headers: [String: String] = [:]
             for (key, value) in http.allHeaderFields {
                 if let key = key as? String, let value = value as? String { headers[key] = value }
@@ -411,6 +427,10 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
             replyHandler(["status": http.statusCode, "headers": headers,
                           "body64": data.base64EncodedString()], nil)
         }
+    }
+
+    private static func seconds(since began: Date) -> String {
+        String(format: "%.1f", Date().timeIntervalSince(began))
     }
 
     /// One request through the funnel; a free node's 429 is waited out, a few

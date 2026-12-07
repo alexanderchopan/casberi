@@ -14,7 +14,7 @@ enum TacitEngineWire {
 
     enum Method: String, CaseIterable {
         case info, open, read, chain, defi, close
-        case farms, farmed
+        case farms, farmed, warm
         case farmClaim, farmRelease, farmTakeOut, farmQuote
         case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus
         case outQuote, outProve, outHand, owed
@@ -305,6 +305,9 @@ enum TacitEngineWire {
     /// Tacit's farms as its farm program reads them (prd §1993). Every
     /// figure is 0x-hex: TAC per year and reserves in value units (8
     /// decimals), shares as the pool counts them.
+    /// The pool's public Wrap logs read ahead, no key.
+    struct Warmed: Decodable, Equatable { let ms: Int }
+
     struct Farms: Decodable, Equatable {
         struct Pool: Decodable, Equatable {
             let pair: String

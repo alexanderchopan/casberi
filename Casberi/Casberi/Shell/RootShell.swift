@@ -2201,6 +2201,8 @@ struct RootShell: View {
                 // TAC's price, keyless, so a Tacit balance moves with it
                 // without your co-signer signing (prd §2038).
                 Task { await TacitAccount.shared.readPriceIfStale() }
+                // Make private's public pool logs, ahead of the hold.
+                Task { await TacitAccount.shared.warmIfStale() }
                 // A newer build on the App Store is said ONCE per release
                 // (prd §1104); Settings keeps saying it under the version.
                 Task { @MainActor in
