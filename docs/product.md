@@ -117,7 +117,10 @@ Pages behind Home, each with a way back by swiping right.
   the figure, the comparison green when less, a 200pt smooth line with a
   soft fill and November grey behind it; press and slide and the caption
   ("By Dec 6"), the figure and "than by Nov 6" follow the day, a grey dot
-  on November's line; letting go returns to today. Rows, never tiles; Fees counts sends and what one cost, each
+  on November's line; letting go returns to today. Rows, never tiles.
+  Places, Fees and Round-ups stand in the Wallet's fixed 220pt box like
+  every other page, so every chart box is one height; only Statement's
+  slip takes its own height (2026-12-07, "we follow a template"); Fees counts sends and what one cost, each
   network with its share: "Fees in December" over the figure, its sends
   and what one cost, the comparison on its own line (green when fees came
   down), Week · Month trailing, then By network, each with its mark

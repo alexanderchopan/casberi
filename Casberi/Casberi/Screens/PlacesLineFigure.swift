@@ -16,8 +16,6 @@ struct PlacesLineFigure: View {
     @State private var day: Int?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    static let plotHeight: CGFloat = 200
-
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let at = SpendingReading.clock(month: month, now: .now)
@@ -38,8 +36,11 @@ struct PlacesLineFigure: View {
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             if page.restRunning.count > 1 || !page.lastRestRunning.isEmpty {
+                // The line takes the height the Wallet's fixed box leaves,
+                // as every page's chart does (the template, 2026-12-07).
+                GeometryReader { geo in
                 TokenChartPlot(chart: TokenChart(closes: page.restRunning, price: page.rest, change: 0),
-                               accent: DS.textPrimary, height: Self.plotHeight, pulses: false,
+                               accent: DS.textPrimary, height: geo.size.height, pulses: false,
                                lineWidth: 3, fillOpacity: 0.12,
                                endpointDot: day == nil, fillsToLow: true,
                                behind: page.lastRestRunning,
@@ -49,7 +50,9 @@ struct PlacesLineFigure: View {
                                // Under Hide balances the line still draws,
                                // and says no figure when slid.
                                onScrub: mask == nil ? { day = $0 } : nil)
-                    .frame(height: Self.plotHeight)
+                }
+                    .frame(minHeight: 0, maxHeight: .infinity)
+                    .layoutPriority(-1)
                     .padding(.top, DS.Space.s3)
                     .padding(.trailing, 4)
                     .accessibilityElement()
@@ -69,7 +72,7 @@ struct PlacesLineFigure: View {
                 .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         // A new window or month starts at today again.
         .onChange(of: page.windowDays) { day = nil }
         .onChange(of: month) { day = nil }

@@ -11,9 +11,12 @@ import SwiftData
 // in another file reads cannot be `private`, and every declaration below was
 // `private` where it lived before.
 extension FeedScreen {
-    /// Statement and its pages hug what they hold (the canvas, 2026-12-07).
+    /// Statement's slip hugs what it holds, teeth and all (the canvas,
+    /// 2026-12-07). Its pages — Places, Fees, Round-ups — stand in the
+    /// Wallet's fixed box like every other page, so every chart box is one
+    /// height (user, 2026-12-07: "we follow a template").
     static func statementHugs(_ section: WalletSection) -> Bool {
-        section == .spending || section == .places || section == .fees || section == .roundUps
+        section == .spending
     }
 
     /// What changes the slip's height: whether the reading landed, which
