@@ -77,6 +77,11 @@ extension FeedScreen {
             // (prd §1848), so it stands even before the account does.
             // **PUBLIC, THEN PRIVATE, AS HOLDINGS HAS THEM (prd §1858).**
             if homePlated && !homeBare { homeHoldingRows() }
+            // **ACTIVITY IS THE HEAD'S THIRD GROUP (2026-12-06, user: "it
+            // still needs its own section so it's clear its different than
+            // private").** Its doors left the feed's panel: the panel is
+            // what is new, the head is your money.
+            if !homeBare { homeActivityRows(visible) }
             if !homeBare || !panel {
                 homeAccountLine(apps: homePlated || !panel, bare: homeBare)
                 // Air between the groups (user: "there is enough room to have
@@ -411,17 +416,19 @@ extension FeedScreen {
         // money Holdings counts (what is still being checked included), never
         // capped at the balance.
         let hidden = places.reduce(0) { $0 + ($1.usd ?? 0) }
+        // **ONE LINE A SIDE (2026-12-06, user: "we could get away with one
+        // line for public and one for private"):** the networks and places
+        // are Holdings', one tap away on that side's own view, so the feed
+        // reaches the first screen. Each line is a door, at the size of the
+        // Activity group's name under it.
         if !networks.isEmpty {
-            homeSideHead(String(localized: "Public"), mask ?? WalletValue.exactMoney(publicUSD))
+            homeSideLine(String(localized: "Public"), mask ?? WalletValue.exactMoney(publicUSD), lens: .publicly)
                 // What Aave holds for you is Public's too (prd §1929): read
-                // here, as Holdings does, so Home's networks count it.
+                // here, as Holdings does, so Home's figure counts it.
                 .task { if AaveLend.on, let account = YourAccountDemo.shownAddress { await LendMove.holdings.read(account: account) } }
-            ForEach(networks) { place in
-                homePlaceRow(place, lens: .publicly, figure: mask ?? ((place.usd ?? 0) < 0.01 ? "$0" : WalletValue.exactMoney(place.usd ?? 0)))
-            }
         }
         if !places.isEmpty {
-            homeSideHead(String(localized: "Private"), mask ?? WalletValue.exactMoney(hidden), after: !networks.isEmpty)
+            homeSideLine(String(localized: "Private"), mask ?? WalletValue.exactMoney(hidden), lens: .privately)
                 // Home reads the private places' prices itself, as Holdings
                 // does: a place whose price never came drew $0 (prd §1929).
                 .task {
@@ -429,33 +436,104 @@ extension FeedScreen {
                     await RailgunHoldings.shared.refresh()
                     _ = await AztecAccountStore.shared.walletHolding()
                 }
-            ForEach(places) { place in
-                // Unpriced is not $0 (§83): the figure waits for its price.
-                // Tacit's first read says so rather than nothing (§2040).
-                homePlaceRow(place, lens: .privately, figure: place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) }
-                                 ?? (place.id == Self.homeTacitPlace && TacitAccount.shared.isBusy ? String(localized: "Reading…") : ""))
-            }
         }
         // The balance's third part (user, 2026-12-05): what apps hold for
         // you, each app its sum, so the sections still add up to it.
         let apps = homeApps
+        // One line too, as Public and Private: its apps are Holdings'.
         if !apps.isEmpty {
-            homeSideHead(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD),
-                         after: !networks.isEmpty || !places.isEmpty)
-            // **THE THREE BIGGEST (user, 2026-12-05: "we should only show
-            // top 3 b/c that could be a lot"):** the rest is one row, its
-            // sum, so the section still adds up; it opens Holdings.
-            let shown = apps.count > 4 ? Array(apps.prefix(3)) : apps
-            ForEach(shown) { place in
-                homePlaceRow(place, figure: mask ?? WalletValue.exactMoney(place.usd ?? 0))
-            }
-            if shown.count < apps.count {
-                let rest = apps.dropFirst(shown.count)
-                let usd = rest.reduce(0) { $0 + ($1.usd ?? 0) }
-                homePlaceRow(HomePlace(id: "accounts.more", name: String(localized: "\(rest.count) more"), usd: usd),
-                             figure: mask ?? WalletValue.exactMoney(usd))
-            }
+            homeSideLine(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD), lens: .all)
         }
+    }
+
+    /// **A SIDE IS ONE LINE, AND A DOOR (2026-12-06):** its name and total
+    /// at the Activity group's size, a chevron, and Holdings on that side's
+    /// own view ("public goes to the holdings public page and private goes
+    /// to the private one").
+    private func homeSideLine(_ name: String, _ figure: String, lens: HoldingsLens) -> some View {
+        Button {
+            DSHaptic.selection()
+            homeOpen(.holdings)
+            if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
+        } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
+                Spacer(minLength: DS.Space.s2)
+                Text(verbatim: figure).dsText(.heading20).fontWeight(.heavy).monospacedDigit().foregroundStyle(DS.textPrimary)
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .lineLimit(1)
+            .frame(minHeight: 30)
+            .contentShape(Rectangle())
+            // A tighter line than a row: the hit reaches the 44pt floor.
+            .dsTapTarget()
+        }
+        .buttonStyle(RowPress())
+        .accessibilityLabel(Text(verbatim: [name, figure].joined(separator: ", ")))
+        // Every group's name stands the same gap under the one above
+        // (user: "shouldn't public private and activity be the same height
+        // separate").
+        .padding(.top, Self.homeGroupGap)
+        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
+        .feedRowBackground()
+        .listRowSeparator(.hidden)
+    }
+
+    /// The gap above each of the head's groups: Public, Private, Accounts,
+    /// Activity.
+    static let homeGroupGap: CGFloat = DS.Space.s3
+
+    // MARK: - Activity, the head's third group
+
+    /// **ACTIVITY'S DOORS, IN THE HEAD (2026-12-06).** Its name, then a line
+    /// each, no glyphs, at the sides' pitch: Watchlist, Statement (was
+    /// Spending), Transactions (every move, the door the section's word and
+    /// its moves were), Following while you follow a wallet, Round-ups while
+    /// they are on. Every line is a door, so every line wears the chevron.
+    @ViewBuilder
+    func homeActivityRows(_ visible: [Thing]) -> some View {
+        homeSideHead(Self.homeWalletName, "", after: true)
+            // A finished move lands Home here (`chrome.feedJump`), where
+            // Transactions names it.
+            .id(Self.scrollAnchor(Self.homeWalletName))
+        homeWatchLine
+        homeStatementLine
+        homeTransactionsLine(visible)
+        homeFollowingLine
+        if RoundUps.setting.on { homeRoundUpsLine }
+    }
+
+    /// One of Activity's lines: a grey name, a white figure, the chevron.
+    private func homeActivityLine(_ name: String, figure: Text?, action: @escaping () -> Void) -> some View {
+        Button {
+            DSHaptic.selection()
+            ActivitySeen.shared.leavingForPage()
+            action()
+        } label: {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                    .lineLimit(1).layoutPriority(1)
+                Spacer(minLength: DS.Space.s2)
+                if let figure {
+                    figure.dsText(.fact15).monospacedDigit().foregroundStyle(DS.textPrimary).lineLimit(1)
+                }
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: Self.homePlacePitch)
+            .contentShape(Rectangle())
+            // A tighter line than a row: the hit reaches the 44pt floor.
+            .dsTapTarget()
+        }
+        .buttonStyle(RowPress())
+        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
+        .feedRowBackground()
+        .listRowSeparator(.hidden)
     }
 
     /// One place on Home: a network or a private place, with all it holds.
@@ -631,44 +709,6 @@ extension FeedScreen {
         }.map(\.element)
     }
 
-    /// **A PLACE ON HOME (prd §1929).** The place's mark in the rows' lead
-    /// column, its name, everything there; one line, no line under it. A tap
-    /// opens Holdings, where its tokens are, on its own side: a network
-    /// on Public, a private place on Private (2026-12-05 walk: Base opened
-    /// All, with Base nowhere at the top).
-    private func homePlaceRow(_ place: HomePlace, lens: HoldingsLens = .all, figure: String) -> some View {
-        let empty = (place.usd ?? 0) < 0.01
-        return Button {
-            DSHaptic.selection()
-            // Every place's money is in Holdings, Tacit's too (prd §1981).
-            homeOpen(.holdings)
-            if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
-        } label: {
-            // **NO MARK (prd §1929, user: "i don't think we can show these
-            // icons … b/c they are also tokens"):** Ethereum's, Railgun's and
-            // Aztec's marks are their tokens' too, so a place is its name.
-            // **A ROW IS SMALLER THAN ITS SECTION (prd §1930, user: "you
-            // can't tell what are sections from the rows"):** the name in
-            // grey at 15, under a 20 bold head, 26pt apart, so the deck
-            // stands higher.
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text(verbatim: place.name).dsText(.fact15)
-                    .foregroundStyle(place.ink == DS.textPrimary ? DS.textSecondary : place.ink).lineLimit(1)
-                    .layoutPriority(1)
-                Spacer(minLength: DS.Space.s2)
-                Text(verbatim: figure).dsText(.fact15).monospacedDigit()
-                    .foregroundStyle(empty ? DS.textSecondary : DS.textPrimary)
-            }
-            .frame(minHeight: Self.homePlacePitch)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityLabel(Text(verbatim: [place.name, figure].joined(separator: ", ")))
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .feedRowBackground()
-        .listRowSeparator(.hidden)
-    }
-
     /// A side's name and its total: a label, never a door.
     private func homeSideHead(_ name: String, _ figure: String, after: Bool = false) -> some View {
         HStack(spacing: DS.Space.s2) {
@@ -677,7 +717,7 @@ extension FeedScreen {
             Text(verbatim: figure).dsText(.heading20).fontWeight(.heavy).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .lineLimit(1)
-        .frame(minHeight: 30)
+        .frame(minHeight: DSFeed.headHeight)
         // The second section stands clear of the first's rows (prd §1930).
         .padding(.top, after ? DS.Space.s3 : DS.Space.s1)
         .accessibilityElement(children: .combine)
@@ -729,53 +769,34 @@ extension FeedScreen {
 
     // MARK: - The lines
 
-    /// **THE WATCHLIST LEADS ACTIVITY (prd §1858, back from Holdings' section, §1857, was the Wallet
-    /// section's under §1851).** Its glyph, its name, the token that moved
-    /// most today; empty, the verb. It opens the watchlist.
+    /// **WATCHLIST (prd §1858):** the token that moved most today, its
+    /// change in the day's ink; empty, the verb, which raises the tray.
     @ViewBuilder
-    var homeWatchRow: some View {
+    var homeWatchLine: some View {
         let tokens = Watchlist.shared.tokens
         let quotes = WatchlistPrices.shared.quotes
-        Button {
-            if tokens.isEmpty {
-                DSHaptic.selection()
-                feedSheet = .watchToken
-            } else {
-                ActivitySeen.shared.leavingForPage()
-                homeOpen(.watchlist)
-            }
-        } label: {
-            DSHomeFactRow(glyph: WalletSection.watchlist.glyph, name: WalletSection.watchlist.label,
-                          items: Self.homeWatchItems(tokens, quotes),
-                          verb: String(localized: "Watch a token"), inRowColumns: true)
+        let item = Self.homeWatchItems(tokens, quotes).first
+        homeActivityLine(WalletSection.watchlist.label,
+                         figure: item.map { item in
+                             item.change.map { Text(verbatim: "\(item.name) ") + Text(verbatim: $0).foregroundStyle(item.ink) }
+                                 ?? Text(verbatim: item.name)
+                         } ?? Text("Watch a token").foregroundStyle(DS.pickInk)) {
+            if tokens.isEmpty { feedSheet = .watchToken } else { homeOpen(.watchlist) }
         }
-        .buttonStyle(RowPress())
         .task(id: tokens.map(\.id)) { await walletWatchlistRefresh(tokens) }
-        .feedRowBackground()
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .listRowSeparator(.hidden)
     }
 
-    /// **SPENDING IS A ROW IN THE WALLET'S SECTION (prd §1870, user: "put a
-    /// spending row in home's wallet section").** Its page lost its last door
-    /// when §1843 retired Home's cards: Subscriptions, Places, Fees and
-    /// Round-ups stood behind nothing. The row is the window's total, "$3,410
-    /// in November", and opens Spending; unread or empty it says its name.
+    /// **STATEMENT (was Spending, prd §1870):** the window's total, "$3,410
+    /// in December"; unread or empty, its name alone.
     @ViewBuilder
-    var homeSpendingRow: some View {
+    var homeStatementLine: some View {
         let reading = SpendingReading.shared
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let spent = !(reading.page.places.isEmpty && reading.page.subscriptions.isEmpty)
-        Button {
+        homeActivityLine(WalletSection.spending.label,
+                         figure: spent ? Text(verbatim: Self.spendingTotal(reading.page, window: reading.window, mask: mask)) : nil) {
             homeOpen(.spending)
-        } label: {
-            DSHomeFactRow(glyph: WalletSection.spending.glyph, name: WalletSection.spending.label,
-                          items: spent ? [DSHomeFactRow.Item(
-                              id: "spending",
-                              name: Self.spendingTotal(reading.page, window: reading.window, mask: mask))] : [],
-                          inRowColumns: true)
         }
-        .buttonStyle(RowPress())
         // Whose money Home shows, as the page reads it (prd §1524), then
         // the reading, after the hand is still (wallet-perf-spec B4).
         .onChange(of: walletSpendingScope, initial: true) { _, scope in
@@ -787,40 +808,41 @@ extension FeedScreen {
             await SubscriptionsReading.shared.refresh(modelContext, key: walletSubscriptionsKey)
             await SpendingReading.shared.refresh(modelContext, key: walletSpendingKey)
         }
-        .feedRowBackground()
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .listRowSeparator(.hidden)
     }
 
-    /// The Wallet section's own rows on Home, over its moves: the
-    /// watchlist, then Spending (prd §1858, §1870).
-    @ViewBuilder
-    var homeWalletLeadRows: some View {
-        homeWatchRow
-        homeSpendingRow
-        homeFollowingRow
+    /// **TRANSACTIONS:** every move, the newest one's words beside it. It is
+    /// the door the Activity section's word and its moves were.
+    func homeTransactionsLine(_ visible: [Thing]) -> some View {
+        let newest = Self.walletMoves(activityMoneyRows(visible)).max { $0.capturedAt < $1.capturedAt }
+        return homeActivityLine(String(localized: "Transactions"), figure: newest.map { Text(verbatim: $0.title) }) {
+            chrome.openWalletActivity(fromActivity: Self.homeWalletName)
+        }
     }
 
-    /// **FOLLOWING IS A ROW IN THE WALLET'S SECTION (prd §1969).** The wallets
-    /// you follow are never your money; the row opens their page and says
-    /// how many did something since you looked. Only while you follow one.
+    /// **FOLLOWING (prd §1969):** the wallets you follow are never your
+    /// money; how many did something since you looked. Only while you
+    /// follow one.
     @ViewBuilder
-    var homeFollowingRow: some View {
+    var homeFollowingLine: some View {
         if !FollowedNews.followed.isEmpty {
             let news = FollowedNews.shared.newCount
-            Button {
-                ActivitySeen.shared.leavingForPage()
+            homeActivityLine(WalletSection.following.label,
+                             figure: news > 0 ? Text("\(news) new") : nil) {
                 homeOpen(.following)
-            } label: {
-                DSHomeFactRow(glyph: WalletSection.following.glyph, name: WalletSection.following.label,
-                              items: news > 0 ? [DSHomeFactRow.Item(id: "following", name: String(localized: "\(news) new"))] : [],
-                              inRowColumns: true)
             }
-            .buttonStyle(RowPress())
             .task { FollowedNews.shared.refresh(modelContext) }
-            .feedRowBackground()
-            .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-            .listRowSeparator(.hidden)
+        }
+    }
+
+    /// **ROUND-UPS LEFT THE STATEMENT (2026-12-06, user: "it's not really a
+    /// monthly statement"):** money you keep is not spending. What the pot
+    /// holds toward its next buy, "$6.20 of $10". Only while they are on.
+    var homeRoundUpsLine: some View {
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        let waiting = SpendingReading.shared.page.roundUpsWaiting
+        return homeActivityLine(WalletSection.roundUps.label,
+                                figure: Text(verbatim: Self.spendingRoundUpWaiting(waiting, mask: mask))) {
+            homeOpen(.roundUps)
         }
     }
 

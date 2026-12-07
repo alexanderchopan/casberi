@@ -146,7 +146,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Activity")
             #endif
         case .holdings:        return String(localized: "Holdings")
-        case .spending:        return String(localized: "Spending")
+        // A statement of the month (2026-12-06, was Spending).
+        case .spending:        return String(localized: "Statement")
         // Plural (user, 2026-11-23: "on home it says Account w/ a chevron,
         // can you make that plural please"): the page holds yours and the
         // ones you follow (§1843).

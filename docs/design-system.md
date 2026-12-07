@@ -126,6 +126,7 @@ Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 | Holdings by value | `HoldingsTreemap`; words by count `UnitTreemap` |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |
+| A statement (Statement's slip) | `DS.receiptPaper` in `MoveReceiptTornEdge`, straight, 28pt lines |
 | The iPad | the phone's shell scaled by `PadPhoneColumn`; sheets `padSheet()` |
 | Home on the Mac (not shipped) | `DSHomeCard`, `DSHomeDoor` |
 
@@ -176,6 +177,9 @@ draw through `DSStepRow`/`DSStepMark`.
 2. **Type ramp (§2083):** six headings; `heading52`, `heading44` and `stat24`
    are deleted.
 3. **Plates:** one exception, Account's lines; `MoneyPlateRows` is deleted.
+   Receipt paper is not a plate: Move's receipts and slips, and Statement's
+   slip (2026-12-06, straight, no tilt, no stamp: a page's statement, not a
+   receipt just printed).
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
    sheet.
 5. **Lists and lines in Move (2026-12-05):** a Move list row's words stand one

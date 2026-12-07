@@ -11,8 +11,12 @@ extension FeedScreen {
     /// half is what those already believe, then the charges. Nothing spent
     /// draws the scope's empty state once the reading has landed, and
     /// nothing before it, as Subscriptions does.
+    var walletSpendingFigure: some View { walletSpendingFigure(statement: false) }
+
+    /// `statement`: Statement's page draws the slip (`walletStatementFigure`)
+    /// where the other pages draw the total and its line.
     @ViewBuilder
-    var walletSpendingFigure: some View {
+    func walletSpendingFigure(statement: Bool) -> some View {
         let reading = SpendingReading.shared
         Group {
             if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
@@ -33,6 +37,8 @@ extension FeedScreen {
                     // Fed, and nothing spent this window: the state, said.
                     WalletScopeEmptyFigure(section: .spending)
                 }
+            } else if statement {
+                walletStatementFigure
             } else {
                 WalletSpendingFigure(reading: reading.page, window: reading.window) { picked in
                     withAnimation(DS.Motion.standard) { SpendingReading.shared.pick(picked) }
@@ -54,79 +60,17 @@ extension FeedScreen {
         }
     }
 
-    /// How many places Spending lists before its door to the rest.
-    static let spendingPlacesShown = 5
-
-    /// **SPENDING AND SUBSCRIPTIONS, ONE PAGE (user, 2026-12-05: "combine
-    /// the spending and subscription page so subscriptions is on same
-    /// page", like Cash App).** Under the box: the largest places, Fees and
-    /// Round-ups as doors, then Subscriptions whole: what they cost a month
-    /// and the five weeks with each renewal on its day, every plan, and
-    /// Track last. The Subscriptions page stays for its own doors (a
-    /// service's page, a deep link); this page no longer opens it.
+    /// **STATEMENT'S PAGE (2026-12-06, replacing "Spending and
+    /// Subscriptions, one page"):** the slip is the box, so under it stands
+    /// Earlier alone. Places, Subscriptions and Fees are the slip's doors.
     @ViewBuilder
     var walletSpendingPage: some View {
         let reading = SpendingReading.shared
-        let page = reading.page
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let subs = SubscriptionsReading.shared
-        let plans = subs.items(in: walletSubscriptionSources)
-        if !page.places.isEmpty {
-            walletCard(WalletSection.placesLabel(alone: plans.isEmpty), glyph: WalletSection.places.glyph) {
-                ForEach(page.places.prefix(Self.spendingPlacesShown), id: \.name) { place in
-                    spendingPlaceRow(place, window: reading.window, mask: mask)
-                }
-                if page.places.count > Self.spendingPlacesShown {
-                    walletDoor(.places, name: String(localized: "See all"))
-                }
-            }
-        }
-        let roundUps = !page.roundUps.isEmpty || page.roundUpsWaiting > 0
-        if !page.fees.isEmpty || roundUps {
-            walletDoorsSection {
-                if !page.fees.isEmpty {
-                    walletDoor(.fees, figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"))
-                }
-                if roundUps {
-                    if page.roundUps.isEmpty {
-                        walletDoor(.roundUps, word: Self.spendingRoundUpWaiting(page.roundUpsWaiting, mask: mask))
-                    } else {
-                        walletDoor(.roundUps, figure: mask ?? AppleWalletRoom.money(page.roundUpsTotal, "USD"))
-                    }
-                }
-            }
-        }
-        if page.places.isEmpty && page.fees.isEmpty && !roundUps && plans.isEmpty && reading.read {
+        if reading.read, SpendingReading.shared.months.count < 2,
+           reading.page.places.isEmpty, reading.page.subscriptions.isEmpty {
             walletSkeletonRowsSection
         }
-        walletCard(WalletSection.subscriptions.label, glyph: WalletSection.subscriptions.glyph) {
-            if !plans.isEmpty {
-                WalletSubscriptionsFigure(subscriptions: plans, monthly: subs.total(of: plans))
-                    .walletListRow()
-                ForEach(plans) { item in
-                    Button {
-                        feedSheet = .subscription(item.id)
-                    } label: {
-                        WalletSubscriptionRow(item: item)
-                            .contentShape(Rectangle())
-                            .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
-                    }
-                    .buttonStyle(RowPress())
-                    .contextMenu { stopTrackingMenu(item) }
-                    .dsHover()
-                    .walletListRow()
-                }
-            }
-            // The verb ends the list here: the plans are what the page is
-            // about, and Track adds one more.
-            DSDoorRow(icon: "plus", title: Text(SubscriptionWords.track)) {
-                feedSheet = .subscriptionAdd
-            }
-            .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.rowInset,
-                                      bottom: 0, trailing: DSRoomChassis.rowInset))
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
-        }
+        walletStatementEarlier
     }
 
     /// **WHOSE SPENDING (prd §1524):** the app or the wallet the search tray
@@ -172,13 +116,23 @@ extension FeedScreen {
 
     static func spendingFeeLine(_ network: Spending.Place, window: Spending.Window,
                                 now: Date = .now, mask: String?) -> String {
-        let count = network.count == 1 ? String(localized: "One transaction")
-                                       : String(localized: "\(network.count) transactions")
+        let count = network.count == 1 ? String(localized: "One send")
+                                       : String(localized: "\(network.count) sends")
         guard mask == nil else { return count }
+        // What one send cost there (Statement's Fees, 2026-12-06).
+        let each = network.count > 1
+            ? " · " + String(localized: "\(spendingFeeEach(network.usd / Double(network.count))) a send") : ""
         guard let earlier = network.earlier, earlier > 0 else {
-            return "\(count) · \(spendingNoneBefore(window, now: now))"
+            return "\(count)\(each) · \(spendingNoneBefore(window, now: now))"
         }
-        return "\(count) · \(spendingAgainst(network.usd, earlier: earlier, window: window, now: now, point: false))"
+        return "\(count)\(each) · \(spendingAgainst(network.usd, earlier: earlier, window: window, now: now, point: false))"
+    }
+
+    /// A send's fee: cents under a dollar ("4¢", "<1¢"), else dollars.
+    static func spendingFeeEach(_ usd: Double) -> String {
+        guard usd < 1 else { return AppleWalletRoom.money(usd, "USD") }
+        let cents = (usd * 100).rounded()
+        return cents < 1 ? "<1¢" : "\(Int(cents))¢"
     }
 
     /// **A ROUND-UP'S BUY (prd §1523):** the token it bought, its day and

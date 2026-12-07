@@ -71,7 +71,7 @@ for gone in ["security", "comingUp", "risk", "watch", "cards", "accounts", "mark
 }
 check(WalletSection.order.count == 1, "the wallet draws no tile row: one place is a label, not a control (prd §1807, §83)")
 check(WalletSection.activity.label == "Activity", "the money's stream reads Activity, the word its door on Home says (prd §2025)")
-check(WalletSection.spending.label == "Spending", "the tile reads Spending — Home's list's own word (prd §1201)")
+check(WalletSection.spending.label == "Statement", "the page reads Statement, the month as a statement (2026-12-06)")
 // **EVERY OTHER CASE IS A PAGE BEHIND A DOOR (prd §1480).** Home's five,
 // Holdings' four and Spending's four; together with the tiles they are
 // every case, each once, so a new scope cannot be silently unlisted. The
@@ -517,13 +517,13 @@ guard FeedScreen.swift "case .holdings:" \
 # the same groups, so the door and the page cannot disagree.
 guard FeedScreen.swift "walletComingUpDays(upcoming)" \
   "Needs you no longer lists what's ahead (prd §1041, §1480)"
-# Spending's doors are groups' sums through Hide balances, never one purchase
-# (prd §1246, §1480). Its Subscriptions and Places doors went when the two
-# pages became one (f3fbdb83b); Fees and Round-ups are the doors left.
-guard FeedScreen.swift "walletDoor(.fees, figure: mask ?? AppleWalletRoom.money(page.feesTotal, \"USD\"))" \
-  "Spending's Fees door no longer leads with its sum, through Hide balances (prd §1480)"
-guard FeedScreen.swift "walletDoor(.roundUps, figure: mask ?? AppleWalletRoom.money(page.roundUpsTotal, \"USD\"))" \
-  "Spending's Round-ups door no longer leads with its sum, through Hide balances (prd §1480)"
+# Statement's lines are groups' sums through Hide balances, never one
+# purchase (prd §1246, §1480). Since Statement (2026-12-06) Fees is a line
+# of the slip and Round-ups Home's own line, never part of Spent.
+guard FeedScreen.swift 'statementLine(WalletSection.fees.label, figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD")' \
+  "Statement's Fees line no longer leads with its sum, through Hide balances (prd §1480)"
+guard FeedScreen.swift "spendingRoundUpWaiting(waiting, mask: mask)" \
+  "Home's Round-ups line no longer says what waits, through Hide balances (prd §1690)"
 deny FeedScreen.swift "SpendingReading.shared.latest" \
   "a Spending door is one purchase again — the same row and figure as Activity's (prd §1246)"
 # Home is the overview, no list (prd §1480): the stream is Activity's.
@@ -621,11 +621,10 @@ deny DSSectionSwitcher.swift "WalletSection" \
 # until it is named WITH its reason, which is the part that gets skipped).
 # The door, its page's title and its card take the one name (#609): a door
 # named Places must not open a page titled The rest.
-# Since Spending and Subscriptions became one page (f3fbdb83b) the places
-# door is "See all" and the card on Spending's page carries the name.
-grep -q 'walletCard(WalletSection.placesLabel(alone: plans.isEmpty)' \
-  Casberi/Casberi/Screens/FeedScreen+Spending.swift \
-  || fail "drift: Spending's places card no longer takes its name from what stands beside it (#609)"
+# Since Statement (2026-12-06) the places door is the slip's first line.
+grep -q 'statementLine(WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
+  Casberi/Casberi/Screens/FeedScreen+Statement.swift \
+  || fail "drift: Statement's places line no longer takes its name from what stands beside it (#609)"
 grep -q 'walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
   || fail "drift: the places card is not named as its door (#609)"

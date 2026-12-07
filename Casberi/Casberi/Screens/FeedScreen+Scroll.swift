@@ -271,7 +271,7 @@ extension FeedScreen {
     @ViewBuilder
     func activitySection(_ name: String, _ rows: [Thing], nextEventID: UUID?,
                          open: (() -> Void)?, fades: Bool = true, keeps: Set<UUID> = [],
-                         keepsWord: Bool = false, walletLead: Bool = false,
+                         keepsWord: Bool = false,
                          rowOpens: (() -> Void)? = nil) -> some View {
         let _ = { memo.sectionCounts[name] = rows.count }()
         // A category with nothing new leaves Activity; a word that opens a
@@ -280,10 +280,6 @@ extension FeedScreen {
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
                 ActivityWord(name: name, open: open)
             } rows: {
-                // Rows the section itself owns, over its apps' rows (the
-                // Wallet's watchlist and Spending, prd §1851, §1870). Rows,
-                // never one `AnyView`: a `List` reads each as its own row.
-                if walletLead { homeWalletLeadRows }
                 ForEach(keyed(rows), id: \.id) { item in
                     if let thing = item.live { activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens) }
                 }
@@ -625,7 +621,12 @@ extension FeedScreen {
         // the door to every move.
         // **ON HOME IT IS ACTIVITY, ONE ROW (prd §1857):** the newest move,
         // the watchlist gone to Holdings' section.
-        let word = homeHeadShown ? Self.homeWalletName : String(localized: "Wallet")
+        // **ON HOME ITS DOORS ARE THE HEAD'S (2026-12-06):** Activity is the
+        // head's third group, Transactions its door to every move, so the
+        // panel draws no section of its own; with no feed the latest moves
+        // still fill it, under Transactions (prd §1864).
+        let word = homeHeadShown ? String(localized: "Transactions") : String(localized: "Wallet")
+        let back = homeHeadShown ? Self.homeWalletName : word
         let shown = fresh.isEmpty ? Array(moves.prefix(1)) : fresh
         // **WITH NO FEED THE WALLET'S HISTORY FILLS THE PANEL (prd §1864,
         // user: "how do we make it so it's not so empty").** Its latest
@@ -633,6 +634,7 @@ extension FeedScreen {
         // a single wallet with one row over a black page (§1858's three).
         let latest = landed.sorted { $0.capturedAt > $1.capturedAt }.prefix(Self.homeFeedlessMoves)
         let onHome = homeFeedless ? Array(latest) : Array(shown.prefix(1))
+        if !homeHeadShown || homeFeedless {
         activitySection(word, homeHeadShown ? onHome : shown,
                         // **THE ROW IS THE DOOR (prd §1849, user: "does wallet
                         // need a chevron if everything else doesn't have one?
@@ -646,15 +648,15 @@ extension FeedScreen {
                         open: homeHeadShown ? {
                             DSHaptic.selection()
                             ActivitySeen.shared.leavingForPage()
-                            chrome.openWalletActivity(fromActivity: word)
+                            chrome.openWalletActivity(fromActivity: back)
                         } : nil,
                         keepsWord: true,
-                        walletLead: homeHeadShown && !homeBare,
                         rowOpens: {
             DSHaptic.selection()
             // Under Activity, and back to it (prd §1827, §1840).
-            chrome.openWalletActivity(fromActivity: word)
+            chrome.openWalletActivity(fromActivity: back)
         })
+        }
         }
     }
 
@@ -669,16 +671,18 @@ extension FeedScreen {
         let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
         // What your account still wants, as Needs you would say it.
         let wants = pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountNeeds : nil)
-        let word = homeHeadShown ? Self.homeWalletName : String(localized: "Wallet")
+        // On Home the head's Activity holds the doors (2026-12-06): the
+        // panel's word is Transactions, over the verb that starts them.
+        let word = homeHeadShown ? String(localized: "Transactions") : String(localized: "Wallet")
+        let back = homeHeadShown ? Self.homeWalletName : word
         SectionPanelGroup(anchor: Self.scrollAnchor(word)) {
             ActivityWord(name: word, open: {
                 DSHaptic.selection()
                 ActivitySeen.shared.leavingForPage()
                 // Under Activity, and back to it (prd §1827, §1840).
-                chrome.openWalletActivity(fromActivity: word)
+                chrome.openWalletActivity(fromActivity: back)
             })
         } rows: {
-            if homeHeadShown && !homeBare { homeWalletLeadRows }
             // **NOTHING YET SAYS WHAT TO DO (prd §2027, user, of "Your
             // account · No moves yet": "we just have add money there").**
             // One line, the verb in the pick's ink, opening Receive; an
@@ -692,7 +696,7 @@ extension FeedScreen {
                               chrome.moveWalk = pending
                               chrome.moveTray = true
                           } else if wants != nil {
-                              chrome.openWalletPage(.yourAccount, fromActivity: word)
+                              chrome.openWalletPage(.yourAccount, fromActivity: back)
                           } else {
                               chrome.moveAsk = MoveMenu.Verb.receive.rawValue
                               chrome.moveTray = true

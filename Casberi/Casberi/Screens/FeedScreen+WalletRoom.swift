@@ -101,8 +101,10 @@ extension FeedScreen {
         // the line against the last one, the recurring half and the rest,
         // then the window's two words. Its own reading, started here, which
         // decides its empty state as Subscriptions' does.
+        // **STATEMENT (2026-12-06): the slip in the box**, under the
+        // Spending reading's own start and its empty states.
         case .spending:
-            walletSpendingFigure
+            walletSpendingFigure(statement: true)
         // **AN APP'S OWN MONEY IS ITS HOLDINGS (prd §1618 item 2).** An app
         // picked whose money the portfolio does not carry (Acorns' accounts,
         // Splits' team accounts, Privy's apps) maps what it read, never

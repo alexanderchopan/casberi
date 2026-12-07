@@ -271,8 +271,30 @@ check(!appleOnly.holds(app: "Privacy", wallet: nil), "an app's page never holds 
 check(!appleOnly.holds(app: nil, wallet: nil) && !mineOnly.holds(app: nil, wallet: nil),
       "a plan tracked by hand is no account's: All's only")
 
+// ── Statement's Earlier and Came in (2026-12-06). ────────────────────────
+do {
+    var g = Calendar(identifier: .gregorian); g.timeZone = TimeZone(identifier: "UTC")!
+    func d(_ y: Int, _ m: Int, _ dd: Int) -> Date { g.date(from: DateComponents(year: y, month: m, day: dd, hour: 12))! }
+    let n = d(2026, 12, 6)
+    let cs = [Spending.Charge(place: "A", usd: 10, at: d(2026, 9, 3)),
+              Spending.Charge(place: "B", usd: 20, at: d(2026, 11, 30)),
+              Spending.Charge(place: "B", usd: 5, at: d(2026, 12, 1)),
+              Spending.Charge(place: "C", usd: 99, at: d(2026, 5, 1))]
+    let ms = Spending.months(cs, now: n, calendar: g)
+    check(ms.map(\.usd) == [10, 0, 20, 5], "months from the first charge, oldest first, this one last (\(ms.map(\.usd)))")
+    check(ms.first?.start == d(2026, 9, 1).addingTimeInterval(-12 * 3600), "a month starts on its first day")
+    check(Spending.months([], now: n, calendar: g).isEmpty, "no charges, no months")
+    let moves = [receipt("in", 40, at: 1),
+                 receipt("swap", 30, at: 2), send("swap", 30, at: 2),
+                 receipt("own", 15, at: 3, from: savings),
+                 M(wallet: mine, tx: "trade", way: .received, usd: 9, at: at(4), counterparty: "0xbeef", operation: "trade"),
+                 receipt("theirs", 50, at: 5, wallet: unfollowed)]
+    check(Spending.walletArrivals(moves, own: own).map(\.tx) == ["in"],
+          "came in is money from outside, never a swap's leg, a trade, your own move or a wallet you don't hold (\(Spending.walletArrivals(moves, own: own).map(\.tx)))")
+}
+
 if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
-print("  ok   swaps, trades, deposits, round trips, unfollowed wallets, own moves, the window, the recurring half, the pace, fees and round-ups")
+print("  ok   swaps, trades, deposits, round trips, unfollowed wallets, own moves, the window, the recurring half, the pace, fees, round-ups, months and came in")
 SWIFT
 
 xcrun swiftc -O "$SRC" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
@@ -322,3 +344,6 @@ mutate "the line behind forgets earlier days"        's/lastSum \+= \$0; return 
 mutate "a first month draws a pace"                  's/if sawLast \{/if true {/'
 mutate "the chart spans only to today"               's/to: calendar\.startOfDay\(for: end\)\)\.day \?\? 1\)/to: calendar.startOfDay(for: now)).day ?? 1)/'
 mutate "a charge later today is cut at the clock"    's/let now = endOfDay\(now, calendar\)/let now = now/'
+mutate "Earlier draws months before the first charge"  's/guard let lead = seen\.firstIndex\(of: true\) else \{ return \[\] \}/let lead = seen.contains(true) ? 0 : starts.count/'
+mutate "came in counts a swap's other leg"           's/usd > 0, !sentHere\.contains\(m\.tx\) else/usd > 0 else/'
+mutate "came in counts your own wallets' moves"      's/return !\(m\.counterparty\.map\(own\.contains\) \?\? false\)\n        \}\n    \}/return true\n        }\n    }/'

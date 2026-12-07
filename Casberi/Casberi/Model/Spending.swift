@@ -351,6 +351,49 @@ enum Spending {
         }
     }
 
+    /// **EARLIER, MONTH BY MONTH (Statement, 2026-12-06):** what each of
+    /// the last `count` months spent, this month so far last, oldest first.
+    /// Months before the first charge are left out, so a new account draws
+    /// the months it has, never a row of zeros it cannot vouch for (§83).
+    struct Month: Equatable {
+        var start: Date
+        var usd: Double
+    }
+
+    static func months(_ charges: [Charge], now: Date, count: Int = 6,
+                       calendar: Calendar = .current) -> [Month] {
+        let end = endOfDay(now, calendar)
+        guard count > 0, let current = calendar.dateInterval(of: .month, for: end) else { return [] }
+        let starts: [Date] = (0..<count).reversed().compactMap {
+            calendar.date(byAdding: .month, value: -$0, to: current.start)
+        }
+        guard let first = starts.first else { return [] }
+        var sums = [Double](repeating: 0, count: starts.count)
+        var seen = [Bool](repeating: false, count: starts.count)
+        for charge in charges where charge.at >= first && charge.at <= end {
+            guard let i = starts.lastIndex(where: { $0 <= charge.at }) else { continue }
+            sums[i] += charge.usd
+            seen[i] = true
+        }
+        guard let lead = seen.firstIndex(of: true) else { return [] }
+        return (lead..<starts.count).map { Month(start: starts[$0], usd: max(0, sums[$0])) }
+    }
+
+    /// **CAME IN (Statement, 2026-12-06):** money that reached one of your
+    /// wallets from outside them, priced. Never a swap's or a trade's other
+    /// leg (a transaction one of your wallets also sent in), never a
+    /// round-up's token, never machinery, never your own wallets' moves
+    /// between themselves.
+    static func walletArrivals(_ moves: [Move], own: Set<String>) -> [Move] {
+        let sentHere = Set(moves.filter { $0.way == .sent && own.contains($0.wallet) }.map(\.tx))
+        return moves.filter { m in
+            guard m.way == .received, m.roundUp == nil, !m.machinery, own.contains(m.wallet),
+                  let usd = m.usd, usd.isFinite, usd > 0, !sentHere.contains(m.tx) else { return false }
+            if let op = m.operation, op != "receive", op != "send" { return false }
+            return !(m.counterparty.map(own.contains) ?? false)
+        }
+    }
+
     /// The last second of `now`'s day: what "this month so far" counts to.
     static func endOfDay(_ now: Date, _ calendar: Calendar) -> Date {
         calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: now))?

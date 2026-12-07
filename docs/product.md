@@ -37,10 +37,15 @@ new in the apps you use, on your phone, with no server of its own.
 ### Home
 One scroll and the only root.
 - **Your money first:** the balance (a door to Holdings), the day's change,
-  Public · Private · Accounts, the holdings map filled by the day, the watchlist
-  as a line. The balance is every dollar you have, once: your wallets, your
-  private money and what apps (exchanges, cash, Privy's apps) hold for you; the
-  three sections add up to it.
+  then Public, Private and Accounts as one bold line each, Public and Private
+  opening Holdings on their own view. The balance is every dollar you have,
+  once: your wallets, your private money and what apps (exchanges, cash,
+  Privy's apps) hold for you; the three lines add up to it.
+- **Activity (2026-12-06):** a named group under the money, one line each,
+  each a door: Watchlist (the biggest move), Statement ("$1,176 in
+  December"), Transactions (the newest move), Following (only while you
+  follow someone) and Round-ups (only while they are on). Activity is no
+  longer a section of the feed.
 - **Then what is new:** today's things from your apps, grouped by category; a
   category's name is a word, not a door (categories have no page on the phone),
   and the circles above jump to its section. Life holds the day's calendars and
@@ -88,13 +93,15 @@ Pages behind Home, each with a way back by swiping right.
 - **Activity:** every move, by day, named as it happened. A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
   until it lands as the row it became (never on Home's head).
-- **Spending:** this month by place, the top five then See all; fees and
-  round-ups as doors; then Subscriptions on the same page, as Cash App does:
-  what they cost a month, the five weeks with each renewal on its day, every
-  plan, and Track last.
+- **Statement (2026-12-06, was Spending):** the month as a statement. A
+  straight torn slip: places and Subscriptions, what they add up to as
+  Spent, then Fees and what came in to your wallets, each shown only when
+  there is something; every line with a page is a door. Under it, Earlier:
+  up to six months as bars and as rows. Places keeps the spending line
+  against last month and every place; Fees counts sends and what one cost.
+  Round-ups is not on it and never part of Spent.
 - **Subscriptions:** what you pay for repeatedly, found from your cards and
-  added by hand. The verb is Track. Its own page stays for a service's door
-  and deep links; Spending no longer opens it.
+  added by hand. The verb is Track. Statement's Subscriptions line opens it.
 - **Risks:** permissions (approvals, delegations) and threats (address
   poisoning, fake tokens, fake transfers). Three scans, each run only on a
   tap and kept on the phone: Privacy (Nymis, per address), Your wallets
@@ -246,6 +253,6 @@ and the one-line definition. Still open:
 1. **The Wallet's pages.** law.md lists the Wallet's tiles three ways
    (Home · Holdings · Security · Subscriptions; Home · Activity · Holdings ·
    Spending; and a box-and-tiles room). The newest rule is one scroll on Home
-   with pages behind it, as above. Is Subscriptions a page of the Wallet, and
-   is Spending still its own page?
+   with pages behind it, as above. (Settled 2026-12-06: Subscriptions is a
+   page behind Statement, and Statement is the page Spending was.)
    (Asked of the wallet design session, 2026-12-05.)

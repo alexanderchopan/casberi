@@ -53,6 +53,13 @@ final class SpendingReading {
     /// Home's Cards (prd §1232): each card's month, what it owes and its
     /// offers, in the order `WalletCardRoll` draws them.
     private(set) var cards: [WalletCardRoll.Card] = []
+    /// **STATEMENT'S EARLIER (2026-12-06):** the last six months, oldest
+    /// first, for the account the tile reads.
+    private(set) var months: [Spending.Month] = []
+    /// **STATEMENT'S CAME IN (2026-12-06):** money that reached your wallets
+    /// from outside them this window, for the account the tile reads.
+    private(set) var cameIn: Double = 0
+    private var arrivals: [Spending.Move] = []
 
     private init() {}
 
@@ -78,8 +85,9 @@ final class SpendingReading {
 
     func refresh(_ context: ModelContext, now: Date = .now, calendar: Calendar = .current) async {
         let members = Self.sources
-        // Two months back covers this month and last month to date.
-        let floor = calendar.date(byAdding: .month, value: -2, to: now) ?? now
+        // Six months back covers Statement's Earlier, and with it this
+        // month and last month to date.
+        let floor = calendar.date(byAdding: .month, value: -6, to: now) ?? now
         let d = FetchDescriptor<Thing>(
             predicate: #Predicate<Thing> { members.contains($0.source) && $0.capturedAt >= floor },
             sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
@@ -109,6 +117,7 @@ final class SpendingReading {
         fees = SpendingSource.walletFees(things, followed: followed)
         unpricedSends = SpendingSource.unpricedSends(things, followed: followed)
         roundUps = SpendingSource.walletRoundUps(things, followed: followed)
+        arrivals = Spending.walletArrivals(SpendingSource.walletMoves(things), own: followed)
         // What Round-ups holds now, set aside on Aave (prd §1690).
         roundUpsWaiting = RoundUpsPot.dollars(RoundUpsPot.shown)
         recurringKeys = Self.recurring()
@@ -155,6 +164,16 @@ final class SpendingReading {
                                  roundUps: roundUps.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                  roundUpsWaiting: scope == .all || yours ? roundUpsWaiting : 0)
         if next != page { page = next }
+        let months = Spending.months((charges + tracked).filter { holds($0.app, $0.wallet) },
+                                     now: now, calendar: calendar)
+        if months != self.months { self.months = months }
+        var cameIn: Double = 0
+        if let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) {
+            for m in arrivals where m.at >= start && holds(SpendingReading.walletSource, m.wallet) {
+                cameIn += m.usd ?? 0
+            }
+        }
+        if cameIn != self.cameIn { self.cameIn = cameIn }
     }
 
     /// What the Subscriptions tile believes (prd §1469): every item on it,
