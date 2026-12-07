@@ -776,7 +776,7 @@ grep -q 'if mode == .send, paysZkMoney {' "$TMP/gopriv.txt" \
   || { echo "✗ a tag's deposit address reaches the private send as a plain address again, where ETH can be paid to it (prd §1874)"; exit 1; }
 grep -q 'guard case .address(let deposit) = await ZkMoney.depositAddress(tag: tag) else {' "$PM" \
   || { echo "✗ a private tag payment no longer asks zk.money for a fresh deposit address at sending"; exit 1; }
-grep -q 'return usdcChoices.filter { Self.tagTakes($0) }.map { ("USDC", $0) }' "$PM" \
+grep -q 'return dollarChoices("USDC").filter { Self.tagTakes($0) }.map { ("USDC", $0) }' "$PM" \
   && grep -q 'guard symbol == "USDC", Self.tagTakes(amount) else {' "$PM" \
   || { echo "✗ a private tag payment can be made in ETH, or outside zk.money's limits (prd §1874)"; exit 1; }
 grep -q 'if tag != nil { balanceToBalance = false; return }' "$PM" \

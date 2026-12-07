@@ -97,20 +97,33 @@ final class PrivateMove {
     /// The relayer's fee for Max: every note `maxSpend` takes, priced on its
     /// counts (2026-11-28). Nil until read; `fee` stands in.
     private(set) var maxFee: String?
-    private(set) var usdcMaxFee: String?
     /// The SDK's `MAX_INPUTS`: the most notes one proof spends.
     static let maxInputs = 5
     /// The relayer was reached directly for this quote, Tor refused
     /// (`TorFallback`): the foot says "not through Tor".
     private(set) var relayerDirect = false
     private(set) var minimum: String?
-    /// USDC on Ethereum (prd §1567): what your account holds, the pool's
-    /// smallest deposit in USDC (read live), and the relayer's fee on a send.
-    private(set) var usdcBalance: String?
-    private(set) var usdcMinimum: String?
-    private(set) var usdcFee: String?
-    /// The token the amount is in: "ETH", or on Ethereum "USDC" (prd §1567).
+    /// A dollar on Ethereum, USDC (prd §1567) or USDT (2026-12-06): what
+    /// your account holds, the pool's smallest deposit in it (read live), and
+    /// the relayer's fee on a send, one note and Max's.
+    struct Dollar: Equatable {
+        var balance: String?
+        var minimum: String?
+        var fee: String?
+        var maxFee: String?
+    }
+    /// Each dollar's figures, by symbol.
+    private(set) var dollars: [String: Dollar] = [:]
+    /// The token the amount is in: "ETH", or on Ethereum a dollar Privacy
+    /// Pools holds, "USDC" or "USDT" (prd §1567).
     var symbol = "ETH"
+    /// The dollar pools this move offers: Ethereum's, USDC first.
+    var dollarPools: [PrivacyNetwork.YieldPool] { onEthereum ? network.dollars : [] }
+    /// Whether `symbol` is a dollar Privacy Pools holds, not ETH.
+    static func isDollar(_ symbol: String) -> Bool { PrivacyNetwork.ethereum.dollar(symbol) != nil }
+    var isDollar: Bool { Self.isDollar(symbol) }
+    /// What your account holds of the dollar being moved, base units.
+    var dollarBalance: String? { dollars[symbol]?.balance }
     /// Switch on: the recipient has a private account of their own, so the
     /// send goes balance to balance (prd §1567); nil while it is asked.
     private(set) var balanceToBalance: Bool?
@@ -137,30 +150,28 @@ final class PrivateMove {
     /// What the sender holds, as a number ("0.0412").
     var held: String? { balance.flatMap { PrivateMoney.number($0, decimals: 18) } }
 
-    /// The amount's token decimals: 18 for ETH, 6 for USDC.
-    var decimals: Int { symbol == "USDC" ? 6 : 18 }
+    /// The amount's token decimals: 18 for ETH, 6 for USDC and USDT.
+    var decimals: Int { network.dollar(symbol)?.underlyingDecimals ?? 18 }
 
-    /// The token the engine is asked for: ETH's sentinel, or USDC's contract.
-    var tokenId: String {
-        symbol == "USDC" ? (network.yield.first { !$0.native }?.underlying ?? Self.eth) : Self.eth
-    }
+    /// The token the engine is asked for: ETH's sentinel, or the dollar's contract.
+    var tokenId: String { network.dollar(symbol)?.underlying ?? Self.eth }
 
-    /// USDC's amounts on Ethereum (prd §1567): into your private balance,
-    /// what your account holds in USDC from the pool's smallest deposit up
+    /// A dollar's amounts on Ethereum (prd §1567): into your private balance,
+    /// what your account holds of it from the pool's smallest deposit up
     /// (its gas is ETH, held back from ETH's); from it, what is approved
     /// after the relayer's fee.
-    var usdcChoices: [String] {
-        guard onEthereum else { return [] }
+    func dollarChoices(_ dollar: String) -> [String] {
+        guard onEthereum, let d = dollars[dollar] else { return [] }
         switch mode {
         case .deposit:
-            guard let usdcBalance, let usdcMinimum, let balance, let reserve,
+            guard let held = d.balance, let floor = d.minimum, let balance, let reserve,
                   (Decimal(string: balance) ?? 0) >= (Decimal(string: reserve) ?? 1) else { return [] }
-            return PrivateMoney.choices(balance: usdcBalance, reserve: "0", decimals: 6, ladder: usdcLadder, minimum: usdcMinimum)
+            return PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: dollarLadder(dollar), minimum: floor)
         case .send:
-            guard let usdcFee else { return [] }
-            return PrivateMoney.choices(balance: PrivateMoney.plain(PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "USDC",
+            guard let fee = d.fee else { return [] }
+            return PrivateMoney.choices(balance: PrivateMoney.plain(PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: dollar,
                                                                                                       limit: Self.maxInputs).worths.reduce(0, +)),
-                                        reserve: usdcMaxFee ?? usdcFee, decimals: 6, ladder: PrivateMoney.usdcLadder)
+                                        reserve: d.maxFee ?? fee, decimals: 6, ladder: PrivateMoney.usdcLadder)
         }
     }
 
@@ -173,42 +184,48 @@ final class PrivateMove {
                                         decimals: 18, minimum: onEthereum ? (minimum ?? "0") : "0")?.step
     }
 
-    /// The least USDC step ppUSDC takes, on Ethereum, once its minimum is read.
-    var leastUSDC: String? {
-        guard onEthereum, mode == .deposit, let usdcMinimum else { return nil }
-        return PrivateMoney.leastMoveIn(ladder: usdcLadder, decimals: 6, minimum: usdcMinimum)?.step
+    /// The least step a dollar's pool takes, on Ethereum, once its minimum is read.
+    func leastDollar(_ dollar: String) -> String? {
+        guard onEthereum, mode == .deposit, let floor = dollars[dollar]?.minimum else { return nil }
+        return PrivateMoney.leastMoveIn(ladder: dollarLadder(dollar), decimals: 6, minimum: floor)?.step
     }
 
-    /// **USDC UNDER THE POOL'S MINIMUM SAYS SO (prd §1938).** Moving in on
-    /// Ethereum, an account holding some USDC but less than ppUSDC takes
+    /// **A DOLLAR UNDER THE POOL'S MINIMUM SAYS SO (prd §1938).** Moving in
+    /// on Ethereum, an account holding some USDC but less than ppUSDC takes
     /// was offered ETH alone, with no word why ("i have 6 dollars … only
-    /// shows me ethereum"). Nil when USDC is offered or none is held.
-    var usdcShort: String? {
-        guard onEthereum, mode == .deposit, usdcChoices.isEmpty, let least = leastUSDC,
-              let usdcBalance, (Decimal(string: usdcBalance) ?? 0) > 0 else { return nil }
-        let have = PrivateMoney.figure(usdcBalance, decimals: 6, symbol: "USDC")
+    /// shows me ethereum"). Nil when that dollar is offered or none is held.
+    func dollarShort(_ dollar: String) -> String? {
+        guard onEthereum, mode == .deposit, dollarChoices(dollar).isEmpty, let least = leastDollar(dollar),
+              let held = dollars[dollar]?.balance, (Decimal(string: held) ?? 0) > 0 else { return nil }
+        let have = PrivateMoney.figure(held, decimals: 6, symbol: dollar)
         // The pool's round number (10 shares), never its cents (user: "don't
         // say 10.08 just say 10"); the amounts still start at the cent.
         var whole = Decimal(string: least) ?? 0, floor = Decimal()
         NSDecimalRound(&floor, &whole, 0, .down)
-        return String(localized: "Privacy Pools takes \(NSDecimalNumber(decimal: floor).stringValue) USDC or more. You have \(have).")
+        return String(localized: "Privacy Pools takes \(NSDecimalNumber(decimal: floor).stringValue) \(dollar) or more. You have \(have).")
     }
 
-    /// USDC's steps moving in: from ppUSDC's minimum, to the cent (prd §1694).
-    private var usdcLadder: [String] {
-        PrivateMoney.ladder(PrivateMoney.usdcLadder, from: usdcMinimum ?? "0", decimals: 6, places: 2)
+    /// The first dollar held under its pool's minimum, and its words.
+    var shortDollar: (symbol: String, words: String)? {
+        for pool in dollarPools { if let words = dollarShort(pool.symbol) { return (pool.symbol, words) } }
+        return nil
+    }
+
+    /// A dollar's steps moving in: from its pool's minimum, to the cent (prd §1694).
+    private func dollarLadder(_ dollar: String) -> [String] {
+        PrivateMoney.ladder(PrivateMoney.usdcLadder, from: dollars[dollar]?.minimum ?? "0", decimals: 6, places: 2)
     }
 
     /// The ETH kept back for the network fee, rounded up.
     var feeKept: String? { reserve.flatMap { PrivateMoney.numberUp($0, decimals: 18) } }
 
-    /// Every amount the sentence offers, ETH's then USDC's. To a tag, USDC
-    /// alone, and only what zk.money takes: over its fee, under its cap.
+    /// Every amount the sentence offers, ETH's then each dollar's. To a
+    /// tag, USDC alone, and only what zk.money takes: over its fee, under its cap.
     var options: [(symbol: String, amount: String)] {
         if tag != nil {
-            return usdcChoices.filter { Self.tagTakes($0) }.map { ("USDC", $0) }
+            return dollarChoices("USDC").filter { Self.tagTakes($0) }.map { ("USDC", $0) }
         }
-        return choices.map { ("ETH", $0) } + usdcChoices.map { ("USDC", $0) }
+        return choices.map { ("ETH", $0) } + dollarPools.flatMap { pool in dollarChoices(pool.symbol).map { (pool.symbol, $0) } }
     }
 
     /// Whether a deposit takes this many USDC (`ZkMoneyWire.payRefusal`).
@@ -239,12 +256,12 @@ final class PrivateMove {
             // **MAX IS EVERY NOTE, IN ONE SEND (2026-11-28; user, 2026-11-27:
             // "max should be all notes").** 0xBow prices a send by the notes
             // it spends: the largest `maxInputs` notes less one fee for them.
-            guard let fee = (symbol == "USDC" ? usdcMaxFee : maxFee).flatMap({ Decimal(string: $0) })
+            guard let fee = (isDollar ? dollars[symbol]?.maxFee : maxFee).flatMap({ Decimal(string: $0) })
                     ?? fee.flatMap({ Decimal(string: $0) }) else { return nil }
             let held = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: symbol, limit: Self.maxInputs).worths
             units = held.reduce(Decimal(0), +) - fee
         case .deposit:
-            if symbol == "USDC" { units = usdcBalance.flatMap { Decimal(string: $0) } }
+            if isDollar { units = dollarBalance.flatMap { Decimal(string: $0) } }
             else { units = balance.flatMap { b in reserve.map { (Decimal(string: b) ?? 0) - (Decimal(string: $0) ?? 0) } } }
         }
         guard let units, units > 0 else { return units == nil ? nil : "0" }
@@ -272,7 +289,7 @@ final class PrivateMove {
     /// in, else anything over nothing. Base units.
     var least: String {
         guard mode == .deposit, onEthereum else { return "1" }
-        return (symbol == "USDC" ? usdcMinimum : minimum) ?? "1"
+        return (isDollar ? dollars[symbol]?.minimum : minimum) ?? "1"
     }
 
     /// **AN EARLIER SEND TO THE SAME PLACE IS FINISHED, NOT SENT AGAIN (prd
@@ -329,7 +346,7 @@ final class PrivateMove {
         // for a dollar): within one of those of the top is Max (2026-11-27,
         // on the phone: Max picked, "won't let me send").
         var hair = Decimal(1)
-        for _ in 0..<max(decimals - (symbol == "USDC" ? 2 : 6), 0) { hair *= 10 }
+        for _ in 0..<max(decimals - (isDollar ? 2 : 6), 0) { hair *= 10 }
         return u >= top - hair
     }
 
@@ -402,7 +419,7 @@ final class PrivateMove {
 
     /// The relayer's fee on this amount, base units, once its terms are read.
     var fee: String? {
-        if onEthereum { return symbol == "USDC" ? usdcFee : quotedFee }
+        if onEthereum { return isDollar ? dollars[symbol]?.fee : quotedFee }
         guard let terms, let value = PrivateMoney.baseUnits(amount, decimals: 18) else { return nil }
         return PrivateMoney.relayFee(value, terms: terms)
     }
@@ -499,7 +516,7 @@ final class PrivateMove {
             quotedFee = "60000000000000"
             // The relayer's fee measured 2026-11-18 (0.0006 ETH at 0.56 gwei,
             // about $1.40), so the demo never shows a fee nobody pays.
-            usdcFee = "1400000"
+            for pool in dollarPools { dollars[pool.symbol, default: Dollar()].fee = "1400000" }
             // A tag is paid in USDC (prd §1874), on the demo too.
             if mode == .send, tag != nil {
                 guard let first = options.first else {
@@ -526,25 +543,24 @@ final class PrivateMove {
             // another over Tor, "reading Ethereum" took most of a minute).
             let asked = Date()
             let to = recipient ?? account
-            let usdcPool = PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "USDC") != "0"
-                ? network.yield.first(where: { !$0.native }) : nil
+            let held = dollarPools.filter { PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: $0.symbol) != "0" }
             let net = network
             async let rates: Void = PrivateMoneyStore.shared.readYield()
             // Max's fee is priced on the notes it spends (2026-11-28); a quote
             // for one note prices a send that fits one.
             let ethMax = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "ETH", limit: Self.maxInputs)
-            let usdcMax = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "USDC", limit: Self.maxInputs)
             async let ethQuote: Quote = pool != nil ? Self.relayerQuote(pool!, network: net, to: to) : .noPool
             async let ethMaxQuote: Quote = pool != nil && ethMax.inputs > 1
                 ? Self.relayerQuote(pool!, network: net, to: to, inputs: ethMax.inputs, outputs: ethMax.outputs) : .noPool
-            async let usdcQuote: String? = usdcPool != nil ? Self.relayerFee(usdcPool!, network: net, to: to) : nil
-            async let usdcMaxQuote: String? = usdcPool != nil && usdcMax.inputs > 1
-                ? Self.relayerFee(usdcPool!, network: net, to: to, inputs: usdcMax.inputs, outputs: usdcMax.outputs) : nil
-            let (quote, maxQuote, usdcAnswer, usdcMaxAnswer, _) = await (ethQuote, ethMaxQuote, usdcQuote, usdcMaxQuote, rates)
+            async let dollarQuotes = Self.dollarFees(held, network: net, to: to)
+            let (quote, maxQuote, dollarAnswers, _) = await (ethQuote, ethMaxQuote, dollarQuotes, rates)
             relayerDirect = URL(string: network.relayerUrl)?.host().map { TorFallback.shared.happened($0, since: asked) } ?? false
             if case .fee(let fee) = quote { quotedFee = fee } else { quotedFee = nil }
             if case .fee(let fee) = maxQuote { maxFee = fee } else { maxFee = nil }
-            if usdcPool != nil { usdcFee = usdcAnswer; usdcMaxFee = usdcMaxAnswer }
+            for (dollar, fees) in dollarAnswers {
+                dollars[dollar, default: Dollar()].fee = fees.fee
+                dollars[dollar, default: Dollar()].maxFee = fees.max
+            }
             guard mine == reads else { return }
             let options = self.options
             // A tag is paid in private USDC alone (prd §1874).
@@ -557,7 +573,8 @@ final class PrivateMove {
             // answer"): the quote only matters for what there is to send.
             guard !options.isEmpty else {
                 let store = PrivateMoneyStore.shared
-                let nothing = store.spendable(chainId: network.chainId) == "0" && store.spendable(chainId: network.chainId, symbol: "USDC") == "0"
+                let nothing = store.spendable(chainId: network.chainId) == "0"
+                    && dollarPools.allSatisfy { store.spendable(chainId: network.chainId, symbol: $0.symbol) == "0" }
                 stage = nothing ? .nothingPrivate : (quote.failure(on: network).map(Stage.failed) ?? .nothingPrivate)
                 return
             }
@@ -573,10 +590,8 @@ final class PrivateMove {
         async let held = YourAccountChain.balance(net, YourAccountOp.eth, of: account)
         async let price = try? YourAccountChain.rpc(net, "eth_gasPrice", []) as? String
         async let terms = pool != nil ? PrivateOnEthereum.terms(pool!) : nil
-        let usdcPool = network.yield.first { !$0.native }
-        async let usdcHeld = YourAccountChain.balance(net, YourAccountOp.dollar(on: net), of: account)
-        async let usdcFloor = usdcPool != nil ? Self.minimumBudget(usdcPool!) : nil
-        let (have, gas, config, _, dollars, floor) = await (held, price, terms, rates, usdcHeld, usdcFloor)
+        async let dollarReads = Self.dollarHoldings(dollarPools, on: net, of: account)
+        let (have, gas, config, _, read) = await (held, price, terms, rates, dollarReads)
         guard mine == reads else { return }
         guard let have, let gas, let config, config.enabled else {
             stage = .failed(String(localized: "Ethereum could not be reached"))
@@ -585,8 +600,10 @@ final class PrivateMove {
         balance = have
         reserve = PrivateMoney.reserve(gasPrice: PrivateMoney.decimal(hex: gas))
         minimum = config.minimum
-        usdcBalance = dollars
-        usdcMinimum = floor
+        for (dollar, figures) in read {
+            dollars[dollar, default: Dollar()].balance = figures.balance
+            dollars[dollar, default: Dollar()].minimum = figures.minimum
+        }
         let options = self.options
         if options.isEmpty {
             stage = .needsFunds(account)
@@ -596,6 +613,44 @@ final class PrivateMove {
         }
         NSLog("privateMove| ethereum read | %@ | balance %@ | reserve %@ | minimum %@ | %d choices",
               YourAccount.short(account), have, reserve ?? "-", config.minimum, options.count)
+    }
+
+    /// Each dollar's relayer fees for a send, one note and Max's, at once.
+    static func dollarFees(_ pools: [PrivacyNetwork.YieldPool], network: PrivacyNetwork,
+                           to recipient: String) async -> [String: (fee: String?, max: String?)] {
+        await withTaskGroup(of: (String, String?, String?).self) { group in
+            for pool in pools {
+                let most = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: pool.symbol, limit: maxInputs)
+                group.addTask {
+                    async let one = relayerFee(pool, network: network, to: recipient)
+                    async let all: String? = most.inputs > 1
+                        ? relayerFee(pool, network: network, to: recipient, inputs: most.inputs, outputs: most.outputs) : nil
+                    return (pool.symbol, await one, await all)
+                }
+            }
+            var out: [String: (fee: String?, max: String?)] = [:]
+            for await (symbol, fee, max) in group { out[symbol] = (fee, max) }
+            return out
+        }
+    }
+
+    /// What your account holds of each dollar and its pool's smallest
+    /// deposit, at once.
+    static func dollarHoldings(_ pools: [PrivacyNetwork.YieldPool], on net: YourAccountOp.Network,
+                               of account: String) async -> [String: (balance: String?, minimum: String?)] {
+        await withTaskGroup(of: (String, String?, String?).self) { group in
+            for pool in pools {
+                group.addTask {
+                    let token = YourAccountOp.Token(symbol: pool.symbol, decimals: pool.underlyingDecimals, contract: pool.underlying)
+                    async let held = YourAccountChain.balance(net, token, of: account)
+                    async let floor = minimumBudget(pool)
+                    return (pool.symbol, await held, await floor)
+                }
+            }
+            var out: [String: (balance: String?, minimum: String?)] = [:]
+            for await (symbol, held, floor) in group { out[symbol] = (held, floor) }
+            return out
+        }
     }
 
     /// A yield pool's smallest deposit in its token, read live (prd §1567).

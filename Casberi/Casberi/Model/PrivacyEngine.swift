@@ -262,7 +262,7 @@ final class PrivacyEngine: NSObject {
     }
 
     /// Into a yield pool (prd §1563): a deposit of at most `budget` (0x-hex
-    /// base units, fees included) of `tokenId` (ETH or USDC), proved, for
+    /// base units, fees included) of `tokenId` (ETH, USDC or USDT), proved, for
     /// your account to send. Nothing is sent here.
     func prepareYieldDeposit(tokenId: String, budget: String) async throws -> Wire.PreparedYieldDeposit {
         try await call(.prepareYieldDeposit, Wire.YieldDeposit(tokenId: tokenId, budget: budget), as: Wire.PreparedYieldDeposit.self)

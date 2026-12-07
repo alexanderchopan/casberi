@@ -80,7 +80,7 @@ enum AccountsGuide {
                              ],
                              goodToKnow: poolsMinimum(pools)),
                         Part(title: send,
-                             paragraphs: [String(localized: "Send ETH or USDC to anyone on Ethereum, Base or Robinhood. A relayer sends it for you, so your public account never appears, and it takes a small fee. To someone with their own Privacy Pools account, it stays private.")],
+                             paragraphs: [String(localized: "Send ETH or USDC to anyone on Ethereum, Base or Robinhood, or USDT on Ethereum. A relayer sends it for you, so your public account never appears, and it takes a small fee. To someone with their own Privacy Pools account, it stays private.")],
                              goodToKnow: String(localized: "you can send only what Privacy Pools has approved. You can't swap inside Privacy Pools.")),
                         Part(title: earns, paragraphs: [poolsEarns(pools)]),
                     ]),

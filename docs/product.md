@@ -112,6 +112,10 @@ Pages behind Home, each with a way back by swiping right.
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,
 signed by this phone's key with a recovery key and an optional co-signer.
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
+- Privacy Pools holds ETH, USDC and USDT, each earning on Aave through
+  0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,
+  Send offers Privacy Pools beside Railgun and you pick. Sends to Base or
+  Robinhood and zk.money tags stay ETH and USDC.
 - Aztec apps do not connect to your Aztec account (2026-12-06): an Aztec
   app's link opens as any link does, and nothing stands in Apps for one.
   Authorizations given to an app before stay in Risks, with Revoke, until used.

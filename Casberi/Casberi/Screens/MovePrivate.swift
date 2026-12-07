@@ -327,7 +327,7 @@ struct MovePrivateSentence<Head: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     MoveDeckFacts(title: String(localized: "This send"), facts: sendFacts)
                 }
-            } else if move.onEthereum, let short = move.usdcShort {
+            } else if move.onEthereum, let short = move.shortDollar?.words {
                 // What there is and earns is the Amount line's note (prd §1992);
                 // the minimum it misses stays the page's alert (§1938).
                 usdcShortLine(short)
@@ -412,7 +412,7 @@ struct MovePrivateSentence<Head: View>: View {
     private var fundsLine: String? {
         guard let eth = move.leastETH, let fee = move.feeKept else { return nil }
         let coin = move.onEthereum ? "ETH" : String(localized: "test ETH")
-        let least = move.leastUSDC.map { String(localized: "\(eth) \(coin) or \($0) USDC") } ?? "\(eth) \(coin)"
+        let least = move.leastDollar("USDC").map { String(localized: "\(eth) \(coin) or \($0) USDC") } ?? "\(eth) \(coin)"
         return String(localized: "At least \(least) moves in, plus \(fee) \(coin) kept for the network fee.")
     }
 
@@ -423,8 +423,8 @@ struct MovePrivateSentence<Head: View>: View {
         var facts: [MoveDeckFacts.Fact] = []
         let coin: MoveFactLead = .token(move.symbol)
         // A Sepolia fee is a few hundred-millionths: it keeps its digits.
-        let fee: String? = move.symbol == "USDC"
-            ? move.fee.map { PrivateMoney.figure($0, decimals: 6, symbol: "USDC") }
+        let fee: String? = move.isDollar
+            ? move.fee.map { PrivateMoney.figure($0, decimals: 6, symbol: move.symbol) }
             : move.fee.flatMap { PrivateMoney.number($0, decimals: 18, places: move.onEthereum ? 6 : 12) }.map { "\($0) ETH" }
         // The network is the sentence's last word (prd §1929).
         // To someone with a private account of their own, it stays private:
@@ -440,7 +440,7 @@ struct MovePrivateSentence<Head: View>: View {
         // **FINISHING AN EARLIER SEND (prd §1988):** what goes is what
         // already left, said once, above the rest.
         if let earlier = move.finishing {
-            let left = earlier.amount.map { PrivateMoney.figure($0, decimals: earlier.symbol == "USDC" ? 6 : 18, symbol: earlier.symbol ?? "ETH") }
+            let left = earlier.amount.map { PrivateMoney.figure($0, decimals: PrivateMove.isDollar(earlier.symbol ?? "ETH") ? 6 : 18, symbol: earlier.symbol ?? "ETH") }
             facts.append(.init(name: left.map { String(localized: "Finishing your earlier send of \($0)") }
                                ?? String(localized: "Finishing your earlier send"), lead: .none))
         }
@@ -526,7 +526,7 @@ struct MovePrivateSentence<Head: View>: View {
         // it is typed in, $ | token at its end, what it means under it.
         let typing = open == .amount
         let typingDollars = typing && inDollars
-        let flips = price != nil && move.symbol != "USDC"
+        let flips = price != nil && !move.isDollar
         out.append(MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: typing,
                                 answered: typingDollars ? !dollars.isEmpty : !move.amount.isEmpty,
                                 value: typingDollars ? "$" + (dollars.isEmpty ? "0" : MoveSentence.grouped(dollars))
@@ -535,7 +535,7 @@ struct MovePrivateSentence<Head: View>: View {
                                     // "0." and "0.000" drew "0" and the keys looked dead.
                                     : (move.amount.isEmpty ? (typing ? "0 \(move.symbol)" : nil)
                                         : typing ? "\(MoveSentence.grouped(move.amount)) \(move.symbol)" : figure),
-                                note: typing ? nil : ((move.symbol == "USDC" ? move.usdcShort : nil) ?? depositNote),
+                                note: typing ? nil : ((move.isDollar ? move.dollarShort(move.symbol) : nil) ?? depositNote),
                                 accessory: flips ? AnyView(MoveUnitSwitch(symbol: move.symbol, dollars: inDollars) { setDollars($0) }) : nil,
                                 fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil, warn: blocked != nil,
                                 cover: cover) { if !fixed { toggle(.amount) } })
@@ -650,7 +650,7 @@ struct MovePrivateSentence<Head: View>: View {
         ForEach(move.options.map { "\($0.symbol) \($0.amount)" }, id: \.self) { key in
             let parts = key.split(separator: " ").map(String.init)
             let (token, step) = (parts[0], parts[1])
-            let places = token == "USDC" ? 6 : 18
+            let places = PrivateMove.isDollar(token) ? 6 : 18
             let shown = PrivateMoney.figure(PrivateMoney.baseUnits(step, decimals: places) ?? "0", decimals: places, symbol: token)
             let picked = step == move.amount && token == move.symbol
             Button {
@@ -665,7 +665,7 @@ struct MovePrivateSentence<Head: View>: View {
             .buttonStyle(RowPress())
             .accessibilityAddTraits(picked ? [.isSelected] : [])
         }
-        if let short = move.usdcShort {
+        if let short = move.shortDollar?.words {
             usdcShortLine(short).padding(.top, DS.Space.s2)
         }
     }
@@ -676,7 +676,7 @@ struct MovePrivateSentence<Head: View>: View {
         // USDC under the pool's minimum is listed too, and picked says why
         // (2026-11-27, user: "they should be able to pick the token from the
         // list and then get an error").
-        let symbols = (move.options.map(\.symbol) + (move.usdcShort != nil ? ["USDC"] : []))
+        let symbols = (move.options.map(\.symbol) + move.dollarPools.map(\.symbol).filter { move.dollarShort($0) != nil })
             .reduce(into: [String]()) { if !$0.contains($1) { $0.append($1) } }
         // Move's one token list (prd §1910, `move-token-grid-audit.py`), as
         // every other place's tokens are drawn.
@@ -720,13 +720,13 @@ struct MovePrivateSentence<Head: View>: View {
         return NSDecimalNumber(decimal: r).stringValue
     }
 
-    /// Today's dollar price of the token, when read (USDC is a dollar).
+    /// Today's dollar price of the token, when read (USDC and USDT are dollars).
     private var price: Double? {
-        move.symbol == "USDC" ? 1 : store.shownPrices[move.symbol.lowercased()]
+        move.isDollar ? 1 : store.shownPrices[move.symbol.lowercased()]
     }
 
     /// The token's places on the keys: six for ETH, two for a dollar.
-    private var tokenPlaces: Int { move.symbol == "USDC" ? 2 : 6 }
+    private var tokenPlaces: Int { move.isDollar ? 2 : 6 }
 
     /// **ANY AMOUNT, IN THE TOKEN OR IN DOLLARS (prd §1979).** The steps are
     /// the keys' top row with Max; the keys type the figure; the flip types
@@ -768,8 +768,8 @@ struct MovePrivateSentence<Head: View>: View {
         guard move.mode == .deposit, let held = move.held else { return nil }
         guard move.onEthereum else { return String(localized: "\(held) test ETH in this build's account") }
         // What moves in earns (prd §1563): the rate, read live, or nothing.
-        let have = move.symbol == "USDC"
-            ? move.usdcBalance.map { PrivateMoney.figure($0, decimals: 6, symbol: "USDC") }.map { String(localized: "\($0) in your account") }
+        let have = move.isDollar
+            ? move.dollarBalance.map { PrivateMoney.figure($0, decimals: 6, symbol: move.symbol) }.map { String(localized: "\($0) in your account") }
             : String(localized: "\(held) ETH in your account")
         let parts = [have, store.yieldLine(symbol: move.symbol)].compactMap { $0 }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
@@ -778,17 +778,17 @@ struct MovePrivateSentence<Head: View>: View {
     /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
     /// would be, amber, while the keys are down; typing, the field says it.
     private var blocked: String? {
-        guard open != .amount, move.symbol != "USDC" || move.usdcShort == nil else { return nil }
+        guard open != .amount, !move.isDollar || move.dollarShort(move.symbol) == nil else { return nil }
         let line = amountLine
         guard line.ink == DS.attentionInk else { return nil }
         return line.words.components(separatedBy: " · ").first
     }
 
     private var amountLine: (words: String, ink: Color) {
-        if move.symbol == "USDC", let short = move.usdcShort { return (short, DS.attentionInk) }
+        if move.isDollar, let short = move.dollarShort(move.symbol) { return (short, DS.attentionInk) }
         let typedFigure = inDollars ? "$\(dollars.isEmpty ? "0" : dollars)" : "\(move.amount.isEmpty ? "0" : move.amount) \(move.symbol)"
         let other: String? = {
-            guard let price, move.symbol != "USDC", let units = Decimal(string: move.amount) else { return nil }
+            guard let price, !move.isDollar, let units = Decimal(string: move.amount) else { return nil }
             if inDollars { return "\(move.amount) \(move.symbol)" }
             return "$" + (units * Decimal(price)).formatted(.number.precision(.fractionLength(2)))
         }()

@@ -103,7 +103,8 @@ def flow(fragment):
             out.append("|---|---|---|---|")
             for i in range(0, len(cells) - 2, 3):
                 name = plain(re.search(r"<span class=\"n[^\"]*\">(.*?)</span>", cells[i]).group(1))
-                toks = " and ".join(plain(t) for t in re.findall(r"<span class=\"t\">(.*?)</span>", cells[i]))
+                names = [plain(t) for t in re.findall(r"<span class=\"t\">(.*?)</span>", cells[i])]
+                toks = ", ".join(names[:-1]) + " and " + names[-1] if len(names) > 2 else " and ".join(names)
                 rest = plain(cells[i].split("<br>", 1)[1])
                 out.append(f"| {name} | {toks}. {rest} | {plain(cells[i + 1])} | {plain(cells[i + 2])} |")
             out.append("")

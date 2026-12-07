@@ -99,7 +99,7 @@ final class PrivateMoneyStore {
     var shownNotes: [PrivateMoney.Note] { DemoMode.isActive ? Self.demoNotes : notes }
 
     /// The prices the screens draw by: the read ones, or the demo's own.
-    var shownPrices: [String: Double] { DemoMode.isActive ? ["eth": 3_850, "usdc": 1] : prices }
+    var shownPrices: [String: Double] { DemoMode.isActive ? ["eth": 3_850, "usdc": 1, "usdt": 1] : prices }
 
     private static let demoNotes: [PrivateMoney.Note] = {
         let day: TimeInterval = 86_400
@@ -156,7 +156,7 @@ final class PrivateMoneyStore {
     /// Ethereum's ETH rate, for Move's line: "1.0% on Aave", or nil.
     var ethereumYieldLine: String? { yieldLine(symbol: "ETH") }
 
-    /// A token's rate on Ethereum (ETH or USDC, prd §1567), or nil.
+    /// A token's rate on Ethereum (ETH, USDC or USDT, prd §1567), or nil.
     func yieldLine(symbol: String) -> String? {
         guard let pool = PrivacyNetwork.ethereum.yield.first(where: { $0.symbol == symbol }) else { return nil }
         return PrivateYield.line(apy: apys[pool.share.lowercased()])

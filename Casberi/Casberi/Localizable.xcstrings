@@ -166014,30 +166014,30 @@
         }
       }
     },
-    "Privacy Pools takes %@ USDC or more. You have %@." : {
+    "Privacy Pools takes %@ %@ or more. You have %@." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Privacy Pools acepta %@ USDC o más. Tienes %@."
+            "value" : "Privacy Pools acepta %1$@ %2$@ o más. Tienes %3$@."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Privacy Pools は %@ USDC 以上から受け付けます。お持ちの残高は %@ です。"
+            "value" : "Privacy Pools は %1$@ %2$@ 以上から受け付けます。お持ちの残高は %3$@ です。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Privacy Pools는 %@ USDC 이상부터 받습니다. 보유액은 %@입니다."
+            "value" : "Privacy Pools는 %1$@ %2$@ 이상부터 받습니다. 보유액은 %3$@입니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Privacy Pools 最少接受 %@ USDC。你有 %@。"
+            "value" : "Privacy Pools 最少接受 %1$@ %2$@。你有 %3$@。"
           }
         }
       }
@@ -188366,30 +188366,30 @@
         }
       }
     },
-    "Send ETH or USDC to anyone on Ethereum, Base or Robinhood. A relayer sends it for you, so your public account never appears, and it takes a small fee. To someone with their own Privacy Pools account, it stays private." : {
+    "Send ETH or USDC to anyone on Ethereum, Base or Robinhood, or USDT on Ethereum. A relayer sends it for you, so your public account never appears, and it takes a small fee. To someone with their own Privacy Pools account, it stays private." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Envía ETH o USDC a cualquiera en Ethereum, Base o Robinhood. Un relayer lo envía por ti, así tu cuenta pública nunca aparece, y cobra una pequeña comisión. A alguien con su propia cuenta de Privacy Pools, se mantiene privado."
+            "value" : "Envía ETH o USDC a cualquiera en Ethereum, Base o Robinhood, o USDT en Ethereum. Un relayer lo envía por ti, así tu cuenta pública nunca aparece, y cobra una pequeña comisión. A alguien con su propia cuenta de Privacy Pools, se mantiene privado."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ethereum、Base、Robinhood上の誰にでもETHやUSDCを送れます。リレイヤーが代わりに送るので公開アカウントは表に出ず、少額の手数料がかかります。相手が自分のPrivacy Poolsアカウントを持っていれば、プライベートのままです。"
+            "value" : "Ethereum、Base、Robinhood上の誰にでもETHやUSDCを、Ethereum上ではUSDTも送れます。リレイヤーが代わりに送るので公開アカウントは表に出ず、少額の手数料がかかります。相手が自分のPrivacy Poolsアカウントを持っていれば、プライベートのままです。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Ethereum, Base, Robinhood의 누구에게나 ETH나 USDC를 보낼 수 있습니다. 릴레이어가 대신 보내므로 공개 계정이 드러나지 않으며, 소액의 수수료가 듭니다. 상대가 Privacy Pools 계정을 갖고 있으면 비공개로 유지됩니다."
+            "value" : "Ethereum, Base, Robinhood의 누구에게나 ETH나 USDC를, Ethereum에서는 USDT도 보낼 수 있습니다. 릴레이어가 대신 보내므로 공개 계정이 드러나지 않으며, 소액의 수수료가 듭니다. 상대가 Privacy Pools 계정을 갖고 있으면 비공개로 유지됩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "向 Ethereum、Base 或 Robinhood 上的任何人发送 ETH 或 USDC。由中继者代你发送,你的公开账户不会出现,并收取少量费用。发给拥有自己 Privacy Pools 账户的人,则保持私密。"
+            "value" : "向 Ethereum、Base 或 Robinhood 上的任何人发送 ETH 或 USDC,在 Ethereum 上也可发送 USDT。由中继者代你发送,你的公开账户不会出现,并收取少量费用。发给拥有自己 Privacy Pools 账户的人,则保持私密。"
           }
         }
       }

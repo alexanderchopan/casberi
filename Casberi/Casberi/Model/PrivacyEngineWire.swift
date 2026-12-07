@@ -518,6 +518,14 @@ struct PrivacyNetwork: Codable, Equatable {
                       underlying: "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", underlyingDecimals: 6,
                       router: "0xe76E793d776c1e207aD7a7fa7C57d27420d85110",
                       zap: "0x9Ea986BcDF6784D85B518b15bEEE1E65b585817B"),
+            // ppUSDT (2026-12-06), from 0xBow's relayer details: after USDC,
+            // so every `first { !$0.native }` still means USDC. USDT's
+            // approve-to-zero is the SDK's (`planApprovals`).
+            YieldPool(symbol: "USDT", native: false,
+                      share: "0xA4cF419558Ef36CC6FfB666195684dC963910426", shareDecimals: 18,
+                      underlying: "0xdAC17F958D2ee523a2206206994597C13D831ec7", underlyingDecimals: 6,
+                      router: "0x13a0b86bac3e0C29bd64fED7BCD2EE84f371f41C",
+                      zap: "0xDC3D922df81FC7B7f58229431ED91acB0482f3A5"),
         ])
 
     /// The node old logs come from (prd §1554): PublicNode answers "pruned
@@ -582,6 +590,12 @@ struct PrivacyNetwork: Codable, Equatable {
         return yield.first { $0.share.lowercased() == t || $0.underlying.lowercased() == t
             || ($0.native && t == "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee") }
     }
+
+    /// The dollar pools, USDC first: every yield pool but ETH's.
+    var dollars: [YieldPool] { yield.filter { !$0.native } }
+
+    /// The dollar pool for `symbol` ("USDC", "USDT"), nil for ETH.
+    func dollar(_ symbol: String) -> YieldPool? { dollars.first { $0.symbol == symbol } }
 
     enum Refusal: Error, Equatable { case notServed(Int), noPins(Int) }
 

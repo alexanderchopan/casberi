@@ -700,7 +700,7 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     /// **AAVE, PRIVATELY (2026-11-27, user: "if we have aave public and aave
-    /// private shouldn't we list both?").** Privacy Pools' ETH and USDC are
+    /// private shouldn't we list both?").** Privacy Pools' ETH, USDC and USDT are
     /// Aave positions (prd §1563): what you hold there earns Aave's rate. Its
     /// row names that, at today's rates; Deposit opens Privacy Pools' move in,
     /// Withdraw its Send back to your account. Its figure is Home's.
@@ -712,7 +712,7 @@ struct MoveLendSentence<Head: View>: View {
         let mode = move.mode
         return [MoveTokenChoice(id: "aave-private", symbol: "Aave", network: "Privacy Pools",
                                 sub: usd.flatMap { $0 > 0 ? MoveSentence.money($0, whole: true) : nil },
-                                line: ["Privacy Pools", "ETH, USDC", rate].compactMap { $0 }.joined(separator: " · "),
+                                line: ["Privacy Pools", "ETH, USDC, USDT", rate].compactMap { $0 }.joined(separator: " · "),
                                 dim: mode == .takeBack && (usd ?? 0) <= 0) {
             privately?(mode)
         }]

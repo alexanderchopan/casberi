@@ -1,42 +1,56 @@
 {
-  "measured": "2026-11-28T21:39:43.710Z",
+  "measured": "2026-12-07T07:20:30.037Z",
   "mutation": null,
   "scenarios": {
     "eth": {
       "ok": true,
-      "seconds": 4,
-      "shares": "9977296490094744",
+      "seconds": 3,
+      "shares": "9973574291609693",
       "value": "10000000000000000",
       "spentWei": "9999990000000000",
       "refundWei": "10000000000",
       "underlyingNeeded": "9999990000000000",
       "gas": [
-        298957,
+        314809,
         50693,
-        964974
+        976078
       ],
-      "opGas": 1340488,
-      "poolShares": "179913219473068380887"
+      "opGas": 1367444,
+      "poolShares": "245188051170817524262"
     },
     "usdc": {
       "ok": true,
       "seconds": 2,
-      "shares": "19850320664238253099",
+      "shares": "19838237854803182411",
       "usdcSpent": "19999980",
       "gas": [
-        298957,
+        314809,
         50693,
         55558,
-        999112
+        983237
       ],
       "approvals": 1
     },
+    "usdt": {
+      "ok": true,
+      "seconds": 2,
+      "shares": "19849528169086721712",
+      "usdtSpent": "19999980",
+      "gas": [
+        314809,
+        50693,
+        26420,
+        48549,
+        982490
+      ],
+      "approvals": 2
+    },
     "ragequit": {
       "ok": true,
-      "seconds": 41,
-      "shares": "9977296450888270",
-      "worth": "9999990039295658",
-      "ethBack": "9999990039295658",
+      "seconds": 50,
+      "shares": "9973574244436767",
+      "worth": "9999990047297866",
+      "ethBack": "9999990047297866",
       "wethLeft": "0",
       "gas": [
         627350,
@@ -45,8 +59,8 @@
         46806,
         48647
       ],
-      "opGas": 940040,
-      "recipient": "0xa5a7e8db947E827b579E1A8d2c9bB76f9c58eD5f",
+      "opGas": 940052,
+      "recipient": "0x282C5E680D2Db479C236dAA3F1370A057140B656",
       "calls": [
         "0x0eb42804bf897662af851370eaeadcdbec1b97ed 0x769284c2",
         "0x66051920d25af4e3596a8a46309f4d045f9d83b7 0x095ea7b3",
@@ -57,22 +71,22 @@
     },
     "withdraw": {
       "ok": true,
-      "seconds": 32,
+      "seconds": 48,
       "amount": "5000000000000000",
       "received": "5000000000000001",
       "relayedAfterAnotherOpen": true,
-      "gas": 1189565,
+      "gas": 1197172,
       "processor": "0x77613D670BB9fD48A9898D0eac8ebf21B566F960",
-      "feeShares": "203638710481986",
+      "feeShares": "309603312545586",
       "minUnderlyingOut": "4950000000000000"
     },
     "maxnotes": {
       "ok": true,
-      "seconds": 57,
+      "seconds": 66,
       "notes": [
-        "11972755458779316",
-        "7981836941154355",
-        "4988648068618229"
+        "11968288640464288",
+        "7978859055904542",
+        "4986786886353891"
       ],
       "sends": [
         {
@@ -82,8 +96,8 @@
             "inputs": 1,
             "outputs": 1
           },
-          "amountSent": "11972755458779316",
-          "feeShares": "196107452619322"
+          "amountSent": "11968288640464288",
+          "feeShares": "295137999630975"
         },
         {
           "send": "Max (every note left)",
@@ -92,72 +106,80 @@
             "inputs": 2,
             "outputs": 2
           },
-          "amountSent": "12970485009772584",
-          "feeShares": "237454582818005"
+          "amountSent": "12965645942258433",
+          "feeShares": "339131319471253"
         }
       ],
       "after": "NoteTooSmall"
     },
     "fresh": {
       "ok": true,
-      "seconds": 12,
-      "paid": "4322287039926866",
-      "threshold": "4116463847549397",
-      "minUnderlying": "4009098248799397",
-      "reserve": "107365598750000",
-      "maxFee": "85892479",
-      "shares": "4205351875280037",
-      "gas": 958633,
-      "validatedGas": 985576,
-      "dust": "25030448850235",
+      "seconds": 14,
+      "paid": "4494649250730590",
+      "threshold": "4280618334029134",
+      "minUnderlying": "4010594564029134",
+      "reserve": "270023770000000",
+      "maxFee": "216019016",
+      "shares": "4213461289768860",
+      "gas": 969761,
+      "validatedGas": 969761,
+      "dust": "60541177650305",
       "status": "PENDING",
       "underRefused": true
     },
     "transfer": {
       "ok": true,
-      "seconds": 62,
+      "seconds": 79,
       "amountWei": "5000000000000000",
-      "sharesToB": "4988652959255018",
+      "sharesToB": "4986791731626948",
       "notesB": 1,
-      "gas": 909607,
+      "gas": 897480,
       "refusedUnregistered": "RecipientViewingKeyUnregistered"
     },
     "usdcsend": {
       "ok": true,
-      "seconds": 30,
+      "seconds": 34,
       "amount": "10000000",
       "received": "10000000",
-      "feeShares": "331186728240572065",
-      "gas": 1173065
+      "feeShares": "428738170019955858",
+      "gas": 1180648
+    },
+    "usdtsend": {
+      "ok": true,
+      "seconds": 26,
+      "amount": "10000000",
+      "received": "10000000",
+      "feeShares": "434823199651360427",
+      "gas": 1181194
     },
     "freshusdc": {
       "ok": true,
-      "seconds": 34,
+      "seconds": 40,
       "arrived": "25000000",
-      "gasPaidWei": "114744059570000",
-      "needWei": "114744059570000",
-      "shares": "24812896335972228261",
+      "gasPaidWei": "270015650380000",
+      "needWei": "270015650380000",
+      "shares": "24797790422044167535",
       "gas": [
         55570,
-        972353
+        983249
       ],
       "status": "PENDING"
     },
     "roundups": {
       "ok": true,
-      "seconds": 17,
-      "batch": "10575390",
-      "minUnderlying": "10075390",
-      "shares": "10496240472618181396",
+      "seconds": 16,
+      "batch": "10581530",
+      "minUnderlying": "10081530",
+      "shares": "10495940756460944036",
       "gas": [
         62248,
         55558,
-        999088
+        983201
       ],
       "refusedRideDroppedSendLands": true
     }
   },
-  "head": 26516501,
+  "head": 26576832,
   "account": {
     "kind": "SafeL2 1.4.1 proxy, made by SafeProxyFactory 1.4.1 with the app's setup",
     "singleton": "0x29fcB43b46531BcA003ddC8FCB67FFE91900C762",

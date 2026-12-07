@@ -238,10 +238,13 @@ check(eth.withdrawProcessor == "0x01a8Fa4dbb60187aD8d3c3d08E7Fb8C14198A461" && e
       "Ethereum's relay and the relayer's signer are the production relayer's")
 check(eth.fromBlock == 25_884_231, "Ethereum's first block is the keystore's (older than the pool and the ASP's fromBlock)")
 check(eth.aspUrl == "https://api-v2.0xbow.io" && eth.relayerUrl == "https://relayer-v2-prod-149184580131.us-east1.run.app", "production ASP and relayer")
-check(eth.yield.map(\.symbol) == ["ETH", "USDC"] && eth.yield[0].native && !eth.yield[1].native, "ppETH (native) and ppUSDC earn")
+check(eth.yield.map(\.symbol) == ["ETH", "USDC", "USDT"] && eth.yield[0].native && !eth.yield[1].native && !eth.yield[2].native,
+      "ppETH (native), ppUSDC and ppUSDT earn, USDC the first dollar (every `first { !$0.native }` means USDC)")
 check(eth.yieldPool(for: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE")?.share == "0x66051920D25af4E3596A8a46309F4D045F9D83B7", "ETH deposits into ppETH")
 check(eth.yieldPool(for: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48")?.router == "0xe76E793d776c1e207aD7a7fa7C57d27420d85110", "USDC deposits through ppUSDC's router")
-check(eth.yieldPool(for: "0xdAC17F958D2ee523a2206206994597C13D831ec7") == nil, "USDT has no pool here (not built)")
+check(eth.yieldPool(for: "0xdAC17F958D2ee523a2206206994597C13D831ec7")?.router == "0x13a0b86bac3e0C29bd64fED7BCD2EE84f371f41C"
+      && eth.dollar("USDT")?.underlyingDecimals == 6, "USDT deposits through ppUSDT's router, six places")
+check(eth.dollars.map(\.symbol) == ["USDC", "USDT"] && eth.dollar("ETH") == nil, "the dollars are USDC then USDT, never ETH")
 check(PrivacyNetwork.sepolia.yield.isEmpty && PrivacyNetwork.sepolia.yieldPool(for: "0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE") == nil, "Sepolia earns nothing")
 check(eth.logsUrl == nil && PrivacyNetwork.sepolia.logsUrl == PrivacyNetwork.sepoliaLogsUrl, "Ethereum reads its logs from its own node")
 let ethJSON = (try? W.encode(W.Open(seed: "0x" + String(repeating: "ab", count: 32), revocableKeyIndex: "0x0", owner: "0x01", network: eth))) ?? ""

@@ -343,8 +343,8 @@ use "$FRESHV" 'needs a little private ETH to move' "the line no longer says a US
 # USDC in Move's sentence; balance to balance; round-ups riding a Face ID
 # operation, simulated whole before signing; the watch in every build; the
 # restoring line.
-use "$MOVE" 'return PrivateMoney.choices(balance: usdcBalance, reserve: "0", decimals: 6, ladder: usdcLadder, minimum: usdcMinimum)' "USDC's amounts do not start at the pool's minimum"
-use "$MOVE" 'PrivateMoney.ladder(PrivateMoney.usdcLadder, from: usdcMinimum ?? "0", decimals: 6, places: 2)' "USDC's first step is a round number over the pool's minimum, not the minimum (prd §1694)"
+use "$MOVE" 'return PrivateMoney.choices(balance: held, reserve: "0", decimals: 6, ladder: dollarLadder(dollar), minimum: floor)' "a dollar's amounts do not start at its pool's minimum"
+use "$MOVE" 'PrivateMoney.ladder(PrivateMoney.usdcLadder, from: dollars[dollar]?.minimum ?? "0", decimals: 6, places: 2)' "a dollar's first step is a round number over the pool's minimum, not the minimum (prd §1694)"
 use "$MOVE" 'let hash = try await PrivateOnEthereum.send(token: token, amount: value, to: to,' "a private send on Ethereum ignores the token or the recipient"
 use "$MOVE" 'balanceToBalance: tag == nil && balanceToBalance == true' "a private send on Ethereum ignores the recipient's private account (a zk.money tag is paid as an address, §1874)"
 use "$ETH" 'let spend = balanceToBalance ? try await engine.prepareTransfer(tokenId: token, amount: hex, to: to)' "balance to balance is not a transfer inside the pool"
@@ -437,12 +437,14 @@ import json, sys
 r = json.load(open(sys.argv[1]))
 s = r["scenarios"]
 assert r.get("mutation") is None
-assert all(s[k]["ok"] for k in ("eth", "usdc", "ragequit", "withdraw", "fresh", "transfer", "usdcsend", "freshusdc", "roundups")), s
+assert all(s[k]["ok"] for k in ("eth", "usdc", "usdt", "ragequit", "withdraw", "fresh", "transfer", "usdcsend", "usdtsend", "freshusdc", "roundups")), s
 f = s["fresh"]
 assert int(f["paid"]) > int(f["threshold"]) == int(f["minUnderlying"]) + int(f["reserve"]), "the fresh deposit was not planned from the minimum and the gas"
 assert int(f["dust"]) >= 0 and f["validatedGas"] <= 1250000, "the fresh address could not pay its gas"
 assert s["transfer"]["refusedUnregistered"] == "RecipientViewingKeyUnregistered" and int(s["transfer"]["sharesToB"]) > 0, "balance to balance"
 assert int(s["usdcsend"]["received"]) >= int(s["usdcsend"]["amount"]), "private USDC paid out"
+assert s["usdt"]["approvals"] >= 2, "USDT over a standing allowance is approved to zero first"
+assert int(s["usdtsend"]["received"]) >= int(s["usdtsend"]["amount"]), "private USDT paid out"
 assert int(s["freshusdc"]["gasPaidWei"]) >= int(s["freshusdc"]["needWei"]), "private ETH paid the fresh address's gas"
 assert all(g <= 1250000 for g in s["freshusdc"]["gas"]), "the fresh address's USDC moves fit their gas"
 assert int(s["roundups"]["batch"]) >= int(s["roundups"]["minUnderlying"]), "round-ups moved under the pool's minimum"

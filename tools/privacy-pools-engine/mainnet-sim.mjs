@@ -4,8 +4,8 @@
 // — nothing is ever signed or sent. No key here can sign a mainnet
 // transaction; the relayer's `/v1/relay/*` is refused before it leaves.
 //
-//   node mainnet-sim.mjs [scenario ...]     scenarios: eth usdc ragequit withdraw maxnotes fresh transfer usdcsend
-//                                           freshusdc roundups (default: all)
+//   node mainnet-sim.mjs [scenario ...]     scenarios: eth usdc usdt ragequit withdraw maxnotes fresh transfer usdcsend
+//                                           usdtsend freshusdc roundups (default: all)
 //   node mainnet-sim.mjs --mutate <name>    the same, with one thing broken on purpose: it must FAIL
 //
 // How. A fork made of simulation: every block the scenario "sends" is kept as
@@ -46,7 +46,7 @@ const args = process.argv.slice(2);
 const mutateAt = args.indexOf('--mutate');
 const MUTATION = mutateAt >= 0 ? args[mutateAt + 1] : null;
 const wanted = args.filter((a, i) => !a.startsWith('--') && (mutateAt < 0 || i !== mutateAt + 1));
-const SCENARIOS = wanted.length ? wanted : ['eth', 'usdc', 'ragequit', 'withdraw', 'maxnotes', 'fresh', 'transfer', 'usdcsend', 'freshusdc', 'roundups'];
+const SCENARIOS = wanted.length ? wanted : ['eth', 'usdc', 'usdt', 'ragequit', 'withdraw', 'maxnotes', 'fresh', 'transfer', 'usdcsend', 'usdtsend', 'freshusdc', 'roundups'];
 
 // ------------------------------------------------------------- the network
 // Read 2026-10-26 from 0xBow's production relayer (/v1/details/evm/1), its
@@ -76,10 +76,14 @@ export const ETHEREUM = {
     { symbol: 'USDC', native: false, share: '0xC246aFb23482fF9596E9cee5f1f678eFe0EB1ad6', shareDecimals: 18,
       underlying: '0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48', underlyingDecimals: 6,
       router: '0xe76E793d776c1e207aD7a7fa7C57d27420d85110', zap: '0x9Ea986BcDF6784D85B518b15bEEE1E65b585817B' },
+    { symbol: 'USDT', native: false, share: '0xA4cF419558Ef36CC6FfB666195684dC963910426', shareDecimals: 18,
+      underlying: '0xdAC17F958D2ee523a2206206994597C13D831ec7', underlyingDecimals: 6,
+      router: '0x13a0b86bac3e0C29bd64fED7BCD2EE84f371f41C', zap: '0xDC3D922df81FC7B7f58229431ED91acB0482f3A5' },
   ],
 };
 const ETH = '0xEeeeeEeeeEeEeeEeEeEeeEEEeeeeEeeeeeeeEEeE';
 const USDC = ETHEREUM.yield[1].underlying;
+const USDT = ETHEREUM.yield[2].underlying;
 const SAFE_L2 = '0x29fcB43b46531BcA003ddC8FCB67FFE91900C762';
 const PROXY_FACTORY = '0x4e1DCf7AD4e460CfD30791CCC4F9c8a4f820ec67';
 // Nodes: state and simulation from PublicNode, logs from Tenderly's gateway
@@ -390,6 +394,7 @@ async function engine(method, params = {}) {
 const abi = parseAbi([
   'function balanceOf(address) view returns (uint256)',
   'function approve(address,uint256) returns (bool)',
+  'function allowance(address,address) view returns (uint256)',
   'function withdraw(uint256)',
   'function redeemToUnderlying(uint256 shares, address receiver) returns (uint256)',
   'function previewRedeem(uint256) view returns (uint256)',
@@ -472,15 +477,26 @@ async function makeAccount() {
 // USDC's balance slot for an address (FiatTokenV2: mapping at slot 9).
 const usdcSlot = (who) => keccak256(`0x${pad(who).slice(2)}${pad(toHex(9)).slice(2)}`);
 
+// USDT's slots (TetherToken): balances at 2, allowed at 5.
+const usdtSlot = (who) => keccak256(`0x${pad(who).slice(2)}${pad(toHex(2)).slice(2)}`);
+const usdtAllowedSlot = (owner, spender) =>
+  keccak256(`0x${pad(spender).slice(2)}${keccak256(`0x${pad(owner).slice(2)}${pad(toHex(5)).slice(2)}`).slice(2)}`);
+
 // A fork whose first block creates the accounts (funded by overrides first:
 // CREATE2 may land on an address that already holds ETH), then proves each
 // is the app's account: a proxy of SafeL2 1.4.1, the shared signer its one
 // owner, threshold 1, the 4337 module on.
-async function newFork(accounts, { usdc } = {}) {
+async function newFork(accounts, { usdc, usdt, usdtAllowance } = {}) {
   const head = Number(BigInt((await upstream(STATE_RPC, 'eth_blockNumber', [])).result)) - 2;
   const overrides = {};
   for (const a of accounts) overrides[a.address] = { balance: toHex(10n ** 18n) };
   if (usdc) overrides[USDC] = { stateDiff: Object.fromEntries(accounts.map((a) => [usdcSlot(a.address), pad(toHex(usdc))])) };
+  // A standing allowance to the router makes USDT's approve-from-nonzero
+  // revert unless it is first set to zero (the SDK's `planApprovals`).
+  if (usdt) overrides[USDT] = { stateDiff: Object.fromEntries(accounts.flatMap((a) => [
+    [usdtSlot(a.address), pad(toHex(usdt))],
+    ...(usdtAllowance ? [[usdtAllowedSlot(a.address, usdtAllowance.spender), pad(toHex(usdtAllowance.amount))]] : []),
+  ])) };
   fork = new SimFork(head, overrides);
   await fork.commit('your account created (SafeL2 1.4.1 proxy, the app\'s setup)', accounts.map((a) => a.create));
   for (const a of accounts) {
@@ -629,7 +645,9 @@ async function yieldDeposit(token, budget, reg, note) {
   let tx = d.tx;
   if (MUTATION === 'value' && token === ETH) tx = { ...tx, value: toHex(BigInt(d.underlyingNeeded) - 1n) };
   if (MUTATION === 'proof') tx = { ...tx, data: tx.data.slice(0, 20) + (tx.data[20] === 'a' ? 'b' : 'a') + tx.data.slice(21) };
-  const calls = [...asCalls(account, reg?.txs ?? [], 'register'), ...asCalls(account, d.approvals, 'approve'), { from: account, ...tx, note: 'deposit' }];
+  // The mutation drops USDT's approve-to-zero: the deposit must not land.
+  const approvals = MUTATION === 'usdtzero' && token === USDT ? d.approvals.slice(1) : d.approvals;
+  const calls = [...asCalls(account, reg?.txs ?? [], 'register'), ...asCalls(account, approvals, 'approve'), { from: account, ...tx, note: 'deposit' }];
   const op = await accountOp(note, account, calls);
   const gas = op.checkGas;
   say(`  ${note}: LANDS — the app's check (gas ${gas.join(' + ')} = ${gas.reduce((a, b) => a + b, 0)}) and the operation from the Safe proxy (${op.gas})`);
@@ -931,6 +949,39 @@ for (const name of SCENARIOS) {
       if (got === 0n) throw new Error('B found no note');
       out.transfer = { amountWei: amount.toString(), sharesToB: got.toString(), notesB: foundB.notes.length, gas: Number(BigInt(block.calls[0].gasUsed)), refusedUnregistered: refused };
       say(`  B found ${got} shares (${foundB.notes.length} note(s)); an address with no private account: ${refused}`);
+    }
+    if (name === 'usdt') {
+      // USDT INTO ppUSDT (2026-12-06), the account already allowing the
+      // router 1 unit: USDT refuses approve(n) over a nonzero allowance, so
+      // the deposit lands only if the approvals set it to zero first.
+      const router = ETHEREUM.yield[2].router;
+      await newFork([A], { usdt: 50_000_000n, usdtAllowance: { spender: router, amount: 1n } });
+      const standing = await read(USDT, 'allowance', [account, router]);
+      if (standing !== 1n) throw new Error(`the standing allowance did not take (${standing}): the slot is wrong`);
+      const reg = await openAndRegister();
+      const { d, gas } = await yieldDeposit(USDT, 20_000_000n, reg, 'register + 20 USDT into ppUSDT');
+      if (d.approvals.length < 2) throw new Error(`${d.approvals.length} approval(s) over a standing allowance: USDT needs zero first`);
+      const left = await read(USDT, 'balanceOf', [account]);
+      out.usdt = { shares: BigInt(d.shares).toString(), usdtSpent: (50_000_000n - left).toString(), gas, approvals: d.approvals.length };
+      say(`  the account spent ${50_000_000n - left} USDT units of a 20 USDT budget, through ${d.approvals.length} approvals`);
+    }
+    if (name === 'usdtsend') {
+      // SEND PRIVATELY FROM PRIVATE USDT: 20 USDT into ppUSDT, approved
+      // (stood in for), then 10 USDT to a plain address, relayed.
+      await newFork([A], { usdt: 50_000_000n });
+      const reg = await openAndRegister();
+      const { d } = await yieldDeposit(USDT, 20_000_000n, reg, 'register + 20 USDT into ppUSDT');
+      await approveStandIn([d.labelHash]);
+      await engine('discover');
+      const recipient = getAddress(toHex(crypto.getRandomValues(new Uint8Array(20))));
+      const amount = 10_000_000n;
+      const w = await engine('prepareWithdraw', { tokenId: USDT, amount: toHex(amount), recipient });
+      await engine('relay', { handle: w.handle });
+      const block = await fork.commit('relayed USDT withdraw', [relayedWithdrawCall(relayCaptured.at(-1))]);
+      const got = await read(USDT, 'balanceOf', [recipient]);
+      if (got < amount) throw new Error(`the recipient got ${got} of ${amount} USDT units`);
+      out.usdtsend = { amount: amount.toString(), received: got.toString(), feeShares: BigInt(w.fee.feeAmount).toString(), gas: Number(BigInt(block.calls[0].gasUsed)) };
+      say(`  relayed USDT LANDS: the recipient got ${got} USDT units (asked ${amount}); fee ${BigInt(w.fee.feeAmount)} ppUSDT shares; gas ${BigInt(block.calls[0].gasUsed)}`);
     }
     if (name === 'usdcsend') {
       // SEND PRIVATELY FROM PRIVATE USDC (prd §1567): 20 USDC into ppUSDC,
