@@ -376,7 +376,7 @@ hr
 # yesterday's counts under their name, and nothing on the device can tell.
 #
 # It is HERE and not in verify.sh because `--check` regathers from
-# `beta.walletbeat.eth.limo` — that pass is all-local and deterministic by
+# `walletbeat.eth.limo` — that pass is all-local and deterministic by
 # contract. The generator's PURE half (`--self-test`) runs there instead.
 #
 # Amber, never red, and never a build failure: stale is a REGENERATE ERRAND for

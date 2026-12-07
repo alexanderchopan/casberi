@@ -362,8 +362,8 @@ extension BeatScan {
                                         tone: verdict == .fail ? .flagged : .caveat))
             }
         }
-        let line: String
-        let tone: Tone
+        var line: String
+        var tone: Tone
         switch card.lead {
         case .unexamined:
             line = String(localized: "Not rated yet")
@@ -377,6 +377,12 @@ extension BeatScan {
         case .noFailures(let judged, _):
             line = String(localized: "No failures in \(judged) checked")
             tone = .fine
+        }
+        // A failure Walletbeat stated grades the wallet, however little it has
+        // checked: Casberi's 3 of 28 carried a failed audit under "Nothing flagged".
+        if let worst = findings.first, worst.tone > tone {
+            tone = worst.tone
+            line = worst.title
         }
         return Place(id: card.walletID, name: card.name, role: role, tone: tone, line: line,
                      stage: card.stage, findings: findings,

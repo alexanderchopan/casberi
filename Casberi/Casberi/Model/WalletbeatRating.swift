@@ -180,11 +180,11 @@ struct WalletbeatEntry: Sendable, Identifiable, Equatable {
 
 /// One place names the hosts, so a screen, the ingest and the reach registry cannot drift.
 enum WalletbeatHost {
-	/// Walletbeat's beta build — the only deployment publishing the machine-readable
-	/// ratings (measured 2026-08-20: `walletbeat.org` serves the site but answers
-	/// `/rabby/index.json` with HTML, and `wallet.page`, which their own `$schema` names,
-	/// is an unrelated docs site).
-	static let site = "beta.walletbeat.eth.limo"
+	/// Walletbeat's main deploy, which publishes the machine-readable ratings
+	/// (`walletbeat.org` answers `/rabby/index.json` with HTML). Was the beta build
+	/// until 2026-12-06: beta stopped updating (Rainbow's file dated 2026-09-03 there,
+	/// 2026-10-08 here) and never listed Casberi, so the scan said "Not on Walletbeat yet".
+	static let site = "walletbeat.eth.limo"
 	/// Their registry, for the incident feed. Their default branch is `beta`, not `main`.
 	static let rawContent = "raw.githubusercontent.com"
 	static let api = "api.github.com"

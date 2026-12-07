@@ -26,11 +26,6 @@ final class BeatScans {
     private(set) var readings: [BeatScan.Kind: BeatScan.Reading] = [:]
     private(set) var running: Set<BeatScan.Kind> = []
     private(set) var failed: Set<BeatScan.Kind> = []
-    /// What the last scan of each kind was asked about, so the sheet's Scan
-    /// again reads the same places without the room that knows them.
-    private var lastNetworks: [(id: String, name: String)] = []
-    private var lastPrivate: [(id: String, name: String)] = []
-    private var lastWallets: [(id: String, name: String, role: String)] = []
 
     private static func key(_ kind: BeatScan.Kind) -> String { "beatScan.\(kind.rawValue).v1" }
 
@@ -62,29 +57,6 @@ final class BeatScans {
         }
     }
 
-    /// The sheet's Scan again: the same places as the scan before.
-    func requestRescan(_ kind: BeatScan.Kind) {
-        switch kind {
-        case .ethbeat:
-            let places = readings[.ethbeat]?.places ?? []
-            if lastNetworks.isEmpty && lastPrivate.isEmpty {
-                // A reading from a past launch: its places, as they were named.
-                lastPrivate = places.filter { $0.role == String(localized: "Private") }.compactMap { place in
-                    BeatScan.ethbeatPrivateIDs.first { $0.value.id == place.id }.map { (id: $0.key, name: place.name) }
-                }
-                lastNetworks = places.filter { $0.role == String(localized: "Public") }.map { place in
-                    (id: BeatScan.ethbeatNetworkIDs.first { $0.value == place.id }?.key ?? place.id, name: place.name)
-                }
-            }
-            scanEthbeat(networks: lastNetworks, privatePlaces: lastPrivate)
-        case .walletbeat:
-            if lastWallets.isEmpty {
-                lastWallets = (readings[.walletbeat]?.places ?? []).map { (id: $0.id, name: $0.name, role: $0.role) }
-            }
-            scanWalletbeat(wallets: lastWallets)
-        }
-    }
-
     // MARK: ETHBEAT
 
     /// Read ETHBEAT for the networks your public money is on and your
@@ -92,8 +64,6 @@ final class BeatScans {
     /// Privacy summary's page; a scan fails only if neither answers.
     func scanEthbeat(networks: [(id: String, name: String)], privatePlaces: [(id: String, name: String)]) {
         guard !running.contains(.ethbeat) else { return }
-        lastNetworks = networks
-        lastPrivate = privatePlaces
         running.insert(.ethbeat)
         Task { @MainActor in
             defer { running.remove(.ethbeat) }
@@ -129,7 +99,6 @@ final class BeatScans {
     /// entry ships); anything else unanswered could not be read.
     func scanWalletbeat(wallets: [(id: String, name: String, role: String)]) {
         guard !running.contains(.walletbeat) else { return }
-        lastWallets = wallets
         running.insert(.walletbeat)
         Task { @MainActor in
             defer { running.remove(.walletbeat) }
@@ -196,7 +165,7 @@ final class BeatScans {
             BeatScan.Place(id: "metamask", name: "MetaMask", role: String(localized: "Connected"), tone: .caveat,
                            line: "Scam alerts", stage: "Stage 0", findings: [
                 .init(title: "Scam alerts", detail: "A sample finding, not Walletbeat's words.", tone: .caveat),
-            ], url: "https://beta.walletbeat.eth.limo/metamask/"),
+            ], url: "https://walletbeat.eth.limo/metamask/"),
         ])))
     }
     #endif

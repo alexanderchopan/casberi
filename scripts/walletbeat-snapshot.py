@@ -40,7 +40,7 @@ import sys
 import urllib.error
 import urllib.request
 
-HOST = "beta.walletbeat.eth.limo"
+HOST = "walletbeat.eth.limo"
 INDEX_URL = f"https://{HOST}/llms.txt"
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(REPO_ROOT, "Casberi", "Casberi", "Model", "WalletbeatDirectory.swift")

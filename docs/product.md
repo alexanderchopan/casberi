@@ -89,7 +89,9 @@ Pages behind Home, each with a way back by swiping right.
 - **Risks:** permissions (approvals, delegations) and threats (address
   poisoning, fake tokens, fake transfers). Three scans, each run only on a
   tap and kept on the phone: Privacy (Nymis, per address), Your wallets
-  (Walletbeat: Casberi and the wallets you connect or follow) and Where your
+  (Walletbeat: Casberi, the app your co-signer key lives in, and the wallets you
+  connect or follow; a failure Walletbeat states flags a wallet however little
+  it has checked) and Where your
   money sits (ETHBEAT: the networks your public money is on and your private
   places). A scan shows findings in the source's words, worst first, with no
   score, and says what moved since the last one. Walletbeat and ETHBEAT stay

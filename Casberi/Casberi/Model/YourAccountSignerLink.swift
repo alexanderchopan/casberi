@@ -190,6 +190,23 @@ enum YourAccountSignerLink {
         return nil
     }
 
+    /// The app the co-signer key lives in, as its session names itself
+    /// ("Rainbow"), for Walletbeat's scan of your wallets; nil with no live
+    /// session holding one of `YourAccountFacts.coSigners`.
+    static func coSignerAppName() -> String? {
+        let signers = YourAccountFacts.coSigners
+        guard !signers.isEmpty, WalletConnectBridge.isAvailable else { return nil }
+        WalletConnectBridge.configureIfNeeded()
+        for session in Sign.instance.getSessions() {
+            let accounts = session.namespaces[WalletConnectBridge.evmNamespace]?.accounts ?? []
+            if accounts.contains(where: { a in signers.contains { $0.caseInsensitiveCompare(a.address) == .orderedSame } }) {
+                let name = session.peer.name.trimmingCharacters(in: .whitespacesAndNewlines)
+                if !name.isEmpty { return name }
+            }
+        }
+        return nil
+    }
+
     /// What a failed ask means for its session (prd §1644), or nil for an
     /// answer (a refusal, a malformed signature) that leaves it as it is.
     /// A cancelled ask is the person's, whatever the request threw.
@@ -277,6 +294,7 @@ enum YourAccountSignerLink {
         case .none: throw Failure.timedOut
         }
         trace("settled")
+        WalletConnectApps.record(appNamed: session.peer.name)
         let accounts = session.namespaces[WalletConnectBridge.evmNamespace]?.accounts ?? []
         guard let signer = signer ?? accounts.first.map({ EIP55.checksum($0.address) }) else {
             Task.detached { try? await WalletConnectBridge.tearDown(topic: session.topic) }

@@ -451,7 +451,7 @@ enum NetworkReach {
         Endpoint(service: "Walletbeat",
                  reach: .whenConnected(bridge: "Walletbeat"),
                  purpose: "Reads Walletbeat's public review of each wallet app you name, and their published list of wallet security incidents. Carries only the name of the wallet being read; there is no account and no key, so nothing identifies you.",
-                 hosts: ["beta.walletbeat.eth.limo", "raw.githubusercontent.com"]),
+                 hosts: ["walletbeat.eth.limo", "raw.githubusercontent.com"]),
         // L2BEAT (prd §428). Two hosts and no third: their risk assessment is
         // published as JSON on their own site, and the milestones live only in
         // their public repo, so those are read straight from raw file storage.
@@ -815,7 +815,7 @@ enum NetworkReach {
         Endpoint(service: "Walletbeat scan",
                  reach: .always,
                  purpose: "When you tap Scan on Your wallets in Wallet › Risks: reads Walletbeat's public review of Casberi and of each wallet app you connected or follow, asked by the wallet's public name. Nothing about you is sent; the reading is kept on this phone.",
-                 hosts: ["beta.walletbeat.eth.limo"]),
+                 hosts: ["walletbeat.eth.limo"]),
         Endpoint(service: "ETHBEAT scan",
                  reach: .always,
                  purpose: "When you tap Scan on Where your money sits in Wallet › Risks: reads ETHBEAT's public ratings of every chain and privacy project it covers, two pages that list them all, then picks out the ones you use on this phone. Nothing about you is sent.",

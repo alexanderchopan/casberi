@@ -7,6 +7,8 @@ import SwiftUI
 /// the source's own words, and its page. Scan again at the foot. No score.
 struct BeatReadingSheet: View {
     let kind: BeatScan.Kind
+    /// Scans what you use now (the room's own `walletBeatScan`).
+    let rescan: () -> Void
     @Environment(\.dismiss) private var dismiss
     @Environment(\.openURL) private var openURL
 
@@ -68,7 +70,7 @@ struct BeatReadingSheet: View {
 
             SheetCard(name: String(localized: "More")) {
                 DSDoorRow(icon: "arrow.clockwise", title: Text("Scan again")) {
-                    BeatScans.shared.requestRescan(kind)
+                    rescan()
                     dismiss()
                 }
             }

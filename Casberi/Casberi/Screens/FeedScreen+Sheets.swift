@@ -368,7 +368,7 @@ extension FeedScreen {
         case .nymisReading(let address, let name):
             NymisReadingSheet(address: address, name: name)
         case .beatReading(let kind):
-            BeatReadingSheet(kind: kind)
+            BeatReadingSheet(kind: kind) { walletBeatScan(kind) }
         case .nftPicks(let address, let label):
             WalletNFTPickerSheet(wallet: address, label: label)
         case .person(let source, let handle):

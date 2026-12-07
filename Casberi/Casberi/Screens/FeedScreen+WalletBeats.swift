@@ -91,12 +91,18 @@ extension FeedScreen {
         }
     }
 
-    /// Casberi first, then the wallets you connected (WalletConnect's
-    /// sightings, matched by name) and those you follow in Walletbeat.
+    /// Casberi first, then the app your co-signer key lives in, the wallets
+    /// you connected (WalletConnect's sightings, matched by name) and those
+    /// you follow in Walletbeat.
     var walletBeatWallets: [(id: String, name: String, role: String)] {
-        let names = Dictionary(WalletbeatDirectory.wallets.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        let entries = WalletbeatDirectory.wallets.map { (id: $0.id, name: $0.name) }
+        let names = Dictionary(entries.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
         var out: [(id: String, name: String, role: String)] = [("casberi", "Casberi", String(localized: "This app"))]
-        for id in WalletbeatWatch.connectedIDs().sorted() where id != "casberi" {
+        if let app = YourAccountSignerLink.coSignerAppName(),
+           let id = WalletbeatMatch.walletID(forAppNamed: app, in: entries), id != "casberi" {
+            out.append((id, names[id] ?? app, String(localized: "Your co-signer")))
+        }
+        for id in WalletbeatWatch.connectedIDs().sorted() where !out.contains(where: { $0.id == id }) {
             out.append((id, names[id] ?? id, String(localized: "Connected")))
         }
         let connected = Set(out.map(\.id))

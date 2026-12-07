@@ -91,6 +91,18 @@ let wb = BeatScan.walletbeatReading(
 check(wb.places.first { $0.id == "casberi" }?.line == "Not on Walletbeat yet", "an unpublished wallet says so")
 check(wb.places.first { $0.id == "rabby" }?.line == "Couldn't read Walletbeat", "an unread wallet is not called unpublished")
 
+// A wallet Walletbeat has barely checked still flags on a stated failure (Casberi, 2026-12-06).
+func attr(_ n: String, _ v: WalletbeatVerdict) -> WalletbeatAttribute {
+    WalletbeatAttribute(id: n, dimension: .security, name: n, question: "q", verdict: v, explanation: "e")
+}
+let thin = WalletbeatCard(walletID: "casberi", name: "Casberi", hardware: false, stage: nil, lastUpdated: nil, site: nil,
+    attributes: [attr("Security audits", .fail), attr("Open source", .pass), attr("Funding", .pass)]
+        + (0..<25).map { attr("u\($0)", .unrated) },
+    fetchedAt: Date(timeIntervalSince1970: 0))
+let thinPlace = BeatScan.place(thin, role: "This app")
+check(thinPlace.tone == .flagged && thinPlace.line == "Security audits",
+      "a stated failure flags a barely-checked wallet (got \(thinPlace.tone) \(thinPlace.line))")
+
 // What moved.
 let before = BeatScan.Reading(kind: .ethbeat, scannedAt: .distantPast, places: [
     BeatScan.Place(id: "tacit-pay", name: "Tacit Pay", role: "Private", tone: .caveat, line: "x", findings: []),
@@ -131,6 +143,7 @@ mutate "a bad cell no longer flags" 'case .bad: .flagged' 'case .bad: .caveat'
 mutate "a red setup no longer flags" 'risk == "red" ? .flagged : .caveat' 'risk == "red" ? .caveat : .caveat'
 mutate "an unrated network dropped" 'places.append(unratedNetwork(' '_ = (unratedNetwork('
 mutate "stage no longer grades" 'case .stage1?: .caveat' 'case .stage1?: .flagged'
+mutate "a thin card's failure ignored" 'worst.tone > tone {' 'false {'
 mutate "grade change not reported" 'if was.tone != place.tone {' 'if false {'
 
 echo "beat-scan-selftest: OK — assertions pass and every mutation is caught."
