@@ -138,56 +138,11 @@ extension FeedScreen {
 
     // MARK: - Places: the figure, the line by day, then the places
 
-    @ViewBuilder
+    /// The figure and its line, which you can slide along
+    /// (`PlacesLineFigure`, 2026-12-07).
     var walletPlacesFigure: some View {
         let reading = SpendingReading.shared
-        let page = reading.page
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text(verbatim: mask ?? AppleWalletRoom.money(page.rest, "USD"))
-                .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .contentTransition(.numericText(value: page.rest))
-            if mask == nil, let earlier = page.earlierRest {
-                Text(verbatim: Self.spendingAgainst(page.rest, earlier: earlier, window: reading.window,
-                                                    now: SpendingReading.clock(month: reading.month, now: .now),
-                                                    point: reading.month == nil))
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
-            }
-            if page.restRunning.count > 1 {
-                TokenChartPlot(chart: TokenChart(closes: page.restRunning, price: page.rest, change: 0),
-                               accent: DS.textPrimary, height: 56, pulses: false,
-                               lineWidth: 2.5, fillOpacity: 0,
-                               endpointDot: true, fillsToLow: true,
-                               behind: page.lastRestRunning,
-                               xSpan: Double(max(page.windowDays - 1, 1)))
-                    .frame(height: 56)
-                    .padding(.top, DS.Space.s3)
-                    .padding(.trailing, 4)
-                    .accessibilityElement()
-                    .accessibilityLabel(Text("Spent at places, day by day"))
-                HStack {
-                    let at = SpendingReading.clock(month: reading.month, now: .now)
-                    Text(verbatim: Self.statementAxisStart(reading.window, now: at))
-                    Spacer()
-                    Text(verbatim: Self.statementAxisEnd(reading.window, now: at))
-                }
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                .accessibilityHidden(true)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
-    }
-
-    static func statementAxisStart(_ window: Spending.Window, now: Date = .now) -> String {
-        guard let bounds = Spending.bounds(window, now: now) else { return "" }
-        return bounds.start.formatted(.dateTime.month(.abbreviated).day())
-    }
-
-    static func statementAxisEnd(_ window: Spending.Window, now: Date = .now) -> String {
-        let unit: Calendar.Component = window == .month ? .month : .weekOfYear
-        guard let span = Calendar.current.dateInterval(of: unit, for: now) else { return "" }
-        return span.end.addingTimeInterval(-1).formatted(.dateTime.month(.abbreviated).day())
+        return PlacesLineFigure(page: reading.page, window: reading.window, month: reading.month)
     }
 
     /// A place's row on Places: its name, how many visits, what it cost.

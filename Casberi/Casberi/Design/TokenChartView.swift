@@ -284,6 +284,10 @@ struct TokenChartPlot: View {
     /// line at the right edge (every chart but Spending's); given, the line
     /// stops where its last sample is, today inside the window.
     var xSpan: Double? = nil
+    /// **A RUNNING TOTAL NEVER DIPS (Places, 2026-12-07):** monotone, as
+    /// the line behind already is, so a smooth line keeps its soft curve
+    /// without Catmull-Rom overshooting a jump into a dip.
+    var monotone = false
     /// Scrubbing — the line interrogated. Given a handler, a press-then-drag
     /// (or, on Catalyst, a resting cursor) reports the sample index under it,
     /// nil on release, and `cursorIndex` draws the scrub cursor at the
@@ -350,7 +354,7 @@ struct TokenChartPlot: View {
             ForEach(Array(chart.closes.enumerated()), id: \.offset) { i, close in
                 LineMark(x: .value("t", Double(i)), y: .value("price", close),
                          series: .value("series", "line"))
-                    .interpolationMethod(chart.coarse ? .linear : .catmullRom)
+                    .interpolationMethod(interpolation)
                     .foregroundStyle(accent)
                     .lineStyle(StrokeStyle(lineWidth: lineWidth, lineCap: .round,
                                            lineJoin: .round,
@@ -365,13 +369,13 @@ struct TokenChartPlot: View {
                     AreaMark(x: .value("t", Double(i)),
                              yStart: .value("low", chart.closes.min() ?? close),
                              yEnd: .value("price", close))
-                        .interpolationMethod(chart.coarse ? .linear : .catmullRom)
+                        .interpolationMethod(interpolation)
                         .foregroundStyle(LinearGradient(
                             colors: [accent.opacity(fill), accent.opacity(0)],
                             startPoint: .top, endPoint: .bottom))
                 } else if fill > 0 {
                     AreaMark(x: .value("t", Double(i)), y: .value("price", close))
-                        .interpolationMethod(chart.coarse ? .linear : .catmullRom)
+                        .interpolationMethod(interpolation)
                         .foregroundStyle(LinearGradient(
                             colors: [accent.opacity(fill), accent.opacity(0)],
                             startPoint: .top, endPoint: .bottom))
@@ -445,6 +449,16 @@ struct TokenChartPlot: View {
                         .fill(DS.textTertiary.opacity(0.5))
                         .frame(width: 2, height: max(plot.height - 8, 0))
                         .position(x: plot.minX + x, y: plot.midY)
+                    // The line behind answers the same day: a grey dot on
+                    // it, under the cursor (Places, 2026-12-07).
+                    if behind.count > 1,
+                       let by = proxy.position(forY: Self.close(behind, at: Double(i) / span
+                                                                    * Double(behind.count - 1))) {
+                        Circle()
+                            .fill(DS.textTertiary)
+                            .frame(width: 8, height: 8)
+                            .position(x: plot.minX + x, y: plot.minY + by)
+                    }
                     Circle()
                         .fill(accent)
                         .frame(width: 9, height: 9)
@@ -501,6 +515,10 @@ struct TokenChartPlot: View {
     /// line ends at the right edge).
     private var span: Double { max(xSpan ?? Double(chart.closes.count - 1), 1) }
 
+    private var interpolation: InterpolationMethod {
+        chart.coarse ? .linear : monotone ? .monotone : .catmullRom
+    }
+
     /// Where the line behind's sample `j` stands: stretched across the whole
     /// span, so last month's 31 days and this month's 30 end together.
     private func behindX(_ j: Int) -> Double {
@@ -532,7 +550,7 @@ struct TokenChartPlot: View {
     /// hit-testable rectangles competing for the same touch, which is the sort
     /// of arrangement that works on a simulator and fails on a finger.
     private func interaction(plot: CGRect, proxy: ChartProxy) -> some View {
-        ChartScrubSurface(plot: plot, count: chart.closes.count,
+        ChartScrubSurface(plot: plot, count: chart.closes.count, span: span,
                           cursorIndex: cursorIndex,
                           onScrub: scrubs ? { onScrub?($0) } : nil)
             .onTapGesture { point in
@@ -1285,6 +1303,10 @@ extension TokenChartView {
 struct ChartScrubSurface: View {
     let plot: CGRect
     let count: Int
+    /// The x domain's last index, when the line stops short of the right
+    /// edge (`TokenChartPlot.xSpan`): the finger maps across the span and
+    /// clamps to the last sample. nil means the samples fill the width.
+    var span: Double? = nil
     /// What the caller currently shows, so a drag that lands on the same
     /// sample doesn't re-report it (and doesn't re-tick the haptic).
     let cursorIndex: Int?
@@ -1309,7 +1331,7 @@ struct ChartScrubSurface: View {
                         guard let onScrub, count > 1,
                               case .second(true, let drag) = value else { return }
                         let x = (drag?.location.x ?? plot.maxX) - plot.minX
-                        let i = Int((x / max(plot.width, 1) * CGFloat(count - 1)).rounded())
+                        let i = Int((x / max(plot.width, 1) * CGFloat(span ?? Double(count - 1))).rounded())
                         let clamped = min(max(i, 0), count - 1)
                         if clamped != cursorIndex {
                             onScrub(clamped)

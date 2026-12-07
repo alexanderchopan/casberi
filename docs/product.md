@@ -112,7 +112,12 @@ Pages behind Home, each with a way back by swiping right.
   says "So far"; a past month's bar opens it) and as rows; a month opens as its own Statement,
   "All of November", and back returns to this month (2026-12-07). Places
   keeps the spending line against last month and every place, and a place
-  opens its visits in a tray; Fees counts sends and what one cost, each
+  opens its visits in a tray. The line is one soft line you can slide along
+  (2026-12-07, the canvas's mockup 6): "Spent at places this month" over
+  the figure, the comparison green when less, a 200pt smooth line with a
+  soft fill and November grey behind it; press and slide and the caption
+  ("By Dec 6"), the figure and "than by Nov 6" follow the day, a grey dot
+  on November's line; letting go returns to today. Rows, never tiles; Fees counts sends and what one cost, each
   network with its share: "Fees in December" over the figure, its sends
   and what one cost, the comparison on its own line (green when fees came
   down), Week · Month trailing, then By network, each with its mark
