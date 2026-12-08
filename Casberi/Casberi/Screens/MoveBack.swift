@@ -1,36 +1,10 @@
 import SwiftUI
 
-/// **THE WAY BACK TO MOVE'S MENU (prd §1781).** The verb in a sentence used
-/// to open the verbs; nothing in a sentence takes a touch now, so every
-/// sentence's foot leads with this card. Move's own sentence hands it the
-/// act; the sentences Move mounts (Lend, a private send, Receive privately,
-/// Receive on Aztec) read it from the environment Move sets over them.
-struct MoveBackCard: View {
-    /// The act, where the caller holds it; else the environment's.
-    var act: (() -> Void)?
-    var disabled = false
-    @Environment(\.moveBack) private var back
-
-    var body: some View {
-        if let go = act ?? back {
-            Button {
-                go()
-                DSHaptic.selection()
-            } label: {
-                // **A BARE CHEVRON (prd §1897 item 7):** the way back at the
-                // foot's left edge, with no card under it.
-                Image(systemName: "chevron.left").dsGlyph(.title, weight: .bold)
-                    .foregroundStyle(disabled ? DS.textTertiary : DS.textPrimary)
-                    .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .leading)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(PressSpring())
-            .disabled(disabled)
-            .accessibilityLabel(Text("Back to the list"))
-        }
-    }
-}
-
+/// **THE WAY BACK TO MOVE'S MENU (prd §1781).** Every foot's back chevron is
+/// `MoveDeckFoot`'s; the sentences Move mounts (Lend, a private send,
+/// Receive privately, Receive on Aztec) read its act from the environment
+/// Move sets over them. (`MoveBackCard`, the chevron drawn by hand, went with
+/// the old foot, 2026-12-08.)
 private struct MoveBackKey: EnvironmentKey {
     static let defaultValue: (() -> Void)? = nil
 }
@@ -356,18 +330,6 @@ extension View {
                 .padding(.top, -MoveSentence.footFade)
                 .allowsHitTesting(false)
         }
-    }
-
-    /// **THE SENTENCE STEPS AWAY WHILE A ROW IS ANSWERED (prd §1892).** An
-    /// open list or a typed figure takes the sentence's room over the foot;
-    /// it comes back saying the pick. Collapsed, never unmounted: Move's own
-    /// rows are read off it.
-    func moveSentenceAway(_ away: Bool) -> some View {
-        frame(height: away ? 0 : nil, alignment: .top)
-            .clipped()
-            .opacity(away ? 0 : 1)
-            .accessibilityHidden(away)
-            .animation(DS.Motion.standard, value: away)
     }
 }
 

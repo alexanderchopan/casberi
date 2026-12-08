@@ -367,7 +367,10 @@ draw through `DSStepRow`/`DSStepMark`.
    Face ID wears its glyph. A typed figure is grouped. A group's name in a
    list under the pad is the pad's grey word (`MoveListHeader(quiet:)`). On
    the paper, "Checked with" is a name over one source a line, and a line
-   that wraps keeps the lines' air. A warned act stands alone in the foot.
+   that wraps keeps the lines' air. A warned act stands alone in the foot. Done folds the page into Activity on
+   every page (`MoveDone.fold`); Share stays public Send's alone, since a
+   private move's words would name what was kept private. A foot word that
+   is too long wraps to a second line at the right; it never cuts.
    **A limit order, answered, is the paper too (user, 2026-12-08: "please
    fix"; amending "a limit order keeps its lines").** What leaves and at
    least what comes back stand large, as a market swap's sides; its price

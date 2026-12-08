@@ -1373,13 +1373,12 @@ for f in MovePrivate MoveAztecPrivate MoveRailgunPrivate; do
 done
 # Earn's choices are the receipt's lines (prd §1931).
 use "Casberi/Casberi/Screens/MoveLend.swift" 'private var receiptLines: some View {' "MoveLend's choices are not the receipt's lines (prd §1931)"
-use "$SENT" 'backCard' "Move's own sentence has no way back to the menu (prd §1781)"
+use "$SENT" 'MoveDeckFoot(backDisabled: stage != nil, back: { withAnimation(DS.Motion.standard) { deckBack() } },' "Move's own sentence has no way back to the menu (prd §1781)"
 # prd §1782: bigger rows, the next list by itself; no pay again, no token chosen.
 use "$SENT" 'MoveChoiceRowLabel(name: r.name, value: r.value, ink: r.valueInk ?? DS.textPrimary, mark: r.mark, note: r.note,' "Move's rows no longer draw their answer and its mark (prd §1782, §1794)"
 # prd §1892: an unanswered row is named by what it asks, and its chevron points where its list opens.
 use "$SENT" 'asks: r.value == Self.unpicked, isOpen: menuOpen != nil && menuOpen == r.opens)' "an unanswered Move row says Choose again, or its chevron no longer turns (prd §1892)"
 use "Casberi/Casberi/Screens/MoveBack.swift" 'Image(systemName: "chevron.down").dsGlyph(.caption, weight: .semibold)' "a choice row's chevron points to a page again (prd §1892)"
-use "$SENT" '.moveSentenceAway(sentenceAway)' "the sentence no longer steps away for an open list or a typed figure (prd §1892)"
 # prd §1897 (retiring §1892's pinned title): the sentence stands on top and
 # the deck is the page's foot, on Home's panel.
 # §1931: the deck is the whole page, on no panel.

@@ -7930,8 +7930,10 @@ struct MoveSentence: View, Equatable {
                 MoveDeckFoot(backDisabled: stage != nil, back: { withAnimation(DS.Motion.standard) { deckBack() } },
                              lead: receipt.map { AnyView(shareWord($0)) }
                                 // A warned act stands alone: beside Add another its word
-                                // shrank to two thirds of Hold to send (2026-12-08).
-                                ?? (canAddAnother && deckReady && !warned ? AnyView(addAnotherWord) : nil)) {
+                                // shrank to two thirds of Hold to send (2026-12-08);
+                                // an amount over what you have can't be added
+                                // either, and its amber word was cut off.
+                                ?? (canAddAnother && deckReady && !warned && !over ? AnyView(addAnotherWord) : nil)) {
                     footWord
                 }
             }
@@ -9754,35 +9756,6 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// **BACK TO THE MENU (prd §1781).** The verb in the sentence opened the
-    /// verbs; now nothing in the sentence does, so the way back is a card
-    /// in the foot's leading corner, the size of Add beside it.
-    private var backCard: some View {
-        MoveBackCard(act: {
-            withAnimation(DS.Motion.standard) {
-                // The cost's list goes back to the rows (prd §1876).
-                if costShown {
-                    details = false
-                    return
-                }
-                // A page of Receive goes back to its three addresses.
-                if verb == .receive, receiveOther, elsewhere != nil || elsewhereAsking != nil {
-                    elsewhere = nil
-                    elsewhereAsking = nil
-                    elsewhereFinding = nil
-                    open = .elsewhere
-                    return
-                }
-                if verb == .receive, elsewhere == nil, receiveOther {
-                    receiveOther = false
-                    open = nil
-                    return
-                }
-                backToMenu()
-            }
-        }, disabled: stage != nil)
-    }
-
     /// **THE SENTENCE STANDS OVER THE BUTTON (prd §1794, user, asked whether
     /// it should be on the bottom: "Yes, bottom").** It is what is read
     /// before the press, and it grows upward into empty space: the rows
@@ -9799,219 +9772,6 @@ struct MoveSentence: View, Equatable {
     }
 
     private var typingNotReady: Bool { focus == .amount && (!footOn || missingRow != nil || limiting) }
-
-    /// A row's list is open under it, or its figure is being typed: the
-    /// sentence over the foot gives them its room (prd §1892).
-    private var sentenceAway: Bool { menuOpen != nil || focus == .amount }
-
-    private var foot: some View {
-        VStack(spacing: DS.Space.s2) {
-            if sentenceLow {
-                sentence
-                    .onPreferenceChange(MoveSentenceBlanksKey.self) { sentenceBlanks = $0 }
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .padding(.bottom, DS.Space.s3)
-                    // **IT STEPS AWAY WHILE A ROW IS ANSWERED (prd §1892):**
-                    // an open list or a typed figure takes its room, and it
-                    // comes back saying the pick. Still mounted: the rows
-                    // are read off it.
-                    .moveSentenceAway(sentenceAway)
-                    // With nothing picked it would only repeat the title;
-                    // it keeps its line, and its rows are still read off it.
-                    .opacity(verbStops ? 0 : 1)
-                    .accessibilityHidden(verbStops)
-            }
-            if receipt != nil {
-                HStack {
-                    // An order still waiting can be withdrawn here (prd §1673 item 7).
-                    if let order = orderShown, order.state == .open {
-                        Button { cancelOrder(order) } label: {
-                            Text(verbatim: stage == nil ? String(localized: "Cancel order") : footVerb)
-                                .dsText(.heading34)
-                                .contentTransition(.interpolate)
-                                .foregroundStyle(stage == nil ? DS.destructiveInk : DS.textSecondary)
-                                .frame(minHeight: 48, alignment: .leading)
-                        }
-                        .buttonStyle(RowPress())
-                        .disabled(stage != nil)
-                    }
-                    Spacer()
-                    Button {
-                        withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil }
-                        DSHaptic.selection()
-                    } label: {
-                        // The finished move ends on the pick's card, checked
-                        // (prd §1804), where its act was.
-                        Self.actCard(String(localized: "Done"), on: true, done: true)
-                    }
-                    .buttonStyle(PressSpring())
-                }
-            } else {
-            // Add, then the verb (§1442d): the order you use them in, and the
-            // act that signs at the trailing edge under the thumb, where iOS
-            // puts a screen's main act.
-            HStack(alignment: .center, spacing: DS.Space.s2) {
-                backCard
-                if verb == .receive {
-                    // **The foot's one act copies the address (prd §1518,
-                    // user: "receive should have copy address").** Never an
-                    // address without its network (prd §1486, the arrival
-                    // too since §1488): grey until one is picked, and a tap
-                    // opens the list. The demo's copy says it acts later.
-                    // (No spacer before the card: it doubled the gap beside
-                    // the back card, prd §1892.)
-                    let ready = elsewhere != nil || (!fresh && networkPicked)
-                    // The first screen's acts are its rows' own (prd §1803):
-                    // the back card alone keeps the leading edge.
-                    if receiveList {
-                        Spacer(minLength: 0)
-                    } else {
-                    Button {
-                        if ready { copy() } else {
-                            say(String(localized: "Pick a network first"))
-                            withAnimation(DS.Motion.standard) { open = .elsewhere }
-                        }
-                    } label: { actCard(footVerb, on: ready) }
-                    .buttonStyle(PressSpring())
-                    .accessibilityHint(ready ? Text("Copies your address") : Text("Pick a network first"))
-                    }
-                } else if verb == .deposit {
-                    // **Buy's one act opens the seller's page (prd §1599).**
-                    let seller = depositSeller
-                    Button { deposit() } label: { actCard(footVerb, on: seller != nil) }
-                    .buttonStyle(PressSpring())
-                    .accessibilityHint(seller != nil ? Text("Opens \(seller?.name ?? "")'s page") : Text("Pick a network first"))
-                } else if nothingToMove {
-                    // Nothing to swap, send or pay with: the sentence says so
-                    // and the foot's act is the way to some (prd §1791,
-                    // amending §1518's word under the sentence).
-                    Button { pickVerb(.receive) } label: { actCard(title(.receive), on: true) }
-                        .buttonStyle(PressSpring())
-                } else if typingNotReady {
-                    // **DONE, WHILE A FIGURE IS TYPED AND NOT YET A MOVE (prd
-                    // §1791, amended by §1896):** once the figure makes a
-                    // move the act stands here instead, so it is one tap;
-                    // until then this puts the keys away.
-                    Button {
-                        focus = nil
-                        DSHaptic.selection()
-                    } label: { actCard(String(localized: "Done"), on: true, fill: DS.fillStrong) }
-                        .buttonStyle(PressSpring())
-                }
-                if verb == .send || verb == .swap, over, stage == nil, focus != .amount {
-                    // **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** the
-                    // act's place holds the reason, amber, nothing to press;
-                    // the receipt keeps the fix (Max).
-                    HStack { Spacer(minLength: 0); MoveFootWord(word: String(localized: "More than you have"), ink: DS.attentionInk) }
-                } else if verb != .receive, verb != .deposit, !nothingToMove, focus != .amount, !typingNotReady, let missingRow {
-                    // **THE BUTTON NAMES WHAT IS MISSING (prd §1805):** never
-                    // a grey verb that does nothing; it opens that row.
-                    Button {
-                        tapBlank(missingRow == .amount && with == nil && (verb == .send || verb == .swap) ? .with : missingRow)
-                    } label: {
-                        actCard(missingWords(missingRow), on: true, fill: DS.fillStrong)
-                            .animation(DS.Motion.standard, value: missingRow)
-                    }
-                    .buttonStyle(PressSpring())
-                    .accessibilityHint(Text("Opens its row"))
-                } else if verb != .receive, verb != .deposit, !nothingToMove, !typingNotReady {
-                    Button {
-                        // The keys go first: Face ID rises over the page.
-                        focus = nil
-                        sign()
-                    } label: {
-                        // **THE ACT WEARS FACE ID'S GLYPH (prd §1754):** the
-                        // tap asks Face ID (§1687), and the word says so
-                        // before it; once a stage has it, the glyph is gone.
-                        actCard(footVerb, on: footOn,
-                                fill: warned && stage == nil ? (leadWarning?.red == true ? DS.destructiveInk : DS.attentionInk) : DS.pickInk,
-                                faceID: stage == nil && !limiting,
-                                figure: stage == nil ? ledgerRows.first { $0.id == "total" }?.value : nil)
-                            // Each stage's words morph into the next (prd §1586).
-                            .animation(DS.Motion.standard, value: footVerb)
-                    }
-                    .buttonStyle(PressSpring())
-                    .disabled(!footOn)
-                }
-            }
-            }
-            // Relay's credit signs the foot, small and centred, as Apple
-            // Pay's does (§1442f): a credit, not a fact about this move.
-            // Wherever Relay carries the move, since it is read directly
-            // (§1512): a round-up's buy and Receive from another network.
-            if relayCarries, receipt == nil, !nothingToMove {
-                HStack(spacing: DS.Space.s1) {
-                    Text("Powered by Relay")
-                        .dsText(.body17)
-                        .foregroundStyle(DS.textTertiary)
-                    Self.mark(of: "Relay")
-                    // Relay refuses every Tor exit (measured, prd §1495): the
-                    // one wallet act that leaves Tor says so where it happens.
-                    if TorRoute.available {
-                        Text("· not through Tor")
-                            .dsText(.body17)
-                            .foregroundStyle(DS.textTertiary)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, DS.Space.s1)
-            }
-            // A swap's or a sweep's exchange signs the foot in the same
-            // place (prd §1539): "On Uniswap · 0.05% pool fee". It is a fact
-            // about this swap, so it carries no "powered by".
-            // **POWERED BY COW SWAP (prd §1673, user: "it needs to say powered
-            // by CoW Swap"):** a price's order is CoW's to fill, credited as
-            // Relay's and Bitrefill's are, its mark beside the name, the fee after.
-            if limiting, receipt == nil {
-                HStack(spacing: DS.Space.s1) {
-                    Text("Powered by CoW Swap")
-                        .dsText(.body17)
-                        .foregroundStyle(DS.textTertiary)
-                    Self.mark(of: "CoW Swap")
-                    Text(verbatim: "· " + String(localized: "\(YourAccountOrder.feeWords) fee"))
-                        .dsText(.body17)
-                        .foregroundStyle(DS.textTertiary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, DS.Space.s1)
-            }
-            // The exchange's credit and "Moves the price" are rows of the
-            // ledger under the sentence (prd §1754).
-            // Both keys sign this one (prd §1456): said before the tap, not
-            // when the Signer's sheet rises.
-            // Read off the preview's own co-signer (user: "it doesn't say your
-            // signer signs this too"): the limit's route missed an account
-            // that already needs both keys on this network.
-            if shownPreview?.signerSigns == true, receipt == nil, !nothingToMove {
-                Text("Your co-signer signs this too")
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textSecondary)
-                    .frame(maxWidth: .infinity)
-                    .padding(.top, DS.Space.s1)
-            }
-            // Buy's seller is named in its line and on its button (prd §1799).
-            // Bitrefill's credit signs Buy's foot the same way (§1473, user:
-            // "put bitrefill logo like we do w/ relay").
-            if verb == .buy, receipt == nil {
-                HStack(spacing: DS.Space.s1) {
-                    Text("Powered by Bitrefill")
-                        .dsText(.body17)
-                        .foregroundStyle(DS.textTertiary)
-                    Self.mark(of: "Bitrefill")
-                }
-                .frame(maxWidth: .infinity)
-                .padding(.top, DS.Space.s1)
-            }
-        }
-        .padding(.horizontal, inTray ? DSRoomChassis.leadInset - DS.Space.s4 : DSRoomChassis.leadInset)
-        .modifier(MoveFootClearance(inTray: inTray))
-        // The page's own ground, so a long list scrolls under the foot. It
-        // fades in over `footFade` above the foot, so a line passing under
-        // it goes soft instead of being cut in half, which read as a fault
-        // (prd §1610, user: "makes it look like an error").
-        .moveFootGround(inTray: inTray)
-    }
 
     /// The act's card, and Add's square beside it (prd §1755).
     static let actHeight: CGFloat = 76
@@ -10044,20 +9804,6 @@ struct MoveSentence: View, Equatable {
         }
         .frame(maxWidth: .infinity, minHeight: DS.Hit.min)
         .contentShape(Rectangle())
-    }
-
-    /// **A MOUNTED SENTENCE'S ACT (prd §1897 item 7).** A word that moves
-    /// money is held; Done, Try again, a copy and a stage are tapped or read.
-    static func footAct(_ word: String, on: Bool, ink: Color, act: @escaping () -> Void) -> AnyView {
-        let tapped = [String(localized: "Done"), String(localized: "Try again"), String(localized: "Copy address"),
-                      String(localized: "Copied")]
-        if on, !word.hasSuffix("…"), !tapped.contains(word), !word.hasPrefix(String(localized: "Choose")) {
-            let held = String(localized: "Hold to \(word.prefix(1).lowercased() + word.dropFirst())")
-            return AnyView(HStack { Spacer(minLength: 0); MoveHoldWord(word: held, ink: ink, action: act) })
-        }
-        return AnyView(Button(action: act) { actCard(word, on: on, fill: ink) }
-            .buttonStyle(PressSpring())
-            .disabled(!on))
     }
 
     private func actCard(_ word: String, on: Bool, fill: Color = DS.pickInk, faceID: Bool = false, figure: String? = nil) -> some View {

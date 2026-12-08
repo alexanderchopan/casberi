@@ -268,6 +268,9 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// A title that is a choice, Earn's Deposit · Withdraw (prd §1934), in
     /// the title's place; Earn drew the whole deck by hand for it (§1992).
     var header: AnyView? = nil
+    /// Done folds the page down into Activity (`MoveDone.fold`), as public
+    /// Send's does (prd §1935).
+    var folding = false
     @ViewBuilder let lines: () -> Lines
     @ViewBuilder let content: () -> Content
     @ViewBuilder let word: () -> Word
@@ -314,6 +317,8 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
             .coordinateSpace(.named(MovePaperEndKey.space))
             .animation(DS.Motion.standard, value: paper)
         }
+        .scaleEffect(folding ? 0.3 : 1, anchor: .bottom)
+        .opacity(folding ? 0 : 1)
         .padding(.horizontal, MoveSentence.sideInset(inTray))
         .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
         .modifier(MoveFootClearance(inTray: inTray, intoBody: true))
@@ -884,10 +889,15 @@ struct MoveFootWord: View {
                 Image(systemName: glyph).dsGlyph(.title, weight: .semibold).foregroundStyle(ink)
                     .accessibilityHidden(true)
             }
+            // A long word wraps to a second line at the right edge before it
+            // shrinks, and never cuts: "11.92 ETH more tha…" beside Add
+            // another (user, 2026-12-08).
             Text(verbatim: word)
                 .dsText(MoveDeck.footRung)
-                .lineLimit(1)
-                .minimumScaleFactor(0.6)
+                .lineLimit(2)
+                .multilineTextAlignment(.trailing)
+                .minimumScaleFactor(0.8)
+                .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.interpolate)
                 .foregroundStyle(glyph == nil ? ink : DS.textPrimary)
         }
@@ -901,6 +911,29 @@ struct MoveFootWord: View {
             .buttonStyle(PressSpring())
         } else {
             label.accessibilityAddTraits(.updatesFrequently)
+        }
+    }
+}
+
+/// **DONE FOLDS INTO ACTIVITY ON EVERY PAGE (2026-12-08).** Public Send
+/// folded its page down into Home's Wallet, felt; the private pages only
+/// closed the tray. In the tray on the phone's Home, the page folds and Home
+/// lands on the Wallet; anywhere else it leaves as it did.
+enum MoveDone {
+    @MainActor static func fold(inTray: Bool, reduceMotion: Bool, folding: Binding<Bool>,
+                                chrome: ShellChrome, otherwise: () -> Void) {
+        guard inTray, PhoneHome.isOn else {
+            if inTray { chrome.moveTray = false } else { otherwise() }
+            return
+        }
+        DSHaptic.lift()
+        withAnimation(reduceMotion ? nil : DS.Motion.standard) { folding.wrappedValue = true }
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(reduceMotion ? 0 : 260))
+            chrome.moveTray = false
+            chrome.feedJump = FeedScreen.homeWalletName
+            try? await Task.sleep(for: .milliseconds(600))
+            folding.wrappedValue = false
         }
     }
 }
@@ -1236,7 +1269,10 @@ struct MoveTokenGrid: View {
                         .lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }
-            .padding(.horizontal, MoveReceipt.chipInset)
+            // No inset of its own: it stands on its group's edge, as the
+            // head over it does. Under the pad the list is already inset
+            // by the pad (`padListing`), and the rows stood a second
+            // `chipInset` in from their heads (2026-12-08).
             .walletRowPitch()
             .contentShape(Rectangle())
             .opacity(openPlace != nil && !open ? 0.5 : 1)

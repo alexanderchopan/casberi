@@ -951,6 +951,9 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     @State private var saving: String?
     @State private var savingName = ""
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Done folds the page into Activity (`MoveDone`).
+    @State private var folding = false
 
     var body: some View {
         // **A RECEIPT, AS EVERY VERB'S (prd §1931), IN AZTEC'S INK (§1779).**
@@ -1501,7 +1504,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()
             }
-        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, lines: {
+        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (prd §1980).**
             // A failure keeps them, still, as every deck's (prd §1992).
             if live || move.acting || failed {
@@ -1672,7 +1675,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             }
         case .done:
             MoveFootWord(word: String(localized: "Done"), ink: DS.aztecInk) {
-                if inTray { chrome.moveTray = false } else { leave(.switchOff) }
+                MoveDone.fold(inTray: inTray, reduceMotion: reduceMotion, folding: $folding, chrome: chrome) { leave(.switchOff) }
             }
         case .failed:
             MoveFootWord(word: String(localized: "Try again"), ink: DS.aztecInk) { Task { await move.read() } }

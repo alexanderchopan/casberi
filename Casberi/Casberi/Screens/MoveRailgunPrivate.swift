@@ -1062,6 +1062,9 @@ struct MoveRailgunSentence<Head: View>: View {
     @State private var saving: String?
     @State private var savingName = ""
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Done folds the page into Activity (`MoveDone`).
+    @State private var folding = false
 
     var body: some View {
         // **A RECEIPT, AS EVERY VERB'S (prd §1931).**
@@ -1563,7 +1566,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()
             }
-        }, lines: {
+        }, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (prd §1980).**
             if (picking || move.acting), !isDone {
                 MoveReceiptSteps(steps: steps, disabled: !picking)
@@ -1716,7 +1719,7 @@ struct MoveRailgunSentence<Head: View>: View {
         switch move.stage {
         case .done:
             MoveFootWord(word: String(localized: "Done")) {
-                if inTray { chrome.moveTray = false } else { leave(.switchOff) }
+                MoveDone.fold(inTray: inTray, reduceMotion: reduceMotion, folding: $folding, chrome: chrome) { leave(.switchOff) }
             }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) { Task { await move.read() } }

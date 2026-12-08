@@ -59,6 +59,9 @@ struct MovePrivateSentence<Head: View>: View {
     @Environment(\.openURL) private var openURL
     @Environment(\.modelContext) private var context
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// Done folds the page into Activity (`MoveDone`).
+    @State private var folding = false
 
     enum Blank { case amount, recipient, network, token }
 
@@ -914,7 +917,7 @@ struct MovePrivateSentence<Head: View>: View {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()
             }
-        }, lines: {
+        }, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (2026-11-25,
             // user: "is this the same design we have on public send? … we
             // need to be consistent").** Confirming and sending keep To ·
@@ -967,7 +970,7 @@ struct MovePrivateSentence<Head: View>: View {
         case .done:
             // Done ends it, as every receipt does (prd §1586).
             MoveFootWord(word: String(localized: "Done")) {
-                if inTray { chrome.moveTray = false } else { leave(.switchOff) }
+                MoveDone.fold(inTray: inTray, reduceMotion: reduceMotion, folding: $folding, chrome: chrome) { leave(.switchOff) }
             }
         case .nothingPrivate:
             EmptyView()
