@@ -98,10 +98,10 @@ final class JourneyTests: XCTestCase {
         let w = Walk("spending", launch: Walk.demo, test: self)
         // Spending is a row in Home's Wallet section (prd §1870); the bar is
         // Move alone (§1809), so there is no Wallet tab to take first.
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Spending"), "Spending row on Home")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Spending"), "Spending row")
-        let month = DateFormatter().monthSymbols[Calendar.current.component(.month, from: Date()) - 1]
-        w.see(w.el(.staticText, "label CONTAINS %@", " in \(month)"), "Spending panel")
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
+        // The Statement slip's total is Spent, this month's (2026-12-06).
+        w.see(w.el(.staticText, "label == %@", "Spent"), "Statement's Spent")
         w.finish()
     }
 
@@ -122,9 +122,10 @@ final class JourneyTests: XCTestCase {
         // on Activity (prd §1813). Subscriptions stand whole on Spending's
         // page, Track last (f3fbdb83b, "as Cash App does"): Home's Spending
         // row (§1870), then down the page to Track.
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Spending"), "Spending row on Home")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Spending"), "Spending row")
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Track a subscription"), "Track on Spending")
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions charged"), "Subscriptions charged")
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Track a subscription"), "Track on Subscriptions")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
         w.focus(w.el(.textField, "placeholderValue == %@", "Search, or type any name"), "tray search field")
         w.type("Hulu\n", "type Hulu, Return")
@@ -301,12 +302,13 @@ final class JourneyTests: XCTestCase {
         // Library's count is deleted (§1612).
         // Spending is a row in Home's Wallet section (prd §1870); the bar is
         // Move alone (§1809), so there is no Wallet tab to take first.
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Spending"), "Spending row on Home")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Spending"), "Spending row")
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
         // Subscriptions stand whole on Spending's page (f3fbdb83b); each plan
         // is one button named for it first ("Hulu, $15.99, Renews …"), its
         // menu holding Stop tracking.
-        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu on Spending")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions charged"), "Subscriptions charged")
+        w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu on Subscriptions")
         w.hold(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), "hold Hulu")
         w.tap(w.visible(.button, "label == %@", "Stop tracking"), "Stop tracking")
         w.gone(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), within: 8, "Hulu gone")
