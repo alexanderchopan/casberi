@@ -119,18 +119,25 @@ struct MoveSlip: View {
         .padding(.top, DS.Space.s3)
         .padding(.bottom, DS.Space.s3)
         .frame(maxWidth: 400, alignment: .leading)
+        // **THE PAPER STARTS AT THE HEAD (user, 2026-12-08: "this toast is
+        // so large. look at all that extra space at the top").** The roll
+        // sat in one ZStack with the slip's outline: 240 tall, it made the
+        // ZStack 240 tall, centred on the slip, and the outline filled it,
+        // so ~70pt of blank paper stood over the head. Each is its own
+        // background now: the outline the slip's size, the roll hung under
+        // its bottom edge.
         .background {
-            ZStack(alignment: .bottom) {
-                // The slip always ends in teeth; on the roll they are
-                // covered, and show only once the roll has gone.
-                MoveSlipEdge(torn: true)
-                    .fill(DS.receiptPaper)
-                    .padding(.bottom, -MoveReceiptTornEdge.depth)
-                Rectangle()
-                    .fill(DS.receiptPaper)
-                    .frame(height: Self.roll)
-                    .offset(y: Self.roll + (torn ? 160 : 0))
-            }
+            // The slip always ends in teeth; on the roll they are covered,
+            // and show only once the roll has gone.
+            MoveSlipEdge(torn: true)
+                .fill(DS.receiptPaper)
+                .padding(.bottom, -MoveReceiptTornEdge.depth)
+        }
+        .background(alignment: .bottom) {
+            Rectangle()
+                .fill(DS.receiptPaper)
+                .frame(height: Self.roll)
+                .offset(y: Self.roll + (torn ? 160 : 0))
         }
         // The stamp lands: the paper gives under it, once.
         .keyframeAnimator(initialValue: CGFloat(0), trigger: stamp != nil) { view, dip in
