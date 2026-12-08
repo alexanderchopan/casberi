@@ -87,10 +87,17 @@ struct MoveSlip: View {
                         .padding(.bottom, DS.Space.s1)
                         .transition(reduceMotion ? .opacity : .scale(scale: 1.7).combined(with: .opacity))
                 } else {
-                    ForEach(lines) { line in
-                        MoveSlipLine(line: line)
-                            .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                    // A step pushed out leaves inside the lines, never over
+                    // the head. Only the lines are clipped: the stamp, tilted
+                    // past its own frame, lost its corners to the clip (user,
+                    // 2026-12-08: "the sent stamp is clipped").
+                    VStack(alignment: .leading, spacing: DS.Space.s1) {
+                        ForEach(lines) { line in
+                            MoveSlipLine(line: line)
+                                .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                        }
                     }
+                    .clipped()
                 }
                 if stamp != nil {
                     // Landed: when it began, and the door to its receipt.
@@ -111,8 +118,6 @@ struct MoveSlip: View {
                     .transition(.identity)
                 }
             }
-            // A step pushed out leaves inside the slip's lines, never over its head.
-            .clipped()
             .padding(.top, DS.Space.s3)
         }
         .padding(.horizontal, DS.Space.s4)
