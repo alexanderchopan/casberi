@@ -39,6 +39,20 @@ struct WalletCoSignerRows: View {
         }
     }
 
+    /// The wallet app's own icon, bundled with Walletbeat's marks
+    /// (`brand-wb-<id>`), for the apps the Signer opens (`SignerSwitch.wallets`).
+    /// `AssetMark` reads the catalogue's `brand-<slug>`, which has no Rainbow,
+    /// so the row drew "RA" (2026-12-08).
+    static let walletIconIDs: [String: String] = [
+        "base": "base-app", "ambire": "ambire", "metamask": "metamask", "rabby": "rabby",
+        "zerion": "zerion", "rainbow": "rainbow", "okx": "okx",
+    ]
+
+    static func walletIcon(_ name: String) -> UIImage? {
+        guard let id = walletIconIDs[name.lowercased()] else { return nil }
+        return UIImage(named: "brand-wb-\(id)")
+    }
+
     /// The Wallet list's anatomy (prd §944): the mark, the wallet app's name
     /// over the key's tail (the tail alone when no session names the app),
     /// and the verb trailing with the mark of a door out of the app (§449).
@@ -52,7 +66,16 @@ struct WalletCoSignerRows: View {
             HStack(spacing: DS.Space.s3) {
                 // The wallet app's mark once a session names it; until then
                 // a key, never a disc lettered from an address's dots.
-                if let name {
+                if let name, let icon = Self.walletIcon(name) {
+                    Image(uiImage: icon)
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: DS.Face.list, height: DS.Face.list)
+                        // Some marks are drawn on a clear field (MetaMask's fox).
+                        .background(DS.surfaceWell)
+                        .clipShape(Circle())
+                        .accessibilityHidden(true)
+                } else if let name {
                     AssetMark(name: name, size: DS.Face.list)
                 } else {
                     Image(systemName: "key")
