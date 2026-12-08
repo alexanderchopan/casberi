@@ -139,7 +139,10 @@ Pages behind Home, each with a way back by swiping right.
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
   a move and stays on its card. A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
-  until it lands as the row it became (never on Home's head). The head is
+  until it lands as the row it became (never on Home's head).
+  A send to a payment app waits in Under way until a buyer pays; no buyer
+  ever may, so its sheet offers Cancel send, which takes the money back
+  out of Peer's escrow (2026-12-08). The head is
   one straight torn slip (2026-12-07): In and Out side by side in whole
   dollars and the count. Under the paper, on the page: the line against
   last window ("$994 more than by now in November") and money out so far

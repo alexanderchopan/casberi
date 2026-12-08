@@ -79,6 +79,26 @@ enum WalletPeerSends {
         return added
     }
 
+    /// **A SEND NO BUYER TAKES WAITS FOREVER (user, 2026-12-08: "will these
+    /// eventually be cleared? If not, how do I remove them").** Peer keeps
+    /// the deposit in its escrow until a buyer pays or you withdraw it, so
+    /// the row's sheet offers Cancel: the send still waiting and listed.
+    static func waitingSale(_ thing: Thing) -> PeerSends.Sale? {
+        guard let ref = thing.sourceRef, ref.hasPrefix(refPrefix) else { return nil }
+        return PeerSends.shared.sales.first {
+            refPrefix + $0.id == ref && $0.stage == .waiting && $0.depositId != nil
+        }
+    }
+
+    /// Withdraws the send from Peer's escrow and rewrites its row
+    /// ("Cancelled", out of Under way). The failure's words, or nil.
+    static func cancel(_ thing: Thing, context: ModelContext) async -> String? {
+        guard let sale = waitingSale(thing) else { return String(localized: "This send is no longer waiting") }
+        if let failure = await PeerSendMove.shared.cancel(sale) { return failure }
+        await sync(context: context)
+        return nil
+    }
+
     /// "@alexanderchopan — Venmo · Waiting for a buyer": the seam is the
     /// line (§915), so the name stays who and the line says the rest.
     static func title(_ sale: PeerSends.Sale) -> String {
