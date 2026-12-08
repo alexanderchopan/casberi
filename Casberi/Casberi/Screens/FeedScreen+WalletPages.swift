@@ -1108,7 +1108,7 @@ extension FeedScreen {
             EmptyView()
         case .nodes:
             EmptyView()
-        // Following has no box (prd §1969): its limit is its list's footnote.
+        // Following has no box (prd §1969): its head is its first row, type.
         case .following:
             EmptyView()
         // **YOUR BALANCE, REACHED (prd §1710)**: the disc is what the

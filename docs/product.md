@@ -172,8 +172,15 @@ Pages behind Home, each with a way back by swiping right.
   score, and says what moved since the last one. Walletbeat and ETHBEAT stay
   feeds in Media; their posts never rescan.
 - **Following:** wallets you watch. A wallet you follow is never your money.
-  The ones that moved since you looked stand under "New since you looked",
-  the rest under "Quiet"; one kind alone keeps the page's name (2026-12-07).
+  The page leads with type: "Since Nov 30", how many moved ("2 new", or
+  "Nothing new"), and the limit ("4 of 5 you can follow"). The ones that
+  moved stand under "New", the rest under "Quiet"; one kind alone keeps the
+  page's name. Follow an account ends the list (2026-12-07).
+  A wallet's own page leads with type too: "Holds", its total, and what
+  that did since you looked ("$246 less since Nov 30", else how many moves
+  it made). Then what it did since then as rows under "New" with a door to
+  the rest ("21 more since Nov 30"; "Activity" when nothing is new), its
+  three biggest holdings, and Send to it and its address last.
   A row names its first move and counts the rest ("1 more move").
 - **Watchlist:** tokens you watch, with their price and day's move. With two
   or more, each row draws a small line over the box's window (1D, 1W…), in

@@ -188,7 +188,8 @@ draw through `DSStepRow`/`DSStepMark`.
    no map; Home's one surface is the feed's panel.
    **A typed head is `DSTypedHead` (2026-12-07):** a grey caption, the
    figure at `price40`, one grey line, any but the figure optional.
-   Linked's and the Watchlist's compose it; none is drawn by hand.
+   Linked's, the Watchlist's, Following's and a followed wallet's compose
+   it; none is drawn by hand.
    **Home's eight lines (2026-12-07):** Public, Private, Linked and the five
    doors are one flush block, `heading20` heavy at `homeSideLinePitch`
    (34pt); a balance's figure is heavy white, a door's `body17` grey. The

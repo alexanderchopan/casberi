@@ -19,38 +19,48 @@ extension FeedScreen {
         // One kind alone keeps the page's own name.
         let fresh = ordered.filter { !(news.moves[$0.id] ?? []).isEmpty }
         let quiet = ordered.filter { (news.moves[$0.id] ?? []).isEmpty }
-        if slots.isEmpty { walletSkeletonRowsSection }
+        if slots.isEmpty {
+            walletSkeletonRowsSection
+        } else {
+            // **THE HEAD IS TYPE (2026-12-07, the Activity canvas):** how many
+            // moved since you looked, the count Home's line says, and the
+            // limit (§170) under it, where the footnote under the verb was.
+            Section {
+                walletFollowingHead(fresh: fresh, all: ordered)
+                    .walletListRow()
+            }
+        }
         if fresh.isEmpty || quiet.isEmpty {
             walletCard(WalletSection.following.label, glyph: WalletSection.following.glyph) {
                 ForEach(ordered) { slot in walletFollowedRow(slot) }
+                walletFollowAdd
             }
         } else {
-            walletCard(String(localized: "New since you looked"), glyph: WalletSection.following.glyph) {
+            walletCard(String(localized: "New"), glyph: WalletSection.following.glyph) {
                 ForEach(fresh) { slot in walletFollowedRow(slot) }
             }
             walletCard(String(localized: "Quiet"), glyph: WalletSection.following.glyph) {
                 ForEach(quiet) { slot in walletFollowedRow(slot) }
+                // The verb ends the list, as every add row on the Wallet's
+                // pages (the Watchlist's, Linked's).
+                walletFollowAdd
             }
         }
-        // The read and the rename ride the Follow section, the one part of
-        // the page always drawn, now the list is one card or two.
-        Section {
-            DSPushRow(title: Text("Follow an account"), tint: DS.pickInk, opens: false) {
-                DSHaptic.selection()
-                feedSheet = .walletFollow
-            } leading: {
-                // The verb's +, as every add row on the Wallet's pages.
-                walletDoorLead(ScopeTileGlyph.new)
-            }
-            // The gap between sections, so the verb never reads as one
-            // more wallet under Quiet (2026-12-07).
-            .padding(.top, DS.Space.s4)
-            .walletListRow()
-            // The limit, said up front (§170), under the verb it limits.
-            DSFootnote(prose: String(localized: "\(slots.count) of \(WalletStore.watchLimit) you can follow"))
-                .walletListRow()
+    }
+
+    /// Follow an account: the page's verb, last in its list.
+    @ViewBuilder
+    var walletFollowAdd: some View {
+        DSPushRow(title: Text("Follow an account"), tint: DS.pickInk, opens: false) {
+            DSHaptic.selection()
+            feedSheet = .walletFollow
+        } leading: {
+            // The verb's +, as every add row on the Wallet's pages.
+            walletDoorLead(ScopeTileGlyph.new)
         }
-        .task { news.refresh(modelContext) }
+        .walletListRow()
+        // The read and the rename ride the verb, the one row always drawn.
+        .task { FollowedNews.shared.refresh(modelContext) }
         .alert(String(localized: "Name this account"),
                isPresented: Binding(get: { walletNaming != nil }, set: { if !$0 { walletNaming = nil } })) {
             TextField(String(localized: "Name"), text: $walletNameDraft)
@@ -59,6 +69,17 @@ extension FeedScreen {
         } message: {
             Text(String(localized: "Blank shows the address instead."))
         }
+    }
+
+    /// "Since Nov 30" / "2 new" / "4 of 5 you can follow". Since the oldest
+    /// look among the wallets that moved (else among them all); with nothing
+    /// moved the figure says so, never "0 new".
+    func walletFollowingHead(fresh: [DSAccountSlot], all: [DSAccountSlot]) -> some View {
+        let since = (fresh.isEmpty ? all : fresh).map { FollowedNews.seenAt($0.id) }.min() ?? .now
+        return DSTypedHead(caption: FollowedSince.sinceHead(since, now: .now),
+                           figure: fresh.isEmpty ? String(localized: "Nothing new")
+                                                 : String(localized: "\(fresh.count) new"),
+                           line: String(localized: "\(all.count) of \(WalletStore.watchLimit) you can follow"))
     }
 
     /// One wallet you follow: the news since you looked on its line, and
@@ -128,51 +149,58 @@ extension FeedScreen {
 
     // MARK: - One wallet
 
-    /// A followed wallet's box: its money and its day.
+    /// **A FOLLOWED WALLET'S HEAD IS TYPE (2026-12-07, the canvas "A wallet
+    /// you follow").** "Holds" / "$4,160" / "$246 less since Nov 30": what it
+    /// has, and what that did since you looked, the question this page
+    /// answers. The day's move is Holdings'. It was the total over "today"
+    /// (`DSFigureReading`) and a hand-drawn "Since Nov 30" block under it.
     @ViewBuilder
-    var walletFollowedFigure: some View {
+    func walletFollowedFigure(_ address: String, seen: Date, moved: Int) -> some View {
         if let shown = portfolioShown, shown.totalUSD > 0 {
             let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-            let day = Self.homeDay(homeDayChange(shown))
-            DSFigureReading(number: mask ?? WalletValue.exactMoney(shown.totalUSD),
-                            caption: day.map { String(localized: "\($0.words) today") } ?? String(localized: "Today"),
-                            captionInk: day?.ink ?? DS.textSecondary)
+            DSTypedHead(caption: String(localized: "Holds"),
+                        figure: mask ?? WalletValue.exactMoney(shown.totalUSD.rounded()),
+                        line: walletFollowedSinceLine(address, seen: seen, moved: moved, masked: mask != nil))
         } else {
             WalletScopeEmptyFigure(section: .followedWallet, padded: false, reading: holdingsReads > 0)
         }
     }
 
-    /// **A WALLET YOU FOLLOW, ON ITS OWN PAGE (prd §1969).** What it did since
-    /// you looked, its three biggest holdings, its newest moves, then Send
-    /// to it, its address, and the Bluesky account it is linked to. Read
-    /// through the pick (`selectedWallet`), never your money's. Going back
-    /// off it marks it looked at (`ShellChrome.walletGoBack`), so the news
-    /// stands while you read it.
+    /// "$246 less since Nov 30", off its recorded balance; with no reading
+    /// either side of your look, or under Hide balances, how many moves it made.
+    func walletFollowedSinceLine(_ address: String, seen: Date, moved: Int, masked: Bool) -> String {
+        let day = FollowedSince.since(seen, now: .now)
+        let samples = wallet.valueSamples(forAddress: address).map { (at: $0.at, usd: $0.usd) }
+        if !masked, let delta = FollowedSince.change(samples, since: seen), abs(delta) >= 1 {
+            let size = WalletValue.exactMoney(abs(delta).rounded())
+            return delta > 0 ? String(localized: "\(size) more since \(day)")
+                             : String(localized: "\(size) less since \(day)")
+        }
+        if moved == 0 { return FollowedSince.nothingNew(seen, now: .now) }
+        return moved == 1 ? String(localized: "1 move since \(day)") : String(localized: "\(moved) moves since \(day)")
+    }
+
+    /// **A WALLET YOU FOLLOW, ON ITS OWN PAGE (prd §1969).** What it holds
+    /// and what that did since you looked, the moves since then as rows,
+    /// its three biggest holdings, then Send to it, its address, and the
+    /// Bluesky account it is linked to. Read through the pick
+    /// (`selectedWallet`), never your money's. Going back off it marks it
+    /// looked at (`ShellChrome.walletGoBack`), so the news stands while you
+    /// read it.
     @ViewBuilder
     func walletFollowedPage(all: [Thing], nextEventID: UUID?) -> some View {
         if let address = selectedWallet {
-            let moves = FollowedNews.shared.moves[address] ?? []
             let seen = FollowedNews.seenAt(address)
-            // Its money and its day lead the page: no box (prd §1969).
+            // The list's own count, so the head's "26 moves" and the door's
+            // "21 more" under five rows are one number.
+            let moved = Self.walletMoves(all).filter { $0.capturedAt > seen }.count
+            // Its head leads the page as its first row: no box (prd §1969).
             Section {
-                walletFollowedFigure
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                walletFollowedFigure(address, seen: seen, moved: moved)
                     .walletListRow()
             }
-            Section {
-                VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    Text(verbatim: FollowedSince.sinceHead(seen, now: .now))
-                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                    Text(verbatim: FollowedSince.line(moves) ?? String(localized: "Nothing new"))
-                        .dsText(.heading17)
-                        .foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .walletListRow()
-            }
+            walletFollowedActivity(all, since: seen, nextEventID: nextEventID)
             walletFollowedHoldings
-            walletFollowedActivity(all, nextEventID: nextEventID)
             walletFollowedActs(address)
         }
     }
@@ -201,15 +229,31 @@ extension FeedScreen {
         }
     }
 
-    /// Its newest moves, then the door to all of them.
+    /// What it did since you looked, as rows under "New", then the door to
+    /// the rest of them; with nothing new, its newest moves under Activity.
     @ViewBuilder
-    private func walletFollowedActivity(_ all: [Thing], nextEventID: UUID?) -> some View {
+    private func walletFollowedActivity(_ all: [Thing], since seen: Date, nextEventID: UUID?) -> some View {
         let moves = Self.walletMoves(all)
-        let stream = walletStream(moves, cap: 5)
+        let fresh = moves.filter { $0.capturedAt > seen }
+        let listed = fresh.isEmpty ? moves : fresh
+        let stream = walletStream(listed, cap: 5)
         if !stream.rows.isEmpty {
-            walletCard(String(localized: "Activity"), glyph: WalletSection.activity.glyph) {
-                walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID, yours: false)
-                if moves.count > 5 {
+            walletCard(fresh.isEmpty ? String(localized: "Activity") : String(localized: "New"),
+                       glyph: WalletSection.activity.glyph) {
+                // No day header under the section's name (user, 2026-12-07:
+                // "Drop it"): "New" then "Today" was two heads on five rows.
+                walletStreamSections(stream.rows, ownMoves: stream.ownMoves, headless: true,
+                                     nextEventID: nextEventID, yours: false)
+                if listed.count > 5 {
+                    let rest = fresh.count - 5
+                    let day = FollowedSince.since(seen, now: .now)
+                    DSMoreRow(title: Text(verbatim: fresh.isEmpty ? String(localized: "All activity")
+                                          : rest == 1 ? String(localized: "1 more since \(day)")
+                                                      : String(localized: "\(rest) more since \(day)"))) {
+                        withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }
+                    }
+                    .walletListRow()
+                } else if !fresh.isEmpty, moves.count > fresh.count {
                     DSMoreRow(title: Text("All activity")) {
                         withAnimation(DS.Motion.standard) { chrome.walletSection = .activity }
                     }

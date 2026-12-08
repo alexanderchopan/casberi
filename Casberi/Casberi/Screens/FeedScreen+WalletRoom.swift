@@ -1528,7 +1528,7 @@ extension FeedScreen {
     /// `FeedRow`'s stored id, never the model.
     @ViewBuilder
     func walletStreamSections(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing] = [:],
-                              panelled: Bool = false,
+                              panelled: Bool = false, headless: Bool = false,
                               nextEventID: UUID?, yours: Bool = true) -> some View {
         let layout = walletStreamLayout(rows, ownMoves: ownMoves)
         // A move running behind its sheet leads Under way, a group of its
@@ -1537,7 +1537,7 @@ extension FeedScreen {
         let groups = moving && layout.groups.first?.0 != Self.underWayGroup
             ? [(Self.underWayGroup, [FeedRow]())] + layout.groups : layout.groups
         walletDaySections(groups, boundary: nil, ownMoves: ownMoves,
-                          named: [Self.underWayGroup], panelled: panelled,
+                          named: [Self.underWayGroup], headless: headless, panelled: panelled,
                           nets: layout.nets, fresh: layout.fresh, nextEventID: nextEventID,
                           movingLeads: moving)
     }
