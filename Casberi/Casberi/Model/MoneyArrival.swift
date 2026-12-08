@@ -41,13 +41,20 @@ struct MoneyArrival: Equatable {
     /// at or before `since`, so a first arrival is one with none before it.
     static func pick(_ legs: [Leg], since: Date, earlier: Int) -> MoneyArrival? {
         let fresh = legs.filter { leg in
-            guard leg.at > since, !leg.flagged, let usd = leg.usd, usd >= floor else { return false }
+            guard after(leg.at, since), !leg.flagged, let usd = leg.usd, usd >= floor else { return false }
             return leg.symbol?.isEmpty == false
         }.sorted { $0.at > $1.at }
         guard let newest = fresh.first, let symbol = newest.symbol else { return nil }
         let usd = fresh.reduce(0) { $0 + ($1.usd ?? 0) }
         return MoneyArrival(symbol: symbol, usd: usd, newest: newest.at, first: earlier == 0,
                             from: newest.from, network: newest.network)
+    }
+
+    /// Later than `since` by more than a millisecond. `seen` is stored as
+    /// seconds since 1970, and that round trip can land a hair BEFORE the
+    /// arrival it marked, so a plain `>` replayed it on every launch.
+    static func after(_ at: Date, _ since: Date) -> Bool {
+        at.timeIntervalSince(since) > 0.001
     }
 
     /// The wallet's dust line (`WalletIngest.holdingFloor`), spelled here so
@@ -122,7 +129,7 @@ enum MoneyArrivalSource {
                              from: t.transferCounterparty,
                              network: WalletIngest.chainName(forContent: t.content))
         }
-        let earlier = legs.filter { $0.at <= since }.count
+        let earlier = legs.filter { !MoneyArrival.after($0.at, since) }.count
         guard let arrival = MoneyArrival.pick(legs, since: since, earlier: earlier) else { return nil }
         seen = arrival.newest
         return arrival
