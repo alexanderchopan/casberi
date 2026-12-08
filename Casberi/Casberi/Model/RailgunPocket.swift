@@ -118,6 +118,31 @@ enum RailgunPocket {
         return opened
     }
 
+    /// **YOUR WALLET'S 24 WORDS, FOR EXPORT KEYS.** The phrase the engine
+    /// opens the wallet with (`open` hands it the same entropy), after the
+    /// device owner says so. Never makes a root: with none there is no wallet
+    /// to export. The caller shows the words once and keeps nothing.
+    ///
+    /// **Every wallet this phone opened, the current one first.** A phone
+    /// that made its own root before iCloud Keychain brought an older one
+    /// holds two, and what it shielded under its own sits in that root's
+    /// wallet: its words are handed over too, or that money would leave with
+    /// nobody.
+    static func exportPhrases(reason: String) async throws -> [[String]] {
+        guard let id = PrivateRootKey.currentID else { throw Failure.noRoot }
+        try await PrivateRootKey.unlock(reason: reason)
+        let others = PrivateRootKey.roots().map(\.id)
+            .filter { $0 != id && UserDefaults.standard.string(forKey: walletKey($0)) != nil }
+        return try ([id] + others).map { id in
+            guard var root = PrivateRootKey.root(id) else { throw Failure.noRoot }
+            defer { for i in root.indices { root[i] = 0 } }
+            guard var entropy = PrivateRoot.derive(root, .railgunWallet) else { throw Failure.curve }
+            defer { for i in entropy.indices { entropy[i] = 0 } }
+            guard let words = RecoveryPhrase.words(entropy: entropy) else { throw Failure.curve }
+            return words
+        }
+    }
+
     private static func noteFees(_ opened: RailgunEngineWire.Opened) {
         if let bps = opened.shieldFeeBps.flatMap(Int.init) { shieldFeeBps = bps }
         if let bps = opened.unshieldFeeBps.flatMap(Int.init) { unshieldFeeBps = bps }

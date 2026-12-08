@@ -2991,6 +2991,9 @@ harness "Holdings check self-test" "picked, compared, two in a row, live reads o
 # you and Take it back, round-ups into private, recovery from the iCloud root,
 # Ethereum with Aave yield. A wrong amount, owner or key here moves real money.
 harness "Private money self-test" "send, receive, take back, round-ups, recovery, yield, mainnet calls pinned, every mutation caught" "scripts/private-money-selftest.sh" "the private money self-test failed — run scripts/private-money-selftest.sh"
+# Export keys' recovery phrase (2026-12-08): Railgun's 24 words held to
+# BIP-39's own vectors, made from the entropy the wallet is opened with.
+harness "Recovery phrase self-test" "BIP-39's vectors, the wallet's own entropy, the owner asked first, 5 mutations" "scripts/recovery-phrase-selftest.sh" "the recovery phrase self-test failed — run scripts/recovery-phrase-selftest.sh"
 # Railgun (prd §1713, §1721): which private pocket a token goes to (ETH and
 # USDC never to Railgun, nothing off Ethereum), the $10 floor and the no-price
 # refusal, the Safe's unshield as the proxy's plain call, and no screen sending

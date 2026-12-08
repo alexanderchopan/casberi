@@ -10,6 +10,10 @@ import UIKit
 ///
 /// Raised over whatever is on screen, as the Signer's sheet is: Security is a
 /// row in a list, and a row carries no presentation of its own.
+///
+/// **ONE ACCOUNT PER PAGE (2026-12-08):** Export keys lists the accounts
+/// (`MoveSecurity`), so the page is handed the one it reveals and picks
+/// nothing: the Safe's key, the Aztec account's keys, or Railgun's 24 words.
 struct MoveExportKey: View {
     let account: String
     let networks: [YourAccountOp.Network]
@@ -26,6 +30,8 @@ struct MoveExportKey: View {
         case shown(YourAccountExport.Key, on: [String], failed: [String])
         /// The Aztec account's keys, shown once (prd §1700f item 6).
         case aztecShown(AztecKeys)
+        /// Railgun's recovery phrase, word by word.
+        case phraseShown([String])
         case refused(String)
     }
 
@@ -39,43 +45,49 @@ struct MoveExportKey: View {
     }
 
     /// Which account's key the page reveals (prd §1700f item 6).
-    enum Which { case safe, aztec }
-    @State private var which: Which = .safe
-    @State private var choosing = false
-    private var hasAztec: Bool { AztecAccountStore.shared.isShown && AztecProver.isAvailable }
+    enum Which { case safe, aztec, railgun }
+    let which: Which
     @State private var stage: Stage
     @State private var revealed = false
     @State private var asQR = false
     @State private var copied = false
     @State private var removing = false
+    /// Railgun's phrases, the current wallet's first; more than one only on
+    /// a phone that opened a wallet under a second root.
+    @State private var phrases: [[String]] = []
+    @State private var phraseAt = 0
     /// The network the key is going on and its step ("Ethereum · Confirm
     /// with Face ID"); nil once every network has answered.
     @State private var adding: String?
 
-    init(account: String, networks: [YourAccountOp.Network], stage: Stage = .intro,
+    init(account: String, networks: [YourAccountOp.Network], which: Which = .safe, stage: Stage = .intro,
          onClose: @escaping @MainActor () -> Void, close: @escaping @MainActor () -> Void,
          holdOpen: @escaping @MainActor (Bool) -> Void = { _ in }) {
         self.account = account
         self.networks = networks
+        self.which = which
         self.onClose = onClose
         self.close = close
         self.holdOpen = holdOpen
         _stage = State(initialValue: stage)
     }
 
-    private var shown: Bool {
-        switch stage { case .shown, .aztecShown: true; default: false }
+    private var title: String {
+        switch stage {
+        case .shown, .aztecShown: String(localized: "Your private key")
+        case .phraseShown: String(localized: "Your 24 words")
+        default: which == .railgun ? String(localized: "Recovery phrase") : String(localized: "Private key")
+        }
     }
 
     var body: some View {
-        DSTray(title: shown ? String(localized: "Your private key")
-               : hasAztec ? String(localized: "Private keys") : String(localized: "Private key"),
-               height: 640, detents: [.large]) {
+        DSTray(title: title, height: 640, detents: [.large]) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 switch stage {
                 case .intro, .creating, .refused: intro
                 case let .shown(key, on, failed): reveal(key, on: on, failed: failed)
                 case let .aztecShown(keys): revealAztec(keys)
+                case let .phraseShown(words): revealPhrase(words)
                 }
             }
         }
@@ -98,32 +110,19 @@ struct MoveExportKey: View {
 
     @ViewBuilder private var intro: some View {
         MoveFlow {
-            MoveWord(String(localized: "A key that opens"))
-            // The account the key opens: tapped, Safe or Aztec (prd §1700f
-            // item 6); with no Aztec account it is the Safe's and says so.
-            Button {
-                guard hasAztec, stage == .intro else { return }
-                withAnimation(DS.Motion.standard) { choosing.toggle() }
-                DSHaptic.selection()
-            } label: {
-                MoveWord(which == .aztec ? String(localized: "your Aztec account") : String(localized: "your Safe"), ink: DS.pickInk)
+            switch which {
+            case .safe: MoveWord(String(localized: "A key that opens your Safe in another wallet."))
+            case .aztec: MoveWord(String(localized: "A key that opens your Aztec account in another wallet."))
+            case .railgun: MoveWord(String(localized: "24 words that open your Railgun balance in another wallet."))
             }
-            .buttonStyle(RowPress())
-            .accessibilityHint(hasAztec ? Text("Picks which account") : Text(""))
-            MoveWord(String(localized: "in another wallet."))
         }
-        if choosing {
-            VStack(alignment: .leading, spacing: 0) {
-                accountChoice(.safe, String(localized: "Safe"), networks.map(\.name).formatted(.list(type: .and)), mark: "safe")
-                accountChoice(.aztec, String(localized: "Aztec"), String(localized: "Private"), mark: "aztec")
-            }
-            .transition(.opacity)
-        } else {
+        // Only the Safe's key is made new and gone once the page closes.
+        if which == .safe {
             Text("You'll see it once.")
                 .dsText(.body17).foregroundStyle(DS.textSecondary)
-            Text(verbatim: which == .aztec ? String(localized: "Aztec") : networks.map(\.name).formatted(.list(type: .and)))
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
         }
+        Text(verbatim: where_)
+            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
         if stage == .creating, let adding {
             Text(verbatim: adding)
                 .dsText(.subhead12).foregroundStyle(DS.textSecondary)
@@ -136,24 +135,13 @@ struct MoveExportKey: View {
         }
     }
 
-    private func accountChoice(_ pick: Which, _ title: String, _ line: String, mark: String) -> some View {
-        Button {
-            withAnimation(DS.Motion.standard) { which = pick; choosing = false }
-            DSHaptic.selection()
-        } label: {
-            HStack(spacing: DS.Space.s3) {
-                ProtocolInlineMark(mark: mark).frame(width: DSRoomChassis.headGlyph)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(verbatim: title).dsText(.body17).foregroundStyle(DS.textPrimary)
-                    Text(verbatim: line).dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                }
-                Spacer(minLength: 0)
-                if which == pick { Image(systemName: "checkmark").dsGlyph(.body).foregroundStyle(DS.pickInk) }
-            }
-            .frame(minHeight: DSFeed.headHeight + DS.Space.s3)
-            .contentShape(Rectangle())
+    /// Where the key opens the account.
+    private var where_: String {
+        switch which {
+        case .safe: networks.map(\.name).formatted(.list(type: .and))
+        case .aztec: String(localized: "Aztec")
+        case .railgun: String(localized: "Ethereum")
         }
-        .buttonStyle(RowPress())
     }
 
     // MARK: - Shown once
@@ -192,31 +180,12 @@ struct MoveExportKey: View {
     /// The Aztec account's keys, once: held to show, copied together.
     @ViewBuilder private func revealAztec(_ keys: AztecKeys) -> some View {
         Text("Aztec").dsText(.subhead12).foregroundStyle(DS.textSecondary)
-        ZStack {
+        hiddenWell(label: String(localized: "Your Aztec keys, hidden")) {
             Text(verbatim: keys.text)
                 .dsText(.mono12)
                 .foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
-                .blur(radius: revealed ? 0 : 12)
-                .accessibilityHidden(!revealed)
-            if !revealed {
-                VStack(spacing: DS.Space.s1) {
-                    Image(systemName: "eye").dsGlyph(.title).foregroundStyle(DS.textPrimary)
-                    Text("Hold to show").dsText(.heading17).foregroundStyle(DS.textPrimary)
-                    Text("Nobody nearby?").dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                }
-            }
         }
-        .frame(maxWidth: .infinity, minHeight: 140)
-        .padding(DS.Space.s4)
-        .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DS.Radius.widget))
-        .contentShape(Rectangle())
-        .onLongPressGesture(minimumDuration: 60, maximumDistance: 60, perform: {}, onPressingChanged: { pressing in
-            withAnimation(DS.Motion.standard) { revealed = pressing }
-        })
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Your Aztec keys, hidden"))
-        .accessibilityAction(named: Text("Show")) { withAnimation(DS.Motion.standard) { revealed.toggle() } }
         tile(copied ? "checkmark" : "doc.on.doc", copied ? String(localized: "Copied") : String(localized: "Copy")) {
             DSPasteboard.copySensitive(keys.text)
             withAnimation(DS.Motion.standard) { copied = true }
@@ -228,25 +197,83 @@ struct MoveExportKey: View {
         step(1, String(localized: "Import it into an Aztec wallet"), String(localized: "As a Schnorr account: the secret key, the signing key, salt 0."))
     }
 
-    /// Blurred until held: the key is on screen only while a finger is.
-    private func keyWell(_ key: YourAccountExport.Key) -> some View {
-        ZStack {
-            Group {
-                if asQR, let code = SignerRequestSheet.code(key.hex) {
-                    Image(uiImage: code)
-                        .interpolation(.none).resizable().scaledToFit()
-                        .frame(maxWidth: 200)
-                        .padding(DS.Space.s3)
-                        .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.widget))
-                } else {
-                    Text(verbatim: key.grouped)
-                        .dsText(.mono17)
-                        .foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
+    /// Railgun's 24 words, numbered, three columns of eight so the page fits
+    /// the shortest phone: held to show, copied as one line, the form a
+    /// wallet's import field takes.
+    @ViewBuilder private func revealPhrase(_ words: [String]) -> some View {
+        Text(verbatim: phrases.count > 1
+             ? String(localized: "Ethereum") + " · " + String(localized: "\(phraseAt + 1) of \(phrases.count)")
+             : String(localized: "Ethereum"))
+            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+        hiddenWell(label: String(localized: "Your recovery phrase, hidden")) {
+            let third = (words.count + 2) / 3
+            HStack(alignment: .top, spacing: DS.Space.s2) {
+                phraseColumn(words, 0..<min(third, words.count))
+                phraseColumn(words, min(third, words.count)..<min(third * 2, words.count))
+                phraseColumn(words, min(third * 2, words.count)..<words.count)
+            }
+        }
+        HStack(spacing: DS.Space.s4) {
+            tile(copied ? "checkmark" : "doc.on.doc", copied ? String(localized: "Copied") : String(localized: "Copy")) {
+                DSPasteboard.copySensitive(words.joined(separator: " "))
+                withAnimation(DS.Motion.standard) { copied = true }
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1.2))
+                    withAnimation(DS.Motion.standard) { copied = false }
                 }
             }
-            .blur(radius: revealed ? 0 : 12)
-            .accessibilityHidden(!revealed)
+            // A second wallet's words, where this phone opened one.
+            if phrases.count > 1 {
+                tile("arrow.right", String(localized: "Next")) {
+                    phraseAt = (phraseAt + 1) % phrases.count
+                    withAnimation(DS.Motion.standard) { revealed = false; stage = .phraseShown(phrases[phraseAt]) }
+                }
+            }
+        }
+        step(1, String(localized: "Import it into a Railgun wallet"), String(localized: "As a recovery phrase."))
+        step(2, String(localized: "Your private balance is there"), String(localized: "The wallet reads Railgun again first; that takes a while."))
+    }
+
+    private func phraseColumn(_ words: [String], _ range: Range<Int>) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            ForEach(Array(range), id: \.self) { i in
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                    Text(verbatim: "\(i + 1)").dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .monospacedDigit()
+                        .frame(width: 18, alignment: .leading)
+                    Text(verbatim: words[i]).dsText(.fact15).foregroundStyle(DS.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// Blurred until held: the key is on screen only while a finger is.
+    private func keyWell(_ key: YourAccountExport.Key) -> some View {
+        hiddenWell(label: String(localized: "Your private key, hidden")) {
+            if asQR, let code = SignerRequestSheet.code(key.hex) {
+                Image(uiImage: code)
+                    .interpolation(.none).resizable().scaledToFit()
+                    .frame(maxWidth: 200)
+                    .padding(DS.Space.s3)
+                    .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.widget))
+            } else {
+                Text(verbatim: key.grouped)
+                    .dsText(.mono17)
+                    .foregroundStyle(DS.textPrimary)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+
+    /// The one well every secret stands in: blurred under "Hold to show",
+    /// clear only while a finger holds it.
+    private func hiddenWell<Secret: View>(label: String, @ViewBuilder _ secret: () -> Secret) -> some View {
+        ZStack {
+            Group { secret() }
+                .blur(radius: revealed ? 0 : 12)
+                .accessibilityHidden(!revealed)
             if !revealed {
                 VStack(spacing: DS.Space.s1) {
                     Image(systemName: "eye").dsGlyph(.title).foregroundStyle(DS.textPrimary)
@@ -264,7 +291,7 @@ struct MoveExportKey: View {
             withAnimation(DS.Motion.standard) { revealed = pressing }
         })
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Your private key, hidden"))
+        .accessibilityLabel(Text(verbatim: label))
         .accessibilityAction(named: Text("Show")) { withAnimation(DS.Motion.standard) { revealed.toggle() } }
     }
 
@@ -301,6 +328,9 @@ struct MoveExportKey: View {
             if case .aztecShown = stage {
                 Spacer(minLength: DS.Space.s3)
                 verb(String(localized: "I saved it"), enabled: true) { close() }
+            } else if case .phraseShown = stage {
+                Spacer(minLength: DS.Space.s3)
+                verb(String(localized: "I saved it"), enabled: true) { close() }
             } else if case let .shown(key, on, _) = stage {
                 Button { remove(key, from: on) } label: {
                     Text(removing ? String(localized: "Removing…") : String(localized: "Remove the key"))
@@ -313,9 +343,14 @@ struct MoveExportKey: View {
                 verb(String(localized: "I saved it"), enabled: !removing) { close() }
             } else {
                 Spacer(minLength: DS.Space.s3)
-                verb(stage == .creating ? String(localized: "Revealing…") : String(localized: "Reveal key"),
-                     enabled: stage != .creating && (which == .aztec || !networks.isEmpty)) {
-                    if which == .aztec { revealAztecKeys() } else { create() }
+                verb(stage == .creating ? String(localized: "Revealing…")
+                     : which == .railgun ? String(localized: "Reveal phrase") : String(localized: "Reveal key"),
+                     enabled: stage != .creating && (which != .safe || !networks.isEmpty)) {
+                    switch which {
+                    case .safe: create()
+                    case .aztec: revealAztecKeys()
+                    case .railgun: revealRailgunPhrase()
+                    }
                 }
             }
         }
@@ -354,6 +389,27 @@ struct MoveExportKey: View {
                 }
             } catch {
                 withAnimation(DS.Motion.standard) { stage = .refused(AztecEngine.words(error)) }
+            }
+        }
+    }
+
+    /// The device owner, then the words the wallet is opened with.
+    private func revealRailgunPhrase() {
+        withAnimation(DS.Motion.standard) { stage = .creating }
+        Task {
+            do {
+                let all = try await RailgunPocket.exportPhrases(reason: String(localized: "Reveal your Railgun recovery phrase"))
+                guard let words = all.first else { throw RailgunPocket.Failure.noRoot }
+                phrases = all
+                phraseAt = 0
+                withAnimation(DS.Motion.standard) { stage = .phraseShown(words) }
+            } catch PrivateRootKey.Failure.refused {
+                // Face ID turned away: back to the page, nothing to say.
+                withAnimation(DS.Motion.standard) { stage = .intro }
+            } catch {
+                withAnimation(DS.Motion.standard) {
+                    stage = .refused(String(localized: "Your Railgun wallet's key is not on this \(ThisDevice.name)"))
+                }
             }
         }
     }
@@ -457,10 +513,10 @@ struct MoveExportKey: View {
 
     /// Over whatever is on screen; the returned closure takes it down.
     @MainActor
-    static func present(account: String, networks: [YourAccountOp.Network], stage: Stage = .intro,
-                        onClose: @escaping @MainActor () -> Void) {
+    static func present(account: String, networks: [YourAccountOp.Network], which: Which = .safe,
+                        stage: Stage = .intro, onClose: @escaping @MainActor () -> Void) {
         let handle = Handle()
-        let host = UIHostingController(rootView: MoveExportKey(account: account, networks: networks, stage: stage,
+        let host = UIHostingController(rootView: MoveExportKey(account: account, networks: networks, which: which, stage: stage,
                                                                onClose: onClose, close: { handle.close() },
                                                                holdOpen: { handle.holdOpen($0) }))
         host.view.backgroundColor = UIColor(DS.surfaceSheet)

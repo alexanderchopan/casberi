@@ -14,8 +14,11 @@ import Foundation
 /// Lives in its own file so `SecretScan` stays readable. The set is built
 /// once, lazily, on the first scan that needs it.
 enum SecretScanWordlist {
-    static let english: Set<String> = Set(
-        raw.split(whereSeparator: { $0.isWhitespace }).map(String.init))
+    static let english: Set<String> = Set(ordered)
+
+    /// The list in its own order: a word's place is its 11 bits
+    /// (`RecoveryPhrase` writes a phrase from it).
+    static let ordered: [String] = raw.split(whereSeparator: { $0.isWhitespace }).map(String.init)
 
     /// 2,048 words, 12 per line, in the list's own order.
     private static let raw = """

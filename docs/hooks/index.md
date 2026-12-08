@@ -215,6 +215,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **A World App username is a name ONLY in the follow field (`NameResolve.followTarget`, prd §802), never a `NameResolve.Family`** → docs/hooks/wallet.md · prd §801b · §802
 - `-safeProbe background` `-signerProbe` — Safe: background queue read, gateway-first confirmation, simulation. UNMEASURED → prd §1249
 - `-signerSheetPreview YES|<0x…>|kept[:0x…]` `-signerWalletsInstalled "metamask,…"` — the Signer sheet over a sample link, asking no wallet (prd §1644)
+- `-exportKeyPreview list|intro|shown|phrase` — with `-openSettings YES`, Export keys or one of its pages raised at mount: `shown` over a key put on no network, `phrase` over BIP-39's all-zero sample words (`recovery-phrase-selftest.sh`)
 - `-accountArrivedSample <0x…>` — draw your account as found in iCloud Keychain after this phone made another: Needs you and Move's page, taking it inert → prd §2042
 - `-coSignerOffProbe <step|all>` — Off without the co-signer → prd §1647
 - `-wcProjectID` `-wcConnectProbe` `-wcTimeout` — Wallet/WalletConnect (2026-07-16, prd 84) → docs/hooks/wallet.md

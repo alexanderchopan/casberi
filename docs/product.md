@@ -248,9 +248,18 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Authorizations given to an app before stay in Risks, with Revoke, until used.
 - Account holds Your accounts (Public: the Safe and Safes you sign for;
   Private: each private place, Tacit included; Following), each with its copy;
-  Security (where it signs, Backup, the co-signer, Export keys, Tor); Saving
+  Security (where it signs, Backup, the co-signer, Export, Tor); Saving
   (Round-ups, Goal); and App. The keys are Security's lines; there is no
   spending-limits setting.
+- **Backup and Export are two things (2026-12-08).** Backup is Apple's:
+  iCloud Keychain brings every account back inside Casberi. Export is a key
+  the person takes and holds, which works without Casberi or Apple. Export
+  opens Export keys, one line per account saying what it hands over: Safe a
+  private key (made new, added as an owner), Railgun its 24 words (another
+  Railgun wallet imports them), Aztec its three keys. Privacy Pools says "In
+  Casberi only" (0xBow's app makes its keys from a wallet's signature and
+  takes no seed; its way out is a send) and Tacit "Opens with your
+  co-signer". Every key is blurred until held. Account creation is unchanged.
 - **Chain verification (Ethereum only):** the account's Ethereum reads
   (balance, nonce, code, storage, calls such as the Safe's owners) are proven
   against the beacon chain by Helios, a light client in the app, before they

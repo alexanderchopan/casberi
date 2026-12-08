@@ -67,6 +67,11 @@ struct MoveSecurity: View {
     @State private var roundUpsTray = false
     /// How your accounts work (prd §1948).
     @State private var guideOpen = false
+    /// Export keys, the list of what each account hands over.
+    @State private var exportOpen = false
+    /// Whether there is a private root to export Railgun's words from, read
+    /// once as the tray opens (a Keychain read is never a body's, §628).
+    @State private var exportHasRoot = false
     /// Aave's USDC rate on Base, for the Round-ups plate's Earns row; read
     /// when the tray opens, nil until then or when unread.
     @State private var roundUpsBaseRate: Double?
@@ -121,8 +126,10 @@ struct MoveSecurity: View {
             // under the row (prd §1937, user: "the cosigner section looks busy").
             if addingOutside { outsideField }
             // Named for what it is: the way out to another wallet (prd §1803).
-            row(title: String(localized: "Export"), value: exportValue,
-                verb: exportVerb.map { word in (word, { exportedKey == nil ? export() : removeExported() }) })
+            // It opens Export keys, every account and what leaves with it
+            // (2026-12-08); a Safe key already out is the fact beside it.
+            AccountLine(label: String(localized: "Export"), value: exportedKey.map(YourAccount.short),
+                        end: .opens, action: { openExport() })
             // Already on, never a choice (prd §1495 item 6): how the account
             // is reached, with the keys since Connection folded in (§1937).
             row(title: String(localized: "Tor"), value: TorFact.word(TorStatus.shared.state),
@@ -154,6 +161,11 @@ struct MoveSecurity: View {
         })) { coSignerTraySheet }
         .sheet(isPresented: $roundUpsTray) { roundUpsTraySheet }
         .sheet(isPresented: $guideOpen) { AccountsGuideTray() }
+        .sheet(isPresented: $exportOpen) {
+            ExportKeysTray(safe: exportSafeLine,
+                           railgun: exportHasRoot ? { export(.railgun) } : nil,
+                           aztec: AztecAccountStore.shared.isShown && AztecProver.isAvailable ? { export(.aztec) } : nil)
+        }
         // Read again whenever a send lands (`MoveSentence` bumps the rooms'
         // revision): a first send creates the account and moves its key.
         .task(id: "\(account)·\(chrome.roomRevision)") { await readUntilAnswered() }
@@ -176,16 +188,24 @@ struct MoveSecurity: View {
             // `-exportKeyPreview intro|shown`: the export page raised at mount,
             // `shown` with a key created here and put on no network — the
             // page's look, never a key that opens anything.
+            // `phrase` is Railgun's page over BIP-39's all-zero sample words;
+            // `list` is Export keys itself.
             if let preview = UserDefaults.standard.string(forKey: "exportKeyPreview") {
                 UserDefaults.standard.removeObject(forKey: "exportKeyPreview")
                 try? await Task.sleep(for: .seconds(1.5))
+                NSLog("exportKey: preview %@", preview)
+                if preview == "list" { openExport(); return }
                 let nets = Op.networks.filter(YourAccountExport.eligible)
                 var stage = MoveExportKey.Stage.intro
+                var which = MoveExportKey.Which.safe
                 if preview == "shown", let key = try? YourAccountExport.create() {
                     stage = .shown(key, on: nets.map(\.name), failed: [])
                 }
-                NSLog("exportKey: preview %@", preview)
-                MoveExportKey.present(account: account, networks: nets, stage: stage) {}
+                if preview == "phrase", let words = RecoveryPhrase.words(entropy: [UInt8](repeating: 0, count: 32)) {
+                    stage = .phraseShown(words)
+                    which = .railgun
+                }
+                MoveExportKey.present(account: account, networks: nets, which: which, stage: stage) {}
             }
             #endif
         }
@@ -1167,24 +1187,29 @@ struct MoveSecurity: View {
     /// The exported key on chain, one at a time: Remove comes before another.
     private var exportedKey: String? { live.flatMap(\.exported).first }
 
-    /// The exported key's short address once one is out; nothing beside
-    /// Export; "None" where there is nothing to export yet.
-    private var exportValue: String? {
-        if let unsettled { return unsettled }
-        if let key = exportedKey { return YourAccount.short(key) }
-        return exportTargets.isEmpty ? String(localized: "None") : nil
+    /// The Safe's line on Export keys: a key already out is its address and
+    /// Remove (one at a time, §1493); none to make says "None"; else it opens
+    /// the page that makes one.
+    private var exportSafeLine: (value: String?, end: AccountLineEnd, action: (() -> Void)?) {
+        if let unsettled { return (unsettled, .states, nil) }
+        if let key = exportedKey {
+            let removing = working?.row == Self.exportTitle
+            return (YourAccount.short(key), .acts(removing ? working!.label : String(localized: "Remove"), busy: working != nil),
+                    { removeExported() })
+        }
+        if exportTargets.isEmpty { return (String(localized: "None"), .states, nil) }
+        return (String(localized: "Private key"), .opens, { export(.safe) })
     }
 
-    private var exportVerb: String? {
-        guard unsettled == nil else { return nil }
-        if exportedKey != nil { return String(localized: "Remove") }
-        return exportTargets.isEmpty ? nil : String(localized: "Export keys")
+    private func openExport() {
+        exportHasRoot = PrivateRootKey.currentID != nil
+        exportOpen = true
     }
 
-    private func export() {
+    private func export(_ which: MoveExportKey.Which) {
         if demoSays() { return }
-        guard working == nil, !exportTargets.isEmpty else { return }
-        MoveExportKey.present(account: account, networks: exportTargets.map(\.network)) {
+        guard working == nil, which != .safe || !exportTargets.isEmpty else { return }
+        MoveExportKey.present(account: account, networks: exportTargets.map(\.network), which: which) {
             Task { await read() }
         }
     }

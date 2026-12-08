@@ -1409,6 +1409,26 @@
    "afterSwipe": "button:=How your accounts work"
   },
   {
+   "id": "your-account-export-keys",
+   "covers": [
+    "Screens/MoveSecurity.swift:exportOpen"
+   ],
+   "launch": [
+    "demo",
+    "-openSettings",
+    "YES"
+   ],
+   "steps": [
+    {
+     "wait": 2
+    },
+    {
+     "tap": "button:^Export"
+    }
+   ],
+   "anchor": "text:=Export keys"
+  },
+  {
    "id": "your-account-how-it-works",
    "covers": [
     "Screens/MoveSecurity.swift:guideOpen"
