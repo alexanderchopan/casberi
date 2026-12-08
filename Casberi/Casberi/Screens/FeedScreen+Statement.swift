@@ -177,14 +177,45 @@ extension FeedScreen {
     /// The figure above carries the comparison, so the row does not.
     /// Each place is a door: its charges, in a tray. A Feed row is its own
     /// door and draws no chevron (prd §1272).
-    func statementPlaceRow(_ place: Spending.Place, mask: String?) -> some View {
-        Button {
+    /// **SIZE IS THE SHARE (user, 2026-12-07: "places is fine if we are
+    /// using same type scale we are using in holdings").** A place that is a
+    /// twentieth of the window's spending or more stands on Holdings' rungs,
+    /// its dollars on the name's line; the rest stay the list's size.
+    func statementPlaceRow(_ place: Spending.Place, of total: Double = 0, mask: String?) -> some View {
+        let rung = HoldingsAssets.rung(worth: place.usd, of: total)
+        let money = mask ?? AppleWalletRoom.money(place.usd, "USD")
+        return Button {
             DSHaptic.selection()
             feedSheet = .spendingPlace(place.name)
         } label: {
-            SubscriptionRow(name: place.name, line: Text(verbatim: Self.statementVisits(place.count))) {
-                Text(verbatim: mask ?? AppleWalletRoom.money(place.usd, "USD"))
-                    .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+            Group {
+                if rung > .plain {
+                    HStack(spacing: DS.Space.s3) {
+                        SubscriptionFace(name: place.name)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                                Text(verbatim: place.name)
+                                    .dsText(Self.walletMoveName(rung)).foregroundStyle(DS.textPrimary)
+                                    .lineLimit(2)
+                                Spacer(minLength: DS.Space.s2)
+                                Text(verbatim: money)
+                                    .dsText(rung == .hero ? .heading34 : Self.holdingsFigure(rung))
+                                    .monospacedDigit().foregroundStyle(DS.textPrimary)
+                                    .lineLimit(1)
+                                    .layoutPriority(1)
+                            }
+                            Text(verbatim: Self.statementVisits(place.count))
+                                .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                .lineLimit(1)
+                        }
+                    }
+                    .frame(minHeight: Self.holdingsPitch(rung))
+                } else {
+                    SubscriptionRow(name: place.name, line: Text(verbatim: Self.statementVisits(place.count))) {
+                        Text(verbatim: money)
+                            .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    }
+                }
             }
             .contentShape(Rectangle())
         }
@@ -218,6 +249,16 @@ extension FeedScreen {
                     .dsText(.fact15).fontWeight(.semibold)
                     .foregroundStyle(page.feesTotal < earlier ? DS.confirmInk : DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+            // **STACKED BY NETWORK (user, 2026-12-07: "for fees, i like the
+            // stacked"):** the window's fees as they added up, a band a
+            // network, each band ending in its network's mark.
+            if page.feesRunning.contains(where: { $0.running.count > 1 }), page.feesTotal > 0 {
+                FeesStackedChart(bands: page.feesRunning)
+                    .frame(height: FeesStackedChart.height)
+                    .padding(.top, DS.Space.s3)
+                    .chartArrival(index: 0, reduceMotion: reduceMotion)
+                    .accessibilityHidden(true)
             }
             if reading.month == nil {
                 HStack {
@@ -262,18 +303,19 @@ extension FeedScreen {
     /// A network's bundled mark by its name (`MoveSentence.networkMark`'s
     /// set), else its first letter on a disc.
     @ViewBuilder
-    static func feeNetworkMark(_ name: String) -> some View {
+    static func feeNetworkMark(_ name: String, size: CGFloat = DS.Face.row) -> some View {
         let key = name.lowercased().replacingOccurrences(of: " ", with: "")
         let asset = key == "ethereum" ? "brand-eth" : "brand-l2b-" + key
         if UIImage(named: asset) != nil {
             Image(asset).resizable().scaledToFill()
-                .frame(width: DS.Face.row, height: DS.Face.row)
+                .frame(width: size, height: size)
                 .clipShape(Circle())
                 .accessibilityHidden(true)
         } else {
             Text(verbatim: String(name.prefix(1)))
                 .dsText(.badgeInitial12).foregroundStyle(DS.textSecondary)
-                .frame(width: DS.Face.row, height: DS.Face.row)
+                .minimumScaleFactor(0.6)
+                .frame(width: size, height: size)
                 .background(Circle().fill(DS.fillFaint))
                 .accessibilityHidden(true)
         }
@@ -283,9 +325,9 @@ extension FeedScreen {
         count == 1 ? String(localized: "1 send") : String(localized: "\(count) sends")
     }
 
-    /// A network's fees: its name and dollars, its sends and what one cost
-    /// there, and its share of the window's fees as a bar.
-    func statementFeeRow(_ network: Spending.Place, rank: Int, of total: Double, mask: String?) -> some View {
+    /// A network's fees: its name and dollars, its sends, what one cost
+    /// there and its share; the chart above draws the share (2026-12-07).
+    func statementFeeRow(_ network: Spending.Place, of total: Double, mask: String?) -> some View {
         let share = total > 0 ? min(1, network.usd / total) : 0
         let each = network.count > 0 && mask == nil
             ? " · " + String(localized: "\(Self.spendingFeeEach(network.usd / Double(network.count))) a send") : ""
@@ -294,16 +336,10 @@ extension FeedScreen {
         // column under it (mockup A, 2026-12-07).
         return HStack(alignment: .center, spacing: DS.Space.s3) {
             Self.feeNetworkMark(network.name)
-            VStack(alignment: .leading, spacing: 0) {
-                DSPushRowLabel(title: Text(verbatim: network.name),
-                               subtitle: Text(verbatim: Self.statementSends(network.count) + each + percent),
-                               fact: Text(verbatim: mask ?? AppleWalletRoom.money(network.usd, "USD")),
-                               factTone: DS.textPrimary, opens: false, factFits: true)
-                ShareBar(fraction: share, index: rank, fill: DS.textPrimary, reduceMotion: reduceMotion)
-                    .frame(height: 6)
-                    .padding(.bottom, DS.Space.s2)
-                    .accessibilityHidden(true)
-            }
+            DSPushRowLabel(title: Text(verbatim: network.name),
+                           subtitle: Text(verbatim: Self.statementSends(network.count) + each + percent),
+                           fact: Text(verbatim: mask ?? AppleWalletRoom.money(network.usd, "USD")),
+                           factTone: DS.textPrimary, opens: false, factFits: true)
         }
         .accessibilityElement(children: .combine)
         .walletListRow()
@@ -399,6 +435,14 @@ extension FeedScreen {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 RoundUpsSavedFigure(waiting: waiting, mask: mask)
+                // **THE HEAP (user, 2026-12-07: "it's more fun"):** every
+                // send's change since Round-ups last moved, a coin as big
+                // as its cents, dropped in a pile.
+                let changes = RoundUpsLedger.shown.prefix(CoinHeap.most).map(\.change)
+                if !changes.isEmpty {
+                    RoundUpsHeap(changes: changes, labelled: mask == nil, reduceMotion: reduceMotion)
+                        .frame(height: RoundUpsHeap.height(changes.count))
+                }
                 // What is left to go stands at the bar's end, at the
                 // sentence's size, never a caption under it (2026-12-07).
                 HStack(spacing: DS.Space.s3) {

@@ -70,6 +70,12 @@ enum Spending {
         var via: String? = nil
     }
 
+    /// One network's running fees, a value per day of the window.
+    struct FeeBand: Equatable {
+        let network: String
+        var running: [Double]
+    }
+
     struct Reading: Equatable {
         var total: Double
         /// Last window up to this point of it, or nil when nothing was read then.
@@ -97,6 +103,10 @@ enum Spending {
         var feesTotal: Double = 0
         var earlierFees: Double? = nil
         var feesFrom: Date? = nil
+        /// **FEES, STACKED (user, 2026-12-07):** each network's fees by the
+        /// end of each day of the window, in `fees`' order, so the bands
+        /// stack to `feesTotal` at the last day.
+        var feesRunning: [FeeBand] = []
         /// **ROUND-UPS (prd §1523):** each buy this window, newest first;
         /// their sum; last window's sum; the change still waiting to buy
         /// (the caller's, never read off a row); and, when this window holds
@@ -518,8 +528,12 @@ enum Spending {
         var earlierByNetwork: [String: Double] = [:]
         var feesTotal: Double = 0, earlierFees: Double = 0
         var sawEarlierFee = false, firstFee: Date?
+        var feeDays: [String: [Double]] = [:]
         for fee in fees {
             if fee.at >= start && fee.at <= now {
+                let i = calendar.dateComponents([.day], from: firstDay,
+                                                to: calendar.startOfDay(for: fee.at)).day ?? 0
+                feeDays[fee.network, default: [Double](repeating: 0, count: perDay.count)][min(max(0, i), perDay.count - 1)] += fee.usd
                 var row = byNetwork[fee.network] ?? Place(name: fee.network, usd: 0, count: 0)
                 row.usd += fee.usd
                 row.count += 1
@@ -539,6 +553,10 @@ enum Spending {
             return r
         }.sorted { $0.usd != $1.usd ? $0.usd > $1.usd : $0.name < $1.name }
         reading.feesTotal = feesTotal
+        reading.feesRunning = reading.fees.map { row in
+            var sum: Double = 0
+            return FeeBand(network: row.name, running: (feeDays[row.name] ?? []).map { sum += max(0, $0); return sum })
+        }
         reading.earlierFees = sawEarlierFee ? earlierFees : nil
         if let firstFee, unpricedSends.contains(where: { $0 >= start && $0 <= now && $0 < firstFee }) {
             reading.feesFrom = firstFee

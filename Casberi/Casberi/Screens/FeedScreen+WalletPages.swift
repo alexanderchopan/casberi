@@ -1156,7 +1156,7 @@ extension FeedScreen {
                 walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty),
                            glyph: WalletSection.places.glyph) {
                     ForEach(reading.page.places, id: \.name) { place in
-                        statementPlaceRow(place, mask: mask)
+                        statementPlaceRow(place, of: reading.page.rest, mask: mask)
                     }
                 }
             }
@@ -1178,8 +1178,8 @@ extension FeedScreen {
             }
             if !reading.page.fees.isEmpty {
                 walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
-                    ForEach(Array(reading.page.fees.enumerated()), id: \.element.name) { rank, network in
-                        statementFeeRow(network, rank: rank, of: reading.page.feesTotal, mask: mask)
+                    ForEach(reading.page.fees, id: \.name) { network in
+                        statementFeeRow(network, of: reading.page.feesTotal, mask: mask)
                     }
                     statementDoor(String(localized: "Every send and its fee")) {
                         chrome.walletSection = .activity
@@ -1216,7 +1216,8 @@ extension FeedScreen {
         if stream.rows.isEmpty {
             walletSkeletonRowsSection
         } else {
-            walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID)
+            walletStreamSections(stream.rows, ownMoves: stream.ownMoves, nextEventID: nextEventID,
+                                 scaled: true)
             walletSeeAllSection(older: all.count >= min(Self.sourceRoomFetchLimit, rowBudget ?? .max) || selectedWallet != nil || selectedSeat != nil)
         }
     }

@@ -49,6 +49,35 @@ enum WalletActivityMoney {
         return flow
     }
 
+    /// Under this many money rows a month sizes nothing: two rows are each
+    /// "half the month" and neither is news.
+    static let sizedFrom = 5
+
+    /// **SIZE IS THE AMOUNT (user, 2026-12-07).** Each money row's share of
+    /// its calendar month's money, in and out together; what stayed yours and
+    /// what has no price earn none.
+    static func monthShares<Key: Hashable>(_ entries: [Key: Entry],
+                                           calendar: Calendar = .current) -> [Key: Double] {
+        var months: [DateComponents: [(Key, Double)]] = [:]
+        for (key, entry) in entries {
+            guard let money = signed(entry) else { continue }
+            months[calendar.dateComponents([.year, .month], from: entry.at), default: []]
+                .append((key, abs(money)))
+        }
+        // The oldest month held is likely held in part (the stream loads
+        // back from today), and a part's shares read too large: it sizes
+        // nothing while a later month stands beside it.
+        let oldest = months.count > 1
+            ? months.keys.min { ($0.year ?? 0, $0.month ?? 0) < ($1.year ?? 0, $1.month ?? 0) } : nil
+        var shares: [Key: Double] = [:]
+        for (month, rows) in months where rows.count >= sizedFrom && month != oldest {
+            let total = rows.reduce(0) { $0 + $1.1 }
+            guard total > 0 else { continue }
+            for (key, usd) in rows { shares[key] = usd / total }
+        }
+        return shares
+    }
+
     /// A day's net, for its header: nil when nothing in it was money, or
     /// when what went out and what came in cancel to under a cent (§83: a
     /// figure that reads as nothing has no sign).

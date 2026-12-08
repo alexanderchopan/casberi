@@ -189,13 +189,29 @@ final class SpendingReading {
         func holds(_ app: String?, _ wallet: String?) -> Bool { scope.holds(app: app, wallet: wallet) }
         // The change waiting is your account's: All's, or your account's page.
         let yours = YourAccountDemo.shownAddress.map { scope.holds(app: nil, wallet: $0) } ?? false
-        let next = Spending.read((charges + tracked).filter { holds($0.app, $0.wallet) },
+        var next = Spending.read((charges + tracked).filter { holds($0.app, $0.wallet) },
                                  now: now, calendar: calendar, window: window,
                                  isRecurring: { keys.contains(Subscriptions.key($0)) },
                                  fees: fees.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                  unpricedSends: scope == .all ? unpricedSends : [],
                                  roundUps: roundUps.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                  roundUpsWaiting: scope == .all || yours ? roundUpsWaiting : 0)
+        #if DEBUG
+        // `-feesSample YES`: three networks' fees over the window's days, so
+        // Fees' stacked chart can be seen on a demo that sent nothing.
+        if UserDefaults.standard.bool(forKey: "feesSample") {
+            let days = max(2, next.running.count)
+            let rows: [(String, Double, Int)] = [("Ethereum", 14.20, 6), ("Base", 3.10, 11), ("Arbitrum", 1.45, 4)]
+            next.fees = rows.map { Spending.Place(name: $0.0, usd: $0.1, count: $0.2) }
+            next.feesTotal = rows.reduce(0) { $0 + $1.1 }
+            next.feesRunning = rows.enumerated().map { r, row in
+                Spending.FeeBand(network: row.0, running: (0..<days).map { d in
+                    let step = Double((d + r) / (r + 2)) * Double(r + 2) / Double(days)
+                    return row.1 * min(1, d == days - 1 ? 1 : step)
+                })
+            }
+        }
+        #endif
         if next != page { page = next }
         let months = Spending.months((charges + tracked).filter { holds($0.app, $0.wallet) },
                                      now: real, calendar: calendar)
