@@ -152,7 +152,8 @@ Pages behind Home, each with a way back by swiping right.
   A row opens its sheet: who it was with, the amount on its paper with
   what it was worth, the stamp (white: no green on a receipt), its verbs at the
   left, then your history with them ("At Whole Foods", "With Savings",
-  "ETH trades").
+  "ETH trades"). A private move's receipt names the place with its mark
+  ("From Privacy Pools", "From Aztec"), never "Private" (2026-12-08).
 - **Linked (2026-12-07):** the accounts your apps hold, behind Home's
   Linked line and Holdings › All's last row. The head is type: "In 10
   linked accounts", Home's Linked figure, and where most of it is

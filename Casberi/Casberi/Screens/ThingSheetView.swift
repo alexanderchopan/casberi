@@ -4187,15 +4187,14 @@ struct ThingSheetView: View {
                 common(network: net)
                 return MoneyMoveReceipt(title: thing.title, when: when, status: status, worth: worth, lines: [], facts: facts)
             }
-            let onAztec = (p.network ?? net) == "Aztec"
-            let mine = onAztec ? "Aztec" : String(localized: "Private")
+            // The place is named, with its mark, never "Private" (2026-12-08).
+            let mine = PrivateMoney.activityPlace(content: thing.content)
             var lines: [MoneyMoveReceipt.Line] = []
             let title: String
             switch p.kind {
             case .sent:
                 title = String(localized: "Sent privately")
-                lines.append(onAztec ? MoneyMoveReceipt.placeLine(String(localized: "From"), "Aztec")
-                                     : .init(label: String(localized: "From"), value: mine))
+                lines.append(MoneyMoveReceipt.placeLine(String(localized: "From"), mine))
                 if let to = p.party { lines.append(.init(label: String(localized: "To"), value: to)) }
             case .movedIn:
                 title = String(localized: "Moved to private")
@@ -4205,10 +4204,10 @@ struct ThingSheetView: View {
                 lines.append(MoneyMoveReceipt.placeLine(String(localized: "To"), "Aztec"))
             case .roundUps:
                 title = String(localized: "Round-ups")
-                lines.append(.init(label: String(localized: "To"), value: String(localized: "Private")))
+                lines.append(MoneyMoveReceipt.placeLine(String(localized: "To"), mine))
             case .back:
                 title = String(localized: "Moved back")
-                lines.append(.init(label: String(localized: "From"), value: String(localized: "Private")))
+                lines.append(MoneyMoveReceipt.placeLine(String(localized: "From"), mine))
                 if let to = p.party { lines.append(.init(label: String(localized: "To"), value: to)) }
             }
             lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"), p.figure, gain: p.kind == .received))

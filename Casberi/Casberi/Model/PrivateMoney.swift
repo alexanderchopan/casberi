@@ -602,6 +602,17 @@ enum PrivateMoney {
         return nil
     }
 
+    /// **A RECEIPT NAMES THE PLACE (user, 2026-12-08: "this was sent
+    /// privately from privacy pools. should our receipts say that").** The
+    /// private place a row's money left or joined, read off its door as its
+    /// network is: Aztecscan's page is Aztec's (a send out to Ethereum is
+    /// still from Aztec, whatever its title says it went to), and every
+    /// other `private:` row is Privacy Pools' (Railgun's rows are its own
+    /// seat's, `railgun:`).
+    static func activityPlace(content: String) -> String {
+        activityNetwork(content: content) == "Aztec" ? "Aztec" : "Privacy Pools"
+    }
+
     /// A plain EVM address: 0x and forty hex digits.
     static func isAddress(_ s: String) -> Bool {
         s.range(of: #"^0x[0-9a-fA-F]{40}$"#, options: .regularExpression) != nil

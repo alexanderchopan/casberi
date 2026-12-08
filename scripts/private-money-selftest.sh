@@ -577,6 +577,9 @@ check(P.activityNetwork(content: "https://aztecscan.xyz/tx-effects/0xab") == "Az
       && P.activityNetwork(content: "https://sepolia.etherscan.io/tx/0x1") == "Sepolia"
       && P.activityNetwork(content: "https://etherscan.io/tx/0x1") == "Ethereum"
       && P.activityNetwork(content: "") == nil, "a row's network is its door's")
+check(P.activityPlace(content: "https://aztecscan.xyz/tx-effects/0xab") == "Aztec"
+      && P.activityPlace(content: "https://etherscan.io/tx/0x1") == "Privacy Pools"
+      && P.activityPlace(content: "https://basescan.org/tx/0x1") == "Privacy Pools", "a receipt's place is its door's: Aztec, or Privacy Pools")
 check(P.isActivity("private:0xab") && !P.isActivity("privacypools:dep:1") && !P.isActivity(nil), "an Activity row is its own ref")
 
 // Amounts.
@@ -1093,6 +1096,9 @@ grep -q 'guard let p = PrivateMoney.activityParts(thing.title) else {' "$SHEET" 
   && grep -q '} else if let move = moneyMoveReceipt(moneyReceipt) {' "$SHEET" \
   && grep -q '?? (PrivateMoney.isActivity(thing.sourceRef)' "$SHEET" \
   || { echo "✗ a private move's sheet is no longer Move's receipt (prd §2022)"; exit 1; }
+grep -q 'lines.append(MoneyMoveReceipt.placeLine(String(localized: "From"), mine))' "$SHEET" \
+  && grep -q 'let mine = PrivateMoney.activityPlace(content: thing.content)' "$SHEET" \
+  || { echo "✗ a private send's receipt no longer names the place it left (2026-12-08)"; exit 1; }
 grep -q 'title: PrivateMoney.activityTitle(figure: AztecAccountStore.figure(d), to: "Aztec"),' Casberi/Casberi/Model/Aztec/ShieldBridge.swift \
   || { echo "✗ money arriving in Aztec is titled as Privacy Pools again (prd §2022)"; exit 1; }
 echo "  ok   a private row's sheet is Move's receipt, its parts read by their writer"
