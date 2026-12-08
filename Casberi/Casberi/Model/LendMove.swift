@@ -166,6 +166,9 @@ final class LendMove {
         /// token and its rate, never Aave alone (user, 2026-12-08). Nil on a
         /// reading kept before it was stored.
         var market: String? = nil
+        /// That market's rate when it was read, so the row says what it
+        /// earns while today's read has not answered.
+        var rate: Double? = nil
     }
 
     private static let readingKey = "lend.lastReading.v1"
@@ -181,13 +184,16 @@ final class LendMove {
 
     /// What Lent stands on now: this read when it heard everything (nil when
     /// nothing is lent), else the last reading, with its date.
-    func standing(account: String) -> (usd: Double, asOf: Date?, market: String?)? {
+    func standing(account: String) -> (usd: Double, asOf: Date?, market: String?, rate: Double?)? {
         if lentAnswered, let usd = lentUSD() {
             guard usd > 0 else { return nil }
-            return (usd: usd, asOf: nil, market: leadMarket())
+            let lead = leadMarket()
+            return (usd: usd, asOf: nil, market: lead, rate: lead.flatMap { rates[$0] })
         }
         guard let last = Self.lastReading(for: account) else { return nil }
-        return (usd: last.usd, asOf: last.at, market: last.market)
+        // Today's rate where this read heard it, else the one kept with it.
+        return (usd: last.usd, asOf: last.at, market: last.market,
+                rate: last.market.flatMap { rates[$0] } ?? last.rate)
     }
 
     /// The Aave market holding the most dollars of what this read heard
@@ -204,8 +210,10 @@ final class LendMove {
     /// the date it stands on when that is a last reading.
     func walletHolding(account: String) async -> (venues: [(symbol: String, usd: Double, holderID: String, label: String)], asOf: Date?) {
         await read(account: account)
+        let lead = leadMarket()
         if lentAnswered, let usd = lentUSD(), !YourAccountDemo.isDemo(account),
-           let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now, market: leadMarket())) {
+           let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now, market: lead,
+                                                         rate: lead.flatMap { rates[$0] })) {
             DefaultsWrite.set(data, forKey: Self.readingKey)
         }
         guard let stand = standing(account: account) else { return ([], nil) }

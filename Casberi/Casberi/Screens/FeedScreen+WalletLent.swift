@@ -40,7 +40,7 @@ extension FeedScreen {
         /// What Aave holds that no market row says yet: the last reading,
         /// while this launch's read has not answered, drawn as the token of
         /// the market it sat in.
-        case lentReading(AaveLend.Market, usd: Double, asOf: Date?)
+        case lentReading(AaveLend.Market, usd: Double, rate: Double?)
         var id: String {
             switch self {
             case .lentReading: "lent:reading"
@@ -136,7 +136,7 @@ extension FeedScreen {
                 let market = AaveLend.markets.first { LendMove.key($0) == standing.market } ?? AaveLend.markets[0]
                 if rest >= 0.01 {
                     by[Self.lentNetworkIDs[market.chainId] ?? "base-mainnet", default: []]
-                        .append((rest, .lentReading(market, usd: rest, asOf: standing.asOf)))
+                        .append((rest, .lentReading(market, usd: rest, rate: standing.rate)))
                 }
             }
             if let m = AaveLend.olla {
@@ -259,6 +259,12 @@ extension FeedScreen {
         chrome.moveTray = true
     }
 
+    /// A last reading's line: "5.1% on Aave" at today's rate or the one
+    /// kept with it, "Aave" with neither.
+    static func readingRate(_ m: AaveLend.Market, rate: Double?) -> String {
+        AaveLend.rateOnly(rate).map { String(localized: "\($0) on \(m.placeName)") } ?? m.placeName
+    }
+
     /// "5.1% on Aave"; nil while the rate is unread.
     static func lentRate(_ m: AaveLend.Market, lend: LendMove) -> String? {
         AaveLend.rateOnly(lend.rates[LendMove.key(m)]).map { String(localized: "\($0) on \(m.placeName)") }
@@ -268,10 +274,10 @@ extension FeedScreen {
     /// (`PublicRow.lentReading`): the token over "5.1% on Aave", as a lent
     /// row says it (user, 2026-12-08; never "Lent", 2026-12-07), its dollars;
     /// a tap opens Earn on that market, which reads it.
-    func walletLentReadingRow(_ m: AaveLend.Market, usd: Double, lend: LendMove?, mask: String?) -> some View {
+    func walletLentReadingRow(_ m: AaveLend.Market, usd: Double, rate: Double?, mask: String?) -> some View {
         let figure = mask ?? WalletValue.exactMoney(usd)
         let title = m.symbol
-        let line = lend.flatMap { Self.lentRate(m, lend: $0) } ?? m.placeName
+        let line = Self.readingRate(m, rate: rate)
         return Button {
             walletOpenLend(.takeBack, m)
         } label: {
