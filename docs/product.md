@@ -132,6 +132,8 @@ Pages behind Home, each with a way back by swiping right.
 - **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
   figure is Home's balance, Linked included. A token's page totals what its
   All row totals, by Networks and Private; exchanges stay on the Linked line.
+  Money lent on Aave is a row of its token ("USDC" over "5.1% on Aave"),
+  never an Aave row, Aave's last reading included (2026-12-08).
 - **Transactions (2026-12-07, was Activity: the page takes its door's
   word):** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not

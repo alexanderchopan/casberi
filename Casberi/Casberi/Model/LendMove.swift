@@ -162,6 +162,10 @@ final class LendMove {
         let account: String
         let usd: Double
         let at: Date
+        /// The market most of it sat in (`LendMove.key`), so its row names the
+        /// token and its rate, never Aave alone (user, 2026-12-08). Nil on a
+        /// reading kept before it was stored.
+        var market: String? = nil
     }
 
     private static let readingKey = "lend.lastReading.v1"
@@ -177,13 +181,23 @@ final class LendMove {
 
     /// What Lent stands on now: this read when it heard everything (nil when
     /// nothing is lent), else the last reading, with its date.
-    func standing(account: String) -> (usd: Double, asOf: Date?)? {
+    func standing(account: String) -> (usd: Double, asOf: Date?, market: String?)? {
         if lentAnswered, let usd = lentUSD() {
             guard usd > 0 else { return nil }
-            return (usd: usd, asOf: nil)
+            return (usd: usd, asOf: nil, market: leadMarket())
         }
         guard let last = Self.lastReading(for: account) else { return nil }
-        return (usd: last.usd, asOf: last.at)
+        return (usd: last.usd, asOf: last.at, market: last.market)
+    }
+
+    /// The Aave market holding the most dollars of what this read heard
+    /// (`LendMove.key`); nil when none is priced and lent.
+    func leadMarket() -> String? {
+        AaveLend.markets.filter { $0.place != .olla }.compactMap { m -> (String, Double)? in
+            guard let units = Decimal(string: lent[Self.key(m)] ?? "0"), units > 0,
+                  let price = prices[m.symbol.lowercased()] else { return nil }
+            return (Self.key(m), NSDecimalNumber(decimal: units / pow(10, m.decimals)).doubleValue * price)
+        }.max { $0.1 < $1.1 }?.0
     }
 
     /// Your account's lent money, read fresh, as the portfolio's venue, and
@@ -191,7 +205,7 @@ final class LendMove {
     func walletHolding(account: String) async -> (venues: [(symbol: String, usd: Double, holderID: String, label: String)], asOf: Date?) {
         await read(account: account)
         if lentAnswered, let usd = lentUSD(), !YourAccountDemo.isDemo(account),
-           let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now)) {
+           let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now, market: leadMarket())) {
             DefaultsWrite.set(data, forKey: Self.readingKey)
         }
         guard let stand = standing(account: account) else { return ([], nil) }

@@ -643,7 +643,10 @@ extension FeedScreen {
                 usd[id, default: 0] += dollars
                 counted += dollars
             }
-            if standing.usd - counted >= 0.01 { usd["base-mainnet", default: 0] += standing.usd - counted }
+            // On the network of the market it sat in, as Holdings lists it.
+            let lead = AaveLend.markets.first { LendMove.key($0) == standing.market }
+            let restID = lead.flatMap { networkID[$0.chainId] } ?? "base-mainnet"
+            if standing.usd - counted >= 0.01 { usd[restID, default: 0] += standing.usd - counted }
         }
         var out: [HomePlace] = []
         for (id, value) in usd where value >= 0.01 {
