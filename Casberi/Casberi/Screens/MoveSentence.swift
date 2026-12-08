@@ -5128,7 +5128,8 @@ struct MoveSentence: View, Equatable {
         } else if limiting, let with {
             // Its ledger stands at the deck's full width (`limitLedger`):
             // inside this indented line its words wrapped, "Throu / gh".
-            limitLine(with)
+            // Answered, the paper says it (`limitSides`).
+            if !limitReady { limitLine(with) }
         } else if let warning = leadWarning {
             // A warning takes the grey line's place (prd §1509 item 2): red
             // when reported or refused, amber to check; one line, and Details
@@ -8011,6 +8012,8 @@ struct MoveSentence: View, Equatable {
         if receipt != nil {
             // Done, the lines are the paper's (`donePaper`).
             EmptyView()
+        } else if limitReady {
+            limitSides.transition(.opacity)
         } else if sidesShown, deckReady || stage != nil, with != nil, units != nil {
             padSides.transition(.opacity)
         } else if padShown {
@@ -8019,6 +8022,70 @@ struct MoveSentence: View, Equatable {
             sweepWell
         } else {
             chipLines
+        }
+    }
+
+    /// **A LIMIT ORDER, ANSWERED, IS THE PAPER TOO (user, 2026-12-08, of the
+    /// polish canvas's "One page, four layouts": "please fix"; amending
+    /// §2076's "a limit order keeps its lines").** Its amount, what it buys,
+    /// its price and how long it waits are all known: what leaves and what
+    /// comes back stand large, as a market swap's do, and the price, today's
+    /// price, Until and CoW are the paper's lines. While something is still
+    /// being chosen the lines stay, and so does a batch.
+    private var limitReady: Bool {
+        limiting && limitDraft != nil && receipt == nil && (stage != nil || (deckOpen == nil && focus != .amount))
+    }
+
+    @ViewBuilder private var limitSides: some View {
+        if let with, let buy, let draft = limitDraft {
+            let rows = choiceRowListAt(stageOK: true)
+            let worth = with.price.map { Self.money(Op.dollars(draft.sellUnits, decimals: with.token.decimals, price: $0)) }
+            VStack(alignment: .leading, spacing: 0) {
+                MovePadSides(
+                    from: .init(text: Self.figure(draft.sellUnits, decimals: with.token.decimals) + " " + with.token.symbol,
+                                line: [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
+                                mark: rowMark(.with), hint: Text("Changes the amount")) {
+                        if let r = rows.first(where: { $0.opens == .amount }) { lineTap(r) }
+                    },
+                    to: .init(text: Self.figure(draft.buyUnits, decimals: buy.token.decimals) + " " + buy.token.symbol,
+                              line: String(localized: "To \(network.name) · at least"),
+                              mark: rowMark(.buy), hint: Text("Changes what you get")) {
+                        if let r = rows.first(where: { $0.opens == .buy }) { lineTap(r) }
+                    },
+                    disabled: stage != nil)
+                    .padding(.bottom, DS.Space.s3)
+                if let price = limitPrice.flatMap(YourAccountOrder.value) {
+                    Button {
+                        withAnimation(DS.Motion.standard) { open = .when }
+                        DSHaptic.selection()
+                    } label: {
+                        MoveReceiptRow(title: String(localized: "\(draft.pricedSymbol) at \(Self.dollarWords(price))"),
+                                       sub: Self.rowName(.when, verb: verb), door: true) { EmptyView() }
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPress())
+                    .disabled(stage != nil)
+                    .accessibilityHint(Text("Changes when"))
+                }
+                if let nowPrice {
+                    MoveReceiptRow(title: Self.dollarWords(nowPrice),
+                                   sub: String(localized: "\(draft.pricedSymbol) now")) { EmptyView() }
+                }
+                Button {
+                    withAnimation(DS.Motion.standard) { open = .until }
+                    DSHaptic.selection()
+                } label: {
+                    MoveReceiptRow(title: untilWords, sub: String(localized: "Until"), door: true) { EmptyView() }
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+                .disabled(stage != nil)
+                .accessibilityHint(Text("Changes how long it waits"))
+                MoveReceiptRow(title: "CoW Swap · " + String(localized: "\(YourAccountOrder.feeWords) fee"),
+                               sub: String(localized: "Through")) { EmptyView() }
+                if let word = stageWord, !stepRowsShown { MoveStatusLine(word: word) }
+            }
+            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { paperEnd = $0 + DS.Space.s3 }
         }
     }
 
@@ -8049,8 +8116,9 @@ struct MoveSentence: View, Equatable {
 
     // MARK: - The pad (prd §2076)
 
-    /// **SEND, SWAP AND BUY ARE A PAD (prd §2076).** A batch and a limit
-    /// order keep their lines; Send's From (your public account or a private
+    /// **SEND, SWAP AND BUY ARE A PAD (prd §2076).** A batch keeps its
+    /// lines, and a limit order does while it is being chosen (answered, it
+    /// is the paper: `limitReady`, 2026-12-08); Send's From (your public account or a private
     /// place) is a line under the pills, as Swap's When is.
     private var padShown: Bool {
         [.send, .swap, .buy, .deposit].contains(verb) && receipt == nil && items.isEmpty && !limiting
@@ -8072,6 +8140,7 @@ struct MoveSentence: View, Equatable {
 
     /// Sweep's Ready is the paper too (user, 2026-12-07: "Yes, paper").
     private var paperOn: Bool {
+        if limitReady { return true }
         guard receipt == nil, deckReady || stage != nil else { return false }
         if verb == .sweep { return !sweepItems.isEmpty }
         return sidesShown && with != nil && units != nil
@@ -9174,7 +9243,7 @@ struct MoveSentence: View, Equatable {
     /// A limit order's facts (Through, its fee) under its line, at the
     /// receipt's full width, as Ready draws a swap's "Swaps".
     @ViewBuilder private var limitLedger: some View {
-        if limiting, with != nil, receipt == nil {
+        if limiting, with != nil, receipt == nil, !limitReady {
             VStack(alignment: .leading, spacing: MoveReceipt.gap) {
                 MoveReceiptFact(label: String(localized: "Through"),
                                 value: "CoW Swap · " + String(localized: "\(YourAccountOrder.feeWords) fee"))

@@ -367,7 +367,13 @@ draw through `DSStepRow`/`DSStepMark`.
    Face ID wears its glyph. A typed figure is grouped. A group's name in a
    list under the pad is the pad's grey word (`MoveListHeader(quiet:)`). On
    the paper, "Checked with" is a name over one source a line, and a line
-   that wraps keeps the lines' air. A warned act stands alone in the foot. No caption under the well.
+   that wraps keeps the lines' air. A warned act stands alone in the foot.
+   **A limit order, answered, is the paper too (user, 2026-12-08: "please
+   fix"; amending "a limit order keeps its lines").** What leaves and at
+   least what comes back stand large, as a market swap's sides; its price
+   ("ETH at $4,042", a door to When), today's price, Until (a door) and
+   CoW's fee are the paper's lines; Hold to place is the foot's. Its lines
+   stay while something is still being chosen. A batch keeps its lines. No caption under the well.
    **A private move's amount scrambles, then unscrambles
    (`MovePrivateCover`, `MovePrivateScramble`; user, 2026-12-08: "we should
    have scrambled money that unscrambles", retiring 2026-12-06's bars).**

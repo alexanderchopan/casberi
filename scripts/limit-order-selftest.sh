@@ -58,6 +58,12 @@ grep -q 'MoveUnitSwitch(symbol: "\$", dollars: priceInPercent, disabled: stage !
 grep -q 'MoveKeypad(text: priceDigits' "$MOVE" \
   || { echo "✗ a custom price is no longer typed on Move's keys (prd §1989)"; exit 1; }
 
+# Answered, a limit order is the paper (2026-12-08): the sides large, and
+# the lines it drew before stand down, so nothing is said twice.
+grep -q '} else if limitReady {' "$MOVE" && grep -q 'if limitReady { return true }' "$MOVE" \
+  && grep -q 'if !limitReady { limitLine(with) }' "$MOVE" && grep -q 'receipt == nil, !limitReady {' "$MOVE" \
+  || { echo "✗ an answered limit order is off the paper, or says its lines twice"; exit 1; }
+
 # At rest the sentence says nothing of when (prd §1754): the ledger's When
 # row is the door, there before the tokens are picked (prd §1673d), and the
 # clause is drawn once a price is picked.
