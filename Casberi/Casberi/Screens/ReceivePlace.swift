@@ -486,5 +486,8 @@ struct ReceiveTacitPlace: View {
         .frame(minHeight: DSFeed.headHeight)
         .contentShape(Rectangle())
         .onTapGesture { amountFocused = true }
+        // The row's tap only focuses the amount, which VoiceOver reaches as
+        // its own field; this names that act for anyone who lands on the row.
+        .accessibilityAction(named: Text("Type an amount")) { amountFocused = true }
     }
 }
