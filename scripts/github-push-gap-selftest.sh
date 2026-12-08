@@ -20,6 +20,9 @@ cd "$(dirname "$0")/.."
 
 GAP="Casberi/Casberi/Model/GitHubPushGap.swift"
 SHAPE="Casberi/Casberi/Model/GitHubEventShape.swift"
+# GitHubEventShape names TitleSeam (its title's one seam), so it compiles with it,
+# as github-event-selftest.sh compiles them.
+SEAM="Casberi/Casberi/Model/TitleSeam.swift"
 FEEDS="Casberi/Casberi/Model/GitHubFeeds.swift"
 for f in "$GAP" "$SHAPE" "$FEEDS"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
@@ -109,6 +112,6 @@ print(failures == 0 ? "github-push-gap-selftest: all checks ✓" : "github-push-
 exit(failures == 0 ? 0 : 1)
 SWIFT
 
-swiftc -O -o "$TMP/run" "$GAP" "$SHAPE" "$TMP/main.swift" 2>&1 | grep -v "^$" || true
+swiftc -O -o "$TMP/run" "$GAP" "$SHAPE" "$SEAM" "$TMP/main.swift" 2>&1 | grep -v "^$" || true
 [[ -x "$TMP/run" ]] || { echo "✗ github-push-gap-selftest: compile failed"; exit 1; }
 "$TMP/run"
