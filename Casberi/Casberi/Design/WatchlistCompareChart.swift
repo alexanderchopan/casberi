@@ -63,13 +63,23 @@ struct WatchlistCompareChart: View {
                 let domain = Self.domain(lines)
                 HStack(alignment: .top, spacing: DS.Space.s2) {
                     plot(lines, domain: domain)
-                    labels(lines, domain: domain)
-                        .frame(width: Self.labelColumn)
+                        // Room for a lone line's end dot at the box's edge.
+                        .padding(.trailing, lines.count > 1 ? 0 : DS.Space.s1)
+                    // A lone line is named beside the windows: the head over
+                    // the box already says its change (2026-12-07).
+                    if lines.count > 1 {
+                        labels(lines, domain: domain)
+                            .frame(width: Self.labelColumn)
+                    }
                 }
                 .frame(maxHeight: .infinity)
             }
             // The window trails, as on every Wallet page (prd §1731).
             HStack(spacing: 0) {
+                if lines.count == 1, let line = lines.first {
+                    Text(verbatim: line.token.symbol)
+                        .dsText(.fact15).foregroundStyle(line.hue).lineLimit(1)
+                }
                 Spacer(minLength: 0)
                 rangeChips
             }

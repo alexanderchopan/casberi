@@ -999,21 +999,14 @@ extension FeedScreen {
         let total = one ? walletHolderGroups.apps.reduce(0) { $0 + $1.usd } : homeAppsUSD
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let top = Self.linkedTopPlace(apps.map { ($0.name, $0.usd ?? 0) })
-        return VStack(alignment: .leading, spacing: DS.Space.s1) {
-            if !one {
-                Text(apps.count == 1 ? String(localized: "In 1 linked account") : String(localized: "In \(apps.count) linked accounts"))
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
-            }
-            Text(verbatim: mask ?? WalletValue.exactMoney(total.rounded()))
-                .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.6)
-            if let top, mask == nil, apps.count > 1 {
-                Text("\(WalletValue.exactMoney(top.usd)) of it at \(top.name)")
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .combine)
+        return DSTypedHead(
+            caption: one ? nil : (apps.count == 1 ? String(localized: "In 1 linked account")
+                                                  : String(localized: "In \(apps.count) linked accounts")),
+            figure: mask ?? WalletValue.exactMoney(total.rounded()),
+            line: top.flatMap { top in
+                mask == nil && apps.count > 1
+                    ? String(localized: "\(WalletValue.exactMoney(top.usd)) of it at \(top.name)") : nil
+            })
     }
 
     /// The institution holding the most: accounts are summed by the name

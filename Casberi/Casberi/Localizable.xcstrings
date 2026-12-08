@@ -129963,6 +129963,35 @@
         }
       }
     },
+    "Moved most of the %lld tokens you watch" : {
+      "comment" : "Under the Watchlist head's figure, when more than one token is watched.",
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "El que más se movió de los %lld tokens que sigues"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ウォッチ中の%lld銘柄で最も動いた"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "관심 토큰 %lld개 중 가장 크게 움직임"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你关注的 %lld 个代币中波动最大"
+          }
+        }
+      }
+    },
     "Moved %@" : {
       "localizations" : {
         "es" : {

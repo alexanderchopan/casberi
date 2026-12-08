@@ -180,6 +180,12 @@ Pages behind Home, each with a way back by swiping right.
   the ink of its move over that window; a token with no window draws none,
   and one token alone draws no line under its box's own (2026-12-07). The
   box's window chips trail.
+  The head is type over the chart (2026-12-07): the token that moved most
+  today and by how much, in its ink ("ETH today", "+2.1%"), the figure
+  Home's door shows, never an average; with two or more it adds "Moved
+  most of the 4 tokens you watch", and until a price answers it is the
+  count. A lone token is named beside the window chips. The list is named
+  Tokens and ends in Watch a token; a price is never cut.
 
 ### Your account
 Casberi's own self-custody account: a Safe on Base, Ethereum and Robinhood,

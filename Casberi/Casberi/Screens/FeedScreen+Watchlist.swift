@@ -68,7 +68,13 @@ extension FeedScreen {
     var walletWatchlistPage: some View {
         let tokens = Watchlist.shared.tokens
         let held = walletHeldSymbols
-        Section {
+        // The list is named, and its verb ends it (2026-12-07, the canvas):
+        // "Watch a token" led, over the tokens, and no word said what the
+        // rows were.
+        walletCard(String(localized: "Tokens"), glyph: ScopeTileGlyph.watch) {
+            ForEach(tokens) { token in
+                watchlistRow(token, held: held)
+            }
             DSPushRow(title: Text("Watch a token"), tint: DS.pickInk, opens: false) {
                 DSHaptic.selection()
                 feedSheet = .watchToken
@@ -76,11 +82,8 @@ extension FeedScreen {
                 walletDoorLead(ScopeTileGlyph.new)
             }
             .walletListRow()
-            ForEach(tokens) { token in
-                watchlistRow(token, held: held)
-            }
+            .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
         }
-        .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
     }
 
     // MARK: - One token
@@ -145,12 +148,38 @@ extension FeedScreen {
             if tokens.isEmpty {
                 DSFigureReading(number: "0", caption: watchlistCaption(0))
             } else {
-                WatchlistCompareChart(tokens: WatchlistRules.charted(tokens), count: tokens.count,
-                                      caption: watchlistCaption(tokens.count)) { token in
-                    chrome.watchedTokenID = token.id
-                    chrome.walletSection = .watchedToken
+                // **THE HEAD IS TYPE, THE CHART UNDER IT (2026-12-07, the
+                // canvas):** the token that moved most today and by how
+                // much, the figure Home's door shows, then every line. The
+                // chart stood alone, its one fact a 12pt label at a line's end.
+                VStack(alignment: .leading, spacing: DS.Space.s3) {
+                    watchlistHead(tokens)
+                    WatchlistCompareChart(tokens: WatchlistRules.charted(tokens), count: tokens.count,
+                                          caption: watchlistCaption(tokens.count)) { token in
+                        chrome.watchedTokenID = token.id
+                        chrome.walletSection = .watchedToken
+                    }
                 }
             }
+        }
+    }
+
+    /// The mover and its day, or the count until a price answers. One token
+    /// says nothing under its figure: there is nothing to compare it with.
+    @ViewBuilder
+    private func watchlistHead(_ tokens: [WatchedToken]) -> some View {
+        let prices = WatchlistPrices.shared
+        let stale: String? = prices.readAt.flatMap { at in
+            WatchlistRules.isStale(readAt: at, now: .now)
+                ? String(localized: "prices from \(at.formatted(date: .omitted, time: .shortened))") : nil
+        }
+        if let mover = WatchlistRules.biggestMover(tokens, quotes: prices.quotes) {
+            let most = tokens.count > 1 ? String(localized: "Moved most of the \(tokens.count) tokens you watch") : nil
+            DSTypedHead(caption: String(localized: "\(mover.symbol) today"), figure: mover.change.words,
+                        ink: mover.change.tone == .up ? DS.confirmInk : DS.destructiveInk,
+                        line: [most, stale].compactMap { $0 }.joined(separator: " · ").nilIfEmpty)
+        } else {
+            DSTypedHead(figure: "\(tokens.count)", line: watchlistCaption(tokens.count))
         }
     }
 
@@ -194,8 +223,12 @@ extension FeedScreen {
                        let first = closes.first, let last = closes.last, first > 0 {
                         WatchlistSpark(closes: closes, ink: watchlistInk((last - first) / first * 100))
                     }
+                    // A price is never cut ("$64,000…"): the small line
+                    // beside it gives way, not the figure.
                     walletRowFigure(quote.map { PriceCommentary.money($0.price) } ?? "—",
                                     tone: quote == nil ? DS.textTertiary : DS.textPrimary)
+                        .fixedSize()
+                        .layoutPriority(1)
                 }
             }
             .contentShape(Rectangle())
