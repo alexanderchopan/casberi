@@ -433,7 +433,7 @@ struct ReceiveTacitPlace: View {
                             .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : DS.pickInk)
                             .contentTransition(.opacity)
                     }
-                    .frame(minHeight: 44)
+                    .frame(minHeight: DSFeed.headHeight)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
@@ -483,7 +483,7 @@ struct ReceiveTacitPlace: View {
                 .simultaneousGesture(TapGesture().onEnded { amountFocused = false; DSHaptic.tap() })
             }
         }
-        .frame(minHeight: 44)
+        .frame(minHeight: DSFeed.headHeight)
         .contentShape(Rectangle())
         .onTapGesture { amountFocused = true }
     }
