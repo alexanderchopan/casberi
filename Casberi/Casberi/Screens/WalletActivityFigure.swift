@@ -116,20 +116,33 @@ struct WalletActivityFigure: View {
                                value: reading.flow.outUSD, tone: DS.textPrimary)
                         Spacer(minLength: 0)
                     }
-                    // Less out than last time is the good direction (as Places says it).
+                    // The count closes the tally: how many moves the two
+                    // figures add up.
+                    Text(verbatim: countLine(reading))
+                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        .lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            // **THE COMPARISON AND ITS LINE ARE OFF THE PAPER (user,
+            // 2026-12-07: "that's what i'm saying").** Paper is a record you
+            // are handed: In, Out and the count. What analyses the record,
+            // the comparison and the line it is read off, is drawn on the
+            // page under it, as Places and Fees draw theirs.
+            if reading.earlierOut != nil {
+                VStack(alignment: .leading, spacing: DS.Space.s3) {
+                    // Less out than last time is the good direction.
                     Text(verbatim: compareLine(reading))
                         .dsText(.fact15).foregroundStyle(earlierLess ? DS.confirmInk : DS.textSecondary)
                         .lineLimit(1).minimumScaleFactor(0.8)
-                    // The line the comparison is read off: drawn only once
-                    // there is a last window to draw against (§83).
+                    // Drawn only once there is a last window to draw against (§83).
                     if let pace = Self.pace(reading), mask == nil {
                         WalletPaceLines(now: pace.now, before: pace.before)
                             .frame(height: WalletPaceLines.height)
-                            .padding(.top, DS.Space.s3)
-                            .accessibilityElement()
-                            .accessibilityLabel(Text(verbatim: compareLine(reading)))
                     }
                 }
+                // In the paper's own column, so the words stand under "In".
+                .padding(.horizontal, MoveReceiptPaperMetrics.inset)
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             HStack(spacing: DS.Space.s4) {
@@ -183,11 +196,16 @@ struct WalletActivityFigure: View {
         .accessibilityElement(children: .combine)
     }
 
-    /// "$58 less than by now last month", under Out, whose it is; the count while there is
-    /// nothing to compare (the line is one line, and the money leads).
-    private func compareLine(_ reading: Reading) -> String {
+    /// "27 transactions", on the paper under the two figures.
+    private func countLine(_ reading: Reading) -> String {
         let n = reading.total
-        let count = n == 1 ? String(localized: "1 transaction") : String(localized: "\(n) transactions")
+        return n == 1 ? String(localized: "1 transaction") : String(localized: "\(n) transactions")
+    }
+
+    /// "$58 less than by now in November", under the paper; the count while
+    /// there is nothing to compare.
+    private func compareLine(_ reading: Reading) -> String {
+        let count = countLine(reading)
         guard let earlier = reading.earlierOut else { return count }
         // The last window by name, as Statement and Places say it.
         let last = window == .week ? String(localized: "last week")
@@ -212,6 +230,15 @@ struct WalletPaceLines: View {
 
     static let height: CGFloat = 96
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// How much of this period's line is drawn.
+    @State private var drawn: CGFloat = 1
+    /// The line has reached today: its dot is down.
+    @State private var landed = true
+    /// **THE LINE DRAWS ITSELF ONCE A DAY (delight pass, 2026-12-07):** the
+    /// first time the page is opened that day, never on the visits after.
+    @MainActor private static var drewOn: Date?
+
     var body: some View {
         GeometryReader { geo in
             let slots = max(now.count, before.count, 2)
@@ -232,10 +259,13 @@ struct WalletPaceLines: View {
                         i == 0 ? path.move(to: point(i, share)) : path.addLine(to: point(i, share))
                     }
                 }
+                .trim(from: 0, to: drawn)
                 .stroke(DS.textPrimary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 if let last = now.indices.last {
                     Circle().fill(DS.textPrimary)
                         .frame(width: dot, height: dot)
+                        .scaleEffect(landed ? 1 : 2.4)
+                        .opacity(landed ? 1 : 0)
                         .position(point(last, now[last]))
                 }
             }
@@ -243,5 +273,18 @@ struct WalletPaceLines: View {
         // The line over it says the same fact in words ("$994 more than by
         // now in November"), so VoiceOver reads that once (prd §299).
         .accessibilityHidden(true)
+        .onAppear {
+            let today = Calendar.current.startOfDay(for: .now)
+            guard !reduceMotion, now.count > 1, Self.drewOn != today else { return }
+            Self.drewOn = today
+            drawn = 0
+            landed = false
+            withAnimation(.easeOut(duration: ChartEntrance.wipe).delay(ChartEntrance.lead)) { drawn = 1 }
+            Task { @MainActor in
+                try? await Task.sleep(for: .seconds(ChartEntrance.wipe + ChartEntrance.lead))
+                withAnimation(.spring(duration: 0.3, bounce: 0.4)) { landed = true }
+                DSHaptic.selection()
+            }
+        }
     }
 }

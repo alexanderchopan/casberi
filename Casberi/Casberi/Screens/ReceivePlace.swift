@@ -11,6 +11,9 @@ struct ReceivePlace<Extra: View>: View {
     let facts: [ReceiveWords.Fact]
     var ink: Color = DS.textPrimary
     var copied = false
+    /// The address's tail ("...e07a") before Copy, so you see what you copy
+    /// (2026-12-07). Nil where the address is made or read on the tap.
+    var tail: String? = nil
     /// Nil draws no Copy: an address the account cannot follow (§1442k).
     var copy: (() -> Void)?
     @ViewBuilder var extra: () -> Extra
@@ -34,6 +37,12 @@ struct ReceivePlace<Extra: View>: View {
                         .foregroundStyle(ink)
                         .lineLimit(1)
                     Spacer(minLength: DS.Space.s2)
+                    if copy != nil, let tail {
+                        Text(verbatim: tail)
+                            .dsText(.fact15).monospacedDigit()
+                            .foregroundStyle(DS.textSecondary)
+                            .lineLimit(1)
+                    }
                     if copy != nil {
                         (copied ? Text("Copied") : Text("Copy"))
                             .dsText(.body17)
@@ -59,8 +68,8 @@ struct ReceivePlace<Extra: View>: View {
 
 extension ReceivePlace where Extra == EmptyView {
     init(name: String, facts: [ReceiveWords.Fact], ink: Color = DS.textPrimary, copied: Bool = false,
-         copy: (() -> Void)?) {
-        self.init(name: name, facts: facts, ink: ink, copied: copied, copy: copy) { EmptyView() }
+         tail: String? = nil, copy: (() -> Void)?) {
+        self.init(name: name, facts: facts, ink: ink, copied: copied, tail: tail, copy: copy) { EmptyView() }
     }
 }
 
@@ -373,5 +382,59 @@ struct ReceiveWithoutAccount: View {
                 await PrivateMoneyStore.shared.readYield(including: .ethereum)
             }
         }
+    }
+}
+
+/// **TACIT IS ONE PLACE WITH THREE ADDRESSES (2026-12-07, the board "Receive
+/// · refined").** Its name once, then a line an address: what it takes and
+/// who pays it, where, its tail and its own Copy. Three places of three
+/// lines each were a third of the page.
+struct ReceiveTacitPlace: View {
+    struct Address: Identifiable {
+        let place: ReceiveWords.Place
+        let address: String
+        /// "Ethereum, Robinhood", "Ethereum, in a few minutes".
+        let line: String
+        var id: String { place.rawValue }
+    }
+
+    let addresses: [Address]
+    let copiedPlace: String?
+    let copy: (Address) -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: "Tacit")
+                .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                .frame(minHeight: ReceivePlace<EmptyView>.headHeight, alignment: .leading)
+                .accessibilityAddTraits(.isHeader)
+            ForEach(addresses) { item in
+                Button { copy(item) } label: {
+                    HStack(spacing: DS.Space.s2) {
+                        VStack(alignment: .leading, spacing: 0) {
+                            Text(verbatim: ReceiveWords.name(item.place))
+                                .dsText(.fact15).foregroundStyle(DS.textPrimary).lineLimit(1)
+                            Text(verbatim: item.line)
+                                .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                                .minimumScaleFactor(0.8)
+                        }
+                        Spacer(minLength: DS.Space.s2)
+                        Text(verbatim: AddressTail.short(item.address))
+                            .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
+                        (copiedPlace == item.id ? Text("Copied") : Text("Copy"))
+                            .dsText(.body17)
+                            .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : DS.pickInk)
+                            .contentTransition(.opacity)
+                    }
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(RowPress())
+                .accessibilityLabel(Text("Copy the Tacit address for \(ReceiveWords.name(item.place))"))
+            }
+            ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "TAC, a share of the chain's fees"),
+                            ink: DS.textPrimary)
+        }
+        .padding(.bottom, DS.Space.s4)
     }
 }

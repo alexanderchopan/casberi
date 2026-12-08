@@ -2678,7 +2678,7 @@ struct MoveSentence: View, Equatable {
                              ink: DS.textPrimary, copy: nil)
             } else {
                 ReceivePlace(name: ReceiveWords.name(.public), facts: receiveFacts(.public),
-                             copied: copiedPlace == "public",
+                             copied: copiedPlace == "public", tail: AddressTail.short(account),
                              copy: { copy(); if !YourAccountDemo.isDemo(account) { markCopied("public") } })
             }
             receiveFromRows
@@ -2697,7 +2697,7 @@ struct MoveSentence: View, Equatable {
                 // Grey like every place (prd §1973 item 3, retiring §1779's
                 // ink here): "From: Another Aztec account only" says its rule.
                 ReceivePlace(name: ReceiveWords.name(.aztec), facts: receiveFacts(.aztec),
-                             copied: copiedPlace == "aztec",
+                             copied: copiedPlace == "aztec", tail: AddressTail.short(aztec),
                              copy: {
                                  if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
                                  DSPasteboard.copy(aztec)
@@ -2726,17 +2726,19 @@ struct MoveSentence: View, Equatable {
                              })
             }
             if let tacit {
-                ForEach([(ReceiveWords.Place.tacit, tacit.chainAddress ?? ""),
-                         (.tacitETH, tacit.address), (.tacitDeposit, tacit.receive)]
-                        .filter { !$0.1.isEmpty }, id: \.0) { place, address in
-                    ReceivePlace(name: ReceiveWords.name(place), facts: receiveFacts(place),
-                                 copied: copiedPlace == place.rawValue,
-                                 copy: {
-                                     if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
-                                     DSPasteboard.copy(address)
-                                     DSHaptic.tap()
-                                     markCopied(place.rawValue)
-                                 })
+                // One place, a line an address (2026-12-07).
+                let lines: [ReceiveTacitPlace.Address] = [
+                    .init(place: .tacit, address: tacit.chainAddress ?? "", line: String(localized: "Tacit chain")),
+                    .init(place: .tacitETH, address: tacit.address, line: "Ethereum, Robinhood"),
+                    .init(place: .tacitDeposit, address: tacit.receive,
+                          line: tacit.receiveNetwork.flatMap { $0.isEmpty ? nil : String(localized: "\($0), in a few minutes") }
+                              ?? String(localized: "In a few minutes")),
+                ].filter { !$0.address.isEmpty }
+                ReceiveTacitPlace(addresses: lines, copiedPlace: copiedPlace) { item in
+                    if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
+                    DSPasteboard.copy(item.address)
+                    DSHaptic.tap()
+                    markCopied(item.place.rawValue)
                 }
             }
         }
@@ -2751,7 +2753,8 @@ struct MoveSentence: View, Equatable {
 
     private func receiveFacts(_ place: ReceiveWords.Place) -> [ReceiveWords.Fact] {
         ReceiveWords.facts(place, networks: receiveNetworkNames, poolsNetworks: ReceivePools.networks, pools: receivePools,
-                           tacitNetwork: TacitAccount.shared.reading?.receiveNetwork)
+                           tacitNetwork: TacitAccount.shared.reading?.receiveNetwork,
+                           poolsGasCovered: receivePoolsGasCovered)
     }
 
     /// **PAY THE GAS (prd §1779).** Send's own sentence, filled: a little ETH
@@ -2777,6 +2780,14 @@ struct MoveSentence: View, Equatable {
     private var receiveNetworkNames: String { receiveNetworks.map(\.name).joined(separator: ", ") }
 
     private var receivePools: ReceiveWords.Pools { .current }
+
+    /// Private ETH that can top a one-time address up for its gas
+    /// (`FreshReceive`): with some, the app pays it and Receive says nothing.
+    private var receivePoolsGasCovered: Bool {
+        guard !DemoMode.isActive else { return false }
+        let store = PrivateMoneyStore.shared
+        return [1, 8453, 4663].contains { (Decimal(string: store.spendable(chainId: $0)) ?? 0) >= Decimal(string: "0.001")! }
+    }
 
     /// **A RECEIVE ROW'S WORDS (prd §1929):** its name, then each line (what
     /// it takes, where) at the fact rung, one line each, with air between
@@ -5652,7 +5663,32 @@ struct MoveSentence: View, Equatable {
                 withAnimation(DS.Motion.standard) { rawOpen = true }
                 DSHaptic.selection()
             },
-            sidesSaid: sidesShown)
+            sidesSaid: sidesShown || sweepSidesShown,
+            takesSaid: sweepSidesShown)
+    }
+
+    /// Sweep's paper says its two sides as Swap's does (2026-12-07).
+    private var sweepSidesShown: Bool { verb == .sweep && sweepPlan != nil && readyGets != nil }
+
+    /// **SWEEP'S RECEIPT IS SWAP'S (user, 2026-12-07, of the Move canvas:
+    /// "Build both"):** what leaves, large, over what comes back; the
+    /// pickers stand over the paper and the tokens under it.
+    @ViewBuilder private var sweepSides: some View {
+        if sweepSidesShown, let plan = sweepPlan, let gets = readyGets {
+            let only = plan.sweeps.count == 1 ? plan.sweeps.first : nil
+            let worth = plan.sweptUSD > 0 ? Self.money(plan.sweptUSD) : nil
+            MovePadSides(
+                from: .init(text: only.map { "\(Self.short($0.units, decimals: $0.decimals)) \($0.symbol)" } ?? sweepCountWord,
+                            line: [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
+                            mark: MoveRowMark(token: only?.symbol, network: Self.networkMark(network)),
+                            hint: Text(verbatim: "")) {},
+                to: .init(text: gets.figure,
+                          line: [String(localized: "To \(network.name)"), gets.worth].compactMap { $0 }.joined(separator: " · "),
+                          mark: MoveRowMark(token: gets.token, network: gets.network),
+                          hint: Text(verbatim: "")) {},
+                disabled: true)
+                .padding(.bottom, DS.Space.s3)
+        }
     }
 
     /// A public move's steps tick under its receipt (prd §2068).
@@ -7854,7 +7890,8 @@ struct MoveSentence: View, Equatable {
             }
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
-                .padding(.top, paperOn ? DS.Space.s4 : MoveReceipt.gap)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { pickersEnd = $0 }
+                .padding(.top, paperOn && verb != .sweep ? DS.Space.s4 : MoveReceipt.gap)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
                 // Over the deck: When's fact row tucks into the deck's top
                 // air (`whenFact`), and the deck drawn over it took its tap.
@@ -7892,7 +7929,9 @@ struct MoveSentence: View, Equatable {
             // as a receipt": "i like A"):** as tall as its lines, then torn,
             // as the slip in the toast is; run to the floor it read as a slab.
             .background(alignment: .top) {
-                if paperOn { MoveReadyPaper(end: paperEnd) }
+                // Sweep's pickers are controls: they stand over the paper,
+                // never on it (2026-12-07).
+                if paperOn { MoveReadyPaper(end: paperEnd, top: verb == .sweep ? pickersEnd + MoveReceipt.gap : MoveReceipt.gap) }
             }
             .coordinateSpace(.named(Self.paperSpace))
             .animation(DS.Motion.standard, value: paperOn)
@@ -7993,6 +8032,8 @@ struct MoveSentence: View, Equatable {
     /// Ready, and while it is sent: the page under the title is the paper.
     /// Where the Ready paper's last line ends, in `paperSpace`.
     @State private var paperEnd: CGFloat = 0
+    /// Where Sweep's pickers end, in `paperSpace`: its paper starts under them.
+    @State private var pickersEnd: CGFloat = 0
     private static let paperSpace = "movePaper"
 
     /// Sweep's Ready is the paper too (user, 2026-12-07: "Yes, paper").
@@ -8169,7 +8210,7 @@ struct MoveSentence: View, Equatable {
                 // An address with no name is its tail already: never said twice.
                 let tail = resolved.map { AddressTail.short($0.address) }.flatMap { $0 == padText(toRow) ? nil : $0 }
                 return MovePadSides.Side(text: padText(toRow), line: [String(localized: "To"), tail].compactMap { $0 }.joined(separator: " · "),
-                                         face: chipFace(toRow), hint: Text("Changes who gets it")) { lineTap(toRow) }
+                                         face: chipFace(toRow, side: true), hint: Text("Changes who gets it")) { lineTap(toRow) }
             }()
             MovePadSides(from: fromSide, to: toSide, disabled: stage != nil)
             // Any other choice (Send's From, Swap's When) stays a line, so
@@ -8362,8 +8403,9 @@ struct MoveSentence: View, Equatable {
     /// `paper`: the receipt's end, a circle standing on its own (`shelf`);
     /// otherwise beside a chip's words (`row`). Named here, never passed in
     /// as a number, so every face stays on the ramp (`face-ramp-audit.py`).
-    private func chipFace(_ r: LedgerRow, paper: Bool = false) -> AnyView? {
-        let size = paper ? DS.Face.shelf : DS.Face.row
+    private func chipFace(_ r: LedgerRow, paper: Bool = false, side: Bool = false) -> AnyView? {
+        // On the pad's sides it stands at the token mark's size over it.
+        let size = side ? MovePad.sideMark : paper ? DS.Face.shelf : DS.Face.row
         guard r.opens == .to, r.mark == nil, let a = resolved?.address, ENS.isHexAddress(a),
               !WalletWatch.sameAddress(a, account) else { return nil }
         // A company in the book wears its logo here as in To's list (prd
@@ -8937,6 +8979,7 @@ struct MoveSentence: View, Equatable {
             factsOver {
                 VStack(alignment: .leading, spacing: 0) {
                     if offersDetails {
+                        sweepSides
                         readyReceipt
                     } else {
                         let facts = readyFacts(listed: false)
@@ -9040,19 +9083,17 @@ struct MoveSentence: View, Equatable {
                 // of a ScrollView drew a hint ("This works once you leave the
                 // demo.") over Details' words (walked 2026-11-21).
                 VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 0) {
                 // The facts stand at the receipt's one pitch: nothing above
                 // them takes a gap when it draws nothing (prd §1932).
                 deckFacts
                 VStack(alignment: .leading, spacing: 0) {
                     if readyListed {
+                        sweepSides
                         readyReceipt
                     } else {
                         let facts = readyFacts(listed: false)
                         if !facts.isEmpty { MoveDeckFacts(title: readyTitle, facts: facts) }
-                    }
-                    if verb == .sweep, let plan = sweepPlan {
-                        listHeader(String(localized: "Tokens"))
-                        ForEach(plan.rows) { row in sweepRow(row) }
                     }
                 }
                 .environment(\.moveHoldSlot, (holdLines - 1, holdLines))
@@ -9063,6 +9104,17 @@ struct MoveSentence: View, Equatable {
                 }
                 // Where the paper ends: under its last line.
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { paperEnd = $0 }
+                // **THE TOKENS ARE A LIST, NOT THE RECEIPT (2026-12-07):**
+                // they stand on the page under the paper's torn edge.
+                if verb == .sweep, let plan = sweepPlan {
+                    VStack(alignment: .leading, spacing: 0) {
+                        listHeader(String(localized: "Tokens"))
+                        ForEach(plan.rows) { row in sweepRow(row) }
+                    }
+                    .padding(.top, paperOn ? MoveReceiptTornEdge.depth : 0)
+                    .environment(\.movePaper, false)
+                }
+                }
                 .padding(.bottom, MoveDeck.listClearance)
             }
             .scrollIndicators(.hidden)
@@ -10260,6 +10312,7 @@ struct MoveSentence: View, Equatable {
                         if rodeAside, net.chainId != RoundUpsPot.home { RoundUpsPot.carriedAt = Date() }
                         if let made {
                             moved = made.moved
+                            RoundUpsPot.savedUnseen = made.moved
                             // The pool's minimum, read again for the next move's threshold.
                             Task { await PrivateMoneyStore.shared.readYield(including: .ethereum) }
                             Self.keepRoundUpsMove(made, outcome: done.sent.outcome, followed: followed, chainId: net.chainId,

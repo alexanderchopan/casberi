@@ -67,11 +67,9 @@ extension FeedScreen {
         #endif
     }
 
-    /// **THE SUBSCRIPTIONS TILE'S LIST (prd §1111).** Add first, for anything
-    /// no card, account or bill reading can see — it stands even with none,
-    /// because it is how the first one gets here — then every one in the
-    /// order it next charges, and last, under its own name, what the monthly
-    /// total leaves out (no price or no cadence, drawn grey).
+    /// **THE SUBSCRIPTIONS TILE'S LIST (prd §1111).** Every one in the order
+    /// it next charges, then, under its own name, what the monthly total
+    /// leaves out (no price or no cadence, drawn grey), and Track last.
     ///
     /// No category map (2026-12-07, user: "a treemap which isn't supposed to
     /// be there"): the box states the whole, and the rows say the rest.
@@ -81,23 +79,29 @@ extension FeedScreen {
         let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
         let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
         Section {
-            // The tile names the list (prd §1111), so no group header; Add
-            // leads, because the list is the person's to build up.
-            // The Wallet's one verb row (polish sweep, 2026-12-07): a pink
-            // + and pink words, as Watch a token and Follow an account.
-            DSPushRow(title: Text(SubscriptionWords.track), tint: DS.pickInk, opens: false) {
-                feedSheet = .subscriptionAdd
-            } leading: {
-                walletDoorLead(ScopeTileGlyph.new)
-            }
-            .walletListRow()
+            // The tile names the list (prd §1111), so no group header.
             ForEach(counted) { item in walletSubscriptionButton(item) }
+            if left.isEmpty { walletSubscriptionTrack }
         }
         if !left.isEmpty {
             walletCard(String(localized: "Not in the monthly total"), glyph: WalletSection.subscriptions.glyph) {
                 ForEach(left) { item in walletSubscriptionButton(item) }
+                walletSubscriptionTrack
             }
         }
+    }
+
+    /// **THE VERB ENDS THE LIST (2026-12-07):** as Watch a token and Follow
+    /// an account do. It led, over the subscriptions it adds to. A pink +
+    /// and pink words; it stands with none tracked, since it is how the
+    /// first one gets here.
+    private var walletSubscriptionTrack: some View {
+        DSPushRow(title: Text(SubscriptionWords.track), tint: DS.pickInk, opens: false) {
+            feedSheet = .subscriptionAdd
+        } leading: {
+            walletDoorLead(ScopeTileGlyph.new)
+        }
+        .walletListRow()
     }
 
     /// The next charge first; one with no date after every dated one, by name.

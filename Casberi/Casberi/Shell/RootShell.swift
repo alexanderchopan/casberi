@@ -2212,6 +2212,18 @@ struct RootShell: View {
                                      UIApplication.shared.open(StoreVersion.storeURL)
                                  }, seconds: 6)
                 }
+                #if DEBUG
+                // `-toastSample "<words>[|failure]"`: raise one toast 5s
+                // after mount, held 8s, to look at it (2026-12-07).
+                if let sample = UserDefaults.standard.string(forKey: "toastSample") {
+                    let parts = sample.components(separatedBy: "|")
+                    Task { @MainActor in
+                        try? await Task.sleep(for: .seconds(5))
+                        NSLog("toastSample: %@", sample)
+                        chrome.flash(parts[0], tone: parts.contains("failure") ? .failure : .neutral, seconds: 8)
+                    }
+                }
+                #endif
                 // Build the on-device semantic index for anything new or
                 // not yet embedded — a bounded background sweep, so Ask can
                 // retrieve by meaning, not just shared words.

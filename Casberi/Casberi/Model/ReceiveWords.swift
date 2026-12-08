@@ -115,9 +115,11 @@ enum ReceiveWords {
         // Tacit's three addresses (prd §1981, from its deleted page), each
         // named by what it takes and who pays it (prd §2041, user: "we
         // cannot do A that is not clear", of folding them to two).
-        case .tacit: String(localized: "Tacit TAC · from Tacit")
-        case .tacitETH: String(localized: "Tacit ETH · from Tacit")
-        case .tacitDeposit: String(localized: "Tacit ETH · from any wallet")
+        // Under one "Tacit" head on Receive since 2026-12-07, so the place's
+        // name is the head's.
+        case .tacit: String(localized: "TAC · from Tacit")
+        case .tacitETH: String(localized: "ETH · from Tacit")
+        case .tacitDeposit: String(localized: "ETH · from any wallet")
         }
     }
 
@@ -128,8 +130,14 @@ enum ReceiveWords {
     /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so
     /// the line names the one this address was read on (prd §1988). Nil (a
     /// reading kept before it was recorded) draws no On line, never a guess.
+    ///
+    /// **A LINE THAT SAYS NOTHING IS NOT DRAWN (user, 2026-12-07, of the
+    /// board "Receive · refined": "i like it do it").** "Earns · Nothing"
+    /// stood on five places; Earns stays where there is something. Privacy
+    /// Pools' Gas line stands only when `poolsGasCovered` is false: with
+    /// private ETH to pay it, the app tops the address up itself.
     static func facts(_ place: Place, networks: String, poolsNetworks: String, pools: Pools,
-                      tacitNetwork: String? = nil) -> [Fact] {
+                      tacitNetwork: String? = nil, poolsGasCovered: Bool = false) -> [Fact] {
         // "Takes" here is what a place accepts; Move uses the word for time (MovePrivate), so its own key.
         let takes = String(localized: "Takes (accepts)", defaultValue: "Takes"), on = String(localized: "On"), from = String(localized: "From")
         let ready = String(localized: "Ready"), earns = String(localized: "Earns")
@@ -137,8 +145,7 @@ enum ReceiveWords {
         case .public:
             return [Fact(label: takes, value: String(localized: "Any token")),
                     Fact(label: on, value: networks),
-                    Fact(label: ready, value: String(localized: "In seconds")),
-                    Fact(label: earns, value: String(localized: "Nothing until you lend it"), quiet: true)]
+                    Fact(label: ready, value: String(localized: "In seconds"))]
         case .elsewhere:
             return []
         case .pools:
@@ -146,19 +153,19 @@ enum ReceiveWords {
             if let least = pools.leastWords { lines.append(Fact(label: String(localized: "At least"), value: least)) }
             lines += [Fact(label: on, value: poolsNetworks),
                       Fact(label: ready, value: String(localized: "15 min to a few hours")),
-                      Fact(label: earns, value: pools.earnsWords),
-                      Fact(label: String(localized: "Gas"), value: String(localized: "Send a little ETH with USDC or USDG"))]
+                      Fact(label: earns, value: pools.earnsWords)]
+            if !poolsGasCovered {
+                lines.append(Fact(label: String(localized: "Gas"), value: String(localized: "USDC and USDG need ETH sent too")))
+            }
             return lines
         case .railgun:
             return [Fact(label: takes, value: String(localized: "Ethereum tokens")),
                     Fact(label: from, value: String(localized: "Another Railgun balance only")),
-                    Fact(label: ready, value: String(localized: "In about an hour")),
-                    Fact(label: earns, value: String(localized: "Nothing"), quiet: true)]
+                    Fact(label: ready, value: String(localized: "In about an hour"))]
         case .aztec:
             return [Fact(label: takes, value: "USDC, WETH"),  // On Aztec it is WETH (prd §1943).
                     Fact(label: from, value: String(localized: "Another Aztec account only")),
-                    Fact(label: ready, value: String(localized: "In about 20 seconds")),
-                    Fact(label: earns, value: String(localized: "Nothing"), quiet: true)]
+                    Fact(label: ready, value: String(localized: "In about 20 seconds"))]
         // Your Tacit chain address: private TAC, from another Tacit account.
         case .tacit:
             return [Fact(label: takes, value: "TAC"),
@@ -167,8 +174,7 @@ enum ReceiveWords {
         // Your Tacit address: private ETH, Tacit to Tacit.
         case .tacitETH:
             return [Fact(label: takes, value: "ETH"),
-                    Fact(label: on, value: "Ethereum, Robinhood"),
-                    Fact(label: earns, value: String(localized: "Nothing"), quiet: true)]
+                    Fact(label: on, value: "Ethereum, Robinhood")]
         // The pool's deposit address: ETH sent here goes private.
         case .tacitDeposit:
             var lines = [Fact(label: takes, value: "ETH")]
@@ -176,8 +182,7 @@ enum ReceiveWords {
                 lines.append(Fact(label: on, value: tacitNetwork))
             }
             return lines + [
-                    Fact(label: ready, value: String(localized: "In a few minutes")),
-                    Fact(label: earns, value: String(localized: "Nothing"), quiet: true)]
+                    Fact(label: ready, value: String(localized: "In a few minutes"))]
         }
     }
 }

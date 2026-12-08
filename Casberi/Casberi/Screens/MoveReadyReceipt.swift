@@ -36,6 +36,9 @@ struct MoveReadyReceipt: View {
     /// with what leaves and where it goes, large; this list then drops its
     /// title and what comes back. Every row is one size (2026-12-05).
     var sidesSaid = false
+    /// A sweep's approvals are exactly what its From line says leaves: an
+    /// exchange that also swaps it says "Through" alone (2026-12-07).
+    var takesSaid = false
 
     /// Where the words above stand (`MoveReceipt.column(chipsAbove:)`).
     @Environment(\.moveWordsColumn) private var column
@@ -55,7 +58,7 @@ struct MoveReadyReceipt: View {
                 }
             }
             if let preview {
-                let stops = Self.stops(preview, through: through)
+                let stops = Self.stops(preview, through: through, takesSaid: takesSaid)
                 ForEach(Array(stops.enumerated()), id: \.offset) { _, stop in
                     MoveReceiptRow(title: stop.title, sub: stop.sub) { mark(stop.exchange) }
                 }
@@ -107,7 +110,7 @@ struct MoveReadyReceipt: View {
     /// Every exchange the swap passes through, once, with what it may take:
     /// who may spend is a security fact, so an approval whose exchange is not
     /// among them keeps a row of its own.
-    static func stops(_ p: YourAccountChain.Preview, through: String) -> [Stop] {
+    static func stops(_ p: YourAccountChain.Preview, through: String, takesSaid: Bool = false) -> [Stop] {
         var out: [Stop] = []
         func add(_ exchange: String?, _ title: String, _ sub: String? = nil) {
             guard !out.contains(where: { $0.title == title }) else { return }
@@ -127,6 +130,8 @@ struct MoveReadyReceipt: View {
         for a in p.approvals {
             let takes = String(localized: "Can take \(a.figure) \(a.symbol)")
             if let n = out.firstIndex(where: { $0.exchange == a.spender }) {
+                // Said already: the exchange swaps what the From line names.
+                if takesSaid { continue }
                 out[n].sub = [out[n].sub, takes].compactMap { $0 }.joined(separator: " · ")
             } else {
                 out.append(Stop(exchange: a.spender, title: a.spender, sub: takes))

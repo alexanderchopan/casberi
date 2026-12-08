@@ -24,7 +24,10 @@ extension FeedScreen {
     /// and so is an app's page opened from it (user, 2026-12-07: a map of
     /// one tile "makes no sense for the individual pages").
     func walletHeadHugs(_ section: WalletSection) -> Bool {
+        // Places' and Fees' heads are type too (2026-12-07): the fixed box
+        // left most of itself black under three lines.
         Self.statementHugs(section) || (section == .apps && linkedHeadIsType)
+            || section == .places || section == .fees || section == .subscriptions
     }
 
     /// Linked has accounts to total: every app's, or the picked app's.
@@ -1360,8 +1363,12 @@ extension FeedScreen {
                 Color.clear
             }
         } else {
+            // Statement's own line, when its reading is in hand (live month).
+            let spent = SpendingReading.shared
             WalletSubscriptionsFigure(subscriptions: subscriptions,
-                                      monthly: reading.total(of: subscriptions))
+                                      monthly: reading.total(of: subscriptions),
+                                      charged: spent.read && spent.month == nil && spent.window == .month
+                                          ? spent.page.subscriptions.reduce(0) { $0 + $1.usd } : nil)
         }
     }
 

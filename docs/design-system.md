@@ -117,6 +117,28 @@ A feed row never presents its own sheet: one screen, one `.sheet`.
 
 Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 
+**Paper (2026-12-07).** Paper is something you are handed: a receipt for one
+move, a statement for a period, a notice at the foot. It records what
+happened. Charts, comparisons and breakdowns are drawn on the page. One piece
+of paper a screen. On paper: Statement's slip, Transactions' In, Out and
+count, a transaction's sheet, the slip a move prints, the toast. Not on
+paper: Places, Fees, Round-ups, Watchlist, Following, Linked, and the line
+under Transactions' slip.
+
+**The toast is a notice on paper.** On the phone it stands at the foot's
+left, clear of Move, on `DS.receiptPaper` with the torn edge; a failure's
+words take `DS.attentionInk`; one with an action holds five seconds.
+
+**The slip.** A move behind its sheet prints a slip (`MoveSlip`): its name
+keeps its own line, the stamp lands where the last step stood, it holds four
+seconds, a pull down puts it away, and no tiles rain over it. Money arriving
+prints one too, its figure and "Received" in green.
+
+**Motion marks an event, once (2026-12-07).** Money in, a goal reached, a
+month changing, a price moving, something read. Never a page opening for the
+hundredth time: no count-up on a figure you open daily, no confetti. A
+lookup page (Places, Fees, Linked, Subscriptions) has none.
+
 ### Figures and pages
 
 | You need | Use |

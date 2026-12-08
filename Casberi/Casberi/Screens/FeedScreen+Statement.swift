@@ -78,6 +78,13 @@ extension FeedScreen {
                     }
                 }
             }
+            // **A MONTH TEARS OFF (delight pass, 2026-12-07):** going to
+            // another month, this sheet lifts off and falls away and that
+            // month's feeds up from the edge under it.
+            .id(reading.month)
+            .transition(reduceMotion ? .opacity : .asymmetric(
+                insertion: .move(edge: .bottom).combined(with: .opacity),
+                removal: .modifier(active: StatementTear(away: true), identity: StatementTear(away: false))))
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .contain)
@@ -138,11 +145,32 @@ extension FeedScreen {
 
     // MARK: - Places: the figure, the line by day, then the places
 
-    /// The figure and its line, which you can slide along
-    /// (`PlacesLineFigure`, 2026-12-07).
+    /// **PLACES' HEAD IS TYPE, AND DRAWS NO LINE (user, 2026-12-07: "why
+    /// would we use the same chart as we do on transactions page").** The
+    /// running line against last month was Transactions' chart again, and
+    /// the comparison is said on Statement already. Places answers where:
+    /// what the window spent at places, and where the most of it went. The
+    /// list under it is the rest.
+    @ViewBuilder
     var walletPlacesFigure: some View {
         let reading = SpendingReading.shared
-        return PlacesLineFigure(page: reading.page, window: reading.window, month: reading.month)
+        let page = reading.page
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        let top = page.places.max { $0.usd < $1.usd }
+        DSTypedHead(caption: Self.placesCaption(reading.window, month: reading.month),
+                    figure: mask ?? AppleWalletRoom.money(page.rest, "USD"),
+                    line: mask == nil && page.places.count > 1
+                        ? top.map { String(localized: "\(AppleWalletRoom.money($0.usd, "USD")) of it at \($0.name)") }
+                        : nil)
+    }
+
+    /// "Spent at places this month", "this week", or "in November" on a past month.
+    static func placesCaption(_ window: Spending.Window, month: Date?) -> String {
+        if let month {
+            return String(localized: "Spent at places in \(month.formatted(.dateTime.month(.wide)))")
+        }
+        return window == .week ? String(localized: "Spent at places this week")
+                               : String(localized: "Spent at places this month")
     }
 
     /// A place's row on Places: its name, how many visits, what it cost.
@@ -181,15 +209,9 @@ extension FeedScreen {
         // window is, the figure, its sends, then the comparison on its own
         // line, green when fees came down; the window trails (prd §1731).
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text(verbatim: Self.feesWindowName(reading.window, month: reading.month, now: now))
-                .dsText(.fact15).foregroundStyle(DS.textSecondary)
-            Text(verbatim: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"))
-                .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
-                .lineLimit(1).minimumScaleFactor(0.6)
-                .contentTransition(.numericText(value: page.feesTotal))
-            Text(verbatim: Self.feesWords(page, window: reading.window, now: now, mask: mask))
-                .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
+            DSTypedHead(caption: Self.feesWindowName(reading.window, month: reading.month, now: now),
+                        figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"),
+                        line: Self.feesWords(page, window: reading.window, now: now, mask: mask))
             if mask == nil, let earlier = page.earlierFees, earlier > 0 {
                 Text(verbatim: Self.spendingAgainst(page.feesTotal, earlier: earlier, window: reading.window,
                                                     now: now, point: false))
@@ -224,6 +246,11 @@ extension FeedScreen {
     static func feesWords(_ page: Spending.Reading, window: Spending.Window,
                           now: Date = .now, mask: String?) -> String {
         let sends = page.fees.reduce(0) { $0 + $1.count }
+        // Nothing sent is said in words, never "0 sends" (2026-12-07).
+        if sends == 0 {
+            return window == .week ? String(localized: "No sends yet this week")
+                                   : String(localized: "No sends yet this month")
+        }
         var parts = [statementSends(sends)]
         guard mask == nil else { return parts[0] }
         if sends > 0 {
@@ -371,14 +398,16 @@ extension FeedScreen {
         // under it, so the list starts on the first screen (2026-12-07).
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                Text(verbatim: mask ?? AppleWalletRoom.money(waiting, "USD"))
-                    .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
+                RoundUpsSavedFigure(waiting: waiting, mask: mask)
                 // What is left to go stands at the bar's end, at the
                 // sentence's size, never a caption under it (2026-12-07).
                 HStack(spacing: DS.Space.s3) {
                     // The app's one bar (Activity sweep, 2026-12-07).
-                    ShareBar(fraction: progress, fill: DS.textPrimary, reduceMotion: reduceMotion)
-                    if mask == nil {
+                    // While "Saved" stands the bar is the goal reached.
+                    let showing = RoundUpsSavedShow.shared.saved != nil
+                    ShareBar(fraction: showing ? 1 : progress, fill: DS.textPrimary, reduceMotion: reduceMotion)
+                        .animation(reduceMotion ? nil : ChartEntrance.roll, value: showing)
+                    if mask == nil, !showing {
                         Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
                             .dsText(.fact15).foregroundStyle(DS.textSecondary)
                             .monospacedDigit().lineLimit(1).fixedSize()
@@ -474,6 +503,83 @@ struct StatementPlaceTray: View {
                         .accessibilityElement(children: .combine)
                 }
             }
+        }
+    }
+}
+
+/// A statement's sheet torn off its roll: it lifts, turns and is gone.
+struct StatementTear: ViewModifier {
+    let away: Bool
+
+    func body(content: Content) -> some View {
+        content
+            .rotationEffect(.degrees(away ? -9 : 0), anchor: .bottomLeading)
+            .offset(x: away ? -40 : 0, y: away ? -260 : 0)
+            .opacity(away ? 0 : 1)
+    }
+}
+
+/// **REACHING THE GOAL IS STAMPED (delight pass, 2026-12-07).** The first
+/// time the page is opened after Round-ups moved into your private balance,
+/// the figure is what moved, "Saved" lands beside it in green, and after a
+/// beat it rolls down to what is waiting now. Once per move.
+struct RoundUpsSavedFigure: View {
+    let waiting: Double
+    let mask: String?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    var body: some View {
+        let show = RoundUpsSavedShow.shared
+        HStack(alignment: .center, spacing: DS.Space.s3) {
+            Text(verbatim: mask ?? AppleWalletRoom.money(show.saved ?? waiting, "USD"))
+                .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .contentTransition(reduceMotion ? .identity : .numericText(value: show.saved ?? waiting))
+            Spacer(minLength: 0)
+            if show.stamped {
+                MoveReceiptStamp(word: String(localized: "Saved"), ink: DS.confirmInk)
+                    .transition(reduceMotion ? .opacity : .scale(scale: 1.7).combined(with: .opacity))
+            }
+        }
+        .onAppear { if mask == nil { show.playIfNeeded(reduceMotion: reduceMotion) } }
+    }
+}
+
+/// The show's state, outside the view: the page's head is built again when
+/// its rows land, and a `@State` there forgot the stamp mid-show.
+@MainActor @Observable
+final class RoundUpsSavedShow {
+    static let shared = RoundUpsSavedShow()
+    /// What moved, while its stamp stands.
+    private(set) var saved: Double?
+    private(set) var stamped = false
+    private var playing = false
+    #if DEBUG
+    private var sampled = false
+    #endif
+
+    func playIfNeeded(reduceMotion: Bool) {
+        guard !playing else { return }
+        var moved = RoundUpsPot.savedUnseen.map(RoundUpsPot.dollars)
+        #if DEBUG
+        if !sampled, let usd = Double(UserDefaults.standard.string(forKey: "roundUpsSavedSample") ?? "") {
+            moved = usd
+            sampled = true
+        }
+        #endif
+        guard let moved, moved > 0 else { return }
+        RoundUpsPot.savedUnseen = nil
+        playing = true
+        NSLog("[Casberi] roundUpsSaved: %.2f", moved)
+        saved = moved
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(900))
+            withAnimation(reduceMotion ? .linear(duration: 0.2) : .spring(duration: 0.3, bounce: 0.4)) { stamped = true }
+            DSHaptic.lift()
+            try? await Task.sleep(for: .seconds(2.5))
+            withAnimation(reduceMotion ? nil : ChartEntrance.roll) { saved = nil }
+            try? await Task.sleep(for: .seconds(1.5))
+            withAnimation(.easeOut(duration: 0.5)) { stamped = false }
+            playing = false
         }
     }
 }

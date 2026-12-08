@@ -225,8 +225,7 @@ extension FeedScreen {
                     }
                     // A price is never cut ("$64,000…"): the small line
                     // beside it gives way, not the figure.
-                    walletRowFigure(quote.map { PriceCommentary.money($0.price) } ?? "—",
-                                    tone: quote == nil ? DS.textTertiary : DS.textPrimary)
+                    WatchlistPriceFigure(price: quote?.price)
                         .fixedSize()
                         .layoutPriority(1)
                 }
@@ -346,5 +345,33 @@ private struct WatchedTokenVerbs<Stop: View>: View {
                           draft.map { "\($0.buy?.token.symbol ?? "-") on \($0.network.name)" } ?? "none")
                     #endif
                 }
+    }
+}
+
+/// **A PRICE THAT MOVES WHILE YOU LOOK TURNS ONLY ITS CHANGED DIGITS (delight
+/// pass, 2026-12-07):** up or down, in that direction's ink for a second,
+/// then the row's own ink. A first read draws at rest.
+private struct WatchlistPriceFigure: View {
+    let price: Double?
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var flash: Color?
+
+    var body: some View {
+        Text(verbatim: price.map { PriceCommentary.money($0) } ?? "—")
+            .dsText(.price17)
+            .monospacedDigit()
+            .foregroundStyle(flash ?? (price == nil ? DS.textTertiary : DS.textPrimary))
+            .lineLimit(1)
+            .contentTransition(reduceMotion ? .identity : .numericText(value: price ?? 0))
+            .animation(reduceMotion ? nil : ChartEntrance.roll, value: price)
+            .onChange(of: price) { was, now in
+                guard !reduceMotion, let was, let now, was != now,
+                      PriceCommentary.money(was) != PriceCommentary.money(now) else { return }
+                flash = now > was ? DS.confirmInk : DS.destructiveInk
+                Task { @MainActor in
+                    try? await Task.sleep(for: .seconds(1))
+                    withAnimation(.easeOut(duration: 0.5)) { flash = nil }
+                }
+            }
     }
 }

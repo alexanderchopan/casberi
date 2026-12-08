@@ -135,6 +135,17 @@ enum RoundUpsPot {
     // MARK: - Held to the chain
 
     private static let carriedKey = "yourAccount.roundUps.carriedAt"
+    private static let savedKey = "yourAccount.roundUps.savedUnseen"
+
+    /// What Round-ups last moved into your private balance, in the dollar's
+    /// units, until the Round-ups page has shown it once (its "Saved" stamp).
+    static var savedUnseen: String? {
+        get { UserDefaults.standard.string(forKey: savedKey) }
+        set {
+            if let newValue { UserDefaults.standard.set(digits(newValue), forKey: savedKey) }
+            else { UserDefaults.standard.removeObject(forKey: savedKey) }
+        }
+    }
 
     /// When change last left Ethereum or Robinhood through Across: until its
     /// fill deadline has passed (six hours at most) it may not have reached

@@ -88,8 +88,15 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
   never its Ethereum one: a name with neither is refused ("has no address
   on Base"), since a Safe's address differs by network.
 - **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
-  through Across; limit orders through CoW.
-- **Receive:** one page; every place with its name, Copy, and its lines.
+  through Across; limit orders through CoW. **Sweep's** receipt is Swap's
+  (2026-12-07): what leaves over what comes back, large; its Network and
+  Under pickers stand over the paper and its tokens are a list under it.
+- **Receive:** one page; every place with its name, the address's tail
+  beside Copy, and its lines (2026-12-07). No QR code: it is a phone, an
+  address is copied. A line that says nothing is not drawn ("Earns ·
+  Nothing" went); Privacy Pools' Gas line only shows when no private ETH
+  can top the address up. Tacit's three addresses stand under one Tacit
+  head, a line and a Copy each.
 - **Earn:** lending and staking you can enter and leave from the phone.
 - **Round-ups:** every buy, send and swap rounds up; the change is saved, earns,
   and moves into your private balance.
@@ -98,6 +105,14 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
 
 ### Wallet pages
 Pages behind Home, each with a way back by swiping right.
+- **The 2026-12-07 batch:** Places, Fees and Subscriptions lead with a typed
+  head (caption, figure, one line) and no chart; Fees with no sends says so
+  and draws its empty list; Subscriptions' verb ends its list. Going to
+  another month on Statement tears the sheet off. Round-ups stamps "Saved"
+  the first time its page opens after it moved into your private balance. A
+  Watchlist price that moves while you look turns only its changed digits.
+  A followed wallet you have read glides from New to Quiet. Money that
+  arrives while you look prints a slip, stamped "Received".
 - **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
   figure is Home's balance, Linked included. A token's page totals what its
   All row totals, by Networks and Private; exchanges stay on the Linked line.
@@ -108,9 +123,10 @@ Pages behind Home, each with a way back by swiping right.
   behind its sheet leads Under way, its step, the steps done and its seconds,
   until it lands as the row it became (never on Home's head). The head is
   one straight torn slip (2026-12-07): In and Out side by side in whole
-  dollars, the line against last window ("$994 more than by now in
-  November"), and money out so far drawn solid over the last window's,
-  dotted; Week · Month trails under the paper. The days are plain rows
+  dollars and the count. Under the paper, on the page: the line against
+  last window ("$994 more than by now in November") and money out so far
+  drawn solid over the last window's, dotted, drawing itself once a day;
+  Week · Month trails under it. The days are plain rows
   under it, each with its total; no day stands on paper.
   A row opens its sheet: who it was with, the amount on its paper with
   what it was worth, the stamp (green only for money in), its verbs at the

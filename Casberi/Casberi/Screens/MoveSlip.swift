@@ -13,14 +13,36 @@ import SwiftUI
 /// amount and the paper gives under it; then it lifts off its roll, the
 /// teeth showing at the edge it left, rests, and falls.
 struct MoveSlip: View {
-    let run: PrivateSendSteps.Run
-    let now: Date
+    /// The steps reached, two at most; none on money that arrived.
+    let lines: [Line]
+    let started: Date
     let head: MoveStepCapsule.SlipHead
     /// Pressed on once the move is over (prd §83: never before).
     let stamp: String?
     /// Torn off at the edge: the roll it came from drops away, and its end
     /// is teeth.
     let torn: Bool
+    /// Money came in: the figure and the stamp take green, as on every
+    /// receipt.
+    var gain = false
+
+    init(run: PrivateSendSteps.Run, now: Date, head: MoveStepCapsule.SlipHead, stamp: String?, torn: Bool) {
+        self.lines = Self.lines(run, now: now)
+        self.started = run.started
+        self.head = head
+        self.stamp = stamp
+        self.torn = torn
+    }
+
+    /// Money that arrived: no steps, its stamp.
+    init(arrived: Date, head: MoveStepCapsule.SlipHead, stamp: String?, torn: Bool) {
+        self.lines = []
+        self.started = arrived
+        self.head = head
+        self.stamp = stamp
+        self.torn = torn
+        self.gain = true
+    }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -31,7 +53,6 @@ struct MoveSlip: View {
     static let mark: CGFloat = 36
 
     var body: some View {
-        let lines = Self.lines(run, now: now)
         VStack(alignment: .leading, spacing: 0) {
             HStack(alignment: .center, spacing: DS.Space.s2) {
                 if head.brand != nil || head.network != nil || head.token != nil {
@@ -41,7 +62,7 @@ struct MoveSlip: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: head.title)
                         .dsText(.heading28)
-                        .foregroundStyle(DS.textPrimary)
+                        .foregroundStyle(gain ? DS.confirmInk : DS.textPrimary)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -53,21 +74,28 @@ struct MoveSlip: View {
                             .minimumScaleFactor(0.75)
                     }
                 }
-                Spacer(minLength: DS.Space.s1)
-                if let stamp {
-                    MoveReceiptStamp(word: stamp)
-                        .transition(reduceMotion ? .opacity : .scale(scale: 1.7).combined(with: .opacity))
-                }
+                Spacer(minLength: 0)
             }
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                ForEach(lines) { line in
-                    MoveSlipLine(line: line)
-                        .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                // **THE NAME KEEPS ITS LINE (2026-12-07):** beside the title
+                // the stamp took its room, and a swap read "ETH →…". Landed,
+                // the stamp stands where the last step stood: it says what
+                // that line said.
+                if let stamp {
+                    MoveReceiptStamp(word: stamp, ink: gain ? DS.confirmInk : DS.textPrimary)
+                        .frame(maxWidth: .infinity, alignment: .trailing)
+                        .padding(.bottom, DS.Space.s1)
+                        .transition(reduceMotion ? .opacity : .scale(scale: 1.7).combined(with: .opacity))
+                } else {
+                    ForEach(lines) { line in
+                        MoveSlipLine(line: line)
+                            .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                    }
                 }
                 if stamp != nil {
                     // Landed: when it began, and the door to its receipt.
                     HStack(spacing: DS.Space.s1) {
-                        Text(verbatim: run.started.formatted(date: .abbreviated, time: .shortened))
+                        Text(verbatim: started.formatted(date: .abbreviated, time: .shortened))
                             .dsText(.fact15)
                             .foregroundStyle(DS.textSecondary)
                             .monospacedDigit()

@@ -14,35 +14,38 @@ struct WalletSubscriptionsFigure: View {
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text("\(mask ?? CardSpendRoom.money(monthly.monthly, code: "USD")) a month")
-                .dsText(.heading24).foregroundStyle(DS.textPrimary)
-                .monospacedDigit()
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-                // Tracking or stopping one rolls the sum to its new figure
-                // (prd §1199).
-                .contentTransition(.numericText(value: monthly.monthly))
-                .animation(reduceMotion ? nil : DS.Motion.standard, value: monthly.monthly)
-            line(mask: mask)
-            Spacer(minLength: DS.Space.s1)
+            // **THE HEAD EVERY WALLET PAGE HAS (2026-12-07):** it was a 24pt
+            // sentence over a 12pt line. What the figure is, the figure,
+            // then what Statement's "Subscriptions charged" line counts, so
+            // the two pages are one fact apart, said.
+            DSTypedHead(caption: String(localized: "Subscriptions a month"),
+                        figure: mask ?? CardSpendRoom.money(monthly.monthly, code: "USD"),
+                        line: line(mask: mask))
             WalletCalendar(marks: subscriptions.compactMap { item in
                 item.next.map { .init(id: item.id, day: $0, face: item.name, attention: item.was != nil) }
             })
+            // The head hugs what it holds now (`walletHeadHugs`).
+            .padding(.top, DS.Space.s3)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .combine)
     }
 
-    /// One 12pt line: how many and what they cost a year (§1078; what the sum
-    /// leaves out is not narrated, §1416).
-    private func line(mask: String?) -> some View {
-        var parts = [String(localized: "\(subscriptions.count) subscriptions")]
+    /// What the cards charged for them so far this month, when Statement
+    /// has read it, then what they cost a year; else how many there are.
+    var charged: Double? = nil
+
+    private func line(mask: String?) -> String {
+        var parts: [String] = []
+        if mask == nil, let charged, charged > 0 {
+            let month = Date.now.formatted(.dateTime.month(.wide))
+            parts.append(String(localized: "\(CardSpendRoom.money(charged, code: "USD")) charged in \(month)"))
+        } else {
+            parts.append(String(localized: "\(subscriptions.count) subscriptions"))
+        }
         if monthly.counted > 0 {
             parts.append(String(localized: "\(mask ?? CardSpendRoom.money(monthly.yearly, code: "USD")) a year"))
         }
-        return Text(verbatim: parts.joined(separator: " · "))
-            .foregroundStyle(DS.textTertiary)
-            .dsText(.subhead12)
-            .lineLimit(1)
+        return parts.joined(separator: " · ")
     }
 }

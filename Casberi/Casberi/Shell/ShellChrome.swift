@@ -709,7 +709,9 @@ final class ShellChrome {
         // Back off a wallet you follow lets its pick go (prd §1969): the
         // page under it reads your money again.
         if section == .followedWallet, let scope = walletScope, !RoomAccounts.isSeat(scope) {
-            Task { @MainActor in FollowedNews.shared.markSeen(scope) }
+            // Read, its row glides from New to Quiet on the page behind
+            // (delight pass, 2026-12-07).
+            Task { @MainActor in withAnimation(DS.Motion.standard) { FollowedNews.shared.markSeen(scope) } }
             walletScope = nil
         }
         walletTraceOff = true
@@ -1724,6 +1726,17 @@ final class ShellChrome {
     /// outlive the words it belongs to.
     var toastMark: String?
 
+    /// The current toast's outcome: a failure's words take the attention
+    /// ink (2026-12-07; 46 failures were drawn exactly as successes were).
+    var toastTone: Tone = .neutral
+    /// Money that arrived, printing its slip at the foot as Home's balance
+    /// catches it (2026-12-07; `MoveStepCapsule`).
+    var arrivalSlip: MoneyArrival?
+
+    /// How long a toast carrying an action stands at least: there is
+    /// something to read and then press (2026-12-07; it was 2s).
+    static let toastActionSeconds: Double = 5
+
     func flash(_ text: String, tone: Tone = .neutral, action: ToastAction? = nil,
                mark: String? = nil, seconds: Double = 2) {
         switch tone {
@@ -1736,7 +1749,9 @@ final class ShellChrome {
             toast = text
             toastAction = action
             toastMark = mark
+            toastTone = tone
         }
+        let seconds = action == nil ? seconds : max(seconds, Self.toastActionSeconds)
         Task {
             try? await Task.sleep(for: .seconds(seconds))
             withAnimation(DS.Motion.standard) {
@@ -1744,6 +1759,7 @@ final class ShellChrome {
                     toast = nil
                     toastAction = nil
                     toastMark = nil
+                    toastTone = .neutral
                 }
             }
         }

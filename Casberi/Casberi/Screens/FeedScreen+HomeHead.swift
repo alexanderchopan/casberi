@@ -1099,6 +1099,7 @@ struct HomeArrivalBalance<Trailing: View>: View {
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(ShellChrome.self) private var chrome
     @State private var arrival: MoneyArrival?
     /// The figure before the arrival, while the mark is falling.
     @State private var held: Double?
@@ -1223,6 +1224,9 @@ struct HomeArrivalBalance<Trailing: View>: View {
             try? await Task.sleep(for: .milliseconds(160))
             withAnimation(.spring(duration: 0.4, bounce: 0.5)) { dip = false }
         }
+        // Its slip prints at the foot as the figure catches it, unless a
+        // move's own slip stands there.
+        if PrivateSendSteps.shared.away == nil, !chrome.moveTray { chrome.arrivalSlip = a }
         withAnimation(.spring(duration: 0.7, bounce: 0)) {
             held = nil
             plus = MoneyArrival.plus(a.usd)

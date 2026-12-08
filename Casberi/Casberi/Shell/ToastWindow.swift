@@ -62,8 +62,11 @@ enum ToastWindow {
     }
 }
 
-/// The toast as it stands over everything: bottom-centred, 140 above the edge,
-/// crossfading when a flash replaces it. Drawn by `ToastWindow` on the phone
+/// The toast as it stands over everything, crossfading when a flash replaces
+/// it. **On the phone it lands at the foot beside the Move button, where the
+/// slip prints (2026-12-07):** 140 above the edge put it over Home's category
+/// labels and "Needs you". The iPad and the Mac keep it bottom-centred, 140
+/// up, clear of their own bars. Drawn by `ToastWindow` on the phone
 /// and the iPad, and by `RootShell` on the Mac.
 struct ToastLayer: View {
     let chrome: ShellChrome
@@ -72,7 +75,7 @@ struct ToastLayer: View {
     var onInteractive: ((CGRect?) -> Void)? = nil
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        ZStack(alignment: PhoneHome.isOn ? .bottomLeading : .bottom) {
             Color.clear
             #if DEBUG
             PrivateStepsPreview()
@@ -82,7 +85,10 @@ struct ToastLayer: View {
                     .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
                         onInteractive?(chrome.toastAction == nil ? nil : rect)
                     }
-                    .padding(.bottom, 140)
+                    // Beside the Move button, and never under it.
+                    .padding(.leading, PhoneHome.isOn ? DS.Space.s4 : 0)
+                    .padding(.trailing, PhoneHome.isOn ? ToastPill.moveClearance : 0)
+                    .padding(.bottom, PhoneHome.isOn ? DS.Space.s4 : 140)
                     // A replacing flash swaps identity — crossfade, never a
                     // stack (§12). The `.id` rides the whole glass unit.
                     .id(toast)
@@ -112,9 +118,18 @@ struct ToastLayer: View {
 /// receipt paper, a tile's corners, its one action a pink word as the slip's
 /// Try again is (a verb is a word, prd §746). It rises from the bottom edge
 /// on the window's own transition; no glass, so nothing to materialize.
+///
+/// **THE SLIP'S SMALL SIBLING (2026-12-07, the canvas "The toast"):** a strip
+/// of the same paper with the same torn end (`MoveReceiptTornEdge`), so it
+/// stands off a panel of its own colour by its outline, with no shadow and
+/// no line. A failure's words take `DS.attentionInk`; red sat too near the
+/// pink action beside it to tell apart.
 struct ToastPill: View {
     let chrome: ShellChrome
     let text: String
+
+    /// What the Move button takes of the foot on the phone.
+    static let moveClearance: CGFloat = 96
 
     var body: some View {
         HStack(spacing: DS.Space.s2) {
@@ -130,7 +145,7 @@ struct ToastPill: View {
             }
             Text(DSProse.unorphaned(text))
                 .dsText(.body17)
-                .foregroundStyle(DS.textPrimary)
+                .foregroundStyle(chrome.toastTone == .failure ? DS.attentionInk : DS.textPrimary)
             if let action = chrome.toastAction {
                 // The one action is a word in the pick's ink, as the slip's
                 // Try again is; drawn on the paper, targeted 44.
@@ -146,9 +161,10 @@ struct ToastPill: View {
             }
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.vertical, DS.Space.s2)
-        // A tile's corners, never a pill (user: "they should be square like
-        // not pill shaped"): wrapped, a pill's ends swell into a lozenge.
-        .background(DS.receiptPaper, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .padding(.top, DS.Space.s3)
+        .padding(.bottom, DS.Space.s3 + MoveReceiptTornEdge.depth)
+        // The paper's own outline, torn at its end: never a pill (user:
+        // "they should be square like not pill shaped"), never a card.
+        .background(DS.receiptPaper, in: MoveReceiptTornEdge())
     }
 }

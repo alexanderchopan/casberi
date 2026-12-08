@@ -1164,6 +1164,18 @@ extension FeedScreen {
             // The skeleton stands only until the first read (it stood
             // forever over a window with no sends).
             if reading.page.fees.isEmpty && !reading.read { walletSkeletonRowsSection }
+            // **NO SENDS DRAWS WHAT WOULD FILL IT (prd §769; 2026-12-07):**
+            // the page was a zero over nothing. The list's name, its rows
+            // as shapes, and one line saying what lands here.
+            if reading.page.fees.isEmpty && reading.read {
+                walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
+                    DSSkeletonRows()
+                        .walletStackRow()
+                        .accessibilityHidden(true)
+                    DSFootnote(prose: String(localized: "What each network charged to send your money, once you send some."))
+                        .walletListRow()
+                }
+            }
             if !reading.page.fees.isEmpty {
                 walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
                     ForEach(Array(reading.page.fees.enumerated()), id: \.element.name) { rank, network in
