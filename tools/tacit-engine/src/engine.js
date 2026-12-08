@@ -13,7 +13,9 @@ import { makeEvmPoolWallet, CHAINS, POOL, ROUTER } from '../vendor/tacit-evm-poo
 // `spend`, `publish` or `makeNote`.
 import { makeChainWallet, worthOf } from '../vendor/dapp/tacit-chain-wallet.js';
 import { stretched } from './stretch.js';
-import { chainSeed } from '../vendor/dapp/tacit-chain-lane.js';
+import { chainSeed, chainLane } from '../vendor/dapp/tacit-chain-lane.js';
+import { unifiedAddress } from '../vendor/dapp/tacit-unified.js';
+import { zapQuote, zapRun, readReserves, assetRow, marketOf, ackKind } from '../vendor/dapp/farm/zap.js';
 import { secp, keccak_256, sha256, hexToBytes, bytesToHex } from '../vendor/dapp/vendor/tacit-deps.min.js';
 // Tacit's DeFi pool, its private pool on Ethereum: Tacit's own pool library
 // (vendor/dapp/confidential-pool-ux.js, MIT), for its `balance` read and,
@@ -83,7 +85,26 @@ const logStore = (() => {
     del: (key) => ask({ op: 'del', key }),
   };
 })();
-function forget() { identity?.fill(0); identity = null; client = null; pending = null; backIndex = null; defiRead = null; outPending = null; }
+function forget() { identity?.fill(0); identity = null; client = null; pending = null; backIndex = null; defiRead = null; outPending = null; join?.sent?.rej(Object.assign(new Error('closed'), { code: 4001 })); join = null; }
+
+// **ETH INTO A FARM (2026-12-08), Tacit's own zap (`vendor/dapp/farm/zap.js`)
+// whole.** The relay proves your share note while nothing has left; the
+// phone sends one transaction to Tacit's router (it adds the ETH to the
+// pool, shields the share it mints and settles that proof; run as a call
+// first, so exactly that share or nothing); the relay then bonds the note
+// to the farm. `join` is the one in hand: its quote, the transaction the
+// phone is asked to send, and the step it is on.
+let join = null;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const rpcAt = (rpcUrl) => async (method, params) => {
+  const r = await fetch(rpcUrl, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }) });
+  const j = await r.json();
+  if (j.error) throw Object.assign(new Error(String(j.error.message || 'the node refused')), { revert: j.error.code === 3 || /revert/i.test(String(j.error.message || '')) });
+  return j.result;
+};
+// TAC, cUSD and cBTC are registered with the pool at its deployment, as
+// Tacit's farm page has it (`dapp/farm/app.js` BUILTIN_ROW).
+const BUILTIN_ROW = { underlying: null, unitScale: 10n ** 10n, poolMinted: true, decimals: 18 };
 
 function poolUx() {
   setActiveNetwork('mainnet');
@@ -240,6 +261,10 @@ const methods = {
       next: Number(found.next), done: stretch.seen() === null || Number(found.next) >= stretch.seen(),
       kept: found.notes.map((n) => ({ index: n.index, value: hex(n.value), s: '0x' + bytesToHex(n.s), leaf: hex(n.leaf) })),
       chainAddress: w.encodeAddress(w.address(k)),
+      // Your whole Tacit address (`tacit1…`), as Tacit's page shows it: what
+      // a payment link names, so a payer on Tacit's site finds your chain
+      // lane. Without a post-quantum key: the plain address, still paid.
+      tacitAddress: unifiedAddress(identity, chainLane(identity)).address,
       leaves: Number(found.next), pool: hex(rate.pool), allShares: hex(rate.shares), elsewhere,
       ms: Math.round(now() - t),
     };
@@ -401,6 +426,98 @@ const methods = {
   // you read the fee"):** the fee is the chain's, the same for every
   // account, so with no account open it is asked through a client on a
   // throwaway key that proves nothing and is never handed anything.
+  // What `wei` of ETH from `from` buys in the farm whose share is `lpAsset`:
+  // the ETH it takes, the shares, the network fee, what it gives up against
+  // the market (`cost`, %), and what that asks of you first (`ack`: nil,
+  // "box" a tick, "type" the number typed), Tacit's thresholds.
+  async farmJoinQuote({ rpcUrl, lpAsset, wei, from, tacEth = 0, ethUsd = 0, btcUsd = 0 }) {
+    if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
+    if (!/^0x[0-9a-fA-F]{40}$/.test(from ?? '')) throw Object.assign(new Error('no account pays'), { name: 'BadAccount' });
+    const ux = poolUx(), rpc = rpcAt(rpcUrl);
+    const call = ({ to, data, from: f }) => rpc('eth_call', [{ to: to.toLowerCase(), data, ...(f ? { from: f.toLowerCase() } : {}) }, 'latest']);
+    const a = await ux.farmProgram().aprInputs();
+    const p = a.pools.find((x) => String(x.lpAsset).toLowerCase() === String(lpAsset).toLowerCase());
+    if (!p?.poolId || !p.amm) throw Object.assign(new Error('that farm takes no ETH'), { name: 'BadFarm' });
+    const pool = { pid: p.pid, poolId: p.poolId, lpAsset: p.lpAsset, pair: p.pair, totalShares: p.stakedShares, tacPerDayForPool: 0 };
+    const builtIn = marketOf(p.pair, { tacEth: 1, ethUsd: 1, btcUsd: 1 }) != null;
+    const q = await zapQuote({
+      pool, wei: BigInt(wei), live: false,
+      reserves: () => readReserves(call, ux.cfg.pool, p.poolId),
+      gasPrice: () => rpc('eth_gasPrice', []).then(BigInt),
+      balance: async () => BigInt(await rpc('eth_getBalance', [from, 'latest'])),
+      market: marketOf(p.pair, { tacEth: Number(tacEth) || 0, ethUsd: Number(ethUsd) || 0, btcUsd: Number(btcUsd) || 0 }),
+      asset: (res) => assetRow(call, ux.cfg.pool, res.assetB).catch(() => null).then((row) => row || (builtIn ? BUILTIN_ROW : null)),
+    });
+    join?.sent?.rej(Object.assign(new Error('quoted again'), { code: 4001 }));
+    join = { q, pool, rpcUrl, from, ready: join?.ready && join.ready.pid === pool.pid && join.ready.wei === q.wei ? join.ready : null };
+    if (!q.plan) return { plan: false };
+    return {
+      plan: true, value: hex(q.plan.value), shares: hex(q.plan.shares), fee: hex(q.fee), over: !!q.over,
+      cost: Number(q.cost || 0), off: q.off ? Number(q.off.gap || 0) : null, ack: ackKind(q), checked: !!q.checked,
+    };
+  },
+
+  // Starts the zap on the quote in hand and answers with the one
+  // transaction once the share is proved and the call checks: `to` (Tacit's
+  // router), `data`, `value`. The phone sends it and says `farmJoinSent`;
+  // the zap then waits for it to land and the relay bonds the share. A stop
+  // before the send keeps the proof for another press of the same amount.
+  async farmJoinStart() {
+    if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
+    const j = join;
+    if (!j?.q?.plan) throw Object.assign(new Error('nothing is quoted'), { name: 'NothingQuoted' });
+    const rpc = rpcAt(j.rpcUrl);
+    j.step = 'prepare'; j.error = null; j.done = null; j.hash = null;
+    let asked;
+    const tx = new Promise((res, rej) => { asked = { res, rej }; });
+    const wallet = {
+      sendTx: ({ to, data, value }) => new Promise((res, rej) => { j.sent = { res, rej }; asked.res({ to, data, value: '0x' + BigInt(value).toString(16) }); }),
+      receipt: async (hash) => {
+        for (let i = 0; i < 450; i++) {
+          const r = await rpc('eth_getTransactionReceipt', [hash]).catch(() => null);
+          if (r) return r;
+          await sleep(4000);
+        }
+        throw Object.assign(new Error('the transaction has not landed after half an hour'), { name: 'NotLanded' });
+      },
+    };
+    const priv = () => Uint8Array.from(identity);
+    j.run = zapRun({ t: poolUx(), rpc, wallet, from: j.from, priv, pool: j.pool, q: j.q, ready: j.ready,
+      say: (step, detail) => { j.step = step; if (step === 'sent') j.hash = detail; say(`farm join ${step}`); } })
+      .then((out) => { j.done = { hash: out.hash, bond: out.bond?.txHash || null }; j.ready = null; },
+        (e) => { j.error = e; if (e?.ready) j.ready = e.ready; asked.rej(e); });
+    return await tx;
+  },
+
+  // The phone sent the transaction `farmJoinStart` answered with: its hash.
+  async farmJoinSent({ hash }) {
+    if (!join?.sent) throw Object.assign(new Error('nothing waits to be sent'), { name: 'NothingProved' });
+    if (!/^0x[0-9a-fA-F]{64}$/.test(hash ?? '')) throw Object.assign(new Error('not a transaction hash'), { name: 'BadHash' });
+    join.sent.res(hash.toLowerCase());
+    return {};
+  },
+
+  // The phone did not send it (you stopped, or the send failed): the proof
+  // is kept for another press of the same amount.
+  async farmJoinStopped() {
+    join?.sent?.rej(Object.assign(new Error('not sent'), { code: 4001 }));
+    return {};
+  },
+
+  // Where the zap stands: `step` (prepare, proving, check, confirm, sent,
+  // landed, bonding, done), `done` once bonded, `error` in Tacit's own words
+  // when it said them, `share` when the ETH is already a private share.
+  async farmJoinStatus() {
+    const j = join;
+    if (!j) return { step: null };
+    const e = j.error;
+    return {
+      step: j.step ?? null, hash: j.hash ?? null, done: j.done ?? null,
+      error: e ? (e.said ? String(e.message) : String(e?.shortMessage || e?.message || e)) : null,
+      said: !!e?.said, share: !!e?.share, stopped: e?.code === 4001, kept: !!j.ready,
+    };
+  },
+
   async shieldQuote({ rpcUrl, blocks, leader, units }) {
     const c = identity ? await chainClient({ rpcUrl, blocks, leader }) : quoteClient({ rpcUrl, blocks, leader });
     if (identity) nextBackIndex();

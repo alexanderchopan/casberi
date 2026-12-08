@@ -124,12 +124,7 @@ final class TacitOut {
     }
 
     /// Whether `text` reads as a Tacit address a private send can take.
-    nonisolated static func isTacitAddress(_ text: String) -> Bool {
-        let t = text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        if t.hasPrefix("tc1") { return t.count > 100 && t.dropFirst(3).allSatisfy(\.isHexDigit) }
-        if t.hasPrefix("tacit1") { return t.count > 60 && t.dropFirst(6).allSatisfy { "023456789acdefghjklmnpqrstuvwxyz".contains($0) } }
-        return false
-    }
+    nonisolated static func isTacitAddress(_ text: String) -> Bool { TacitPayLink.isTacitAddress(text) }
 
     /// `withdraw(address)` on `TacitChain.blocks`, read off Tacit's contract
     /// (keccak256 of the signature, checked against its source 2026-11-25).

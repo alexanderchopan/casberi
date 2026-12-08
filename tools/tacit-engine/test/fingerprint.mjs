@@ -6,7 +6,8 @@
 //   node test/fingerprint.mjs --check    fail unless they match test/fingerprint.txt
 import { readFileSync } from 'node:fs';
 import { makeChainWallet } from '../vendor/dapp/tacit-chain-wallet.js';
-import { chainSeed } from '../vendor/dapp/tacit-chain-lane.js';
+import { chainSeed, chainLane } from '../vendor/dapp/tacit-chain-lane.js';
+import { unifiedAddress } from '../vendor/dapp/tacit-unified.js';
 import { makeConfidentialPoolUx } from '../vendor/dapp/confidential-pool-ux.js';
 import { setActiveNetwork } from '../vendor/dapp/confidential-deployments.js';
 import { secp, keccak_256, sha256, bytesToHex } from '../vendor/dapp/vendor/tacit-deps.min.js';
@@ -27,6 +28,7 @@ for (const byte of [1, 2, 0x5a]) {
   lines.push(`key ${byte} chain ${chain.encodeAddress(chain.address(k))}`);
   const wrap = ux.buildWrap({ walletPriv: Uint8Array.from(key), amountWei: (10n ** 18n).toString(), ticker: 'TAC', index: 3 });
   lines.push(`key ${byte} wrap ${String(wrap.commit).toLowerCase()}`);
+  lines.push(`key ${byte} tacit ${unifiedAddress(Uint8Array.from(key), chainLane(Uint8Array.from(key))).address}`);
   lines.push(`key ${byte} public ${bytesToHex(secp.getPublicKey(key, true))}`);
 }
 const out = lines.join('\n') + '\n';

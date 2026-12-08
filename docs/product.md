@@ -96,7 +96,11 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
   address is copied. A line that says nothing is not drawn ("Earns ·
   Nothing" went); Privacy Pools' Gas line only shows when no private ETH
   can top the address up. Tacit's three addresses stand under one Tacit
-  head, a line and a Copy each.
+  head, a line and a Copy each. Under them, Request (2026-12-08): an
+  amount and Share, which shares Tacit's own pay link
+  (`tacit.finance/to/<tacit1…>/<TAC>`), so a payer without Casberi pays on
+  Tacit's site; Send's To reads the same link pasted. A row of Receive, not
+  a verb of Move; not in the demo, whose address is no one's.
 - **Earn:** lending and staking you can enter and leave from the phone.
 - **Round-ups:** every buy, send and swap rounds up; the change is saved, earns,
   and moves into your private balance.

@@ -40,8 +40,19 @@ const glueStatic = {
   },
 };
 
+// Tacit's farm page imports from its site's root with a cache-buster
+// (`'/lp-zap.js?cb=…'`, `dapp/farm/zap.js`). Here the root is vendor/dapp/,
+// so each such import is the vendored file of that name, its hash checked
+// above like any other.
+const siteRoot = {
+  name: 'tacit-site-root',
+  setup(b) {
+    b.onResolve({ filter: /^\/[a-z0-9-]+\.js\?cb=[0-9a-f]+$/ }, (args) => ({ path: join(here, 'vendor/dapp', args.path.slice(1).split('?')[0]) }));
+  },
+};
+
 const r = await build({
-  plugins: [glueStatic],
+  plugins: [glueStatic, siteRoot],
   entryPoints: [join(here, 'src/engine.js')],
   bundle: true, format: 'iife', platform: 'browser', target: 'safari17', minify: true,
   // Tacit's wallet is MIT; the snarkjs it carries for its prove worker is

@@ -3939,6 +3939,7 @@ struct MoveSentence: View, Equatable {
                         .autocorrectionDisabled()
                         .submitLabel(.done)
                         .onSubmit { if resolved != nil { pick {} } }
+                        .onChange(of: to) { _, typed in takeTacitRequest(typed) }
                 }
             } else {
                 // A contract pasted here is read off each network
@@ -4502,6 +4503,13 @@ struct MoveSentence: View, Equatable {
     private var typedTacit: String? {
         let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
         return TacitOut.isTacitAddress(typed) ? typed : tacitByName[typed.lowercased()]
+    }
+    /// **A TACIT REQUEST PASTED (2026-12-08).** Tacit's pay link in To is
+    /// its address, and its amount waits on Tacit's sheet (`TacitPayLink`).
+    private func takeTacitRequest(_ typed: String) {
+        guard let request = TacitPayLink.request(from: typed) else { return }
+        to = request.to
+        tacitAgainAmount = request.tac
     }
     /// The .wei name `address` was found by, to say it by on Tacit's sheet.
     private func tacitName(_ address: String?) -> String? {
@@ -8732,6 +8740,7 @@ struct MoveSentence: View, Equatable {
                     .autocorrectionDisabled()
                     .submitLabel(.done)
                     .onSubmit { if resolved != nil { pick {} } }
+                    .onChange(of: to) { _, typed in takeTacitRequest(typed) }
                     .dsText(rung)
                     .foregroundStyle(DS.textPrimary)
             }

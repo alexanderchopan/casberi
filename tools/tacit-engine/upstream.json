@@ -19,6 +19,14 @@
       "from": "dapp/amm-bjj.js",
       "sha256": "c614361e75de2e86f3f236f968b5d7fb5b871d1eefaa71d9f1926e570954b616"
     },
+    "vendor/dapp/amm-sigma.js": {
+      "from": "dapp/amm-sigma.js",
+      "sha256": "55891a7464538920a156e21b3b2e61d1d9eae1b9596ba50b9195b853302010a9"
+    },
+    "vendor/dapp/bip352.js": {
+      "from": "dapp/bip352.js",
+      "sha256": "7f604d8ccf82d7f4f60f2df32458721d159aee006a55a2ca097017dd72fce7ac"
+    },
     "vendor/dapp/bitcoin-taproot-wallet.js": {
       "from": "dapp/bitcoin-taproot-wallet.js",
       "sha256": "f8cff6b74ca1f6bac9b09e4440f444282157d1fb14fe20428f615dbe9f244904"
@@ -62,6 +70,10 @@
     "vendor/dapp/btc-pool/vk.bin": {
       "from": "dapp/btc-pool/vk.bin",
       "sha256": "81ec8357ff3e27901d27524f0207c464a3fc44dfb08c17caa201a7f027700cdc"
+    },
+    "vendor/dapp/btc-shielded-pool.js": {
+      "from": "dapp/btc-shielded-pool.js",
+      "sha256": "77c3860f4edc943fc9707133f58d83cc3e159134957dc1429b15e7bddd0e9c1f"
     },
     "vendor/dapp/bulletproofs-plus.js": {
       "from": "dapp/bulletproofs-plus.js",
@@ -275,9 +287,17 @@
       "from": "dapp/farm-ops.js",
       "sha256": "c5192cc45489dca57c209c438af0784fe092ab89164eb85ec426f79d5b80a061"
     },
+    "vendor/dapp/farm/zap.js": {
+      "from": "dapp/farm/zap.js",
+      "sha256": "b7b05d257e5852bb24274830cfe9170454cbdb0b0f7a5ed0060cbd84a76662d4"
+    },
     "vendor/dapp/fastbridge-evm.js": {
       "from": "dapp/fastbridge-evm.js",
       "sha256": "f4571cf4e894561695f270785648a1e1f222c20b521f3111f797eb3d110a56ed"
+    },
+    "vendor/dapp/lp-zap.js": {
+      "from": "dapp/lp-zap.js",
+      "sha256": "1cc6342ae348da2cbecb2d6a72faa5ba57719dbe0976cec2a1db011dcfe85074"
     },
     "vendor/dapp/nodes-list.js": {
       "from": "dapp/nodes-list.js",
@@ -345,6 +365,10 @@
     "vendor/dapp/tacit-chain-wallet.js": {
       "from": "dapp/tacit-chain-wallet.js",
       "sha256": "3b7e8c2f793bd20f9931d257d28ae3b8d752069693eddbb7712e12a34426b61e"
+    },
+    "vendor/dapp/tacit-unified.js": {
+      "from": "dapp/tacit-unified.js",
+      "sha256": "c1d7f5322c75ab6129de166ce52bc7718503de2969c2d3c89f9914213dddb27b"
     },
     "vendor/dapp/trade/rpc.js": {
       "from": "dapp/trade/rpc.js",

@@ -220,6 +220,33 @@ final class TacitEngine: NSObject {
         try await call(.farmTakeOut, Wire.FarmAsk(lpAsset: lpAsset), as: Wire.FarmTakenOut.self)
     }
 
+    /// ETH into a farm (2026-12-08), Tacit's own zap: quote, then start
+    /// (the relay proves the share; answers with the one transaction), the
+    /// account sends it and says so, then the zap waits for it to land and
+    /// the relay bonds the share. Status says the step at any time.
+    func farmJoinQuote(lpAsset: String, wei: String, from: String,
+                       tacEth: Double = 0, ethUsd: Double = 0, btcUsd: Double = 0) async throws -> Wire.FarmJoinQuote {
+        try await call(.farmJoinQuote, Wire.FarmJoinAsk(rpcUrl: TacitNetwork.ethereum.rpcUrl, lpAsset: lpAsset, wei: wei, from: from,
+                                                        tacEth: tacEth, ethUsd: ethUsd, btcUsd: btcUsd),
+                       as: Wire.FarmJoinQuote.self)
+    }
+
+    func farmJoinStart() async throws -> Wire.FarmJoinTx {
+        try await call(.farmJoinStart, Wire.Empty(), as: Wire.FarmJoinTx.self)
+    }
+
+    func farmJoinSent(hash: String) async throws {
+        _ = try await call(.farmJoinSent, Wire.FarmJoinSent(hash: hash), as: Wire.Empty.self)
+    }
+
+    func farmJoinStopped() async throws {
+        _ = try await call(.farmJoinStopped, Wire.Empty(), as: Wire.Empty.self)
+    }
+
+    func farmJoinStatus() async throws -> Wire.FarmJoinStatus {
+        try await call(.farmJoinStatus, Wire.Empty(), as: Wire.FarmJoinStatus.self)
+    }
+
     // MARK: - Making TAC private
 
     private func shieldAsk(_ units: UInt64) -> Wire.ShieldAsk {

@@ -2747,6 +2747,11 @@ harness "Peer send pure-logic self-test" "peer send" "scripts/peer-send-selftest
 # with no charges because its key and its charges' keys disagree.
 harness "Billers pure-logic self-test" "billers" "scripts/billers-selftest.sh" "the billers self-test failed — run scripts/billers-selftest.sh"
 
+# A request for TAC (2026-12-08): Receive shares the link Tacit's own Request
+# card makes and Send reads one pasted. Caught: a link Tacit's site does not
+# route, an amount it refuses shared, a lookalike host read as Tacit's.
+harness "Tacit pay-link self-test" "tacit-paylink" "scripts/tacit-paylink-selftest.sh" "the Tacit pay-link self-test failed — run scripts/tacit-paylink-selftest.sh"
+
 # A source's row looks like its app (prd §1645): the one table that decides
 # each look, compiled as shipped; a GitHub "Merged" it never stored, a like
 # drawn as a post, a payment's figure pushed into its title all fail here.

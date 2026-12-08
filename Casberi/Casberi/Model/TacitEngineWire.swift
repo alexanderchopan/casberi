@@ -16,6 +16,7 @@ enum TacitEngineWire {
         case info, open, read, chain, defi, close
         case farms, farmed, warm
         case farmClaim, farmRelease, farmTakeOut, farmQuote
+        case farmJoinQuote, farmJoinStart, farmJoinSent, farmJoinStopped, farmJoinStatus
         case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus
         case outQuote, outProve, outHand, owed
         case payQuote, payProve, payCheck
@@ -126,6 +127,9 @@ enum TacitEngineWire {
         var done: Bool? = nil
         /// Your Tacit chain address (`tc1…`): what a sender of private TAC pays.
         let chainAddress: String
+        /// Your whole Tacit address (`tacit1…`), as Tacit's page shows it:
+        /// what a payment link names. Nil from a page built before it.
+        var tacitAddress: String? = nil
     }
 
     // MARK: - Making TAC private
@@ -278,6 +282,62 @@ enum TacitEngineWire {
         let fee: String
         let ticker: String
         let decimals: Int
+    }
+
+    /// **ETH INTO A FARM (2026-12-08), Tacit's own zap.** What `wei` of ETH
+    /// (0x-hex) from your account buys in the farm whose share is `lpAsset`,
+    /// priced against the market from these figures (0 when unknown).
+    struct FarmJoinAsk: Encodable {
+        let rpcUrl: String
+        let lpAsset: String
+        let wei: String
+        let from: String
+        var tacEth: Double = 0
+        var ethUsd: Double = 0
+        var btcUsd: Double = 0
+    }
+
+    /// The zap's quote: the ETH it takes, the shares and network fee, all
+    /// 0x-hex wei; `cost` what it gives up against the market (%), `off` how
+    /// far the pool's price is from the market's (%), `ack` what Tacit asks
+    /// first ("box" a tick, "type" the figure typed, nil nothing); `over` the
+    /// account holds too little. `plan` false: the amount buys no share.
+    struct FarmJoinQuote: Decodable, Equatable {
+        let plan: Bool
+        var value: String? = nil
+        var shares: String? = nil
+        var fee: String? = nil
+        var over: Bool? = nil
+        var cost: Double? = nil
+        var off: Double? = nil
+        var ack: String? = nil
+        var checked: Bool? = nil
+    }
+
+    /// The one transaction the zap asks your account to send, to Tacit's
+    /// router, with the proved share's settle in it.
+    struct FarmJoinTx: Decodable, Equatable {
+        let to: String
+        let data: String
+        let value: String
+    }
+
+    struct FarmJoinSent: Encodable { let hash: String }
+
+    /// Where the zap stands (`step`: prepare, proving, check, confirm, sent,
+    /// landed, bonding, done); `error` in Tacit's words when `said`; `share`
+    /// when the ETH is already a private share a later bond farms; `kept`
+    /// when a proof waits for another press of the same amount.
+    struct FarmJoinStatus: Decodable, Equatable {
+        struct Done: Decodable, Equatable { let hash: String; let bond: String? }
+        let step: String?
+        var hash: String? = nil
+        var done: Done? = nil
+        var error: String? = nil
+        var said: Bool? = nil
+        var share: Bool? = nil
+        var stopped: Bool? = nil
+        var kept: Bool? = nil
     }
 
     /// A farm's claim (prd §2006): wTAC earned, 0x-hex value units, and

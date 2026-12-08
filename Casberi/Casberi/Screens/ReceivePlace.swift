@@ -405,6 +405,9 @@ struct ReceiveTacitPlace: View {
     let addresses: [Address]
     let copiedPlace: String?
     let copy: (Address) -> Void
+    /// The amount typed for a request, as Tacit writes TAC.
+    @State private var requestTAC = ""
+    @FocusState private var amountFocused: Bool
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -436,9 +439,52 @@ struct ReceiveTacitPlace: View {
                 .buttonStyle(RowPress())
                 .accessibilityLabel(Text("Copy the Tacit address for \(ReceiveWords.name(item.place))"))
             }
+            if let whole = TacitAccount.shared.reading?.tacitAddress, !DemoMode.isActive {
+                requestRow(whole)
+            }
             ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "TAC, a share of the chain's fees"),
                             ink: DS.textPrimary)
         }
         .padding(.bottom, DS.Space.s4)
+    }
+
+    /// **REQUEST (2026-12-08).** An amount, and the link Tacit's own Request
+    /// card makes (`TacitPayLink`): anyone opens it on Tacit's site, or pastes
+    /// it into Send here, and pays you on the Tacit chain. Not in the demo:
+    /// its sample address is no one's to be paid.
+    private func requestRow(_ whole: String) -> some View {
+        let amount = TacitPayLink.amountText(requestTAC)
+        let link = TacitPayLink.link(to: whole, tac: amount)
+        return HStack(spacing: DS.Space.s2) {
+            VStack(alignment: .leading, spacing: 0) {
+                Text("Request").dsText(.fact15).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text("A link anyone pays on Tacit").dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: DS.Space.s2)
+            TextField(String(localized: "Amount"), text: $requestTAC)
+                .keyboardType(.decimalPad)
+                .dsText(.fact15).monospacedDigit()
+                .multilineTextAlignment(.trailing)
+                .foregroundStyle(requestTAC.isEmpty || amount != nil ? DS.textPrimary : DS.attentionInk)
+                .tint(DS.pickInk)
+                .frame(maxWidth: 96)
+                .focused($amountFocused)
+                .accessibilityLabel(Text("TAC to request"))
+            if !requestTAC.isEmpty {
+                Text(verbatim: "TAC").dsText(.fact15).foregroundStyle(DS.textSecondary)
+            }
+            if let link {
+                ShareLink(item: link,
+                          message: Text(amount.map { String(localized: "Pay \($0) TAC") } ?? String(localized: "Pay me in TAC"))) {
+                    Text("Share").dsText(.body17).foregroundStyle(DS.pickInk)
+                }
+                .buttonStyle(RowPress())
+                .simultaneousGesture(TapGesture().onEnded { amountFocused = false; DSHaptic.tap() })
+            }
+        }
+        .frame(minHeight: 44)
+        .contentShape(Rectangle())
+        .onTapGesture { amountFocused = true }
     }
 }

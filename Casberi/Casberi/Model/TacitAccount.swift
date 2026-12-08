@@ -81,6 +81,9 @@ final class TacitAccount {
         var defiCoins: [String: Double]? = nil
         /// Your Tacit chain address (`tc1…`), for a sender of private TAC.
         var chainAddress: String? = nil
+        /// Your whole Tacit address (`tacit1…`): what a request link names, so
+        /// a payer on Tacit's own page finds your chain lane.
+        var tacitAddress: String? = nil
         /// Your Tacit chain shares and what one share was worth in TAC at
         /// this reading: the next reading's rise on the same shares is earned.
         var chainShares: Double? = nil
@@ -236,6 +239,7 @@ final class TacitAccount {
                Held(chainId: 4663, network: "Robinhood", eth: 0.03, waiting: 0.01, pool: 0.10, reached: true)],
         asOf: .now, publicTAC: 240, privateTAC: 310, accountTAC: 55, defiTAC: 0,
         chainAddress: "tc1" + String(repeating: "3f", count: 40) + "c91d",
+        tacitAddress: "tacit1qzxs98z4xrjrsh4ug8x6lqjhahu69w40s5r2gzv3qvs3umkh8qss8mt8qgy4klc5s4jvg4jztxyxdmzj7afnez4q9daxgk2tyslc2q6wkea5zqedgepquj3nd38ar88gkajywrlnqfrcg7fmd09mg7327sx5f0zqyykjys4ky9kv6mswz0rclnyrxqhqexeuhazptz7qmq66x6rahxpqs4e2cf0r9x2w0nhxje4zslsz0yqekkwg5ty0uxp62q5n3prnr6vkegchmgcxav6w5xgv6sh0hl7vdcnnxrysfvjur2as4rd54v437l2q4kmswn",
         chainRate: 1.0123, earnedTAC: 2.1, chainNotes: 12_135, earnedSince: Date.now.addingTimeInterval(-21 * 86_400),
         receiveNetwork: "Ethereum", farmed: TacitFarms.demoPositions,
         rateMarks: [RateMark(at: Date.now.addingTimeInterval(-21 * 86_400), rate: 1.0055)])
@@ -610,7 +614,7 @@ final class TacitAccount {
                           receive: paidAt?.receive ?? reading.receive,
                           held: held, asOf: .now, publicTAC: reading.publicTAC, privateTAC: reading.privateTAC,
                           privateElsewhere: reading.privateElsewhere, defiTAC: reading.defiTAC, defiCoins: reading.defiCoins,
-                          chainAddress: reading.chainAddress, chainShares: reading.chainShares,
+                          chainAddress: reading.chainAddress, tacitAddress: reading.tacitAddress, chainShares: reading.chainShares,
                           chainRate: reading.chainRate, earnedTAC: reading.earnedTAC, chainNotes: reading.chainNotes,
                           earnedSince: reading.earnedSince,
                           receiveNetwork: paidAt.map { $0.network.name } ?? reading.receiveNetwork,
@@ -751,6 +755,7 @@ final class TacitAccount {
         r.chainAsOf = .now
         r.privateElsewhere = chain.elsewhere
         r.chainAddress = chain.chainAddress
+        if let whole = chain.tacitAddress { r.tacitAddress = whole }
         if chain.leaves > 0 { r.chainNotes = chain.leaves }
         guard let shares = tac(chain.shares), let pool = tac(chain.pool), let all = tac(chain.allShares) else { return }
         // Tacit's own rate: a share is the pool over the shares, each with

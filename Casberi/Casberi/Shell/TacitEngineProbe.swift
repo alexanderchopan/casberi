@@ -85,7 +85,7 @@ enum TacitEngineProbe {
                         let t = Date()
                         let r = try await TacitEngine.shared.chain()
                         let worth = TacitEngineWire.tac(r.worth).map { "\($0)" } ?? r.worth
-                        log("chain", ms(t), "worth \(worth) TAC · \(r.notes) notes, \(r.spent) spent · \(r.leaves) tried · elsewhere \(r.elsewhere) · page \(r.ms) ms")
+                        log("chain", ms(t), "worth \(worth) TAC · \(r.notes) notes, \(r.spent) spent · \(r.leaves) tried · elsewhere \(r.elsewhere) · tacit1 \(r.tacitAddress.map { "\($0.count) chars, a link reads back \(TacitPayLink.request(from: TacitPayLink.link(to: $0)?.absoluteString ?? "")?.to == $0)" } ?? "none") · page \(r.ms) ms")
                     case "both":
                         // The chain and the DeFi pool at once, as opening
                         // Tacit reads them (`TacitAccount.open`).
