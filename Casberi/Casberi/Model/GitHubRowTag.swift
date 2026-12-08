@@ -87,6 +87,9 @@ enum GitHubRowTag {
         ("gh:star:", .star),
         ("gh:gist:", .gist),
         ("gh:event:", .activity),
+        // A push the events feed had not listed, read as its commits
+        // (`GitHubPushGap`): the same activity as the push it stands for.
+        ("gh:commit:", .activity),
         ("gh:watchrepo:", .watching),
         (GitHubLinks.personRefPrefix, .watching),
     ]

@@ -752,11 +752,15 @@ enum GitHubFeedFetch {
                 as? [[String: Any]] else { return nil }
         var things: [Thing] = []
         var pushTargets: [(thing: Thing, repo: String, sha: String)] = []
+        let gapHeads = Set(rememberedGapHeads())
         for ev in events {
             guard let built = eventThing(ev, tag: GitHubFeed.contributions.tag) else { continue }
+            // A push this app already landed as its commits (`pushGap`).
+            if let push = built.push, gapHeads.contains(push.sha) { continue }
             things.append(built.thing)
             if let push = built.push { pushTargets.append((built.thing, push.repo, push.sha)) }
         }
+        things += await pushGap(events: events, token: token)
         // The real commit message beats the branch-name fallback — capped so a
         // busy pusher doesn't fan out dozens of extra calls on every refresh
         // (the `involved` feed's PR-verdict cap, applied here).
@@ -773,6 +777,53 @@ enum GitHubFeedFetch {
             target.thing.enrichedText = message.body
         }
         return things
+    }
+
+    /// The pushes the events feed has not listed yet (`GitHubPushGap`): your
+    /// repos pushed since the feed's newest push to them, read as commits.
+    /// One request for your repos, then one per repo with a gap (at most
+    /// `GitHubPushGap.repoCap`); none past the first when nothing is missing.
+    private static func pushGap(events: [[String: Any]], token: String) async -> [Thing] {
+        guard let repos = await IngestSupport.getJSON(
+            "\(api)/user/repos?affiliation=owner&sort=pushed&direction=desc&per_page=10",
+            auth: "Bearer \(token)") as? [[String: Any]] else { return [] }
+        let reads = GitHubPushGap.plan(events: events, repos: repos, now: .now)
+        guard !reads.isEmpty else { return [] }
+        let listed = GitHubPushGap.listedHeads(events)
+        let owners = Dictionary(repos.compactMap { raw -> (String, Any)? in
+            guard let name = raw["full_name"] as? String, let owner = raw["owner"] else { return nil }
+            return (name, owner)
+        }, uniquingKeysWith: { first, _ in first })
+        let batches = await IngestSupport.boundedGather(reads, maxConcurrent: 3) { read -> [Thing] in
+            let since = ISO8601DateFormatter().string(from: read.since)
+            let page = await IngestSupport.getJSON(
+                "\(api)/repos/\(read.repo)/commits?since=\(since)&per_page=30", auth: "Bearer \(token)")
+            return GitHubPushGap.commits(page, since: read.since, listed: listed).map { commit in
+                let t = thing(.link, title: TitleSeam.join(commit.subject, read.repo), content: commit.url,
+                              ref: "gh:commit:\(read.repo.lowercased()):\(commit.sha)",
+                              tag: GitHubFeed.contributions.tag, at: commit.date)
+                t.enrichedText = commit.body
+                // The commit's author is often no account (its email is not
+                // on one, measured); the repo is yours, so the face is yours.
+                stampWho(t, owners[read.repo])
+                return t
+            }
+        }
+        let things = batches.flatMap { $0 }
+        if !things.isEmpty {
+            let heads = things.compactMap { $0.sourceRef?.split(separator: ":").last.map(String.init) }
+            let kept = GitHubPushGap.remembered(rememberedGapHeads(), adding: heads)
+            if let data = try? JSONEncoder().encode(kept) { DefaultsWrite.set(data, forKey: gapHeadsKey) }
+        }
+        return things
+    }
+
+    /// The commits `pushGap` landed, so their push is not a second row.
+    static let gapHeadsKey = "github.pushGap.heads"
+
+    private static func rememberedGapHeads() -> [String] {
+        UserDefaults.standard.data(forKey: gapHeadsKey)
+            .flatMap { try? JSONDecoder().decode([String].self, from: $0) } ?? []
     }
 
     /// The head commit's own message for a push event, replacing the
