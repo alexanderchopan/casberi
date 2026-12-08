@@ -40,6 +40,11 @@ struct Verb: Identifiable {
         /// Send to the other side of a transfer (prd §1587): Move rises with
         /// Send and this address in To. In-app, like `.openAddress`.
         case sendTo(String)
+        /// Cancel a send to a payment-app handle no buyer has taken (prd
+        /// §2036): Peer's withdrawal, signed with Face ID, brings the money
+        /// back to your account. The one write here, and it asks before it
+        /// signs (Face ID, the co-signer).
+        case cancelPeerSend
     }
     let label: String
     let icon: String
@@ -68,6 +73,7 @@ struct Verb: Identifiable {
         case .claimZkMoneyHere: return "Claim"
         case .payZkMoney:     return "Pay"
         case .sendTo:         return "Send"
+        case .cancelPeerSend: return "Cancel"
         }
     }
     var id: String { label }

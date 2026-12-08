@@ -182,6 +182,14 @@ extension FeedScreen {
             chrome.moveDraft = MoveSentence.againDraft(thing)
                 ?? MoveSentence.sendDraft(to: address, on: MoveSentence.network(of: thing))
             chrome.moveTray = true
+        case .cancelPeerSend:
+            Task { @MainActor in
+                if let failure = await WalletPeerSends.cancel(thing, context: modelContext) {
+                    chrome.flash(failure, tone: .failure)
+                } else {
+                    chrome.flash(String(localized: "Cancelled. The money is back in your account."))
+                }
+            }
         case .payZkMoney:
             // Send written for this request (prd §1745).
             if let found = ZkMoney.payableRequest(thing) {

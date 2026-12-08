@@ -3805,6 +3805,10 @@ struct ThingSheetView: View {
         // account here to send from; never your own address or a flagged row.
         // **AGAIN (prd §1752):** a send of your own names the same amount and
         // token too, so its tile says what it does; the action is the same.
+        // A send to a payment app no buyer has taken comes back (§2036).
+        if WalletHere.isOn, WalletPeerSends.waitingSale(thing) != nil {
+            out.append(Verb(label: String(localized: "Cancel send"), icon: "arrow.uturn.backward", action: .cancelPeerSend))
+        }
         if WalletHere.isOn, let sendTo = MoveSentence.sendableCounterparty(thing) {
             let again = MoveSentence.againDraft(thing) != nil
             out.append(Verb(label: again ? String(localized: "Again") : String(localized: "Send"),
@@ -5467,6 +5471,14 @@ struct ThingSheetView: View {
                 ?? MoveSentence.sendDraft(to: address, on: MoveSentence.network(of: thing))
             raisesMove = true
             dismiss()
+        case .cancelPeerSend:
+            verbResult = String(localized: "Cancelling…")
+            if let failure = await WalletPeerSends.cancel(thing, context: modelContext) {
+                verbResult = failure
+                verbResultIsError = true
+            } else {
+                verbResult = String(localized: "Cancelled. The money is back in your account.")
+            }
         case .payZkMoney:
             // Move rises with Send written for this request (prd §1745);
             // a request that closed since the sheet drew says so.
