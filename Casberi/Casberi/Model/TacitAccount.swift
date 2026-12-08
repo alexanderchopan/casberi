@@ -495,6 +495,14 @@ final class TacitAccount {
         }
     }
 
+    /// TAC in ETH and ETH and Bitcoin in dollars, for a farm's price check
+    /// against the market (Tacit's `marketOf`); 0 where none was read, which
+    /// Tacit reads as "not checked" and asks a tick for.
+    var farmMarket: (tacEth: Double, ethUsd: Double, btcUsd: Double) {
+        let eth = ethPrice ?? 0
+        return (tacEth: eth > 0 ? (tacPrice ?? 0) / eth : 0, ethUsd: eth, btcUsd: coinPrice("btc") ?? 0)
+    }
+
     /// A mainnet price by lowercase symbol: the demo's invented one, or the
     /// last one read.
     private func coinPrice(_ symbol: String) -> Double? {

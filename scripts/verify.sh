@@ -2752,6 +2752,10 @@ harness "Billers pure-logic self-test" "billers" "scripts/billers-selftest.sh" "
 # route, an amount it refuses shared, a lookalike host read as Tacit's.
 harness "Tacit pay-link self-test" "tacit-paylink" "scripts/tacit-paylink-selftest.sh" "the Tacit pay-link self-test failed — run scripts/tacit-paylink-selftest.sh"
 
+# Joining a Tacit farm (2026-12-08): the phone's own check of Tacit's zap
+# transaction before Face ID. Caught: another contract, more ETH than shown.
+harness "Tacit farm-check self-test" "tacit-farmcheck" "scripts/tacit-farmcheck-selftest.sh" "the Tacit farm-check self-test failed — run scripts/tacit-farmcheck-selftest.sh"
+
 # A source's row looks like its app (prd §1645): the one table that decides
 # each look, compiled as shipped; a GitHub "Merged" it never stored, a like
 # drawn as a post, a payment's figure pushed into its title all fail here.

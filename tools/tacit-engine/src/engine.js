@@ -430,8 +430,8 @@ const methods = {
   // the ETH it takes, the shares, the network fee, what it gives up against
   // the market (`cost`, %), and what that asks of you first (`ack`: nil,
   // "box" a tick, "type" the number typed), Tacit's thresholds.
+  // No key: the account opens at the hold (prd §2008), after the quote.
   async farmJoinQuote({ rpcUrl, lpAsset, wei, from, tacEth = 0, ethUsd = 0, btcUsd = 0 }) {
-    if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
     if (!/^0x[0-9a-fA-F]{40}$/.test(from ?? '')) throw Object.assign(new Error('no account pays'), { name: 'BadAccount' });
     const ux = poolUx(), rpc = rpcAt(rpcUrl);
     const call = ({ to, data, from: f }) => rpc('eth_call', [{ to: to.toLowerCase(), data, ...(f ? { from: f.toLowerCase() } : {}) }, 'latest']);

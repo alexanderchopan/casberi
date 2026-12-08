@@ -1,0 +1,135 @@
+import Foundation
+
+/// **ETH INTO A TACIT FARM, FROM YOUR ACCOUNT (2026-12-08).** Tacit's own zap
+/// (`tools/tacit-engine`, `farm/zap.js`), in three steps: Tacit's relay
+/// proves your share note while nothing has left; your account sends one
+/// transaction to Tacit's router (Face ID, and your co-signer when the
+/// account needs both keys), which adds the ETH to the pool, shields the
+/// share and settles its proof; the relay then bonds the share to the farm.
+/// The quote needs no key; the account opens at the hold (prd §2008).
+@MainActor @Observable
+final class TacitFarmJoin {
+    static let shared = TacitFarmJoin()
+
+    enum Step: Equatable {
+        case ready, quoting, opening, proving, signing, sending, bonding, done
+        /// Sent, and Tacit has not said it landed: the ETH is a private share
+        /// either way, which the next reading shows.
+        case away
+        case failed(String)
+    }
+
+    private(set) var step: Step = .ready
+    private(set) var quote: TacitEngineWire.FarmJoinQuote?
+    /// The farm and amount the quote is for.
+    private(set) var lpAsset: String?
+    private(set) var eth = ""
+
+    private init() {}
+
+    var busy: Bool {
+        switch step {
+        case .opening, .proving, .signing, .sending, .bonding: true
+        default: false
+        }
+    }
+
+    func reset() {
+        guard !busy else { return }
+        step = .ready; quote = nil; lpAsset = nil; eth = ""
+    }
+
+    /// What `eth` of ETH buys in the farm whose share is `lpAsset`, priced
+    /// against the market (`TacitAccount.farmMarket`).
+    func quote(lpAsset: String, eth: String) async {
+        guard !busy, let wei = TacitFarmCheck.wei(eth), let from = YourAccountKey.address else {
+            quote = nil; return
+        }
+        self.lpAsset = lpAsset; self.eth = eth
+        step = .quoting
+        do {
+            let q = try await Self.quoted(lpAsset: lpAsset, wei: wei, from: from)
+            guard self.lpAsset == lpAsset, self.eth == eth else { return }
+            quote = q
+            step = .ready
+        } catch {
+            quote = nil
+            step = .failed(TacitAccount.words(error))
+        }
+    }
+
+    private static func quoted(lpAsset: String, wei: String, from: String) async throws -> TacitEngineWire.FarmJoinQuote {
+        let m = TacitAccount.shared.farmMarket
+        return try await TacitEngine.shared.farmJoinQuote(lpAsset: lpAsset, wei: wei, from: from,
+                                                          tacEth: m.tacEth, ethUsd: m.ethUsd, btcUsd: m.btcUsd)
+    }
+
+    /// The whole of it, once you have seen the quote and acknowledged what it
+    /// gives up. Nothing leaves your account until the share is proved and
+    /// its transaction checks out against the quote.
+    func join(coSigner: String) async {
+        guard case .ready = step, let lpAsset, let shown = quote, shown.plan,
+              let wei = TacitFarmCheck.wei(eth), let from = YourAccountKey.address else { return }
+        TacitAccount.shared.ownMoveStarted()
+        defer { Task { await TacitAccount.shared.readAfterMove() } }
+        if !TacitEngine.shared.isOpen {
+            step = .opening
+            await TacitAccount.shared.open(coSigner: coSigner, forMove: true)
+            for _ in 0..<360 where !TacitEngine.shared.isOpen && TacitAccount.shared.isBusy {
+                try? await Task.sleep(for: .milliseconds(500))
+            }
+            guard TacitEngine.shared.isOpen else { step = .failed(String(localized: "Your Tacit account didn't open. Try again")); return }
+        }
+        var sentToEngine = false
+        do {
+            // Opening clears the engine's quote: asked again, and held to the
+            // one you saw (the start checks the pool against it once more).
+            let again = try await Self.quoted(lpAsset: lpAsset, wei: wei, from: from)
+            guard again.plan, let a = TacitFarmCheck.amount(again.value), let b = TacitFarmCheck.amount(shown.value),
+                  a <= b + b / TacitFarmCheck.slack else {
+                step = .failed(String(localized: "The pool moved since the quote. Check the new figures")); quote = again; return
+            }
+            step = .proving
+            let tx = try await TacitEngine.shared.farmJoinStart()
+            if let problem = TacitFarmCheck.problem(to: tx.to, value: tx.value, data: tx.data, quoted: shown.value) {
+                try? await TacitEngine.shared.farmJoinStopped()
+                step = .failed(problem); return
+            }
+            step = .signing
+            let sent = try await YourAccountChain.lendCalls([(tx.to, tx.data, tx.value)], on: YourAccountOp.ethereum,
+                                                            reason: String(localized: "Farm on Tacit")) { s in
+                if case .sending = s { await MainActor.run { self.step = .sending } }
+            }
+            guard case .landed(let hash?, _) = sent.outcome else {
+                // Taken and not yet seen, or no hash: Tacit's zap cannot follow
+                // it, and the share is yours either way.
+                try? await TacitEngine.shared.farmJoinStopped()
+                step = .away; return
+            }
+            try await TacitEngine.shared.farmJoinSent(hash: hash)
+            sentToEngine = true
+            step = .bonding
+            try await follow()
+        } catch {
+            if !sentToEngine { try? await TacitEngine.shared.farmJoinStopped() }
+            step = .failed(TacitAccount.words(error))
+        }
+    }
+
+    /// The zap's steps after the send, every 5 s, for at most 35 minutes
+    /// (Tacit follows a bond for half an hour).
+    private func follow() async throws {
+        for _ in 0..<420 {
+            let s = try await TacitEngine.shared.farmJoinStatus()
+            if s.done != nil { step = .done; return }
+            if let error = s.error {
+                step = .failed(s.share == true
+                    ? String(localized: "Your ETH is a private share; bonding it to the farm didn't finish. Try again later")
+                    : error)
+                return
+            }
+            try await Task.sleep(for: .seconds(5))
+        }
+        step = .away
+    }
+}

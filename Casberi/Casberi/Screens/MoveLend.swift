@@ -39,6 +39,10 @@ struct MoveLendSentence<Head: View>: View {
     @State private var dollars = ""
     /// Tacit's farm page, raised from a farm row (prd §1993).
     @State private var farmPage = false
+    /// A farm that takes ETH, joined from here (2026-12-08): its share
+    /// asset and name. Tacit's own zap, `TacitFarmJoinSheet`.
+    @State private var farmJoin: FarmJoin?
+    struct FarmJoin: Identifiable { let id: String; let name: String }
     /// Every farm, past the first two (prd §2000).
     @State private var allFarms = false
     /// The cost's list stands in the rows' place (prd §1876).
@@ -94,6 +98,10 @@ struct MoveLendSentence<Head: View>: View {
         .onAppear { move.onAway = inTray ? { chrome.moveTray = false } : nil }
         .sheet(isPresented: $farmPage) {
             DSWebSheet(url: TacitFarms.page) { farmPage = false }
+        }
+        .sheet(item: $farmJoin) { f in
+            TacitFarmJoinSheet(lpAsset: f.id, name: f.name) { farmJoin = nil }
+                .presentationDetents([.large])
         }
     }
 
@@ -688,8 +696,11 @@ struct MoveLendSentence<Head: View>: View {
             return MoveTokenChoice(id: "farm|\(p.lpAsset)", symbol: TacitFarms.name(p.pair), network: String(localized: "Ethereum"),
                                    sub: held.flatMap { tacit.farmUSD($0) }.map { MoveSentence.money($0, whole: true) },
                                    rate: TacitFarms.rateWords(TacitFarms.rate(p, in: farms))) {
-                // Withdrawing, your position's own page; depositing, Tacit's.
-                if move.mode == .takeBack, held != nil, let farm { farm(p.lpAsset) } else { farmPage = true }
+                // Withdrawing, your position's own page; depositing ETH, Tacit's
+                // zap here (2026-12-08); a farm with no ETH side, Tacit's site.
+                if move.mode == .takeBack, held != nil, let farm { farm(p.lpAsset) }
+                else if p.pair.contains("cETH"), !DemoMode.isActive { farmJoin = FarmJoin(id: p.lpAsset, name: TacitFarms.name(p.pair)) }
+                else { farmPage = true }
             }
         }
         let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())
