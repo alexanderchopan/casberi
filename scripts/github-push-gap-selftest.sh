@@ -65,7 +65,7 @@ func commit(_ sha: String, _ message: String, _ at: String) -> [String: Any] {
 // The measured shape: out of order, a fresh PR, the newest push 14h old.
 let events = [
     ev("PullRequestEvent", "a/b", "2026-12-08T04:50:17Z"),
-    ev("PushEvent", "a/b", "2026-12-06T05:33:26Z", head: "old"),
+    ev("PushEvent", "a/b", "2026-12-05T05:33:26Z", head: "old"),
     ev("PushEvent", "a/b", "2026-12-07T14:58:40Z", head: "h1"),
     ev("PushEvent", "a/b", "2026-12-07T14:49:54Z", head: "h0"),
 ]
