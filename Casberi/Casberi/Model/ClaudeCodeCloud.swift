@@ -15,7 +15,8 @@ import Foundation
 ///     8601), `worker_status` (`idle`/`running`), `status_bucket`
 ///     (`completed`/`failed`), `config.sources` (`git_repository` with a
 ///     GitHub `url`), and `external_metadata`: `current_branches` (an object
-///     keyed by branch name) and `post_turn_summary` — Claude's own read of
+///     keyed by branch name), `session_status` (`…ARCHIVED` once you archive
+///     it in Claude, measured 2026-12-08 on the sessions API) and `post_turn_summary` — Claude's own read of
 ///     where the session stands: `status_category` (`completed`,
 ///     `need_input`, `failed`), `status_detail`, `recent_action` and
 ///     `needs_action` (a sentence, empty when nothing is asked).
@@ -75,7 +76,13 @@ enum ClaudeCodeCloud {
         let category = summary["status_category"] as? String
         let needs = (summary["needs_action"] as? String)?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
         let state: State
-        if raw["worker_status"] as? String == "running" {
+        // An archived session is done, whatever it last asked (2026-12-08,
+        // user: "showing up and needs you, but I archived it"). Claude's
+        // session list answers `session_status: SESSION_STATUS_ARCHIVED`
+        // with the last `needs_action` still set; read either spelling.
+        if archived(raw) {
+            state = .done
+        } else if raw["worker_status"] as? String == "running" {
             state = .running
         } else if category == "need_input" || !needs.isEmpty {
             state = .needsYou
@@ -97,6 +104,12 @@ enum ClaudeCodeCloud {
             line: line,
             created: (raw["created_at"] as? String).flatMap(date),
             updated: (raw["updated_at"] as? String).flatMap(date))
+    }
+
+    /// Whether you archived the session in Claude.
+    static func archived(_ raw: [String: Any]) -> Bool {
+        if raw["archived"] as? Bool == true { return true }
+        return (raw["session_status"] as? String)?.lowercased().hasSuffix("archived") == true
     }
 
     /// `owner/repo` from the first GitHub source.
