@@ -54,18 +54,16 @@ use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: fal
 use "Casberi/Casberi/Screens/MovePrivate.swift" 'if move.relayerDirect { facts.append(.init(name: String(localized: "Not through Tor")' "a private send reached directly no longer says it is not through Tor"
 echo "  ok   the funnel routes through the rule, never fails over, has no bypass, and counts what went through Tor"
 
-# Every move Relay carries says it left Tor (prd §1512): the foot reads one
+# Every move Relay carries says it left Tor (prd §1512): its Through fact reads one
 # rule, and the rule names the two moves that still ask Relay. A swap and a
 # sweep go to the pools through the account's own nodes, through Tor (prd
 # §1539, measured 2026-10-26), so they are not Relay's and never say so.
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
-use "$MOVE" 'if relayCarries, receipt == nil, !nothingToMove {' "Relay's foot no longer reads relayCarries"
+use "$MOVE" 'if relayCarries, !(verb == .receive && elsewhere != nil) {' "Relay's Through fact no longer reads relayCarries"
 use "$MOVE" 'case .sweep: false' "a sweep says Relay carries it, though it goes to the pools through Tor (prd §1539)"
 use "$MOVE" 'case .swap, .send: false' "a send or swap says Relay carries it: round-ups buy nothing since §1690 (prd §1539)"
 use "$MOVE" 'case .receive: elsewhere != nil' "Receive from another network no longer says Relay carries it"
-if awk '/Text\("Powered by Relay"\)/,/padding\(\.top/' "$MOVE" | grep -q 'not through Tor'; then :; else
-    echo "✗ Relay's foot no longer says it is not through Tor"; exit 1
-fi
+use "$MOVE" 'value: TorRoute.available ? String(localized: "Relay, not through Tor") : "Relay"' "Relay's Through fact no longer says it is not through Tor"
 echo "  ok   every move Relay carries says it is not through Tor"
 
 TMP=$(mktemp -d /tmp/tor-route-selftest.XXXXXX)
