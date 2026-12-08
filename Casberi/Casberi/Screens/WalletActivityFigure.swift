@@ -240,5 +240,8 @@ struct WalletPaceLines: View {
                 }
             }
         }
+        // The line over it says the same fact in words ("$994 more than by
+        // now in November"), so VoiceOver reads that once (prd §299).
+        .accessibilityHidden(true)
     }
 }
