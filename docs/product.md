@@ -88,7 +88,7 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
   never its Ethereum one: a name with neither is refused ("has no address
   on Base"), since a Safe's address differs by network.
 - **Swap:** straight to the exchanges (Uniswap, Aerodrome), across networks
-  through Across; limit orders through CoW. **Sweep's** receipt is Swap's
+  through Across; limit orders through CoW. **Sweep's** Network and Under stand in Swap's well, mark then word over answer; its receipt is Swap's
   (2026-12-07): what leaves over what comes back, large; its Network and
   Under pickers stand over the paper and its tokens are a list under it.
 - **Receive:** one page; every place with its name, the address's tail
@@ -107,15 +107,16 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
 Pages behind Home, each with a way back by swiping right.
 - **Size is the amount (2026-12-07, the "bolder" canvas):** on Transactions
   a row that is a twentieth or more of its month's money, in and out
-  together, stands on Holdings' rungs (20, 28, the one half-or-more row 34),
-  its dollars on the name's line; a month of under five money rows sizes
+  together, has its dollars on Holdings' rungs (20, 28, the one
+  half-or-more row 34); only the figure grows, the name stays the list's
+  size on one line; a month of under five money rows sizes
   nothing. Money that stayed yours (a swap, a move between your accounts,
   into a private place) is one grey line: a glyph for what it did, the
   pair, the amount; its venue and quantities are on its sheet. Home's lists
   and the Mac's pane keep every row at the list's size. Places sizes each
   place by its share of the window the same way. Fees draws the window's
-  fees as they added up, stacked by network, each band ending in its
-  network's mark, and its rows carry no bar. Round-ups draws its change
+  fees as they added up, one line per network from zero, the largest in
+  white and each smaller one quieter, each ending in its network's mark, and its rows carry no bar. Round-ups draws its change
   since it last moved as a heap of coins, each as big as its cents, over
   the bar; its head takes its own height, and its rows carry no coin (the
   amount is on the right).
@@ -172,7 +173,7 @@ Pages behind Home, each with a way back by swiping right.
   ("By Dec 6"), the figure and "than by Nov 6" follow the day, a grey dot
   on November's line; letting go returns to today. Rows, never tiles.
   Statement, Places, Fees and Round-ups each take their head's own height
-  (2026-12-07: type heads, the stacked chart and the heap; the fixed 220pt
+  (2026-12-07: type heads, the fee lines and the heap; the fixed 220pt
   box left them black or clipped them); Fees counts sends and what one cost, each
   network with its share: "Fees in December" over the figure, its sends
   and what one cost, the comparison on its own line (green when fees came

@@ -2105,9 +2105,11 @@ extension FeedScreen {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                        // Only the number grows (user, 2026-12-07: "accountless.eth
+                        // wrapped on second row. we should make only the numbers large").
                         Text(who)
-                            .dsText(sized ? Self.walletMoveName(rung) : .body17).foregroundStyle(DS.textPrimary)
-                            .lineLimit(sized ? 2 : 1)
+                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .lineLimit(1)
                         if sized {
                             Spacer(minLength: DS.Space.s2)
                             Text(trailing)
@@ -2155,13 +2157,6 @@ extension FeedScreen {
             .filter { !$0.isEmpty }.joined(separator: ", ")))
         .walletListRow()
         }
-    }
-
-    /// A sized move's name: Holdings' rungs, the hero one rung down, since a
-    /// shop's name and its dollars share one line where a token's ticker is
-    /// four letters.
-    static func walletMoveName(_ rung: HoldingsAssets.Rung) -> DSTextStyle {
-        rung == .hero ? .heading34 : holdingsName(rung)
     }
 
     /// The due rows grouped under the day each falls due, soonest first.

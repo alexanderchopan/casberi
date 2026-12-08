@@ -52,8 +52,8 @@ extension FeedScreen {
                 // The card's words stand in the rows' column (§763): its
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
-                .listRowInsets(.init(top: DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
-                                     bottom: DS.Space.s2 + Self.homeGroupGap, trailing: DSRoomChassis.rowInset - DS.Space.s3))
+                .listRowInsets(.init(top: homePlated ? 0 : DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
+                                     bottom: Self.homeGroupGap, trailing: DSRoomChassis.rowInset - DS.Space.s3))
                 .feedRowBackground()
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
@@ -138,9 +138,11 @@ extension FeedScreen {
             // Public and Private, then the doors, on the page's black in the
             // rows' column, so the feed starts high. Holdings is a section
             // under Activity (`homeHoldingsSection`).
+            // Under the places' line with no air of its own (2026-12-07, user:
+            // "accounts etc way too high above the balance"): the figure's
+            // own line height is the gap.
             homeMoneyStack
                 .padding(.horizontal, DS.Space.s3)
-                .padding(.top, DS.Space.s4)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             homeMoneyStack
@@ -344,7 +346,9 @@ extension FeedScreen {
     static let homePlacePitch: CGFloat = 26
     static let homeChipsGap: CGFloat = DS.Space.s8
     /// The air under the doors, over the panel's curved edge (prd §1868).
-    static let homeDoorsFoot: CGFloat = DS.Space.s2
+    /// As much as the balance stands over Public (2026-12-07, user: "more
+    /// evenly spaced ... smaller gap at top and more of gap at bottom").
+    static let homeDoorsFoot: CGFloat = DS.Space.s6
 
     /// The card's height while it has no balance to draw.
     static let homeStartHeight: CGFloat = 200

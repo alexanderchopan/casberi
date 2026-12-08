@@ -194,9 +194,10 @@ extension FeedScreen {
                         SubscriptionFace(name: place.name)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                                // Only the number grows, as on Transactions.
                                 Text(verbatim: place.name)
-                                    .dsText(Self.walletMoveName(rung)).foregroundStyle(DS.textPrimary)
-                                    .lineLimit(2)
+                                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                                    .lineLimit(1)
                                 Spacer(minLength: DS.Space.s2)
                                 Text(verbatim: money)
                                     .dsText(rung == .hero ? .heading34 : Self.holdingsFigure(rung))
@@ -254,8 +255,8 @@ extension FeedScreen {
             // stacked"):** the window's fees as they added up, a band a
             // network, each band ending in its network's mark.
             if page.feesRunning.contains(where: { $0.running.count > 1 }), page.feesTotal > 0 {
-                FeesStackedChart(bands: page.feesRunning)
-                    .frame(height: FeesStackedChart.height)
+                FeesLinesChart(bands: page.feesRunning)
+                    .frame(height: FeesLinesChart.height)
                     .padding(.top, DS.Space.s3)
                     .chartArrival(index: 0, reduceMotion: reduceMotion)
                     .accessibilityHidden(true)
@@ -331,14 +332,18 @@ extension FeedScreen {
         let share = total > 0 ? min(1, network.usd / total) : 0
         let each = network.count > 0 && mask == nil
             ? " · " + String(localized: "\(Self.spendingFeeEach(network.usd / Double(network.count))) a send") : ""
-        let percent = mask == nil ? " · " + HoldingsTreemapLayout.percent(share) : ""
+        // A share short of all never reads "100%" beside another's "1%".
+        let percent = mask == nil
+            ? " · " + (share < 1 && share >= 0.995 ? "99%" : HoldingsTreemapLayout.percent(share)) : ""
         // Each network wears its mark, and the bar stands in the words'
         // column under it (mockup A, 2026-12-07).
         return HStack(alignment: .center, spacing: DS.Space.s3) {
             Self.feeNetworkMark(network.name)
             DSPushRowLabel(title: Text(verbatim: network.name),
                            subtitle: Text(verbatim: Self.statementSends(network.count) + each + percent),
-                           fact: Text(verbatim: mask ?? AppleWalletRoom.money(network.usd, "USD")),
+                           // Under a cent is "<1¢", never "$0.00" (§83).
+                           fact: Text(verbatim: mask ?? (network.usd < 0.01 ? Self.spendingFeeEach(network.usd)
+                                                                         : AppleWalletRoom.money(network.usd, "USD"))),
                            factTone: DS.textPrimary, opens: false, factFits: true)
         }
         .accessibilityElement(children: .combine)

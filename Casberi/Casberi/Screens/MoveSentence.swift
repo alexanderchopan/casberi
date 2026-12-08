@@ -8008,9 +8008,36 @@ struct MoveSentence: View, Equatable {
             padSides.transition(.opacity)
         } else if padShown {
             padHead.transition(.opacity)
+        } else if verb == .sweep {
+            sweepWell
         } else {
             chipLines
         }
+    }
+
+    /// **SWEEP'S CHOICES ARE SWAP'S WELL (2026-12-07, user: "sweep doesn't
+    /// look like swap look at the choose pill"):** Network and Under stand
+    /// as Swap's From and To do, the mark leading, the word over its answer,
+    /// never a word beside a pill.
+    private var sweepWell: some View {
+        let rows = choiceRowListAt(stageOK: true)
+        return VStack(alignment: .leading, spacing: MoveReceipt.gap) {
+            MovePadWell(joined: false) {
+                ForEach(Array(rows.enumerated()), id: \.element.id) { i, r in
+                    let on = r.opens != nil && r.opens == deckOpen
+                    let last = i == rows.count - 1
+                    let seat: MovePadSeat = rows.count == 1 ? .alone : i == 0 ? .top : last ? .bottom : .middle
+                    MovePadSide(word: r.opens.map(deckWord) ?? r.name, text: padText(r), mark: r.mark,
+                                glyph: r.opens == .under ? "dollarsign" : nil,
+                                tone: chipTone(r, on: on), disabled: stage != nil, seat: seat) { lineTap(r) }
+                        .environment(\.moveHoldSlot, (i, holdLines))
+                }
+            }
+            if let word = stageWord, !stepRowsShown {
+                MoveStatusLine(word: word)
+            }
+        }
+        .animation(DS.Motion.standard, value: deckOpen)
     }
 
     // MARK: - The pad (prd §2076)
