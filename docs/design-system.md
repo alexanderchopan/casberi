@@ -355,15 +355,19 @@ draw through `DSStepRow`/`DSStepMark`.
    it stops the move): "You have" on From, "You get" on a swap's To, and on
    the amount the figure in the other unit, a tap flipping to it (retiring
    the $ | token switch on Send and Swap). No caption under the well.
-   **A private move's amount goes under bars while its proof is made
-   (`MovePrivateCover`, `MovePrivateBars`; user, 2026-12-06, of the canvas
-   "Money arrives, money goes private": "build them").** Into a private
-   place, a bar covers the figure a character at a time, a tick each, and the
-   last waits for the proof itself; out of one, the figure goes under at once
-   and the bars lift from the right; private to private stays under. The unit
-   stays readable. The bars stand for the balance from here on: the deposit
-   itself can still be read on the network, so no word says it is hidden.
-   Privacy Pools, Railgun and Aztec; Reduce Motion draws the end state.
+   **A private move's amount scrambles, then unscrambles
+   (`MovePrivateCover`, `MovePrivateScramble`; user, 2026-12-08: "we should
+   have scrambled money that unscrambles", retiring 2026-12-06's bars).**
+   While its proof is made, the figure's digits start spinning one at a
+   time from the left, a tick each, and spin until the proof is made; then
+   they settle back into the figure left to right, a tick each. Points and
+   the unit stay put, and the digits are monospaced, so nothing moves.
+   The spin stands for the proof being made: the deposit itself can still
+   be read on the network, so no word says it is hidden. Privacy Pools,
+   Railgun and Aztec; Reduce Motion draws the figure.
+   **A side that goes to an address wears that address's face, yours when
+   it is you (2026-12-08):** Send's To, and the private decks' To
+   (`MoveDeckStep.face`).
    **Money that arrives drops into Home's balance (`MoneyArrival`,
    `HomeArrivalBalance`, same ruling).** Once per arrival, the next time Home
    is in front: the token's mark falls into the figure, the figure dips to

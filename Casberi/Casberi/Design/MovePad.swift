@@ -256,8 +256,8 @@ struct MovePadAmount: View {
     var disabled = false
     var unit: AnyView?
     var note: (text: String, ink: Color)?
-    /// A private move under way: its figure goes under bars as the proof is
-    /// made, or comes out from under them (`MovePrivateCover`).
+    /// A private move under way: its figure scrambles while the proof is
+    /// made and unscrambles once it is (`MovePrivateScramble`).
     var cover: MovePrivateCover? = nil
     /// Its place in the well: under the sides, the well's last row.
     var seat: MovePadSeat = .alone
@@ -301,17 +301,20 @@ struct MovePadAmount: View {
                         .foregroundStyle(typing ? DS.pickInk : DS.textSecondary)
                         .lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
-                        Text(verbatim: parts.figure)
-                            .dsText(.heading24)
-                            .monospacedDigit()
-                            .foregroundStyle(figureInk)
-                            .contentTransition(.numericText())
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.5)
-                            .overlay(alignment: .leading) {
-                                if let cover, !placeholder { MovePrivateBars(figure: parts.figure, cover: cover) }
+                        Group {
+                            if let cover, !placeholder, cover.drawn {
+                                MovePrivateScramble(figure: parts.figure, cover: cover, ink: figureInk)
+                            } else {
+                                Text(verbatim: parts.figure)
+                                    .dsText(.heading24)
+                                    .monospacedDigit()
+                                    .foregroundStyle(figureInk)
+                                    .contentTransition(.numericText())
                             }
-                            .layoutPriority(1)
+                        }
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.5)
+                        .layoutPriority(1)
                         if typing {
                             MoveCaret(ink: warn ? DS.attentionInk : DS.pickInk, width: 2, height: 24)
                                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 3 }
@@ -459,17 +462,19 @@ struct MovePadSides: View {
     }
 }
 
-/// **THE AMOUNT GOES UNDER BARS AS IT GOES PRIVATE (2026-12-06, user, of the
-/// mock: "build them").** While a private move's proof is made on the phone,
-/// a bar covers its figure one character at a time, a tick each, and the
-/// last waits for the proof itself, so the bars never finish before the work
-/// does. Coming out of a private place is the mirror: the figure goes under
-/// at once and the bars lift from the right. Private to private stays under.
+/// **THE AMOUNT SCRAMBLES WHILE IT GOES PRIVATE, AND UNSCRAMBLES (user,
+/// 2026-12-08: "we should have scrambled money that unscrambles", retiring
+/// 2026-12-06's bars, which drew one white block over the figure).** While a
+/// private move's proof is made on the phone, its digits start spinning
+/// one at a time from the left, a tick each, and keep spinning until the
+/// proof is made; then they settle back into the figure, left to right.
+/// Every way it goes (into a private place, out, private to private) reads
+/// the same: the spin is the proof being made.
 ///
 /// **WHAT IT CLAIMS (§83).** On Privacy Pools, Railgun and Tacit the deposit
 /// itself can be read on the network; what goes dark is what the money does
-/// next. So the bars stand for the balance from here on, the words around
-/// them say "Private", and nothing says this deposit is hidden.
+/// next. So the spin stands for the work, the words around it say
+/// "Private", and nothing says this deposit is hidden.
 struct MovePrivateCover: Equatable {
     /// The money leaves a private place.
     let from: Bool
@@ -492,15 +497,6 @@ struct MovePrivateCover: Equatable {
     /// Nothing to draw: not under way, or public to public.
     var drawn: Bool { (working || proven) && (from || to) }
 
-    /// The bars over `count` characters at `step` (0 at the start).
-    func bars(count: Int, step: Int) -> Int {
-        guard drawn, count > 0 else { return 0 }
-        if from && to { return count }
-        // The last bar (or the last lift) waits for the proof.
-        let moved = proven ? count : min(step, count - 1)
-        return to ? moved : count - moved
-    }
-
     var said: Text? {
         guard drawn else { return nil }
         if from && to { return Text("Private") }
@@ -508,52 +504,84 @@ struct MovePrivateCover: Equatable {
     }
 }
 
-/// The bars themselves, laid over the figure character by character.
-struct MovePrivateBars: View {
+/// The figure, its digits spinning while the proof is made and settling
+/// once it is (`MovePrivateCover`). Points, separators and the unit stay put;
+/// the digits are monospaced, so the figure never changes width.
+struct MovePrivateScramble: View {
     let figure: String
     let cover: MovePrivateCover
-    @State private var step = 0
+    let ink: Color
+    /// How many characters from the left spin.
+    @State private var scrambled = 0
+    /// How many of those, from the left, have settled back.
+    @State private var settled = 0
+    /// Turns the spinning digits.
+    @State private var spin = 0
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    /// Seconds between bars, about the proof's pace on a phone (6–9 s).
+    /// Seconds between one more digit spinning, about the proof's pace on a
+    /// phone (6–9 s for a figure's worth).
     static let pace: Double = 0.65
+    /// Seconds a spinning digit shows one face.
+    static let turn: Double = 0.06
+    /// Seconds between digits settling once the proof is made.
+    static let settle: Double = 0.09
 
     var body: some View {
-        let chars = Array(figure)
-        let shown = reduceMotion && !cover.proven ? (cover.to ? 0 : chars.count) : cover.bars(count: chars.count, step: step)
-        // Twins of the figure's characters, invisible, each wearing its bar.
-        HStack(spacing: 0) {
-            ForEach(Array(chars.enumerated()), id: \.offset) { i, c in
-                Text(verbatim: String(c))
-                    .dsText(.price64)
-                    .monospacedDigit()
-                    .foregroundStyle(.clear)
-                    .overlay {
-                        RoundedRectangle(cornerRadius: 4, style: .continuous)
-                            .fill(DS.textPrimary)
-                            // On the digits' own height and a hair over each
-                            // one's width: a glyph's ink runs past its advance,
-                            // so any gap shows the digit's edge.
-                            .padding(.vertical, 14)
-                            .padding(.horizontal, -0.5)
-                            .scaleEffect(x: i < shown ? 1 : 0, anchor: cover.to ? .leading : .trailing)
-                            .animation(.easeOut(duration: 0.16), value: shown)
-                    }
-            }
-        }
-        .lineLimit(1)
-        .fixedSize()
-        .allowsHitTesting(false)
-        .accessibilityHidden(true)
-        .onChange(of: shown) { was, now in if was != now { DSHaptic.selection() } }
-        .task(id: cover) {
-            guard cover.drawn, !cover.proven, !(cover.from && cover.to), !reduceMotion else { return }
-            step = 0
-            while !Task.isCancelled, step < chars.count - 1 {
-                try? await Task.sleep(for: .seconds(Self.pace))
+        Text(verbatim: shown)
+            .dsText(.heading24)
+            .monospacedDigit()
+            .foregroundStyle(ink)
+            .onChange(of: scrambled) { was, now in if now > was { DSHaptic.selection() } }
+            .onChange(of: settled) { was, now in if now > was { DSHaptic.selection() } }
+            .task(id: cover) { await run() }
+    }
+
+    /// The figure with its spinning digits' faces.
+    private var shown: String {
+        String(figure.enumerated().map { i, c in
+            guard c.isASCII, c.isNumber, i >= settled, i < scrambled else { return c }
+            return Character(String(Self.face(i, spin)))
+        })
+    }
+
+    /// A digit for character `i` at turn `t`: mixed, so neighbours never
+    /// roll in step.
+    static func face(_ i: Int, _ t: Int) -> Int {
+        var x = UInt64(truncatingIfNeeded: i &* 7919 &+ t &* 104_729 &+ 1)
+        x ^= x >> 13
+        x = x &* 0x5bd1_e995
+        x ^= x >> 15
+        return Int(x % 10)
+    }
+
+    private func run() async {
+        let count = figure.count
+        guard cover.drawn, !reduceMotion, count > 0 else { scrambled = 0; settled = 0; return }
+        var since = 0.0
+        if cover.proven {
+            // Never spun here (reopened on a finished move): the figure.
+            guard scrambled > 0 else { settled = 0; return }
+            scrambled = count
+            while !Task.isCancelled, settled < count {
+                try? await Task.sleep(for: .seconds(Self.turn))
                 if Task.isCancelled { return }
-                step += 1
+                spin += 1
+                since += Self.turn
+                if since >= Self.settle { since = 0; settled += 1 }
             }
+            scrambled = 0
+            settled = 0
+            return
+        }
+        settled = 0
+        if scrambled == 0 { scrambled = 1 }
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(Self.turn))
+            if Task.isCancelled { return }
+            spin += 1
+            since += Self.turn
+            if since >= Self.pace, scrambled < count { since = 0; scrambled += 1 }
         }
     }
 }

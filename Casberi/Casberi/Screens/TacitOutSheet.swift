@@ -148,10 +148,11 @@ struct TacitOutSheet: View {
         if let payTo {
             // A saved name keeps its tail, to check by (as Railgun's §1965a).
             let name = (AddressBook.shared.name(for: payTo) ?? payName).map { "\($0) · \(AddressTail.short(payTo))" } ?? AddressTail.short(payTo)
-            out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: name) { leave() })
+            out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: name, face: payTo) { leave() })
         } else {
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
-                                    value: toCoSigner ? String(localized: "Co-signer") : String(localized: "Your public account")) { toggle(.to) })
+                                    value: toCoSigner ? String(localized: "Co-signer") : String(localized: "Your public account"),
+                                    face: toCoSigner ? nil : YourAccountDemo.shownAddress) { toggle(.to) })
         }
         out.append(MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true,
                                 value: payTo == nil ? "TAC · Ethereum" : "TAC · Tacit chain", mark: mark, fixed: true) {})

@@ -8433,8 +8433,9 @@ struct MoveSentence: View, Equatable {
     private func chipFace(_ r: LedgerRow, paper: Bool = false, side: Bool = false) -> AnyView? {
         // On the pad's sides it stands at the token mark's size over it.
         let size = side ? MovePad.sideMark : paper ? DS.Face.shelf : DS.Face.row
-        guard r.opens == .to, r.mark == nil, let a = resolved?.address, ENS.isHexAddress(a),
-              !WalletWatch.sameAddress(a, account) else { return nil }
+        // Your own account wears your face too (user, 2026-12-08: "who i'm
+        // sending it to - me").
+        guard r.opens == .to, r.mark == nil, let a = resolved?.address, ENS.isHexAddress(a) else { return nil }
         // A company in the book wears its logo here as in To's list (prd
         // §1534, §2076 item 14), never a generated face.
         if let name = resolved?.name, AssetMark.hasAsset(name) {
