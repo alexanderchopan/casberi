@@ -119,7 +119,8 @@ Pages behind Home, each with a way back by swiping right.
   white and each smaller one quieter, each ending in its network's mark, and its rows carry no bar. Round-ups draws its change
   since it last moved as a heap of coins, each as big as its cents, over
   the bar; its head takes its own height, and its rows carry no coin (the
-  amount is on the right).
+  amount is on the right). Change set aside before the list began (it
+  started 2026-12-07) is one coin, the oldest, and one row under Earlier.
 - **The 2026-12-07 batch:** Places, Fees and Subscriptions lead with a typed
   head (caption, figure, one line) and no chart; Fees with no sends says so
   and draws its empty list; Subscriptions' verb ends its list. Going to
@@ -144,7 +145,7 @@ Pages behind Home, each with a way back by swiping right.
   Week · Month trails under it. The days are plain rows
   under it, each with its total; no day stands on paper.
   A row opens its sheet: who it was with, the amount on its paper with
-  what it was worth, the stamp (green only for money in), its verbs at the
+  what it was worth, the stamp (white: no green on a receipt), its verbs at the
   left, then your history with them ("At Whole Foods", "With Savings",
   "ETH trades").
 - **Linked (2026-12-07):** the accounts your apps hold, behind Home's

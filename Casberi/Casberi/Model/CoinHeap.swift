@@ -20,9 +20,10 @@ enum CoinHeap {
     static let most = 48
 
     /// A coin's radius before the heap is fitted: its area follows its
-    /// cents, between a cent and a dollar.
+    /// cents, between a cent and a dollar; Earlier's dollars (the change
+    /// from before the list) grow on to four dollars, so it reads as more.
     static func radius(_ change: Double) -> Double {
-        let cents = min(1, max(0.01, change.isFinite ? change : 0.01))
+        let cents = min(4, max(0.01, change.isFinite ? change : 0.01))
         return 9 + 15 * cents.squareRoot()
     }
 

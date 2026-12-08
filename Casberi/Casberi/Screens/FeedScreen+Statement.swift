@@ -356,7 +356,8 @@ extension FeedScreen {
     var walletRoundUpsFrom: some View {
         let entries = RoundUpsLedger.shown
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        if !entries.isEmpty {
+        let earlier = Self.roundUpsEarlier(waiting: SpendingReading.shared.page.roundUpsWaiting, entries: entries)
+        if !entries.isEmpty || earlier != nil {
             // **THE DAYS ARE THE LIST (2026-12-07):** no section name over
             // the day names; each day and its sends stand as one stack, so a
             // day of one send reads as one unit, not two loose rows. The
@@ -389,9 +390,35 @@ extension FeedScreen {
                     }
                     .walletStackRow()
                 }
+                // **WHAT CAME BEFORE THE LIST (2026-12-08, user: "fix
+                // roundups"):** the ledger began on 2026-12-07, so change set
+                // aside before then has no send to name; it is one row, never
+                // a page that says $8 and lists nothing.
+                if let earlier {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text("Earlier").dsText(.heading20).foregroundStyle(DS.headInk)
+                            .padding(.top, DS.Space.s4)
+                            .accessibilityAddTraits(.isHeader)
+                        DSFeedRow(name: String(localized: "Sends before this list began"), line: nil) {
+                            EmptyView()
+                        } trailing: {
+                            walletRowFigure(mask ?? "+" + AppleWalletRoom.money(earlier, "USD"))
+                        }
+                        .accessibilityElement(children: .combine)
+                        .walletRowPitch()
+                    }
+                    .walletStackRow()
+                }
             }
             .environment(\.feedSectionPanelFilled, false)
         }
+    }
+
+    /// What Round-ups holds beyond the sends it kept: change set aside before
+    /// the ledger began. Nil under a cent.
+    static func roundUpsEarlier(waiting: Double, entries: [RoundUpsLedger.Entry]) -> Double? {
+        let rest = waiting - entries.reduce(0) { $0 + $1.change }
+        return rest.isFinite && rest >= 0.01 ? rest : nil
     }
 
     /// Round-ups' entries by day, newest first as the ledger keeps them: the
@@ -443,7 +470,10 @@ extension FeedScreen {
                 // **THE HEAP (user, 2026-12-07: "it's more fun"):** every
                 // send's change since Round-ups last moved, a coin as big
                 // as its cents, dropped in a pile.
-                let changes = RoundUpsLedger.shown.prefix(CoinHeap.most).map(\.change)
+                // Change from before the list is one coin, the oldest.
+                let earlier = Self.roundUpsEarlier(waiting: waiting, entries: RoundUpsLedger.shown)
+                let changes = RoundUpsLedger.shown.prefix(CoinHeap.most - (earlier == nil ? 0 : 1)).map(\.change)
+                    + (earlier.map { [$0] } ?? [])
                 if !changes.isEmpty {
                     RoundUpsHeap(changes: changes, labelled: mask == nil, reduceMotion: reduceMotion)
                         .frame(height: RoundUpsHeap.height(changes.count))

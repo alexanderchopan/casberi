@@ -87,8 +87,11 @@ struct MoneyMoveReceipt: View {
             }
             // No slot (user, 2026-12-07: "do we even need it?"): the paper
             // comes out of an edge no one sees, under the time.
+            // **NO GREEN ON THE PAPER (2026-12-08, user: "green receipts"):**
+            // the "+" and the word Received say it came in; the paper keeps
+            // its one ink, as Sent's does.
             MoveReceiptPaper(stamp: stamp, prints: prints, travel: -MoveReceiptPaperMetrics.travel,
-                             stampInk: gain ? DS.confirmInk : DS.textPrimary) { sheet }
+                             stampInk: DS.textPrimary) { sheet }
                 .mask(alignment: .top) {
                     Rectangle()
                         .padding(.horizontal, -DS.Space.s6)
@@ -154,7 +157,7 @@ struct MoneyMoveReceipt: View {
                 if let lead {
                     Text(verbatim: lead.value)
                         .dsText(.price40)
-                        .foregroundStyle(gain ? DS.confirmInk : DS.textPrimary)
+                        .foregroundStyle(DS.textPrimary)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
