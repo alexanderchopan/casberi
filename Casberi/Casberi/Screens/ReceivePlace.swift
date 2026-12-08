@@ -51,7 +51,11 @@ struct ReceivePlace<Extra: View>: View {
                     }
                 }
                 .frame(minHeight: Self.headHeight)
+                // The row keeps its 30pt; the touch takes the 44pt minimum
+                // (Tacit's rows already did, 2026-12-08).
+                .padding(.vertical, (DS.Hit.min - Self.headHeight) / 2)
                 .contentShape(Rectangle())
+                .padding(.vertical, -(DS.Hit.min - Self.headHeight) / 2)
             }
             .buttonStyle(RowPress())
             .disabled(copy == nil)

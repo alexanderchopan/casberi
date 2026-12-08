@@ -42,6 +42,7 @@ struct MoveReadyReceipt: View {
 
     /// Where the words above stand (`MoveReceipt.column(chipsAbove:)`).
     @Environment(\.moveWordsColumn) private var column
+    @Environment(\.movePaper) private var paper
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -177,6 +178,7 @@ struct MoveReadyReceipt: View {
             HStack(spacing: DS.Space.s2) {
                 Text("Details").dsText(.body17)
                 Image(systemName: open ? "chevron.up" : "chevron.down").dsGlyph(.caption, weight: .semibold)
+                    .dsSymbolSwap(open)
                     .accessibilityHidden(true)
             }
             .foregroundStyle(open ? DS.textPrimary : DS.textSecondary)
@@ -190,7 +192,19 @@ struct MoveReadyReceipt: View {
     @ViewBuilder private func opened(_ p: YourAccountChain.Preview) -> some View {
         if !checkedWith.isEmpty {
             // One source a line: a list's own name holds commas.
-            MoveReceiptRow(title: String(localized: "Checked with"), sub: checkedWith.joined(separator: "\n")) { MoveFactMark(lead: .symbol("checkmark.shield.fill")) }
+            if paper {
+                // On the paper a row's grey line is its name at the left and
+                // its title the answer at the right: this row's title IS the
+                // name, so the lists printed small and cut at the left with
+                // "Checked with" in the answer's place (2026-12-08). Its
+                // name, then one source a line.
+                MoveReceiptRow(title: String(localized: "Checked with"), ink: DS.textSecondary) { EmptyView() }
+                ForEach(checkedWith, id: \.self) { source in
+                    MoveReceiptRow(title: source) { EmptyView() }
+                }
+            } else {
+                MoveReceiptRow(title: String(localized: "Checked with"), sub: checkedWith.joined(separator: "\n")) { MoveFactMark(lead: .symbol("checkmark.shield.fill")) }
+            }
         }
         if p.hash != nil {
             Button(action: onRaw) {
@@ -206,12 +220,16 @@ struct MoveReadyReceipt: View {
 struct MoveListHeader: View {
     let text: String
     var first = false
+    /// A group under the pad's pills is the pad's word, grey, as the token
+    /// list's groups are (user, 2026-12-06): Send's To list drew them bold
+    /// over the same places Swap's From list drew grey (2026-12-08).
+    var quiet = false
 
     var body: some View {
         Text(verbatim: text)
-            .dsText(.heading17)
-            .fontWeight(.bold)
-            .foregroundStyle(DS.textPrimary)
+            .dsText(quiet ? .fact15 : .heading17)
+            .fontWeight(quiet ? .medium : .bold)
+            .foregroundStyle(quiet ? DS.textSecondary : DS.textPrimary)
             // The list's first head stands on its top: the deck's own gap
             // under the receipt is its air.
             .padding(.top, first ? 0 : MoveDeck.sectionAir)

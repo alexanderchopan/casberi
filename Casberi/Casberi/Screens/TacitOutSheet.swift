@@ -158,7 +158,7 @@ struct TacitOutSheet: View {
                                 value: payTo == nil ? "TAC · Ethereum" : "TAC · Tacit chain", mark: mark, fixed: true) {})
         out.append(MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount, answered: !amount.isEmpty,
                                 value: TacitDollars.value(amount: amount, dollars: dollars, inDollars: inDollars, typing: open == .amount),
-                                accessory: TacitDollars.price == nil ? nil : AnyView(MoveUnitSwitch(symbol: "TAC", dollars: inDollars) { on in
+                                accessory: TacitDollars.price == nil ? nil : AnyView(MoveUnitFlip(symbol: "TAC", dollars: inDollars, tokens: amount, price: TacitDollars.price) { on in
                                     withAnimation(DS.Motion.standard) {
                                         inDollars = on
                                         if on { dollars = TacitDollars.usd(fromTAC: amount) }
@@ -402,6 +402,6 @@ struct TacitOutSheet: View {
         if DemoMode.isActive { return String(localized: "Not in the demo") }
         guard let tac, tac > 0 else { return String(localized: "Type an amount") }
         if tac > most { return String(localized: "More than it holds") }
-        return String(localized: "Reading the fee")
+        return String(localized: "Reading the fee…")
     }
 }

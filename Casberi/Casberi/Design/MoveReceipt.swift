@@ -286,6 +286,10 @@ struct MoveReceiptRow<Lead: View>: View {
                     .dsText(.body17)
                     .foregroundStyle(ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    // A line that wraps keeps the lines' air: a two-line
+                    // warning ran flush into the fee under it (2026-12-08).
+                    // One line is shorter than the row, so it does not move.
+                    .padding(.vertical, DS.Space.s1)
                 Spacer(minLength: DS.Space.s2)
             }
             if door {
@@ -800,6 +804,41 @@ struct MoveQuickKeys: View {
         }
         .disabled(disabled)
         .animation(DS.Motion.standard, value: keys.map(\.on))
+    }
+}
+
+/// **THE FIGURE IN THE OTHER UNIT, A TAP FLIPS TO IT (as public Send's and
+/// Swap's Amount row, 2026-12-08).** The private pages, Earn and Tacit drew
+/// `MoveUnitSwitch` where Send had retired it, so the same row changed its
+/// control from one page to the next. `tokens` is the amount in the token,
+/// whichever unit is being typed.
+struct MoveUnitFlip: View {
+    let symbol: String
+    let dollars: Bool
+    let tokens: String
+    let price: Double?
+    let pick: (Bool) -> Void
+
+    private var value: String {
+        if dollars { return tokens.isEmpty ? "0" : MoveSentence.grouped(tokens) }
+        let usd = MoveDollars.usd(from: tokens, price: price)
+        return "$" + (usd.isEmpty ? "0" : MoveSentence.grouped(usd))
+    }
+
+    var body: some View {
+        let word = dollars ? symbol : String(localized: "In dollars")
+        Button {
+            pick(!dollars)
+            DSHaptic.selection()
+        } label: {
+            MovePadFact(word: word, value: value, flips: true)
+                .frame(minHeight: DS.Hit.min)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressSpring())
+        .fixedSize()
+        .accessibilityLabel(Text(verbatim: word + ", " + value))
+        .accessibilityHint(Text("Types the amount in the other unit"))
     }
 }
 

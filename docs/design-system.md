@@ -354,7 +354,20 @@ draw through `DSStepRow`/`DSStepMark`.
    (`MovePadFact`: a grey `label12` word over a `body17` figure, amber when
    it stops the move): "You have" on From, "You get" on a swap's To, and on
    the amount the figure in the other unit, a tap flipping to it (retiring
-   the $ | token switch on Send and Swap). No caption under the well.
+   the $ | token switch on Send and Swap, and since 2026-12-08 on Buy, the
+   private pages, Earn and Tacit: `MoveUnitFlip`, one control on every
+   Amount row; a dollar token shows none, by `MoveSentence.isDollar(symbol:)`
+   alone).
+   **Every Move page keeps public Send's manners (2026-12-08).** The foot
+   names the step still missing, grey ("Choose an amount", "Choose an
+   address"), never a grey Hold that says nothing. An act that spends is
+   held, gas and fee top-ups included. Ready, working, done and failed
+   cross over on `DS.Motion.standard`. A failed move fires
+   `DSHaptic.failure()`. Back is off while a move is working. Confirm with
+   Face ID wears its glyph. A typed figure is grouped. A group's name in a
+   list under the pad is the pad's grey word (`MoveListHeader(quiet:)`). On
+   the paper, "Checked with" is a name over one source a line, and a line
+   that wraps keeps the lines' air. A warned act stands alone in the foot. No caption under the well.
    **A private move's amount scrambles, then unscrambles
    (`MovePrivateCover`, `MovePrivateScramble`; user, 2026-12-08: "we should
    have scrambled money that unscrambles", retiring 2026-12-06's bars).**

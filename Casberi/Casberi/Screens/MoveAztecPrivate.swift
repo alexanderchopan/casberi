@@ -1252,7 +1252,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // written in (prd §83; the review of 2026-11-27).
             MoveDeckFacts(facts: [
                 .init(name: String(localized: "Gas"), value: String(localized: "Needed first"), ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention)),
-                .init(name: String(localized: "Costs"), value: move.prices["AZTEC"].map {
+                .init(name: String(localized: "Cost"), value: move.prices["AZTEC"].map {
                     String(localized: "30 AZTEC, about \((30 * $0).formatted(.currency(code: "USD").precision(.fractionLength(2))))")
                 } ?? String(localized: "30 AZTEC"), lead: .token("AZTEC")),
             ])
@@ -1554,6 +1554,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 }
         }, word: { footWord })
         .animation(DS.Motion.standard, value: open)
+        // Ready, working, done and failed cross over as public Send's do:
+        // set bare in the model, they cut (2026-12-08).
+        .animation(DS.Motion.standard, value: move.acting)
+        .animation(DS.Motion.standard, value: isDone)
+        .animation(DS.Motion.standard, value: failed)
     }
 
     @Environment(\.horizontalSizeClass) private var sizeClass
@@ -1609,9 +1614,9 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         out.append(MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount,
                                 answered: !move.amount.isEmpty,
                                 value: open == .amount && inDollars ? "$" + (dollars.isEmpty ? "0" : MoveSentence.grouped(dollars))
-                                    : move.amount.isEmpty ? (open == .amount ? "0 \(move.symbol)" : nil) : "\(move.amount) \(move.symbol)",
-                                accessory: aztecPrice == nil || move.symbol == "USDC" ? nil
-                                    : AnyView(MoveUnitSwitch(symbol: move.symbol, dollars: inDollars) { on in
+                                    : move.amount.isEmpty ? (open == .amount ? "0 \(move.symbol)" : nil) : "\(MoveSentence.grouped(move.amount)) \(move.symbol)",
+                                accessory: aztecPrice == nil || MoveSentence.isDollar(symbol: move.symbol) ? nil
+                                    : AnyView(MoveUnitFlip(symbol: move.symbol, dollars: inDollars, tokens: move.amount, price: aztecPrice) { on in
                                         withAnimation(DS.Motion.standard) {
                                             inDollars = on
                                             if on { dollars = MoveDollars.usd(from: move.amount, price: aztecPrice) }
@@ -1657,8 +1662,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 }
             }
         case .needsGas:
-            MoveFootWord(word: String(localized: "Add gas"), ink: DS.aztecInk) {
-                guard !DemoMode.isActive else { return }
+            // It buys gas: money moves on a hold, as every other act (2026-12-08).
+            MoveHoldWord(word: String(localized: "Hold to add gas"), ink: DS.aztecInk, enabled: !DemoMode.isActive) {
                 Task {
                     move.stage = .working(String(localized: "Confirm with Face ID"))
                     do { _ = try await AztecGas.topUp { _ in }; move.stage = .done("") }
@@ -1672,11 +1677,18 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         case .failed:
             MoveFootWord(word: String(localized: "Try again"), ink: DS.aztecInk) { Task { await move.read() } }
         case .working:
-            MoveFootWord(word: footVerb, ink: DS.textSecondary)
+            MoveFootWord(word: footVerb, ink: DS.textSecondary,
+                         glyph: footVerb == String(localized: "Confirm with Face ID") ? "faceid" : nil)
         case .reading, .nothingPrivate:
             EmptyView()
         case _ where blocked != nil:
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
+        case .ready where !DemoMode.isActive && move.units == nil:
+            // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
+            // does:** never a grey Hold to send that says nothing.
+            MoveFootWord(word: String(localized: "Choose an amount"), ink: DS.textSecondary) { toggle(.amount) }
+        case .ready where !DemoMode.isActive && move.mode != .deposit && !move.toAztec && !move.toEthereum:
+            MoveFootWord(word: String(localized: "Choose an address"), ink: DS.textSecondary) { toggle(.recipient) }
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
                          ink: DS.aztecInk, enabled: ready) {

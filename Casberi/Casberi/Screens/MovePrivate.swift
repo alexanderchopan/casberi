@@ -537,7 +537,7 @@ struct MovePrivateSentence<Head: View>: View {
                                     : (move.amount.isEmpty ? (typing ? "0 \(move.symbol)" : nil)
                                         : typing ? "\(MoveSentence.grouped(move.amount)) \(move.symbol)" : figure),
                                 note: typing ? nil : ((move.isDollar ? move.dollarShort(move.symbol) : nil) ?? depositNote),
-                                accessory: flips ? AnyView(MoveUnitSwitch(symbol: move.symbol, dollars: inDollars) { setDollars($0) }) : nil,
+                                accessory: flips ? AnyView(MoveUnitFlip(symbol: move.symbol, dollars: inDollars, tokens: move.amount, price: price) { setDollars($0) }) : nil,
                                 fieldNote: typing ? (text: amountLine.words, ink: amountLine.ink) : nil, warn: blocked != nil,
                                 cover: cover) { if !fixed { toggle(.amount) } })
         return out
@@ -909,7 +909,7 @@ struct MovePrivateSentence<Head: View>: View {
 
     /// **PRIVACY POOLS' DECK (prd §1927, as Earn's §1901).**
     private var deck: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, paper: open == nil && move.stage == .ready, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: inTray, backDisabled: move.acting, paper: open == nil && move.stage == .ready, back: {
             withAnimation(DS.Motion.standard) {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()
@@ -950,6 +950,13 @@ struct MovePrivateSentence<Head: View>: View {
                 }
         }, word: { footWord })
         .animation(DS.Motion.standard, value: open)
+        // Ready, working, done and failed cross over as public Send's do:
+        // set bare in the model, they cut (2026-12-08).
+        .animation(DS.Motion.standard, value: move.acting)
+        .animation(DS.Motion.standard, value: isDone)
+        .animation(DS.Motion.standard, value: failed)
+        // A move that fails is felt, as Aztec's and Railgun's are.
+        .onChange(of: failed) { _, now in if now { DSHaptic.failure() } }
     }
 
     /// **THE FOOT'S ONE WORD (prd §1897 item 7).**
@@ -971,7 +978,8 @@ struct MovePrivateSentence<Head: View>: View {
         case .ready:
             if move.mode == .send, move.recipient == nil, move.tag == nil {
                 // The word names what is missing (prd §1805).
-                MoveFootWord(word: String(localized: "Choose an address")) { toggle(.recipient) }
+                // Grey, as public Send's ask is: pink is the act's.
+                MoveFootWord(word: String(localized: "Choose an address"), ink: DS.textSecondary) { toggle(.recipient) }
             } else {
                 MoveHoldWord(word: String(localized: "Hold to send"), enabled: ready) {
                     open = nil
@@ -979,7 +987,7 @@ struct MovePrivateSentence<Head: View>: View {
                 }
             }
         default:
-            MoveFootWord(word: footVerb, ink: DS.textSecondary)
+            MoveFootWord(word: footVerb, ink: DS.textSecondary, glyph: move.stage == .opening ? "faceid" : nil)
         }
     }
 

@@ -4607,13 +4607,15 @@ struct MoveSentence: View, Equatable {
                 case .kept(let id): remove(id)
                 case .current: dropCurrentLine()
                 }
+                DSHaptic.selection()
             } label: {
                 Image(systemName: "xmark").dsGlyph(.caption, weight: .semibold)
                     .foregroundStyle(DS.textSecondary)
-                    .frame(width: 44, height: 44, alignment: .trailing)
+                    .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .trailing)
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressSpring())
+            .disabled(stage != nil)
             .accessibilityLabel(Text("Remove"))
         }
         .frame(minHeight: MoveDeck.rowHeight)  // every Move row, 40pt (prd §1984)
@@ -5451,6 +5453,9 @@ struct MoveSentence: View, Equatable {
                     .foregroundStyle(r.valueInk ?? r.ink ?? (r.strong ? DS.textPrimary : DS.textSecondary))
                     .monospacedDigit()
                     .lineLimit(1)
+                    // Shrinks before it cuts, as `MoveFactRow` does.
+                    .minimumScaleFactor(0.8)
+                    .layoutPriority(1)
             }
         }
         // **FACTS ARE ONE QUIET BLOCK (prd §1892, amending §1872's "the rows
@@ -6714,7 +6719,7 @@ struct MoveSentence: View, Equatable {
             let stripShown = verb == .send && peerApp == nil && atRest && items.isEmpty && PeerSend.offered
             let recentShown = atRest ? Array(recent.prefix(againShows ? 0 : 1)) : recent
             if againShows || !recentShown.isEmpty {
-                listHeader(String(localized: "Recent"), first: !stripShown)
+                listHeader(String(localized: "Recent"), first: !stripShown, quiet: true)
             }
             // Again, the last send whole, leads (prd §1904 item 5).
             if q.isEmpty, items.isEmpty, verb == .send, let a = again,
@@ -6807,7 +6812,7 @@ struct MoveSentence: View, Equatable {
             // no row above it but Again, the last send whole.
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit
             let totals = privateShown ? yourPlaceTotals : [:]
-            if privateShown { listHeader(String(localized: "Private"), first: !stripShown && !againShows && recentShown.isEmpty) }
+            if privateShown { listHeader(String(localized: "Private"), first: !stripShown && !againShows && recentShown.isEmpty, quiet: true) }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
@@ -6840,7 +6845,7 @@ struct MoveSentence: View, Equatable {
             let publicShown = mayTakeBack && backTotal >= 0.01
                 && (searched(String(localized: "Public")) || searched(String(localized: "Your public account")))
             if publicShown {
-                listHeader(String(localized: "Public"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty)
+                listHeader(String(localized: "Public"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty, quiet: true)
                 toRow(String(localized: "Your public account"), sub: AddressTail.short(account),
                       trailing: placeFigure(yourPublicTotal), face: account) {
                     takeBackToPublic()
@@ -6869,7 +6874,7 @@ struct MoveSentence: View, Equatable {
             // (`toRestTrim`, measured), so the last row, Paste, clears it.
             let cap = atRest ? max(0, Self.toRestContacts - toRestTrim) : Int.max
             if cap > 0, !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
-                listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty)
+                listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty, quiet: true)
             }
             let tacitShown = Array(tacitSaved.prefix(min(8, cap)))
             let afterTacit = cap - tacitShown.count
@@ -7378,7 +7383,7 @@ struct MoveSentence: View, Equatable {
                         Image(systemName: "xmark")
                             .dsGlyph(.caption, weight: .semibold)
                             .foregroundStyle(DS.textSecondary)
-                            .frame(width: 44, height: 44)
+                            .frame(width: DS.Hit.min, height: DS.Hit.min)
                     }
                     .buttonStyle(PressSpring())
                     .disabled(stage != nil)
@@ -7915,7 +7920,9 @@ struct MoveSentence: View, Equatable {
                 .deckUnderFoot()
                 MoveDeckFoot(backDisabled: stage != nil, back: { withAnimation(DS.Motion.standard) { deckBack() } },
                              lead: receipt.map { AnyView(shareWord($0)) }
-                                ?? (canAddAnother && deckReady ? AnyView(addAnotherWord) : nil)) {
+                                // A warned act stands alone: beside Add another its word
+                                // shrank to two thirds of Hold to send (2026-12-08).
+                                ?? (canAddAnother && deckReady && !warned ? AnyView(addAnotherWord) : nil)) {
                     footWord
                 }
             }
@@ -8183,9 +8190,9 @@ struct MoveSentence: View, Equatable {
                     act: { setDollars(!inDollars, with) })
         }()
         return MovePadAmount(text: amountChipText, placeholder: amount.isEmpty, warn: over, typing: typing,
-                             disabled: stage != nil, unit: sends ? nil : amountSwitch, note: sends ? nil : amountNote, seat: seat,
+                             disabled: stage != nil, unit: flip == nil && !sends ? amountSwitch : nil, note: sends ? nil : amountNote, seat: seat,
                              lead: with.map { MoveRowMark(token: $0.token.symbol) },
-                             leadDollars: amountInDollars, flip: sends ? flip : nil) {
+                             leadDollars: amountInDollars, flip: flip) {
             if let row { lineTap(row) }
         }
         .shake(on: overShakes)
@@ -8239,6 +8246,10 @@ struct MoveSentence: View, Equatable {
                 return MovePadSides.Side(text: padText(toRow), line: [String(localized: "To"), tail].compactMap { $0 }.joined(separator: " · "),
                                          face: chipFace(toRow, side: true), hint: Text("Changes who gets it")) { lineTap(toRow) }
             }()
+            // One column, said so: left as siblings, the deck's modifiers
+            // stacked When over the sides and it drew centred on them,
+            // across To's word (2026-12-08).
+            VStack(alignment: .leading, spacing: 0) {
             MovePadSides(from: fromSide, to: toSide, disabled: stage != nil)
             // Any other choice (Send's From, Swap's When) stays a line, so
             // a private send or a price is a tap away on the ready page.
@@ -8251,6 +8262,7 @@ struct MoveSentence: View, Equatable {
                 } else {
                     padLine(r)
                 }
+            }
             }
         }
         if let word = stageWord, !stepRowsShown {
@@ -8717,9 +8729,13 @@ struct MoveSentence: View, Equatable {
 
     /// A dollar token: its figure is its dollars, so $ | token changes
     /// nothing (prd §1932).
-    static func isDollar(_ t: Op.Token) -> Bool {
+    static func isDollar(_ t: Op.Token) -> Bool { isDollar(symbol: t.symbol) }
+
+    /// One list for every page: Aztec knew one, Railgun three, Earn seven,
+    /// so "$ | USDS" showed on one page and not its sibling (2026-12-08).
+    static func isDollar(symbol: String) -> Bool {
         ["USDC", "USDT", "USDG", "USDS", "DAI", "PYUSD", "USDE", "USDBC", "FRAX", "LUSD", "GHO", "RLUSD", "USD₮0", "USDT0"]
-            .contains(t.symbol.uppercased())
+            .contains(symbol.uppercased())
     }
 
     /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (prd §1931, user: "option 1").**
@@ -9504,6 +9520,7 @@ struct MoveSentence: View, Equatable {
                         case .kept(let id): remove(id)
                         case .current: dropCurrentLine()
                         }
+                        DSHaptic.selection()
                     } label: {
                         Image(systemName: "xmark").dsGlyph(.caption, weight: .semibold)
                             .foregroundStyle(DS.textSecondary)
@@ -9511,6 +9528,7 @@ struct MoveSentence: View, Equatable {
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(PressSpring())
+                    .disabled(stage != nil)
                     .accessibilityLabel(Text("Remove"))
                 }
             }
@@ -11480,12 +11498,12 @@ struct MoveSentence: View, Equatable {
 
     /// A section's title in a deck list (prd §1916): 17 semibold, white,
     /// 24 above it.
-    private func listHeader(_ text: String, first: Bool = false) -> some View {
+    private func listHeader(_ text: String, first: Bool = false, quiet: Bool = false) -> some View {
         // One head for every Move list: the token list's (prd §1985).
         // **ONE AIR OVER EVERY SECTION, ONE GAP UNDER ITS NAME (prd §2019,
         // the polish pass: 66pt over the first, 39pt between, and 18pt or
         // 12pt to the first row):** `MoveDeck.sectionAir` and `headGap`.
-        MoveListHeader(text: text, first: first)
+        MoveListHeader(text: text, first: first, quiet: quiet)
     }
 
     private func merchantTile(_ p: BitrefillBuy.Product) -> some View {

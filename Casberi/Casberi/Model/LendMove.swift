@@ -611,7 +611,9 @@ final class LendMove {
             stage = .failed(words)
         } catch {
             // Face ID turned down at the tap: nothing was signed.
-            let words = unlock?.refused == true ? String(localized: "Not sent") : error.localizedDescription
+            // Never the system's own sentence ("The operation couldn't be
+            // completed…"): what happened, in the page's words.
+            let words = unlock?.refused == true ? String(localized: "Not sent") : String(localized: "Couldn't finish. Try again.")
             steps.fail(words, from: .earn)
             stage = .failed(words)
         }

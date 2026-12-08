@@ -1618,7 +1618,14 @@ struct MoveRailgunSentence<Head: View>: View {
                 }
         }, word: { footWord })
         .animation(DS.Motion.standard, value: open)
+        // Ready, working, done and failed cross over as public Send's do:
+        // set bare in the model, they cut (2026-12-08).
+        .animation(DS.Motion.standard, value: move.acting)
+        .animation(DS.Motion.standard, value: isDone)
+        .animation(DS.Motion.standard, value: failedNow)
     }
+
+    private var failedNow: Bool { if case .failed = move.stage { true } else { false } }
 
     private func listBody<C: View>(@ViewBuilder _ content: () -> C) -> some View {
         let body = content()
@@ -1659,14 +1666,14 @@ struct MoveRailgunSentence<Head: View>: View {
                                 answered: !move.amount.isEmpty,
                                 value: open == .amount && inDollars ? "$" + (dollars.isEmpty ? "0" : MoveSentence.grouped(dollars))
                                     : move.amount.isEmpty ? (open == .amount ? "0 \(move.holding?.symbol ?? "")" : nil)
-                                    : "\(move.amount) \(move.holding?.symbol ?? "")",
+                                    : "\(MoveSentence.grouped(move.amount)) \(move.holding?.symbol ?? "")",
                                 // The floor is a rule no menu shows: under Amount (prd §1992).
                                 // Under it, the foot says so instead (prd §2068).
                                 note: move.mode == .deposit && open != .amount && move.pickedUnder == nil && RailgunMove.floorUSD > 0
                                     ? String(localized: "\(RailgunMove.floorText) or more") : nil,
                                 accessory: move.holding.flatMap { h in
-                                    guard (h.price ?? 0) > 0, !["USDC", "USDT", "DAI"].contains(h.symbol.uppercased()) else { return nil }
-                                    return AnyView(MoveUnitSwitch(symbol: h.symbol, dollars: inDollars) { on in
+                                    guard (h.price ?? 0) > 0, !MoveSentence.isDollar(symbol: h.symbol) else { return nil }
+                                    return AnyView(MoveUnitFlip(symbol: h.symbol, dollars: inDollars, tokens: move.amount, price: h.price) { on in
                                         withAnimation(DS.Motion.standard) {
                                             inDollars = on
                                             if on { dollars = MoveDollars.usd(from: move.amount, price: h.price) }
@@ -1716,14 +1723,20 @@ struct MoveRailgunSentence<Head: View>: View {
         case .reading, .nothing:
             EmptyView()
         case .needsFees:
-            MoveFootWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Add ETH for fees")) {
-                guard !DemoMode.isActive else { return }
+            // It spends ETH: money moves on a hold, as every other act (2026-12-08).
+            MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to add ETH for fees"),
+                         enabled: !DemoMode.isActive) {
                 Task { await move.addFees() }
             }
         case .working:
-            MoveFootWord(word: footVerb, ink: DS.textSecondary)
+            MoveFootWord(word: footVerb, ink: DS.textSecondary,
+                         glyph: footVerb == String(localized: "Confirm with Face ID") ? "faceid" : nil)
         case _ where blocked != nil:
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
+        case .ready where !DemoMode.isActive && move.amount.isEmpty:
+            // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
+            // does:** never a grey act that says nothing.
+            MoveFootWord(word: String(localized: "Choose an amount"), ink: DS.textSecondary) { toggle(.amount) }
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
                             : move.mode == .swap ? String(localized: "Hold to swap") : String(localized: "Hold to send"),

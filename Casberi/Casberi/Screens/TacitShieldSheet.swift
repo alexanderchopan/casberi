@@ -155,7 +155,7 @@ struct TacitShieldSheet: View {
                                 value: "TAC · Ethereum", mark: MoveRowMark(token: "TAC"), fixed: true) {})
         out.append(MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount, answered: !amount.isEmpty,
                                 value: TacitDollars.value(amount: amount, dollars: dollars, inDollars: inDollars, typing: open == .amount),
-                                accessory: TacitDollars.price == nil ? nil : AnyView(MoveUnitSwitch(symbol: "TAC", dollars: inDollars) { on in
+                                accessory: TacitDollars.price == nil ? nil : AnyView(MoveUnitFlip(symbol: "TAC", dollars: inDollars, tokens: amount, price: TacitDollars.price) { on in
                                     withAnimation(DS.Motion.standard) {
                                         inDollars = on
                                         if on { dollars = TacitDollars.usd(fromTAC: amount) }
@@ -438,6 +438,6 @@ struct TacitShieldSheet: View {
         case .signing: return String(localized: "Co-signer signs")
         default: break
         }
-        return String(localized: "Reading the fee")
+        return String(localized: "Reading the fee…")
     }
 }

@@ -24,7 +24,7 @@ Checks, over every Swift file in the app (comments ignored):
       spelled by hand (`contentMargins(.bottom, MoveDeck.fade`).
   (3) A FOOT DRAWN BY HAND. `MoveDeckFoot(` outside the template.
   (4) AN AMOUNT WITH NO $ | TOKEN. A file that draws Move's keypad
-      (`MoveKeypad(`) must offer the flip (`MoveUnitSwitch(`), as every
+      (`MoveKeypad(`) must offer the flip (`MoveUnitFlip(`, or the older `MoveUnitSwitch(`), as every
       amount does (2026-11-27: the user found it missing on Tacit, Aztec,
       Railgun and Earn one page at a time).
 
@@ -62,12 +62,12 @@ BODY = [
 KEYPAD = re.compile(r'\bMoveKeypad\(')
 DECK = re.compile(r'\bMoveReceiptDeck\(')
 FOOT = re.compile(r'\bMoveDeckFoot\(')
-FLIP = re.compile(r'\bMoveUnitSwitch\(')
+FLIP = re.compile(r'\bMoveUnit(?:Switch|Flip)\(')
 
 WHY = {
     "off-deck": "a Move page with keys that is not a `MoveReceiptDeck`",
     "hand-foot": "a deck foot drawn by hand — compose `MoveReceiptDeck`",
-    "no-flip": "an amount on Move's keys with no $ | token — `MoveUnitSwitch`",
+    "no-flip": "an amount on Move's keys with no way to the other unit — `MoveUnitFlip`",
     **{k: why for k, _, why in BODY},
 }
 
@@ -92,7 +92,7 @@ def scan(src: str) -> dict[str, list[str]]:
     if KEYPAD.search(text) and not is_deck:
         hits["off-deck"].append("MoveKeypad( with no MoveReceiptDeck(")
     if KEYPAD.search(text) and not FLIP.search(text):
-        hits["no-flip"].append("MoveKeypad( with no MoveUnitSwitch(")
+        hits["no-flip"].append("MoveKeypad( with no MoveUnitFlip(")
     for line in lines:
         if FOOT.search(line):
             hits["hand-foot"].append(line.strip())

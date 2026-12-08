@@ -335,6 +335,13 @@ struct MoveLendSentence<Head: View>: View {
             }
         }, word: { footWord })
         .animation(DS.Motion.standard, value: open)
+        // Ready, working, done and failed cross over as public Send's do:
+        // set bare in the model, they cut (2026-12-08).
+        .animation(DS.Motion.standard, value: move.acting)
+        .animation(DS.Motion.standard, value: isDone)
+        .animation(DS.Motion.standard, value: failedNow)
+        // A move that fails is felt, as Aztec's and Railgun's are.
+        .onChange(of: failedNow) { _, now in if now { DSHaptic.failure() } }
     }
 
     /// **TO · FROM · AMOUNT (prd §1931, §1998).** Deposit and Withdraw in the
@@ -414,8 +421,8 @@ struct MoveLendSentence<Head: View>: View {
     /// $ | token beside the open amount; none for a dollar token or no price.
     private var earnSwitch: AnyView? {
         guard let m = move.market, earnPrice != nil,
-              !["USDC", "USDT", "DAI", "GHO", "USDS", "PYUSD", "USDG"].contains(m.symbol.uppercased()) else { return nil }
-        return AnyView(MoveUnitSwitch(symbol: m.symbol, dollars: inDollars) { on in
+              !MoveSentence.isDollar(symbol: m.symbol) else { return nil }
+        return AnyView(MoveUnitFlip(symbol: m.symbol, dollars: inDollars, tokens: typed.wrappedValue, price: earnPrice) { on in
             withAnimation(DS.Motion.standard) {
                 inDollars = on
                 if on { dollars = MoveDollars.usd(from: typed.wrappedValue, price: earnPrice) }
@@ -915,6 +922,8 @@ struct MoveLendSentence<Head: View>: View {
     }
 
     /// Face ID has the act.
+    private var failedNow: Bool { if case .failed = move.stage { true } else { false } }
+    private var isDone: Bool { if case .done = move.stage { true } else { false } }
     private var signing: Bool { if case .working(.signing) = move.stage { !move.faceIDPassed } else { false } }
 
     /// **EARN · DEPOSIT · WITHDRAW (prd §2001; user, 2026-11-27: "in the
@@ -996,6 +1005,10 @@ struct MoveLendSentence<Head: View>: View {
             // **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** the act's place
             // holds the reason, amber, and nothing to press.
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
+        case .ready where live && move.units == nil && !move.claims:
+            // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
+            // does:** never a grey Hold to deposit that says nothing.
+            MoveFootWord(word: String(localized: "Choose an amount"), ink: DS.textSecondary) { toggle(.amount) }
         case .ready:
             MoveHoldWord(word: move.claims ? String(localized: "Hold to claim")
                          : move.mode == .lend ? String(localized: "Hold to deposit") : String(localized: "Hold to withdraw"),
@@ -1025,7 +1038,9 @@ struct MoveLendSentence<Head: View>: View {
         // Passed at the tap (prd §2057), Face ID is not asked for again.
         case .working(.signing) where !move.faceIDPassed: String(localized: "Confirm with Face ID")
         case .working(.cosigning): String(localized: "Waiting for your co-signer…")
-        case .working: String(localized: "Sending…")
+        // The act's own word: "Sending…" stood for a deposit (2026-12-08).
+        case .working: move.claims ? String(localized: "Claiming…")
+            : move.mode == .lend ? String(localized: "Depositing…") : String(localized: "Withdrawing…")
         default: move.claims ? String(localized: "Claim") : move.mode == .lend ? String(localized: "Deposit") : String(localized: "Withdraw")
         }
     }
