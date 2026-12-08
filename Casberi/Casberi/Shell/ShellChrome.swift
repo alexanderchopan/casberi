@@ -245,7 +245,11 @@ final class ShellChrome {
     @ObservationIgnored var moveRaisedAt: Date?
     /// Move's verbs stand over the page, above its button (prd §1852): the
     /// phone's menu, in place of the tray's first page.
-    var moveMenu = false
+    /// Raising it starts what Move will read (`MoveWarm`), so the reads run
+    /// while a verb is picked rather than from the page's first frame.
+    var moveMenu = false {
+        didSet { if moveMenu, !oldValue { Task { @MainActor in MoveWarm.start() } } }
+    }
     /// The verb the menu asked Move's tray to open on (`MoveMenu.Verb`'s raw
     /// value). Read once by the tray, cleared when it leaves.
     var moveAsk: String?
