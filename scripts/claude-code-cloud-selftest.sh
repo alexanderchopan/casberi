@@ -68,6 +68,15 @@ check(one(raw(category: "completed", needs: "Approve the push"))?.state == .need
 check(one(raw(bucket: "failed", category: "failed"))?.state == .failed, "failed is Failed")
 check(one(raw(bucket: "failed", category: nil))?.state == .failed, "a failed bucket with no summary is Failed")
 check(one(raw(worker: "running", category: "need_input", needs: "x"))?.state == .running, "a running worker is Running, whatever it last asked")
+var archivedRaw = raw(category: "need_input", needs: "permits still accept it, right?")
+archivedRaw["session_status"] = "SESSION_STATUS_ARCHIVED"
+check(one(archivedRaw)?.state == .done, "an archived session is done, whatever it last asked")
+archivedRaw["session_status"] = "archived"
+check(one(archivedRaw)?.state == .done, "the short spelling of archived reads too")
+archivedRaw["session_status"] = nil; archivedRaw["archived"] = true
+check(one(archivedRaw)?.state == .done, "an archived flag reads too")
+archivedRaw["archived"] = false; archivedRaw["session_status"] = "SESSION_STATUS_RUNNING"
+check(one(archivedRaw)?.state == .needsYou, "a session not archived keeps its ask")
 check(ClaudeCodeCloud.State.needsYou.rawValue == "Needs you", "the waiting tag reads as words")
 
 // ── The line, what Claude says ───────────────────────────────────────────
