@@ -2417,6 +2417,10 @@ harness "GitHub person-watch pure-logic self-test" "github-person self-test" "sc
 # pins the feed builder to ONE wording and ONE body ceiling, and the
 # notification body read to its cap and to GitHub's own host.
 harness "GitHub event-shape pure-logic self-test" "github-event self-test" "scripts/github-event-selftest.sh" "the GitHub event-shape self-test failed — run scripts/github-event-selftest.sh"
+# The pushes GitHub's events feed has not listed (2026-12-08: 14 hours behind
+# on pushes, measured). A gap never read, a push landed twice, or a read past
+# what the feed vouches for all render as an ordinary room.
+harness "GitHub push-gap pure-logic self-test" "github-push-gap self-test" "scripts/github-push-gap-selftest.sh" "the GitHub push-gap self-test failed — run scripts/github-push-gap-selftest.sh"
 
 # The Wei/Gwei name services (prd §597). Nothing on this host can register a
 # name, so this is the ONLY proof the encodings are right — and every failure

@@ -185,6 +185,8 @@ check("a star by ref", GitHubRowTag.kind(ref: "gh:star:5", url: "\(gh)/a/b") == 
 check("a gist by ref",
       GitHubRowTag.kind(ref: "gh:gist:abc", url: "https://gist.github.com/x/abc") == .gist)
 check("an event by ref", GitHubRowTag.kind(ref: "gh:event:77", url: "\(gh)/a/b") == .activity)
+check("a commit read past the feed is activity",
+      GitHubRowTag.kind(ref: "gh:commit:a/b:c2", url: "\(gh)/a/b/commit/c2") == .activity)
 check("a watched repo by ref",
       GitHubRowTag.kind(ref: "gh:watchrepo:a/b", url: "\(gh)/a/b") == .watching)
 check("a watched person by ref",
