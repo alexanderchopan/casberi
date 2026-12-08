@@ -102,6 +102,7 @@ struct MoveLendSentence<Head: View>: View {
         .sheet(item: $farmJoin) { f in
             TacitFarmJoinSheet(lpAsset: f.id, name: f.name) { farmJoin = nil }
                 .presentationDetents([.large])
+                .dsPageSheet()
         }
     }
 
