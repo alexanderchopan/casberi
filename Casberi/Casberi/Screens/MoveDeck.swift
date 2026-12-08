@@ -162,10 +162,11 @@ struct MoveReceiptSteps: View {
         return pair
     }
 
-    /// The face of the address a side goes to, at the pill's mark size.
+    /// The face of the address a side goes to, at a row's face tier, as
+    /// Send's pad draws a face in its pill (`chipFace`).
     static func face(_ address: String?) -> AnyView? {
         guard let address, ENS.isHexAddress(address) else { return nil }
-        return AnyView(WalletFace(address: address, size: MovePad.pillMark, circular: true).accessibilityHidden(true))
+        return AnyView(WalletFace(address: address, size: DS.Face.row, circular: true).accessibilityHidden(true))
     }
 
     /// A private place's own mark, for a pill that names it (user, 2026-12-05:
