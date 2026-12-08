@@ -143,10 +143,9 @@ extension FeedScreen {
                     add(Entry(symbol: "USDC", place: String(localized: "Round-ups"), fact: "Aave",
                               amount: Self.wholeUnits(units, decimals: RoundUpsPot.decimals), usd: usd),
                         opens: { walletOpenHolding(walletRoundUpsHolding(units, mask: mask)) })
-                case .lentReading(let m, _, _):
+                case .lentReading(let m, _, let rate):
                     // Aave's last reading: its market's token, as a lent row.
-                    add(Entry(symbol: m.symbol, place: network,
-                              fact: lent.flatMap { Self.lentRate(m, lend: $0.lend) } ?? m.placeName,
+                    add(Entry(symbol: m.symbol, place: network, fact: Self.readingRate(m, rate: rate),
                               amount: nil, usd: usd),
                         opens: { walletOpenLend(.takeBack, m) })
                 case .ollaBack(let units, let ready):
@@ -477,8 +476,8 @@ extension FeedScreen {
             walletRoundUpsRow(units, mask: mask)
         case .ollaBack(let units, let ready):
             if let lent { walletOllaBackRow(units, ready: ready, lend: lent.lend, mask: mask) }
-        case .lentReading(let m, let usd, _):
-            walletLentReadingRow(m, usd: usd, lend: lent?.lend, mask: mask)
+        case .lentReading(let m, let usd, let rate):
+            walletLentReadingRow(m, usd: usd, rate: rate, mask: mask)
         }
     }
 
