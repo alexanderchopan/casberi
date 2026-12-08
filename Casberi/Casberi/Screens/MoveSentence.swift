@@ -2812,7 +2812,7 @@ struct MoveSentence: View, Equatable {
     /// A group's name over its places (prd §1928): the section rung, at the edge.
     private func receiveGroup(_ name: String) -> some View {
         // Public and Private wear every Move list's head (prd §1985).
-        // Home's side head (`homeSideHead`): Receive reads as Home's
+        // Home's side line (`homeSideLine`): Receive reads as Home's
         // balances do (user, 2026-12-05).
         Text(verbatim: name)
             .dsText(.heading20)

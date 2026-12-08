@@ -214,12 +214,11 @@ struct ThingSheetView: View {
     /// and counts, this transfer included.
     /// The same price charged again at least 25 days apart (prd §1352).
     @State private var moneyRecurs = false
-    /// A card spend's visits this month, this one included, and their total
-    /// (prd §1182).
-    @State private var moneyMonth: [Thing] = []
+    /// What this month's visits to a card spend's shop come to, this one
+    /// included (prd §1182).
     @State private var moneyMonthTotal: String?
-    /// What every charge at this shop comes to, for what recurs (prd §1354).
-    @State private var moneyEveryTotal: String?
+    /// Every move with this party, this one counted.
+    @State private var moneyHistoryCount = 0
     /// The event's day around it (prd §1182): this event and its neighbours
     /// in a four-hour window, read on the sheet's task (§628).
     @State private var dayBlocks: [EventDaySlice.Block] = []
@@ -677,7 +676,7 @@ struct ThingSheetView: View {
                         VerbDial(thing: thing, verbs: moneyFlag == nil ? walletVerbs : flaggedVerbs,
                                  onVerb: runVerb, onName: nil,
                                  keep: moneyFlag == nil ? moneyKeep : nil,
-                                 centered: moneyFlag == nil && moneyMoveReceipt(moneyReceipt) == nil)
+                                 centered: moneyHeadCentred(moneyReceipt))
                             .padding(.top, DSRoomChassis.leadGap)
                             .settleIn(delay: 0.08)
                         dialResult
@@ -730,28 +729,24 @@ struct ThingSheetView: View {
                             // shows what the app has without claiming it is all.
                             MoneyHistoryRows(title: String(localized: "With \(moneyPartyName(moneyReceipt))"),
                                              rows: moneyHistory.keyed,
+                                             trailing: moneyHistoryCount > 1 ? String(localized: "\(moneyHistoryCount) moves") : nil,
                                              onAll: { openAddressCard(cp) },
                                              onOpen: { walkingToScope = .none; walkingToNote = KeyedThing($0) })
                                 .padding(.top, DS.Space.s6)
                                 .settleIn(delay: 0.12)
-                        } else if moneyCard != nil, !moneyMonth.isEmpty {
-                            // This month at the shop (prd §1182): each visit as its
-                            // day and what it cost, the total in the header.
-                            MoneyHistoryRows(title: String(localized: "This month"),
-                                             rows: moneyMonth.keyed,
-                                             trailing: moneyMonthTotal,
-                                             amount: Self.spendAmount,
-                                             onOpen: { walkingToScope = .none; walkingToNote = KeyedThing($0) })
-                                .padding(.top, DS.Space.s6)
-                                .settleIn(delay: 0.12)
-                        } else if moneyCard != nil, moneyRecurs, !moneyHistory.isEmpty {
-                            // **EVERY CHARGE, FOR WHAT RECURS (prd §1354).** A
-                            // monthly plan has one charge a month, so "This month"
-                            // never drew: the earlier charges and what they come to.
-                            // The EARLIER charges: this one is the box above.
-                            MoneyHistoryRows(title: String(localized: "Every charge"),
+                        } else if moneyCard != nil, !moneyHistory.isEmpty {
+                            // **"AT BLUE BOTTLE", "$26.00 IN DECEMBER" (2026-12-07,
+                            // the canvas's sheets):** the last visits there, each
+                            // its day and what it cost, whatever month they fell
+                            // in; the figure is this month's total, this charge
+                            // counted. It was two lists, "This month" (§1182) and
+                            // "Every charge" (§1354), and a first visit of the
+                            // month listed nothing.
+                            MoneyHistoryRows(title: String(localized: "At \(moneyPartyName(moneyReceipt))"),
                                              rows: moneyHistory.keyed,
-                                             trailing: moneyEveryTotal,
+                                             trailing: moneyMonthTotal.map {
+                                                 String(localized: "\($0) in \(thing.capturedAt.formatted(.dateTime.month(.wide)))")
+                                             },
                                              amount: Self.spendAmount,
                                              onOpen: { walkingToScope = .none; walkingToNote = KeyedThing($0) })
                                 .padding(.top, DS.Space.s6)
@@ -3534,6 +3529,12 @@ struct ThingSheetView: View {
 
     private func moneyHistoryTitle(_ r: MoneyReceipt) -> String {
         if let token = moneySwapToken { return String(localized: "\(token) trades") }
+        // Between your own accounts the other one is named (2026-12-07):
+        // a receive from Everyday lists what else moved between you.
+        if MovedStage(thing) != nil || WalletStore.shared.watches(thing.counterpartyAddress),
+           let other = MoneyReceiptSource.walletLabel(thing.counterpartyAddress) {
+            return String(localized: "With \(other)")
+        }
         // A list is named for what it lists, never the party (prd §1375).
         return String(localized: "History")
     }
@@ -3620,8 +3621,6 @@ struct ThingSheetView: View {
                 sortBy: [SortDescriptor(\Thing.capturedAt, order: .reverse)])
             others = ((try? modelContext.fetch(d)) ?? []).filter { $0.isLive && $0.id != id }
         }
-        let every = ([thing] + others).compactMap(\.priceValue).map(abs).reduce(0, +)
-        moneyEveryTotal = every > 0 ? every.formatted(.currency(code: thing.priceCurrency ?? "USD")) : nil
         let price = thing.priceValue
         moneyRecurs = price.map { p in
             others.contains { other in
@@ -3631,16 +3630,14 @@ struct ThingSheetView: View {
             }
         } ?? false
         moneyHistory = Array(others.prefix(3))
+        moneyHistoryCount = others.count + 1
         let cal = Calendar.current
-        // A card spend's month (prd §1182): this visit and the others in the
-        // same calendar month, newest first, four at most, and their total.
+        // A card spend's month (prd §1182): what this visit and the others
+        // in the same calendar month come to.
         if thing.source != "Wallet" {
-            // The OTHER visits this month: this charge is the box above, so
-            // the list never opens on it again; the total counts it.
             let month = others.filter {
                 $0.isLive && cal.isDate($0.capturedAt, equalTo: thing.capturedAt, toGranularity: .month)
-            }.sorted { $0.capturedAt > $1.capturedAt }
-            moneyMonth = Array(month.prefix(4))
+            }
             let sum = ([thing] + month).compactMap(\.priceValue).map(abs).reduce(0, +)
             moneyMonthTotal = sum > 0 ? sum.formatted(.currency(code: thing.priceCurrency ?? "USD")) : nil
         }
@@ -4141,6 +4138,15 @@ struct ThingSheetView: View {
         }
     }
 
+    /// **THE VERBS STAND UNDER THE HEAD'S ALIGNMENT (user, 2026-12-07:
+    /// "what is our rule for the pink action buttons some are centered some
+    /// are left justified").** A receipt's head is at the left, so its verbs
+    /// are; only `MoneySheetHead`, centred, centres them. One answer, read
+    /// by the dial, so no sheet picks for itself.
+    private func moneyHeadCentred(_ r: MoneyReceipt) -> Bool {
+        moneyFlag == nil && moneyMoveReceipt(r) == nil && moneyPlainReceipt(r) == nil
+    }
+
     // MARK: - A move's receipt (prd §2022)
 
     /// **THE WALLET'S MOVES READ AS MOVE'S RECEIPT (prd §2022).** A send, a
@@ -4154,15 +4160,16 @@ struct ThingSheetView: View {
               thing.sourceRef?.hasPrefix("wallet:safeconfig:") != true else { return nil }
         let network = WalletIngest.chainName(forContent: thing.content).flatMap { $0.isEmpty ? nil : $0 }
         var facts: [MoveDeckFacts.Fact] = []
-        func common(network: String?) {
-            if let state = moneyMoveState(r) { facts.append(state) }
+        // Where it stands is a word in the stamp's place, and what it was
+        // worth is under the figure: neither is a line (2026-12-07).
+        let status = moneyMoveState(r).flatMap { f in f.value.map { MoneyMoveReceipt.Status(word: $0, ink: f.ink == DS.textPrimary ? DS.attentionInk : f.ink) } }
+        let worth = thing.transferUSD.flatMap { $0 > 0 ? MoneyMoveReceipt.dollars($0) : nil }
+        func common(network: String?, worthLine: Bool = false) {
             if let network { facts.append(.init(name: String(localized: "Network"), value: network)) }
             if let fee = SpendingSource.fee(of: thing) {
-                facts.append(.init(name: String(localized: "Network fee"), value: MoneyMoveReceipt.dollars(fee.usd)))
+                facts.append(.init(name: String(localized: "Fee"), value: MoneyMoveReceipt.dollars(fee.usd)))
             }
-            if let usd = thing.transferUSD, usd > 0 {
-                facts.append(.init(name: String(localized: "Worth"), value: MoneyMoveReceipt.dollars(usd)))
-            }
+            if worthLine, let worth { facts.append(.init(name: String(localized: "Worth"), value: worth)) }
         }
         // When is the receipt's own line, under its amount (prd §2056).
         let when = thing.capturedAt
@@ -4174,7 +4181,7 @@ struct ThingSheetView: View {
             let net = PrivateMoney.activityNetwork(content: thing.content)
             guard let p = PrivateMoney.activityParts(thing.title) else {
                 common(network: net)
-                return MoneyMoveReceipt(title: thing.title, when: when, lines: [], facts: facts)
+                return MoneyMoveReceipt(title: thing.title, when: when, status: status, worth: worth, lines: [], facts: facts)
             }
             let onAztec = (p.network ?? net) == "Aztec"
             let mine = onAztec ? "Aztec" : String(localized: "Private")
@@ -4200,9 +4207,10 @@ struct ThingSheetView: View {
                 lines.append(.init(label: String(localized: "From"), value: String(localized: "Private")))
                 if let to = p.party { lines.append(.init(label: String(localized: "To"), value: to)) }
             }
-            lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"), p.figure))
+            lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"), p.figure, gain: p.kind == .received))
             common(network: p.network ?? net)
-            return MoneyMoveReceipt(title: title, when: when, lines: lines, facts: facts)
+            return MoneyMoveReceipt(title: title, when: when, gain: p.kind == .received, status: status, worth: worth,
+                                    lines: lines, facts: facts)
         }
 
         // A swap: what you paid and what you got (prd §1351).
@@ -4221,12 +4229,13 @@ struct ThingSheetView: View {
             if let venue = swap.venue, !venue.isEmpty {
                 facts.append(.init(name: String(localized: "Through"), value: venue))
             }
-            common(network: network)
-            var ends: (from: MoneyMoveReceipt.End, to: MoneyMoveReceipt.End)?
-            if let out = paid.mark, let into = got.mark { ends = (.init(mark: out), .init(mark: into)) }
-            return MoneyMoveReceipt(title: String(localized: "Swapped from \(paid.value)"), ends: ends, when: when,
-                                    stamp: settled ? String(localized: "Swapped") : nil,
-                                    sub: String(localized: "From \(paid.value)"),
+            // What it was for stands under what you got; its dollars are a line.
+            common(network: network, worthLine: true)
+            let outName = MoneyReceipt.split(swap.outAmount).unit ?? paid.value
+            let inName = MoneyReceipt.split(swap.inAmount).unit ?? got.value
+            return MoneyMoveReceipt(title: String(localized: "\(outName) for \(inName)"), mark: got.mark, when: when,
+                                    stamp: settled ? String(localized: "Swapped") : nil, status: status,
+                                    worth: String(localized: "for \(paid.value)"),
                                     lines: lines, facts: facts)
         }
 
@@ -4236,9 +4245,9 @@ struct ThingSheetView: View {
             let lines = [MoneyMoveReceipt.Line(label: String(localized: "From"), value: moved.fromLabel),
                          MoneyMoveReceipt.leadLine(String(localized: "Amount"), moved.amount)]
             common(network: network)
-            return MoneyMoveReceipt(title: String(localized: "Moved to \(moved.toLabel)"),
-                                    ends: (.init(mark: .address(moved.fromAddress)), .init(mark: .address(moved.toAddress))),
-                                    when: when, lines: lines, facts: facts)
+            return MoneyMoveReceipt(title: moved.toLabel, mark: .address(moved.toAddress), when: when,
+                                    stamp: settled ? String(localized: "Moved") : nil, status: status, worth: worth,
+                                    lines: lines, facts: facts)
         }
 
         // A send or a receive, with someone on the other side.
@@ -4249,20 +4258,17 @@ struct ThingSheetView: View {
                                                value: t.mineLabel)]
             let figure = thing.transferAmount ?? t.said.map { "\($0.number) \($0.unit ?? "")" }
             if let figure, !figure.trimmingCharacters(in: .whitespaces).isEmpty {
-                lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"), figure))
+                lines.append(MoneyMoveReceipt.leadLine(String(localized: "Amount"), figure, gain: !t.sent))
             }
             common(network: t.network ?? network)
-            let mine = MoneyMoveReceipt.End(mark: .address(t.mineAddress))
-            let theirs = MoneyMoveReceipt.End(mark: .address(t.theirAddress), name: t.theirName,
-                                              open: { openAddressCard(t.theirAddress) })
-            // A row that says its own verb ("Deposited to …187a") keeps it.
-            let title = t.said != nil ? t.theirName
-                : t.sent ? String(localized: "Sent to \(t.theirName)") : String(localized: "Received from \(t.theirName)")
-            // The stamp says the verb once; a row with its own verb keeps its title.
+            // The head is the other side and the door to its address card;
+            // the stamp says the verb once. A row that says its own verb
+            // ("Deposited to …187a") keeps it in its name and wears no stamp.
             let stamped = settled && t.said == nil
-            return MoneyMoveReceipt(title: title, ends: t.sent ? (mine, theirs) : (theirs, mine), when: when,
+            return MoneyMoveReceipt(title: t.theirName, mark: .address(t.theirAddress),
+                                    open: { openAddressCard(t.theirAddress) }, when: when,
                                     stamp: stamped ? (t.sent ? String(localized: "Sent") : String(localized: "Received")) : nil,
-                                    sub: t.sent ? String(localized: "To \(t.theirName)") : String(localized: "From \(t.theirName)"),
+                                    gain: !t.sent, status: status, worth: worth,
                                     lines: lines, facts: facts)
         }
 
@@ -4279,7 +4285,8 @@ struct ThingSheetView: View {
             }
             common(network: network)
             return MoneyMoveReceipt(title: out ? String(localized: "Moved out of private") : String(localized: "Moved to private"),
-                                    when: when, lines: lines, facts: facts)
+                                    mark: .app(thing.source), when: when, status: status, worth: worth,
+                                    lines: lines, facts: facts)
         }
         return nil
     }
@@ -4304,9 +4311,15 @@ struct ThingSheetView: View {
         let name = card.map { shopNamed ? shop : MoneySheetHead.cardLabel($0) }
             ?? MoneySheetHead.nameWithoutFigure(MoneySheetHead.title(r), amount: r.amount)
         var lines: [MoneyMoveReceipt.Line] = []
+        let gain = r.amount?.tone == .gain
+        let bill = MoneyReceipt.isBill(source: thing.source)
         if let amount = r.amount {
-            let value = [amount.number, amount.unit ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
-            var lead = MoneyMoveReceipt.Line(label: String(localized: "Amount"), value: value, mark: .app(thing.source))
+            // Signed as its row signs it: money out a minus, money in a plus;
+            // a bill is what it costs, no sign.
+            let bare = amount.number.trimmingCharacters(in: CharacterSet(charactersIn: "+-−"))
+            let signed = bill ? bare : (gain ? "+" : "−") + bare
+            let value = [signed, amount.unit ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+            var lead = MoneyMoveReceipt.Line(label: String(localized: "Amount"), value: value)
             lead.leads = true
             lines.append(lead)
         }
@@ -4315,15 +4328,22 @@ struct ThingSheetView: View {
         }
         var facts: [MoveDeckFacts.Fact] = []
         let state = moneyMoveState(r)
-        if let state { facts.append(state) }
-        for cell in moneyCells(r) where !(state != nil && cell.label == String(localized: "Status")) {
+        // Where it stands is the word in the stamp's place, never a line too.
+        for cell in moneyCells(r) where cell.label != String(localized: "Status") || state == nil {
             facts.append(.init(name: cell.label, value: cell.value, ink: cell.wants ? DS.attentionInk : DS.textPrimary))
         }
         let settled = state == nil && (r.stamp == .settled || r.stamp == .filled)
-        let stamp = settled ? (r.amount?.tone == .gain ? String(localized: "Received") : String(localized: "Paid")) : nil
-        return MoneyMoveReceipt(title: name,
-                                when: MoneyReceipt.isBill(source: thing.source) ? nil : thing.capturedAt,
-                                stamp: stamp, lines: lines, facts: facts, prints: false)
+        let stamp = settled ? (gain ? String(localized: "Received") : String(localized: "Paid")) : nil
+        let status = state.flatMap { f in f.value.map { MoneyMoveReceipt.Status(word: $0, ink: f.ink == DS.textPrimary ? DS.attentionInk : f.ink) } }
+        // A bank's row wears its bank's mark; anything else its app's.
+        let mark: MoneyMoveReceipt.Mark = thing.source == SimpleFINShape.source
+            ? .bank(SimpleFINShape.connID(fromRef: thing.sourceRef)) : .app(thing.source)
+        return MoneyMoveReceipt(title: name, mark: mark,
+                                when: bill ? nil : thing.capturedAt,
+                                stamp: stamp, gain: gain, status: status,
+                                // What arrives (a Wise transfer); a card's second line is its card, a line already.
+                                worth: card == nil ? r.secondary : nil,
+                                lines: lines, facts: facts, prints: false)
     }
 
     /// Where a move stands, when it is not over: its stamp's word in the

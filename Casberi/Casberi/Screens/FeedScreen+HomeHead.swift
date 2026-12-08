@@ -36,11 +36,24 @@ extension FeedScreen {
     @ViewBuilder
     func homeHeadSection(_ visible: [Thing], jumps: [String], panel: Bool) -> some View {
         Section {
+            // **THE PLACES STAND WHERE A PAGE'S TITLE DOES (2026-12-07, user:
+            // "i think home looks cleaner now").** Account, Risks and Apps
+            // lead the page at the title's rung, over the balance; they stood
+            // between the money and the feed, a fourth strip. The address and
+            // its copy left Home: Receive has them.
+            if !homeBare || !panel {
+                homeAccountLine(apps: homePlated || !panel, bare: homeBare)
+                    .listRowInsets(.init(top: Self.homeLinesGap, leading: DSRoomChassis.rowInset,
+                                         bottom: 0, trailing: DSRoomChassis.rowInset))
+                    .feedRowBackground()
+                    .listRowSeparator(.hidden)
+            }
             homeMoneyCard
                 // The card's words stand in the rows' column (§763): its
-                // edge is the column less its own padding.
+                // edge is the column less its own padding. The lines under
+                // it stand a group's gap below the balance.
                 .listRowInsets(.init(top: DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
-                                     bottom: DS.Space.s2, trailing: DSRoomChassis.rowInset - DS.Space.s3))
+                                     bottom: DS.Space.s2 + Self.homeGroupGap, trailing: DSRoomChassis.rowInset - DS.Space.s3))
                 .feedRowBackground()
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
@@ -81,18 +94,14 @@ extension FeedScreen {
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
-            if !homeBare { homeActivityRows(visible) }
-            if !homeBare || !panel {
-                homeAccountLine(apps: homePlated || !panel, bare: homeBare)
-                // Air between the groups (user: "there is enough room to have
-                // more padding between and make the sections feel separate",
-                // prd §1846): the lines stand a gap under the card.
-                // The doors stand clear of the feed's panel (prd §1868, user:
-                // "they are touching the feed right now").
-                .listRowInsets(.init(top: Self.homeLinesGap, leading: DSRoomChassis.rowInset,
-                                     bottom: Self.homeDoorsFoot, trailing: DSRoomChassis.rowInset))
-                .feedRowBackground()
-                .listRowSeparator(.hidden)
+            if !homeBare {
+                homeActivityRows(visible)
+                // The lines stand clear of the feed's panel (prd §1868).
+                Color.clear.frame(height: Self.homeDoorsFoot)
+                    .listRowInsets(EdgeInsets())
+                    .feedRowBackground()
+                    .listRowSeparator(.hidden)
+                    .accessibilityHidden(true)
             }
             // What is new stands on its panel from here down (prd §1858).
             if !homeBare {
@@ -442,7 +451,7 @@ extension FeedScreen {
         let apps = homeApps
         // One line too, as Public and Private: its apps are Holdings'.
         if !apps.isEmpty {
-            homeSideLine(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD), lens: .all)
+            homeSideLine(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD), lens: nil)
         }
     }
 
@@ -450,11 +459,19 @@ extension FeedScreen {
     /// at the Activity group's size, a chevron, and Holdings on that side's
     /// own view ("public goes to the holdings public page and private goes
     /// to the private one").
-    private func homeSideLine(_ name: String, _ figure: String, lens: HoldingsLens) -> some View {
+    ///
+    /// **LINKED OPENS ITS OWN LIST (2026-12-07).** Holdings' All ends in one
+    /// Linked row, a door to the list of them; Home's line opens that list,
+    /// where it opened All's top, the balance's door (`lens` nil).
+    private func homeSideLine(_ name: String, _ figure: String, lens: HoldingsLens?) -> some View {
         Button {
             DSHaptic.selection()
-            homeOpen(.holdings)
-            if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
+            if let lens {
+                homeOpen(.holdings)
+                if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
+            } else {
+                homeOpen(.apps)
+            }
         } label: {
             HStack(spacing: DS.Space.s2) {
                 Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
@@ -471,63 +488,60 @@ extension FeedScreen {
         }
         .buttonStyle(RowPress())
         .accessibilityLabel(Text(verbatim: [name, figure].joined(separator: ", ")))
-        // Every group's name stands the same gap under the one above
-        // (user: "shouldn't public private and activity be the same height
-        // separate").
-        .padding(.top, Self.homeGroupGap)
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
         .feedRowBackground()
         .listRowSeparator(.hidden)
     }
 
-    /// The gap above each of the head's groups: Public, Private, Accounts,
-    /// Activity.
+    /// The gap between the balance and the lines under it.
     static let homeGroupGap: CGFloat = DS.Space.s3
-    /// Public's and Private's line: as tight as the Activity lines are, so
-    /// the head reads as one block (user, 2026-12-07: "those should be
-    /// together"). Rows stand flush, so the whole block takes a tap.
-    static let homeSideLinePitch: CGFloat = 30
+    /// **EIGHT LINES, ONE PITCH (2026-12-07, user: "single space", "i don't
+    /// want extra space between accounts and activity either").** Public,
+    /// Private, Linked and the five doors under them stand flush at this
+    /// pitch, one block; a gap between two of them "looks like an error".
+    static let homeSideLinePitch: CGFloat = 34
 
     // MARK: - Activity, the head's third group
 
-    /// **ACTIVITY'S DOORS, IN THE HEAD (2026-12-06).** Its name, then a line
-    /// each, no glyphs, at the sides' pitch: Watchlist, Statement (was
-    /// Spending), Transactions (every move, the door the section's word and
-    /// its moves were), Following while you follow a wallet, Round-ups while
-    /// they are on. Every line is a door, so every line wears the chevron.
+    /// **THE FIVE DOORS ARE THE SIDES' LINES (2026-12-07, over 2026-12-06's
+    /// "Activity" group; user: "should they each be the size of the title
+    /// and don't have 'activity'").** No name over them and no gap: each is
+    /// a heavy name at the sides' size and pitch, and what tells it from a
+    /// balance is its figure, grey and a rung down. The order is what your
+    /// money did, then what you watch: Transactions, Statement, Round-ups
+    /// while they are on, Watchlist, Following while you follow a wallet.
     @ViewBuilder
     func homeActivityRows(_ visible: [Thing]) -> some View {
-        homeSideHead(Self.homeWalletName, "", after: true)
+        homeTransactionsLine(visible)
             // A finished move lands Home here (`chrome.feedJump`), where
             // Transactions names it.
             .id(Self.scrollAnchor(Self.homeWalletName))
-        homeWatchLine
         homeStatementLine
-        homeTransactionsLine(visible)
-        homeFollowingLine
         if RoundUps.setting.on { homeRoundUpsLine }
+        homeWatchLine
+        homeFollowingLine
     }
 
-    /// One of Activity's lines: a grey name, a white figure, the chevron.
+    /// One of the doors: a heavy white name, a grey figure, the chevron.
     private func homeActivityLine(_ name: String, figure: Text?, action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             ActivitySeen.shared.leavingForPage()
             action()
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
                     .lineLimit(1).layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if let figure {
-                    figure.dsText(.fact15).monospacedDigit().foregroundStyle(DS.textPrimary).lineLimit(1)
+                    figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
                 }
                 Image(systemName: "chevron.right")
                     .dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
             }
-            .frame(minHeight: Self.homePlacePitch)
+            .frame(minHeight: Self.homeSideLinePitch)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -709,23 +723,6 @@ extension FeedScreen {
         }.map(\.element)
     }
 
-    /// A side's name and its total: a label, never a door.
-    private func homeSideHead(_ name: String, _ figure: String, after: Bool = false) -> some View {
-        HStack(spacing: DS.Space.s2) {
-            Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
-            Spacer(minLength: DS.Space.s2)
-            Text(verbatim: figure).dsText(.heading20).fontWeight(.heavy).monospacedDigit().foregroundStyle(DS.textPrimary)
-        }
-        .lineLimit(1)
-        .frame(minHeight: DSFeed.headHeight)
-        // The second section stands clear of the first's rows (prd §1930).
-        .padding(.top, after ? DS.Space.s3 : DS.Space.s1)
-        .accessibilityElement(children: .combine)
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .feedRowBackground()
-        .listRowSeparator(.hidden)
-    }
-
     /// One private holding on Home: a token in one place.
     struct HomePrivateEntry: Identifiable {
         enum Place { case pools, railgun(contract: String), aztec }
@@ -810,28 +807,54 @@ extension FeedScreen {
         }
     }
 
-    /// **TRANSACTIONS:** every move, the newest one's words beside it. It is
-    /// the door the Activity section's word and its moves were.
-    /// The newest move's name alone: a stuck transfer's "Needs attention · "
-    /// is Needs you's to say, which leads the new under it (polish sweep
-    /// 2026-12-07: the word cut the amounts off the line).
+    /// **TRANSACTIONS (2026-12-07):** every move, and beside it what today
+    /// came to, "−$477 today", the figure its page's Today wears. The newest
+    /// move's words stood here, and with no apps the feed under the head
+    /// lists those same moves, so the line said one of them twice. A day
+    /// with no money names the last day that had some.
     func homeTransactionsLine(_ visible: [Thing]) -> some View {
-        let newest = Self.walletMoves(activityMoneyRows(visible)).max { $0.capturedAt < $1.capturedAt }
-        return homeActivityLine(WalletSection.activity.label,
-                                figure: newest.map { Text(verbatim: NeedsYouWords.name($0.title)) }) {
+        homeActivityLine(WalletSection.activity.label,
+                         figure: Self.homeDayNetWords(Self.walletMoves(activityMoneyRows(visible))).map { Text(verbatim: $0) }) {
             chrome.openWalletActivity(fromActivity: Self.homeWalletName)
         }
     }
 
-    /// **FOLLOWING (prd §1969):** the wallets you follow are never your
-    /// money; how many did something since you looked. Only while you
-    /// follow one.
+    /// "−$477 today", else the newest day in the last week that came to
+    /// something, "+$1,200 Friday"; nil when none did. Whole dollars, as
+    /// every figure on Home; masked under Hide balances.
+    static func homeDayNetWords(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> String? {
+        let today = calendar.startOfDay(for: now)
+        guard let floor = calendar.date(byAdding: .day, value: -6, to: today) else { return nil }
+        // Through the end of today, as Transactions' head cuts it: a bill
+        // or a transfer dated ahead is not money that moved, and its day
+        // sorted first ("−$554 Wednesday" for a Wednesday still to come).
+        let cut = Spending.endOfDay(now, calendar)
+        let entries = walletActivityEntries(moves.filter {
+            $0.capturedAt >= floor && $0.capturedAt <= cut && !SubscriptionsSource.isBill($0)
+        })
+        let days = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.at) }
+        for day in days.keys.sorted(by: >) {
+            guard let net = WalletActivityMoney.dayNet(days[day] ?? []), abs(net) >= 0.5 else { continue }
+            let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask
+                : (net > 0 ? "+" : "−") + WalletValue.exactMoney(abs(net))
+            return day == today ? String(localized: "\(money) today")
+                : "\(money) \(day.formatted(.dateTime.weekday(.wide)))"
+        }
+        return nil
+    }
+
+    /// **FOLLOWING (prd §1969; 2026-12-07, user: "their balance yes that is
+    /// what it should say"):** the wallets you follow are mostly your own
+    /// elsewhere, so the line says what they hold together, as each last
+    /// read. Never in the balance over it. Only while you follow one.
     @ViewBuilder
     var homeFollowingLine: some View {
-        if !FollowedNews.followed.isEmpty {
-            let news = FollowedNews.shared.newCount
-            homeActivityLine(WalletSection.following.label,
-                             figure: news > 0 ? Text("\(news) new") : nil) {
+        let followed = FollowedNews.followed
+        if !followed.isEmpty {
+            let held = followed.compactMap { wallet.valueSamples(forAddress: $0).last?.usd }
+            let words = held.isEmpty ? nil
+                : BalancePrivacy.shared.withheld ? BalancePrivacy.mask : WalletValue.exactMoney(held.reduce(0, +))
+            homeActivityLine(WalletSection.following.label, figure: words.map { Text(verbatim: $0) }) {
                 homeOpen(.following)
             }
             .task { FollowedNews.shared.refresh(modelContext) }
@@ -864,38 +887,18 @@ extension FeedScreen {
 
     /// **HOME'S DOORS, ONE ROW OF WORDS (prd §1850, over §1849's round
     /// buttons):** Account (or the verb that makes or finishes it), Risks and
-    /// Apps, each a word and a chevron (`DSHomeDoor`), then the address's
-    /// tail and its copy. Risks takes the attention ink and a count while a
-    /// finding is unseen; the copy says "Copied" in its own place.
+    /// Apps, each a word and a chevron (`DSHomeDoor`) at the page title's
+    /// rung, leading the page. Risks takes the attention ink and a count
+    /// while a finding is unseen. No address (2026-12-07, over §1868).
     ///
     /// **NOTHING IN IT IS CUT (2026-11-28, #563; §1553).** One line while it
-    /// fits; then the doors on one line and the address under them; at the
-    /// largest text sizes, a door a line.
+    /// fits; at the largest text sizes, a door a line.
     @ViewBuilder
     func homeAccountLine(apps: Bool, bare: Bool) -> some View {
-        let yours = YourAccountDemo.shownAddress
-        let copy = !bare && !homeSetupPending ? yours : nil
         ViewThatFits(in: .horizontal) {
-            HStack(alignment: .center, spacing: DS.Space.s4) {
-                homeDoors(apps: apps, bare: bare)
-                if let copy { HomeCopyAction(address: copy) }
-            }
-            // Closer together before the address drops a line: Risks' count
-            // alone made the row a few points too wide (2026-12-04).
-            HStack(alignment: .center, spacing: DS.Space.s2) {
-                homeDoors(apps: apps, bare: bare)
-                if let copy { HomeCopyAction(address: copy) }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(alignment: .center, spacing: DS.Space.s4) {
-                    homeDoors(apps: apps, bare: bare)
-                }
-                if let copy { HomeCopyAction(address: copy) }
-            }
-            VStack(alignment: .leading, spacing: 0) {
-                homeDoors(apps: apps, bare: bare)
-                if let copy { HomeCopyAction(address: copy) }
-            }
+            HStack(alignment: .center, spacing: DS.Space.s4) { homeDoors(apps: apps, bare: bare) }
+            HStack(alignment: .center, spacing: DS.Space.s2) { homeDoors(apps: apps, bare: bare) }
+            VStack(alignment: .leading, spacing: 0) { homeDoors(apps: apps, bare: bare) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -921,7 +924,7 @@ extension FeedScreen {
             } label: {
                 DSHomeDoor(name: yours == nil ? String(localized: "Create account")
                               : pending ? String(localized: "Finish setup") : WalletSection.yourAccount.label,
-                           tone: pending ? .attention : .rest)
+                           tone: pending ? .attention : .rest, title: true)
             }
             .buttonStyle(RowPress())
             // **RISKS IS ALWAYS HERE (prd §1847, user: "if i dismiss all
@@ -934,7 +937,7 @@ extension FeedScreen {
                     homeOpen(.threats)
                 } label: {
                     DSHomeDoor(name: WalletSection.threats.label,
-                               tone: risks > 0 ? .attention : .rest, count: risks > 0 ? risks : nil)
+                               tone: risks > 0 ? .attention : .rest, count: risks > 0 ? risks : nil, title: true)
                 }
                 .buttonStyle(RowPress())
             }
@@ -947,13 +950,10 @@ extension FeedScreen {
                 ActivitySeen.shared.leavingForPage()
                 route.present(.apps)
             } label: {
-                DSHomeDoor(name: PlaceTab.library.label)
+                DSHomeDoor(name: PlaceTab.library.label, title: true)
             }
             .buttonStyle(RowPress())
         }
-        // **THE COPY IS BACK ON HOME (prd §1868, over §1862; user: "add
-        // the copy button back there too").** Account keeps its own;
-        // `homeAccountLine` places it.
     }
 
     // MARK: - The jumps
@@ -1082,48 +1082,6 @@ extension FeedScreen {
     static func homeLeadAnchor(_ jumps: [String]) -> String? {
         guard !homeCircleNames(jumps).isEmpty, let first = jumps.first else { return nil }
         return scrollAnchor(first)
-    }
-}
-
-/// The address's copy on Home's row of doors (prd §1868, back from §1849):
-/// pressed, its word reads "Copied" and its glyph turns to a check for a
-/// moment (§867), in place of a toast.
-private struct HomeCopyAction: View {
-    let address: String
-    @State private var copied = false
-
-    var body: some View {
-        Button {
-            DSPasteboard.copy(address)
-            DSHaptic.selection()
-            copied = true
-            Task {
-                try? await Task.sleep(for: .seconds(1.2))
-                copied = false
-            }
-        } label: {
-            // Not a door: the address's tail, grey, and the copy's glyph in
-            // the chevron's place (prd §1850).
-            HStack(spacing: DS.Space.s1) {
-                Text(verbatim: copied ? String(localized: "Copied") : AddressTail.short(address))
-                    .dsText(.body17)
-                    .monospacedDigit()
-                    .foregroundStyle(copied ? DS.confirmInk : DS.textSecondary)
-                    .lineLimit(1)
-                    .fixedSize()  // the tail is whole, never "…8…" (§1553)
-                    .contentTransition(.opacity)
-                Image(systemName: copied ? "checkmark" : "doc.on.doc")
-                    .dsGlyph(.subhead)
-                    .foregroundStyle(copied ? DS.confirm : DS.textSecondary)
-                    .contentTransition(.symbolEffect(.replace))
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: DS.Hit.min)
-            .contentShape(Rectangle())
-            .animation(DS.Motion.standard, value: copied)
-        }
-        .buttonStyle(RowPress())
-        .accessibilityLabel(Text("Copy address"))
     }
 }
 

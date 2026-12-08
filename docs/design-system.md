@@ -179,9 +179,18 @@ draw through `DSStepRow`/`DSStepMark`.
 3. **Plates:** one exception, Account's lines; `MoneyPlateRows` is deleted.
    Receipt paper is not a plate: Move's receipts and slips, and Statement's
    slip (2026-12-06, straight, no tilt, no stamp: a page's statement, not a
-   receipt just printed), and Transactions' days (2026-12-07, `DaySlip`:
-   each settled day one straight slip, painted row by row through
-   `FeedRowBackground`, torn under its last row; Under way off the paper).
+   receipt just printed), and Transactions' head (2026-12-07,
+   `WalletActivityFigure`: In and Out, the line against last window, and
+   `WalletPaceLines`, this window solid over the last one dotted).
+   **One piece of paper a screen (2026-12-07):** paper is the page's
+   document, the record of your money, never its list. Transactions' days
+   are off the paper (`DaySlip` is deleted); Linked's head is type alone,
+   no map; Home's one surface is the feed's panel.
+   **Home's eight lines (2026-12-07):** Public, Private, Linked and the five
+   doors are one flush block, `heading20` heavy at `homeSideLinePitch`
+   (34pt); a balance's figure is heavy white, a door's `body17` grey. The
+   places row over the balance is `DSHomeDoor(title: true)`, the page
+   title's rung.
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
    sheet.
 5. **Lists and lines in Move (2026-12-05):** a Move list row's words stand one
@@ -264,20 +273,28 @@ draw through `DSStepRow`/`DSStepMark`.
    hold is at its foot. The paper is as tall as its lines and ends in the
    slip's torn teeth (user, 2026-12-06, of the canvas "Ready page as a
    receipt": "i like A"; run to the floor it read as "a big slab").
-   **Activity's receipt prints again (user, 2026-12-06, of the canvas
-   "Wallet activity sheets": "i like B"; `MoneyMoveReceipt`).** What
-   happened and when stand over the paper as the sheet's name; the paper
-   feeds down from just under them as the sheet opens (no slot drawn, 2026-12-07), the coin drops
-   into the amount's line beside its word ("Got", "Amount"), the amount
-   under them at the paper's width, the other side a line that opens its
-   address card, then the facts; the stamp lands last.
-   **Every money record is a receipt (user, 2026-12-07: "yes give it to all
-   of them").** A card charge, a bank row or a bill draws the same paper
-   (`moneyPlainReceipt`): the shop or what it was and when over it, the
-   amount on it beside its app's mark, the card a line, the details its
-   lines. It lies on the page as handed over, never printed (Casberi made
-   no move); a settled one is stamped Paid or Received, a pending one says
-   so in amber and wears no stamp. A balance reading keeps its head.
+   **A money record's sheet is who, the paper, what you can do, your
+   history with them (user, 2026-12-07, of the canvas "Activity and its sub
+   pages"; `MoneyMoveReceipt`).** The head is the other side, its mark and
+   name on one `heading24` line (a door to its address card when it is an
+   address), then when. The paper is the amount at `price40`, what it was
+   worth or for under it in grey ("$1,590.00", "for 1,240 USDC", "€141
+   arrives"), and only lines the head and figure have not said; no
+   "Amount" label. A Wallet move prints as the sheet opens; a charge, a
+   bank row or a bill (`moneyPlainReceipt`) lies as handed over. A balance
+   reading keeps its head.
+   **The stamp is the paper's ink; green is money in (user, 2026-12-07,
+   reversing 2026-12-05's green for every success: "yes change move's
+   too").** Sent, Swapped, Paid and Moved are `DS.textPrimary`; Received,
+   with its figure, is `DS.confirmInk`. Move's own receipt and slip take
+   the same default. A move not over wears no stamp: its state word, in its
+   ink, stands where the stamp will land.
+   **Verbs stand under the head's alignment (user, 2026-12-07).** A
+   receipt's head is left, so its verbs are; only the centred
+   `MoneySheetHead` centres them (`moneyHeadCentred`, the one answer).
+   **A sheet's history is named for the other side:** "At Whole Foods" with
+   the month's total ("$84.20 in December") over the last visits, any
+   month; "With Savings" and how many moves; "ETH trades".
    **Every Move page is the template (user, 2026-12-07: "make sure nothing
    is handrolled").** The private pages (Privacy Pools, Railgun, Aztec)
    take Ready's paper through `MoveReceiptDeck(paper:)`, one shape

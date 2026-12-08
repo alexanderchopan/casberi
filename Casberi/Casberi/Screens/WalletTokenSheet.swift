@@ -51,7 +51,7 @@ struct WalletTokenSheet: View {
             case .network: String(localized: "Networks")
             case .privately: String(localized: "Private")
             case .wallet:  String(localized: "Wallets")
-            case .account: String(localized: "Accounts")
+            case .account: WalletSection.apps.label
             }
         }
 

@@ -4,9 +4,16 @@ import SwiftUI
 /// §1480 item 3's count).** "27 transactions this month" said how busy the
 /// money was, never how much moved, over a month of empty bars on the 2nd.
 /// The box leads with the window's money out and in, the line says it
-/// against the last window to the same point and keeps the count. No bars
-/// since 2026-12-07: the days below stand on slips with their totals.
-/// Week · Month as slim words, as Spending's box (§942, §1468).
+/// against the last window to the same point and keeps the count.
+///
+/// **THE HEAD IS THE PAGE'S ONE PAPER (2026-12-07, the Activity canvas; user:
+/// "that slip when we put it in was one of few times i started feeling the
+/// app was really designed with a soul").** In and Out side by side on one
+/// straight slip, the comparison under them, then the line that draws it:
+/// money out so far, day by day, over the last window's. The days under it
+/// came off their slips: one piece of paper a screen, and it is the page's
+/// document, never its list. Week · Month stand under the paper, as slim
+/// words (§942, §1468).
 ///
 /// It sums `WalletActivityMoney`'s entries, the same the day headers add, so
 /// the box, the days and the rows can never disagree. A move that stayed
@@ -25,9 +32,13 @@ struct WalletActivityFigure: View {
         /// The last window's money out to the same point; nil while the
         /// record does not reach that far back.
         var earlierOut: Double?
+        /// The last window's money out, day by day, its whole length; empty
+        /// while the record does not reach that far back.
+        var earlierDays: [Double] = []
 
         static func == (a: Reading, b: Reading) -> Bool {
             a.total == b.total && a.flow == b.flow && a.earlierOut == b.earlierOut && a.days.count == b.days.count
+                && a.earlierDays == b.earlierDays
         }
     }
 
@@ -60,43 +71,67 @@ struct WalletActivityFigure: View {
         // The last window to the same point: as far into it as now is into this.
         let into = now.timeIntervalSince(span.start)
         var earlierOut: Double?
+        var earlierDays: [Double] = []
         if let last = calendar.date(byAdding: unit, value: -1, to: span.start) {
             let cut = last.addingTimeInterval(into)
             // Only once the record reaches that far back: a young record has
             // nothing to compare, and "$0 last month" would be a false fact.
             if let oldest = entries.map(\.at).min(), oldest <= last {
                 earlierOut = WalletActivityMoney.flow(entries.filter { $0.at >= last && $0.at <= cut }).outUSD
+                var outs: [Date: Double] = [:]
+                for e in entries where e.at >= last && e.at < span.start {
+                    if let s = WalletActivityMoney.signed(e), s < 0 { outs[calendar.startOfDay(for: e.at), default: 0] -= s }
+                }
+                var day = last
+                while day < span.start {
+                    earlierDays.append(outs[day] ?? 0)
+                    guard let next = calendar.date(byAdding: .day, value: 1, to: day) else { break }
+                    day = next
+                }
             }
         }
         return Reading(days: days, total: inside.count, flow: WalletActivityMoney.flow(inside),
-                       earlierOut: earlierOut)
+                       earlierOut: earlierOut, earlierDays: earlierDays)
     }
 
     var body: some View {
         let reading = Self.read(entries, window: window)
         let earlierLess = reading.earlierOut.map { reading.flow.outUSD < $0 - 0.5 } ?? false
-        // **NO CHART (2026-12-07).** The user: "should or shouldn't we have a
-        // chart … if not then we just have in and out." The bars drew one
-        // tall day and a floor of blanks on a record of small moves, and the
-        // days under the box now stand on their own slips, each with its
-        // total, so the box says the two figures and the line between them.
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // In, then Out, as a statement reads (user, 2026-12-07: "shouldn't in
-        // come before out?"); the comparison stays under Out, whose it is.
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
-            // "In", never "In this month": Week · Month under it names the
-            // window already (user, 2026-12-07).
-            figure(String(localized: "In"),
-                   reading.flow.inUSD > 0 ? "+" + WalletValue.payment(reading.flow.inUSD) : WalletValue.payment(0),
-                   value: reading.flow.inUSD,
-                   tone: reading.flow.inUSD > 0 ? DS.confirmInk : DS.textPrimary)
-            figure(String(localized: "Out"),
-                   WalletValue.payment(reading.flow.outUSD), value: reading.flow.outUSD, tone: DS.textPrimary)
-                .padding(.top, DS.Space.s3)
-            // Less out than last time is the good direction (as Places says it).
-            Text(verbatim: compareLine(reading))
-                .dsText(.fact15).foregroundStyle(earlierLess ? DS.confirmInk : DS.textSecondary)
-                .lineLimit(1).minimumScaleFactor(0.8)
-            Spacer(minLength: 0)
+        // come before out?"); the comparison stays under them, Out's. Whole
+        // dollars: the head is a size, and the rows under it keep the cents.
+        VStack(alignment: .leading, spacing: DS.Space.s3) {
+            MoveReceiptPaper(tilts: false) {
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
+                    HStack(alignment: .top, spacing: DS.Space.s6) {
+                        // "In", never "In this month": Week · Month under the
+                        // paper names the window already (user, 2026-12-07).
+                        figure(String(localized: "In"),
+                               mask ?? (reading.flow.inUSD >= 0.5 ? "+" : "") + WalletValue.exactMoney(reading.flow.inUSD.rounded()),
+                               value: reading.flow.inUSD,
+                               tone: reading.flow.inUSD >= 0.5 ? DS.confirmInk : DS.textPrimary)
+                        figure(String(localized: "Out"),
+                               mask ?? WalletValue.exactMoney(reading.flow.outUSD.rounded()),
+                               value: reading.flow.outUSD, tone: DS.textPrimary)
+                        Spacer(minLength: 0)
+                    }
+                    // Less out than last time is the good direction (as Places says it).
+                    Text(verbatim: compareLine(reading))
+                        .dsText(.fact15).foregroundStyle(earlierLess ? DS.confirmInk : DS.textSecondary)
+                        .lineLimit(1).minimumScaleFactor(0.8)
+                    // The line the comparison is read off: drawn only once
+                    // there is a last window to draw against (§83).
+                    if let pace = Self.pace(reading), mask == nil {
+                        WalletPaceLines(now: pace.now, before: pace.before)
+                            .frame(height: WalletPaceLines.height)
+                            .padding(.top, DS.Space.s3)
+                            .accessibilityElement()
+                            .accessibilityLabel(Text(verbatim: compareLine(reading)))
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
             HStack(spacing: DS.Space.s4) {
                 // Yours · Everything leads the foot (prd §1526).
                 WalletWhoseSwitch()
@@ -110,7 +145,24 @@ struct WalletActivityFigure: View {
                 .fixedSize(horizontal: true, vertical: false)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+    }
+
+    /// Money out so far, running, against the last window's whole run: each
+    /// a share of the taller of the two. Nil while there is no last window,
+    /// or nothing went out in either.
+    static func pace(_ reading: Reading) -> (now: [Double], before: [Double])? {
+        guard !reading.earlierDays.isEmpty else { return nil }
+        func running(_ days: [Double]) -> [Double] {
+            var sum = 0.0
+            return days.map { sum += $0; return sum }
+        }
+        let now = running(reading.days.filter { !$0.ahead }.map(\.out))
+        let before = running(reading.earlierDays)
+        let top = max(now.last ?? 0, before.last ?? 0)
+        guard top > 0, !now.isEmpty else { return nil }
+        // Both run over the longer window's days, so a day lines up with its day.
+        return (now.map { $0 / top }, before.map { $0 / top })
     }
 
     /// A caption over a figure, at the Wallet pages' head: "In" over
@@ -146,5 +198,47 @@ struct WalletActivityFigure: View {
         let size = WalletValue.exactMoney(abs(diff))
         return diff > 0 ? String(localized: "\(size) more than by now \(last)")
                         : String(localized: "\(size) less than by now \(last)")
+    }
+}
+
+/// **THE PACE, DRAWN (2026-12-07).** Money out so far in this window, a white
+/// line ending at today, over the last window's whole run, grey and dotted.
+/// Both start at the box's foot and share one scale, so where the white line
+/// stands over the dotted one is the "$994 more than by now" the head says.
+struct WalletPaceLines: View {
+    /// Running totals as shares of the taller line's end, a value a day.
+    let now: [Double]
+    let before: [Double]
+
+    static let height: CGFloat = 96
+
+    var body: some View {
+        GeometryReader { geo in
+            let slots = max(now.count, before.count, 2)
+            let step = geo.size.width / CGFloat(slots - 1)
+            let dot: CGFloat = 8
+            let point: (Int, Double) -> CGPoint = { i, share in
+                CGPoint(x: CGFloat(i) * step, y: (geo.size.height - dot) * (1 - CGFloat(share)) + dot / 2)
+            }
+            ZStack {
+                Path { path in
+                    for (i, share) in before.enumerated() {
+                        i == 0 ? path.move(to: point(i, share)) : path.addLine(to: point(i, share))
+                    }
+                }
+                .stroke(DS.textTertiary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [1, 7]))
+                Path { path in
+                    for (i, share) in now.enumerated() {
+                        i == 0 ? path.move(to: point(i, share)) : path.addLine(to: point(i, share))
+                    }
+                }
+                .stroke(DS.textPrimary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
+                if let last = now.indices.last {
+                    Circle().fill(DS.textPrimary)
+                        .frame(width: dot, height: dot)
+                        .position(point(last, now[last]))
+                }
+            }
+        }
     }
 }

@@ -36,16 +36,23 @@ new in the apps you use, on your phone, with no server of its own.
 
 ### Home
 One scroll and the only root.
+- **The places lead (2026-12-07):** Accounts, Risks and Apps stand where a
+  page's title does, at the title's size, over the balance. No address or
+  copy on Home: Receive has them.
 - **Your money first:** the balance (a door to Holdings), the day's change,
-  then Public, Private and Accounts as one bold line each, Public and Private
-  opening Holdings on their own view. The balance is every dollar you have,
-  once: your wallets, your private money and what apps (exchanges, cash,
-  Privy's apps) hold for you; the three lines add up to it.
-- **Activity (2026-12-06):** a named group under the money, one line each,
-  each a door: Watchlist (the biggest move), Statement ("$1,176 in
-  December"), Transactions (the newest move), Following (only while you
-  follow someone) and Round-ups (only while they are on). Activity is no
-  longer a section of the feed.
+  then Public, Private and Linked as one bold line each. Public and Private
+  open Holdings on their own view; Linked opens its own list. The balance is
+  every dollar you have, once: your wallets, your private money and what apps
+  (exchanges, cash, Privy's apps) hold for you; the three lines add up to it.
+- **Five doors, flush under them (2026-12-07, over 2026-12-06's "Activity"
+  group):** no name over them and no gap, each a bold name at the three
+  lines' size with a grey figure: Transactions (what today came to, "−$477
+  today"; a day with no money names the last that had some), Statement
+  ("$1,176 in December"), Round-ups (only while they are on), Watchlist (the
+  biggest move) and Following (only while you follow someone: what those
+  accounts hold together, never added to the balance). Transactions says the
+  day's total, not the newest move, because with no apps the feed under the
+  head lists the newest moves.
 - **Then what is new:** today's things from your apps, grouped by category; a
   category's name is a word, not a door (categories have no page on the phone),
   and the circles above jump to its section. Life holds the day's calendars and
@@ -92,19 +99,30 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
 ### Wallet pages
 Pages behind Home, each with a way back by swiping right.
 - **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
-  figure is Home's balance, Accounts included. A token's page totals what its
-  All row totals, by Networks and Private; exchanges stay on the Accounts line.
+  figure is Home's balance, Linked included. A token's page totals what its
+  All row totals, by Networks and Private; exchanges stay on the Linked line.
 - **Transactions (2026-12-07, was Activity: the page takes its door's
   word):** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
   a move and stays on its card. A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
   until it lands as the row it became (never on Home's head). The head is
-  two figures and no chart (2026-12-07): "In" over the money in, then
-  "Out" (Week · Month names the window) over the money out and the line against last month (green
-  when less), as a statement reads, Week · Month trailing, in the Wallet's one box. Each settled
-  day stands on its own torn slip with its total; Under way stays off the
-  paper, because that money is still moving.
+  one straight torn slip (2026-12-07): In and Out side by side in whole
+  dollars, the line against last window ("$994 more than by now in
+  November"), and money out so far drawn solid over the last window's,
+  dotted; Week · Month trails under the paper. The days are plain rows
+  under it, each with its total; no day stands on paper.
+  A row opens its sheet: who it was with, the amount on its paper with
+  what it was worth, the stamp (green only for money in), its verbs at the
+  left, then your history with them ("At Whole Foods", "With Savings",
+  "ETH trades").
+- **Linked (2026-12-07):** the accounts your apps hold, behind Home's
+  Linked line and Holdings › All's last row. The head is type: "In 10
+  linked accounts", Home's Linked figure, and where most of it is
+  ("$17,452 of it at Chase"); no map. Each row names its app ("Apple
+  Wallet · Savings") in whole dollars. Accounts an app reports that the
+  balance leaves out stand under "Not in your total". A row opens its
+  app's page: its figure in whole dollars and its accounts, no map.
 - **Statement (2026-12-06, was Spending):** the month as a statement. A
   straight torn slip: places and Subscriptions, what they add up to as
   Spent, then Fees and what came in to your wallets, each shown only when

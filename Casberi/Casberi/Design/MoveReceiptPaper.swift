@@ -28,6 +28,10 @@ struct MoveReceiptPaper<Content: View>: View {
     /// Set a degree off straight, as a receipt just torn off lies; a page's
     /// statement stands straight (Statement, 2026-12-07).
     let tilts: Bool
+    /// The stamp's ink: the paper's own, green only when money came in
+    /// (user, 2026-12-07: green means money in on every page, and "yes
+    /// change move's too").
+    let stampInk: Color
     let content: Content
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -38,8 +42,10 @@ struct MoveReceiptPaper<Content: View>: View {
 
     init(stamp: String? = nil, prints: Bool = false, stampTop: CGFloat = MoveReceiptPaperMetrics.inset,
          travel: CGFloat = MoveReceiptPaperMetrics.travel, tilts: Bool = true,
+         stampInk: Color = DS.textPrimary,
          onPrinted: @escaping () -> Void = {}, @ViewBuilder content: () -> Content) {
         self.tilts = tilts
+        self.stampInk = stampInk
         self.stamp = stamp
         self.prints = prints
         self.stampTop = stampTop
@@ -60,7 +66,7 @@ struct MoveReceiptPaper<Content: View>: View {
             .background(DS.receiptPaper, in: MoveReceiptTornEdge())
             .overlay(alignment: .topTrailing) {
                 if let stamp {
-                    MoveReceiptStamp(word: stamp)
+                    MoveReceiptStamp(word: stamp, ink: stampInk)
                         .scaleEffect(stamped ? 1 : 1.8)
                         .opacity(stamped ? 1 : 0)
                         .padding(.top, stampTop)
@@ -139,21 +145,23 @@ struct MoveReceiptTornEdge: Shape {
 }
 
 /// How the move ended, as an inked stamp: its word inside its own outline,
-/// pressed on at an angle. Green, the ink a status word takes (user,
-/// 2026-12-05: "should 'swapped' be in green since it is a success"): the
-/// pick's pink is a thing to tap, and the explorer's door under it is one.
+/// pressed on at an angle. The paper's own ink; green only when money came
+/// in (user, 2026-12-07, reversing 2026-12-05's green for every success:
+/// on every page green means money in). Never the pick's pink: that is a
+/// thing to tap, and the explorer's door under it is one.
 struct MoveReceiptStamp: View {
     let word: String
+    var ink: Color = DS.textPrimary
 
     var body: some View {
         Text(verbatim: word)
             .dsText(.heading20)
-            .foregroundStyle(DS.confirmInk)
+            .foregroundStyle(ink)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, DS.Space.s3)
             .padding(.vertical, DS.Space.s1)
-            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(DS.confirmInk, lineWidth: 3))
+            .overlay(RoundedRectangle(cornerRadius: 10, style: .continuous).strokeBorder(ink, lineWidth: 3))
             .rotationEffect(.degrees(-9))
     }
 }

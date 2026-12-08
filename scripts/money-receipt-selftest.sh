@@ -338,7 +338,7 @@ grep -q 'let moves = Self.walletMoves(all)' "Casberi/Casberi/Screens/FeedScreen+
   && grep -q 'FeedScreen.walletMoves(all.live)' "Casberi/Casberi/Screens/WalletHistoryScreen.swift" \
   || { echo "✗ Transactions or its history lists states again (prd §1341)"; exit 1; }
 # They stand on Holdings › Apps since prd §1503 (§1480 put them behind a door).
-grep -q 'walletAccountsSection(appAccounts, nextEventID: nextEventID)' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
+grep -q 'walletAccountsSection(appAccounts, nextEventID: nextEventID, apart: !apps.isEmpty)' "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" \
   || { echo "✗ Holdings no longer lists the accounts Transactions left out — they would vanish"; exit 1; }
 
 # --- the harness ------------------------------------------------------------

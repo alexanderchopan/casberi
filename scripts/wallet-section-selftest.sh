@@ -474,8 +474,9 @@ guard DSRoomChassis.swift "minHeight: DSRoomChassis.visualSlot" \
 # box is the switch alone (§2048); every other page's figure keeps the fixed
 # box, so the call names those two conditions and no other. Since 2026-12-07
 # Statement and its pages hug too (`statementHugs`): the slip is its own
-# height, teeth and all, and the slot clipped its last 10pt.
-perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: \(scope == \.holdings && walletHoldingsLineless\) \|\| scope == \.nfts\s*\|\| Self\.statementHugs\(scope\)\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
+# height, teeth and all, and the slot clipped its last 10pt; Transactions'
+# slip and Linked's typed head hug with it (`walletHeadHugs`).
+perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: \(scope == \.holdings && walletHoldingsLineless\) \|\| scope == \.nfts\s*\|\| walletHeadHugs\(scope\)\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
   || fail "drift: the wallet's OFF-Home figure lost the fixed slot — a drawing sized for the whole box is clipped along its bottom (§757/§495)"
 
 # EVERY empty-state gate must be the section's OWN render gate, spelled the same

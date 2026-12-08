@@ -16,7 +16,20 @@ extension FeedScreen {
     /// Wallet's fixed box like every other page, so every chart box is one
     /// height (user, 2026-12-07: "we follow a template").
     static func statementHugs(_ section: WalletSection) -> Bool {
-        section == .spending
+        // Transactions' head is a slip too.
+        section == .spending || section == .activity
+    }
+
+    /// Whether this page's head hugs what it holds. Linked's is type alone,
+    /// and so is an app's page opened from it (user, 2026-12-07: a map of
+    /// one tile "makes no sense for the individual pages").
+    func walletHeadHugs(_ section: WalletSection) -> Bool {
+        Self.statementHugs(section) || (section == .apps && linkedHeadIsType)
+    }
+
+    /// Linked has accounts to total: every app's, or the picked app's.
+    var linkedHeadIsType: Bool {
+        selectedSeat == nil ? !homeApps.isEmpty : !walletHolderGroups.apps.isEmpty
     }
 
     /// What changes the slip's height: whether the reading landed, which
@@ -153,6 +166,14 @@ extension FeedScreen {
         // Followed line and the switch at its foot.
         case .holdings where selectedSeat == nil:
             walletTilesSection(visible, figure: walletHoldingsFigure, drawsChart: true)
+        // **LINKED'S HEAD IS TYPE (2026-12-07, user: "fix the linked page so
+        // it matches home", then "build both").** It kept Holdings' box, the
+        // whole public map and its total ("$35K"), over a list Home totals
+        // at $32,892. Now Home's Linked figure, dollar for dollar, how many
+        // accounts it is in, and where the most of it sits. No map: the
+        // list under it is the same accounts, biggest first.
+        case .apps where linkedHeadIsType:
+            walletLinkedFigure
         // Holdings' pages keep Holdings' box: the treemap says which tile
         // you are in (prd §1480).
         case .holdings, .holdingAccounts, .positions, .apps:
@@ -261,7 +282,7 @@ extension FeedScreen {
                 hugsLead: (active == .holdings && walletHoldingsLineless) || active == .nfts
                     // Statement and its pages hug what they hold: the slip
                     // whole, teeth and all (the canvas, 2026-12-07).
-                    || Self.statementHugs(active),
+                    || walletHeadHugs(active),
                 // Instant, for the reason §495 states at length: animating a
                 // swap between two slots of different natural height moves
                 // everything below and settles it back.
@@ -366,7 +387,7 @@ extension FeedScreen {
                                hugs: (scope == .holdings && walletHoldingsLineless) || scope == .nfts
                                    // The slip whole, teeth and all: the slot
                                    // clipped its last 10pt (2026-12-07).
-                                   || Self.statementHugs(scope)) {
+                                   || walletHeadHugs(scope)) {
                         walletScopeVisualSection(scope, visible: visible, upcoming: upcoming)
                     }
                 }
@@ -394,7 +415,7 @@ extension FeedScreen {
             // reading's shape, because the slip measured while the reading
             // was still empty kept that height once it landed.
             .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(boxUSD)" + boxLens
-                + (Self.statementHugs(active) ? active.rawValue + Self.statementShape : ""))
+                + (walletHeadHugs(active) ? active.rawValue + Self.statementShape : ""))
             .listRowSeparator(.hidden)
             .task { walletFollowProbe() }
             .task { watchTokenProbe() }
@@ -1184,9 +1205,11 @@ extension FeedScreen {
     }
 
     @ViewBuilder
-    func walletAccountsSection(_ rows: [FeedRow], nextEventID: UUID?) -> some View {
+    func walletAccountsSection(_ rows: [FeedRow], nextEventID: UUID?, apart: Bool = false) -> some View {
         if !rows.isEmpty {
-            walletCard(String(localized: "Accounts"), glyph: "banknote") {
+            // Under Linked's counted accounts these say they are not counted
+            // (2026-12-07): they ran on from the list with no name.
+            walletCard(apart ? String(localized: "Not in your total") : WalletSection.apps.label, glyph: "banknote") {
                 ForEach(Array(rows.enumerated()), id: \.element.id) { i, row in
                     if case .single(let item) = row.kind, let thing = item.live {
                         shapedListRow(thing, index: i, nextEventID: nextEventID, air: Self.rowAir)
@@ -1615,10 +1638,8 @@ extension FeedScreen {
                            movingLeads: Bool = false) -> some View {
         ForEach(Array(groups.enumerated()), id: \.element.0) { groupIndex, group in
             let (label, dayRows) = group
-            // Each settled day on its slip (`DaySlip`, 2026-12-07):
-            // Transactions only, never Under way or Needs you, which still move.
-            let slips = chrome.walletSection == .activity && !headless
-                && label != Self.underWayGroup && label != Self.needsYouGroup
+            // The days stand on the ground (2026-12-07, over the same day's
+            // `DaySlip`): the head is the page's one paper.
             // Rows in a day share ONE card silhouette (2026-07-21); a single
             // that stands alone breaks the run, and a fold — like the All
             // room's bundles — merges into it like any row-shaped thing.
@@ -1668,13 +1689,11 @@ extension FeedScreen {
                     // macro pad belongs BETWEEN days, not above the first one, and
                     // spending it there opened a ~45pt dead band on Activity that
                     // Home (whose lead section is a small header) never had.
-                    .padding(.top, slips ? DaySlip.gap + DS.Space.s3
-                             : groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
+                    .padding(.top, groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
                     .padding(.bottom, DS.Space.s1)
                     .listRowInsets(EdgeInsets())
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
-                    .daySlip(slips ? .head : nil, above: DaySlip.gap)
                 }
                 if movingLeads, label == Self.underWayGroup {
                     MoveUnderWayRow()
@@ -1683,7 +1702,6 @@ extension FeedScreen {
                 ForEach(Array(dayRows.enumerated()), id: \.element.id) { i, row in
                     if row.id == boundary { newSinceDivider }
                     if let fresh, row.id == fresh.id { walletFreshLine(fresh.count) }
-                    let last = i == dayRows.count - 1
                     Group {
                     switch row.kind {
                     case .single(let item):
@@ -1710,8 +1728,6 @@ extension FeedScreen {
                         EmptyView()
                     }
                     }
-                    .padding(.bottom, slips && last ? DaySlip.tail : 0)
-                    .daySlip(slips ? (last ? .tail : .middle) : nil)
                 }
             }
         }

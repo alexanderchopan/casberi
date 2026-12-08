@@ -168,7 +168,10 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // add and remove them (§1503).
         case .holdingAccounts: return String(localized: "Following")
         case .positions:       return String(localized: "Positions")
-        case .apps:            return String(localized: "Accounts")
+        // "Linked", never "Accounts": Accounts is the settings door's word,
+        // and Home drew both (user, 2026-12-07). What a bank, an exchange or
+        // an app holds for you, linked to Casberi.
+        case .apps:            return String(localized: "Linked")
         case .nfts:            return String(localized: "NFTs")
         case .subscriptions:   return String(localized: "Subscriptions")
         // "Places" did not say whether a subscription counted (user,

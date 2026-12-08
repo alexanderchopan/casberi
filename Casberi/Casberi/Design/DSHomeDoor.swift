@@ -21,6 +21,9 @@ struct DSHomeDoor: View {
     var tone: Tone = .rest
     /// How many wait behind it, after the word; nil draws none.
     var count: Int? = nil
+    /// Home's own: the doors lead the page where a title would, at the
+    /// title's rung (`DSRoomTitleRow.rung`); elsewhere a door is `body17`.
+    var title = false
 
     var body: some View {
         HStack(spacing: DS.Space.s1) {
@@ -34,7 +37,7 @@ struct DSHomeDoor: View {
                 .padding(.leading, 2)
                 .accessibilityHidden(true)
         }
-        .dsText(.body17)
+        .dsText(title ? DSRoomTitleRow.rung : .body17)
         .fontWeight(.bold)
         .foregroundStyle(tone == .attention ? DS.attentionInk : DS.textPrimary)
         .lineLimit(1)

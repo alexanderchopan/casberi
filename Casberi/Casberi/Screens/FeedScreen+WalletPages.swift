@@ -976,7 +976,7 @@ extension FeedScreen {
         let appAccounts = walletAccountRows(all)
         if apps.isEmpty && appAccounts.isEmpty { walletSkeletonRowsSection }
         walletHolderList(apps, section: .apps)
-        walletAccountsSection(appAccounts, nextEventID: nextEventID)
+        walletAccountsSection(appAccounts, nextEventID: nextEventID, apart: !apps.isEmpty)
     }
 
     /// A venue row's mark: its own name's when one is bundled ("Apple
@@ -987,6 +987,55 @@ extension FeedScreen {
               let seat = RoomAccounts.seats(for: CategoryFold.walletRoom).first(where: { $0.holds(holder.address) })
         else { return holder.label }
         return seat.mark
+    }
+
+    /// Linked's head (2026-12-07): "In 10 linked accounts", the figure, and
+    /// the institution holding the most, "$17,452 of it at Chase".
+    var walletLinkedFigure: some View {
+        // An app's page is its figure alone: its title names it and its
+        // rows are its accounts.
+        let one = selectedSeat != nil
+        let apps = one ? [] : homeApps
+        let total = one ? walletHolderGroups.apps.reduce(0) { $0 + $1.usd } : homeAppsUSD
+        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+        let top = Self.linkedTopPlace(apps.map { ($0.name, $0.usd ?? 0) })
+        return VStack(alignment: .leading, spacing: DS.Space.s1) {
+            if !one {
+                Text(apps.count == 1 ? String(localized: "In 1 linked account") : String(localized: "In \(apps.count) linked accounts"))
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+            }
+            Text(verbatim: mask ?? WalletValue.exactMoney(total.rounded()))
+                .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .lineLimit(1).minimumScaleFactor(0.6)
+            if let top, mask == nil, apps.count > 1 {
+                Text("\(WalletValue.exactMoney(top.usd)) of it at \(top.name)")
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1).minimumScaleFactor(0.8)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// The institution holding the most: accounts are summed by the name
+    /// before " · " ("Chase · Savings" and "Chase · Total Checking" are Chase).
+    static func linkedTopPlace(_ accounts: [(name: String, usd: Double)]) -> (name: String, usd: Double)? {
+        var sums: [String: Double] = [:]
+        for account in accounts {
+            let place = account.name.components(separatedBy: " · ").first ?? account.name
+            sums[place, default: 0] += account.usd
+        }
+        return sums.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }.map { ($0.key, $0.value) }
+    }
+
+    /// A linked account's name says whose it is (2026-12-07): an app's
+    /// "Savings" reads "Apple Wallet · Savings". A bank's row and a name
+    /// that is the app's own stay as they are.
+    static func linkedName(_ holder: WalletPortfolio.Holder) -> String {
+        let app = venueMark(holder)
+        guard app != holder.label, !holder.label.contains(" · "),
+              SimpleFINShape.connID(fromHolder: holder.address) == nil,
+              holder.label.range(of: app, options: .caseInsensitive) == nil else { return holder.label }
+        return "\(app) · \(holder.label)"
     }
 
     /// One group of Holdings' money, each holder its balance; a wallet's row
@@ -1001,7 +1050,7 @@ extension FeedScreen {
                     // Your own account keeps a name you gave it, else "Your account".
                     let watchedLabel = wallet.addresses.first { WalletWatch.sameAddress($0.address, holder.address) }
                         .map(\.label).flatMap { $0.isEmpty ? nil : $0 }
-                    let name = isVenue ? holder.label
+                    let name = isVenue ? (section == .apps ? Self.linkedName(holder) : holder.label)
                         : watchedLabel ?? (Self.isYourAccount(holder.address) ? String(localized: "Your account")
                                                                                 : WalletStore.shortAddress(holder.address))
                     Button {
@@ -1030,7 +1079,10 @@ extension FeedScreen {
                                 }
                             }
                         } trailing: {
-                            walletRowFigure(mask ?? WalletValue.money(holder.usd))
+                            // Linked's rows are whole dollars, as Home's line is, so
+                            // they add up to it by eye (2026-12-07).
+                            walletRowFigure(mask ?? (section == .apps ? WalletValue.exactMoney(holder.usd.rounded())
+                                                                      : WalletValue.money(holder.usd)))
                         }
                         .contentShape(Rectangle())
                     }
