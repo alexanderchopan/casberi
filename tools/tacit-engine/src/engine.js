@@ -85,7 +85,7 @@ const logStore = (() => {
     del: (key) => ask({ op: 'del', key }),
   };
 })();
-function forget() { identity?.fill(0); identity = null; client = null; pending = null; backIndex = null; defiRead = null; outPending = null; join?.sent?.rej(Object.assign(new Error('closed'), { code: 4001 })); join = null; }
+function forget() { identity?.fill(0); identity = null; client = null; pending = null; backIndex = null; defiRead = null; outPending = null; join?.sent?.rej(Object.assign(new Error('closed'), { code: 4001 })); join = null; if (swap) swap.ready = null; }
 
 // **ETH INTO A FARM (2026-12-08), Tacit's own zap (`vendor/dapp/farm/zap.js`)
 // whole.** The relay proves your share note while nothing has left; the
@@ -105,6 +105,16 @@ const rpcAt = (rpcUrl) => async (method, params) => {
 // TAC, cUSD and cBTC are registered with the pool at its deployment, as
 // Tacit's farm page has it (`dapp/farm/app.js` BUILTIN_ROW).
 const BUILTIN_ROW = { underlying: null, unitScale: 10n ** 10n, poolMinted: true, decimals: 18 };
+// The private swap's one quote in hand (`swapQuote`), and its proof once made.
+let swap = null;
+// What Swap's private choice buys, by the name the phone says it in.
+const SWAP_TO = { TAC: 'TAC', USD: 'cUSD', BTC: 'cBTC' };
+const SWAP_FEE_BPS = 30;
+// The router's wrap-and-settle at most (`wrapSettleCall`'s gas limit).
+const SWAP_GAS = 750000n;
+// The relay's tip addresses Tacit publishes (`dapp/teth/read.js`
+// RELAY_TIP_TO, RELAY_TIP_SPLITTER): any other is refused.
+const RELAY_TIP_ADDRESSES = ['0x006cd14f36f65ecbb29b2519ccbe63a0dc8549f2', '0xf5ebbe5db610f64d29a0dc5e9534074af12834f9'];
 
 function poolUx() {
   setActiveNetwork('mainnet');
@@ -426,6 +436,92 @@ const methods = {
   // you read the fee"):** the fee is the chain's, the same for every
   // account, so with no account open it is asked through a client on a
   // throwaway key that proves nothing and is never handed anything.
+  // **A PRIVATE SWAP FROM ETH (2026-12-08), as Tacit's own swap page makes
+  // it (`dapp/swap/private.js`, one hop).** What `wei` of ETH from `from`
+  // buys of `to` (TAC, cUSD, cBTC) in Tacit's DeFi pool: the pool's own
+  // quote, the relay's tip (its own quote, paid to an address Tacit
+  // publishes or nothing is sent), the network fee, and what it gives up
+  // against the market. The swap is fixed to the pool as it stands when
+  // proved: a pool that moves first makes the call fail before it is sent.
+  async swapQuote({ rpcUrl, to, wei, from, tacEth = 0, ethUsd = 0, btcUsd = 0 }) {
+    if (!/^0x[0-9a-fA-F]{40}$/.test(from ?? '')) throw Object.assign(new Error('no account pays'), { name: 'BadAccount' });
+    const ux = poolUx(), rpc = rpcAt(rpcUrl), w = BigInt(wei);
+    const into = SWAP_TO[to], meta = into && ux.assetByTicker[into], eth = ux.assetByTicker.cETH;
+    if (!meta || !eth) throw Object.assign(new Error('Tacit does not swap into that'), { name: 'BadSwap' });
+    const units = w / 10n ** 10n;
+    if (units <= 0n) throw Object.assign(new Error('too little to swap'), { name: 'TooLittle' });
+    const [q, tq, gp, bal] = await Promise.all([
+      ux.quoteRoute({ asset0: eth.assetId, amountIn: units, path: [{ assetNext: meta.assetId, feeBps: SWAP_FEE_BPS }] }),
+      fetch(`https://api.tacit.finance/confidential/quote?asset=cETH&amountWei=${w}`).then((r) => (r.ok ? r.json() : null)),
+      rpc('eth_gasPrice', []).then(BigInt).catch(() => 0n),
+      rpc('eth_getBalance', [from, 'latest']).then(BigInt).catch(() => null),
+    ]);
+    if (!q || !(q.amountOut > 0n)) throw Object.assign(new Error('Tacit\'s pool for that is not open'), { name: 'NoPool' });
+    const tipTo = String(tq?.tipSplitter || tq?.recommendedTipRecipient || '');
+    if (!/^\d+$/.test(String(tq?.recommendedWrapTipWei ?? ''))) throw Object.assign(new Error('Tacit\'s relay did not quote. Try again in a moment'), { name: 'Relay' });
+    if (!RELAY_TIP_ADDRESSES.includes(tipTo.toLowerCase())) throw Object.assign(new Error('Tacit\'s relay named a tip address Casberi does not know, so nothing will be sent'), { name: 'Relay' });
+    const tip = BigInt(tq.recommendedWrapTipWei);
+    // What comes out, in the coin's own decimals (pool units are 8 places).
+    const out = Number(q.amountOut) / 1e8;
+    const inEth = Number(w) / 1e18;
+    const outEth = to === 'TAC' ? out * Number(tacEth) : to === 'USD' ? (ethUsd > 0 ? out / Number(ethUsd) : 0) : (ethUsd > 0 ? out * Number(btcUsd) / Number(ethUsd) : 0);
+    const checked = outEth > 0;
+    const fee = SWAP_GAS * gp;
+    swap = { to, wei: w, tip, tipTo, rpcUrl, from, out: q.amountOut, toAsset: meta.assetId, ready: null };
+    return {
+      out: String(out), tip: hex(tip), fee: hex(fee), value: hex(w + tip),
+      over: bal != null && w + tip + fee > bal, checked, cost: checked ? Math.max(0, (1 - outEth / inEth) * 100) : null,
+    };
+  },
+
+  // Proves the quoted swap (Tacit's relay, about a minute) and answers with
+  // the one transaction: Tacit's router wraps the ETH and settles the swap,
+  // the relay's tip in it. Checked as a call first; a proof that does not
+  // pay what was quoted (within 2%) is not used.
+  async swapStart() {
+    if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
+    const s = swap;
+    if (!s) throw Object.assign(new Error('nothing is quoted'), { name: 'NothingQuoted' });
+    const ux = poolUx(), rpc = rpcAt(s.rpcUrl);
+    const priv = () => Uint8Array.from(identity);
+    let index = null;
+    try {
+      if (!s.ready) {
+        index = await ux.nextWrapIndex({ walletPriv: priv(), ticker: 'cETH' });
+        say('swap proving');
+        s.ready = await ux.proveWrapSwap({ walletPriv: priv(), toAsset: s.toAsset, amountWei: s.wei, feeBps: SWAP_FEE_BPS, index,
+          waitOpts: { viaRelay: true, timeoutMs: 6 * 60e3, intervalMs: 3000 } });
+      }
+      const got = BigInt(s.ready.built.amountOut);
+      if (got * 100n < s.out * 98n) { s.ready = null; throw Object.assign(new Error('The pool moved since the quote. Check the new figures'), { name: 'Moved' }); }
+      const call = ux.wrapSettleCall({ built: s.ready.built, proven: s.ready.proven, ethFeeWei: s.tip, feeRecipient: s.tipTo });
+      const value = '0x' + BigInt(call.value).toString(16);
+      try { await rpc('eth_call', [{ from: s.from, to: call.to, value, data: call.data }, 'latest']); }
+      catch (e) { s.ready = null; throw Object.assign(new Error(e?.revert ? 'The swap would not go through as the pool stands, so nothing was sent. Try again' : 'The swap could not be checked, so nothing was sent. Try again in a moment'), { name: 'Check' }); }
+      say('swap checked');
+      return { to: call.to, data: call.data, value, out: String(Number(got) / 1e8) };
+    } catch (e) {
+      if (index != null && !s.ready) { try { ux.releaseWrapIndex?.({ walletPriv: priv(), ticker: 'cETH', index }); } catch {} }
+      throw e;
+    }
+  },
+
+  // The phone sent the swap: Tacit's relay is told where it landed.
+  async swapSent({ hash }) {
+    if (!/^0x[0-9a-fA-F]{64}$/.test(hash ?? '')) throw Object.assign(new Error('not a transaction hash'), { name: 'BadHash' });
+    const job = swap?.ready?.proven?.jobId;
+    if (job) await Promise.resolve(poolUx().relay.landed?.(job, hash.toLowerCase())).catch(() => {});
+    swap = null;
+    return {};
+  },
+
+  // Not sent: the proof is let go (its slot costs nothing).
+  async swapStopped() {
+    if (swap?.ready && identity) { try { poolUx().releaseWrapIndex?.({ walletPriv: Uint8Array.from(identity), ticker: 'cETH', index: swap.ready.built.index }); } catch {} }
+    if (swap) swap.ready = null;
+    return {};
+  },
+
   // What `wei` of ETH from `from` buys in the farm whose share is `lpAsset`:
   // the ETH it takes, the shares, the network fee, what it gives up against
   // the market (`cost`, %), and what that asks of you first (`ack`: nil,

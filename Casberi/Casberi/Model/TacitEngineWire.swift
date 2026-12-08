@@ -17,6 +17,7 @@ enum TacitEngineWire {
         case farms, farmed, warm
         case farmClaim, farmRelease, farmTakeOut, farmQuote
         case farmJoinQuote, farmJoinStart, farmJoinSent, farmJoinStopped, farmJoinStatus
+        case swapQuote, swapStart, swapSent, swapStopped
         case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus
         case outQuote, outProve, outHand, owed
         case payQuote, payProve, payCheck
@@ -338,6 +339,42 @@ enum TacitEngineWire {
         var share: Bool? = nil
         var stopped: Bool? = nil
         var kept: Bool? = nil
+    }
+
+    /// **ETH INTO PRIVATE TAC, USD OR BTC (2026-12-08), Swap's private
+    /// choice.** What `wei` of ETH from your account buys of `to` (TAC, USD,
+    /// BTC) in Tacit's DeFi pool, priced against these market figures.
+    struct SwapAsk: Encodable {
+        let rpcUrl: String
+        let to: String
+        let wei: String
+        let from: String
+        var tacEth: Double = 0
+        var ethUsd: Double = 0
+        var btcUsd: Double = 0
+    }
+
+    /// The pool's quote: `out` in the token's own units (a decimal string);
+    /// the relay's tip, the network fee and what the account sends (ETH and
+    /// tip), 0x-hex wei; `cost` what it gives up against the market (%),
+    /// nil when no price could check it; `over` the account holds too little.
+    struct SwapQuote: Decodable, Equatable {
+        let out: String
+        let tip: String
+        let fee: String
+        let value: String
+        var over: Bool? = nil
+        var checked: Bool? = nil
+        var cost: Double? = nil
+    }
+
+    /// The one transaction: Tacit's router wraps the ETH and settles the
+    /// proved swap; `out` what the proof pays.
+    struct SwapTx: Decodable, Equatable {
+        let to: String
+        let data: String
+        let value: String
+        var out: String? = nil
     }
 
     /// A farm's claim (prd §2006): wTAC earned, 0x-hex value units, and

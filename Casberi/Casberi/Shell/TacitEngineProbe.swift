@@ -197,6 +197,16 @@ enum TacitEngineProbe {
                             let check = q.plan ? TacitFarmCheck.problem(to: TacitFarmCheck.router, value: q.value ?? "", data: "0xc4294fac00", quoted: q.value) : "no plan"
                             log("join", ms(t), "\(p.pair) · plan \(q.plan) · into \(TacitFarmCheck.amount(q.value).map { "\($0)" } ?? "-") ETH · fee \(TacitFarmCheck.amount(q.fee).map { "\($0)" } ?? "-") · cost \(q.cost.map { String(format: "%.1f", $0) } ?? "-")% · ack \(q.ack ?? "none") · over \(q.over ?? false) · own check \(check ?? "passes")")
                         }
+                    case "swap":
+                        // Keyless: Swap's private choice quote (2026-12-08), 0.01
+                        // ETH into each of TAC, USD, BTC, from an empty address.
+                        for to in TacitSwap.tokens {
+                            let t = Date()
+                            let q = try await TacitEngine.shared.swapQuote(to: to, wei: "10000000000000000",
+                                                                           from: "0x000000000000000000000000000000000000dEaD")
+                            let check = TacitFarmCheck.problem(to: TacitFarmCheck.router, value: q.value, data: "0xc4294fac00", quoted: q.value)
+                            log("swap", ms(t), "\(to) · out \(q.out) · tip \(TacitFarmCheck.amount(q.tip).map { "\($0)" } ?? "-") ETH · fee \(TacitFarmCheck.amount(q.fee).map { "\($0)" } ?? "-") ETH · cost \(q.cost.map { String(format: "%.1f", $0) } ?? "-")% · over \(q.over ?? false) · own check \(check ?? "passes")")
+                        }
                     case "warm":
                         // Keyless: Make private's public Wrap logs, read ahead.
                         let t = Date()

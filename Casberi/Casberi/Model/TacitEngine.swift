@@ -247,6 +247,28 @@ final class TacitEngine: NSObject {
         try await call(.farmJoinStatus, Wire.Empty(), as: Wire.FarmJoinStatus.self)
     }
 
+    /// ETH into private TAC, USD or BTC (2026-12-08), Tacit's one-hop swap:
+    /// quote, then start (the relay proves; answers with the one
+    /// transaction), the account sends it and says so, or stops.
+    func swapQuote(to: String, wei: String, from: String,
+                   tacEth: Double = 0, ethUsd: Double = 0, btcUsd: Double = 0) async throws -> Wire.SwapQuote {
+        try await call(.swapQuote, Wire.SwapAsk(rpcUrl: TacitNetwork.ethereum.rpcUrl, to: to, wei: wei, from: from,
+                                                tacEth: tacEth, ethUsd: ethUsd, btcUsd: btcUsd),
+                       as: Wire.SwapQuote.self)
+    }
+
+    func swapStart() async throws -> Wire.SwapTx {
+        try await call(.swapStart, Wire.Empty(), as: Wire.SwapTx.self)
+    }
+
+    func swapSent(hash: String) async throws {
+        _ = try await call(.swapSent, Wire.FarmJoinSent(hash: hash), as: Wire.Empty.self)
+    }
+
+    func swapStopped() async throws {
+        _ = try await call(.swapStopped, Wire.Empty(), as: Wire.Empty.self)
+    }
+
     // MARK: - Making TAC private
 
     private func shieldAsk(_ units: UInt64) -> Wire.ShieldAsk {

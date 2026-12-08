@@ -147,6 +147,8 @@ struct MoveSentence: View, Equatable {
     @State private var peerFound: (handle: String, apps: [PeerApp]) = ("", [])
     /// Withdraw from a Tacit farm (prd §2006), by its pool's LP-share id.
     @State private var tacitFarm: String?
+    /// Swap's private choice picked (TAC, USD, BTC): its page is up.
+    @State private var tacitSwapTo: String?
     /// A Tacit address typed in To (prd §1982): the private send's recipient.
     @State private var tacitPayTo: String?
     /// .wei names whose owner published a Tacit address on them (prd §2031),
@@ -1609,6 +1611,10 @@ struct MoveSentence: View, Equatable {
                 }, draft: pick.amount)
                 .transition(.opacity)
             }
+            if let to = tacitSwapTo, privateMode == nil, open != .verb {
+                TacitSwapSheet(to: to, leave: { withAnimation(DS.Motion.standard) { tacitSwapTo = nil } })
+                    .transition(.opacity)
+            }
             if tacitOpen, privateMode == nil, open != .verb {
                 TacitShieldSheet(leave: { withAnimation(DS.Motion.standard) { tacitOpen = false; tacitFromEarn = false } },
                                  header: tacitFromEarn ? earnKinds(.lend) : nil)
@@ -1650,6 +1656,7 @@ struct MoveSentence: View, Equatable {
         .animation(DS.Motion.standard, value: peerPick)
         .animation(DS.Motion.standard, value: tacitOutOpen)
         .animation(DS.Motion.standard, value: tacitFarm)
+        .animation(DS.Motion.standard, value: tacitSwapTo)
         .animation(DS.Motion.standard, value: verb)
     }
 
@@ -3465,13 +3472,14 @@ struct MoveSentence: View, Equatable {
             open = nil
             // Receive opens on its three addresses, every time (prd §1803).
             receiveOther = false
-            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || peerPick != nil else { return }
+            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || peerPick != nil else { return }
             privateMode = nil
             peerPick = nil
             railgunOpen = false
             tacitOpen = false
             tacitOutOpen = false
             tacitFarm = nil
+            tacitSwapTo = nil
             tacitFromEarn = false
             aztecMode = nil
             verb = v
@@ -4086,7 +4094,7 @@ struct MoveSentence: View, Equatable {
     /// Another sentence is mounted over this page (Lend, a private send,
     /// Receive privately): this one is hidden and takes no touch.
     private var coveredByAnother: Bool {
-        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || peerPick != nil || verb == .lend) && open != .verb
+        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || peerPick != nil || verb == .lend) && open != .verb
     }
 
     /// Whether this row's menu is up; closed by a tap outside it, the list
@@ -4399,7 +4407,7 @@ struct MoveSentence: View, Equatable {
         guard verb == .send || verb == .swap || verb == .buy || verb == .deposit, open == nil, focus == nil, receipt == nil, stage == nil else { return }
         // Never from under a sentence Move has mounted over this one (a
         // private send, Receive privately, Lend): its menu rose over theirs.
-        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, peerPick == nil, chrome.moveLend == nil else { return }
+        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, peerPick == nil, chrome.moveLend == nil else { return }
         let pick = Self.unpicked
         guard let next = choiceRowList.first(where: { $0.value == pick })?.opens else { return }
         tapBlank(next == .amount && with == nil && verb != .deposit ? .with : next)
@@ -6621,7 +6629,26 @@ struct MoveSentence: View, Equatable {
             }
             return MoveTokenPlace(id: "for|\(net.chainId)", title: net.name, group: String(localized: "Public"), choices: choices,
                                   mark: Self.networkMark(net), word: count, total: worth > 0 ? Self.money(worth, whole: true) : nil)
+        } + tacitSwapPlace
+    }
+
+    /// **PRIVATE, IN SWAP'S OWN LIST (2026-12-08, no new verb):** ETH on
+    /// Ethereum buys TAC, USD or BTC in Tacit's pool, landing in your Tacit
+    /// account (`TacitSwap`); a pick raises its page over Swap's.
+    private var tacitSwapPlace: [MoveTokenPlace] {
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        guard verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive, YourAccountKey.address != nil,
+              network == Op.ethereum, with == nil || with?.token.contract == nil else { return [] }
+        let tokens = TacitSwap.tokens.filter { q.isEmpty || $0.lowercased().hasPrefix(q) || "tacit".hasPrefix(q) || String(localized: "Private").lowercased().hasPrefix(q) }
+        guard !tokens.isEmpty else { return [] }
+        let choices = tokens.map { t in
+            MoveTokenChoice(id: "tacit-swap|\(t)", symbol: t, network: "Tacit", sub: String(localized: "Private"),
+                            picked: tacitSwapTo == t, flies: false) {
+                pick { tacitSwapTo = t }
+            }
         }
+        return [MoveTokenPlace(id: "tacit-swap", title: "Tacit", group: String(localized: "Private"), choices: choices,
+                               mark: "brand-tacit", word: String(localized: "Private"))]
     }
 
     private var buyList: some View {
