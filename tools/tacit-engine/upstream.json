@@ -1,11 +1,19 @@
 {
   "repository": "https://github.com/z0r0z/tacit",
-  "commit": "8738946f0b52428fa8973ac63e9d29c48ac3ee82",
+  "commit": "a1342ad15b09fe53902ba74da648ab238ba8b0f1",
   "license": "MIT",
   "files": {
+    "vendor/dapp/adaptor-btc-lock.js": {
+      "from": "dapp/adaptor-btc-lock.js",
+      "sha256": "644ea2bf1c6d418d7ef8659625c0a35091cf2f1b568f4cb308bcff7b86fc5e53"
+    },
     "vendor/dapp/adaptor-signature.js": {
       "from": "dapp/adaptor-signature.js",
       "sha256": "c65337143289ba1ce08062478844e63693320db69909004f060a372499675ebe"
+    },
+    "vendor/dapp/adaptor-xswap.js": {
+      "from": "dapp/adaptor-xswap.js",
+      "sha256": "cf9b91029a2eed4dc7aca74aaa4462e3a980ba496155755e30ecfe7171cd46f4"
     },
     "vendor/dapp/amm-bjj.js": {
       "from": "dapp/amm-bjj.js",
@@ -17,7 +25,7 @@
     },
     "vendor/dapp/bridge-burn-broadcast.js": {
       "from": "dapp/bridge-burn-broadcast.js",
-      "sha256": "e35d2a29c303f40c9b8ca92946911530f87dec441c02f559282f28c7ad672e48"
+      "sha256": "2e4d3589f32a8204a7892230b2ba76896814da377d15c9b82f96386e118d9f55"
     },
     "vendor/dapp/bridge-mint-recovery.js": {
       "from": "dapp/bridge-mint-recovery.js",
@@ -57,11 +65,11 @@
     },
     "vendor/dapp/bulletproofs-plus.js": {
       "from": "dapp/bulletproofs-plus.js",
-      "sha256": "a8bafb985169aef08cdd60bf40596fa500ff32b5f1157d00aef95f6bc38b0479"
+      "sha256": "ad6af29c2c8cd406e9ec557ae598ddc577cb941e4bf724a61e2533791fdbca8e"
     },
     "vendor/dapp/bulletproofs.js": {
       "from": "dapp/bulletproofs.js",
-      "sha256": "132d364822d7c64f466f1bc7bfe993bda47310aeffcfd0e7f0a1ba623108c831"
+      "sha256": "6164a4bbcc2834ed78ce08414cce45a1f69e12cc5d3260b42f940d3d5a238831"
     },
     "vendor/dapp/burn-deposit-assembler.js": {
       "from": "dapp/burn-deposit-assembler.js",
@@ -69,7 +77,7 @@
     },
     "vendor/dapp/burn-deposit-bitcoin.js": {
       "from": "dapp/burn-deposit-bitcoin.js",
-      "sha256": "5a017049d061e73bd08a3dc3a3bb26ad9998541b4a0ddd588b358f818c3efe20"
+      "sha256": "6a848b1f5b0dc67f3a2c40caf752a06b87adfc0b727311e595545c3210a758b6"
     },
     "vendor/dapp/burn-deposit-provenance.js": {
       "from": "dapp/burn-deposit-provenance.js",
@@ -78,6 +86,14 @@
     "vendor/dapp/cbtc-note-recovery.js": {
       "from": "dapp/cbtc-note-recovery.js",
       "sha256": "c7bf57363522a7ac112af9e881c0dd0c1c5bd8f70622940cc81741352b9d1daa"
+    },
+    "vendor/dapp/community-nodes.js": {
+      "from": "dapp/community-nodes.js",
+      "sha256": "9c0b86ad27c184f4e8a073ce3abca650c7fe1da7a03ddd9374384c4c81b58da5"
+    },
+    "vendor/dapp/confidential-adaptor.js": {
+      "from": "dapp/confidential-adaptor.js",
+      "sha256": "24bade3ac2585109cbe98f41a70a303224f99ffeda94521531f468d1246ddb9f"
     },
     "vendor/dapp/confidential-airdrop.js": {
       "from": "dapp/confidential-airdrop.js",
@@ -97,7 +113,7 @@
     },
     "vendor/dapp/confidential-bridge-workers.js": {
       "from": "dapp/confidential-bridge-workers.js",
-      "sha256": "9deda256d0d3b03a5374be824ca54336d803e55104686baed41b794a3a6410e9"
+      "sha256": "cd3ff35e64b4559512e36b4b5d8ae791961c845b4bdf71c8c1f4568ca5018f9d"
     },
     "vendor/dapp/confidential-cdp.js": {
       "from": "dapp/confidential-cdp.js",
@@ -109,7 +125,7 @@
     },
     "vendor/dapp/confidential-chain-memo-workers.js": {
       "from": "dapp/confidential-chain-memo-workers.js",
-      "sha256": "ef96a420d9474466c92647b818d576b11a7b8a8fd87e3291fc798db45efb07a6"
+      "sha256": "324dbeb350f16819ae2b883c92f550a10626dfafee4c13a2a4fd5058a7d72432"
     },
     "vendor/dapp/confidential-defi-actions.js": {
       "from": "dapp/confidential-defi-actions.js",
@@ -137,7 +153,7 @@
     },
     "vendor/dapp/confidential-indexer.js": {
       "from": "dapp/confidential-indexer.js",
-      "sha256": "8aa1a3cf45a0e1ee9aaf40cbb909b981db8563c3e919d851b651bbe6f5b233cd"
+      "sha256": "a41e0ee9aa0b07a11d3abfd6b2fb4aa9cf736aac66df45c49f8b37e924237e1e"
     },
     "vendor/dapp/confidential-invoice.js": {
       "from": "dapp/confidential-invoice.js",
@@ -145,7 +161,7 @@
     },
     "vendor/dapp/confidential-lock-scan.js": {
       "from": "dapp/confidential-lock-scan.js",
-      "sha256": "6dc7cd9680adebc27b9394744d8df45211f17f430cfb427d3da18e1a001ef1a4"
+      "sha256": "7befbc0972d122158b6b63329712bd2353f9de30bec018e8a08e61435ed203fb"
     },
     "vendor/dapp/confidential-lp.js": {
       "from": "dapp/confidential-lp.js",
@@ -161,23 +177,23 @@
     },
     "vendor/dapp/confidential-memo-workers.js": {
       "from": "dapp/confidential-memo-workers.js",
-      "sha256": "b4292f940a781aef0d8c906b882e826e34ca677f43b78889ffa3444daa5c366b"
+      "sha256": "9c96fca8643eaca6358b7c644d84f3990934180de462e93537362e4961780774"
     },
     "vendor/dapp/confidential-memo.js": {
       "from": "dapp/confidential-memo.js",
-      "sha256": "462a06b891ab7a2cb10f1c8a01b2f15b55bc714cbbbe83224a7788bb9cea35ca"
+      "sha256": "b541f6c47dd58f3f8ca1a11da2d1d49a0aac84be94999aaf3e223a0f128024e9"
     },
     "vendor/dapp/confidential-pool-ux.js": {
       "from": "dapp/confidential-pool-ux.js",
-      "sha256": "64f5dcb646b909672eef59b745f418937c0c06c85a9ae9038727ae9fbf0c275b"
+      "sha256": "92e8ccb2681d1e7e6667b1f7635b91652bfc636bd6222ea135eec933c1b78bac"
     },
     "vendor/dapp/confidential-pool.js": {
       "from": "dapp/confidential-pool.js",
-      "sha256": "28699efdebb9fbd7ce38be8b632531704c13ef480829e8e282b799330b249b3c"
+      "sha256": "7691cf5b9f61b39232ce83c4bfa368b5c8115ac7dcc32e969f7222a7d64e2bea"
     },
     "vendor/dapp/confidential-recovery-btc.js": {
       "from": "dapp/confidential-recovery-btc.js",
-      "sha256": "c53afc8bf7e71c1b41153e8d7f751938946d077d921003582ba77a556b428180"
+      "sha256": "00112c8461dd760d7466b5b4d95f6d379135f0cc6a421880a8b3ecd213efe923"
     },
     "vendor/dapp/confidential-recovery-guard.js": {
       "from": "dapp/confidential-recovery-guard.js",
@@ -189,7 +205,7 @@
     },
     "vendor/dapp/confidential-relay.js": {
       "from": "dapp/confidential-relay.js",
-      "sha256": "dc9287eb7af7dbd00e4e3d9f9244328bece14bee3a1032d5bf85de113ad537fc"
+      "sha256": "06c803cd3bfb02ca913f959827eeb6e6a772dd5cb2859ed6dc88bf1919021412"
     },
     "vendor/dapp/confidential-route.js": {
       "from": "dapp/confidential-route.js",
@@ -233,11 +249,15 @@
     },
     "vendor/dapp/confidential-tree-workers.js": {
       "from": "dapp/confidential-tree-workers.js",
-      "sha256": "6a5c7bccebdacc057db7f16d3f0f3a1f22414438f03dd7e118f91af677a2f370"
+      "sha256": "9e26818bfa670c746a0dc9fb9483a02bb4799acf96ea5d57ee79198aab6b1c39"
+    },
+    "vendor/dapp/deposit-pause.js": {
+      "from": "dapp/deposit-pause.js",
+      "sha256": "3c133fb0d169467b062bb10e3fc6f185f3dd17f3ac59d1c0576c7bf7292b2b38"
     },
     "vendor/dapp/eth-nodes.js": {
       "from": "dapp/eth-nodes.js",
-      "sha256": "db39f3b00cac11728362667fdbc0967d1f192408a4a67647f29b8150221e089d"
+      "sha256": "42749e4242f4f80cc738a6d9a6d0883b49e330ba36f307dfa3a1a34853cd811f"
     },
     "vendor/dapp/evm-account.js": {
       "from": "dapp/evm-account.js",
@@ -249,11 +269,23 @@
     },
     "vendor/dapp/evm-tx.js": {
       "from": "dapp/evm-tx.js",
-      "sha256": "4e36f5459252e32a10e7503f6f918ac3e6063168fa6b5351c0c2b90385014f1b"
+      "sha256": "3c688d83220e942d0189906ba59051b75a31552e5a405932c7756f9ffef31da2"
     },
     "vendor/dapp/farm-ops.js": {
       "from": "dapp/farm-ops.js",
       "sha256": "c5192cc45489dca57c209c438af0784fe092ab89164eb85ec426f79d5b80a061"
+    },
+    "vendor/dapp/fastbridge-evm.js": {
+      "from": "dapp/fastbridge-evm.js",
+      "sha256": "f4571cf4e894561695f270785648a1e1f222c20b521f3111f797eb3d110a56ed"
+    },
+    "vendor/dapp/nodes-list.js": {
+      "from": "dapp/nodes-list.js",
+      "sha256": "16e824fef74662ee598ccfab3965dcca9a7d91f676adc8f2032045bce4eeea58"
+    },
+    "vendor/dapp/nodes-pin.js": {
+      "from": "dapp/nodes-pin.js",
+      "sha256": "49328e483148d35f95b275b864f327f708e1e6aecccf1f554ace408b38e016d1"
     },
     "vendor/dapp/point-multiples.js": {
       "from": "dapp/point-multiples.js",
@@ -261,15 +293,27 @@
     },
     "vendor/dapp/pool-snapshot.js": {
       "from": "dapp/pool-snapshot.js",
-      "sha256": "f37cdaa5121403dd243339310bdd3d0f80a4d9d3dc7ee14441a2736fbcb5ed33"
+      "sha256": "0740f053230935f90bf84837a9483df3a5fda0b13db1bcc9fc6e71787a6b097e"
     },
     "vendor/dapp/rpc-body.js": {
       "from": "dapp/rpc-body.js",
-      "sha256": "da57eb5aee1802f06ad599c004ec9db55d3493998da79fa3c66de41c0e8a333d"
+      "sha256": "c03b101ca667065b93d0b4c5dd38dfd9874c3683648bd2f30d4f0059c14a5b2d"
     },
     "vendor/dapp/rpc-pace.js": {
       "from": "dapp/rpc-pace.js",
-      "sha256": "2e4c2a09347ffc5ea925920d23622d82aa629e01f0e8fd30a272568bbfde8ef0"
+      "sha256": "65a3585642df16339d1c947681946bf2a79763ca257fd2fad17b5bc2d4645481"
+    },
+    "vendor/dapp/sha3.js": {
+      "from": "dapp/sha3.js",
+      "sha256": "29c06f761e1ebc009946130e51b81e8740bb0af3807bea9addd6c2d909197d35"
+    },
+    "vendor/dapp/stealth-pq.js": {
+      "from": "dapp/stealth-pq.js",
+      "sha256": "51714a9b52b10627611c4971d8c227ece8a31d18bc950834ac185a4ac782fdee"
+    },
+    "vendor/dapp/stealth-withdraw.js": {
+      "from": "dapp/stealth-withdraw.js",
+      "sha256": "ffeac526b8cf4e9d0c21d38d3420246dd754b7ccb82f566687890969b5b6197d"
     },
     "vendor/dapp/tac-airdrop.js": {
       "from": "dapp/tac-airdrop.js",
@@ -280,7 +324,7 @@
     },
     "vendor/dapp/tacit-chain-client.js": {
       "from": "dapp/tacit-chain-client.js",
-      "sha256": "523a269a4b4a867e0f59ced2691b1ec0d9c5c1ad2999040d853e38ebab6f0256"
+      "sha256": "c5903996faab541b3c153a1af1fd0ed300e19e3cd540ae2801c905a0604e9204"
     },
     "vendor/dapp/tacit-chain-lane.js": {
       "from": "dapp/tacit-chain-lane.js",
@@ -288,7 +332,7 @@
     },
     "vendor/dapp/tacit-chain-lock.js": {
       "from": "dapp/tacit-chain-lock.js",
-      "sha256": "6c2e56352c9b728995c6ef933507f5cb44a3590cacdb1c2f603230fcff5c398b"
+      "sha256": "5f3617111784142878e1adb753f2588894c7ee2e638df16ad24e6a6ae022ac6b"
     },
     "vendor/dapp/tacit-chain-memo.js": {
       "from": "dapp/tacit-chain-memo.js",
@@ -300,11 +344,11 @@
     },
     "vendor/dapp/tacit-chain-wallet.js": {
       "from": "dapp/tacit-chain-wallet.js",
-      "sha256": "29ec53af7bc0c4ad628acc90c4f80ab807ec92357749e5b855b4e14a9938b34b"
+      "sha256": "3b7e8c2f793bd20f9931d257d28ae3b8d752069693eddbb7712e12a34426b61e"
     },
     "vendor/dapp/trade/rpc.js": {
       "from": "dapp/trade/rpc.js",
-      "sha256": "8da3fefe742fed59bd7b69eaa5cae4d47cc45f8e72ff3fe5c0dbc320d07fd710"
+      "sha256": "e15f506720e1088a2a2391e39dc7a546d278a271598bfbf7101e9bae72a8f8b4"
     },
     "vendor/dapp/vendor/tacit-deps.min.js": {
       "from": "dapp/vendor/tacit-deps.min.js",
@@ -320,7 +364,11 @@
     },
     "vendor/dapp/wallet-prompts.js": {
       "from": "dapp/wallet-prompts.js",
-      "sha256": "7b744a329ac977c59e0bed90da01544f816933cd83ad3eb5e3efefaaedf7390c"
+      "sha256": "46401b1f99825d3250db11fdd56061170c4c1148e53e6c3291778639f5fdd4ca"
+    },
+    "vendor/dapp/worker-count.js": {
+      "from": "dapp/worker-count.js",
+      "sha256": "b24b43d5fb615beb70aeb144e7f4374cacee36d814bb1996f2606a3c9e734928"
     },
     "vendor/dapp/worker-start.js": {
       "from": "dapp/worker-start.js",
@@ -328,7 +376,7 @@
     },
     "vendor/tacit-evm-pool-wallet.js": {
       "from": "dapp/evm-pool/tacit-evm-pool-wallet.js",
-      "sha256": "72ce234e09a81298f08731b9376845569da54243acad4b060bc27f1cbc8e22f4"
+      "sha256": "cf5f4645fe2062051485829b1ebeb23d536f4b5675d37928570a3389118b54d7"
     }
   },
   "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends."

@@ -193,6 +193,7 @@ PY
 [[ -s Casberi/Casberi/Resources/tacit-engine.js ]] || fail "the engine's bundle is missing"
 if command -v node >/dev/null; then
   (cd tools/tacit-engine && node test/chain-scan.mjs) || fail "the chain scan does not find an account's own notes"
+  (cd tools/tacit-engine && node test/fingerprint.mjs --check >/dev/null) || fail "the pinned Tacit code derives different addresses from the same keys"
 fi
 if [[ -d tools/tacit-engine/node_modules/esbuild ]]; then
   (cd tools/tacit-engine && node build.mjs --check >/dev/null) || fail "tacit-engine.js is not what tools/tacit-engine builds"
