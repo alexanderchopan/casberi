@@ -68,7 +68,7 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "spending"
+    "subscriptions"
    ],
    "steps": [
     {
@@ -998,7 +998,7 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "spending"
+    "subscriptions"
    ],
    "steps": [
     {
@@ -1087,7 +1087,7 @@
     "-openRoom",
     "Wallet",
     "-openSection",
-    "spending"
+    "subscriptions"
    ],
    "steps": [
     {
