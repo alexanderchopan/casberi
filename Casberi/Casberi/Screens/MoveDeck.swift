@@ -93,8 +93,12 @@ struct MoveDeckStep: Identifiable {
     var fixed = false
     /// What it holds stops the move (prd §2068): amber until changed.
     var warn = false
-    /// The amount of a private move under way goes under bars (`MovePrivateCover`).
+    /// The amount of a private move under way scrambles (`MovePrivateScramble`).
     var cover: MovePrivateCover? = nil
+    /// Who it goes to, as an address: their face leads the side, yours when
+    /// it is you (user, 2026-12-08: "this isn't showing the icon for who
+    /// i'm sending it to - me"). Drawn only for a 0x address.
+    var face: String? = nil
     let act: () -> Void
 }
 
@@ -120,6 +124,7 @@ struct MoveReceiptSteps: View {
                         let place = s.mark == nil ? s.value.flatMap { Self.placeMarks[$0] } : nil
                         MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"),
                                     mark: s.mark ?? place.map { MoveRowMark(network: $0) },
+                                    face: s.mark == nil ? Self.face(s.face) : nil,
                                     glyph: s.mark == nil && place == nil ? s.glyph : nil, tone: tone(s),
                                     disabled: disabled || s.fixed, seat: s.id == pair.first?.id ? .top : .bottom, action: s.act)
                     }
@@ -155,6 +160,12 @@ struct MoveReceiptSteps: View {
         let pair = ids.compactMap { id in steps.first { $0.id == id && $0.remove == nil } }
         guard pair.count == 2, !steps.contains(where: { $0.remove != nil }) else { return [] }
         return pair
+    }
+
+    /// The face of the address a side goes to, at the pill's mark size.
+    static func face(_ address: String?) -> AnyView? {
+        guard let address, ENS.isHexAddress(address) else { return nil }
+        return AnyView(WalletFace(address: address, size: MovePad.pillMark, circular: true).accessibilityHidden(true))
     }
 
     /// A private place's own mark, for a pill that names it (user, 2026-12-05:

@@ -1640,7 +1640,8 @@ struct MoveRailgunSentence<Head: View>: View {
             let to = move.toPrivate ? (AddressBook.shared.name(for: move.recipient ?? "").map { "\($0) · \(AddressTail.short(move.recipient ?? ""))" }
                                         ?? YourAccount.short(move.recipient ?? ""))
                 : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") : String(localized: "Your public account")
-            out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: to) { leave(.pickRecipient) })
+            out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: to,
+                                    face: move.toPrivate ? nil : move.recipient ?? YourAccountDemo.shownAddress) { leave(.pickRecipient) })
         case .swap:
             break
         }

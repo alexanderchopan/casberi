@@ -264,7 +264,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-railgunEngineProbe load|open|sync|shield|unshield|all` — the Railgun engine on Ethereum, a random wallet, nothing sent (`railgunEngine|`) → prd §1713
 - `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget` — Privacy Pools v2 engine, Sepolia only (`privacyEngine|`); `discover` also checks the balance against Ethereum through Kohaku's provider (`privacyEngine| check`) → docs/hooks/wallet.md · prd §1540 · §1569a
 - `-moveToPrivate YES` `-movePrivateSend YES` `-privateMoneySample YES|mainnet|clear` — Send, privately (Sepolia, DEBUG): Holdings' Private section; `-moveHiddenPreview soon|<n>`: How hidden, in the foot (§1738) → docs/hooks/wallet.md · prd §1554
-- `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's bars (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
+- `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's scramble (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`)
 - `-awayReceiptSample send|swap|private` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 

@@ -509,7 +509,8 @@ struct MovePrivateSentence<Head: View>: View {
                                     value: "Privacy Pools", glyph: "lock.fill") { leave(.switchOff) })
             let to: String? = move.tag.map(ZkMoneyWire.display) ?? move.recipient.map(YourAccount.short)
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .recipient,
-                                    answered: to != nil, value: to) { toggle(.recipient) })
+                                    answered: to != nil, value: to,
+                                    face: move.tag == nil ? move.recipient : nil) { toggle(.recipient) })
             if move.canGoAway {
                 out.append(MoveDeckStep(id: "network", word: String(localized: "Network"), on: open == .network,
                                         answered: true, value: Self.networkName(move.destination)) { toggle(.network) })
