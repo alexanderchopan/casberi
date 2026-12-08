@@ -81,7 +81,7 @@ grep -q 'line(project: project, leader: leader, qualifier: qualifier)' "$ROWS" \
     || fail "ShapedRows draws the untrimmed clause"
 grep -q 'environment(\\.dsUnderNeedsYou, label == Self.needsYouGroup)' "$ROOM" \
     || fail "the Wallet's day sections no longer mark the Needs you rows"
-grep -q 'underNeedsYou: label == Self.needsYouGroup)' "$ROOM" \
+grep -q 'underNeedsYou: label == Self.needsYouGroup[,)]' "$ROOM" \
     || fail "the Wallet's move row is no longer told it stands under Needs you"
 grep -q 'let who = underNeedsYou ? NeedsYouWords.name(named) : named' "$ROOM" \
     || fail "the Wallet's move row no longer trims the stuck word"
