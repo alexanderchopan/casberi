@@ -149,7 +149,7 @@ before, and each needs your yes: Walletbeat (one PR is already open,
 `docs/marketing/walletbeat/`: 22 of 35 fields from build 1146, 13 open
 questions, and five places where `make.py` claims more than 1146 does,
 which the infographic must drop first); ETHBEAT's
-note (`docs/marketing/ethbeat-note.md`, as an issue on `l2beat/l2beat`);
+note (posted 2026-12-09, `l2beat/l2beat#14372`);
 an ask to be checked on its Railgun, zk.money and Tacit pages only after
 Casberi has run ETHBEAT's own checks on those three itself; Human Passport's Tor note
 (`docs/marketing/passport-tor-note.md`); being listed by Safe, Railgun,
