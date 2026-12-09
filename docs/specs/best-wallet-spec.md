@@ -72,13 +72,6 @@ in 5 s median.*
 - Tor's first connect.
 *Pass: every budget has a number.*
 
-**D. Proven, or says it is not.** Balances on Base and Robinhood are
-proven by nothing; that is stated once, on Risks › What you rely on,
-counted until seen (ruled 2026-12-09: no label on Holdings, Home or Move).
-Only a failed Ethereum proof is said inline, on Move, Holdings and the
-Nodes page.
-*Pass: no figure stands as proven that is not.*
-
 **E. Never stuck.** No network has a path without a bundler. Robinhood
 asks Alchemy's bundler after Pimlico's (built 2026-12-09, on the key the
 app already ships); no send has gone through it yet, so whether it takes
@@ -88,8 +81,13 @@ bundler's refusal count has never been read off a real phone. *Pass: a
 send on every network survives one vendor down.*
 
 **G. Fewer things, and one voice.** **(canvas)**
-- Words: titles are stored in English as they land ("Settled … of card
-  spending"), so another language reads them in English.
+- Words (read 2026-12-09, not built): a wallet title is stored in English
+  on purpose: `WalletRowWords` and the receipt parse it back ("Swapped ",
+  "Settled ", "Approved ") and say it in your language. Two gaps: Plasma
+  One stores "Settled … of card spending" already translated, so in
+  Spanish the row-words parse misses it; and GitHub events, Solana, Steam
+  and Snapchat land English-only with no display layer. Fix: store English
+  everywhere, translate at display.
 - An arrival slip drew over Statement and Move's menu on the demo; check a
   real arrival. Move's motion, recorded on the phone. **(phone)**
 *Pass: each ruled and built.*
