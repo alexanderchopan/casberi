@@ -31,13 +31,6 @@ Mac build, a browser extension.
 Each item ends in a pass line. Items marked **(phone)** need your phone
 plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
 
-**A. Say every direct route.** Two services carry an address outside Tor
-and are not marked as direct where they are named: Bitrefill (your
-address, at Buy › Gift cards) and WalletConnect (an outside wallet's
-address, and your IP). *Pass: every exception in `address-route-audit.py`
-is said as "not through Tor" where it happens; then goal 1's Tor sentence
-is true.*
-
 **B. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
 5 s median, 15 s worst.
 - The launch refresh freezes the screen 9 to 12 times, 2.3 to 3.6 s in
@@ -80,8 +73,6 @@ send on every network survives one vendor down.*
 - An unflagged row's Copy copies without a check.
 - Dust in ETH, or in a token you hold, shows in the list; a lookalike
   sender is marked, not hidden.
-- A failed move says the next step only where a flow writes it by hand:
-  one next step per failure (`MoveFailure`).
 - Profit and average cost per token: nothing computes a cost basis.
 *Pass: each is met or ruled out.*
 
@@ -92,9 +83,8 @@ send on every network survives one vendor down.*
   with one token; Round-ups' rows all start "Send … USDC"; Accounts' "Aztec
   · On Aztec"; Linked and Statement give a figure both an eyebrow and a
   sub-line; Transactions' count and caption repeat the chart.
-- Words: about 140 strings still English in four languages (most are
-  names), and titles stored in English as they land ("Settled … of card
-  spending").
+- Words: titles are stored in English as they land ("Settled … of card
+  spending"), so another language reads them in English.
 - An arrival slip drew over Statement and Move's menu on the demo; check a
   real arrival. Move's motion, recorded on the phone. **(phone)**
 *Pass: each ruled and built.*
@@ -108,8 +98,6 @@ send on every network survives one vendor down.*
 Motion.*
 
 **I. Trust you can check.**
-- Helios and Tor are not rebuilt byte for byte by anything.
-- `@zkp2p/zkp2p-attestation` states no licence.
 - "Without Casberi" (`docs/without-casberi.md`) has never been walked end
   to end.
 - Your Home figure still comes from Zerion and Alchemy; with your own node

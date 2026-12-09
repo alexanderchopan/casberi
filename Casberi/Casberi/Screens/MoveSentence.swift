@@ -8021,7 +8021,7 @@ struct MoveSentence: View, Equatable {
                 #if DEBUG
                 NSLog("moveOrder: failed %@", failure.message)
                 #endif
-                say(MoveFailure.words(failure.message, moved: .nothing), failure: true, seconds: 6, from: failure.from)
+                say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
             } catch {
                 stage = nil
                 say(String(localized: "Not sent"), failure: true)
@@ -8117,7 +8117,7 @@ struct MoveSentence: View, Equatable {
                 chrome.refreshRooms()
             } catch let failure as Chain.Failure {
                 stage = nil
-                say(MoveFailure.words(failure.message, moved: .nothing), failure: true, seconds: 6, from: failure.from)
+                say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
             } catch {
                 stage = nil
                 say(String(localized: "Not cancelled"), failure: true)
@@ -10681,7 +10681,7 @@ struct MoveSentence: View, Equatable {
                 #if DEBUG
                 NSLog("moveSign: failed %@", failure.message)
                 #endif
-                say(MoveFailure.words(failure.message, moved: .nothing), failure: true, seconds: 6, from: failure.from)
+                say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
             } catch {
                 stage = nil
                 _ = timed(nil)
@@ -12047,7 +12047,7 @@ struct MoveSentence: View, Equatable {
                     say(swapped + ". " + String(localized: "Your USDC is on Base; nothing was paid") + " · " + failure.message,
                         failure: true, seconds: 8, from: failure.from)
                 } else {
-                    say(MoveFailure.words(failure.message, moved: .nothing), failure: true, seconds: 6, from: failure.from)
+                    say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
                 }
             } catch {
                 stage = nil

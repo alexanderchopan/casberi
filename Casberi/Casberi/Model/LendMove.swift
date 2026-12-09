@@ -631,7 +631,7 @@ final class LendMove {
             // A refusal is thrown only once the chain shows nothing moved
             // (`YourAccountChain`), so this one is sure (`MoveFailure`).
             let words = unlock?.refused == true ? String(localized: "Not sent")
-                : MoveFailure.words(failure.message, moved: .nothing)
+                : MoveFailure.words(failure.message, moved: .nothing, next: failure.next)
             steps.fail(words, from: .earn, complete: true)
             stage = .failed(words)
         } catch {

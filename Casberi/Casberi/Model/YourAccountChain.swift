@@ -27,8 +27,16 @@ enum YourAccountChain {
         /// Refused for good: the simulation says it would fail, so asking
         /// another key instead (the spend limit's fallback) would not help.
         var settled = false
-        init(message: String, from: String? = nil, settled: Bool = false) {
-            self.message = message; self.from = from; self.settled = settled
+        /// The one step to take after "Nothing was sent" (best-wallet spec
+        /// F): set where the cause is known to pass, a node or bundler that
+        /// did not answer. A message that names its own step leaves it nil.
+        var next: String? = nil
+        init(message: String, from: String? = nil, settled: Bool = false, next: String? = nil) {
+            self.message = message; self.from = from; self.settled = settled; self.next = next
+        }
+        /// A node or bundler that did not answer: worth one more try.
+        static func noAnswer(_ message: String) -> Failure {
+            Failure(message: message, next: String(localized: "Try again in a minute"))
         }
     }
 
@@ -72,7 +80,7 @@ enum YourAccountChain {
         if let own = OwnNodeStore.settings.address(for: net.chainId) {
             let (result, error, _) = await post(own, method, params, as: OwnNodeStore.service)
             if let result, !(result is NSNull) { return result }
-            throw Failure(message: error ?? String(localized: "Your node for \(net.name) did not answer"))
+            throw error.map { Failure(message: $0) } ?? .noAnswer(String(localized: "Your node for \(net.name) did not answer"))
         }
         var last = "\(net.name) did not answer"
         // A node's read is small: 20s over Tor, then a fresh circuit. The
@@ -120,14 +128,14 @@ enum YourAccountChain {
     /// "method not found" must never stand in for Pimlico's own refusal.
     static func pimlico(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
         guard let url = net.bundlers.first(where: { URL(string: $0)?.host?.hasSuffix("pimlico.io") == true }) else {
-            throw Failure(message: String(localized: "No bundler answered on \(net.name)"))
+            throw Failure.noAnswer(String(localized: "No bundler answered on \(net.name)"))
         }
         let (result, error, _) = await post(url, method, params, wait: 20)
         if let result, !(result is NSNull) { return result }
         #if DEBUG
         NSLog("bundler| pimlico %@ → %@", method, error ?? "no answer")
         #endif
-        throw Failure(message: error.map { worded($0, on: net) } ?? String(localized: "No bundler answered on \(net.name)"))
+        throw error.map { Failure(message: worded($0, on: net)) } ?? .noAnswer(String(localized: "No bundler answered on \(net.name)"))
     }
 
     /// **WHAT TO ADD, NOT THAT SOMETHING IS SHORT (user, on "Needs … ETH,
@@ -174,7 +182,7 @@ enum YourAccountChain {
     static func ethCall(_ net: Network, to: String, data: [UInt8], verify: Bool = true) async throws -> String {
         guard let hex = try await rpc(net, "eth_call", [["to": to, "data": SafeABI.hex(data)], "latest"],
                                       verify: verify) as? String
-        else { throw Failure(message: "\(net.name) gave no answer") }
+        else { throw Failure.noAnswer("\(net.name) gave no answer") }
         return hex
     }
 
@@ -376,7 +384,7 @@ enum YourAccountChain {
     static func accountEntry(_ net: Network, _ account: String) async throws -> YourAccountOp.Entry {
         guard let word = try await rpc(net, "eth_getStorageAt", [account, fallbackHandlerSlot, "latest"]) as? String,
               let bytes = SafeABI.hexBytes(word), bytes.count == 32 else {
-            throw Failure(message: String(localized: "\(net.name) did not answer"))
+            throw Failure.noAnswer(String(localized: "\(net.name) did not answer"))
         }
         let handler = "0x" + Keccak256.hexString(Array(bytes.suffix(20)))
         return WalletWatch.sameAddress(handler, YourAccount7579.adapter) ? .adapter : .module4337
@@ -386,7 +394,7 @@ enum YourAccountChain {
     static func threshold(_ net: Network, _ account: String) async throws -> Int {
         let answer = try await ethCall(net, to: account, data: YourAccount.sel("getThreshold()"))
         guard let n = SafeCall.decodeUInt(answer) else {
-            throw Failure(message: String(localized: "\(net.name) did not answer"))
+            throw Failure.noAnswer(String(localized: "\(net.name) did not answer"))
         }
         return n
     }
@@ -1792,7 +1800,7 @@ enum YourAccountChain {
         // fee alone. The ETH a
         // send moves is never fronted.
         guard let onHand = await ethRead else {
-            throw Failure(message: String(localized: "\(net.name) did not answer"))
+            throw Failure.noAnswer(String(localized: "\(net.name) did not answer"))
         }
         let held = YourAccountOp.sum(onHand, await depositRead)
         let ethOut = out[""] ?? "0"
