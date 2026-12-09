@@ -94,7 +94,7 @@ phone, a Release build, the owner's accounts.
 | 12 | Home to an address copied | 2 taps | **3 taps**: Move, Receive, the Public row. Nothing on Home copies. | A design round, or accept 3 |
 | 13 | A wait over 2 s names its step | every one | Move does (the slip; "Connecting to Tor"). A slow Home read is a skeleton and "Loading…" (`WalletScopeEmptyFigure.swift:45`). | One line under the figure: what is being read |
 | 14 | A wait over 10 s says when it ends, and notifies | every one | Nine waits notify. **A public send or swap, and an Across crossing, do not.** Aztec's exit counts down; Railgun says "about an hour"; Privacy Pools' review says "usually 15 min to a few hours" until your own approvals give a typical wait. | Notify the two |
-| 15 | A failed move: what happened, did money move, one next step | every one | Five ways of saying it. `RelayerRefusal` (Privacy Pools) is the model: eight cases, each ending "Nothing was sent". Railgun, Aztec, Tacit and Earn word theirs by hand; some Across failures do not say whether money moved. Robinhood with no ETH says "Add x ETH" and offers no way to. | One type for every verb |
+| 15 | A failed move: what happened, did money move, one next step | every one | Five ways of saying it. `RelayerRefusal` (Privacy Pools) is the model: eight cases, each ending "Nothing was sent". Since 2026-12-08 every failure passes one rule (`MoveFailure`): before the hand-off to a network it ends "Nothing was sent", after it "It may have gone through: check Transactions before trying again". The next step is still said only where a flow writes it by hand. | The next step, per failure |
 | 16 | No hang over 250 ms on Home, Move, a sheet's rise | none | MetricKit keeps 90 days of hangs; **no screen or doc has ever shown them** (`-metricsProbe` only). | Read it off the phone once a release |
 | 17 | VoiceOver, largest type, Reduce Motion: every verb finished | yes | Three static audits pass (labels and 44 pt, motion, type). Hold has a VoiceOver action (`MoveDeck.swift:874`). No other way round a 0.5 s hold, and Move has never been walked with VoiceOver on. | Walk it; decide Switch Control |
 
@@ -375,10 +375,11 @@ were not looked at again since they were written.
 
 ### One voice (a words pass; no layout)
 
-5. **Failure.** One type for every verb, on `RelayerRefusal`'s model: what
-   happened, whether money moved ("Nothing was sent"), one next step.
-   Today Railgun has twelve hand-written strings, Aztec, Tacit and Earn
-   their own, and some Across failures do not say whether money moved.
+5. **Failure.** Whether money moved is said by every failed move now
+   (`MoveFailure`, `move-failure-selftest.sh`). Left: the one next step.
+   Privacy Pools' and Railgun's sentences name theirs; Aztec's, Tacit's
+   and Earn's say what happened and whether money moved, and stop there.
+   Tacit's sends still fail as "Tacit could not be read", a read's words.
 ### Rounds to draw (a canvas each)
 
 8. **To.** Recent shows one person. The most common act in a wallet, paying

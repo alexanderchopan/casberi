@@ -319,7 +319,8 @@ signed by this phone's key with a recovery key and an optional co-signer.
   loads, goes through Tor on iPhone and iPad, or is not opened. Passport
   refuses Tor today, so the page says so and offers Copy link: opening it
   in your own browser, without Tor, is yours to choose. In Move a
-  balance Helios could not prove says "not checked against Ethereum". A Holdings row whose check against
+  balance Helios could not prove says "not checked against Ethereum". A move that failed says whether money moved: "Nothing was sent" until a
+  network had it, and after that "It may have gone through: check Transactions before trying again". A Holdings row whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a

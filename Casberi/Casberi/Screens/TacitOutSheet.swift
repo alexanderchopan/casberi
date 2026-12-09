@@ -242,7 +242,7 @@ struct TacitOutSheet: View {
             }
             if case .failed(let why) = out.step {
                 // A failure in the attention ink, as every private send's.
-                Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: PrivateSendSteps.shared.shown(why)).dsText(.body17).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

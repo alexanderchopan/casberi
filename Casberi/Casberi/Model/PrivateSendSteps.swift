@@ -196,8 +196,12 @@ final class PrivateSendSteps {
     }
 
     /// `source`'s send failed: behind the sheet if it went there.
-    func fail(_ reason: String, from source: Source) {
-        if source == awayFrom, away?.isRunning == true { failAway(reason) } else { fail(reason) }
+    /// `complete`: the reason already says whether money moved (Railgun's
+    /// and Privacy Pools' own sentences). `nothingMoved`: the caller knows
+    /// nothing did, whatever step was reached (`MoveFailure`).
+    func fail(_ reason: String, from source: Source, complete: Bool = false, nothingMoved: Bool = false) {
+        if source == awayFrom, away?.isRunning == true { failAway(reason, complete: complete, nothingMoved: nothingMoved) }
+        else { fail(reason, complete: complete, nothingMoved: nothingMoved) }
     }
 
     /// Move's running send leaves its sheet. One at a time: false while
@@ -223,11 +227,12 @@ final class PrivateSendSteps {
     }
 
     /// The send behind the sheet failed in the caller's own code.
-    func failAway(_ reason: String) {
+    func failAway(_ reason: String, complete: Bool = false, nothingMoved: Bool = false) {
         guard var current = away, current.isRunning else { return }
         current.ended = .now
         current.ok = false
-        current.reason = reason
+        current.reason = complete ? reason
+            : MoveFailure.words(reason, reachedNetwork: current.reachedNetwork, nothingMoved: nothingMoved, swap: current.swap)
         away = current
     }
 
@@ -274,8 +279,12 @@ final class PrivateSendSteps {
         case "done", "failed":
             current.ended = .now
             current.ok = step == "done"
-            if step == "failed" { current.reason = (body["reason"] as? String).flatMap { $0.isEmpty ? nil : $0 } }
             if body["sent"] as? Bool == true { current.reachedNetwork = true }
+            // An engine's failure says whether money moved too (`MoveFailure`).
+            if step == "failed" {
+                current.reason = (body["reason"] as? String).flatMap { $0.isEmpty ? nil : $0 }
+                    .map { MoveFailure.words($0, reachedNetwork: current.reachedNetwork, nothingMoved: false, swap: current.swap) }
+            }
         default:
             guard let key = Key(rawValue: step), current.plan.steps.contains(where: { $0.key == key }) else { return run }
             current.at[key] = current.at[key] ?? .now
@@ -316,16 +325,25 @@ final class PrivateSendSteps {
     }
 
     /// The caller's own failure (Face ID refused, a check before the engine).
-    func fail(_ reason: String) {
+    func fail(_ reason: String, complete: Bool = false, nothingMoved: Bool = false) {
         guard var current = run, current.isRunning else { return }
         current.ended = .now
         current.ok = false
-        current.reason = reason
+        current.reason = complete ? reason
+            : MoveFailure.words(reason, reachedNetwork: current.reachedNetwork, nothingMoved: nothingMoved, swap: current.swap)
         run = current
     }
 
     /// The person put a failure away.
     func clear() { run = nil }
+
+    /// A sheet that draws its own failure line draws the run's, which says
+    /// whether money moved; its own words when no run carries one.
+    func shown(_ why: String) -> String {
+        if let run, run.ok == false, let reason = run.reason { return reason }
+        if let away, away.ok == false, let reason = away.reason { return reason }
+        return why
+    }
 
     /// **A SEND THAT SAID SENT, THEN REVERTED ON ETHEREUM (0xBow website-v2
     /// #125).** `source`'s finished run, behind the sheet or in it, turns to

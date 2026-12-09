@@ -139,8 +139,8 @@ final class TacitFarmOut {
     static func words(_ error: Error) -> String {
         guard let f = error as? TacitEngineWire.Failure else { return TacitAccount.words(error) }
         switch f.name {
-        case "RelayBusy": return String(localized: "Tacit is busy. Try again later")
-        case "Claim", "Release", "TakeOut": return String(localized: "Tacit didn't finish. Try again")
+        case "RelayBusy": return String(localized: "Tacit is busy")
+        case "Claim", "Release", "TakeOut": return String(localized: "Tacit didn't finish")
         default: return TacitAccount.words(error)
         }
     }

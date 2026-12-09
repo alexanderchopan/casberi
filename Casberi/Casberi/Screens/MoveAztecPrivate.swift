@@ -895,8 +895,14 @@ final class AztecMove {
         } catch {
             // The rows keep the failure on the step it reached (prd §1700x),
             // in the sheet or behind it (prd §1777).
-            let words = AztecEngine.words(error)
-            if Self.kept === self, steps.away != nil { steps.failAway(words) } else { steps.fail(words) }
+            // Your account's own failure is final only once Ethereum shows
+            // nothing moved (`YourAccountChain`); any other says what the
+            // step it reached allows (`MoveFailure`).
+            let sure = error is YourAccountChain.Failure
+            let raw = AztecEngine.words(error)
+            if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure) }
+            else { steps.fail(raw, nothingMoved: sure) }
+            let words = steps.shown(raw)
             failedForScore = (error as? ShieldBridge.Failure)?.forScore ?? false
             stage = .failed(words)
             if Self.kept === self { DSHaptic.failure() }

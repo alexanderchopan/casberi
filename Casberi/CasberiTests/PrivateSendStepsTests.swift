@@ -55,10 +55,24 @@ struct PrivateSendStepsTests {
         say(s, "failed", plan: plan, extra: ["reason": "Aztec's node did not answer."])
         let run = try #require(s.run)
         #expect(run.ok == false && run.reachedNetwork == false)
-        #expect(run.reason == "Aztec's node did not answer.")
+        // Not yet handed to a network: it says nothing was sent (`MoveFailure`).
+        #expect(run.reason == "Aztec's node did not answer. Nothing was sent.")
         #expect(PrivateStepRows.phase(0, of: run) == .done)
         #expect(PrivateStepRows.phase(1, of: run) == .failed)
         #expect(PrivateStepRows.phase(2, of: run) == .next)
+    }
+
+    /// Past the hand-off a failure cannot know what moved, and says so.
+    @Test func aFailureAfterTheHandOffNeverSaysNothingWasSent() throws {
+        let s = PrivateSendSteps()
+        let plan = PrivateSendSteps.Plan.send(.aztec)
+        s.begin(.move, plan: plan)
+        say(s, "proving", plan: plan)
+        say(s, "sent", plan: plan)
+        s.fail("Couldn't finish")
+        let run = try #require(s.run)
+        #expect(run.reachedNetwork)
+        #expect(run.reason == "Couldn't finish. It may have gone through: check Transactions before trying again.")
     }
 
     @Test func aSignedMoveInTakesSigningNotProving() throws {

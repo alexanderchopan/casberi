@@ -861,7 +861,7 @@ final class PrivateMove {
             NSLog("privateMove| ethereum | %@ | %@ %@ | %d s", mode == .send ? (balanceToBalance == true ? "balance to balance" : "sent") : "deposited",
                   amount, symbol, Int(Date().timeIntervalSince(started)))
         } catch {
-            PrivateSendSteps.shared.fail(Self.words(error, network: network), from: .privacyPools)
+            PrivateSendSteps.shared.fail(Self.words(error, network: network), from: .privacyPools, complete: true)
             stage = .failed(Self.words(error, network: network))
             NSLog("privateMove| ethereum failed | %@", String(describing: error))
         }

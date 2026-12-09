@@ -212,7 +212,7 @@ struct TacitShieldSheet: View {
             ].compactMap { $0 } + earnFacts)
             if case .failed(let why) = shield.step {
                 // A failure in the attention ink, as every private send's.
-                Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: PrivateSendSteps.shared.shown(why)).dsText(.body17).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

@@ -524,7 +524,7 @@ final class LendMove {
             }
         }
         guard let calls, AaveLend.checked(calls, in: m, account: account) else {
-            stage = .failed(String(localized: "This could not be written"))
+            stage = .failed(MoveFailure.words(String(localized: "This could not be written"), moved: .nothing))
             return
         }
         // What the toast says once it lands behind the sheet (prd §2003).
@@ -606,15 +606,21 @@ final class LendMove {
         } catch let failure as YourAccountChain.Failure {
             // Behind its sheet, the capsule turns amber and keeps this deck
             // to open again (`PrivateStepRows`).
-            let words = unlock?.refused == true ? String(localized: "Not sent") : failure.message
-            steps.fail(words, from: .earn)
+            // A refusal is thrown only once the chain shows nothing moved
+            // (`YourAccountChain`), so this one is sure (`MoveFailure`).
+            let words = unlock?.refused == true ? String(localized: "Not sent")
+                : MoveFailure.words(failure.message, moved: .nothing)
+            steps.fail(words, from: .earn, complete: true)
             stage = .failed(words)
         } catch {
             // Face ID turned down at the tap: nothing was signed.
             // Never the system's own sentence ("The operation couldn't be
             // completed…"): what happened, in the page's words.
-            let words = unlock?.refused == true ? String(localized: "Not sent") : String(localized: "Couldn't finish. Try again.")
-            steps.fail(words, from: .earn)
+            // Anything else may have stopped after the hand-off: the step
+            // it reached says which (`MoveFailure`).
+            let raw = unlock?.refused == true ? String(localized: "Not sent") : String(localized: "Couldn't finish")
+            steps.fail(raw, from: .earn)
+            let words = steps.shown(MoveFailure.words(raw, moved: .nothing))
             stage = .failed(words)
         }
     }

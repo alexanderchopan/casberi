@@ -107,7 +107,8 @@ enum Notifications { static func outcome(_ kind: NotifyKind, id: String, place: 
     s.begin(.move, plan: .send(.aztec))
     s.sendAway(from: .aztec, landed: "Sent to Aztec")
     s.failAway("Aztec's node did not answer")
-    check("its failure keeps its reason", s.away?.ok == false && s.away?.reason == "Aztec's node did not answer")
+    // Not yet handed to a network, so it says nothing was sent (`MoveFailure`).
+    check("its failure keeps its reason", s.away?.ok == false && s.away?.reason == "Aztec's node did not answer. Nothing was sent.")
     s.bringBack()
     check("a failed send comes back to its sheet", s.run?.ok == false && s.run?.reason != nil && s.away == nil)
     s.clear()
@@ -137,14 +138,14 @@ enum Notifications { static func outcome(_ kind: NotifyKind, id: String, place: 
 let fails = MainActor.assumeIsolated { runChecks() }
 exit(fails == 0 ? 0 : 1)
 SWIFT
-swiftc -Onone -o $TMP/steps-run $TMP/Steps.swift $TMP/main.swift 2>&1 | grep -E 'error:' || true
+swiftc -Onone -o $TMP/steps-run $TMP/Steps.swift Casberi/Casberi/Model/MoveFailure.swift $TMP/main.swift 2>&1 | grep -E 'error:' || true
 [[ -x $TMP/steps-run ]] || { echo "✗ the send-behind-its-sheet harness did not compile"; exit 1; }
 $TMP/steps-run || { echo "✗ a send behind its sheet is not kept apart (prd §1777)"; exit 1; }
 away_mutant() { # name, sed expression
   sed "$2" $TMP/Steps.swift > $TMP/StepsMutant.swift
   cmp -s $TMP/Steps.swift $TMP/StepsMutant.swift && { echo "✗ mutation '$1' changed nothing"; exit 1; }
   rm -f $TMP/steps-mrun
-  swiftc -Onone -o $TMP/steps-mrun $TMP/StepsMutant.swift $TMP/main.swift 2>/dev/null || { echo "✗ mutation '$1' did not compile"; exit 1; }
+  swiftc -Onone -o $TMP/steps-mrun $TMP/StepsMutant.swift Casberi/Casberi/Model/MoveFailure.swift $TMP/main.swift 2>/dev/null || { echo "✗ mutation '$1' did not compile"; exit 1; }
   if $TMP/steps-mrun >/dev/null 2>&1; then echo "✗ mutation '$1' passed: the checks cannot see it"; exit 1; fi
   echo "✓ mutation '$1' fails the checks"
 }
@@ -166,7 +167,7 @@ grep -q 'move.onAway = inTray ? { chrome.moveTray = false } : nil' $AZTEC_MOVE \
   || { echo "✗ Send no longer closes its sheet, or closes a page that has no sheet (prd §1777)"; exit 1; }
 grep -q '.task(id: move.mode) { if AztecMove.kept !== move { await move.read() } }' $AZTEC_MOVE \
   || { echo "✗ a send behind its sheet is read over when its sentence opens again (prd §1777)"; exit 1; }
-grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(words) } else { steps.fail(words) }' $AZTEC_MOVE \
+grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure) }' $AZTEC_MOVE \
   || { echo "✗ a failure behind the sheet fails whatever is in the sheet (prd §1777)"; exit 1; }
 grep -q 'let aztecMove = (aztec == .send ? AztecMove.kept : nil) ?? AztecMove()' Casberi/Casberi/Screens/MoveSentence.swift \
   || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet (prd §1777)"; exit 1; }

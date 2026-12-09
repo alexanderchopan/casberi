@@ -722,7 +722,7 @@ final class RailgunMove {
             stage = .done(String(localized: "Private in about an hour. Then send again."))
             RailgunHoldings.shared.afterMove()
         } catch {
-            PrivateSendSteps.shared.fail(Self.words(error))
+            PrivateSendSteps.shared.fail(Self.words(error), complete: true)
             stage = .failed(Self.words(error))
         }
     }
@@ -856,7 +856,7 @@ final class RailgunMove {
         } catch {
             // The rows keep the failure on the step it reached (§1700x),
             // in the sheet or behind it (prd §1806).
-            if Self.kept === self, steps.away != nil { steps.failAway(Self.words(error)) } else { steps.fail(Self.words(error)) }
+            if Self.kept === self, steps.away != nil { steps.failAway(Self.words(error), complete: true) } else { steps.fail(Self.words(error), complete: true) }
             stage = .failed(Self.words(error))
             if Self.kept === self { DSHaptic.failure() }
             // A broadcaster that turned it down sent nothing, and the engine
@@ -929,7 +929,7 @@ final class RailgunMove {
         if kind == "fail" {
             try? await Task.sleep(for: .seconds(5))
             let words = Self.words(RailgunPocket.Failure.noBroadcaster)
-            if Self.kept === self, steps.away != nil { steps.failAway(words) } else { steps.fail(words) }
+            if Self.kept === self, steps.away != nil { steps.failAway(words, complete: true) } else { steps.fail(words, complete: true) }
             stage = .failed(words)
             return
         }

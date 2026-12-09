@@ -2496,6 +2496,7 @@ harness "World ID pure-logic self-test" "worldid self-test" "scripts/worldid-sel
 # timeless transfer passed through, a hex block or timestamp read as decimal, a
 # timed transfer rewritten from the cache, and `fetchAlchemy` bypassing the fill.
 harness "Bundler-tally self-test" "bundler tally self-test" "scripts/bundler-tally-selftest.sh" "the bundler-tally self-test failed — run scripts/bundler-tally-selftest.sh"
+harness "Move-failure self-test" "move failure self-test" "scripts/move-failure-selftest.sh" "the move-failure self-test failed — run scripts/move-failure-selftest.sh"
 harness "Transfer-times self-test" "transfer times self-test" "scripts/transfer-times-selftest.sh" "the transfer-times self-test failed — run scripts/transfer-times-selftest.sh"
 # Receive › From another wallet (prd §1506). What another wallet of yours is
 # asked to send: the network's own coin last and short of the gas, no token

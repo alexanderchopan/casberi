@@ -1,0 +1,81 @@
+#!/bin/zsh
+# Move-failure self-test (2026-12-08) — a move that failed says whether
+# money moved:
+#
+#   Casberi/Casberi/Model/MoveFailure.swift   compiled WHOLE and unmodified
+#
+# WHY A HARNESS. Every way this can be wrong reads fine on screen:
+#
+#   • "NOTHING WAS SENT" AFTER THE HAND-OFF. The one lie that costs money:
+#     a send a network already has, retried.
+#   • A SENTENCE THAT ALREADY SAYS IT, SAID TWICE.
+#   • THE RULE WRITTEN AND NEVER REACHED: the steps' three ways to fail no
+#     longer pass through it.
+#
+# Pure, local, deterministic — no network, no simulator, no key.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+RULE="Casberi/Casberi/Model/MoveFailure.swift"
+STEPS="Casberi/Casberi/Model/PrivateSendSteps.swift"
+for f in "$RULE" "$STEPS"; do [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }; done
+use() { grep -qF -- "$2" "$1" || { echo "✗ $3"; exit 1; } }
+
+TMP=$(mktemp -d /tmp/move-failure-selftest.XXXXXX)
+trap 'rm -rf "$TMP"' EXIT
+
+cat > "$TMP/main.swift" <<'SWIFT'
+import Foundation
+var failures = 0
+func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failures += 1 } }
+
+let before = MoveFailure.words("Tacit is busy", reachedNetwork: false, nothingMoved: false, swap: false)
+check(before == "Tacit is busy. Nothing was sent.", "before the hand-off nothing was sent — got \(before)")
+let after = MoveFailure.words("Couldn't finish", reachedNetwork: true, nothingMoved: false, swap: false)
+check(after.contains("may have gone through") && !after.contains("Nothing was sent"), "after the hand-off it cannot say nothing was sent — got \(after)")
+let sure = MoveFailure.words("No bundler answered on Base", reachedNetwork: true, nothingMoved: true, swap: false)
+check(sure == "No bundler answered on Base. Nothing was sent.", "a caller that knows says nothing was sent — got \(sure)")
+let said = "Gas rose while it was paid. Nothing was sent. Try again."
+check(MoveFailure.words(said, reachedNetwork: true, nothingMoved: false, swap: false) == said, "a sentence that says it is left alone")
+let check2 = "The broadcaster did not confirm. Check Activity before sending again."
+check(MoveFailure.words(check2, reachedNetwork: false, nothingMoved: false, swap: false) == check2, "a sentence that says to check is left alone")
+let fee = "It reached Base and failed: nothing moved but the fee"
+check(MoveFailure.words(fee, moved: .nothing) == fee, "nothing moved but the fee is left alone")
+check(MoveFailure.words("Not sent", moved: .maybe) == "Not sent", "Face ID's Not sent is left alone")
+check(MoveFailure.words("Done.", moved: .nothing) == "Done. Nothing was sent.", "no doubled stop")
+check(MoveFailure.words("Quote ran out", moved: .nothing, swap: true) == "Quote ran out. Nothing was swapped.", "a swap says swapped")
+let once = MoveFailure.words("Tacit is busy", moved: .maybe)
+check(MoveFailure.words(once, moved: .nothing) == once, "said once, however many times it passes through")
+check(MoveFailure.words("", moved: .nothing) == "", "no words, no sentence")
+exit(failures == 0 ? 0 : 1)
+SWIFT
+
+build() { swiftc -O -o "$TMP/run" "$1" "$TMP/main.swift" 2>"$TMP/build.log" || { cat "$TMP/build.log"; echo "✗ did not compile"; exit 1; }; }
+build "$RULE"
+"$TMP/run" || { echo "✗ move failure: the rule is wrong"; exit 1; }
+
+# The rule is reached: all three ways a run fails pass through it.
+[[ $(grep -c 'MoveFailure.words(' "$STEPS") -ge 3 ]] || { echo "✗ a run's failure no longer says whether money moved"; exit 1; }
+use "$STEPS" 'if key == .sent { current.reachedNetwork = true }' "a step marked sent no longer counts as handed off"
+use "Casberi/Casberi/Model/LendMove.swift" 'MoveFailure.words(failure.message, moved: .nothing)' "Earn's refusal no longer says nothing was sent"
+use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'steps.fail(raw, nothingMoved: sure)' "Aztec's failure no longer goes through the rule"
+
+# Mutations: each must be caught by the checks above.
+mutate() {
+  local name="$1" from="$2" to="$3"
+  python3 - "$RULE" "$TMP/mut.swift" "$from" "$to" <<'PY' || { echo "✗ STALE mutation (anchor gone): $name"; exit 1; }
+import sys
+src=open(sys.argv[1]).read()
+assert sys.argv[3] in src, "mutation target not found: "+sys.argv[3]
+open(sys.argv[2],'w').write(src.replace(sys.argv[3],sys.argv[4],1))
+PY
+  swiftc -O -o "$TMP/mrun" "$TMP/mut.swift" "$TMP/main.swift" 2>/dev/null || { echo "✗ mutant did not compile, so it proved nothing: $name"; exit 1; }
+  if "$TMP/mrun" >/dev/null 2>&1; then echo "✗ mutation survived: $name"; exit 1; else echo "  ok   catches  $name"; fi
+}
+mutate "nothing was sent after the hand-off" 'nothingMoved || !reachedNetwork ? .nothing : .maybe' 'nothingMoved || reachedNetwork ? .nothing : .maybe'
+mutate "a caller's knowledge ignored" 'nothingMoved || !reachedNetwork' '!reachedNetwork'
+mutate "said twice" 'guard !what.isEmpty, !says(what) else { return reason }' 'guard !what.isEmpty else { return reason }'
+mutate "the stop doubled" 'while let last = out.last, ".。".contains(last) { out.removeLast() }' ''
+mutate "a swap told as a send" 'return swap ? String(localized: "\(what). Nothing was swapped.")' 'return !swap ? String(localized: "\(what). Nothing was swapped.")'
+
+echo "✓ move failure: nothing sent before the hand-off, never claimed after it, said once; 5 mutations"
