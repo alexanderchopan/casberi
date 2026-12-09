@@ -35,7 +35,7 @@ measured against the apps people love, not against other wallets.
 ## Definitions, as they stand (short phrases, not sentences)
 
 **Yours.** On device. No servers. No tracking. Self-custody. Safe backups.
-Open source. Verified on your phone. Exportable. Portable.
+Open source. Verified on your phone. Fallbacks. Exportable. Portable.
 
 **Private.** Private by default. Proofs on your phone. Private reads. Several privacy systems, not one.
 
@@ -48,6 +48,11 @@ Features go under each principle as bullets (Round-ups under Yours), not
 in the definition. No protocol or tool is named in a principle (Railgun, Aztec,
 Privacy Pools, Tacit and Tor are features under Private). Honesty is Posted's, shown by "Risks. Dependencies.",
 never by the word ("every" is loaded and went); no dead controls is Crafted's.
+
+Where things sit under Yours: light clients under "Verified on your
+phone"; your own nodes under "No servers"; two bundlers a network, a
+second read source and a last reading that stands under "Fallbacks",
+which is the censorship-resistant part of CROPS in plain words.
 
 ## Open
 
