@@ -5232,7 +5232,9 @@ struct MoveSentence: View, Equatable {
                 // **SAID ONCE (prd §1892):** a first send is the amber "New"
                 // in its To row (§1805); the line under the rows said it
                 // again. Every other warning keeps its line.
-                if !saidInItsRow(warning), !readyListed {
+                if !readyListed, let pair = lookalikePair {
+                    pair.padding(.bottom, DS.Space.s3)
+                } else if !saidInItsRow(warning), !readyListed {
                     Text(verbatim: warningLine(warning))
                         .dsText(.body17)
                         .foregroundStyle(warning.red ? DS.destructiveInk : DS.attentionInk)
@@ -5759,7 +5761,7 @@ struct MoveSentence: View, Equatable {
             networkFeeUSD: networkFeeUSD,
             others: readyFacts(listed: true),
             through: verb == .send ? String(localized: "Round-up") : String(localized: "Through"),
-            warnings: shownFindings.map { (warningLine($0), $0.red) } + (impactWarning.map { [($0, false)] } ?? []),
+            warnings: readyWarnings + (impactWarning.map { [($0, false)] } ?? []),
             checkedWith: checkedWith,
             open: receiptDetails,
             onOpen: { withAnimation(DS.Motion.standard) { receiptDetails.toggle() } },
@@ -6380,6 +6382,39 @@ struct MoveSentence: View, Equatable {
     private func placeFigure(_ usd: Double?) -> String? {
         guard let usd, usd >= 0.01 else { return nil }
         return WalletValue.exactMoney(usd)
+    }
+
+    /// **THE WARNING COMES TO THE ACT (round 2, 2026-12-08).** A pasted
+    /// address that imitates one you know: both whole, the difference
+    /// marked, a row to the one you know. It stands in the warning's line,
+    /// and on the slip in its row's place (`readyWarnings`).
+    private var lookalikePair: MoveLookalikePair? {
+        guard verb == .send, receipt == nil, let pasted = resolved?.address,
+              let found = shownFindings.first(where: { if case .lookalike = $0 { true } else { false } }),
+              case .lookalike(let real, let name, let paid) = found else { return nil }
+        return MoveLookalikePair(
+            pasted: pasted, known: real,
+            knownWords: name.map { String(localized: "\($0), in your contacts") }
+                ?? paid.map { String(localized: "You paid it on \($0.formatted(.dateTime.month(.abbreviated).day()))") }
+                ?? String(localized: "Yours"),
+            sendKnown: { sendToKnown(real, name: name) })
+    }
+
+    /// The slip's warning rows: a lookalike is said by its pair over the slip.
+    private var readyWarnings: [(String, Bool)] {
+        shownFindings.filter { f in
+            guard lookalikePair != nil, case .lookalike = f else { return true }
+            return false
+        }.map { (warningLine($0), $0.red) }
+    }
+
+    /// The lookalike's way out: To becomes the address it imitated.
+    private func sendToKnown(_ address: String, name: String?) {
+        DSHaptic.selection()
+        let checked = EIP55.checksum(address)
+        to = checked
+        resolved = Recipient(address: checked, name: name ?? AddressBook.shared.name(for: checked), imitates: nil)
+        pick {}
     }
 
     /// **BACK TO YOUR PUBLIC ACCOUNT (user, 2026-12-07: "shouldn't public
@@ -9400,6 +9435,9 @@ struct MoveSentence: View, Equatable {
                 deckFacts
                 VStack(alignment: .leading, spacing: 0) {
                     if readyListed {
+                        if let pair = lookalikePair {
+                            pair.padding(.horizontal, DSRoomChassis.rowInset).padding(.bottom, DS.Space.s4)
+                        }
                         sweepSides
                         readyReceipt
                     } else {

@@ -177,7 +177,8 @@ enum YourAccountDemo {
     /// token refuses the transfer, and one never paid.
     static let paid = "0x71c7656ec7ab88b098defb751b7401b5f6d849a2"
     static let paidOn = DateComponents(calendar: Calendar(identifier: .gregorian), year: 2026, month: 10, day: 3).date ?? .now
-    static let imitator = "0x5e1f7a3b9c0d2e4f6a8b0c2d4e6f8a0b2c4d49a2"
+    /// A real poisoner's shape: the first four and the last four match.
+    static let imitator = "0x71c7a0d3e1f4b7c29e5d0a8b6f3c1e7d2b9449a2"
     static let reported = "0xd9a1b5c3e7f09a2b4c6d8e0f1a3b5c7d9e1f07fe"
     static let refusing = "0xbad0c0ffee00000000000000000000000000bad1"
     static let stranger = "0x2b3c4d5e6f708192a3b4c5d6e7f8091a2b3c4d5e"
