@@ -15,6 +15,14 @@ BASE="https://github.com/AztecProtocol/aztec-packages/releases/download/$VERSION
 VENDOR=Casberi/vendor/aztec
 ENGINE=Casberi/AztecEngine
 SRC=tools/aztec-engine
+# The prover's two release files, pinned by SHA-256 (best-wallet spec 8 H):
+# a download that is not these bytes is refused before it is unpacked.
+# Taken 2026-12-09 from the v6.1.0 release, and matched to the libraries
+# this repo already built with. A version bump re-pins both.
+typeset -A PROVER_SHA=(
+  barretenberg-static-arm64-ios.tar.gz     7cc826399c6fdd125e252d673106eddab4a53675c5c312b598e8656731f21422
+  barretenberg-static-arm64-ios-sim.tar.gz 84228b1928166dcc17ca3cfac26e7c53eda484749fa2e0ddbfbc87d7c7f6268a
+)
 
 stamp() { # what the engine build is made from
   # Shield's interfaces are there only once fetched: no match is no input,
@@ -32,7 +40,11 @@ ensure_prover() {
     [[ $slice == sim ]] && name=barretenberg-static-arm64-ios-sim.tar.gz
     print -u2 "aztec-engine: fetching Aztec's $slice prover ($VERSION)"
     rm -rf $dir && mkdir -p $dir
-    curl -fsSL "$BASE/$name" | tar xz -C $dir
+    local tmp; tmp=$(mktemp)
+    curl -fsSL "$BASE/$name" -o $tmp
+    local got; got=$(shasum -a 256 $tmp | cut -d' ' -f1)
+    [[ $got == ${PROVER_SHA[$name]} ]] || { rm -f $tmp; print -u2 "aztec-engine: $name is not the pinned bytes ($got)"; exit 1; }
+    tar xzf $tmp -C $dir; rm -f $tmp
     [[ -f $dir/libbb-external.a ]] || { print -u2 "aztec-engine: no libbb-external.a in $name"; exit 1; }
     print $VERSION > $dir/VERSION
   done
@@ -82,6 +94,12 @@ case ${1:-ensure} in
     [[ $a != $c ]] || { print "FAIL: the stamp did not see main.js change"; exit 1; }
     print "// probe" >> $SRC/src/net-shim.js; d=$(stamp)
     [[ $c != $d ]] || { print "FAIL: the stamp did not see net-shim.js change"; exit 1; }
+    # Every prover file the fetch can ask for is pinned, and the pin is
+    # checked before the archive is unpacked.
+    for n in barretenberg-static-arm64-ios.tar.gz barretenberg-static-arm64-ios-sim.tar.gz; do
+      [[ ${#PROVER_SHA[$n]} == 64 ]] || { print "FAIL: $n has no SHA-256 pin"; exit 1; }
+    done
+    grep -q 'got == ${PROVER_SHA\[$name\]}' "${0:A}" || { print "FAIL: the prover's download is no longer checked"; exit 1; }
     print "aztec-engine self-test: ok" ;;
   *) print -u2 "usage: $0 ensure|--self-test"; exit 2 ;;
 esac

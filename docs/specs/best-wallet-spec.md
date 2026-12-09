@@ -245,10 +245,10 @@ does.
   `@zkp2p/zkp2p-attestation` states no licence.
 - Rebuilt byte for byte, and checked: Privacy Pools and Railgun (in CI,
   not in `verify.sh`); Tacit (in `verify.sh`, only when esbuild is
-  installed). **Not checked by anything:** Peer's engine (the check exists,
-  nothing runs it), Aztec's (its prover libraries are downloaded with no
-  checksum, `aztec-engine.sh:35`), Helios, and Tor (rebuilt by hand
-  against a pinned SHA-256).
+  installed); Peer's (in CI since 2026-12-08). Aztec's prover libraries
+  are pinned by SHA-256 and refused if they differ (2026-12-09); its page
+  is built on the machine, not compared. **Not checked by anything:**
+  Helios, and Tor (rebuilt by hand against a pinned SHA-256).
 
 ### Eleven checks that define "pure"
 
@@ -477,7 +477,8 @@ Walletbeat's blank fields. *Pass: check 11.*
 **G. Never stuck.** A second bundler on Robinhood, or a send with no
 bundler, measured. *Pass: check 7.*
 
-**H. Trust you can check.** The four unchecked engines under a
+**H. Trust you can check.** (Peer's engine in CI and Aztec's prover
+pinned: done.) The remaining unchecked engines (Helios, Tor) under a
 byte-for-byte check; Helios and the zkp2p package in the licence lists;
 one page, "Without Casberi" (`docs/without-casberi.md`, written 2026-12-09, not yet walked).
 *Pass: check 9; a stranger can run every check from the repo.*
@@ -551,6 +552,8 @@ the group it belongs to; what is only half met says which half is left.
 - Ethereum balances are proven on the phone; one that could not be
   proven says so, on Home, in Move and in Holdings. *Left: Base and
   Robinhood are not proven.*
+- Peer's engine is rebuilt in CI and Aztec's prover is pinned by
+  SHA-256. *Left: Helios and Tor.*
 - Every place has a written way out without Casberi
   (`docs/without-casberi.md`). *Left: walking it end to end.*
 - Open source, with engines rebuilt byte for byte. *Left: one licence,
