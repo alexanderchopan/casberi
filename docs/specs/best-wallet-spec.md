@@ -22,7 +22,7 @@ not against other wallets.
 1. **Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable.
 2. **Private.** Private by default, private reads, proofs on your phone. Several privacy systems, not one.
 3. **Posted.** Onchain and offchain, your money and your apps on one Home. What's new, what needs you. Risks, dependencies.
-4. **Crafted.** Calm, minimal, polished. Fast, exact, consistent. Alive, never in the way.
+4. **Crafted.** Calm is minimal and smooth. Polished is fast, exact and consistent. Alive is responsive and never in the way.
 
 Yours leads: privacy held by someone else is a promise, so where the two
 conflict, Yours wins.

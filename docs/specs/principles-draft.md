@@ -40,7 +40,7 @@ measured against the apps people love, not against other wallets.
 
 **Posted.** Onchain and offchain, your money and your apps on one Home. What's new, what needs you. Risks, dependencies.
 
-**Crafted.** Calm, minimal, polished. Fast, exact, consistent. Alive, never in the way.
+**Crafted.** Calm is minimal and smooth. Polished is fast, exact and consistent. Alive is responsive and never in the way.
 
 Each is grouped with commas: Yours is held by you, depends on no one,
 free to leave. "More than one key" is the co-signer, the recovery key and
