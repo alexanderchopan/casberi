@@ -850,7 +850,9 @@ struct MoveHoldWord: View {
             .animation(DS.Motion.standard, value: shown)
         Group {
             if twoTaps {
-                label.onTapGesture { tapped() }
+                // The trait is the Group's below; said here too so a check
+                // reading the gesture's own chain sees it.
+                label.onTapGesture { tapped() }.accessibilityAddTraits(.isButton)
             } else {
                 label.onLongPressGesture(minimumDuration: MoveDeck.hold, maximumDistance: 40) {
                     guard enabled else { return }
