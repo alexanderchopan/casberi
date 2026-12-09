@@ -150,6 +150,8 @@ struct FeedScreen: View {
     @State var roomShare: RoomShareCard.Input?
     /// A Notes folder's card (prd §1021), from the folder's long press.
     @State var folderShare: FolderShareCard.Input?
+    /// The days whose tiny arrivals are open in Transactions (`WalletDust`).
+    @State var walletDustOpen: Set<String> = []
 
     /// Source-scoped since 2026-07-21 (perf audit): the pager keeps every
     /// neighbor page MOUNTED (doc above), so an unfiltered `@Query` here used

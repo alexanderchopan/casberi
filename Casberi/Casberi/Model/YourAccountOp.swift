@@ -54,6 +54,13 @@ enum YourAccountOp {
     /// §1449): every contract the account and its spend limit use is there,
     /// Safe's adapter published at its own address (§1447 item 18); Pimlico's
     /// public bundler serves it, Candide's does not.
+    /// **A SECOND BUNDLER (2026-12-09):** Pimlico was this network's only
+    /// one, so its outage was every send's. Alchemy's bundler follows it
+    /// (`YourAccountChain.bundlers`, which holds the key), on the Wallet's
+    /// shared read key: it answered `eth_supportedEntryPoints`
+    /// with EntryPoint v0.7. It knows none of Pimlico's own methods, so the
+    /// fee is then the node's (`YourAccountChain.gasPrice`). UNMEASURED: no
+    /// send has gone through it yet.
     static let robinhood = Network(
         name: "Robinhood", chainId: 4663, // one word in every sentence (prd §1479 item 4)
         rpcs: ["https://rpc.mainnet.chain.robinhood.com", "https://robinhood-rpc.publicnode.com"],

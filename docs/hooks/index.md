@@ -256,6 +256,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Apple Intelligence is a seat (prd §833): Apple's model on Private Cloud Compute answers the composer, one tap in the Agents catalogue, no key.** → docs/hooks/system.md · prd §833
 - `-holdingsLens all|private|public` — with `-openRoom Wallet -openSection holdings`, land Holdings on a view (`HoldingsAssets`); alone it does nothing → prd §2046
 - `-feesSample YES` — Fees' stacked chart over three sample networks
+- `-ownSendSample <dollars>` — Home's figure less that send and its grey "After your send of … · checking" line, for 150 s (`OwnSendPending`, `own-send-pending-selftest.sh`)
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line (§1825, §1569a) on a simulator; `-holdingsUncheckedSample <SYMBOL>` draws its grey "Not checked against Ethereum"
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>` → prd §1273 · §1277 · §1279 · §1281 · §1384 · §1688
 - `-tacitAfterSwapSample <TAC>` — the toast a swap that bought TAC shows once it lands, Make private its action, the sheet opening on that amount (`TacitAfterSwap`; NSLogs `tacitAfterSwap|`) → prd §2069

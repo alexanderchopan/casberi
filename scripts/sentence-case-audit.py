@@ -223,6 +223,9 @@ KNOWN_PHRASES: tuple[str, ...] = (
 )
 
 KNOWN_PROPER: set[str] = {
+    # Zerion and Alchemy, the two readers Risks names for Base's and
+    # Robinhood's balances (2026-12-09): companies, neither a catalog seat.
+    "Zerion", "Alchemy",
     # Permit2, Uniswap's approval contract an Activity row names (prd §1987).
     "Permit2",
     # Your Aztec account (prd §1700): AZTEC is the network's token, spelled as

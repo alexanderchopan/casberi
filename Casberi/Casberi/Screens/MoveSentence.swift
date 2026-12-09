@@ -6605,11 +6605,15 @@ struct MoveSentence: View, Equatable {
         // Aztec, Privacy Pools, Railgun and Tacit are").** Public's networks
         // fold as Private's places do; typing opens them all.
         return VStack(alignment: .leading, spacing: 0) {
-            MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
+            // **SWEEP LEADS (user, 2026-12-09):** it is chosen at the start,
+            // in place of a token, so it stands over the tokens, not under.
             if verb == .swap, q.isEmpty {
-                DSDoorRow(icon: "wind", label: "Sweep small tokens") { pickVerb(.sweep) }
-                    .padding(.top, DS.Space.s2)
+                // The list's own row, so its glyph and words stand in the
+                // places' columns.
+                listRow(String(localized: "Sweep small tokens"), symbol: "wind", bareSymbol: true, home: true) { pickVerb(.sweep) }
+                    .padding(.bottom, DS.Space.s2)
             }
+            MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
             if places.allSatisfy({ $0.choices.isEmpty }) {
                 Text(verbatim: !heldEverywhere && (!networkPicked || heldBy[network.chainId] == nil) ? String(localized: "Reading…")
                      : !q.isEmpty ? String(localized: "You have no \(search.trimmingCharacters(in: .whitespaces).uppercased())")
@@ -8178,7 +8182,7 @@ struct MoveSentence: View, Equatable {
                         // 2026-12-05: "would be great if these were aligned"):**
                         // its marks start under From's word, its figures end
                         // under the pills' marks.
-                        .padding(.horizontal, padListing ? MoveReceipt.chipInset : 0)
+                        .padding(.horizontal, padListing || sweepListing ? MoveReceipt.chipInset : 0)
                         .environment(\.moveWordsColumn, paperOn ? 0 : MoveReceipt.column(chipsAbove: chipLinesShown))
                         .environment(\.moveMarkCentred, !chipLinesShown && sidesShown)
                         .safeAreaPadding(.bottom, MoveDeck.footHeight)
@@ -8392,6 +8396,12 @@ struct MoveSentence: View, Equatable {
     /// place) is a line under the pills, as Swap's When is.
     private var padShown: Bool {
         [.send, .swap, .buy, .deposit].contains(verb) && receipt == nil && items.isEmpty && !limiting
+    }
+
+    /// Sweep's Network or Under list is open under its well, which is the
+    /// pad's (user, 2026-12-09: "not aligned"): it stands in the same edges.
+    private var sweepListing: Bool {
+        verb == .sweep && receipt == nil && deckOpen.map { [.network, .under].contains($0) } == true
     }
 
     /// A side's list is open under the pad's pills.
@@ -10359,6 +10369,16 @@ struct MoveSentence: View, Equatable {
         let roundUp = roundUpStep
         let carries = roundUpCarries
         let moveTarget = RoundUpsPot.shownTarget
+        // What leaves for somebody else, with the fee: Home's figure drops
+        // by it as the send lands (`OwnSendPending`). A send to an address
+        // of yours stays in the balance and is not counted.
+        let yours = Set(WalletStore.shared.addresses.map { $0.address.lowercased() })
+        let leavingUSD: Double = batch.reduce(0) { sum, item in
+            guard case .send(let p) = item, !YourAccountDemo.isYours(p.to), !yours.contains(p.to.lowercased()),
+                  let price = heldBy[p.network.chainId]?.first(where: { $0.token == p.token })?.price else { return sum }
+            return sum + Op.dollars(p.amount, decimals: p.token.decimals, price: price)
+        }
+        let leavingFeeUSD = networkFeeUSD ?? 0
         stage = .preparing
         clock = MoveClock()
         let tripLog = IngestSupport.TripLog()
@@ -10542,6 +10562,7 @@ struct MoveSentence: View, Equatable {
                 // The balance follows the move, not the next pass (2026-12-08).
                 if case .landed = sent.outcome, !YourAccountDemo.isDemo(account) {
                     WalletIngest.readAgainAfterOwnMove(account: account)
+                    if leavingUSD > 0 { OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD) }
                     // Said only if you left while it was on its way.
                     let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic
                     let id = "public:" + thisSend.uuidString

@@ -40,10 +40,10 @@ plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
   2026-12-09): each market's aToken balance, Olla's stake and requests, and
   prices; gas, holdings, reserves and Olla's archive call follow behind it.
   Not yet timed on the phone (was 10 s). **(phone)**
-- Your own move changes the balance only when a read returns (it reads
-  again at 30 s and 150 s). Taking the amount and fee off at once, from the
-  receipt, needs a stamp on Home's figure until the read confirms: how it
-  looks is your ruling. **(canvas)**
+- Home drops by your own send at once and says "After your send of $20 ·
+  checking" until the read shows it (built 2026-12-09, `OwnSendPending`);
+  never seen with a real send. A swap's fee and a sweep are not taken off.
+  **(phone)**
 - The full refresh takes about 2½ minutes: approvals 78 s, Peer 31 s.
 - The perf spec's open items: A4, C1 step 2, D (`wallet-perf-spec.md`).
 - Read MetricKit's hangs once a release, and put the phone's spans in the
@@ -61,27 +61,20 @@ in 5 s median.*
 - Tor's first connect.
 *Pass: every budget has a number.*
 
-**D. Proven, or says it is not.** Every figure on Base and Robinhood is
-proven by nothing and says nothing. Saying it on every such row ("Base ·
-not proven") is wording on every list, so it waits on your ruling. Where a proof fails on Ethereum, the
-unproven answer is used and only Move, Holdings and the Nodes page say so.
+**D. Proven, or says it is not.** Balances on Base and Robinhood are
+proven by nothing; that is stated once, on Risks › What you rely on,
+counted until seen (ruled 2026-12-09: no label on Holdings, Home or Move).
+Only a failed Ethereum proof is said inline, on Move, Holdings and the
+Nodes page.
 *Pass: no figure stands as proven that is not.*
 
-**E. Never stuck.** One bundler on Robinhood (Pimlico) and no path
-without a bundler, so one party can stop a send there. Candide's public
-endpoint refuses chain 4663; Alchemy's bundler answers there with
-EntryPoint v0.7 on the key the app already ships (2026-12-09). Adding it
-second, after Pimlico, makes that read-only key carry sends: your call. Robinhood's gas needs ETH: the "Get ETH
+**E. Never stuck.** No network has a path without a bundler. Robinhood
+asks Alchemy's bundler after Pimlico's (built 2026-12-09, on the key the
+app already ships); no send has gone through it yet, so whether it takes
+one priced by the node is unmeasured. **(phone)** Robinhood's gas needs ETH: the "Get ETH
 on <network>" door is built and never seen with a real refusal. The
 bundler's refusal count has never been read off a real phone. *Pass: a
 send on every network survives one vendor down.*
-
-**F. Safe in every verb.** Both need your ruling:
-- Dust in ETH, or in a token you hold, shows in the list; a lookalike
-  sender is marked, not hidden. Hide dust under a floor, or keep it?
-- Profit and average cost per token: nothing computes a cost basis.
-  Build it, or rule it out?
-*Pass: each is met or ruled out.*
 
 **G. Fewer things, and one voice.** **(canvas)**
 - From Fable's read, not yet drawn: the Watchlist names ETH three times
@@ -143,12 +136,13 @@ post-quantum owner before the Ethereum Foundation's account ships; app-side
 changes for the Privacy Pools label leak; sliders, a QR on Receive, a line
 of subtext, a renamed Move label; Candide's module; direct reads to save
 time; a "Scan all" on Risks (each address scans on its own tap, for
-privacy, 2026-12-09); a switch to leave an app off Home; Buy's price in the
+privacy, 2026-12-09); profit, average cost or any cost basis per token
+(2026-12-09: it may make errors); a switch to leave an app off Home; Buy's price in the
 token before the hold; scam checks on Sweep, Earn and the private deposits.
 
 No audit or bounty for now, and nothing claims one. Nothing is charged;
 subscriptions when the app is mature, never a swap fee. A card buys on
-Ethereum only. The bundler stays on Pimlico's public endpoint until the
+Ethereum only. Pimlico's public endpoint stays the first bundler until the
 refusal count says one send in a hundred is refused. WalletConnect's
 library stays linked (its analytics are off). Railgun's screening node
 through Tor is enough. Tor is not traded for speed.

@@ -99,6 +99,15 @@ enum YourAccountChain {
         throw Failure(message: last)
     }
 
+    /// A network's bundlers in the order asked: its own list, then on
+    /// Robinhood Alchemy's (2026-12-09), whose address carries the Wallet's
+    /// shared read key and so is built here, not in `YourAccountOp`.
+    static func bundlers(_ net: Network) -> [String] {
+        net.chainId == YourAccountOp.robinhood.chainId
+            ? net.bundlers + ["https://robinhood-mainnet.g.alchemy.com/v2/\(IngestSupport.alchemyKey)"]
+            : net.bundlers
+    }
+
     /// The first bundler that answers. A refusal of the operation itself
     /// (an AA code, a signature) is the answer, never an outage to route past.
     static func bundler(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
@@ -107,7 +116,7 @@ enum YourAccountChain {
         // price is as small as a node's read: 20s over Tor, then the next
         // circuit, never the minute (twice) every bundler call waited.
         let wait: TimeInterval? = method == "eth_estimateUserOperationGas" ? nil : 20
-        for url in net.bundlers {
+        for url in bundlers(net) {
             let (result, error, _) = await post(url, method, params, wait: wait)
             // How often a public bundler turns a send away, kept on the phone.
             BundlerTally.record(url: url, method: method, answered: result != nil && !(result is NSNull), error: error)

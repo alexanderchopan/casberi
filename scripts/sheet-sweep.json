@@ -1860,6 +1860,12 @@
     "Screens/MoveLend.swift:farmPage"
    ],
    "why": "NOT WALKED YET: Tacit's farm page (prd §1993), a remote site in Safari's own sheet, raised from a farm row in Earn's From list; opened by hand on the demo 2026-11-26, the journey to Earn's list is not written"
+  },
+  {
+   "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#web"
+   ],
+   "why": "NOT WALKED YET: a known risk's page on Wallet › Risks (`FeedScreen+KnownRisks.swift`), a remote site in Safari's own sheet (`DSWebSheet`); it landed 2026-12-09 without a sweep row, and whether the demo draws a known-risk row to tap is not measured"
   }
  ]
 }

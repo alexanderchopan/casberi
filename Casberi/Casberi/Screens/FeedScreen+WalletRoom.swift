@@ -1549,7 +1549,8 @@ extension FeedScreen {
             ? [(Self.underWayGroup, [FeedRow]())] + layout.groups : layout.groups
         walletDaySections(groups, boundary: nil, ownMoves: ownMoves,
                           named: [Self.underWayGroup], headless: headless, panelled: panelled,
-                          nets: layout.nets, unpriced: layout.unpriced, fresh: layout.fresh, nextEventID: nextEventID,
+                          nets: layout.nets, unpriced: layout.unpriced, dust: layout.dust,
+                          fresh: layout.fresh, nextEventID: nextEventID,
                           movingLeads: moving,
                           rungs: scaled ? layout.shares.mapValues { HoldingsAssets.rung(worth: $0, of: 1) } : [:],
                           quiet: scaled)
@@ -1558,7 +1559,7 @@ extension FeedScreen {
     /// The stream's groups, each day's net and the new rows' count.
     func walletStreamLayout(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing])
         -> (groups: [(String, [FeedRow])], nets: [String: Double], fresh: (id: String, count: Int)?,
-            shares: [UUID: Double], unpriced: [String: Int]) {
+            shares: [UUID: Double], unpriced: [String: Int], dust: [String: (count: Int, usd: Double)]) {
         // **WHAT IS STILL MOVING LEADS (prd §2039).** A send waiting on a
         // buyer, a transfer still sending: lifted out of its day into one
         // group at the head, so nothing unfinished is a scroll away.
@@ -1567,8 +1568,7 @@ extension FeedScreen {
                   Self.walletIsUnderWay(thing) else { return nil }
             return row.id
         })
-        let days = walletStreamDays(rows.filter { !waiting.contains($0.id) })
-        let groups = (waiting.isEmpty ? [] : [(Self.underWayGroup, rows.filter { waiting.contains($0.id) })]) + days
+        let allDays = walletStreamDays(rows.filter { !waiting.contains($0.id) })
         // Each day's net, over every row the stream holds and the legs it
         // folded, so a move between your own accounts pairs across days.
         let things = rows.compactMap { row -> Thing? in
@@ -1578,9 +1578,32 @@ extension FeedScreen {
         let partners = ownMoves.values.compactMap(\.live)
         let entries = Dictionary(zip((things + partners).map(\.id), Self.walletActivityEntries(things + partners)),
                                  uniquingKeysWith: { a, _ in a })
+        // **A STRANGER'S CENTS FOLD (`WalletDust`, user 2026-12-09).** The
+        // addresses you paid in what the stream holds, and the ones you named.
+        let paidOrNamed = Set(things.filter { $0.transferDirection == "sent" }
+            .compactMap { $0.counterpartyAddress?.lowercased() })
+            .union(WalletSafety.namedBookAddresses())
+        var dust: [String: (count: Int, usd: Double)] = [:]
+        let days = allDays.map { label, dayRows -> (String, [FeedRow]) in
+            var kept: [FeedRow] = []
+            for row in dayRows {
+                guard case .single(let item) = row.kind, let thing = item.live, let entry = entries[thing.id],
+                      ownMoves[thing.id] == nil,
+                      WalletDust.isDust(.init(received: entry.received, usd: entry.usd, stayed: entry.stayed,
+                                              flagged: thing.isFlagged, counterparty: thing.counterpartyAddress),
+                                        paidOrNamed: paidOrNamed)
+                else { kept.append(row); continue }
+                dust[label, default: (0, 0)].count += 1
+                dust[label, default: (0, 0)].usd += entry.usd ?? 0
+                if walletDustOpen.contains(label) { kept.append(row) }
+            }
+            return (label, kept)
+        }
+        let groups = (waiting.isEmpty ? [] : [(Self.underWayGroup, rows.filter { waiting.contains($0.id) })]) + days
         var nets: [String: Double] = [:]
         var unpricedDays: [String: Int] = [:]
-        for (label, dayRows) in days {
+        // Over every row of the day, folded dust included.
+        for (label, dayRows) in allDays {
             let dayEntries = dayRows.compactMap { row -> WalletActivityMoney.Entry? in
                 guard case .single(let item) = row.kind, let id = item.live?.id else { return nil }
                 return entries[id]
@@ -1601,7 +1624,7 @@ extension FeedScreen {
             guard let first = new.first, new.count < all.count else { return nil }
             return (first.id, new.count)
         }()
-        return (groups, nets, fresh, WalletActivityMoney.monthShares(entries), unpricedDays)
+        return (groups, nets, fresh, WalletActivityMoney.monthShares(entries), unpricedDays, dust)
     }
 
     /// "4 new since you last looked", over the first of them, in the rows'
@@ -1651,6 +1674,7 @@ extension FeedScreen {
                            panelled: Bool = false,
                            nets: [String: Double] = [:],
                            unpriced: [String: Int] = [:],
+                           dust: [String: (count: Int, usd: Double)] = [:],
                            fresh: (id: String, count: Int)? = nil,
                            nextEventID: UUID?,
                            movingLeads: Bool = false,
@@ -1767,8 +1791,47 @@ extension FeedScreen {
                     }
                     }
                 }
+                if let folded = dust[label] {
+                    walletDustRow(label: label, count: folded.count, usd: folded.usd)
+                }
             }
         }
+    }
+
+    /// The day's tiny arrivals in one grey row (`WalletDust`): a tap opens
+    /// them in place and closes them again. The day's net already counts
+    /// them, so nothing is hidden from the figure, only from the list.
+    func walletDustRow(label: String, count: Int, usd: Double) -> some View {
+        let open = walletDustOpen.contains(label)
+        let figure = WalletValue.payment(usd)
+        return Button {
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) {
+                if open { walletDustOpen.remove(label) } else { walletDustOpen.insert(label) }
+            }
+        } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: WalletDust.words(count: count))
+                    .dsText(.body17).lineLimit(1)
+                Spacer(minLength: DS.Space.s2)
+                Text(verbatim: figure).dsText(.fact15).monospacedDigit().lineLimit(1)
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.caption, weight: .semibold)
+                    .rotationEffect(.degrees(open ? 90 : 0))
+                    .accessibilityHidden(true)
+            }
+            .foregroundStyle(DS.textSecondary)
+            .frame(minHeight: DSFeed.headHeight)
+            .padding(.leading, DSRoomChassis.rowInset + DSFeed.headHeight + DS.Space.s3)
+            .padding(.trailing, DSRoomChassis.rowInset)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityLabel(Text(verbatim: "\(WalletDust.words(count: count)), \(figure)"))
+        .accessibilityHint(open ? Text("Hides them") : Text("Shows them"))
+        .listRowInsets(EdgeInsets())
+        .feedRowBackground()
+        .listRowSeparator(.hidden)
     }
 
     /// **A MOVE BETWEEN YOUR OWN ACCOUNTS (prd §1078).** One row for both

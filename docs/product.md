@@ -113,7 +113,7 @@ Make private and Bridge live inside those pages.
   **Sweep's** Network and Under stand in Swap's well, mark then word over answer; its receipt is Swap's
   (2026-12-07): what leaves over what comes back, large; its Network and
   Under pickers stand over the paper and its tokens are a list under it.
-  Swap's title is one word (2026-12-09): Sweep is the last row of Swap's
+  Swap's title is one word (2026-12-09): Sweep is the first row of Swap's
   From, "Sweep small tokens", and Sweep's back is Swap. On Swap's and
   Sweep's receipt the dollars lead, large, the tokens on the small line.
 - **Receive:** one page; every place with its name, the address's tail
@@ -182,7 +182,7 @@ Pages behind Home, each with a way back by swiping right.
 - **Transactions (2026-12-07, was Activity: the page takes its door's
   word):** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
-  a move and stays on its card. A move still running
+  a move and stays on its card. A stranger's arrival under ten cents folds into one grey row at the end of its day ("3 tiny arrivals"), which opens them in place; a marked lookalike stays its own row (2026-12-09). A move still running
   behind its sheet leads Under way, its step, the steps done and its seconds,
   until it lands as the row it became (never on Home's head).
   A send to a payment app waits in Under way until a buyer pays; no buyer
@@ -357,7 +357,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver, or "Tap twice" in Account › App, it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
   network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A Holdings row whose check against
-  Ethereum could not run says "Not checked against Ethereum", in grey. Privacy Pools' review says how long it
+  Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood are not proven: that is stated once, on Risks › What you rely on, counted until seen; only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a
   swap from another network that can pay its own fee, already filled in. A day on Transactions says how many of its

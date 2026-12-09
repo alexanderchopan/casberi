@@ -2509,6 +2509,12 @@ harness "Dust-sweep self-test" "dust sweep self-test" "scripts/dust-sweep-selfte
 # Risks' What you rely on (user, 2026-12-09): each risk where it touches
 # you, never Tacit on the curve, never counted once seen.
 harness "Known-risks self-test" "known risks self-test" "scripts/known-risks-selftest.sh" "the known-risks self-test failed — run scripts/known-risks-selftest.sh"
+# Transactions folds a stranger's cents (user, 2026-12-09): never a send, a
+# marked lookalike, an unpriced arrival, a friend's, or money that stayed yours.
+harness "Wallet-dust self-test" "wallet dust self-test" "scripts/wallet-dust-selftest.sh" "the wallet-dust self-test failed — run scripts/wallet-dust-selftest.sh"
+# Home drops by your own send at once (user, 2026-12-09): taken off once,
+# ended by the read or the second re-read, never under zero.
+harness "Own-send-pending self-test" "own send pending self-test" "scripts/own-send-pending-selftest.sh" "the own-send-pending self-test failed — run scripts/own-send-pending-selftest.sh"
 # Move's swaps, straight to the exchanges (prd §1539, §1542). The calls the
 # phone writes, byte for byte against swaps simulated on Base; only pinned
 # routers, exact approvals to the router that swaps, the quote less the

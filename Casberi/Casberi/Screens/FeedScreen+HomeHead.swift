@@ -209,11 +209,15 @@ extension FeedScreen {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             if let shown = portfolioShown, shown.totalUSD > 0 {
                 let day = Self.homeDay(homeDayChange(shown))
+                // Your own send, taken off until the read shows it
+                // (`OwnSendPending`): on your whole Wallet only.
+                let sending = walletOnAll && selectedWallet == nil ? OwnSendPendingStore.shared.note : nil
+                let checking = sending.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
                 Button { homeOpen(.holdings) } label: {
                     // Whole dollars, as the rows under it (prd §1930):
                     // "$3,151", never "$3K", so the sides add up to it.
                     // Money that arrived drops into it (`HomeArrivalBalance`).
-                    HomeArrivalBalance(balanceUSD: homeBalanceUSD(shown), mask: mask) {
+                    HomeArrivalBalance(balanceUSD: checking ?? homeBalanceUSD(shown), mask: mask) {
                         // The day beside the balance; a last reading says
                         // when it was read (§825, §1593).
                         // The Wallet tile's own phrase (`WalletFeedTiles`).
@@ -243,6 +247,10 @@ extension FeedScreen {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+                if let sending, checking != nil, mask == nil {
+                    Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                }
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
                 // where Ethereum could not prove a balance; Home drew the
                 // total as if all of it were. Amber where it disagreed, grey
@@ -360,6 +368,8 @@ extension FeedScreen {
     /// Hands Home's figures to the Wallet tile, a live reading dated now.
     func publishHomeWidget(_ figures: WidgetWalletHome?) {
         guard let figures else { return }
+        // The read's own figure ends a send being checked (`OwnSendPending`).
+        if let total = figures.total { OwnSendPendingStore.shared.read(total: total) }
         guard figures.asOf == .distantFuture else { WidgetPublish.home(figures); return }
         WidgetPublish.home(WidgetWalletHome(total: figures.total, dayPct: figures.dayPct,
                                             publicUSD: figures.publicUSD, privateUSD: figures.privateUSD,

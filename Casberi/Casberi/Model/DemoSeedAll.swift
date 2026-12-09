@@ -2832,6 +2832,28 @@ enum DemoSeedAll {
         }
     }
 
+    /// A stranger's cents, as every public address gets them (user,
+    /// 2026-12-09): Transactions folds them into one grey row (`WalletDust`).
+    private static func dustArrivals() -> [Thing] {
+        let senders = ["0x51c0e3a9d27b84f6c1e09a3d5b78f2c4e6a1d9b3",
+                       "0xc7a29e04b5d3f18a6e2c90b47d1f5a3e8c6b2d40",
+                       "0x2e9b7f41a6c0d35e8b14f9a2c7d6e03b5a8f1c94"]
+        let legs: [(String, Double, Int)] = [("0.01 USDC", 0.01, 6), ("0.000004 ETH", 0.01, 7), ("0.02 USDC", 0.02, 8)]
+        return legs.enumerated().map { i, leg in
+            row(.transaction, "Received \(leg.0)", source: "Wallet",
+                ref: "demo:wallet:tiny:\(i)", days: 1, hour: leg.2,
+                content: "Base · \(leg.0)") { t in
+                // Your account: the watched wallets are followed, and a
+                // followed wallet's moves stand in Following only (§1969).
+                t.walletAddress = YourAccountDemo.address
+                t.transferDirection = "received"
+                t.transferAmount = leg.0
+                t.transferUSD = leg.1
+                t.counterpartyAddress = senders[i]
+            }
+        }
+    }
+
     private static func flaggedMoves() -> [Thing] {
         let savings = demoWallets[1].address
         let sam = counterpartyAddress(for: "Sam")
@@ -3026,6 +3048,7 @@ enum DemoSeedAll {
         }
         out += privateMoves()
         out += flaggedMoves()
+        out += dustArrivals()
         out += trades()
         // An approval, so the wallet room's exposure card has something real.
         // `.transaction` and a REAL `wallet:approval:` ref (2026-08-12).
