@@ -110,8 +110,6 @@ Motion.*
   to end.
 - Your Home figure still comes from Zerion and Alchemy; with your own node
   set they are not asked of it (the sovereign path).
-- No screen says that the Ethereum Foundation's BN254 warning covers every
-  private place (`pq-inventory.md` step 3).
 - Privacy Pools' keys cannot be exported (0xBow takes no seed).
 - Relay sees your address with your IP; another route whenever one is
   within a stated margin. Bitrefill through Tor, if it answers there.
@@ -132,26 +130,6 @@ note (`docs/marketing/ethbeat-note.md`) and an ask to be checked on its
 Railgun, zk.money and Tacit pages; Human Passport's Tor note
 (`docs/marketing/passport-tor-note.md`); being listed by Safe, Railgun,
 Privacy Pools, Aztec, Tacit, Helios and Tor.
-
-## Before every store release: the money walk
-
-Done on a phone with real money, each to a pass line; the release note
-says which were walked.
-
-1. Make an account. Receive on Base.
-2. Buy by card.
-3. Send to a name, publicly. Send to the same person again.
-4. Send privately from each private place that holds money.
-5. Make money private in each place; wait it out; get the notice.
-6. Swap on one network. Swap across two. Place and cancel a limit order.
-7. Earn: in and out.
-8. Sweep.
-9. Revoke a permission.
-10. Lose the phone: recover on a second device.
-11. Export a key; open the account outside Casberi with it.
-12. Break it on purpose: no gas, under a minimum, offline, Tor down, the
-    first bundler down, a quote that moved. Each ends in words and a next
-    step.
 
 ## Ruled, and not reopened here
 

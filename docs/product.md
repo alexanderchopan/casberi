@@ -255,7 +255,11 @@ Pages behind Home, each with a way back by swiping right.
   connect or follow; a failure Walletbeat states flags a wallet however little
   it has checked) and Where your
   money sits (ETHBEAT: the networks your public money is on and your private
-  places). Each address and each rating keeps its own Scan, so nothing is
+  places). **Private money (2026-12-09):** Aztec, Railgun and Privacy Pools,
+  where they hold your money, prove on BN254, which the Ethereum Foundation
+  calls unsafe; the row opens its post and counts in Risks until marked seen.
+  It never tells anyone to move money. Tacit is not named: its chain proves
+  on Pasta. Each address and each rating keeps its own Scan, so nothing is
   sent unasked; the page explains none of them (2026-12-09). A scan shows findings in the source's words, worst first, with no
   score, and says what moved since the last one. Walletbeat and ETHBEAT stay
   feeds in Media; their posts never rescan.
