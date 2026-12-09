@@ -8,6 +8,13 @@ components are in `docs/design-system.md`.
 
 ## What it is
 
+**Casberi believes** in everyone's right to information, the internet and
+digital privacy.
+
+**Casberi believes in the world computer**, and Ethereum is it. Casberi
+holds to Ethereum's principles: censorship-resistant, open source, private
+and secure (CROPS). It is an Ethereum wallet: it holds and moves no Bitcoin.
+
 **Casberi is a wallet that keeps you posted and private.** Your life is
 scattered across a hundred apps and wallets; Casberi holds your money and shows what is
 new in the apps you use, on your phone, with no server of its own.
@@ -22,16 +29,31 @@ new in the apps you use, on your phone, with no server of its own.
 
 ## Principles
 
-1. **Private by default.** No server and no analytics. Every host the app
-   reaches is declared. Every read that names a wallet goes through Tor,
-   except a host that refuses every Tor exit, which Who sees what lists first. Keys
-   stay on the device or in your iCloud Keychain.
-2. **Honest.** No dead controls, no fake status, no figure that claims more
-   than its data. A reading that is old says so.
-3. **Yours, not ours.** Casberi signs only what you approve with Face ID, and
-   reads only your own accounts. A cookie door never writes.
-4. **Simple surfaces.** One root (Home), one action button (Move), a thing
-   always opens as a sheet, an app is a page.
+Adopted 2026-12-09, replacing Private by default, Honest, Yours not ours and
+Simple surfaces. Yours leads: privacy held by someone else is a promise, so
+where the two conflict, Yours wins. A principle names no protocol or tool;
+those are features under it. The bar for Crafted is the best-designed apps
+in the world, not other wallets.
+
+1. **Yours.** On device, self-custody, more than one key, safe backups. No
+   servers, no tracking, verified on your phone, fallbacks. Open source,
+   exportable, portable.
+   - Casberi signs only what you approve with Face ID, and reads only your
+     own accounts. A cookie door never writes.
+   - Keys stay on the device or in your iCloud Keychain. No analytics.
+   - Not yet portable: Privacy Pools' keys are "In Casberi only".
+2. **Private.** Private by default, private reads, proofs on your phone.
+   Several privacy systems, not one.
+   - Every read that names a wallet goes through Tor, except a host that
+     refuses every Tor exit, which Who sees what lists first.
+3. **Posted.** Onchain and offchain, your money and your apps on one Home.
+   What's new, what needs you. Risks, dependencies.
+   - Every host the app reaches is declared. No fake status, no figure that
+     claims more than its data. A reading that is old says so.
+4. **Crafted.** Calm is minimal and smooth. Polished is fast, exact and
+   consistent. Alive is responsive and never in the way.
+   - One root (Home), one action button (Move), a thing always opens as a
+     sheet, an app is a page. No dead controls.
 
 ## Surfaces (iPhone)
 
