@@ -93,8 +93,9 @@ line-for-line port.
 
 ## 2b. The octopus — the illustration (was the mark, "7b", until 2026-11-01)
 
-**Where it lives now:** the website's hero, where its arms catch the feed's
-rows — the product's story, which needs the whole animal. Nowhere in the app.
+**Where it lives now:** nowhere. It left the website's hero on 2026-12-08,
+when the app icon took its place there and above the close, so the site
+wears the mark people meet in the App Store.
 Sources kept as `design/app-icon/casberi-octopus.svg` and
 `casberi-octopus-small.svg`.
 

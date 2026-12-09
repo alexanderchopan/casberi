@@ -2206,3 +2206,17 @@ body { overflow-x: clip; }
   .hero-words .hero-pay, .hero-words .hero-keep { margin-left: auto; margin-right: auto; }
   .story-phone { height: auto; width: min(400px, 82vw); border-radius: 44px; }
 }
+
+
+/* ===== 2026-12-08: the app icon is the hero's mark and the close's; the list
+   draws no bars; the privacy line is the close ===== */
+.hc-mark { border-radius: 22.5%; }
+.what-row { display: block; }
+.what-rows { gap: 34px 56px; }
+@media (min-width: 701px) { .what-row b { font-size: 24px; } .what-row span { font-size: 17px; margin-top: 6px; } }
+.get-mark { width: 104px; height: 104px; border-radius: 22.5%; display: block; margin: 0 auto 22px; }
+#get h2 { font-size: clamp(38px, 6.4vw, 92px); font-weight: 900; line-height: .98; }
+#get h2 .quiet { display: block; color: #8b93a1; }
+#get .cta { font-size: 20px; padding: 18px 40px; }
+#get .cta { white-space: nowrap; }
+@media (max-width: 600px) { #get .cta { font-size: 17px; padding: 16px 30px; } }
