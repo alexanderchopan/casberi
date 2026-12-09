@@ -68,6 +68,10 @@ SOURCES = [
 # --- Exemptions -------------------------------------------------------------
 # Each entry is a ruling. "<file basename>:<struct>" -> why.
 KNOWN_EXEMPT = {
+    # DSHoldWell is the hold's fill, not data: its width is the finger's
+    # progress, animated by MoveHoldWord's own press (linear over the hold,
+    # back on release). An entrance would fill it before anyone touched it.
+    "DSHoldWell.swift:DSHoldWell": "the hold's fill follows the finger; an entrance would fill it untouched",
     # ShareCardView is never on screen. `ShareCard.render` draws it once
     # through `ImageRenderer` into the PNG that is sent, and the tray previews
     # that bitmap, not the view. An entrance animation would render as its
