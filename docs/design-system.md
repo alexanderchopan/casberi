@@ -229,7 +229,9 @@ draw through `DSStepRow`/`DSStepMark`.
    a row's mark is centred under the fields' mark and its words start
    where theirs do (`moveListLead()`); a place's tokens start at the
    place's name; the amount always wears a lead, so its word keeps that
-   column. Sweep's slip stands alone: its
+   column. Two row shapes: a token or a place is one line (name, grey
+   word beside); a person, a merchant or a category is the name over its
+   grey line. Send's app tiles wear the fields' 40pt. Sweep's slip stands alone: its
    tokens are Under's list, and under the page only when there is no slip.
    A Move list row's words stand one
    gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent

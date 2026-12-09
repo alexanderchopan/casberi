@@ -202,7 +202,7 @@ struct WalletActivityFigure: View {
         return n == 1 ? String(localized: "1 transaction") : String(localized: "\(n) transactions")
     }
 
-    /// "$58 less than by now in November", under the paper; the count while
+    /// "$58 less out than by now in November", under the paper; the count while
     /// there is nothing to compare.
     private func compareLine(_ reading: Reading) -> String {
         let count = countLine(reading)
@@ -212,10 +212,13 @@ struct WalletActivityFigure: View {
             : String(localized: "in \(FeedScreen.spendingLastWindow(.month))")
         // Whole dollars: a comparison is a size, not a receipt.
         let diff = (reading.flow.outUSD - earlier).rounded()
-        if diff == 0 { return String(localized: "The same as by now \(last)") }
+        // **IT SAYS WHAT IT COUNTS (2026-12-08 walk: "$786 more than by now
+        // in November" here, "$1,147 more" on Statement):** this is money
+        // out, every move of it; Statement's is spending, under "Spent".
+        if diff == 0 { return String(localized: "The same out as by now \(last)") }
         let size = WalletValue.exactMoney(abs(diff))
-        return diff > 0 ? String(localized: "\(size) more than by now \(last)")
-                        : String(localized: "\(size) less than by now \(last)")
+        return diff > 0 ? String(localized: "\(size) more out than by now \(last)")
+                        : String(localized: "\(size) less out than by now \(last)")
     }
 }
 

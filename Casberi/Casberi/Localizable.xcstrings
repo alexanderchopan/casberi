@@ -10367,26 +10367,26 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ menos gastado que a estas alturas %2$@"
+            "state" : "translated",
+            "value" : "%1$@ menos en salidas que a estas alturas %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@の同じ時点より%1$@少ない支出"
+            "state" : "translated",
+            "value" : "出金は%2$@の同時点より%1$@少ない"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@ 이맘때보다 %1$@ 적게 지출"
+            "state" : "translated",
+            "value" : "출금이 %2$@ 같은 시점보다 %1$@ 적음"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "比%2$@同期少支出 %1$@"
+            "state" : "translated",
+            "value" : "转出比%2$@同期少%1$@"
           }
         }
       }
@@ -10727,26 +10727,26 @@
         },
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%1$@ más gastado que a estas alturas %2$@"
+            "state" : "translated",
+            "value" : "%1$@ más en salidas que a estas alturas %2$@"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@の同じ時点より%1$@多い支出"
+            "state" : "translated",
+            "value" : "出金は%2$@の同時点より%1$@多い"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%2$@ 이맘때보다 %1$@ 더 지출"
+            "state" : "translated",
+            "value" : "출금이 %2$@ 같은 시점보다 %1$@ 많음"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "比%2$@同期多支出 %1$@"
+            "state" : "translated",
+            "value" : "转出比%2$@同期多%1$@"
           }
         }
       }
@@ -216394,25 +216394,25 @@
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "El mismo gasto que a estas alturas %@"
+            "value" : "Las mismas salidas que a estas alturas %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@の同じ時点と同じ支出"
+            "value" : "出金は%@の同時点と同じ"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 이맘때와 같은 지출"
+            "value" : "출금이 %@ 같은 시점과 동일"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "与%@同期支出相同"
+            "value" : "转出与%@同期持平"
           }
         }
       }

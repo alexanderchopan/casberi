@@ -433,6 +433,9 @@ struct ReceiveTacitPlace: View {
                             .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : DS.pickInk)
                             .contentTransition(.opacity)
                     }
+                    // Two lines fill the row's height, so three rows read
+                    // as one six-line block (2026-12-08 walk): air between.
+                    .padding(.vertical, DS.Space.s1)
                     .frame(minHeight: DSFeed.headHeight)
                     .contentShape(Rectangle())
                 }

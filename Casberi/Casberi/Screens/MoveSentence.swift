@@ -6193,7 +6193,10 @@ struct MoveSentence: View, Equatable {
                     textFocus = .to
                 } label: {
                     VStack(spacing: DS.Space.s1) {
-                        MoveRowMark(brand: app.name, size: 44)
+                        // The fields' size, never a third (2026-12-08: 44pt
+                        // beside 40 and 30), and no caption under the 11pt
+                        // floor (0.8 of 12 was 9.6).
+                        MoveRowMark(brand: app.name, size: MovePad.pillMark)
                         Text(verbatim: app.name).dsText(.label12).foregroundStyle(DS.textPrimary)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }

@@ -361,6 +361,11 @@ not a ruling. Anything that changes a screen is a canvas first, built from
 the real screen, and ruled before it is built. Fixes that change no layout
 are marked "no canvas".
 
+**Everything listed in this section is still to do.** What is built is
+removed from the list, not marked done (last pruned 2026-12-08, after the
+Move column, Private-first, Sweep and Receive passes). Items 18 and 20
+were not looked at again since they were written.
+
 ### One voice (a words pass; no layout)
 
 5. **Failure.** One type for every verb, on `RelayerRefusal`'s model: what
@@ -400,11 +405,6 @@ are marked "no canvas".
 The canvas "Move: where it is janky" holds the screens. Right in its parts,
 loose in its seams:
 
-15. **Send's who page.** The app tiles stand at their own left edge and
-    their captions sit under the 11 pt floor. (The lists, the fields and
-    the amount share one column since 2026-12-08.)
-16. **Pink means "do this next".** "To" is drawn pink on an empty field,
-    so it reads as an error before anything is done.
 17. **The hold has no shape.** The act that moves money is a line of text
     beside a grey "+ Add another", with nothing saying it is held or for
     how long.
@@ -428,17 +428,12 @@ The canvas "Earn and Buy: where they are janky" holds the screens.
 
 To do:
 
-25. **One Move row: what is left.** Buy's merchant and category rows
-    still draw two lines (`listRow`); Earn's farms keep their own sentence
-    as a head.
 29. **Buy's price in the token** before the hold: Bitrefill's quote, said
     under the amount once it answers.
 30. **Earn's right column** holds dollars, a verb and a count; dollars only.
 31. **Tab titles** at two sizes (Earn's three words, Buy's and Swap's two).
 33. **Transactions: a day's total** leaves out a token with no price and a
     move that stayed yours, and does not say so. Say what it leaves out.
-34. **"More than by now in November"** is $786 on Transactions and $1,147
-    on Statement: one counts moves, one counts spending. Name each.
 35. **Round-ups:** coins overlap and carry bare cents; a day heading over
     every row. (A peer session is in this page today; after it.)
 37. **An arrival slip** drew over Statement and Move's menu on the demo's
@@ -447,7 +442,10 @@ To do:
     with; Apple's mark is a circle where others are squares; going back
     drops the draft.
 
-Ruled, not to do: Transactions' amounts at three sizes are "size is the
+Ruled, not to do: a person, a merchant and a category keep the name over
+its grey line (their lines are long; one shape per list, 2026-12-05), so
+Move has two row shapes, the token's one line and theirs; Earn's farms
+keep their sentence as a head. Transactions' amounts at three sizes are "size is the
 amount" (2026-12-07); the Watchlist's hero wording is product.md's.
 
 ### The Feed's rules (read in code 2026-12-08)
