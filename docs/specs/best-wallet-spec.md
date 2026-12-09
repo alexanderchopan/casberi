@@ -395,8 +395,10 @@ The canvas "Earn and Buy: where they are janky" holds the screens.
 
 To do:
 
-35. **Round-ups:** coins overlap and carry bare cents; a day heading over
-    every row. (A peer session is in this page today; after it.)
+35. **Round-ups:** a day heading over every row, since each day holds one
+    round-up (a canvas: one heading a month, the day in the row's grey).
+    The cents carry their sign since 2026-12-09; the coins overlap on
+    purpose (the heap, ruled 2026-12-07).
 37. **An arrival slip** drew over Statement and Move's menu on the demo's
     launch flags; check on a real arrival before treating it as a defect.
 
@@ -481,7 +483,7 @@ bundler, measured. *Pass: check 7.*
 
 **H. Trust you can check.** The four unchecked engines under a
 byte-for-byte check; Helios and the zkp2p package in the licence lists;
-one page, "Without Casberi": how each place opens with its exported key.
+one page, "Without Casberi" (`docs/without-casberi.md`, written 2026-12-09, not yet walked).
 *Pass: check 9; a stranger can run every check from the repo.*
 
 **I. Every hand, every page.** The VoiceOver walk of Move; then the
@@ -553,6 +555,8 @@ the group it belongs to; what is only half met says which half is left.
 - Ethereum balances are proven on the phone; one that could not be
   proven says so, on Home, in Move and in Holdings. *Left: Base and
   Robinhood are not proven.*
+- Every place has a written way out without Casberi
+  (`docs/without-casberi.md`). *Left: walking it end to end.*
 - Open source, with engines rebuilt byte for byte. *Left: one licence,
   four engines unchecked.*
 

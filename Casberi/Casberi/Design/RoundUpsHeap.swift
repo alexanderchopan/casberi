@@ -12,9 +12,10 @@ struct RoundUpCoin: View {
             .frame(width: size, height: size)
             .overlay {
                 if labelled, size >= 22 {
-                    // Cents on a coin; a dollar or more (Earlier) says its dollars.
+                    // Cents on a coin, with their sign (best-wallet spec 35: a bare
+                    // 55 read as a count); a dollar or more (Earlier) says its dollars.
                     Text(verbatim: change >= 1 ? "$\(Int(change.rounded(.down)))"
-                                                : "\(Int((min(0.99, max(0, change)) * 100).rounded()))")
+                                                : "\(Int((min(0.99, max(0, change)) * 100).rounded()))¢")
                         .dsText(.badgeInitial12)
                         .monospacedDigit()
                         .foregroundStyle(DS.page)
