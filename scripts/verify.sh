@@ -966,6 +966,15 @@ step "Wallet-honesty audit"
 "$ROOT/scripts/wallet-honesty-audit.py" || fail "the wallet shows or sends something untrue again — see the output above"
 print -P "%F{green}✓ wallet-honesty audit%f"
 
+# Every Wallet service goes through Tor or is a written exception with its
+# reason (best-wallet spec, check 3). A new service declared without
+# `throughTor` compiles, ships and shows your IP beside your address.
+print -P "%F{cyan}▶ Address-route audit%f"
+"$ROOT/scripts/address-route-audit.py" --self-test >/dev/null \
+  || fail "the address-route audit's own self-test failed — the check is broken, not the code"
+"$ROOT/scripts/address-route-audit.py" || fail "a Wallet service is outside Tor with no written exception — see the output above"
+print -P "%F{green}✓ address-route audit%f"
+
 # A landed row carries its door (prd §909, §912). `Thing.init` defaults
 # `content` to "", so a row with nowhere to go is the path of least resistance
 # and looks like every other row in every screenshot — the Safe signature that

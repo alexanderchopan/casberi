@@ -276,8 +276,9 @@ Each is a yes or a no, with a line in `verify-it-yourself.md` or a harness.
    for byte. *Met but for one library's licence and the four unchecked
    engines above. An App Store binary cannot be rebuilt bit for bit by a
    stranger.*
-10. No analytics, no third-party crash reporter, no identifier. ***Not
-    met:** WalletConnect's SDK sends its own.*
+10. No analytics, no third-party crash reporter, no identifier. *Met since
+    2026-12-08: WalletConnect's two senders are switched off at launch
+    (`WalletConnectBridge`). The library itself is still not open source.*
 11. No independent reviewer's flag stands unanswered. *One flag, fixed in
     `f8e49ab58`, to be answered when it ships
     (`docs/marketing/ethbeat-note.md`). Casberi is not yet checked on
@@ -287,10 +288,11 @@ Each is a yes or a no, with a line in `verify-it-yourself.md` or a harness.
 **Checks 3, 4, 7 and 10 are not met today.** Each is small and named: a
 route, a switch or a sentence.
 
-**The harness this asks for.** `address-route-audit`: every call site that
-puts an address, a commitment or a nullifier in a request names a service
-that is `throughTor`, or is on a written list of exceptions each with its
-sentence at the act. With a mutation, as every check here has.
+**The harness, built 2026-12-08.** `scripts/address-route-audit.py`: every
+Wallet service declared in `NetworkReach` is through Tor, or is one of
+eight written exceptions, each with its reason (24 of 32 through Tor). It
+reads the declaration; a call site that reaches a host its service does not
+declare is `network-reach-audit.sh`'s.
 
 **The sovereign path.** A second harness, `sovereign-path-audit`, lists for
 each of Move's verbs on Ethereum the hosts it touches with your own node
@@ -359,13 +361,12 @@ not a ruling. Anything that changes a screen is a canvas first, built from
 the real screen, and ruled before it is built. Fixes that change no layout
 are marked "no canvas".
 
-### Wrong today (fix; no canvas)
+### Wrong today
 
-Items 1 to 3 are done (2026-12-08: Home says a reading's age, Swap keeps
-its last figure while a key is read, your own move corrects the balance).
-
-4. **Two long waits end in silence**: a public send or swap, and an Across
-   crossing, when you have left the app. Nine other waits notify.
+All four are done (2026-12-08): Home says a reading's age, Swap keeps its
+last figure while a key is read, your own move corrects the balance, and a
+public send, a swap and an Across crossing notify if you left
+(`Notifications.outcome`, in `a51cbc9e4`).
 
 ### One voice (a words pass; no layout)
 
@@ -526,13 +527,11 @@ Each item ends in a pass line.
 number, a count or a yes.*
 
 **B. Make the claims true.** Section 4's "not met" checks. Done: Nymis and
-Railgun's screening node go through Tor, Bitrefill is said at the act. Left:
-Human Passport at the door; switch WalletConnect's analytics off; correct the registry's two
-sentences; decide what a failed proof does; add `address-route-audit`.
+Railgun's screening node go through Tor, Bitrefill is said at the act. WalletConnect's analytics are off; `address-route-audit` holds the routes.
+Left: decide what a failed proof does (yours, decision 12).
 *Pass: checks 2, 3, 4 and 10.*
 
-**C. Wrong today.** Section 6, item 4 (1 to 3 done). *Pass: each with a test that
-fails without it.*
+**C. Wrong today.** Done.
 
 **D. One voice.** Section 6, items 5 to 7. *Pass: the walk's steps 5 and
 12.*
@@ -592,13 +591,13 @@ page-by-page pass. *Pass: row 17.*
    is switched off for want of a partner key, so a card buys on Ethereum
    only. Leave it; get Ramp's key; or lead a new account to Receive and
    Peer in place of a card.
-10. **Human Passport**, the one address still outside Tor and unsaid
-    (Nymis and Railgun's screening node go through Tor since 2026-12-08;
-    Bitrefill is said at the act). Through Tor, on a tap only, or said.
-    And whether Nymis scans your account unasked at all.
-11. **WalletConnect's analytics.** Switch them off (one call), and decide
-    whether a library that is not open source stays linked: it carries the
-    co-signer today.
+10. **Human Passport** is the one address outside Tor. It is its own web
+    page, opened only when you tap its door, and it sees your address only
+    once you connect there. Enough as it is, or route the page through Tor
+    (its sign-ins may refuse Tor)? And whether Nymis scans your account
+    unasked at all.
+11. **WalletConnect's library.** Its analytics are off. Does a library
+    that is not open source stay linked? It carries the co-signer today.
 12. **A failed proof.** Use the unproven answer and say so where the figure
     is (today: only on Nodes), or refuse the read.
 13. **Railgun's lists on the phone**, as RailOxide keeps them (a build),
