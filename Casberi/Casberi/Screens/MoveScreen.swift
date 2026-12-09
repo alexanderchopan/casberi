@@ -269,6 +269,11 @@ struct MoveScreen: View, Equatable {
             #endif
         }
         .background { if !inTray { DSPageBackground() } }
+        // **MOVE STOPS GROWING AT THE FIRST ACCESSIBILITY SIZE (user,
+        // 2026-12-09, "A: cap it").** Past it every deck cut its words
+        // ("F…", "Simu…", "Hold to s…"); here each fits whole. One lever,
+        // every Move page and the tray, sheets raised from them included.
+        .dynamicTypeSize(...DynamicTypeSize.accessibility1)
         .task {
             if YourAccountDemo.isOn { return }
             if address == nil {

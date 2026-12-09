@@ -83,8 +83,6 @@ send on every network survives one vendor down.*
 *Pass: each is met or ruled out.*
 
 **G. Fewer things, and one voice.** **(canvas)**
-- Move at the largest text: its rows overlap (From over To). Cap Move's
-  text at the first accessibility size, or rebuild its rows to grow.
 - From Fable's read, not yet drawn: the Watchlist names ETH three times
   with one token; Round-ups' rows all start "Send … USDC"; Accounts' "Aztec
   · On Aztec"; Linked and Statement give a figure both an eyebrow and a
@@ -98,9 +96,9 @@ send on every network survives one vendor down.*
 **H. Every hand, every page.**
 - Move has never been walked with VoiceOver on. **(phone)**
 - The page pass (2026-12-09, `move-deck-sweep.sh` on the SE, 17 decks):
-  in Spanish every deck fits. At the largest text every deck overlaps
-  (rows over rows, Earn and Gift cards cut at the sides), which waits on
-  G's cap-or-rebuild ruling. Still unshot: each deck failed or waiting,
+  in Spanish every deck fits. Move's text stops at the first accessibility
+  size (ruled 2026-12-09); Send fits there whole, the other 16 decks are
+  not reshot at it yet. Still unshot: each deck failed or waiting,
   and Buy by card and Receive past the menu (no hook reaches them).
 *Pass: every verb finished with VoiceOver, the largest type and Reduce
 Motion.*
