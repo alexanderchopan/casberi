@@ -4470,7 +4470,7 @@ struct MoveSentence: View, Equatable {
         case .elsewhereCoin: return elsewhere.map { MoveRowMark(token: $0.token.symbol) }
         case .arrives: return elsewhere.map { MoveRowMark(token: $0.arrives.symbol) }
         // The merchant wears the mark its list drew (prd §1802).
-        case .merchant: return buyProduct.flatMap { Self.merchantMark(BitrefillBuy.shortName($0.name)) }.map { MoveRowMark(brand: $0) }
+        case .merchant: return buyProduct.flatMap { Self.merchantMark(Self.merchantName(BitrefillBuy.shortName($0.name))) }.map { MoveRowMark(brand: $0) }
         default: return nil
         }
     }
@@ -11680,7 +11680,7 @@ struct MoveSentence: View, Equatable {
     }
 
     private func merchantTile(_ p: BitrefillBuy.Product) -> some View {
-        let name = BitrefillBuy.shortName(p.name)
+        let name = Self.merchantName(BitrefillBuy.shortName(p.name))
         return MoveDeckTile(title: name, picked: buyProduct?.id == p.id) {
             pick {}
             Task { await chooseProduct(p) }
@@ -11696,6 +11696,17 @@ struct MoveSentence: View, Equatable {
     /// The mark a merchant wears: its name as Bitrefill writes it (less the
     /// country), else its first word, the company ("Delta Air Lines",
     /// "Target Canada"); a name with neither keeps its letters (prd §1481).
+    /// "Amazon.com" is Amazon when the bare name has a mark: the mark and a
+    /// label that fits (spec item 47, 2026-12-09). Hotels.com, with no
+    /// mark of its own, keeps its name.
+    static func merchantName(_ name: String) -> String {
+        for web in [".com", ".co.uk", ".ca"] where name.lowercased().hasSuffix(web) {
+            let bare = String(name.dropLast(web.count))
+            if merchantMark(bare) != nil { return bare }
+        }
+        return name
+    }
+
     static func merchantMark(_ name: String) -> String? {
         if let hit = SubscriptionFace.mark(for: name) { return hit }
         guard let first = name.split(separator: " ").first.map(String.init),

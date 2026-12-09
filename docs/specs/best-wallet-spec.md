@@ -410,8 +410,8 @@ To do:
     every row. (A peer session is in this page today; after it.)
 37. **An arrival slip** drew over Statement and Move's menu on the demo's
     launch flags; check on a real arrival before treating it as a defect.
-47. **Buy's gift card page**: Apple's mark is a circle where others are
-    squares; going back drops the draft.
+47. **Buy's gift card page**: going back drops the draft. (The marks are
+    one shape now, and "Amazon.com" reads Amazon, 2026-12-09.)
 
 Ruled, not to do: the scam, sanction and contract-age checks stay Send's
 and Swap's: they judge a counterparty or a token you are buying, and
