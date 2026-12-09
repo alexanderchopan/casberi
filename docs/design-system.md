@@ -430,3 +430,8 @@ draw through `DSStepRow`/`DSStepMark`.
    lightened onto it so the black takes the grey (`BridgeIconArt.hasDarkEdge`);
    never inset, which drew a ring. Claude Code wears Claude's spark in orange on a
    dark tile, apart from Claude's.
+8. **Move's text stops at the first accessibility size (2026-12-09):** past
+   it every deck cut its words; capped, each fits whole. One modifier on
+   `MoveScreen` (`.dynamicTypeSize(...accessibility1)`), every Move page and
+   the tray. Rows that grow instead were drawn and declined: more work on 17
+   decks for the few who read past that size, and longer pages that scroll.
