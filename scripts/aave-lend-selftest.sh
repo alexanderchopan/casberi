@@ -119,3 +119,16 @@ mutate "a withdrawal anywhere"         's/args\[0\] == asset && args\[2\] == me 
 mutate "an approval left standing"     's/return approved == nil/return true/'
 mutate "a supply past its approval"    's/approved\.map\(\{ \$0 >= args\[1\] \}\) == true/true/'
 mutate "the rate uncompounded"         's/return pow\(1 \+ apr \/ seconds, seconds\) - 1/return apr/'
+
+# **THE TOTAL WAITS ON WHAT IS LENT, NOTHING MORE (2026-12-09).** The live
+# total took 10 s because it waited on Earn's whole read (gas, holdings,
+# reserves, Olla's 30-day archive call); it waits on `readLent` alone, and
+# Olla's stake never waits on the archive call again.
+body=$(awk '/func walletHolding\(account/,/^    }$/' "$MOVE")
+print -r -- "$body" | grep -q 'await readLent(account: account)' || fail "the total no longer waits on readLent alone"
+print -r -- "$body" | grep -q 'Task { await read(account: account) }' && fail "the total waits on Earn's whole read again"
+olla=$(awk '/private func readOlla\(account/,/^    }$/' "$MOVE")
+print -r -- "$olla" | grep -q 'rateBack' && fail "Olla's stake waits on its archive call again"
+lentRead=$(awk '/func readLent\(account/,/^    }$/' "$MOVE")
+print -r -- "$lentRead" | grep -q 'lentOnly: true' || fail "readLent asks Aave for more than what is lent"
+print "  ok   the total waits on what is lent alone"

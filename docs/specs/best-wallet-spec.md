@@ -36,9 +36,10 @@ plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
 - The launch refresh freezes the screen 9 to 12 times, 2.3 to 3.6 s in
   all, the worst 0.4 to 1.0 s (Release, your phone). No one sweep slot is
   the cause; a Time Profiler trace over the cable is next. **(phone)**
-- The live total takes 10 s because it waits that long for Earn; Earn's own
-  read (Aave per market, Olla's archive call, gas and prices, over Tor) is
-  what is slow.
+- The live total waits only on what is lent (`LendMove.readLent`, built
+  2026-12-09): each market's aToken balance, Olla's stake and requests, and
+  prices; gas, holdings, reserves and Olla's archive call follow behind it.
+  Not yet timed on the phone (was 10 s). **(phone)**
 - Your own move changes the balance only when a read returns (it reads
   again at 30 s and 150 s). Taking the amount and fee off at once, from the
   receipt, needs a stamp on Home's figure until the read confirms: how it

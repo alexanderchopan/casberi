@@ -215,14 +215,20 @@ final class LendMove {
         // 82–132 s; the total waited on it while every other part was in by
         // 10 s. Past the bound the total stands on the last reading, dated
         // (§825), and the read finishes behind it for the next pass.
-        let reading = Task { await read(account: account) }
+        // **ONLY WHAT IS LENT (2026-12-09, the spec's B):** the total waits
+        // on each market's aToken balance, Olla's stake and requests, and
+        // prices (`readLent`), never on gas, what is held, the reserves or
+        // Olla's 30-day archive call, which only Earn's page and its rates
+        // need. Those follow in the whole read, not waited on.
+        let reading = Task { await readLent(account: account) }
         let heard = await Self.within(seconds: Self.totalWait, reading)
         let lead = leadMarket()
         if heard, lentAnswered, let usd = lentUSD(), !YourAccountDemo.isDemo(account),
            let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now, market: lead,
-                                                         rate: lead.flatMap { rates[$0] })) {
+                                                         rate: lead.flatMap { rates[$0] } ?? Self.lastReading(for: account)?.rate)) {
             DefaultsWrite.set(data, forKey: Self.readingKey)
         }
+        Task { await reading.value; await read(account: account) }
         guard let stand = standing(account: account) else { return ([], nil) }
         return ([(symbol: Self.walletSymbol, usd: stand.usd, holderID: Self.holderID, label: String(localized: "Lent"))], stand.asOf)
     }
@@ -409,6 +415,21 @@ final class LendMove {
         stage = .ready
     }
 
+    /// What the total needs and nothing else: what each market has lent,
+    /// Olla's stake and requests, and prices (`walletHolding`).
+    func readLent(account: String) async {
+        async let priced = MainnetPrices.prices(for: AaveLend.markets.map(\.symbol))
+        if YourAccountDemo.isDemo(account) {
+            readDemo()
+        } else {
+            async let aave = Self.readAave(account: account, lentOnly: true)
+            async let ollaHeard = readOlla(account: account)
+            apply(await aave, ollaAnswered: await ollaHeard, account: account)
+        }
+        let found = await priced
+        if found != prices { prices = found }
+    }
+
     private func readDemo() {
         for m in AaveLend.markets {
             let net = YourAccountOp.networks.first { $0.chainId == m.chainId }
@@ -432,10 +453,22 @@ final class LendMove {
         // at once, the deck waits on the slowest branch alone.
         async let aave = Self.readAave(account: account)
         async let ollaHeard = readOlla(account: account)
+        async let ollaYield = readOllaYield()
         async let gas = Self.gasPrices()
-        let found = await aave
+        apply(await aave, ollaAnswered: await ollaHeard, account: account)
+        await ollaYield
+        for (id, price) in await gas {
+            // Twice today's price for the most a lend of ETH has taken with
+            // the account's own calls around it (246k measured, 600k kept).
+            reserve[id] = Self.digits(price * 600_000 * 2)
+            gasPriceWei[id] = price
+        }
+    }
+
+    /// One Aave read and Olla's answer into the deck: what is lent, held,
+    /// refused and earning, and whether every market answered.
+    private func apply(_ found: [Read], ollaAnswered: Bool, account: String) {
         // Every market's aToken balance heard, or the reading is partial.
-        let ollaAnswered = await ollaHeard
         lentAnswered = found.count == AaveLend.markets.filter({ $0.place == .aave }).count && found.allSatisfy { $0.lent != nil }
             && ollaAnswered
         for r in found {
@@ -463,27 +496,22 @@ final class LendMove {
         var heard = Set(found.filter { $0.lent != nil }.map(\.key))
         if ollaAnswered, let olla = AaveLend.olla { heard.insert(Self.key(olla)) }
         noteBases(account: account, heard: heard)
-        for (id, price) in await gas {
-            // Twice today's price for the most a lend of ETH has taken with
-            // the account's own calls around it (246k measured, 600k kept).
-            reserve[id] = Self.digits(price * 600_000 * 2)
-            gasPriceWei[id] = price
-        }
     }
 
     private typealias Read = (key: String, held: String?, lent: String?, rate: Double?, aToken: String?)
 
     /// Per Aave market, at once: what the account holds, what it has lent
     /// and the reserve (the rate, the aToken).
-    private nonisolated static func readAave(account: String) async -> [Read] {
+    private nonisolated static func readAave(account: String, lentOnly: Bool = false) async -> [Read] {
         await withTaskGroup(of: Read.self) { group in
             for m in AaveLend.markets where m.place == .aave {
                 guard let net = YourAccountOp.networks.first(where: { $0.chainId == m.chainId }) else { continue }
                 group.addTask {
                     let token = m.native ? YourAccountOp.eth : YourAccountOp.Token(symbol: m.symbol, decimals: m.decimals, contract: m.asset)
-                    async let have = YourAccountChain.balance(net, token, of: account)
+                    // Lent only: the aToken balance, no holding or reserve.
+                    async let have = lentOnly ? nil : YourAccountChain.balance(net, token, of: account)
                     async let given = Self.call(net, to: m.aToken, data: AaveLend.lentCall(account: account))
-                    async let reserve = Self.call(net, to: m.pool, data: AaveLend.reserveDataCall(m))
+                    async let reserve = lentOnly ? nil : Self.call(net, to: m.pool, data: AaveLend.reserveDataCall(m))
                     let r = await reserve
                     return (Self.key(m), await have, await given.map(AaveLend.decimal(hex:)),
                             r.flatMap(AaveLend.apy(reserveData:)), r.flatMap(AaveLend.aToken(reserveData:)))
@@ -675,15 +703,10 @@ final class LendMove {
         async let shares = Self.call(net, to: m.aToken, data: OllaStake.balanceCall(account: account))
         async let rate = Self.call(net, to: m.pool, data: OllaStake.assetsCall(shares: OllaStake.oneShare))
         async let ids = Self.call(net, to: m.pool, data: OllaStake.activeRequestsCall(account: account))
-        let kept = Self.ollaThen.flatMap { Date.now.timeIntervalSince($0.at) < Self.ollaThenKept ? $0.price : nil }
-        async let then = Self.rateBack(net, vault: m.pool, kept: kept)
         let key = Self.key(m)
         if let h = await have { held[key] = h }
         let now = await rate.flatMap(OllaStake.amount)
         if let now { ollaRate = now }
-        let old = await then
-        if kept == nil, let old { Self.ollaThen = (old, .now) }
-        if let now, let old, let apy = OllaStake.apy(now: now, then: old) { rates[key] = apy }
         let heardShares = await shares.flatMap(OllaStake.amount)
         if let s = heardShares {
             ollaShares = s
@@ -707,6 +730,20 @@ final class LendMove {
         ollaRequests = found
         await tellOllaReady(m)
         return heardShares != nil && ollaRate != nil
+    }
+
+    /// Olla's rate: today's share price against 30 days back, off an archive
+    /// call. Apart from the stake (`readOlla`), which the total waits on and
+    /// this never held up again.
+    private func readOllaYield() async {
+        guard let m = AaveLend.olla, let net = YourAccountOp.networks.first(where: { $0.chainId == m.chainId }) else { return }
+        let kept = Self.ollaThen.flatMap { Date.now.timeIntervalSince($0.at) < Self.ollaThenKept ? $0.price : nil }
+        async let nowAnswer = Self.call(net, to: m.pool, data: OllaStake.assetsCall(shares: OllaStake.oneShare))
+        async let then = Self.rateBack(net, vault: m.pool, kept: kept)
+        let now = await nowAnswer.flatMap(OllaStake.amount)
+        let old = await then
+        if kept == nil, let old { Self.ollaThen = (old, .now) }
+        if let now, let old, let apy = OllaStake.apy(now: now, then: old) { rates[Self.key(m)] = apy }
     }
 
     /// **THE PRICE 30 DAYS BACK, KEPT AN HOUR.** Two round trips in a row (the
