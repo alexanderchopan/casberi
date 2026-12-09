@@ -473,17 +473,15 @@ Done 2026-12-08: only the app whose ask Home draws leaves its category, so
 a second app's ask keeps its row (it stood nowhere); product.md says what
 the code does (each app's newest thing, of any day).
 
-These two reverse a ruling, so they wait on you:
-
-38. **Seen app rows leave on the next visit**, as money does. product.md
-    says "a row you have seen goes grey, it never leaves".
-41. **Every ask shows** (three rows and a door). Home's Needs you is one
-    row by your ruling ("only one item in needs you").
+Done 2026-12-08, ruled by you over the earlier rulings: a row on screen
+when you last left Home is left out next visit (38); Needs you shows up to
+three asks, your account's, the Wallet's, then your apps' (41).
 
 To do, no ruling against them:
 
 39. Seen means on screen, not built by the list.
-40. A quiet Home says so in one line.
+40. A quiet Home says so in one line (with every row seen, Home is the
+    Wallet's head and nothing under it).
 42. An ask ends when it is answered where it lives (today: at seven days).
 43. What you did yourself (prompts, posts, notes) is not news.
 44. One thing, one row across apps (`ObjectFold` on Home).

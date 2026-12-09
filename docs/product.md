@@ -60,13 +60,14 @@ One scroll and the only root.
   category's name is a word, not a door (categories have no page on the phone),
   and the circles above jump to its section. Life holds the day's calendars and
   to-dos, your notes and Life's apps, as one section. An app's row is its icon
-  and its newest thing, and opens the app's page. Every category with an app
-  stays, with its chip: a row you have seen goes grey, it never leaves.
+  and its newest thing, and opens the app's page. A row that was on screen
+  when you last left Home is left out on the next visit, and comes back with
+  its app's next thing; a category with nothing new leaves with its circle.
+  Nothing leaves while you are looking.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
-  rise, a broken app) leads the new. On Home it is one row: your account's
-  ask, else the Wallet's first, else the newest an app asks; only the app
-  whose ask is drawn leaves its category, so another app's ask keeps its row
-  there.
+  rise, a broken app) leads the new. On Home it is three rows at most: your
+  account's ask, the Wallet's, then what your apps ask, newest first. An app
+  whose ask has no room keeps its row in its category.
 - Empty, Home draws the start: set up your wallet, set up your feed.
 
 ### Move

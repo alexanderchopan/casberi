@@ -174,13 +174,14 @@ extension FeedScreen {
                     activitySection(category, life.coming + life.newest, nextEventID: nextEventID, open: nil,
                                     keeps: Set(life.coming.map(\.id)))
                 } else {
-        // **EVERY CATEGORY STAYS (user, 2026-12-05):** a category whose
-        // apps you have seen no longer leaves Home and takes its chip with
-        // it; its rows stand grey (`activityAppRow`'s `seen`, prd §1816).
+        // **SEEN ROWS LEAVE (user, 2026-12-08, over 2026-12-05's "every
+        // category stays"):** a row on screen when you last left Home is
+        // left out, and a category with nothing new goes with its circle.
+        // A row opened this visit stands grey until you leave.
                 let isDay = category == RoomAccounts.dayRoom
                 activitySection(category,
                                 isDay ? Self.nextPerApp(dayFeedRows.live)
-                                    : Self.newestPerApp(rows.filter { !needs.contains($0.source) }),
+                                    : Self.unseenPerApp(rows.filter { !needs.contains($0.source) }),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection)
                 }
@@ -243,7 +244,7 @@ extension FeedScreen {
     func lifeActivityRows(_ byCategory: [String: [Thing]], asked: Set<String>) -> (coming: [Thing], newest: [Thing]) {
         let coming = Self.nextPerApp(dayFeedRows.live)
         let comingApps = Set(coming.map(\.source))
-        let newest = Self.newestPerApp((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
+        let newest = (quietActivity ? Self.unseenPerApp : Self.newestPerApp)((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
             .filter { !asked.contains($0.source) && !comingApps.contains($0.source) })
         return (coming, newest)
     }
@@ -456,7 +457,22 @@ extension FeedScreen {
         let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
         let wants = wallet && YourAccountArrived.shown ? true
             : money.isEmpty ? false : pending ? true : (yours != nil && yourAccountNeeds != nil)
-        return wants || needs > 0 ? [] : Set(waiting.prefix(1).map(\.source))
+        return Set(waiting.prefix(Self.homeAskRoom(account: wants, wallet: needs > 0)).map(\.source))
+    }
+
+    /// Home's Needs you holds three rows: how many are left for your apps.
+    static let homeAskRows = 3
+    static func homeAskRoom(account: Bool, wallet: Bool) -> Int {
+        max(0, homeAskRows - (account ? 1 : 0) - (wallet ? 1 : 0))
+    }
+
+    /// **WHAT IS NEW (user, 2026-12-08: seen rows leave, over 2026-12-05's
+    /// "goes grey, it never leaves").** Each app's newest thing, less the
+    /// ones on screen when you last left Home (`ActivitySeen.hidden`, fixed
+    /// for the visit, so nothing leaves while you look). An app comes back
+    /// with its next thing.
+    static func unseenPerApp(_ things: [Thing]) -> [Thing] {
+        newestPerApp(things).filter { !ActivitySeen.shared.isHidden($0.id) }
     }
 
     /// One row per app is drawn; this is room for the asks among them.
@@ -498,9 +514,13 @@ extension FeedScreen {
         // **HOME'S NEEDS YOU IS ONE ROW (prd §1857, user: "only one item in
         // needs you (not risks)").** Your account's ask, else the Wallet's
         // first, else the newest an app asks; the rest wait on their pages.
-        let one = homeHeadShown
-        let showsNeeds = needs > 0 && !(one && wants != nil)
-        let shownWaiting = one ? (wants == nil && needs == 0 ? Array(waiting.prefix(1)) : []) : waiting
+        // **EVERY ASK SHOWS, THREE ROWS AT MOST (user, 2026-12-08, over
+        // §1857's one row):** your account's, the Wallet's, then what your
+        // apps ask, newest first. An app whose ask has no room keeps its
+        // row in its category (`activityAskSourcesDrawn`).
+        let showsNeeds = needs > 0
+        let shownWaiting = homeHeadShown
+            ? Array(waiting.prefix(Self.homeAskRoom(account: wants != nil, wallet: needs > 0))) : waiting
         if needs > 0 || wants != nil || !waiting.isEmpty || risks > 0 {
             SectionPanelGroup(anchor: Self.scrollAnchor(WalletSection.needsYou.label)) {
                 ActivityWord(name: WalletSection.needsYou.label, open: nil)

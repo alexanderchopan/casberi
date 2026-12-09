@@ -988,11 +988,11 @@ extension FeedScreen {
         // (a bank's rows still draw one, and keep the jump).
         if !(homeBare && Self.walletMoves(money).isEmpty) { names.append(Self.homeWalletName) }
         let byCategory = feedSectionRows(visible, hiding: [])
-        let asked = Set(needs.map(\.source))
+        let asked = activityAskSourcesDrawn(visible)
         for category in activityCategories {
             let life = category == RoomAccounts.lifeRoom ? lifeActivityRows(byCategory, asked: asked) : nil
             let drawn = life.map { !$0.coming.isEmpty || !$0.newest.isEmpty }
-                ?? !Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) }).isEmpty
+                ?? !Self.unseenPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) }).isEmpty
             if drawn { names.append(category) }
         }
         // Apps is a jump only while its panel is on the page (prd §1848).
@@ -1069,7 +1069,7 @@ extension FeedScreen {
             let life = lifeActivityRows(byCategory, asked: asked)
             return (life.coming + life.newest).first?.source
         }
-        return Self.newestPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
+        return Self.unseenPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
             .first?.source
     }
 
