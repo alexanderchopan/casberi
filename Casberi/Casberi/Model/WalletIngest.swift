@@ -2370,12 +2370,16 @@ enum WalletIngest {
         let yours = address.map(YourAccountDemo.isYours) ?? false
         let privatelyOn = combined || yours
         let lentAccount: String? = privatelyOn && AaveLend.on ? YourAccountDemo.shownAddress : nil
-        async let exchangeRead = combined ? await ExchangeBridge.pricedBalances() : []
-        async let cashRead = Self.cashIfCombined(combined)
-        async let pooledRead = privatelyOn ? await PrivateMoneyStore.shared.walletHolding() : []
-        async let railgunRead = privatelyOn ? await RailgunHoldings.shared.walletHolding() : []
-        async let aztecRead = privatelyOn ? await AztecAccountStore.shared.walletHolding() : []
-        async let lentRead = Self.lentIfAsked(lentAccount)
+        // Each extra timed on its own (`walletPerf| extra`): on the owner's
+        // phone the extras took 103 s against the holdings' 0.27 s
+        // (2026-12-09), and the sum said nothing about which.
+        let extrasBegan = Date()
+        async let exchangeRead = WalletPerf.extra("exchanges", since: extrasBegan) { combined ? await ExchangeBridge.pricedBalances() : [] }
+        async let cashRead = WalletPerf.extra("cash", since: extrasBegan) { await Self.cashIfCombined(combined) }
+        async let pooledRead = WalletPerf.extra("privacyPools", since: extrasBegan) { privatelyOn ? await PrivateMoneyStore.shared.walletHolding() : [] }
+        async let railgunRead = WalletPerf.extra("railgun", since: extrasBegan) { privatelyOn ? await RailgunHoldings.shared.walletHolding() : [] }
+        async let aztecRead = WalletPerf.extra("aztec", since: extrasBegan) { privatelyOn ? await AztecAccountStore.shared.walletHolding() : [] }
+        async let lentRead = WalletPerf.extra("lent", since: extrasBegan) { await Self.lentIfAsked(lentAccount) }
         let read = await holdingsByWallet()
         let perfHoldings = Date()
         var groups = read.groups

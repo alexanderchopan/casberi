@@ -55,6 +55,16 @@ enum WalletPerf {
                       sampleDecodes: now.sampleDecodes - start.sampleDecodes)
     }
 
+    /// One of the total's extras, timed from when they all started; logged
+    /// only under `-walletPerf YES`.
+    static func extra<T: Sendable>(_ name: String, since began: Date, _ op: @Sendable () async -> T) async -> T {
+        let value = await op()
+        if logs {
+            NSLog("[Casberi] walletPerf| extra %@ ms=%.0f", name, Date().timeIntervalSince(began) * 1000)
+        }
+        return value
+    }
+
     static func words(_ c: Counts) -> String {
         "zerion=\(c.zerion) alchemy=\(c.alchemy) decodes=\(c.sampleDecodes)"
     }

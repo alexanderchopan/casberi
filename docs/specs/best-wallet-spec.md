@@ -455,6 +455,35 @@ it lacks is the one thing it asked for first: **numbers from a phone.**
    launches. Add the phone's spans to the release note, so a regression is
    seen the day it ships.
 
+**Measured 2026-12-09 (item 1, in part).** Eleven Release launches on the
+owner's phone: the live total took 82–132 s, all of it waiting on Earn's
+read; bounded, it is 10 s. Numbers and what is left: the perf spec's
+Baseline.
+
+### The page pass, 2026-12-09
+
+Twenty pages on an iPhone SE at the default text, the largest text and
+Spanish. Fixed (3b0d7df58): money never cut, at any size or language; Move's
+foot on an SE; coin labels at any size; three untranslated words.
+**For a ruling:**
+
+- *Move at the largest text:* its sentence's rows overlap (From over To).
+  Either cap Move's text at the first accessibility size, or rebuild its
+  rows to grow. (canvas)
+- *Fable's "fewer things" read, by impact:* empty and one-item states keep
+  their whole scaffolding (Fees' zero, skeleton rows, chips and footnote;
+  Public's blank chart slot; Watchlist naming ETH three times); a heading's
+  fact repeated in its rows (Following's "Nothing new since Dec 2" under
+  "Quiet"; Needs you's "in 4 days" under its day; Round-ups' every row
+  starting "Send … USDC"; Accounts' "Aztec · On Aztec"); a hero figure with
+  both an eyebrow and a sub-line (Linked, Following, Statement, Fees); two
+  grey paragraphs on Risks; card offers (Amex, Amazon, Shell) in Needs you,
+  which are not asks; four "Scan" verbs on Risks where one would do;
+  Transactions' "21 transactions" and its caption repeating the chart.
+- *Words still in English in Spanish:* stored titles written at ingest in
+  English ("Notion went up 20%", "Settled … of card spending"), and 143
+  keys marked for review with the English kept, most of them names.
+
 ## 8. The work, in order
 
 Each item ends in a pass line.
@@ -552,6 +581,9 @@ the group it belongs to; what is only half met says which half is left.
 - Ethereum balances are proven on the phone; one that could not be
   proven says so, on Home, in Move and in Holdings. *Left: Base and
   Robinhood are not proven.*
+- The live total arrives in about 10 s on a phone, not 82–132 s: Earn's
+  read no longer holds it (measured before and after, 2026-12-09).
+- Money is never cut, on an SE, at the largest text or in Spanish.
 - Peer's engine is rebuilt in CI and Aztec's prover is pinned by
   SHA-256. *Left: Helios and Tor.*
 - Every place has a written way out without Casberi

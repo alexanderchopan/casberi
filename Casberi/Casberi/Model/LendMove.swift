@@ -209,9 +209,16 @@ final class LendMove {
     /// Your account's lent money, read fresh, as the portfolio's venue, and
     /// the date it stands on when that is a last reading.
     func walletHolding(account: String) async -> (venues: [(symbol: String, usd: Double, holderID: String, label: String)], asOf: Date?) {
-        await read(account: account)
+        // **THE TOTAL WAITS TEN SECONDS FOR THIS, NOT THE WHOLE READ (wallet
+        // perf, measured on the owner's phone 2026-12-09):** Earn's read is
+        // Aave, Olla with its archive call, gas and prices, and it took
+        // 82–132 s; the total waited on it while every other part was in by
+        // 10 s. Past the bound the total stands on the last reading, dated
+        // (§825), and the read finishes behind it for the next pass.
+        let reading = Task { await read(account: account) }
+        let heard = await Self.within(seconds: Self.totalWait, reading)
         let lead = leadMarket()
-        if lentAnswered, let usd = lentUSD(), !YourAccountDemo.isDemo(account),
+        if heard, lentAnswered, let usd = lentUSD(), !YourAccountDemo.isDemo(account),
            let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now, market: lead,
                                                          rate: lead.flatMap { rates[$0] })) {
             DefaultsWrite.set(data, forKey: Self.readingKey)
@@ -219,6 +226,20 @@ final class LendMove {
         guard let stand = standing(account: account) else { return ([], nil) }
         return ([(symbol: Self.walletSymbol, usd: stand.usd, holderID: Self.holderID, label: String(localized: "Lent"))], stand.asOf)
     }
+    /// How long the total waits for what is lent (`walletHolding`).
+    nonisolated static let totalWait: Double = 10
+
+    /// True when `task` finished inside the bound. The task is never
+    /// cancelled and never waited past it (a task group would wait for it:
+    /// a group returns only once every child has).
+    nonisolated static func within(seconds: Double, _ task: Task<Void, Never>) async -> Bool {
+        let once = FirstAnswer()
+        return await withCheckedContinuation { (c: CheckedContinuation<Bool, Never>) in
+            Task.detached { await task.value; if once.take() { c.resume(returning: true) } }
+            Task.detached { try? await Task.sleep(for: .seconds(seconds)); if once.take() { c.resume(returning: false) } }
+        }
+    }
+
     /// The market a lent row opens Take back on.
     static var opening: (chainId: Int, symbol: String)?
 
@@ -832,5 +853,17 @@ final class LendMove {
         var value = d, rounded = Decimal()
         NSDecimalRound(&rounded, &value, 0, .down)
         return NSDecimalNumber(decimal: rounded).stringValue
+    }
+}
+
+/// Lets one of two racers answer (`LendMove.within`).
+private final class FirstAnswer: @unchecked Sendable {
+    private let lock = NSLock()
+    private var taken = false
+    func take() -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        if taken { return false }
+        taken = true
+        return true
     }
 }

@@ -142,4 +142,18 @@ Record the pass in `docs/product.md` if it changes what the product does.
 
 ## Baseline
 
-*Empty until Phase 0 runs on the phone. With `-walletPerf YES` (or without it, through `-perfReadingsProbe`): five cold opens and five warm, the owner's accounts, Release.*
+*Measured 2026-12-09 on the owner's iPhone 17 Pro Max, Release, the owner's accounts, `-walletPerf YES -launchTimer YES` through `devicectl` over a cable. Eight launches before the fix, three after.*
+
+| | Before | After |
+|---|---|---|
+| Launch, init → ready | 260–626 ms | 227–326 ms |
+| Holdings read | 80–270 ms (11 s, 19 s on a cold pool) | 80–160 ms |
+| **Current: the live total** | **82–132 s** | **10.1 s** (19 s once, the holdings' cold read) |
+| Its slowest extra | `lent` (Earn's whole read) 82–132 s | bounded at 10 s, the last reading after |
+| Other extras | exchanges, cash ≤5 ms; Aztec, Railgun 5.0–5.9 s; Privacy Pools 7.4–9.9 s | same |
+| Pass (`WalletIngest.refresh`) | 146–151 s; WalletApprovals.sync 78 s, PeerBridge 31 s, MetaMask Card 12–27 s | not yet re-read |
+| Main-thread hitches in the launch sweep | 3.9–9.2 s of 6.5–21.5 s, worst 1.1–1.2 s | 2.3–3.6 s, worst 0.4–1.0 s |
+
+**What the total waited on.** The extras already ran at once (A2); one of them, `LendMove.walletHolding`, awaited Earn's whole read: Aave per market, Olla with its archive call (`rateBack`), every network's gas price and mainnet prices, all over Tor. The total needs only what is lent. It now waits ten seconds (`LendMove.totalWait`) and stands on the last reading past that, dated (§825), while the read finishes for the next pass.
+
+**Left, by size:** the pass's riders (Approvals 78 s, Peer 31 s); Aztec, Railgun and Privacy Pools all answering at one moment (~5 s: a shared wait, unexplained); the launch hitches, which follow no one sweep slot (they moved between slots across runs, so a slot is not the cause); and which part of Earn's read is slow.
