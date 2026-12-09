@@ -103,9 +103,14 @@ request is read in plain words before Face ID.*
 
 **H. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
 5 s median, 15 s worst.
-- The launch refresh freezes the screen 9 to 12 times, 2.3 to 3.6 s in
-  all, the worst 0.4 to 1.0 s (Release, your phone). No one sweep slot is
-  the cause; a Time Profiler trace over the cable is next. **(phone)**
+- Launch freezes, traced on the phone (Time Profiler, Release): the two
+  of a second are gone (the dedupe reads off the main thread, GitHub's
+  dedupe reads only its batch; 362df1ce7). Five are left, 0.28–0.44 s, all
+  whole-corpus reads on the main thread: GitHub's watched repos and people
+  (439 ms); Home's Activity filters every thing by source
+  (`activityNeedThings`, `activityAskSourcesDrawn`, `homeJumpNames`,
+  `liveVisible`; 437 and 277 ms); the notify sweep (333 ms); the contact
+  index rebuild (275 ms). **(phone)**
 - The refresh pass, 116 s on the phone; transfers land in 20 s (was
   24–57, names now go only to what lands). What is left in it: Zerion's
   transactions queue behind the 10-minute holdings re-read (3 s, or 36 s);
