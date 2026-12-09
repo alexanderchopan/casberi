@@ -63,82 +63,12 @@ where there is nothing.
 | Account | Safe on Base, Ethereum, Robinhood. Secure Enclave key, rotated every send. Recovery through iCloud Keychain. Optional co-signer. Export per place. No phrase, email or form. | Privacy Pools' keys cannot be exported (0xBow takes no seed). |
 | Move | Five verbs on one template: pad, paper, hold, slip. Plain-word signing (ERC-7730, bundled), simulation before Face ID, lookalike warnings. No wallet fee on a swap. | No site or app can connect to the account. |
 | Gas | In USDC on Base (Circle) and Ethereum (Pimlico). | Robinhood needs ETH. |
-| Private | Privacy Pools, Railgun, Aztec, Tacit; proofs on the phone; private first in Send. | Each place has its own wait and rule. ETHBEAT's "Leaks more" flag on Privacy Pools v2 is fixed in `f8e49ab58` (2026-12-08), not yet released or re-reviewed. **Railgun's screening node is asked about your own notes, directly** (section 4). |
+| Private | Privacy Pools, Railgun, Aztec, Tacit; proofs on the phone; private first in Send. | Each place has its own wait and rule. ETHBEAT's "Leaks more" flag on Privacy Pools v2 is fixed in `f8e49ab58` (2026-12-08), not yet released or re-reviewed. Railgun's screening node is asked about your own notes, through Tor since 2026-12-08. |
 | Reads | Tor, a circuit a wallet. Helios proves Ethereum. Your own node per network, and your own beacon node. | Base and Robinhood are not proven. A Tor read has taken 6 to 45 s. **Five services carry your address outside Tor, and a failed proof falls back to the unproven answer** (section 4). |
 | Speed | Instruments exist (`WalletPerf`, `MoveQuote`, MetricKit, `-perfReadingsProbe`). The last reading is kept and drawn first. | **First phone reading, 2026-12-09** (iPhone 17 Pro Max, Debug build, two launches): 300 and 241 ms to first screen; the first refresh after it took 9.5 and 18.4 s and froze the screen 22 and 18 times, the worst 1.1 s. Launch is fast; **the refresh's main-thread work is the hang.** Your own move does not change the balance until a Tor read returns. |
 | Trust | Public GPL-3.0 repo, 110 services and 241 hosts declared and shown with receipts, `verify-it-yourself.md`, a threat model. By Casberi's own count it meets 25 of Walletbeat's 37 criteria. | No audit, no bounty. **Walletbeat lists Casberi with 38 fields unrated** (`data/software-wallets/casberi.ts`, last updated 2026-11-18): the light client, private transfers, scam alerts, own node, revoke and chain-specific addresses are all blank there. One linked library is not open source (WalletConnect's), and it sends its own analytics. |
 | Money for the work | Nothing is charged. | Nothing pays for an audit or a second pair of eyes. |
 | Reach | iPhone and iPad; five languages, four machine-drafted. | No Android, Mac or browser. |
-
-## Done
-
-What already meets the bar, and every item as it lands. An item leaves its
-section below and is added here, newest first, with its date and commit.
-
-### Criteria met
-
-| Criterion | Where it is met |
-|---|---|
-| No Casberi server in any path | check 1 |
-| Signed on the phone, in the Enclave, for exactly what was shown | check 5 |
-| No analytics, no third-party crash reporter, no identifier (2026-12-08) | check 10 |
-| Every host declared, and the hosts reached shown to the person | check 2, the app's own requests |
-| Every Wallet service through Tor, or a written exception (`address-route-audit`) | check 3, the routes |
-| A balance Helios could not prove says so, in Move and Holdings | check 4, Ethereum |
-| Private offered first in Send | check 8 |
-| Open source, GPL-3.0, a build that matches a commit | check 9, but for one licence and four engines |
-| Home to a send ready to hold: 4 taps and the amount | bar row 4 |
-| An account that can receive in one tap, nothing typed, no network | bar row 9 (untimed) |
-| A hold can be two taps, under VoiceOver, Switch Control or a switch | bar row 17, its hold half |
-| Every failed move says whether money moved (`MoveFailure`) | bar row 15, its first two thirds |
-| The last reading is drawn before any read | bar row 1, its shape |
-| Lookalike address stopped, the two shown side by side | table stakes |
-| A first payment to an address says "New" | table stakes |
-| The same check on a paste; O for 0 mended; bad checksum refused | table stakes |
-| Balance change simulated before signing, on all three networks | table stakes |
-| Typed data and calls in plain words (ERC-7730) | table stakes |
-| Unlimited approval flagged; revoke in a tap and Face ID | table stakes |
-| One balance a token across networks | table stakes |
-| Amount typed in dollars, one button to flip | table stakes |
-| Approve and swap in one signature | table stakes |
-| No wallet fee on a swap | section 1 |
-
-### Landed
-
-- **2026-12-09** Buy keeps a gift card's category and merchant when you
-  leave and come back (47).
-- **2026-12-09** One thing, one row across apps on Home (`ObjectFold`, 44).
-- **2026-12-09** A GitHub ask leaves Needs you once it is answered on
-  GitHub, not at seven days (`GitHubUnread`, 42).
-- **2026-12-09** Who sees what: the reach page groups every service by
-  what it sees, Refuse Tor first (`0076eba98`).
-- **2026-12-09** Home: seen means on screen (39); no You section (43's
-  first half); Tacit's failures name the next step (5) (`7954df3c9`).
-- **2026-12-09** A private send that reaches 0xBow's relayer directly
-  says "Not through Tor" (check 3's sentence, 8B) (`e05030006`).
-- **2026-12-09** Swap: the dollars lead, one title; Sweep a row in From
-  (`593e5c44c`). A gift card's merchant drops its ".com" (`32064c33e`).
-- **2026-12-08** Home says when its balance is not all proven (11);
-  Tacit's acts fail in an act's words (`8ed99708d`).
-- **2026-12-08** An address with no name at a heading's size (18).
-- **2026-12-08** Send's To leads with yours, then followed, then three
-  recent (8).
-- **2026-12-08** The hold is a well that fills; two taps where a hold is
-  hard; the slip on the foot (13, 17, 22).
-- **2026-12-08** Lookalike addresses shown whole, with a way to the one
-  you know (9).
-- **2026-12-08** Every failed move says whether money moved (`MoveFailure`).
-- **2026-12-08** Home holds its shape while it reads; a wait names a
-  time; an unrun check says so; bundler refusals counted.
-- **2026-12-08** Human Passport and Nymis through Tor or not at all;
-  unproven balances say so; Get ETH on a network.
-- **2026-12-08** Private first in every list; one row for places and
-  tokens; Move's fields on one axis; Receive's places wear their marks.
-- **2026-12-08** `address-route-audit`: every Wallet service through Tor,
-  or a written exception.
-- **2026-12-08** WalletConnect's analytics switched off (check 10).
-- **2026-12-08** ETHBEAT's "Leaks more" flag on Privacy Pools v2 fixed
-  (`f8e49ab58`), to be answered when it ships.
 
 ## 3. The bar
 
@@ -151,19 +81,19 @@ phone, a Release build, the owner's accounts.
 | # | Moment | Budget (proposed) | Today, from the code | What closes it |
 |---|---|---|---|---|
 | 1 | Cold launch to Home, last reading drawn, hand free | 1 s | The last reading is kept and drawn before any read (`WalletLastReading`, `FeedScreen+Actions.swift:410`). No wallet time recorded. Whole app, build 525, iPhone 17 Pro: 1.3 s to first screen (2026-09-06). **iPhone 17 Pro Max, Debug, 2026-12-09: 241 to 300 ms init to ready.** | Measure `WalletOpen`; then `wallet-perf-spec.md` B |
-| 2 | Last reading to live balance, on Tor | 5 s median, 15 s worst | Unmeasured on a phone. Tor's connect on a phone is unmeasured; Zerion took 6 to 45 s for a heavy wallet on a Mac (2026-10-24). **Home never says how old the reading is**: the stamp is drawn only if the line starts "as of", and the line is "$3.2K · as of 5m ago" (`FeedScreen+HomeHead.swift:191`). | Fix the stamp; measure `WalletCurrent` |
-| 3 | Balance after your own move | at once, from the receipt | **Waits for a Tor read.** A landed send only bumps counters (`MoveSentence.swift:10253`); the figure moves when the next ingest pass lands the row, or the 10-minute window lapses. | Take the amount and fee off the figure when the move lands, stamped until the read confirms |
+| 2 | Last reading to live balance, on Tor | 5 s median, 15 s worst | Unmeasured on a phone. Tor's connect on a phone is unmeasured; Zerion took 6 to 45 s for a heavy wallet on a Mac (2026-10-24). Home says the reading's age, and "reading now" or "connecting to Tor" while a read is out (since 2026-12-08). | Measure `WalletCurrent` |
+| 3 | Balance after your own move | at once, from the receipt | Your holdings are read again 30 s and 150 s after your own move lands (since 2026-12-08), so the figure follows within a Tor read. **Not at once:** nothing takes the amount off from the receipt. | Take the amount and fee off the figure when the move lands, stamped until the read confirms |
 | 4 | Home to a send ready to hold, to someone you have paid | 4 taps and the amount | **4 taps and the amount**: Move, Send, token, the Recent row. "Again" makes it 4 with no typing, for the last send only. **Since 2026-12-08 To leads with your own places, then the wallets you follow, then three recent people**, so a send to yourself is 4 taps too. | Met |
 | 5 | Hold to "Sent", Base | 5 s | 3.9 s and 3.7 s on Base Sepolia, iPhone 17 Pro Max (2026-10-19). Mainnet unmeasured. | Measure |
 | 6 | Hold to "Sent", Ethereum | 20 s | Unmeasured. | Measure |
-| 7 | Swap: quote after the last key | 2 s | Asked 0.3 s after the last key, the stale request cancelled, timed as `MoveQuote`; no number recorded. **The old figure is cleared on every key** (`quote = nil`, `MoveSentence.swift:10860`); `staleBack` holds it and nothing draws it. | Draw the held figure, dimmed, until the new one lands |
+| 7 | Swap: quote after the last key | 2 s | Asked 0.3 s after the last key, the stale request cancelled, timed as `MoveQuote`; no number recorded. The last figure stays, dimmed, while the next is asked (`shownBack`, since 2026-12-08); signing reads only the live quote. | Measure |
 | 8 | Private send: proof made | 10 s | Aztec 2.1 s a proof, 10.5 s a send (iPhone 17 Pro Max, a spike app). Tacit about 8 s (phone, 2026-11-25). Privacy Pools 3 to 4 s **on the simulator only**. Railgun: no proof time recorded; its first sync took 61 s on a phone. | `-privacyEngineProbe bench` and Railgun's on the phone |
 | 9 | First open to an account that can receive | 10 s, nothing typed | One tap, nothing typed, no network: an Enclave key and a locally computed address (`YourAccountFirstOpen.swift:38`). Untimed. | Time it |
 | 10 | First open to first dollar | 3 min | **No Apple Pay anywhere. The card seller on Base is switched off** (`shippedRampKey = nil`, `CardOnramp.swift`), so a first dollar by card arrives on Ethereum through Stripe. | Section 9, decision 9 |
 | 11 | New phone to money back | 2 min, nothing typed | The account is offered from iCloud Keychain; a new key is made and the recovery key moves the account, network by network. 6.1 s and 3.9 s on one phone, testnet. **Never run on two phones.** | The walk's step 10 |
 | 12 | Home to an address copied | 2 taps | **3 taps**: Move, Receive, the Public row. Nothing on Home copies. | A design round, or accept 3 |
 | 13 | A wait over 2 s names its step | every one | Move does (the slip; "Connecting to Tor"). A slow Home read is a skeleton and "Loading…" (`WalletScopeEmptyFigure.swift:45`). | One line under the figure: what is being read |
-| 14 | A wait over 10 s says when it ends, and notifies | every one | Nine waits notify. **A public send or swap, and an Across crossing, do not.** Aztec's exit counts down; Railgun says "about an hour"; Privacy Pools' review says "usually 15 min to a few hours" until your own approvals give a typical wait. | Notify the two |
+| 14 | A wait over 10 s says when it ends, and notifies | every one | Every wait notifies: a public send, swap or crossing you leave keeps running and says when it lands (`MoveKeepsGoing`, since 2026-12-08). Aztec's exit counts down; Railgun says "about an hour"; Privacy Pools' review says "usually 15 min to a few hours" until your own approvals give a typical wait. | Met |
 | 15 | A failed move: what happened, did money move, one next step | every one | Five ways of saying it. `RelayerRefusal` (Privacy Pools) is the model: eight cases, each ending "Nothing was sent". Since 2026-12-08 every failure passes one rule (`MoveFailure`): before the hand-off to a network it ends "Nothing was sent", after it "It may have gone through: check Transactions before trying again". The next step is still said only where a flow writes it by hand. | The next step, per failure |
 | 16 | No hang over 250 ms on Home, Move, a sheet's rise | none | MetricKit keeps 90 days of hangs; **no screen or doc has ever shown them** (`-metricsProbe` only). The first refresh after launch froze 18 to 22 times, worst 1.1 s, on a phone (2026-12-09, `-sweepTimer`). | Move the refresh's labelling and saves off the main thread; read MetricKit once a release |
 | 17 | VoiceOver, largest type, Reduce Motion: every verb finished | yes | Three static audits pass (labels and 44 pt, motion, type). Hold has a VoiceOver action. **Since 2026-12-08 a hold can be two taps: on by itself under VoiceOver and Switch Control, a switch in Account › App for anyone.** Move has never been walked with VoiceOver on. | Walk it |
@@ -280,7 +210,7 @@ proving files (Aztec's, Privacy Pools', Railgun's), the two rating scans.
 | Uniswap, Aerodrome, CoW, Across | quotes and routes | the pair and amount; CoW and Across your address | quote badly | a swap that pays under its quote is refused | quotes read from the pools first |
 | Relay | some routes | **your address with your IP** | quote badly | simulation; said at the act | another route whenever one is within a stated margin |
 | 0xBow | reviews each Privacy Pools deposit; runs the one relayer | your deposits' labels; the payee of a send; **no address in a fee quote since `f8e49ab58`** | hold a deposit out of private use | the public exit is always open | done 2026-12-09 |
-| Railgun | indexer for the trees; broadcasters carry sends; the screening node | **your notes' blinded commitments, with your IP** | refuse | you can send it yourself | route the screening node through Tor, and correct the registry's sentence; RailOxide keeps the lists on the device |
+| Railgun | indexer for the trees; broadcasters carry sends; the screening node | your notes' blinded commitments, from a Tor exit (done 2026-12-08) | refuse | you can send it yourself | RailOxide keeps the lists on the device |
 | Aztec, Shield | a public node (dRPC) through Tor; Shield's gate on money in and out | Shield: your signer and your Aztec address together, and amounts | refuse entry or exit | money inside moves freely | none until Shield opens; say so |
 | Tacit | leader, keepers, relay, all through Tor | your notes' nullifiers on one circuit, so linked to each other and not to you; a farm withdrawal's amounts | refuse | feeds checked against the pool; opening fails if Tor is down | the vendored wallet file's own batching is unread |
 | Tor | carries the reads | nothing tied to you | be slow; exits get blocked | a circuit a wallet; health watched | none |
@@ -425,7 +355,7 @@ listing ask wait for it. Drafts are made now and kept local.
   evidence already in `design/walletbeat-infographic/make.py`: a pull
   request, no ask of anyone's time. Chain verification and private
   transfers are the two things the current leader fails. Send ETHBEAT the
-  note, fix Railgun's screening route first, then ask to be checked on its Railgun, zk.money and Tacit pages.
+  note (Railgun's screening route is fixed), then ask to be checked on its Railgun, zk.money and Tacit pages.
 - **Integration is the partnership.** Casberi is a phone client for Safe,
   Railgun, Privacy Pools, Aztec, Tacit, Helios and Tor. Each keeps a list
   of wallets; being on each is a pull request or a form, once.
@@ -443,7 +373,7 @@ the real screen, and ruled before it is built. Fixes that change no layout
 are marked "no canvas".
 
 **Everything listed in this section is still to do.** What is built
-moves to Done, near the top (last pruned 2026-12-08, after the
+moves to Done, section 11 (last pruned 2026-12-08, after the
 Move column, Private-first, Sweep and Receive passes; again after the
 night of 2026-12-08: To leads with yours (8), the lookalike pair (9),
 Proven on Home (11), the hold well and two taps (13, 17), an address
@@ -620,6 +550,83 @@ Foundation's account ships; app-side changes for the Privacy Pools label
 leak; sliders, a QR on Receive, a
 line of subtext, a renamed Move label; Candide's module; direct reads to
 save time.
+
+## 11. Done
+
+What already meets the bar, and every item as it lands. An item leaves its
+section above and is added here, newest first, with its date and commit.
+
+### Criteria met
+
+| Criterion | Where it is met |
+|---|---|
+| No Casberi server in any path | check 1 |
+| Signed on the phone, in the Enclave, for exactly what was shown | check 5 |
+| No analytics, no third-party crash reporter, no identifier (2026-12-08) | check 10 |
+| Every host declared, and the hosts reached shown to the person | check 2, the app's own requests |
+| Every Wallet service through Tor, or a written exception (`address-route-audit`) | check 3, the routes |
+| A balance Helios could not prove says so, in Move and Holdings | check 4, Ethereum |
+| Private offered first in Send | check 8 |
+| Open source, GPL-3.0, a build that matches a commit | check 9, but for one licence and four engines |
+| Home to a send ready to hold: 4 taps and the amount | bar row 4 |
+| An account that can receive in one tap, nothing typed, no network | bar row 9 (untimed) |
+| A hold can be two taps, under VoiceOver, Switch Control or a switch | bar row 17, its hold half |
+| Every failed move says whether money moved (`MoveFailure`) | bar row 15, its first two thirds |
+| The last reading is drawn before any read | bar row 1, its shape |
+| Lookalike address stopped, the two shown side by side | table stakes |
+| A first payment to an address says "New" | table stakes |
+| The same check on a paste; O for 0 mended; bad checksum refused | table stakes |
+| Balance change simulated before signing, on all three networks | table stakes |
+| Typed data and calls in plain words (ERC-7730) | table stakes |
+| Unlimited approval flagged; revoke in a tap and Face ID | table stakes |
+| One balance a token across networks | table stakes |
+| Amount typed in dollars, one button to flip | table stakes |
+| Approve and swap in one signature | table stakes |
+| Every wait over 10 s says when it ends, and notifies | bar row 14 |
+| An old reading carries its age on Home | bar row 2's rule |
+| No wallet fee on a swap | section 1 |
+
+### Landed
+
+- **2026-12-08** Home draws the reading's age (bar row 2); Swap keeps
+  its last figure, dimmed (row 7); your own move reads holdings again at
+  30 s and 150 s (row 3, in part); a public send, swap or crossing you
+  leave notifies when it lands (row 14); Railgun's screening through Tor;
+  Helios credited (`a51cbc9e4`).
+- **2026-12-09** Buy keeps a gift card's category and merchant when you
+  leave and come back (47).
+- **2026-12-09** One thing, one row across apps on Home (`ObjectFold`, 44).
+- **2026-12-09** A GitHub ask leaves Needs you once it is answered on
+  GitHub, not at seven days (`GitHubUnread`, 42).
+- **2026-12-09** Who sees what: the reach page groups every service by
+  what it sees, Refuse Tor first (`0076eba98`).
+- **2026-12-09** Home: seen means on screen (39); no You section (43's
+  first half); Tacit's failures name the next step (5) (`7954df3c9`).
+- **2026-12-09** A private send that reaches 0xBow's relayer directly
+  says "Not through Tor" (check 3's sentence, 8B) (`e05030006`).
+- **2026-12-09** Swap: the dollars lead, one title; Sweep a row in From
+  (`593e5c44c`). A gift card's merchant drops its ".com" (`32064c33e`).
+- **2026-12-08** Home says when its balance is not all proven (11);
+  Tacit's acts fail in an act's words (`8ed99708d`).
+- **2026-12-08** An address with no name at a heading's size (18).
+- **2026-12-08** Send's To leads with yours, then followed, then three
+  recent (8).
+- **2026-12-08** The hold is a well that fills; two taps where a hold is
+  hard; the slip on the foot (13, 17, 22).
+- **2026-12-08** Lookalike addresses shown whole, with a way to the one
+  you know (9).
+- **2026-12-08** Every failed move says whether money moved (`MoveFailure`).
+- **2026-12-08** Home holds its shape while it reads; a wait names a
+  time; an unrun check says so; bundler refusals counted.
+- **2026-12-08** Human Passport and Nymis through Tor or not at all;
+  unproven balances say so; Get ETH on a network.
+- **2026-12-08** Private first in every list; one row for places and
+  tokens; Move's fields on one axis; Receive's places wear their marks.
+- **2026-12-08** `address-route-audit`: every Wallet service through Tor,
+  or a written exception.
+- **2026-12-08** WalletConnect's analytics switched off (check 10).
+- **2026-12-08** ETHBEAT's "Leaks more" flag on Privacy Pools v2 fixed
+  (`f8e49ab58`), to be answered when it ships.
 
 ## Sources
 
