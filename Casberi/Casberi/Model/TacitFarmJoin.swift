@@ -19,7 +19,13 @@ final class TacitFarmJoin {
         case failed(String)
     }
 
-    private(set) var step: Step = .ready
+    private(set) var step: Step = .ready {
+        didSet { if step != oldValue { Self.follow(step) } }
+    }
+    /// Closes Move once Tacit starts proving; nil where the page stays.
+    var onAway: (() -> Void)?
+    /// The farm as its row says it ("TAC · ETH"), for the slip.
+    var name: String?
     private(set) var quote: TacitEngineWire.FarmJoinQuote?
     /// The farm and amount the quote is for.
     private(set) var lpAsset: String?
@@ -42,7 +48,7 @@ final class TacitFarmJoin {
     /// What `eth` of ETH buys in the farm whose share is `lpAsset`, priced
     /// against the market (`TacitAccount.farmMarket`).
     func quote(lpAsset: String, eth: String) async {
-        guard !busy, let wei = TacitFarmCheck.wei(eth), let from = YourAccountKey.address else {
+        guard !busy, let wei = TacitFarmCheck.wei(eth), let from = TacitWalk.account else {
             quote = nil; return
         }
         self.lpAsset = lpAsset; self.eth = eth
@@ -67,8 +73,36 @@ final class TacitFarmJoin {
     /// The whole of it, once you have seen the quote and acknowledged what it
     /// gives up. Nothing leaves your account until the share is proved and
     /// its transaction checks out against the quote.
+    /// The slip's three steps (`MoveSlip`), in Tacit's words.
+    static var plan: PrivateSendSteps.Plan {
+        PrivateSendSteps.Plan(steps: [
+            PrivateSendSteps.Step(key: .proving, running: String(localized: "Tacit is proving your share"), done: String(localized: "Tacit proved your share")),
+            .signing,
+            PrivateSendSteps.Step(key: .sent, running: String(localized: "Adding it to the farm"), done: String(localized: "In the farm")),
+        ])
+    }
+
+    /// **A SLIP, AS EVERY MOVE (user, 2026-12-08):** once Tacit is proving,
+    /// nothing asks you but Face ID; the page goes behind.
+    private static func follow(_ step: Step) {
+        let steps = PrivateSendSteps.shared
+        switch step {
+        case .proving:
+            steps.forget(.move)
+            steps.begin(.move, plan: plan, quiet: true)
+            if let onAway = shared.onAway, steps.sendAway(from: .tacitJoin, landed: String(localized: "In Tacit's farm")) {
+                onAway()
+            }
+        case .signing: steps.mark(.signing, from: .tacitJoin)
+        case .sending, .bonding: steps.mark(.sent, from: .tacitJoin)
+        case .done, .away: steps.finish(from: .tacitJoin)
+        case .failed(let why): steps.fail(why, from: .tacitJoin)
+        default: break
+        }
+    }
+
     func join(coSigner: String) async {
-        guard case .ready = step, let lpAsset, let shown = quote, shown.plan,
+        guard !TacitWalk.on, case .ready = step, let lpAsset, let shown = quote, shown.plan,
               let wei = TacitFarmCheck.wei(eth), let from = YourAccountKey.address else { return }
         TacitAccount.shared.ownMoveStarted()
         defer { Task { await TacitAccount.shared.readAfterMove() } }

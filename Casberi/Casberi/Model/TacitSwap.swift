@@ -8,6 +8,23 @@ import Foundation
 /// and settles the swap, the relay's tip in it; what it bought lands in your
 /// Tacit account, private. The quote needs no key; the account opens at the
 /// hold (prd §2008).
+/// **A WALK OF TACIT'S PAGES ON THE DEMO (DEBUG, `-tacitWalk YES`, user,
+/// 2026-12-08: "do a walk of each of these tacit tests on the sim"):** Swap's
+/// Tacit place, Earn's farm deposit and Receive's Request show on the demo,
+/// quoted live from a funded address; Hold stays off, so nothing can be sent.
+enum TacitWalk {
+    static var on: Bool {
+        #if DEBUG
+        DemoMode.isActive && UserDefaults.standard.bool(forKey: "tacitWalk")
+        #else
+        false
+        #endif
+    }
+    /// Who a walk's quote is from: an address that holds ETH, never anyone's account.
+    static let from = "0x000000000000000000000000000000000000dEaD"
+    static var account: String? { YourAccountKey.address ?? (on ? from : nil) }
+}
+
 @MainActor @Observable
 final class TacitSwap {
     static let shared = TacitSwap()
@@ -22,13 +39,46 @@ final class TacitSwap {
         case failed(String)
     }
 
-    private(set) var step: Step = .ready
+    private(set) var step: Step = .ready {
+        didSet { if step != oldValue { Self.follow(step) } }
+    }
     private(set) var quote: TacitEngineWire.SwapQuote?
+    /// Closes Move once Tacit starts proving; nil where the page stays.
+    var onAway: (() -> Void)?
     /// The token and amount the quote is for.
     private(set) var to: String?
     private(set) var eth = ""
 
     private init() {}
+
+    /// The slip's three steps (`MoveSlip`), in Tacit's words.
+    static var plan: PrivateSendSteps.Plan {
+        PrivateSendSteps.Plan(steps: [
+            PrivateSendSteps.Step(key: .proving, running: String(localized: "Tacit is proving the swap"), done: String(localized: "Tacit proved the swap")),
+            .signing,
+            PrivateSendSteps.Step(key: .sent, running: String(localized: "Swapping on Ethereum"), done: String(localized: "Swapped on Ethereum")),
+        ])
+    }
+
+    /// **A SLIP, AS EVERY MOVE (user, 2026-12-08: "shouldn't this be a slip
+    /// toast"):** once Tacit is proving, nothing asks you but Face ID, so
+    /// the page goes behind and the slip prints the rest.
+    private static func follow(_ step: Step) {
+        let steps = PrivateSendSteps.shared
+        switch step {
+        case .proving:
+            steps.forget(.move)
+            steps.begin(.move, plan: plan, swap: true, quiet: true)
+            if let onAway = shared.onAway, steps.sendAway(from: .tacitSwap, landed: String(localized: "Swapped on Tacit")) {
+                onAway()
+            }
+        case .signing: steps.mark(.signing, from: .tacitSwap)
+        case .sending: steps.mark(.sent, from: .tacitSwap)
+        case .done, .away: steps.finish(from: .tacitSwap)
+        case .failed(let why): steps.fail(why, from: .tacitSwap)
+        default: break
+        }
+    }
 
     var busy: Bool {
         switch step {
@@ -43,7 +93,7 @@ final class TacitSwap {
     }
 
     func quote(to: String, eth: String) async {
-        guard !busy, Self.tokens.contains(to), let wei = TacitFarmCheck.wei(eth), let from = YourAccountKey.address else {
+        guard !busy, Self.tokens.contains(to), let wei = TacitFarmCheck.wei(eth), let from = TacitWalk.account else {
             quote = nil; return
         }
         self.to = to; self.eth = eth
@@ -70,7 +120,7 @@ final class TacitSwap {
     /// account until the swap is proved, checked as a call, and its
     /// transaction is the one quoted: Tacit's router, no more ETH than shown.
     func swap(coSigner: String) async {
-        guard case .ready = step, to != nil, let shown = quote,
+        guard !TacitWalk.on, case .ready = step, to != nil, let shown = quote,
               TacitFarmCheck.wei(eth) != nil, YourAccountKey.address != nil else { return }
         TacitAccount.shared.ownMoveStarted()
         defer { Task { await TacitAccount.shared.readAfterMove() } }

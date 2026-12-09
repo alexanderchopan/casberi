@@ -67,6 +67,17 @@ let backIndex = null;
 // the second never ended (user, 2026-11-25: "just stays on this screen
 // forever spinning").
 let defiRead = null;
+// The pool's whole pass has been read on this page (`readDefi`): its Wrap
+// logs are in hand, so a wrap's slot is found at once. Without it Tacit's
+// library walks the pool's history range by range over Tor, which on a
+// phone never finished (2026-12-08: Swap sat at "Tacit is proving the swap").
+let poolWalked = false;
+async function poolReady(kind) {
+  if (defiRead) { say(`${kind} waits for the DeFi read`); await defiRead.catch(() => {}); }
+  if (poolWalked || !identity) return;
+  say(`${kind} reads the pool first`);
+  await methods.defi().catch(() => {});
+}
 // A spend's proof in flight: the farm read waits for it.
 let proving = null;
 let outPending = null;
@@ -287,7 +298,7 @@ const methods = {
     if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
     const read = readDefi();
     defiRead = read;
-    try { return await read; } finally { if (defiRead === read) defiRead = null; }
+    try { const r = await read; poolWalked = true; return r; } finally { if (defiRead === read) defiRead = null; }
   },
 
 
@@ -487,6 +498,7 @@ const methods = {
     let index = null;
     try {
       if (!s.ready) {
+        await poolReady('swap');
         index = await ux.nextWrapIndex({ walletPriv: priv(), ticker: 'cETH' });
         say('swap proving');
         s.ready = await ux.proveWrapSwap({ walletPriv: priv(), toAsset: s.toAsset, amountWei: s.wei, feeBps: SWAP_FEE_BPS, index,
@@ -563,6 +575,7 @@ const methods = {
     const j = join;
     if (!j?.q?.plan) throw Object.assign(new Error('nothing is quoted'), { name: 'NothingQuoted' });
     const rpc = rpcAt(j.rpcUrl);
+    await poolReady('farm join');
     j.step = 'prepare'; j.error = null; j.done = null; j.hash = null;
     let asked;
     const tx = new Promise((res, rej) => { asked = { res, rej }; });

@@ -10,9 +10,15 @@ struct TacitSwapSheet: View {
     /// TAC, USD or BTC.
     let to: String
     var leave: (() -> Void)? = nil
+    /// Swap · Sweep in the title's place, as Swap's own page draws it.
+    var header: AnyView? = nil
+    /// The ETH your account holds on Ethereum, as Move's From list reads it:
+    /// the amount's note and 25% · 50% · Max, as every Move amount's.
+    var have: Double = 0
 
     @Bindable private var swap = TacitSwap.shared
     @Environment(\.dismiss) private var dismiss
+    @Environment(ShellChrome.self) private var chrome
     @State private var amount = ""
     /// $ | ETH on the amount, as every Move amount (`MoveUnitFlip`).
     @State private var inDollars = false
@@ -31,12 +37,20 @@ struct TacitSwapSheet: View {
     private var asks: Bool { quote.map { $0.checked != true || cost >= 15 } ?? false }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, back: close, lines: {
+        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, back: close,
+                        header: header, lines: {
             if !swap.busy { MoveReceiptSteps(steps: steps) }
         }, content: {
             Group {
                 if keys, !swap.busy {
                     MoveDeckKeys {
+                        MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
+                            let text = TacitShieldSheet.maxText(have * Double(p) / 100)
+                            return .share(p, on: have > 0 && amount == text) {
+                                inDollars = false; amount = text
+                                withAnimation(DS.Motion.standard) { keys = false }
+                            }
+                        }, disabled: have <= 0)
                         MoveKeypad(text: inDollars ? Binding(get: { dollars }, set: {
                                        dollars = $0
                                        amount = MoveDollars.units(fromUSD: $0, price: ethPrice, places: 6)
@@ -55,7 +69,12 @@ struct TacitSwapSheet: View {
             guard !swap.busy, TacitFarmCheck.wei(amount) != nil else { return }
             await swap.quote(to: to, eth: amount)
         }
-        .onAppear { swap.reset() }
+        .onAppear {
+            swap.reset()
+            // In Move's tray the proof goes behind it, the slip printing the
+            // rest (user, 2026-12-08: "shouldn't this be a slip toast").
+            swap.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil
+        }
     }
 
     private func close() {
@@ -64,10 +83,13 @@ struct TacitSwapSheet: View {
 
     private var steps: [MoveDeckStep] {
         [
-            MoveDeckStep(id: "buy", word: String(localized: "Buy"), answered: true, value: String(localized: "\(to) · Private"),
-                         mark: MoveRowMark(token: to), fixed: true) {},
-            MoveDeckStep(id: "pay", word: String(localized: "Pay with"), answered: true, value: "ETH · Ethereum",
-                         mark: MoveRowMark(token: "ETH"), fixed: true) {},
+            // A swap's two sides are From and To, as Railgun's private
+            // swap and public Swap draw them (prd §2073; 2026-12-08 walk:
+            // "none of that design looks like how the rest of Move is").
+            MoveDeckStep(id: "token", word: String(localized: "From"), answered: true, value: "ETH · Ethereum",
+                         mark: MoveRowMark(token: "ETH", network: MoveSentence.networkMark(chainId: 1))) { close() },
+            MoveDeckStep(id: "buy", word: String(localized: "To"), answered: true, value: "\(to) · Tacit",
+                         mark: MoveRowMark(token: to)) { close() },
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: keys, answered: !amount.isEmpty,
                          value: inDollars ? (dollars.isEmpty ? "" : "$\(dollars)") : (amount.isEmpty ? "" : "\(amount) ETH"),
                          accessory: ethPrice == nil ? nil : AnyView(MoveUnitFlip(symbol: "ETH", dollars: inDollars, tokens: amount, price: ethPrice) { on in
@@ -76,6 +98,7 @@ struct TacitSwapSheet: View {
                                  if on { dollars = MoveDollars.usd(from: amount, price: ethPrice) }
                              }
                          }),
+                         fieldNote: MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(have), symbol: "ETH"),
                          warn: quote?.over == true) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { keys.toggle() }
@@ -158,7 +181,7 @@ struct TacitSwapSheet: View {
             } else if quote?.over == true {
                 MoveFootWord(word: String(localized: "More than your account holds"), ink: DS.attentionInk)
             } else {
-                MoveHoldWord(word: String(localized: "Hold to swap"), enabled: quote != nil && (!asks || ticked) && coSigner != nil) {
+                MoveHoldWord(word: String(localized: "Hold to swap"), enabled: quote != nil && (!asks || ticked) && coSigner != nil && !TacitWalk.on) {
                     guard let coSigner else { return }
                     Task { await swap.swap(coSigner: coSigner) }
                 }

@@ -22,8 +22,11 @@ struct MoveLendSentence<Head: View>: View {
     /// back to public on Withdraw, Tacit's own sheets.
     var tacit: ((LendMove.Mode) -> Void)? = nil
     /// **WITHDRAW FROM A FARM (prd §2006):** a farm you are in opens its
-    /// Withdraw, by the pool's LP-share id. Joining stays on Tacit's site.
+    /// Withdraw, by the pool's LP-share id.
     var farm: ((String) -> Void)? = nil
+    /// **INTO A FARM (2026-12-08):** an ETH farm's Deposit, by LP-share id
+    /// and name, raised in Move's tray as Withdraw's is.
+    var farmJoin: ((String, String) -> Void)? = nil
     /// Aave, privately: Privacy Pools' move in (Deposit) or its Send back to
     /// your account (Withdraw), raised by Move (2026-11-27).
     var privately: ((LendMove.Mode) -> Void)? = nil
@@ -33,16 +36,14 @@ struct MoveLendSentence<Head: View>: View {
     @ViewBuilder let head: () -> Head
 
     @State private var open: Blank?
+    /// Deposit from the title asks where: To reads "Choose" until a place is picked.
+    @State private var placeAsked = false
     /// $ | token on the amount (2026-11-27, user: "on withdraw in earn there
     /// isn't a toggle same in deposit"), a dollar token aside (§1989).
     @State private var inDollars = false
     @State private var dollars = ""
     /// Tacit's farm page, raised from a farm row (prd §1993).
     @State private var farmPage = false
-    /// A farm that takes ETH, joined from here (2026-12-08): its share
-    /// asset and name. Tacit's own zap, `TacitFarmJoinSheet`.
-    @State private var farmJoin: FarmJoin?
-    struct FarmJoin: Identifiable { let id: String; let name: String }
     /// Every farm, past the first two (prd §2000).
     @State private var allFarms = false
     /// The cost's list stands in the rows' place (prd §1876).
@@ -98,11 +99,6 @@ struct MoveLendSentence<Head: View>: View {
         .onAppear { move.onAway = inTray ? { chrome.moveTray = false } : nil }
         .sheet(isPresented: $farmPage) {
             DSWebSheet(url: TacitFarms.page) { farmPage = false }
-        }
-        .sheet(item: $farmJoin) { f in
-            TacitFarmJoinSheet(lpAsset: f.id, name: f.name) { farmJoin = nil }
-                .presentationDetents([.large])
-                .dsPageSheet()
         }
     }
 
@@ -233,12 +229,14 @@ struct MoveLendSentence<Head: View>: View {
 
     private func flip(_ mode: LendMove.Mode) {
         withAnimation(DS.Motion.standard) {
+            // Deposit asks where again only when it is a change of kind.
+            if move.mode != mode { placeAsked = mode == .lend }
             move.mode = mode
             move.pick(nil, all: false)
             move.settle()
             // The amount was cleared, so the keys ask it, as Deposit's open
             // does (user, 2026-11-21: Withdraw opened on an empty "0 USDC").
-            if live { open = .amount }
+            if live { open = placeAsked ? .place : .amount }
         }
         DSHaptic.selection()
     }
@@ -263,6 +261,8 @@ struct MoveLendSentence<Head: View>: View {
 
     private func toggle(_ blank: Blank) {
         guard live, !(blank == .amount && move.claims) else { return }
+        // No amount before a place: To's list stands until one is picked.
+        let blank = placeAsked && blank == .amount ? .place : blank
         withAnimation(DS.Motion.standard) { open = open == blank ? nil : blank }
         DSHaptic.selection()
     }
@@ -372,7 +372,10 @@ struct MoveLendSentence<Head: View>: View {
                     // From leads, as on every Move page: what leaves, then
                     // where it goes (Earn is how you arrive at the place).
                     fromSide
-                    if let m = market {
+                    if placeAsked {
+                        MovePadSide(word: String(localized: "To"), text: String(localized: "Choose"),
+                                    tone: open == .place ? .open : .empty, disabled: !live, seat: .bottom) { toggle(.place) }
+                    } else if let m = market {
                         MovePadSide(word: String(localized: "To"), text: m.placeName, mark: MoveRowMark(token: m.placeName),
                                     tone: open == .place ? .open : .answered, disabled: !live, seat: .bottom) { toggle(.place) }
                     }
@@ -643,7 +646,7 @@ struct MoveLendSentence<Head: View>: View {
         let buys = has.isEmpty && swapFor != nil && move.mode == .lend
         return MoveTokenChoice(id: "place|\(name)", symbol: name, network: networks.joined(separator: ", "),
                                sub: usd > 0 ? MoveSentence.money(usd, whole: true) : nil, line: line,
-                               picked: !move.home && market?.placeName == name, dim: has.isEmpty && !buys,
+                               picked: !move.home && !placeAsked && market?.placeName == name, dim: has.isEmpty && !buys,
                                door: buys ? String(localized: "Swap for it") : nil) {
             if buys {
                 swapFor?(token(ms[0]), ms[0].chainId)
@@ -656,8 +659,15 @@ struct MoveLendSentence<Head: View>: View {
     /// **INTO THE DECK (prd §2000).** From Earn's home or To's list: the
     /// mode, the place's richest market with something to move (the one in
     /// hand if it is one), and From open when there is more than one.
+    /// Tacit is one of the places to choose: its list opens rather than the keys.
+    private func tacitHolds(_ mode: LendMove.Mode) -> Bool {
+        guard tacit != nil, TacitAccount.shared.connected, let r = TacitAccount.shared.reading else { return false }
+        return (mode == .lend ? (r.accountTAC ?? 0) + (r.publicTAC ?? 0) : (r.privateTAC ?? 0)) > 0
+    }
+
     private func enter(_ mode: LendMove.Mode, place has: [AaveLend.Market]) {
         withAnimation(DS.Motion.standard) {
+            placeAsked = false
             move.mode = mode
             if let pick = (has.first { $0.chainId == move.chainId && $0.symbol == move.symbol })
                 ?? has.max(by: { (worth($0) ?? 0) < (worth($1) ?? 0) }) {
@@ -666,7 +676,7 @@ struct MoveLendSentence<Head: View>: View {
             }
             move.pick(nil, all: false)
             move.home = false
-            open = has.count > 1 ? .network : .amount
+            open = has.count > 1 || tacitHolds(mode) ? .network : .amount
         }
         DSHaptic.selection()
     }
@@ -700,14 +710,17 @@ struct MoveLendSentence<Head: View>: View {
                 // Withdrawing, your position's own page; depositing ETH, Tacit's
                 // zap here (2026-12-08); a farm with no ETH side, Tacit's site.
                 if move.mode == .takeBack, held != nil, let farm { farm(p.lpAsset) }
-                else if p.pair.contains("cETH"), !DemoMode.isActive { farmJoin = FarmJoin(id: p.lpAsset, name: TacitFarms.name(p.pair)) }
+                else if p.pair.contains("cETH"), !DemoMode.isActive || TacitWalk.on, let farmJoin { farmJoin(p.lpAsset, TacitFarms.name(p.pair)) }
                 else { farmPage = true }
             }
         }
         let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())
         // **THE RULE IS THE HEAD (prd §2000):** when, and where you join,
         // in the grey head; two pools, the rest a tap away.
-        let title = move.mode == .takeBack
+        // ETH's pools join here (2026-12-08), so "on Tacit's site" is said
+        // only where every pool still goes there (the demo).
+        let joinsHere = !DemoMode.isActive || TacitWalk.on
+        let title = move.mode == .takeBack || joinsHere
             ? (farms.active && farms.endsAt > .now ? String(localized: "Tacit farms · until \(day)") : String(localized: "Tacit farms · ended \(day)"))
             : farms.active && farms.endsAt > .now
             ? String(localized: "Tacit farms · until \(day), on Tacit's site")
@@ -956,6 +969,7 @@ struct MoveLendSentence<Head: View>: View {
     private func goHome() {
         withAnimation(DS.Motion.standard) {
             open = nil
+            placeAsked = false
             move.mode = .lend
             move.pick(nil, all: false)
             move.home = true
@@ -970,18 +984,17 @@ struct MoveLendSentence<Head: View>: View {
         let has = AaveLend.markets.filter {
             !move.refused.contains(LendMove.key($0)) && (Decimal(string: move.available($0) ?? "0") ?? 0) > 0
         }
-        // **TACIT TOO (prd §2005):** where Tacit holds more that way than any
-        // market, its own sheet opens: Make private, or back to public.
-        let richest = has.compactMap(worth).max() ?? 0
-        if let tacit, TacitAccount.shared.connected, let r = TacitAccount.shared.reading, let price = TacitAccount.shared.tacPrice {
-            let held = mode == .lend ? (r.accountTAC ?? 0) + (r.publicTAC ?? 0) : (r.privateTAC ?? 0)
-            if held * price > richest, held > 0 {
-                move.mode = .lend
-                tacit(mode)
-                return
-            }
-        }
+        // **DEPOSIT ASKS WHERE (user, 2026-12-08: "tacit is selected for me.
+        // it shouldn't be like that b/c we have more places a user can
+        // deposit"; retires §2005's jump to Tacit's sheet):** the places'
+        // list opens, Tacit in it beside the markets. To's list, not
+        // From's (2026-12-08 walk: From's list opened with Aave already
+        // standing as To, a place picked for you).
         enter(mode, place: has)
+        withAnimation(DS.Motion.standard) {
+            placeAsked = mode == .lend
+            open = .place
+        }
     }
 
     /// From (the network), Amount.
@@ -1017,6 +1030,8 @@ struct MoveLendSentence<Head: View>: View {
             // **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** the act's place
             // holds the reason, amber, and nothing to press.
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
+        case .ready where live && placeAsked:
+            MoveFootWord(word: String(localized: "Choose a place"), ink: DS.textSecondary) { toggle(.place) }
         case .ready where live && move.units == nil && !move.claims:
             // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
             // does:** never a grey Hold to deposit that says nothing.

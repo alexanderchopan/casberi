@@ -207,6 +207,44 @@ enum TacitEngineProbe {
                             let check = TacitFarmCheck.problem(to: TacitFarmCheck.router, value: q.value, data: "0xc4294fac00", quoted: q.value)
                             log("swap", ms(t), "\(to) · out \(q.out) · tip \(TacitFarmCheck.amount(q.tip).map { "\($0)" } ?? "-") ETH · fee \(TacitFarmCheck.amount(q.fee).map { "\($0)" } ?? "-") ETH · cost \(q.cost.map { String(format: "%.1f", $0) } ?? "-")% · over \(q.over ?? false) · own check \(check ?? "passes")")
                         }
+                    case "swapprove":
+                        // After `open` (a random account): the whole private
+                        // swap up to the send, 0.001 ETH into TAC, Tacit's
+                        // relay proving it and the call checked from a
+                        // funded address. Nothing is sent (2026-12-08: the
+                        // phone sat at "Tacit is proving the swap").
+                        let t = Date()
+                        _ = try await TacitEngine.shared.swapQuote(to: "TAC", wei: "1000000000000000",
+                                                                   from: "0x000000000000000000000000000000000000dEaD")
+                        log("swapprove", ms(t), "quoted")
+                        let p = Date()
+                        do {
+                            let tx = try await TacitEngine.shared.swapStart()
+                            log("swapprove", ms(p), "proved · to \(tx.to) · value \(tx.value)")
+                        } catch {
+                            log("swapprove", ms(p), "failed · \(error)")
+                        }
+                        try? await TacitEngine.shared.swapStopped()
+                    case "joinprove":
+                        // After `open`: a farm deposit up to the send, 0.001 ETH
+                        // into TAC · ETH, the relay proving the share. Nothing
+                        // is sent; the zap is stopped at its transaction.
+                        let farms = try await TacitEngine.shared.farms()
+                        guard let p = farms.pools.first(where: { $0.pair.contains("cETH") && $0.pair.contains("TAC") }) else {
+                            log("joinprove", 0, "no TAC · ETH farm"); break
+                        }
+                        let t = Date()
+                        let q = try await TacitEngine.shared.farmJoinQuote(lpAsset: p.lpAsset, wei: "1000000000000000",
+                                                                           from: "0x000000000000000000000000000000000000dEaD")
+                        log("joinprove", ms(t), "quoted · plan \(q.plan)")
+                        let s = Date()
+                        do {
+                            let tx = try await TacitEngine.shared.farmJoinStart()
+                            log("joinprove", ms(s), "proved · to \(tx.to) · value \(tx.value)")
+                        } catch {
+                            log("joinprove", ms(s), "failed · \(error)")
+                        }
+                        try? await TacitEngine.shared.farmJoinStopped()
                     case "warm":
                         // Keyless: Make private's public Wrap logs, read ahead.
                         let t = Date()

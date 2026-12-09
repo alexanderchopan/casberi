@@ -1554,12 +1554,6 @@
  "exempt": [
   {
    "covers": [
-    "Screens/MoveLend.swift:farmJoin"
-   ],
-   "why": "joining a Tacit farm needs a live quote from Tacit's pool for your own account (2026-12-08); the demo opens Tacit's site instead (MoveLend's farm row checks DemoMode), so the sweep's demo never raises it"
-  },
-  {
-   "covers": [
     "Shell/MainSurface.swift:route.sheet#node.settings"
    ],
    "why": "Settings' own page is asked for only on the Mac (ShellChrome.openSettings, prd §1893), where HomeRoute.pushes is true, so it is pushed on the stack and never rises as this sheet"

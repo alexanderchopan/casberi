@@ -439,7 +439,7 @@ struct ReceiveTacitPlace: View {
                 .buttonStyle(RowPress())
                 .accessibilityLabel(Text("Copy the Tacit address for \(ReceiveWords.name(item.place))"))
             }
-            if let whole = TacitAccount.shared.reading?.tacitAddress, !DemoMode.isActive {
+            if let whole = TacitAccount.shared.reading?.tacitAddress, !DemoMode.isActive || TacitWalk.on {
                 requestRow(whole)
             }
             ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "TAC, a share of the chain's fees"),

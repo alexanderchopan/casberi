@@ -100,6 +100,37 @@ extension YourAccountTokens {
         return out
     }
 
+    /// One network's warm reading under `life`, or nil.
+    @MainActor static func warmHeld(_ account: String, on net: Op.Network, within life: TimeInterval = shownLife) -> [Held]? {
+        guard let k = warm[sharedKey(account, net)], Date().timeIntervalSince(k.at) < life else { return nil }
+        return k.held
+    }
+
+    /// **THE WALLET'S OWN READING, WHERE THE NETWORK DIDN'T ANSWER (user,
+    /// 2026-12-08: "even if i go to my holdings and try to swap from there
+    /// it loads swap screen w/o showing it like i have no ethereum").**
+    /// Holdings reads through the Wallet; Move reads the chain itself, over
+    /// Tor, and an Ethereum read that no node answered left Move with
+    /// nothing. What the Wallet last read for this account on `net`, for
+    /// the tokens Move knows there; a send still reads its own balance.
+    @MainActor static func walletHeld(_ account: String, on net: Op.Network) async -> [Held] {
+        let rows = await WalletIngest.lastKnownHoldings(owner: account).filter { $0.network == Op.appName(net) }
+        var known = Op.tokens(on: net)
+        for t in remembered(on: net) where !known.contains(where: { $0.contract?.lowercased() == t.contract?.lowercased() }) { known.append(t) }
+        var out: [Held] = []
+        for r in rows {
+            guard let amount = r.amount, amount > 0, r.usd > 0,
+                  let token = known.first(where: { t in
+                      r.contract.map { t.contract?.lowercased() == $0.lowercased() }
+                          ?? (t.contract == nil && t.symbol.uppercased() == r.symbol.uppercased())
+                  }),
+                  let units = YourAccountAcross.units(amount, decimals: token.decimals),
+                  !out.contains(where: { $0.token == token }) else { continue }
+            out.append(Held(token: token, units: units, price: r.usd / amount))
+        }
+        return out.sorted { ($0.usd ?? -1) > ($1.usd ?? -1) }
+    }
+
     /// A send went: the warm-up's reading is from before it.
     /// The actor is cleared first: a read joined to the old task in
     /// between still began on the old generation, so it never lands in

@@ -13,18 +13,21 @@ struct TacitFarmJoinSheet: View {
     /// Earn · Deposit · Withdraw in the title's place, as Make private's.
     var header: AnyView? = nil
     var leave: (() -> Void)? = nil
+    /// The ETH your account holds on Ethereum, as Move's From list reads it:
+    /// the amount's note and 25% · 50% · Max, as every Move amount's.
+    var have: Double = 0
 
     @Bindable private var join = TacitFarmJoin.shared
     @Environment(\.dismiss) private var dismiss
+    @Environment(ShellChrome.self) private var chrome
     @State private var amount = ""
     /// $ | ETH on the amount, as every Move amount (`MoveUnitFlip`).
     @State private var inDollars = false
     @State private var dollars = ""
     private var ethPrice: Double? { TacitAccount.shared.ethPrice }
     @State private var keys = true
-    /// A tick, or the percent typed, where the quote gives up enough to ask.
+    /// A tick, where the quote gives up enough to ask.
     @State private var ticked = false
-    @State private var typed = ""
 
     private var coSigner: String? { YourAccountFacts.coSigners.first }
     private var quote: TacitEngineWire.FarmJoinQuote? {
@@ -40,6 +43,13 @@ struct TacitFarmJoinSheet: View {
             Group {
                 if keys, !join.busy {
                     MoveDeckKeys {
+                        MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
+                            let text = TacitShieldSheet.maxText(have * Double(p) / 100)
+                            return .share(p, on: have > 0 && amount == text) {
+                                inDollars = false; amount = text
+                                withAnimation(DS.Motion.standard) { keys = false }
+                            }
+                        }, disabled: have <= 0)
                         MoveKeypad(text: inDollars ? Binding(get: { dollars }, set: {
                                        dollars = $0
                                        amount = MoveDollars.units(fromUSD: $0, price: ethPrice, places: 6)
@@ -53,12 +63,18 @@ struct TacitFarmJoinSheet: View {
         }, word: { foot })
         .animation(DS.Motion.standard, value: keys)
         .task(id: amount) {
-            ticked = false; typed = ""
+            ticked = false
             try? await Task.sleep(for: .milliseconds(500))
             guard !join.busy, TacitFarmCheck.wei(amount) != nil else { return }
             await join.quote(lpAsset: lpAsset, eth: amount)
         }
-        .onAppear { join.reset() }
+        .onAppear {
+            join.reset()
+            join.name = name
+            // In Move's tray the proof goes behind it, the slip printing the
+            // rest (user, 2026-12-08: "shouldn't this be a slip toast").
+            join.onAway = chrome.moveTray ? { chrome.moveTray = false } : nil
+        }
     }
 
     private func close() {
@@ -67,10 +83,12 @@ struct TacitFarmJoinSheet: View {
 
     private var steps: [MoveDeckStep] {
         [
-            MoveDeckStep(id: "farm", word: String(localized: "Farm"), answered: true, value: name,
-                         mark: MoveRowMark(token: "TAC"), fixed: true) {},
+            // Make private's two sides (TacitShieldSheet): the token
+            // leaving is From, the farm To; Move's deck draws them as rows.
+            MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: name,
+                         mark: MoveRowMark(token: "TAC")) { close() },
             MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true, value: "ETH · Ethereum",
-                         mark: MoveRowMark(token: "ETH"), fixed: true) {},
+                         mark: MoveRowMark(token: "ETH", network: MoveSentence.networkMark(chainId: 1)), fixed: true) {},
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: keys, answered: !amount.isEmpty,
                          value: inDollars ? (dollars.isEmpty ? "" : "$\(dollars)") : (amount.isEmpty ? "" : "\(amount) ETH"),
                          accessory: ethPrice == nil ? nil : AnyView(MoveUnitFlip(symbol: "ETH", dollars: inDollars, tokens: amount, price: ethPrice) { on in
@@ -79,6 +97,7 @@ struct TacitFarmJoinSheet: View {
                                  if on { dollars = MoveDollars.usd(from: amount, price: ethPrice) }
                              }
                          }),
+                         fieldNote: MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(have), symbol: "ETH"),
                          warn: quote?.over == true) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { keys.toggle() }
@@ -90,8 +109,8 @@ struct TacitFarmJoinSheet: View {
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             MoveDeckFacts(title: String(localized: "This deposit"), facts: facts)
-            if let ask = quote?.ack, !join.busy, join.step != .done {
-                ackRow(ask)
+            if quote?.ack != nil, !join.busy, join.step != .done {
+                ackRow
             }
             if case .failed(let why) = join.step {
                 Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
@@ -120,45 +139,31 @@ struct TacitFarmJoinSheet: View {
         return out
     }
 
-    /// Tacit's ask, as its farm page words it: a tick from 15% given up (or
-    /// any price it could not check), the figure typed from 30%.
-    @ViewBuilder private func ackRow(_ ask: String) -> some View {
-        if ask == "type" {
+    /// Tacit's ask, as every Move page asks it: one tick, "I accept giving
+    /// up N%" (2026-12-08 walk, user: "is that how it is on other screens?";
+    /// the typed figure Tacit's site asks from 30% was this sheet's alone).
+    private var ackRow: some View {
+        Button {
+            DSHaptic.selection()
+            ticked.toggle()
+        } label: {
             HStack(spacing: DS.Space.s2) {
-                Text("Type \(cost) to give up \(cost)%").dsText(.body17).foregroundStyle(DS.textPrimary)
+                Text(quote?.checked == true ? String(localized: "I accept giving up \(cost)%")
+                                            : String(localized: "I accept a price no one checked"))
+                    .dsText(.body17).foregroundStyle(ticked ? DS.pickInk : DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
-                TextField(String(cost), text: $typed)
-                    .keyboardType(.numberPad)
-                    .dsText(.body17).monospacedDigit()
-                    .multilineTextAlignment(.trailing)
-                    .tint(DS.pickInk)
-                    .frame(maxWidth: 64)
+                if ticked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.pickInk) }
             }
             .frame(minHeight: MoveDeck.rowHeight)
-        } else {
-            Button {
-                DSHaptic.selection()
-                ticked.toggle()
-            } label: {
-                HStack(spacing: DS.Space.s2) {
-                    Text(quote?.checked == true ? String(localized: "I accept giving up \(cost)%")
-                                                : String(localized: "I accept a price no one checked"))
-                        .dsText(.body17).foregroundStyle(ticked ? DS.pickInk : DS.textPrimary)
-                    Spacer(minLength: DS.Space.s2)
-                    if ticked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.pickInk) }
-                }
-                .frame(minHeight: MoveDeck.rowHeight)
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
-            .accessibilityAddTraits(ticked ? [.isSelected] : [])
+            .contentShape(Rectangle())
         }
+        .buttonStyle(RowPress())
+        .accessibilityAddTraits(ticked ? [.isSelected] : [])
     }
 
     private var acked: Bool {
         switch quote?.ack {
         case nil: true
-        case "type": typed.trimmingCharacters(in: .whitespaces) == String(cost)
         default: ticked
         }
     }
@@ -187,7 +192,7 @@ struct TacitFarmJoinSheet: View {
         case .quoting:
             MoveFootWord(word: String(localized: "Reading the pool…"), ink: DS.textSecondary)
         case .ready:
-            if DemoMode.isActive {
+            if DemoMode.isActive, !TacitWalk.on {
                 MoveFootWord(word: String(localized: "Not in the demo"), ink: DS.textSecondary)
             } else if amount.isEmpty || TacitFarmCheck.wei(amount) == nil {
                 MoveFootWord(word: String(localized: "Type an amount"), ink: DS.textSecondary)
@@ -196,7 +201,7 @@ struct TacitFarmJoinSheet: View {
             } else if let q = quote, !q.plan {
                 MoveFootWord(word: String(localized: "Too little for a share"), ink: DS.attentionInk)
             } else {
-                MoveHoldWord(word: String(localized: "Hold to deposit"), enabled: quote != nil && acked && coSigner != nil) {
+                MoveHoldWord(word: String(localized: "Hold to deposit"), enabled: quote != nil && acked && coSigner != nil && !TacitWalk.on) {
                     guard let coSigner else { return }
                     Task { await join.join(coSigner: coSigner) }
                 }

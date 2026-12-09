@@ -135,6 +135,8 @@ struct MoveSentence: View, Equatable {
     @State private var tacitOutOpen = false
     /// Tacit's sheets opened from Earn (prd §2005): they wear Earn's title.
     @State private var tacitFromEarn = false
+    /// An ETH farm's Deposit from Earn (2026-12-08): its share id and name.
+    @State private var tacitFarmJoin: [String]? = nil
     /// **SEND TO A PAYMENT-APP HANDLE (prd §2034).** The handle picked in To:
     /// Peer's own Send, mounted over this one as Tacit's is.
     @State private var peerPick: PeerPick?
@@ -1554,6 +1556,10 @@ struct MoveSentence: View, Equatable {
                     withAnimation(DS.Motion.standard) { tacitFromEarn = true; tacitFarm = lpAsset }
                 }, privately: { mode in
                     // Aave, privately: Privacy Pools' move in, or its Send
+                }, farmJoin: { lpAsset, name in
+                    // Into a farm, in the tray as its Withdraw is.
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { tacitFromEarn = true; tacitFarmJoin = [lpAsset, name] }
                     // back to your account (2026-11-27).
                     if mode == .lend {
                         goPrivate(.deposit)
@@ -1570,7 +1576,7 @@ struct MoveSentence: View, Equatable {
                     buy = Tokens.Listed(token: token, name: token.symbol, onList: true)
                     buyOn = nil
                 }) { verbWord(lendWord) }
-                    .opacity(tacitOpen || tacitOutOpen || tacitFarm != nil ? 0 : 1)
+                    .opacity(tacitOpen || tacitOutOpen || tacitFarm != nil || tacitFarmJoin != nil ? 0 : 1)
                     .transition(.opacity)
             }
             if railgunOpen, privateMode == nil, open != .verb {
@@ -1598,7 +1604,13 @@ struct MoveSentence: View, Equatable {
             if let lpAsset = tacitFarm, privateMode == nil, open != .verb {
                 TacitFarmOutSheet(lpAsset: lpAsset,
                                   leave: { withAnimation(DS.Motion.standard) { tacitFarm = nil; tacitFromEarn = false } },
-                                  header: farmKinds)
+                                  header: farmKinds(.takeBack))
+                    .transition(.opacity)
+            }
+            if let join = tacitFarmJoin, privateMode == nil, open != .verb {
+                TacitFarmJoinSheet(lpAsset: join[0], name: join[1], header: farmKinds(.lend),
+                                   leave: { withAnimation(DS.Motion.standard) { tacitFarmJoin = nil; tacitFromEarn = false } },
+                                   have: ethOnEthereum)
                     .transition(.opacity)
             }
             if let pick = peerPick, privateMode == nil, open != .verb {
@@ -1612,7 +1624,14 @@ struct MoveSentence: View, Equatable {
                 .transition(.opacity)
             }
             if let to = tacitSwapTo, privateMode == nil, open != .verb {
-                TacitSwapSheet(to: to, leave: { withAnimation(DS.Motion.standard) { tacitSwapTo = nil } })
+                TacitSwapSheet(to: to, leave: { withAnimation(DS.Motion.standard) { tacitSwapTo = nil } },
+                               header: kindsShown ? AnyView(MoveKindTitle(kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
+                                   MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) {
+                                       withAnimation(DS.Motion.standard) { tacitSwapTo = nil }
+                                       pickVerb(v)
+                                   }
+                               }, disabled: TacitSwap.shared.busy)) : nil,
+                               have: ethOnEthereum)
                     .transition(.opacity)
             }
             if tacitOpen, privateMode == nil, open != .verb {
@@ -3551,31 +3570,32 @@ struct MoveSentence: View, Equatable {
     /// home, and the other verb opens Tacit's other sheet.
     /// Over a farm's Withdraw (prd §2006): Earn goes home, Deposit to
     /// Earn's own Deposit, where the farms are listed; Withdraw is this page.
-    private var farmKinds: AnyView {
-        AnyView(MoveKindTitle(kinds: [
-            MoveKindTitle.Kind(id: "home", word: String(localized: "Earn"), on: false) {
-                withAnimation(DS.Motion.standard) {
-                    tacitFarm = nil; tacitFromEarn = false
-                    lendMove.mode = .lend
-                    lendMove.home = true
-                }
+    /// Into a farm (2026-12-08) the same title stands, Deposit on: Withdraw
+    /// goes to Earn's own Withdraw, where the farms you are in are listed.
+    private func farmKinds(_ on: LendMove.Mode) -> AnyView {
+        func leave(home: Bool, mode: LendMove.Mode) {
+            withAnimation(DS.Motion.standard) {
+                tacitFarm = nil; tacitFarmJoin = nil; tacitFromEarn = false
+                lendMove.mode = mode
+                lendMove.home = home
+            }
+        }
+        return AnyView(MoveKindTitle(kinds: [
+            MoveKindTitle.Kind(id: "home", word: String(localized: "Earn"), on: false) { leave(home: true, mode: .lend) },
+            MoveKindTitle.Kind(id: "lend", word: String(localized: "Deposit"), on: on == .lend) {
+                if on != .lend { leave(home: false, mode: .lend) }
             },
-            MoveKindTitle.Kind(id: "lend", word: String(localized: "Deposit"), on: false) {
-                withAnimation(DS.Motion.standard) {
-                    tacitFarm = nil; tacitFromEarn = false
-                    lendMove.mode = .lend
-                    lendMove.home = false
-                }
+            MoveKindTitle.Kind(id: "takeBack", word: String(localized: "Withdraw"), on: on == .takeBack) {
+                if on != .takeBack { leave(home: false, mode: .takeBack) }
             },
-            MoveKindTitle.Kind(id: "takeBack", word: String(localized: "Withdraw"), on: true) {},
-        ], disabled: TacitFarmOut.shared.inFlight))
+        ], disabled: on == .lend ? TacitFarmJoin.shared.busy : TacitFarmOut.shared.inFlight))
     }
 
     private func earnKinds(_ on: LendMove.Mode) -> AnyView {
         AnyView(MoveKindTitle(kinds: [
             MoveKindTitle.Kind(id: "home", word: String(localized: "Earn"), on: false) {
                 withAnimation(DS.Motion.standard) {
-                    tacitOpen = false; tacitOutOpen = false; tacitFarm = nil; tacitPayTo = nil; tacitFromEarn = false
+                    tacitOpen = false; tacitOutOpen = false; tacitFarm = nil; tacitFarmJoin = nil; tacitPayTo = nil; tacitFromEarn = false
                     lendMove.mode = .lend
                     lendMove.home = true
                 }
@@ -6589,7 +6609,9 @@ struct MoveSentence: View, Equatable {
         let rows = buyRows
         var order: [Op.Network] = []
         for r in rows where !order.contains(r.net) { order.append(r.net) }
-        return order.map { net in
+        // Private first, as From lists it (user, 2026-12-07): Tacit's place
+        // leads, Public's networks follow.
+        return tacitSwapPlace + order.map { net in
             let held = heldBy[net.chainId] ?? []
             let here = rows.filter { $0.net == net }
             let worth = here.reduce(0.0) { sum, row in sum + (held.first { $0.id == row.listed.id }?.usd ?? 0) }
@@ -6629,7 +6651,7 @@ struct MoveSentence: View, Equatable {
             }
             return MoveTokenPlace(id: "for|\(net.chainId)", title: net.name, group: String(localized: "Public"), choices: choices,
                                   mark: Self.networkMark(net), word: count, total: worth > 0 ? Self.money(worth, whole: true) : nil)
-        } + tacitSwapPlace
+        }
     }
 
     /// **PRIVATE, IN SWAP'S OWN LIST (2026-12-08, no new verb):** ETH on
@@ -6637,7 +6659,7 @@ struct MoveSentence: View, Equatable {
     /// account (`TacitSwap`); a pick raises its page over Swap's.
     private var tacitSwapPlace: [MoveTokenPlace] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        guard verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive, YourAccountKey.address != nil,
+        guard verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive || TacitWalk.on, TacitWalk.account != nil,
               network == Op.ethereum, with == nil || with?.token.contract == nil else { return [] }
         let tokens = TacitSwap.tokens.filter { q.isEmpty || $0.lowercased().hasPrefix(q) || "tacit".hasPrefix(q) || String(localized: "Private").lowercased().hasPrefix(q) }
         guard !tokens.isEmpty else { return [] }
@@ -6646,6 +6668,13 @@ struct MoveSentence: View, Equatable {
                             picked: tacitSwapTo == t, flies: false) {
                 pick { tacitSwapTo = t }
             }
+    /// The ETH your account holds on Ethereum, as From lists it: Tacit's
+    /// swap and farm deposit take it from there.
+    private var ethOnEthereum: Double {
+        guard let h = heldBy[1]?.first(where: { $0.token.contract == nil && $0.token.symbol == "ETH" }) else { return 0 }
+        return FeedScreen.wholeUnits(h.units, decimals: h.token.decimals)
+    }
+
         }
         return [MoveTokenPlace(id: "tacit-swap", title: "Tacit", group: String(localized: "Private"), choices: choices,
                                mark: "brand-tacit", word: String(localized: "Private"))]
@@ -10814,13 +10843,33 @@ struct MoveSentence: View, Equatable {
         }
         listedBy = lists
         buyAvailable = BitrefillX402.available
+        // **A NETWORK THAT DIDN'T ANSWER KEEPS WHAT IT LAST SHOWED (user,
+        // 2026-12-08: "half the time when i open swap ethereum in public
+        // doesn't show, even tho it is in my balance").** A failed read
+        // landed as nothing, and Public dropped the network without a word;
+        // the last reading (this page's, or the warm-up's under ten
+        // minutes) stands, still counted unread, and a send reads its own
+        // balance at the tap.
+        for id in failed {
+            guard let net = Op.networks.first(where: { $0.chainId == id }) else { continue }
+            if let prior = heldBy[id], !prior.isEmpty { found[id] = prior; continue }
+            if let prior = Tokens.warmHeld(account, on: net), !prior.isEmpty { found[id] = prior; continue }
+            let wallet = await Tokens.walletHeld(account, on: net)
+            if !wallet.isEmpty { found[id] = wallet }
+        }
     }
 
     private func readNetwork() async {
         // The send forgot what the account is; read again for the next one.
         Task { [account, network] in await Chain.readAhead(account, on: network) }
         let read = await Tokens.read(account, on: network)
-        let now = read ?? []
+        // A read no node answered keeps what the page showed, else the
+        // Wallet's reading (2026-12-08): never "you have nothing".
+        var now = read ?? []
+        if read == nil {
+            if let prior = heldBy[network.chainId], !prior.isEmpty { now = prior }
+            else { now = await Tokens.walletHeld(account, on: network) }
+        }
         heldBy[network.chainId] = now
         if read == nil { unread.insert(network.chainId) } else { unread.remove(network.chainId) }
         if let w = with { with = now.first { $0.id == w.id } }

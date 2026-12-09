@@ -519,6 +519,15 @@ struct MoveStepCapsule: View {
             withAnimation(DS.Motion.standard) { steps.bringBack() }
             chrome.moveTacitFarm = lpAsset
             chrome.moveTray = true
+        } else if steps.awayFrom == .tacitSwap || steps.awayFrom == .tacitJoin {
+            // Swap or Earn again, the reason said once more: the page opens
+            // fresh, as every Move page does.
+            let why = run.reason
+            let swap = steps.awayFrom == .tacitSwap
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            chrome.moveAsk = swap ? "swap" : "earn"
+            chrome.moveTray = true
+            if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else if steps.awayFrom == .move {
             // Move again, on the sentence it kept (`moveDraft`), the
             // reason said once more (prd §2007).
@@ -575,6 +584,10 @@ struct MoveStepCapsule: View {
             return SlipHead(title: subject.name, stamp: String(localized: "Sent"))
         case .tacitIn:
             return SlipHead(title: subject.name, stamp: String(localized: "Private"))
+        case .tacitSwap:
+            return SlipHead(title: subject.name, line: String(localized: "Privately on Tacit"), stamp: String(localized: "Swapped"))
+        case .tacitJoin:
+            return SlipHead(title: subject.name, line: String(localized: "Tacit's farm"), stamp: String(localized: "Deposited"))
         case .tacitOut, .tacitFarm, .earn, nil:
             return SlipHead(title: subject.name, stamp: String(localized: "Done"))
         }
@@ -659,6 +672,10 @@ struct MoveStepCapsule: View {
             return StepSubject(name: "Privacy Pools", brand: "Privacy Pools")
         case .tacitIn, .tacitOut, .tacitFarm:
             return StepSubject(name: "Tacit", brand: "Tacit")
+        case .tacitSwap:
+            return StepSubject(name: "ETH → \(TacitSwap.shared.to ?? "TAC")", brand: "Tacit")
+        case .tacitJoin:
+            return StepSubject(name: TacitFarmJoin.shared.name ?? "Tacit", brand: "Tacit")
         case .earn:
             return StepSubject(name: String(localized: "Earn"))
         case nil:

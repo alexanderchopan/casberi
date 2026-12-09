@@ -106,13 +106,17 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
   Tacit's site; Send's To reads the same link pasted. A row of Receive, not
   a verb of Move; not in the demo, whose address is no one's.
 - **Earn:** lending and staking you can enter and leave from the phone.
+  Deposit and Withdraw always open on the list of places (2026-12-08):
+  nothing is picked for you, Tacit included, however much it holds; To
+  reads Choose and the foot "Choose a place" until you pick, as Swap's To.
   A Tacit farm with ETH on one side is joined from Deposit (2026-12-08),
   Tacit's own zap: Tacit's relay proves your share while nothing has left,
   your account sends one transaction to Tacit's router (checked first: that
   router, no more ETH than shown), and the relay bonds the share. What it
-  gives up against the market is said, and Tacit's own asks stand: a tick
-  from 15% or an unchecked price, the figure typed from 30%. A farm with no
-  ETH side still opens Tacit's site.
+  gives up against the market is said, and one tick asks for it, as on every
+  Move page: from 15% given up, or an unchecked price. It is a Move page
+  in the tray (From, To, Amount, 25% · 50% · Max). A farm with no ETH side
+  still opens Tacit's site.
 - **Round-ups:** every buy, send and swap rounds up; the change is saved, earns,
   and moves into your private balance.
 - After Face ID the sheet closes; a capsule says the step under way and a toast
