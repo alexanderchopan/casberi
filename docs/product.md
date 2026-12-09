@@ -23,7 +23,8 @@ new in the apps you use, on your phone, with no server of its own.
 ## Principles
 
 1. **Private by default.** No server and no analytics. Every host the app
-   reaches is declared. Every read that names a wallet goes through Tor. Keys
+   reaches is declared. Every read that names a wallet goes through Tor,
+   except a host that refuses every Tor exit, which Who sees what lists first. Keys
    stay on the device or in your iCloud Keychain.
 2. **Honest.** No dead controls, no fake status, no figure that claims more
    than its data. A reading that is old says so.
@@ -294,6 +295,13 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Security (where it signs, Backup, the co-signer, Export, Tor); Saving
   (Round-ups, Goal); and App. The keys are Security's lines; there is no
   spending-limits setting.
+- **Who sees what (2026-12-09, was What this app reaches)** groups every
+  service by what it sees, read off the registry (`ReachExposure`): Refuse
+  Tor (open, amber), See your IP, Through Tor and Your apps (one row an app),
+  the last three folded to a name and a count. A row is one line: its name,
+  and what it learns in grey. A tap opens what it does, its route, its hosts
+  and its week; an app's row opens its page. No request map, no figures: a
+  count of rows is not a count of services.
 - **Backup and Export are two things (2026-12-08).** Backup is Apple's:
   iCloud Keychain brings every account back inside Casberi. Export is a key
   the person takes and holds, which works without Casberi or Apple. Export

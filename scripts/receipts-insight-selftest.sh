@@ -27,7 +27,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 MODEL="Casberi/Casberi/Model/NetworkReceiptsInsight.swift"
-SCREEN="Casberi/Casberi/Screens/NetworkReachScreen.swift"
+SCREEN="Casberi/Casberi/Screens/AccountDetailSheet.swift"
 GRID="Casberi/Casberi/Design/UnitTreemap.swift"
 PROBES="Casberi/Casberi/Shell/ProbeHooks.swift"
 for f in "$MODEL" "$SCREEN" "$GRID" "$PROBES"; do
@@ -38,19 +38,8 @@ done
 # Wiring facts the compiled function cannot prove about itself. A perfect
 # `compose` is worthless if the card draws its own order, resolves its own
 # services, or tiles more cells than the model ever caps at.
-grep -q 'NetworkReceiptsInsight.compose(rows: receipts.map' "$SCREEN" \
-  || { echo "✗ the card no longer composes from the screen's own resolved receipts — the map and the rows below could disagree about who owns a host"; exit 1; }
-grep -q 'UnitTreemap(count: reach.cells.count' "$SCREEN" \
-  || { echo "✗ the card no longer tiles the composed cells"; exit 1; }
-# 2026-08-10: every OTHER treemap in the app moved from a tinted wash to the
-# neutral DS.ink(magnitude:) ramp, and this card moved with them for its
-# DECLARED cells — but attention is a state, not decoration, so an undeclared
-# cell was deliberately kept out of that ramp (DS.wash(DS.attention, …)
-# instead of DS.ink(…)), the one place this map departs from the shared rule.
-grep -q 'DS.wash(DS.attention, magnitude: cell.share)' "$SCREEN" \
-  || { echo "✗ an undeclared cell no longer wears attention — the finding would be drawn as an ordinary service"; exit 1; }
-grep -q 'if cell.isTail { return DS.fillLine }' "$SCREEN" \
-  || { echo "✗ the tail no longer takes a neutral fill — a sum of small services would out-shout the largest single one"; exit 1; }
+# The reach screen drew this map until 2026-12-09 (Who sees what groups by
+# exposure); the Settings door's line is its one reader now.
 # maxCells is spelled in both files on purpose (the model is Foundation-only and
 # cannot read the view's constant). That is exactly why it can drift.
 grep -q 'static let maxCells = 6' "$MODEL" \

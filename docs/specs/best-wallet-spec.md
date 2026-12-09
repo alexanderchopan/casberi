@@ -215,8 +215,8 @@ proving files (Aztec's, Privacy Pools', Railgun's), the two rating scans.
 | Tacit | leader, keepers, relay, all through Tor | your notes' nullifiers on one circuit, so linked to each other and not to you; a farm withdrawal's amounts | refuse | feeds checked against the pool; opening fails if Tor is down | the vendored wallet file's own batching is unread |
 | Tor | carries the reads | nothing tied to you | be slow; exits get blocked | a circuit a wallet; health watched | none |
 | WalletConnect (Reown) | connects an outside wallet; the co-signer's link | your IP; its own analytics, **switched off** before the SDK is configured (both keys, held by `wallet-honesty-audit.py`) | drop it | used for these two only | switch its analytics off; correct the registry ("only when you tap Connect" is not true: the co-signer starts it too) — **fixed 2026-12-08** |
-| Nymis | scans an address's public trail | **your own address with your IP, once, unasked** | lie by silence | kept on the phone | through Tor, or on a tap only |
-| Human Passport | a web page your account signs in to | **your address with your IP** | — | you open it | say it at the door; a web view cannot ride the router |
+| Nymis | scans an address's public trail | your address, from a Tor exit, on your tap | lie by silence | kept on the phone | done 2026-12-08 |
+| Human Passport | a web page your account signs in to | your address, from a Tor exit | — | you open it | done 2026-12-08 |
 | Stripe, Bitrefill, Peer | money in and out of dollars | who you are; Bitrefill your address directly | refuse | named at the foot of the act | Bitrefill through Tor if it answers there |
 | GoPlus, Blockscout, web3.bio, price hosts | checks, names, prices | an address or name looked up, through Tor; prices nothing | lie by silence | OFAC's list is downloaded whole and matched on the phone | the same for any other list that exists |
 

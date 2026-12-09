@@ -98,9 +98,8 @@ ALLOWANCE = {
     # (a), the budget control's three conditional lines (a)(b), and the Mac
     # MCP row's one sentence — four separate components in one file.
     "AgentKeyDetail.swift": (5, "four components; (a)(b)"),
-    # The reach screen (§967): Private Relay does not cover an app's own
-    # requests (a), and what the ledger does not record (a).
-    "NetworkReachScreen.swift": (2, "relay line and the ledger's ceiling; (a)"),
+    # Who sees what (§967, 2026-12-09): what the ledger does not record (a).
+    "NetworkReachScreen.swift": (1, "the ledger's ceiling; (a)"),
     # The watch form and the co-signer block: the second is the one place the
     # app says a key has no recovery phrase (b).
     "SafeScreen.swift": (2, "watch form + co-signer key custody (b)"),

@@ -1549,6 +1549,29 @@
     }
    ],
    "anchor": "text:=Today"
+  },
+  {
+   "id": "reach-service",
+   "covers": [
+    "Screens/NetworkReachScreen.swift:opened"
+   ],
+   "launch": [
+    "demo",
+    "-openReach",
+    "YES",
+    "-seedReceipts",
+    "YES"
+   ],
+   "steps": [
+    {
+     "wait": 4
+    },
+    {
+     "tap": "button:^Relay"
+    }
+   ],
+   "anchor": "text:=Why not Tor",
+   "afterSwipe": "button:^Relay"
   }
  ],
  "exempt": [
