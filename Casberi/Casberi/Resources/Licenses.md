@@ -1102,7 +1102,7 @@ Apache License
 
 The app's Peer engine (peer-engine.js), for Send to a payment-app handle, bundles, unmodified:
 
-- Peer's SDK (@zkp2p/sdk 0.16.2), by ZKP2P. MIT License. With it, @zkp2p/zkp2p-attestation 0.4, by ZKP2P, whose package states no licence.
+- Peer's SDK (@zkp2p/sdk 0.16.2), by ZKP2P. MIT License. With it, @zkp2p/zkp2p-attestation 4.0.0-rc.12, by ZKP2P, whose package states no licence and names no repository.
 - viem, ox, isows and ethers, with @noble/hashes, @noble/curves, @scure/base, @scure/bip32, @scure/bip39, @adraffy/ens-normalize and aes-js, carried inside it. MIT License.
 - @peculiar/x509 and the @peculiar/asn1 packages, pvtsutils, pvutils and tsyringe, carried inside it. MIT License. asn1js, BSD 3-Clause License. reflect-metadata, Apache License 2.0. tslib, 0BSD licence.
 

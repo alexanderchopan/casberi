@@ -43,6 +43,8 @@ Each is bundled from the packages below, which are the direct dependencies; the 
 | Privacy Pools (`tools/privacy-pools-engine`) | `@0xbow/privacy-pools-v2-sdk` 1.0.2, `snarkjs` 0.7.5, `circomlibjs` 0.1.7, `viem` 2.45.3, `@zk-kit/lean-imt` 2.2.4 | MIT, except snarkjs and circomlibjs: GPL 3.0 |
 | Railgun (`tools/railgun-engine`) | `@railgun-community/wallet` 11.3.0, `engine` 9.9.1, `shared-models` 8.2.1, `waku-broadcaster-client-web` 10.0.1, `ethers` 6.14.3, `snarkjs` 0.7.5, and browser shims (`buffer`, `crypto-browserify`, `stream-browserify`, `level-js`, `memdown`, `events`, `util`, `assert`, `path-browserify`, `process`) | MIT, except snarkjs: GPL 3.0; Waku's packages MIT or Apache 2.0 |
 | Aztec (`tools/aztec-engine`) | `@aztec-labs/aztec.js`, `accounts`, `foundation`, `wallet-sdk`, `wallets` 6.0.0, `@alejoamiras/private-fee-juice` 6.0.0 | Apache 2.0 (Aztec), MIT (private-fee-juice) |
+| Tacit (`tools/tacit-engine`) | Tacit's standalone private-ETH wallet (`tacit-evm-pool-wallet.js`, `z0r0z/tacit` at `8738946f`), vendored unmodified; esbuild to bundle it | MIT |
+| Peer (`tools/peer-engine`) | `@zkp2p/sdk` 0.16.2, which brings `@zkp2p/zkp2p-attestation` 4.0.0-rc.12 | MIT (the SDK); the attestation package states no licence and names no repository |
 
 ## Data bundled with the app
 

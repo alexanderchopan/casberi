@@ -17,6 +17,24 @@
 # change REV, refresh the patches, run, commit the zip and the Cargo.lock.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+CHECK=0; [[ "${1:-}" == --check ]] && CHECK=1
+# --check: compare the rebuilt libraries with the vendored zip's, byte for
+# byte, and leave the vendored zip alone (best-wallet spec I, 2026-12-09).
+compare_libs() { # rebuilt-xcframework-dir vendored-zip name
+  local fresh=$1 zip=$2 name=$3 old bad=0
+  old=$(mktemp -d "${TMPDIR:-/tmp}/libcheck.XXXXXX")
+  unzip -q "$zip" -d "$old"
+  for slice in "$fresh"/*/; do
+    local s=$(basename "$slice")
+    # The same code, byte for byte but each object's tool-version stamp
+    # (`lib-compare.py` says why).
+    if [[ -f "$old/${fresh:t}/$s/$name" ]] && python3 scripts/lib-compare.py "$fresh/$s/$name" "$old/${fresh:t}/$s/$name" >/dev/null; then
+      echo "  same $s/$name"
+    else echo "  ✗ differs $s/$name"; bad=1; fi
+  done
+  rm -rf "$old"
+  return $bad
+}
 ROOT="$PWD"
 REV="77a88ee29cae45c9fdc7d9c776b58cb2fd78f8b5"   # 0.12.1, 2026-11-25
 VERSION="0.12.1"
@@ -58,7 +76,7 @@ for target in aarch64-apple-ios aarch64-apple-ios-sim; do
   echo "  build $target"
   (cd "$WORK/wrapper" && cargo build -q --release "${LOCKED[@]}" --target "$target")
 done
-cp "$WORK/wrapper/Cargo.lock" "$KIT/rust/Cargo.lock"
+(( CHECK )) || cp "$WORK/wrapper/Cargo.lock" "$KIT/rust/Cargo.lock"
 
 STAGE=$(mktemp -d "$WORK/stage.XXXXXX")
 trap 'rm -rf "$STAGE"' EXIT
@@ -72,6 +90,10 @@ cp "$WORK/wrapper/target/aarch64-apple-ios-sim/release/libcasberi_helios.a" "$ST
 xcodebuild -create-xcframework \
   -library "$STAGE/ios/libhelios.a" -library "$STAGE/sim/libhelios.a" \
   -output "$STAGE/helios.xcframework" >/dev/null
+if (( CHECK )); then
+  compare_libs "$STAGE/helios.xcframework" "$OUT" libhelios.a && echo "✓ helios: the vendored zip is the pinned commit and patches, rebuilt" || { echo "✗ helios: the vendored zip is not what the pinned source rebuilds to"; exit 1; }
+  exit 0
+fi
 (cd "$STAGE" && zip -qry -X helios.xcframework.zip helios.xcframework)
 mv "$STAGE/helios.xcframework.zip" "$OUT"
 echo "  ok   $OUT ($(du -h "$OUT" | cut -f1))"

@@ -44,7 +44,11 @@ struct ConnectWalletRow: View {
                 DSHaptic.tap()
                 if connecting { cancelConnect() } else { connectWallet() }
             } label: {
+                // WalletConnect's relay is the SDK's own connection, never
+                // Tor's: said where it starts, as Relay and Bitrefill are
+                // (best-wallet spec A, 2026-12-09).
                 DSPushRowLabel(title: Text(connecting ? "Waiting — tap to cancel" : "Connect a wallet"),
+                               subtitle: TorRoute.available ? Text("WalletConnect, not through Tor") : nil,
                                busy: connecting) {
                     Image(systemName: "wallet.pass.fill")
                         .dsGlyph(.subhead, weight: .medium)
@@ -62,6 +66,7 @@ struct ConnectWalletRow: View {
             .buttonStyle(PressSpring())
             .accessibilityLabel(Text(connecting ? "Waiting for your wallet, tap to cancel"
                                                 : "Connect a wallet"))
+            .accessibilityHint(TorRoute.available ? Text("WalletConnect, not through Tor") : Text(""))
             // No app claimed `wc:` — the URI, to paste into the wallet
             // directly. The handshake is still listening while this shows.
             if let uri = pairingURI {

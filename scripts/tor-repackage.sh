@@ -17,6 +17,24 @@
 # Vendor/TorKit/Package.swift and TorShim.h.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+CHECK=0; [[ "${1:-}" == --check ]] && CHECK=1
+# --check: compare the rebuilt libraries with the vendored zip's, byte for
+# byte, and leave the vendored zip alone (best-wallet spec I, 2026-12-09).
+compare_libs() { # rebuilt-xcframework-dir vendored-zip name
+  local fresh=$1 zip=$2 name=$3 old bad=0
+  old=$(mktemp -d "${TMPDIR:-/tmp}/libcheck.XXXXXX")
+  unzip -q "$zip" -d "$old"
+  for slice in "$fresh"/*/; do
+    local s=$(basename "$slice")
+    # The same code, byte for byte but each object's tool-version stamp
+    # (`lib-compare.py` says why).
+    if [[ -f "$old/${fresh:t}/$s/$name" ]] && python3 scripts/lib-compare.py "$fresh/$s/$name" "$old/${fresh:t}/$s/$name" >/dev/null; then
+      echo "  same $s/$name"
+    else echo "  ✗ differs $s/$name"; bad=1; fi
+  done
+  rm -rf "$old"
+  return $bad
+}
 TAG="v409.14.1"
 SUM="3582f1ebaeeff3e0b7178de6ff536c54b61ca1b598332affd6631e34ecbdf531"
 URL="https://github.com/iCepa/Tor.framework/releases/download/$TAG/tor-nolzma.xcframework.zip"
@@ -37,6 +55,10 @@ strip -S -x "$WORK/ios/libtor.a" "$WORK/sim/libtor.a"
 xcodebuild -create-xcframework \
   -library "$WORK/ios/libtor.a" -library "$WORK/sim/libtor.a" \
   -output "$WORK/tor.xcframework" >/dev/null
+if (( CHECK )); then
+  compare_libs "$WORK/tor.xcframework" "$OUT" libtor.a && echo "✓ tor: the vendored zip is the pinned release, rebuilt" || { echo "✗ tor: the vendored zip is not what the pinned release rebuilds to"; exit 1; }
+  exit 0
+fi
 (cd "$WORK" && zip -qry -X tor.xcframework.zip tor.xcframework)
 mv "$WORK/tor.xcframework.zip" "$OUT"
 echo "  ok   $OUT ($(du -h "$OUT" | cut -f1))"
