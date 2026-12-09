@@ -2738,7 +2738,7 @@ struct MoveSentence: View, Equatable {
             if let aztec {
                 // Grey like every place (prd §1973 item 3, retiring §1779's
                 // ink here): "From: Another Aztec account only" says its rule.
-                ReceivePlace(name: ReceiveWords.name(.aztec), facts: receiveFacts(.aztec),
+                ReceivePlace(name: ReceiveWords.name(.aztec), mark: "brand-aztec", facts: receiveFacts(.aztec),
                              copied: copiedPlace == "aztec", tail: AddressTail.short(aztec),
                              copy: {
                                  if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
@@ -2754,7 +2754,7 @@ struct MoveSentence: View, Equatable {
             if RailgunPocket.available {
                 // Your 0zk address, the same every time; only a Railgun
                 // balance pays it (prd §1877).
-                ReceivePlace(name: ReceiveWords.name(.railgun), facts: receiveFacts(.railgun),
+                ReceivePlace(name: ReceiveWords.name(.railgun), mark: "brand-railgun", facts: receiveFacts(.railgun),
                              copied: copiedPlace == "railgun",
                              copy: {
                                  Task { @MainActor in
@@ -2787,12 +2787,12 @@ struct MoveSentence: View, Equatable {
             receiveGroup(String(localized: "Public"))
             if receiveNetworks.isEmpty {
                 // Never an address the account cannot follow (§1442k).
-                ReceivePlace(name: ReceiveWords.name(.public),
+                ReceivePlace(name: ReceiveWords.name(.public), mark: "brand-safe",
                              facts: [ReceiveWords.Fact(label: String(localized: "On"),
                                                        value: String(localized: "Not on any network from this \(ThisDevice.name) yet"))],
                              ink: DS.textPrimary, copy: nil)
             } else {
-                ReceivePlace(name: ReceiveWords.name(.public), facts: receiveFacts(.public),
+                ReceivePlace(name: ReceiveWords.name(.public), mark: "brand-safe", facts: receiveFacts(.public),
                              copied: copiedPlace == "public", tail: AddressTail.short(account),
                              copy: { copy(); if !YourAccountDemo.isDemo(account) { markCopied("public") } })
             }

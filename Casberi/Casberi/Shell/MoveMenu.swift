@@ -75,49 +75,21 @@ struct MoveMenuVerbsLayer: View {
     var body: some View { if chrome.moveMenu { MoveMenuVerbs() } }
 }
 
-/// The page under the menu, dimmed: a tap on it puts the menu away, and so
-/// does a pull down, as it would a sheet (the nightly's sheet sweep pulled
-/// and the menu stood; nothing scrolls under the dim, so the drag is free).
+/// The menu's ground: a tap on it puts the menu away, and so does a pull
+/// down, as it would a sheet (the nightly's sheet sweep pulled and the menu
+/// stood; nothing scrolls under it, so the drag is free).
 ///
-/// **THE WORDS STAND ON THE PAGE'S OWN COLOUR (prd §2071, user, 2026-12-05:
-/// "one thing i think that bothers me is seeing the move words over the
-/// blurry background", "it sometimes look like an error").** The dim was one
-/// 88% wash, so a ghost of the page showed through every verb and read as
-/// something half drawn. It is a fade now: the head of the page stays, a
-/// step back, and the ground is whole by the time it reaches the words.
-/// The whole ground is measured from the foot (the verbs' rows and the
-/// band), never as a share of the screen, so a short phone's first verb is
-/// on it too.
+/// **THE GROUND IS WHOLE (user, 2026-12-08: "why not make this all black
+/// since you said it competes w/ the eye"; retiring prd §2071's fade and the
+/// 0.78 trace of the page).** A ghost of Home's figures stood over the verbs
+/// and was the one thing on screen competing with them. The page's own
+/// colour now covers everything: the verbs are all there is to read, and
+/// the button under them is the way back.
 struct MoveMenuDim: View {
     @Environment(ShellChrome.self) private var chrome
 
-    /// How far the page's head steps back. It was 0.3, and Home's balance
-    /// and doors still read at near full strength over the verbs (user,
-    /// 2026-12-08: "the eye isn't competing"); at this the page is a trace
-    /// that says where you are, and the verbs are the only thing to read.
-    static let headDim = 0.78
-    /// The band under the verbs, and the air over the first of them.
-    static let foot: CGFloat = 160
-    /// The fade's own length, above the whole ground.
-    static let fade: CGFloat = 240
-
-    /// Where the fade starts and where the ground is whole, as shares of a
-    /// screen `height` tall holding `rows` verbs.
-    static func stops(height: CGFloat, rows: Int) -> (clear: CGFloat, whole: CGFloat) {
-        guard height > 0 else { return (0, 0) }
-        let whole = max(0, height - foot - CGFloat(rows) * MoveMenu.rowHeight)
-        return (max(0, whole - fade) / height, whole / height)
-    }
-
     var body: some View {
-        GeometryReader { geo in
-            let stops = Self.stops(height: geo.size.height, rows: MoveMenu.offered.count)
-            LinearGradient(stops: [
-                .init(color: DS.page.opacity(Self.headDim), location: 0),
-                .init(color: DS.page.opacity(Self.headDim), location: stops.clear),
-                .init(color: DS.page, location: stops.whole),
-            ], startPoint: .top, endPoint: .bottom)
-        }
+        DS.page
             .ignoresSafeArea()
             .contentShape(Rectangle())
             .onTapGesture { MoveMenu.close(chrome) }

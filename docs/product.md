@@ -76,7 +76,8 @@ One scroll and the only root.
 The one button on the bar. A tap raises a menu of four verbs and no others:
 **Buy, Earn, Send, Swap.** A hold raises **Receive**, which has nothing to
 fill in and so is not a row in the menu (2026-12-08); its way back is the page
-it rose over, and VoiceOver takes it as a named action on the button. Sweep,
+it rose over, and VoiceOver takes it as a named action on the button. On Receive each
+place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
   then a receipt that says both sides large. Hold to send; Face ID is asked at
@@ -321,8 +322,8 @@ signed by this phone's key with a recovery key and an optional co-signer.
   balance Helios could not prove says "not checked against Ethereum". A send
   refused for want of ETH on a network offers "Get ETH on <network>": a
   swap from another network that can pay its own fee, already filled in. A day on Transactions says how many of its
-  rows had no price; Home's "as of" line says when a read is out. Behind
-  Move's menu the page is a trace, and the verbs are what there is to read. Bitrefill refuses every Tor exit, so
+  rows had no price; Home's "as of" line says when a read is out. Move's
+  menu stands on the page's own black, whole: the verbs are all there is to read. Bitrefill refuses every Tor exit, so
   a gift card order goes direct and its receipt says "Bitrefill, not through
   Tor".
 

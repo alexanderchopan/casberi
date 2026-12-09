@@ -8,6 +8,9 @@ import SwiftUI
 /// too: colour is a move or a warning, never a place (prd §1973 item 3).
 struct ReceivePlace<Extra: View>: View {
     let name: String
+    /// The place's mark before its name (user, 2026-12-08: "Add the
+    /// marks"), so five places tell apart before a word is read.
+    var mark: String? = nil
     let facts: [ReceiveWords.Fact]
     var ink: Color = DS.textPrimary
     var copied = false
@@ -32,6 +35,7 @@ struct ReceivePlace<Extra: View>: View {
                 copy?()
             } label: {
                 HStack(spacing: DS.Space.s2) {
+                    if let mark { ReceiveMark(image: mark) }
                     Text(verbatim: name)
                         .dsText(.heading17)
                         .foregroundStyle(ink)
@@ -71,9 +75,25 @@ struct ReceivePlace<Extra: View>: View {
 }
 
 extension ReceivePlace where Extra == EmptyView {
-    init(name: String, facts: [ReceiveWords.Fact], ink: Color = DS.textPrimary, copied: Bool = false,
+    init(name: String, mark: String? = nil, facts: [ReceiveWords.Fact], ink: Color = DS.textPrimary, copied: Bool = false,
          tail: String? = nil, copy: (() -> Void)?) {
-        self.init(name: name, facts: facts, ink: ink, copied: copied, tail: tail, copy: copy) { EmptyView() }
+        self.init(name: name, mark: mark, facts: facts, ink: ink, copied: copied, tail: tail, copy: copy) { EmptyView() }
+    }
+}
+
+/// A place's mark on Receive: a small disc before the name, inside the
+/// head's own height, so the lines under it keep the page's left edge.
+struct ReceiveMark: View {
+    let image: String
+    static let side: CGFloat = 22
+
+    var body: some View {
+        Image(image)
+            .resizable()
+            .scaledToFill()
+            .frame(width: Self.side, height: Self.side)
+            .clipShape(Circle())
+            .accessibilityHidden(true)
     }
 }
 
@@ -168,7 +188,7 @@ struct ReceivePoolsPlace: View {
     }
 
     var body: some View {
-        ReceivePlace(name: ReceiveWords.name(.pools), facts: facts, copied: copied, copy: copy) {
+        ReceivePlace(name: ReceiveWords.name(.pools), mark: "brand-privacy-pools", facts: facts, copied: copied, copy: copy) {
             if let failure = book.failure {
                 ReceiveFactLine(label: String(localized: "Status"), value: failure, ink: DS.attentionInk)
             }
@@ -411,10 +431,13 @@ struct ReceiveTacitPlace: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(verbatim: "Tacit")
-                .dsText(.heading17).foregroundStyle(DS.textPrimary)
-                .frame(minHeight: ReceivePlace<EmptyView>.headHeight, alignment: .leading)
-                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: DS.Space.s2) {
+                ReceiveMark(image: "brand-tacit")
+                Text(verbatim: "Tacit")
+                    .dsText(.heading17).foregroundStyle(DS.textPrimary)
+            }
+            .frame(minHeight: ReceivePlace<EmptyView>.headHeight, alignment: .leading)
+            .accessibilityAddTraits(.isHeader)
             ForEach(addresses) { item in
                 Button { copy(item) } label: {
                     HStack(spacing: DS.Space.s2) {
