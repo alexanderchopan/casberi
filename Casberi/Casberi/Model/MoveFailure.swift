@@ -35,11 +35,18 @@ enum MoveFailure {
         return out
     }
 
-    static func words(_ reason: String, moved: Moved, swap: Bool = false) -> String {
+    /// `next` is the one step to take (best-wallet spec 5), said after
+    /// "Nothing was sent". After the hand-off the step is always to check
+    /// Transactions first, so `next` is not said there.
+    static func words(_ reason: String, moved: Moved, swap: Bool = false, next: String? = nil) -> String {
         let what = trimmed(reason)
         guard !what.isEmpty, !says(what) else { return reason }
         switch moved {
         case .nothing:
+            if let next = next.map(trimmed), !next.isEmpty {
+                return swap ? String(localized: "\(what). Nothing was swapped. \(next).")
+                    : String(localized: "\(what). Nothing was sent. \(next).")
+            }
             return swap ? String(localized: "\(what). Nothing was swapped.") : String(localized: "\(what). Nothing was sent.")
         case .maybe:
             return String(localized: "\(what). It may have gone through: check Transactions before trying again.")
@@ -47,7 +54,7 @@ enum MoveFailure {
     }
 
     /// What a run that failed says: nothing was sent until a network had it.
-    static func words(_ reason: String, reachedNetwork: Bool, nothingMoved: Bool, swap: Bool) -> String {
-        words(reason, moved: nothingMoved || !reachedNetwork ? .nothing : .maybe, swap: swap)
+    static func words(_ reason: String, reachedNetwork: Bool, nothingMoved: Bool, swap: Bool, next: String? = nil) -> String {
+        words(reason, moved: nothingMoved || !reachedNetwork ? .nothing : .maybe, swap: swap, next: next)
     }
 }

@@ -47,6 +47,13 @@ check(MoveFailure.words("Quote ran out", moved: .nothing, swap: true) == "Quote 
 let once = MoveFailure.words("Tacit is busy", moved: .maybe)
 check(MoveFailure.words(once, moved: .nothing) == once, "said once, however many times it passes through")
 check(MoveFailure.words("", moved: .nothing) == "", "no words, no sentence")
+// The one next step (best-wallet spec 5): after "Nothing was sent", never after the hand-off.
+let next = MoveFailure.words("Shield did not answer", reachedNetwork: false, nothingMoved: false, swap: false, next: "Try again in a minute")
+check(next == "Shield did not answer. Nothing was sent. Try again in a minute.", "the next step follows nothing was sent — got \(next)")
+let nextSwap = MoveFailure.words("Quote ran out", moved: .nothing, swap: true, next: "Try again.")
+check(nextSwap == "Quote ran out. Nothing was swapped. Try again.", "a swap's next step, no doubled stop — got \(nextSwap)")
+let nextAfter = MoveFailure.words("Couldn't finish", reachedNetwork: true, nothingMoved: false, swap: false, next: "Try again")
+check(!nextAfter.contains("Try again"), "after the hand-off the step is to check, never to try again — got \(nextAfter)")
 exit(failures == 0 ? 0 : 1)
 SWIFT
 
@@ -58,7 +65,10 @@ build "$RULE"
 [[ $(grep -c 'MoveFailure.words(' "$STEPS") -ge 3 ]] || { echo "✗ a run's failure no longer says whether money moved"; exit 1; }
 use "$STEPS" 'if key == .sent { current.reachedNetwork = true }' "a step marked sent no longer counts as handed off"
 use "Casberi/Casberi/Model/LendMove.swift" 'MoveFailure.words(failure.message, moved: .nothing)' "Earn's refusal no longer says nothing was sent"
-use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'steps.fail(raw, nothingMoved: sure)' "Aztec's failure no longer goes through the rule"
+use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'steps.fail(raw, nothingMoved: sure, next: next)' "Aztec's failure no longer goes through the rule with its next step"
+use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'let next = AztecEngine.next(error)' "Aztec's failure no longer names its next step"
+use "Casberi/Casberi/Model/LendMove.swift" 'steps.fail(raw, from: .earn, next: next)' "Earn's failure no longer names its next step"
+[[ $(grep -c 'next: next)' "$STEPS") -ge 3 ]] || { echo "✗ a run's failure drops its next step"; exit 1; }
 
 # Mutations: each must be caught by the checks above.
 mutate() {
@@ -76,6 +86,7 @@ mutate "nothing was sent after the hand-off" 'nothingMoved || !reachedNetwork ? 
 mutate "a caller's knowledge ignored" 'nothingMoved || !reachedNetwork' '!reachedNetwork'
 mutate "said twice" 'guard !what.isEmpty, !says(what) else { return reason }' 'guard !what.isEmpty else { return reason }'
 mutate "the stop doubled" 'while let last = out.last, ".。".contains(last) { out.removeLast() }' ''
+mutate "the next step dropped" 'if let next = next.map(trimmed), !next.isEmpty {' 'if let next = next.map(trimmed), next.isEmpty {'
 mutate "a swap told as a send" 'return swap ? String(localized: "\(what). Nothing was swapped.")' 'return !swap ? String(localized: "\(what). Nothing was swapped.")'
 
-echo "✓ move failure: nothing sent before the hand-off, never claimed after it, said once; 5 mutations"
+echo "✓ move failure: nothing sent before the hand-off, never claimed after it, said once, then its next step; 6 mutations"

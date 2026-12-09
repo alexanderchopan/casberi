@@ -61,7 +61,42 @@ final class AztecEngine: NSObject {
     /// couldn't be completed (YourAccountChain.Failure error 1)" (seen on
     /// the phone, 2026-11-04).
     nonisolated static func words(_ error: Error) -> String {
-        (error as? YourAccountChain.Failure)?.message ?? error.localizedDescription
+        if let failure = error as? YourAccountChain.Failure { return failure.message }
+        // The engine's own plumbing is its words, not a person's ("the
+        // engine stopped", a SQLite code): one sentence for those. A
+        // refusal the page relays keeps its words.
+        if stopped(error) { return String(localized: "Your Aztec account stopped") }
+        return error.localizedDescription
+    }
+
+    /// The engine itself stopped, as against refusing a move.
+    nonisolated static func stopped(_ error: Error) -> Bool {
+        guard let failure = error as? Failure else { return false }
+        let m = failure.message
+        return m == "the engine stopped" || m == "the engine's port is taken" || m == "no account" || m.hasPrefix("SQLITE_")
+    }
+
+    /// The one step to take after a failure that sent nothing (best-wallet
+    /// spec 5): nil where the failure already names it ("Try again once it
+    /// lands") or where no step helps (Shield's own refusals).
+    nonisolated static func next(_ error: Error) -> String? {
+        let said = words(error)
+        // Already said ("Your Aztec account restarted. Try again.").
+        if said.localizedCaseInsensitiveContains(String(localized: "Try again")) { return nil }
+        if stopped(error) { return String(localized: "Close Move and try again") }
+        if error is Failure { return String(localized: "Try again") }
+        let wait = [String(localized: "Aztec did not take this move"),
+                    String(localized: "Shield did not answer"),
+                    String(localized: "Your Aztec account is not ready")]
+        if wait.contains(said) { return String(localized: "Try again in a minute") }
+        if said == String(localized: "Aztec's proof is not on Ethereum yet") {
+            return String(localized: "Try again in a few minutes")
+        }
+        let again = [String(localized: "Ethereum did not answer"),
+                     String(localized: "This iPhone could not sign in to Shield"),
+                     String(localized: "This move could not be written"),
+                     String(localized: "This could not be written")]
+        return again.contains(said) ? String(localized: "Try again") : nil
     }
 
     struct Failure: LocalizedError {

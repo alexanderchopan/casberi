@@ -382,11 +382,6 @@ not looked at again since it was written.
 
 ### One voice (a words pass; no layout)
 
-5. **Failure.** Whether money moved is said by every failed move now
-   (`MoveFailure`, `move-failure-selftest.sh`). Left: the one next step.
-   Privacy Pools', Railgun's and Tacit's sentences name theirs (Tacit's
-   engine refusals each worded, 2026-12-09); Aztec's and Earn's say what
-   happened and whether money moved, and stop there.
 ### Rounds to draw (a canvas each)
 
 14. **Receive in two.** Three taps to copy an address. Either a long press
@@ -397,8 +392,9 @@ not looked at again since it was written.
 The canvas "Move: where it is janky" holds the screens. Right in its parts,
 loose in its seams:
 
-20. **One Send.** Private Send is three labelled rows with an "Amount 0";
-    public Send is two money lines. Its grey act gives no reason.
+20. **One Send** (ruled 2026-12-09: public's shape). Private Send is three
+    labelled rows with an "Amount 0"; public Send is two money lines. Its
+    grey act gives no reason.
 24. **Motion** was not seen: frames recorded on the phone, not screenshots.
 
 ### The walk (every page tapped by hand, 2026-12-08)
@@ -533,10 +529,9 @@ one. No hardware wallet (too risky), so Walletbeat's stage stays 0 and is
 not asked about. Nothing is charged; subscriptions when the app is mature,
 never a swap fee. A card buys on Ethereum only; left as is.
 
-Still open: whether WalletConnect's library, which is not open source,
-stays linked (it carries the co-signer; settle it with item 1's design).
-Railgun's lists kept on the phone, in place of the screening node now
-asked through Tor.
+Ruled 2026-12-09: WalletConnect's library stays linked for now (its
+analytics are off; settled with item 1's design). Railgun's screening
+node through Tor is enough; its lists are not kept on the phone.
 
 ## 10. Ruled, and not reopened here
 
@@ -586,8 +581,8 @@ the group it belongs to; what is only half met says which half is left.
   know; a first payment says "New"; a pasted address is checked and
   mended.
 - Unlimited approvals are flagged and revoked in a tap.
-- Every failed move says whether money moved, and Tacit's say what to
-  do next. *Left: Aztec's and Earn's next step.*
+- Every failed move says whether money moved and, where nothing was
+  sent, the one step to take next (`MoveFailure`'s `next`).
 - No fee on a swap.
 
 ### Calm and quick

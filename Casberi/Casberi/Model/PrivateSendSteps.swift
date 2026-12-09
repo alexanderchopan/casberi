@@ -199,9 +199,9 @@ final class PrivateSendSteps {
     /// `complete`: the reason already says whether money moved (Railgun's
     /// and Privacy Pools' own sentences). `nothingMoved`: the caller knows
     /// nothing did, whatever step was reached (`MoveFailure`).
-    func fail(_ reason: String, from source: Source, complete: Bool = false, nothingMoved: Bool = false) {
-        if source == awayFrom, away?.isRunning == true { failAway(reason, complete: complete, nothingMoved: nothingMoved) }
-        else { fail(reason, complete: complete, nothingMoved: nothingMoved) }
+    func fail(_ reason: String, from source: Source, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
+        if source == awayFrom, away?.isRunning == true { failAway(reason, complete: complete, nothingMoved: nothingMoved, next: next) }
+        else { fail(reason, complete: complete, nothingMoved: nothingMoved, next: next) }
     }
 
     /// Move's running send leaves its sheet. One at a time: false while
@@ -227,12 +227,12 @@ final class PrivateSendSteps {
     }
 
     /// The send behind the sheet failed in the caller's own code.
-    func failAway(_ reason: String, complete: Bool = false, nothingMoved: Bool = false) {
+    func failAway(_ reason: String, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
         guard var current = away, current.isRunning else { return }
         current.ended = .now
         current.ok = false
         current.reason = complete ? reason
-            : MoveFailure.words(reason, reachedNetwork: current.reachedNetwork, nothingMoved: nothingMoved, swap: current.swap)
+            : MoveFailure.words(reason, reachedNetwork: current.reachedNetwork, nothingMoved: nothingMoved, swap: current.swap, next: next)
         away = current
     }
 
@@ -325,12 +325,12 @@ final class PrivateSendSteps {
     }
 
     /// The caller's own failure (Face ID refused, a check before the engine).
-    func fail(_ reason: String, complete: Bool = false, nothingMoved: Bool = false) {
+    func fail(_ reason: String, complete: Bool = false, nothingMoved: Bool = false, next: String? = nil) {
         guard var current = run, current.isRunning else { return }
         current.ended = .now
         current.ok = false
         current.reason = complete ? reason
-            : MoveFailure.words(reason, reachedNetwork: current.reachedNetwork, nothingMoved: nothingMoved, swap: current.swap)
+            : MoveFailure.words(reason, reachedNetwork: current.reachedNetwork, nothingMoved: nothingMoved, swap: current.swap, next: next)
         run = current
     }
 

@@ -524,7 +524,8 @@ final class LendMove {
             }
         }
         guard let calls, AaveLend.checked(calls, in: m, account: account) else {
-            stage = .failed(MoveFailure.words(String(localized: "This could not be written"), moved: .nothing))
+            stage = .failed(MoveFailure.words(String(localized: "This could not be written"), moved: .nothing,
+                                              next: String(localized: "Try again")))
             return
         }
         // What the toast says once it lands behind the sheet (prd §2003).
@@ -619,8 +620,11 @@ final class LendMove {
             // Anything else may have stopped after the hand-off: the step
             // it reached says which (`MoveFailure`).
             let raw = unlock?.refused == true ? String(localized: "Not sent") : String(localized: "Couldn't finish")
-            steps.fail(raw, from: .earn)
-            let words = steps.shown(MoveFailure.words(raw, moved: .nothing))
+            // The one step (best-wallet spec 5): an unfinished deposit or
+            // withdrawal is tried again; Face ID's Not sent needs none.
+            let next = unlock?.refused == true ? nil : String(localized: "Try again")
+            steps.fail(raw, from: .earn, next: next)
+            let words = steps.shown(MoveFailure.words(raw, moved: .nothing, next: next))
             stage = .failed(words)
         }
     }

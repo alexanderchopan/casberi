@@ -900,8 +900,9 @@ final class AztecMove {
             // step it reached allows (`MoveFailure`).
             let sure = error is YourAccountChain.Failure
             let raw = AztecEngine.words(error)
-            if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure) }
-            else { steps.fail(raw, nothingMoved: sure) }
+            let next = AztecEngine.next(error)
+            if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure, next: next) }
+            else { steps.fail(raw, nothingMoved: sure, next: next) }
             let words = steps.shown(raw)
             failedForScore = (error as? ShieldBridge.Failure)?.forScore ?? false
             stage = .failed(words)
