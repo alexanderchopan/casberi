@@ -141,6 +141,24 @@ extension FeedScreen {
         // Apps' panel; the word that stood here alone is gone.
         // One Life on every Feed (2026-12-05), the iPad's and the Mac's too.
         let categories = activityCategories
+        // **A QUIET HOME SAYS SO (2026-12-08):** with every app's newest
+        // thing seen, the feed under the Wallet was blank, which reads as
+        // broken. One grey line, never a control.
+        if quietActivity, homeHeadShown, !categories.isEmpty,
+           !categories.contains(where: { category in
+               if category == RoomAccounts.lifeRoom {
+                   let life = lifeActivityRows(byCategory, asked: needs)
+                   return !life.coming.isEmpty || !life.newest.isEmpty
+               }
+               if category == RoomAccounts.dayRoom { return !Self.nextPerApp(dayFeedRows.live).isEmpty }
+               return !Self.unseenPerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) }).isEmpty
+           }) {
+            Text("Nothing new in your apps")
+                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .walletRowPitch()
+                .walletListRow()
+        }
         ForEach(categories.map(Self.sectionID), id: \.self) { id in
             let category = String(id.dropFirst(Self.sectionPrefix.count))
             // Live again inside the closure: `List` may run it after a heal

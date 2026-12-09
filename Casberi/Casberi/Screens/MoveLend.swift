@@ -661,7 +661,7 @@ struct MoveLendSentence<Head: View>: View {
             if buys {
                 swapFor?(token(ms[0]), ms[0].chainId)
             } else {
-                enter(.lend, place: has)
+                enter(.lend, place: has, placed: true)
             }
         }
     }
@@ -675,7 +675,10 @@ struct MoveLendSentence<Head: View>: View {
         return (mode == .lend ? (r.accountTAC ?? 0) + (r.publicTAC ?? 0) : (r.privateTAC ?? 0)) > 0
     }
 
-    private func enter(_ mode: LendMove.Mode, place has: [AaveLend.Market]) {
+    /// `placed`: To was just picked. The richest token the place takes is
+    /// From already, so the amount opens; From stays a tap away (the
+    /// 2026-12-08 walk: From's list reopened under "Choose an amount").
+    private func enter(_ mode: LendMove.Mode, place has: [AaveLend.Market], placed: Bool = false) {
         withAnimation(DS.Motion.standard) {
             placeAsked = false
             move.mode = mode
@@ -686,7 +689,7 @@ struct MoveLendSentence<Head: View>: View {
             }
             move.pick(nil, all: false)
             move.home = false
-            open = has.count > 1 || tacitHolds(mode) ? .network : .amount
+            open = !placed && (has.count > 1 || tacitHolds(mode)) ? .network : .amount
         }
         DSHaptic.selection()
     }

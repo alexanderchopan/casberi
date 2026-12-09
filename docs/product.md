@@ -63,7 +63,8 @@ One scroll and the only root.
   and its newest thing, and opens the app's page. A row that was on screen
   when you last left Home is left out on the next visit, and comes back with
   its app's next thing; a category with nothing new leaves with its circle.
-  Nothing leaves while you are looking.
+  Nothing leaves while you are looking. With nothing new anywhere, one grey
+  line says so.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new. On Home it is three rows at most: your
   account's ask, the Wallet's, then what your apps ask, newest first. An app

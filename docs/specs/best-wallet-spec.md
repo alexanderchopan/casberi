@@ -446,8 +446,6 @@ To do:
 
 25. **One Move row.** Earn, Buy, Send and Swap still draw four list rows
     (one line or two, 30 or 36 pt leads). One row; needs a canvas.
-27. **Deposit reopens From** after To is picked, when two tokens fit the
-    place. Open the amount; From stays a tap away.
 29. **Buy's price in the token** before the hold: Bitrefill's quote, said
     under the amount once it answers.
 30. **Earn's right column** holds dollars, a verb and a count; dollars only.
@@ -458,8 +456,8 @@ To do:
     on Statement: one counts moves, one counts spending. Name each.
 35. **Round-ups:** coins overlap and carry bare cents; a day heading over
     every row. (A peer session is in this page today; after it.)
-37. **An arrival slip** lands over the page you are on (Statement's rows,
-    Move's menu over "Swap"), and plays again on Home. Home only, once.
+37. **An arrival slip** drew over Statement and Move's menu on the demo's
+    launch flags; check on a real arrival before treating it as a defect.
 47. **Buy's gift card page**: the arrow under Merchant points down at Pay
     with; Apple's mark is a circle where others are squares; going back
     drops the draft.
@@ -473,15 +471,15 @@ Done 2026-12-08: only the app whose ask Home draws leaves its category, so
 a second app's ask keeps its row (it stood nowhere); product.md says what
 the code does (each app's newest thing, of any day).
 
-Done 2026-12-08, ruled by you over the earlier rulings: a row on screen
+Done 2026-12-08: a quiet Home says "Nothing new in your apps" (40);
+Deposit opens the amount once To is picked (27). Ruled by you over the
+earlier rulings: a row on screen
 when you last left Home is left out next visit (38); Needs you shows up to
 three asks, your account's, the Wallet's, then your apps' (41).
 
 To do, no ruling against them:
 
 39. Seen means on screen, not built by the list.
-40. A quiet Home says so in one line (with every row seen, Home is the
-    Wallet's head and nothing under it).
 42. An ask ends when it is answered where it lives (today: at seven days).
 43. What you did yourself (prompts, posts, notes) is not news.
 44. One thing, one row across apps (`ObjectFold` on Home).
