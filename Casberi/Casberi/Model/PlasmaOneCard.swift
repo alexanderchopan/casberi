@@ -532,7 +532,9 @@ enum PlasmaOneCard {
         guard let (amount, newest) = PlasmaOneSettlement.total(of: keptParts(thing)) else { return }
         let money = PriceFormat.string(amount, currency: "USD")
             ?? "\(WalletIngest.format(amount)) USDT0"
-        thing.title = String(localized: "Settled \(money) of card spending")
+        // English on purpose: `WalletRowWords.spent` reads it back and says it
+        // in your language (a translated title was a row it could not read).
+        thing.title = "Settled \(money) of card spending"
         thing.content = explorer + newest.txHash
         thing.capturedAt = newest.at
         thing.transferAmount = "\(WalletIngest.format(amount)) USDT0"

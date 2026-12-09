@@ -767,7 +767,7 @@ enum MetaMaskCardBridge {
                 .flatMap { PriceFormat.string(value, currency: $0) } ?? tokenAmount
             let thing = Thing(
                 kind: .transaction,
-                title: String(localized: "Spent \(money) with MetaMask Card"),
+                title: "Spent \(money) with MetaMask Card",  // English: `WalletRowWords.spent` translates
                 content: chain.explorer + spend.txHash,
                 source: source,
                 capturedAt: times[spend.block] ?? .now,

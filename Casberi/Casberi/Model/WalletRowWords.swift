@@ -228,10 +228,16 @@ enum WalletRowWords {
                   figure.contains(where: \.isNumber), !figure.contains(" "),
                   let initial = who.first else { return nil }
             // Money that left you is signed, as every spend is (prd §2025).
-            return Words(name: noun ? initial.uppercased() + who.dropFirst() : who,
+            // The title is stored in English (2026-12-09) and said here in
+            // your language: the noun, the qualifier and the spoken sentence.
+            let settled = noun && who.lowercased() == "card spending"
+            return Words(name: settled ? String(localized: "Card spending")
+                             : noun ? initial.uppercased() + who.dropFirst() : who,
                          figure: figure.hasPrefix("−") || figure.hasPrefix("-") ? figure : "−" + figure,
-                         qualifier: seam.line,
-                         spoken: seam.name, spent: true)
+                         qualifier: seam.line == "on credit" ? String(localized: "on credit") : seam.line,
+                         spoken: settled ? String(localized: "Settled \(figure) of card spending")
+                             : noun ? seam.name : String(localized: "Spent \(figure) with \(who)"),
+                         spent: true)
         }
         return nil
     }

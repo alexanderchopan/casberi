@@ -552,7 +552,7 @@ struct BandRow: View {
         if let money = titleMoney { return money.title }
         // A chat with people says its last message (prd §1641).
         if ChatFace.isPersonChat(thing), let said = ChatFace.sentence(thing) { return said }
-        return thing.title
+        return StoredTitle.said(thing.title)
     }
 
     /// A payment's figure, read out of its own title (prd §900): "Ada

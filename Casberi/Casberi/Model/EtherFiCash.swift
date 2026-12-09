@@ -391,8 +391,9 @@ enum EtherFiCash {
             // other spends what's there — and the event says which, so the row
             // does too rather than flattening both into "spent".
             let title = spend.onCredit
-                ? String(localized: "Spent \(money) with ether.fi Cash — on credit")
-                : String(localized: "Spent \(money) with ether.fi Cash")
+                // English: `WalletRowWords.spent` reads it back and translates.
+                ? "Spent \(money) with ether.fi Cash — on credit"
+                : "Spent \(money) with ether.fi Cash"
             let thing = Thing(kind: .transaction, title: title,
                               content: "https://optimistic.etherscan.io/tx/\(spend.txHash)",
                               // ONE source (user ruling 2026-07-31): ether.fi

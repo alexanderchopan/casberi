@@ -311,8 +311,8 @@ mutate "a card spend keeps its sentence and says the amount twice (prd §1810)" 
     'swap(title) ?? safe(title) ?? moved(title) ?? spent(title) ?? wise(title)' \
     'swap(title) ?? safe(title) ?? moved(title) ?? wise(title)'
 mutate "a card's figure in the received green" \
-    'spoken: seam.name, spent: true)' \
-    'spoken: seam.name, spent: false)'
+    '                         spent: true)' \
+    '                         spent: false)'
 mutate "a spend unsigned again (prd §2025)" \
     'figure: figure.hasPrefix("−") || figure.hasPrefix("-") ? figure : "−" + figure,' \
     'figure: figure,'
