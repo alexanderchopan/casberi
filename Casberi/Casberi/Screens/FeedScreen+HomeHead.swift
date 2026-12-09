@@ -243,6 +243,18 @@ extension FeedScreen {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+                // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
+                // where Ethereum could not prove a balance; Home drew the
+                // total as if all of it were. Amber where it disagreed, grey
+                // where the check could not run; Holdings names the rows.
+                let check = HoldingsCheckStore.shared
+                if shown.positions.contains(where: { check.mismatched($0) }) {
+                    Text("Some of it doesn't match Ethereum")
+                        .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                } else if shown.positions.contains(where: { check.unchecked($0) }) {
+                    Text("Some of it not checked against Ethereum")
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                }
             } else if homeZero {
                 // Private money counts (a new account can be paid privately
                 // first); no day beside it: nothing has moved (§83).

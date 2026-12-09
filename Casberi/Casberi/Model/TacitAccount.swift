@@ -1065,4 +1065,14 @@ final class TacitAccount {
         }
         return String(localized: "Tacit could not be read")
     }
+
+    /// **AN ACT'S FAILURE IS NOT A READ'S (spec item 5).** A send, a pay or
+    /// a swap that stopped on an error nothing above names said "Tacit
+    /// could not be read", a read's words; it says the act stopped and the
+    /// next step.
+    static func actWords(_ error: Error) -> String {
+        let said = words(error)
+        return said == String(localized: "Tacit could not be read")
+            ? String(localized: "Tacit didn't answer. Try again") : said
+    }
 }

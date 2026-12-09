@@ -106,7 +106,7 @@ final class TacitSwap {
         } catch {
             guard self.to == to, self.eth == eth else { return }
             quote = nil
-            step = .failed(TacitAccount.words(error))
+            step = .failed(TacitAccount.actWords(error))
         }
     }
 
@@ -153,7 +153,7 @@ final class TacitSwap {
             step = .done
         } catch {
             try? await TacitEngine.shared.swapStopped()
-            step = .failed(TacitAccount.words(error))
+            step = .failed(TacitAccount.actWords(error))
         }
     }
 }

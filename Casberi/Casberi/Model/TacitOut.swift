@@ -152,7 +152,7 @@ final class TacitOut {
             NSLog("tacitOut| quoted in %.1f s", Date().timeIntervalSince(asked))
             if units == u { step = .ready }
         } catch {
-            step = .failed(TacitAccount.words(error))
+            step = .failed(TacitAccount.actWords(error))
         }
     }
 
@@ -244,8 +244,8 @@ final class TacitOut {
             step = .failed(stop.words)
             notifyFailed(stop.words)
         } catch {
-            step = .failed(TacitAccount.words(error))
-            notifyFailed(TacitAccount.words(error))
+            step = .failed(TacitAccount.actWords(error))
+            notifyFailed(TacitAccount.actWords(error))
         }
     }
 
@@ -394,7 +394,7 @@ final class TacitOut {
         guard let to = owedTo else { return }
         do { try await collect(to: to) }
         catch let stop as Stop { step = .failed(stop.words) }
-        catch { step = .failed(TacitAccount.words(error)) }
+        catch { step = .failed(TacitAccount.actWords(error)) }
     }
 
     /// The leader's receipt, every five seconds, up to half an hour.

@@ -370,8 +370,11 @@ are marked "no canvas".
 
 **Everything listed in this section is still to do.** What is built is
 removed from the list, not marked done (last pruned 2026-12-08, after the
-Move column, Private-first, Sweep and Receive passes). Items 18 and 20
-were not looked at again since they were written.
+Move column, Private-first, Sweep and Receive passes; again after the
+night of 2026-12-08: To leads with yours (8), the lookalike pair (9),
+Proven on Home (11), the hold well and two taps (13, 17), an address
+under the amount's size (18), the slip on the foot (22)). Item 20 was
+not looked at again since it was written.
 
 ### One voice (a words pass; no layout)
 
@@ -379,21 +382,10 @@ were not looked at again since they were written.
    (`MoveFailure`, `move-failure-selftest.sh`). Left: the one next step.
    Privacy Pools' and Railgun's sentences name theirs; Aztec's, Tacit's
    and Earn's say what happened and whether money moved, and stop there.
-   Tacit's sends still fail as "Tacit could not be read", a read's words.
+   Tacit's sends and swaps say "Tacit didn't answer. Try again" where
+   nothing names the error (`TacitAccount.actWords`).
 ### Rounds to draw (a canvas each)
 
-8. **To.** Recent shows one person. The most common act in a wallet, paying
-   someone you have paid, should need no typing for more than the last
-   one.
-9. **Lookalike, in Send.** The two addresses in full, the differing
-   character marked, are already drawn on the address card
-   (`lookalikeBand`). Send only shakes and says "They differ in the
-   middle". Bring the band to the act.
-11. **Proven, on Home.** Move says "not checked against Ethereum" where a
-    balance could not be proved. Home and Details still say it only on
-    the Nodes page.
-13. **Hold.** A fixed 0.5 s hold with a VoiceOver action and no other way
-    round. Decide what Switch Control and a tremor get.
 14. **Receive in two.** Three taps to copy an address. Either a long press
     on Move, or accept three.
 
@@ -402,18 +394,12 @@ were not looked at again since they were written.
 The canvas "Move: where it is janky" holds the screens. Right in its parts,
 loose in its seams:
 
-17. **The hold has no shape.** The act that moves money is a line of text
-    beside a grey "+ Add another", with nothing saying it is held or for
-    how long.
-18. **Money is the only large thing.** An address tail ("…976f") is drawn
-    at the amount's size and weight.
 19. **Dollars lead on Swap.** "≈ 0.005179 ETH" fills the line; the dollars
     are the small label.
 20. **One Send.** Private Send is three labelled rows with an "Amount 0";
     public Send is two money lines. Its grey act gives no reason.
-22. **The paper sits on the foot**, not mid-screen with 320 pt of black
-    under it.
-23. **"Swap Sweep"** is two titles where one is a tab.
+23. **"Swap Sweep"** is two titles where one is a tab. Needs a ruling:
+    prd §1934 made the title the two kinds on purpose.
 24. **Motion** was not seen: frames recorded on the phone, not screenshots.
 
 ### The walk (every page tapped by hand, 2026-12-08)
