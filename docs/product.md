@@ -247,7 +247,9 @@ Pages behind Home, each with a way back by swiping right.
   with its model). Every add row on the Wallet's pages (Watch a token, Follow an
   account, Track a subscription) is one look: a pink + and pink words.
 - **Risks:** permissions (approvals, delegations) and threats (address
-  poisoning, fake tokens, fake transfers). Three scans, each run only on a
+  poisoning, fake tokens, fake transfers). Opening a received transfer checks
+  its sender again against the addresses you know today, so a lookalike that
+  landed before you first paid the real one is flagged before Copy. Three scans, each run only on a
   tap and kept on the phone: Privacy (Nymis, per address), Your wallets
   (Walletbeat: Casberi, the app your co-signer key lives in, and the wallets you
   connect or follow; a failure Walletbeat states flags a wallet however little
@@ -335,7 +337,8 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - **What the phone sends about you (2026-12-08):** Railgun's screening node
   is asked about your own notes, so it is reached through Tor, as its own
   entry. WalletConnect's SDK sends no analytics: both of its senders are
-  switched off before it starts. Nymis, which is sent an address for the
+  switched off before it starts. Its relay is not through Tor, and Connect a
+  wallet says so ("WalletConnect, not through Tor"), as Relay and Bitrefill do. Nymis, which is sent an address for the
   privacy scan, is reached through Tor, and only when you tap Scan: it never
   scans on its own (2026-12-08). Human Passport's page, and all it
   loads, goes through Tor on iPhone and iPad, or is not opened. Passport
@@ -345,7 +348,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   the differing characters marked, with "Send to …49a2 instead". Ready, the slip stands on the foot, its torn edge just over the act. Every act that moves money is a
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver, or "Tap twice" in Account › App, it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
-  network had it, and after that "It may have gone through: check Transactions before trying again". A Holdings row whose check against
+  network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A Holdings row whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a
