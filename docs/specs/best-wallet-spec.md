@@ -131,8 +131,9 @@ request is read in plain words before Face ID.*
 **K. After Apple approves the release in review.** Nothing goes out
 before, and each needs your yes: the Walletbeat pull request (38 blank
 fields, evidence in `design/walletbeat-infographic/make.py`); ETHBEAT's
-note (`docs/marketing/ethbeat-note.md`) and an ask to be checked on its
-Railgun, zk.money and Tacit pages; Human Passport's Tor note
+note (`docs/marketing/ethbeat-note.md`, as an issue on `l2beat/l2beat`);
+an ask to be checked on its Railgun, zk.money and Tacit pages only after
+Casberi has run ETHBEAT's own checks on those three itself; Human Passport's Tor note
 (`docs/marketing/passport-tor-note.md`); being listed by Safe, Railgun,
 Privacy Pools, Aztec, Tacit, Helios and Tor.
 
