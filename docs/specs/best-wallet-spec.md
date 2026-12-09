@@ -106,10 +106,11 @@ request is read in plain words before Face ID.*
 - The launch refresh freezes the screen 9 to 12 times, 2.3 to 3.6 s in
   all, the worst 0.4 to 1.0 s (Release, your phone). No one sweep slot is
   the cause; a Time Profiler trace over the cable is next. **(phone)**
-- The refresh pass, 116 s on the phone. What is left in it: transfers
-  queue behind the 10-minute holdings re-read (3 s, or 36 s); counterparty
-  names for spam that never lands (10 s a launch, fix being built);
-  MetaMask Card 17.6 s; Peer 78 s after hours away. **(phone)**
+- The refresh pass, 116 s on the phone; transfers land in 20 s (was
+  24–57, names now go only to what lands). What is left in it: Zerion's
+  transactions queue behind the 10-minute holdings re-read (3 s, or 36 s);
+  Alchemy's transfer reads 9–12 s; MetaMask Card 17.6 s; Peer 78 s after
+  hours away. **(phone)**
 - The perf spec's open item A4: drop the unfiltered Zerion retry if a day
   of logs shows it never answers (2 of 2 failed so far). Then C1 step 2
   and D (`wallet-perf-spec.md`).
