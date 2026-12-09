@@ -408,6 +408,9 @@ struct MovePadSides: View {
         var mark: MoveRowMark?
         var face: AnyView?
         var hint: Text
+        /// **MONEY IS THE ONLY LARGE THING (spec item 18).** An address
+        /// with no name is drawn at a heading's size, never the amount's.
+        var quiet = false
         let action: () -> Void
     }
 
@@ -448,7 +451,7 @@ struct MovePadSides: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     Text(verbatim: s.text)
-                        .dsText(.heading34)
+                        .dsText(s.quiet ? .heading24 : .heading34)
                         .foregroundStyle(DS.textPrimary)
                         .monospacedDigit()
                         .lineLimit(1)

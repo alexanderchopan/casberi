@@ -8586,8 +8586,9 @@ struct MoveSentence: View, Equatable {
                 }
                 // An address with no name is its tail already: never said twice.
                 let tail = resolved.map { AddressTail.short($0.address) }.flatMap { $0 == padText(toRow) ? nil : $0 }
+                let bare = resolved.map { AddressTail.short($0.address) == padText(toRow) } ?? false
                 return MovePadSides.Side(text: padText(toRow), line: [String(localized: "To"), tail].compactMap { $0 }.joined(separator: " · "),
-                                         face: chipFace(toRow, side: true), hint: Text("Changes who gets it")) { lineTap(toRow) }
+                                         face: chipFace(toRow, side: true), hint: Text("Changes who gets it"), quiet: bare) { lineTap(toRow) }
             }()
             // One column, said so: left as siblings, the deck's modifiers
             // stacked When over the sides and it drew centred on them,
