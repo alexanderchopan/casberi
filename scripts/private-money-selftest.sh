@@ -177,9 +177,9 @@ use "Casberi/Casberi/Model/WalletIngest.swift" 'venues: cash + privy + privately
 # The three reads run beside the holdings since prd §1732, so each is its own
 # `async let` behind the one switch, and the sum is what the total takes.
 use "Casberi/Casberi/Model/WalletIngest.swift" 'let privatelyOn = combined || yours' "Yours no longer counts your private balance; only All does (prd §1590)"
-use "Casberi/Casberi/Model/WalletIngest.swift" 'async let pooledRead = privatelyOn ? await PrivateMoneyStore.shared.walletHolding() : []' "the 0xBow private balance no longer reaches Yours and All"
-use "Casberi/Casberi/Model/WalletIngest.swift" 'async let railgunRead = privatelyOn ? await RailgunHoldings.shared.walletHolding() : []' "the Railgun private balance (§1721) no longer reaches Yours and All"
-use "Casberi/Casberi/Model/WalletIngest.swift" 'async let aztecRead = privatelyOn ? await AztecAccountStore.shared.walletHolding() : []' "your Aztec account (§1700e) no longer reaches Yours and All"
+use "Casberi/Casberi/Model/WalletIngest.swift" 'async let pooledRead = WalletPerf.extra("privacyPools", since: extrasBegan) { privatelyOn ? await PrivateMoneyStore.shared.walletHolding() : [] }' "the 0xBow private balance no longer reaches Yours and All"
+use "Casberi/Casberi/Model/WalletIngest.swift" 'async let railgunRead = WalletPerf.extra("railgun", since: extrasBegan) { privatelyOn ? await RailgunHoldings.shared.walletHolding() : [] }' "the Railgun private balance (§1721) no longer reaches Yours and All"
+use "Casberi/Casberi/Model/WalletIngest.swift" 'async let aztecRead = WalletPerf.extra("aztec", since: extrasBegan) { privatelyOn ? await AztecAccountStore.shared.walletHolding() : [] }' "your Aztec account (§1700e) no longer reaches Yours and All"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'let privately = privatelyOn ? (await pooledRead) + (await railgunRead) + (await aztecRead) : []' "the private reads are made and not all summed into the total (prd §1732)"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if address == nil || !privately.isEmpty || !lent.isEmpty, groups.count' "Yours with private money draws one wallet's map and drops the Private block (prd §1590)"
 use "$HOLD" 'if selectedSeat == nil, !walletOnFollowing,' "the Private section shows under Following or an app's pick (prd §1590; Privacy Pools has no pick, §1738)"
