@@ -48,6 +48,11 @@ echo "private-money self-test"
 use() { grep -qF -- "$2" "$1" || { echo "✗ $3"; exit 1; } }
 use "$STORE" 'let url = PrivateMoney.statusURL(aspUrl: network.aspUrl, labelHash: note.labelHash),' "the store no longer asks the note's own network's ASP by the label's hash"
 use "$MOVE" 'labelHash: deposit.labelHash' "a deposit is no longer kept with the engine's label hash"
+# A fee quote names no address, yours or the payee's (2026-12-08): the body is
+# PrivateMoney's, and no caller can hand the quote an address.
+use "$MOVE" 'let body = PrivateMoney.feeQuoteBody(asset: pool.share, inputs: inputs, outputs: outputs)' "the relayer's fee quote no longer takes its body from feeQuoteBody"
+if grep -rnE 'relayer(Fee|Quote)\([^)]*\bto:' Casberi/Casberi --include='*.swift' | grep -q .; then echo "✗ a fee quote is handed an address again"; exit 1; fi
+if grep -nE 'static func (relayerFee|relayerQuote|dollarFees)\(' "$MOVE" | grep -qE 'recipient|to '; then echo "✗ a fee quote's signature takes an address again"; exit 1; fi
 # A holdings check (prd §1825) keeps its own node; every other read is routed.
 use "$ENGINE" '? network.logsUrl.map { PrivacyEngineWire.routed(url, body: text, rpcUrl: network.rpcUrl, logsUrl: $0) } ?? url' "the engine's door no longer routes log reads"
 use "$ENGINE" 'await Self.send(request, to: routed, fallback: url, relayerUrl: network.relayerUrl,' "the engine's door no longer sends the routed request"
@@ -162,7 +167,7 @@ use "$MPRIV" 'MoveWord(YourAccount.short(to), ink: MoveSentence.settledInk)' "th
 ! grep -qE 'prefix\([0-9]+\)' "$MPRIV" || { echo "✗ the sentence draws an address's head"; exit 1; }
 use "Casberi/Casberi/Model/PrivateMove.swift" 'let relayed = try await engine.relay(handle: spend.handle)' "a private send no longer goes through the relayer"
 use "Casberi/Casberi/Model/PrivateMove.swift" 'PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "ETH", limit: Self.maxInputs)' "a private send's amounts are not what one send may spend (MAX_INPUTS notes, 2026-11-28)"
-use "Casberi/Casberi/Model/PrivateMove.swift" '"amount": "0x2386f26fc10000", "inputs": inputs, "outputs": outputs]' "the relayer's quote no longer carries the notes it spends (0xBow prices by count since 2026-11-20)"
+use "$PM" '"amount": "0x2386f26fc10000", "inputs": inputs, "outputs": outputs]' "the relayer's quote no longer carries the notes it spends (0xBow prices by count since 2026-11-20)"
 use "Casberi/Casberi/Model/PrivateOnEthereum.swift" 'where upTo && !oneNote && relayed == nil && PrivateMove.multiNoteRefused(f)' "Max no longer falls back to a note per send when a multi-note send is refused"
 use "tools/privacy-pools-engine/src/engine.js" 'inputs: c.inputs, outputs: c.outputs,' "the engine's yield-withdrawal quote no longer carries the note counts"
 use "tools/privacy-pools-engine/src/engine.js" 'const r = await s.relayWithdraw(option);' "the engine no longer relays a withdrawal"
@@ -556,6 +561,10 @@ check(terms == P.RelayerTerms(feeBPS: 10, fixed: "21000"), "the relayer's ETH te
 check(P.relayerTerms(Data("{}".utf8)) == nil && P.relayerTerms(Data("<html>".utf8)) == nil, "no terms, no fee")
 check(terms.map { P.relayFee("50000000000000", terms: $0) } == "50000021000", "10 bps of 0.00005 ETH plus the fixed part (the trial's 0.00000005)")
 check(terms.map { P.relayFee("1", terms: $0) } == "21001", "a share is rounded up, never to nothing")
+// A fee quote names no one (2026-12-08; ETHBEAT's Privacy Pools v2 finding).
+let quoteBody = P.feeQuoteBody(asset: "0xShare", inputs: 3, outputs: 2)
+check(Set(quoteBody.keys) == ["asset", "commit", "extraGas", "amount", "inputs", "outputs"], "a fee quote's body is the pool and its notes, nothing else (\(quoteBody.keys.sorted()))")
+check(quoteBody["commit"] as? Bool == false && quoteBody["asset"] as? String == "0xShare" && quoteBody["inputs"] as? Int == 3 && quoteBody["outputs"] as? Int == 2, "a fee quote is uncommitted and priced on its notes")
 check(P.spendable(notes, chainId: 11155111) == "4000000000000000", "only approved notes are spendable")
 check(P.spendable(notes, chainId: 1) == "0", "another network's notes are not")
 check(P.isAddress("0xEB3e3961008952348445513e418ad6F43C23ca9a") && !P.isAddress("0xEB3e") && !P.isAddress("vitalik.eth"), "an address is 0x and forty hex digits")
@@ -1132,6 +1141,7 @@ mutate "an older wait says only its time" "$PM" 's/let shown = calendar\.isDate\
 mutate "poi_required is never asked again" "$PM" 's/status == \.waiting \|\| status == \.needsProof/status == .waiting/'
 mutate "a waiting note is spendable" "$PM" 's/notes\.filter \{ \$0\.status == \.approved && \$0\.chainId == chainId/notes.filter { $0.chainId == chainId/'
 mutate "the relayer's share rounds down" "$PM" 's/NSDecimalRound\(&up, &share, 0, \.up\)/NSDecimalRound(\&up, \&share, 0, .down)/'
+mutate "a fee quote names a recipient" "$PM" 's/\["asset": asset, "commit": false, "extraGas": false,/["asset": asset, "commit": false, "recipient": asset, "extraGas": false,/'
 mutate "a send reads any network" "$PM" 's/net = m\[n\], rowNetworks\.contains\(net\)/net = m[n]/'
 mutate "a waiting deposit counts in the total" "$PM" 's/guard note\.status == \.approved, !testnets/guard !testnets/'
 mutate "test money counts in the total" "$PM" 's/guard note\.status == \.approved, !testnets\.contains\(note\.chainId\),/guard note.status == .approved,/'
@@ -1528,4 +1538,4 @@ use "Casberi/Casberi/Model/YourAccountChain+Preview.swift" 'let op = await fitte
 use "$SENT" 'if let p, maxLeavesFee(p) { return }' "Max on ETH no longer keeps the fee back (prd §2072)"
 echo "  ok   0xBow's relayer: every refusal sorted and said (busy, budget, stale fee, in flight, out of gas, would revert, unreachable)"
 echo "  ok   simplified: the whole menu A–Z, a sentence that takes no touch, a row for every choice, private doors in view, Aztec in its own ink, Pay the gas, Home's places, On its way step by step, the public address's networks"
-echo "  ok   81 mutations"
+echo "  ok   82 mutations"

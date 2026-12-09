@@ -542,17 +542,16 @@ final class PrivateMove {
             // The rates, ETH's quote and USDC's, at once (2026-11-27: one after
             // another over Tor, "reading Ethereum" took most of a minute).
             let asked = Date()
-            let to = recipient ?? account
             let held = dollarPools.filter { PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: $0.symbol) != "0" }
             let net = network
             async let rates: Void = PrivateMoneyStore.shared.readYield()
             // Max's fee is priced on the notes it spends (2026-11-28); a quote
             // for one note prices a send that fits one.
             let ethMax = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "ETH", limit: Self.maxInputs)
-            async let ethQuote: Quote = pool != nil ? Self.relayerQuote(pool!, network: net, to: to) : .noPool
+            async let ethQuote: Quote = pool != nil ? Self.relayerQuote(pool!, network: net) : .noPool
             async let ethMaxQuote: Quote = pool != nil && ethMax.inputs > 1
-                ? Self.relayerQuote(pool!, network: net, to: to, inputs: ethMax.inputs, outputs: ethMax.outputs) : .noPool
-            async let dollarQuotes = Self.dollarFees(held, network: net, to: to)
+                ? Self.relayerQuote(pool!, network: net, inputs: ethMax.inputs, outputs: ethMax.outputs) : .noPool
+            async let dollarQuotes = Self.dollarFees(held, network: net)
             let (quote, maxQuote, dollarAnswers, _) = await (ethQuote, ethMaxQuote, dollarQuotes, rates)
             relayerDirect = URL(string: network.relayerUrl)?.host().map { TorFallback.shared.happened($0, since: asked) } ?? false
             if case .fee(let fee) = quote { quotedFee = fee } else { quotedFee = nil }
@@ -616,15 +615,15 @@ final class PrivateMove {
     }
 
     /// Each dollar's relayer fees for a send, one note and Max's, at once.
-    static func dollarFees(_ pools: [PrivacyNetwork.YieldPool], network: PrivacyNetwork,
-                           to recipient: String) async -> [String: (fee: String?, max: String?)] {
+    static func dollarFees(_ pools: [PrivacyNetwork.YieldPool],
+                           network: PrivacyNetwork) async -> [String: (fee: String?, max: String?)] {
         await withTaskGroup(of: (String, String?, String?).self) { group in
             for pool in pools {
                 let most = PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: pool.symbol, limit: maxInputs)
                 group.addTask {
-                    async let one = relayerFee(pool, network: network, to: recipient)
+                    async let one = relayerFee(pool, network: network)
                     async let all: String? = most.inputs > 1
-                        ? relayerFee(pool, network: network, to: recipient, inputs: most.inputs, outputs: most.outputs) : nil
+                        ? relayerFee(pool, network: network, inputs: most.inputs, outputs: most.outputs) : nil
                     return (pool.symbol, await one, await all)
                 }
             }
@@ -664,10 +663,10 @@ final class PrivateMove {
     /// The relayer's fee for a withdrawal from `pool`, in ETH base units:
     /// its own quote (uncommitted: nothing is signed), in shares, at the
     /// share's rate. The fee is the relayer's gas at today's price, so one
-    /// quote serves every amount.
-    static func relayerFee(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork, to recipient: String,
+    /// quote serves every amount, and it names no address (`feeQuoteBody`).
+    static func relayerFee(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork,
                            inputs: Int = 1, outputs: Int = 1) async -> String? {
-        if case .fee(let fee) = await relayerQuote(pool, network: network, to: recipient, inputs: inputs, outputs: outputs) { return fee }
+        if case .fee(let fee) = await relayerQuote(pool, network: network, inputs: inputs, outputs: outputs) { return fee }
         return nil
     }
 
@@ -694,15 +693,15 @@ final class PrivateMove {
     /// The quote, through Tor. The relayer's front end answers some Tor
     /// exits with nothing (prd §1554), so no answer gets two more circuits
     /// before it is an outage, as the engine's own relayer requests do.
-    static func relayerQuote(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork, to recipient: String,
+    static func relayerQuote(_ pool: PrivacyNetwork.YieldPool, network: PrivacyNetwork,
                              inputs: Int = 1, outputs: Int = 1) async -> Quote {
         guard let url = URL(string: network.relayerUrl + "/v1/quote/evm/\(network.chainId)/receive") else { return .unanswered }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        // The notes it spends and makes, as 0xBow prices since 2026-11-20.
-        let body: [String: Any] = ["asset": pool.share, "commit": false, "recipient": recipient, "extraGas": false,
-                                   "amount": "0x2386f26fc10000", "inputs": inputs, "outputs": outputs]
+        // The notes it spends and makes, as 0xBow prices since 2026-11-20,
+        // and no address: not yours, not the payee's.
+        let body = PrivateMoney.feeQuoteBody(asset: pool.share, inputs: inputs, outputs: outputs)
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         var answer: (Data, HTTPURLResponse)?
         for _ in 0..<3 where answer == nil {

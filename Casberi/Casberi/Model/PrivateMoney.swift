@@ -479,6 +479,22 @@ enum PrivateMoney {
         return plain(up + fixed)
     }
 
+    /// **A FEE QUOTE NAMES NO ONE (2026-12-08).** The body of an uncommitted
+    /// quote: the pool's share and the notes it spends and makes, and no
+    /// recipient. Asked when Send opened, with your account standing in for
+    /// a payee not yet typed, it told 0xBow's relayer which account was
+    /// about to send (ETHBEAT's Privacy Pools v2 review: "Names the user's
+    /// account to 0xbow's relayer in a fee quote when the send screen
+    /// opens"). The fee is the relayer's gas, the same for any address or
+    /// none (measured 2026-12-08 on Ethereum: no recipient, the zero address
+    /// and two others each answered 201 with one fee; ETH, USDC and USDT,
+    /// one note and three). The payee is named once, by the committed quote
+    /// the send itself asks for.
+    static func feeQuoteBody(asset: String, inputs: Int, outputs: Int) -> [String: Any] {
+        ["asset": asset, "commit": false, "extraGas": false,
+         "amount": "0x2386f26fc10000", "inputs": inputs, "outputs": outputs]
+    }
+
     /// A 0x-hex quantity as decimal digits ("0x38d7ea4c68000" → "1000000000000000"); "0" for anything else.
     static func decimal(hex: String) -> String {
         guard hex.hasPrefix("0x"), hex.count > 2 else { return "0" }

@@ -345,7 +345,7 @@ enum RailgunPocket {
         guard let (need, network) = await senderGasCost(gas: gas), let ethPool = network.yieldPool(for: PrivateMove.eth),
               let sender = try? await senderAddress() else { return false }
         await yieldRead
-        let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network, to: sender.address) ?? "") ?? 0
+        let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network) ?? "") ?? 0
         lastRelayerFeeWei = fee > 0 ? fee : nil
         let spendable = Decimal(string: store.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
         return fee > 0 && spendable >= need + fee
@@ -448,7 +448,7 @@ enum RailgunPocket {
         let held = Decimal(string: try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"])) ?? 0
         if held < need {
             let short = need - held
-            let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network, to: sender.address) ?? "") ?? 0
+            let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network) ?? "") ?? 0
             let spendable = Decimal(string: PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
             guard fee > 0, spendable >= short + fee else { throw Failure.noPrivateGas }
             stage(String(localized: "Paying its gas from your private ETH…"))
@@ -594,7 +594,7 @@ enum RailgunPocket {
         let held = Decimal(string: try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"])) ?? 0
         if held < need {
             let short = need - held
-            let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network, to: sender.address) ?? "") ?? 0
+            let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network) ?? "") ?? 0
             let spendable = Decimal(string: PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
             guard fee > 0, spendable >= short + fee else { throw Failure.noPrivateGas }
             stage(String(localized: "Paying its gas from your private ETH…"))
@@ -698,7 +698,7 @@ enum RailgunPocket {
         let held = Decimal(string: try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"])) ?? 0
         if held < need {
             let short = need - held
-            let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network, to: sender.address) ?? "") ?? 0
+            let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network) ?? "") ?? 0
             let spendable = Decimal(string: PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
             guard fee > 0, spendable >= short + fee else { throw Failure.noPrivateGas }
             stage(String(localized: "Paying its gas from your private ETH…"))

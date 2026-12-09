@@ -295,7 +295,7 @@ enum PrivateSendAway {
             let fees = try await PrivateRPC.fees(network)
             let up = dollarGas(maxFee: fees.maxFee)
             guard let ethPool = network.yieldPool(for: PrivateMove.eth),
-                  let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network, to: sender.address) ?? ""), fee > 0,
+                  let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network) ?? ""), fee > 0,
                   (Decimal(string: PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0) >= up + fee else {
                 throw Failure.across(String(localized: "Its gas needs a little private ETH"))
             }

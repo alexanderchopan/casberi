@@ -444,7 +444,7 @@ final class FreshReceive {
             if gas.shortfall != "0" {
                 let store = PrivateMoneyStore.shared
                 await store.readYield()
-                let fee = await PrivateMove.relayerFee(ethPool, network: network, to: entry.address) ?? "0"
+                let fee = await PrivateMove.relayerFee(ethPool, network: network) ?? "0"
                 let spendable = Decimal(string: store.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
                 let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: fee) ?? 0)
                 guard interactive, spendable >= cost else {
@@ -582,7 +582,7 @@ final class FreshReceive {
             if gas.shortfall != "0" {
                 let store = PrivateMoneyStore.shared
                 await store.readYield()
-                let fee = await PrivateMove.relayerFee(ethPool, network: network, to: entry.address) ?? "0"
+                let fee = await PrivateMove.relayerFee(ethPool, network: network) ?? "0"
                 let spendable = Decimal(string: store.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
                 let cost = (Decimal(string: gas.shortfall) ?? 0) + (Decimal(string: fee) ?? 0)
                 guard interactive, spendable >= cost else {
