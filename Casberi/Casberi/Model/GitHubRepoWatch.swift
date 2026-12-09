@@ -76,8 +76,14 @@ enum GitHubRepoWatch {
     /// bridge's watch rows only (mirrors `StockWatch.watchedSymbols`).
     @MainActor
     static func watchedRepos(context: ModelContext) -> [String] {
-        var descriptor = FetchDescriptor<Thing>(
-            predicate: #Predicate { $0.source == "GitHub" && $0.sourceRef != nil })
+        // Only the watch rows, by their ref's prefix: every GitHub row came
+        // back before, on the main thread at launch (half of a 439 ms freeze
+        // on the owner's phone, 2026-12-09). `LaunchReadsTests` runs this
+        // predicate against a real store.
+        let prefix = refPrefix
+        var descriptor = FetchDescriptor<Thing>(predicate: #Predicate {
+            $0.source == "GitHub" && $0.sourceRef != nil && $0.sourceRef!.starts(with: prefix)
+        })
         descriptor.propertiesToFetch = [\.sourceRef]
         return ((try? context.fetch(descriptor)) ?? [])
             .compactMap(\.sourceRef)

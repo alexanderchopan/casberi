@@ -90,8 +90,12 @@ enum GitHubPersonWatch {
     /// bridge's watch rows only (mirrors `GitHubRepoWatch.watchedRepos`).
     @MainActor
     static func watchedPeople(context: ModelContext) -> [String] {
-        var descriptor = FetchDescriptor<Thing>(
-            predicate: #Predicate { $0.source == "GitHub" && $0.sourceRef != nil })
+        // Only the watch rows, by their ref's prefix (see
+        // `GitHubRepoWatch.watchedRepos`).
+        let prefix = GitHubLinks.personRefPrefix
+        var descriptor = FetchDescriptor<Thing>(predicate: #Predicate {
+            $0.source == "GitHub" && $0.sourceRef != nil && $0.sourceRef!.starts(with: prefix)
+        })
         descriptor.propertiesToFetch = [\.sourceRef]
         return ((try? context.fetch(descriptor)) ?? [])
             .compactMap(\.sourceRef)

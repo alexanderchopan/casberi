@@ -62,4 +62,18 @@ struct LaunchReadsTests {
         #expect(left.count == 2)
         #expect(left.contains { $0.sourceRef == "gh:1" && $0.title == "first" })
     }
+
+    /// GitHub's watch lists read only their own rows, by ref prefix, and
+    /// still find every one (an optional ref with `starts(with:)` inside a
+    /// `#Predicate` had no precedent here).
+    @Test func gitHubWatchesReadByPrefix() throws {
+        let container = try Self.store([
+            Self.row("GitHub", "gh:watchrepo:a/b"), Self.row("GitHub", "gh:watchuser:ana"),
+            Self.row("GitHub", "gh:event:1"), Self.row("GitHub", nil),
+            Self.row("Work", "gh:watchrepo:x/y"),
+        ])
+        let context = container.mainContext
+        #expect(GitHubRepoWatch.watchedRepos(context: context) == ["a/b"])
+        #expect(GitHubPersonWatch.watchedPeople(context: context) == ["ana"])
+    }
 }

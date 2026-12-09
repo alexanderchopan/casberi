@@ -621,7 +621,21 @@ extension FeedScreen {
     /// naming you). With no category page they stand in Needs you, each
     /// app's newest, a week at most, by both rules' own window. A like or a
     /// new follower is news, not an ask, and stays its app's row.
+    ///
+    /// **ONCE PER DRAW (2026-12-09).** One draw of Home asked this up to five
+    /// times (the jumps, the circles, the sections, Needs you), each a filter
+    /// over every thing on the page: 437 ms of a launch freeze on the owner's
+    /// phone. The answer is kept until the main thread's turn ends.
     func activityNeedThings(_ visible: [Thing]) -> [Thing] {
+        let key = ActivityNeedMemo.Key(room: source, count: visible.count,
+                                       first: visible.first?.id, last: visible.last?.id)
+        if let kept = ActivityNeedMemo.kept(key) { return kept }
+        let found = activityNeedThingsRead(visible)
+        ActivityNeedMemo.keep(found, for: key)
+        return found
+    }
+
+    private func activityNeedThingsRead(_ visible: [Thing]) -> [Thing] {
         let now = Date.now
         let week = visible.filter {
             $0.isLive && $0.capturedAt <= now && now.timeIntervalSince($0.capturedAt) <= WorkAsk.window
@@ -1955,5 +1969,25 @@ struct ActivityWord: View {
             .padding(.top, close ? DS.Space.s4 : DS.Space.s6)
             .padding(.bottom, DS.Space.s1)
             .contentShape(Rectangle())
+    }
+}
+
+
+/// `activityNeedThings`' answer for one turn of the main thread: a draw asks
+/// it several times over the same page, and nothing it reads changes inside
+/// one turn.
+@MainActor
+enum ActivityNeedMemo {
+    struct Key: Equatable { let room: String; let count: Int; let first: UUID?; let last: UUID? }
+    private static var entry: (key: Key, things: [Thing])?
+
+    static func kept(_ key: Key) -> [Thing]? {
+        entry.flatMap { $0.key == key ? $0.things : nil }
+    }
+
+    static func keep(_ things: [Thing], for key: Key) {
+        let first = entry == nil
+        entry = (key, things)
+        if first { DispatchQueue.main.async { MainActor.assumeIsolated { entry = nil } } }
     }
 }
