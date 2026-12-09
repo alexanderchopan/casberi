@@ -130,7 +130,7 @@ Record the pass in `docs/product.md` if it changes what the product does.
 **Built:** Phase 0 (`Model/WalletPerf.swift`: `WalletOpen`, `WalletCurrent`, `WalletPass` in `PerfReadings`, request and decode counters, `-walletPerf YES` logs every rider), A1, A2, A3, B1, B3 (the scope resolved once per filter), B4 (one keyed read per open instead of up to three, after the hand is still), B6, C1 step 1, C2 (the spam filters' three reads start beside the transfer reads), C3 (Spotlight once per pass), C4. Guarded by `scripts/wallet-perf-audit.py` (8 rules, 9 mutations); `wallet-total-audit.py` rules 6–7 follow A2 and A3.
 
 **Not built, and why:**
-- **A4** (the unfiltered retry): measure only. `walletPerf| zerionRetry answered|failed too` logs each time it fires (2026-12-09); remove it if a phone's day of logs shows no "answered".
+- **A4** (the unfiltered retry): measure only. `walletPerf| zerionRetry answered|failed too` logs each time it fires (2026-12-09); remove it if a phone's day of logs shows no "answered". First reading (2026-12-09, three launches): fired twice, failed both times.
 - **B2** (the chrome row's remount): left, as the spec says, until B1 is measured.
 - **B3, the rest** (`walletMoves`, `walletAccountRows`, `walletAccountSlots`, `portfolioShown` computed more than once per pass): these sections live in files with uncommitted work from another session; the scope fix was the per-row part.
 - **B4 step 1 and 3** (a row revision for the key, a background actor): no cheap revision of those sources exists, and a price heal changes amounts without changing the row count, so a count-based key would leave Spending stale (§83). Step 2 and the duplicate reads are done.
@@ -151,9 +151,9 @@ Record the pass in `docs/product.md` if it changes what the product does.
 | **Current: the live total** | **82–132 s** | **10.1 s** (19 s once, the holdings' cold read) |
 | Its slowest extra | `lent` (Earn's whole read) 82–132 s | bounded at 10 s, the last reading after |
 | Other extras | exchanges, cash ≤5 ms; Aztec, Railgun 5.0–5.9 s; Privacy Pools 7.4–9.9 s | same |
-| Pass (`WalletIngest.refresh`) | 146–151 s; WalletApprovals.sync 78 s, PeerBridge 31 s, MetaMask Card 12–27 s | not yet re-read |
+| Pass (`WalletIngest.refresh`) | 146–151 s; WalletApprovals.sync 78 s, PeerBridge 31 s, MetaMask Card 12–27 s | 116 s; approvals 7.9 s, Peer 0.9 s, MetaMask Card 17.6 s (2026-12-09, `RPCLead` and wallets side by side; a launch hours after the last: approvals 10 s, Peer 78 s catching up) |
 | Main-thread hitches in the launch sweep | 3.9–9.2 s of 6.5–21.5 s, worst 1.1–1.2 s | 2.3–3.6 s, worst 0.4–1.0 s |
 
 **What the total waited on.** The extras already ran at once (A2); one of them, `LendMove.walletHolding`, awaited Earn's whole read: Aave per market, Olla with its archive call (`rateBack`), every network's gas price and mainnet prices, all over Tor. The total needs only what is lent. It now waits ten seconds (`LendMove.totalWait`) and stands on the last reading past that, dated (§825), while the read finishes for the next pass.
 
-**Left, by size:** the pass's riders (Approvals 78 s, Peer 31 s); Aztec, Railgun and Privacy Pools all answering at one moment (~5 s: a shared wait, unexplained); the launch hitches, which follow no one sweep slot (they moved between slots across runs, so a slot is not the cause); and which part of Earn's read is slow.
+**Left, by size:** transfers landing (~55 s before the first rider); MetaMask Card (17.6 s); Peer after hours away (78 s catching up); Aztec, Railgun and Privacy Pools all answering at one moment (~5 s: a shared wait, unexplained); the launch hitches, which follow no one sweep slot (they moved between slots across runs, so a slot is not the cause); and which part of Earn's read is slow.

@@ -55,7 +55,9 @@ plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
 - The full refresh took about 2½ minutes: approvals 78 s, Peer 31 s. Both
   now read every wallet side by side, four at a time, and ask Base's log
   host first instead of paying a refused round trip a chunk (`RPCLead`,
-  built 2026-12-09). Not yet re-timed on the phone. **(phone)**
+  built 2026-12-09). On the phone: the pass 116 s (was ~150), approvals
+  7.9 s, Peer 0.9 s; after hours away Peer still takes 78 s catching up.
+  Next: transfers landing (~55 s) and MetaMask Card (17.6 s).
 - The perf spec's open items: A4, C1 step 2, D (`wallet-perf-spec.md`).
 - Read MetricKit's hangs once a release, and put the phone's spans in the
   release note.
