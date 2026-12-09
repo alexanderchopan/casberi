@@ -6137,7 +6137,7 @@ struct MoveSentence: View, Equatable {
                 } else if let mark {
                     MoveRowMark(token: mark, network: net.flatMap { Self.networkMark($0) }, size: Self.listMark)
                 }
-                }.frame(width: MoveReceipt.listColumn, alignment: .leading) }
+                }.moveListLead() }
                 // The name and its line on one line where they fit (a tail,
                 // a network); a long line, a private place's rule, under it.
                 let name = Text(verbatim: title).dsText(home ? .heading17 : rung)
@@ -8393,7 +8393,7 @@ struct MoveSentence: View, Equatable {
         return MovePadAmount(text: amountChipText, placeholder: amount.isEmpty, warn: over, typing: typing,
                              disabled: stage != nil, unit: flip == nil && !sends ? amountSwitch : nil, note: sends ? nil : amountNote, seat: seat,
                              lead: with.map { MoveRowMark(token: $0.token.symbol) },
-                             leadDollars: amountInDollars, flip: flip) {
+                             leadDollars: amountInDollars, leadBlank: with == nil, flip: flip) {
             if let row { lineTap(row) }
         }
         .shake(on: overShakes)

@@ -265,6 +265,10 @@ struct MovePadAmount: View {
     /// or "$" (canvas "A2"), so the column of marks runs on down the well.
     var lead: MoveRowMark? = nil
     var leadDollars = false
+    /// No unit yet (From unanswered): the disc stands empty, as From's
+    /// does, so the word keeps the fields' column (user, 2026-12-08: "not
+    /// aligned"; it fell back to the marks' edge).
+    var leadBlank = false
     /// Where its word starts at rest: under chip lines, at their labels'
     /// edge (user, 2026-12-07: "these rows aren't aligned"); open, the well
     /// keeps its inset.
@@ -282,7 +286,7 @@ struct MovePadAmount: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             HStack(spacing: DS.Space.s3) {
-                if lead != nil || leadDollars {
+                if lead != nil || leadDollars || leadBlank {
                     Circle().fill(DS.fillFaint)
                         .frame(width: MovePad.pillMark, height: MovePad.pillMark)
                         .overlay {

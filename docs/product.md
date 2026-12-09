@@ -118,6 +118,8 @@ Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
   Deposit and Withdraw always open on the list of places (2026-12-08):
   nothing is picked for you, Tacit included, however much it holds; To
   reads Choose and the foot "Choose a place" until you pick, as Swap's To.
+  Tacit's farms stand under Private in Earn's lists, as Holdings counts
+  them.
   A Tacit farm with ETH on one side is joined from Deposit (2026-12-08),
   Tacit's own zap: Tacit's relay proves your share while nothing has left,
   your account sends one transaction to Tacit's router (checked first: that

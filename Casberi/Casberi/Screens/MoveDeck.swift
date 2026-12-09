@@ -380,7 +380,7 @@ struct MovePasteRow: View {
                     .dsGlyph(.title, weight: .regular)
                     .foregroundStyle(ink)
                     .frame(width: MoveSentence.listMark, height: MoveSentence.listMark)
-                    .frame(width: MoveReceipt.listColumn, alignment: .leading)
+                    .moveListLead()
                     .accessibilityHidden(true)
                 Text("Paste an address")
                     .dsText(.heading17)
@@ -1214,6 +1214,7 @@ struct MoveTokenGrid: View {
                             // An open place's tokens stand under its name, not
                             // its mark (2026-12-05 walk: Base's tokens read as
                             // more places).
+                            .environment(\.moveListNested, folding)
                             .padding(.leading, folding ? MoveReceipt.listColumn : 0)
                     }
                     .buttonStyle(RowPress())
@@ -1261,7 +1262,7 @@ struct MoveTokenGrid: View {
                             .clipShape(Circle())
                     }
                 }
-                .frame(width: MoveReceipt.listColumn, alignment: .leading)
+                .moveListLead()
                 .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)

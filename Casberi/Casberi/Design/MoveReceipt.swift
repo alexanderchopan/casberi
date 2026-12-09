@@ -38,7 +38,13 @@ enum MoveReceipt {
     /// over a list: a list row (a token, a place, a person, a category) is
     /// Holdings' row, its words one gap after its mark. The receipt's big
     /// marks keep `wordsColumn`.
-    static let listColumn: CGFloat = DS.Mark.row + DS.Space.s3
+    ///
+    /// **ONE AXIS UNDER THE FIELDS (user, 2026-12-08: "not aligned").** A
+    /// list stands under the pad's fields, so its 30pt mark is centred
+    /// under their 40pt one and its words start where theirs do: the
+    /// column is the field's (`MovePad.leadColumn` and its gap), drawn by
+    /// `moveListLead()`. Left edges matched and nothing else did.
+    static var listColumn: CGFloat { MovePad.leadColumn + DS.Space.s3 }
     /// **A RECEIPT'S WORDS STAND WHERE THE WORDS ABOVE THEM DO (2026-12-05
     /// walk, of a payment-app send: "a wide empty gap between icon and
     /// text").** Under chip lines (a grey word in the label column, its answer
@@ -888,4 +894,29 @@ struct MoveUnitSwitch: View {
         .accessibilityLabel(word == "$" ? Text("Dollars") : word == "%" ? Text("Percent") : Text(verbatim: word))
         .accessibilityAddTraits(on ? [.isSelected] : [])
     }
+}
+
+extension View {
+    /// A Move list row's lead: centred on the fields' mark, in their column.
+    func moveListLead() -> some View { modifier(MoveListLead()) }
+}
+
+/// Under an open place its tokens start at the place's NAME: the mark's
+/// left edge on that edge, the words one gap after (the fields' column
+/// twice over pushed a token's name half-way across the row).
+private struct MoveListLead: ViewModifier {
+    @Environment(\.moveListNested) private var nested
+    func body(content: Content) -> some View {
+        if nested {
+            content.frame(width: DS.Mark.row + DS.Space.s3, alignment: .leading)
+        } else {
+            content.frame(width: MovePad.pillMark)
+                .frame(width: MoveReceipt.listColumn, alignment: .leading)
+        }
+    }
+}
+
+extension EnvironmentValues {
+    /// The row is a token under an open place (`MoveTokenGrid`).
+    @Entry var moveListNested = false
 }

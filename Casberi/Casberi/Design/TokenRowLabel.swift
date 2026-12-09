@@ -37,7 +37,7 @@ struct TokenRowLabel: View {
         HStack(alignment: .center, spacing: 0) {
             MoveRowMark(token: symbol, network: badge, size: DS.Mark.row)
                 .moveFlight(flightKey, in: flight)
-                .frame(width: MoveReceipt.listColumn, alignment: .leading)
+                .moveListLead()
                 .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 Text(verbatim: symbol).dsText(.heading17).foregroundStyle(picked ? DS.pickInk : DS.textPrimary)

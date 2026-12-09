@@ -397,7 +397,12 @@ struct MoveLendSentence<Head: View>: View {
                 : nil
             MovePadAmount(text: typedShown ?? move.figure, placeholder: typedShown == nil && move.units == nil,
                           warn: blocked != nil, typing: open == .amount, disabled: !live || move.claims, unit: open == .amount ? earnSwitch : nil,
-                          note: amountNote) { toggle(.amount) }
+                          note: amountNote,
+                          // The amount's unit leads it, as on Send and Swap,
+                          // so its word stands in From's and To's column
+                          // (2026-12-08: it stood on the marks' edge).
+                          lead: MoveRowMark(token: move.market?.symbol ?? move.symbol),
+                          leadDollars: open == .amount && inDollars) { toggle(.amount) }
         }
     }
 
@@ -608,9 +613,9 @@ struct MoveLendSentence<Head: View>: View {
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
         var places = [MoveTokenPlace(id: "aave-private", title: "Aave", group: String(localized: "Private"), choices: aavePrivateChoice)]
         places.append(MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitChoice))
+        places += farmPlace
         places.append(MoveTokenPlace(id: "aave", title: "Aave", group: String(localized: "Public"), choices: aave.map(choice)))
         places.append(MoveTokenPlace(id: "olla", title: "Olla", group: String(localized: "Public"), choices: olla.map(choice)))
-        places += farmPlace
         return MoveTokenGrid(places: places)
     }
 
@@ -622,8 +627,8 @@ struct MoveLendSentence<Head: View>: View {
     private var placeRows: some View {
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
         var places = [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: aavePrivateChoice + tacitChoice)]
-        places.append(MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: publicPlaces))
         places += farmPlace
+        places.append(MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: publicPlaces))
         return MoveTokenGrid(places: places)
     }
 
@@ -709,7 +714,10 @@ struct MoveLendSentence<Head: View>: View {
     /// first; Withdraw lists the ones you are in. A farm is entered and left
     /// on Tacit's own page, so a row opens it: Casberi reads, Tacit moves.
     /// Shown while a Tacit account is connected, as Tacit's own row (§1986),
-    /// under Public: the farms are pools on Ethereum (prd §1998).
+    /// under Private with it (user, 2026-12-08: "if private they should be
+    /// first in the earn lists with the rest of private"): the pools are on
+    /// Ethereum, but the position is your Tacit account's, and Holdings
+    /// counts it Private. They stood under Public (prd §1998).
     private var farmPlace: [MoveTokenPlace] {
         let tacit = TacitAccount.shared
         guard self.tacit != nil, tacit.connected, let farms = tacit.farms else { return [] }
@@ -741,7 +749,7 @@ struct MoveLendSentence<Head: View>: View {
             ? String(localized: "Tacit farms · until \(day), on Tacit's site")
             : String(localized: "Tacit farms · ended \(day)")
         let folded = !allFarms && choices.count > 3
-        return [MoveTokenPlace(id: "tacit-farms", title: title, group: String(localized: "Public"),
+        return [MoveTokenPlace(id: "tacit-farms", title: title, group: String(localized: "Private"),
                                choices: folded ? Array(choices.prefix(2)) : choices,
                                more: folded ? (words: String(localized: "\(choices.count - 2) more pools"), act: { allFarms = true }) : nil)]
     }

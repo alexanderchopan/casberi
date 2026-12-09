@@ -361,13 +361,6 @@ not a ruling. Anything that changes a screen is a canvas first, built from
 the real screen, and ruled before it is built. Fixes that change no layout
 are marked "no canvas".
 
-### Wrong today
-
-All four are done (2026-12-08): Home says a reading's age, Swap keeps its
-last figure while a key is read, your own move corrects the balance, and a
-public send, a swap and an Across crossing notify if you left
-(`Notifications.outcome`, in `a51cbc9e4`).
-
 ### One voice (a words pass; no layout)
 
 5. **Failure.** One type for every verb, on `RelayerRefusal`'s model: what
@@ -407,10 +400,9 @@ public send, a swap and an Across crossing notify if you left
 The canvas "Move: where it is janky" holds the screens. Right in its parts,
 loose in its seams:
 
-15. **One row, one icon size, one left edge.** Send's who page draws five
-    icon sizes (27 to 44 pt) and three left edges (the field at 32, the
-    rest at 48, the app tiles at 51). App captions sit under the 11 pt
-    floor; a 10 pt arrow sits on the field's edge.
+15. **Send's who page.** The app tiles stand at their own left edge and
+    their captions sit under the 11 pt floor. (The lists, the fields and
+    the amount share one column since 2026-12-08.)
 16. **Pink means "do this next".** "To" is drawn pink on an empty field,
     so it reads as an error before anything is done.
 17. **The hold has no shape.** The act that moves money is a line of text
@@ -427,32 +419,18 @@ loose in its seams:
     and A to Z already puts it nearest the thumb.
 22. **The paper sits on the foot**, not mid-screen with 320 pt of black
     under it.
-23. **Folded is not disabled.** Swap's closed networks draw at half
-    opacity. "Swap Sweep" is two titles where one is a tab.
+23. **"Swap Sweep"** is two titles where one is a tab.
 24. **Motion** was not seen: frames recorded on the phone, not screenshots.
 
 ### The walk (every page tapped by hand, 2026-12-08)
 
 The canvas "Earn and Buy: where they are janky" holds the screens.
 
-Done 2026-12-08: Earn's and Buy's lists start at the fields' edge; Earn's
-foot says "Choose a token" over From's list; Gift cards opens on Category,
-never on the amount carried over from Tokens; a picked category keeps its
-glyph; Deposit says the rate under the amount and Gift cards says the
-seller and what you have; the amount's line says "You have" before and
-after a digit on every page; Statement names its month and the chart's
-last bar.
-
 To do:
 
-25. **One Move row: built for the token lists** (Send's From, Swap's two,
-    Railgun's): a place is the token's row, every place starts open, none
-    dims, and every figure is white (they all drew grey: an ink compared
-    with itself never matched). Left: Buy's merchant and category rows and
-    To's people still draw two lines (`listRow`); Earn's farms keep their
-    own sentence as a head. Also done: Sweep's tokens on the same row and
-    in Under's list (the slip stands alone); Private before Public in
-    every list.
+25. **One Move row: what is left.** Buy's merchant and category rows
+    still draw two lines (`listRow`); Earn's farms keep their own sentence
+    as a head.
 29. **Buy's price in the token** before the hold: Bitrefill's quote, said
     under the amount once it answers.
 30. **Earn's right column** holds dollars, a verb and a count; dollars only.
@@ -474,15 +452,9 @@ amount" (2026-12-07); the Watchlist's hero wording is product.md's.
 
 ### The Feed's rules (read in code 2026-12-08)
 
-Done 2026-12-08: only the app whose ask Home draws leaves its category, so
-a second app's ask keeps its row (it stood nowhere); product.md says what
-the code does (each app's newest thing, of any day).
-
-Done 2026-12-08: a quiet Home says "Nothing new in your apps" (40);
-Deposit opens the amount once To is picked (27). Ruled by you over the
-earlier rulings: a row on screen
-when you last left Home is left out next visit (38); Needs you shows up to
-three asks, your account's, the Wallet's, then your apps' (41).
+Ruled by you over the earlier rulings: a row on screen when you last left
+Home is left out next visit (38); Needs you shows up to three asks, your
+account's, the Wallet's, then your apps' (41).
 
 To do, no ruling against them:
 
@@ -536,8 +508,6 @@ number, a count or a yes.*
 Railgun's screening node go through Tor, Bitrefill is said at the act. WalletConnect's analytics are off; `address-route-audit` holds the routes.
 Left: decide what a failed proof does (yours, decision 12).
 *Pass: checks 2, 3, 4 and 10.*
-
-**C. Wrong today.** Done.
 
 **D. One voice.** Section 6, items 5 to 7. *Pass: the walk's steps 5 and
 12.*

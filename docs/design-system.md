@@ -225,7 +225,11 @@ draw through `DSStepRow`/`DSStepMark`.
    private place) wears it as its tokens do, starts open and never dims, and
    a tap folds it away. Private stands before Public in every list that has
    both. Two mark sizes in Move, never a third: 40pt for what you chose
-   (the fields), 30pt for a choice (a row). Sweep's slip stands alone: its
+   (the fields), 30pt for a choice (a row). One axis under the fields:
+   a row's mark is centred under the fields' mark and its words start
+   where theirs do (`moveListLead()`); a place's tokens start at the
+   place's name; the amount always wears a lead, so its word keeps that
+   column. Sweep's slip stands alone: its
    tokens are Under's list, and under the page only when there is no slip.
    A Move list row's words stand one
    gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent
