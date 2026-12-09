@@ -67,11 +67,13 @@ send on every network survives one vendor down.*
 Motion.*
 
 **D. Trust you can check.**
-- "Without Casberi" (`docs/without-casberi.md`) has never been walked end
-  to end.
+- "Without Casberi" was walked from a Mac (2026-12-09) and corrected: the
+  source's path, Aztec's co-signer, the Safe owner add being one
+  transaction a network, two Railgun phrases. Left: whether Safe's app
+  lists Robinhood (its API refuses a script; look in a browser), and the
+  imports themselves, which need a funded account. **(phone)**
 - Your Home figure still comes from Zerion and Alchemy; with your own node
   set they are not asked of it (the sovereign path).
-- Tacit's vendored wallet file's own batching is unread.
 *Pass: a stranger can run every check from the repo.*
 
 ### Private
@@ -103,14 +105,13 @@ request is read in plain words before Face ID.*
 
 **H. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
 5 s median, 15 s worst.
-- Launch freezes, traced on the phone (Time Profiler, Release): the two
-  of a second are gone (the dedupe reads off the main thread, GitHub's
-  dedupe reads only its batch; 362df1ce7). Five are left, 0.28–0.44 s, all
-  whole-corpus reads on the main thread: GitHub's watched repos and people
-  (439 ms); Home's Activity filters every thing by source
-  (`activityNeedThings`, `activityAskSourcesDrawn`, `homeJumpNames`,
-  `liveVisible`; 437 and 277 ms); the notify sweep (333 ms); the contact
-  index rebuild (275 ms). **(phone)**
+- Launch freezes, traced three times on the phone (Time Profiler,
+  Release): six (worst 1.08 s), then five (0.44 s), then three (0.35 s).
+  Gone: the dedupe, GitHub's batch dedupe and watch lists, Home's Needs you
+  filter run five times a draw. Built after the third trace, not yet
+  re-traced: the notify sweep reads a page at a time (348 ms), the contact
+  index reads only GitHub's watch rows (280 ms). Left: one Home draw
+  (261 ms, the feed's own filter). **(phone)**
 - The refresh pass, 116 s on the phone; transfers land in 20 s (was
   24–57, names now go only to what lands). What is left in it: Zerion's
   transactions queue behind the 10-minute holdings re-read (3 s, or 36 s);
@@ -135,13 +136,11 @@ in 5 s median.*
 *Pass: every budget has a number.*
 
 **J. Fewer things, and one voice.** **(canvas)**
-- Words (read 2026-12-09, not built): a wallet title is stored in English
-  on purpose: `WalletRowWords` and the receipt parse it back ("Swapped ",
-  "Settled ", "Approved ") and say it in your language. Two gaps: Plasma
-  One stores "Settled … of card spending" already translated, so in
-  Spanish the row-words parse misses it; and GitHub events, Solana, Steam
-  and Snapchat land English-only with no display layer. Fix: store English
-  everywhere, translate at display.
+- Words: card spends (Plasma One, MetaMask Card, ether.fi Cash) are
+  stored in English and said in your language by `WalletRowWords`; Steam,
+  Snapchat and GitHub's forks and stars by `StoredTitle` (2026-12-09).
+  Left: GitHub's other event shapes ("Created a branch in …", a pull
+  request's verb), whose catalog keys collide with other strings.
 - An arrival slip drew over Statement and Move's menu on the demo; check a
   real arrival. Move's motion, recorded on the phone. **(phone)**
 *Pass: each ruled and built.*
@@ -156,10 +155,23 @@ privacy, bridging, app isolation and submission opened 2026-12-09 as
 #1744, data collection, waits on a traffic recording of each flow on a
 funded phone, with Walletbeat's `pnpm wallet-data-collection`); ETHBEAT's
 note (posted 2026-12-09, `l2beat/l2beat#14372`);
-an ask to be checked on its Railgun, zk.money and Tacit pages only after
-Casberi has run ETHBEAT's own checks on those three itself; Human Passport's Tor note
-(`docs/marketing/passport-tor-note.md`); being listed by Safe, Railgun,
+an ask to be checked on its Railgun, zk.money and Tacit pages, after the
+self-check below; Human Passport's Tor note (posted 2026-12-08,
+`passportxyz/passport#3973`); being listed by Safe, Railgun,
 Privacy Pools, Aztec, Tacit, Helios and Tor.
+
+**L. ETHBEAT's checks, run on Casberi (2026-12-09, at build-1146).**
+zk.money passes; Railgun's engine reads now go through Tor. Each of these
+needs your ruling before the ask goes:
+- Railgun's and Tacit's exits go back to the account that shielded
+  (Railgun's submitted by it): offer a fresh address, or say the link.
+- No timing or amount advice on a Railgun or Tacit exit; Privacy Pools'
+  "Wait a day" could apply to all three.
+- Tacit ignores your own node; one Tacit deposit address per network, not
+  per payer; Railgun's screening proofs are made by the node, not here.
+- Tacit's spent-checks share one circuit (disclosed). A circuit per note
+  is not taken: seconds each, and timing links them anyway.
+**(canvas)** *Pass: every check passes or is stated on its page.*
 
 ## Ruled, and not reopened here
 
