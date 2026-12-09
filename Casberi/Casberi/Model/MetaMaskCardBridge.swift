@@ -794,9 +794,13 @@ enum MetaMaskCardBridge {
                              params: [Any]) async -> Any? {
         let body: [String: Any] = ["id": 1, "jsonrpc": "2.0",
                                    "method": method, "params": params]
-        for rpc in chain.rpcs {
+        // The host that last answered this method goes first (`RPCLead`):
+        // Base's first host refuses every getLogs, a round trip a chunk.
+        let kind = chain.rpcs.joined(separator: ",") + "|" + method
+        for rpc in await RPCLead.shared.order(chain.rpcs, for: kind) {
             if let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any],
                let result = root["result"], !(result is NSNull) {
+                await RPCLead.shared.answered(rpc, for: kind)
                 return result
             }
         }
