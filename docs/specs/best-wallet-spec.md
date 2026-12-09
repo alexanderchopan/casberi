@@ -27,7 +27,8 @@ Yours leads: privacy held by someone else is a promise, so where the two
 conflict, Yours wins.
 
 Known gap: Portable does not yet cover Privacy Pools (its keys are "In
-Casberi only"). Still to write: each principle's measures and its features.
+Casberi only"). Parked until the list below is done (user, 2026-12-09):
+each principle's measures and features, then a polish pass against Crafted.
 
 Conceded on purpose: a card, tap to pay, perps, points, gas paid for you,
 fifty networks, a social login, a push the second money lands, Android, a
@@ -84,10 +85,6 @@ bundler's refusal count has never been read off a real phone. *Pass: a
 send on every network survives one vendor down.*
 
 **G. Fewer things, and one voice.** **(canvas)**
-- From Fable's read, not yet drawn: the Watchlist names ETH three times
-  with one token; Round-ups' rows all start "Send … USDC"; Accounts' "Aztec
-  · On Aztec"; Linked and Statement give a figure both an eyebrow and a
-  sub-line; Transactions' count and caption repeat the chart.
 - Words: titles are stored in English as they land ("Settled … of card
   spending"), so another language reads them in English.
 - An arrival slip drew over Statement and Move's menu on the demo; check a
