@@ -167,7 +167,7 @@ grep -q 'move.onAway = inTray ? { chrome.moveTray = false } : nil' $AZTEC_MOVE \
   || { echo "✗ Send no longer closes its sheet, or closes a page that has no sheet (prd §1777)"; exit 1; }
 grep -q '.task(id: move.mode) { if AztecMove.kept !== move { await move.read() } }' $AZTEC_MOVE \
   || { echo "✗ a send behind its sheet is read over when its sentence opens again (prd §1777)"; exit 1; }
-grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure) }' $AZTEC_MOVE \
+grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingMoved: sure, next: next) }' $AZTEC_MOVE \
   || { echo "✗ a failure behind the sheet fails whatever is in the sheet (prd §1777)"; exit 1; }
 grep -q 'let aztecMove = (aztec == .send ? AztecMove.kept : nil) ?? AztecMove()' Casberi/Casberi/Screens/MoveSentence.swift \
   || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet (prd §1777)"; exit 1; }
