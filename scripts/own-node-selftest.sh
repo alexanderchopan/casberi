@@ -69,7 +69,7 @@ xcrun swiftc -O -o "$TMP/t" "$NODE" "$TMP/main.swift" 2>"$TMP/err" || { cat "$TM
 awk '/static func rpc\(_ net: Network/,/^    }$/' "$CHAIN" > "$TMP/rpc.swift"
 grep -q 'if let own = OwnNodeStore.settings.address(for: net.chainId) {' "$TMP/rpc.swift" \
   || { echo "✗ the account's reads no longer ask your node first (prd §1517)"; exit 1; }
-awk '/if let own = OwnNodeStore/,/^        }$/' "$TMP/rpc.swift" | grep -q 'throw Failure' \
+awk '/if let own = OwnNodeStore/,/^        }$/' "$TMP/rpc.swift" | grep -qE 'throw (Failure|error\.map)' \
   || { echo "✗ a network with your node falls through to the public nodes — your address would go where you said not to"; exit 1; }
 grep -q 'as: OwnNodeStore.service' "$TMP/rpc.swift" || { echo "✗ requests to your node no longer name their service to the ledger"; exit 1; }
 grep -q 'if case .answers = verdict, let url {' "$PAGE" || { echo "✗ an address is saved without answering its check"; exit 1; }

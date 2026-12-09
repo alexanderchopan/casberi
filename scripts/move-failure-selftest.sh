@@ -64,7 +64,7 @@ build "$RULE"
 # The rule is reached: all three ways a run fails pass through it.
 [[ $(grep -c 'MoveFailure.words(' "$STEPS") -ge 3 ]] || { echo "✗ a run's failure no longer says whether money moved"; exit 1; }
 use "$STEPS" 'if key == .sent { current.reachedNetwork = true }' "a step marked sent no longer counts as handed off"
-use "Casberi/Casberi/Model/LendMove.swift" 'MoveFailure.words(failure.message, moved: .nothing)' "Earn's refusal no longer says nothing was sent"
+use "Casberi/Casberi/Model/LendMove.swift" 'MoveFailure.words(failure.message, moved: .nothing, next: failure.next)' "Earn's refusal no longer says nothing was sent"
 use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'steps.fail(raw, nothingMoved: sure, next: next)' "Aztec's failure no longer goes through the rule with its next step"
 use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'let next = AztecEngine.next(error)' "Aztec's failure no longer names its next step"
 use "Casberi/Casberi/Model/LendMove.swift" 'steps.fail(raw, from: .earn, next: next)' "Earn's failure no longer names its next step"

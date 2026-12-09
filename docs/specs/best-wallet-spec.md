@@ -97,9 +97,11 @@ send on every network survives one vendor down.*
 
 **H. Every hand, every page.**
 - Move has never been walked with VoiceOver on. **(phone)**
-- The page pass at the smallest phone, the largest text and the longest
-  language, still to run on Receive, Buy, Earn, the four private pages and
-  a receipt, in every state (empty, loading, old, failed, waiting).
+- The page pass (2026-12-09, `move-deck-sweep.sh` on the SE, 17 decks):
+  in Spanish every deck fits. At the largest text every deck overlaps
+  (rows over rows, Earn and Gift cards cut at the sides), which waits on
+  G's cap-or-rebuild ruling. Still unshot: each deck failed or waiting,
+  and Buy by card and Receive past the menu (no hook reaches them).
 *Pass: every verb finished with VoiceOver, the largest type and Reduce
 Motion.*
 
