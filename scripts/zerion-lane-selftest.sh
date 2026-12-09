@@ -20,6 +20,8 @@ TMP=$(mktemp -d /tmp/zerion-lane-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
 cat > "$TMP/main.swift" <<'SWIFT'
 import Foundation
+// The lane's perf log reads this switch (`Model/WalletPerf.swift`); off here.
+enum WalletPerf { static let logs = false }
 var failures = 0
 func check(_ ok: Bool, _ what: String) {
     if !ok { print("  ✗ \(what)"); failures += 1 }

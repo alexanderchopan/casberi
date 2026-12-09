@@ -85,7 +85,13 @@ enum ContactIndexSources {
         }
 
         // GitHub people you watch (§519): `.link` things under the person ref.
-        let githubDescriptor = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == "GitHub" })
+        // Only the watch rows, by their ref's prefix: every GitHub row came
+        // back before, most of a 280 ms freeze on the owner's phone
+        // (2026-12-09; the predicate is `GitHubPersonWatch.watchedPeople`'s).
+        let personPrefix = GitHubLinks.personRefPrefix
+        let githubDescriptor = FetchDescriptor<Thing>(predicate: #Predicate {
+            $0.source == "GitHub" && $0.sourceRef != nil && $0.sourceRef!.starts(with: personPrefix)
+        })
         for thing in (try? context.fetch(githubDescriptor)) ?? [] {
             guard let ref = thing.sourceRef, let login = GitHubLinks.personLogin(fromRef: ref) else { continue }
             out.append(.init(Identity.make(.github, login), name: thing.title,

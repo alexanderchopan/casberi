@@ -102,7 +102,21 @@ extension FeedScreen {
     static func scrollAnchor(_ category: String) -> String { "feedSection:\(category)" }
 
     /// Each section's rows (prd §1343).
+    ///
+    /// Kept for the main thread's turn when nothing is hidden: Home's jumps
+    /// and circles both ask it over the same page in one draw (part of a
+    /// 261 ms launch freeze on the owner's phone, 2026-12-09).
     func feedSectionRows(_ visible: [Thing], hiding shown: Set<UUID>) -> [String: [Thing]] {
+        guard shown.isEmpty else { return feedSectionRowsRead(visible, hiding: shown) }
+        let key = ActivityNeedMemo.Key(room: source, count: visible.count,
+                                       first: visible.first?.id, last: visible.last?.id)
+        if let kept = ActivityNeedMemo.keptSections(key) { return kept }
+        let found = feedSectionRowsRead(visible, hiding: shown)
+        ActivityNeedMemo.keepSections(found, for: key)
+        return found
+    }
+
+    private func feedSectionRowsRead(_ visible: [Thing], hiding shown: Set<UUID>) -> [String: [Thing]] {
         let live = visible.filter { $0.isLive && !shown.contains($0.id) }
         let sources = Set(live.map(\.source))
         // Each source's section once, not each row's (prd §1343): Day's apps
@@ -1973,9 +1987,9 @@ struct ActivityWord: View {
 }
 
 
-/// `activityNeedThings`' answer for one turn of the main thread: a draw asks
-/// it several times over the same page, and nothing it reads changes inside
-/// one turn.
+/// `activityNeedThings`' and `feedSectionRows`' answers for one turn of the
+/// main thread: a draw asks each several times over the same page, and
+/// nothing they read changes inside one turn.
 @MainActor
 enum ActivityNeedMemo {
     struct Key: Equatable { let room: String; let count: Int; let first: UUID?; let last: UUID? }
@@ -1986,8 +2000,27 @@ enum ActivityNeedMemo {
     }
 
     static func keep(_ things: [Thing], for key: Key) {
-        let first = entry == nil
         entry = (key, things)
-        if first { DispatchQueue.main.async { MainActor.assumeIsolated { entry = nil } } }
+        clearAfterTurn()
+    }
+
+    private static var sections: (key: Key, rows: [String: [Thing]])?
+
+    static func keptSections(_ key: Key) -> [String: [Thing]]? {
+        sections.flatMap { $0.key == key ? $0.rows : nil }
+    }
+
+    static func keepSections(_ rows: [String: [Thing]], for key: Key) {
+        sections = (key, rows)
+        clearAfterTurn()
+    }
+
+    private static var clearing = false
+    private static func clearAfterTurn() {
+        guard !clearing else { return }
+        clearing = true
+        DispatchQueue.main.async {
+            MainActor.assumeIsolated { entry = nil; sections = nil; clearing = false }
+        }
     }
 }

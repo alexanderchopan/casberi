@@ -101,7 +101,7 @@ enum WalletBackgroundRefresh {
     @MainActor
     static func runNotifySweep() async {
         guard let context = SharedStore.live?.mainContext else { return }
-        guard let things = sweepCorpus(context) else { return }
+        guard let things = await sweepCorpusPaged(context) else { return }
         let (plans, photos) = NotifySweep.plans(things: things, words: WalletValue.notificationWords)
         // An app that stopped letting us in belongs to no row (prd §1162):
         // merged into the SAME submit rather than sent on its own, so it
@@ -174,6 +174,44 @@ enum WalletBackgroundRefresh {
               let datedRows = try? context.fetch(dated)
         else { return try? context.fetch(FetchDescriptor<Thing>()) }
         return datedRows.isEmpty ? recentRows : recentRows + datedRows
+    }
+
+    /// `sweepCorpus` read a page at a time, yielding the main thread between
+    /// pages (2026-12-09): read whole, the recent rows were a 348 ms launch
+    /// freeze on the owner's phone. The same rows in the same order: each
+    /// page is a slice of the same sorted descriptor.
+    @MainActor
+    static func sweepCorpusPaged(_ context: ModelContext, page: Int = 150) async -> [Thing]? {
+        let now = Date.now
+        let floor = min(now.addingTimeInterval(-NotifySweep.newsWindow),
+                        DayBrief.windowStart(now: now))
+        func paged(_ make: () -> FetchDescriptor<Thing>) async -> [Thing]? {
+            var out: [Thing] = []
+            var seen = Set<UUID>()
+            var offset = 0
+            while true {
+                var d = make()
+                d.fetchOffset = offset
+                d.fetchLimit = page
+                guard let rows = try? context.fetch(d) else { return nil }
+                // A row landing between pages shifts the offset: a row may
+                // come twice, never once too few for a sweep re-run later.
+                out += rows.filter { seen.insert($0.id).inserted }
+                if rows.count < page { return out }
+                offset += page
+                await Task.yield()
+            }
+        }
+        guard let recent = await paged({
+                  FetchDescriptor<Thing>(predicate: #Predicate { $0.capturedAt > floor },
+                                         sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+              }),
+              let dated = await paged({
+                  FetchDescriptor<Thing>(predicate: #Predicate { $0.dueAt != nil && $0.capturedAt <= floor },
+                                         sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+              })
+        else { return sweepCorpus(context) }
+        return dated.isEmpty ? recent : recent + dated
     }
 
     /// One-shot completion + a slot for the work handle, so the expiration

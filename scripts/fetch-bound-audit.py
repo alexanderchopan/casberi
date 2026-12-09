@@ -135,11 +135,12 @@ KNOWN_UNBOUNDED: dict[tuple[str, str], str] = {
         "reads almost nothing; the unpredicated form is reached ONLY after "
         "`removeAll()` cleared the watermark (Delete everything), where "
         "re-indexing the whole corpus is literally the job.",
-    ("Model/SyncReconcile.swift", "dedupeBySourceRef"):
+    ("Model/SyncReconcile.swift", "duplicateIDs"):
         "Dedupe cannot be bounded and stay dedupe — a limit means the pair that "
-        "sits past it survives forever. Bounded the only way that IS available: "
-        "`propertiesToFetch` narrows it to id/sourceRef/createdAt, so it walks "
-        "rows without materialising any text.",
+        "sits past it survives forever. Bounded the only ways that ARE available: "
+        "`propertiesToFetch` narrows it to id/sourceRef/createdAt, and since "
+        "2026-12-09 it runs on a background context of its own, handing main "
+        "only the duplicates' ids (it was a 1.06 s launch freeze on main).",
 
     # --- Settings, connect and disconnect flows ------------------------------
     ("Screens/AccountDetailSheet.swift", "buildExport"):
