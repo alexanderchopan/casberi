@@ -162,7 +162,8 @@ Pages behind Home, each with a way back by swiping right.
   since it last moved as a heap of coins, each as big as its cents, over
   the bar, each coin saying its cents with their sign; its head takes its
   own height, and its rows carry no coin (the amount is on the right). Its
-  sends stand under a heading a month, each row's day in its grey line
+  sends stand under a heading a month, each row who you paid, the amount
+  and the day in its grey line
   (2026-12-09: most days held one send, so a day heading stood over
   every row). Change set aside before the list began (it
   started 2026-12-07) is one coin, the oldest, and one row under Earlier.
@@ -189,9 +190,10 @@ Pages behind Home, each with a way back by swiping right.
   ever may, so its sheet offers Cancel send, which takes the money back
   out of Peer's escrow (2026-12-08). The head is
   one straight torn slip (2026-12-07): In and Out side by side in whole
-  dollars and the count. Under the paper, on the page: the line against
-  last window ("$994 more than by now in November") and money out so far
-  drawn solid over the last window's, dotted, drawing itself once a day;
+  dollars. Under the paper, on the page: money out so far
+  drawn solid over the last window's, dotted, drawing itself once a day
+  (2026-12-09: the count and the comparison sentence went; VoiceOver reads
+  the comparison from the chart);
   Week · Month trails under it. The days are plain rows
   under it, each with its total; no day stands on paper.
   A row opens its sheet: who it was with, the amount on its paper with
@@ -201,8 +203,8 @@ Pages behind Home, each with a way back by swiping right.
   ("From Privacy Pools", "From Aztec"), never "Private" (2026-12-08).
 - **Linked (2026-12-07):** the accounts your apps hold, behind Home's
   Linked line and Holdings › All's last row. The head is type: "In 10
-  linked accounts", Home's Linked figure, and where most of it is
-  ("$17,452 of it at Chase"); no map. Each row names its app ("Apple
+  linked accounts" over Home's Linked figure, nothing under it
+  (2026-12-09: the rows say where it is); no map. Each row names its app ("Apple
   Wallet · Savings") in whole dollars. Accounts an app reports that the
   balance leaves out stand under "Not in your total". A row opens its
   app's page: its figure in whole dollars and its accounts, no map.
@@ -216,7 +218,8 @@ Pages behind Home, each with a way back by swiping right.
   under Spent. Spent is the slip's total: semibold, its figure in the
   doors' column, never green (green is money in or up). Under it, Earlier: up to six months as bars (this month's
   says "So far"; a past month's bar opens it) and as rows; a month opens as its own Statement,
-  "All of November", and back returns to this month (2026-12-07). Places
+  and back returns to this month (2026-12-07). The total names its month,
+  "Spent in December", and nothing stands over the slip (2026-12-09). Places
   keeps the spending line against last month and every place, and a place
   opens its visits in a tray. The line is one soft line you can slide along
   (2026-12-07, the canvas's mockup 6): "Spent at places this month" over
@@ -288,7 +291,8 @@ Pages behind Home, each with a way back by swiping right.
   today and by how much, in its ink ("ETH today", "+2.1%"), the figure
   Home's door shows, never an average; with two or more it adds "Moved
   most of the 4 tokens you watch", and until a price answers it is the
-  count. A lone token is named beside the window chips. The list is named
+  count. A lone token is named once, in the head: no label by the window
+  chips, and its row leaves out the change (2026-12-09). The list is named
   Tokens and ends in Watch a token; a price is never cut.
 
 ### Your account
