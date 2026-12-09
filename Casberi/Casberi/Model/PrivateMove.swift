@@ -43,7 +43,18 @@ final class PrivateMove {
     }
 
     var mode: Mode
-    var stage: Stage = .reading { didSet { if stage != oldValue { watcher?(self) } } }
+    var stage: Stage = .reading {
+        didSet {
+            // **THE SEND SAYS IT TOO (2026-12-09, spec §4):** the relayer
+            // reached directly while this move ran, not only for its quote,
+            // keeps "Not through Tor" on the receipt.
+            if case .done = stage, let began = runBegan, let host = URL(string: network.relayerUrl)?.host(),
+               TorFallback.shared.happened(host, since: began) { relayerDirect = true }
+            if stage != oldValue { watcher?(self) }
+        }
+    }
+    /// When `run()` began: what the relayer was asked since counts.
+    private var runBegan: Date?
     /// **THE SHEET MAY CLOSE (2026-11-27, user: "a banner or something
     /// would be nicer than having to stare at a sheet").** Set when the sheet
     /// closes on a send still going: told each step, so the toast says it and
@@ -719,6 +730,7 @@ final class PrivateMove {
 
     /// The act: a deposit, or switch on a relayed withdrawal.
     func run() async {
+        runBegan = Date()
         // zk.money's deposit addresses are Ethereum's (prd §1874).
         if tag != nil, !onEthereum {
             stage = .failed(String(localized: "zk.money takes DAI, USDC or USDT on Ethereum"))

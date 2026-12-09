@@ -167,9 +167,9 @@ through Tor when the service that owns its host is marked `throughTor`,
 unless the host is listed as refusing Tor. One circuit a wallet. Tor is
 iPhone and iPad only. `tor-route-selftest.sh` tests the rule.
 
-**What no check does today:** prove that every service whose request names
-a wallet is marked `throughTor`. That one missing check is why the list
-below exists.
+**The check now exists** (`address-route-audit.py`, in verify): every
+Wallet service is `throughTor` or one of seven written exceptions, each
+with its reason; today 25 of 32 go through Tor.
 
 ### Where an address meets your IP today
 
@@ -187,7 +187,7 @@ reaches, yours reaches too (`WalletStore.swift:1035`).
 |---|---|---|---|
 | `api.bitrefill.com` | **own address**, at Buy › Gift cards | never routed | named at the act; not as direct |
 | `api.relay.link` | own address | refuses Tor | yes: "Relay, not through Tor" |
-| 0xBow's relayer | the payee of a private send, when every circuit is refused | refuses Tor at times | at the quote only (`PrivateMove.swift:556`), not when the send itself goes direct |
+| 0xBow's relayer | the payee of a private send, when every circuit is refused | refuses Tor at times | at the quote, and since 2026-12-09 on the receipt when the send itself went direct |
 | `gateway.tenderly.co`, `mainnet.optimism.io` | own and followed addresses (approval logs) | refuse Tor | on the reach screen |
 | `rpc.gnosischain.com`, `rpc.gnosis.gateway.fm`, `9745.rpc.thirdweb.com` | a Safe's or card's address | refuse Tor | on the reach screen |
 | WalletConnect (`relay`, `rpc.walletconnect.com`) | an outside wallet's address you connect; your IP | the SDK's own connection | named; not as direct |
@@ -209,12 +209,12 @@ proving files (Aztec's, Privacy Pools', Railgun's), the two rating scans.
 | Zerion, Alchemy (shared keys in the tree) | holdings, activity and approvals of every wallet read, **yours included** | those addresses, from Tor | lie; run dry (one pool for every install) | Ethereum balances checked against the chain (Colibri); the last reading stands, stamped | your own account's Home figure from its own keyless reads alone |
 | Uniswap, Aerodrome, CoW, Across | quotes and routes | the pair and amount; CoW and Across your address | quote badly | a swap that pays under its quote is refused | quotes read from the pools first |
 | Relay | some routes | **your address with your IP** | quote badly | simulation; said at the act | another route whenever one is within a stated margin |
-| 0xBow | reviews each Privacy Pools deposit; runs the one relayer | your deposits' labels; the payee of a send; **no address in a fee quote since `f8e49ab58`** | hold a deposit out of private use | the public exit is always open | say "not through Tor" when the send itself goes direct |
+| 0xBow | reviews each Privacy Pools deposit; runs the one relayer | your deposits' labels; the payee of a send; **no address in a fee quote since `f8e49ab58`** | hold a deposit out of private use | the public exit is always open | done 2026-12-09 |
 | Railgun | indexer for the trees; broadcasters carry sends; the screening node | **your notes' blinded commitments, with your IP** | refuse | you can send it yourself | route the screening node through Tor, and correct the registry's sentence; RailOxide keeps the lists on the device |
 | Aztec, Shield | a public node (dRPC) through Tor; Shield's gate on money in and out | Shield: your signer and your Aztec address together, and amounts | refuse entry or exit | money inside moves freely | none until Shield opens; say so |
 | Tacit | leader, keepers, relay, all through Tor | your notes' nullifiers on one circuit, so linked to each other and not to you; a farm withdrawal's amounts | refuse | feeds checked against the pool; opening fails if Tor is down | the vendored wallet file's own batching is unread |
 | Tor | carries the reads | nothing tied to you | be slow; exits get blocked | a circuit a wallet; health watched | none |
-| WalletConnect (Reown) | connects an outside wallet; the co-signer's link | your IP; **its own analytics**: modal opened, wallet picked, and a client id with the bundle id, on by default and never switched off | drop it | used for these two only | switch its analytics off; correct the registry ("only when you tap Connect" is not true: the co-signer starts it too) — **fixed 2026-12-08** |
+| WalletConnect (Reown) | connects an outside wallet; the co-signer's link | your IP; its own analytics, **switched off** before the SDK is configured (both keys, held by `wallet-honesty-audit.py`) | drop it | used for these two only | switch its analytics off; correct the registry ("only when you tap Connect" is not true: the co-signer starts it too) — **fixed 2026-12-08** |
 | Nymis | scans an address's public trail | **your own address with your IP, once, unasked** | lie by silence | kept on the phone | through Tor, or on a tap only |
 | Human Passport | a web page your account signs in to | **your address with your IP** | — | you open it | say it at the door; a web view cannot ride the router |
 | Stripe, Bitrefill, Peer | money in and out of dollars | who you are; Bitrefill your address directly | refuse | named at the foot of the act | Bitrefill through Tor if it answers there |
