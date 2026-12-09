@@ -1043,7 +1043,7 @@ struct MoveLendSentence<Head: View>: View {
             // **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** the act's place
             // holds the reason, amber, and nothing to press.
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
-        case .ready where live && placeAsked:
+        case .ready where live && (placeAsked || (open == .place && move.units == nil && !move.claims)):
             MoveFootWord(word: String(localized: "Choose a place"), ink: DS.textSecondary) { toggle(.place) }
         case .ready where live && open == .network && move.units == nil && !move.claims:
             // **THE FOOT NAMES THE OPEN LINE (the 2026-12-08 walk: From's

@@ -6406,7 +6406,13 @@ struct MoveSentence: View, Equatable {
                                        sub: h.usd.map { Self.money($0, whole: true) } ?? Op.spoken(left(h), decimals: h.token.decimals),
                                        // With no price the figure IS the amount: never said twice.
                                        line: h.usd == nil ? nil : Op.spoken(left(h), decimals: h.token.decimals),
-                                       picked: with?.id == h.id && networkPicked && row.net == network) {
+                                       picked: with?.id == h.id && networkPicked && row.net == network,
+                                       // The token From already holds does not
+                                       // share the chip's flight key: with every
+                                       // place open its row is on screen beside
+                                       // the chip, and two marks under one key
+                                       // threw the chip down to the row (2026-12-08).
+                                       flies: !(with?.id == h.id && row.net == network)) {
                     pick { takeToken(h, on: row.net) }
                 }
             }, mark: Self.networkMark(net), word: count, total: placeTotal(net, worth: worth))
@@ -6655,10 +6661,10 @@ struct MoveSentence: View, Equatable {
                 let unlisted = String(localized: "Unlisted")
                 return MoveTokenChoice(id: row.key, symbol: l.token.symbol, network: row.net.name, badge: Self.networkMark(row.net),
                                        sub: l.onList ? (mine?.usd.map { Self.money($0, whole: true) } ?? amount) : unlisted,
-                                       subInk: l.onList ? DS.textSecondary : DS.attentionInk,
+                                       subInk: l.onList ? nil : DS.attentionInk,
                                        line: l.onList ? (mine?.usd == nil ? "" : amount) : unlisted,
                                        picked: buy?.id == l.id && buyHome == row.net,
-                                       flies: !(row.net == network && l.token == with?.token)) {
+                                       flies: !(row.net == network && l.token == with?.token) && !(buy?.id == l.id && buyHome == row.net)) {
                     // Your sold token, picked as the other side: the swap turns
                     // round (prd §1915).
                     if row.net == network, l.token == with?.token, flipHeld != nil {
@@ -6713,7 +6719,7 @@ struct MoveSentence: View, Equatable {
         let typed = !search.trimmingCharacters(in: .whitespaces).isEmpty
         return VStack(alignment: .leading, spacing: 0) {
             // The network you are selling on opens; typing opens them all.
-            MoveTokenGrid(places: buyPlaces, folds: true, opens: networkPicked ? "for|\(network.chainId)" : nil, allOpen: typed)
+            MoveTokenGrid(places: buyPlaces, folds: true, allOpen: typed)
             if networkPicked, !YourAccountSwap.supported(network) {
                 Text("Swaps are not on \(network.name)").dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
             }

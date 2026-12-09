@@ -1475,7 +1475,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     move.amountChanged()
                 }
             // Private over Railgun's line, as Send's Token list (prd §2030).
-            }, mark: "brand-railgun", word: "Ethereum")], folds: true, opens: "railgun", allOpen: !buySearch.trimmingCharacters(in: .whitespaces).isEmpty)
+            }, mark: "brand-railgun", word: "Ethereum")], folds: true, allOpen: !buySearch.trimmingCharacters(in: .whitespaces).isEmpty)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

@@ -1068,7 +1068,11 @@ struct MoveTokenChoice: Identifiable {
     var badge: String?
     /// The grey line under the symbol: dollars, else the amount.
     var sub: String?
-    var subInk: Color = DS.textSecondary
+    /// The figure's or the line's own ink; none is the row's (white dollars,
+    /// a grey line). It defaulted to `DS.textSecondary` and was compared
+    /// with it, and an adaptive `Color` never equals another, so every
+    /// figure in every Move list drew grey until 2026-12-08.
+    var subInk: Color? = nil
     /// What it earns today ("4.8%"), after the network on its line (prd
     /// §1958): Earn's rows differ by rate, so the rate is on the choice.
     var rate: String?
@@ -1127,18 +1131,17 @@ struct MoveTokenGrid: View {
     /// **PLACES FOLD (prd §2016, user, 2026-11-28: "for choosing token its
     /// that i have a long list", "like it is on our home page. public title
     /// then base ethereum robinhood then private title and those places which
-    /// are tap to open").** Each place is From's row — its mark, name, word
-    /// and total — and a tap opens its tokens under it, one place at a time.
+    /// are tap to open").** Each place is a row: its mark, name, word and
+    /// total, its tokens under its name.
+    /// **EVERY PLACE STARTS OPEN (user, 2026-12-08: "network first makes it
+    /// easier to scan… they could start expanded… long lists of tokens blur
+    /// together").** The place is the list's grouping, not a door: a tap
+    /// folds one away, and nothing dims.
     var folds = false
-    /// The place open on arrival; none by default, every place folded.
-    var opens: String? = nil
     /// Every place open: a search's results are never behind a fold.
     var allOpen = false
-    @State private var opened: String?
-    @State private var touched = false
-
-    /// The place open now: yours once you have tapped one, else `opens`.
-    private var openPlace: String? { touched ? opened : opens }
+    /// The places you folded away.
+    @State private var shut: Set<String> = []
 
     var body: some View {
         let shown = places.filter { !$0.choices.isEmpty }
@@ -1160,7 +1163,7 @@ struct MoveTokenGrid: View {
             ForEach(Array(shown.enumerated()), id: \.element.id) { n, place in
                 let grouped = shown.contains { $0.group != nil }
                 let folding = folds && titled && grouped && !allOpen
-                let isOpen = !folding || openPlace == place.id
+                let isOpen = !folding || !shut.contains(place.id)
                 // Home's side head (prd §1917): bold, a label; the group's
                 // word when places are grouped (prd §1985), else the place's.
                 let head: (String, Color)? = !titled ? nil
@@ -1184,9 +1187,14 @@ struct MoveTokenGrid: View {
                     placeRow(place, title: title, open: isOpen)
                 } else if titled, grouped, let title = place.title {
                     // A place under its group: Holdings' grey side head.
+                    // The group head's rung: one kind of head in a list
+                    // (the "One Move row" canvas, 2026-12-08).
                     Text(verbatim: title)
-                        .dsText(.body17)
-                        .foregroundStyle(place.ink == DS.textPrimary ? DS.textSecondary : place.ink)
+                        .dsText(.fact15).fontWeight(.medium)
+                        // The place's own ink, as it always drew: the old
+                        // test against `DS.textPrimary` never matched (an
+                        // adaptive `Color` equals no other).
+                        .foregroundStyle(place.ink)
                         // Room over and under it, so it never touches the
                         // rows (2026-11-27, user, of Earn's "Tacit farms" line:
                         // "the text is touching need some space").
@@ -1232,32 +1240,33 @@ struct MoveTokenGrid: View {
         }
     }
 
-    /// A folding place's line: From's row (`listRow`), on the receipt's grid.
-    /// The others recede while one is open, as the mockup the user played.
+    /// **A PLACE'S LINE IS THE TOKEN'S ROW (user, 2026-12-08, of the "One
+    /// Move row" canvas: "build b").** One line on the receipt's grid, as
+    /// `TokenRowLabel` draws a token: a 30pt mark in the list's column, the
+    /// name, its grey word beside it, the total trailing at the token's own
+    /// rung. It was a 40pt mark over two lines at a larger rung, so one list
+    /// held two rows and a child's figure was bolder than its parent's.
     private func placeRow(_ place: MoveTokenPlace, title: String, open: Bool) -> some View {
         Button {
             DSHaptic.selection()
             withAnimation(DS.Motion.standard) {
-                opened = open ? nil : place.id
-                touched = true
+                if open { shut.insert(place.id) } else { shut.remove(place.id) }
             }
         } label: {
-            // The pad's own row, plain: its mark where the pad's stand,
-            // its name over its word where the pad's answers do.
-            HStack(alignment: .center, spacing: DS.Space.s3) {
+            HStack(alignment: .center, spacing: 0) {
                 Group {
                     if let mark = place.mark {
                         Image(mark).resizable().scaledToFill()
-                            .frame(width: MovePad.pillMark, height: MovePad.pillMark)
+                            .frame(width: DS.Mark.row, height: DS.Mark.row)
                             .clipShape(Circle())
                     }
                 }
-                .frame(width: MovePad.pillMark, alignment: .leading)
+                .frame(width: MoveReceipt.listColumn, alignment: .leading)
                 .accessibilityHidden(true)
-                VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: title).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)
                     if let word = place.word {
-                        Text(verbatim: word).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
                     }
                 }
                 .lineLimit(1)
@@ -1265,17 +1274,14 @@ struct MoveTokenGrid: View {
                 .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if let total = place.total {
-                    Text(verbatim: total).dsText(.body17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    Text(verbatim: total).dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
                         .lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }
             // No inset of its own: it stands on its group's edge, as the
-            // head over it does. Under the pad the list is already inset
-            // by the pad (`padListing`), and the rows stood a second
-            // `chipInset` in from their heads (2026-12-08).
+            // head over it does (2026-12-08).
             .walletRowPitch()
             .contentShape(Rectangle())
-            .opacity(openPlace != nil && !open ? 0.5 : 1)
         }
         .buttonStyle(RowPress())
         .accessibilityElement(children: .ignore)
@@ -1296,9 +1302,9 @@ struct MoveTokenGrid: View {
         let line = c.line ?? (c.place != nil ? [c.rate, c.place].compactMap { $0 }.joined(separator: " · ")
             : [figure || sub.isEmpty ? c.network : "\(c.network) · \(sub)", c.rate].compactMap { $0 }.joined(separator: " · "))
         return TokenRowLabel(symbol: c.symbol, line: line,
-                             lineInk: !figure && !sub.isEmpty && c.subInk != DS.textSecondary ? c.subInk : DS.textSecondary,
+                             lineInk: !figure && !sub.isEmpty ? c.subInk ?? DS.textSecondary : DS.textSecondary,
                              figure: figure ? sub : c.door,
-                             figureInk: !figure && c.door != nil ? DS.textSecondary : c.subInk == DS.textSecondary ? DS.textPrimary : c.subInk,
+                             figureInk: !figure && c.door != nil ? DS.textSecondary : c.subInk ?? DS.textPrimary,
                              picked: c.picked, grid: true, badge: c.place != nil ? c.badge : nil,
                              flightKey: flies ? MoveFlight.key(symbol: c.symbol, network: c.network) : nil)
     }

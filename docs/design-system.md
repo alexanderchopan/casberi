@@ -219,7 +219,11 @@ draw through `DSStepRow`/`DSStepMark`.
    title's rung.
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
    sheet.
-5. **Lists and lines in Move (2026-12-05):** a Move list row's words stand one
+5. **Lists and lines in Move (2026-12-05):** every row in a Move token list is
+   one row (2026-12-08): a 30pt mark, the name, its grey word on the same
+   line, dollars trailing in white at `price17`; a place (a network, a
+   private place) wears it as its tokens do, starts open and never dims, and
+   a tap folds it away. A Move list row's words stand one
    gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent
    under its name. A receipt row's words stand where the words above them do:
    under chip lines (a grey word in the label column, its answer a pill) at

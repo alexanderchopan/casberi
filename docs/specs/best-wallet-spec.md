@@ -445,8 +445,12 @@ last bar.
 
 To do:
 
-25. **One Move row.** Earn, Buy, Send and Swap still draw four list rows
-    (one line or two, 30 or 36 pt leads). One row; needs a canvas.
+25. **One Move row: built for the token lists** (Send's From, Swap's two,
+    Railgun's): a place is the token's row, every place starts open, none
+    dims, and every figure is white (they all drew grey: an ink compared
+    with itself never matched). Left: Buy's merchant and category rows and
+    To's people still draw two lines (`listRow`); Earn's farms keep their
+    own sentence as a head.
 29. **Buy's price in the token** before the hold: Bitrefill's quote, said
     under the amount once it answers.
 30. **Earn's right column** holds dollars, a verb and a count; dollars only.
