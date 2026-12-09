@@ -52,7 +52,7 @@ extension FeedScreen {
                 // The card's words stand in the rows' column (§763): its
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
-                .listRowInsets(.init(top: homePlated ? 0 : DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
+                .listRowInsets(.init(top: homePlated || homeReadingHead ? 0 : DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
                                      bottom: Self.homeGroupGap, trailing: DSRoomChassis.rowInset - DS.Space.s3))
                 .feedRowBackground()
                 .listRowSeparator(.hidden)
@@ -90,6 +90,11 @@ extension FeedScreen {
             // (prd §1848), so it stands even before the account does.
             // **PUBLIC, THEN PRIVATE, AS HOLDINGS HAS THEM (prd §1858).**
             if homePlated && !homeBare { homeHoldingRows() }
+            // While the first read is out the lines hold their places, so
+            // nothing under them moves when the figures land.
+            else if homeReadingHead && !homeBare {
+                ForEach(0..<HomeHeadShape.lines, id: \.self) { _ in homeSidePlaceholder }
+            }
             // **ACTIVITY IS THE HEAD'S THIRD GROUP (2026-12-06, user: "it
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
@@ -131,7 +136,7 @@ extension FeedScreen {
     /// rows' left edge. Only the start (no balance yet) keeps its well.
     @ViewBuilder
     var homeMoneyCard: some View {
-        if homePlated {
+        if homePlated || homeReadingHead {
             // **THE BALANCE IS THE PAGE'S FIRST LINE (prd §1857, over §1855's
             // plate and §1856's foot; user, of the mock: "this is probably
             // the smartest option").** No plate: the balance, the day with
@@ -155,6 +160,31 @@ extension FeedScreen {
     /// There is a balance to show: the head is the balance's lines, and the
     /// doors and Holdings stand under it.
     var homePlated: Bool { (portfolioShown?.totalUSD ?? 0) > 0 || homeZero }
+
+    /// **THE HEAD HOLDS ITS SHAPE WHILE IT READS (2026-12-08, user:
+    /// "transactions and below jitter").** A launch drew a 200pt figure
+    /// where the balance and its lines would stand, and every row under it
+    /// jumped when the read landed. The read's placeholder is the head
+    /// itself: the balance's line and as many side lines as stood last time
+    /// (`HomeHeadShape`), as grey bars.
+    var homeReadingHead: Bool {
+        !homePlated && holdingsReads > 0 && !walletAccountSlots.allSatisfy(\.id.isEmpty)
+            && !(walletOnlyYourEmptyAccount || homeNewHere)
+    }
+
+    /// One side line's place while the read is out.
+    private var homeSidePlaceholder: some View {
+        HStack(spacing: DS.Space.s2) {
+            HomeHeadShape.bar(width: 84, height: 14)
+            Spacer(minLength: DS.Space.s2)
+            HomeHeadShape.bar(width: 64, height: 14)
+        }
+        .frame(minHeight: Self.homeSideLinePitch)
+        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
+        .feedRowBackground()
+        .listRowSeparator(.hidden)
+        .accessibilityHidden(true)
+    }
 
     /// The Wallet holds your account alone, made on this install.
     var homeNewHere: Bool {
@@ -244,6 +274,17 @@ extension FeedScreen {
                 // and never a grey card while its first read is out (§2027).
                 WalletStartFigure(made: !homeSetupPending, walk: homeSetupPending, bare: homeBare)
                     .frame(height: homeBare ? nil : Self.homeStartHeight)
+            } else if homeReadingHead {
+                // The balance's own line, as a bar (`homeReadingHead`).
+                HStack(spacing: DS.Space.s2) {
+                    Text(verbatim: "$00,000").dsText(.price52).monospacedDigit().lineLimit(1).hidden()
+                        .overlay(alignment: .leading) { HomeHeadShape.bar(width: 150, height: 30) }
+                    Spacer(minLength: DS.Space.s2)
+                    DSSpinner()
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text("Loading…"))
             } else {
                 // Still reading says so, never "No balance yet" (§1587).
                 WalletScopeEmptyFigure(section: .home, padded: false, reading: holdingsReads > 0)
@@ -470,6 +511,14 @@ extension FeedScreen {
         if !apps.isEmpty {
             homeSideLine(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD), lens: nil)
         }
+        // How many lines stood, for the next launch's placeholder.
+        let lines = [!places.isEmpty, !networks.isEmpty, !apps.isEmpty].filter { $0 }.count
+        Color.clear.frame(height: 0)
+            .listRowInsets(EdgeInsets())
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
+            .accessibilityHidden(true)
+            .task(id: lines) { HomeHeadShape.remember(lines) }
     }
 
     /// **A SIDE IS ONE LINE, AND A DOOR (2026-12-06):** its name and total
@@ -1112,6 +1161,26 @@ extension FeedScreen {
 /// money an account gets drops larger and leaves a line under the balance
 /// saying where it came from. Reduce Motion: no drop, the figure and the
 /// green words only.
+/// The head's shape, kept for the next launch's placeholder: how many side
+/// lines (Private, Public, Linked) stood under the balance.
+enum HomeHeadShape {
+    static let key = "home.headLines.v1"
+    /// Two until a head has been drawn here: Private and Public.
+    static var lines: Int {
+        let kept = UserDefaults.standard.data(forKey: key)?.first.map(Int.init)
+        return min(max(kept ?? 2, 0), 3)
+    }
+    static func remember(_ count: Int) {
+        guard count != lines || UserDefaults.standard.data(forKey: key) == nil else { return }
+        DefaultsWrite.set(Data([UInt8(min(max(count, 0), 3))]), forKey: key)
+    }
+    static func bar(width: CGFloat, height: CGFloat) -> some View {
+        RoundedRectangle(cornerRadius: height / 2, style: .continuous)
+            .fill(DSSkeleton.shape)
+            .frame(width: width, height: height)
+    }
+}
+
 struct HomeArrivalBalance<Trailing: View>: View {
     let balanceUSD: Double
     let mask: String?
