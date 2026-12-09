@@ -1556,12 +1556,12 @@ struct MoveSentence: View, Equatable {
                     // Withdraw from a Tacit farm (prd §2006), Earn's title over it.
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { tacitFromEarn = true; tacitFarm = lpAsset }
-                }, privately: { mode in
-                    // Aave, privately: Privacy Pools' move in, or its Send
                 }, farmJoin: { lpAsset, name in
                     // Into a farm, in the tray as its Withdraw is.
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { tacitFromEarn = true; tacitFarmJoin = [lpAsset, name] }
+                }, privately: { mode in
+                    // Aave, privately: Privacy Pools' move in, or its Send
                     // back to your account (2026-11-27).
                     if mode == .lend {
                         goPrivate(.deposit)
@@ -6799,6 +6799,13 @@ struct MoveSentence: View, Equatable {
     /// **PRIVATE, IN SWAP'S OWN LIST (2026-12-08, no new verb):** ETH on
     /// Ethereum buys TAC, USD or BTC in Tacit's pool, landing in your Tacit
     /// account (`TacitSwap`); a pick raises its page over Swap's.
+    /// The ETH your account holds on Ethereum, as From lists it: Tacit's
+    /// swap and farm deposit take it from there.
+    private var ethOnEthereum: Double {
+        guard let h = heldBy[1]?.first(where: { $0.token.contract == nil && $0.token.symbol == "ETH" }) else { return 0 }
+        return FeedScreen.wholeUnits(h.units, decimals: h.token.decimals)
+    }
+
     private var tacitSwapPlace: [MoveTokenPlace] {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         guard verb == .swap, TacitAccount.shared.connected, !DemoMode.isActive || TacitWalk.on, TacitWalk.account != nil,
@@ -6810,13 +6817,6 @@ struct MoveSentence: View, Equatable {
                             picked: tacitSwapTo == t, flies: false) {
                 pick { tacitSwapTo = t }
             }
-    /// The ETH your account holds on Ethereum, as From lists it: Tacit's
-    /// swap and farm deposit take it from there.
-    private var ethOnEthereum: Double {
-        guard let h = heldBy[1]?.first(where: { $0.token.contract == nil && $0.token.symbol == "ETH" }) else { return 0 }
-        return FeedScreen.wholeUnits(h.units, decimals: h.token.decimals)
-    }
-
         }
         return [MoveTokenPlace(id: "tacit-swap", title: "Tacit", group: String(localized: "Private"), choices: choices,
                                mark: "brand-tacit", word: String(localized: "Private"))]
@@ -10646,7 +10646,7 @@ struct MoveSentence: View, Equatable {
                 // Behind its sheet, the capsule says it and keeps the sentence.
                 if away.began {
                     if away.went { chrome.moveDraft = keptDraft ?? heldDraft }
-                    steps.fail(failure.message, from: .move)
+                    steps.fail(failure.message, from: .move, nothingMoved: true)
                     if !away.went { steps.clear() }
                 }
                 // A stale fact could explain it (prd §1602): read afresh.
@@ -11066,6 +11066,20 @@ struct MoveSentence: View, Equatable {
                 }
             }
         }
+        // **A NETWORK THAT DIDN'T ANSWER KEEPS WHAT IT LAST SHOWED (user,
+        // 2026-12-08: "half the time when i open swap ethereum in public
+        // doesn't show, even tho it is in my balance").** A failed read
+        // landed as nothing, and Public dropped the network without a word;
+        // the last reading (this page's, or the warm-up's under ten
+        // minutes) stands, still counted unread, and a send reads its own
+        // balance at the tap.
+        for id in failed {
+            guard let net = Op.networks.first(where: { $0.chainId == id }) else { continue }
+            if let prior = heldBy[id], !prior.isEmpty { found[id] = prior; continue }
+            if let prior = Tokens.warmHeld(account, on: net), !prior.isEmpty { found[id] = prior; continue }
+            let wallet = await Tokens.walletHeld(account, on: net)
+            if !wallet.isEmpty { found[id] = wallet }
+        }
         landHoldings(found, failed: failed)
         reach = await YourAccountReach.usable(account)
     }
@@ -11096,20 +11110,6 @@ struct MoveSentence: View, Equatable {
         }
         listedBy = lists
         buyAvailable = BitrefillX402.available
-        // **A NETWORK THAT DIDN'T ANSWER KEEPS WHAT IT LAST SHOWED (user,
-        // 2026-12-08: "half the time when i open swap ethereum in public
-        // doesn't show, even tho it is in my balance").** A failed read
-        // landed as nothing, and Public dropped the network without a word;
-        // the last reading (this page's, or the warm-up's under ten
-        // minutes) stands, still counted unread, and a send reads its own
-        // balance at the tap.
-        for id in failed {
-            guard let net = Op.networks.first(where: { $0.chainId == id }) else { continue }
-            if let prior = heldBy[id], !prior.isEmpty { found[id] = prior; continue }
-            if let prior = Tokens.warmHeld(account, on: net), !prior.isEmpty { found[id] = prior; continue }
-            let wallet = await Tokens.walletHeld(account, on: net)
-            if !wallet.isEmpty { found[id] = wallet }
-        }
     }
 
     private func readNetwork() async {
