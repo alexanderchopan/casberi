@@ -23,7 +23,7 @@ Posted, Crafted.
    Yours wins.
 2. **Private** (was "Privacy First"; renamed once Yours led)
 3. **Posted**
-4. **Crafted**: calm, polished and alive.
+4. **Crafted**: calm, minimal, polished and alive.
 
 Where CROPS lives: censorship-resistant, open source and secure (custody)
 in Yours; private in Private. Security's warning side (poisoning,
@@ -34,15 +34,18 @@ measured against the apps people love, not against other wallets.
 
 ## Definitions, as they stand (short phrases, not sentences)
 
-**Yours.** On device. No servers. No tracking. Self-custody. Safe backups.
-Open source. Verified on your phone. Fallbacks. Exportable. Portable.
+**Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable.
 
-**Private.** Private by default. Proofs on your phone. Private reads. Several privacy systems, not one.
+**Private.** Private by default, private reads, proofs on your phone. Several privacy systems, not one.
 
-**Posted.** Onchain and offchain. Your money and your apps on one Home.
-What's new. What needs you. Risks. Dependencies.
+**Posted.** Onchain and offchain, your money and your apps on one Home. What's new, what needs you. Risks, dependencies.
 
-**Crafted.** Calm. Polished. Alive.
+**Crafted.** Calm, minimal, polished. Fast, exact, consistent. Alive, never in the way.
+
+Each is grouped with commas: Yours is held by you, depends on no one,
+free to leave. "More than one key" is the co-signer, the recovery key and
+multisig without the jargon. In Crafted, calm is not defined by quiet nor
+minimal by said once: those repeat the word.
 
 Features go under each principle as bullets (Round-ups under Yours), not
 in the definition. No protocol or tool is named in a principle (Railgun, Aztec,

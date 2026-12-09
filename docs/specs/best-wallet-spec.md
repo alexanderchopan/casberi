@@ -19,12 +19,10 @@ and secure (CROPS).
 best-designed apps in the world, measured against the apps people love,
 not against other wallets.
 
-1. **Yours.** On device. No servers. No tracking. Self-custody. Safe
-   backups. Open source. Verified on your phone. Fallbacks. Exportable. Portable.
-2. **Private.** Private by default. Proofs on your phone. Private reads. Several privacy systems, not one.
-3. **Posted.** Onchain and offchain. Your money and your apps on one Home.
-   What's new. What needs you. Risks. Dependencies.
-4. **Crafted.** Calm. Polished. Alive.
+1. **Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable.
+2. **Private.** Private by default, private reads, proofs on your phone. Several privacy systems, not one.
+3. **Posted.** Onchain and offchain, your money and your apps on one Home. What's new, what needs you. Risks, dependencies.
+4. **Crafted.** Calm, minimal, polished. Fast, exact, consistent. Alive, never in the way.
 
 Yours leads: privacy held by someone else is a promise, so where the two
 conflict, Yours wins.
