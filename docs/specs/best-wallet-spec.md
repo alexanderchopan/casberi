@@ -14,8 +14,7 @@ digital privacy.
 holds to Ethereum's principles: censorship-resistant, open source, private
 and secure (CROPS).
 
-**From these, Casberi is built on four principles** (ruled 2026-12-09; adopted in
-`product.md`, the rulings kept in `principles-draft.md`). The bar is one of the
+**From these, Casberi is built on four principles.** The bar is one of the
 best-designed apps in the world, measured against the apps people love,
 not against other wallets.
 
