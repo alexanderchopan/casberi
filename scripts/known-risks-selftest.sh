@@ -33,13 +33,16 @@ check(K.risks([]).isEmpty, "no places: nothing")
 let empty = [K.Place(id: "aztec", name: "Aztec", usd: 0), K.Place(id: "pools", name: "Privacy Pools", usd: 0)]
 check(K.risks(empty).map(\.kind) == [.passport, .asp], "empty places: no curve, Passport and 0xBow still")
 check(!K.risks([K.Place(id: "railgun", name: "Railgun", usd: 5)]).contains { $0.kind != .curve }, "Railgun alone: the curve only")
+check(K.risks([], hasAccount: true).map(\.kind) == [.unproven], "an account alone: unproven balances")
+check(K.risks(all, hasAccount: true).map(\.kind) == [.curve, .unproven, .passport, .asp], "order: curve, unproven, Passport, 0xBow")
+check(K.Kind.unproven.page == nil, "unproven opens Nodes, not a page")
 let r = K.risks(all)
 check(K.unseen(r) { _ in false } == 3, "none seen: 3")
 check(K.unseen(r) { $0 == K.Kind.curve.id } == 2, "curve seen: 2")
 check(K.unseen(r) { _ in true } == 0, "all seen: 0")
 check(Set(K.Kind.allCases.map(\.id)).count == K.Kind.allCases.count, "every risk has its own id")
 check(K.Kind.curve.id == UUID(uuidString: "B2540000-2026-1206-0000-000000000254")!, "the curve keeps its shipped id")
-check(K.Kind.curve.page.host == "blog.ethereum.org", "the curve opens the Foundation's post")
+check(K.Kind.curve.page?.host == "blog.ethereum.org", "the curve opens the Foundation's post")
 if failures > 0 { print("✗ known-risks-selftest: \(failures) failure(s)"); exit(1) }
 print("✓ known-risks-selftest: each risk shown where it touches you, counted until seen")
 SWIFT

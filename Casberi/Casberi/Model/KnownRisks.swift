@@ -17,6 +17,12 @@ import Foundation
 ///   declines can only go back to where it came from. Shown with a Privacy
 ///   Pools place.
 ///
+/// - **Unproven balances (user, 2026-12-09: "move the 'not proven' stuff to
+///   Risks").** Helios proves Ethereum only; Base and Robinhood balances are
+///   read from Zerion and Alchemy as they say. Said once here, not under
+///   every figure; shown with an account of your own; opens Nodes. A proof
+///   that FAILS on Ethereum is an event, and stays where the figure is.
+///
 /// Bundlers are not here: every network has two, both through Tor.
 ///
 /// Pure: the caller hands it the places. `known-risks-selftest.sh`.
@@ -24,7 +30,7 @@ enum KnownRisks {
     struct Place { let id: String; let name: String; let usd: Double? }
 
     enum Kind: String, CaseIterable {
-        case curve, passport, asp
+        case curve, unproven, passport, asp
 
         /// One id each, so `ThreatsSeen` keeps them with the findings.
         var id: UUID {
@@ -32,11 +38,14 @@ enum KnownRisks {
             case .curve: UUID(uuidString: "B2540000-2026-1206-0000-000000000254")!
             case .passport: UUID(uuidString: "B2540000-2026-1208-0000-0000000070A5")!
             case .asp: UUID(uuidString: "B2540000-2026-1209-0000-00000000A5B0")!
+            case .unproven: UUID(uuidString: "B2540000-2026-1209-0000-0000000F4CF5")!
             }
         }
 
-        var page: URL {
+        /// Where the row opens: a page read in place, or nil for Nodes.
+        var page: URL? {
             switch self {
+            case .unproven: nil
             case .curve: URL(string: "https://blog.ethereum.org/2026/12/06/bn254-security-warning")!
             case .passport: URL(string: "https://github.com/passportxyz/passport/issues/3973")!
             case .asp: URL(string: "https://privacypools.com")!
@@ -60,12 +69,16 @@ enum KnownRisks {
     }
 
     /// What applies, in the order drawn.
-    static func risks(_ places: [Place]) -> [Risk] {
+    static func risks(_ places: [Place], hasAccount: Bool = false) -> [Risk] {
         var out: [Risk] = []
         let curve = curvePlaces(places)
         if !curve.isEmpty {
             out.append(Risk(kind: .curve, name: ListFormatter.localizedString(byJoining: curve),
                             line: String(localized: "Their proofs' curve is now called unsafe")))
+        }
+        if hasAccount {
+            out.append(Risk(kind: .unproven, name: String(localized: "Base and Robinhood balances"),
+                            line: String(localized: "Read from Zerion and Alchemy, not proven")))
         }
         if places.contains(where: { $0.id == "aztec" }) {
             out.append(Risk(kind: .passport, name: "Human Passport",

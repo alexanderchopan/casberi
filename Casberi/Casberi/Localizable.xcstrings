@@ -295818,6 +295818,62 @@
           }
         }
       }
+    },
+    "Base and Robinhood balances" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Saldos en Base y Robinhood"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base と Robinhood の残高"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base 및 Robinhood 잔액"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base 和 Robinhood 余额"
+          }
+        }
+      }
+    },
+    "Read from Zerion and Alchemy, not proven" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leídos de Zerion y Alchemy, sin probar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zerion と Alchemy から読み取り、未証明"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Zerion과 Alchemy에서 읽음, 증명되지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "读取自 Zerion 和 Alchemy，未经证明"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

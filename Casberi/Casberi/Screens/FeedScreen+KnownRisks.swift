@@ -8,7 +8,8 @@ extension FeedScreen {
     /// Yours only: an app picked or Following shows none, as Ratings does.
     var knownRisks: [KnownRisks.Risk] {
         guard selectedSeat == nil, !walletOnFollowing else { return [] }
-        return KnownRisks.risks(Self.privatePlaces.map { KnownRisks.Place(id: $0.id, name: $0.name, usd: $0.usd) })
+        return KnownRisks.risks(Self.privatePlaces.map { KnownRisks.Place(id: $0.id, name: $0.name, usd: $0.usd) },
+                                hasAccount: YourAccountDemo.shownAddress != nil)
     }
 
     var knownRisksUnseen: Int {
@@ -37,7 +38,7 @@ extension FeedScreen {
         let seen = ThreatsSeen.shared.contains(risk.kind.id)
         Button {
             DSHaptic.selection()
-            feedSheet = .web(risk.kind.page)
+            if let page = risk.kind.page { feedSheet = .web(page) } else { feedSheet = .ownNodes }
         } label: {
             DSFeedRow(name: risk.name,
                       line: Text(verbatim: risk.line).foregroundStyle(seen ? DS.textSecondary : DS.attentionInk)) {
