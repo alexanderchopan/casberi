@@ -1114,7 +1114,7 @@ enum TokenIngest {
         // in GitLab must stop reading as open in the feed.
         if bridge == .gitlab { reconcileGitlab(incoming, context: context) }
 
-        var existing = IngestSupport.existingSourceRefs(context)
+        var existing = IngestSupport.existingSourceRefs(context, among: incoming.compactMap(\.sourceRef))
         // One backfill per source string the items actually carry — no
         // assumption that a fetch is single-source, and the lazy artless
         // fetch never runs for the bridges that don't set images.

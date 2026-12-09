@@ -48,6 +48,19 @@ enum IngestSupport {
         return Set(((try? context.fetch(descriptor)) ?? []).compactMap(\.sourceRef))
     }
 
+    /// Which of `refs` have already landed, from any source. The answer the
+    /// whole-corpus set gives for a batch, without reading the corpus: a
+    /// trace on the owner's phone put the unscoped set at 842 ms of a
+    /// 1.08 s launch freeze (2026-12-09), for a GitHub batch of a few dozen.
+    static func existingSourceRefs(_ context: ModelContext, among refs: [String]) -> Set<String> {
+        guard !refs.isEmpty else { return [] }
+        var descriptor = FetchDescriptor<Thing>(predicate: #Predicate {
+            $0.sourceRef != nil && refs.contains($0.sourceRef!)
+        })
+        descriptor.propertiesToFetch = [\.sourceRef]
+        return Set(((try? context.fetch(descriptor)) ?? []).compactMap(\.sourceRef))
+    }
+
     /// A single already-landed? check, scoped to one source — for a one-off
     /// "is this already watched" gate (TokenWatch's Watch button)
     /// where building a whole dedupe Set for one membership test was pure
