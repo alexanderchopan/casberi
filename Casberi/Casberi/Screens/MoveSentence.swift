@@ -5245,6 +5245,7 @@ struct MoveSentence: View, Equatable {
                         .foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)
+                    getETHDoor
                 }
                 ledger(door: true)
             }
@@ -5255,6 +5256,7 @@ struct MoveSentence: View, Equatable {
                     if note == quoteNote, let quoteFrom { Self.mark(of: quoteFrom) }
                     Text(verbatim: note).dsText(.body17).foregroundStyle(DS.attentionInk)
                 }
+                getETHDoor
                 ledger(door: false)
             }
         } else if let with {
@@ -5852,6 +5854,42 @@ struct MoveSentence: View, Equatable {
             withAnimation(DS.Motion.standard) { rawOpen = false }
             DSHaptic.selection()
         }, to: to, from: account)
+    }
+
+    /// **SHORT OF ETH HAS A NEXT STEP (ruled 2026-12-08).** "Add 0.0007 ETH
+    /// on Robinhood for the fee" told you what was missing and left you to
+    /// work out how. Where another network of yours holds dollars it can pay
+    /// its own fee from, or ETH, the door under the line opens Swap written
+    /// to bring ETH over: three times what is short and never under $3, so
+    /// the next few sends are paid too.
+    private var getETH: (from: Op.Network, sell: Tokens.Held, amount: String)? {
+        guard verb == .send || verb == .swap, let wei = shownPreview?.shortETHWei, let w = Double(wei), w > 0,
+              let price = ethPrice, price > 0 else { return nil }
+        let dollars = max(3, (w / 1e18 * price * 3).rounded(.up))
+        for net in Op.networks where net != network {
+            let mine = heldBy[net.chainId] ?? []
+            let dollar = YourAccountOp.dollar(on: net).contract?.lowercased()
+            if net.usdcGas != nil || net.pimlicoGas != nil,
+               let h = mine.first(where: { $0.token.contract?.lowercased() == dollar }), (h.usd ?? 0) >= dollars + 1 {
+                return (net, h, String(Int(dollars)))
+            }
+            if let h = mine.first(where: { $0.token == Op.eth }), (h.usd ?? 0) >= dollars * 2 {
+                let eth = dollars / price
+                return (net, h, eth.formatted(.number.precision(.significantDigits(2)).locale(Locale(identifier: "en_US_POSIX"))))
+            }
+        }
+        return nil
+    }
+
+    @ViewBuilder private var getETHDoor: some View {
+        if let way = getETH {
+            let short = network
+            DSDoorRow(icon: "arrow.left.arrow.right", label: "Get ETH on \(short.name)") {
+                network = way.from
+                swapDraft("\(way.amount)|\(way.sell.token.symbol)|ETH@\(short.name)")
+                NSLog("getETH: %@ %@ on %@ for ETH on %@", way.amount, way.sell.token.symbol, way.from.name, short.name)
+            }
+        }
     }
 
     /// ETH's price for the fee: the Wallet's, read with the holdings.
@@ -8704,7 +8742,19 @@ struct MoveSentence: View, Equatable {
         // Who sells it and what you pay from, under the figure; the price in
         // the token is the seller's, said on the receipt once it answers.
         if verb == .buy { return (String(localized: "Sold by") + " Bitrefill · " + String(localized: "You have \(both)"), DS.textSecondary) }
-        if amount.isEmpty || units == nil { return (String(localized: "You have \(both)"), DS.textSecondary) }
+        // **A FIGURE HELIOS COULD NOT PROVE SAYS SO (ruled 2026-12-08).** It
+        // was read from the node as before and shown as any other; only the
+        // Nodes page said which was which. Before a digit, where the balance
+        // is the line's whole subject.
+        if amount.isEmpty || units == nil {
+            let unproven: Bool = {
+                guard network.chainId == ChainVerify.chainId, ChainVerifyStore.available,
+                      case .notVerified = ChainVerifyModel.shared.state else { return false }
+                return true
+            }()
+            return (unproven ? String(localized: "You have \(both) · not checked against Ethereum")
+                    : String(localized: "You have \(both)"), DS.textSecondary)
+        }
         if over { return (String(localized: "You have \(both)"), DS.attentionInk) }
         // "You have" before a digit and after it (canvas "Move: things to
         // tighten", item 3): "of 0.0842 ETH" changed the line's grammar mid-typing.

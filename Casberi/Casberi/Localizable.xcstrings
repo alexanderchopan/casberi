@@ -292592,6 +292592,146 @@
           }
         }
       }
+    },
+    "You have %@ · not checked against Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tienes %@ · sin comprobar con Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "残高 %@ · Ethereumで未確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보유 %@ · 이더리움과 대조 안 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你有 %@ · 未与以太坊核对"
+          }
+        }
+      }
+    },
+    "Couldn't reach Tor, so the page was not opened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No se pudo conectar a Tor, así que la página no se abrió"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Torに接続できなかったため、ページは開かれませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tor에 연결하지 못해 페이지를 열지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法连接 Tor，因此未打开页面"
+          }
+        }
+      }
+    },
+    "Get ETH on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Obtener ETH en %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@でETHを入手"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@에서 ETH 받기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %@ 获取 ETH"
+          }
+        }
+      }
+    },
+    "%@ refuses connections through Tor, so it was not opened" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ rechaza las conexiones por Tor, así que no se abrió"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@はTor経由の接続を拒否するため、開かれませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@은(는) Tor를 통한 연결을 거부하여 열리지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 拒绝通过 Tor 的连接，因此未打开"
+          }
+        }
+      }
+    },
+    "Opening it in your own browser goes without Tor: the site sees your IP address, and your account's address once you connect it there. That is yours to choose." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Abrirla en tu propio navegador va sin Tor: el sitio ve tu dirección IP y la dirección de tu cuenta cuando la conectes allí. Esa decisión es tuya."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご自身のブラウザで開くとTorを通りません。サイトにはIPアドレスが見え、そこで接続するとアカウントのアドレスも見えます。選ぶのはあなたです。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "직접 브라우저에서 열면 Tor를 거치지 않습니다. 사이트는 IP 주소를 보고, 그곳에서 연결하면 계정 주소도 봅니다. 선택은 본인의 몫입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在自己的浏览器中打开不经过 Tor：网站会看到你的 IP 地址，并在你连接后看到你的账户地址。是否这样做由你决定。"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

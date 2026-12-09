@@ -48,7 +48,7 @@ struct AccountsGuideTray: View {
             .scrollIndicators(.hidden)
         }
         .sheet(isPresented: $passport) {
-            AztecBrowserView(url: HumanPassport.site, ethereum: true, above: nil)
+            AztecBrowserView(url: HumanPassport.site, ethereum: true, throughTor: true, above: nil)
                 .presentationDragIndicator(.visible)
         }
         #if DEBUG

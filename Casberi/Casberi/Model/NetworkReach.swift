@@ -364,9 +364,10 @@ enum NetworkReach {
         // what you approve there and sends nothing.
         Endpoint(service: "Human Passport",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "When you open Human Passport from Move, loads its own page so your account can earn the score Shield asks for. The page sees your account's address once you connect it, and each message you sign there; Casberi sends nothing from it.",
+                 purpose: "When you open Human Passport from Move, loads its own page so your account can earn the score Shield asks for. The page sees your account's address once you connect it, and each message you sign there; Casberi sends nothing from it. The page is loaded through Tor on iPhone and iPad, or not at all.",
                  hosts: ["app.passport.xyz"],
-                 credentialed: false),
+                 credentialed: false,
+                 throughTor: true),
         Endpoint(service: "Aztec proving parameters",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Downloads, once, the public parameters Aztec's prover needs to make a proof on this iPhone, from Aztec's own servers. Public files; the request names no one.",

@@ -311,7 +311,13 @@ signed by this phone's key with a recovery key and an optional co-signer.
   entry. WalletConnect's SDK sends no analytics: both of its senders are
   switched off before it starts. Nymis, which is sent an address for the
   privacy scan, is reached through Tor, and only when you tap Scan: it never
-  scans on its own (2026-12-08). A day on Transactions says how many of its
+  scans on its own (2026-12-08). Human Passport's page, and all it
+  loads, goes through Tor on iPhone and iPad, or is not opened. Passport
+  refuses Tor today, so the page says so and offers Copy link: opening it
+  in your own browser, without Tor, is yours to choose. In Move a
+  balance Helios could not prove says "not checked against Ethereum". A send
+  refused for want of ETH on a network offers "Get ETH on <network>": a
+  swap from another network that can pay its own fee, already filled in. A day on Transactions says how many of its
   rows had no price; Home's "as of" line says when a read is out. Behind
   Move's menu the page is a trace, and the verbs are what there is to read. Bitrefill refuses every Tor exit, so
   a gift card order goes direct and its receipt says "Bitrefill, not through

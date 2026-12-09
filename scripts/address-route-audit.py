@@ -22,7 +22,6 @@ REACH = ROOT / "Casberi/Casberi/Model/NetworkReach.swift"
 # service -> why it may be reached outside Tor.
 EXCEPTIONS = {
     "Connect a wallet": "only on your tap; WalletConnect's relay sees an IP, never an address Casberi sends",
-    "Human Passport": "its own web page, opened only from its door; it sees an address once you connect there",
     "Aztec proving parameters": "public files; the request names no one",
     "Privacy Pools circuits": "public files, checked against a pinned hash; the request names no one",
     "Railgun engine": "the pool's public trees, whole; no address, commitment or nullifier is sent",

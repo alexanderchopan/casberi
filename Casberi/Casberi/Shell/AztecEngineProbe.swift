@@ -118,7 +118,9 @@ enum AztecBrowserProbe {
             // a Close button, so a walk on the simulator judged chrome the
             // phone never draws (2026-11-12).
             let host = UIHostingController(rootView:
-                AztecBrowserView(url: url, ethereum: true, sends: sends))
+                AztecBrowserView(url: url, ethereum: true, sends: sends,
+                                 // `-browserTor YES`: the page through Tor, as Human Passport's is.
+                                 throughTor: UserDefaults.standard.bool(forKey: "browserTor")))
             host.modalPresentationStyle = .pageSheet
             host.sheetPresentationController?.detents = [.large()]
             host.sheetPresentationController?.prefersGrabberVisible = true

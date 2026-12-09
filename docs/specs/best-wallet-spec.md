@@ -173,8 +173,11 @@ below exists.
 
 ### Where an address meets your IP today
 
-Routed through Tor since this was first read, and so off the table: Nymis
-and Railgun's screening node (2026-12-08). What is left:
+Routed through Tor since this was first read, and so off the table: Nymis,
+Railgun's screening node and Human Passport's page (2026-12-08).
+Passport answers every Tor exit "Forbidden" (two circuits, 2026-12-08), so
+its page says so and offers Copy link; a note asking them to allow Tor is
+drafted in `docs/marketing/passport-tor-note.md`, not sent. What is left:
 
 Nothing listed these in one place before this read. "Own" is your own
 account; it is always among the wallets read, so anything a followed wallet
@@ -182,7 +185,6 @@ reaches, yours reaches too (`WalletStore.swift:1035`).
 
 | Host | Carries | Why direct | Said to the person |
 |---|---|---|---|
-| `app.passport.xyz` (Human Passport) | **own address**, to a web page | a web view, outside the router (`AztecBrowser.swift:150`); read, not run | no |
 | `api.bitrefill.com` | **own address**, at Buy › Gift cards | never routed | named at the act; not as direct |
 | `api.relay.link` | own address | refuses Tor | yes: "Relay, not through Tor" |
 | 0xBow's relayer | the payee of a private send, when every circuit is refused | refuses Tor at times | at the quote only (`PrivateMove.swift:556`), not when the send itself goes direct |
@@ -257,11 +259,14 @@ Each is a yes or a no, with a line in `verify-it-yourself.md` or a harness.
    for the app's own requests. Not recorded: WalletConnect's connections
    and web views.*
 3. An address never meets your IP; each exception is said at the act.
-   *Routes held by `address-route-audit` (24 of 32 Wallet services through
-   Tor, eight written exceptions). Still unsaid at the act: 0xBow's
-   relayer when a send itself goes direct, and Human Passport's page.*
-4. What is shown is proven, or says it is not. ***Not met.** A failed proof
-   is used anyway, and only the Nodes page says which is which.*
+   *Routes held by `address-route-audit` (25 of 32 Wallet services through
+   Tor, seven written exceptions; Human Passport's page since 2026-12-08).
+   Still unsaid at the act: 0xBow's relayer when a send itself goes
+   direct.*
+4. What is shown is proven, or says it is not. *Met in Move since 2026-12-08: a
+   balance Helios could not prove says so. Not met in Holdings (its check
+   of the eight largest tokens is silent when it cannot run) or on Base
+   and Robinhood, which nothing proves.*
 5. Signed on the phone, in the Enclave, for exactly what was shown. *Met.*
 6. Keys leave only by your hand, and every place has a way out with Casberi
    gone. *Your account: a new owner key you export. Railgun: 24 words.
@@ -286,9 +291,9 @@ Each is a yes or a no, with a line in `verify-it-yourself.md` or a harness.
     ETHBEAT's Railgun, zk.money or Tacit pages; the Railgun row above is
     what such a review would find.*
 
-**Checks 4 and 7 are not met today; 3 lacks two sentences.** Check 4
-is ruled (section 9, item 2) and not built; check 7 on a second
-bundler for Robinhood.
+**Check 7 is not met today; 3 lacks one sentence and 4 its Holdings
+half** (section 9, item 2). Check 7 waits on a second bundler for
+Robinhood.
 
 **The harness, built 2026-12-08.** `scripts/address-route-audit.py`: every
 Wallet service declared in `NetworkReach` is through Tor, or is one of
@@ -385,11 +390,9 @@ were not looked at again since they were written.
    character marked, are already drawn on the address card
    (`lookalikeBand`). Send only shakes and says "They differ in the
    middle". Bring the band to the act.
-10. **No ETH on Robinhood.** The line says "Add x ETH" and stops. A next
-    step: swap for it, or receive.
-11. **Proven.** Whether a figure is checked against Ethereum is said only
-    on the Nodes page. Where it belongs on Home or Details, and in how few
-    words.
+11. **Proven, on Home.** Move says "not checked against Ethereum" where a
+    balance could not be proved. Home and Details still say it only on
+    the Nodes page.
 13. **Hold.** A fixed 0.5 s hold with a VoiceOver action and no other way
     round. Decide what Switch Control and a tremor get.
 14. **Receive in two.** Three taps to copy an address. Either a long press
@@ -494,8 +497,8 @@ Each item ends in a pass line.
 **A. Measure.** Section 7, step 1. *Pass: every row of the bar has a
 number, a count or a yes.*
 
-**B. Make the claims true.** Section 9, items 2 to 4; and say it when a
-private send itself goes direct to 0xBow's relayer. *Pass: checks 3 and 4.*
+**B. Make the claims true.** Section 9, item 2; and say it when a private
+send itself goes direct to 0xBow's relayer. *Pass: checks 3 and 4.*
 
 **D. One voice.** Section 6, items 5 and 6. *Pass: the walk's steps 5 and
 12.*
@@ -526,18 +529,18 @@ says otherwise:
    fresh account per app by default (a Safe with another salt), what a
    site may ask, and how a request is read before Face ID. The provider is
    half built (`Aztec/BrowserEthereum.swift`, signing only, two pages).
-2. **A failed proof:** the unproven figure is shown, and says "not proven"
-   where the figure is, not only on Nodes. Never refused.
-3. **Human Passport's page goes through Tor.** If its sign-in refuses Tor,
-   the page says so and offers nothing direct.
-4. **Nymis scans on a tap only**, as the two rating scans do; never
-   unasked after a first transaction.
-5. **Robinhood gas:** a first swap with no ETH buys a little inside the
-   swap. This is also "No ETH"'s next step (section 6, item 10).
-6. **The bundler:** stay on the public endpoint and count its refusals
+2. **A failed proof**, the rest of it: Move says "not checked against
+   Ethereum" beside "You have" when Helios could not prove the read.
+   Still silent: Holdings' check of the eight largest tokens when it
+   cannot run, and every figure on Base and Robinhood, which nothing
+   proves.
+3. **Robinhood gas:** built as a door, "Get ETH on <network>", a swap
+   from another network filled in (a fee cannot be bought inside the
+   send it pays for). Not yet seen on a phone with a real refusal.
+4. **The bundler:** stay on the public endpoint and count its refusals
    (per send, kept on the phone); a shared Pimlico key, as Alchemy's and
    Zerion's are, the day the count says one send in a hundred is refused.
-7. **Section 3's budgets** stand as guesses and are tested against the
+5. **Section 3's budgets** stand as guesses and are tested against the
    phone baseline.
 
 Ruled, nothing to build: no audit or bounty for now, and nothing claims

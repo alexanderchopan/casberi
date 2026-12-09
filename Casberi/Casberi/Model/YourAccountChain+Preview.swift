@@ -38,6 +38,10 @@ extension YourAccountChain {
         /// The fee comes from the account's USDC (prd §1780): the most it
         /// could take, in USDC's base units. `feeWei` is then no ETH of yours.
         var gasUSDC: String? = nil
+        /// The refusal is a fee the account cannot pay: the ETH short on
+        /// this network, in wei, so Move can offer the way to get it
+        /// (2026-12-08).
+        var shortETHWei: String? = nil
     }
 
     /// An operation built for a preview, kept for signing (prd §1509).
@@ -174,6 +178,11 @@ extension YourAccountChain {
             // balances (prd §1605), so the tap need not ask it.
             async let answer = try? moduleAnswer(net, entry: entry, op: op)
             var refusal = short(a.payments, fee: fee, held: paying, net: net, deployed: a.deployed)
+            let shortWei: String? = {
+                guard refusal != nil, let fee else { return nil }
+                let out = a.payments.filter { $0.token.contract == nil }.reduce("0") { YourAccountOp.sum($0, $1.amount) }
+                return YourAccountOp.difference(YourAccountOp.sum(out, fee), paying ?? "0")
+            }()
             // Short of ETH for the fee, on a network where it can come from
             // USDC (prd §1780, §2075): no refusal, and the fee line says so.
             var gasUSDC: String?
@@ -198,7 +207,7 @@ extension YourAccountChain {
             return Preview(network: net, route: route, feeWei: fee, nonce: op.nonce, checked: a.simulated.checked,
                            words: a.words, approvals: a.approvals, sold: a.sold, hash: YourAccountOp.safeOpHash(op, chainId: net.chainId),
                            hashKind: .eip712, callData: op.callData, refusal: refusal, signerSigns: coSigner != nil,
-                           gasUSDC: gasUSDC)
+                           gasUSDC: gasUSDC, shortETHWei: refusal != nil ? shortWei : nil)
         } catch let failure as Failure {
             if let written { return empty(written, route: route, refusal: failure.message) }
             return Preview(network: net, route: route, feeWei: nil, nonce: nil, checked: .notChecked, words: [],

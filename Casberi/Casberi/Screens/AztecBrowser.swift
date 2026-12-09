@@ -76,6 +76,9 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     private var askSheetGoneWaiters: [CheckedContinuation<Void, Never>] = []
     @Published var host: String
     @Published var failed: String?
+    /// The site turned Tor's connection down; `start` is the link to copy.
+    @Published private(set) var refusedTor = false
+    var link: String { start.absoluteString }
     /// The page is loading, and whether there is a page to go back to: the
     /// band under the page says both (prd §1756).
     @Published private(set) var loading = false
@@ -87,8 +90,16 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
     @Published var sending: String?
     private var queue: [Request] = []
 
-    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false) {
+    /// The page and all it loads go through Tor, or nothing loads (Human
+    /// Passport, ruled 2026-12-08: it was the one address outside Tor).
+    private let throughTor: Bool
+    /// Passport's own storage, apart from every other page's, so its proxy
+    /// is its alone and its sign-in is kept between visits.
+    private static let torStore = UUID(uuidString: "6B0E6C1E-5D0B-4B7B-9C55-3B6C0C7E7A01")!
+
+    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, throughTor: Bool = false) {
         start = url
+        self.throughTor = throughTor && TorRoute.available
         self.ethereum = ethereum
         self.sends = ethereum && sends
         host = url.host(percentEncoded: false) ?? ""
@@ -100,7 +111,7 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
         let config = WKWebViewConfiguration()
         config.userContentController = controller
         // The site keeps its own storage, apart from the engine's origin.
-        config.websiteDataStore = .default()
+        config.websiteDataStore = self.throughTor ? WKWebsiteDataStore(forIdentifier: Self.torStore) : .default()
         page = WKWebView(frame: .zero, configuration: config)
         // A page that may send says it is a Mac, so a RainbowKit picker
         // draws Casberi under Installed (prd §1700n). A page that only needs
@@ -159,6 +170,15 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
             }
         }
         defer { opening = false }
+        if throughTor {
+            // The proxy is set before the first request, with no way round
+            // it: no circuit, no page.
+            guard let proxy = await TorClient.shared.proxyConfiguration(isolation: "web:\(host)") else {
+                failed = String(localized: "Couldn't reach Tor, so the page was not opened")
+                return
+            }
+            page.configuration.websiteDataStore.proxyConfigurations = [proxy]
+        }
         page.load(URLRequest(url: start))
     }
 
@@ -509,6 +529,21 @@ final class AztecBrowserModel: NSObject, ObservableObject, WKScriptMessageHandle
 
     // MARK: - The page
 
+    /// **THE SITE REFUSED TOR (2026-12-08).** Human Passport answers Tor's
+    /// exits "Forbidden" (two circuits, measured). Its error page is not
+    /// drawn and nothing is tried directly: the page says so, and going
+    /// without Tor is the person's own act, in their own browser.
+    func webView(_ webView: WKWebView, decidePolicyFor navigationResponse: WKNavigationResponse) async -> WKNavigationResponsePolicy {
+        #if DEBUG
+        NSLog("browserResponse: %@ main %d tor %d", "\((navigationResponse.response as? HTTPURLResponse)?.statusCode ?? -1)", navigationResponse.isForMainFrame ? 1 : 0, throughTor ? 1 : 0)
+        #endif
+        guard throughTor, navigationResponse.isForMainFrame,
+              let code = (navigationResponse.response as? HTTPURLResponse)?.statusCode,
+              code == 403 || code == 429 || code == 451 else { return .allow }
+        refusedTor = true
+        return .cancel
+    }
+
     func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
         host = webView.url?.host(percentEncoded: false) ?? host
     }
@@ -601,8 +636,8 @@ struct AztecBrowserView: View {
     /// score (prd §1820); nil for every other page.
     private let above: AnyView?
 
-    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, above: AnyView? = nil) {
-        _model = StateObject(wrappedValue: AztecBrowserModel(url: url, ethereum: ethereum, sends: sends, desktop: desktop))
+    init(url: URL, ethereum: Bool = false, sends: Bool = false, desktop: Bool = false, throughTor: Bool = false, above: AnyView? = nil) {
+        _model = StateObject(wrappedValue: AztecBrowserModel(url: url, ethereum: ethereum, sends: sends, desktop: desktop, throughTor: throughTor))
         self.above = above
     }
 
@@ -610,7 +645,19 @@ struct AztecBrowserView: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            AztecPage(view: model.page)
+            if model.refusedTor {
+                VStack(alignment: .leading, spacing: DS.Space.s4) {
+                    Text("\(Text(verbatim: model.host)) refuses connections through Tor, so it was not opened")
+                        .dsText(.heading24).foregroundStyle(DS.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    DSFootnote("Opening it in your own browser goes without Tor: the site sees your IP address, and your account's address once you connect it there. That is yours to choose.")
+                    DSCopyRow(value: model.link, label: "Copy link", sensitive: false)
+                }
+                .padding(DS.Space.s6)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            } else {
+                AztecPage(view: model.page)
+            }
             if let sending = model.sending {
                 Text(verbatim: sending).dsText(.subhead12).foregroundStyle(DS.textSecondary).padding()
             }

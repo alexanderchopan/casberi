@@ -166,6 +166,20 @@ final class TorClient: @unchecked Sendable {
         return "socks5h://\(Self.circuitName(circuitKey(key))):casberi@127.0.0.1:\(port)"
     }
 
+    /// The circuit as a proxy for a web view's data store (Human Passport's
+    /// page, 2026-12-08): the page and everything it loads ride it, with no
+    /// failover to a direct connection. Nil exactly when
+    /// `session(isolation:)` would be.
+    func proxyConfiguration(isolation key: String) async -> ProxyConfiguration? {
+        guard await session(isolation: key) != nil else { return nil }
+        lock.lock(); defer { lock.unlock() }
+        guard let port = socksPort, let nw = NWEndpoint.Port(rawValue: port) else { return nil }
+        var proxy = ProxyConfiguration(socksv5Proxy: .hostPort(host: "127.0.0.1", port: nw))
+        proxy.applyCredential(username: Self.circuitName(circuitKey(key)), password: "casberi")
+        proxy.allowFailover = false
+        return proxy
+    }
+
     /// The second circuit a request tries when its first gave no answer:
     /// same wallet, another key.
     static func retryKey(_ key: String) -> String { key + "#retry" }
