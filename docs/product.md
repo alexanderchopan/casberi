@@ -158,8 +158,11 @@ Pages behind Home, each with a way back by swiping right.
   fees as they added up, one line per network from zero, the largest in
   white and each smaller one quieter, each ending in its network's mark, and its rows carry no bar. Round-ups draws its change
   since it last moved as a heap of coins, each as big as its cents, over
-  the bar; its head takes its own height, and its rows carry no coin (the
-  amount is on the right). Change set aside before the list began (it
+  the bar, each coin saying its cents with their sign; its head takes its
+  own height, and its rows carry no coin (the amount is on the right). Its
+  sends stand under a heading a month, each row's day in its grey line
+  (2026-12-09: most days held one send, so a day heading stood over
+  every row). Change set aside before the list began (it
   started 2026-12-07) is one coin, the oldest, and one row under Earlier.
 - **The 2026-12-07 batch:** Places, Fees and Subscriptions lead with a typed
   head (caption, figure, one line) and no chart; Fees with no sends says so

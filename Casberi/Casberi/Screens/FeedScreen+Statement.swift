@@ -361,17 +361,17 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let earlier = Self.roundUpsEarlier(waiting: SpendingReading.shared.page.roundUpsWaiting, entries: entries)
         if !entries.isEmpty || earlier != nil {
-            // **THE DAYS ARE THE LIST (2026-12-07):** no section name over
-            // the day names; each day and its sends stand as one stack, so a
-            // day of one send reads as one unit, not two loose rows. The
-            // figure at the title's rung, on its line (polish sweep).
+            // **A MONTH A HEADING, THE DAY IN THE ROW (best-wallet spec 35,
+            // user 2026-12-09):** a round-up is one send's change, so most
+            // days held one, and a day heading stood over every row. The
+            // month heads its sends; each row's grey line says its day.
             Section {
-                ForEach(Self.roundUpsDays(entries), id: \.day) { group in
+                ForEach(Self.roundUpsMonths(entries), id: \.month) { group in
                     VStack(alignment: .leading, spacing: 0) {
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                            Text(verbatim: group.day).dsText(.heading20).foregroundStyle(DS.headInk)
+                            Text(verbatim: group.month).dsText(.heading20).foregroundStyle(DS.headInk)
                             Spacer(minLength: DS.Space.s2)
-                            // A day of one send says its sum on the row alone.
+                            // A month of one send says its sum on the row alone.
                             if group.entries.count > 1 {
                                 Text(verbatim: mask ?? "+" + AppleWalletRoom.money(group.total, "USD"))
                                     .dsText(.fact15).foregroundStyle(DS.textSecondary)
@@ -382,7 +382,7 @@ extension FeedScreen {
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
                         ForEach(group.entries) { entry in
-                            DSFeedRow(name: entry.words, line: nil) {
+                            DSFeedRow(name: entry.words, line: Text(verbatim: Self.statementDay(entry.at))) {
                                 EmptyView()
                             } trailing: {
                                 walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
@@ -426,19 +426,26 @@ extension FeedScreen {
 
     /// Round-ups' entries by day, newest first as the ledger keeps them: the
     /// day's words, its sum, its entries.
-    static func roundUpsDays(_ entries: [RoundUpsLedger.Entry], now: Date = .now)
-        -> [(day: String, total: Double, entries: [RoundUpsLedger.Entry])] {
-        var out: [(day: String, total: Double, entries: [RoundUpsLedger.Entry])] = []
+    static func roundUpsMonths(_ entries: [RoundUpsLedger.Entry], now: Date = .now)
+        -> [(month: String, total: Double, entries: [RoundUpsLedger.Entry])] {
+        var out: [(month: String, total: Double, entries: [RoundUpsLedger.Entry])] = []
         for entry in entries {
-            let day = statementDay(entry.at, now: now)
-            if let i = out.firstIndex(where: { $0.day == day }) {
+            let month = statementMonth(entry.at, now: now)
+            if let i = out.firstIndex(where: { $0.month == month }) {
                 out[i].total += entry.change
                 out[i].entries.append(entry)
             } else {
-                out.append((day, entry.change, [entry]))
+                out.append((month, entry.change, [entry]))
             }
         }
         return out
+    }
+
+    /// "December", or "December 2025" for a month of another year.
+    static func statementMonth(_ at: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        calendar.component(.year, from: at) == calendar.component(.year, from: now)
+            ? at.formatted(.dateTime.month(.wide))
+            : at.formatted(.dateTime.month(.wide).year())
     }
 
     /// "Today", "Yesterday", "Dec 4".

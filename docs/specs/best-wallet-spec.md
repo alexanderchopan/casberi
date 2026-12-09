@@ -395,10 +395,6 @@ The canvas "Earn and Buy: where they are janky" holds the screens.
 
 To do:
 
-35. **Round-ups:** a day heading over every row, since each day holds one
-    round-up (a canvas: one heading a month, the day in the row's grey).
-    The cents carry their sign since 2026-12-09; the coins overlap on
-    purpose (the heap, ruled 2026-12-07).
 37. **An arrival slip** drew over Statement and Move's menu on the demo's
     launch flags; check on a real arrival before treating it as a defect.
 
@@ -592,6 +588,8 @@ the group it belongs to; what is only half met says which half is left.
   it off at once, from the receipt.*
 - Every wait over ten seconds says when it ends, and notifies when it
   lands.
+- Round-ups reads at a glance: a heading a month, each send's day in its
+  grey line, coins that say their cents.
 
 ### Posted
 
