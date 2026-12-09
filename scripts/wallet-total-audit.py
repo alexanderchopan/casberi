@@ -234,7 +234,9 @@ def audit(texts: dict) -> list:
     # wallets only, so cash is gated on both.
     # Since docs/specs/wallet-perf-spec.md A2 the cash read starts beside the
     # holdings, through one helper whose first line is the gate.
-    if "async let cashRead = Self.cashIfCombined(combined)" not in pr \
+    # Each extra is timed through `WalletPerf.extra` since 2026-12-09; the
+    # read inside it is the same call.
+    if not re.search(r"async let cashRead = (WalletPerf\.extra\(\"cash\", since: extrasBegan\) \{ await )?Self\.cashIfCombined\(combined\)", pr) \
             or "guard combined else { return ([], []) }" not in body(ingest, "func cashIfCombined(") \
             or "let combined = address == nil && only == nil" not in pr:
         bad.append("cash is not gated on the combined scope — a page scoped to one address "
