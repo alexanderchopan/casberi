@@ -255,4 +255,12 @@ if strip_comments "$FEED" | grep -E 'case \.(bundle|strip)\(' >/dev/null; then
 fi
 print "  ok   no fold rows in the All feed"
 
+# Your own posts are not Home's news (best-wallet spec 43): both of Home's
+# reads of each app's newest thing leave them out.
+SCROLL=Casberi/Casberi/Screens/FeedScreen+Scroll.swift
+if [[ $(grep -c '!Self.yourOwnPost($0, mine)' $SCROLL) -lt 2 ]]; then
+  print -u2 "  DRIFT: Home counts your own posts as an app's news again"; exit 1
+fi
+print "  ok   your own posts are not Home's news"
+
 print "feed-groups-selftest: OK"

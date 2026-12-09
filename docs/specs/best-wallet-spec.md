@@ -91,7 +91,7 @@ phone, a Release build, the owner's accounts.
 | 9 | First open to an account that can receive | 10 s, nothing typed | One tap, nothing typed, no network: an Enclave key and a locally computed address (`YourAccountFirstOpen.swift:38`). Untimed. | Time it |
 | 10 | First open to first dollar | 3 min | **No Apple Pay anywhere. The card seller on Base is switched off** (`shippedRampKey = nil`, `CardOnramp.swift`), so a first dollar by card arrives on Ethereum through Stripe. | Section 9, decision 9 |
 | 11 | New phone to money back | 2 min, nothing typed | The account is offered from iCloud Keychain; a new key is made and the recovery key moves the account, network by network. 6.1 s and 3.9 s on one phone, testnet. **Never run on two phones.** | The walk's step 10 |
-| 12 | Home to an address copied | 2 taps | **3 taps**: Move, Receive, the Public row. Nothing on Home copies. | A design round, or accept 3 |
+| 12 | Home to an address copied | 2 taps | **2**: hold Move for Receive, then Copy (since 2026-12-08). | Met |
 | 13 | A wait over 2 s names its step | every one | Move does (the slip; "Connecting to Tor"). A slow Home read is a skeleton and "Loading…" (`WalletScopeEmptyFigure.swift:45`). | One line under the figure: what is being read |
 | 14 | A wait over 10 s says when it ends, and notifies | every one | Every wait notifies: a public send, swap or crossing you leave keeps running and says when it lands (`MoveKeepsGoing`, since 2026-12-08). Aztec's exit counts down; Railgun says "about an hour"; Privacy Pools' review says "usually 15 min to a few hours" until your own approvals give a typical wait. | Met |
 | 15 | A failed move: what happened, did money move, one next step | every one | Five ways of saying it. `RelayerRefusal` (Privacy Pools) is the model: eight cases, each ending "Nothing was sent". Since 2026-12-08 every failure passes one rule (`MoveFailure`): before the hand-off to a network it ends "Nothing was sent", after it "It may have gone through: check Transactions before trying again". The next step is still said only where a flow writes it by hand. | The next step, per failure |
@@ -382,19 +382,11 @@ not looked at again since it was written.
 
 ### One voice (a words pass; no layout)
 
-### Rounds to draw (a canvas each)
-
-14. **Receive in two.** Three taps to copy an address. Either a long press
-    on Move, or accept three.
-
 ### Move, as drawn (read off the simulator 2026-12-08)
 
 The canvas "Move: where it is janky" holds the screens. Right in its parts,
 loose in its seams:
 
-20. **One Send** (ruled 2026-12-09: public's shape). Private Send is three
-    labelled rows with an "Amount 0"; public Send is two money lines. Its
-    grey act gives no reason.
 24. **Motion** was not seen: frames recorded on the phone, not screenshots.
 
 ### The walk (every page tapped by hand, 2026-12-08)
@@ -431,9 +423,6 @@ account's, the Wallet's, then your apps' (41).
 
 To do, no ruling against them:
 
-43. What you did yourself is not news: the You section is gone
-    (2026-12-09); notes stay in Life, their category. Left: your own posts
-    and prompts inside an app's newest thing.
 
 ### The page-by-page pass
 
@@ -588,7 +577,9 @@ the group it belongs to; what is only half met says which half is left.
 ### Calm and quick
 
 - A send to someone you have paid, or to yourself, is four taps and the
-  amount; To leads with your own places.
+  amount; To leads with your own places. Private and public Send are one
+  shape: From, To, Amount, and a grey act that says what is missing.
+- An address is copied in two: hold Move for Receive, then Copy.
 - An account that can receive is one tap, nothing typed.
 - The hold fills like a well, and is two taps where a hold is hard.
 - Home draws the last reading at once, says its age, and says when it is
@@ -601,7 +592,8 @@ the group it belongs to; what is only half met says which half is left.
 ### Posted
 
 - Home shows each app's newest thing once, and leaves what you have
-  already seen.
+  already seen. What you did yourself is not news: no You section, and
+  your own posts never stand as an app's newest thing.
 - One article saved in two apps is one row.
 - A GitHub ask leaves Needs you as soon as it is answered on GitHub.
 - Buy keeps a half-filled gift card when you step away.

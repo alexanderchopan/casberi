@@ -141,6 +141,7 @@ extension FeedScreen {
         // Apps' panel; the word that stood here alone is gone.
         // One Life on every Feed (2026-12-05), the iPad's and the Mac's too.
         let categories = activityCategories
+        let mine = socialMyHandles
         // **A QUIET HOME SAYS SO (2026-12-08):** with every app's newest
         // thing seen, the feed under the Wallet was blank, which reads as
         // broken. One grey line, never a control.
@@ -151,7 +152,7 @@ extension FeedScreen {
                    return !life.coming.isEmpty || !life.newest.isEmpty
                }
                if category == RoomAccounts.dayRoom { return !Self.nextPerApp(dayFeedRows.live).isEmpty }
-               return !Self.unseenPerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) }).isEmpty
+               return !Self.unseenPerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) }).isEmpty
            }) {
             Text("Nothing new in your apps")
                 .dsText(.body17).foregroundStyle(DS.textSecondary)
@@ -200,7 +201,7 @@ extension FeedScreen {
                 activitySection(category,
                                 isDay ? Self.nextPerApp(dayFeedRows.live)
                                     // One thing, one row across apps (spec 44).
-                                    : objectFolded(Self.unseenPerApp(rows.filter { !needs.contains($0.source) })),
+                                    : objectFolded(Self.unseenPerApp(rows.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) })),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection)
                 }
@@ -435,6 +436,14 @@ extension FeedScreen {
         guard name == CategoryFold.walletRoom else { return name }
         let onlyYours = WalletStore.shared.addresses.allSatisfy { YourAccountDemo.isYours($0.address) }
         return onlyYours ? String(localized: "Your account") : String(localized: "Accounts")
+    }
+
+    /// **WHAT YOU DID YOURSELF IS NOT NEWS (best-wallet spec 43).** A post
+    /// of your own, by a handle you marked yours, never stands as its app's
+    /// newest thing on Home; the app's newest from anyone else does.
+    static func yourOwnPost(_ thing: Thing, _ mine: Set<String>) -> Bool {
+        guard !mine.isEmpty, let handle = thing.authorHandle, !handle.isEmpty else { return false }
+        return mine.contains(SocialToYou.normalized(handle))
     }
 
     /// Each app's newest thing, the newest app first (prd §1807).
