@@ -58,6 +58,12 @@ plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
   built 2026-12-09). On the phone: the pass 116 s (was ~150), approvals
   7.9 s, Peer 0.9 s; after hours away Peer still takes 78 s catching up.
   Next: transfers landing (~55 s) and MetaMask Card (17.6 s).
+- Transfers landing, read on the phone 2026-12-09: Zerion's transactions
+  3 s, or 36 s when they queue behind the 10-minute holdings re-read;
+  Alchemy's reads 3–6 s; Tacit 3–4 s; counterparty names 10 s every launch,
+  because 22 spam transfers never land and their 14 senders were named
+  again each pass. Names now go only to what lands (being built). Left:
+  transactions queued behind holdings. **(phone)**
 - The perf spec's open items: A4, C1 step 2, D (`wallet-perf-spec.md`).
 - Read MetricKit's hangs once a release, and put the phone's spans in the
   release note.
@@ -117,7 +123,10 @@ Motion.*
   repeat (0xBow's message unverified; money already in would move), or
   ask 0xBow to take a seed (outreach, after Apple approves).
 - Relay sees your address with your IP; another route whenever one is
-  within a stated margin. Bitrefill through Tor, if it answers there.
+  within a stated margin.
+- 0xbow's relayer refuses Tor: Google's 403 on 8 of 8 circuits, the same
+  request direct got its quote (2026-12-09). Asked in
+  `0xbow-io/privacy-pools-core#143`. Bitrefill through Tor, if it answers there.
 - Tacit's vendored wallet file's own batching is unread.
 *Pass: a stranger can run every check from the repo.*
 
@@ -129,8 +138,11 @@ signing only, two pages). **(canvas)** *Pass: a site connects, and every
 request is read in plain words before Face ID.*
 
 **K. After Apple approves the release in review.** Nothing goes out
-before, and each needs your yes: the Walletbeat pull request (38 blank
-fields, evidence in `design/walletbeat-infographic/make.py`); ETHBEAT's
+before, and each needs your yes: Walletbeat (one PR is already open,
+`walletbeat/walletbeat#1744`, data collection; the rest is drafted in
+`docs/marketing/walletbeat/`: 22 of 35 fields from build 1146, 13 open
+questions, and five places where `make.py` claims more than 1146 does,
+which the infographic must drop first); ETHBEAT's
 note (`docs/marketing/ethbeat-note.md`, as an issue on `l2beat/l2beat`);
 an ask to be checked on its Railgun, zk.money and Tacit pages only after
 Casberi has run ETHBEAT's own checks on those three itself; Human Passport's Tor note
