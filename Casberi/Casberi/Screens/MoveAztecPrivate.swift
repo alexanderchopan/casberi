@@ -1121,18 +1121,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
 
     /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (prd §1952, as Send's §1931).**
     private var addAnotherWord: some View {
-        Button {
+        MoveAddAnotherWord(hint: Text("Keeps this payment in the transaction and starts the next one")) {
             withAnimation(DS.Motion.standard) { move.addAnother(); open = .recipient }
             DSHaptic.selection()
-        } label: {
-            Text("+ Add another")
-                .dsText(.heading17)
-                .foregroundStyle(DS.textSecondary)
-                .frame(minHeight: DS.Hit.min)
-                .contentShape(Rectangle())
         }
-        .buttonStyle(RowPress())
-        .accessibilityHint(Text("Keeps this payment in the transaction and starts the next one"))
     }
 
     // MARK: - The sentence

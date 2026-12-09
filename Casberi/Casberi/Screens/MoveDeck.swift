@@ -991,6 +991,17 @@ struct MoveDeckFoot<Word: View>: View {
     @ViewBuilder let word: () -> Word
 
     var body: some View {
+        // **THE ACT'S WORD KEEPS ITS WIDTH (the page pass, 2026-12-09):** on
+        // an iPhone SE "Hold to send" beside "+ Add another" read "Hold to…".
+        // Where the two do not fit, the lead draws compact (Add another is
+        // its "+", read aloud whole).
+        ViewThatFits(in: .horizontal) {
+            row
+            row.environment(\.moveFootCompact, true)
+        }
+    }
+
+    private var row: some View {
         HStack(alignment: .center, spacing: DS.Space.s4) {
             if let back {
                 Button {
@@ -1011,6 +1022,39 @@ struct MoveDeckFoot<Word: View>: View {
             word()
         }
         .frame(minHeight: MoveDeck.footHeight)
+    }
+}
+
+/// **ADD ANOTHER, BESIDE BACK (prd §1931, §1952).** One line; on a foot too
+/// narrow for it beside the act, its "+" alone (`moveFootCompact`).
+struct MoveAddAnotherWord: View {
+    let hint: Text
+    let action: () -> Void
+    @Environment(\.moveFootCompact) private var compact
+
+    var body: some View {
+        Button(action: action) {
+            Text(compact ? "+" : "+ Add another")
+                .dsText(.heading17)
+                .foregroundStyle(DS.textSecondary)
+                // One line: it broke over two beside Hold to send (2026-12-05 walk).
+                .lineLimit(1)
+                .fixedSize()
+                .frame(minHeight: DS.Hit.min)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityLabel(Text("Add another"))
+        .accessibilityHint(hint)
+    }
+}
+
+private struct MoveFootCompactKey: EnvironmentKey { static let defaultValue = false }
+extension EnvironmentValues {
+    /// The foot is too narrow for its lead's words (`MoveDeckFoot`).
+    var moveFootCompact: Bool {
+        get { self[MoveFootCompactKey.self] }
+        set { self[MoveFootCompactKey.self] = newValue }
     }
 }
 

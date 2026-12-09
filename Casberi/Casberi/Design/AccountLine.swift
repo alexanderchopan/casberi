@@ -71,21 +71,55 @@ struct AccountLine<Trailing: View>: View {
         }
     }
 
+    /// **ONE LINE, OR THE LABEL OVER ITS END (the page pass, 2026-12-09):**
+    /// in Spanish on an iPhone SE "Confirmar una acción" read "Confirmar…"
+    /// beside its switch, and at the largest text every label was cut. Where
+    /// the line cannot hold both, the label stands whole and its end under it.
     private var content: some View {
+        ViewThatFits(in: .horizontal) {
+            oneLine(short: false)
+            // A value too wide says its short form, on one line.
+            if short != nil { oneLine(short: true) }
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+                labelText.lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+                HStack(spacing: DS.Space.s2) {
+                    valueAndEnd(short: false, aligned: false)
+                    Spacer(minLength: 0)
+                }
+            }
+            .padding(.vertical, DS.Space.s2)
+            // Never wider than the page: a switch wider than the screen
+            // at the largest text pushed the whole list off its left edge.
+            .frame(minWidth: 0, maxWidth: .infinity, minHeight: AccountLines.pitch, alignment: .leading)
+            .accessibilityElement(children: .contain)
+        }
+    }
+
+    private var labelText: some View {
+        Text(verbatim: label)
+            .dsText(.body17)
+            .fontWeight(strong ? .semibold : nil)
+            .foregroundStyle(labelInk)
+    }
+
+    private func oneLine(short useShort: Bool) -> some View {
         HStack(spacing: DS.Space.s2) {
-            Text(verbatim: label)
-                .dsText(.body17)
-                .fontWeight(strong ? .semibold : nil)
-                .foregroundStyle(labelInk)
+            labelText
                 .lineLimit(1)
+                .fixedSize()
                 .layoutPriority(2)
             Spacer(minLength: DS.Space.s2)
+            valueAndEnd(short: useShort, aligned: true)
+        }
+        .frame(minHeight: AccountLines.pitch)
+        .accessibilityElement(children: .contain)
+    }
+
+    @ViewBuilder private func valueAndEnd(short useShort: Bool, aligned: Bool) -> some View {
             if let value {
-                // One line, always: a value too wide says its short form.
-                ViewThatFits(in: .horizontal) {
-                    Text(verbatim: value).lineLimit(1).fixedSize()
-                    Text(verbatim: short ?? value).lineLimit(1).minimumScaleFactor(short == nil ? 0.7 : 1)
-                }
+                Text(verbatim: useShort ? (short ?? value) : value)
+                .lineLimit(aligned ? 1 : nil)
+                .fixedSize(horizontal: aligned, vertical: !aligned)
                 .dsText(.body17)
                 .fontWeight(strong ? .semibold : nil)
                 .foregroundStyle(ink)
@@ -93,10 +127,7 @@ struct AccountLine<Trailing: View>: View {
             }
             trailing()
             endMark
-            if aligns { Self.chevron.hidden() }
-        }
-        .frame(minHeight: AccountLines.pitch)
-        .accessibilityElement(children: .contain)
+            if aligns && aligned { Self.chevron.hidden() }
     }
 
     static var chevron: some View {

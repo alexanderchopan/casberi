@@ -100,6 +100,9 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// it is cleaner"): the line is dropped wherever this is set.
     @Environment(\.dsTitleOnly) private var titleOnly
     @Environment(\.dsFeedLine) private var lineStyle
+    /// At accessibility sizes the fact stands under the words, whole (the
+    /// page pass, 2026-12-09: "$4,…" beside a cut name on an iPhone SE).
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// The line this row draws, nil on the Feed (prd §1497).
     private var shownLine: Text? { titleOnly ? nil : line }
@@ -114,7 +117,16 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                     lead
                         .frame(width: Self.leadSize, height: Self.leadSize)
                 }
-                if trailingBesideLine {
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        title
+                        if let line = shownLine {
+                            styledLine(line)
+                        }
+                        trailing
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else if trailingBesideLine {
                     HStack(alignment: .center, spacing: DS.Space.s2) {
                         VStack(alignment: .leading, spacing: 2) {
                             title

@@ -106,6 +106,11 @@ extension FeedScreen {
             .monospacedDigit()
             .foregroundStyle(tone)
             .lineLimit(1)
+            // Money is never cut (the page pass, 2026-12-09: "ETH $…" at the
+            // largest text): the figure keeps its width and the name beside
+            // it gives way.
+            .fixedSize(horizontal: true, vertical: false)
+            .layoutPriority(1)
     }
 
     /// The doors as one section under the tiles, no header: the title above

@@ -421,8 +421,12 @@ private struct DSTextModifier: ViewModifier {
     @Environment(\.dsYourWords) private var yourWords
 
     func body(content: Content) -> some View {
+        // Scaled for THIS view's size, so `.dynamicTypeSize(_:)` holds: read
+        // off the app's setting it ignored every override (the share card's,
+        // and the coins on Round-ups at the largest text, 2026-12-09).
         let scaled = UIFontMetrics(forTextStyle: style.relative)
-            .scaledValue(for: style.platformSize)
+            .scaledValue(for: style.platformSize,
+                         compatibleWith: UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(sizeCategory)))
         let weight = legibilityWeight == .bold ? DSFont.bolder(style.weight) : style.weight
         content
             .font(DSFont.font(size: scaled, weight: weight, monospaced: style.monospaced,

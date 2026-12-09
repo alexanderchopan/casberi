@@ -6262,8 +6262,11 @@ struct MoveSentence: View, Equatable {
                         // beside 40 and 30), and no caption under the 11pt
                         // floor (0.8 of 12 was 9.6).
                         MoveRowMark(brand: app.name, size: MovePad.pillMark)
+                        // Two lines before a cut: on an iPhone SE "Cash App"
+                        // read "Cash A…" (the page pass, 2026-12-09).
                         Text(verbatim: app.name).dsText(.label12).foregroundStyle(DS.textPrimary)
-                            .lineLimit(1).minimumScaleFactor(0.92)
+                            .lineLimit(2).minimumScaleFactor(0.92)
+                            .multilineTextAlignment(.center)
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -9137,18 +9140,7 @@ struct MoveSentence: View, Equatable {
 
     /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (prd §1931, user: "option 1").**
     private var addAnotherWord: some View {
-        Button { add() } label: {
-            Text("+ Add another")
-                .dsText(.heading17)
-                .foregroundStyle(DS.textSecondary)
-                // One line: it broke over two beside Hold to send (2026-12-05 walk).
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minHeight: DS.Hit.min)
-                .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityHint(Text("Keeps this in the transaction and starts the next one"))
+        MoveAddAnotherWord(hint: Text("Keeps this in the transaction and starts the next one")) { add() }
     }
 
     /// A done fact's mark, as ready's: a cost wears the $, how long the

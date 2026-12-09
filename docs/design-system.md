@@ -80,6 +80,9 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | A line on Account | `AccountLine` | the one exception to "no plates" |
 | A label and its value (a fact) | `DSSpecTable` + `DSSpecRow` | grey label, white value trailing, 44pt |
 | A step in a process | `DSStepRow` with a `DSStepMark` | done, now, next, failed or numbered |
+| A name and its money, on one line or the money under it | `DSLineOrStack` | money is never cut: where both do not fit (an SE, the largest text, a long language) the figure stands under the name; `DSFeedRow` and `AccountLine` do this themselves |
+
+A text style scales from the view's own size (`dsText` reads the environment), so `.dynamicTypeSize(_:)` holds where a drawing is sized by something else, such as Round-ups' coins.
 
 ### Headers
 

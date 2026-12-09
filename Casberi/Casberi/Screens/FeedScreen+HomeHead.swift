@@ -551,16 +551,17 @@ extension FeedScreen {
                 homeOpen(.apps)
             }
         } label: {
-            HStack(spacing: DS.Space.s2) {
+            DSLineOrStack {
                 Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
-                Spacer(minLength: DS.Space.s2)
-                Text(verbatim: figure).dsText(.heading20).fontWeight(.heavy).monospacedDigit().foregroundStyle(DS.textPrimary)
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
+            } figure: {
+                HStack(spacing: DS.Space.s2) {
+                    Text(verbatim: figure).dsText(.heading20).fontWeight(.heavy).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    Image(systemName: "chevron.right")
+                        .dsGlyph(.tick, weight: .bold)
+                        .foregroundStyle(DS.textSecondary)
+                        .accessibilityHidden(true)
+                }
             }
-            .lineLimit(1)
             .frame(minHeight: Self.homeSideLinePitch)
             .contentShape(Rectangle())
         }
@@ -607,17 +608,18 @@ extension FeedScreen {
             ActivitySeen.shared.leavingForPage()
             action()
         } label: {
-            HStack(spacing: DS.Space.s2) {
+            DSLineOrStack {
                 Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
-                    .lineLimit(1).layoutPriority(1)
-                Spacer(minLength: DS.Space.s2)
-                if let figure {
-                    figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
+            } figure: {
+                HStack(spacing: DS.Space.s2) {
+                    if let figure {
+                        figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                    }
+                    Image(systemName: "chevron.right")
+                        .dsGlyph(.tick, weight: .bold)
+                        .foregroundStyle(DS.textSecondary)
+                        .accessibilityHidden(true)
                 }
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
             }
             .frame(minHeight: Self.homeSideLinePitch)
             .contentShape(Rectangle())

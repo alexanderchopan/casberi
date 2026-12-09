@@ -353,12 +353,16 @@ extension FeedScreen {
                 // Where it sits is under it, a tap away: beside 40pt type the
                 // places had no room. A warning a place would give keeps its
                 // amber line (§2046 item 2).
-                walletLedgerWords(asset.symbol, fact: asset.alert, factInk: DS.attentionInk,
-                                  style: Self.holdingsName(rung))
-                Spacer(minLength: DS.Space.s2)
-                if let figure {
-                    walletRowFigure(figure, tone: asset.usd > 0 ? DS.textPrimary : DS.textSecondary,
-                                    style: Self.holdingsFigure(rung))
+                // Whole, or the dollars under the name: at the largest
+                // text the name went to nothing beside its dollars.
+                DSLineOrStack {
+                    walletLedgerWords(asset.symbol, fact: asset.alert, factInk: DS.attentionInk,
+                                      style: Self.holdingsName(rung))
+                } figure: {
+                    if let figure {
+                        walletRowFigure(figure, tone: asset.usd > 0 ? DS.textPrimary : DS.textSecondary,
+                                        style: Self.holdingsFigure(rung))
+                    }
                 }
             }
             .frame(minHeight: Self.holdingsPitch(rung))

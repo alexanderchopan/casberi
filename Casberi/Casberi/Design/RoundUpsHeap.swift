@@ -22,6 +22,10 @@ struct RoundUpCoin: View {
                         .minimumScaleFactor(0.6)
                         .lineLimit(1)
                         .padding(.horizontal, 3)
+                        // The coin is drawn at its cents' size, not the
+                        // text's: at the largest text "55¢" read "5…". The
+                        // amounts are in the rows under it, at any size.
+                        .dynamicTypeSize(.large)
                 }
             }
             .accessibilityHidden(true)
