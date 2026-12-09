@@ -69,11 +69,11 @@ on <network>" door is built and never seen with a real refusal. The
 bundler's refusal count has never been read off a real phone. *Pass: a
 send on every network survives one vendor down.*
 
-**F. Safe in every verb.**
-- An unflagged row's Copy copies without a check.
+**F. Safe in every verb.** Both need your ruling:
 - Dust in ETH, or in a token you hold, shows in the list; a lookalike
-  sender is marked, not hidden.
+  sender is marked, not hidden. Hide dust under a floor, or keep it?
 - Profit and average cost per token: nothing computes a cost basis.
+  Build it, or rule it out?
 *Pass: each is met or ruled out.*
 
 **G. Fewer things, and one voice.** **(canvas)**

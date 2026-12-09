@@ -3507,6 +3507,7 @@ struct ThingSheetView: View {
     /// knows (the book's named addresses first), and the real transfers with
     /// it, newest first, three at most.
     private func readPoisonOriginal() {
+        recheckPoisoning()
         guard thing.isLive, thing.hasSecurityFlag("poisoning"),
               let copy = thing.counterpartyAddress, let owner = thing.walletAddress else { return }
         let known = WalletSafety.knownGoodCounterparties(context: modelContext, owners: [owner])[owner.lowercased()] ?? []
@@ -3519,6 +3520,20 @@ struct ThingSheetView: View {
             sortBy: [SortDescriptor(\Thing.capturedAt, order: .reverse)])
         poisonRealTransfers = Array(((try? modelContext.fetch(d)) ?? [])
             .filter { $0.isLive && !$0.isFlagged }.prefix(3))
+    }
+
+    /// THE CHECK AT COPY (best-wallet spec F, 2026-12-09). The poisoning flag
+    /// is set when a transfer lands, against the addresses paid and named by
+    /// then; a lookalike that arrived before you first paid the real address
+    /// stayed unflagged, and its sheet offered a plain Copy. Opening a
+    /// received transfer asks the same rule again with today's addresses, so
+    /// its Copy is checked as a new one would be. Only ever adds the flag.
+    private func recheckPoisoning() {
+        guard thing.isLive, thing.source == "Wallet", thing.transferDirection == "received",
+              !thing.hasSecurityFlag("poisoning"), let owner = thing.walletAddress else { return }
+        let known = WalletSafety.knownGoodCounterparties(context: modelContext, owners: [owner])[owner.lowercased()] ?? []
+        WalletSafety.flagPoisoning(thing, knownGood: known)
+        if thing.hasSecurityFlag("poisoning") { modelContext.saveHonestly() }
     }
 
     /// The token a swap brought in, whose other trades are its list (prd §1373).
