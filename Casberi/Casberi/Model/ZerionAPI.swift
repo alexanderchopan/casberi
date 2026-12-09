@@ -232,7 +232,13 @@ enum ZerionAPI {
         if !ids.isEmpty {
             rows = await dataRows("\(stem)&filter[chain_ids]=\(ids)", auth: auth, ahead: true)
         }
-        if rows == nil { rows = await dataRows(stem, auth: auth, ahead: true) }
+        if rows == nil, !ids.isEmpty {
+            // A4 (wallet-perf spec): measure the unfiltered retry before
+            // removing it. Logged under `-walletPerf YES`: whether it fired
+            // and whether it found what the filtered read could not.
+            rows = await dataRows(stem, auth: auth, ahead: true)
+            if WalletPerf.logs { NSLog("walletPerf| zerionRetry %@", rows == nil ? "failed too" : "answered") }
+        } else if rows == nil { rows = await dataRows(stem, auth: auth, ahead: true) }
         guard let data = rows else { return nil }
 
         let owner = address.lowercased()   // matches the Alchemy candidate path

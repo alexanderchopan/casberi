@@ -39,8 +39,10 @@ plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
 - The live total takes 10 s because it waits that long for Earn; Earn's own
   read (Aave per market, Olla's archive call, gas and prices, over Tor) is
   what is slow.
-- Your own move does not change the balance until a Tor read returns: take
-  the amount and fee off from the receipt, stamped until the read confirms.
+- Your own move changes the balance only when a read returns (it reads
+  again at 30 s and 150 s). Taking the amount and fee off at once, from the
+  receipt, needs a stamp on Home's figure until the read confirms: how it
+  looks is your ruling. **(canvas)**
 - The full refresh takes about 2½ minutes: approvals 78 s, Peer 31 s.
 - The perf spec's open items: A4, C1 step 2, D (`wallet-perf-spec.md`).
 - Read MetricKit's hangs once a release, and put the phone's spans in the
@@ -59,12 +61,16 @@ in 5 s median.*
 *Pass: every budget has a number.*
 
 **D. Proven, or says it is not.** Every figure on Base and Robinhood is
-proven by nothing and says nothing. Where a proof fails on Ethereum, the
+proven by nothing and says nothing. Saying it on every such row ("Base ·
+not proven") is wording on every list, so it waits on your ruling. Where a proof fails on Ethereum, the
 unproven answer is used and only Move, Holdings and the Nodes page say so.
 *Pass: no figure stands as proven that is not.*
 
-**E. Never stuck.** One bundler on Robinhood and no path without a bundler,
-so one party can stop a send there. Robinhood's gas needs ETH: the "Get ETH
+**E. Never stuck.** One bundler on Robinhood (Pimlico) and no path
+without a bundler, so one party can stop a send there. Candide's public
+endpoint refuses chain 4663; Alchemy's bundler answers there with
+EntryPoint v0.7 on the key the app already ships (2026-12-09). Adding it
+second, after Pimlico, makes that read-only key carry sends: your call. Robinhood's gas needs ETH: the "Get ETH
 on <network>" door is built and never seen with a real refusal. The
 bundler's refusal count has never been read off a real phone. *Pass: a
 send on every network survives one vendor down.*

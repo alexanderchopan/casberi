@@ -13,6 +13,8 @@
 #   MOVE_DECKS="pools-send,earn"   narrows the run to those targets.
 #   MOVE_DECKS_DEVICE=<udid>       runs on that simulator (default: verify's).
 #   MOVE_DECKS_DD=<path>           builds into that DerivedData (a warm one).
+#   MOVE_DECKS_ARGS="<args>"       adds launch args to every deck (a language:
+#                                  "-AppleLanguages (es) -app.language es").
 # Output: scripts/output/move-decks-<ts>/ — one png and log per target,
 #   sheet.png, report.txt.
 #
@@ -106,7 +108,7 @@ for t in "${TARGETS[@]}"; do
   args=(${(z)a[3]})
   xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
   xcrun simctl launch --console-pty "$DEV" "$BUNDLE" -onboarded YES -hideDemoBanner YES -theme.light NO \
-    "${args[@]}" > "$OUT/$name.log" 2>&1 &
+    "${args[@]}" ${(z)${MOVE_DECKS_ARGS:-}} > "$OUT/$name.log" 2>&1 &
   pid=$!
   sleep "$WAIT"
   xcrun simctl io "$DEV" screenshot "$OUT/$name.png" >/dev/null 2>&1

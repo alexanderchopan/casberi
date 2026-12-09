@@ -130,7 +130,7 @@ Record the pass in `docs/product.md` if it changes what the product does.
 **Built:** Phase 0 (`Model/WalletPerf.swift`: `WalletOpen`, `WalletCurrent`, `WalletPass` in `PerfReadings`, request and decode counters, `-walletPerf YES` logs every rider), A1, A2, A3, B1, B3 (the scope resolved once per filter), B4 (one keyed read per open instead of up to three, after the hand is still), B6, C1 step 1, C2 (the spam filters' three reads start beside the transfer reads), C3 (Spotlight once per pass), C4. Guarded by `scripts/wallet-perf-audit.py` (8 rules, 9 mutations); `wallet-total-audit.py` rules 6–7 follow A2 and A3.
 
 **Not built, and why:**
-- **A4** (the unfiltered retry): measure only. `walletPerf| current` now gives the holdings time to compare against.
+- **A4** (the unfiltered retry): measure only. `walletPerf| zerionRetry answered|failed too` logs each time it fires (2026-12-09); remove it if a phone's day of logs shows no "answered".
 - **B2** (the chrome row's remount): left, as the spec says, until B1 is measured.
 - **B3, the rest** (`walletMoves`, `walletAccountRows`, `walletAccountSlots`, `portfolioShown` computed more than once per pass): these sections live in files with uncommitted work from another session; the scope fix was the per-row part.
 - **B4 step 1 and 3** (a row revision for the key, a background actor): no cheap revision of those sources exists, and a price heal changes amounts without changing the row count, so a count-based key would leave Spending stale (§83). Step 2 and the duplicate reads are done.
