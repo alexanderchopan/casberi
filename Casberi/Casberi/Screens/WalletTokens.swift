@@ -44,7 +44,9 @@ struct WalletTokenRowLabel: View {
 
     /// A row with a line under it keeps the Wallet's 52pt pitch; a one-line
     /// row is the ledger's 40 (prd §1954).
-    var twoLine: Bool { HoldingsCheckStore.shared.mismatched(position) || position.networksLine != nil }
+    var twoLine: Bool {
+        HoldingsCheckStore.shared.mismatched(position) || HoldingsCheckStore.shared.unchecked(position) || position.networksLine != nil
+    }
 
     var body: some View {
         HStack(spacing: DS.Space.s3) {
@@ -69,6 +71,11 @@ struct WalletTokenRowLabel: View {
                 if HoldingsCheckStore.shared.mismatched(position) {
                     Text("Doesn't match Ethereum")
                         .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                        .lineLimit(1)
+                } else if HoldingsCheckStore.shared.unchecked(position) {
+                    // The check could not run: said, in grey (2026-12-08).
+                    Text("Not checked against Ethereum")
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 } else if let networks = position.networksLine {
                     Text(verbatim: networks)

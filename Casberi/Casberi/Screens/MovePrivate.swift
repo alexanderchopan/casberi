@@ -488,7 +488,7 @@ struct MovePrivateSentence<Head: View>: View {
         switch note?.status {
         case .approved: String(localized: "Approved, private now")
         case .rejected: String(localized: "Not approved")
-        default: PrivateMoney.beingChecked
+        default: PrivateMoney.beingChecked(since: note?.at, usually: PrivateMoneyStore.shared.typicalWait)
         }
     }
 

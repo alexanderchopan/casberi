@@ -68192,34 +68192,6 @@
         }
       }
     },
-    "Being checked by Privacy Pools · since %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En revisión por Privacy Pools · desde %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy Pools が確認中 · %@ から"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy Pools 확인 중 · %@부터"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy Pools 审核中 · 自 %@"
-          }
-        }
-      }
-    },
     "Being checked by Privacy Pools · since %@ · %@" : {
       "localizations" : {
         "es" : {
@@ -292729,6 +292701,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "购买、赚取、发送或兑换。长按可接收。"
+          }
+        }
+      }
+    },
+    "usually 15 min to a few hours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "normalmente de 15 min a unas horas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常15分〜数時間"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "보통 15분에서 몇 시간"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常 15 分钟到几小时"
+          }
+        }
+      }
+    },
+    "Not checked against Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sin comprobar con Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ethereumと未照合"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이더리움과 대조되지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未与以太坊核对"
           }
         }
       }

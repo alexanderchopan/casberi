@@ -770,9 +770,10 @@ extension FeedScreen {
     /// every network.
     func walletHeldRow(_ token: WalletPortfolio.Position, network: String, usd: Double, mask: String?) -> some View {
         let differs = network == "eth-mainnet" && HoldingsCheckStore.shared.mismatched(token)
+        let unchecked = network == "eth-mainnet" && !differs && HoldingsCheckStore.shared.unchecked(token)
         return walletPreviewRow(token.symbol,
-                                line: differs ? Self.mismatchWords : nil,
-                                lineInk: DS.attentionInk,
+                                line: differs ? Self.mismatchWords : unchecked ? Self.uncheckedWords : nil,
+                                lineInk: differs ? DS.attentionInk : DS.textSecondary,
                                 figure: mask ?? WalletValue.exactMoney(usd),
                                 act: { walletOpenToken(token) }) {
             AssetMark(name: token.symbol, size: DS.Mark.row)

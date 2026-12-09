@@ -93,7 +93,7 @@ phone, a Release build, the owner's accounts.
 | 11 | New phone to money back | 2 min, nothing typed | The account is offered from iCloud Keychain; a new key is made and the recovery key moves the account, network by network. 6.1 s and 3.9 s on one phone, testnet. **Never run on two phones.** | The walk's step 10 |
 | 12 | Home to an address copied | 2 taps | **3 taps**: Move, Receive, the Public row. Nothing on Home copies. | A design round, or accept 3 |
 | 13 | A wait over 2 s names its step | every one | Move does (the slip; "Connecting to Tor"). A slow Home read is a skeleton and "Loading…" (`WalletScopeEmptyFigure.swift:45`). | One line under the figure: what is being read |
-| 14 | A wait over 10 s says when it ends, and notifies | every one | Nine waits notify. **A public send or swap, and an Across crossing, do not.** Aztec's exit counts down; Railgun says "about an hour"; Privacy Pools' review gives no time on its row ("usually within 15 minutes" is in the guide only). | Notify the two; a time on the review row |
+| 14 | A wait over 10 s says when it ends, and notifies | every one | Nine waits notify. **A public send or swap, and an Across crossing, do not.** Aztec's exit counts down; Railgun says "about an hour"; Privacy Pools' review says "usually 15 min to a few hours" until your own approvals give a typical wait. | Notify the two |
 | 15 | A failed move: what happened, did money move, one next step | every one | Five ways of saying it. `RelayerRefusal` (Privacy Pools) is the model: eight cases, each ending "Nothing was sent". Railgun, Aztec, Tacit and Earn word theirs by hand; some Across failures do not say whether money moved. Robinhood with no ETH says "Add x ETH" and offers no way to. | One type for every verb |
 | 16 | No hang over 250 ms on Home, Move, a sheet's rise | none | MetricKit keeps 90 days of hangs; **no screen or doc has ever shown them** (`-metricsProbe` only). | Read it off the phone once a release |
 | 17 | VoiceOver, largest type, Reduce Motion: every verb finished | yes | Three static audits pass (labels and 44 pt, motion, type). Hold has a VoiceOver action (`MoveDeck.swift:874`). No other way round a 0.5 s hold, and Move has never been walked with VoiceOver on. | Walk it; decide Switch Control |
@@ -264,9 +264,9 @@ Each is a yes or a no, with a line in `verify-it-yourself.md` or a harness.
    Still unsaid at the act: 0xBow's relayer when a send itself goes
    direct.*
 4. What is shown is proven, or says it is not. *Met in Move since 2026-12-08: a
-   balance Helios could not prove says so. Not met in Holdings (its check
-   of the eight largest tokens is silent when it cannot run) or on Base
-   and Robinhood, which nothing proves.*
+   balance Helios could not prove says so, and in Holdings the same day: a
+   row whose check could not run says "Not checked against Ethereum". Not
+   met on Base and Robinhood, which nothing proves.*
 5. Signed on the phone, in the Enclave, for exactly what was shown. *Met.*
 6. Keys leave only by your hand, and every place has a way out with Casberi
    gone. *Your account: a new owner key you export. Railgun: 24 words.
@@ -379,8 +379,6 @@ were not looked at again since they were written.
    happened, whether money moved ("Nothing was sent"), one next step.
    Today Railgun has twelve hand-written strings, Aztec, Tacit and Earn
    their own, and some Across failures do not say whether money moved.
-6. **Not yet.** Privacy Pools' wait names no time ("Being checked by
-   Privacy Pools"); Railgun's counts down and Aztec's is the model.
 ### Rounds to draw (a canvas each)
 
 8. **To.** Recent shows one person. The most common act in a wallet, paying
@@ -531,15 +529,17 @@ says otherwise:
    half built (`Aztec/BrowserEthereum.swift`, signing only, two pages).
 2. **A failed proof**, the rest of it: Move says "not checked against
    Ethereum" beside "You have" when Helios could not prove the read.
-   Still silent: Holdings' check of the eight largest tokens when it
-   cannot run, and every figure on Base and Robinhood, which nothing
-   proves.
+   Holdings' rows say "Not checked against Ethereum", in grey, when
+   the check of the eight largest tokens could not run. Still silent:
+   every figure on Base and Robinhood, which nothing proves.
 3. **Robinhood gas:** built as a door, "Get ETH on <network>", a swap
    from another network filled in (a fee cannot be bought inside the
    send it pays for). Not yet seen on a phone with a real refusal.
-4. **The bundler:** stay on the public endpoint and count its refusals
-   (per send, kept on the phone); a shared Pimlico key, as Alchemy's and
-   Zerion's are, the day the count says one send in a hundred is refused.
+4. **The bundler:** staying on the public endpoint. Its refusals are
+   counted per send and kept on the phone (`BundlerTally`,
+   `-bundlerTallyProbe`); a shared Pimlico key, as Alchemy's and Zerion's
+   are, the day the count says one send in a hundred is refused. Nothing
+   reads the count off a real phone yet.
 5. **Section 3's budgets** stand as guesses and are tested against the
    phone baseline.
 

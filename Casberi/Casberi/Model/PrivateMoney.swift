@@ -273,11 +273,15 @@ enum PrivateMoney {
         let day = since.formatted(.dateTime.month(.abbreviated).day())
         // **HOW LONG IT USUALLY TAKES (2026-11-27):** from your own deposits'
         // approvals, never a figure written in; none until one was seen.
-        if let words = usuallyWords(usually) {
-            return String(localized: "Being checked by Privacy Pools · since \(day) · \(words)")
-        }
-        return String(localized: "Being checked by Privacy Pools · since \(day)")
+        // Before one was seen, Privacy Pools' own range, as Receive and the
+        // guide say it (2026-12-08): a wait never names no time at all.
+        let words = usuallyWords(usually) ?? usuallyUnseen
+        return String(localized: "Being checked by Privacy Pools · since \(day) · \(words)")
     }
+
+    /// The range every deposit falls in, said until your own approvals give
+    /// a typical wait (`ReceiveWords`' Ready line says the same).
+    static var usuallyUnseen: String { String(localized: "usually 15 min to a few hours") }
 
     /// "usually about 20 min", "usually about 3 hours", from a typical wait.
     static func usuallyWords(_ wait: TimeInterval?) -> String? {

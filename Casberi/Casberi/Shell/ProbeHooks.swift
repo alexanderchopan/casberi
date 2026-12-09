@@ -609,6 +609,13 @@ enum ProbeHooks {
             for line in lines { NSLog("perfReadings| %@", line) }
             NSLog("perfReadingsProbe: %d line(s)", lines.count)
         },
+        // `-bundlerTallyProbe YES` prints how many sends each public bundler
+        // was asked to carry on this device and how many it turned away.
+        Hook(key: "bundlerTallyProbe") { _, _ in
+            let lines = BundlerTally.lines(BundlerTally.snapshot())
+            for line in lines { NSLog("bundlerTally| %@", line) }
+            NSLog("bundlerTallyProbe: %d bundler(s)", lines.count)
+        },
         Hook(key: "receiptsProbe") { _, _ in
             let rows = NetworkLedger.shared.snapshot()
             var undeclared = 0

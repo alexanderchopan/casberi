@@ -93,6 +93,8 @@ extension FeedScreen {
 
     /// A balance the last check proved does not match the chain (prd §1569a, §1825).
     static var mismatchWords: String { String(localized: "Doesn't match Ethereum") }
+    /// The check could not run (2026-12-08): grey, as nothing is known wrong.
+    static var uncheckedWords: String { String(localized: "Not checked against Ethereum") }
 
     /// Whole tokens from base units.
     static func wholeUnits(_ units: String, decimals: Int) -> Double {
@@ -129,7 +131,8 @@ extension FeedScreen {
                 switch row {
                 case .held(let p, let on, _, let amount):
                     let differs = on == "eth-mainnet" && HoldingsCheckStore.shared.mismatched(p)
-                    add(Entry(symbol: p.symbol, place: network, fact: differs ? Self.mismatchWords : nil,
+                    let unchecked = on == "eth-mainnet" && !differs && HoldingsCheckStore.shared.unchecked(p)
+                    add(Entry(symbol: p.symbol, place: network, fact: differs ? Self.mismatchWords : unchecked ? Self.uncheckedWords : nil,
                               amount: amount, usd: usd, warns: differs),
                         opens: { walletOpenToken(p) })
                 case .lent(let m):

@@ -101,7 +101,12 @@ use "$STORE" "Date().timeIntervalSince(lastRun[owner] ?? .distantPast) > Holding
 use "$STORE" "PrivacyEngine.shared.verifyHoldings(owner: owner, tokens: held.map(\\.contract))" "the store no longer asks the verified provider"
 # Since prd §1954 the row reads the verdict once, as `twoLine` (its pitch
 # rides it), and the amber line stands on it.
-use "$ROWS" "var twoLine: Bool { HoldingsCheckStore.shared.mismatched(position) || position.networksLine != nil }" "the Tokens list no longer reads whether a holding matches"
+use "$ROWS" "HoldingsCheckStore.shared.mismatched(position) || HoldingsCheckStore.shared.unchecked(position) || position.networksLine != nil" "the Tokens list no longer reads whether a holding matches"
+# A check that could not run says so on its rows (2026-12-08), and a check
+# that ran clears it.
+use "$STORE" "unchecked.formUnion(held.map { HoldingsCheck.key(owner: owner, contract: \$0.contract) })" "a check that cannot run is silent again"
+use "$STORE" 'unchecked = unchecked.filter { !$0.hasPrefix(owner + ":") }' "a wallet stays 'not checked' after its check ran"
+use "$ROWS" 'Text("Not checked against Ethereum")' "the Tokens list no longer says a holding was not checked"
 awk '/struct WalletTokenRowLabel/,/^}$/' "$ROWS" | grep -A1 "if HoldingsCheckStore.shared.mismatched(position) {" | grep -q "Doesn't match Ethereum" \
   || { echo "✗ the Tokens list no longer says a holding doesn't match"; exit 1; }
 use "$HOME" "let differs = network == \"eth-mainnet\" && HoldingsCheckStore.shared.mismatched(token)" "Home's tokens no longer say a holding doesn't match"

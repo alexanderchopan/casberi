@@ -114,6 +114,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-keychainProbe YES` — NSLog the vault's storage-policy census, force `TokenVault.migrateToDeviceOnly`, then census again (counts only, never a value; prd §277).
 - `-receiptsProbe` — dump the network receipts ledger (prd §277, Model/NetworkLedger.swift): one receipt| line per host actually → docs/hooks/system.md · prd §277
 - `-metricsProbe` `-metricsForget` — what MetricKit has handed this app, one `metricKit|` line per reading (`Model/AppMetrics.swift`). Always EMPTY on the simulator; delivery is a device check → docs/verify.md · prd §622
+- `-bundlerTallyProbe YES` — sends each public bundler was asked to carry on this device and how many it turned away (`Model/BundlerTally.swift`, `bundler-tally-selftest.sh`; logs `bundlerTally|`)
 - **The phone's own perf numbers, on the phone — the same spans MetricKit histograms, read seconds after they happen (`-perfReadingsProbe` `-perfMeasure` `-perfForget`)** → docs/hooks/system.md · prd §623
 - **The source room's light columns, behind an OS gate (`-sourceRoomLightColumns`, DEBUG) — the projection on iOS 26+ only, because a predicated partial fetch drops rows on 18.6** → docs/hooks/system.md · prd §623
 - **Perf-readings self-test (scripts/perf-readings-selftest.sh)** → docs/verify.md · prd §623
@@ -255,7 +256,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Apple Intelligence is a seat (prd §833): Apple's model on Private Cloud Compute answers the composer, one tap in the Agents catalogue, no key.** → docs/hooks/system.md · prd §833
 - `-holdingsLens all|private|public` — with `-openRoom Wallet -openSection holdings`, land Holdings on a view (`HoldingsAssets`); alone it does nothing → prd §2046
 - `-feesSample YES` — Fees' stacked chart over three sample networks
-- `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line (§1825, §1569a) on a simulator
+- `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line (§1825, §1569a) on a simulator; `-holdingsUncheckedSample <SYMBOL>` draws its grey "Not checked against Ethereum"
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>` → prd §1273 · §1277 · §1279 · §1281 · §1384 · §1688
 - `-tacitAfterSwapSample <TAC>` — the toast a swap that bought TAC shows once it lands, Make private its action, the sheet opening on that amount (`TacitAfterSwap`; NSLogs `tacitAfterSwap|`) → prd §2069
 - `-tacitNameSample "<name.wei>=<tacit1…>"` — on the demo, Send's To answers that .wei name with that Tacit address, as a real name's `finance.tacit` record would (prd §2031)

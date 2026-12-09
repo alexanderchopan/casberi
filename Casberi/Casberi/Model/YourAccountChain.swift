@@ -101,13 +101,15 @@ enum YourAccountChain {
         let wait: TimeInterval? = method == "eth_estimateUserOperationGas" ? nil : 20
         for url in net.bundlers {
             let (result, error, _) = await post(url, method, params, wait: wait)
+            // How often a public bundler turns a send away, kept on the phone.
+            BundlerTally.record(url: url, method: method, answered: result != nil && !(result is NSNull), error: error)
             if let result, !(result is NSNull) { return result }
             if let error {
                 last = worded(error, on: net)
                 #if DEBUG
                 NSLog("bundler| %@ %@ → %@", URL(string: url)?.host ?? url, method, error)
                 #endif
-                if error.contains("AA") || error.lowercased().contains("signature") { break }
+                if BundlerTally.isOperations(error) { break }
             }
         }
         throw Failure(message: last)
