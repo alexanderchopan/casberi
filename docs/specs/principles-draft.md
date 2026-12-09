@@ -13,18 +13,20 @@ digital privacy.
 holds to Ethereum's principles: censorship-resistant, open source, private
 and secure (CROPS).
 
-**From these, Casberi is built on four principles:** Privacy First, Yours,
+**From these, Casberi is built on four principles:** Yours, Private,
 Posted, Crafted.
 
 ## Settled: the names
 
-1. **Privacy First**
-2. **Yours** (was "nothing in between" and "Sovereign")
+1. **Yours** (was "nothing in between" and "Sovereign"). It leads:
+   privacy held by someone else is a promise, so where the two conflict,
+   Yours wins.
+2. **Private** (was "Privacy First"; renamed once Yours led)
 3. **Posted**
 4. **Crafted**: calm, polished and alive.
 
 Where CROPS lives: censorship-resistant, open source and secure (custody)
-in Yours; private in Privacy First. Security's warning side (poisoning,
+in Yours; private in Private. Security's warning side (poisoning,
 fake tokens, risky permissions) is Posted's.
 
 The goal behind Crafted: one of the best-designed apps in the world,
@@ -32,11 +34,11 @@ measured against the apps people love, not against other wallets.
 
 ## Definitions, as they stand (short phrases, not sentences)
 
-**Privacy First.** Private by default. Proofs on your phone. Reads through
-Tor. The best of each: Railgun, Aztec, Privacy Pools, Tacit.
-
 **Yours.** On device. No servers. No tracking. Self-custody. Safe backups.
 Open source. Verified on your phone. Exportable. Portable.
+
+**Private.** Private by default. Proofs on your phone. Reads through
+Tor. The best of each: Railgun, Aztec, Privacy Pools, Tacit.
 
 **Posted.** Onchain and offchain. Your money and your apps on one Home.
 What's new. What needs you. Risks. Dependencies.

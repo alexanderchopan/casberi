@@ -19,13 +19,16 @@ and secure (CROPS).
 best-designed apps in the world, measured against the apps people love,
 not against other wallets.
 
-1. **Privacy First.** Private by default. Proofs on your phone. Reads
-   through Tor. The best of each: Railgun, Aztec, Privacy Pools, Tacit.
-2. **Yours.** On device. No servers. No tracking. Self-custody. Safe
+1. **Yours.** On device. No servers. No tracking. Self-custody. Safe
    backups. Open source. Verified on your phone. Exportable. Portable.
+2. **Private.** Private by default. Proofs on your phone. Reads through
+   Tor. The best of each: Railgun, Aztec, Privacy Pools, Tacit.
 3. **Posted.** Onchain and offchain. Your money and your apps on one Home.
    What's new. What needs you. Risks. Dependencies.
 4. **Crafted.** Calm. Polished. Alive.
+
+Yours leads: privacy held by someone else is a promise, so where the two
+conflict, Yours wins.
 
 Known gap: Portable does not yet cover Privacy Pools (its keys are "In
 Casberi only"). Still to write: each principle's measures and its features.
