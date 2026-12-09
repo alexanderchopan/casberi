@@ -52,7 +52,10 @@ plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
   checking" until the read shows it (built 2026-12-09, `OwnSendPending`);
   never seen with a real send. A swap's fee and a sweep are not taken off.
   **(phone)**
-- The full refresh takes about 2½ minutes: approvals 78 s, Peer 31 s.
+- The full refresh took about 2½ minutes: approvals 78 s, Peer 31 s. Both
+  now read every wallet side by side, four at a time, and ask Base's log
+  host first instead of paying a refused round trip a chunk (`RPCLead`,
+  built 2026-12-09). Not yet re-timed on the phone. **(phone)**
 - The perf spec's open items: A4, C1 step 2, D (`wallet-perf-spec.md`).
 - Read MetricKit's hangs once a release, and put the phone's spans in the
   release note.

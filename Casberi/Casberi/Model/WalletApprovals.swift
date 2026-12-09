@@ -385,8 +385,23 @@ enum WalletApprovals {
         let defaults = UserDefaults.standard
         var added = 0
 
-        for chain in chains {
-            guard let latest = await blockNumber(chain) else { continue }
+        // **EVERY WALLET ON EVERY NETWORK AT ONCE (2026-12-09).** The pass
+        // read one (network, wallet) pair after another, each a chunked
+        // getLogs walk over Tor: 78 s of a 2½-minute refresh. The reads now
+        // run side by side, `scanWidth` at a time (a wallet's reads share
+        // its own Tor circuit), and land one pair at a time on the main
+        // actor, each saved before its cursor moves, as before.
+        var pairs: [(chain: Chain, address: String, cursor: Int, latest: Int)] = []
+        let heads = await withTaskGroup(of: (Int, Int?).self) { group in
+            for (i, chain) in chains.enumerated() {
+                group.addTask { (i, await blockNumber(chain)) }
+            }
+            var out: [Int: Int] = [:]
+            for await (i, head) in group { if let head { out[i] = head } }
+            return out
+        }
+        for (i, chain) in chains.enumerated() {
+            guard let latest = heads[i] else { continue }
             for address in addresses {
                 let key = cursorKey(chain.network, address)
                 guard let cursor = defaults.object(forKey: key) as? Int else {
@@ -396,58 +411,48 @@ enum WalletApprovals {
                     continue
                 }
                 guard latest > cursor else { continue }
-                var from = cursor + 1
-                let budget = chain.maxRange * chain.maxChunks
-                if latest - from >= budget { from = latest - budget + 1 }   // hole accepted
-                // Chunked forward scan — a mid-scan failure keeps the cursor
-                // at the last DURABLE point so the remainder retries next
-                // pass instead of leaving a silent hole.
-                var scanned = from - 1
-                var logs: [[String: Any]] = []
-                while scanned < latest {
-                    // Snapshot as immutable locals before the async lets —
-                    // `scanned` is mutated below, and capturing the `var`
-                    // itself into two concurrently-executing initializers is
-                    // a Swift 6 concurrency error, not just a style nit.
-                    let chunkFrom = scanned + 1
-                    let to = min(scanned + chain.maxRange, latest)
-                    // Both queries run concurrently — the Permit2 read (2026-07-20)
-                    // doubles this loop's requests per chunk (bounded by
-                    // `maxChunks`, so steady-state is +1 request per pass, not per
-                    // chunk of a long catch-up). Either failing breaks the whole
-                    // scan, same as before: `scanned` must never advance past a
-                    // chunk this wallet's Permit2 grants weren't actually read for.
-                    async let approvalChunk = fetchLogs(chain, owner: address,
-                                                        from: chunkFrom, to: to)
-                    async let permit2Chunk = fetchPermit2Logs(chain, owner: address,
-                                                              from: chunkFrom, to: to)
-                    guard let a = await approvalChunk, let p = await permit2Chunk
-                    else { break }
-                    logs += a
-                    logs += p
-                    scanned = to
-                }
-                guard scanned > cursor else { continue }   // nothing read — transient
-                // Land and SAVE before advancing the cursor — a cursor that
-                // runs ahead of durability would turn an app kill during the
-                // metadata fetches into permanently lost approvals (review
-                // 2026-07-16). Refs can't collide across (wallet, chain)
-                // pairs (the owner topic and network are both in the ref), so
-                // `existing` staying fixed across the loop is sound.
-                let landed = await things(from: logs, chain: chain, owner: address,
-                                          existing: existing,
-                                          held: heldByOwner[address.lowercased()],
-                                          ownedNFTs: ownedNFTs["\(address.lowercased())|\(chain.network)"])
-                if !landed.isEmpty {
-                    for thing in landed {
-                        context.insert(thing)
-                        SpotlightIndex.index([thing])
-                    }
-                    guard context.saveHonestly() else { continue }   // unsaved → retry the gap next pass
-                    added += landed.count
-                }
-                defaults.set(scanned, forKey: key)
+                pairs.append((chain, address, cursor, latest))
             }
+        }
+        let scans = await withTaskGroup(of: (Int, Int, [[String: Any]]).self) { group in
+            var next = 0
+            func start() {
+                guard next < pairs.count else { return }
+                let i = next, pair = pairs[i]
+                next += 1
+                group.addTask {
+                    let r = await scan(pair.chain, owner: pair.address,
+                                       cursor: pair.cursor, latest: pair.latest)
+                    return (i, r.0, r.1)
+                }
+            }
+            for _ in 0..<scanWidth { start() }
+            var out: [Int: (scanned: Int, logs: [[String: Any]])] = [:]
+            for await (i, scanned, logs) in group {
+                out[i] = (scanned, logs)
+                start()
+            }
+            return out
+        }
+        for (i, pair) in pairs.enumerated() {
+            guard let read = scans[i], read.scanned > pair.cursor else { continue }   // nothing read — transient
+            // Land and SAVE before advancing the cursor — a cursor that
+            // runs ahead of durability would turn an app kill during the
+            // metadata fetches into permanently lost approvals (review
+            // 2026-07-16). Refs can't collide across (wallet, chain)
+            // pairs (the owner topic and network are both in the ref), so
+            // `existing` staying fixed across the loop is sound.
+            let landed = await things(from: read.logs, chain: pair.chain, owner: pair.address,
+                                      existing: existing,
+                                      held: heldByOwner[pair.address.lowercased()],
+                                      ownedNFTs: ownedNFTs["\(pair.address.lowercased())|\(pair.chain.network)"])
+            if !landed.isEmpty {
+                for thing in landed { context.insert(thing) }
+                SpotlightIndex.index(landed)
+                guard context.saveHonestly() else { continue }   // unsaved → retry the gap next pass
+                added += landed.count
+            }
+            defaults.set(read.scanned, forKey: cursorKey(pair.chain.network, pair.address))
         }
         return added
     }
@@ -677,13 +682,44 @@ enum WalletApprovals {
     private static func call(_ chain: Chain, method: String, params: [Any]) async -> Any? {
         let body: [String: Any] = ["id": 1, "jsonrpc": "2.0",
                                    "method": method, "params": params]
-        for rpc in chain.rpcs {
+        let kind = chain.network + "|" + method
+        for rpc in await RPCLead.shared.order(chain.rpcs, for: kind) {
             if let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any],
                let result = root["result"], !(result is NSNull) {
+                await RPCLead.shared.answered(rpc, for: kind)
                 return result
             }
         }
         return nil
+    }
+
+    /// Pairs read at once. Each pair is one wallet on one network, its reads
+    /// on that wallet's own circuit; four keeps a shared public host polite.
+    static let scanWidth = 4
+
+    /// One wallet's chunked walk on one network, off the main actor. Returns
+    /// how far it read without a gap and what it found; a mid-scan failure
+    /// stops at the last whole chunk, so the rest retries next pass.
+    private static func scan(_ chain: Chain, owner: String,
+                             cursor: Int, latest: Int) async -> (Int, [[String: Any]]) {
+        var from = cursor + 1
+        let budget = chain.maxRange * chain.maxChunks
+        if latest - from >= budget { from = latest - budget + 1 }   // hole accepted
+        var scanned = from - 1
+        var logs: [[String: Any]] = []
+        while scanned < latest {
+            let chunkFrom = scanned + 1
+            let to = min(scanned + chain.maxRange, latest)
+            // Both queries at once; either failing ends the walk, so
+            // `scanned` never passes a chunk whose Permit2 grants went unread.
+            async let approvalChunk = fetchLogs(chain, owner: owner, from: chunkFrom, to: to)
+            async let permit2Chunk = fetchPermit2Logs(chain, owner: owner, from: chunkFrom, to: to)
+            guard let a = await approvalChunk, let p = await permit2Chunk else { break }
+            logs += a
+            logs += p
+            scanned = to
+        }
+        return (scanned, logs)
     }
 
     private static func blockNumber(_ chain: Chain) async -> Int? {

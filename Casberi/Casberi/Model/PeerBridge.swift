@@ -278,6 +278,11 @@ enum PeerBridge {
         let defaults = UserDefaults.standard
         var added = 0
 
+        // **EVERY WALLET AT ONCE (2026-12-09).** Each wallet's chunked
+        // walk ran after the last's (31 s of the refresh); they now run side
+        // by side, `WalletApprovals.scanWidth` at a time, and land in order
+        // on the main actor, saved before the cursor moves, as before.
+        var pending: [(address: String, cursor: Int)] = []
         for address in addresses {
             let key = cursorKey(address)
             guard let cursor = defaults.object(forKey: key) as? Int else {
@@ -288,45 +293,41 @@ enum PeerBridge {
                 continue
             }
             guard latest > cursor else { continue }
-            var from = cursor + 1
-            let budget = maxRange * maxChunks
-            if latest - from >= budget { from = latest - budget + 1 }   // hole accepted
-            // Chunked forward scan — a mid-scan failure keeps the cursor at
-            // the last DURABLE point so the remainder retries next pass.
-            var scanned = from - 1
-            var logs: [[String: Any]] = []
-            var depositLogs: [[String: Any]] = []
-            while scanned < latest {
-                let to = min(scanned + maxRange, latest)
-                guard let chunk = await fetchFulfills(wallet: address,
-                                                      from: scanned + 1, to: to)
-                else { break }
-                logs += chunk
-                // Sell-side discovery rides the SAME chunk range (prd §237):
-                // a wallet's own deposit-creation events, one extra filtered
-                // call per chunk. A failure here shouldn't strand the buy
-                // side, so it's best-effort, not a `break`.
-                if let dep = await fetchDepositsCreated(wallet: address,
-                                                        from: scanned + 1, to: to) {
-                    depositLogs += dep
+            pending.append((address, cursor))
+        }
+        let scans = await withTaskGroup(of: (Int, Int, [[String: Any]], [[String: Any]]).self) { group in
+            var next = 0
+            func start() {
+                guard next < pending.count else { return }
+                let i = next, item = pending[i]
+                next += 1
+                group.addTask {
+                    let r = await scan(wallet: item.address, cursor: item.cursor, latest: latest)
+                    return (i, r.scanned, r.fills, r.deposits)
                 }
-                scanned = to
             }
-            guard scanned > cursor else { continue }   // nothing read — transient
-            let landed = await things(from: logs, wallet: address, existing: existing)
+            for _ in 0..<WalletApprovals.scanWidth { start() }
+            var out: [Int: (scanned: Int, fills: [[String: Any]], deposits: [[String: Any]])] = [:]
+            for await (i, scanned, fills, deposits) in group {
+                out[i] = (scanned, fills, deposits)
+                start()
+            }
+            return out
+        }
+        for (i, item) in pending.enumerated() {
+            guard let read = scans[i], read.scanned > item.cursor else { continue }   // nothing read — transient
+            let landed = await things(from: read.fills, wallet: item.address, existing: existing)
             if !landed.isEmpty {
-                for thing in landed {
-                    context.insert(thing)
-                    SpotlightIndex.index([thing])
-                }
+                for thing in landed { context.insert(thing) }
+                SpotlightIndex.index(landed)
                 // Land and SAVE before advancing the cursor — a cursor that
                 // runs ahead of durability turns an app kill into permanently
                 // lost fills (the WalletApprovals lesson, 2026-07-16).
                 guard context.saveHonestly() else { continue }
                 added += landed.count
             }
-            registerNewDeposits(from: depositLogs, wallet: address)
-            defaults.set(scanned, forKey: key)
+            registerNewDeposits(from: read.deposits, wallet: item.address)
+            defaults.set(read.scanned, forKey: cursorKey(item.address))
         }
 
         // One poll over the whole open-deposits watchlist, restricted to
@@ -923,13 +924,38 @@ enum PeerBridge {
     private static func call(method: String, params: [Any]) async -> Any? {
         let body: [String: Any] = ["id": 1, "jsonrpc": "2.0",
                                    "method": method, "params": params]
-        for rpc in rpcs {
+        let kind = "base-mainnet|" + method
+        for rpc in await RPCLead.shared.order(rpcs, for: kind) {
             if let root = await IngestSupport.postJSON(rpc, body: body) as? [String: Any],
                let result = root["result"], !(result is NSNull) {
+                await RPCLead.shared.answered(rpc, for: kind)
                 return result
             }
         }
         return nil
+    }
+
+    /// One wallet's chunked walk, off the main actor: fills, and its own
+    /// deposits on the same ranges (best-effort, never ending the walk).
+    private static func scan(wallet: String, cursor: Int, latest: Int)
+        async -> (scanned: Int, fills: [[String: Any]], deposits: [[String: Any]]) {
+        var from = cursor + 1
+        let budget = maxRange * maxChunks
+        if latest - from >= budget { from = latest - budget + 1 }   // hole accepted
+        var scanned = from - 1
+        var fills: [[String: Any]] = []
+        var deposits: [[String: Any]] = []
+        while scanned < latest {
+            let chunkFrom = scanned + 1
+            let to = min(scanned + maxRange, latest)
+            async let fillChunk = fetchFulfills(wallet: wallet, from: chunkFrom, to: to)
+            async let depositChunk = fetchDepositsCreated(wallet: wallet, from: chunkFrom, to: to)
+            guard let chunk = await fillChunk else { break }
+            fills += chunk
+            if let dep = await depositChunk { deposits += dep }
+            scanned = to
+        }
+        return (scanned, fills, deposits)
     }
 
     private static func blockNumber() async -> Int? {
