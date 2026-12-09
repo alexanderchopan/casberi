@@ -199,14 +199,15 @@ extension FeedScreen {
                 let isDay = category == RoomAccounts.dayRoom
                 activitySection(category,
                                 isDay ? Self.nextPerApp(dayFeedRows.live)
-                                    : Self.unseenPerApp(rows.filter { !needs.contains($0.source) }),
+                                    // One thing, one row across apps (spec 44).
+                                    : objectFolded(Self.unseenPerApp(rows.filter { !needs.contains($0.source) })),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection)
                 }
             } else if category == RoomAccounts.lifeRoom {
                 lifeFeedSection(rows, nextEventID: nextEventID)
             } else {
-                scrollSection(category, Self.newestPerApp(rows), nextEventID: nextEventID)
+                scrollSection(category, objectFolded(Self.newestPerApp(rows)), nextEventID: nextEventID)
             }
         }
     }
@@ -627,7 +628,8 @@ extension FeedScreen {
         return Self.newestPerApp(week.filter { thing in
             switch sectionOf[thing.source] {
             case RoomAccounts.workRoom:
-                return WorkAsk.needsYou(WorkStage.Row(thing), at: thing.capturedAt, now: now)
+                return WorkAsk.needsYou(WorkStage.Row(thing), at: thing.capturedAt, now: now,
+                                        answered: GitHubUnread.answered)
             case RoomAccounts.agentsRoom:
                 // A Claude Code session that asked you something or broke,
                 // by Claude's own read (`ClaudeCodeCloud.State`).

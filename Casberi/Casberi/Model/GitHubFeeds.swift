@@ -446,6 +446,11 @@ enum GitHubFeedFetch {
         guard let items = await IngestSupport.getJSON(
             "\(api)/notifications?per_page=30", auth: "Bearer \(token)") as? [[String: Any]]
         else { return nil }
+        // What GitHub still lists as unread: an ask missing from it was seen
+        // to on GitHub (`GitHubUnread`, best-wallet spec 42).
+        GitHubUnread.record(GitHubUnread.reading(
+            ids: items.compactMap { $0["id"] as? String },
+            updated: items.compactMap { IngestSupport.isoDate($0["updated_at"]) }))
         var things: [Thing] = []
         var bodyTargets: [(thing: Thing, apiURL: String)] = []
         for item in items {

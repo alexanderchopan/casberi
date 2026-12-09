@@ -35,8 +35,13 @@ extension FeedScreen {
             return
         }
         // Media's keys are its Read half's (prd §1204): a video or a song
-        // saved twice is two plays, never one object.
-        let members = RoomAccounts.roomSources(target == RoomAccounts.mediaRoom ? RoomAccounts.readingRoom : target)
+        // saved twice is two plays, never one object. Home folds both, so
+        // one article saved in two apps is one row there (best-wallet spec
+        // 44): each source is keyed in its own room.
+        let work = RoomAccounts.roomSources(target == RoomAccounts.mediaRoom ? RoomAccounts.readingRoom : target)
+        let reading = source == "All" ? RoomAccounts.roomSources(RoomAccounts.readingRoom) : []
+        let members = work + reading.filter { !work.contains($0) }
+        let readingSet = Set(reading)
         let container = modelContext.container
         let limit = Self.sourceRoomFetchLimit
         let keys = await Task.detached(priority: .utility) { () -> [UUID: String] in
@@ -47,7 +52,8 @@ extension FeedScreen {
             let rows = (try? context.fetch(d)) ?? []
             var out: [UUID: String] = [:]
             for thing in rows {
-                if let key = ObjectFold.key(room: room, source: thing.source, link: thing.content) {
+                let own = readingSet.contains(thing.source) ? .reading : room
+                if let key = ObjectFold.key(room: own, source: thing.source, link: thing.content) {
                     out[thing.id] = key
                 }
             }

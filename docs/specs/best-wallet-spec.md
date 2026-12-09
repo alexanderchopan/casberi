@@ -70,6 +70,76 @@ where there is nothing.
 | Money for the work | Nothing is charged. | Nothing pays for an audit or a second pair of eyes. |
 | Reach | iPhone and iPad; five languages, four machine-drafted. | No Android, Mac or browser. |
 
+## Done
+
+What already meets the bar, and every item as it lands. An item leaves its
+section below and is added here, newest first, with its date and commit.
+
+### Criteria met
+
+| Criterion | Where it is met |
+|---|---|
+| No Casberi server in any path | check 1 |
+| Signed on the phone, in the Enclave, for exactly what was shown | check 5 |
+| No analytics, no third-party crash reporter, no identifier (2026-12-08) | check 10 |
+| Every host declared, and the hosts reached shown to the person | check 2, the app's own requests |
+| Every Wallet service through Tor, or a written exception (`address-route-audit`) | check 3, the routes |
+| A balance Helios could not prove says so, in Move and Holdings | check 4, Ethereum |
+| Private offered first in Send | check 8 |
+| Open source, GPL-3.0, a build that matches a commit | check 9, but for one licence and four engines |
+| Home to a send ready to hold: 4 taps and the amount | bar row 4 |
+| An account that can receive in one tap, nothing typed, no network | bar row 9 (untimed) |
+| A hold can be two taps, under VoiceOver, Switch Control or a switch | bar row 17, its hold half |
+| Every failed move says whether money moved (`MoveFailure`) | bar row 15, its first two thirds |
+| The last reading is drawn before any read | bar row 1, its shape |
+| Lookalike address stopped, the two shown side by side | table stakes |
+| A first payment to an address says "New" | table stakes |
+| The same check on a paste; O for 0 mended; bad checksum refused | table stakes |
+| Balance change simulated before signing, on all three networks | table stakes |
+| Typed data and calls in plain words (ERC-7730) | table stakes |
+| Unlimited approval flagged; revoke in a tap and Face ID | table stakes |
+| One balance a token across networks | table stakes |
+| Amount typed in dollars, one button to flip | table stakes |
+| Approve and swap in one signature | table stakes |
+| No wallet fee on a swap | section 1 |
+
+### Landed
+
+- **2026-12-09** Buy keeps a gift card's category and merchant when you
+  leave and come back (47).
+- **2026-12-09** One thing, one row across apps on Home (`ObjectFold`, 44).
+- **2026-12-09** A GitHub ask leaves Needs you once it is answered on
+  GitHub, not at seven days (`GitHubUnread`, 42).
+- **2026-12-09** Who sees what: the reach page groups every service by
+  what it sees, Refuse Tor first (`0076eba98`).
+- **2026-12-09** Home: seen means on screen (39); no You section (43's
+  first half); Tacit's failures name the next step (5) (`7954df3c9`).
+- **2026-12-09** A private send that reaches 0xBow's relayer directly
+  says "Not through Tor" (check 3's sentence, 8B) (`e05030006`).
+- **2026-12-09** Swap: the dollars lead, one title; Sweep a row in From
+  (`593e5c44c`). A gift card's merchant drops its ".com" (`32064c33e`).
+- **2026-12-08** Home says when its balance is not all proven (11);
+  Tacit's acts fail in an act's words (`8ed99708d`).
+- **2026-12-08** An address with no name at a heading's size (18).
+- **2026-12-08** Send's To leads with yours, then followed, then three
+  recent (8).
+- **2026-12-08** The hold is a well that fills; two taps where a hold is
+  hard; the slip on the foot (13, 17, 22).
+- **2026-12-08** Lookalike addresses shown whole, with a way to the one
+  you know (9).
+- **2026-12-08** Every failed move says whether money moved (`MoveFailure`).
+- **2026-12-08** Home holds its shape while it reads; a wait names a
+  time; an unrun check says so; bundler refusals counted.
+- **2026-12-08** Human Passport and Nymis through Tor or not at all;
+  unproven balances say so; Get ETH on a network.
+- **2026-12-08** Private first in every list; one row for places and
+  tokens; Move's fields on one axis; Receive's places wear their marks.
+- **2026-12-08** `address-route-audit`: every Wallet service through Tor,
+  or a written exception.
+- **2026-12-08** WalletConnect's analytics switched off (check 10).
+- **2026-12-08** ETHBEAT's "Leaks more" flag on Privacy Pools v2 fixed
+  (`f8e49ab58`), to be answered when it ships.
+
 ## 3. The bar
 
 "Best" has to be a number or a yes. No leading wallet publishes these
@@ -372,8 +442,8 @@ not a ruling. Anything that changes a screen is a canvas first, built from
 the real screen, and ruled before it is built. Fixes that change no layout
 are marked "no canvas".
 
-**Everything listed in this section is still to do.** What is built is
-removed from the list, not marked done (last pruned 2026-12-08, after the
+**Everything listed in this section is still to do.** What is built
+moves to Done, near the top (last pruned 2026-12-08, after the
 Move column, Private-first, Sweep and Receive passes; again after the
 night of 2026-12-08: To leads with yours (8), the lookalike pair (9),
 Proven on Home (11), the hold well and two taps (13, 17), an address
@@ -411,9 +481,6 @@ To do:
     every row. (A peer session is in this page today; after it.)
 37. **An arrival slip** drew over Statement and Move's menu on the demo's
     launch flags; check on a real arrival before treating it as a defect.
-47. **Buy's gift card page**: going back drops the draft. (The marks are
-    round in the tiles and the chosen row, and "Amazon.com" reads Amazon,
-    2026-12-09.)
 
 Ruled, not to do: Buy's price in the token before the hold (29): Bitrefill
 prices only by creating an invoice, and Casberi makes no unpaid invoices
@@ -438,12 +505,9 @@ account's, the Wallet's, then your apps' (41).
 
 To do, no ruling against them:
 
-39. Seen means on screen, not built by the list.
-42. An ask ends when it is answered where it lives (today: at seven days).
 43. What you did yourself is not news: the You section is gone
     (2026-12-09); notes stay in Life, their category. Left: your own posts
     and prompts inside an app's newest thing.
-44. One thing, one row across apps (`ObjectFold` on Home).
 
 ### The page-by-page pass
 

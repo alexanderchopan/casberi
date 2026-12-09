@@ -177,7 +177,8 @@ extension FeedScreen {
     /// What is waiting on the person now, newest first (`WorkAsk`, prd §1080).
     private func workAsks(_ visible: [Thing]) -> [Thing] {
         let now = Date.now
-        return visible.filter { $0.isLive && WorkAsk.needsYou(WorkStage.Row($0), at: $0.capturedAt, now: now) }
+        return visible.filter { $0.isLive && WorkAsk.needsYou(WorkStage.Row($0), at: $0.capturedAt, now: now,
+                                                                    answered: GitHubUnread.answered) }
             .sorted { $0.capturedAt > $1.capturedAt }
     }
 

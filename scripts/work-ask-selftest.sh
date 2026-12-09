@@ -4,6 +4,7 @@
 #
 #   Casberi/Casberi/Model/WorkAsk.swift    (compiled whole)
 #   Casberi/Casberi/Model/WorkStage.swift  (compiled whole: the failed tone)
+#   Casberi/Casberi/Model/GitHubUnread.swift (compiled whole: answered on GitHub)
 #
 # WHY A HARNESS. Both failures render as a calm list. Too loose, and every
 # open ticket and last month's red build sits under "Needs you", so the group
@@ -17,7 +18,8 @@ cd "$(dirname "$0")/.."
 
 ASK="Casberi/Casberi/Model/WorkAsk.swift"
 STAGE="Casberi/Casberi/Model/WorkStage.swift"
-for f in "$ASK" "$STAGE"; do
+UNREAD="Casberi/Casberi/Model/GitHubUnread.swift"
+for f in "$ASK" "$STAGE" "$UNREAD"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
 grep -q 'WorkAsk.needsYou(' Casberi/Casberi/Screens/FeedScreen+MergedRoom.swift \
@@ -25,15 +27,27 @@ grep -q 'WorkAsk.needsYou(' Casberi/Casberi/Screens/FeedScreen+MergedRoom.swift 
 grep -q 'workAsks(visible)' Casberi/Casberi/Screens/FeedScreen+MergedRoom.swift \
   || { echo "✗ the asks no longer read the folded room — a resolved incident would still need you"; exit 1; }
 
+# Every door to the rule asks GitHub's answer, or an answered review stands
+# its week there (best-wallet spec 42).
+for f in Casberi/Casberi/Screens/FeedScreen+MergedRoom.swift Casberi/Casberi/Screens/FeedScreen+Scroll.swift \
+         Casberi/Casberi/Model/WorkAsk.swift; do
+  grep -q 'answered: GitHubUnread.answered' "$f" \
+    || { echo "✗ $f reads asks without GitHub's answer"; exit 1; }
+done
+grep -q 'GitHubUnread.record(' Casberi/Casberi/Model/GitHubFeeds.swift \
+  || { echo "✗ the GitHub sweep no longer records what is still unread"; exit 1; }
+
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
-cp "$ASK" "$STAGE" "$TMP/"
+cp "$ASK" "$STAGE" "$UNREAD" "$TMP/"
 # The notification sweep's door (prd §1881) reads a stored `Thing` and the
 # catalogue: it is the app's, not this rule's, so it is cut here.
 sed -i '' '/^extension WorkAsk {$/,$d' "$TMP/WorkAsk.swift"
 grep -q "static func needsYou" "$TMP/WorkAsk.swift" || { echo "✗ cutting the notification door took the rule with it"; exit 1; }
 cat > "$TMP/main.swift" <<'SWIFT'
 import Foundation
+
+enum DefaultsWrite { static func set(_ value: Data, forKey key: String) {} }
 
 var failures = 0
 func check(_ ok: Bool, _ what: String) {
@@ -83,10 +97,28 @@ check(!asks("GitHub", tags: ["Review"], at: lastWeek), "a review request older t
 check(asks("GitHub", tags: ["Review"], at: now.addingTimeInterval(-WorkAsk.window + 60)),
       "a review request inside the week stands")
 
+// ── Answered where it lives (best-wallet spec 42) ───────────────────
+let review = WorkStage.Row(source: "GitHub", sourceRef: "gh:notif:7", title: "x",
+                           tags: ["Review"], mark: "none")
+check(!WorkAsk.needsYou(review, at: fresh, now: now, answered: { _, _ in true }),
+      "a review GitHub no longer lists as unread has left")
+check(WorkAsk.needsYou(review, at: fresh, now: now, answered: { _, _ in false }),
+      "a review GitHub still lists stands")
+let short = GitHubUnread.reading(ids: ["1", "2"], updated: [fresh, fresh])
+check(GitHubUnread.answered(id: "7", at: fresh, by: short), "missing from a short page: answered")
+check(!GitHubUnread.answered(id: "1", at: fresh, by: short), "still listed: not answered")
+check(!GitHubUnread.answered(id: "7", at: fresh, by: nil), "no reading yet: the week stands")
+let ids = (0..<GitHubUnread.pageSize).map { String($0) }
+let full = GitHubUnread.reading(ids: ids, updated: ids.map { _ in fresh })
+check(GitHubUnread.answered(id: "x", at: fresh.addingTimeInterval(60), by: full),
+      "missing from a full page but newer than its oldest: answered")
+check(!GitHubUnread.answered(id: "x", at: fresh.addingTimeInterval(-60), by: full),
+      "missing from a full page and older than it: may have fallen off the page")
+
 if failures > 0 { print("✗ work ask: \(failures) failing"); exit(1) }
 print("✓ work ask self-test passed")
 SWIFT
 
-swiftc -O -o "$TMP/workask" "$TMP/WorkAsk.swift" "$TMP/WorkStage.swift" "$TMP/main.swift" 2>&1 | grep -v "^$" || true
+swiftc -O -o "$TMP/workask" "$TMP/WorkAsk.swift" "$TMP/WorkStage.swift" "$TMP/GitHubUnread.swift" "$TMP/main.swift" 2>&1 | grep -v "^$" || true
 [[ -x "$TMP/workask" ]] || { echo "✗ work ask harness did not compile"; exit 1; }
 "$TMP/workask"

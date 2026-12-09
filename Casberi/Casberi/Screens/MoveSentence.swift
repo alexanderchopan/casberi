@@ -713,6 +713,10 @@ struct MoveSentence: View, Equatable {
         /// one a door wrote (Pay, Again): it comes back under the
         /// verbs, never in place of them (prd §1779).
         var kept = false
+        /// A gift card's category and merchant (best-wallet spec 47): going
+        /// back from Buy kept the amount and dropped what it was for.
+        var buyGroup: BitrefillBuy.Group? = nil
+        var buyProduct: BitrefillBuy.Product? = nil
     }
 
     /// **PAY A zk.money REQUEST (prd §1745).** The saved row Pay opened Send
@@ -827,11 +831,16 @@ struct MoveSentence: View, Equatable {
         // a verb picked and nothing else kept Move on that verb for five
         // minutes, and a tester took it for stuck ("it opens on send every
         // time", "restart app to access anything else").
-        let filled = !amount.isEmpty || with != nil || buy != nil || !to.isEmpty
+        let gift = verb == .buy && (buyProduct != nil || buyGroup != nil)
+        let filled = !amount.isEmpty || with != nil || buy != nil || !to.isEmpty || gift
         guard filled else { return nil }
         var draft = Draft(verb: verb, network: network, networkPicked: networkPicked, amount: amount, inDollars: inDollars,
                           withID: with?.id, buy: buy, buyOn: buyOn, to: to, at: Date(), request: payingRequest)
         draft.kept = true
+        if verb == .buy {
+            draft.buyGroup = buyGroup
+            draft.buyProduct = buyProduct
+        }
         return draft
     }
 
@@ -965,6 +974,12 @@ struct MoveSentence: View, Equatable {
         amount = d.amount
         to = d.to
         payingRequest = d.request
+        if d.verb == .buy, d.buyGroup != nil || d.buyProduct != nil {
+            buyGroup = d.buyGroup
+            buyProduct = d.buyProduct
+            // Category opened on arrival (`pickVerb`); the merchant is picked.
+            if d.buyProduct != nil, open == .group { open = nil }
+        }
         if let which = d.opens { open = which }
     }
 

@@ -16,10 +16,13 @@ import Foundation
 /// newest state, so an incident later resolved, a dispute later won or a
 /// subscription later recovered has already left on its own.
 ///
-/// **A week, then it goes.** Nothing tells the app a review was done or a
-/// failed build was superseded by a green one, so an ask stands for seven days
-/// from when it landed. Past that, a row still sitting in the list is history,
-/// and calling it "now" would be the §83 fake status.
+/// **Answered where it lives, else a week.** A GitHub ask leaves as soon as
+/// GitHub stops listing its thread as unread, which it does once you open,
+/// review or answer it there (`GitHubUnread`, best-wallet spec 42). Nothing
+/// tells the app a failed build was superseded by a green one, so every other
+/// ask stands for seven days from when it landed. Past that, a row still
+/// sitting in the list is history, and calling it "now" would be the §83 fake
+/// status.
 ///
 /// Foundation-only: `scripts/work-ask-selftest.sh` compiles this file and
 /// `WorkStage.swift` whole.
@@ -32,12 +35,15 @@ enum WorkAsk {
     static let githubAsks: Set<String> = ["Review", "Assigned", "Mentioned"]
 
     /// Whether a row is waiting on the person now.
-    static func needsYou(_ row: WorkStage.Row, at: Date, now: Date = .now) -> Bool {
+    /// `answered` says whether the place an ask lives has answered it (the
+    /// app passes `GitHubUnread.answered`).
+    static func needsYou(_ row: WorkStage.Row, at: Date, now: Date = .now,
+                         answered: (String?, Date) -> Bool = { _, _ in false }) -> Bool {
         guard at > now.addingTimeInterval(-window) else { return false }
         let tags = Set(row.tags)
         switch row.source {
         case "GitHub":
-            if !tags.isDisjoint(with: githubAsks) { return true }
+            if !tags.isDisjoint(with: githubAsks) { return !answered(row.sourceRef, at) }
         case "AWS":
             // An alarm's state rides its ref (`aws:alarm:<name>:<STATE>:<t>`);
             // a pipeline run's status is its own unlocalized tag.
@@ -71,6 +77,7 @@ extension WorkAsk {
     @MainActor
     static func asks(_ thing: Thing, now: Date) -> Bool {
         guard BridgeCatalog.category(forSource: thing.source) == RoomAccounts.workRoom else { return false }
-        return needsYou(WorkStage.Row(thing), at: thing.capturedAt, now: now)
+        return needsYou(WorkStage.Row(thing), at: thing.capturedAt, now: now,
+                        answered: GitHubUnread.answered)
     }
 }
