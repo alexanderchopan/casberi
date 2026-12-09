@@ -79,8 +79,11 @@ Motion.*
 ### Private
 
 **E. Private reads.**
-- Relay sees your address with your IP; another route whenever one is
-  within a stated margin. Bitrefill through Tor, if it answers there.
+- Relay sees your address with your IP when it makes a deposit address
+  for money on another network (`YourAccountChain.depositAddress`); no
+  other provider makes those, so another route waits for one. Bitrefill
+  does not answer through Tor (Cloudflare challenges every exit, three
+  circuits, 2026-12-08): it goes direct and Move's receipt says so.
 - 0xbow's relayer refuses Tor: Google's 403 on 8 of 8 circuits, the same
   request direct got its quote (2026-12-09). Asked in
   `0xbow-io/privacy-pools-core#143`.
@@ -105,13 +108,11 @@ request is read in plain words before Face ID.*
 
 **H. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
 5 s median, 15 s worst.
-- Launch freezes, traced three times on the phone (Time Profiler,
-  Release): six (worst 1.08 s), then five (0.44 s), then three (0.35 s).
-  Gone: the dedupe, GitHub's batch dedupe and watch lists, Home's Needs you
-  filter run five times a draw. Built after the third trace, not yet
-  re-traced: the notify sweep reads a page at a time (348 ms), the contact
-  index reads only GitHub's watch rows (280 ms). Left: one Home draw
-  (261 ms, the feed's own filter). **(phone)**
+- Launch freezes: none. Traced four times on the phone (Time Profiler,
+  Release): six freezes (worst 1.08 s), then five, then three, then none
+  (2026-12-09, e49983f08). Off the main thread or read once: the dedupe,
+  GitHub's dedupe and watch lists, Home's Needs you and sections, the
+  notify sweep (paged), the contact index.
 - The refresh pass, 116 s on the phone; transfers land in 20 s (was
   24–57, names now go only to what lands). What is left in it: Zerion's
   transactions queue behind the 10-minute holdings re-read (3 s, or 36 s);
@@ -139,8 +140,9 @@ in 5 s median.*
 - Words: card spends (Plasma One, MetaMask Card, ether.fi Cash) are
   stored in English and said in your language by `WalletRowWords`; Steam,
   Snapchat and GitHub's forks and stars by `StoredTitle` (2026-12-09).
-  Left: GitHub's other event shapes ("Created a branch in …", a pull
-  request's verb), whose catalog keys collide with other strings.
+  GitHub's new branches and tags too. A pull request's verb is still
+  stored translated (`GitHubEventShape.verb`); it draws right, but a
+  phone that changes language keeps the old word.
 - An arrival slip drew over Statement and Move's menu on the demo; check a
   real arrival. Move's motion, recorded on the phone. **(phone)**
 *Pass: each ruled and built.*

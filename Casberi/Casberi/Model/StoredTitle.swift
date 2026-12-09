@@ -14,6 +14,15 @@ enum StoredTitle {
             guard !rest.isEmpty else { return title }
             return say(rest)
         }
+        // GitHub's new branch or tag: "Created branch <ref> in <repo>".
+        for (kind, say) in created {
+            let verb = "Created \(kind) "
+            guard title.hasPrefix(verb),
+                  let cut = title.range(of: " in ", options: .backwards),
+                  cut.lowerBound > title.index(title.startIndex, offsetBy: verb.count) else { continue }
+            let ref = String(title[title.index(title.startIndex, offsetBy: verb.count)..<cut.lowerBound])
+            return say(ref, String(title[cut.upperBound...]))
+        }
         // Snapchat's "Memory · <date>".
         let seam = TitleSeam.split(title)
         if seam.name == "Memory", let line = seam.line {
@@ -21,6 +30,11 @@ enum StoredTitle {
         }
         return title
     }
+
+    private static let created: [(String, (String, String) -> String)] = [
+        ("branch", { String(localized: "Created branch \($0) in \($1)") }),
+        ("tag", { String(localized: "Created tag \($0) in \($1)") }),
+    ]
 
     private static let shapes: [(String, (String) -> String)] = [
         ("Played ", { String(localized: "Played \($0)") }),
