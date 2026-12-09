@@ -37,7 +37,9 @@ in the world, not other wallets.
 
 1. **Yours.** On device, self-custody, more than one key, safe backups. No
    servers, no tracking, verified on your phone, fallbacks. Open source,
-   exportable, portable.
+   exportable, portable. Accessible.
+   - Accessible: VoiceOver, Switch Control, large text and Reduce Motion
+     reach every verb; a held act becomes two taps where holding is hard.
    - Casberi signs only what you approve with Face ID, and reads only your
      own accounts. A cookie door never writes.
    - Keys stay on the device or in your iCloud Keychain. No analytics.

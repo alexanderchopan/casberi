@@ -34,7 +34,7 @@ measured against the apps people love, not against other wallets.
 
 ## Definitions, as they stand (short phrases, not sentences)
 
-**Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable.
+**Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable. Accessible.
 
 **Private.** Private by default, private reads, proofs on your phone. Several privacy systems, not one.
 

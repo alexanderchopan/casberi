@@ -18,7 +18,7 @@ and secure (CROPS).
 best-designed apps in the world, measured against the apps people love,
 not against other wallets.
 
-1. **Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable.
+1. **Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable. Accessible.
 2. **Private.** Private by default, private reads, proofs on your phone. Several privacy systems, not one.
 3. **Posted.** Onchain and offchain, your money and your apps on one Home. What's new, what needs you. Risks, dependencies.
 4. **Crafted.** Calm is minimal and smooth. Polished is fast, exact and consistent. Alive is responsive and never in the way.
