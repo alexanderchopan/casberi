@@ -38,7 +38,7 @@ measured against the apps people love, not against other wallets.
 Open source. Verified on your phone. Exportable. Portable.
 
 **Private.** Private by default. Proofs on your phone. Reads through
-Tor. The best privacy systems, together.
+Tor. Several privacy systems, not one.
 
 **Posted.** Onchain and offchain. Your money and your apps on one Home.
 What's new. What needs you. Risks. Dependencies.
