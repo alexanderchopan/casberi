@@ -111,6 +111,8 @@ extension FeedScreen {
                     // ACTIVITY'S ORDER IS A SETTING (prd §1807).
                     AccountLine(label: String(localized: "Activity"), value: String(localized: "Section order"),
                                 end: .opens, action: { feedSheet = .feedOrder })
+                    // Hold or two taps, for every act that moves money (round 3).
+                    if WalletHere.isOn { DSHoldModeLine() }
                     SettingsRows(style: .lines, openNodes: { feedSheet = .ownNodes })
                 }
                 // The plates' one gap, as Security's from Money's.

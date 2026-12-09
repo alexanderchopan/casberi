@@ -20,7 +20,7 @@ struct MoveLookalikePair: View {
         let a = EIP55.checksum(pasted)
         let b = EIP55.checksum(known)
         VStack(alignment: .leading, spacing: DS.Space.s3) {
-            block(String(localized: "In To, a lookalike"), a, against: b, ink: DS.attentionInk, mark: DS.attentionInk)
+            block(String(localized: "The one you pasted, a lookalike"), a, against: b, ink: DS.attentionInk, mark: DS.attentionInk)
             block(knownWords, b, against: a, ink: DS.textSecondary, mark: DS.textPrimary)
             DSDoorRow(icon: "arrow.uturn.left", title: Text("Send to \(AddressTail.short(b)) instead"), act: sendKnown)
         }

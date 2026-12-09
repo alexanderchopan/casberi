@@ -8104,6 +8104,10 @@ struct MoveSentence: View, Equatable {
             receiptLines
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { pickersEnd = $0 }
                 .padding(.top, paperOn && verb != .sweep ? DS.Space.s4 : MoveReceipt.gap)
+                // **THE SLIP SITS ON THE FOOT (round 4, 2026-12-08).** Ready,
+                // the paper stands on the hold, its torn edge just over it,
+                // so what you agree to and the act are one glance.
+                .padding(.top, paperLiftShown)
                 .onPreferenceChange(MoveChipLinesKey.self) { chipLinesShown = $0 }
                 // Over the deck: When's fact row tucks into the deck's top
                 // air (`whenFact`), and the deck drawn over it took its tap.
@@ -8147,8 +8151,9 @@ struct MoveSentence: View, Equatable {
             .background(alignment: .top) {
                 // Sweep's pickers are controls: they stand over the paper,
                 // never on it (2026-12-07).
-                if paperOn { MoveReadyPaper(end: paperEnd, top: verb == .sweep ? pickersEnd + MoveReceipt.gap : MoveReceipt.gap) }
+                if paperOn { MoveReadyPaper(end: paperEnd, top: verb == .sweep ? pickersEnd + MoveReceipt.gap : MoveReceipt.gap + paperLiftShown) }
             }
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paperRoom = $0; relift() }
             .coordinateSpace(.named(Self.paperSpace))
             .animation(DS.Motion.standard, value: paperOn)
             .frame(maxHeight: .infinity)
@@ -8342,6 +8347,32 @@ struct MoveSentence: View, Equatable {
     /// Ready, and while it is sent: the page under the title is the paper.
     /// Where the Ready paper's last line ends, in `paperSpace`.
     @State private var paperEnd: CGFloat = 0
+    /// The page's height under the title, in `paperSpace` (round 4).
+    @State private var paperRoom: CGFloat = 0
+
+    /// How far the Ready paper is lowered to stand on the foot (round 4):
+    /// the room left under its last line, less the foot and a step of air.
+    /// None while the keyboard or a stage is up, once done, or for Sweep,
+    /// whose pickers stand over the paper.
+    private var paperLiftShown: CGFloat {
+        guard paperOn, deckReady, verb != .sweep, focus == nil, stage == nil, receipt == nil else { return 0 }
+        return paperLift
+    }
+    /// The lift, worked out from where the paper ends with the lift it was
+    /// measured under taken off, so lowering it never moves its own measure.
+    @State private var paperLift: CGFloat = 0
+
+    private func notePaperEnd(_ end: CGFloat) {
+        paperEnd = end
+        relift()
+    }
+
+    private func relift() {
+        guard paperEnd > 0, paperRoom > 0 else { return }
+        let unlowered = paperEnd - paperLiftShown
+        let lift = max(0, (paperRoom - MoveDeck.footHeight - DS.Space.s3 - unlowered).rounded())
+        if abs(lift - paperLift) > 1 { paperLift = lift }
+    }
     /// Where Sweep's pickers end, in `paperSpace`: its paper starts under them.
     @State private var pickersEnd: CGFloat = 0
     private static let paperSpace = "movePaper"
@@ -9452,7 +9483,7 @@ struct MoveSentence: View, Equatable {
                 .padding(.top, DS.Space.s2)
                 }
                 // Where the paper ends: under its last line.
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { paperEnd = $0 }
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { notePaperEnd($0) }
                 // **THE TOKENS ARE A LIST, NOT THE RECEIPT (2026-12-07):**
                 // they stand on the page under the paper's torn edge.
                 // **THE SLIP STANDS ALONE (user, 2026-12-08: "maybe the list

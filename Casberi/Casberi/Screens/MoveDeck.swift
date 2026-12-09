@@ -57,6 +57,8 @@ enum MoveDeck {
     static let leadGap: CGFloat = 14
     /// How long the act's word is held before it acts (prd §1897 item 7).
     static let hold: Double = 0.5
+    /// The hold's well (round 3): a finger's height and some.
+    static let holdHeight: CGFloat = 52
     /// The foot's one word: the act, Done, a stage (prd §1897 item 7). Not
     /// the sentence's size, which only the flow names (prd §1501).
     /// **20 SINCE THE THREE SIZES (prd §1916):** 30 for the sentence and the
@@ -820,58 +822,99 @@ struct MoveHoldWord: View {
 
     @State private var fill: CGFloat = 0
     @State private var fired = false
+    @State private var pressing = false
+    /// Two taps: the first armed it, and when.
+    @State private var armedAt: Date?
+    @AppStorage(DSHold.twoTapsKey) private var twoTapsChosen = false
+
+    /// Round 3 (2026-12-08): the hold is a well across the foot
+    /// (`DSHoldWell`), filling as it is held; two taps where a hold is hard.
+    private var twoTaps: Bool { twoTapsChosen || DSHold.twoTaps }
+
+    private var shown: String {
+        if armedAt != nil { return DSHold.tapAgain(word) }
+        if pressing && !fired { return String(localized: "Keep holding") }
+        return word
+    }
 
     var body: some View {
-        Text(verbatim: word)
+        let label = Text(verbatim: shown)
             .dsText(MoveDeck.footRung)
             .lineLimit(1)
             .minimumScaleFactor(0.6)
             .foregroundStyle(enabled ? DS.textPrimary : DS.textTertiary)
-            .overlay(alignment: .leading) {
-                Text(verbatim: word)
-                    .dsText(MoveDeck.footRung)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                    .foregroundStyle(ink)
-                    .mask(alignment: .leading) {
-                        GeometryReader { geo in
-                            Rectangle().frame(width: geo.size.width * fill)
-                        }
+            .padding(.horizontal, DS.Space.s4)
+            .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
+            .background { DSHoldWell(fill: fill, ink: ink, enabled: enabled) }
+            .contentShape(Capsule(style: .continuous))
+            .animation(DS.Motion.standard, value: shown)
+        Group {
+            if twoTaps {
+                label.onTapGesture { tapped() }
+            } else {
+                label.onLongPressGesture(minimumDuration: MoveDeck.hold, maximumDistance: 40) {
+                    guard enabled else { return }
+                    fire()
+                } onPressingChanged: { down in
+                    guard enabled else { return }
+                    pressing = down
+                    if down {
+                        DSHaptic.selection()
+                        withAnimation(.linear(duration: MoveDeck.hold)) { fill = 1 }
+                        MoveHoldState.shared.held = true
+                    } else if !fired {
+                        withAnimation(DS.Motion.standard) { fill = 0 }
+                        MoveHoldState.shared.held = false
                     }
-                    .allowsHitTesting(false)
-                    .accessibilityHidden(true)
-            }
-            .frame(minHeight: DS.Hit.min)
-            .contentShape(Rectangle())
-            .onLongPressGesture(minimumDuration: MoveDeck.hold, maximumDistance: 40) {
-                guard enabled else { return }
-                fired = true
-                DSHaptic.success()
-                action()
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(400))
-                    fill = 0
-                    fired = false
-                    MoveHoldState.shared.held = false
-                }
-            } onPressingChanged: { pressing in
-                guard enabled else { return }
-                if pressing {
-                    DSHaptic.selection()
-                    withAnimation(.linear(duration: MoveDeck.hold)) { fill = 1 }
-                    MoveHoldState.shared.held = true
-                } else if !fired {
-                    withAnimation(DS.Motion.standard) { fill = 0 }
-                    MoveHoldState.shared.held = false
                 }
             }
-            // A word replaced mid-hold never hears the finger lift.
-            .onDisappear { if !fired, fill > 0 { MoveHoldState.shared.held = false } }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: word))
-            .accessibilityAddTraits(.isButton)
-            .accessibilityHint(hint)
-            .accessibilityAction { if enabled { action() } }
+        }
+        // A word replaced mid-hold never hears the finger lift.
+        .onDisappear { if !fired, fill > 0 { MoveHoldState.shared.held = false } }
+        .onChange(of: word) { _, _ in disarm() }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: shown))
+        .accessibilityAddTraits(.isButton)
+        .accessibilityHint(twoTaps ? Text("Activate twice to confirm") : hint)
+        .accessibilityAction { if enabled { if twoTaps { tapped() } else { action() } } }
+    }
+
+    private func fire() {
+        fired = true
+        armedAt = nil
+        DSHaptic.success()
+        action()
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(400))
+            fill = 0
+            fired = false
+            pressing = false
+            MoveHoldState.shared.held = false
+        }
+    }
+
+    /// The first tap arms; the second, within `DSHold.armedFor`, acts.
+    private func tapped() {
+        guard enabled else { return }
+        if let at = armedAt, Date().timeIntervalSince(at) < DSHold.armedFor {
+            fire()
+            return
+        }
+        let now = Date()
+        armedAt = now
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) { fill = 1 }
+        UIAccessibility.post(notification: .announcement, argument: DSHold.tapAgain(word))
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(DSHold.armedFor))
+            if armedAt == now { disarm() }
+        }
+    }
+
+    private func disarm() {
+        guard armedAt != nil else { return }
+        armedAt = nil
+        withAnimation(DS.Motion.standard) { fill = 0 }
     }
 }
 

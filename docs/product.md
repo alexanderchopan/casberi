@@ -320,7 +320,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
   refuses Tor today, so the page says so and offers Copy link: opening it
   in your own browser, without Tor, is yours to choose. In Move a
   balance Helios could not prove says "not checked against Ethereum". A pasted address that imitates one you know shows both in full under To,
-  the differing characters marked, with "Send to …49a2 instead". A move that failed says whether money moved: "Nothing was sent" until a
+  the differing characters marked, with "Send to …49a2 instead". Ready, the slip stands on the foot, its torn edge just over the act. Every act that moves money is a
+  well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver, or "Tap twice" in Account › App, it is
+  two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
   network had it, and after that "It may have gone through: check Transactions before trying again". A Holdings row whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
