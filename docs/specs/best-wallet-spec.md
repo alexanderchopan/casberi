@@ -26,10 +26,6 @@ not against other wallets.
 Yours leads: privacy held by someone else is a promise, so where the two
 conflict, Yours wins.
 
-Known gap: Portable does not yet cover Privacy Pools (its keys are "In
-Casberi only"). Parked until the list below is done (user, 2026-12-09):
-each principle's measures and features, then a polish pass against Crafted.
-
 Conceded on purpose: a card, tap to pay, perps, points, gas paid for you,
 fifty networks, a social login, a push the second money lands, Android, a
 Mac build, a browser extension.
@@ -38,6 +34,10 @@ Mac build, a browser extension.
 
 Each item ends in a pass line. Items marked **(phone)** need your phone
 plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
+
+Known gap: Portable does not yet cover Privacy Pools (its keys are "In
+Casberi only"). Parked until this list is done (user, 2026-12-09):
+each principle's measures and features, then a polish pass against Crafted.
 
 **B. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
 5 s median, 15 s worst.
