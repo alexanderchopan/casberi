@@ -149,11 +149,11 @@ in 5 s median.*
 ### After approval
 
 **K. After Apple approves the release in review.** Nothing goes out
-before, and each needs your yes: Walletbeat (one PR is already open,
-`walletbeat/walletbeat#1744`, data collection; the rest is drafted in
-`docs/marketing/walletbeat/`: 22 of 35 fields from build 1146, 13 open
-questions, and five places where `make.py` claims more than 1146 does,
-which the infographic must drop first); ETHBEAT's
+before, and each needs your yes: Walletbeat (3.0.55's transaction
+privacy, bridging, app isolation and submission opened 2026-12-09 as
+`walletbeat/walletbeat#1881`; open beside it #1816, #1817, #1866, #1867;
+#1744, data collection, waits on a traffic recording of each flow on a
+funded phone, with Walletbeat's `pnpm wallet-data-collection`); ETHBEAT's
 note (posted 2026-12-09, `l2beat/l2beat#14372`);
 an ask to be checked on its Railgun, zk.money and Tacit pages only after
 Casberi has run ETHBEAT's own checks on those three itself; Human Passport's Tor note
