@@ -2220,3 +2220,20 @@ body { overflow-x: clip; }
 #get .cta { font-size: 20px; padding: 18px 40px; }
 #get .cta { white-space: nowrap; }
 @media (max-width: 600px) { #get .cta { font-size: 17px; padding: 16px 30px; } }
+
+/* ===== 2026-12-08: the hero's phone is a device, not an outline: a metal rim
+   round a black bezel, the island, and the buttons on its sides. No glow. ===== */
+.story-phone { overflow: visible; border-color: #0c0d0f;
+  box-shadow: 0 0 0 2px #4a4e57, 0 0 0 3.5px #24262b, inset 0 0 0 1px #000; }
+.story-phone video { border-radius: 42px; }
+.story-phone::before { content: ""; position: absolute; top: 2.2%; left: 50%; width: 30%; aspect-ratio: 3.4 / 1;
+  transform: translateX(-50%); border-radius: 999px; z-index: 2; pointer-events: none;
+  background: radial-gradient(circle at 78% 50%, #1d2230 0 7%, #0b0c10 8% 13%, transparent 14%), #050506;
+  box-shadow: 0 0 0 1px #15161a; }
+.story-phone::after { content: ""; position: absolute; inset: 0 -16.5px; pointer-events: none;
+  background:
+    linear-gradient(#4a4e57, #4a4e57) left 0 top 17% / 3px 4.5% no-repeat,
+    linear-gradient(#4a4e57, #4a4e57) left 0 top 27% / 3px 8% no-repeat,
+    linear-gradient(#4a4e57, #4a4e57) left 0 top 38% / 3px 8% no-repeat,
+    linear-gradient(#4a4e57, #4a4e57) right 0 top 31% / 3px 12.5% no-repeat; }
+@media (max-width: 900px) { .story-phone video { border-radius: 34px; } }
