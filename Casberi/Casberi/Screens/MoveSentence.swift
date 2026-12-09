@@ -10499,7 +10499,8 @@ struct MoveSentence: View, Equatable {
                         // Where Round-ups came from (the Round-ups page): this
                         // send's change, or a fresh list once it moved.
                         if made != nil { RoundUpsLedger.clear() }
-                        RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change))
+                        RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
+                                           to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
                         if rodeAside, net.chainId != RoundUpsPot.home { RoundUpsPot.carriedAt = Date() }
                         if let made {
                             moved = made.moved
@@ -10933,6 +10934,14 @@ struct MoveSentence: View, Equatable {
     }
 
     /// What Face ID says: the whole sentence, the least a swap returns.
+    /// A single send's recipient and amount, for Round-ups' row; nil for
+    /// anything else.
+    private func roundUpsTo(_ batch: [Chain.Item]) -> (to: String?, amount: String?) {
+        guard batch.count == 1, case .send(let p)? = batch.first else { return (nil, nil) }
+        return (p.toName ?? YourAccount.short(p.to),
+                "\(Op.spoken(p.amount, decimals: p.token.decimals)) \(p.token.symbol)")
+    }
+
     private func faceIDWords(_ batch: [Chain.Item]) -> String {
         guard batch.count == 1, let item = batch.first else {
             return String(localized: "Sign \(batch.count) in one transaction")

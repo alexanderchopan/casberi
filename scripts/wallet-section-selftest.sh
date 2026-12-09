@@ -88,8 +88,8 @@ check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSectio
       "Home, its pages and the doors list every case once (prd §1480, §1807)")
 check(WalletSection.homeDoors == [.yourAccount, .following, .needsYou, .permissions, .threats],
       "Home's doors are Your account, Following, Needs you, Permissions, Threats (prd §1480, §1498)")
-check(WalletSection.holdingsDoors == [.holdingAccounts, .apps, .positions, .nfts],
-      "Holdings' pages are Following, Apps, Positions, NFTs (You narrows, Tokens is its sheet) (prd §1503)")
+check(WalletSection.holdingsDoors == [.apps, .positions, .nfts],
+      "Holdings' pages are Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
 check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps],
       "Spending's doors are Subscriptions, Places, Fees, Round-ups (prd §1480, §1523)")
 // The Statement names them Places, beside Subscriptions or alone (the
@@ -107,7 +107,6 @@ for s in WalletSection.spendingDoors { check(s.parent == .spending, "\(s.rawValu
 for s in WalletSection.yourAccountDoors { check(s.parent == .yourAccount, "\(s.rawValue) goes back to Your account") }
 check(WalletSection.watchlist.parent == .home, "the watchlist goes back to Home (prd §1632)")
 check(WalletSection.watchedToken.parent == .watchlist, "a watched token goes back to the watchlist (prd §1632)")
-check(WalletSection.holdingAccounts.label == "Following", "Holdings' wallets you follow read Following, the word Home uses (prd §1503)")
 check(WalletSection.following.label == "Following", "what you follow reads Following, never Accounts (prd §1480)")
 check(WalletSection.subscriptions.label == "Subscriptions", "the page reads Subscriptions — Day's tile says it too (prd §1111)")
 
@@ -489,7 +488,7 @@ guard FeedScreen.swift "WalletSection.present()" \
   "the strip is deriving its scopes from evidence again — five chips vanish on the wallet that most needs to learn what they are (§611)"
 deny  FeedScreen.swift "WalletSection.present(holdings:" \
   "present() is being handed evidence again — the gate §611 removed"
-guard FeedScreen.swift "case .holdings, .holdingAccounts, .positions, .apps, .nfts:" \
+guard FeedScreen.swift "case .holdings, .positions, .apps, .nfts:" \
   "Holdings' pages no longer share Holdings' empty gate — a page and its tile could disagree (prd §1480)"
 guard FeedScreen.swift "return blockStream.els.isEmpty" \
   "holdings' empty gate no longer reads the treemap's own doc — figure and empty state drift, and the slot shows both or neither"
@@ -602,7 +601,7 @@ import re, sys
 src = open(sys.argv[1]).read()
 m = re.search(r"func walletHoldingsDoors\(.*?\n    }\n", src, re.S)
 body = m.group(0) if m else ""
-bad = "walletDoor(.yourAccount" in body or "walletDoor(.holdingAccounts" in body \
+bad = "walletDoor(.yourAccount" in body \
     or "chrome.walletScope =" in body or "All tokens" in body
 sys.exit(0 if not bad and "let showsAccounts = walletOnAll && hasApps" in body else 1)
 PY

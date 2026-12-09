@@ -17,6 +17,14 @@ enum RoundUpsLedger {
         var words: String
         /// The change it set aside, in dollars.
         var change: Double
+        /// A single send's recipient and amount ("ana.eth", "24.10 USDC"),
+        /// so the row names who you paid and says what under it (user,
+        /// 2026-12-09). Nil for a swap, a batch, and entries kept before.
+        var to: String? = nil
+        var amount: String? = nil
+
+        /// The row's name: who you paid, else the sentence.
+        var name: String { to ?? words }
     }
 
     static let key = "roundUps.ledger.v1"
@@ -40,27 +48,31 @@ enum RoundUpsLedger {
     static func demo(now: Date = .now) -> [Entry] {
         let day: TimeInterval = 86_400
         return [
-            Entry(at: now.addingTimeInterval(-2 * 3600), words: send("24.10", to: "ana.eth"), change: 0.90),
-            Entry(at: now.addingTimeInterval(-day), words: send("41.35", to: "Dmitri"), change: 0.65),
-            Entry(at: now.addingTimeInterval(-3 * day), words: send("18.25", to: "Maya"), change: 0.75),
-            Entry(at: now.addingTimeInterval(-5 * day), words: send("120.10", to: "quillmark.eth"), change: 0.90),
-            Entry(at: now.addingTimeInterval(-6 * day), words: send("7.40", to: "Sam"), change: 0.60),
-            Entry(at: now.addingTimeInterval(-8 * day), words: send("55.60", to: "Ana"), change: 0.40),
-            Entry(at: now.addingTimeInterval(-9 * day), words: send("12.20", to: "Leo"), change: 0.80),
-            Entry(at: now.addingTimeInterval(-11 * day), words: send("30.35", to: "Priya"), change: 0.65),
-            Entry(at: now.addingTimeInterval(-12 * day), words: send("8.45", to: "Maya"), change: 0.55),
+            entry(now.addingTimeInterval(-2 * 3600), send("24.10", to: "ana.eth"), 0.90),
+            entry(now.addingTimeInterval(-day), send("41.35", to: "Dmitri"), 0.65),
+            entry(now.addingTimeInterval(-3 * day), send("18.25", to: "Maya"), 0.75),
+            entry(now.addingTimeInterval(-5 * day), send("120.10", to: "quillmark.eth"), 0.90),
+            entry(now.addingTimeInterval(-6 * day), send("7.40", to: "Sam"), 0.60),
+            entry(now.addingTimeInterval(-8 * day), send("55.60", to: "Ana"), 0.40),
+            entry(now.addingTimeInterval(-9 * day), send("12.20", to: "Leo"), 0.80),
+            entry(now.addingTimeInterval(-11 * day), send("30.35", to: "Priya"), 0.65),
+            entry(now.addingTimeInterval(-12 * day), send("8.45", to: "Maya"), 0.55),
         ]
     }
 
     /// A demo send in Face ID's own words (`faceIDWords`).
-    private static func send(_ amount: String, to who: String) -> String {
-        String(localized: "Send \(amount) \("USDC") to \(who)")
+    private static func send(_ amount: String, to who: String) -> (words: String, to: String, amount: String) {
+        (String(localized: "Send \(amount) \("USDC") to \(who)"), who, "\(amount) USDC")
+    }
+
+    private static func entry(_ at: Date, _ send: (words: String, to: String, amount: String), _ change: Double) -> Entry {
+        Entry(at: at, words: send.words, change: change, to: send.to, amount: send.amount)
     }
 
     /// A send rounded up: keep what it set aside.
-    static func add(words: String, change: Double, at: Date = .now) {
+    static func add(words: String, change: Double, to: String? = nil, amount: String? = nil, at: Date = .now) {
         guard change.isFinite, change >= 0.005 else { return }
-        var next = [Entry(at: at, words: words, change: change)] + entries
+        var next = [Entry(at: at, words: words, change: change, to: to, amount: amount)] + entries
         if next.count > cap { next.removeLast(next.count - cap) }
         save(next)
     }

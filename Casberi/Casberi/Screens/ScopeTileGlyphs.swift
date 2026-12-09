@@ -38,9 +38,6 @@ enum ScopeTileGlyph {
     /// Money lent, pooled, staked or held as a perp — the columns the user
     /// reserved for Positions (2026-09-18), a door on Holdings (prd §1480).
     static let positions   = "building.columns"
-    /// Each account's balance on Holdings: where the money sits (prd §1480),
-    /// the banknote its section already wore (§1341).
-    static let holdingAccounts = "banknote"
     static let nfts        = "photo.on.rectangle.angled"
     /// Spending's Places door (prd §1480).
     static let places      = "mappin.and.ellipse"
@@ -227,7 +224,6 @@ extension WalletSection: DSTileScope {
         case .watchlist:       return ScopeTileGlyph.watchlist
         case .watchedToken:    return ScopeTileGlyph.watchedToken
         case .followedWallet:  return ScopeTileGlyph.accounts
-        case .holdingAccounts: return ScopeTileGlyph.holdingAccounts
         case .positions:       return ScopeTileGlyph.positions
         case .apps:            return ScopeTileGlyph.apps
         case .nfts:            return ScopeTileGlyph.nfts

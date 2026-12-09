@@ -96,7 +96,6 @@ struct WalletActivityFigure: View {
 
     var body: some View {
         let reading = Self.read(entries, window: window)
-        let earlierLess = reading.earlierOut.map { reading.flow.outUSD < $0 - 0.5 } ?? false
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // In, then Out, as a statement reads (user, 2026-12-07: "shouldn't in
         // come before out?"); the comparison stays under them, Out's. Whole
@@ -116,29 +115,24 @@ struct WalletActivityFigure: View {
                                value: reading.flow.outUSD, tone: DS.textPrimary)
                         Spacer(minLength: 0)
                     }
-                    // The count closes the tally: how many moves the two
-                    // figures add up.
-                    Text(verbatim: countLine(reading))
-                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             // **THE COMPARISON AND ITS LINE ARE OFF THE PAPER (user,
             // 2026-12-07: "that's what i'm saying").** Paper is a record you
-            // are handed: In, Out and the count. What analyses the record,
-            // the comparison and the line it is read off, is drawn on the
+            // are handed: In and Out. What analyses the record,
+            // the line the comparison is read off, is drawn on the
             // page under it, as Places and Fees draw theirs.
             if reading.earlierOut != nil {
                 VStack(alignment: .leading, spacing: DS.Space.s3) {
-                    // Less out than last time is the good direction.
-                    Text(verbatim: compareLine(reading))
-                        .dsText(.fact15).foregroundStyle(earlierLess ? DS.confirmInk : DS.textSecondary)
-                        .lineLimit(1).minimumScaleFactor(0.8)
                     // Drawn only once there is a last window to draw against (§83).
                     if let pace = Self.pace(reading), mask == nil {
+                        // The lines say the comparison; VoiceOver reads it
+                        // in words (the caption went, user 2026-12-09).
                         WalletPaceLines(now: pace.now, before: pace.before)
                             .frame(height: WalletPaceLines.height)
+                            .accessibilityElement()
+                            .accessibilityLabel(Text(verbatim: compareLine(reading)))
                     }
                 }
                 // In the paper's own column, so the words stand under "In".

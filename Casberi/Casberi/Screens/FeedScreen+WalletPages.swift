@@ -540,13 +540,11 @@ extension FeedScreen {
     /// Holdings' money by whose it is (prd §1503): your own account, the
     /// wallets you follow, and what apps hold for you — a venue, a cash
     /// account, a Privy app.
-    var walletHolderGroups: (you: WalletPortfolio.Holder?, following: [WalletPortfolio.Holder],
-                             apps: [WalletPortfolio.Holder]) {
+    var walletHolderGroups: (you: WalletPortfolio.Holder?, apps: [WalletPortfolio.Holder]) {
         let holders = walletAccountHolders
         let you = holders.first { Self.isYourAccount($0.address) && !WalletPortfolio.isVenue($0.address) }
         let rest = holders.filter { $0.address != you?.address }
         return (you,
-                rest.filter { !WalletPortfolio.isVenue($0.address) },
                 // Private money is a place but no app's (prd §1554): it is
                 // its own section and block, never an Apps row.
                 rest.filter { WalletPortfolio.isVenue($0.address) && $0.usd > 0
@@ -881,10 +879,6 @@ extension FeedScreen {
             walletFlaggedSection(.fakeTransfer, anchor: .fakeTransfers,
                                  word: String(localized: "Fake transfers"))
             walletSeenThreatsSection(seenThreats)
-        case .holdingAccounts:
-            let following = walletHolderGroups.following
-            if following.isEmpty { walletSkeletonRowsSection }
-            walletHolderList(following, section: .holdingAccounts)
         case .positions:
             if walletPositionCount == 0 { walletSkeletonRowsSection }
             walletPositionsSections
@@ -1007,26 +1001,12 @@ extension FeedScreen {
         let apps = one ? [] : homeApps
         let total = one ? walletHolderGroups.apps.reduce(0) { $0 + $1.usd } : homeAppsUSD
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let top = Self.linkedTopPlace(apps.map { ($0.name, $0.usd ?? 0) })
         return DSTypedHead(
             caption: one ? nil : (apps.count == 1 ? String(localized: "In 1 linked account")
                                                   : String(localized: "In \(apps.count) linked accounts")),
-            figure: mask ?? WalletValue.exactMoney(total.rounded()),
-            line: top.flatMap { top in
-                mask == nil && apps.count > 1
-                    ? String(localized: "\(WalletValue.exactMoney(top.usd)) of it at \(top.name)") : nil
-            })
-    }
-
-    /// The institution holding the most: accounts are summed by the name
-    /// before " · " ("Chase · Savings" and "Chase · Total Checking" are Chase).
-    static func linkedTopPlace(_ accounts: [(name: String, usd: Double)]) -> (name: String, usd: Double)? {
-        var sums: [String: Double] = [:]
-        for account in accounts {
-            let place = account.name.components(separatedBy: " · ").first ?? account.name
-            sums[place, default: 0] += account.usd
-        }
-        return sums.max { $0.value != $1.value ? $0.value < $1.value : $0.key > $1.key }.map { ($0.key, $0.value) }
+            // No line under it: the rows say where the money is (user,
+            // 2026-12-09).
+            figure: mask ?? WalletValue.exactMoney(total.rounded()))
     }
 
     /// A linked account's name says whose it is (2026-12-07): an app's

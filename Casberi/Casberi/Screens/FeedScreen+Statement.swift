@@ -37,13 +37,6 @@ extension FeedScreen {
         let spent = Self.statementSpent(page)
         let words = Self.statementWords(page, window: reading.window, mask: mask)
         VStack(alignment: .leading, spacing: DS.Space.s4) {
-            // A past month names itself over the slip; the comparison is
-            // Spent's line, inside the slip (2026-12-07).
-            if let month = words.month {
-                Text(verbatim: month)
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
             MoveReceiptPaper(tilts: false) {
                 VStack(spacing: 0) {
                     AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
@@ -65,7 +58,10 @@ extension FeedScreen {
                     // doors' column (user, 2026-12-07: "isn't indented on the
                     // right the same"). Never green: green is money that came
                     // in or went up, and this went out.
-                    AccountLine(label: String(localized: "Spent"),
+                    // The month rides the total's own label, "Spent in
+                    // December": no eyebrow over the slip and no "so far"
+                    // (user, 2026-12-09).
+                    AccountLine(label: words.month.map { String(localized: "Spent in \($0)") } ?? String(localized: "Spent"),
                                 value: mask ?? Self.statementMoney(spent), ink: DS.textPrimary,
                                 strong: true, aligns: true)
                     if let against = words.against {
@@ -97,10 +93,8 @@ extension FeedScreen {
                                now: Date = .now, mask: String?) -> (month: String?, against: String?) {
         let past = SpendingReading.shared.month != nil
         let at = SpendingReading.clock(month: SpendingReading.shared.month, now: now)
-        // This month is named too (the 2026-12-08 walk: the slip said no
-        // month until you opened a past one).
-        let month = past ? String(localized: "All of \(at.formatted(.dateTime.month(.wide)))")
-                         : window == .month ? String(localized: "\(at.formatted(.dateTime.month(.wide))) so far") : nil
+        // The month's name, for Spent's label; none for a week.
+        let month = past || window == .month ? at.formatted(.dateTime.month(.wide)) : nil
         guard mask == nil, let earlier = reading.earlier else { return (month, nil) }
         let against = spendingAgainst(reading.total, earlier: earlier, window: window, now: at, point: !past)
         return (month, against.prefix(1).uppercased() + against.dropFirst())
@@ -385,7 +379,7 @@ extension FeedScreen {
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
                         ForEach(group.entries) { entry in
-                            DSFeedRow(name: entry.words, line: Text(verbatim: Self.statementDay(entry.at))) {
+                            DSFeedRow(name: entry.name, line: Text(verbatim: [entry.amount, Self.statementDay(entry.at)].compactMap { $0 }.joined(separator: " · "))) {
                                 EmptyView()
                             } trailing: {
                                 walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))

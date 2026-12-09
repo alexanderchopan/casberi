@@ -182,7 +182,7 @@ extension FeedScreen {
             walletLinkedFigure
         // Holdings' pages keep Holdings' box: the treemap says which tile
         // you are in (prd §1480).
-        case .holdings, .holdingAccounts, .positions, .apps:
+        case .holdings, .positions, .apps:
             // The map takes what the switch leaves (prd §1526): its
             // GeometryReader shrinks, the box keeps its size.
             VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -678,7 +678,7 @@ extension FeedScreen {
              .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
              .watchlist, .watchedToken, .followedWallet:
             return false
-        case .holdings, .holdingAccounts, .positions, .apps, .nfts:
+        case .holdings, .positions, .apps, .nfts:
             return blockStream.els.isEmpty
         }
     }

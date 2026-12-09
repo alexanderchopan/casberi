@@ -75,11 +75,9 @@ struct WatchlistCompareChart: View {
                 .frame(maxHeight: .infinity)
             }
             // The window trails, as on every Wallet page (prd §1731).
+            // A lone line goes unnamed: the head over the box and the row
+            // under it both name the token (user, 2026-12-09).
             HStack(spacing: 0) {
-                if lines.count == 1, let line = lines.first {
-                    Text(verbatim: line.token.symbol)
-                        .dsText(.fact15).foregroundStyle(line.hue).lineLimit(1)
-                }
                 Spacer(minLength: 0)
                 rangeChips
             }

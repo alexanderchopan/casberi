@@ -210,7 +210,10 @@ extension FeedScreen {
         } label: {
             // The day's change rides the line, in its ink, so the row keeps
             // the one 44pt head every Wallet row has (§1482).
-            DSFeedRow(name: token.symbol, line: watchlistLine(line, change: quote?.change)) {
+            // A lone token's change is the box's figure already: the row
+            // says it once there are others to tell apart (user, 2026-12-09).
+            DSFeedRow(name: token.symbol,
+                      line: watchlistLine(line, change: Watchlist.shared.tokens.count > 1 ? quote?.change : nil)) {
                 AssetMark(name: token.symbol, size: DS.Face.row)
             } trailing: {
                 HStack(spacing: DS.Space.s3) {

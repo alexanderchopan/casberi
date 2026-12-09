@@ -223,7 +223,7 @@ if not re.search(r'case \.nfts:\n\s*if WalletWhoseSwitch\.shows\(chrome\) \{ Wal
 if "active == .nfts && !WalletWhoseSwitch.shows(chrome)" not in src:
     sys.exit("  ✗ the NFTs page reserves an empty box over its list again (prd §2048)")
 PY
-grep -q 'static let holdingsDoors: \[WalletSection\] = \[.holdingAccounts, .apps, .positions, .nfts\]' \
+grep -q 'static let holdingsDoors: \[WalletSection\] = \[.apps, .positions, .nfts\]' \
   Casberi/Casberi/Model/WalletSection.swift \
   || fail "NFTs is not one of Holdings' doors — it would be a tile again (prd §1048, §1480)"
 ok "the NFT rows stand behind Holdings' NFTs door, in Holdings' box (§124a, §1048, §1480)"

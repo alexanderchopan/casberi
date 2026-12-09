@@ -67,8 +67,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case nodes
 
     // ── Holdings' doors ──────────────────────────────────────────────────────
-    /// Each wallet you follow, and its balance (prd §1503).
-    case holdingAccounts
     /// Lending, perps, liquidity, stakes and orders (prd §1107).
     case positions
     /// The apps that made you a wallet (prd §1124).
@@ -98,7 +96,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     static let homeDoors: [WalletSection] = [.yourAccount, .following, .needsYou,
                                              .permissions, .threats]
     /// Holdings' doors (prd §1480 item 4, §1503): whose, then what.
-    static let holdingsDoors: [WalletSection] = [.holdingAccounts, .apps, .positions, .nfts]
+    static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
     /// Spending's doors (prd §1480 item 5; Round-ups, §1523).
     static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps]
     /// Your account's doors (prd §1515): the recovery key's check.
@@ -164,9 +162,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .watchedToken:    return String(localized: "Token")
         // The title names the wallet itself (`FeedScreen+RoomTitle`).
         case .followedWallet:  return String(localized: "Account")
-        // The wallets you follow, by balance; Home's Following is where you
-        // add and remove them (§1503).
-        case .holdingAccounts: return String(localized: "Following")
         case .positions:       return String(localized: "Positions")
         // "Linked", never "Accounts": Accounts is the settings door's word,
         // and Home drew both (user, 2026-12-07). What a bank, an exchange or
@@ -208,7 +203,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .watchlist:       return String(localized: "The tokens you watch")
         case .watchedToken:    return String(localized: "A token you watch")
         case .followedWallet:  return String(localized: "A wallet you follow")
-        case .holdingAccounts: return String(localized: "What each wallet you follow holds")
         case .positions:       return String(localized: "Money lent, pooled, staked or held as a perp")
         case .apps:            return String(localized: "What each account holds for you")
         case .nfts:            return String(localized: "Your collections")
@@ -244,7 +238,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         case .watchlist:       return String(localized: "Nothing watched")
         case .watchedToken:    return String(localized: "No price yet")
         case .followedWallet:  return String(localized: "Nothing read yet")
-        case .holdingAccounts: return String(localized: "No wallets you follow")
         case .positions:       return String(localized: "No positions")
         case .apps:            return String(localized: "No accounts")
         case .nfts:            return String(localized: "No collections")
@@ -287,8 +280,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "Its price, the day's change and its chart.")
         case .followedWallet:
             return String(localized: "What it did since you looked, what it holds, and its moves.")
-        case .holdingAccounts:
-            return String(localized: "Each wallet you follow, and what it holds.")
         case .positions:
             return String(localized: "Money lent, pooled, staked or held as a perp.")
         case .apps:
