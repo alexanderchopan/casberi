@@ -73,8 +73,11 @@ One scroll and the only root.
 - Empty, Home draws the start: set up your wallet, set up your feed.
 
 ### Move
-The one button on the bar. A menu of five verbs and no others: **Buy, Earn,
-Receive, Send, Swap.** Sweep, Make private and Bridge live inside those pages.
+The one button on the bar. A tap raises a menu of four verbs and no others:
+**Buy, Earn, Send, Swap.** A hold raises **Receive**, which has nothing to
+fill in and so is not a row in the menu (2026-12-08); its way back is the page
+it rose over, and VoiceOver takes it as a named action on the button. Sweep,
+Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
   then a receipt that says both sides large. Hold to send; Face ID is asked at
   the hold. From always leads To. A side with one answer (Tacit's TAC) is not

@@ -76,7 +76,7 @@ final class TacitFarmOut {
         PrivateSendSteps.Plan(steps: [
             PrivateSendSteps.Step(key: .checking, running: String(localized: "Claiming what it earned"), done: String(localized: "Claimed what it earned")),
             PrivateSendSteps.Step(key: .signing, running: String(localized: "Releasing your shares"), done: String(localized: "Released your shares")),
-            PrivateSendSteps.Step(key: .sent, running: String(localized: "Taking out your coins"), done: String(localized: "Took out your coins")),
+            PrivateSendSteps.Step(key: .sent, running: String(localized: "Taking out your tokens"), done: String(localized: "Took out your tokens")),
         ])
     }
 

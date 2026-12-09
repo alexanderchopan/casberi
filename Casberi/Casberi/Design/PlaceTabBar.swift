@@ -179,8 +179,15 @@ struct PlaceTabBar: View {
     /// "Move button: white or glass with pink": "lets make move glass w/
     /// pink"; amends prd §1735 item 2's solid ink disc).** Its glyph wears the
     /// verb's pink (`DS.pickInk`), always, with no word under it.
+    /// A hold raised Receive, so the release that follows opens nothing.
+    @State private var held = false
+
     private var moveSeat: some View {
         Button {
+            // The hold already raised Receive; its release is not a tap.
+            // The sheet often takes that release, so the mark only counts
+            // while Receive is still up.
+            if held { held = false; if chrome.moveTray { return } }
             taps[.move, default: 0] &+= 1
             DSHaptic.tap()
             // The phone's menu rises over the page, and this button puts it
@@ -206,8 +213,21 @@ struct PlaceTabBar: View {
             .dsTapTarget(Circle())
         }
         .buttonStyle(PressSpring())
+        // **HOLD MOVE FOR RECEIVE (user, 2026-12-08: "aren't we making
+        // receive be the long press?").** Receive is the one verb with
+        // nothing to fill in, so it left the menu: a hold raises its page,
+        // a tap still raises the four verbs. VoiceOver takes it as a named
+        // action on the button.
+        .simultaneousGesture(LongPressGesture(minimumDuration: 0.35).onEnded { _ in
+            guard MoveMenu.rises, !chrome.moveMenu else { return }
+            held = true
+            MoveMenu.pick(.receive, chrome)
+        })
         .accessibilityLabel(chrome.moveMenu ? Text("Close") : Text(verbatim: PlaceTab.move.label))
-        .accessibilityHint(Text("Swap, send or receive money"))
+        .accessibilityHint(Text("Buy, earn, send or swap. Hold to receive."))
+        .accessibilityAction(named: Text("Receive")) {
+            if MoveMenu.rises { MoveMenu.pick(.receive, chrome) } else { open(.move) }
+        }
     }
 }
 

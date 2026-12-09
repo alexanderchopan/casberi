@@ -3735,6 +3735,9 @@ struct MoveSentence: View, Equatable {
     private func backToMenu() {
         if inTray, MoveMenu.rises {
             chrome.moveTray = false
+            // Receive is the button's hold, not a row in the menu, so its
+            // way back is the page it rose over (2026-12-08).
+            guard verb != .receive else { return }
             withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
         } else {
             open = .verb

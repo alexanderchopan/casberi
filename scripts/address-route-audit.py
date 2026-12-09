@@ -76,8 +76,11 @@ def self_test(src: str) -> bool:
     j = src.index("throughTor: true", i)
     mutated = src[:j] + "throughTor: false" + src[j + len("throughTor: true"):]
     expect(f'taking "{tor}" off Tor is caught', any(tor in p for p in audit(mutated)))
-    fewer = {k: v for k, v in EXCEPTIONS.items() if k != "Human Passport"}
-    expect("dropping an exception is caught", any("Human Passport" in p for p in audit(src, fewer)))
+    # Any exception will do; a named one went stale the day it was routed
+    # (Human Passport, 2026-12-08).
+    one = sorted(EXCEPTIONS)[0]
+    fewer = {k: v for k, v in EXCEPTIONS.items() if k != one}
+    expect("dropping an exception is caught", any(one in p for p in audit(src, fewer)))
     more = dict(EXCEPTIONS, **{"No such service": "x"})
     expect("a stale exception is caught", any("No such service" in p for p in audit(src, more)))
     extra = dict(EXCEPTIONS, **{tor: "x"})

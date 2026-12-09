@@ -124,7 +124,7 @@ enum ReceiveWords {
     }
 
     /// "From another network"'s one line, under its name on its door.
-    static var elsewhereLine: String { String(localized: "USDC or its token, most EVM networks") }
+    static var elsewhereLine: String { String(localized: "Any token, most EVM networks") }
 
     /// `tacitNetwork` is the network Tacit's deposit address belongs to
     /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so

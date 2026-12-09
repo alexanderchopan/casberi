@@ -7,10 +7,11 @@ import SwiftUI
 /// itself the way out. A verb picked raises Move's sheet on that verb; its
 /// back returns here.
 ///
-/// **FIVE VERBS (prd §1852, replacing §1781's whole menu of seven).** Buy
-/// holds gift cards (Spend was the same act, buying), Swap holds Sweep, and
-/// Lend reads Earn; each of the two picks its kind on its own page. Send and
-/// Receive stay apart: they are the two everyone uses, and opposites.
+/// **FOUR VERBS, AND RECEIVE IS THE HOLD (2026-12-08, amending prd §1852's
+/// five).** Buy holds gift cards (Spend was the same act, buying), Swap holds
+/// Sweep, and Lend reads Earn; each of the two picks its kind on its own
+/// page. Receive has nothing to fill in, so a hold on the button raises its
+/// page and the menu is the four verbs that ask you something.
 enum MoveMenu {
     enum Verb: String, CaseIterable {
         case buy, earn, receive, send, swap
@@ -28,7 +29,8 @@ enum MoveMenu {
 
     /// The verbs offered, A–Z in the reader's language (§1547's order).
     static var offered: [Verb] {
-        Verb.allCases.filter { $0 != .earn || AaveLend.on }
+        // Receive is the button's hold (2026-12-08), never a row here.
+        Verb.allCases.filter { $0 != .receive && ($0 != .earn || AaveLend.on) }
             .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
     }
 

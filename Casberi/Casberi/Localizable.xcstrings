@@ -206340,34 +206340,6 @@
         }
       }
     },
-    "Swap, send or receive money" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Intercambia, envía o recibe dinero"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "スワップ、送金、受け取り"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "스왑, 송금 또는 받기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "兑换、发送或接收资金"
-          }
-        }
-      }
-    },
     "Swapped" : {
       "localizations" : {
         "es" : {
@@ -208679,34 +208651,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "将其取回"
-          }
-        }
-      }
-    },
-    "Taking out your coins" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Retirando tus monedas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "コインを引き出し中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "코인 인출 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在取出你的代币"
           }
         }
       }
@@ -224468,34 +224412,6 @@
         }
       }
     },
-    "Took out your coins" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Monedas retiradas"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "コインを引き出しました"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "코인 인출됨"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已取出你的代币"
-          }
-        }
-      }
-    },
     "Top up" : {
       "localizations" : {
         "es" : {
@@ -227140,34 +227056,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "USDC 或其原生代币 · 大多数 EVM 网络"
-          }
-        }
-      }
-    },
-    "USDC or its token, most EVM networks" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDC o su token, la mayoría de las redes EVM"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDCまたはそのトークン、大半のEVMネットワーク"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDC 또는 자체 토큰, 대부분의 EVM 네트워크"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "USDC 或其原生代币,大多数 EVM 网络"
           }
         }
       }
@@ -292729,6 +292617,118 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在自己的浏览器中打开不经过 Tor：网站会看到你的 IP 地址，并在你连接后看到你的账户地址。是否这样做由你决定。"
+          }
+        }
+      }
+    },
+    "Any token, most EVM networks" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cualquier token, la mayoría de redes EVM"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意のトークン、ほとんどのEVMネットワーク"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "모든 토큰, 대부분의 EVM 네트워크"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意代币，大多数 EVM 网络"
+          }
+        }
+      }
+    },
+    "Taking out your tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Retirando tus tokens"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "トークンを引き出し中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "토큰 인출 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在取出你的代币"
+          }
+        }
+      }
+    },
+    "Took out your tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tokens retirados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "トークンを引き出しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "토큰 인출됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已取出你的代币"
+          }
+        }
+      }
+    },
+    "Buy, earn, send or swap. Hold to receive." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Compra, gana, envía o intercambia. Mantén pulsado para recibir."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "購入、運用、送金、スワップ。長押しで受け取り。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "구매, 수익, 송금 또는 스왑. 길게 눌러 받기."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "购买、赚取、发送或兑换。长按可接收。"
           }
         }
       }
