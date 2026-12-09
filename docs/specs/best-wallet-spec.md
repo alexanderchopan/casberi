@@ -60,9 +60,12 @@ send on every network survives one vendor down.*
 - Move has never been walked with VoiceOver on. **(phone)**
 - The page pass (2026-12-09, `move-deck-sweep.sh` on the SE, 17 decks):
   in Spanish every deck fits. Move's text stops at the first accessibility
-  size (ruled 2026-12-09); Send fits there whole, the other 16 decks are
-  not reshot at it yet. Still unshot: each deck failed or waiting,
-  and Buy by card and Receive past the menu (no hook reaches them).
+  size (ruled 2026-12-09); all 17 decks shot there (iPhone 17 Pro,
+  `move-decks-20261209-152705`): they hold, but three cut words: Send's
+  pay apps ("Cas…", "Ven…") and its field's hint, Railgun Swap's first
+  fact label ("Y…"), Earn's title row at the edge. Still unshot: each deck
+  failed or waiting, and Buy by card and Receive past the menu (no hook
+  reaches them).
 *Pass: every verb finished with VoiceOver, the largest type and Reduce
 Motion.*
 
