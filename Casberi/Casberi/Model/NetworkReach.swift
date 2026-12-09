@@ -698,7 +698,13 @@ enum NetworkReach {
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "When you tap Buy on Move: signs you in to Bitrefill with your account's address, searches its gift cards, creates the invoice you asked for and pays it with a USDC authorization you signed. Then reads the code back for the wallet that paid. Carries your account's public address and what you bought, nothing else about you.",
                  hosts: ["api.bitrefill.com"],
-                 credentialed: false),
+                 credentialed: false,
+                 // Its sign-in names your address, so it is routed; every
+                 // Tor exit gets Cloudflare's challenge (three circuits,
+                 // 2026-12-08), so it goes direct and Move's receipt says
+                 // "Bitrefill, not through Tor".
+                 throughTor: true,
+                 refusesTor: ["api.bitrefill.com"]),
         Endpoint(service: "Gnosis Chain",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Asks a Safe on Gnosis Chain for its own hash of a transaction before this phone will sign it, through Gnosis Chain's public nodes. Carries the Safe's address and the transaction, nothing else about you.",
@@ -823,7 +829,11 @@ enum NetworkReach {
         Endpoint(service: "Nymis",
                  reach: .always,
                  purpose: "When you tap Scan on an address in Wallet › Risks, and once on its own when your own account's first transaction lands: sends that address to Nymis, which reads what its public activity gives away by looking it up with blockchain providers and, for names tied to it, search services. Casberi then reads Nymis's findings, facts and summaries once the scan is done. The reading is kept on this phone.",
-                 hosts: ["nymis.io"]),
+                 hosts: ["nymis.io"],
+                 // It is sent your own address once, unasked, after your
+                 // first transaction: through Tor (measured answering there
+                 // as directly, 2026-12-08).
+                 throughTor: true),
         // Walletbeat and ETHBEAT as scans (2026-12-06, `BeatScan`) — no seat:
         // Wallet › Risks' Ratings rows, reached only when you tap Scan.
         // Walletbeat is asked per wallet by its public id; ETHBEAT's chains

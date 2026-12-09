@@ -433,6 +433,72 @@ loose in its seams:
     opacity. "Swap Sweep" is two titles where one is a tab.
 24. **Motion** was not seen: frames recorded on the phone, not screenshots.
 
+### The walk (every page tapped by hand, 2026-12-08)
+
+The canvas "Earn and Buy: where they are janky" holds the screens. Each
+page was drawn alone:
+
+25. **One Move row.** Earn's rows are 30 pt leads at 32 pt, one line, grey
+    bold figures to the edge. Send's and Swap's are 40 pt leads at 48 pt,
+    two lines, white regular figures ending 16 pt short. Buy's tokens sit
+    at 48 pt, its categories at 32. Swap's nested tokens add a fourth edge
+    at 92 pt and are louder than their network.
+26. **Fields and lists share no column.** Titles and rows start at 32 pt,
+    From/To/Amount at 48, their words at 109, list words at 76. Amount has
+    no lead where From and To have one.
+27. **The next field opens, never an answered one.** On Deposit, picking To
+    reopens From (already USDC) while the foot says "Choose an amount".
+    On Buy › Gift cards, Amount is open before Category and Merchant.
+28. **The foot names the open field.** Send and Swap say "Choose a token"
+    over a list of places and networks.
+29. **Deposit and Buy have no review.** "Hold to deposit" and "Hold to buy"
+    are offered off the keypad: no rate, no fee, no cost in the token paid
+    with, no Bitrefill named. Back from Buy drops the draft without a word.
+30. **Earn's right column** holds dollars, a verb and a count; the dollars
+    mean "you have" in one section and "you could move" in the next. Earn
+    draws black for over a second before its content.
+31. **Tab titles.** Earn/Deposit/Withdraw, Gift cards/Tokens and Swap/Sweep
+    are two or three headings, the unpicked ones in the grey of "off", at
+    two sizes across pages.
+32. **Transactions: one amount size.** +$3,200 and −$612.00 are drawn at
+    twice the others and cut their own titles; Netflix is lighter than its
+    neighbours; a swap is a grey half-row.
+33. **Transactions: a day's total counts what it lists**, or says what it
+    counts. Sunday says −$12.99 and lists −0.2 ETH; Friday leaves a row
+    out; totals round two ways.
+34. **"More than by now in November"** is $786 on Transactions and $1,147
+    on Statement, with nothing saying more of what. Statement's receipt
+    names no month; "Earlier" holds the bar "So far".
+35. **Round-ups:** coins overlap and carry bare cents; every row has a day
+    heading of its own; the rows have no lead.
+36. **Watchlist:** the hero is a percent said three times, the price is
+    row-sized, the line is the wallet's only blue one, no act.
+37. **An arrival slip** landed over Statement's rows, then played again on
+    Home.
+
+### The Feed's rules (read in code 2026-12-08; proposals, not ruled)
+
+As built on the phone (`FeedScreen+Scroll.swift`, `ActivitySeen`):
+each connected app's one newest thing of any age, from the newest 1,200;
+seen (opened, or drawn and then left) greys an app row and never removes
+it, though `ActivitySeen`'s own note and the ruling say seen rows leave
+(true for wallet moves only); Needs you is one row, and an app with an ask
+is taken out of its section whether or not its ask is the one drawn; an
+app's ask ends only at seven days; product.md says "today's things".
+
+38. Home is what is new since you last looked: seen app rows leave on the
+    next visit, as money already does.
+39. Seen means on screen, not built by the list.
+40. A quiet Home says so in one line, with a door to Activity.
+41. Every ask shows (account, money, apps; three rows and a door), and
+    "N more" counts all of them.
+42. An ask ends when it is answered where it lives, or by "Mark as seen".
+43. What you did yourself (prompts, posts, notes) is not news; your own
+    money moving stays as a receipt.
+44. One thing, one row across apps (`ObjectFold` on Home).
+45. An app can be left off Home from its page.
+46. product.md and the code say the same rule.
+
 ### The page-by-page pass
 
 After those, one pass a page against the law, in the order money moves:

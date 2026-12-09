@@ -14,8 +14,9 @@ here, because none of them fails a build or a screen sweep:
    time in the background, so the notice for a public send, swap or
    crossing could never be sent.
 6. WalletConnect's SDK sends no telemetry: both of its senders default on.
-5. Nothing the wallet asks about your own notes leaves outside Tor: Railgun's
-   screening node is a routed host, not the engine's direct one.
+5. Nothing that names you leaves outside Tor unsaid: Railgun's screening
+   node and Nymis go through Tor; Bitrefill refuses every exit, so it is
+   declared so and Move's receipt says "not through Tor".
 
     python3 scripts/wallet-honesty-audit.py [--self-test]
 
@@ -59,6 +60,10 @@ RULES = [
             "return screening.contains(host) ? screeningService : service"],
      ["IngestSupport.sendRequest(request, service: RailgunEngine.service)"],
      "the Railgun engine sends the screening node's requests as its own direct service, outside Tor"),
+    (MOVE, ['value: TorRoute.available ? String(localized: "Bitrefill, not through Tor") : "Bitrefill"'], [],
+     "Move's receipt no longer says Bitrefill is reached outside Tor"),
+    (REACH, ['refusesTor: ["api.bitrefill.com"]'], [],
+     "Bitrefill is no longer declared as refusing Tor, so nothing says it goes direct"),
     (WC, ['UserDefaults.standard.set(false, forKey: "com.walletconnect.sdk.telemetryEnabled")',
           'UserDefaults.standard.set(false, forKey: "com.walletconnect.w3m.analyticsEnabled")'], [],
      "WalletConnect's telemetry is no longer switched off before it is configured"),
@@ -78,14 +83,24 @@ def reach_findings(src: str) -> list[str]:
         hosts = re.search(r"hosts: \[(.*?)\]", body, re.S)
         for h in re.findall(r'"([^"]+)"', hosts.group(1) if hosts else ""):
             owner.setdefault(h, []).append((m.group(1), "throughTor: true" in body))
-    seen = owner.get("ppoi.fdi.network", [])
-    if not seen:
-        out.append("Railgun's screening node (ppoi.fdi.network) is not declared")
-    elif not all(tor for _, tor in seen):
-        names = ", ".join(n for n, tor in seen if not tor)
-        out.append(f"Railgun's screening node is declared under a service read outside Tor ({names}); "
-                   "it is asked about your own notes")
+    for host, what in ADDRESS_HOSTS.items():
+        seen = owner.get(host, [])
+        if not seen:
+            out.append(f"{host} is not declared")
+        elif not all(tor for _, tor in seen):
+            names = ", ".join(n for n, tor in seen if not tor)
+            out.append(f"{host} is declared under a service read outside Tor ({names}); it is sent {what}")
     return out
+
+
+# Hosts a request of yours names you to (the spec's "Where an address meets
+# your IP"): each must sit under a routed service. One that refuses every
+# exit is still routed, with `refusesTor`, so the act can say it goes direct.
+ADDRESS_HOSTS = {
+    "ppoi.fdi.network": "your own notes' commitments",
+    "nymis.io": "your own address, once, unasked",
+    "api.bitrefill.com": "your account's address at its sign-in",
+}
 
 
 def findings(files: dict) -> list[str]:
@@ -119,10 +134,18 @@ def self_test() -> int:
         for b in must_not:
             cases.append((f"{path}: bring back {b[:40]!r}", path, must[0], b))
     cases.append(("Railgun's screening node read directly again", REACH, None, None))
+    for host in ("nymis.io", "api.bitrefill.com"):
+        cases.append((f"{host} read outside Tor", REACH, ("untor", host), None))
     bad = 0
     for name, path, old, new in cases:
         mutated = dict(files)
-        if old is None:
+        if isinstance(old, tuple):
+            src = files[REACH]
+            i = src.index(f'hosts: ["{old[1]}"]')
+            j = src.index("throughTor: true", i)
+            mutated[REACH] = src[:j] + "throughTor: false" + src[j + len("throughTor: true"):]
+            changed = mutated[REACH] != src
+        elif old is None:
             src = files[REACH]
             src2 = src.replace('"ppoi.fdi.network", ', "", 1).replace('"ppoi.fdi.network"', '"ppoi.example"', 1)
             src2 = src2.replace('hosts: ["rail-squid.squids.live"', 'hosts: ["ppoi.fdi.network", "rail-squid.squids.live"', 1)

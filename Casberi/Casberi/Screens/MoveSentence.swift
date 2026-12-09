@@ -5367,7 +5367,11 @@ struct MoveSentence: View, Equatable {
         if verb == .buy {
             for (n, words) in buyPrint.enumerated() { rows.append(LedgerRow(id: "buy\(n)", name: Self.lineCase(words))) }
             // In the receipt with the rest (prd §1916), never under the sentence.
-            rows.append(LedgerRow(id: "soldBy", name: String(localized: "Sold by"), value: "Bitrefill"))
+            // Bitrefill refuses every Tor exit (a Cloudflare challenge,
+            // measured three times 2026-12-08), and the sign-in names your
+            // account's address, so the row says it goes direct, as Relay's.
+            rows.append(LedgerRow(id: "soldBy", name: String(localized: "Sold by"),
+                                  value: TorRoute.available ? String(localized: "Bitrefill, not through Tor") : "Bitrefill"))
         }
         // Round-ups: this move's change, and the one time it moves the pot
         // to your private balance (prd §1690).
