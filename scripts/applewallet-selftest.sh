@@ -371,7 +371,8 @@ do {
     check("fraction is right", abs((creep?.fraction ?? 0) - 0.1614) < 0.001)
     let card = AppleWalletRoom.compose(spends: s, now: now)
     check("the subline leads with the rise", card?.subline?.contains("Netflix") == true)
-    check("…and states the percentage", card?.subline?.contains("16%") == true)
+    // The rise is said once, as its two prices (2026-12-09), never a percent.
+    check("…and states both prices", card?.subline?.contains("$15.49 to $17.99") == true)
 }
 do {
     // A few cents is rounding, not a price rise.
@@ -708,7 +709,7 @@ do {
           AppleWalletRoom.creepRef(AppleWalletRoom.Creep(merchant: "NETFLIX", was: 15.49,
                                                          now: 17.99, currency: "USD", at: day(1))))
     check("the landed title says the same thing the card does",
-          AppleWalletRoom.creepLine(a).contains("Netflix") && AppleWalletRoom.creepLine(a).contains("16%"))
+          AppleWalletRoom.creepLine(a).contains("Netflix") && AppleWalletRoom.creepLine(a).contains("$15.49 to $17.99"))
 }
 do {
     let s = AppleWalletRoom.Silence(merchant: "Spotify", lastSeen: day(60),

@@ -264,7 +264,10 @@ extension FeedScreen {
                     .chartArrival(index: 0, reduceMotion: reduceMotion)
                     .accessibilityHidden(true)
             }
-            if reading.month == nil {
+            // A month with no sends has no week to pick either: the chips go
+            // (Fable's pass, 2026-12-09). On Week they stay, the way back.
+            if reading.month == nil,
+               !(reading.read && page.fees.isEmpty && reading.window == .month) {
                 HStack {
                     Spacer(minLength: 0)
                     DSRangeChips(ranges: Spending.Window.allCases, range: reading.window,

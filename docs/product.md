@@ -69,7 +69,9 @@ One scroll and the only root.
   Nothing leaves while you are looking. With nothing new anywhere, one grey
   line says so.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
-  rise, a broken app) leads the new. On Home it is three rows at most: your
+  rise, a broken app) leads the new. A card's offer is not an ask: it stays
+  on its card, never in Needs you; a price rise is said once, as its two
+  prices ("Notion went up", "$10.00 to $12.00") (2026-12-09). On Home it is three rows at most: your
   account's ask, the Wallet's, then what your apps ask, newest first. An app
   whose ask has no room keeps its row in its category.
 - Empty, Home draws the start: set up your wallet, set up your feed.
@@ -228,7 +230,9 @@ Pages behind Home, each with a way back by swiping right.
   network with its share: "Fees in December" over the figure, its sends
   and what one cost, the comparison on its own line (green when fees came
   down), Week · Month trailing, then By network, each with its mark
-  (2026-12-07, the canvas's mockup A). Round-ups is not on it and never part of Spent:
+  (2026-12-07, the canvas's mockup A). A month with no sends draws the
+  figure, "No sends yet this month" and By network's empty rows: no Week ·
+  Month and no footnote (2026-12-09). Round-ups is not on it and never part of Spent:
   its page leads with what it waits for as the figure, a bar to the move
   under it with "to go" at its end (2026-12-07, was a ring: the list now
   starts on the first screen), and where it came from, no section name, the
@@ -249,14 +253,16 @@ Pages behind Home, each with a way back by swiping right.
   connect or follow; a failure Walletbeat states flags a wallet however little
   it has checked) and Where your
   money sits (ETHBEAT: the networks your public money is on and your private
-  places). A scan shows findings in the source's words, worst first, with no
+  places). Each address and each rating keeps its own Scan, so nothing is
+  sent unasked; the page explains none of them (2026-12-09). A scan shows findings in the source's words, worst first, with no
   score, and says what moved since the last one. Walletbeat and ETHBEAT stay
   feeds in Media; their posts never rescan.
 - **Following:** wallets you watch. A wallet you follow is never your money.
   The page leads with type: "Since Nov 30", how many moved ("2 new", or
-  "Nothing new"), and the limit ("4 of 5 you can follow"). The ones that
-  moved stand under "New", the rest under "Quiet"; one kind alone keeps the
-  page's name. Follow an account ends the list (2026-12-07).
+  "Nothing new"). The ones that moved stand under "New", with what moved,
+  the rest under "Quiet", a name and its figure alone (2026-12-09: the
+  limit and "Nothing new since" went); one kind alone keeps the page's
+  name. Follow an account ends the list (2026-12-07).
   A wallet's own page leads with type too: "Holds", its total, and what
   that did since you looked ("$246 less since Nov 30", else how many moves
   it made). Then what it did since then as rows under "New" with a door to

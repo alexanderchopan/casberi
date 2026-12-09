@@ -158,8 +158,9 @@ extension FeedScreen {
         }
     }
 
-    /// A card's ask (prd §1480 item 8): an amount due, or an offer ending
-    /// within a week. Nil when the card asks nothing.
+    /// A card's ask (prd §1480 item 8): an amount due. An offer is not an
+    /// ask (Fable's pass, 2026-12-09); it stays in the card's room. Nil when
+    /// the card asks nothing.
     static func cardAsk(_ card: WalletCardRoll.Card, now: Date = .now) -> String? {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         if let due = card.due {
@@ -167,9 +168,6 @@ extension FeedScreen {
                 return String(localized: "\(mask ?? CardSpendRoom.money(owed, code: card.owedCurrency)) due \(WalletSubscriptionRow.day(due))")
             }
             return String(localized: "Due \(WalletSubscriptionRow.day(due))")
-        }
-        if card.offers > 0, let ends = card.offerEnds, ends.timeIntervalSince(now) < 7 * 86_400 {
-            return String(localized: "\(cardOffersWords(card.offers)), the first ends \(WalletSubscriptionRow.day(ends))")
         }
         return nil
     }
@@ -1171,15 +1169,14 @@ extension FeedScreen {
             // forever over a window with no sends).
             if reading.page.fees.isEmpty && !reading.read { walletSkeletonRowsSection }
             // **NO SENDS DRAWS WHAT WOULD FILL IT (prd §769; 2026-12-07):**
-            // the page was a zero over nothing. The list's name, its rows
-            // as shapes, and one line saying what lands here.
+            // the page was a zero over nothing. The list's name and its rows
+            // as shapes; the figure's line ("No sends yet") says the rest, so
+            // no footnote (Fable's pass, 2026-12-09).
             if reading.page.fees.isEmpty && reading.read {
                 walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
                     DSSkeletonRows()
                         .walletStackRow()
                         .accessibilityHidden(true)
-                    DSFootnote(prose: String(localized: "What each network charged to send your money, once you send some."))
-                        .walletListRow()
                 }
             }
             if !reading.page.fees.isEmpty {

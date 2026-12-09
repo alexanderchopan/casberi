@@ -2177,6 +2177,9 @@ extension FeedScreen {
         // deposit under review, prd §1048 step 4) is waiting NOW, so it leads
         // under a time word rather than dropping off the list it heads.
         let now = Self.needsYouGroup
+        // A card's offer is not an ask (Fable's pass, 2026-12-09): it stays
+        // in its card's room and Statement's reading, never in Needs you.
+        let upcoming = upcoming.filter { !MoneyReceipt.isOffer(ref: $0.sourceRef) }
         for thing in upcoming.live where thing.dueAt == nil || (thing.dueAt ?? .distantFuture) <= .now {
             if groups[now] == nil { order.append(now) }
             groups[now, default: []].append(.single(thing))

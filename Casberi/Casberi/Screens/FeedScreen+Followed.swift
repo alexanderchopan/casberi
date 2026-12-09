@@ -71,15 +71,15 @@ extension FeedScreen {
         }
     }
 
-    /// "Since Nov 30" / "2 new" / "4 of 5 you can follow". Since the oldest
+    /// "Since Nov 30" / "2 new". The count of what you can follow went
+    /// (Fable's pass, 2026-12-09): the list under it shows them. Since the oldest
     /// look among the wallets that moved (else among them all); with nothing
     /// moved the figure says so, never "0 new".
     func walletFollowingHead(fresh: [DSAccountSlot], all: [DSAccountSlot]) -> some View {
         let since = (fresh.isEmpty ? all : fresh).map { FollowedNews.seenAt($0.id) }.min() ?? .now
         return DSTypedHead(caption: FollowedSince.sinceHead(since, now: .now),
                            figure: fresh.isEmpty ? String(localized: "Nothing new")
-                                                 : String(localized: "\(fresh.count) new"),
-                           line: String(localized: "\(all.count) of \(WalletStore.watchLimit) you can follow"))
+                                                 : String(localized: "\(fresh.count) new"))
     }
 
     /// One wallet you follow: the news since you looked on its line, and
@@ -98,9 +98,10 @@ extension FeedScreen {
         } label: {
             // **WEIGHT CARRIES THE FACT (§764; polish sweep 2026-12-07):**
             // Home says "2 new", so the rows with news say it in the primary
-            // ink and "Nothing new since …" stays grey.
+            // ink. A quiet row is its name alone: its section says "Quiet"
+            // and the head says since when (Fable's pass, 2026-12-09).
             DSFeedRow(name: slot.name,
-                      line: Text(verbatim: line).foregroundStyle(news == nil ? DS.textTertiary : DS.textPrimary),
+                      line: news.map { Text(verbatim: $0).foregroundStyle(DS.textPrimary) },
                       trailingBesideLine: true) {
                 WalletFace(address: address, size: DS.Face.row, circular: true)
             } trailing: {

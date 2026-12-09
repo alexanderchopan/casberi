@@ -13,10 +13,9 @@ extension FeedScreen {
     var walletBeatSection: some View {
         if walletShowsBeatScans {
             walletCard(String(localized: "Ratings"), glyph: "") {
+                // No explaining line (user, 2026-12-09): each row names
+                // whose rating it is.
                 ForEach(BeatScan.Kind.allCases, id: \.self) { kind in walletBeatRow(kind) }
-                DSFootnote("Walletbeat and ETHBEAT's public ratings of what you use, read when you tap Scan and kept on this phone.")
-                    .padding(.leading, DSRoomChassis.headGlyph + DSRoomChassis.headGap)
-                    .walletListRow()
             }
         }
     }

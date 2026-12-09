@@ -717,9 +717,10 @@ enum AppleWalletRoom {
 
     /// The price-rise sentence, in one place so the card's subline and the
     /// landed row's title can never say different things about one rise.
+    /// The rise is said once, as its two prices (Fable's pass, 2026-12-09:
+    /// "went up 20%" over "$10.00 to $12.00" said it twice).
     static func creepLine(_ c: Creep) -> String {
-        let pct = Int((c.fraction * 100).rounded())
-        return String(localized: "\(c.merchant) went up \(pct)% — \(money(c.was, c.currency)) to \(money(c.now, c.currency))")
+        String(localized: "\(c.merchant) went up — \(money(c.was, c.currency)) to \(money(c.now, c.currency))")
     }
 
     // MARK: - What leaves the room

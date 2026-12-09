@@ -743,7 +743,7 @@ do {
 // MARK: price rise (prd §1357.4)
 
 do {
-    var f = MoneyReceipt.Facts(source: "Apple Wallet", title: "Notion went up 20% — $10.00 to $12.00")
+    var f = MoneyReceipt.Facts(source: "Apple Wallet", title: "Notion went up — $10.00 to $12.00")
     f.capturedAt = realAt(10)
     f.sourceRef = "demo:applewallet:creep:notion:1000:1200:20367"
     f.counterparty = "Notion"
@@ -751,7 +751,7 @@ do {
     f.priceCurrency = "USD"
     f.tags = ["Price rise"]
     let r = MoneyReceipt.compose(f)
-    check(r?.party == "Notion went up 20%", "a price rise is titled by its own words, the prices left to the box")
+    check(r?.party == "Notion went up", "a price rise is titled by its own words, the prices left to the box")
     check(r?.amount?.number.contains("12.00") == true, "the box says what it costs now")
     check(r?.secondary?.contains("10.00") == true && r?.secondary?.hasPrefix("was") == true,
           "and what it was, off the ref")

@@ -27,10 +27,9 @@ extension FeedScreen {
     func walletPrivacySection(_ slots: [DSAccountSlot]) -> some View {
         if !slots.isEmpty {
             walletCard(String(localized: "Privacy"), glyph: "", mark: "Nymis") {
+                // No explaining line (user, 2026-12-09): the heading wears
+                // Nymis's mark and each row's Scan says what happens.
                 ForEach(slots) { slot in walletPrivacyRow(slot) }
-                DSFootnote("The address is analyzed by Nymis, which examines public onchain data to identify potential privacy leaks.")
-                    .padding(.leading, DSRoomChassis.headGlyph + DSRoomChassis.headGap)
-                    .walletListRow()
             }
             .task { NymisScans.shared.resume() }
         }
