@@ -450,7 +450,9 @@ To do:
     dims, and every figure is white (they all drew grey: an ink compared
     with itself never matched). Left: Buy's merchant and category rows and
     To's people still draw two lines (`listRow`); Earn's farms keep their
-    own sentence as a head.
+    own sentence as a head. Also done: Sweep's tokens on the same row and
+    in Under's list (the slip stands alone); Private before Public in
+    every list.
 29. **Buy's price in the token** before the hold: Bitrefill's quote, said
     under the amount once it answers.
 30. **Earn's right column** holds dollars, a verb and a count; dollars only.

@@ -605,11 +605,12 @@ struct MoveLendSentence<Head: View>: View {
         }
         let aave = offered.filter { $0.place == .aave }.sorted(by: byWorth)
         let olla = offered.filter { $0.place == .olla }
-        var places = [MoveTokenPlace(id: "aave", title: "Aave", group: String(localized: "Public"), choices: aave.map(choice))]
+        // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
+        var places = [MoveTokenPlace(id: "aave-private", title: "Aave", group: String(localized: "Private"), choices: aavePrivateChoice)]
+        places.append(MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitChoice))
+        places.append(MoveTokenPlace(id: "aave", title: "Aave", group: String(localized: "Public"), choices: aave.map(choice)))
         places.append(MoveTokenPlace(id: "olla", title: "Olla", group: String(localized: "Public"), choices: olla.map(choice)))
         places += farmPlace
-        places.append(MoveTokenPlace(id: "aave-private", title: "Aave", group: String(localized: "Private"), choices: aavePrivateChoice))
-        places.append(MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitChoice))
         return MoveTokenGrid(places: places)
     }
 
@@ -619,9 +620,10 @@ struct MoveLendSentence<Head: View>: View {
     /// earns private. Each names what it takes and its rate today, and
     /// trails what you have for it, or the way to get some (prd §2000).
     private var placeRows: some View {
-        var places = [MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: publicPlaces)]
+        // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
+        var places = [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: aavePrivateChoice + tacitChoice)]
+        places.append(MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: publicPlaces))
         places += farmPlace
-        places.append(MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: aavePrivateChoice + tacitChoice))
         return MoveTokenGrid(places: places)
     }
 

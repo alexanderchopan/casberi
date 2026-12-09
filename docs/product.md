@@ -43,7 +43,8 @@ One scroll and the only root.
   shows "as of 5m ago" under it. After your own send or swap lands, the
   balance is read again at 30 seconds and 150 seconds.
 - **Your money first:** the balance (a door to Holdings), the day's change,
-  then Public, Private and Linked as one bold line each. Public and Private
+  then Private, Public and Linked as one bold line each (Private first, in
+  every list: Home, Holdings, Receive, Move, Account, the widget). Public and Private
   open Holdings on their own view; Linked opens its own list. The balance is
   every dollar you have, once: your wallets, your private money and what apps
   (exchanges, cash, Privy's apps) hold for you; the three lines add up to it.

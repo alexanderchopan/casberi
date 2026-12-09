@@ -2384,6 +2384,15 @@ struct MoveSentence: View, Equatable {
                     }
                 }
             }
+            // What falls under the line, each swept or staying and why: a
+            // tap leaves one out or puts it back (2026-12-08; they stood
+            // under the slip, a third size of mark on one page).
+            if let plan = sweepPlan, !plan.rows.isEmpty {
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(plan.rows) { row in sweepRow(row) }
+                }
+                .padding(.top, MoveDeck.sectionAir)
+            }
         }
     }
 
@@ -2460,8 +2469,11 @@ struct MoveSentence: View, Equatable {
         }.first
         // Every row's dollars stand at the trailing edge (prd §1799); a
         // swept one's line names its exchange, a staying one's says why.
-        return listRow(h.symbol, sub: row.stay.map(Self.sweepWords) ?? exchange,
-                       trailing: worth, mark: h.symbol, dim: row.stay != nil) {
+        // **THE ONE MOVE ROW (2026-12-08, user: "make sure you look at
+        // sweep too"):** the token's row as Swap's and Send's lists draw it,
+        // its grey words beside its name on one line; it was the name over
+        // its line, two lines where every other token in Move is one.
+        return Button {
             switch row.stay {
             case nil:
                 withAnimation(DS.Motion.standard) { _ = sweepLeftOut.insert(h.id) }
@@ -2472,7 +2484,15 @@ struct MoveSentence: View, Equatable {
             case .some(let stay):
                 say(Self.sweepWhy(stay, h.symbol))
             }
+        } label: {
+            TokenRowLabel(symbol: h.symbol, line: row.stay.map(Self.sweepWords) ?? exchange, figure: worth, grid: true)
+                // A token that stays is left out of this sweep.
+                .opacity(row.stay != nil ? 0.4 : 1)
         }
+        .buttonStyle(RowPress())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [h.symbol, row.stay.map(Self.sweepWords) ?? exchange, worth].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityAddTraits(.isButton)
         .disabled(stage != nil)
         .accessibilityHint(row.stay == nil ? Text("Leaves it out of this sweep")
                            : row.stay == .leftOut ? Text("Puts it back in this sweep") : Text("Says why it stays"))
@@ -2693,23 +2713,11 @@ struct MoveSentence: View, Equatable {
     @ViewBuilder private var receiveAddresses: some View {
         // **RECEIVE IS EVERY PLACE, ON ONE PAGE (prd §1946, amending §1929;
         // user: "if we already have the receive page, why do we need another
-        // privacy pools page").** Public, then the private places; each its
+        // privacy pools page").** The private places, then Public; each its
         // name, Copy, and the same labelled lines (`ReceiveWords.facts`), no
         // ⓘ and no page of its own. Privacy Pools carries its Status lines.
         VStack(alignment: .leading, spacing: 0) {
-            receiveGroup(String(localized: "Public"))
-            if receiveNetworks.isEmpty {
-                // Never an address the account cannot follow (§1442k).
-                ReceivePlace(name: ReceiveWords.name(.public),
-                             facts: [ReceiveWords.Fact(label: String(localized: "On"),
-                                                       value: String(localized: "Not on any network from this \(ThisDevice.name) yet"))],
-                             ink: DS.textPrimary, copy: nil)
-            } else {
-                ReceivePlace(name: ReceiveWords.name(.public), facts: receiveFacts(.public),
-                             copied: copiedPlace == "public", tail: AddressTail.short(account),
-                             copy: { copy(); if !YourAccountDemo.isDemo(account) { markCopied("public") } })
-            }
-            receiveFromRows
+            // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
             let aztec = AztecProver.isAvailable ? AztecAccountStore.shared.shown.address : nil
             // The demo has no private balance on Ethereum, yet it shows the
             // place it would have (user, 2026-11-21); its copy says the demo
@@ -2769,6 +2777,20 @@ struct MoveSentence: View, Equatable {
                     markCopied(item.place.rawValue)
                 }
             }
+        
+            receiveGroup(String(localized: "Public"))
+            if receiveNetworks.isEmpty {
+                // Never an address the account cannot follow (§1442k).
+                ReceivePlace(name: ReceiveWords.name(.public),
+                             facts: [ReceiveWords.Fact(label: String(localized: "On"),
+                                                       value: String(localized: "Not on any network from this \(ThisDevice.name) yet"))],
+                             ink: DS.textPrimary, copy: nil)
+            } else {
+                ReceivePlace(name: ReceiveWords.name(.public), facts: receiveFacts(.public),
+                             copied: copiedPlace == "public", tail: AddressTail.short(account),
+                             copy: { copy(); if !YourAccountDemo.isDemo(account) { markCopied("public") } })
+            }
+            receiveFromRows
         }
         // Privacy Pools' minimums, rates and fee for its lines, read once a
         // minute at most (`PrivateMoneyStore.readYield`).
@@ -9329,9 +9351,14 @@ struct MoveSentence: View, Equatable {
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { paperEnd = $0 }
                 // **THE TOKENS ARE A LIST, NOT THE RECEIPT (2026-12-07):**
                 // they stand on the page under the paper's torn edge.
-                if verb == .sweep, let plan = sweepPlan {
+                // **THE SLIP STANDS ALONE (user, 2026-12-08: "maybe the list
+                // isn't supposed to show when the slip is"; "it says
+                // 'tokens' but i don't think we even use that as a section
+                // title anywhere").** With the paper up the tokens are in
+                // Under's list, one tap away; they stand here only when
+                // there is no paper to read (nothing would be swept).
+                if verb == .sweep, let plan = sweepPlan, !paperOn {
                     VStack(alignment: .leading, spacing: 0) {
-                        listHeader(String(localized: "Tokens"))
                         ForEach(plan.rows) { row in sweepRow(row) }
                     }
                     .padding(.top, paperOn ? MoveReceiptTornEdge.depth : 0)

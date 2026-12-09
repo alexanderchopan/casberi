@@ -282,6 +282,11 @@ struct MoveSecurity: View {
         AccountPlate(name: String(localized: "Your accounts")) {
             AccountLine(label: String(localized: "How your accounts work"), end: .opens,
                         action: { guideOpen = true })
+            // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
+            if let privateLines {
+                AccountSubhead(text: String(localized: "Private"))
+                privateLines
+            }
             AccountSubhead(text: String(localized: "Public"))
             if unread.isEmpty || reading {
                 // Its copy glyph stands on the demo too, as the private
@@ -297,10 +302,6 @@ struct MoveSecurity: View {
                     verb: (String(localized: "Try again"), { _ = Task { _ = await read() } }))
             }
             if let publicLines { publicLines }
-            if let privateLines {
-                AccountSubhead(text: String(localized: "Private"))
-                privateLines
-            }
             if let following {
                 AccountSubhead(text: String(localized: "Following"))
                 following

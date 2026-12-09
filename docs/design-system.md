@@ -223,7 +223,11 @@ draw through `DSStepRow`/`DSStepMark`.
    one row (2026-12-08): a 30pt mark, the name, its grey word on the same
    line, dollars trailing in white at `price17`; a place (a network, a
    private place) wears it as its tokens do, starts open and never dims, and
-   a tap folds it away. A Move list row's words stand one
+   a tap folds it away. Private stands before Public in every list that has
+   both. Two mark sizes in Move, never a third: 40pt for what you chose
+   (the fields), 30pt for a choice (a row). Sweep's slip stands alone: its
+   tokens are Under's list, and under the page only when there is no slip.
+   A Move list row's words stand one
    gap after its mark (`MoveReceipt.listColumn`); an open place's tokens indent
    under its name. A receipt row's words stand where the words above them do:
    under chip lines (a grey word in the label column, its answer a pill) at

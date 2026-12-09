@@ -594,8 +594,9 @@ extension FeedScreen {
                 chrome.walletSection = .holdings
             } label: {
                 HStack(spacing: DS.Space.s4) {
-                    walletHalf(String(localized: "Public"), mask ?? WalletValue.money(total - hidden))
+                    // Private first, as every list (2026-12-08).
                     walletHalf(String(localized: "Private"), mask ?? WalletValue.money(hidden))
+                    walletHalf(String(localized: "Public"), mask ?? WalletValue.money(total - hidden))
                     Spacer(minLength: 0)
                 }
                 .contentShape(Rectangle())

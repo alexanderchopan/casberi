@@ -28,8 +28,7 @@ struct ExportKeysTray: View {
     var body: some View {
         DSTray(title: String(localized: "Export keys"), height: 560, detents: [.height(560), .large]) {
             VStack(alignment: .leading, spacing: 0) {
-                AccountSubhead(text: String(localized: "Public"))
-                AccountLine(label: "Safe", value: safe.value, end: safe.end, action: safe.action)
+                // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
                 if Self.hasPrivate {
                     AccountSubhead(text: String(localized: "Private"))
                     if PrivateMove.freshAvailable {
@@ -48,6 +47,8 @@ struct ExportKeysTray: View {
                                     short: String(localized: "Co-signer"))
                     }
                 }
+                AccountSubhead(text: String(localized: "Public"))
+                AccountLine(label: "Safe", value: safe.value, end: safe.end, action: safe.action)
                 DSFootnote("Each one moves that money on its own, without Face ID.")
                     .padding(.top, DS.Space.s3)
             }

@@ -1190,7 +1190,7 @@ struct MoveTokenGrid: View {
                     // The group head's rung: one kind of head in a list
                     // (the "One Move row" canvas, 2026-12-08).
                     Text(verbatim: title)
-                        .dsText(.fact15).fontWeight(.medium)
+                        .dsText(.fact15)
                         // The place's own ink, as it always drew: the old
                         // test against `DS.textPrimary` never matched (an
                         // adaptive `Color` equals no other).

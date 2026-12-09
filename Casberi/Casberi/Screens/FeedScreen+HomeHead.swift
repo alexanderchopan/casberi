@@ -438,12 +438,7 @@ extension FeedScreen {
         // are Holdings', one tap away on that side's own view, so the feed
         // reaches the first screen. Each line is a door, at the size of the
         // Activity group's name under it.
-        if !networks.isEmpty {
-            homeSideLine(String(localized: "Public"), mask ?? WalletValue.exactMoney(publicUSD), lens: .publicly)
-                // What Aave holds for you is Public's too (prd §1929): read
-                // here, as Holdings does, so Home's figure counts it.
-                .task { if AaveLend.on, let account = YourAccountDemo.shownAddress { await LendMove.holdings.read(account: account) } }
-        }
+        // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
         if !places.isEmpty {
             homeSideLine(String(localized: "Private"), mask ?? WalletValue.exactMoney(hidden), lens: .privately)
                 // Home reads the private places' prices itself, as Holdings
@@ -453,6 +448,12 @@ extension FeedScreen {
                     await RailgunHoldings.shared.refresh()
                     _ = await AztecAccountStore.shared.walletHolding()
                 }
+        }
+        if !networks.isEmpty {
+            homeSideLine(String(localized: "Public"), mask ?? WalletValue.exactMoney(publicUSD), lens: .publicly)
+                // What Aave holds for you is Public's too (prd §1929): read
+                // here, as Holdings does, so Home's figure counts it.
+                .task { if AaveLend.on, let account = YourAccountDemo.shownAddress { await LendMove.holdings.read(account: account) } }
         }
         // The balance's third part (user, 2026-12-05): what apps hold for
         // you, each app its sum, so the sections still add up to it.

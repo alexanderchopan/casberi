@@ -82,8 +82,9 @@ struct WalletWidgetView: View {
                             .privacySensitive()
                     }
                     Spacer(minLength: 4)
-                    side(String(localized: "Public"), home.publicUSD, hidden: home.hidden)
+                    // Private first, as every list (2026-12-08).
                     side(String(localized: "Private"), home.privateUSD, hidden: home.hidden)
+                    side(String(localized: "Public"), home.publicUSD, hidden: home.hidden)
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             } else {
