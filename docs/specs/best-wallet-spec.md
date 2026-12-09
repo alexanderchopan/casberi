@@ -35,9 +35,16 @@ Mac build, a browser extension.
 Each item ends in a pass line. Items marked **(phone)** need your phone
 plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
 
-Known gap: Portable does not yet cover Privacy Pools (its keys are "In
-Casberi only"). Parked until this list is done (user, 2026-12-09):
-each principle's measures and features, then a polish pass against Crafted.
+**A. Known gap.** Portable does not yet cover Privacy Pools (its keys are
+"In Casberi only"). 0xBow's app makes keys from a wallet's signature and a
+Safe cannot make one, so Casberi enters a seed there and nothing else can
+open it. Not a recovery script (ruled out). Open: derive the keys from a
+signature an exportable plain key can repeat (0xBow's message unverified;
+money already in would move), or ask 0xBow to take a seed (outreach, after
+Apple approves).
+
+Parked until this list is done (user, 2026-12-09): each principle's
+measures and features, then a polish pass against Crafted.
 
 **B. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
 5 s median, 15 s worst.
@@ -104,13 +111,6 @@ Motion.*
   to end.
 - Your Home figure still comes from Zerion and Alchemy; with your own node
   set they are not asked of it (the sovereign path).
-- Privacy Pools' keys cannot be exported, so Yours is not fully portable
-  (to come back to, user 2026-12-09). 0xBow's app makes keys from a
-  wallet's signature and a Safe cannot make one, so Casberi enters a seed
-  there and nothing else can open it. Not a recovery script (ruled out).
-  Open: derive the keys from a signature an exportable plain key can
-  repeat (0xBow's message unverified; money already in would move), or
-  ask 0xBow to take a seed (outreach, after Apple approves).
 - Relay sees your address with your IP; another route whenever one is
   within a stated margin. Bitrefill through Tor, if it answers there.
 - 0xbow's relayer refuses Tor: Google's 403 on 8 of 8 circuits, the same
