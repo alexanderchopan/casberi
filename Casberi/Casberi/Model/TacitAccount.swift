@@ -1071,6 +1071,22 @@ final class TacitAccount {
     /// could not be read", a read's words; it says the act stopped and the
     /// next step.
     static func actWords(_ error: Error) -> String {
+        // The engine's own refusals, each with its next step and, where it
+        // stopped before anything went, that nothing did (2026-12-09).
+        if let f = error as? TacitEngineWire.Failure {
+            switch f.name {
+            case "NotOpen": return String(localized: "Your Tacit account didn't open. Try again")
+            case "Relay": return String(localized: "Tacit's relay didn't quote. Nothing was sent. Try again in a moment")
+            case "RelayBusy": return String(localized: "Tacit is busy. Nothing was sent. Try again in a minute")
+            case "NoPool": return String(localized: "Tacit's pool for that isn't open. Nothing was sent")
+            case "TooLittle": return String(localized: "Too little to swap. Nothing was sent")
+            case "Moved": return String(localized: "The price moved since the quote. Nothing was sent. Check the new figures")
+            case "NothingQuoted", "NothingProved": return String(localized: "The quote ran out. Nothing was sent. Try again")
+            case "NotLanded": return String(localized: "Not landed after half an hour. Check Transactions before trying again")
+            case "Leader", "ChainRead": return String(localized: "Tacit's chain didn't answer. Try again")
+            default: break
+            }
+        }
         let said = words(error)
         return said == String(localized: "Tacit could not be read")
             ? String(localized: "Tacit didn't answer. Try again") : said

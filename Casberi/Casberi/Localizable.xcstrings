@@ -248994,26 +248994,26 @@
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tu cuenta de Tacit no se abrió. Inténtalo de nuevo"
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacitアカウントが開きませんでした。もう一度お試しください"
+            "state" : "translated",
+            "value" : "Tacitアカウントを開けませんでした。もう一度お試しください"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "needs_review",
+            "state" : "translated",
             "value" : "Tacit 계정이 열리지 않았습니다. 다시 시도하세요"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的 Tacit 账户未打开。请重试"
+            "state" : "translated",
+            "value" : "你的 Tacit 账户没有打开。请重试"
           }
         }
       }
@@ -293289,6 +293289,230 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清扫小额代币"
+          }
+        }
+      }
+    },
+    "Tacit's relay didn't quote. Nothing was sent. Try again in a moment" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El relé de Tacit no cotizó. No se envió nada. Inténtalo en un momento"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitのリレーが見積もりを出しませんでした。何も送られていません。少し待ってからもう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 릴레이가 견적을 내지 않았습니다. 아무것도 보내지 않았습니다. 잠시 후 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 中继没有报价。没有发送任何内容。请稍后重试"
+          }
+        }
+      }
+    },
+    "Tacit is busy. Nothing was sent. Try again in a minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit está ocupado. No se envió nada. Inténtalo en un minuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitは混み合っています。何も送られていません。1分後にもう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit이 바쁩니다. 아무것도 보내지 않았습니다. 1분 후 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 正忙。没有发送任何内容。请一分钟后重试"
+          }
+        }
+      }
+    },
+    "Tacit's pool for that isn't open. Nothing was sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El fondo de Tacit para eso no está abierto. No se envió nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのTacitのプールは開いていません。何も送られていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "해당 Tacit 풀이 열려 있지 않습니다. 아무것도 보내지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 的该资金池未开放。没有发送任何内容"
+          }
+        }
+      }
+    },
+    "Too little to swap. Nothing was sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Muy poco para intercambiar. No se envió nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "交換するには少なすぎます。何も送られていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "스왑하기에 너무 적습니다. 아무것도 보내지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数额太小,无法兑换。没有发送任何内容"
+          }
+        }
+      }
+    },
+    "The price moved since the quote. Nothing was sent. Check the new figures" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El precio cambió desde la cotización. No se envió nada. Revisa las nuevas cifras"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見積もり後に価格が動きました。何も送られていません。新しい数字を確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "견적 이후 가격이 바뀌었습니다. 아무것도 보내지 않았습니다. 새 수치를 확인하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报价后价格有变。没有发送任何内容。请查看新数字"
+          }
+        }
+      }
+    },
+    "The quote ran out. Nothing was sent. Try again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cotización caducó. No se envió nada. Inténtalo de nuevo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見積もりの期限が切れました。何も送られていません。もう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "견적이 만료되었습니다. 아무것도 보내지 않았습니다. 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "报价已过期。没有发送任何内容。请重试"
+          }
+        }
+      }
+    },
+    "Not landed after half an hour. Check Transactions before trying again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No llegó en media hora. Revisa Transacciones antes de volver a intentarlo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30分経っても届いていません。もう一度試す前に取引を確認してください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30분이 지나도 도착하지 않았습니다. 다시 시도하기 전에 거래 내역을 확인하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "半小时后仍未到账。重试前请先查看交易"
+          }
+        }
+      }
+    },
+    "Tacit's chain didn't answer. Try again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cadena de Tacit no respondió. Inténtalo de nuevo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitのチェーンが応答しませんでした。もう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 체인이 응답하지 않았습니다. 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 链没有响应。请重试"
           }
         }
       }

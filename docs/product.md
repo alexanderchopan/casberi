@@ -60,7 +60,8 @@ One scroll and the only root.
 - **Then what is new:** each app's newest thing, of any day, grouped by category; a
   category's name is a word, not a door (categories have no page on the phone),
   and the circles above jump to its section. Life holds the day's calendars and
-  to-dos, your notes and Life's apps, as one section. An app's row is its icon
+  to-dos, your notes and Life's apps, as one section. No You section closes
+  Home (2026-12-09): a thing with no category is not news. An app's row is its icon
   and its newest thing, and opens the app's page. A row that was on screen
   when you last left Home is left out on the next visit, and comes back with
   its app's next thing; a category with nothing new leaves with its circle.

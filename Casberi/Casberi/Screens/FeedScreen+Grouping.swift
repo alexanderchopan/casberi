@@ -589,12 +589,8 @@ extension FeedScreen {
     static func categorySections(_ groups: [(String, [FeedRow])]) -> [(String, [FeedRow])] {
         AppGroups.byCategory(groups.flatMap(\.1),
                              order: CategoryOrder.current,
-                             rest: youSection,
                              category: { BridgeCatalog.category(forSource: $0.source) })
     }
-
-    /// The section a thing with no category closes Home under.
-    static var youSection: String { String(localized: "You") }
 
     /// Home under app headers (prd §1103), inside each category section
     /// (§1152) — `AppGroups` holds the rule; this hands it `FeedRow`'s stored

@@ -109,13 +109,13 @@ check(twoDays.heads.count == 4, "an app seen on two days heads both")
 // never heard of, N another, Y has none (a note of yours).
 let cats: [String: String] = ["A": "Social", "B": "Social", "C": "Day", "M": "Markets", "N": "Labs"]
 func sections(_ spec: String, order: [String]) -> [(String, [Row])] {
-    AppGroups.byCategory(rows(spec), order: order, rest: "You") { cats[$0.source] }
+    AppGroups.byCategory(rows(spec), order: order) { cats[$0.source] }
 }
 func shape(_ s: [(String, [Row])]) -> [String] { s.map { "\($0.0):\($0.1.map(\.id).joined(separator: ","))" } }
 
 let byCat = sections("a1 y1 c1 b1 a2 c2", order: ["Day", "Social", "Work"])
-check(shape(byCat) == ["Day:c1,c2", "Social:a1,b1,a2", "You:y1"],
-      "sections follow the dock order, rows keep their time order, no category goes last")
+check(shape(byCat) == ["Day:c1,c2", "Social:a1,b1,a2"],
+      "sections follow the dock order, rows keep their time order, no category is left out (what you did yourself is not news)")
 let moved = sections("a1 c1", order: ["Social", "Day"])
 check(shape(moved) == ["Social:a1", "Day:c1"], "a reordered dock reorders Home")
 check(!shape(byCat).contains { $0.hasPrefix("Work") }, "an empty category draws no section")
@@ -185,12 +185,12 @@ mutate "apps are ordered A-Z instead of by their newest thing" "$GROUPS_SRC" \
 mutate "categories ignore the dock order" "$GROUPS_SRC" \
        'let known = order.filter { buckets[$0] != nil }' \
        'let known = buckets.keys.filter { order.contains($0) }.sorted()'
-mutate "a thing with no category is dropped" "$GROUPS_SRC" \
-       'if !loose.isEmpty { out.append((rest, loose)) }' \
-       ''
+mutate "a thing with no category (a note of yours) comes back as news" "$GROUPS_SRC" \
+       'if let name = category(row) { buckets[name, default: []].append(row) }' \
+       'buckets[category(row) ?? "You", default: []].append(row)'
 mutate "an unknown category is dropped" "$GROUPS_SRC" \
-       'var out = (known + unknown).map' \
-       'var out = known.map'
+       'return (known + unknown).map' \
+       'return known.map'
 mutate "a transaction stops concerning you" "$TIER_SRC" \
        't.kind == .approval || t.kind == .transaction' \
        't.kind == .approval'

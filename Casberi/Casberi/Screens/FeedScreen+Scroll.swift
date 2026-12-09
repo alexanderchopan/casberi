@@ -251,6 +251,12 @@ extension FeedScreen {
         }
     }
 
+    /// The key window's size, for "on screen" (spec item 39).
+    @MainActor static var windowSize: CGSize {
+        let scene = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first
+        return scene?.keyWindow?.bounds.size ?? scene?.screen.bounds.size ?? .zero
+    }
+
     /// Day, Notes and what you kept yourself are Life's (2026-12-05).
     static func isLifeName(_ name: String) -> Bool {
         name == RoomAccounts.dayRoom || name == HomeScope.notesSection
@@ -395,8 +401,23 @@ extension FeedScreen {
         }
         .accessibilityLabel(Text(verbatim: words.isEmpty ? app : "\(app), \(words)"))
         // On screen is seen, once you leave (prd §1831); Day's rows are what
-        // is coming and are never left out.
-        .onAppear { if fades { ActivitySeen.shared.noteShown(thing.id) } }
+        // is coming and are never left out. **ON SCREEN, NOT BUILT (spec
+        // item 39, 2026-12-09):** a `List` builds rows below the fold, so
+        // `onAppear` counted rows you never saw; half the row in view counts.
+        .onGeometryChange(for: CGRect.self) { proxy in
+            // Half the row inside the window. A `List` reports neither
+            // `onScrollVisibilityChange` nor `bounds(of: .scrollView)`
+            // (both measured 2026-12-09), so the row's frame on screen is read.
+            proxy.frame(in: .global)
+        } action: { row in
+            let screen = CGRect(origin: .zero, size: Self.windowSize)
+            let shown = row.height > 0 && row.intersection(screen).height >= row.height / 2
+            if shown, fades, ActivitySeen.shared.noteShown(thing.id) {
+                #if DEBUG
+                NSLog("activitySeen| shown %@", String(thing.title.prefix(24)))
+                #endif
+            }
+        }
         .feedRowBackground()
         .listRowInsets(.init(top: Self.rowAir, leading: DSRoomChassis.rowInset,
                              bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))

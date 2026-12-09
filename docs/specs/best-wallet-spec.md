@@ -347,6 +347,10 @@ itself apart.
 
 ### The no-budget plays
 
+**Nothing goes out until Apple approves the release in review** (user,
+2026-12-09): the Walletbeat pull request, ETHBEAT's note and every
+listing ask wait for it. Drafts are made now and kept local.
+
 - **Be counted.** Fill Walletbeat's 38 blank fields for Casberi with the
   evidence already in `design/walletbeat-infographic/make.py`: a pull
   request, no ask of anyone's time. Chain verification and private
@@ -380,10 +384,9 @@ not looked at again since it was written.
 
 5. **Failure.** Whether money moved is said by every failed move now
    (`MoveFailure`, `move-failure-selftest.sh`). Left: the one next step.
-   Privacy Pools' and Railgun's sentences name theirs; Aztec's, Tacit's
-   and Earn's say what happened and whether money moved, and stop there.
-   Tacit's sends and swaps say "Tacit didn't answer. Try again" where
-   nothing names the error (`TacitAccount.actWords`).
+   Privacy Pools', Railgun's and Tacit's sentences name theirs (Tacit's
+   engine refusals each worded, 2026-12-09); Aztec's and Earn's say what
+   happened and whether money moved, and stop there.
 ### Rounds to draw (a canvas each)
 
 14. **Receive in two.** Three taps to copy an address. Either a long press
@@ -404,16 +407,17 @@ The canvas "Earn and Buy: where they are janky" holds the screens.
 
 To do:
 
-29. **Buy's price in the token** before the hold: Bitrefill's quote, said
-    under the amount once it answers.
 35. **Round-ups:** coins overlap and carry bare cents; a day heading over
     every row. (A peer session is in this page today; after it.)
 37. **An arrival slip** drew over Statement and Move's menu on the demo's
     launch flags; check on a real arrival before treating it as a defect.
 47. **Buy's gift card page**: going back drops the draft. (The marks are
-    one shape now, and "Amazon.com" reads Amazon, 2026-12-09.)
+    round in the tiles and the chosen row, and "Amazon.com" reads Amazon,
+    2026-12-09.)
 
-Ruled, not to do: the scam, sanction and contract-age checks stay Send's
+Ruled, not to do: Buy's price in the token before the hold (29): Bitrefill
+prices only by creating an invoice, and Casberi makes no unpaid invoices
+(user, 2026-12-09). The scam, sanction and contract-age checks stay Send's
 and Swap's: they judge a counterparty or a token you are buying, and
 Sweep sells only tokens on Uniswap's list through a pinned router, while
 Earn and the private deposits call pinned contracts (Aztec has Shield's
@@ -426,6 +430,8 @@ amount" (2026-12-07); the Watchlist's hero wording is product.md's.
 
 ### The Feed's rules (read in code 2026-12-08)
 
+Ruled, not to do: a switch to leave an app off Home (45, user 2026-12-09).
+
 Ruled by you over the earlier rulings: a row on screen when you last left
 Home is left out next visit (38); Needs you shows up to three asks, your
 account's, the Wallet's, then your apps' (41).
@@ -434,9 +440,10 @@ To do, no ruling against them:
 
 39. Seen means on screen, not built by the list.
 42. An ask ends when it is answered where it lives (today: at seven days).
-43. What you did yourself (prompts, posts, notes) is not news.
+43. What you did yourself is not news: the You section is gone
+    (2026-12-09); notes stay in Life, their category. Left: your own posts
+    and prompts inside an app's newest thing.
 44. One thing, one row across apps (`ObjectFold` on Home).
-45. An app can be left off Home from its page.
 
 ### The page-by-page pass
 
@@ -478,8 +485,9 @@ Each item ends in a pass line.
 **A. Measure.** Section 7, step 1. *Pass: every row of the bar has a
 number, a count or a yes.*
 
-**B. Make the claims true.** Section 9, item 2; and say it when a private
-send itself goes direct to 0xBow's relayer. *Pass: checks 3 and 4.*
+**B. Make the claims true.** Section 9, item 2. (Saying it when a private
+send itself goes direct to 0xBow's relayer: done 2026-12-09.) *Pass:
+checks 3 and 4.*
 
 **D. One voice.** Section 6, items 5 and 6. *Pass: the walk's steps 5 and
 12.*
@@ -541,7 +549,7 @@ asked through Tor.
 So nobody proposes them off this spec: a seed phrase or key import; Keycard
 or a hardware tap; a backup-key step or any change to how accounts are made
 or recovered; the L2 escape hatch; a new network without send, receive and
-swap together; request links; a private gas tank; public lending as its own
+swap together; request links of Casberi's own (an app's own format, Tacit's, is read and shared: user 2026-12-09); a private gas tank; public lending as its own
 venue; a new engine for a verb used rarely; hardware wallet support; a swap fee; affiliate links; writing through
 a connected app; viewing-key reads; a post-quantum owner before the Ethereum
 Foundation's account ships; app-side changes for the Privacy Pools label

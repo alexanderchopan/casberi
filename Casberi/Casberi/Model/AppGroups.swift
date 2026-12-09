@@ -33,24 +33,20 @@ enum AppGroups {
     /// `rows` arrive newest first and leave in sections, one per category, in
     /// `order` (prd §1152). A category `order` has never heard of follows it
     /// A–Z; a row with no category at all (`category` answers nil: a note of
-    /// yours) goes last under `rest`. Rows keep their order inside a section,
+    /// yours) is left out: what you did yourself is not news (user,
+    /// 2026-12-09, retiring the You section). Rows keep their order inside a section,
     /// and a section with nothing in it is not drawn.
     static func byCategory<Row>(_ rows: [Row],
                                 order: [String],
-                                rest: String,
                                 category: (Row) -> String?) -> [(String, [Row])] {
         var buckets: [String: [Row]] = [:]
-        var loose: [Row] = []
         for row in rows {
             if let name = category(row) { buckets[name, default: []].append(row) }
-            else { loose.append(row) }
         }
         let known = order.filter { buckets[$0] != nil }
         let unknown = buckets.keys.filter { !order.contains($0) }
             .sorted { $0.localizedStandardCompare($1) == .orderedAscending }
-        var out = (known + unknown).map { ($0, buckets[$0] ?? []) }
-        if !loose.isEmpty { out.append((rest, loose)) }
-        return out
+        return (known + unknown).map { ($0, buckets[$0] ?? []) }
     }
 
     /// `groups` and the rows inside them arrive newest first.

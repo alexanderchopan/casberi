@@ -62,7 +62,7 @@ final class ActivitySeen {
     func isHidden(_ id: UUID) -> Bool { hidden.contains(id.uuidString) }
 
     /// Activity drew this row.
-    func noteShown(_ id: UUID) { shown.insert(id) }
+    @discardableResult func noteShown(_ id: UUID) -> Bool { shown.insert(id).inserted }
 
     /// Activity is landed on: a new visit fixes its list, unless this is the
     /// way back from a page one of its rows opened.

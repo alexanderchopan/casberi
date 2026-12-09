@@ -234,10 +234,12 @@ struct MoveRowMark: View {
     /// A merchant's or an app's mark, by its catalogue name.
     var brand: String?
     var size: CGFloat = 24
+    /// A merchant wears its mark round, as its tile does (spec item 47).
+    var circular = false
 
     var body: some View {
         if let brand {
-            BridgeIcon(name: brand, size: size).accessibilityHidden(true)
+            BridgeIcon(name: brand, size: size, circular: circular).accessibilityHidden(true)
         } else if let token {
             AssetMark(name: token, size: size)
                 .overlay(alignment: .bottomTrailing) {

@@ -4470,7 +4470,7 @@ struct MoveSentence: View, Equatable {
         case .elsewhereCoin: return elsewhere.map { MoveRowMark(token: $0.token.symbol) }
         case .arrives: return elsewhere.map { MoveRowMark(token: $0.arrives.symbol) }
         // The merchant wears the mark its list drew (prd §1802).
-        case .merchant: return buyProduct.flatMap { Self.merchantMark(Self.merchantName(BitrefillBuy.shortName($0.name))) }.map { MoveRowMark(brand: $0) }
+        case .merchant: return buyProduct.flatMap { Self.merchantMark(Self.merchantName(BitrefillBuy.shortName($0.name))) }.map { MoveRowMark(brand: $0, circular: true) }
         default: return nil
         }
     }
