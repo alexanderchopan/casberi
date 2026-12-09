@@ -135,6 +135,10 @@ enum ZerionAPI {
             let (body, status, http) = await ZerionLane.shared.run(ahead: ahead) {
                 await IngestSupport.getJSONResponse(url, auth: "Basic \(auth)")
             }
+            if WalletPerf.logs {
+                let path = url.split(separator: "?").first.map { String($0.split(separator: "/").last ?? "") } ?? ""
+                NSLog("[Casberi] walletPerf| zerion %@ status=%d attempt=%d", path, status, attempt)
+            }
             await ZerionLane.shared.note(dayRemaining: http?.value(forHTTPHeaderField: "ratelimit-org-day-remaining"),
                                          dayReset: http?.value(forHTTPHeaderField: "ratelimit-org-day-reset"),
                                          status: status)

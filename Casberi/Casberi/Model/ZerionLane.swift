@@ -92,10 +92,17 @@ actor ZerionLane {
     /// Run `op` once a slot is free, `spacing` after the last start. An
     /// `ahead` request takes the next free slot before every plain waiter.
     func run<T: Sendable>(ahead: Bool = false, _ op: @Sendable @escaping () async -> T) async -> T {
+        let asked = Date()
         await admit(ahead: ahead)
         await pace()
+        let began = Date()
         let result = await op()
         release()
+        if WalletPerf.logs {
+            NSLog("[Casberi] walletPerf| zerion %@ waited=%.0f ran=%.0f inFlight=%d queued=%d",
+                  ahead ? "ahead" : "behind", began.timeIntervalSince(asked) * 1000,
+                  Date().timeIntervalSince(began) * 1000, inFlight, waiting.count)
+        }
         return result
     }
 

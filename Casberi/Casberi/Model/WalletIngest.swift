@@ -429,6 +429,7 @@ enum WalletIngest {
         // returned empty silently).
         let addresses = await resolvedAddresses(watched)
         guard !addresses.isEmpty else { return nil }
+        perf.mark("resolved")
 
         // One-time backfill of the spoofed-symbol flag (prd §160) over things
         // that landed before the rule existed — they dedupe out of the pass
@@ -478,6 +479,7 @@ enum WalletIngest {
         // and `evmAddresses` carries no uniqueness guarantee — a duplicate key
         // would crash `uniqueKeysWithValues` on every refresh for that wallet.
         let zerionByAddress = Dictionary(zerionResults, uniquingKeysWith: { first, _ in first })
+        perf.mark("zerionTransactions")
 
         // Every (address, chain, direction) combination is an independent
         // network call — fetched serially before, up to
@@ -499,6 +501,7 @@ enum WalletIngest {
             return (address, chain, received,
                    await fetch(address: address, chain: chain, received: received, zerion: zerion))
         }
+        perf.mark("transferReads")
 
         // A hash whose SWAP already landed (ref "wallet:swap:<network>:<hash>")
         // must keep BOTH its legs suppressed forever — the legs' own per-uid
@@ -523,6 +526,7 @@ enum WalletIngest {
         var healLegs: [Leg] = []
         // Tacit's withdrawals where the transfer read is blind to them (prd §1676).
         let tacit = await tacitWithdrawals(addresses: evmAddresses, zerion: zerionByAddress)
+        perf.mark("tacit")
         for (address, chain, received, transfers) in results + tacit {
             guard let transfers else { continue }
             reachedAny = true
@@ -617,9 +621,6 @@ enum WalletIngest {
                 return false
             }
         }
-        // Name the new transfers' counterparties BEFORE landing them — a
-        // title is written once, so the name has to be there at write time.
-        let names = await counterpartyNames(for: fresh)
         // The tokens the wallet actually HOLDS above the dust floor — an
         // airdrop-spam token that was never really held (unpriced, or under the
         // floor) is dropped from the ACTIVITY feed too now (2026-07-15), the
@@ -641,6 +642,7 @@ enum WalletIngest {
         // narrower keep. `picks` is per-wallet because a pick is; `verified` is
         // flat because safelisting is a fact about the collection.
         let verifiedNFTs = await verifiedNFTsRead
+        perf.mark("filters")
         var pickedNFTs: [String: Set<String>] = [:]
         for address in evmAddresses {
             let picks = WalletNFTStore.shared.book.picks(wallet: address)
@@ -672,6 +674,7 @@ enum WalletIngest {
         // free rung has declined, so a pass buys one keyless receipt read per
         // NFT row that would otherwise reach the feed and none at all for a
         // wallet nobody is airdropping.
+        perf.mark("before-nftSignatures")
         let nftSigned = await nftSignatures(fresh: fresh, ownedNFTs: ownedNFTs,
                                             pickedNFTs: pickedNFTs,
                                             verifiedNFTs: verifiedNFTs,
@@ -680,6 +683,51 @@ enum WalletIngest {
         // WHO SENT each outbound leg the token test cannot clear (2026-11-19):
         // the third half of the fake-transfer rule, and the one that tells a
         // send of yours from a contract's claim. See `sendSignatures`.
+        // A received leg the spam rules drop (a junk token or NFT pushed at
+        // the wallet). One test, read before the loop below and inside it,
+        // so the two can never disagree.
+        func dropsAsSpam(_ leg: Leg) -> Bool {
+            guard leg.received, let contract = leg.contract else { return false }
+            // Spam TOKEN: a received ERC-20 not held above the floor.
+            if leg.category == "erc20", let heldPriced, !heldPriced.contains(contract) { return true }
+            // Spam NFT (2026-08-26, prd §481): the 2026-07-15 holdings
+            // rule PLUS the question it could never answer — a mint puts
+            // the piece in your wallet, so "do you hold it" passes by
+            // construction and the only thing left is a reputation flag
+            // on a contract minutes old. `WalletNFTOrigin` carries the
+            // whole decision and its reasons; `askWhoSent` reaching here
+            // means no receipt could be read, which keeps the row.
+            if WalletNFTOrigin.isNFT(leg.category) {
+                let owner = leg.address.lowercased()
+                let verdict = WalletNFTOrigin.verdict(
+                    WalletNFTOrigin.Leg(network: leg.chain.network,
+                                        category: leg.category,
+                                        contract: contract,
+                                        counterparty: (leg.t["from"] as? String)),
+                    ownedContracts: ownedNFTs["\(owner)|\(leg.chain.network)"],
+                    picked: pickedNFTs[owner] ?? [],
+                    verified: verifiedNFTs,
+                    knownGood: knownGoodByOwner[owner] ?? [],
+                    signed: nftSigned["\(leg.chain.network)|\(leg.hash)|\(owner)"])
+                if verdict == .drop { return true }
+            }
+            return false
+        }
+
+        // Name the counterparties of what will LAND, before landing it — a
+        // title is written once, so the name has to be there at write time.
+        // **ONLY WHAT LANDS (2026-12-09).** Spam never lands, so it stays
+        // "new" on every pass: 22 such legs on the owner's phone sent 14
+        // senders to web3.bio on every launch, 10 s of the pass for names no
+        // row would wear. A group holding a send of yours keeps every leg (a
+        // swap's received half may be one the rule would drop).
+        let signedGroups = Set(fresh.filter { !$0.received }.map { "\($0.address)|\($0.chain.network)|\($0.hash)" })
+        let names = await counterpartyNames(for: fresh.filter {
+            signedGroups.contains("\($0.address)|\($0.chain.network)|\($0.hash)") || !dropsAsSpam($0)
+        })
+        perf.mark("names")
+
+        perf.mark("before-sendSignatures")
         let sendSigned = await sendSignatures(context: context, legs: fresh + healLegs,
                                               heldPriced: heldPriced)
 
@@ -747,32 +795,7 @@ enum WalletIngest {
                 // of one a contract merely claimed you did. See
                 // `WalletSafety.flagFakeTransfer` for the attack and for why
                 // dropping an outbound leg would eat real history.
-                if leg.received, let contract = leg.contract {
-                    // Spam TOKEN: a received ERC-20 not held above the floor.
-                    if leg.category == "erc20", let heldPriced,
-                       !heldPriced.contains(contract) { continue }
-                    // Spam NFT (2026-08-26, prd §481): the 2026-07-15 holdings
-                    // rule PLUS the question it could never answer — a mint puts
-                    // the piece in your wallet, so "do you hold it" passes by
-                    // construction and the only thing left is a reputation flag
-                    // on a contract minutes old. `WalletNFTOrigin` carries the
-                    // whole decision and its reasons; `askWhoSent` reaching here
-                    // means no receipt could be read, which keeps the row.
-                    if WalletNFTOrigin.isNFT(leg.category) {
-                        let owner = leg.address.lowercased()
-                        let verdict = WalletNFTOrigin.verdict(
-                            WalletNFTOrigin.Leg(network: leg.chain.network,
-                                                category: leg.category,
-                                                contract: contract,
-                                                counterparty: (leg.t["from"] as? String)),
-                            ownedContracts: ownedNFTs["\(owner)|\(leg.chain.network)"],
-                            picked: pickedNFTs[owner] ?? [],
-                            verified: verifiedNFTs,
-                            knownGood: knownGoodByOwner[owner] ?? [],
-                            signed: nftSigned["\(leg.chain.network)|\(leg.hash)|\(owner)"])
-                        if verdict == .drop { continue }
-                    }
-                }
+                if dropsAsSpam(leg) { continue }
                 if let thing = thing(from: leg.t, chain: leg.chain, received: leg.received,
                                      ref: leg.ref, address: leg.address, names: names) {
                     // The round-up's dollar and the token it bought: kept,
@@ -819,6 +842,7 @@ enum WalletIngest {
         }
 
         // The crossings' own rows, after the legs above settled them (prd §1555).
+        perf.mark("before-across")
         var added = await WalletAcross.sync(context: context)
         // A send to a payment-app handle's own row (prd §2036).
         added += await WalletPeerSends.sync(context: context)
@@ -836,6 +860,9 @@ enum WalletIngest {
         // way to detect or undo the double-count — the same "land and SAVE
         // before advancing" lesson `WalletApprovals` already learned.
         let saved = added == 0 || context.saveHonestly()
+        if WalletPerf.logs {
+            NSLog("[Casberi] walletPerf| landed fresh=%d landed=%d", fresh.count, landed.count)
+        }
         perf.mark("transfersLanded")
         if saved, !gasJobs.isEmpty { await WalletGas.accumulate(jobs: gasJobs) }
         // ANNOUNCED ONLY AFTER THE SAVE (prd §501). "Really inserted" is the
@@ -1430,6 +1457,9 @@ enum WalletIngest {
         // The pool's size, once a pass that names a zk.money move: the
         // row's dated note (`ZkMoney.note`).
         if names.values.contains(ZkMoney.name) { ZkMoney.lastPortalTotal = await ZkMoney.portalTotal() }
+        if WalletPerf.logs {
+            NSLog("[Casberi] walletPerf| names legs=%d addresses=%d unknown=%d", transfers.count, addrs.count, unknown.count)
+        }
         let resolved = await IngestSupport.boundedGather(Array(unknown.prefix(16)),
                                                          maxConcurrent: 4) { a in
             (a, await ENS.reverseName(for: a))
