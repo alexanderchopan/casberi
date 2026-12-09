@@ -37,8 +37,7 @@ measured against the apps people love, not against other wallets.
 **Yours.** On device. No servers. No tracking. Self-custody. Safe backups.
 Open source. Verified on your phone. Exportable. Portable.
 
-**Private.** Private by default. Proofs on your phone. Reads through
-Tor. Several privacy systems, not one.
+**Private.** Private by default. Proofs on your phone. Private reads. Several privacy systems, not one.
 
 **Posted.** Onchain and offchain. Your money and your apps on one Home.
 What's new. What needs you. Risks. Dependencies.
@@ -46,8 +45,8 @@ What's new. What needs you. Risks. Dependencies.
 **Crafted.** Calm. Polished. Alive.
 
 Features go under each principle as bullets (Round-ups under Yours), not
-in the definition. No protocol is named in a principle (Railgun, Aztec,
-Privacy Pools and Tacit are features under Private). Honesty is Posted's, shown by "Risks. Dependencies.",
+in the definition. No protocol or tool is named in a principle (Railgun, Aztec,
+Privacy Pools, Tacit and Tor are features under Private). Honesty is Posted's, shown by "Risks. Dependencies.",
 never by the word ("every" is loaded and went); no dead controls is Crafted's.
 
 ## Open

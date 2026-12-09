@@ -21,8 +21,7 @@ not against other wallets.
 
 1. **Yours.** On device. No servers. No tracking. Self-custody. Safe
    backups. Open source. Verified on your phone. Exportable. Portable.
-2. **Private.** Private by default. Proofs on your phone. Reads through
-   Tor. Several privacy systems, not one.
+2. **Private.** Private by default. Proofs on your phone. Private reads. Several privacy systems, not one.
 3. **Posted.** Onchain and offchain. Your money and your apps on one Home.
    What's new. What needs you. Risks. Dependencies.
 4. **Crafted.** Calm. Polished. Alive.
