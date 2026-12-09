@@ -8,8 +8,8 @@ components are in `docs/design-system.md`.
 
 ## What it is
 
-**Casberi is a wallet that keeps it all moving, privately.** Your life and
-money are spread across accounts; Casberi holds your money and shows what is
+**Casberi is a wallet that keeps you posted and private.** Your life is
+scattered across a hundred apps and wallets; Casberi holds your money and shows what is
 new in the apps you use, on your phone, with no server of its own.
 
 - **For:** builders who use crypto, and crypto users who build: their own
