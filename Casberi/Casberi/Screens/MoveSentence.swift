@@ -2377,7 +2377,11 @@ struct MoveSentence: View, Equatable {
     private var underList: some View {
         VStack(alignment: .leading, spacing: 0) {
             ForEach(DustSweep.choices, id: \.self) { step in
-                listRow("$\(step)", picked: sweepUnder == step, rung: .heading24) {
+                // The token rows' anatomy: a 30pt lead, the word in the
+                // rows' column (2026-12-08, user: "is this indenting good";
+                // the lines stood at the page's edge with no lead, over
+                // tokens that had one).
+                listRow("$\(step)", symbol: "dollarsign", picked: sweepUnder == step, home: true) {
                     pick {
                         sweepUnder = step
                         DustSweep.under = step
@@ -2394,6 +2398,8 @@ struct MoveSentence: View, Equatable {
                 .padding(.top, MoveDeck.sectionAir)
             }
         }
+        // On the fields' edge, as Swap's lists stand under theirs.
+        .padding(.horizontal, MoveReceipt.chipInset)
     }
 
     /// The network is read and nothing on it would be swept.
