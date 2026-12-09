@@ -20,6 +20,7 @@ enum Licenses {
         "Aztec engine": "Apache 2.0 and MIT · Aztec, Wonderland",
         "Coinbase Wallet Mobile SDK": "Apache 2.0 · Coinbase",
         "ERC-7730 clear-signing registry": "Public domain · Ethereum Foundation",
+        "Helios": "MIT or Apache 2.0 · a16z crypto",
         "Privacy Pools engine": "MIT and GPL 3 · 0xbow, iden3, wevm",
         "QRCode": "MIT · Darren Ford",
         "Railgun engine": "MIT and GPL 3 · Railgun community, iden3, Richard Moore",
@@ -36,7 +37,7 @@ enum Licenses {
 
     /// The libraries under Apache 2.0, whose page carries its text after
     /// their own notice.
-    static let underApache: Set<String> = ["Aztec engine", "Coinbase Wallet Mobile SDK", "TDLib", "Tor", "Yttrium"]
+    static let underApache: Set<String> = ["Aztec engine", "Coinbase Wallet Mobile SDK", "Helios", "TDLib", "Tor", "Yttrium"]
 
     static let source = URL(string: "https://github.com/alexanderchopan/casberi")!
     /// The GPL as the repository holds it, the README's section 7

@@ -319,9 +319,23 @@ final class RailgunEngine: NSObject {
         isOpen = false
     }
 
-    /// The hosts the engine may reach: its `NetworkReach` entry's.
+    /// The screening node's own entry, routed through Tor (2026-12-08): it
+    /// is asked about this wallet's notes, so it is not the engine's.
+    static let screeningService = "Railgun screening"
+
+    /// The service a request is sent as, which picks its route: the
+    /// screening node's host goes as its own routed entry, through Tor.
+    static func service(for request: URLRequest) -> String {
+        let host = request.url?.host?.lowercased() ?? ""
+        let screening = NetworkReach.endpoint(forService: screeningService)?.hosts ?? []
+        return screening.contains(host) ? screeningService : service
+    }
+
+    /// The hosts the engine may reach: its `NetworkReach` entry's and the
+    /// screening node's.
     static var declaredHosts: [String] {
-        NetworkReach.endpoint(forService: service)?.hosts ?? []
+        (NetworkReach.endpoint(forService: service)?.hosts ?? [])
+            + (NetworkReach.endpoint(forService: screeningService)?.hosts ?? [])
     }
 }
 
@@ -549,7 +563,7 @@ private final class RailgunEngineNet: NSObject, WKScriptMessageHandlerWithReply 
         #if DEBUG
         let rpcMethods = PrivacyEngineWire.rpcMethods(body["body"] as? String)
         let what = rpcMethods.isEmpty ? url.path : rpcMethods.joined(separator: ",")
-        let tor: Bool = if case .tor = TorRoute.way(for: request, service: RailgunEngine.service) { true } else { false }
+        let tor: Bool = if case .tor = TorRoute.way(for: request, service: RailgunEngine.service(for: request)) { true } else { false }
         let began = Date()
         NSLog("railgunEngine| net > | %@ | %@%@", url.host ?? "?", String(what.prefix(80)), tor ? " | tor" : "")
         #endif
@@ -576,7 +590,7 @@ private final class RailgunEngineNet: NSObject, WKScriptMessageHandlerWithReply 
     @MainActor
     private static func send(_ request: URLRequest) async -> (Data, HTTPURLResponse)? {
         for attempt in 0..<4 {
-            if let answer = await IngestSupport.sendRequest(request, service: RailgunEngine.service) {
+            if let answer = await IngestSupport.sendRequest(request, service: RailgunEngine.service(for: request)) {
                 let text = String(decoding: answer.0.prefix(512), as: UTF8.self)
                 if PrivacyEngineWire.throttled(status: answer.1.statusCode, body: text), attempt < 3 {
                     try? await Task.sleep(for: .milliseconds(500 << attempt))

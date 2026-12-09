@@ -153,6 +153,15 @@ enum WalletConnectBridge {
         guard let redirect = try? AppMetadata.Redirect(native: "casberi://",
                                                        universal: nil) else { return }
 
+        // **The SDK's telemetry is OFF (2026-12-08).** Both of its senders
+        // default ON: the Events client posts to pulse.walletconnect.com and
+        // AppKit's clickstream posts which wallet you picked, each gated on
+        // one `UserDefaults.standard` key that the SDK seeds `true` only when
+        // it is absent. Written `false` before anything is configured, so
+        // neither ever sends; `wallet-honesty-audit.py` holds both keys.
+        UserDefaults.standard.set(false, forKey: "com.walletconnect.sdk.telemetryEnabled")
+        UserDefaults.standard.set(false, forKey: "com.walletconnect.w3m.analyticsEnabled")
+
         Networking.configure(groupIdentifier: appGroup,
                              projectId: projectID,
                              socketFactory: WalletConnectSocketFactory())

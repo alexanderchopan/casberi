@@ -285,9 +285,11 @@ struct MoveSentence: View, Equatable {
     @State private var nameDraft = ""
     /// The pairs priced once this visit: the first price lands with a tick.
     @State private var pricedPairs: Set<String> = []
-    /// The figure For showed before a re-price, kept breathing until the
-    /// new one lands so the sentence never re-wraps mid-slide (prd §1586).
-    @State private var staleBack: (id: String, text: String)?
+    /// What the last quote bought (base units), kept while the next one is
+    /// asked, so the figure dims in place and never blanks on a key
+    /// (2026-12-08; it was kept and never drawn). Nothing signs against it:
+    /// the foot waits for the price while it stands (`pricing`).
+    @State private var staleBack: (id: String, units: String)?
     /// Who To held when it opened: opening it to look and closing it again
     /// gives them back (prd §1586).
     @State private var toBefore: (text: String, resolved: Recipient?)?
@@ -2154,7 +2156,7 @@ struct MoveSentence: View, Equatable {
     private var layoutKey: String {
         [amount, with?.token.symbol ?? "", buy?.token.symbol ?? "", String(network.chainId),
          String(items.count), String(slot), to, resolved?.name ?? "", inDollars ? "$" : "",
-         quote?.buyAmount ?? staleBack?.text ?? "", String(reach?.count ?? -1), elsewhere?.token.symbol ?? "",
+         quote?.buyAmount ?? staleBack?.units ?? "", String(reach?.count ?? -1), elsewhere?.token.symbol ?? "",
          buyGroup?.rawValue ?? "", buyProduct?.id ?? "", stage == nil ? "" : "going"].joined(separator: "|")
     }
 
@@ -3198,6 +3200,15 @@ struct MoveSentence: View, Equatable {
         let parts = kept + (currentDollars.map { [$0] } ?? [])
         let sum = parts.reduce(0, +)
         return sum > 0 ? sum : nil
+    }
+
+    /// What the swap buys as drawn: the quote, or while the next one is
+    /// asked the last one, held (`staleBack`). Drawing reads this; the
+    /// signed amounts read `buyTotal`, which a held figure never reaches.
+    private var shownBack: (units: String, held: Bool)? {
+        if let total = buyTotal { return (total, false) }
+        guard pricing, let buy, let kept = staleBack, kept.id == buy.id else { return nil }
+        return (kept.units, true)
     }
 
     /// What the whole swap buys: every kept quote plus the line being filled.
@@ -5782,7 +5793,7 @@ struct MoveSentence: View, Equatable {
     /// What comes back in dollars, at the Wallet's own price for it; nil
     /// with no price, and for a dollar, whose figure says it.
     private var backWorth: String? {
-        guard let token = crossBuy ?? buy?.token, let back = buyTotal, !Self.isDollar(token) else { return nil }
+        guard let token = crossBuy ?? buy?.token, let back = shownBack?.units, !Self.isDollar(token) else { return nil }
         let held = heldBy[buyHome.chainId]?.first { $0.token == token }?.price
         guard let price = held ?? (token == Op.eth ? ethPrice : nil) else { return nil }
         return Self.money(Op.dollars(back, decimals: token.decimals, price: price))
@@ -5908,7 +5919,7 @@ struct MoveSentence: View, Equatable {
     /// The quote exactly, with its ≈: "≈ 24.86 USDC" (§1479). The sentence
     /// says "24.9 USDC"; this is where the places went.
     private var quotePrint: String? {
-        guard let buy, let back = buyTotal else { return nil }
+        guard let buy, let back = shownBack?.units else { return nil }
         // To another network the token is the one that arrives there, and
         // Across pays exactly what it quoted: no ≈ (prd §1556).
         let token = crossBuy ?? buy.token
@@ -9377,7 +9388,8 @@ struct MoveSentence: View, Equatable {
                           line: [network.name, after.map { String(localized: "\($0) after") }].compactMap { $0 }.joined(separator: " · "),
                           figure: minus + sold)
                 .accessibilityElement(children: .combine)
-            if verb == .swap, let buy, let back = buyTotal {
+            if verb == .swap, let buy, let shown = shownBack {
+                let back = shown.units
                 let token = crossBuy ?? buy.token
                 let held = heldBy[buyHome.chainId]?.first { $0.token == token }
                 let got = held?.price.map { Self.money(Op.dollars(back, decimals: token.decimals, price: $0)) }
@@ -9385,7 +9397,7 @@ struct MoveSentence: View, Equatable {
                 let then = held.flatMap { h in h.price.map { Self.money(Op.dollars(Op.sum(h.units, back), decimals: token.decimals, price: $0)) } }
                 TokenRowLabel(symbol: token.symbol,
                               line: [buyHome.name, then.map { String(localized: "\($0) after") }].compactMap { $0 }.joined(separator: " · "),
-                              figure: "+" + got, figureInk: DS.confirmInk)
+                              figure: "+" + got, figureInk: shown.held ? DS.textTertiary : DS.confirmInk)
                     .accessibilityElement(children: .combine)
             }
         }
@@ -10148,6 +10160,9 @@ struct MoveSentence: View, Equatable {
             PerfReadings.record("MoveClosed", ms: Date().timeIntervalSince(tapped) * 1000, note: net.name)
         }
         let work = Task {
+            // Left mid-flight, it still lands and says so (`MoveKeepsGoing`).
+            let keeps = MoveKeepsGoing("Move")
+            defer { keeps.end() }
             // Done either way: a Face ID still up for a send that already
             // ended is taken down, and a passed one signs nothing more.
             defer {
@@ -10273,6 +10288,15 @@ struct MoveSentence: View, Equatable {
                 }
                 let sent = done.sent
                 stage = nil
+                // The balance follows the move, not the next pass (2026-12-08).
+                if case .landed = sent.outcome, !YourAccountDemo.isDemo(account) {
+                    WalletIngest.readAgainAfterOwnMove(account: account)
+                    // Said only if you left while it was on its way.
+                    let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic
+                    let id = "public:" + thisSend.uuidString
+                    let body = String(localized: "On \(net.name)")
+                    Task { await Notifications.outcome(kind, id: id, place: String(localized: "Your account"), body: body) }
+                }
                 // The capsule's end, behind the sheet or in it.
                 if away.began {
                     if case .dryRun = sent.outcome { if away.went { steps.clearAway() } else { steps.clear() } }
@@ -10709,6 +10733,9 @@ struct MoveSentence: View, Equatable {
     /// Wallet's Activity row keeps following it.
     private func watchCrossing() async {
         guard let c = crossingWatch else { return }
+        // Left mid-crossing, it is still seen arriving (`MoveKeepsGoing`).
+        let keeps = MoveKeepsGoing("Across")
+        defer { keeps.end() }
         let name = YourAccountAcross.networkName(c.to)
         let start = Date()
         let until = start.addingTimeInterval(15 * 60)
@@ -10745,6 +10772,9 @@ struct MoveSentence: View, Equatable {
                 DSHaptic.success()
                 chrome.rain(sources: ["Wallet"])
                 chrome.refreshRooms()
+                // Said only if you left while it crossed (`Notifications.outcome`).
+                let arrived = String(localized: "Arrived on \(name)")
+                Task { await Notifications.outcome(.moveArrived, id: "across:" + c.id, place: "Across", body: arrived) }
                 crossingWatch = nil
                 return
             }
@@ -10883,7 +10913,7 @@ struct MoveSentence: View, Equatable {
     }
 
     private func requote() async {
-        if let total = buyTotal, let buy { staleBack = (buy.id, Self.short(total, decimals: buy.token.decimals) + " ") }
+        if let total = buyTotal, let buy { staleBack = (buy.id, total) }
         quote = nil
         quoteNote = nil
         quoteFrom = nil

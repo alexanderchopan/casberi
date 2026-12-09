@@ -39,6 +39,9 @@ One scroll and the only root.
 - **The places lead (2026-12-07):** Accounts, Risks and Apps stand where a
   page's title does, at the title's size, over the balance. No address or
   copy on Home: Receive has them.
+- **A last reading says its age (2026-12-08):** a balance not read just now
+  shows "as of 5m ago" under it. After your own send or swap lands, the
+  balance is read again at 30 seconds and 150 seconds.
 - **Your money first:** the balance (a door to Holdings), the day's change,
   then Public, Private and Linked as one bold line each. Public and Private
   open Holdings on their own view; Linked opens its own list. The balance is
@@ -295,6 +298,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
   for the account's own reads (no proof server, works with your own nodes),
   and Kohaku's verified provider (Colibri) where it already checks private
   notes and holdings inside the privacy engine.
+- **What the phone sends about you (2026-12-08):** Railgun's screening node
+  is asked about your own notes, so it is reached through Tor, as its own
+  entry. WalletConnect's SDK sends no analytics: both of its senders are
+  switched off before it starts.
 
 ### Apps
 The catalogue and your library in one list: its search field (which finds apps,
@@ -368,6 +375,8 @@ under a thing is a guess.
   no digest.
   The Feed notifies only what is addressed to you or needs you, never each
   arrival. Your own moves ending are said only while you are away.
+  A public send, swap or crossing you leave keeps running in the background
+  and says when it lands (2026-12-08).
 - **Four widgets:** Notes, Wallet, Feed, Watchlist, each a small tile; no
   Quick Note control.
 

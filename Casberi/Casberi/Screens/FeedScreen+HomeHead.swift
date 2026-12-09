@@ -179,8 +179,6 @@ extension FeedScreen {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             if let shown = portfolioShown, shown.totalUSD > 0 {
                 let day = Self.homeDay(homeDayChange(shown))
-                // A last reading says when it was read (§825, §1593).
-                let stamp = WalletIngest.subline(totalUSD: shown.totalUSD, tokenCount: 0, stale: shown.asOf)
                 Button { homeOpen(.holdings) } label: {
                     // Whole dollars, as the rows under it (prd §1930):
                     // "$3,151", never "$3K", so the sides add up to it.
@@ -188,8 +186,14 @@ extension FeedScreen {
                     HomeArrivalBalance(balanceUSD: homeBalanceUSD(shown), mask: mask) {
                         // The day beside the balance; a last reading says
                         // when it was read (§825, §1593).
-                        if shown.asOf != nil, stamp.hasPrefix("as of") {
-                            Text(verbatim: stamp).dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                        // The Wallet tile's own phrase (`WalletFeedTiles`).
+                        // It was read off `WalletIngest.subline` and tested
+                        // for a prefix that line never has ("$3.2K · as of
+                        // 5m ago"), so from 2026-11-16 to 2026-12-08 an old
+                        // balance stood here as a live one.
+                        if let asOf = shown.asOf {
+                            Text("as of \(AccountPageShape.ago(asOf))")
+                                .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
                         } else if let day {
                             // The pill says what it measures (prd §1862); the
                             // whose word beside it is Holdings' alone.

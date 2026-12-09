@@ -23,6 +23,7 @@ See [`Vendor/README.md`](../Vendor/README.md) for how to check each.
 
 | Piece | Version | Source | Licence | Used for |
 | --- | --- | --- | --- | --- |
+| Helios | 0.12.1 (`77a88ee`) | `a16z/helios`, built by `scripts/helios-build.sh` into `Vendor/HeliosKit` | MIT or Apache 2.0 | Proving Your account's Ethereum reads (`ChainVerify`). |
 | swift-secp256k1 | 0.21.1 (`8c62aba8`), one patched line | `21-DOT-DEV/swift-secp256k1` | MIT | secp256k1 signatures. |
 | Tor | 0.4.9.14, with libevent 2.1.13 and OpenSSL 3.6.5 | `iCepa/Tor.framework` v409.14.1, pinned by SHA-256 | BSD (tor, libevent), Apache 2.0 (OpenSSL) | Routing wallet reads through Tor on iOS. |
 

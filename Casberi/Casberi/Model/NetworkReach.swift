@@ -303,7 +303,7 @@ enum NetworkReach {
                  purpose: "Only when you tap “Connect a wallet”. Casberi asks WalletConnect for the list of wallets and their icons, then relays one connection request to the wallet you pick — the relay carries an encrypted handshake it can't read. The request asks for your address and NOTHING else: no signing, no transactions. Once the wallet approves, WalletConnect looks that address up once for its display name and picture, sending the address and which chain it's on. Nothing is sent when you type or paste an address instead.",
                  hosts: ["relay.walletconnect.org", "api.web3modal.com",
                          "explorer-api.walletconnect.com", "verify.walletconnect.org",
-                         "pulse.walletconnect.com", "rpc.walletconnect.com"]),
+                         "rpc.walletconnect.com"]),
         Endpoint(service: "Wallet names",
                  reach: .whenConnected(bridge: "Wallet"),
                  // Widened 2026-09-04 (prd §597) and the widening is real: this
@@ -555,14 +555,28 @@ enum NetworkReach {
         // engine's pattern. The page can reach no
         // host itself; every request is handed to `RailgunEngine`, which sends
         // it only to a host listed HERE. The indexer and the screening node
-        // serve the whole pool's trees and list, the same bytes to every
-        // wallet, so no request here names you; the proxy call that does is
-        // your account's own send. Keyless (§1163).
+        // serve the whole pool's trees, the same bytes to every wallet, so
+        // no request here names you; the proxy call that does is your
+        // account's own send. Keyless (§1163).
         Endpoint(service: "Railgun engine",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads Railgun's pool on Ethereum for your private balance of any other token: the pool's two trees from Railgun's public indexer, which of its entries the screening node has listed (spendable), the public proving files once, and the pool's roots from MEV Blocker's public node. Asked about the whole pool, never about you.",
-                 hosts: ["rail-squid.squids.live", "ppoi.fdi.network", "ipfs-lb.com", "rpc.mevblocker.io"],
+                 purpose: "Reads Railgun's pool on Ethereum for your private balance of any other token: the pool's two trees from Railgun's public indexer, the public proving files once, and the pool's roots from MEV Blocker's public node. Asked about the whole pool, never about you.",
+                 hosts: ["rail-squid.squids.live", "ipfs-lb.com", "rpc.mevblocker.io"],
                  credentialed: false),
+        // **RAILGUN'S SCREENING NODE IS ASKED ABOUT YOU (2026-12-08).** The
+        // engine sat it beside the indexer as "the whole pool", but the
+        // SDK's refresh (`refreshPOIsForTXIDVersion`) sends this wallet's
+        // own blinded commitments and its screening proofs, so it was your
+        // notes, from your IP. Its own routed entry sends it through Tor:
+        // the engine's allowlist takes these hosts too
+        // (`RailgunEngine.declaredHosts`), and `wallet-honesty-audit.py`
+        // fails if the host is declared under a direct service again.
+        Endpoint(service: "Railgun screening",
+                 reach: .whenConnected(bridge: "Wallet"),
+                 purpose: "Asks Railgun's screening node which of the pool's entries it has listed, and sends it the screening proofs for money of yours in Railgun, so that money becomes spendable. It sees those notes' blinded commitments, never a key or an amount, through Tor.",
+                 hosts: ["ppoi.fdi.network"],
+                 credentialed: false,
+                 throughTor: true),
         // Railgun's broadcasters (prd §1721 item 3): a send from your private
         // balance to someone else is handed to a broadcaster over Waku, whose
         // relays are the only sockets the engine's page may open

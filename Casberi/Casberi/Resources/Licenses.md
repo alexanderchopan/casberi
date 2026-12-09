@@ -187,6 +187,10 @@ Licensed under the Apache License, Version 2.0, below.
 
 By Reown, Inc. Licensed under the Apache License, Version 2.0, below.
 
+# Helios
+
+By a16z crypto. Licensed under the MIT License or the Apache License, Version 2.0, at your option; Casberi takes it under the Apache License, below.
+
 # Privacy Pools engine
 
 The app's Privacy Pools engine (privacy-engine.js) bundles, unmodified:

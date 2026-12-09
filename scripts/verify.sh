@@ -955,6 +955,17 @@ step "Verb-row audit"
 "$ROOT/scripts/verb-row-audit.py" || fail "a slab button has a backing again — see the output above"
 print -P "%F{green}✓ verb-row audit%f"
 
+# The best-wallet spec's code read (2026-12-08) found five things the wallet
+# showed or sent untruly: Home's age stamp never drawn, Swap's figure blanking
+# on every key, your own move not moving the balance, a move left in the
+# background never saying it landed, and Railgun's screening node asked about
+# your notes outside Tor. None fails a build or a sweep, so each is held here.
+step "Wallet-honesty audit"
+"$ROOT/scripts/wallet-honesty-audit.py" --self-test >/dev/null \
+  || fail "the wallet-honesty audit's own self-test failed — the check is broken, not the code"
+"$ROOT/scripts/wallet-honesty-audit.py" || fail "the wallet shows or sends something untrue again — see the output above"
+print -P "%F{green}✓ wallet-honesty audit%f"
+
 # A landed row carries its door (prd §909, §912). `Thing.init` defaults
 # `content` to "", so a row with nowhere to go is the path of least resistance
 # and looks like every other row in every screenshot — the Safe signature that

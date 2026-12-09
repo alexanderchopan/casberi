@@ -469,7 +469,7 @@ ok(NotifyRules.datelinePhrase(occurredAt: utc(5, 9, 0), deliveredAt: utc(5, 8, 0
 ok(Set(NotifyKind.allCases.filter(\.standsAlone)) ==
    [.disputeOpened, .deadlineNear, .positionAtRisk, .networkUpgrade, .safeSignatureNeeded,
     .moveSent, .moveSwapped, .moveFailed, .moveArrived, .moveReturned, .readyToUse, .readyToFinish, .readyToClaim,
-    .orderFilled, .orderEnded, .moneyInPrivately],
+    .orderFilled, .orderEnded, .moneyInPrivately, .moveSentPublic, .moveSwappedPublic],
    "exactly these kinds stand alone; everything else goes one per app (prd §1872, §1881)")
 // Work's Needs you is asked of you, but it is an app's news: one per app.
 ok(!NotifyKind.needsYou.standsAlone && NotifyKind.needsYou.cls == .alarm,
@@ -814,7 +814,7 @@ mutate "the digest ranks by its least urgent thing" \
 mutate "a like outranks money in the summary" \
        's/case \.likesReceived:        return 3/case .likesReceived:        return 19/'
 mutate "an arrival outranks an alarm in the summary" \
-       's/\.orderFilled, \.moveSent, \.moveSwapped: return 15/.orderFilled, .moveSent, .moveSwapped: return 25/'
+       's/\.orderFilled, \.moveSent, \.moveSwapped, \.moveSentPublic, \.moveSwappedPublic: return 15/.orderFilled, .moveSent, .moveSwapped, .moveSentPublic, .moveSwappedPublic: return 25/'
 mutate "the card draws every row, however many" \
        's/return Array\(out\.prefix\(cardRowCap\)\)/return out/'
 

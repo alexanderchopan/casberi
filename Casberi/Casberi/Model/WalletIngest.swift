@@ -3215,6 +3215,30 @@ enum WalletIngest {
         await MainActor.run { WalletStore.shared.holdingsRevision &+= 1 }
     }
 
+    /// **YOUR OWN MOVE MOVES THE BALANCE (2026-12-08).** A landed send,
+    /// swap or sweep from your account drops its holdings window and reads
+    /// again, twice, as a private send's settle does: at 30 s and at 150 s,
+    /// because the indexer can answer with the balance from before the move
+    /// for a while, and a first read straight away would keep that answer
+    /// for the whole window. Before, the figure waited for the next ingest
+    /// pass to land the row, or for the window to lapse (up to 10 minutes).
+    /// Each read bumps `holdingsRevision` even when no window named the
+    /// account, so Home asks again whatever the cache held.
+    static let afterOwnMove: [Duration] = [.seconds(30), .seconds(150)]
+
+    static func readAgainAfterOwnMove(account: String) {
+        Task.detached(priority: .utility) {
+            var waited: Duration = .zero
+            for at in afterOwnMove {
+                try? await Task.sleep(for: at - waited)
+                waited = at
+                _ = await HoldingsCache.shared.invalidate(addresses: [account])
+                NSLog("[Casberi] holdingsWindow: read again %@ after your own move", String(describing: at))
+                await MainActor.run { WalletStore.shared.holdingsRevision &+= 1 }
+            }
+        }
+    }
+
     /// The priced-holdings read, coalesced and briefly cached (2026-07-17).
     ///
     /// One app foreground fans the SAME `by-address` Portfolio call out 5–8×:
