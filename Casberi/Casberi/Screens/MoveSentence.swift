@@ -12048,6 +12048,42 @@ struct MoveSentence: View, Equatable {
 
     // MARK: - DEBUG drafts
 
+    /// A swap filled in from "<amount>|<SELL>|<BUY>[@<Network>]": the
+    /// "Get ETH" door's, and DEBUG's `-moveSwapDraft`. Outside `#if DEBUG`,
+    /// since Release reaches it through the door.
+    private func swapDraft(_ swap: String) {
+        let parts = swap.split(separator: "|").map(String.init)
+        verb = .swap
+        networkPicked = true
+        if parts.count > 1, let h = held.first(where: { $0.token.symbol == parts[1] }) { with = h }
+        // "<BUY>@<Network>": the token arrives on another network (prd §1555).
+        let target = parts.count > 2 ? parts[2].split(separator: "@", maxSplits: 1).map(String.init) : []
+        let buyName = target.first ?? (with?.token.symbol == "ETH" ? "USDC" : "ETH")
+        buyOn = target.count > 1 ? Op.networks.first { $0.name.lowercased() == target[1].lowercased() } : nil
+        // The list's own entry first; one it does not carry only by name.
+        buy = listed.first { $0.token.symbol == buyName && $0.onList }
+            ?? listed.first { $0.token.symbol == buyName }
+            ?? held.first { $0.token.symbol == buyName }.map { Tokens.Listed(token: $0.token, name: $0.token.symbol, onList: true) }
+        // On another network the token is that network's (prd §1566), read off its list.
+        if let on = buyOn, on != network {
+            let from = network
+            let mine = buy
+            buy = mine.flatMap { equivalent($0.token, from: from, to: on) }
+            Task { @MainActor in
+                if listedBy[on.chainId] == nil { listedBy[on.chainId] = await Tokens.list(on) }
+                let list = listedBy[on.chainId] ?? []
+                if buy == nil || buy?.token.symbol != buyName {
+                    buy = mine.flatMap { equivalent($0.token, from: from, to: on) }.flatMap { $0.token.symbol == buyName ? $0 : nil }
+                        ?? list.first { $0.token.symbol == buyName && $0.onList } ?? list.first { $0.token.symbol == buyName }
+                }
+                NSLog("moveSwapDraft: %@ arrives as %@ (%@)", on.name, buy?.token.symbol ?? "-", buy?.token.contract ?? "ETH")
+            }
+        }
+        amount = parts.first ?? ""
+        inDollars = false
+        NSLog("moveSwapDraft: %@ %@ for %@ on %@", amount, with?.token.symbol ?? "-", buy?.token.symbol ?? "-", buyOn?.name ?? network.name)
+    }
+
     #if DEBUG
     /// A launch hook fills the sentence, so the lists are read before it.
     static var drafting: Bool {
@@ -12188,39 +12224,6 @@ struct MoveSentence: View, Equatable {
                 NSLog("moveDetails: %@ preview=%@", shown, shownPreview == nil ? "reading" : "ready")
             }
         }
-    }
-
-    private func swapDraft(_ swap: String) {
-        let parts = swap.split(separator: "|").map(String.init)
-        verb = .swap
-        networkPicked = true
-        if parts.count > 1, let h = held.first(where: { $0.token.symbol == parts[1] }) { with = h }
-        // "<BUY>@<Network>": the token arrives on another network (prd §1555).
-        let target = parts.count > 2 ? parts[2].split(separator: "@", maxSplits: 1).map(String.init) : []
-        let buyName = target.first ?? (with?.token.symbol == "ETH" ? "USDC" : "ETH")
-        buyOn = target.count > 1 ? Op.networks.first { $0.name.lowercased() == target[1].lowercased() } : nil
-        // The list's own entry first; one it does not carry only by name.
-        buy = listed.first { $0.token.symbol == buyName && $0.onList }
-            ?? listed.first { $0.token.symbol == buyName }
-            ?? held.first { $0.token.symbol == buyName }.map { Tokens.Listed(token: $0.token, name: $0.token.symbol, onList: true) }
-        // On another network the token is that network's (prd §1566), read off its list.
-        if let on = buyOn, on != network {
-            let from = network
-            let mine = buy
-            buy = mine.flatMap { equivalent($0.token, from: from, to: on) }
-            Task { @MainActor in
-                if listedBy[on.chainId] == nil { listedBy[on.chainId] = await Tokens.list(on) }
-                let list = listedBy[on.chainId] ?? []
-                if buy == nil || buy?.token.symbol != buyName {
-                    buy = mine.flatMap { equivalent($0.token, from: from, to: on) }.flatMap { $0.token.symbol == buyName ? $0 : nil }
-                        ?? list.first { $0.token.symbol == buyName && $0.onList } ?? list.first { $0.token.symbol == buyName }
-                }
-                NSLog("moveSwapDraft: %@ arrives as %@ (%@)", on.name, buy?.token.symbol ?? "-", buy?.token.contract ?? "ETH")
-            }
-        }
-        amount = parts.first ?? ""
-        inDollars = false
-        NSLog("moveSwapDraft: %@ %@ for %@ on %@", amount, with?.token.symbol ?? "-", buy?.token.symbol ?? "-", buyOn?.name ?? network.name)
     }
 
     /// `-moveRawProbe YES`: what Raw transaction shows, line by line.
