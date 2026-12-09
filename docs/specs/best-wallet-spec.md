@@ -30,10 +30,15 @@ Conceded on purpose: a card, tap to pay, perps, points, gas paid for you,
 fifty networks, a social login, a push the second money lands, Android, a
 Mac build, a browser extension.
 
-## What is left, in order
+## What is left, by principle
 
 Each item ends in a pass line. Items marked **(phone)** need your phone
 plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
+
+Parked until this list is done (user, 2026-12-09): each principle's
+measures and features, then a polish pass against Crafted.
+
+### Yours
 
 **A. Known gap.** Portable does not yet cover Privacy Pools (its keys are
 "In Casberi only"). 0xBow's app makes keys from a wallet's signature and a
@@ -43,17 +48,64 @@ signature an exportable plain key can repeat (0xBow's message unverified;
 money already in would move), or ask 0xBow to take a seed (outreach, after
 Apple approves).
 
-Parked until this list is done (user, 2026-12-09): each principle's
-measures and features, then a polish pass against Crafted.
+**B. Never stuck.** No network has a path without a bundler. Robinhood
+asks Alchemy's bundler after Pimlico's (built 2026-12-09, on the key the
+app already ships); no send has gone through it yet, so whether it takes
+one priced by the node is unmeasured. **(phone)** Robinhood's gas needs ETH: the "Get ETH
+on <network>" door is built and never seen with a real refusal. The
+bundler's refusal count has never been read off a real phone. *Pass: a
+send on every network survives one vendor down.*
 
-**B. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
+**C. Every hand, every page.**
+- Move has never been walked with VoiceOver on. **(phone)**
+- The page pass (2026-12-09, `move-deck-sweep.sh` on the SE, 17 decks):
+  in Spanish every deck fits. Move's text stops at the first accessibility
+  size (ruled 2026-12-09); Send fits there whole, the other 16 decks are
+  not reshot at it yet. Still unshot: each deck failed or waiting,
+  and Buy by card and Receive past the menu (no hook reaches them).
+*Pass: every verb finished with VoiceOver, the largest type and Reduce
+Motion.*
+
+**D. Trust you can check.**
+- "Without Casberi" (`docs/without-casberi.md`) has never been walked end
+  to end.
+- Your Home figure still comes from Zerion and Alchemy; with your own node
+  set they are not asked of it (the sovereign path).
+- Tacit's vendored wallet file's own batching is unread.
+*Pass: a stranger can run every check from the repo.*
+
+### Private
+
+**E. Private reads.**
+- Relay sees your address with your IP; another route whenever one is
+  within a stated margin. Bitrefill through Tor, if it answers there.
+- 0xbow's relayer refuses Tor: Google's 403 on 8 of 8 circuits, the same
+  request direct got its quote (2026-12-09). Asked in
+  `0xbow-io/privacy-pools-core#143`.
+*Pass: no read names your address outside Tor without saying so.*
+
+**F. Connect.** Sites and apps connect to the account (ruled 2026-12-08:
+do it). It starts with a design: a fresh account per app by default (a Safe
+with another salt), what a site may ask, and how a request is read before
+Face ID. The provider is half built (`Aztec/BrowserEthereum.swift`,
+signing only, two pages). **(canvas)** *Pass: a site connects, and every
+request is read in plain words before Face ID.*
+
+### Posted
+
+**G. Home and your own send.**
+- Home drops by your own send at once and says "After your send of $20 ·
+  checking" until the read shows it (`OwnSendPending`); never seen with a
+  real send. A swap's fee and a sweep are not taken off. **(phone)**
+*Pass: Home is right the moment a send of yours goes.*
+
+### Crafted
+
+**H. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
 5 s median, 15 s worst.
 - The launch refresh freezes the screen 9 to 12 times, 2.3 to 3.6 s in
   all, the worst 0.4 to 1.0 s (Release, your phone). No one sweep slot is
   the cause; a Time Profiler trace over the cable is next. **(phone)**
-- Home drops by your own send at once and says "After your send of $20 ·
-  checking" until the read shows it (`OwnSendPending`); never seen with a
-  real send. A swap's fee and a sweep are not taken off. **(phone)**
 - The refresh pass, 116 s on the phone. What is left in it: transfers
   queue behind the 10-minute holdings re-read (3 s, or 36 s); counterparty
   names for spam that never lands (10 s a launch, fix being built);
@@ -66,7 +118,7 @@ measures and features, then a polish pass against Crafted.
 *Pass: no freeze over 250 ms on Home, Move or a sheet's rise; the total
 in 5 s median.*
 
-**C. Measure.** Budgets proposed, none yet timed: **(phone)**
+**I. Measure.** Budgets proposed, none yet timed: **(phone)**
 - Hold to "Sent": Base mainnet 5 s, Ethereum 20 s (real money).
 - Swap: a quote 2 s after the last key (`MoveQuote`).
 - A private proof in 10 s: Railgun's and Privacy Pools' on a phone
@@ -76,15 +128,7 @@ in 5 s median.*
 - Tor's first connect.
 *Pass: every budget has a number.*
 
-**E. Never stuck.** No network has a path without a bundler. Robinhood
-asks Alchemy's bundler after Pimlico's (built 2026-12-09, on the key the
-app already ships); no send has gone through it yet, so whether it takes
-one priced by the node is unmeasured. **(phone)** Robinhood's gas needs ETH: the "Get ETH
-on <network>" door is built and never seen with a real refusal. The
-bundler's refusal count has never been read off a real phone. *Pass: a
-send on every network survives one vendor down.*
-
-**G. Fewer things, and one voice.** **(canvas)**
+**J. Fewer things, and one voice.** **(canvas)**
 - Words (read 2026-12-09, not built): a wallet title is stored in English
   on purpose: `WalletRowWords` and the receipt parse it back ("Swapped ",
   "Settled ", "Approved ") and say it in your language. Two gaps: Plasma
@@ -96,35 +140,7 @@ send on every network survives one vendor down.*
   real arrival. Move's motion, recorded on the phone. **(phone)**
 *Pass: each ruled and built.*
 
-**H. Every hand, every page.**
-- Move has never been walked with VoiceOver on. **(phone)**
-- The page pass (2026-12-09, `move-deck-sweep.sh` on the SE, 17 decks):
-  in Spanish every deck fits. Move's text stops at the first accessibility
-  size (ruled 2026-12-09); Send fits there whole, the other 16 decks are
-  not reshot at it yet. Still unshot: each deck failed or waiting,
-  and Buy by card and Receive past the menu (no hook reaches them).
-*Pass: every verb finished with VoiceOver, the largest type and Reduce
-Motion.*
-
-**I. Trust you can check.**
-- "Without Casberi" (`docs/without-casberi.md`) has never been walked end
-  to end.
-- Your Home figure still comes from Zerion and Alchemy; with your own node
-  set they are not asked of it (the sovereign path).
-- Relay sees your address with your IP; another route whenever one is
-  within a stated margin. Bitrefill through Tor, if it answers there.
-- 0xbow's relayer refuses Tor: Google's 403 on 8 of 8 circuits, the same
-  request direct got its quote (2026-12-09). Asked in
-  `0xbow-io/privacy-pools-core#143`.
-- Tacit's vendored wallet file's own batching is unread.
-*Pass: a stranger can run every check from the repo.*
-
-**J. Connect.** Sites and apps connect to the account (ruled 2026-12-08:
-do it). It starts with a design: a fresh account per app by default (a Safe
-with another salt), what a site may ask, and how a request is read before
-Face ID. The provider is half built (`Aztec/BrowserEthereum.swift`,
-signing only, two pages). **(canvas)** *Pass: a site connects, and every
-request is read in plain words before Face ID.*
+### After approval
 
 **K. After Apple approves the release in review.** Nothing goes out
 before, and each needs your yes: Walletbeat (one PR is already open,
