@@ -44,27 +44,16 @@ plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
 - The launch refresh freezes the screen 9 to 12 times, 2.3 to 3.6 s in
   all, the worst 0.4 to 1.0 s (Release, your phone). No one sweep slot is
   the cause; a Time Profiler trace over the cable is next. **(phone)**
-- The live total waits only on what is lent (`LendMove.readLent`, built
-  2026-12-09): each market's aToken balance, Olla's stake and requests, and
-  prices; gas, holdings, reserves and Olla's archive call follow behind it.
-  Not yet timed on the phone (was 10 s). **(phone)**
 - Home drops by your own send at once and says "After your send of $20 ·
-  checking" until the read shows it (built 2026-12-09, `OwnSendPending`);
-  never seen with a real send. A swap's fee and a sweep are not taken off.
-  **(phone)**
-- The full refresh took about 2½ minutes: approvals 78 s, Peer 31 s. Both
-  now read every wallet side by side, four at a time, and ask Base's log
-  host first instead of paying a refused round trip a chunk (`RPCLead`,
-  built 2026-12-09). On the phone: the pass 116 s (was ~150), approvals
-  7.9 s, Peer 0.9 s; after hours away Peer still takes 78 s catching up.
-  Next: transfers landing (~55 s) and MetaMask Card (17.6 s).
-- Transfers landing, read on the phone 2026-12-09: Zerion's transactions
-  3 s, or 36 s when they queue behind the 10-minute holdings re-read;
-  Alchemy's reads 3–6 s; Tacit 3–4 s; counterparty names 10 s every launch,
-  because 22 spam transfers never land and their 14 senders were named
-  again each pass. Names now go only to what lands (being built). Left:
-  transactions queued behind holdings. **(phone)**
-- The perf spec's open items: A4, C1 step 2, D (`wallet-perf-spec.md`).
+  checking" until the read shows it (`OwnSendPending`); never seen with a
+  real send. A swap's fee and a sweep are not taken off. **(phone)**
+- The refresh pass, 116 s on the phone. What is left in it: transfers
+  queue behind the 10-minute holdings re-read (3 s, or 36 s); counterparty
+  names for spam that never lands (10 s a launch, fix being built);
+  MetaMask Card 17.6 s; Peer 78 s after hours away. **(phone)**
+- The perf spec's open item A4: drop the unfiltered Zerion retry if a day
+  of logs shows it never answers (2 of 2 failed so far). Then C1 step 2
+  and D (`wallet-perf-spec.md`).
 - Read MetricKit's hangs once a release, and put the phone's spans in the
   release note.
 *Pass: no freeze over 250 ms on Home, Move or a sheet's rise; the total
@@ -123,10 +112,10 @@ Motion.*
   repeat (0xBow's message unverified; money already in would move), or
   ask 0xBow to take a seed (outreach, after Apple approves).
 - Relay sees your address with your IP; another route whenever one is
-  within a stated margin.
+  within a stated margin. Bitrefill through Tor, if it answers there.
 - 0xbow's relayer refuses Tor: Google's 403 on 8 of 8 circuits, the same
   request direct got its quote (2026-12-09). Asked in
-  `0xbow-io/privacy-pools-core#143`. Bitrefill through Tor, if it answers there.
+  `0xbow-io/privacy-pools-core#143`.
 - Tacit's vendored wallet file's own batching is unread.
 *Pass: a stranger can run every check from the repo.*
 
