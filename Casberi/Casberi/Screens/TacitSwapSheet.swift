@@ -63,6 +63,13 @@ struct TacitSwapSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: keys)
+        .onChange(of: quote) { _, q in
+            // Max leaves the relay's tip and the fee (prd §2072).
+            guard let q, q.over == true, !swap.busy,
+                  let fit = TacitFarmJoinSheet.maxLeavingFee(have: have, typed: amount, value: q.value, fee: q.fee) else { return }
+            inDollars = false
+            amount = fit
+        }
         .task(id: amount) {
             ticked = false
             try? await Task.sleep(for: .milliseconds(500))

@@ -62,6 +62,12 @@ struct TacitFarmJoinSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: keys)
+        .onChange(of: quote) { _, q in
+            guard let q, q.over == true, !join.busy,
+                  let fit = Self.maxLeavingFee(have: have, typed: amount, value: q.value, fee: q.fee) else { return }
+            inDollars = false
+            amount = fit
+        }
         .task(id: amount) {
             ticked = false
             try? await Task.sleep(for: .milliseconds(500))
@@ -86,7 +92,7 @@ struct TacitFarmJoinSheet: View {
             // Make private's two sides (TacitShieldSheet): the token
             // leaving is From, the farm To; Move's deck draws them as rows.
             MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: name,
-                         mark: MoveRowMark(token: "TAC")) { close() },
+                         mark: MoveRowMark(token: name)) { close() },
             MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true, value: "ETH · Ethereum",
                          mark: MoveRowMark(token: "ETH", network: MoveSentence.networkMark(chainId: 1)), fixed: true) {},
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: keys, answered: !amount.isEmpty,
@@ -207,6 +213,25 @@ struct TacitFarmJoinSheet: View {
                 }
             }
         }
+    }
+
+    /// **MAX LEAVES THE FEE, AS MOVE'S DOES (prd §2072, `maxLeavesFee`).**
+    /// Max typed all the ETH there is; once Tacit's quote says that is over
+    /// (it takes `value`, the relay's tip included, and the network fee on
+    /// top), Max becomes all of it but what the quote adds and the fee, and
+    /// a tenth more of the fee for a price that moves. Nil when Max was not
+    /// what was typed, the quote is not over, or nothing would be left.
+    static func maxLeavingFee(have: Double, typed: String, value: String?, fee: String?) -> String? {
+        let all = TacitShieldSheet.maxText(have)
+        guard typed == all, let held = Decimal(string: all), let sent = Decimal(string: typed),
+              let fee = TacitFarmCheck.amount(fee) else { return nil }
+        let takes = TacitFarmCheck.amount(value) ?? sent
+        let keep = max(takes - sent, 0) + fee + fee / 10
+        var left = held - keep
+        guard left > 0 else { return nil }
+        var down = Decimal()
+        NSDecimalRound(&down, &left, 8, .down)
+        return NSDecimalNumber(decimal: down).stringValue
     }
 
     static func eth(_ value: Decimal) -> String {
