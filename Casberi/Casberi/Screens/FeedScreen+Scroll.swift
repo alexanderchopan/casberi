@@ -134,7 +134,7 @@ extension FeedScreen {
         // An app standing in Needs you stands only there (prd §1813): one
         // row per app on the whole of Activity. Its next-newest thing under
         // its category read as the same row twice (an alarm, then the alarm).
-        let needs = quietActivity ? Set(activityNeedThings(visible).map(\.source)) : []
+        let needs = quietActivity ? activityAskSourcesDrawn(visible) : []
         // **NOTES LIVES IN ITS FOLDER (prd §1839, user: "Notes shouldn't be
         // there. that's just weird", "notes live in the folder").** On the
         // phone's Activity your notes are the Notes folder's first cell, on
@@ -439,6 +439,24 @@ extension FeedScreen {
         }
         guard rows.map(\.id) != walletFeedRows.map(\.id) else { return }
         walletFeedRows = rows
+    }
+
+    /// **ONLY THE ASK THAT IS DRAWN TAKES ITS APP'S ROW (the 2026-12-08
+    /// read of the Feed's rules).** Home's Needs you is one row (prd §1857),
+    /// yet every app with an ask left its section, so a second app's ask
+    /// stood nowhere on Home: not under Needs you, not under its category.
+    /// The apps whose ask Needs you draws on this page.
+    func activityAskSourcesDrawn(_ visible: [Thing]) -> Set<String> {
+        let waiting = activityNeedThings(visible)
+        guard homeHeadShown else { return Set(waiting.map(\.source)) }
+        let wallet = WalletHere.isOn
+        let money = wallet ? activityMoneyRows(visible) : []
+        let needs = wallet ? walletNeedsCount(upcoming: walletUpcoming(money)) : 0
+        let yours = wallet ? YourAccountDemo.shownAddress : nil
+        let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
+        let wants = wallet && YourAccountArrived.shown ? true
+            : money.isEmpty ? false : pending ? true : (yours != nil && yourAccountNeeds != nil)
+        return wants || needs > 0 ? [] : Set(waiting.prefix(1).map(\.source))
     }
 
     /// One row per app is drawn; this is room for the asks among them.

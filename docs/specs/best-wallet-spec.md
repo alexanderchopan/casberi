@@ -361,12 +361,9 @@ are marked "no canvas".
 
 ### Wrong today (fix; no canvas)
 
-1. **Home never says a last reading's age.** The stamp is tested for a
-   prefix it never has (`FeedScreen+HomeHead.swift:191`). An old balance
-   reads as a live one, against the honesty rule.
-2. **A swap's figure blanks on every key.** The held figure exists
-   (`staleBack`) and is never drawn.
-3. **Your own move leaves the balance wrong** until a Tor read returns.
+Items 1 to 3 are done (2026-12-08: Home says a reading's age, Swap keeps
+its last figure while a key is read, your own move corrects the balance).
+
 4. **Two long waits end in silence**: a public send or swap, and an Across
    crossing, when you have left the app. Nine other waits notify.
 
@@ -435,69 +432,62 @@ loose in its seams:
 
 ### The walk (every page tapped by hand, 2026-12-08)
 
-The canvas "Earn and Buy: where they are janky" holds the screens. Each
-page was drawn alone:
+The canvas "Earn and Buy: where they are janky" holds the screens.
 
-25. **One Move row.** Earn's rows are 30 pt leads at 32 pt, one line, grey
-    bold figures to the edge. Send's and Swap's are 40 pt leads at 48 pt,
-    two lines, white regular figures ending 16 pt short. Buy's tokens sit
-    at 48 pt, its categories at 32. Swap's nested tokens add a fourth edge
-    at 92 pt and are louder than their network.
-26. **Fields and lists share no column.** Titles and rows start at 32 pt,
-    From/To/Amount at 48, their words at 109, list words at 76. Amount has
-    no lead where From and To have one.
-27. **The next field opens, never an answered one.** On Deposit, picking To
-    reopens From (already USDC) while the foot says "Choose an amount".
-    On Buy › Gift cards, Amount is open before Category and Merchant.
-28. **The foot names the open field.** Send and Swap say "Choose a token"
-    over a list of places and networks.
-29. **Deposit and Buy have no review.** "Hold to deposit" and "Hold to buy"
-    are offered off the keypad: no rate, no fee, no cost in the token paid
-    with, no Bitrefill named. Back from Buy drops the draft without a word.
-30. **Earn's right column** holds dollars, a verb and a count; the dollars
-    mean "you have" in one section and "you could move" in the next. Earn
-    draws black for over a second before its content.
-31. **Tab titles.** Earn/Deposit/Withdraw, Gift cards/Tokens and Swap/Sweep
-    are two or three headings, the unpicked ones in the grey of "off", at
-    two sizes across pages.
-32. **Transactions: one amount size.** +$3,200 and −$612.00 are drawn at
-    twice the others and cut their own titles; Netflix is lighter than its
-    neighbours; a swap is a grey half-row.
-33. **Transactions: a day's total counts what it lists**, or says what it
-    counts. Sunday says −$12.99 and lists −0.2 ETH; Friday leaves a row
-    out; totals round two ways.
+Done 2026-12-08: Earn's and Buy's lists start at the fields' edge; Earn's
+foot says "Choose a token" over From's list; Gift cards opens on Category,
+never on the amount carried over from Tokens; a picked category keeps its
+glyph; Deposit says the rate under the amount and Gift cards says the
+seller and what you have; the amount's line says "You have" before and
+after a digit on every page; Statement names its month and the chart's
+last bar.
+
+To do:
+
+25. **One Move row.** Earn, Buy, Send and Swap still draw four list rows
+    (one line or two, 30 or 36 pt leads). One row; needs a canvas.
+27. **Deposit reopens From** after To is picked, when two tokens fit the
+    place. Open the amount; From stays a tap away.
+29. **Buy's price in the token** before the hold: Bitrefill's quote, said
+    under the amount once it answers.
+30. **Earn's right column** holds dollars, a verb and a count; dollars only.
+31. **Tab titles** at two sizes (Earn's three words, Buy's and Swap's two).
+33. **Transactions: a day's total** leaves out a token with no price and a
+    move that stayed yours, and does not say so. Say what it leaves out.
 34. **"More than by now in November"** is $786 on Transactions and $1,147
-    on Statement, with nothing saying more of what. Statement's receipt
-    names no month; "Earlier" holds the bar "So far".
-35. **Round-ups:** coins overlap and carry bare cents; every row has a day
-    heading of its own; the rows have no lead.
-36. **Watchlist:** the hero is a percent said three times, the price is
-    row-sized, the line is the wallet's only blue one, no act.
-37. **An arrival slip** landed over Statement's rows, then played again on
-    Home.
+    on Statement: one counts moves, one counts spending. Name each.
+35. **Round-ups:** coins overlap and carry bare cents; a day heading over
+    every row. (A peer session is in this page today; after it.)
+37. **An arrival slip** lands over the page you are on (Statement's rows,
+    Move's menu over "Swap"), and plays again on Home. Home only, once.
+47. **Buy's gift card page**: the arrow under Merchant points down at Pay
+    with; Apple's mark is a circle where others are squares; going back
+    drops the draft.
 
-### The Feed's rules (read in code 2026-12-08; proposals, not ruled)
+Ruled, not to do: Transactions' amounts at three sizes are "size is the
+amount" (2026-12-07); the Watchlist's hero wording is product.md's.
 
-As built on the phone (`FeedScreen+Scroll.swift`, `ActivitySeen`):
-each connected app's one newest thing of any age, from the newest 1,200;
-seen (opened, or drawn and then left) greys an app row and never removes
-it, though `ActivitySeen`'s own note and the ruling say seen rows leave
-(true for wallet moves only); Needs you is one row, and an app with an ask
-is taken out of its section whether or not its ask is the one drawn; an
-app's ask ends only at seven days; product.md says "today's things".
+### The Feed's rules (read in code 2026-12-08)
 
-38. Home is what is new since you last looked: seen app rows leave on the
-    next visit, as money already does.
+Done 2026-12-08: only the app whose ask Home draws leaves its category, so
+a second app's ask keeps its row (it stood nowhere); product.md says what
+the code does (each app's newest thing, of any day).
+
+These two reverse a ruling, so they wait on you:
+
+38. **Seen app rows leave on the next visit**, as money does. product.md
+    says "a row you have seen goes grey, it never leaves".
+41. **Every ask shows** (three rows and a door). Home's Needs you is one
+    row by your ruling ("only one item in needs you").
+
+To do, no ruling against them:
+
 39. Seen means on screen, not built by the list.
-40. A quiet Home says so in one line, with a door to Activity.
-41. Every ask shows (account, money, apps; three rows and a door), and
-    "N more" counts all of them.
-42. An ask ends when it is answered where it lives, or by "Mark as seen".
-43. What you did yourself (prompts, posts, notes) is not news; your own
-    money moving stays as a receipt.
+40. A quiet Home says so in one line.
+42. An ask ends when it is answered where it lives (today: at seven days).
+43. What you did yourself (prompts, posts, notes) is not news.
 44. One thing, one row across apps (`ObjectFold` on Home).
 45. An app can be left off Home from its page.
-46. product.md and the code say the same rule.
 
 ### The page-by-page pass
 
@@ -539,13 +529,13 @@ Each item ends in a pass line.
 **A. Measure.** Section 7, step 1. *Pass: every row of the bar has a
 number, a count or a yes.*
 
-**B. Make the claims true.** Section 4's "not met" checks: route Nymis,
-Railgun's screening node and Bitrefill through Tor (or say each at the
-act); switch WalletConnect's analytics off; correct the registry's two
+**B. Make the claims true.** Section 4's "not met" checks. Done: Nymis and
+Railgun's screening node go through Tor, Bitrefill is said at the act. Left:
+Human Passport at the door; switch WalletConnect's analytics off; correct the registry's two
 sentences; decide what a failed proof does; add `address-route-audit`.
 *Pass: checks 2, 3, 4 and 10.*
 
-**C. Wrong today.** Section 6, items 1 to 4. *Pass: each with a test that
+**C. Wrong today.** Section 6, item 4 (1 to 3 done). *Pass: each with a test that
 fails without it.*
 
 **D. One voice.** Section 6, items 5 to 7. *Pass: the walk's steps 5 and
@@ -606,18 +596,17 @@ page-by-page pass. *Pass: row 17.*
    is switched off for want of a partner key, so a card buys on Ethereum
    only. Leave it; get Ramp's key; or lead a new account to Receive and
    Peer in place of a card.
-10. **The four addresses outside Tor** (Nymis, Railgun's screening node,
-    Human Passport, Bitrefill). For each: through Tor, on a tap only, or
-    said at the act. Nymis scanning your account unasked is the one to
-    rule first.
+10. **Human Passport**, the one address still outside Tor and unsaid
+    (Nymis and Railgun's screening node go through Tor since 2026-12-08;
+    Bitrefill is said at the act). Through Tor, on a tap only, or said.
+    And whether Nymis scans your account unasked at all.
 11. **WalletConnect's analytics.** Switch them off (one call), and decide
     whether a library that is not open source stays linked: it carries the
     co-signer today.
 12. **A failed proof.** Use the unproven answer and say so where the figure
     is (today: only on Nodes), or refuse the read.
-13. **Railgun's screening node.** Ask it through Tor (slower), or keep the
-    lists on the phone as RailOxide does (a build). Either way the
-    registry's sentence changes.
+13. **Railgun's lists on the phone**, as RailOxide keeps them (a build),
+    in place of the screening node now asked through Tor.
 
 ## 10. Ruled, and not reopened here
 

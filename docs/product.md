@@ -56,14 +56,17 @@ One scroll and the only root.
   accounts hold together, never added to the balance). Transactions says the
   day's total, not the newest move, because with no apps the feed under the
   head lists the newest moves.
-- **Then what is new:** today's things from your apps, grouped by category; a
+- **Then what is new:** each app's newest thing, of any day, grouped by category; a
   category's name is a word, not a door (categories have no page on the phone),
   and the circles above jump to its section. Life holds the day's calendars and
   to-dos, your notes and Life's apps, as one section. An app's row is its icon
   and its newest thing, and opens the app's page. Every category with an app
   stays, with its chip: a row you have seen goes grey, it never leaves.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
-  rise, a broken app) leads the new.
+  rise, a broken app) leads the new. On Home it is one row: your account's
+  ask, else the Wallet's first, else the newest an app asks; only the app
+  whose ask is drawn leaves its category, so another app's ask keeps its row
+  there.
 - Empty, Home draws the start: set up your wallet, set up your feed.
 
 ### Move

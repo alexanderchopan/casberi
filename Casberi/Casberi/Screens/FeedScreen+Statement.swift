@@ -97,7 +97,10 @@ extension FeedScreen {
                                now: Date = .now, mask: String?) -> (month: String?, against: String?) {
         let past = SpendingReading.shared.month != nil
         let at = SpendingReading.clock(month: SpendingReading.shared.month, now: now)
-        let month = past ? String(localized: "All of \(at.formatted(.dateTime.month(.wide)))") : nil
+        // This month is named too (the 2026-12-08 walk: the slip said no
+        // month until you opened a past one).
+        let month = past ? String(localized: "All of \(at.formatted(.dateTime.month(.wide)))")
+                         : window == .month ? String(localized: "\(at.formatted(.dateTime.month(.wide))) so far") : nil
         guard mask == nil, let earlier = reading.earlier else { return (month, nil) }
         let against = spendingAgainst(reading.total, earlier: earlier, window: window, now: at, point: !past)
         return (month, against.prefix(1).uppercased() + against.dropFirst())
@@ -530,8 +533,10 @@ struct StatementMonthBars: View {
                     }
                     // This month is the only bar with no row under the
                     // chart, and it is not over: it says so.
-                    Text(verbatim: last ? String(localized: "So far")
-                                        : month.start.formatted(.dateTime.month(.abbreviated)))
+                    // Its month, in white: the slip over the chart says
+                    // "so far", and "So far" under "Earlier" read as a
+                    // contradiction (the 2026-12-08 walk).
+                    Text(verbatim: month.start.formatted(.dateTime.month(.abbreviated)))
                         .dsText(.subhead12)
                         .foregroundStyle(last ? DS.textPrimary : DS.textSecondary)
                 }

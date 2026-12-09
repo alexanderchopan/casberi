@@ -1033,7 +1033,7 @@ extension FeedScreen {
         let names = Self.homeCircleNames(jumps)
         if !names.isEmpty {
             let byCategory = feedSectionRows(visible, hiding: [])
-            let asked = Set(activityNeedThings(visible).map(\.source))
+            let asked = activityAskSourcesDrawn(visible)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: DS.Space.s2) {
                     ForEach(names, id: \.self) { name in

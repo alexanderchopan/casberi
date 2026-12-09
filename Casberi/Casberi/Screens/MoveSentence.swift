@@ -3498,6 +3498,11 @@ struct MoveSentence: View, Equatable {
     }
 
     private func pickVerb(_ v: Verb) {
+        // **THE KEYS DO NOT FOLLOW YOU TO ANOTHER PAGE (the 2026-12-08 walk:
+        // Tokens' open amount stayed up on Gift cards, asking how much
+        // before what).** The new page opens on its first step still to
+        // answer (`.task(id: verb)`).
+        if v != verb, focus != nil { focus = nil }
         withAnimation(DS.Motion.standard) {
             open = nil
             // Receive opens on its three addresses, every time (prd §1803).
@@ -3517,6 +3522,10 @@ struct MoveSentence: View, Equatable {
             takeOnlyChoices()
         }
         openTokens()
+        // Gift cards asks what before how much: Category opens on arrival.
+        if v == .buy, verb == .buy, buyProduct == nil, buyGroup == nil, open == nil {
+            withAnimation(DS.Motion.standard) { open = .group; search = "" }
+        }
         DSHaptic.selection()
     }
 
@@ -4441,6 +4450,11 @@ struct MoveSentence: View, Equatable {
         guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, peerPick == nil, chrome.moveLend == nil else { return }
         let pick = Self.unpicked
         guard let next = choiceRowList.first(where: { $0.value == pick })?.opens else { return }
+        // **NEVER THE PAGE YOU JUST LEFT (2026-12-08):** the rows are the
+        // sentence's reported blanks, a frame behind a kind switch, and
+        // Gift cards opened Tokens' list under its own fields.
+        if verb == .buy, [.depositCoin, .depositNetwork].contains(next) { return }
+        if verb == .deposit, [.group, .merchant].contains(next) { return }
         tapBlank(next == .amount && with == nil && verb != .deposit ? .with : next)
     }
 
@@ -8207,7 +8221,7 @@ struct MoveSentence: View, Equatable {
 
     /// A side's list is open under the pad's pills.
     private var padListing: Bool {
-        padShown && deckOpen.map { [.with, .buy, .to, .merchant, .depositCoin].contains($0) } == true
+        padShown && deckOpen.map { [.with, .buy, .to, .group, .merchant, .depositCoin].contains($0) } == true
     }
 
     /// Send, Swap and a gift card say their two sides large once answered;
@@ -8285,7 +8299,10 @@ struct MoveSentence: View, Equatable {
                         if on, let o = r.opens, Self.searchesInChip(o) {
                             MovePadFieldRow(word: word, seat: seat, close: { lineTap(r) }) { chipField(for: o, rung: .heading24) }
                         } else {
+                            // A picked category keeps the glyph its list
+                            // drew (the 2026-12-08 walk: an empty disc).
                             MovePadSide(word: word, text: padText(r), mark: r.mark, face: chipFace(r),
+                                        glyph: r.opens == .group ? buyGroup?.glyph : nil,
                                         tone: chipTone(r, on: on), disabled: stage != nil, seat: seat,
                                         fact: padFact(r)) { lineTap(r) }
                                 .moveFlight(flightKey(r), in: flight)
@@ -8637,10 +8654,15 @@ struct MoveSentence: View, Equatable {
     /// the figure in the other unit and what it is out of while you type;
     /// once over, what you have, in amber (the foot says by how much).
     private var amountNote: (text: String, ink: Color)? {
-        guard let with, verb == .send || verb == .swap else { return nil }
+        guard let with, verb == .send || verb == .swap || verb == .buy else { return nil }
         let token = Op.spoken(left(with), decimals: with.token.decimals) + " " + with.token.symbol
         let dollars = with.price != nil ? with.usd.map { Self.money($0) } : nil
         let both = dollars.map { Self.isDollar(with.token) ? token : $0 + " · " + token } ?? token
+        // **A GIFT CARD'S HOLD HAS SOMETHING TO READ (the 2026-12-08 walk:
+        // "Hold to buy" stood off the keys with no seller and no balance).**
+        // Who sells it and what you pay from, under the figure; the price in
+        // the token is the seller's, said on the receipt once it answers.
+        if verb == .buy { return (String(localized: "Sold by") + " Bitrefill · " + String(localized: "You have \(both)"), DS.textSecondary) }
         if amount.isEmpty || units == nil { return (String(localized: "You have \(both)"), DS.textSecondary) }
         if over { return (String(localized: "You have \(both)"), DS.attentionInk) }
         // "You have" before a digit and after it (canvas "Move: things to

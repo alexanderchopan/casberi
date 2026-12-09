@@ -726,7 +726,10 @@ struct MoveFieldNote: View {
         let haveWords = "\(MoveSentence.grouped(have)) \(symbol)"
         guard let t = Decimal(string: typed), t > 0 else { return (String(localized: "You have \(haveWords)"), DS.textSecondary) }
         if t > h { return (String(localized: "You have \(haveWords)"), DS.attentionInk) }
-        return (String(localized: "of \(haveWords)"), DS.textSecondary)
+        // "You have" before a digit and after it, as Send's line (the
+        // 2026-12-08 walk: "of 248.4 USDC" changed the line's grammar
+        // mid-typing on Earn and the private sends).
+        return (String(localized: "You have \(haveWords)"), DS.textSecondary)
     }
 }
 
