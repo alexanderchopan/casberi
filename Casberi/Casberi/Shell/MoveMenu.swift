@@ -85,11 +85,22 @@ struct MoveMenuVerbsLayer: View {
 /// and was the one thing on screen competing with them. The page's own
 /// colour now covers everything: the verbs are all there is to read, and
 /// the button under them is the way back.
+///
+/// **HOME STAYS BEHIND, OUT OF FOCUS (user, 2026-12-09, over four drawings:
+/// "do A"; amending the whole ground above).** On solid black four words
+/// floated low on an empty screen and nothing said where you were. The page
+/// is back under them, blurred until no figure reads and darkened most of
+/// the way: a place behind the menu, never a second thing to read, which is
+/// what the unblurred trace was.
 struct MoveMenuDim: View {
     @Environment(ShellChrome.self) private var chrome
 
+    /// How much of the page's own colour covers the blurred Home.
+    static let cover = 0.4
+
     var body: some View {
-        DS.page
+        Rectangle().fill(.ultraThinMaterial)
+            .overlay(DS.page.opacity(Self.cover))
             .ignoresSafeArea()
             .contentShape(Rectangle())
             .onTapGesture { MoveMenu.close(chrome) }

@@ -354,7 +354,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   refused for want of ETH on a network offers "Get ETH on <network>": a
   swap from another network that can pay its own fee, already filled in. A day on Transactions says how many of its
   rows had no price; Home's "as of" line says when a read is out. Move's
-  menu stands on the page's own black, whole: the verbs are all there is to read. Bitrefill refuses every Tor exit, so
+  menu stands over Home, blurred and darkened: you see where you are, and the verbs are all there is to read. Bitrefill refuses every Tor exit, so
   a gift card order goes direct and its receipt says "Bitrefill, not through
   Tor".
 
