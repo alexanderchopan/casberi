@@ -561,9 +561,14 @@ enum NetworkReach {
         // account's own send. Keyless (§1163).
         Endpoint(service: "Railgun engine",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads Railgun's pool on Ethereum for your private balance of any other token: the pool's two trees from Railgun's public indexer, the public proving files once, and the pool's roots from MEV Blocker's public node. Asked about the whole pool, never about you.",
+                 purpose: "Reads Railgun's pool on Ethereum for your private balance of any other token: the pool's two trees from Railgun's public indexer, the public proving files once, and the pool's roots from MEV Blocker's public node. Asked about the whole pool, never about you, through Tor.",
                  hosts: ["rail-squid.squids.live", "ipfs-lb.com", "rpc.mevblocker.io"],
-                 credentialed: false),
+                 credentialed: false,
+                 // Through Tor since 2026-12-09 (ETHBEAT's Railgun review asks
+                 // the indexer and node be reached through Tor or your own
+                 // node): the trees name nobody, but your IP asking them says
+                 // this phone holds Railgun. Tor is not traded for speed.
+                 throughTor: true),
         // **RAILGUN'S SCREENING NODE IS ASKED ABOUT YOU (2026-12-08).** The
         // engine sat it beside the indexer as "the whole pool", but the
         // SDK's refresh (`refreshPOIsForTXIDVersion`) sends this wallet's

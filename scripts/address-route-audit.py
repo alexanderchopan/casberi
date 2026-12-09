@@ -24,7 +24,6 @@ EXCEPTIONS = {
     "Connect a wallet": "only on your tap; WalletConnect's relay sees an IP, never an address Casberi sends",
     "Aztec proving parameters": "public files; the request names no one",
     "Privacy Pools circuits": "public files, checked against a pinned hash; the request names no one",
-    "Railgun engine": "the pool's public trees, whole; no address, commitment or nullifier is sent",
     "Token prices": "a token's public price; carries the token, never an account",
     "Exchange rates": "a currency pair; carries no account",
     "Your own node": "the address you gave, yours",

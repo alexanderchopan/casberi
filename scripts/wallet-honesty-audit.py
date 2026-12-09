@@ -133,7 +133,9 @@ def self_test() -> int:
             cases.append((f"{path}: drop {m[:50]!r}", path, m, ""))
         for b in must_not:
             cases.append((f"{path}: bring back {b[:40]!r}", path, must[0], b))
-    cases.append(("Railgun's screening node read directly again", REACH, None, None))
+    # Railgun's screening node read outside Tor (the engine's own entry is
+    # routed too since 2026-12-09, so moving the host there proves nothing).
+    cases.append(("Railgun's screening node read outside Tor", REACH, ("untor", "ppoi.fdi.network"), None))
     for host in ("nymis.io", "api.bitrefill.com"):
         cases.append((f"{host} read outside Tor", REACH, ("untor", host), None))
     bad = 0
@@ -148,7 +150,9 @@ def self_test() -> int:
         elif old is None:
             src = files[REACH]
             src2 = src.replace('"ppoi.fdi.network", ', "", 1).replace('"ppoi.fdi.network"', '"ppoi.example"', 1)
-            src2 = src2.replace('hosts: ["rail-squid.squids.live"', 'hosts: ["ppoi.fdi.network", "rail-squid.squids.live"', 1)
+            # Into a service read directly (Peer's): the engine's own entry
+            # is routed through Tor since 2026-12-09.
+            src2 = src2.replace('hosts: ["mainnet.base.org"', 'hosts: ["ppoi.fdi.network", "mainnet.base.org"', 1)
             mutated[REACH] = src2
             changed = src2 != src
         else:
