@@ -7,20 +7,28 @@ ruling stands. A budget marked "proposed" is a target to argue with.*
 
 ## The goal
 
-**Casberi is the wallet with nothing in between: no server, no account and
-no tracker between you and your money, and it is still the calmest wallet to
-use.** The best-to-use wallets run servers that hold your addresses with
-your IP and charge up to 1% a swap; the most private are hard to use or gone
-from the phone. Casberi means to lead on both:
+**Casberi believes** in everyone's right to information, the internet and
+digital privacy.
 
-1. **Nothing in between.** No Casberi server; every host declared and
-   shown; every read that names a wallet through Tor; reads proven on the
-   phone.
-2. **Private is the ordinary path.** Private places first in Send, proofs
-   on the phone.
-3. **Calm.** One root, one button, one page per verb, and a state that never
-   claims more than its data.
-4. **Posted.** Your money and the apps you build with on one Home.
+**Casberi believes in the world computer**, and Ethereum is it. Casberi
+holds to Ethereum's principles: censorship-resistant, open source, private
+and secure (CROPS).
+
+**From these, Casberi is built on four principles** (ruled 2026-12-09, in
+`principles-draft.md`; not yet in `product.md`). The bar is one of the
+best-designed apps in the world, measured against the apps people love,
+not against other wallets.
+
+1. **Privacy First.** Private by default. Proofs on your phone. Reads
+   through Tor. The best of each: Railgun, Aztec, Privacy Pools, Tacit.
+2. **Yours.** On device. No servers. No tracking. Self-custody. Safe
+   backups. Open source. Verified on your phone. Exportable. Portable.
+3. **Posted.** Onchain and offchain. Your money and your apps on one Home.
+   What's new. What needs you. Risks. Dependencies.
+4. **Crafted.** Calm. Polished. Alive.
+
+Known gap: Portable does not yet cover Privacy Pools (its keys are "In
+Casberi only"). Still to write: each principle's measures and its features.
 
 Conceded on purpose: a card, tap to pay, perps, points, gas paid for you,
 fifty networks, a social login, a push the second money lands, Android, a
