@@ -109,6 +109,9 @@ Make private and Bridge live inside those pages.
   **Sweep's** Network and Under stand in Swap's well, mark then word over answer; its receipt is Swap's
   (2026-12-07): what leaves over what comes back, large; its Network and
   Under pickers stand over the paper and its tokens are a list under it.
+  Swap's title is one word (2026-12-09): Sweep is the last row of Swap's
+  From, "Sweep small tokens", and Sweep's back is Swap. On Swap's and
+  Sweep's receipt the dollars lead, large, the tokens on the small line.
 - **Receive:** one page; every place with its name, the address's tail
   beside Copy, and its lines (2026-12-07). No QR code: it is a phone, an
   address is copied. A line that says nothing is not drawn ("Earns ·

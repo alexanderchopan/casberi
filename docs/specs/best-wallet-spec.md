@@ -65,7 +65,7 @@ where there is nothing.
 | Gas | In USDC on Base (Circle) and Ethereum (Pimlico). | Robinhood needs ETH. |
 | Private | Privacy Pools, Railgun, Aztec, Tacit; proofs on the phone; private first in Send. | Each place has its own wait and rule. ETHBEAT's "Leaks more" flag on Privacy Pools v2 is fixed in `f8e49ab58` (2026-12-08), not yet released or re-reviewed. **Railgun's screening node is asked about your own notes, directly** (section 4). |
 | Reads | Tor, a circuit a wallet. Helios proves Ethereum. Your own node per network, and your own beacon node. | Base and Robinhood are not proven. A Tor read has taken 6 to 45 s. **Five services carry your address outside Tor, and a failed proof falls back to the unproven answer** (section 4). |
-| Speed | Instruments exist (`WalletPerf`, `MoveQuote`, MetricKit, `-perfReadingsProbe`). The last reading is kept and drawn first. | **Never baselined on a phone.** `wallet-perf-spec.md`'s Baseline is empty. Your own move does not change the balance until a Tor read returns. |
+| Speed | Instruments exist (`WalletPerf`, `MoveQuote`, MetricKit, `-perfReadingsProbe`). The last reading is kept and drawn first. | **First phone reading, 2026-12-09** (iPhone 17 Pro Max, Debug build, two launches): 300 and 241 ms to first screen; the first refresh after it took 9.5 and 18.4 s and froze the screen 22 and 18 times, the worst 1.1 s. Launch is fast; **the refresh's main-thread work is the hang.** Your own move does not change the balance until a Tor read returns. |
 | Trust | Public GPL-3.0 repo, 110 services and 241 hosts declared and shown with receipts, `verify-it-yourself.md`, a threat model. By Casberi's own count it meets 25 of Walletbeat's 37 criteria. | No audit, no bounty. **Walletbeat lists Casberi with 38 fields unrated** (`data/software-wallets/casberi.ts`, last updated 2026-11-18): the light client, private transfers, scam alerts, own node, revoke and chain-specific addresses are all blank there. One linked library is not open source (WalletConnect's), and it sends its own analytics. |
 | Money for the work | Nothing is charged. | Nothing pays for an audit or a second pair of eyes. |
 | Reach | iPhone and iPad; five languages, four machine-drafted. | No Android, Mac or browser. |
@@ -80,10 +80,10 @@ phone, a Release build, the owner's accounts.
 
 | # | Moment | Budget (proposed) | Today, from the code | What closes it |
 |---|---|---|---|---|
-| 1 | Cold launch to Home, last reading drawn, hand free | 1 s | The last reading is kept and drawn before any read (`WalletLastReading`, `FeedScreen+Actions.swift:410`). No wallet time recorded. Whole app, build 525, iPhone 17 Pro: 1.3 s to first screen (2026-09-06). | Measure `WalletOpen`; then `wallet-perf-spec.md` B |
+| 1 | Cold launch to Home, last reading drawn, hand free | 1 s | The last reading is kept and drawn before any read (`WalletLastReading`, `FeedScreen+Actions.swift:410`). No wallet time recorded. Whole app, build 525, iPhone 17 Pro: 1.3 s to first screen (2026-09-06). **iPhone 17 Pro Max, Debug, 2026-12-09: 241 to 300 ms init to ready.** | Measure `WalletOpen`; then `wallet-perf-spec.md` B |
 | 2 | Last reading to live balance, on Tor | 5 s median, 15 s worst | Unmeasured on a phone. Tor's connect on a phone is unmeasured; Zerion took 6 to 45 s for a heavy wallet on a Mac (2026-10-24). **Home never says how old the reading is**: the stamp is drawn only if the line starts "as of", and the line is "$3.2K · as of 5m ago" (`FeedScreen+HomeHead.swift:191`). | Fix the stamp; measure `WalletCurrent` |
 | 3 | Balance after your own move | at once, from the receipt | **Waits for a Tor read.** A landed send only bumps counters (`MoveSentence.swift:10253`); the figure moves when the next ingest pass lands the row, or the 10-minute window lapses. | Take the amount and fee off the figure when the move lands, stamped until the read confirms |
-| 4 | Home to a send ready to hold, to someone you have paid | 4 taps and the amount | **4 taps and the amount**: Move, Send, token, the Recent row. "Again" makes it 4 with no typing, for the last send only. Recent shows one person; anyone else is typed (`MoveSentence.swift:6756`). | A design round on To: more than one recent |
+| 4 | Home to a send ready to hold, to someone you have paid | 4 taps and the amount | **4 taps and the amount**: Move, Send, token, the Recent row. "Again" makes it 4 with no typing, for the last send only. **Since 2026-12-08 To leads with your own places, then the wallets you follow, then three recent people**, so a send to yourself is 4 taps too. | Met |
 | 5 | Hold to "Sent", Base | 5 s | 3.9 s and 3.7 s on Base Sepolia, iPhone 17 Pro Max (2026-10-19). Mainnet unmeasured. | Measure |
 | 6 | Hold to "Sent", Ethereum | 20 s | Unmeasured. | Measure |
 | 7 | Swap: quote after the last key | 2 s | Asked 0.3 s after the last key, the stale request cancelled, timed as `MoveQuote`; no number recorded. **The old figure is cleared on every key** (`quote = nil`, `MoveSentence.swift:10860`); `staleBack` holds it and nothing draws it. | Draw the held figure, dimmed, until the new one lands |
@@ -95,8 +95,8 @@ phone, a Release build, the owner's accounts.
 | 13 | A wait over 2 s names its step | every one | Move does (the slip; "Connecting to Tor"). A slow Home read is a skeleton and "Loading…" (`WalletScopeEmptyFigure.swift:45`). | One line under the figure: what is being read |
 | 14 | A wait over 10 s says when it ends, and notifies | every one | Nine waits notify. **A public send or swap, and an Across crossing, do not.** Aztec's exit counts down; Railgun says "about an hour"; Privacy Pools' review says "usually 15 min to a few hours" until your own approvals give a typical wait. | Notify the two |
 | 15 | A failed move: what happened, did money move, one next step | every one | Five ways of saying it. `RelayerRefusal` (Privacy Pools) is the model: eight cases, each ending "Nothing was sent". Since 2026-12-08 every failure passes one rule (`MoveFailure`): before the hand-off to a network it ends "Nothing was sent", after it "It may have gone through: check Transactions before trying again". The next step is still said only where a flow writes it by hand. | The next step, per failure |
-| 16 | No hang over 250 ms on Home, Move, a sheet's rise | none | MetricKit keeps 90 days of hangs; **no screen or doc has ever shown them** (`-metricsProbe` only). | Read it off the phone once a release |
-| 17 | VoiceOver, largest type, Reduce Motion: every verb finished | yes | Three static audits pass (labels and 44 pt, motion, type). Hold has a VoiceOver action (`MoveDeck.swift:874`). No other way round a 0.5 s hold, and Move has never been walked with VoiceOver on. | Walk it; decide Switch Control |
+| 16 | No hang over 250 ms on Home, Move, a sheet's rise | none | MetricKit keeps 90 days of hangs; **no screen or doc has ever shown them** (`-metricsProbe` only). The first refresh after launch froze 18 to 22 times, worst 1.1 s, on a phone (2026-12-09, `-sweepTimer`). | Move the refresh's labelling and saves off the main thread; read MetricKit once a release |
+| 17 | VoiceOver, largest type, Reduce Motion: every verb finished | yes | Three static audits pass (labels and 44 pt, motion, type). Hold has a VoiceOver action. **Since 2026-12-08 a hold can be two taps: on by itself under VoiceOver and Switch Control, a switch in Account › App for anyone.** Move has never been walked with VoiceOver on. | Walk it |
 
 Two rules sit over the table.
 
@@ -113,7 +113,7 @@ the code 2026-12-08.
 
 | The leaders do | Casberi | Where |
 |---|---|---|
-| Lookalike address stopped, the two shown side by side | **Partly.** Send warns in amber, shakes, and the verb becomes "Send anyway"; it does not block. The two addresses in full, the differing character marked, are drawn on the address card and a flagged transfer's sheet, not in Send. | `MoveWarnings.swift:134`, `AddressBookViews.swift:1791` |
+| Lookalike address stopped, the two shown side by side | **Yes, in Send since 2026-12-08:** a pasted lookalike draws both addresses in full under To, the differing characters marked, with a row to send to the one you know; the verb becomes "Send anyway". It warns, it does not block. | `MoveWarnings.swift:134`, `AddressBookViews.swift:1791` |
 | A first payment to an address says so | Yes: an amber "New" on To. | `MoveWarnings.swift:94` |
 | The same check when an address is pasted | Yes; a paste also mends O for 0 and refuses a bad checksum. | `MoveSentence.swift:10979` |
 | The same check when an address is copied | **Partly.** A flagged transfer's sheet offers the real address in place of Copy. An unflagged row copies unchecked. | `ThingSheetView.swift:3496` |
@@ -394,12 +394,8 @@ not looked at again since it was written.
 The canvas "Move: where it is janky" holds the screens. Right in its parts,
 loose in its seams:
 
-19. **Dollars lead on Swap.** "≈ 0.005179 ETH" fills the line; the dollars
-    are the small label.
 20. **One Send.** Private Send is three labelled rows with an "Amount 0";
     public Send is two money lines. Its grey act gives no reason.
-23. **"Swap Sweep"** is two titles where one is a tab. Needs a ruling:
-    prd §1934 made the title the two kinds on purpose.
 24. **Motion** was not seen: frames recorded on the phone, not screenshots.
 
 ### The walk (every page tapped by hand, 2026-12-08)

@@ -293264,6 +293264,34 @@
           }
         }
       }
+    },
+    "Sweep small tokens" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Barrer tokens pequeños"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "少額のトークンをまとめる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "소액 토큰 쓸어담기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清扫小额代币"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

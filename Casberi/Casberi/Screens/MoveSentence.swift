@@ -3660,7 +3660,7 @@ struct MoveSentence: View, Equatable {
     private func pageTitle(_ v: Verb) -> String {
         switch v {
         case .buy: title(.deposit)
-        case .sweep: title(.swap)
+        case .sweep: kindWord(.sweep)
         default: title(v)
         }
     }
@@ -3669,7 +3669,10 @@ struct MoveSentence: View, Equatable {
     private var verbKinds: [Verb] {
         switch verb {
         case .buy, .deposit: buyAvailable ? [.buy, .deposit] : []
-        case .swap, .sweep: [.swap, .sweep]
+        // **ONE TITLE ON SWAP (user, 2026-12-09, of the canvas "Swap: dollars
+        // first, and one title"; amends prd §1934 for Swap):** Sweep is the
+        // last row of From, and its page's back is Swap.
+        case .swap, .sweep: []
         default: []
         }
     }
@@ -3733,6 +3736,8 @@ struct MoveSentence: View, Equatable {
     /// Back goes to the menu over the page, where the phone's menu is (prd
     /// §1852); elsewhere the menu is the tray's own first page.
     private func backToMenu() {
+        // Sweep opens from Swap's From, so its back is Swap (2026-12-09).
+        if verb == .sweep, stage == nil, receipt == nil { pickVerb(.swap); return }
         if inTray, MoveMenu.rises {
             chrome.moveTray = false
             // Receive is the button's hold, not a row in the menu, so its
@@ -5783,13 +5788,15 @@ struct MoveSentence: View, Equatable {
         if sweepSidesShown, let plan = sweepPlan, let gets = readyGets {
             let only = plan.sweeps.count == 1 ? plan.sweeps.first : nil
             let worth = plan.sweptUSD > 0 ? Self.money(plan.sweptUSD) : nil
+            // Dollars lead, as on Swap (2026-12-09).
+            let leaves = only.map { "\(Self.short($0.units, decimals: $0.decimals)) \($0.symbol)" } ?? sweepCountWord
             MovePadSides(
-                from: .init(text: only.map { "\(Self.short($0.units, decimals: $0.decimals)) \($0.symbol)" } ?? sweepCountWord,
-                            line: [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
+                from: .init(text: worth ?? leaves,
+                            line: [worth == nil ? nil : leaves, String(localized: "From \(network.name)")].compactMap { $0 }.joined(separator: " · "),
                             mark: MoveRowMark(token: only?.symbol, network: Self.networkMark(network)),
                             hint: Text(verbatim: "")) {},
-                to: .init(text: gets.figure,
-                          line: [String(localized: "To \(network.name)"), gets.worth].compactMap { $0 }.joined(separator: " · "),
+                to: .init(text: gets.worth.map { "≈ " + $0 } ?? gets.figure,
+                          line: [String(localized: "To \(network.name)"), gets.worth == nil ? nil : gets.figure].compactMap { $0 }.joined(separator: " · "),
                           mark: MoveRowMark(token: gets.token, network: gets.network),
                           hint: Text(verbatim: "")) {},
                 disabled: true)
@@ -6581,6 +6588,10 @@ struct MoveSentence: View, Equatable {
         // fold as Private's places do; typing opens them all.
         return VStack(alignment: .leading, spacing: 0) {
             MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
+            if verb == .swap, q.isEmpty {
+                DSDoorRow(icon: "wind", label: "Sweep small tokens") { pickVerb(.sweep) }
+                    .padding(.top, DS.Space.s2)
+            }
             if places.allSatisfy({ $0.choices.isEmpty }) {
                 Text(verbatim: !heldEverywhere && (!networkPicked || heldBy[network.chainId] == nil) ? String(localized: "Reading…")
                      : !q.isEmpty ? String(localized: "You have no \(search.trimmingCharacters(in: .whitespaces).uppercased())")
@@ -8553,10 +8564,14 @@ struct MoveSentence: View, Equatable {
             // **IN THE UNIT IT WAS TYPED (prd §2076 item 3; user, 2026-12-05):**
             // "$20" typed leads with $20, the token's figure under it; a
             // figure typed in the token leads with the token, its worth under.
+            // **ON SWAP THE DOLLARS LEAD (user, 2026-12-09, of the canvas
+            // "Swap: dollars first"):** both sides say what they are worth,
+            // large, the tokens on the small line, however it was typed.
             let typedDollars = amountInDollars && !amount.isEmpty
+            let swapDollars = verb == .swap && worth != nil
             let fromSide = MovePadSides.Side(
-                text: typedDollars ? heroFigure(with) : tokens,
-                line: typedDollars
+                text: swapDollars ? (worth ?? tokens) : typedDollars ? heroFigure(with) : tokens,
+                line: typedDollars || swapDollars
                     ? [tokens, String(localized: "From \(network.name)")].joined(separator: " · ")
                     : [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
                 mark: rowMark(.with), hint: Text("Changes the amount")) {
@@ -8565,8 +8580,13 @@ struct MoveSentence: View, Equatable {
             let toSide: MovePadSides.Side = {
                 if verb == .swap {
                     let gets = readyGets
-                    let line = [String(localized: "To \(buyHome.name)"), gets?.worth].compactMap { $0 }.joined(separator: " · ")
-                    return MovePadSides.Side(text: gets?.figure ?? quotePrint ?? padText(toRow), line: line, mark: rowMark(.buy),
+                    let figure = gets?.figure ?? quotePrint ?? padText(toRow)
+                    if let worth = gets?.worth {
+                        return MovePadSides.Side(text: "≈ " + worth, line: [String(localized: "To \(buyHome.name)"), figure].joined(separator: " · "),
+                                                 mark: rowMark(.buy), hint: Text("Changes what you get")) { lineTap(toRow) }
+                    }
+                    let line = String(localized: "To \(buyHome.name)")
+                    return MovePadSides.Side(text: figure, line: line, mark: rowMark(.buy),
                                              hint: Text("Changes what you get")) { lineTap(toRow) }
                 }
                 // A gift card: the merchant it is for, wearing its mark.
