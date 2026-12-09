@@ -620,9 +620,12 @@ grep -q 'case .created: String(localized: "Done")' "$WALK" && grep -q 'done(.clo
 grep -q 'if ending == .close, inTray { chrome.moveTray = false }' Casberi/Casberi/Screens/MoveScreen.swift \
   || { echo "✗ Done no longer closes Move (prd §1501)"; exit 1; }
 grep -q 'case created' "$SENTENCE" && { echo "✗ Move's Created arrival is back beside the walk's Created page (prd §1501, §723)"; exit 1; }
-# The When list's Now row and its figure went with §1989's custom price;
-# the short form stands in what you get's figure while it is read again.
-grep -q 'Self.short(total, decimals: buy.token.decimals)' "$SENTENCE" || { echo "✗ what you get draws the exact quote again, not its short form (prd §1479, §1794, §1989)"; exit 1; }
+# The When list's Now row and its figure went with §1989's custom price.
+# While the next quote is asked the last one stays drawn, held, through the
+# quote's own formatter (`shownBack`, 2026-12-08: the figure blanked on
+# every key); a held figure never reaches the signed amounts (`buyTotal`).
+grep -q 'staleBack = (buy.id, total)' "$SENTENCE" && grep -q 'return (kept.units, true)' "$SENTENCE" \
+  || { echo "✗ what you get no longer holds the last quote while the next is asked (prd §1479, §1794, §1989)"; exit 1; }
 # WETH and ETH, one for one (prd §1559): asked before any pool, checked
 # before Face ID, said on the foot.
 grep -q 'if let w = YourAccountSwap.wrap(sell: sell, buy: buy, chainId: net.chainId) {' "Casberi/Casberi/Model/YourAccountChain+Swap.swift" \
