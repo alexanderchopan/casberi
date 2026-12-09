@@ -92,7 +92,8 @@ Make private and Bridge live inside those pages.
   each with what it holds, and nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
   seen). To lists your private places and your public account, each with
-  its balance; your public account takes private money back. An address or name may carry its network
+  its balance; your public account takes private money back. Yours lead, then the wallets you follow,
+  then Recent (the last send whole and two more), then Contacts: most sends go between your own places. An address or name may carry its network
   (ERC-7828 `alice.eth@base`, `0x…@eip155:1#checksum`; ERC-7831
   `alice.eth:base`): Send takes that network and then stays public on it; a
   checksum that doesn't match, or a network Casberi doesn't send on, is

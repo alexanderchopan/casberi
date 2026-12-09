@@ -6924,44 +6924,12 @@ struct MoveSentence: View, Equatable {
             let atRest = q.isEmpty
             let againShows = atRest && items.isEmpty && verb == .send && again != nil
             let stripShown = verb == .send && peerApp == nil && atRest && items.isEmpty && PeerSend.offered
-            let recentShown = atRest ? Array(recent.prefix(againShows ? 0 : 1)) : recent
-            if againShows || !recentShown.isEmpty {
-                listHeader(String(localized: "Recent"), first: !stripShown, quiet: true)
-            }
-            // Again, the last send whole, leads (prd §1904 item 5).
-            if q.isEmpty, items.isEmpty, verb == .send, let a = again,
-               Op.networks.contains(where: { $0.chainId == a.chainId }) {
-                let net = Op.networks.first { $0.chainId == a.chainId }?.name ?? ""
-                let who = a.to == a.address ? AddressTail.short(a.address) : a.to
-                toRow(String(localized: "\(a.amount) \(a.symbol) to \(who)"),
-                      sub: String(localized: "On \(net) · \(a.day)"), symbol: "arrow.clockwise", bareSymbol: true) {
-                    takeAgain(a)
-                }
-            }
-            if !recentShown.isEmpty {
-                ForEach(recentShown, id: \.self) { entry in
-                    if ZkMoneyWire.tag(entry) != nil {
-                        // A tag is resolved as a typed one is: To looks it up.
-                        // One you saved wears the name you gave it (prd §1767).
-                        let saved = ContactBook.shared.name(for: Identity.key(.zkMoney, entry))
-                        toRow(saved ?? entry, sub: saved == nil ? "zk.money" : entry, mark: entry) {
-                            to = entry
-                            pick {}
-                        }
-                    } else {
-                        let name = AddressBook.shared.name(for: entry)
-                        // A company in the book wears its logo; a person,
-                        // their face (prd §1534).
-                        let logo = name.map { AssetMark.hasAsset($0) } ?? false
-                        toRow(name ?? YourAccount.short(entry), sub: name == nil ? nil : YourAccount.short(entry),
-                              mark: logo ? name : nil, face: logo ? nil : entry) {
-                            to = name ?? entry
-                            resolved = Recipient(address: EIP55.checksum(entry), name: name, imitates: nil)
-                            pick {}
-                        }
-                    }
-                }
-            }
+            // **YOURS FIRST, THEN THE PEOPLE (user, 2026-12-08: "for sends
+            // most often a user is sending back and forth to themselves").**
+            // Private and Public, then the wallets you follow, then Recent:
+            // the last send whole and up to two more, so paying someone you
+            // have paid needs no typing for more than the last one.
+            let recentShown = atRest ? Array(recent.prefix(againShows ? 2 : 3)) : recent
             // **A PRIVATE ADDRESS (prd §1877):** a Railgun address pasted in
             // To is someone's private balance: the send stays inside Railgun,
             // and nothing public names either side or the amount.
@@ -7019,7 +6987,7 @@ struct MoveSentence: View, Equatable {
             // no row above it but Again, the last send whole.
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit
             let totals = privateShown ? yourPlaceTotals : [:]
-            if privateShown { listHeader(String(localized: "Private"), first: !stripShown && !againShows && recentShown.isEmpty, quiet: true) }
+            if privateShown { listHeader(String(localized: "Private"), first: !stripShown, quiet: true) }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
@@ -7052,10 +7020,69 @@ struct MoveSentence: View, Equatable {
             let publicShown = mayTakeBack && backTotal >= 0.01
                 && (searched(String(localized: "Public")) || searched(String(localized: "Your public account")))
             if publicShown {
-                listHeader(String(localized: "Public"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty, quiet: true)
+                listHeader(String(localized: "Public"), first: !stripShown && !privateShown, quiet: true)
                 toRow(String(localized: "Your public account"), sub: AddressTail.short(account),
                       trailing: placeFigure(yourPublicTotal), face: account) {
                     takeBackToPublic()
+                }
+            }
+            // **THE WALLETS YOU FOLLOW (2026-12-08):** most are your own
+            // other wallets, so they stand before the people. At rest two;
+            // typed, every one whose name or address matches.
+            let followed = verb == .send && items.isEmpty
+                ? WalletStore.shared.addresses.filter { w in
+                    !WalletWatch.sameAddress(w.address, account)
+                        && !recentShown.contains { WalletWatch.sameAddress($0, w.address) }
+                        && (q.isEmpty || w.label.lowercased().contains(q) || w.address.lowercased().hasPrefix(q))
+                }
+                : []
+            let followedShown = Array(followed.prefix(atRest ? 2 : 8))
+            if !followedShown.isEmpty {
+                listHeader(String(localized: "Following"), first: !stripShown && !privateShown && !publicShown, quiet: true)
+                ForEach(followedShown) { w in
+                    let name = w.label.isEmpty ? (AddressBook.shared.name(for: w.address) ?? AddressTail.short(w.address)) : w.label
+                    toRow(name, sub: name == AddressTail.short(w.address) ? nil : AddressTail.short(w.address), face: w.address) {
+                        to = name
+                        resolved = Recipient(address: EIP55.checksum(w.address), name: w.label.isEmpty ? nil : w.label, imitates: nil)
+                        pick {}
+                    }
+                }
+            }
+            if againShows || !recentShown.isEmpty {
+                listHeader(String(localized: "Recent"), first: !stripShown && !privateShown && !publicShown && followedShown.isEmpty, quiet: true)
+            }
+            // Again, the last send whole, leads (prd §1904 item 5).
+            if q.isEmpty, items.isEmpty, verb == .send, let a = again,
+               Op.networks.contains(where: { $0.chainId == a.chainId }) {
+                let net = Op.networks.first { $0.chainId == a.chainId }?.name ?? ""
+                let who = a.to == a.address ? AddressTail.short(a.address) : a.to
+                toRow(String(localized: "\(a.amount) \(a.symbol) to \(who)"),
+                      sub: String(localized: "On \(net) · \(a.day)"), symbol: "arrow.clockwise", bareSymbol: true) {
+                    takeAgain(a)
+                }
+            }
+            if !recentShown.isEmpty {
+                ForEach(recentShown, id: \.self) { entry in
+                    if ZkMoneyWire.tag(entry) != nil {
+                        // A tag is resolved as a typed one is: To looks it up.
+                        // One you saved wears the name you gave it (prd §1767).
+                        let saved = ContactBook.shared.name(for: Identity.key(.zkMoney, entry))
+                        toRow(saved ?? entry, sub: saved == nil ? "zk.money" : entry, mark: entry) {
+                            to = entry
+                            pick {}
+                        }
+                    } else {
+                        let name = AddressBook.shared.name(for: entry)
+                        // A company in the book wears its logo; a person,
+                        // their face (prd §1534).
+                        let logo = name.map { AssetMark.hasAsset($0) } ?? false
+                        toRow(name ?? YourAccount.short(entry), sub: name == nil ? nil : YourAccount.short(entry),
+                              mark: logo ? name : nil, face: logo ? nil : entry) {
+                            to = name ?? entry
+                            resolved = Recipient(address: EIP55.checksum(entry), name: name, imitates: nil)
+                            pick {}
+                        }
+                    }
                 }
             }
             // Your book under its own word, so no row of the book reads as
@@ -7081,7 +7108,7 @@ struct MoveSentence: View, Equatable {
             // (`toRestTrim`, measured), so the last row, Paste, clears it.
             let cap = atRest ? max(0, Self.toRestContacts - toRestTrim) : Int.max
             if cap > 0, !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
-                listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !againShows && recentShown.isEmpty, quiet: true)
+                listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !publicShown && followedShown.isEmpty && !againShows && recentShown.isEmpty, quiet: true)
             }
             let tacitShown = Array(tacitSaved.prefix(min(8, cap)))
             let afterTacit = cap - tacitShown.count
@@ -7094,6 +7121,7 @@ struct MoveSentence: View, Equatable {
             let bookShown = Array(book.filter { e in
                 (above.map { !(q.isEmpty && WalletWatch.sameAddress($0.to, e.address)) } ?? true)
                     && !recent.contains { WalletWatch.sameAddress($0, e.address) }
+                    && !followedShown.contains { WalletWatch.sameAddress($0.address, e.address) }
             }.prefix(min(20, afterAbove)))
             let foundShown = Array(found.prefix(min(8, afterAbove - bookShown.count)))
             ForEach(tacitShown, id: \.address) { e in
