@@ -106,7 +106,13 @@ Motion.*
   to end.
 - Your Home figure still comes from Zerion and Alchemy; with your own node
   set they are not asked of it (the sovereign path).
-- Privacy Pools' keys cannot be exported (0xBow takes no seed).
+- Privacy Pools' keys cannot be exported, so Yours is not fully portable
+  (to come back to, user 2026-12-09). 0xBow's app makes keys from a
+  wallet's signature and a Safe cannot make one, so Casberi enters a seed
+  there and nothing else can open it. Not a recovery script (ruled out).
+  Open: derive the keys from a signature an exportable plain key can
+  repeat (0xBow's message unverified; money already in would move), or
+  ask 0xBow to take a seed (outreach, after Apple approves).
 - Relay sees your address with your IP; another route whenever one is
   within a stated margin. Bitrefill through Tor, if it answers there.
 - Tacit's vendored wallet file's own batching is unread.
