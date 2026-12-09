@@ -2506,9 +2506,9 @@ harness "Transfer-times self-test" "transfer times self-test" "scripts/transfer-
 # ETH, a stranger's token, an unpriced one or round-ups' change; ten at most;
 # a swap returning under half of what it sells stays.
 harness "Dust-sweep self-test" "dust sweep self-test" "scripts/dust-sweep-selftest.sh" "the dust-sweep self-test failed — run scripts/dust-sweep-selftest.sh"
-# Risks names the private places on BN254 (user, 2026-12-09): never Tacit, a
-# place holding nothing, or a count once seen.
-harness "Curve-warning self-test" "curve warning self-test" "scripts/curve-warning-selftest.sh" "the curve-warning self-test failed — run scripts/curve-warning-selftest.sh"
+# Risks' What you rely on (user, 2026-12-09): each risk where it touches
+# you, never Tacit on the curve, never counted once seen.
+harness "Known-risks self-test" "known risks self-test" "scripts/known-risks-selftest.sh" "the known-risks self-test failed — run scripts/known-risks-selftest.sh"
 # Move's swaps, straight to the exchanges (prd §1539, §1542). The calls the
 # phone writes, byte for byte against swaps simulated on Base; only pinned
 # routers, exact approvals to the router that swaps, the quote less the

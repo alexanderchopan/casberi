@@ -35,7 +35,7 @@ KNOWN_NON_REACH=(
   # the app never fetches it: Peer is told the username.
   paypal.me
   # The Ethereum Foundation's BN254 post, opened in the Safari sheet by
-  # Risks' curve warning (`CurveWarning`); the app fetches nothing from it.
+  # Risks' What you rely on (`KnownRisks`); the app fetches nothing from it.
   blog.ethereum.org
   # Tacit's own site, opened in the Safari sheet by Tacit's Website tile;
   # the app fetches nothing from it.

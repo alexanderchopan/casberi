@@ -295707,34 +295707,6 @@
         }
       }
     },
-    "Private money" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dinero privado"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "プライベートな資金"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "비공개 자금"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "私密资金"
-          }
-        }
-      }
-    },
     "Their proofs' curve is now called unsafe" : {
       "localizations" : {
         "es" : {
@@ -295763,30 +295735,86 @@
         }
       }
     },
-    "Opens the Ethereum Foundation's warning" : {
+    "What you rely on" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Abre el aviso de la Ethereum Foundation"
+            "value" : "De qué dependes"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ethereum Foundation の警告を開きます"
+            "value" : "頼っているもの"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ethereum Foundation의 경고를 엽니다"
+            "value" : "의존하는 것"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "打开以太坊基金会的警告"
+            "value" : "你所依赖的"
+          }
+        }
+      }
+    },
+    "Refuses Tor, so it would see your IP address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechaza Tor, así que vería tu dirección IP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tor を拒否するため、IP アドレスが見えてしまいます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tor를 거부하므로 IP 주소를 보게 됩니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "它拒绝 Tor，因此会看到你的 IP 地址"
+          }
+        }
+      }
+    },
+    "A deposit it declines can only go back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Un depósito que rechace solo puede volver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "却下された入金は元に戻すしかありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "거절한 입금은 돌려보낼 수만 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "被它拒绝的存款只能退回"
           }
         }
       }

@@ -1091,7 +1091,7 @@ extension FeedScreen {
     var homeRisksUnseen: Int {
         guard homeHeadShown else { return 0 }
         return walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count
-            + curveWarningUnseen
+            + knownRisksUnseen
     }
 
     /// The jumps, one chip a section, in a row that runs off the trailing

@@ -307,7 +307,7 @@ extension FeedScreen {
                 // item 2): "Unscanned" while an account in scope has never
                 // been read, "None" once every one has.
                 let unseen = walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count
-                    + curveWarningUnseen
+                    + knownRisksUnseen
                 let word: String? = counts.flagged > 0 || unseen > 0
                     ? (unseen > 0 ? nil : String(localized: "All seen"))
                     : (walletPrivacySlots.contains { NymisScans.shared.reading($0.id) == nil }
@@ -377,7 +377,7 @@ extension FeedScreen {
                          flagged: Int) -> some View {
         let pending = yours.map { walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
         let unseen = walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count
-            + curveWarningUnseen
+            + knownRisksUnseen
         let riskWord: String? = flagged > 0 || unseen > 0
             ? (unseen > 0 ? "\(unseen)" : String(localized: "All seen"))
             : (walletPrivacySlots.contains { NymisScans.shared.reading($0.id) == nil }
@@ -831,14 +831,14 @@ extension FeedScreen {
             walletPrivacySection(privacy)
             // What Walletbeat and ETHBEAT say about what you use (`BeatScan`).
             walletBeatSection
-            // The curve under your private money (`CurveWarning`).
-            walletCurveWarningSection
+            // What your money relies on, and what is known about it (`KnownRisks`).
+            walletKnownRisksSection
             // Empty rows only while the whole page is empty: with a
             // permission under it the page has rows (prd §1809).
             let allowed = selectedSeat == nil && !walletOnFollowing
                 && (counts(\.delegations) + counts(\.approvals) > 0 || walletShowsAztecGrants)
             if walletSecurityCounts.flagged == 0 && privacy.isEmpty && !allowed && !walletShowsBeatScans
-                && curveWarningPlaces.isEmpty { walletSkeletonRowsSection }
+                && knownRisks.isEmpty { walletSkeletonRowsSection }
             // **PERMISSIONS ARE RISKS' (prd §1809, user: "we can finally
             // combine permissions and risk").** Both answer "is anything
             // unsafe?". The order is the user's: privacy, then what you

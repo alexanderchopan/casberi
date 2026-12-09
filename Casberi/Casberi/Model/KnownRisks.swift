@@ -1,0 +1,85 @@
+import Foundation
+
+/// **WHAT YOU RELY ON, ON RISKS (user, 2026-12-09: "we can put other risks
+/// there too").** Known facts about the services your money depends on, each
+/// shown only while it touches you, each counted in Risks until you mark it
+/// seen (`ThreatsSeen`, by a fixed id). None tells anyone to move money:
+/// each says what is true and opens where it is said.
+///
+/// - **The curve.** The Ethereum Foundation calls BN254 unsafe (2026-12-06).
+///   Aztec, Railgun and Privacy Pools prove on it (checked in the bundled
+///   engines, `docs/pq-inventory.md`), named where they hold money. Tacit is
+///   not: its chain proves on Pasta, only its Ethereum pool on BN254.
+/// - **Human Passport.** Its page refuses Tor (measured 2026-12-08), so the
+///   page that raises Aztec's daily cap would see your IP address. Shown
+///   with an Aztec account; opens the issue asking Passport to allow Tor.
+/// - **0xBow.** Privacy Pools' approver checks every deposit; one it
+///   declines can only go back to where it came from. Shown with a Privacy
+///   Pools place.
+///
+/// Bundlers are not here: every network has two, both through Tor.
+///
+/// Pure: the caller hands it the places. `known-risks-selftest.sh`.
+enum KnownRisks {
+    struct Place { let id: String; let name: String; let usd: Double? }
+
+    enum Kind: String, CaseIterable {
+        case curve, passport, asp
+
+        /// One id each, so `ThreatsSeen` keeps them with the findings.
+        var id: UUID {
+            switch self {
+            case .curve: UUID(uuidString: "B2540000-2026-1206-0000-000000000254")!
+            case .passport: UUID(uuidString: "B2540000-2026-1208-0000-0000000070A5")!
+            case .asp: UUID(uuidString: "B2540000-2026-1209-0000-00000000A5B0")!
+            }
+        }
+
+        var page: URL {
+            switch self {
+            case .curve: URL(string: "https://blog.ethereum.org/2026/12/06/bn254-security-warning")!
+            case .passport: URL(string: "https://github.com/passportxyz/passport/issues/3973")!
+            case .asp: URL(string: "https://privacypools.com")!
+            }
+        }
+    }
+
+    struct Risk: Equatable {
+        let kind: Kind
+        let name: String
+        let line: String
+    }
+
+    /// Home's place ids the curve covers (`FeedScreen.homeAztecPlace` and siblings).
+    static let onTheCurve: [String] = ["aztec", "railgun", "pools"]
+
+    /// Covered places that hold money. A place still reading (nil) counts:
+    /// what it holds is not known to be nothing.
+    static func curvePlaces(_ places: [Place]) -> [String] {
+        places.filter { onTheCurve.contains($0.id) && ($0.usd.map { $0 > 0 } ?? true) }.map(\.name)
+    }
+
+    /// What applies, in the order drawn.
+    static func risks(_ places: [Place]) -> [Risk] {
+        var out: [Risk] = []
+        let curve = curvePlaces(places)
+        if !curve.isEmpty {
+            out.append(Risk(kind: .curve, name: ListFormatter.localizedString(byJoining: curve),
+                            line: String(localized: "Their proofs' curve is now called unsafe")))
+        }
+        if places.contains(where: { $0.id == "aztec" }) {
+            out.append(Risk(kind: .passport, name: "Human Passport",
+                            line: String(localized: "Refuses Tor, so it would see your IP address")))
+        }
+        if places.contains(where: { $0.id == "pools" }) {
+            out.append(Risk(kind: .asp, name: "0xBow",
+                            line: String(localized: "A deposit it declines can only go back")))
+        }
+        return out
+    }
+
+    /// How many apply and have not been seen.
+    static func unseen(_ risks: [Risk], seen: (UUID) -> Bool) -> Int {
+        risks.filter { !seen($0.kind.id) }.count
+    }
+}

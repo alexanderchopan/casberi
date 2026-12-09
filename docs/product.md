@@ -255,11 +255,15 @@ Pages behind Home, each with a way back by swiping right.
   connect or follow; a failure Walletbeat states flags a wallet however little
   it has checked) and Where your
   money sits (ETHBEAT: the networks your public money is on and your private
-  places). **Private money (2026-12-09):** Aztec, Railgun and Privacy Pools,
-  where they hold your money, prove on BN254, which the Ethereum Foundation
-  calls unsafe; the row opens its post and counts in Risks until marked seen.
-  It never tells anyone to move money. Tacit is not named: its chain proves
-  on Pasta. Each address and each rating keeps its own Scan, so nothing is
+  places). **What you rely on (2026-12-09):** known risks in the services
+  your money depends on, each shown only where it touches you, each opening
+  where it is said and counted in Risks until marked seen: Aztec, Railgun and
+  Privacy Pools prove on BN254, which the Ethereum Foundation calls unsafe
+  (named where they hold money; Tacit's chain proves on Pasta, so not
+  Tacit); Human Passport refuses Tor (with an Aztec account); 0xBow can
+  decline a deposit, which can then only go back (with Privacy Pools). None
+  tells anyone to move money. Bundlers are not listed: every network has
+  two, both through Tor. Each address and each rating keeps its own Scan, so nothing is
   sent unasked; the page explains none of them (2026-12-09). A scan shows findings in the source's words, worst first, with no
   score, and says what moved since the last one. Walletbeat and ETHBEAT stay
   feeds in Media; their posts never rescan.
