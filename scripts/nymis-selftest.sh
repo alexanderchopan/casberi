@@ -50,19 +50,11 @@ done
 callers=$(grep -rlF 'NymisScans.shared.scan(' Casberi/Casberi | sort | tr '\n' ' ')
 [[ "$callers" == "Casberi/Casberi/Screens/FeedScreen+WalletPrivacy.swift Casberi/Casberi/Screens/NymisReadingSheet.swift Casberi/Casberi/Shell/ProbeHooks.swift " ]] \
   || { echo "✗ a scan starts from somewhere other than the Scan control: $callers"; exit 1; }
-# A scan on its own (§1744, §1744a): your account's first landed
-# transaction, from WalletIngest; nowhere else, once, never in the demo, and
-# in DEBUG only with -liveChains YES. A followed wallet scans only on a tap:
-# Nymis's public API allows 50 fresh scans a day globally and 3 per IP.
-if grep -rnF 'scanOnFollow' Casberi/Casberi; then
-  echo "✗ a followed wallet scans on its own: Nymis asked for taps only (§1744a)"; exit 1
+# Never on its own (2026-12-08, retiring §1744): an address goes to Nymis on
+# a tap and at no other time.
+if grep -rnE 'scanOnFollow|scanOnActivity|scanOnItsOwn' Casberi/Casberi; then
+  echo "✗ a scan starts on its own: Nymis is asked on a tap only"; exit 1
 fi
-landers=$(grep -rlF 'NymisScans.shared.scanOnActivity(' Casberi/Casberi | sort | tr '\n' ' ')
-[[ "$landers" == "Casberi/Casberi/Model/WalletIngest.swift " ]] \
-  || { echo "✗ a scan on activity starts from somewhere other than WalletIngest: $landers"; exit 1; }
-for guard in 'DemoMode.isActive' 'ChainReadsOff.isOn' 'autoAsked.contains(key)' 'readings[key] == nil, running[key] == nil'; do
-  grep -qF "$guard" "$SCANS" || { echo "✗ a scan on its own lost its guard: $guard"; exit 1; }
-done
 # No score, grade or points on screen, and the reading never reads them.
 if grep -nEi 'score|grade|percentile' "$ROWS" "$SHEET" | grep -vE '^\S+:[0-9]+:\s*///'; then
   echo "✗ a score, grade or percentile is drawn"; exit 1

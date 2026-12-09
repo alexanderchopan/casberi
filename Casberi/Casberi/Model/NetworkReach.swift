@@ -300,7 +300,7 @@ enum NetworkReach {
         // network needs an entry written by hand, exactly like this one.
         Endpoint(service: "Connect a wallet",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Only when you tap “Connect a wallet”. Casberi asks WalletConnect for the list of wallets and their icons, then relays one connection request to the wallet you pick — the relay carries an encrypted handshake it can't read. The request asks for your address and NOTHING else: no signing, no transactions. Once the wallet approves, WalletConnect looks that address up once for its display name and picture, sending the address and which chain it's on. Nothing is sent when you type or paste an address instead.",
+                 purpose: "When you tap “Connect a wallet”, and at launch once this phone holds a co-signer key, so a paired app can reach it. Casberi asks WalletConnect for the list of wallets and their icons, then relays one connection request to the wallet you pick — the relay carries an encrypted handshake it can't read. The request asks for your address and NOTHING else: no signing, no transactions. Once the wallet approves, WalletConnect looks that address up once for its display name and picture, sending the address and which chain it's on. Nothing is sent when you type or paste an address instead.",
                  hosts: ["relay.walletconnect.org", "api.web3modal.com",
                          "explorer-api.walletconnect.com", "verify.walletconnect.org",
                          "rpc.walletconnect.com"]),
@@ -822,13 +822,13 @@ enum NetworkReach {
                  purpose: "Reads which profile your token belongs to, your balances, and the transfers you have sent — with a personal API token you mint yourself and can scope read-only. Nothing here can send money, convert a balance, or add a recipient. Your card spending is not read at all: it lives in Wise's balance statement, behind a signed-approval step this app does not implement. wise.com is where the token is created — opened in your browser, never called by the app.",
                  hosts: ["api.transferwise.com"]),
         // Nymis (2026-11-04, prd §1701, §1701a, §1701c, §1701d, §1744a) — no seat:
-        // Wallet › Risks' Privacy rows. Reached when you tap Scan on an address,
-        // and once on its own when your account's first transaction lands, and then only until that scan and its summaries are read: Nymis's
+        // Wallet › Risks' Privacy rows. Reached only when you tap Scan on an address (never unasked, 2026-12-08),
+        // and then only until that scan and its summaries are read: Nymis's
         // Partner API in public client mode, the address in a POST body, its
         // status polled by scan id. Its web report is never fetched.
         Endpoint(service: "Nymis",
                  reach: .always,
-                 purpose: "When you tap Scan on an address in Wallet › Risks, and once on its own when your own account's first transaction lands: sends that address to Nymis, which reads what its public activity gives away by looking it up with blockchain providers and, for names tied to it, search services. Casberi then reads Nymis's findings, facts and summaries once the scan is done. The reading is kept on this phone.",
+                 purpose: "When you tap Scan on an address in Wallet › Risks, and only then: sends that address to Nymis, which reads what its public activity gives away by looking it up with blockchain providers and, for names tied to it, search services. Casberi then reads Nymis's findings, facts and summaries once the scan is done. The reading is kept on this phone.",
                  hosts: ["nymis.io"],
                  // It is sent your own address once, unasked, after your
                  // first transaction: through Tor (measured answering there

@@ -149,6 +149,10 @@ struct MoveKindTitle: View {
     var body: some View {
         ViewThatFits(in: .horizontal) {
             row(.heading34)
+            // Three words (Earn · Deposit · Withdraw) close up before they
+            // step down, so every Move page's title is one size where it
+            // can be (2026-12-08 walk: Earn's stood a rung under Swap's).
+            row(.heading34, gap: DS.Space.s3)
             row(.heading28)
             row(.heading24)
         }
@@ -157,8 +161,8 @@ struct MoveKindTitle: View {
         .animation(DS.Motion.standard, value: kinds.map(\.on))
     }
 
-    private func row(_ rung: DSTextStyle) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s4) {
+    private func row(_ rung: DSTextStyle, gap: CGFloat = DS.Space.s4) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: gap) {
             ForEach(kinds) { k in
                 Button {
                     guard !k.on else { return }

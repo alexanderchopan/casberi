@@ -49,6 +49,19 @@ struct WalletActivityMoneyTests {
         #expect(flow.net == 87.5)
     }
 
+    /// Money with no price is counted, so its day can say what it left out;
+    /// what stayed yours and what is not a transfer are not.
+    @Test func moneyWithNoPriceIsCounted() {
+        let entries = [
+            Self.entry(10, received: false), Self.entry(nil, received: true),
+            Self.entry(0, received: false), Self.entry(nil, received: true, stayed: true),
+            Self.entry(nil, received: nil),
+        ]
+        #expect(WalletActivityMoney.flow(entries).unpriced == 2)
+        #expect(WalletActivityMoney.dayUnpriced(entries) == 2)
+        #expect(WalletActivityMoney.dayUnpriced([Self.entry(10, received: false)]) == 0)
+    }
+
     /// A day of only your own moves, or of moves that cancel, has no net.
     @Test func aDayThatNetsToNothingSaysNothing() {
         #expect(WalletActivityMoney.dayNet([Self.entry(50, received: false, stayed: true)]) == nil)

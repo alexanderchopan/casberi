@@ -36,13 +36,20 @@ enum WalletActivityMoney {
         var outUSD: Double = 0
         /// How many entries carried dollars.
         var priced = 0
+        /// How many went out of you or came in with no price: left out of
+        /// the dollars, and said so (the 2026-12-08 walk: a day's total
+        /// left them out silently).
+        var unpriced = 0
         var net: Double { inUSD - outUSD }
     }
 
     static func flow(_ entries: [Entry]) -> Flow {
         var flow = Flow()
         for e in entries {
-            guard let s = signed(e) else { continue }
+            guard let s = signed(e) else {
+                if !e.stayed, e.received != nil { flow.unpriced += 1 }
+                continue
+            }
             flow.priced += 1
             if s > 0 { flow.inUSD += s } else { flow.outUSD -= s }
         }
@@ -86,4 +93,7 @@ enum WalletActivityMoney {
         guard flow.priced > 0, abs(flow.net) >= 0.005 else { return nil }
         return flow.net
     }
+
+    /// How many of a day's rows were money with no price, for its header.
+    static func dayUnpriced(_ entries: [Entry]) -> Int { flow(entries).unpriced }
 }

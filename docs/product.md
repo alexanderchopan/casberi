@@ -309,8 +309,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - **What the phone sends about you (2026-12-08):** Railgun's screening node
   is asked about your own notes, so it is reached through Tor, as its own
   entry. WalletConnect's SDK sends no analytics: both of its senders are
-  switched off before it starts. Nymis, which is sent your address for the
-  privacy scan, is reached through Tor. Bitrefill refuses every Tor exit, so
+  switched off before it starts. Nymis, which is sent an address for the
+  privacy scan, is reached through Tor, and only when you tap Scan: it never
+  scans on its own (2026-12-08). A day on Transactions says how many of its
+  rows had no price; Home's "as of" line says when a read is out. Behind
+  Move's menu the page is a trace, and the verbs are what there is to read. Bitrefill refuses every Tor exit, so
   a gift card order goes direct and its receipt says "Bitrefill, not through
   Tor".
 

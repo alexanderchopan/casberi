@@ -89,8 +89,11 @@ struct MoveMenuVerbsLayer: View {
 struct MoveMenuDim: View {
     @Environment(ShellChrome.self) private var chrome
 
-    /// How far the page's head steps back.
-    static let headDim = 0.3
+    /// How far the page's head steps back. It was 0.3, and Home's balance
+    /// and doors still read at near full strength over the verbs (user,
+    /// 2026-12-08: "the eye isn't competing"); at this the page is a trace
+    /// that says where you are, and the verbs are the only thing to read.
+    static let headDim = 0.78
     /// The band under the verbs, and the air over the first of them.
     static let foot: CGFloat = 160
     /// The fade's own length, above the whole ground.

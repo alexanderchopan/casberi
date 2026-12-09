@@ -1549,7 +1549,7 @@ extension FeedScreen {
             ? [(Self.underWayGroup, [FeedRow]())] + layout.groups : layout.groups
         walletDaySections(groups, boundary: nil, ownMoves: ownMoves,
                           named: [Self.underWayGroup], headless: headless, panelled: panelled,
-                          nets: layout.nets, fresh: layout.fresh, nextEventID: nextEventID,
+                          nets: layout.nets, unpriced: layout.unpriced, fresh: layout.fresh, nextEventID: nextEventID,
                           movingLeads: moving,
                           rungs: scaled ? layout.shares.mapValues { HoldingsAssets.rung(worth: $0, of: 1) } : [:],
                           quiet: scaled)
@@ -1558,7 +1558,7 @@ extension FeedScreen {
     /// The stream's groups, each day's net and the new rows' count.
     func walletStreamLayout(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing])
         -> (groups: [(String, [FeedRow])], nets: [String: Double], fresh: (id: String, count: Int)?,
-            shares: [UUID: Double]) {
+            shares: [UUID: Double], unpriced: [String: Int]) {
         // **WHAT IS STILL MOVING LEADS (prd §2039).** A send waiting on a
         // buyer, a transfer still sending: lifted out of its day into one
         // group at the head, so nothing unfinished is a scroll away.
@@ -1579,12 +1579,15 @@ extension FeedScreen {
         let entries = Dictionary(zip((things + partners).map(\.id), Self.walletActivityEntries(things + partners)),
                                  uniquingKeysWith: { a, _ in a })
         var nets: [String: Double] = [:]
+        var unpricedDays: [String: Int] = [:]
         for (label, dayRows) in days {
             let dayEntries = dayRows.compactMap { row -> WalletActivityMoney.Entry? in
                 guard case .single(let item) = row.kind, let id = item.live?.id else { return nil }
                 return entries[id]
             }
             if let net = WalletActivityMoney.dayNet(dayEntries) { nets[label] = net }
+            let unpriced = WalletActivityMoney.dayUnpriced(dayEntries)
+            if unpriced > 0 { unpricedDays[label] = unpriced }
         }
         // **NEW SINCE YOU LOOKED, ABOVE WHAT IS NEW (prd §2039).** "10 out
         // since 9:39 AM", centred under the new rows, read as money out; the
@@ -1598,7 +1601,7 @@ extension FeedScreen {
             guard let first = new.first, new.count < all.count else { return nil }
             return (first.id, new.count)
         }()
-        return (groups, nets, fresh, WalletActivityMoney.monthShares(entries))
+        return (groups, nets, fresh, WalletActivityMoney.monthShares(entries), unpricedDays)
     }
 
     /// "4 new since you last looked", over the first of them, in the rows'
@@ -1647,6 +1650,7 @@ extension FeedScreen {
                            headless: Bool = false,
                            panelled: Bool = false,
                            nets: [String: Double] = [:],
+                           unpriced: [String: Int] = [:],
                            fresh: (id: String, count: Int)? = nil,
                            nextEventID: UUID?,
                            movingLeads: Bool = false,
@@ -1686,16 +1690,22 @@ extension FeedScreen {
                         // **THE DAY CARRIES ITS NET (prd §2039):** what came in
                         // less what went out, grey, at the money column's edge;
                         // what stayed yours adds nothing.
-                        if let net = nets[label] {
+                        // **AND WHAT IT LEAVES OUT (2026-12-08):** a token with
+                        // no price adds no dollars, so the day says how many.
+                        let left: String? = unpriced[label].map {
+                            $0 == 1 ? String(localized: "1 with no price") : String(localized: "\($0) with no price")
+                        }
+                        let figure = nets[label].map { ($0 > 0 ? "+" : "−") + WalletValue.payment($0) }
+                        if let words = [figure, left].compactMap({ $0 }).joined(separator: " · ").nilIfEmpty {
                             Spacer(minLength: DS.Space.s2)
-                            Text(verbatim: (net > 0 ? "+" : "−") + WalletValue.payment(net))
+                            Text(verbatim: words)
                                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                                 .monospacedDigit()
                                 .lineLimit(1)
                         }
                     }
                     .textCase(nil)
-                    .padding(.trailing, nets[label] == nil ? 0 : DSRoomChassis.rowInset)
+                    .padding(.trailing, nets[label] == nil && unpriced[label] == nil ? 0 : DSRoomChassis.rowInset)
                     // The day stands in the rows' column, on a panel or off
                     // one (prd §1219, §1731): Activity's days stood at the
                     // tiles' edge, 14pt left of every row under them.

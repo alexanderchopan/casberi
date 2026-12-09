@@ -192,7 +192,15 @@ extension FeedScreen {
                         // 5m ago"), so from 2026-11-16 to 2026-12-08 an old
                         // balance stood here as a live one.
                         if let asOf = shown.asOf {
-                            Text("as of \(AccountPageShape.ago(asOf))")
+                            // **AND WHAT IS HAPPENING NOW (2026-12-08):** while a
+                            // read is out the line says so, and names Tor
+                            // while its circuit is still being built, as Move
+                            // does; an old figure never just sat there.
+                            let ago = AccountPageShape.ago(asOf)
+                            let torStarting: Bool = { if case .connecting = TorStatus.shared.state { true } else { false } }()
+                            (holdingsReads == 0 ? Text("as of \(AccountPageShape.ago(asOf))")
+                             : torStarting ? Text("as of \(ago) · connecting to Tor")
+                             : Text("as of \(ago) · reading now"))
                                 .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
                         } else if let day {
                             // The pill says what it measures (prd §1862); the

@@ -15,13 +15,11 @@ import Observation
 /// past launch started is picked up by asking again with the SAME
 /// idempotency key, which Nymis answers with the same scan for 30 minutes.
 ///
-/// A scan starts from a tap (`scan(_:)`: the Scan control, Scan again and
-/// the `-nymisScan` probe) or on its own ONCE, for your own account only,
-/// when its first transaction lands (`scanOnActivity`, from `WalletIngest`;
-/// prd §1744, §1744a), never when the account is made, because a new address
-/// has nothing to find. A wallet you follow is scanned only on a tap: Nymis's
-/// public API allows 50 fresh scans a day across everyone and 3 per IP.
-/// `nymis-selftest.sh` holds both caller lists.
+/// A scan starts from a tap only (`scan(_:)`: the Scan control, Scan again
+/// and the `-nymisScan` probe). It once also ran on its own when your
+/// account's first transaction landed (§1744); the person ruled that out
+/// (2026-12-08): an address goes to Nymis when you send it, never unasked.
+/// `nymis-selftest.sh` holds the caller list.
 @MainActor @Observable
 final class NymisScans {
     static let shared = NymisScans()
@@ -56,8 +54,6 @@ final class NymisScans {
         /// Requests spent on this scan, retries included (Nymis's budget is
         /// 30). Optional so a scan saved before §1701d still decodes.
         var requests: Int?
-        /// Started on its own (§1744), not by a tap: its end does not buzz.
-        var auto: Bool?
     }
 
     /// Address key → scan token. Memory only (Nymis: keep it out of logs,
@@ -69,7 +65,7 @@ final class NymisScans {
 
     static let readingsKey = "nymis.readings.v2"
     /// v1 held the scraped page's shape (§1701 item 5), which no longer decodes.
-    static let retiredKeys = ["nymis.readings.v1", "nymis.running.v1"]
+    static let retiredKeys = ["nymis.readings.v1", "nymis.running.v1", "nymis.auto.v1"]
     static let runningKey = "nymis.running.v2"
     /// Past this a scan that never finished is called failed rather than
     /// polled forever; under Nymis's 30-minute reuse window, so asking again
@@ -78,12 +74,6 @@ final class NymisScans {
     /// Nymis: while summaries are pending, every 5 seconds for at most 30.
     static let summaryEvery: Duration = .seconds(5)
     static let summaryPolls = 6
-    /// The address a scan has started on its own for (§1744a: your account
-    /// only): never again
-    /// on its own, whatever it read; a tap scans again.
-    static let autoKey = "nymis.auto.v1"
-    private(set) var autoAsked: Set<String> = []
-
     private init() {
         let defaults = UserDefaults.standard
         for key in Self.retiredKeys where defaults.object(forKey: key) != nil {
@@ -96,10 +86,6 @@ final class NymisScans {
         if let data = defaults.data(forKey: Self.runningKey),
            let saved = try? JSONDecoder().decode([String: Running].self, from: data) {
             running = saved.filter { Date.now.timeIntervalSince($0.value.started) < Self.giveUp }
-        }
-        if let data = defaults.data(forKey: Self.autoKey),
-           let saved = try? JSONDecoder().decode([String].self, from: data) {
-            autoAsked = Set(saved)
         }
     }
 
@@ -132,44 +118,6 @@ final class NymisScans {
         running[key] = Running(started: .now, idempotencyKey: UUID().uuidString.lowercased())
         saveRunning()
         follow()
-    }
-
-    /// The wallets a transfer or swap just landed at (§1744): your own
-    /// account's first one scans it.
-    func scanOnActivity(_ addresses: Set<String>) {
-        guard let mine = YourAccountKey.address,
-              addresses.contains(where: { WalletWatch.sameAddress($0, mine) }) else { return }
-        scanOnItsOwn(mine)
-    }
-
-    /// Once per address, never over a reading or a running scan, never past
-    /// Nymis's limit (a refusal waits for a tap, and marks no row), never in
-    /// the demo, and in DEBUG only with `-liveChains YES`, so a probe that
-    /// follows a wallet spends none of Nymis's public quota.
-    private func scanOnItsOwn(_ address: String) {
-        guard Self.scansOnItsOwn, NymisScan.isEVMAddress(address) else { return }
-        let key = NymisScan.key(address)
-        guard readings[key] == nil, running[key] == nil, !autoAsked.contains(key) else { return }
-        if let until = busyUntil, until > .now { return }
-        autoAsked.insert(key)
-        if let data = try? JSONEncoder().encode(autoAsked.sorted()) { DefaultsWrite.set(data, forKey: Self.autoKey) }
-        failed.remove(key)
-        busy.remove(key)
-        running[key] = Running(started: .now, idempotencyKey: UUID().uuidString.lowercased(), auto: true)
-        saveRunning()
-        #if DEBUG
-        NSLog("nymis| %@ | on its own", key)
-        #endif
-        follow()
-    }
-
-    static var scansOnItsOwn: Bool {
-        if DemoMode.isActive { return false }
-        #if DEBUG
-        return !ChainReadsOff.isOn
-        #else
-        return true
-        #endif
     }
 
     /// Picks up scans a past launch started, when Threats is on screen.
@@ -319,7 +267,6 @@ final class NymisScans {
     }
 
     private func finish(_ key: String, _ reading: NymisScan.Reading?) {
-        let auto = running[key]?.auto == true
         running[key] = nil
         tokens[key] = nil
         saveRunning()
@@ -327,8 +274,7 @@ final class NymisScans {
             readings[key] = reading
             failed.remove(key)
             saveReadings()
-            // A scan nobody tapped for lands quietly (§1744).
-            if !auto { DSHaptic.success() }
+            DSHaptic.success()
         } else {
             failed.insert(key)
         }

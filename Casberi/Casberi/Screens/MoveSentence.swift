@@ -6198,7 +6198,7 @@ struct MoveSentence: View, Equatable {
                         // floor (0.8 of 12 was 9.6).
                         MoveRowMark(brand: app.name, size: MovePad.pillMark)
                         Text(verbatim: app.name).dsText(.label12).foregroundStyle(DS.textPrimary)
-                            .lineLimit(1).minimumScaleFactor(0.8)
+                            .lineLimit(1).minimumScaleFactor(0.92)
                     }
                     .frame(maxWidth: .infinity)
                     .contentShape(Rectangle())
@@ -8325,7 +8325,11 @@ struct MoveSentence: View, Equatable {
             // amount closes it (user, 2026-12-06):** how much leaves From is
             // the well's last row, a seam under To.
             VStack(alignment: .leading, spacing: MovePad.seam) {
-                MovePadWell(joined: sides.count == 2) {
+                // The arrow says money goes from the first side to the
+                // second. A gift card's sides are the merchant, then what
+                // you pay with: the arrow pointed the wrong way (2026-12-08
+                // walk), so Buy's well has none.
+                MovePadWell(joined: sides.count == 2 && verb != .buy) {
                     ForEach(Array(sides.enumerated()), id: \.element.id) { i, r in
                         let on = r.opens != nil && r.opens == deckOpen
                         let last = i == sides.count - 1

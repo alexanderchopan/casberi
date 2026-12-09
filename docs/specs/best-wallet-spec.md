@@ -173,14 +173,15 @@ below exists.
 
 ### Where an address meets your IP today
 
+Routed through Tor since this was first read, and so off the table: Nymis
+and Railgun's screening node (2026-12-08). What is left:
+
 Nothing listed these in one place before this read. "Own" is your own
 account; it is always among the wallets read, so anything a followed wallet
 reaches, yours reaches too (`WalletStore.swift:1035`).
 
 | Host | Carries | Why direct | Said to the person |
 |---|---|---|---|
-| `nymis.io` | **own address**, once on its own after your first transaction, and any address you scan | never routed (`NymisScans.swift:236`) | no |
-| `ppoi.fdi.network` (Railgun's screening node) | **your notes' blinded commitments and screening proofs** (the SDK's `refreshPOIsForTXIDVersion`, `engine.js:292`) | never routed | no, and the registry says "asked about the whole pool, never about you" — **fixed 2026-12-08** |
 | `app.passport.xyz` (Human Passport) | **own address**, to a web page | a web view, outside the router (`AztecBrowser.swift:150`); read, not run | no |
 | `api.bitrefill.com` | **own address**, at Buy › Gift cards | never routed | named at the act; not as direct |
 | `api.relay.link` | own address | refuses Tor | yes: "Relay, not through Tor" |
@@ -254,11 +255,11 @@ Each is a yes or a no, with a line in `verify-it-yourself.md` or a harness.
 1. No server of Casberi's in any path. *Met.*
 2. Every host declared, and the hosts reached shown to the person. *Met
    for the app's own requests. Not recorded: WalletConnect's connections
-   and web views. Two sentences in the registry are wrong (Railgun's
-   screening node; when WalletConnect starts).*
+   and web views.*
 3. An address never meets your IP; each exception is said at the act.
-   ***Not met.** The table above has ten rows; four say nothing to the
-   person, and no harness would catch an eleventh.*
+   *Routes held by `address-route-audit` (24 of 32 Wallet services through
+   Tor, eight written exceptions). Still unsaid at the act: 0xBow's
+   relayer when a send itself goes direct, and Human Passport's page.*
 4. What is shown is proven, or says it is not. ***Not met.** A failed proof
    is used anyway, and only the Nodes page says which is which.*
 5. Signed on the phone, in the Enclave, for exactly what was shown. *Met.*
@@ -285,8 +286,9 @@ Each is a yes or a no, with a line in `verify-it-yourself.md` or a harness.
     ETHBEAT's Railgun, zk.money or Tacit pages; the Railgun row above is
     what such a review would find.*
 
-**Checks 3, 4, 7 and 10 are not met today.** Each is small and named: a
-route, a switch or a sentence.
+**Checks 4 and 7 are not met today; 3 lacks two sentences.** Check 4
+is ruled (section 9, item 2) and not built; check 7 on a second
+bundler for Robinhood.
 
 **The harness, built 2026-12-08.** `scripts/address-route-audit.py`: every
 Wallet service declared in `NetworkReach` is through Tor, or is one of
@@ -372,13 +374,8 @@ were not looked at again since they were written.
    happened, whether money moved ("Nothing was sent"), one next step.
    Today Railgun has twelve hand-written strings, Aztec, Tacit and Earn
    their own, and some Across failures do not say whether money moved.
-6. **Not yet.** One grammar for the four private waits: what it is waiting
-   on, when it ends, what you can do meanwhile. Privacy Pools' row gives no
-   time; Railgun's is a fixed "about an hour"; Aztec's exit already counts
-   down and is the model.
-7. **Reading.** Home's slow read names what is being read, in one line
-   under the figure, as Move names "Connecting to Tor".
-
+6. **Not yet.** Privacy Pools' wait names no time ("Being checked by
+   Privacy Pools"); Railgun's counts down and Aztec's is the model.
 ### Rounds to draw (a canvas each)
 
 8. **To.** Recent shows one person. The most common act in a wallet, paying
@@ -393,8 +390,6 @@ were not looked at again since they were written.
 11. **Proven.** Whether a figure is checked against Ethereum is said only
     on the Nodes page. Where it belongs on Home or Details, and in how few
     words.
-12. **Checks on every verb.** Sweep, Earn and the private deposits skip the
-    scam, sanction and contract-age checks that Send and Swap run.
 13. **Hold.** A fixed 0.5 s hold with a VoiceOver action and no other way
     round. Decide what Switch Control and a tremor get.
 14. **Receive in two.** Three taps to copy an address. Either a long press
@@ -414,9 +409,6 @@ loose in its seams:
     are the small label.
 20. **One Send.** Private Send is three labelled rows with an "Amount 0";
     public Send is two money lines. Its grey act gives no reason.
-21. **The menu.** Home shows through at half brightness behind the verbs.
-    Its order is right: Swap is the most common act (user, 2026-12-08),
-    and A to Z already puts it nearest the thumb.
 22. **The paper sits on the foot**, not mid-screen with 320 pt of black
     under it.
 23. **"Swap Sweep"** is two titles where one is a tab.
@@ -430,19 +422,19 @@ To do:
 
 29. **Buy's price in the token** before the hold: Bitrefill's quote, said
     under the amount once it answers.
-30. **Earn's right column** holds dollars, a verb and a count; dollars only.
-31. **Tab titles** at two sizes (Earn's three words, Buy's and Swap's two).
-33. **Transactions: a day's total** leaves out a token with no price and a
-    move that stayed yours, and does not say so. Say what it leaves out.
 35. **Round-ups:** coins overlap and carry bare cents; a day heading over
     every row. (A peer session is in this page today; after it.)
 37. **An arrival slip** drew over Statement and Move's menu on the demo's
     launch flags; check on a real arrival before treating it as a defect.
-47. **Buy's gift card page**: the arrow under Merchant points down at Pay
-    with; Apple's mark is a circle where others are squares; going back
-    drops the draft.
+47. **Buy's gift card page**: Apple's mark is a circle where others are
+    squares; going back drops the draft.
 
-Ruled, not to do: a person, a merchant and a category keep the name over
+Ruled, not to do: the scam, sanction and contract-age checks stay Send's
+and Swap's: they judge a counterparty or a token you are buying, and
+Sweep sells only tokens on Uniswap's list through a pinned router, while
+Earn and the private deposits call pinned contracts (Aztec has Shield's
+own gate). Earn's "Swap for it" stays in the right column: it says what
+a tap does when you hold none. a person, a merchant and a category keep the name over
 its grey line (their lines are long; one shape per list, 2026-12-05), so
 Move has two row shapes, the token's one line and theirs; Earn's farms
 keep their sentence as a head. Transactions' amounts at three sizes are "size is the
@@ -502,12 +494,10 @@ Each item ends in a pass line.
 **A. Measure.** Section 7, step 1. *Pass: every row of the bar has a
 number, a count or a yes.*
 
-**B. Make the claims true.** Section 4's "not met" checks. Done: Nymis and
-Railgun's screening node go through Tor, Bitrefill is said at the act. WalletConnect's analytics are off; `address-route-audit` holds the routes.
-Left: decide what a failed proof does (yours, decision 12).
-*Pass: checks 2, 3, 4 and 10.*
+**B. Make the claims true.** Section 9, items 2 to 4; and say it when a
+private send itself goes direct to 0xBow's relayer. *Pass: checks 3 and 4.*
 
-**D. One voice.** Section 6, items 5 to 7. *Pass: the walk's steps 5 and
+**D. One voice.** Section 6, items 5 and 6. *Pass: the walk's steps 5 and
 12.*
 
 **E. Answer the reviewers.** Send ETHBEAT's note when the fix ships. Fill
@@ -526,56 +516,39 @@ one page, "Without Casberi": how each place opens with its exported key.
 **I. Every hand, every page.** The VoiceOver walk of Move; then the
 page-by-page pass. *Pass: row 17.*
 
-## 9. Decisions that are yours
+## 9. Decisions
 
-1. **ETHBEAT's flag on Privacy Pools.** Decided and done 2026-12-08:
-   the fee quote names no address (`f8e49ab58`). The note to ETHBEAT waits
-   for the release.
-2. **Let sites and apps connect to the account.** Every competitor does;
-   Casberi cannot pay at a Stripe stablecoin checkout or use any app with a
-   "connect wallet" button. It was "Not now" on 2026-12-08, when the reason
-   was WalletConnect's badge. Here it is the one table-stakes thing
-   missing. It needs no server. It is also the largest new signing surface
-   the app could take on, and the purest form (Walletbeat's Stage 2, the
-   Ethereum Foundation's roadmap) is a fresh account per app by default,
-   which a Safe with another salt already allows. The provider is half
-   built: one named "Casberi" is injected for two pages today, signing
-   only (`Aztec/BrowserEthereum.swift`).
-3. **The bundler.** Every send rides an endpoint its owner describes as for
-   testing, limited per IP, reached through shared Tor exits. Stay and
-   measure how often it refuses; add a shared Pimlico key as Alchemy's and
-   Zerion's are; or build the no-bundler path as the fallback.
-4. **Audit and bounty with no budget.** Stay as is and say so; a small
-   bounty from your own pocket with a public scope; or ask the protocols
-   Casberi is a client of to read the part that touches them. Walletbeat's
-   Stage 1 needs an audit within a year, and Stage 2 a bounty.
-5. **Walletbeat's stage.** Casberi is one criterion from Stage 0.5:
-   hardware wallet support, which is parked. Either ask Walletbeat, in the
-   same pull request, whether a hardware wallet acting as co-signer counts,
-   or leave the stage at 0 with every other software wallet and let the
-   criteria speak.
-6. **What pays for it.** Nothing is charged. A stated swap fee is the usual
-   answer (0.25% would still be the lowest but Uniswap's, and it would be a
-   line on the paper); a paid tier is the other; or it stays free and stays
-   one person's work.
-7. **Robinhood gas.** No public paymaster is known there. Leave it as ETH,
-   or buy a little ETH inside the first swap.
-8. **Section 3's budgets.** Guesses until A is done; rule on them then.
-9. **The first dollar.** No Apple Pay exists, and the card seller on Base
-   is switched off for want of a partner key, so a card buys on Ethereum
-   only. Leave it; get Ramp's key; or lead a new account to Receive and
-   Peer in place of a card.
-10. **Human Passport** is the one address outside Tor. It is its own web
-    page, opened only when you tap its door, and it sees your address only
-    once you connect there. Enough as it is, or route the page through Tor
-    (its sign-ins may refuse Tor)? And whether Nymis scans your account
-    unasked at all.
-11. **WalletConnect's library.** Its analytics are off. Does a library
-    that is not open source stay linked? It carries the co-signer today.
-12. **A failed proof.** Use the unproven answer and say so where the figure
-    is (today: only on Nodes), or refuse the read.
-13. **Railgun's lists on the phone**, as RailOxide keeps them (a build),
-    in place of the screening node now asked through Tor.
+Ruled 2026-12-08 (yours, or handed over), each still to build unless it
+says otherwise:
+
+1. **Sites and apps connect to the account: do it.** The largest new
+   signing surface the app could take on, so it starts with a design: a
+   fresh account per app by default (a Safe with another salt), what a
+   site may ask, and how a request is read before Face ID. The provider is
+   half built (`Aztec/BrowserEthereum.swift`, signing only, two pages).
+2. **A failed proof:** the unproven figure is shown, and says "not proven"
+   where the figure is, not only on Nodes. Never refused.
+3. **Human Passport's page goes through Tor.** If its sign-in refuses Tor,
+   the page says so and offers nothing direct.
+4. **Nymis scans on a tap only**, as the two rating scans do; never
+   unasked after a first transaction.
+5. **Robinhood gas:** a first swap with no ETH buys a little inside the
+   swap. This is also "No ETH"'s next step (section 6, item 10).
+6. **The bundler:** stay on the public endpoint and count its refusals
+   (per send, kept on the phone); a shared Pimlico key, as Alchemy's and
+   Zerion's are, the day the count says one send in a hundred is refused.
+7. **Section 3's budgets** stand as guesses and are tested against the
+   phone baseline.
+
+Ruled, nothing to build: no audit or bounty for now, and nothing claims
+one. No hardware wallet (too risky), so Walletbeat's stage stays 0 and is
+not asked about. Nothing is charged; subscriptions when the app is mature,
+never a swap fee. A card buys on Ethereum only; left as is.
+
+Still open: whether WalletConnect's library, which is not open source,
+stays linked (it carries the co-signer; settle it with item 1's design).
+Railgun's lists kept on the phone, in place of the screening node now
+asked through Tor.
 
 ## 10. Ruled, and not reopened here
 
@@ -583,7 +556,7 @@ So nobody proposes them off this spec: a seed phrase or key import; Keycard
 or a hardware tap; a backup-key step or any change to how accounts are made
 or recovered; the L2 escape hatch; a new network without send, receive and
 swap together; request links; a private gas tank; public lending as its own
-venue; a new engine for a verb used rarely; affiliate links; writing through
+venue; a new engine for a verb used rarely; hardware wallet support; a swap fee; affiliate links; writing through
 a connected app; viewing-key reads; a post-quantum owner before the Ethereum
 Foundation's account ships; app-side changes for the Privacy Pools label
 leak; sliders, a QR on Receive, a
