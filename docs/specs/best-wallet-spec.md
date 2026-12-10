@@ -30,160 +30,78 @@ Conceded on purpose: a card, tap to pay, perps, points, gas paid for you,
 fifty networks, a social login, a push the second money lands, Android, a
 Mac build, a browser extension.
 
-## What is left, by principle
+## Needs you
 
-Each item ends in a pass line. Items marked **(phone)** need your phone
-plugged in and unlocked; **(canvas)** need your ruling on a drawing first.
+Everything left that only you can settle, as one question each. Nothing
+here is done; what is done is gone from this spec (git keeps it).
 
-Parked until this list is done (user, 2026-12-09): each principle's
-measures and features, then a polish pass against Crafted.
+### Decide
 
-### Yours
+1. **Receive from another network is broken (live in 3.0.55).** Relay now
+   refuses deposit addresses without a key. Pick one: a Relay API key (you
+   make the account; it ships in the app like the Alchemy key), or NEAR
+   Intents' 1Click (no key, 0.25% more, covers Ethereum, Base and
+   Robinhood). Round-ups to another network wait until then.
+2. **Your own node and Home.** A node can't list which tokens you hold.
+   With your node set, should Home count only the tokens Casberi knows on
+   that network, or keep asking Zerion and Alchemy for the list and say so?
+3. **Privacy Pools keys only open in Casberi.** 0xBow's app derives keys
+   from a plain key's signature; a Safe can't make one. Derive Casberi's the
+   same way once 0xBow fixes its placeholder app id (money already in would
+   move), or ask 0xBow to accept a seed?
+4. **Private exits (ETHBEAT's checks).** Railgun's and Tacit's exits go
+   back to the account that shielded: offer a fresh address, or say the
+   link on the page? Should Privacy Pools' "Wait a day" advice apply to
+   Railgun and Tacit too? One Tacit deposit address per network, not per
+   payer: keep and say so, or change?
+5. **Zerion order.** Holdings are re-read before transactions (prd §1722),
+   so new transactions can wait up to 36 s. Keep, or transactions first?
+6. **Two Move layouts.** Railgun's "A Railgun broadcaster sends it" now puts
+   its amount on the next line at normal size; keep? Buy by card prints the
+   value above its name ("Stripe / Card taken by"), unlike every other
+   page; flip it?
+7. **Connect (sites and apps).** Ruled "do it" 2026-12-08; it needs your
+   call on a drawing: a fresh account per app by default, what a site may
+   ask, and how a request reads before Face ID.
 
-**A. Known gap.** Portable does not yet cover Privacy Pools (its keys are
-"In Casberi only"). 0xBow's app makes keys from a wallet's signature and a
-Safe cannot make one, so Casberi enters a seed there and nothing else can
-open it. Not a recovery script (ruled out). Read 2026-12-09: 0xBow's v2
-app signs EIP-712 `SecretDerivation` (its salt from an app identifier that
-is still a placeholder, "TODO-privacy-pools-v2") and keeps only the
-signature's `r`, so an exportable plain key (RFC 6979) repeats it; a Safe
-cannot. Casberi seeds from its own random root instead. Your call: derive
-from a plain key's signature once 0xBow fixes its identifier (money already
-in would move), or ask 0xBow to take a seed (outreach, after approval).
+### With your phone and real money
 
-**B. Never stuck.** No network has a path without a bundler. Robinhood
-asks Alchemy's bundler after Pimlico's (built 2026-12-09, on the key the
-app already ships); it answers and serves EntryPoint v0.7, Casberi's
-(read 2026-12-09), but no send has gone through it yet. **(phone)** Robinhood's gas needs ETH: the "Get ETH
-on <network>" door is built and never seen with a real refusal. The
-bundler's refusal count has never been read off a real phone. *Pass: a
-send on every network survives one vendor down.*
+Each moves money, so each needs you there to approve it.
 
-**C. Every hand, every page.**
-- Move has never been walked with VoiceOver on. **(phone)**
-- At the default size Railgun's "A Railgun broadcaster sends it" now
-  stacks its amount under it; rule whether that stays. Buy by card's rows
-  print the value over its name ("Stripe / Card taken by"), the other way
-  from every other deck.
-*Pass: every verb finished with VoiceOver, the largest type and Reduce
-Motion.*
+8. A send through Robinhood's second bundler (Alchemy answers and serves
+   Casberi's EntryPoint; no send has gone through it), and the "Get ETH
+   on Robinhood" door with a real refusal.
+9. Home after your own send: the "After your send of $20 · checking" line
+   with a real send.
+10. Hold to "Sent" timed: Base 5 s, Ethereum 20 s.
+11. "Without Casberi": opening your account in Safe's app and the others,
+    on a funded account.
+12. Walletbeat #1744: a traffic recording of each flow on a funded phone.
 
-**D. Trust you can check.**
-- "Without Casberi": the imports themselves, on a funded account.
-  **(phone)** (Safe's app lists Robinhood: its config service answers chain
-  4663 with a transaction service, read 2026-12-09.)
-- Your Home figure still comes from Zerion and Alchemy; with your own node
-  set they are not asked of it (the sovereign path). Your ruling first: a
-  node answers balances but cannot list what you hold, so Home would count
-  only the tokens Casberi knows on that network (and prices still come
-  from a feed, which names no address). Count that list, or keep the
-  indexers and say so.
-*Pass: a stranger can run every check from the repo.*
+### With your phone, no money
 
-### Private
+13. Move walked with VoiceOver on.
+14. A real money-arriving slip, and Move's motion recorded.
+15. First open to an account that can receive (10 s), and new phone to
+    money back (2 min, two phones).
 
-**E. Private reads.**
-- **Relay stopped making deposit addresses without a key (found
-  2026-12-09, live in 3.0.55):** Receive from another network says so, and
-  a send whose round-ups go to another network failed whole; it now goes
-  and the change keeps counting. Your call: a Relay key (shipped in the app,
-  like the Alchemy key; you make the account), or NEAR Intents' 1Click,
-  which makes them with no key for 0.25% more and covers Ethereum, Base and
-  Robinhood. Rhino.fi, Mayan, LI.FI and Across make them only with a key.
-  Either still sees your address with your IP unless it answers over Tor.
-- 0xbow's relayer refuses Tor; asked in `0xbow-io/privacy-pools-core#143`.
-*Pass: no read names your address outside Tor without saying so.*
+### Your yes to send
 
-**F. Connect.** Sites and apps connect to the account (ruled 2026-12-08:
-do it). It starts with a design: a fresh account per app by default (a Safe
-with another salt), what a site may ask, and how a request is read before
-Face ID. The provider is half built (`Aztec/BrowserEthereum.swift`,
-signing only, two pages). **(canvas)** *Pass: a site connects, and every
-request is read in plain words before Face ID.*
+16. Walletbeat `#1881` review comments as they come; the ETHBEAT ask to
+    check Casberi's pages (after 4); listing asks to Safe, Railgun,
+    Privacy Pools, Aztec, Tacit, Helios and Tor, drafted in
+    `docs/marketing/listing-asks.md`. All after Apple approves the release.
 
-### Posted
+## Left for Claude
 
-**G. Home and your own send.**
-- Home drops by your own send at once and says "After your send of $20 ·
-  checking" (a swap or a sweep: "After a fee of $X") until the read shows
-  it (`OwnSendPending`); never seen with a real send. **(phone)**
-*Pass: Home is right the moment a send of yours goes.*
-
-### Crafted
-
-**H. Fast.** Budgets proposed: no freeze over 250 ms; the live total in
-5 s median, 15 s worst.
-- The refresh pass: 105 s on the phone with the riders one at a time,
-  55 s with them in lanes (C1 step 2, 2026-12-09). MetaMask Card is now
-  the floor, 24–28 s on its own. The live total: 10.1 s, the holdings read
-  9 s of it (budget 5 s). Zerion's transactions wait behind the 10-minute
-  holdings re-read (prd §1722's ruling, so yours to change).
-- The perf spec's A4: drop the unfiltered Zerion retry if a day of logs
-  shows it never answers (2 of 2 failed so far).
-- Read MetricKit's hangs once a release, and put the phone's spans in the
-  release note.
-*Pass: no freeze over 250 ms on Home, Move or a sheet's rise; the total
-in 5 s median.*
-
-**I. Measure.** Budgets proposed, none yet timed: **(phone)**
-- Hold to "Sent": Base mainnet 5 s, Ethereum 20 s (real money).
-- Swap: a quote 2 s after the last key (`MoveQuote`).
-- A private proof in 10 s: Privacy Pools on the phone (2026-12-09)
-  deposit 6.4 s, send 8.4 s, send with change 10.7 s; proving is 0.4–2.2
-  s of it, loading the circuit the rest, so a warm load would bring every
-  one under 3 s. Railgun's not yet timed.
-- First open to an account that can receive: 10 s, nothing typed.
-- New phone to money back: 2 min, nothing typed, on two real phones.
-- Tor's first connect: 2.3 s on the phone, a read over it 0.7 s
-  (2026-12-09).
-*Pass: every budget has a number.*
-
-**J. Fewer things, and one voice.**
-- A real arrival's slip, and Move's motion, recorded on the phone.
-  **(phone)**
-*Pass: each ruled and built.*
-
-### After approval
-
-**K. Outreach.** Each needs your yes.
-- Walletbeat: `walletbeat/walletbeat#1881` is open (branch
-  `casberi-privacy-sovereignty` in `~/Developer/walletbeat-privacy`,
-  snippets by `pnpm collect:snippets fix`), beside #1816, #1817, #1866,
-  #1867. #1744 (data collection) waits on a traffic recording of each flow
-  on a funded phone, with Walletbeat's `pnpm wallet-data-collection`.
-- ETHBEAT: the ask to check Casberi's Railgun, zk.money and Tacit pages,
-  after L.
-- Being listed by Safe, Railgun, Privacy Pools, Aztec, Tacit, Helios and
-  Tor: each ask drafted in `docs/marketing/listing-asks.md` (local), its
-  venue to confirm.
-
-**L. ETHBEAT's checks, run on Casberi.** zk.money passes. Each of these
-needs your ruling before the ask goes: **(canvas)**
-- Railgun's and Tacit's exits go back to the account that shielded
-  (Railgun's submitted by it): offer a fresh address, or say the link.
-- No timing or amount advice on a Railgun or Tacit exit; Privacy Pools'
-  "Wait a day" could apply to all three.
-- One Tacit deposit address per network, not per payer; Railgun's screening proofs are made by the node, not here.
-*Pass: every check passes or is stated on its page.*
-
-## Done 2026-12-09
-
-- Launch freezes: none on the phone (four Time Profiler traces: six
-  freezes, worst 1.08 s, to none).
-- Railgun's engine reads go through Tor.
-- Card spends, Steam, Snapchat and GitHub's forks, stars, branches and
-  tags stored in English and said in your language.
-- Every Move deck fits at the first accessibility size, no word cut;
-  Buy by card and Receive from another network shot too.
-- The Wallet pass halves on the phone (105 s to 55 s), its riders in
-  lanes.
-- Home takes a swap's or a sweep's fee off at once; the arrival slip
-  prints over Home only; GitHub's verbs stored in English; Tacit reads
-  your own node.
-- "Without Casberi" walked and corrected; Tacit's vendored wallet read
-  (it batches nothing; its spent-checks share a circuit, disclosed).
-- Posted: ETHBEAT's note (`l2beat/l2beat#14372`), 0xbow's Tor issue
-  (#143), Human Passport's (`passportxyz/passport#3973`), Walletbeat #1881.
+- MetaMask Card's three chains side by side (24–28 s, the pass's floor):
+  built, measuring on the phone.
+- A warm circuit load for private proofs (6–11 s today, proving 0.4–2.2 s
+  of it); Railgun's proof not yet timed.
+- The live total: 10.1 s on the phone, the holdings read 9 s of it
+  (budget 5 s).
+- A4: drop the unfiltered Zerion retry after a day of logs (2 of 2 failed).
+- Read MetricKit's hangs once a release.
 
 ## Ruled, and not reopened here
 
