@@ -539,19 +539,21 @@
    ],
    "launch": [
     "demo",
-    "-openRoom",
-    "Day"
+    "-openTray",
+    "YES",
+    "-traySearch",
+    "Calendar"
    ],
    "steps": [
     {
-     "tap": "button:=Add to Day"
+     "tap": "button:=Calendar"
     },
     {
-     "tap": "button:^Calendar"
+     "tap": "button:^Subscribe by link"
     }
    ],
    "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Add to Day"
+   "afterSwipe": "button:^Subscribe by link"
   },
   {
    "id": "feed-reorder",

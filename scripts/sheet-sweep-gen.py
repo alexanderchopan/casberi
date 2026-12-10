@@ -117,7 +117,9 @@ ENTRIES = [
   pushed("walletbeat-directory", [], [D, "-openRoom", "Media"], section("Media", "Walletbeat, A wallet")+[{"tap": "button:^Browse every wallet"}],
          BACK, "button:^Browse every wallet", swipe_to="button:=Add to Media"),
   # Calendar is Day's since prd §1347: its subscribe door is Day's section +.
-  dict(id="day-calendar-link", covers=[FS+"calendarSubscribe"], launch=[D, "-openRoom", "Day"], steps=section("Day", "Calendar"), anchor=GRAB, afterSwipe="button:=Add to Day"),
+  # The phone draws no section + (prd §1813): Calendar's own page has the row.
+  dict(id="day-calendar-link", covers=[FS+"calendarSubscribe"], launch=[D, "-openTray", "YES", "-traySearch", "Calendar"],
+       steps=[{"tap": "button:=Calendar"}, {"tap": "button:^Subscribe by link"}], anchor=GRAB, afterSwipe="button:^Subscribe by link"),
   # The Feed's Reorder tile (prd §1345).
   dict(id="feed-reorder", covers=[FS+"feedOrder"], launch=[D], steps=[{"wait": 2}, {"swipeLeftOn": "button:^Day, "}, {"tap": "button:^Reorder,"}], anchor="text:=Feed order"),
   dict(id="person-by-link", covers=[RS+"deepLinkPerson"], launch=[D, "-deeplink", "casberi://person/Bluesky/uma"], steps=[{"wait": 3}], anchor=GRAB, afterSwipe=SEARCH),
