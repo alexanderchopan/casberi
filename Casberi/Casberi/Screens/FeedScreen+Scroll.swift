@@ -318,25 +318,15 @@ extension FeedScreen {
         // A category with nothing new leaves Activity; a word that opens a
         // page (the Wallet's, Notes') stays, alone (prd §1831).
         if !rows.isEmpty || keepsWord {
-            // **PEEK, THEN GROW (owner, 2026-12-10, canvas "Bubbles: refine
-            // and delight", 3 and 7).** A long section shows its first four
-            // apps; the foot names the rest by their faces and "N more", and
-            // a tap grows the bubble in place, never a push. Two or fewer
-            // left over stand in the list: a foot for one row is a step for
-            // nothing.
-            let grown = SectionGrow.shared.open.contains(name)
-            let folds = rows.count > SectionGrow.cap + 2
-            let shown = folds && !grown ? Array(rows.prefix(SectionGrow.cap)) : rows
+            // **EVERY ROW STANDS (owner, 2026-12-10: "i don't want it to fold
+            // and say 3 more. that is work a user has to do"; retiring the
+            // same day's peek-then-grow).** A section is one row an app, so
+            // it is never long enough to hide.
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
                 ActivityWord(name: name, open: open)
             } rows: {
-                ForEach(keyed(shown), id: \.id) { item in
+                ForEach(keyed(rows), id: \.id) { item in
                     if let thing = item.live { activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens) }
-                }
-                if folds {
-                    SectionGrowFoot(section: name,
-                                    hidden: rows.dropFirst(SectionGrow.cap).map(\.source),
-                                    grown: grown)
                 }
             }
             .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
@@ -2159,74 +2149,4 @@ final class LegacySeedAsk {
         return false
     }
     #endif
-}
-
-
-/// Which of Home's sections are grown past their first rows (canvas
-/// "Bubbles: refine and delight", 7). Kept for the launch, not saved: a
-/// section opened once is opened again by one tap.
-@MainActor @Observable final class SectionGrow {
-    static let shared = SectionGrow()
-    /// The rows a long section shows before its foot.
-    nonisolated static let cap = 4
-    var open: Set<String> = []
-
-    func toggle(_ section: String) {
-        DSHaptic.selection()
-        withAnimation(DS.Motion.standard) {
-            if open.contains(section) { open.remove(section) } else { open.insert(section) }
-        }
-    }
-}
-
-/// **A SECTION'S FOOT NAMES WHAT IT HOLDS BACK BY ITS FACES (canvas
-/// "Bubbles: refine and delight", 3).** The apps past the first rows stand
-/// as overlapping marks, as a group thread shows who is in it, then "N more";
-/// grown, the foot says "Fewer". The faces are the ones you cannot see, so
-/// no mark is drawn twice on the bubble.
-struct SectionGrowFoot: View {
-    let section: String
-    let hidden: [String]
-    let grown: Bool
-
-    private static let face: CGFloat = 22
-    /// The faces a foot draws, at most.
-    private static let faceCount = 3
-
-    var body: some View {
-        Button { SectionGrow.shared.toggle(section) } label: {
-            HStack(spacing: DS.Space.s2) {
-                if !grown {
-                    HStack(spacing: -Self.face / 3) {
-                        ForEach(Array(hidden.prefix(Self.faceCount).enumerated()), id: \.offset) { i, source in
-                            // An app's mark is a rounded square, so its
-                            // ring is one too, in the bubble's own grey.
-                            BridgeIcon(name: source, size: Self.face)
-                                .clipShape(RoundedRectangle(cornerRadius: Self.face * 0.26, style: .continuous))
-                                .padding(2)
-                                .background(RoundedRectangle(cornerRadius: Self.face * 0.26 + 2, style: .continuous)
-                                    .fill(SectionPanel.fill))
-                                .zIndex(Double(Self.faceCount - i))
-                        }
-                    }
-                    .accessibilityHidden(true)
-                }
-                Text(grown ? String(localized: "Fewer") : String(localized: "\(hidden.count) more"))
-                    .dsText(.fact15)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(DS.textSecondary)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                Spacer(minLength: 0)
-            }
-            .frame(minHeight: DSFeed.headHeight)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityLabel(grown ? Text("Show fewer in \(section)") : Text("Show \(hidden.count) more in \(section)"))
-        .feedRowBackground()
-        .listRowInsets(.init(top: FeedScreen.rowAir, leading: DSRoomChassis.rowInset,
-                             bottom: FeedScreen.rowAir, trailing: DSRoomChassis.rowInset))
-        .listRowSeparator(.hidden)
-    }
 }

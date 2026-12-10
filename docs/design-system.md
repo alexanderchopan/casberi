@@ -188,7 +188,7 @@ the app tells you; everywhere else shares their corner and a larger voice.
 **One bubble per section (2026-12-10, owner: "home w/o bubbles doesn't
 necessarily look cohesive"; canvas "Home: plate or bubbles", B).** Amends prd
 §1382's bare panels and §782's no plates. Every Feed and Home section, every
-Wallet card and every Transactions day stands on one `SectionPanel` bubble
+Wallet card stands on one `SectionPanel` bubble (a Transactions day does not, see below)
 (`SectionPanel.bubbled`, `#1c1c1e`, `DSBubble.radius`), rows bare inside, an
 s3 gap between two bubbles. Home has no plate under its feed. Needs you is
 ONE bubble in the same grey, never one per ask and never a lighter grey.
@@ -205,11 +205,13 @@ owner: "do not do unread dots, you can do the rest").**
 - **Press pill:** inside a bubble `RowPress` lights a `lifted` pill inset from
   the bubble's edge instead of dimming (`rowPressReach` for a lead drawn
   outside the button).
-- **Peek, then grow:** a Home section with more than six apps shows four; its
-  foot names the rest by their faces (rounded-square marks ringed in the
-  bubble's grey, three at most) and "N more", and grows in place, "Fewer" to
-  fold (`SectionGrow`, `SectionGrowFoot`). No faces on a head: the rows
-  already wear them.
+- **Every row stands (owner, same day: "i don't want it to fold and say 3
+  more. that is work a user has to do"):** a Home section never folds; it is
+  one row an app. The peek-then-grow foot is deleted.
+- **A day is not a message (owner, same day: "a bubble for a whole day makes
+  a long day look weird", "transactions page feels like a regression"):** on
+  Transactions only Under way and Needs you are bubbles; the days run on the
+  ground as a ledger, each under its name and net.
 - **Status line:** Home's "as of …" stamp is a centred grey line in the air
   between the money and the bubbles (`homeStatusLine`); a live balance
   prints none.

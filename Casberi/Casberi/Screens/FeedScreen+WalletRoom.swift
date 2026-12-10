@@ -1725,7 +1725,13 @@ extension FeedScreen {
             // **EACH DAY IS ONE BUBBLE (4.0.1, owner 2026-12-10)**, as Move's
             // lists and Home's sections: the gap stands between bubbles, the
             // name caps the top, the rows stand bare inside.
+            // **A DAY IS NOT A MESSAGE (owner, 2026-12-10: "a bubble for a
+            // whole day makes a long day look weird", "transactions page
+            // feels like a regression").** A busy day was one very tall box
+            // and the ledger stopped running. Only what is told to you is a
+            // bubble: Under way and Needs you. The days run on the ground.
             let bubbled = !headless && SectionPanel.bubbled
+                && (named.contains(label) || label == Self.underWayGroup || label == Self.needsYouGroup)
             Section {
                 if bubbled {
                     Color.clear
