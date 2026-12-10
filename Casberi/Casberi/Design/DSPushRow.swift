@@ -39,8 +39,33 @@ struct DSPushRowLabel<Leading: View>: View {
     /// Where rows are titles alone (Activity, prd §1497) a name is one line,
     /// as every row beside it is (§1818).
     @Environment(\.dsTitleOnly) private var titleOnly
+    @Environment(\.dsThread) private var thread
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
+        if thread, !typeSize.isAccessibilitySize {
+            // A thread's row (`DSThreadBubble`): the mark is the speaker,
+            // the words and their fact stand in a bubble that hugs them.
+            HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                leading()
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    title
+                        .dsText(.body17)
+                        .foregroundStyle(tint)
+                        .lineLimit(1)
+                    DSPushRowTrail(fact: fact, factTone: factTone, busy: busy, opens: opens)
+                        .fixedSize()
+                }
+                .modifier(DSThreadBubble())
+                Spacer(minLength: DS.Space.s6)
+            }
+            .contentShape(Rectangle())
+        } else {
+            plain
+        }
+    }
+
+    private var plain: some View {
         HStack(spacing: DS.Space.s3) {
             leading()
             VStack(alignment: .leading, spacing: 2) {

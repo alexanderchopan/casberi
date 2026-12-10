@@ -329,7 +329,12 @@ extension FeedScreen {
                     if let thing = item.live { activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens) }
                 }
             }
-            .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
+            // **A THREAD, NOT CARDS (owner, 2026-12-10: "the bubbles on the
+            // home feed don't really look like bubbles they just look like
+            // cards"; "lets go with A").** No panel: each row is its own
+            // bubble (`DSThreadBubble`).
+            .environment(\.feedSectionPanelFilled, false)
+            .environment(\.dsThread, true)
             .environment(\.dsTitleOnly, true)
         }
     }
@@ -646,9 +651,10 @@ extension FeedScreen {
             }
             // ONE BUBBLE, THE SECTIONS' GREY (owner, 2026-12-10: "needs you
             // can be one bubble", "dont use a lighter gray for needs you").
-            .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
-            // It speaks to you: a told bubble's small foot corner.
-            .environment(\.feedSectionTold, true)
+            // The thread's first speaker (canvas "Home: bubbles, not cards",
+            // A): each ask its own told bubble, no panel under them.
+            .environment(\.feedSectionPanelFilled, false)
+            .environment(\.dsThread, true)
             .environment(\.dsTitleOnly, true)
         }
     }
@@ -2006,6 +2012,9 @@ struct ActivityWord: View {
     /// baseline at the rows' trailing edge, in the attention ink. Nil: none.
     var more: String? = nil
     @Environment(\.feedSectionClose) private var close
+    /// In a thread the name is who is speaking: a small label over the
+    /// bubbles, at their leading edge (canvas "Home: bubbles, not cards", A).
+    @Environment(\.dsThread) private var thread
 
     var body: some View {
         Group {
@@ -2040,8 +2049,9 @@ struct ActivityWord: View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             HStack(alignment: .center, spacing: DS.Space.s1) {
                 Text(verbatim: name)
-                    .dsText(.heading24)
-                    .foregroundStyle(DS.headInk)
+                    .dsText(thread ? .fact15 : .heading24)
+                    .fontWeight(thread ? .semibold : nil)
+                    .foregroundStyle(thread ? (more == nil ? DS.textSecondary : DS.attentionInk) : DS.headInk)
                     .lineLimit(1)
                 if open != nil {
                     Image(systemName: "chevron.right")
@@ -2060,7 +2070,7 @@ struct ActivityWord: View {
                     .fixedSize()
             }
         }
-            .padding(.leading, DSRoomChassis.rowInset)
+            .padding(.leading, DSRoomChassis.rowInset + (thread ? DS.Mark.row + DS.Space.s2 : 0))
             // The count ends where the rows' facts end (D1).
             .padding(.trailing, more?.isEmpty == false ? DSRoomChassis.rowInset : DS.Space.s4)
             // Under Home's chips the header keeps this air and drops only

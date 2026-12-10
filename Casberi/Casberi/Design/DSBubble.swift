@@ -238,3 +238,26 @@ private struct TypingDots: UIViewRepresentable {
 
     func updateUIView(_ view: UIView, context: Context) {}
 }
+
+/// **A THREAD'S BUBBLE (owner, 2026-12-10, canvas "Home: bubbles, not
+/// cards", A: "lets go with A").** Home's panels were full width, all one
+/// width, a title inside and a list in each: cards. A bubble hugs its words,
+/// is said by someone and holds one thing. So on Home each row is its own
+/// told bubble, the app's mark beside it as the speaker (`dsThread`).
+struct DSThreadBubble: ViewModifier {
+    static let padH: CGFloat = 14
+    static let padV: CGFloat = 8
+    static let radius: CGFloat = 20
+    func body(content: Content) -> some View {
+        content
+            .padding(.horizontal, Self.padH)
+            .padding(.vertical, Self.padV)
+            .background(DSBubble.quiet, in: DSBubble.told(Self.radius))
+    }
+}
+
+extension EnvironmentValues {
+    /// Rows in this subtree are a thread: the lead stands outside, the words
+    /// in a bubble that hugs them (Home, `DSThreadBubble`).
+    @Entry var dsThread = false
+}

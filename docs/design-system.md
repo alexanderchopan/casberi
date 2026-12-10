@@ -196,6 +196,16 @@ Wallet pages' rows take `rowAirLarger`. Earn's Deposit and Withdraw stand
 under its title as Buy's kinds do. The launch screen and the app's window are
 black from the first frame unless your theme is Light.
 
+**Home is a thread (2026-12-10, owner: "the bubbles on the home feed don't
+really look like bubbles they just look like cards"; canvas "Home: bubbles,
+not cards", A: "lets go with A").** Amends "One bubble per section" for Home
+and Activity: a section draws no panel. Each row is its own told bubble that
+hugs its words (`DSThreadBubble`, `dsThread`, read by `DSFeedRow` and
+`DSPushRow`), the app's mark beside it as the speaker; the section's name is
+a small grey label over its bubbles (amber for Needs you). The category
+icons stay under the balance. Wallet pages keep their panels: a named set is
+a bubble, time and a page's own list run on the ground.
+
 **Refining the bubbles (2026-12-10, canvas "Bubbles: refine and delight";
 owner: "do not do unread dots, you can do the rest").**
 - **One grey:** bubbles never alternate greys; the shape and what is inside

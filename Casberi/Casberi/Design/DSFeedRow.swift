@@ -103,11 +103,34 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// At accessibility sizes the fact stands under the words, whole (the
     /// page pass, 2026-12-09: "$4,…" beside a cut name on an iPhone SE).
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.dsThread) private var thread
 
     /// The line this row draws, nil on the Feed (prd §1497).
     private var shownLine: Text? { titleOnly ? nil : line }
 
     var body: some View {
+        if thread, !typeSize.isAccessibilitySize {
+            // A thread's row: the speaker's mark, then its words in a bubble
+            // that hugs them (`DSThreadBubble`). Under an app's own icon
+            // (`dsGroupedSource`) that icon is the speaker already.
+            HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                if groupedSource == nil {
+                    lead
+                        .frame(width: Self.leadSize, height: Self.leadSize)
+                }
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    title
+                    trailing
+                }
+                .modifier(DSThreadBubble())
+                Spacer(minLength: DS.Space.s6)
+            }
+        } else {
+            plain
+        }
+    }
+
+    private var plain: some View {
         VStack(alignment: .leading, spacing: 0) {
             // Under an app header the thumbnail's top meets the words' top
             // (prd §1103b), so every item starts the same distance under its
