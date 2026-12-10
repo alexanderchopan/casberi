@@ -132,7 +132,7 @@ PY
     echo "  screen under a bridge they may not have connected"
     return 1
   fi
-  grep -qF 'Candidate(ref: ref, url: url, service: thing.source)' "$nc" || {
+  grep -qF 'let service = FeedArticleText.receiptService(for: thing.source)' "$nc" || {
     echo "✗ ${label}: the sweep no longer carries each row's own source into"
     echo "  the fetch loop"; return 1; }
   return 0
@@ -535,8 +535,8 @@ mutate_article "YouTube back in the source list" \
 
 # 11. The receipts label back to a fallback, which mislabels a bookmark's host.
 mutate_article "the receipts label back to a fallback" \
-  'Candidate(ref: ref, url: url, service: thing.source)' \
-  'Candidate(ref: ref, url: url, service: "RSS")'
+  'let service = FeedArticleText.receiptService(for: thing.source)' \
+  'let service = "RSS"'
 
 echo
 echo "✓ readable-body self-test: assertions and mutations all passed"

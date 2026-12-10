@@ -274,6 +274,10 @@ final class SheetSweepTests: XCTestCase {
         }
         if w.app.state != .runningForeground { return "the app stopped" }
         if let opener {
+            // A page whose ask takes the keyboard (prd §1302) gets it back
+            // when a pushed step pops, and the keyboard covers what is under
+            // it (§865): a person lowers it first, as before the control.
+            if opener.exists, !opener.isHittable { lowerKeyboard(w) }
             guard opener.waitForExistence(timeout: 6), w.hittable(opener, within: 4) else {
                 return "closed, but the screen under it does not take a touch"
             }

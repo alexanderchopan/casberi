@@ -53,6 +53,19 @@ final class ContactLinksStore {
         persist()
     }
 
+    /// Leaving the demo takes its contacts' edges with it (#461): the
+    /// ledger outlives the rows, and an edge to a demo card the teardown
+    /// removed built a contact named by its raw ref ("demo:contact:0").
+    /// Demo cards are local `contact:` keys, never mirrored (§169).
+    func forgetDemo() {
+        let demo = Identity.key(.contact, "demo:")
+        var next = ledger
+        next.links = ledger.links.filter { !$0.value.a.hasPrefix(demo) && !$0.value.b.hasPrefix(demo) }
+        guard next != ledger else { return }
+        ledger = next
+        persist()
+    }
+
     private func persist() {
         guard let data = try? JSONEncoder().encode(ledger) else { return }
         DefaultsWrite.set(data, forKey: Self.storeKey)

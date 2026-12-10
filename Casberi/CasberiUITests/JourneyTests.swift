@@ -100,8 +100,9 @@ final class JourneyTests: XCTestCase {
         // Move alone (§1809), so there is no Wallet tab to take first.
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
-        // The Statement slip's total is Spent, this month's (2026-12-06).
-        w.see(w.el(.staticText, "label == %@", "Spent"), "Statement's Spent")
+        // The Statement slip's total is Spent, this month's (2026-12-06):
+        // "Spent in December" once the month is named (`walletStatementFigure`).
+        w.see(w.el(.staticText, "label BEGINSWITH %@", "Spent"), "Statement's Spent")
         w.finish()
     }
 

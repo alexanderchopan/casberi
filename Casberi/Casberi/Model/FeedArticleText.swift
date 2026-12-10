@@ -72,6 +72,15 @@ enum FeedArticleText {
     /// doc for the rule, and for why the three feed bridges below it abstain.
     static let sources: Set<String> = ["RSS", "Substack", "Bookmarks"]
 
+    /// The service a page read is filed under on the receipts screen (prd
+    /// §289): the row's source where the reach registry declares it (RSS,
+    /// Substack), else "Saved links", the page you kept. Bookmarks has no
+    /// entry of its own, so its name was dropped and the site read as a host
+    /// not on the list (#616).
+    static func receiptService(for source: String) -> String {
+        NetworkReach.declares(service: source) ? source : "Saved links"
+    }
+
     struct Report {
         var enriched = 0
         var failed = 0
@@ -262,7 +271,7 @@ enum FeedArticleText {
         // (prd §289: this host is the person's own publisher, so the reach
         // registry structurally cannot name it and the call site must), and
         // the row can be gone by the time the fetch returns.
-        let service = thing.source
+        let service = receiptService(for: thing.source)
         let body = await LinkTitle.fetchReadable(url, as: service)
 
         // Up to eight seconds passed (CLAUDE.md corollary 6). The reference is
@@ -410,7 +419,8 @@ actor ArticleScout {
                 // DISCLOSURE.
                 guard let ref = thing.sourceRef,
                       let url = FeedArticleText.readableURL(for: thing) else { continue }
-                rows.append((thing.capturedAt, Candidate(ref: ref, url: url, service: thing.source)))
+                let service = FeedArticleText.receiptService(for: thing.source)
+                rows.append((thing.capturedAt, Candidate(ref: ref, url: url, service: service)))
             }
         }
         return rows.sorted { $0.at > $1.at }.map(\.candidate)

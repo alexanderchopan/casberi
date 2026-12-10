@@ -482,12 +482,14 @@
    ],
    "launch": [
     "demo",
-    "-openRoom",
-    "Social"
+    "-openTray",
+    "YES",
+    "-traySearch",
+    "Bluesky"
    ],
    "steps": [
     {
-     "tap": "button:^Bluesky, "
+     "tap": "button:=Bluesky"
     },
     {
      "tap": "button:=Follow"
@@ -495,27 +497,6 @@
    ],
    "anchor": "button:=Sheet Grabber",
    "afterSwipe": "button:=Follow"
-  },
-  {
-   "id": "work-watch",
-   "covers": [
-    "Screens/FeedScreen+Sheets.swift:feedSheet#githubWatch"
-   ],
-   "launch": [
-    "demo",
-    "-openRoom",
-    "Build"
-   ],
-   "steps": [
-    {
-     "tap": "button:=Add to Build"
-    },
-    {
-     "tap": "button:^GitHub, A person"
-    }
-   ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:=Add to Build"
   },
   {
    "id": "walletbeat-directory",
@@ -1849,6 +1830,12 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#web"
    ],
    "why": "NOT WALKED YET: a known risk's page on Wallet › Risks (`FeedScreen+KnownRisks.swift`), a remote site in Safari's own sheet (`DSWebSheet`); it landed 2026-12-09 without a sweep row, and whether the demo draws a known-risk row to tap is not measured"
+  },
+  {
+   "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#githubWatch"
+   ],
+   "why": "raised by GitHub's first connect landing (FeedScreen.landGitHubWatch, prd §1029, §1031), which needs a real GitHub sign-in; in the demo a GitHub page's Follow something opens FollowTrackTray's GitHub search (prd §1300), and Build's own Following page, whose tray chip led here, has no door on the phone since categories became words on Home (§1813)"
   }
  ]
 }

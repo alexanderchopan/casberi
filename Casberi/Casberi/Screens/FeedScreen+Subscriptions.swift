@@ -15,10 +15,11 @@ extension FeedScreen {
         return chrome.walletScope == nil ? nil : []
     }
 
-    /// What re-reads the tile: a refresh, or a change to the hand-added list.
+    /// What re-reads the tile: a refresh, a change to the hand-added list, or
+    /// the demo's pour landing (`DemoPoured`: a pour bumps no pulse).
     var walletSubscriptionsKey: String {
         let stamp = SubscriptionStore.shared.entries.values.map(\.at).max()?.timeIntervalSince1970 ?? 0
-        return "\(chrome.refreshPulse):\(SubscriptionStore.shared.entries.count):\(stamp)"
+        return "\(chrome.refreshPulse):\(DemoPoured.shared.landed):\(SubscriptionStore.shared.entries.count):\(stamp)"
     }
 
     /// `-subscriptionsSheet add|<name>` — raise the add tray, or one

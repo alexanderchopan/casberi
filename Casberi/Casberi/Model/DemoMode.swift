@@ -1,5 +1,6 @@
 import Foundation
 import SwiftData
+import Observation
 
 /// The furnished demo, as a state someone can enter and leave — the onboarding
 /// fork's fourth card.
@@ -237,6 +238,7 @@ enum DemoMode {
             AppVisit.markClosed(now: newest[11].addingTimeInterval(-1))
             AppVisit.markOpened()
         }
+        DemoPoured.shared.landed &+= 1
         NSLog("[Casberi] demoMode: poured %d rows", rows.count)
     }
 
@@ -436,8 +438,21 @@ enum DemoMode {
         // The mirror of `begin`'s away-window seed.
         AppVisit.forgetDemo()
         TwitchIngest.forgetDemo()
+        ContactLinksStore.shared.forgetDemo()
         TokenPulse.shared.teardownDemo(DemoSeedAll.tokenSeeds.indices.map { "demo:token:\($0)" })
 
         NSLog("[Casberi] demoMode: exited, %d rows removed", rows)
     }
+}
+
+/// **THE POUR LANDED, AS A FACT A VIEW CAN SEE (#297, #220, #626).** A
+/// reading keyed on `chrome.refreshPulse` (Spending, Subscriptions) read the
+/// store at mount, while the pour was still writing, and the pour bumps no
+/// pulse on purpose (it is furniture, not a landing, prd §901b): Statement
+/// and Places then said "Nothing spent" over a demo that spends. A key that
+/// names this count reads once more when the pour ends.
+@MainActor @Observable
+final class DemoPoured {
+    static let shared = DemoPoured()
+    var landed = 0
 }

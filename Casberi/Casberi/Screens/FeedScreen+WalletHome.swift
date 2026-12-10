@@ -300,7 +300,8 @@ extension FeedScreen {
 
     // MARK: - Spending
 
-    /// Re-read when the room's rows change or the demo flips.
+    /// Re-read when the room's rows change, the demo flips, or its pour
+    /// lands (`walletSubscriptionsKey` carries `DemoPoured`).
     var walletSpendingKey: String { "\(DemoMode.isActive)|\(walletSubscriptionsKey)" }
 
     /// "$3,410 in October · $280 less than this point in September"; on the
