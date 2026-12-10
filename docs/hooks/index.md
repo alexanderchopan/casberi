@@ -41,7 +41,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - **Phone Home (§1843): the feed's page with the Wallet at its head (`FeedScreen+HomeHead.swift`, `PhoneHome.isOn`), the bar Move alone; Move's hooks (`-openMove` `-movePreview` `-moveSendDraft` `-moveSwapDraft`, the other seventeen and signing's, listed whole) → docs/hooks/wallet.md**
 - `-contactJoin "<address>:<name>"` — join an address to a contact; logs whether it wears the card's photo → prd §1967
 - `-tagSave "<tag>[:<name>]"|clear` `-tagPaid "<address>:<tag>"` `-contactsQuery "<words>"` — zk.money tags as people → docs/hooks/wallet.md · prd §1767
-- **Move's menu (prd §1852): five verbs (Buy, Earn, Receive, Send, Swap) rise over the page above the phone's Move button (`Shell/MoveMenu.swift`); Buy and Swap pick their kind on their page**
+- **Move's menu (prd §1852, amended 2026-12-08): four verbs (Buy, Earn, Send, Swap) rise over the page above the phone's Move button, Earn only while Aave lending is on; Receive is the button's hold (`Shell/MoveMenu.swift`); Buy and Swap pick their kind on their page**
 - **Home's head is type (prd §1851): `price84` balance, one row of facts, Holdings a row, Watchlist in the Wallet section; no map**
 - `-ollaSample YES|waiting|ready` `-ollaOpen lend|back` — Olla in Earn on the demo: AZTEC held and staked, a request waiting or ready, and Earn raised on Olla's Deposit or Withdraw → prd §1970
 - `-moveWhenDraft open|now|<price>|<n>%` — with `-moveSwapDraft`, answer Swap's "when" (limit orders on CoW) → prd §1673
