@@ -93,8 +93,15 @@ extension View {
 struct WalletRowPitch: ViewModifier {
     @Environment(\.dsLargerRows) private var larger
     func body(content: Content) -> some View {
-        content.frame(minHeight: DSFeed.headHeight)
-            .padding(.vertical, larger ? FeedScreen.rowAirLarger : FeedScreen.rowAir)
+        // **ONE PITCH, ONE LINE OR TWO (owner, 2026-12-10: "apply the
+        // spacing rhythm to every wallet page").** The larger air was padded
+        // AROUND the row, so a two-line row (Permissions, Round-ups) stood
+        // 72pt against the 54 of Transactions and Fees. It is room the row
+        // grows INTO now: a name alone and a name over its line end at the
+        // same pitch.
+        let extra = larger ? 2 * (FeedScreen.rowAirLarger - FeedScreen.rowAir) : 0
+        content.frame(minHeight: DSFeed.headHeight + extra)
+            .padding(.vertical, FeedScreen.rowAir)
     }
 }
 

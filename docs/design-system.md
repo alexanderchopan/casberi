@@ -212,6 +212,9 @@ owner: "do not do unread dots, you can do the rest").**
   a long day look weird", "transactions page feels like a regression"):** on
   Transactions only Under way and Needs you are bubbles; the days run on the
   ground as a ledger, each under its name and net.
+- **One pitch on Wallet pages:** the larger air is room a row grows into
+  (`WalletRowPitch`), never padding around it, so a name alone and a name
+  over its line end at the same pitch on every Wallet page.
 - **Status line:** Home's "as of …" stamp is a centred grey line in the air
   between the money and the bubbles (`homeStatusLine`); a live balance
   prints none.
