@@ -106,6 +106,10 @@ A text style scales from the view's own size (`dsText` reads the environment), s
 
 A feed row never presents its own sheet: one screen, one `.sheet`.
 
+A tray at a height detent floats over the system's own dim; the page reading
+through at half under its edge is the system's, not a defect (measured
+2026-12-10: a title at 255 reads 133 under the Safe key tray, #624).
+
 ### Choices, states, feedback
 
 | You need | Use |
