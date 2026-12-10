@@ -387,7 +387,8 @@ def audit(texts: dict) -> list:
     if "guard !result.isEmpty else {" not in body(code["WalletIngest"], "func collectCandidatesZerion("):
         bad.append("an empty Zerion answer is believed alone — your account can stand empty "
                    "beside its private balance (prd §1592)")
-    if "if let result, !result.tokens.isEmpty { store(" not in code["WalletIngest"]:
+    # Twice: the live read and the read behind a standing entry (2026-12-10).
+    if code["WalletIngest"].count("if let result, !result.tokens.isEmpty { store(") < 2:
         bad.append("HoldingsCache keeps an empty read — one wrong 'holds nothing' outlives a "
                    "relaunch for ten minutes (prd §1592)")
     if "guard hydrated else { return }" not in body(code["WalletStore"], "private func persist("):

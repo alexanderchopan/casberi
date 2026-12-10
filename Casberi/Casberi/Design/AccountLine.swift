@@ -276,6 +276,10 @@ struct AccountCopyRow: View {
     let line: String
     /// Aztec's whole line wears its ink (prd §1779).
     var ink: Color = DS.textPrimary
+    /// **ITS RECEIVE MARK (design pass D34, owner, 2026-12-10):** Receive
+    /// and the guide name each account with its mark, so Account does too,
+    /// beside the name, the line under the name. Nil draws none.
+    var mark: String? = nil
     /// Nil draws no glyph: an address not read yet is never a dead copy (§83).
     var copy: (() -> Void)?
 
@@ -284,14 +288,18 @@ struct AccountCopyRow: View {
     var body: some View {
         HStack(spacing: DS.Space.s2) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name)
-                    .dsText(.body17)
-                    .foregroundStyle(ink)
-                    .lineLimit(1)
+                HStack(spacing: DS.Space.s2) {
+                    if let mark { ReceiveMark(image: mark) }
+                    Text(verbatim: name)
+                        .dsText(.body17)
+                        .foregroundStyle(ink)
+                        .lineLimit(1)
+                }
                 Text(verbatim: line)
                     .dsText(.fact15)
                     .foregroundStyle(ink == DS.textPrimary ? DS.textSecondary : ink)
                     .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, mark == nil ? 0 : ReceiveMark.side + DS.Space.s2)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .combine)

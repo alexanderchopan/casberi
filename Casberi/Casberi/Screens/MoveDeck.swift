@@ -12,7 +12,7 @@ enum MoveDeck {
     static let listPitch: CGFloat = 48
     /// A step word's row, and the group words' row under it.
     static let stepsHeight: CGFloat = 52
-    /// The kinds' chips over the steps (`MoveDeckKinds`): one Chip's target.
+    /// A kind's word under the title (`MoveDeckKinds`): one touch's height.
     static let kindsHeight: CGFloat = DS.Hit.min
     /// Under the steps' track, before what the step asks (prd §1916's 16).
     static let stepsGap: CGFloat = DS.Space.s4
@@ -630,40 +630,47 @@ struct MoveStageTrack: View {
     }
 }
 
-/// One kind of a verb: Swap or Sweep, Gift cards or Tokens, Earn or Take back.
-struct MoveDeckKind: Identifiable {
-    let id: String
-    let word: String
-    let glyph: String
-    let picked: Bool
-    let act: () -> Void
-}
-
-/// **A VERB'S KINDS ARE CHIPS OVER ITS STEPS (prd §1911, user, 2026-11-19:
-/// "having Kind be one of the titles and choice options is too many extra
-/// taps and just sounds weird", of three mocked ways: "c is clearest").**
-/// The two kinds as `Chip`s, A–Z, the one on selected, always in view: one
-/// tap switches, and no step is spent on it.
+/// **ONE TITLE, ITS KINDS UNDER IT (design pass D22, owner, 2026-12-10;
+/// amends prd §1934 for Buy):** "Gift cards  Tokens" at the title's size
+/// stood in the title's place and read as the page's name. The verb's name
+/// is the title; its two kinds are a `heading17` switch under it at the left
+/// edge, the one you are on white, the other grey, a tap away.
 struct MoveDeckKinds: View {
-    let kinds: [MoveDeckKind]
+    let title: String
+    let kinds: [MoveKindTitle.Kind]
     var disabled = false
 
     var body: some View {
-        HStack(spacing: DS.Space.s2) {
-            ForEach(kinds.sorted { $0.word.localizedStandardCompare($1.word) == .orderedAscending }) { k in
-                Button {
-                    k.act()
-                    DSHaptic.selection()
-                } label: {
-                    Chip(text: k.word, glyph: k.glyph, selected: k.picked)
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title)
+                .dsText(.heading34)
+                .foregroundStyle(DS.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .accessibilityAddTraits(.isHeader)
+            HStack(spacing: DS.Space.s4) {
+                ForEach(kinds) { k in
+                    Button {
+                        guard !k.on else { return }
+                        k.pick()
+                        DSHaptic.selection()
+                    } label: {
+                        Text(verbatim: k.word)
+                            .dsText(.heading17)
+                            .foregroundStyle(k.on ? DS.textPrimary : DS.textSecondary)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                            .frame(minHeight: MoveDeck.kindsHeight)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(RowPress())
+                    .disabled(disabled)
+                    .accessibilityAddTraits(k.on ? [.isSelected] : [])
                 }
-                .buttonStyle(PressSpring())
-                .disabled(disabled)
-                .accessibilityAddTraits(k.picked ? [.isSelected] : [])
             }
         }
-        .frame(height: MoveDeck.kindsHeight, alignment: .leading)
-        .animation(DS.Motion.standard, value: kinds.map(\.picked))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .animation(DS.Motion.standard, value: kinds.map(\.on))
     }
 }
 
@@ -1249,8 +1256,9 @@ struct MoveTokenChoice: Identifiable {
     var picked = false
     var dim = false
     /// **A DOOR, NOT A DEAD ROW (prd §2000):** where there is nothing to
-    /// move, the trailing word says the way in ("Swap for it"), grey, and
-    /// the row is that door.
+    /// move, the trailing word says the way in ("Swap for it") and the row
+    /// is that door. A verb, so it wears `DS.pickInk`, never the money
+    /// column's grey (design pass D26, owner, 2026-12-10).
     var door: String? = nil
     /// False for a row whose token already stands in a chip above (what you
     /// sell, listed again so the swap can turn round): it shares the chip's
@@ -1505,7 +1513,7 @@ struct MoveTokenGrid: View {
         return TokenRowLabel(symbol: c.symbol, line: line,
                              lineInk: !figure && !sub.isEmpty ? c.subInk ?? DS.textSecondary : DS.textSecondary,
                              figure: figure ? sub : c.door,
-                             figureInk: !figure && c.door != nil ? DS.textSecondary : c.subInk ?? DS.textPrimary,
+                             figureInk: !figure && c.door != nil ? DS.pickInk : c.subInk ?? DS.textPrimary,
                              picked: c.picked, grid: true, badge: c.place != nil ? c.badge : nil,
                              flightKey: flies ? MoveFlight.key(symbol: c.symbol, network: c.network) : nil)
     }

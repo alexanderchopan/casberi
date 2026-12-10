@@ -237,60 +237,11 @@ struct NoteCaptureSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            // The composer's own way out (a visible control AND the swipe),
-            // at the top-left where the composer draws it.
-            HStack(spacing: 0) {
-                Button {
-                    DSHaptic.tap()
-                    keepAndClose()
-                } label: {
-                    Image(systemName: "chevron.down")
-                        .dsGlyph(.body, weight: .semibold)
-                        .foregroundStyle(DS.textSecondary)
-                        .frame(width: 44, height: 44)
-                        .background(DS.fillFaint, in: Circle())
-                        .dsTapTarget(Circle())
-                        .dsHover()
-                }
-                .buttonStyle(PressSpring())
-                .accessibilityLabel(hasContent ? Text("Keep the note and go back") : Text("Back to your things"))
-                Spacer(minLength: 0)
-                // ALL NOTES (prd §1207 item 6): Notes left You's tiles, so
-                // the page you write on is the door to the ones you wrote.
-                // Keeps this one first, as the way down does.
-                Button {
-                    DSHaptic.tap()
-                    keepAndClose()
-                    chrome.sourceRequest = Pinboard.room
-                } label: {
-                    Text("All notes")
-                        .dsText(.body17)
-                        .foregroundStyle(DS.textSecondary)
-                        .frame(height: 44)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
-            }
-            .overlay {
-                // The page's date (prd §983) — a fact, not a control. The
-                // list's last tick turns it to "All done" for a beat, on the
-                // page itself: a toast stands behind this sheet (prd §1193).
-                ZStack {
-                    if allDone {
-                        DSStamp(word: String(localized: "All done"), weight: .good, glyph: "checkmark")
-                            .transition(.scale(scale: 0.6).combined(with: .opacity))
-                    } else {
-                        Text(dateLine)
-                            .dsText(.label12)
-                            .foregroundStyle(DS.textTertiary)
-                            .lineLimit(1)
-                            .transition(.opacity)
-                    }
-                }
-                .padding(.horizontal, 56)
-            }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s3)
+            // NOTHING AT THE TOP (design pass D54, 2026-12-10, §752): the
+            // chevron disc, the centred date and "All notes" stood over the
+            // title. The date is the page's, under the title; the way back is
+            // the dock's leading seat (`seatBand`, §767), as on every pushed
+            // page, with All notes beside it in the band.
 
             // THE PAGE (prd §983, superseding §969's heading-34 well): the
             // picture, the title on one line, the words under it — no box,
@@ -314,6 +265,10 @@ struct NoteCaptureSheet: View {
             // carrying the one verb available (Record, Stop, Done, §971). It
             // stands over the keyboard, where Apple Notes keeps its tools.
             toolBar
+
+            // The dock's band under it (D54): the keyboard covers it (§865),
+            // so the bar sits on the keyboard while typing.
+            if !chrome.keyboardUp { seatBand }
         }
         .background(DS.page.ignoresSafeArea())
         // The band arriving and leaving moves the rows above it; that move
@@ -566,6 +521,23 @@ struct NoteCaptureSheet: View {
                         // Return on the title goes to the words, as in Notes.
                         .onSubmit { editor.focus() }
                 }
+                // The page's date (prd §983) — a fact, not a control, under
+                // the title since D54 (it stood centred over the page). The
+                // list's last tick turns it to "All done" for a beat, on the
+                // page itself: a toast stands behind this sheet (prd §1193).
+                ZStack(alignment: .leading) {
+                    if allDone {
+                        DSStamp(word: String(localized: "All done"), weight: .good, glyph: "checkmark")
+                            .transition(.scale(scale: 0.6, anchor: .leading).combined(with: .opacity))
+                    } else {
+                        Text(dateLine)
+                            .dsText(.label12)
+                            .foregroundStyle(DS.textTertiary)
+                            .lineLimit(1)
+                            .transition(.opacity)
+                    }
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
                 // THE WORDS (prd §1100): one editor that reads and writes.
                 NoteEditor(text: isVoiceNote ? $draft : bodyText,
                            placeholder: String(localized: "Note"),
@@ -574,10 +546,46 @@ struct NoteCaptureSheet: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.horizontal, DSRoomChassis.leadInset)
-            .padding(.top, DS.Space.s4)
+            // A page's top inset (D54): the bar that stood here is gone, so
+            // the title keeps the room it sat under.
+            .padding(.top, DS.Space.s6)
             .padding(.bottom, DS.Space.s6)
         }
         .scrollDismissesKeyboard(.interactively)
+    }
+
+    /// THE DOCK'S BAND, ON THE PAGE (design pass D54; §767): the leading seat
+    /// as the back door, where every pushed page has it — drawn here because
+    /// the page rises over the shell's dock (and, over a sheet, as a cover
+    /// with no dock under it). The seat stands on the shell's own metrics
+    /// (`clusterInset`, `SeatCentre`, `SeatInset`), so it lands on the seat's
+    /// spot. ALL NOTES (prd §1207 item 6) is the band's other door: the page
+    /// you write on is the door to the ones you wrote, and it keeps this one
+    /// first, as the way back does.
+    private var seatBand: some View {
+        HStack(spacing: DS.Space.s3) {
+            AvatarChip(onAccounts: {}, size: DSDock.agentSize(fold: chrome.fold),
+                       onBack: { DSHaptic.tap(); keepAndClose() })
+                .accessibilityLabel(hasContent ? Text("Keep the note and go back") : Text("Back to your things"))
+                .modifier(DSDock.SeatCentre())
+            Spacer(minLength: 0)
+            Button {
+                DSHaptic.tap()
+                keepAndClose()
+                chrome.sourceRequest = Pinboard.room
+            } label: {
+                Text("All notes")
+                    .dsText(.body17)
+                    .foregroundStyle(DS.textSecondary)
+                    .frame(height: 44)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+        }
+        .padding(.leading, DSDock.clusterInset)
+        .padding(.trailing, DS.Space.s4)
+        .modifier(DSDock.SeatInset())
+        .transition(.opacity)
     }
 
     /// The bar (prd §983): four tools on a capsule and the wide key.

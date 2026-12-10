@@ -172,7 +172,7 @@ final class LendMove {
     }
 
     private static let readingKey = "lend.lastReading.v1"
-    static let readingFloor: TimeInterval = 3 * 86_400
+    nonisolated static let readingFloor: TimeInterval = 3 * 86_400
 
     static func lastReading(for account: String, now: Date = .now) -> Reading? {
         guard let data = UserDefaults.standard.data(forKey: readingKey),
@@ -220,7 +220,7 @@ final class LendMove {
         // prices (`readLent`), never on gas, what is held, the reserves or
         // Olla's 30-day archive call, which only Earn's page and its rates
         // need. Those follow in the whole read, not waited on.
-        // **A READING UNDER TEN MINUTES OLD STANDS (2026-12-10, measured on
+        // **A READING UNDER THREE DAYS OLD STANDS (2026-12-10, measured on
         // the owner's phone):** over Tor, Aave answered in 3.5–5 s and Olla
         // in 5.4, so the total ran out its 5 s bound on every launch. Lent
         // money moves only when you move it, and your own move re-reads it;
@@ -246,7 +246,10 @@ final class LendMove {
     }
     /// How long a lent reading stands without the total waiting on a new
     /// one, and past what age it is dated: the holdings window's numbers.
-    nonisolated static let freshFor: TimeInterval = 600
+    /// Measured 2026-12-10: past ten minutes the total still waited 4.5 s
+    /// here once holdings stood on theirs, so lent stands as holdings do,
+    /// up to the reading's own floor, dated past a minute.
+    nonisolated static let freshFor: TimeInterval = readingFloor
     nonisolated static let stampAfter: TimeInterval = 60
 
     /// Keeps what this read heard as the last reading, when it heard it all.

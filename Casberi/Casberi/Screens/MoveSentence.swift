@@ -131,6 +131,9 @@ struct MoveSentence: View, Equatable {
     @State private var receiveLanded: ReceiveArrivals.Landed?
     /// The first Receive of a launch deals its stack (spec item 11).
     @State private var receiveDeal = !ReceiveFront.dealt
+    /// Railgun's 0zk address once read (demo, a warm engine, or a copy),
+    /// for its shut card's tail (design pass D29).
+    @State private var railgunAddress: String?
     /// Your private balance on Ethereum for any token but ETH and USDC:
     /// Railgun's sentence, in or back (prd §1713, §1721).
     @State private var railgunOpen = false
@@ -1678,7 +1681,7 @@ struct MoveSentence: View, Equatable {
             }
             if let to = tacitSwapTo, privateMode == nil, open != .verb {
                 TacitSwapSheet(to: to, leave: { withAnimation(DS.Motion.standard) { tacitSwapTo = nil } },
-                               header: kindsShown ? AnyView(MoveKindTitle(kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
+                               header: kindsShown ? AnyView(MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                                    MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) {
                                        withAnimation(DS.Motion.standard) { tacitSwapTo = nil }
                                        pickVerb(v)
@@ -2803,12 +2806,21 @@ struct MoveSentence: View, Equatable {
             if RailgunPocket.available {
                 // Your 0zk address, the same every time; only a Railgun
                 // balance pays it (prd §1877).
+                // **EVERY SHUT CARD SHOWS ITS TAIL (design pass D29, owner,
+                // 2026-12-10):** Railgun's once its address has been read,
+                // never an engine opened for it.
                 ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
-                            line: receiveCardLine(.railgun), tint: ReceiveCardTint.railgun,
+                            line: receiveCardLine(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
+                            tint: ReceiveCardTint.railgun,
                             front: shared, first: stack.first == "railgun", covered: stack.last != "railgun", position: at("railgun"),
                             arrival: landed("railgun"), copy: copyRailgun, deal: deal("railgun")) {
                 ReceivePlace(name: ReceiveWords.name(.railgun), mark: "brand-railgun", facts: receiveFacts(.railgun),
                              copied: copiedPlace == "railgun", copy: copyRailgun)
+                }
+                .task {
+                    guard railgunAddress == nil else { return }
+                    if DemoMode.isActive { railgunAddress = ReceiveDemo.privateAddress }
+                    else if RailgunEngine.shared.isOpen { railgunAddress = try? await RailgunPocket.privateAddress() }
                 }
             }
             if let tacit {
@@ -2821,8 +2833,10 @@ struct MoveSentence: View, Equatable {
                               ?? String(localized: "In a few minutes")),
                 ].filter { !$0.address.isEmpty }
                 // What it takes, as every other card's rule (spec item 12).
+                // Its tail is its first line's, Tacit chain's (D29).
                 ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
-                            line: "TAC, ETH", tint: ReceiveCardTint.tacit,
+                            line: "TAC, ETH", tail: lines.first.map { AddressTail.short($0.address) },
+                            tint: ReceiveCardTint.tacit,
                             front: shared, first: stack.first == "tacit", covered: stack.last != "tacit", position: at("tacit"),
                             arrival: landed("tacit"), deal: deal("tacit")) {
                 ReceiveTacitPlace(addresses: lines, copiedPlace: copiedPlace) { item in
@@ -2896,6 +2910,7 @@ struct MoveSentence: View, Equatable {
             let address = DemoMode.isActive ? ReceiveDemo.privateAddress
                 : try? await RailgunPocket.privateAddress()
             guard let address else { say(String(localized: "Railgun did not answer")); return }
+            railgunAddress = address
             DSPasteboard.copy(address)
             DSHaptic.tap()
             markCopied("railgun")
@@ -8056,8 +8071,8 @@ struct MoveSentence: View, Equatable {
             // The verb's name, then its receipt (prd §1931).
             // Done, the past tense alone: "Sent", how it went is the Status line (prd §1932).
             if kindsShown {
-                // The title is the Type (prd §1934): both kinds, A–Z.
-                MoveKindTitle(kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
+                // One title, its two kinds under it, A–Z (design pass D22).
+                MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
                     MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) { pickVerb(v) }
                 }, disabled: stage != nil)
             } else if receipt == nil {
@@ -8483,7 +8498,9 @@ struct MoveSentence: View, Equatable {
             let value = Self.isDollar(with.token) ? (dollars ?? token) : amountInDollars ? (dollars ?? token) : token
             return MovePadFact(word: String(localized: "You have"), value: value, warn: over)
         }
-        if r.opens == .buy, verb == .swap, !over, let back = quoteFigure {
+        // **ITS UNIT, AS "IN DOLLARS" CARRIES ITS OWN (design pass D21,
+        // owner, 2026-12-10):** "≈ 191.92 USDC", never a bare figure.
+        if r.opens == .buy, verb == .swap, !over, let back = quotePrint {
             return MovePadFact(word: String(localized: "You get"), value: back)
         }
         return nil

@@ -565,6 +565,25 @@ struct NoteEditor: UIViewRepresentable {
                 storage.addAttributes(hidden, range: NSRange(location: run.whole.location, length: markLength))
                 storage.addAttributes(hidden, range: NSRange(location: run.words.upperBound, length: markLength))
             }
+            // A BARE ADDRESS IN ITS SHORT FORM (design pass D53, 2026-12-10):
+            // its site, as the room's lede reads it, never the scheme and the
+            // path — "en.wikipedia.org", not "https://en.wikipedia.org/wiki/…".
+            // The words keep the address whole; the rest is hidden as a mark
+            // is, and comes back while the cursor stands in it.
+            // A long path at the marks' 1pt still left a gap a word wide;
+            // the address's hidden parts take next to no width at all.
+            let folded: [NSAttributedString.Key: Any] = [.foregroundColor: UIColor.clear,
+                                                          .font: style.font.withSize(0.01)]
+            for short in NoteEditing.addressShortForms(text) where !touched(short.whole) {
+                if short.site.location > short.whole.location {
+                    storage.addAttributes(folded, range: NSRange(location: short.whole.location,
+                                                                 length: short.site.location - short.whole.location))
+                }
+                if short.whole.upperBound > short.site.upperBound {
+                    storage.addAttributes(folded, range: NSRange(location: short.site.upperBound,
+                                                                 length: short.whole.upperBound - short.site.upperBound))
+                }
+            }
             // A heading's mark, off its line.
             (text as NSString).enumerateSubstrings(in: NSRange(location: 0, length: (text as NSString).length),
                                                    options: .byLines) { line, range, _, _ in

@@ -3256,6 +3256,33 @@ enum WalletIngest {
                       -e.at.timeIntervalSinceNow, Self.window, e.tokens.count)
                 return (e.tokens, e.at)
             }
+            // **PAST THE WINDOW, THE LAST READING STANDS, DATED, AND THE READ
+            // RUNS BEHIND IT (2026-12-10, docs/specs/cold-holdings-spec).**
+            // Measured on the owner's phone: Home's total waited 9.1 s for
+            // this read after ten minutes away, everything else in it 0.04 s.
+            // The entry is the reading of yours already on disk; its own time
+            // goes with it (prd §1722, §825), and when the read lands it is
+            // stored and `holdingsRevision` re-totals Home. Past the floor,
+            // or with nothing stored, the total waits, as before.
+            if let e = entry(key), e.at.timeIntervalSinceNow > -Self.standsFor {
+                NSLog("[Casberi] holdingsWindow: STALE (age %.0fs) — stands, reading behind",
+                      -e.at.timeIntervalSinceNow)
+                if inFlight[key] == nil {
+                    let task = Task { () -> (tokens: [HeldToken], at: Date)? in
+                        guard let read = await fetch() else { return nil }
+                        return (read, Date())
+                    }
+                    inFlight[key] = task
+                    Task {
+                        let result = await task.value
+                        self.landed(key, result)
+                        if let result, !result.tokens.isEmpty {
+                            await MainActor.run { WalletStore.shared.holdingsRevision &+= 1 }
+                        }
+                    }
+                }
+                return (e.tokens, e.at)
+            }
             if let running = inFlight[key] { return await running.value }
             NSLog("[Casberi] holdingsWindow: MISS — reading live")
             let task = Task { () -> (tokens: [HeldToken], at: Date)? in
@@ -3272,6 +3299,16 @@ enum WalletIngest {
             // your account however often you opened the app again.
             if let result, !result.tokens.isEmpty { store(key, Entry(tokens: result.tokens, at: result.at)) }
             return result
+        }
+
+        /// How old a stored reading may be and still stand while the live read
+        /// runs behind it: three days, Earn's lent reading's floor.
+        static let standsFor: TimeInterval = 3 * 86_400
+
+        /// A read behind a standing entry came back: kept as a live read is.
+        private func landed(_ key: String, _ result: (tokens: [HeldToken], at: Date)?) {
+            inFlight[key] = nil
+            if let result, !result.tokens.isEmpty { store(key, Entry(tokens: result.tokens, at: result.at)) }
         }
 
         /// Memory first, then the persisted mirror — so the first read after a

@@ -16,7 +16,7 @@
 #     the Railgun senders.
 #
 # And the wiring: both exits ask the destination and commit before sending;
-# the switch is DEBUG-only.
+# the switch is on in Release since 2026-12-10.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -95,9 +95,9 @@ M=Casberi/Casberi/Model
 S=Casberi/Casberi/Screens
 # The restated sender base is the real one.
 grep -q 'senderBase: UInt32 = 0x4000_0000' "$M/FreshAddress.swift" || { echo "✗ FreshAddress.senderBase moved: restate it in FreshExitPick.swift"; exit 1; }
-# The switch is DEBUG's alone.
-awk '/static var enabled: Bool/{f=1} f&&/#else/{e=1} f&&e&&/false/{ok=1} f&&/#endif/{exit} END{exit ok?0:1}' "$M/FreshExit.swift" \
-  || { echo "✗ FreshExit.enabled is not false in Release"; exit 1; }
+# The switch is on in Release (the owner, 2026-12-10).
+awk '/static var enabled: Bool/{f=1} f&&/#else/{e=1} f&&e&&/true/{ok=1} f&&/#endif/{exit} END{exit ok?0:1}' "$M/FreshExit.swift" \
+  || { echo "✗ FreshExit.enabled is not on in Release"; exit 1; }
 # Both exits ask the destination and commit before anything goes.
 for f in "$S/MoveRailgunPrivate.swift" "$M/TacitOut.swift"; do
   grep -q 'FreshExitPick.destination' "$f" || { echo "✗ $f no longer asks FreshExitPick.destination"; exit 1; }
@@ -107,4 +107,4 @@ done
 grep -q 'guard !FreshExit.isExit(to) else' "$M/TacitOut.swift" || { echo "✗ Tacit's claim no longer refuses a new address"; exit 1; }
 # Its key is yours to take.
 grep -q 'FreshExit.exportable' "$S/MoveSecurity.swift" || { echo "✗ Export keys no longer lists the exit addresses"; exit 1; }
-echo "✓ fresh-exit wiring: both exits ask, commit first, the switch is off in Release, the keys export"
+echo "✓ fresh-exit wiring: both exits ask, commit first, the switch is on in Release, the keys export"

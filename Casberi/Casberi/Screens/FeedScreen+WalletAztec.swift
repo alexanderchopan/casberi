@@ -354,7 +354,7 @@ extension FeedScreen {
         // Grey like every place: colour is a move or a warning, never a
         // place (prd §1973 item 3, retiring §1779's ink here too).
         if store.isShown {
-            AccountCopyRow(name: "Aztec", line: AccountNetworks.on(["Aztec"]),
+            AccountCopyRow(name: "Aztec", line: AccountNetworks.on(["Aztec"]), mark: "brand-aztec",
                            copy: aztec.map { address -> () -> Void in {
                                if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
                                DSPasteboard.copy(address)
@@ -363,7 +363,7 @@ extension FeedScreen {
         }
         if PrivateMove.freshAvailable {
             // Watched on Base, Ethereum and Robinhood (prd §1878).
-            AccountCopyRow(name: "Privacy Pools", line: AccountNetworks.on(ReceivePools.names), copy: {
+            AccountCopyRow(name: "Privacy Pools", line: AccountNetworks.on(ReceivePools.names), mark: "brand-privacy-pools", copy: {
                 guard !DemoMode.isActive else { chrome.flash(YourAccountDemo.actsLater); return }
                 guard let entry = FreshReceive.shared.unusedCurrent() else {
                     chrome.flash(FreshReceive.shared.failure ?? String(localized: "No new address could be made"), tone: .failure)
@@ -374,7 +374,7 @@ extension FeedScreen {
             })
         }
         if RailgunPocket.available, PrivateMove.freshAvailable {
-            AccountCopyRow(name: "Railgun", line: AccountNetworks.on(["Ethereum"]), copy: {
+            AccountCopyRow(name: "Railgun", line: AccountNetworks.on(["Ethereum"]), mark: "brand-railgun", copy: {
                 Task { @MainActor in
                     let address = DemoMode.isActive ? ReceiveDemo.privateAddress
                         : try? await RailgunPocket.privateAddress()
@@ -388,7 +388,7 @@ extension FeedScreen {
         // Tacit chain address, the one a Tacit account pays.
         if TacitAccount.shared.shownInHoldings {
             let address = TacitAccount.shared.reading?.chainAddress
-            AccountCopyRow(name: TacitAccount.name, line: AccountNetworks.on([TacitAccount.name]),
+            AccountCopyRow(name: TacitAccount.name, line: AccountNetworks.on([TacitAccount.name]), mark: "brand-tacit",
                            copy: address.map { address -> () -> Void in {
                                if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
                                DSPasteboard.copy(address)

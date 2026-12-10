@@ -192,6 +192,20 @@ check("the scheme and slashes go, the page's last part stays",
           == "Start at en.wikipedia.org › Bauhaus Archive.")
 check("a site with no path is its site", NotePreview.readableLinks("see https://www.apple.com") == "see apple.com")
 
+print("The page draws a bare address as its site (design pass D53)")
+func shortForm(_ t: String) -> [String] {
+    NoteEditing.addressShortForms(t).map { (t as NSString).substring(with: $0.site) }
+}
+func wholeForm(_ t: String) -> [String] {
+    NoteEditing.addressShortForms(t).map { (t as NSString).substring(with: $0.whole) }
+}
+check("the site is what stays", shortForm("Start at https://en.wikipedia.org/wiki/Bauhaus_Archive before") == ["en.wikipedia.org"])
+check("www. is hidden with the scheme", shortForm("see https://www.apple.com/mac") == ["apple.com"])
+check("a sentence's full stop is not the address's",
+      wholeForm("go https://example.com/a.") == ["https://example.com/a"])
+check("a titled link's address is not bare", shortForm("[Apple](https://apple.com) and more").isEmpty)
+check("prose with no address has none", shortForm("no links here").isEmpty)
+
 print("The editor's rules, at the cursor (prd §1100)")
 func E(_ t: String, _ c: Int) -> NoteEditing.Edit { NoteEditing.Edit(text: t, cursor: c) }
 let o2 = NoteChecklist.editorMark, d2 = NoteChecklist.doneEditorMark, b2 = NoteChecklist.bulletMark

@@ -110,8 +110,10 @@ struct WalletActivityFigure: View {
                                mask ?? (reading.flow.inUSD >= 0.5 ? "+" : "") + WalletValue.exactMoney(reading.flow.inUSD.rounded()),
                                value: reading.flow.inUSD,
                                tone: reading.flow.inUSD >= 0.5 ? DS.confirmInk : DS.textPrimary)
+                        // Out takes "−" as In takes "+" (design pass D9,
+                        // owner 2026-12-10): one sign rule for both.
                         figure(String(localized: "Out"),
-                               mask ?? WalletValue.exactMoney(reading.flow.outUSD.rounded()),
+                               mask ?? (reading.flow.outUSD >= 0.5 ? "−" : "") + WalletValue.exactMoney(reading.flow.outUSD.rounded()),
                                value: reading.flow.outUSD, tone: DS.textPrimary)
                         Spacer(minLength: 0)
                     }
@@ -142,14 +144,16 @@ struct WalletActivityFigure: View {
             HStack(spacing: DS.Space.s4) {
                 // Yours · Everything leads the foot (prd §1526).
                 WalletWhoseSwitch()
-                // The window trails the line (prd §1731).
-                Spacer(minLength: 0)
+                // **EVERY TEXT SWITCH AT THE LEFT EDGE (design pass D8,
+                // owner 2026-12-10, over prd §1731's trailing window):**
+                // Week · Month stands where Holdings' lens does.
                 DSRangeChips(ranges: Spending.Window.allCases, range: window,
                              label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
                              slim: true, reads: true) { picked in
                     withAnimation(DS.Motion.standard) { windowRaw = picked.rawValue }
                 }
                 .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

@@ -836,28 +836,26 @@ struct MoveLendSentence<Head: View>: View {
     @ViewBuilder private var homeHead: some View {
         if move.readFor == nil {
             // Reading: the figure's place, empty (prd §769).
-            Capsule().fill(DS.fillFaint).frame(width: 140, height: 52)
+            Capsule().fill(DS.fillFaint).frame(width: 140, height: 40)
                 .accessibilityLabel(Text("Reading what is earning"))
         } else {
             let rows = earningRows
             let total = rows.compactMap(\.usd).reduce(0, +)
             let year = rows.compactMap(\.year).reduce(0, +)
             let earned = rows.compactMap(\.earned).reduce(0, +)
-            VStack(alignment: .leading, spacing: DS.Space.s1) {
-                Text(verbatim: MoveSentence.money(total, whole: true))
-                    .dsText(.price52).monospacedDigit().foregroundStyle(DS.textPrimary)
-                    .contentTransition(.numericText())
-                Text(rows.isEmpty ? String(localized: "Nothing earning yet")
-                     : year >= 1 ? String(localized: "Earning about \(MoveSentence.money(year, whole: true)) a year at today's rates")
-                     : year > 0 ? String(localized: "Earning about \(LendMove.usd(year)) a year at today's rates")
-                     : String(localized: "Earning at today's rates"))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
-                // What it earned, said once under the head: on each row it
-                // pushed the line past the row (user, 2026-11-27: "clipping").
-                if earned >= 0.005 {
-                    Text("Earned \(LendMove.usd(earned)) so far").dsText(.body17).foregroundStyle(DS.textSecondary)
-                }
-            }
+            // **EARN'S HEAD IS A TYPED HEAD (design pass D25, owner,
+            // 2026-12-10):** `price52` over two lines outweighed every other
+            // Move head; `DSTypedHead`'s `price40` and one grey line, what
+            // it earned folded into it.
+            let pace: String = rows.isEmpty ? String(localized: "Nothing earning yet")
+                : year >= 1 ? (earned >= 0.005 ? String(localized: "About \(MoveSentence.money(year, whole: true)) a year")
+                               : String(localized: "Earning about \(MoveSentence.money(year, whole: true)) a year at today's rates"))
+                : year > 0 ? (earned >= 0.005 ? String(localized: "About \(LendMove.usd(year)) a year")
+                              : String(localized: "Earning about \(LendMove.usd(year)) a year at today's rates"))
+                : String(localized: "Earning at today's rates")
+            DSTypedHead(figure: MoveSentence.money(total, whole: true),
+                        line: earned >= 0.005 && !rows.isEmpty
+                            ? [pace, String(localized: "earned \(LendMove.usd(earned))")].joined(separator: " · ") : pace)
         }
     }
 
@@ -942,11 +940,12 @@ struct MoveLendSentence<Head: View>: View {
             // With the pools' count trailing, the day went to "to De…"
             // (2026-12-05): the rates alone, the day in the farms' own head.
             let line = live ? (Self.farmSpan(rates) ?? String(localized: "to \(day)")) : String(localized: "ended \(day)")
-            // Its trailing word is what the row opens (2026-12-05 walk: the
-            // row stood with no figure where every other row has one).
+            // **THE COUNT IS ON THE LINE (design pass D26, owner,
+            // 2026-12-10):** the trailing column is money's, and "5 pools"
+            // stood where dollars go; it is a fact about the row.
             let pools = farms.pools.count == 1 ? String(localized: "1 pool") : String(localized: "\(farms.pools.count) pools")
             rows.append(MoveTokenChoice(id: "farms", symbol: String(localized: "Tacit farms"), network: String(localized: "Ethereum"),
-                                        line: line, door: pools) {
+                                        line: [line, pools].joined(separator: " · ")) {
                 withAnimation(DS.Motion.standard) {
                     move.mode = .lend
                     move.home = false

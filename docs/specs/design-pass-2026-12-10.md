@@ -416,3 +416,10 @@ D2's bare amber glyph also shows here (Needs you, "Key rotation for EOA accounts
 - **D54:** The note page's top controls.
 - **D55:** The thing sheet's lone Share tile.
 - **D57:** First run's lone category disc.
+
+## The owner's calls (2026-12-10)
+
+Ruled by the owner, one by one, on the canvas's CALL boards.
+
+- **Build as recommended:** D1 ("4 more" on the head), D4 (every door row fits per row: one line while it fits), D5 (a faint ground under a near-white mark), D7 ("Earned 2.1 TAC", "Farm · earned 3.42 TAC"), D8 (every text switch at the left edge), D9 (Out takes "−"), D12 (bars in pour ink, this month slightly brighter), D13 ("Earlier" becomes "By month"), D14 (the Move menu's blur desaturated), D21 ("≈ 191.92 USDC"), D22 (one title, a `heading17` kind switch under it), D25 (Earn's head is `DSTypedHead`), D26 (the verb in pick ink, the count in the line), D29 (every shut card shows its tail), D30 (a pale card a shade darker on a light sheet; no line), D34 (Account's rows wear their Receive marks), D35 (the You head left, about half the height), D46 (no "Refuses Tor" on each row), D51 (verb tiles take the unpicked ink), D53 (a note's link in its short form), D54 (a note page's controls off the top), D55 (a lone Share at the sheet's foot), D57 (no categories strip while one category has items).
+- **Leave as is:** D37 (Support opens privacy@), D42 (Ratings' Scans and amber lines), D49 (" · " in a row title is a fact, not a seam), D52 (serif is yours, imported notes sans).

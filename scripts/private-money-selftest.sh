@@ -1435,8 +1435,8 @@ use "Casberi/Casberi/Model/ReceiveWords.swift" 'var lines = [Fact(label: takes, 
 use "Casberi/Casberi/Model/ReceiveWords.swift" 'Fact(label: from, value: String(localized: "Another Aztec account only")),' "the Aztec address lost its rule on Receive (prd §1779, §1946)"
 # prd §1944: the Aztec account's own page is deleted; Receive holds its address and rule.
 ! grep -rq 'yourAccountShowsAztec' Casberi/Casberi || { echo "✗ the Aztec account's own page is back (prd §1944)"; exit 1; }
-use "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift" 'AccountCopyRow(name: "Privacy Pools", line: AccountNetworks.on(ReceivePools.names), copy: {' "Your accounts lost Privacy Pools, or its networks (prd §1878, §1947)"
-use "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift" 'AccountCopyRow(name: "Railgun", line: AccountNetworks.on(["Ethereum"]), copy: {' "Railgun's line in Your accounts is gone (prd §1947)"
+use "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift" 'AccountCopyRow(name: "Privacy Pools", line: AccountNetworks.on(ReceivePools.names), mark: "brand-privacy-pools", copy: {' "Your accounts lost Privacy Pools, or its networks (prd §1878, §1947)"
+use "Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift" 'AccountCopyRow(name: "Railgun", line: AccountNetworks.on(["Ethereum"]), mark: "brand-railgun", copy: {' "Railgun's line in Your accounts is gone (prd §1947)"
 # prd §1947: How your accounts work leads Your accounts; the Safe copies its address.
 use "$SEC" 'AccountLine(label: String(localized: "How your accounts work"), end: .opens,' "Your accounts lost How your accounts work (prd §1947)"
 use "$SEC" 'AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks),' "the Safe in Your accounts no longer copies its address (prd §1947)"

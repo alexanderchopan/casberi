@@ -320,18 +320,26 @@ extension FeedScreen {
         }
     }
 
-    /// "Earned 2.1": what the chain's fees added to your private TAC since
-    /// the first reading that knew the rate; nil under 0.0001.
+    /// "Earned 2.1 TAC": what the chain's fees added to your private TAC
+    /// since the first reading that knew the rate; nil under 0.0001.
+    /// **ONE PHRASING, WITH ITS UNIT (design pass D7, owner 2026-12-10).**
+    /// "Earned 2.1" and "Farm, earned 3.42" named no token and said it two
+    /// ways; both now say what was earned, in TAC.
     static func tacitEarnedFact(_ reading: TacitAccount.Reading) -> String? {
         reading.earnedTAC.flatMap { $0 >= 0.0001 ? $0 : nil }
-            .map { String(localized: "Earned \(TacitAccountRows.amount($0))") }
+            .map { String(localized: "Earned \(tacitEarnedAmount($0))") }
     }
 
-    /// "Farm, earned 2.1", or "Farm" with nothing to claim.
+    /// "Farm · earned 3.42 TAC", or "Farm" with nothing to claim.
     static func tacitFarmFact(_ position: TacitFarms.Position) -> String {
         position.pendingTAC >= 0.0001
-            ? String(localized: "Farm, earned \(TacitAccountRows.amount(position.pendingTAC))")
+            ? String(localized: "Farm · earned \(tacitEarnedAmount(position.pendingTAC))")
             : String(localized: "Farm")
+    }
+
+    /// "2.1 TAC": the amount and its token, as one argument.
+    private static func tacitEarnedAmount(_ tac: Double) -> String {
+        "\(TacitAccountRows.amount(tac)) TAC"
     }
 
     /// Your private TAC's page (user, 2026-11-26), as its row under Tacit and

@@ -78,12 +78,12 @@ struct WalletSpendingFigure: View {
             }
             HStack(spacing: DS.Space.s4) {
                 // Yours · Everything leads the foot (prd §1526); the window
-                // trails it (prd §1731).
+                // follows it at the left edge (design pass D8, 2026-12-10).
                 WalletWhoseSwitch()
-                Spacer(minLength: 0)
                 DSRangeChips(ranges: Spending.Window.allCases, range: window,
                              label: Self.label, slim: true, reads: true, onPick: onPick)
                     .fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
             }
             .padding(.top, DS.Space.s2)
         }

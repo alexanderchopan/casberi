@@ -9,9 +9,9 @@ import P256K
 /// (or a fresh sender paid from your private ETH), Tacit's leader pays out at
 /// its own cost, so the new address needs no gas.
 ///
-/// - **SWITCHED OFF.** Nobody has sent real money this way yet: `enabled` is
-///   false in Release, and in DEBUG only with `-freshExit YES`. Off, no
-///   screen offers it and nothing here runs.
+/// - **ON (the owner, 2026-12-10: "ship it anyways").** Shipped before a
+///   real exit had gone this way; the first one on the owner's phone is the
+///   measurement. DEBUG keeps `-freshExit YES|NO` to draw either branch.
 /// - **Picked, then committed.** `pick` walks the exit range for an address
 ///   never used (`FreshExitPick.verdict`), its key derived and made to sign.
 ///   `commit`, just before anything is proved, reads it all again, books the
@@ -25,9 +25,9 @@ enum FreshExit {
     /// The one switch.
     static var enabled: Bool {
         #if DEBUG
-        UserDefaults.standard.bool(forKey: "freshExit")
+        UserDefaults.standard.object(forKey: "freshExit") as? Bool ?? true
         #else
-        false
+        true
         #endif
     }
 

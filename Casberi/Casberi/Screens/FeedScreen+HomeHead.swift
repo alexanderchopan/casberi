@@ -1231,7 +1231,7 @@ extension FeedScreen {
     @ViewBuilder
     func homeCircles(_ jumps: [String], _ visible: [Thing]) -> some View {
         let names = Self.homeCircleNames(jumps)
-        if !names.isEmpty {
+        if Self.homeCirclesDrawn(names) {
             let byCategory = feedSectionRows(visible, hiding: [])
             let asked = activityAskSourcesDrawn(visible)
             ScrollView(.horizontal, showsIndicators: false) {
@@ -1244,7 +1244,17 @@ extension FeedScreen {
                             if let app = homeCircleApp(name, byCategory, asked: asked),
                                       BridgeIcon.hasMark(app) {
                                 DSHomeCircle(name: name) {
-                                    BridgeIcon(name: app, size: DS.Face.seat, circular: true)
+                                    // A pale mark keeps its edge on the light
+                                    // panel (design pass D5, owner 2026-12-10).
+                                    if colorScheme == .light && HomeCirclePale.isPale(app) {
+                                        ZStack {
+                                            Circle().fill(DS.fillLine)
+                                            BridgeIcon(name: app, size: DS.Face.seat, circular: true)
+                                                .blendMode(.multiply)
+                                        }
+                                    } else {
+                                        BridgeIcon(name: app, size: DS.Face.seat, circular: true)
+                                    }
                                 }
                             } else {
                                 DSHomeCircle(name: name) { DSHomeCircleGlyph(glyph: CategoryFold.glyph(for: name)) }
@@ -1287,12 +1297,61 @@ extension FeedScreen {
         }
     }
 
+    /// **NO STRIP FOR ONE CATEGORY (design pass D57, owner 2026-12-10).**
+    /// A lone circle jumps to the section standing right under it and read
+    /// as a stray beside the first run's card; the strip shows from two.
+    static func homeCirclesDrawn(_ names: [String]) -> Bool { names.count > 1 }
+
     /// The section standing right under the circles, which takes no chapter
     /// air of its own (`feedSectionLeads`): the first on the page, when the
     /// circles are drawn.
     static func homeLeadAnchor(_ jumps: [String]) -> String? {
-        guard !homeCircleNames(jumps).isEmpty, let first = jumps.first else { return nil }
+        guard homeCirclesDrawn(homeCircleNames(jumps)), let first = jumps.first else { return nil }
         return scrollAnchor(first)
+    }
+}
+
+/// **A NEAR-WHITE MARK TAKES A FAINT GROUND IN LIGHT (design pass D5, owner
+/// 2026-12-10).** On the light panel NerdWallet's pale disc had no edge.
+/// A mark whose art's border is near-white is multiplied
+/// onto `DS.fillLine`, so its white takes the ground's grey and its colours
+/// stay: a fill, never a line, the dark-edge tile's own trick turned over
+/// (`BridgeIconArt.hasDarkEdge`). Read once per app off an 8×8 render.
+@MainActor
+enum HomeCirclePale {
+    private static var kept: [String: Bool] = [:]
+
+    static func isPale(_ app: String) -> Bool {
+        if let hit = kept[app] { return hit }
+        let asset = BridgeIconArt.assetName(for: app)
+        // Art only: a glyph tile's white glyph would multiply into its own
+        // ground and vanish. 225 takes NerdWallet's pale disc (234) and
+        // leaves a coloured edge (GridPlus, 219) alone.
+        let pale = BridgeIconArt.image(asset).map { edgeBrightness($0) > 225 } ?? false
+        kept[app] = pale
+        return pale
+    }
+
+    /// The mean of the border's channels, 0–255.
+    private static func edgeBrightness(_ art: UIImage) -> Double {
+        let side = 8
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.preferredRange = .standard
+        let small = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
+            art.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+        }
+        guard let cg = small.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return 0 }
+        let row = cg.bytesPerRow, step = cg.bitsPerPixel / 8
+        var total = 0.0, count = 0.0
+        for y in 0..<side {
+            for x in 0..<side where x == 0 || y == 0 || x == side - 1 || y == side - 1 {
+                let i = y * row + x * step
+                total += (Double(bytes[i]) + Double(bytes[i + 1]) + Double(bytes[i + 2])) / 3
+                count += 1
+            }
+        }
+        return count > 0 ? total / count : 0
     }
 }
 

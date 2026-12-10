@@ -13,6 +13,9 @@ here, because none of them fails a build or a screen sweep:
 4. A move you leave keeps going, and says it landed. Nothing asked iOS for
    time in the background, so the notice for a public send, swap or
    crossing could never be sent.
+7. Past the ten-minute window, Home's holdings stand on their last
+   reading, dated, while the live read runs behind and re-totals Home
+   (2026-12-10); older than three days, Home waits.
 6. WalletConnect's SDK sends no telemetry: both of its senders default on.
 5. Nothing that names you leaves outside Tor unsaid: Railgun's screening
    node and Nymis go through Tor; Bitrefill refuses every exit, so it is
@@ -45,6 +48,12 @@ RULES = [
             "figureInk: shown.held ? DS.textTertiary : DS.confirmInk"],
      ["staleBack = (buy.id, Self.short("],
      "Swap's held figure is no longer drawn while it is asked again (the line blanks on every key)"),
+    (INGEST, ["static let standsFor: TimeInterval = 3 * 86_400",
+              "if let e = entry(key), e.at.timeIntervalSinceNow > -Self.standsFor {",
+              "await MainActor.run { WalletStore.shared.holdingsRevision &+= 1 }\n                        }",
+              "return (e.tokens, e.at)\n            }\n            if let running"],
+     [],
+     "a stored holdings reading past the window no longer stands dated with a read behind it, or the read no longer re-totals Home (cold-holdings spec, 2026-12-10)"),
     (MOVE, ["WalletIngest.readAgainAfterOwnMove(account: account)"], [],
      "a landed move of your own no longer reads your holdings again"),
     (INGEST, ["static let afterOwnMove: [Duration] = [.seconds(30), .seconds(150)]",

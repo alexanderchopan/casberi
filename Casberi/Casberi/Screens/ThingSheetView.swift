@@ -26,6 +26,10 @@ struct ThingSheetView: View {
     /// A note's Share in the pane rises as the share tray (its key is a
     /// `ShareLink` on the phone, which a menu item cannot press).
     @State private var paneNoteSharing = false
+    /// A link whose one act is Share stands it at the sheet's foot, as a
+    /// note's page does (design pass D55), never as a lone tile under the
+    /// title. Set by the frame that draws no dial, cleared as it goes.
+    @State private var shareAtFoot = false
     @Bindable var thing: Thing
     /// Set only when this sheet is PUSHED inside another sheet's own
     /// NavigationStack (2026-07-23) — the Worth-a-look tray's flagged rows,
@@ -1295,6 +1299,8 @@ struct ThingSheetView: View {
         .safeAreaInset(edge: .bottom, spacing: 0) {
             if pagedNote, !inPane {
                 keptNoteBand
+            } else if shareAtFoot, !inPane {
+                shareFootBand
             } else if let reply = Self.chatReplyURL(thing) {
                 // A chat's way on, where it can be answered (prd §1635).
                 ChatReplyPill(network: thing.source) { openURL(reply) }
@@ -2484,6 +2490,29 @@ struct ThingSheetView: View {
         .padding(.top, DS.Space.s3)
         .padding(.bottom, DS.Space.s4)
         .background(DSGroundFill(edges: .bottom))
+    }
+
+    /// A link's lone Share at the sheet's foot (design pass D55): the note
+    /// band's Share disc, alone at its leading edge, raising the share tray
+    /// with the card as the dial's Share did.
+    private var shareFootBand: some View {
+        HStack(spacing: DS.Space.s3) {
+            Button {
+                DSHaptic.tap()
+                paneNoteSharing = true
+            } label: {
+                bandDisc("square.and.arrow.up")
+            }
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text("Share"))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.top, DS.Space.s3)
+        .padding(.bottom, DS.Space.s4)
+        .background(DSGroundFill(edges: .bottom))
+        // The card is drawn before Share is pressed (prd §1371).
+        .task(id: thing.id) { await ShareCardWarm.warm(thing) }
     }
 
     /// One of the band's discs: the composer's disc anatomy (prd §973).
@@ -4551,10 +4580,22 @@ struct ThingSheetView: View {
         }
             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
             .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep,
-                 centered: false)
-            .padding(.top, DSRoomChassis.leadGap)
-            .settleIn(delay: 0.08)
+        // ONE ACT AT THE FOOT (design pass D55, 2026-12-10): with Share the
+        // only tile, it stood alone in a ~150pt band between the title and
+        // the picture. It goes to the sheet's foot, as a note's page keeps
+        // it (`shareFootBand`); the pane keeps its header row.
+        let verbs = sheetVerbs
+        let keep = sheetKeep
+        if verbs.isEmpty && keep == nil && !inPane {
+            Color.clear.frame(height: 0)
+                .onAppear { shareAtFoot = true }
+                .onDisappear { shareAtFoot = false }
+        } else {
+            VerbDial(thing: thing, verbs: verbs, onVerb: runVerb, onName: nil, keep: keep,
+                     centered: false)
+                .padding(.top, DSRoomChassis.leadGap)
+                .settleIn(delay: 0.08)
+        }
         dialResult
         ArticleSheetBox(thing: thing, headed: true)
             .padding(.horizontal, DSRoomChassis.leadInset)

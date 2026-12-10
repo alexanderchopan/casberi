@@ -30,6 +30,8 @@ extension FeedScreen {
             || section == .places || section == .fees || section == .subscriptions
             // Round-ups' heap is as tall as its coins (2026-12-07).
             || section == .roundUps
+            // Account's face and name, at the left (design pass D35).
+            || section == .yourAccount
     }
 
     /// Linked has accounts to total: every app's, or the picked app's.

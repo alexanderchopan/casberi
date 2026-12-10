@@ -121,6 +121,29 @@ A feed row never presents its own sheet: one screen, one `.sheet`.
 
 Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 
+**The design pass's calls (2026-12-10):** every text switch (Holdings' lens,
+Transactions' and Fees' Week · Month) stands at the left edge; a section's
+count ("4 more") stands on its head, never its first row; In takes "+" and
+Out "−"; Statement's month bars are pour ink, this month a step brighter
+(`fillStrong`), under "By month"; on a light ground a near-white app mark
+multiplies onto `fillLine`; Home draws no category strip for one category.
+
+**Move and Account's calls (2026-12-10):** a verb with two kinds keeps one
+title, its kinds a `heading17` switch under it (`MoveDeckKinds`); a door word
+in a money column is a verb in `DS.pickInk`, and a count goes on the line;
+Earn's head is `DSTypedHead`; every shut Receive card shows its tail where its
+address is known, and a pale card stands a shade darker on a light page, never
+edged; Account's accounts wear their Receive mark (`AccountCopyRow(mark:)`);
+the Move menu's blur carries no colour.
+
+**Notes and sheets, the same day's calls (2026-12-10):** a verb tile's word
+takes the unpicked ink, so "New" never reads as the pick; a note's page has
+nothing at the top, its date under the title and its way back the dock's
+leading seat with All notes beside it, and a bare address on it reads as its
+site; a sheet whose one act is Share stands it at the foot, as a note's page
+does; a row under a section that already names its state (Refuse Tor) says
+only its exception.
+
 **Paper (2026-12-07).** Paper is something you are handed: a receipt for one
 move, a statement for a period, a notice at the foot. It records what
 happened. Charts, comparisons and breakdowns are drawn on the page. One piece

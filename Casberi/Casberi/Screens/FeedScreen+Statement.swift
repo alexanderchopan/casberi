@@ -5,7 +5,7 @@ import SwiftUI
 /// statement: the window's words, then Move's receipt paper set straight
 /// (`MoveReceiptPaper`, `tilts: false`) holding `AccountLine`s — Places,
 /// Subscriptions and Fees, each a door; Spent, what they add up to; what
-/// came in, a paper line — and Earlier under it: the months as bars, then as
+/// came in, a paper line — and By month under it: the months as bars, then as
 /// lines. Every piece is a template: nothing here is drawn by hand. Round-ups is Home's row, never on the slip and
 /// never part of Spent. Places, Fees and Round-ups each lead with their own
 /// figure, never the statement's.
@@ -110,14 +110,17 @@ extension FeedScreen {
     /// head is a month's worth, so the line says which it is.
     static var statementSubscriptionsLabel: String { String(localized: "Subscriptions charged") }
 
-    /// **EARLIER:** the months as bars, this one white, then each past month
+    /// **BY MONTH (was Earlier):** the months as bars, this one a step
+    /// brighter, then each past month
     /// as a line, newest first, each a door to that month's statement.
     @ViewBuilder
     var walletStatementEarlier: some View {
         let months = SpendingReading.shared.months
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         if months.count > 1, SpendingReading.shared.month == nil {
-            walletCard(String(localized: "Earlier"), glyph: WalletSection.spending.glyph) {
+            // **"BY MONTH", NOT "EARLIER" (design pass D13, owner
+            // 2026-12-10):** the chart holds this month too.
+            walletCard(String(localized: "By month"), glyph: WalletSection.spending.glyph) {
                 // The chart height every page's figure uses, plus the
                 // month names; a bar opens its month (2026-12-07).
                 StatementMonthBars(months: months) { month in
@@ -262,13 +265,14 @@ extension FeedScreen {
             // (Fable's pass, 2026-12-09). On Week they stay, the way back.
             if reading.month == nil,
                !(reading.read && page.fees.isEmpty && reading.window == .month) {
+                // At the left edge, as every text switch (design pass D8).
                 HStack {
-                    Spacer(minLength: 0)
                     DSRangeChips(ranges: Spending.Window.allCases, range: reading.window,
                                  label: WalletSpendingFigure.label, slim: true, reads: true) { picked in
                         withAnimation(DS.Motion.standard) { SpendingReading.shared.pick(picked) }
                     }
                     .fixedSize(horizontal: true, vertical: false)
+                    Spacer(minLength: 0)
                 }
                 .padding(.top, DS.Space.s2)
             }
@@ -512,7 +516,8 @@ extension FeedScreen {
     }
 }
 
-/// The months as bars, oldest first: past months grey, this one white, each
+/// The months as bars, oldest first: past months in pour ink, this one a
+/// step brighter, each
 /// named under it. Heights share one scale; the rows under them say the
 /// figures.
 struct StatementMonthBars: View {
@@ -530,8 +535,11 @@ struct StatementMonthBars: View {
                     GeometryReader { geo in
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
+                            // **POUR INK, THIS MONTH A STEP BRIGHTER (design
+                            // pass D12, owner 2026-12-10):** a white bar
+                            // outshouted the statement's figure.
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(last ? DS.textPrimary : DS.fillStrong)
+                                .fill(last ? DS.fillStrong : DS.pourInk)
                                 .frame(height: Self.height(month.usd, of: top, in: geo.size.height))
                         }
                     }

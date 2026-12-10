@@ -597,7 +597,10 @@ extension FeedScreen {
             ? Array(waiting.prefix(room - shownBroken.count)) : waiting
         if needs > 0 || wants != nil || !waiting.isEmpty || risks > 0 || !broken.isEmpty {
             SectionPanelGroup(anchor: Self.scrollAnchor(WalletSection.needsYou.label)) {
-                ActivityWord(name: WalletSection.needsYou.label, open: nil)
+                // "4 more" is the section's count, on its head (D1).
+                ActivityWord(name: WalletSection.needsYou.label, open: nil,
+                             more: showsNeeds && first != nil && needs > 1
+                                ? String(localized: "\(needs - 1) more") : nil)
             } rows: {
                 if let wants {
                     activityAskRow(glyph: WalletSection.yourAccount.glyph,
@@ -616,8 +619,7 @@ extension FeedScreen {
                 if showsNeeds {
                     activityAskRow(glyph: ScopeTileGlyph.wallets,
                                    name: first ?? String(localized: "Wallet"),
-                                   word: first == nil ? "\(needs)"
-                                       : needs > 1 ? String(localized: "\(needs - 1) more") : "") {
+                                   word: first == nil ? "\(needs)" : "") {
                         chrome.openWalletPage(.needsYou, fromActivity: WalletSection.needsYou.label)
                     }
                 }
@@ -1964,6 +1966,11 @@ struct PinnedHeaderPushed: ViewModifier {
 struct ActivityWord: View {
     let name: String
     let open: (() -> Void)?
+    /// **A COUNT FOR THE SECTION STANDS ON ITS HEAD (design pass D1,
+    /// 2026-12-10).** "4 more" at the end of the first Needs-you row read as
+    /// that row's state; it is the section's, so it sits on the head's
+    /// baseline at the rows' trailing edge, in the attention ink. Nil: none.
+    var more: String? = nil
     @Environment(\.feedSectionClose) private var close
 
     var body: some View {
@@ -1996,20 +2003,32 @@ struct ActivityWord: View {
     private var word: some View {
         // Centred, so the chevron sits on the word's line, never under it
         // (prd §1862).
-        HStack(alignment: .center, spacing: DS.Space.s1) {
-            Text(verbatim: name)
-                .dsText(.heading24)
-                .foregroundStyle(DS.headInk)
-                .lineLimit(1)
-            if open != nil {
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            HStack(alignment: .center, spacing: DS.Space.s1) {
+                Text(verbatim: name)
+                    .dsText(.heading24)
+                    .foregroundStyle(DS.headInk)
+                    .lineLimit(1)
+                if open != nil {
+                    Image(systemName: "chevron.right")
+                        .dsGlyph(.tick, weight: .bold)
+                        .foregroundStyle(DS.textSecondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            if let more, !more.isEmpty {
+                Spacer(minLength: 0)
+                // The rows' own fact rung, so it reads as the facts under it.
+                Text(verbatim: more)
+                    .dsText(.subhead12)
+                    .foregroundStyle(DS.attentionInk)
+                    .lineLimit(1)
+                    .fixedSize()
             }
         }
             .padding(.leading, DSRoomChassis.rowInset)
-            .padding(.trailing, DS.Space.s4)
+            // The count ends where the rows' facts end (D1).
+            .padding(.trailing, more?.isEmpty == false ? DSRoomChassis.rowInset : DS.Space.s4)
             // Under Home's chips the header keeps this air and drops only
             // the section gap above it (`SectionPanelGroup`, prd §1846).
             .padding(.top, close ? DS.Space.s4 : DS.Space.s6)

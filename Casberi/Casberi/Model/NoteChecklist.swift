@@ -388,6 +388,38 @@ enum NoteEditing {
         return out
     }
 
+    /// Every BARE address in a text, for the page's short form (design pass
+    /// D53): the address's whole range (trailing punctuation left out, as
+    /// `NotePreview.readableLinks` leaves it) and its site's range — the host
+    /// without `www.`. A markdown link's `(address)` is not bare: its title
+    /// is what reads.
+    static func addressShortForms(_ text: String) -> [(whole: NSRange, site: NSRange)] {
+        guard text.contains("://"),
+              let rx = try? NSRegularExpression(pattern: #"https?://([^\s/?#)\]]+)[^\s)\]]*"#) else { return [] }
+        let ns = text as NSString
+        let trailing = CharacterSet(charactersIn: ".,;:!?\"'")
+        var out: [(NSRange, NSRange)] = []
+        for m in rx.matches(in: text, range: NSRange(location: 0, length: ns.length)) {
+            if m.range.location >= 2, ns.substring(with: NSRange(location: m.range.location - 2, length: 2)) == "](" {
+                continue
+            }
+            var whole = m.range
+            while whole.length > 0,
+                  let last = ns.substring(with: NSRange(location: whole.upperBound - 1, length: 1)).unicodeScalars.first,
+                  trailing.contains(last) {
+                whole.length -= 1
+            }
+            var site = m.range(at: 1)
+            if ns.substring(with: site).lowercased().hasPrefix("www.") {
+                site = NSRange(location: site.location + 4, length: site.length - 4)
+            }
+            site.length = min(site.length, whole.upperBound - site.location)
+            guard site.length > 0 else { continue }
+            out.append((whole, site))
+        }
+        return out
+    }
+
     static let quoteMark = "> "
     static let headingMark = "# "
 

@@ -52548,6 +52548,34 @@
         }
       }
     },
+    "About %@ a year" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Unos %@ al año"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "年間約%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연간 약 %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "每年约 %@"
+          }
+        }
+      }
+    },
     "About %lld minutes" : {
       "localizations" : {
         "es" : {
@@ -72036,6 +72064,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "按类别"
+          }
+        }
+      }
+    },
+    "By month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por mes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "月別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "월별"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "按月"
           }
         }
       }
@@ -264604,6 +264660,34 @@
         }
       }
     },
+    "earned %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ganado %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@を獲得"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 획득"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已赚 %@"
+          }
+        }
+      }
+    },
     "earned %@%@" : {
       "localizations" : {
         "es" : {
@@ -286825,30 +286909,30 @@
         }
       }
     },
-    "Farm, earned %@" : {
+    "Farm · earned %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Granja, ganado %@"
+            "value" : "Granja · ganado %@"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ファーム、獲得 %@"
+            "value" : "ファーム · 獲得 %@"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "팜, %@ 획득"
+            "value" : "팜 · %@ 획득"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "农场，已赚取 %@"
+            "value" : "农场 · 已赚取 %@"
           }
         }
       }

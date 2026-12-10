@@ -297,7 +297,7 @@ struct MoveSecurity: View {
             if unread.isEmpty || reading {
                 // Its copy glyph stands on the demo too, as the private
                 // places' do: the demo says it acts later (2026-12-05 walk).
-                AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks), copy: {
+                AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks), mark: "brand-safe", copy: {
                     if YourAccountDemo.isDemo(account) { chrome.flash(YourAccountDemo.actsLater); return }
                     DSPasteboard.copy(account)
                     chrome.flash(String(localized: "Address copied"), tone: .success)

@@ -1271,9 +1271,14 @@ struct WalletYourAccountFigure: View {
                 // add their name and avatar just like in settings").** One
                 // tap asks the name-and-photo question (`ProfileEditing`);
                 // the name you gave leads, else the account's label.
+                // **LEFT, IN THE ROWS' COLUMN, ABOUT HALF THE HEIGHT
+                // (design pass D35, owner, 2026-12-10):** centred in the
+                // box the face and name took ~270pt while every line under
+                // them stands at the left edge; the box hugs them now
+                // (`walletHeadHugs`).
                 Button { profileOpen = true } label: {
-                    VStack(spacing: DS.Space.s1) {
-                        WalletFace(address: address, size: DS.Face.sheet, circular: true)
+                    VStack(alignment: .leading, spacing: DS.Space.s1) {
+                        WalletFace(address: address, size: DS.Face.seat, circular: true)
                         Text(verbatim: ProfileStore.shared.name
                                 ?? WalletStore.shared.displayName(forWatched: address)
                                 ?? WalletStore.yourAccountName)
@@ -1290,7 +1295,7 @@ struct WalletYourAccountFigure: View {
                 // understand what that is … why do we have that one instead
                 // of the others"): each account copies its own, in Your accounts.
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             DSFigureReading(number: String(localized: "No account yet"),
                             caption: String(localized: "Move makes one"))

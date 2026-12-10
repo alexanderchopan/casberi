@@ -166,7 +166,9 @@ struct NetworkReachScreen: View {
                             let count = requests(to: item)
                             row(lead: ReachExposure.brand(item.name), glyph: "network",
                                 name: item.name,
-                                learns: item.always ? String(localized: "Refuses Tor")
+                                // Design pass D46: the section already says
+                                // "Refuse Tor"; a row names only its exception.
+                                learns: item.always ? nil
                                                     : String(localized: "When Tor is refused"),
                                 ink: DS.attentionInk) {
                                 opened = .direct(item, requests: count)

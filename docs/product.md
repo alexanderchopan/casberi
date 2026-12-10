@@ -327,6 +327,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
   networks, Private with its places) and one optional "Add a co-signer" row
   (2026-12-07). No backup key is asked for; recovery trusts Apple.
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
+- Taking money back out of Railgun or Tacit can go to a new address of
+  yours (2026-12-10), never used before, its key in Export keys; Move
+  warns when an exit's amount or timing matches a deposit.
 - Privacy Pools holds ETH, USDC and USDT, each earning on Aave through
   0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,
   Send offers Privacy Pools beside Railgun and you pick. Sends to Base or

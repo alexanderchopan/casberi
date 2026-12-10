@@ -100,6 +100,12 @@ struct MoveMenuDim: View {
 
     var body: some View {
         DSBlurScrim()
+            // **NO COLOUR THROUGH THE BLUR (design pass D14, owner,
+            // 2026-12-10):** Home's green balance and the Life tile's red
+            // carried through as soft blobs, close to the no-auras rule. A
+            // grey in `.saturation` keeps the blurred page's light and
+            // takes its hue, so the place behind reads, its colours not.
+            .overlay(Rectangle().fill(Color.gray).blendMode(.saturation))
             .overlay(DS.page.opacity(Self.cover))
             .ignoresSafeArea()
             .contentShape(Rectangle())

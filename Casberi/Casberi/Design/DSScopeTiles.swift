@@ -343,11 +343,13 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                     // NO TILE HAS A BACKING (prd §1267, user: "no backing"): a
                     // row of doors draws every word white; a row that switches
                     // in place says its pick in the word — white, the rest
-                    // grey — and a verb's word stays white.
+                    // grey — and a verb's word takes the unpicked ink, so
+                    // "New" never reads as the pick (design pass D51,
+                    // 2026-12-10; it was white beside a white "All").
                     .foregroundStyle(isOn ? Self.pickInk
                                      : isInert ? DS.textTertiary.opacity(0.6)
                                      : wants ? DS.attentionInk
-                                     : (bare || isVerb) ? DS.textPrimary : DS.textTertiary)
+                                     : bare ? DS.textPrimary : DS.textTertiary)
             }
             .foregroundStyle(isInert ? DS.textTertiary.opacity(0.6) : Self.glyphInk)
             .frame(maxWidth: .infinity, minHeight: Self.tileHeight)
