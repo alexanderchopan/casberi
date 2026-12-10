@@ -265,6 +265,12 @@ extension FeedScreen {
         }
         }
         if !pageUnderActivity { roomScopeSection }
+        // An app's own share card stands on its page, under its doors (the
+        // week on GitHub, `RoomShareCard`): lost when GitHub's room folded
+        // into Work (prd §1060), so the card had no door (#519, #524).
+        if Self.sectionCapNow == nil, chrome.workScope == .all, let seat = selectedSeat {
+            roomShareDoor(visible, card: seat.source ?? seat.name)
+        }
         if watching {
             followingSections(.work)
         } else if comingUp {

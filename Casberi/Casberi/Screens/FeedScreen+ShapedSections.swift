@@ -811,7 +811,11 @@ extension FeedScreen {
     /// (`RoomShareCard.doorLabel`). One row in the rows' column,
     /// under the tiles, never at the top of the screen (prd §752). The tap
     /// copies the rows' bare facts out, so the sheet never holds a `Thing`.
-    @ViewBuilder func roomShareDoor(_ visible: [Thing]) -> some View {
+    ///
+    /// `card` names the app whose card it is when the room is a category and
+    /// the page is one app's (GitHub's page in Build, prd §1060, §1813).
+    @ViewBuilder func roomShareDoor(_ visible: [Thing], card: String? = nil) -> some View {
+        let source = card ?? self.source
         if let label = RoomShareCard.doorLabel(source: source), !visible.isEmpty {
             Section {
                 DSDoorRow(icon: "square.and.arrow.up", label: LocalizedStringKey(label)) {

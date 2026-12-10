@@ -741,7 +741,7 @@ struct MainSurface: View {
                     .navigationDestination(for: HomeRoute.Node.self) { leafRoom($0).dsSheetStep() }
             }
             // A note opened in here (a thing's Edit) rises over the sheet.
-            .noteCover(chrome, when: chrome.appSheet == nil) { page in
+            .noteCover(chrome, when: true) { page in
                 page.environment(\.modelContext, modelContext)
                     .environment(store)
                     .environment(\.locale, LanguageStore.shared.locale)

@@ -363,26 +363,6 @@
    "afterControl": "button:^Sign in"
   },
   {
-   "id": "tray-app",
-   "covers": [
-    "Shell/RootShell.swift:chrome.appSheet"
-   ],
-   "launch": [
-    "demo",
-    "-openTray",
-    "YES",
-    "-traySearch",
-    "GitHub"
-   ],
-   "steps": [
-    {
-     "tap": "button:=GitHub"
-    }
-   ],
-   "anchor": "button:^Share this week",
-   "afterSwipe": "button:=Move"
-  },
-  {
    "id": "room-share",
    "covers": [
     "Screens/FeedScreen.swift:roomShare"
@@ -1216,7 +1196,10 @@
      "wait": 8
     },
     {
-     "tap": "button:^LINK, Private in"
+     "swipeUp": 1
+    },
+    {
+     "tap": "button:^LINK, "
     }
    ],
    "anchor": "text:=Moved into Railgun"
@@ -1446,7 +1429,7 @@
      "tap": "button:^How your accounts work"
     }
    ],
-   "anchor": "text:=You have one public account and three private ones."
+   "anchor": "text:=One of your accounts is public; the rest are private."
   },
   {
    "id": "l2beat-directory",

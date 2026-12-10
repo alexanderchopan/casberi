@@ -98,7 +98,6 @@ ENTRIES = [
   dict(id="rocket-login", covers=["Screens/RocketMoneyScreen.swift:showLogin"], launch=[D], steps=APP("Rocket Money")+[{"tap": "button:^Sign in"}],
        anchor="button:=Done", swipe=False, control="button:=Done", afterControl="button:^Sign in"),
   # An app found in Library's field rises as the app sheet (prd §1321, §1715, `routeIntoFeed`).
-  rises("tray-app", [RS+"chrome.appSheet"], [D, "-openTray", "YES", "-traySearch", "GitHub"], [{"tap": "button:=GitHub"}], "button:^Share this week", afterSwipe=SEARCH),
   dict(id="room-share", covers=["Screens/FeedScreen.swift:roomShare"], launch=[D, "-openTray", "YES", "-traySearch", "GitHub"],
        steps=[{"tap": "button:=GitHub"}, {"tap": "button:^Share this week"}], anchor="button:=Close"),
   # ---- The Feed ----

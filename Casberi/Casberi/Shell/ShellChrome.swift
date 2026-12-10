@@ -306,9 +306,6 @@ final class ShellChrome {
     /// The last request the phone routed into the Feed or a sheet, so a door
     /// that retries (`casberi://room`) knows it landed.
     var routedRequest: String?
-    /// An app picked from the face, risen as a sheet over the Feed (prd
-    /// §1208a; §1132's rule that every place on the phone is a sheet).
-    var appSheet: AppSheet?
     /// A page composed from search words (prd §1209), risen as a sheet.
     var pivot: PivotQuery?
     /// The face pressed on the Feed (prd §1280): the Feed returns to its top.
@@ -319,13 +316,6 @@ final class ShellChrome {
     var bandTitle: BandTitle?
     /// The bar's title's last name pressed: the page returns to its top.
     var bandTitleTop = 0
-    struct AppSheet: Identifiable, Equatable {
-        let source: String
-        /// A Wallet tile's own page (prd §1220): Holdings, Security or
-        /// Subscriptions risen over Home, as Markets rises over the Feed.
-        var walletSection: WalletSection? = nil
-        var id: String { source + (walletSection.map { ":" + $0.rawValue } ?? "") }
-    }
 
     /// The one transient message surface — the glass toast above the bar.
     /// Any screen can flash an outcome ("On your list", "Copied", a denial);
@@ -1337,7 +1327,6 @@ final class ShellChrome {
     /// environment object (build 839, twice). The same wait covers both
     /// dismissals.
     func open(_ target: ServiceDoor.Target) {
-        appSheet = nil
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
             serviceDoor = ServiceDoor(target: target, at: .now)
@@ -1519,10 +1508,6 @@ final class ShellChrome {
     /// Already standing in that app's sheet, the closed sheet was the way
     /// back to it; another app's sheet steps down first (prd §1372).
     func openApp(_ source: String) {
-        if let up = appSheet {
-            if up.source == source, up.walletSection == nil { return }
-            appSheet = nil
-        }
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(450))
             sourceRequest = source

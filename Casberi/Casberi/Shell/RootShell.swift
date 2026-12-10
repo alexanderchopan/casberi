@@ -4965,11 +4965,11 @@ enum ShellMetrics {
 }
 #endif
 
-/// An app picked from the face, risen as a sheet over the Feed (prd §1208a):
-/// its own page, swiped down to return where you were. It carries the Feed's
-/// whole environment, because a sheet inherits none on Catalyst (prd §872)
-/// and the room reads every one of them. A modifier of its own, so
-/// `RootShell`'s body stays inside the type-checker's budget.
+/// The shell's raised pages: a page made from words and Move's tray. Each
+/// carries the Feed's whole environment, because a sheet inherits none on
+/// Catalyst (prd §872). A modifier of its own, so `RootShell`'s body stays
+/// inside the type-checker's budget. (An app's own sheet, prd §1208a, is
+/// gone: on the phone an app's page pushes, prd §1321, and nothing raised it.)
 private struct AppSheetHost: ViewModifier {
     let chrome: ShellChrome
     let sceneState: SceneState
@@ -5014,33 +5014,6 @@ private struct AppSheetHost: ViewModifier {
         #endif
         // Move, as a tray (prd §1442).
         .modifier(MoveTrayPresenter(chrome: chrome, route: sceneState.route, bridges: bridges, context: modelContext))
-        .sheet(item: Binding(get: { chrome.appSheet }, set: { chrome.appSheet = $0 })) { app in
-            // A stack, so the next step pushes inside the sheet rather than
-            // rising over it (prd §1238); the root draws no bar.
-            NavigationStack {
-                FeedScreen(source: app.source, isActive: true, inSheet: true,
-                           pinnedWalletSection: app.walletSection)
-                    .toolbar(.hidden, for: .navigationBar)
-            }
-                // Notes' New, a row's tap and Edit open the note page over
-                // this sheet, never under it.
-                .noteCover(chrome, when: true) { page in
-                    page.environment(\.modelContext, modelContext)
-                        .environment(bridges)
-                        .environment(\.locale, LanguageStore.shared.locale)
-                }
-                .environment(\.dsInSheetStack, true)
-                .environment(sceneState.route)
-                .environment(sceneState.filter)
-                .environment(sceneState.detail)
-                .environment(bridges)
-                .environment(chrome)
-                .environment(\.modelContext, modelContext)
-                .environment(\.locale, LanguageStore.shared.locale)
-                .presentationDragIndicator(.visible)
-                .presentationBackground(DS.themedPage)
-                .padSheet()
-        }
     }
 }
 

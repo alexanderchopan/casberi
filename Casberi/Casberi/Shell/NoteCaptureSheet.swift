@@ -1206,14 +1206,12 @@ struct NotePageLayer: View {
 }
 
 /// WHERE THE NOTE PAGE RISES (user, 2026-10-10: "you click new and it opens
-/// behind the screen"). Notes rises as an app sheet (§1231), and the shell's
-/// layer sits under any sheet, so while one stands the sheet hosts the page
-/// as a full-screen cover. The app sheet first, then the route sheet; the
-/// layer only when neither stands.
+/// behind the screen"). The shell's layer sits under any sheet, so while the
+/// route's sheet stands it hosts the page as a full-screen cover; the layer
+/// only when none stands.
 enum NoteHost {
     @MainActor
     static func sheetStands(chrome: ShellChrome, route: HomeRoute) -> Bool {
-        if chrome.appSheet != nil { return true }
         if case .node = route.sheet { return true }
         return false
     }

@@ -46,8 +46,7 @@ SITE = re.compile(r"\.(sheet|fullScreenCover|dsOneSheet)\(|\bDSOneSheet\(")
 # only when it reads a binding, so a function that merely shares the name is not.
 BARE = re.compile(r"(?<![\w.$])(sheet|fullScreenCover)\(")
 # A binding reached through another object: its type is declared elsewhere.
-CROSS_FILE = {"route.sheet": "SheetRoot", "chrome.pivot": "PivotQuery",
-              "chrome.appSheet": "AppSheet"}
+CROSS_FILE = {"route.sheet": "SheetRoot", "chrome.pivot": "PivotQuery"}
 # A route case whose payload is itself a route: expanded one more level.
 NESTED = {("SheetRoot", "node"): "Node@Shell/HomeRoute.swift", ("SettingsSheet", "home"): "ListHome"}
 
