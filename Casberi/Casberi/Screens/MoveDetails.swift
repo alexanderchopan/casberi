@@ -309,6 +309,7 @@ struct MoveRawPage: View {
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
+                    .scrollBounceBehavior(.basedOnSize)
                     .frame(height: 112)
                     .scrollIndicators(.visible)
                     Text("Calldata Digest").dsText(.label12).foregroundStyle(DS.textSecondary)

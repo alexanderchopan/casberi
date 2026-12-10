@@ -24,7 +24,7 @@ enum MovePad {
     static let inset: CGFloat = 0
     /// The open row's plate reaches past its content this far on each side,
     /// a highlight behind the row, never a field it sits in.
-    static let plateOutset: CGFloat = 12
+    static let plateOutset: CGFloat = DS.Space.s3  // the paper's own outset: one edge for both (Fable, 2026-12-09)
     static let plateRadius: CGFloat = 14
     static let seamRadius: CGFloat = 6
     static let wellRadius: CGFloat = DS.Radius.widget
@@ -105,6 +105,7 @@ struct MovePadSide: View {
     /// ≈ 191.92" (canvas "A2": the facts stand in their rows).
     var fact: MovePadFact? = nil
     let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         Button {
@@ -130,16 +131,26 @@ struct MovePadSide: View {
                         .dsText(.fact15)
                         .foregroundStyle(tone == .open ? DS.pickInk : DS.textSecondary)
                         .lineLimit(1)
-                    // A side still to choose says so quietly, in the
-                    // answer's line box, so the row never changes height.
+                    // **ONE RUNG, OPEN OR SHUT (Fable's Move review,
+                    // 2026-12-09, item 13):** a side still to choose is
+                    // quiet by its ink, never by its size, so opening the
+                    // row never makes its word jump.
                     Text(verbatim: text)
-                        .dsText(tone == .empty ? .body17 : .heading24)
+                        .dsText(.heading24)
+                        .foregroundStyle(tone == .empty ? DS.textTertiary : ink)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                        .frame(minHeight: 29, alignment: .leading)
+                    // At the accessibility sizes the fact stands under the
+                    // answer (item 12): beside it, "248.4 USDC" outgrew
+                    // the answer it explains.
+                    if let fact, typeSize.isAccessibilitySize {
+                        Text(verbatim: "\(fact.word) \(fact.value)")
+                            .dsText(.fact15).monospacedDigit()
+                            .foregroundStyle(fact.warn ? DS.attentionInk : DS.textSecondary)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
-                if let fact { fact.fixedSize() }
+                if let fact, !typeSize.isAccessibilitySize { fact.fixedSize() }
             }
             .foregroundStyle(ink)
             .padding(.horizontal, MovePad.inset)

@@ -132,7 +132,9 @@ struct MoveReceiptSteps: View {
                     }
                 }
                 ForEach(pair.filter { $0.note != nil }) { s in
-                    MoveFieldNote(text: s.note ?? "", ink: DS.textSecondary, inset: MovePad.inset)
+                    // In the words' column, under the answer it explains
+                    // (Fable's review: at the label's edge it broke the rows).
+                    MoveFieldNote(text: s.note ?? "", ink: DS.textSecondary, inset: MoveReceipt.listColumn)
                 }
             }
             ForEach(rest) { s in line(s) }
@@ -446,6 +448,10 @@ struct MoveDeckScroll<Content: View>: View {
                 .padding(.vertical, DS.Space.s2)
         }
         .scrollIndicators(.hidden)
+        // **A DECK THAT FITS STANDS STILL (user, 2026-12-09: "it still
+        // scrolls up when there is nothing at the bottom of the screen"):**
+        // it moves only when its rows run past the foot.
+        .scrollBounceBehavior(.basedOnSize)
         .contentMargins(.bottom, MoveDeck.fade, for: .scrollContent)
         .preference(key: MovePaperEndKey.self, value: paper ? end : 0)
         .transition(.opacity)
@@ -956,7 +962,10 @@ struct MoveFootWord: View {
                     .dsText(MoveDeck.footRung)
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                    .foregroundStyle(DS.textPrimary)
+                    // Grey: a step still to choose is never dressed as the
+                    // act (Fable's review, 2026-12-09); the hold's word is
+                    // white, so ready reads at arm's length.
+                    .foregroundStyle(DS.textSecondary)
                     .contentTransition(.interpolate)
                     .padding(.horizontal, DS.Space.s4)
                     .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
@@ -1248,6 +1257,9 @@ struct MoveTokenPlace: Identifiable {
     /// place. Read only by a grid that `folds`.
     var mark: String? = nil
     var word: String? = nil
+    /// The word is a count ("4 tokens"): said only while the place is
+    /// folded, since open its tokens are counted by eye (Fable's review).
+    var wordCounts = false
     var total: String? = nil
 }
 
@@ -1289,6 +1301,8 @@ struct MoveTokenGrid: View {
         let flies: Set<String> = Set(shown.flatMap(\.choices).compactMap { c in
             seen.insert(MoveFlight.key(symbol: c.symbol, network: c.network)).inserted ? c.id : nil
         })
+        let pickedID = shown.flatMap(\.choices).first(where: \.picked)?.id
+        ScrollViewReader { proxy in
         VStack(alignment: .leading, spacing: 0) {
             ForEach(Array(shown.enumerated()), id: \.element.id) { n, place in
                 let grouped = shown.contains { $0.group != nil }
@@ -1313,7 +1327,17 @@ struct MoveTokenGrid: View {
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                 }
-                if folding, let title = place.title {
+                if folding, let title = place.title, place.choices.count == 1, place.rule == nil, place.more == nil,
+                   let c = place.choices.first {
+                    // **ONE TOKEN, ONE ROW (Fable's Move review, 2026-12-09):**
+                    // a place holding one token is that token's row, the
+                    // place named on its line, never a head over one child.
+                    let lone = MoveTokenChoice(id: c.id, symbol: c.symbol, network: c.network, badge: c.badge, sub: c.sub,
+                                               subInk: c.subInk, rate: c.rate, place: c.place,
+                                               line: [title, c.line].compactMap { $0 }.joined(separator: " · "),
+                                               picked: c.picked, dim: c.dim, door: c.door, flies: c.flies, act: c.act)
+                    choiceButton(lone, flies: flies, nested: false)
+                } else if folding, let title = place.title {
                     placeRow(place, title: title, open: isOpen)
                 } else if titled, grouped, let title = place.title {
                     // A place under its group: Holdings' grey side head.
@@ -1335,24 +1359,9 @@ struct MoveTokenGrid: View {
                 if isOpen, let rule = place.rule {
                     Text(verbatim: rule).dsText(.body17).foregroundStyle(place.ink.opacity(0.75))
                 }
-                ForEach(isOpen ? place.choices : []) { c in
-                    Button {
-                        c.act()
-                        DSHaptic.selection()
-                    } label: {
-                        Self.row(c, flies: c.flies && flies.contains(c.id))
-                            // An open place's tokens stand under its name, not
-                            // its mark (2026-12-05 walk: Base's tokens read as
-                            // more places).
-                            .environment(\.moveListNested, folding)
-                            .padding(.leading, folding ? MoveReceipt.listColumn : 0)
-                    }
-                    .buttonStyle(RowPress())
-                    .disabled(c.dim)
-                    .opacity(c.dim ? 0.4 : 1)
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel(Text(verbatim: [String(localized: "\(c.symbol) on \(c.network)"), c.sub, c.rate.map { String(localized: "Earns \($0) today") }, c.place].compactMap { $0 }.joined(separator: ". ")))
-                    .accessibilityAddTraits(c.picked ? [.isButton, .isSelected] : .isButton)
+                let lone = folding && place.title != nil && place.choices.count == 1 && place.rule == nil && place.more == nil
+                ForEach(isOpen && !lone ? place.choices : []) { c in
+                    choiceButton(c, flies: flies, nested: folding)
                 }
                 if isOpen, let more = place.more {
                     Button {
@@ -1369,6 +1378,37 @@ struct MoveTokenGrid: View {
                 }
             }
         }
+        // **THE LIST OPENS ON YOUR PICK (Fable's Move review, 2026-12-09):**
+        // USDC on Base was picked and the list opened on Tacit, the pick
+        // under the fold. A search starts at its top.
+        .task(id: allOpen) {
+            guard !allOpen, let pickedID else { return }
+            try? await Task.sleep(for: .milliseconds(80))
+            // To the bottom edge: a pick already in view moves nothing.
+            proxy.scrollTo(pickedID, anchor: .bottom)
+        }
+        }
+    }
+
+    private func choiceButton(_ c: MoveTokenChoice, flies: Set<String>, nested: Bool) -> some View {
+        Button {
+            c.act()
+            DSHaptic.selection()
+        } label: {
+            Self.row(c, flies: c.flies && flies.contains(c.id))
+                // An open place's tokens stand under its name, not
+                // its mark (2026-12-05 walk: Base's tokens read as
+                // more places).
+                .environment(\.moveListNested, nested)
+                .padding(.leading, nested ? MoveReceipt.listColumn : 0)
+        }
+        .buttonStyle(RowPress())
+        .disabled(c.dim)
+        .opacity(c.dim ? 0.4 : 1)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(verbatim: [String(localized: "\(c.symbol) on \(c.network)"), c.sub, c.rate.map { String(localized: "Earns \($0) today") }, c.place].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityAddTraits(c.picked ? [.isButton, .isSelected] : .isButton)
+        .id(c.id)
     }
 
     /// **A PLACE'S LINE IS THE TOKEN'S ROW (user, 2026-12-08, of the "One
@@ -1396,7 +1436,7 @@ struct MoveTokenGrid: View {
                 .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)
-                    if let word = place.word {
+                    if let word = place.word, !(place.wordCounts && open) {
                         Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
                     }
                 }
@@ -1405,7 +1445,10 @@ struct MoveTokenGrid: View {
                 .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if let total = place.total {
-                    Text(verbatim: total).dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    // Open, its tokens carry the figures: the place's sum
+                    // goes grey, so the column never reads as sums counted
+                    // twice (Fable's review); folded, it is the figure.
+                    Text(verbatim: total).dsText(.price17).monospacedDigit().foregroundStyle(open ? DS.textSecondary : DS.textPrimary)
                         .lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }

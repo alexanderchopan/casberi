@@ -113,6 +113,7 @@ struct MoveKeysWalk: View {
             .padding(.top, inTray ? DS.Space.s8 : DS.Space.s6 + DS.Space.s6)
             .frame(maxWidth: .infinity, alignment: .leading)
         }
+        .scrollBounceBehavior(.basedOnSize)
         .scrollContentBackground(.hidden)
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom, spacing: 0) { foot }

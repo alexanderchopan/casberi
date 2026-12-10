@@ -5053,6 +5053,7 @@ struct MoveSentence: View, Equatable {
                         }
                     }
             }
+            .scrollBounceBehavior(.basedOnSize)
             // A new room (the keyboard up or down) starts the fit again.
             .onChange(of: room) { if which == .to { toRestTrim = 0 } }
             .scrollIndicators(.hidden)
@@ -6451,7 +6452,7 @@ struct MoveSentence: View, Equatable {
                                        flies: !(with?.id == h.id && row.net == network)) {
                     pick { takeToken(h, on: row.net) }
                 }
-            }, mark: Self.networkMark(net), word: count, total: placeTotal(net, worth: worth))
+            }, mark: Self.networkMark(net), word: count, wordCounts: true, total: placeTotal(net, worth: worth))
         }
         // **TWO PRIVATE PLACES, TWO TITLES (prd §1908):** your private balance
         // (Privacy Pools, Railgun) by network, then your private account on
@@ -6729,7 +6730,7 @@ struct MoveSentence: View, Equatable {
                 }
             }
             return MoveTokenPlace(id: "for|\(net.chainId)", title: net.name, group: String(localized: "Public"), choices: choices,
-                                  mark: Self.networkMark(net), word: count, total: worth > 0 ? Self.money(worth, whole: true) : nil)
+                                  mark: Self.networkMark(net), word: count, wordCounts: true, total: worth > 0 ? Self.money(worth, whole: true) : nil)
         }
     }
 
@@ -8243,7 +8244,11 @@ struct MoveSentence: View, Equatable {
                 }
                 if amountShown {
                     padAmount(seat: sides.isEmpty ? .alone : .bottom)
-                        .transition(.opacity)
+                        // **IT LEAVES BEFORE THE LIST ARRIVES (Fable's review,
+                        // 2026-12-09):** fading at the list's pace, Amount drew
+                        // through Send's opening list ("Pri($)ate").
+                        .transition(.asymmetric(insertion: .opacity.animation(DS.Motion.standard.delay(0.1)),
+                                                removal: .opacity.animation(.easeOut(duration: 0.1))))
                 }
             }
             .transition(.opacity)
@@ -8785,7 +8790,7 @@ struct MoveSentence: View, Equatable {
             }
             ZStack(alignment: .leading) {
                 if to.isEmpty {
-                    Text(verbatim: peerApp?.askFor ?? String(localized: "Name or address")).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: peerApp?.askFor ?? String(localized: "Name or address")).dsText(rung).foregroundStyle(DS.textTertiary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }
@@ -8804,7 +8809,7 @@ struct MoveSentence: View, Equatable {
             let prompt = which == .buy ? String(localized: "Search or paste an address") : String(localized: "Search")
             ZStack(alignment: .leading) {
                 if search.isEmpty {
-                    Text(verbatim: prompt).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: prompt).dsText(rung).foregroundStyle(DS.textTertiary)
                         .lineLimit(1).minimumScaleFactor(0.7)
                         .allowsHitTesting(false).accessibilityHidden(true)
                 }
@@ -9221,6 +9226,7 @@ struct MoveSentence: View, Equatable {
                     receiveAddresses
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
+                .scrollBounceBehavior(.basedOnSize)
                 .scrollIndicators(.hidden)
                 .contentMargins(.bottom, MoveDeck.listClearance, for: .scrollContent)
             }
