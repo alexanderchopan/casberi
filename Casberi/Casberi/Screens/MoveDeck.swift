@@ -297,7 +297,9 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     /// line up under its chips; with only the pad's sides, by their marks.
     @State private var chipsAbove = false
 
-    var body: some View {
+    var body: some View { deck.modifier(DSBubbleClock()) }
+
+    @ViewBuilder private var deck: some View {
         VStack(alignment: .leading, spacing: 0) {
             if let header {
                 header
@@ -391,6 +393,7 @@ extension View {
 struct MovePasteRow: View {
     var ink: Color = DS.pickInk
     let action: () -> Void
+    @Environment(\.dsInBubble) private var bubbled
 
     var body: some View {
         Button(action: action) {
@@ -416,6 +419,8 @@ struct MovePasteRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
+        // Between bubbles it keeps their inner edge: its mark over theirs.
+        .padding(.horizontal, bubbled ? DSBubble.outset : 0)
         .containerValue(\.bubbleLoose, true)
     }
 }
@@ -431,7 +436,8 @@ struct MoveReadyPaper: View {
         MoveSlipEdge(torn: true)
             .fill(DS.receiptPaper)
             .frame(height: end > 0 ? end - top + DS.Space.s1 + MoveReceiptTornEdge.depth : nil)
-            .padding(.horizontal, -DS.Space.s3)
+            // **THE PAPER STANDS IN THE BUBBLES' COLUMN (2026-12-10):** it
+            // reached 12pt past them each side; its lines inset instead.
             .padding(.top, top)
             .transition(.move(edge: .bottom).combined(with: .opacity))
     }
@@ -454,6 +460,7 @@ struct MoveDeckScroll<Content: View>: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: spacing) { content() }
+                .padding(.horizontal, paper ? DSBubble.outset : 0)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(MovePaperEndKey.space)).maxY } action: { end = $0 }
                 .padding(.vertical, DS.Space.s2)
@@ -881,7 +888,7 @@ struct MoveHoldWord: View {
             .padding(.horizontal, DS.Space.s4)
             .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
             .background { DSHoldWell(fill: fill, ink: ink, enabled: enabled) }
-            .contentShape(Capsule(style: .continuous))
+            .contentShape(Rectangle())
             .animation(DS.Motion.standard, value: shown)
         Group {
             if twoTaps {
@@ -991,7 +998,7 @@ struct MoveFootWord: View {
                     .padding(.horizontal, DS.Space.s4)
                     .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
                     .background { DSHoldWell(fill: 0, ink: DS.pickInk) }
-                    .contentShape(Capsule(style: .continuous))
+                    .contentShape(Rectangle())
             }
             .buttonStyle(PressSpring())
         } else {
@@ -1356,6 +1363,7 @@ struct MoveTokenGrid: View {
                         .fontWeight(grouped ? .medium : .bold)
                         .foregroundStyle(grouped ? DS.textSecondary : head.1)
                         .padding(.bottom, MoveDeck.headGap)
+                        .padding(.leading, DSBubble.markEdge)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                         .containerValue(\.bubbleHead, true)

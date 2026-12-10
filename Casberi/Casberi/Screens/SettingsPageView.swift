@@ -22,6 +22,8 @@ struct SettingsPageView: View {
                 LanguagePickerSheet()
             case .licenses:
                 AccountDetailSheet(detail: .licenses)
+            case .colour:
+                ColourPickerSheet()
             }
         }
         .environment(\.dsInPane, true)

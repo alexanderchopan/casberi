@@ -1587,7 +1587,9 @@ struct MoveSentence: View, Equatable {
 
     // MARK: - The page
 
-    var body: some View {
+    var body: some View { page.modifier(DSBubbleClock()) }
+
+    @ViewBuilder private var page: some View {
         // The verbs open on the account page over any verb's own sentence
         // (Lend, Send privately, a fresh Receive), so every verb word opens
         // the one list (prd §1681).
@@ -6427,6 +6429,7 @@ struct MoveSentence: View, Equatable {
         Color.clear.frame(height: 0)
             .task(id: typed) { await findPeerHandle(typed) }
             .task { await PeerSendMove.shared.loadWaits() }
+            .containerValue(\.bubbleHidden, true)
     }
 
     /// Asks Peer which of Venmo, Revolut and Wise know an @name.

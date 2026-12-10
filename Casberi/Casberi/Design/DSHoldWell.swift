@@ -39,14 +39,19 @@ struct DSHoldWell: View {
     var enabled = true
 
     var body: some View {
+        // **THE ACT IS YOUR REPLY (2026-12-10, the B1 polish):** the menu's
+        // Send and Swap are replies, round but the corner nearest the thumb;
+        // the foot's act is the same bubble, so the page ends where it began.
         GeometryReader { geo in
+            let shape = DSBubble.reply(geo.size.height / 2)
             ZStack(alignment: .leading) {
-                Capsule(style: .continuous).fill(DS.fillLine)
-                Capsule(style: .continuous)
+                shape.fill(DS.fillLine)
+                Rectangle()
                     .fill(enabled ? ink : DS.surfaceWell)
                     .frame(width: max(geo.size.height, geo.size.width * fill))
                     .opacity(fill > 0 ? 1 : 0)
             }
+            .clipShape(shape)
         }
         .accessibilityHidden(true)
     }

@@ -642,6 +642,7 @@ extension FeedScreen {
             }
             .environment(\.feedSectionPanelFilled, false)
             .environment(\.dsTitleOnly, true)
+            .environment(\.feedToldBubbles, homeHeadShown)
         }
     }
 
@@ -1271,6 +1272,8 @@ extension EnvironmentValues {
     /// shape stays, so rows keep their column and the gaps their height;
     /// the only fills left are the Apps page's folders, which are not panels.
     @Entry var feedSectionPanelFilled: Bool = false
+    /// Rows here stand in told bubbles (Home's Needs you, C2).
+    @Entry var feedToldBubbles: Bool = false
 }
 
 struct SectionPanel: View {

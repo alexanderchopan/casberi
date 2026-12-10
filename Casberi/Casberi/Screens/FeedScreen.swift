@@ -1527,6 +1527,15 @@ struct FeedScreen: View {
     /// Home, Notes and Markets are places in You (prd §1127, §1129): the
     /// category's name is yours, else You (`HomeScope.title`), and the You
     /// pill beside it names the place.
+    /// A Wallet page behind Home's doors: Transactions, Statement, Fees,
+    /// Subscriptions, Holdings and the rest (B1, 2026-12-10). Home itself
+    /// keeps its rows as they are.
+    var walletPageLarger: Bool {
+        if let pinnedWalletSection { return pinnedWalletSection != .home }
+        guard source == CategoryFold.walletRoom, let section = chrome.walletSection else { return false }
+        return section != .home
+    }
+
     var roomName: String {
         if let pinnedWalletSection { return pinnedWalletSection.label }
         // **ACTIVITY IS HOME'S (prd §1809)**: "Home · Activity" on the
@@ -1647,6 +1656,8 @@ struct FeedScreen: View {
         // `LeadCycle`): a thing captured after this, appearing now, landed
         // while you were looking; the corpus the page opened to did not.
         .environment(\.feedWaveAt, shapeWaveAt)
+        // Every Wallet page but Home reads a step larger (B1, 2026-12-10).
+        .environment(\.dsLargerRows, walletPageLarger)
         // ONE pull, both outcomes. This List carried TWO `.refreshable` until
         // 2026-07-16 — SwiftUI keeps the outermost, so the real bridge sync
         // never ran on a pull; only the 600ms pulse stub did.

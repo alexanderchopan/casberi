@@ -217,7 +217,7 @@ struct MoveMenuTier {
             (fill, ink, tilt, inset, main) = (DSBubble.lifted, DS.textPrimary, 2.5, 14, false)
         case .send, .swap, .receive:
             (rung, height, pad, radius) = (.price52, 104, 36, 36)
-            (fill, ink, tilt, inset, main) = (DS.brand, .white, 0, 0, true)
+            (fill, ink, tilt, inset, main) = (DS.pickFill, DS.onPickFill, 0, 0, true)
         }
     }
 

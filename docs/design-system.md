@@ -156,6 +156,36 @@ heads, `bubbleHead`; a verb row like Paste or Sweep stands loose,
 `bubbleLoose`). Bubbles stand inside the page's column, never past it. Move
 only: Home, Activity and the rooms keep their bare rows.
 
+**B1's polish (2026-12-10):** a section's name starts on its marks' edge
+(`DSBubble.markEdge`); a row that draws nothing never makes a bubble
+(`bubbleHidden`); Paste and Swap's slip keep the bubbles' column; light
+mode's resting grey is `#ebebf0`. The foot's act is a reply bubble, round but
+the thumb's corner, as the menu's Send and Swap are. A page's bubbles land
+in turn on the folder spring in its first 0.7s (`DSBubbleClock`,
+`bubbleArrives`), a field that takes an answer presses once
+(`bubbleAnswers`), and each bubble is one VoiceOver container. Reduce
+Motion lands and answers still. No zoom from the menu into a page (prd
+§232's device crash), and Earn keeps its typed head (D25).
+
+**The chat look, across the app (2026-12-10, canvas "The chat look, across
+the app"; user picked A1, B1, C2, D1).** Bubbles speak in Move and in what
+the app tells you; everywhere else shares their corner and a larger voice.
+- **A1, the paper's shoulders:** every paper (Move's slip, Ready's paper,
+  Transactions' and Statement's heads, the toast) has `DSBubble.radius` top
+  corners (`MoveReceiptTornEdge.shoulders`); the torn end stays square.
+- **B1, larger rows:** every Wallet page but Home sets `dsLargerRows`, and
+  `dsText` takes the next rung for a row's sizes (12→15, 15→17, 17→20);
+  headings and figures are unchanged, and the paper keeps its own sizes.
+- **C2, told on Home:** each ask in Needs you stands in a told bubble
+  (`feedToldBubbles`, `ToldRowBubble`), `lifted` grey on the plate; the plate,
+  the circles, the balances and the feed stay as they were.
+- **D1, your colour:** Settings › App › Colour picks the pick's hue (Pink,
+  Violet, Blue, Teal, Ink; `ThemeStore.pick`). `brandInk`/`pickInk` and Move's
+  main acts (`DS.pickFill`) follow it; the mark stays pink. Green, amber and
+  red are not on offer, because they already mean money in, a warning, a loss.
+- **One corner:** `DS.Radius.widget` is 22, the bubbles' own, so Receive's
+  cards, Account's plates and every tile turn as the bubbles do.
+
 **Notes and sheets, the same day's calls (2026-12-10):** a verb tile's word
 takes the unpicked ink, so "New" never reads as the pick; a note's page has
 nothing at the top, its date under the title and its way back the dock's

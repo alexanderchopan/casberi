@@ -62,6 +62,11 @@ struct MovePadPlate: View {
 enum MovePadSeat {
     case top, middle, bottom, alone
 
+    /// Its turn in the page's landing: From, then To, then the amount.
+    var order: Int {
+        switch self { case .top, .alone: 0; case .middle: 1; case .bottom: 2 }
+    }
+
     func shape() -> UnevenRoundedRectangle {
         let o = MovePad.wellRadius, i = MovePad.seamRadius
         return switch self {
@@ -170,8 +175,10 @@ struct MovePadSide: View {
             .frame(maxWidth: wide ? .infinity : nil, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight)
             .background { MovePadPlate(on: tone == .open) }
             .contentShape(MovePadSeat.alone.shape())
+            .bubbleAnswers(text)
         }
         .buttonStyle(PressSpring())
+        .bubbleArrives(seat.order)
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(disabled)
         .accessibilityLabel(Text(verbatim: ([placeName.map { "\(word), \($0)" } ?? word, text] + (fact.map { [$0.word, $0.value] } ?? [])).joined(separator: ", ")))
@@ -445,6 +452,7 @@ struct MovePadAmount: View {
             .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, alignment: .leading)
             // Bare at rest, as every row is; open, the one fill on the pad.
             .background { MovePadPlate(on: typing) }
+            .bubbleArrives(seat.order)
             if let note {
                 Text(verbatim: note.text)
                     .dsText(.fact15)

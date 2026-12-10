@@ -59,6 +59,9 @@ struct MoveReceiptPaper<Content: View>: View {
 
     var body: some View {
         content
+            // The paper keeps its own sizes on a larger page (B1): its
+            // lines are set to fit a strip, name left and answer right.
+            .environment(\.dsLargerRows, false)
             .padding(.horizontal, MoveReceiptPaperMetrics.inset)
             .padding(.top, MoveReceiptPaperMetrics.inset)
             .padding(.bottom, MoveReceiptPaperMetrics.inset + MoveReceiptTornEdge.depth)
@@ -127,11 +130,26 @@ struct MoveReceiptTornEdge: Shape {
     static let depth: CGFloat = 7
     private static let tooth: CGFloat = 13
 
-    func path(in rect: CGRect) -> Path {
+    /// **THE PAPER HAS THE BUBBLES' SHOULDERS (user, 2026-12-10, canvas
+    /// "The chat look, across the app", A1).** Its top corners take
+    /// `DSBubble.radius`, so the slip under Move's bubbles, Transactions'
+    /// and Statement's heads and the toast read as one family; the torn end
+    /// stays square, as torn paper is. Every paper draws its top here: the
+    /// left side up, both shoulders, the right side down to `maxY`.
+    static func shoulders(in rect: CGRect) -> Path {
+        let r = min(DSBubble.radius, rect.width / 2, max(0, rect.height - depth) / 2)
         var p = Path()
-        p.move(to: CGPoint(x: rect.minX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
+        p.addArc(tangent1End: CGPoint(x: rect.minX, y: rect.minY),
+                 tangent2End: CGPoint(x: rect.maxX, y: rect.minY), radius: r)
+        p.addArc(tangent1End: CGPoint(x: rect.maxX, y: rect.minY),
+                 tangent2End: CGPoint(x: rect.maxX, y: rect.maxY), radius: r)
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
+        return p
+    }
+
+    func path(in rect: CGRect) -> Path {
+        var p = Self.shoulders(in: rect)
         let teeth = max(1, Int((rect.width / Self.tooth).rounded()))
         let step = rect.width / CGFloat(teeth)
         for n in 0..<teeth {

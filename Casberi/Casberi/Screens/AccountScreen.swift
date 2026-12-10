@@ -33,6 +33,7 @@ struct SettingsRows: View {
     @AppStorage("settings.thingsRung") private var celebratedRung = 0
     @State private var rungBounce = 0
     @State private var languageOpen = false
+    @State private var colourOpen = false
     @State private var detail: AccountDetail?
     /// How the rows draw (prd §1208c): as rows, as the Settings box's grid,
     /// or only the colophon under that box.
@@ -112,6 +113,7 @@ struct SettingsRows: View {
                 presented(AccountDetailSheet(detail: $0))
             }
             .sheet(isPresented: $languageOpen) { presented(LanguagePickerSheet()) }
+            .sheet(isPresented: $colourOpen) { presented(ColourPickerSheet()) }
             #if DEBUG
             // Debug hook: `simctl launch ... -deeplink casberi://account
             // -accountDetail data` opens that detail sheet for screenshots.
@@ -282,6 +284,11 @@ struct SettingsRows: View {
                         DSHaptic.tap()
                         withAnimation(DS.Motion.standard) { ThemeStore.shared.isLight.toggle() }
                     }),
+            // Your colour (D1, 2026-12-10): the pick's hue, five on offer.
+            RowSpec(title: "Colour",
+                    value: ThemeStore.pickWord(ThemeStore.shared.pick),
+                    badge: ("paintpalette.fill", DS.pickInk),
+                    action: { open(.colour) { colourOpen = true } }),
             // Where the app opens (`OpenOn`): two choices, so the row flips
             // as Theme does and its glyph is the place's own tab mark.
             RowSpec(title: "Open on",

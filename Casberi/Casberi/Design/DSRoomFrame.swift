@@ -130,6 +130,7 @@ struct FeedRowBackground: ViewModifier {
     var splits: Bool = false
     @Environment(\.feedSectionPanel) private var panel
     @Environment(\.feedSectionPanelInset) private var panelInset
+    @Environment(\.feedToldBubbles) private var told
     @Environment(\.feedSectionPanelFilled) private var panelFilled
     @Environment(\.dsRoomBoxPlace) private var place
     @Environment(\.dsPaneBoxRow) private var paneRow
@@ -141,6 +142,12 @@ struct FeedRowBackground: ViewModifier {
         let boxRow = box || paneRow
         if !splits, (place == .paneBox && !boxRow) || (place == .listWithoutBox && boxRow) {
             EmptyView()
+        } else if told {
+            // A told bubble needs its own air: the row grows by the bubble's
+            // inner pad, and the gap between two bubbles is the stack's.
+            content
+                .padding(.vertical, DSBubble.gap)
+                .listRowBackground(ToldRowBubble())
         } else if panel {
             content.listRowBackground(SectionPanel(part: .middle, inset: panelInset, filled: panelFilled))
         } else {
@@ -164,6 +171,7 @@ extension View {
 struct FeedRunBackground<Base: View>: ViewModifier {
     @Environment(\.feedSectionPanel) private var panel
     @Environment(\.feedSectionPanelInset) private var panelInset
+    @Environment(\.feedToldBubbles) private var told
     @Environment(\.feedSectionPanelFilled) private var panelFilled
     @Environment(\.dsRoomBoxPlace) private var place
     @Environment(\.dsPaneBoxRow) private var paneRow
@@ -175,10 +183,30 @@ struct FeedRunBackground<Base: View>: ViewModifier {
         // list column's, a row the pane carries is the pane's.
         if (place == .paneBox && !paneRow) || (place == .listWithoutBox && paneRow) {
             EmptyView()
+        } else if told {
+            // A told bubble needs its own air: the row grows by the bubble's
+            // inner pad, and the gap between two bubbles is the stack's.
+            content
+                .padding(.vertical, DSBubble.gap)
+                .listRowBackground(ToldRowBubble())
         } else if panel {
             content.listRowBackground(SectionPanel(part: .middle, inset: panelInset, filled: panelFilled))
         } else {
             content.listRowBackground(base)
         }
+    }
+}
+
+/// **WHAT NEEDS YOU IS TOLD TO YOU (user, 2026-12-10, canvas "The chat
+/// look, across the app", C2).** On Home each ask in Needs you stands in a
+/// told bubble, the shape Move's fields take, a step lighter (`lifted`) so it
+/// shows on the plate. Only what the app says to you speaks in bubbles; the
+/// balances and the feed stay type.
+struct ToldRowBubble: View {
+    var body: some View {
+        DSBubble.told()
+            .fill(DSBubble.lifted)
+            .padding(.horizontal, DSRoomChassis.rowInset - DSBubble.outset)
+            .padding(.vertical, DSBubble.gap / 2)
     }
 }

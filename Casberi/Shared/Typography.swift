@@ -74,6 +74,21 @@ import SwiftUI
 /// weight up a step when the setting is on. Without that mapping the setting
 /// silently does nothing, which is the dead-control class §83 bans.
 struct DSTextStyle {
+    /// One step up for a row's own sizes (`dsLargerRows`): 12→15, 15→17,
+    /// 17→20. Headings and figures are left as they are.
+    var larger: DSTextStyle {
+        func up(_ size: CGFloat, _ lineHeight: CGFloat, _ relative: UIFont.TextStyle) -> DSTextStyle {
+            DSTextStyle(size: size, weight: weight, tracking: tracking, lineHeight: lineHeight,
+                        relative: relative, monospaced: monospaced, macScales: macScales)
+        }
+        switch size {
+        case 12: return up(15, 20, .subheadline)
+        case 15: return up(17, 22, .body)
+        case 17: return up(20, 25, .title3)
+        default: return self
+        }
+    }
+
     let size: CGFloat
     let weight: Font.Weight
     let tracking: CGFloat
@@ -419,8 +434,10 @@ private struct DSTextModifier: ViewModifier {
     // …and the Bold Text setting, which a custom family has to answer itself.
     @Environment(\.legibilityWeight) private var legibilityWeight
     @Environment(\.dsYourWords) private var yourWords
+    @Environment(\.dsLargerRows) private var largerRows
 
     func body(content: Content) -> some View {
+        let style = largerRows ? self.style.larger : self.style
         // Scaled for THIS view's size, so `.dynamicTypeSize(_:)` holds: read
         // off the app's setting it ignored every override (the share card's,
         // and the coins on Round-ups at the largest text, 2026-12-09).
@@ -440,6 +457,13 @@ extension EnvironmentValues {
     /// Text in this subtree is words the person wrote (a note of yours), so
     /// `dsText` draws it in New York instead of Figtree.
     @Entry var dsYourWords = false
+    /// **THE WALLET'S PAGES READ ONE STEP LARGER (user, 2026-12-10, canvas
+    /// "The chat look, across the app", B1).** Move's bubbles speak at 24 and
+    /// the lists beside them stood at 17; on every Wallet page but Home a
+    /// row's words take the next rung up (`DSTextStyle.larger`), set once on
+    /// the page, so Transactions, Statement, Fees, Subscriptions and every
+    /// list behind a door change together and a new list cannot miss it.
+    @Entry var dsLargerRows = false
 }
 
 extension View {

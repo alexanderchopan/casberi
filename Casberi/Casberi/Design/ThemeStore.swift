@@ -18,6 +18,53 @@ final class ThemeStore {
     /// only: buttons, active tab, chips, small marks.
     static let accentHex = "#1673e6"
 
+    // MARK: Your colour (D1, 2026-12-10)
+
+    /// **YOUR COLOUR (user, 2026-12-10, canvas "The chat look, across the
+    /// app", D1: "give the user the ability to change the pink color to a
+    /// color of their custom choosing").** The pick's hue, chosen in
+    /// Settings: pink by default, four more. Green, amber and red are not on
+    /// offer: they already say money in, a warning, a loss. The mark stays
+    /// pink (`DS.brand`): a logo that changes colour is two logos.
+    struct Pick: Identifiable, Equatable {
+        let name: String
+        /// Ink on the dark page and the light, then under Increase Contrast.
+        let dark: String, light: String, darkMore: String, lightMore: String
+        /// The fill of a main act (Send, Swap): dark page, light page.
+        let fillDark: String, fillLight: String
+        /// Words on that fill: dark page, light page.
+        let onDark: String, onLight: String
+        var id: String { name }
+    }
+
+    static let picks: [Pick] = [
+        Pick(name: "Pink", dark: "#fb3a53", light: "#e0193a", darkMore: "#ff5c70", lightMore: "#b80d28",
+             fillDark: "#FA2D48", fillLight: "#FA2D48", onDark: "#ffffff", onLight: "#ffffff"),
+        Pick(name: "Violet", dark: "#a47bff", light: "#6a3fe0", darkMore: "#bb9bff", lightMore: "#4f22c4",
+             fillDark: "#8e5bff", fillLight: "#7444ee", onDark: "#ffffff", onLight: "#ffffff"),
+        Pick(name: "Blue", dark: "#4a93ff", light: "#1a62d6", darkMore: "#76adff", lightMore: "#0b4bb0",
+             fillDark: "#2f7bff", fillLight: "#1f6ae6", onDark: "#ffffff", onLight: "#ffffff"),
+        Pick(name: "Teal", dark: "#22c9bb", light: "#0a8a80", darkMore: "#62e0d5", lightMore: "#06665e",
+             fillDark: "#00a89c", fillLight: "#00968b", onDark: "#ffffff", onLight: "#ffffff"),
+        Pick(name: "Ink", dark: "#ffffff", light: "#000000", darkMore: "#ffffff", lightMore: "#000000",
+             fillDark: "#ffffff", fillLight: "#000000", onDark: "#000000", onLight: "#ffffff"),
+    ]
+
+    var pick: Pick {
+        didSet { UserDefaults.standard.set(pick.name, forKey: "theme.pick") }
+    }
+
+    /// The pick's name as Settings says it.
+    static func pickWord(_ pick: Pick) -> String {
+        switch pick.name {
+        case "Violet": String(localized: "Violet")
+        case "Blue": String(localized: "Blue")
+        case "Teal": String(localized: "Teal")
+        case "Ink": String(localized: "Ink")
+        default: String(localized: "Pink")
+        }
+    }
+
     // MARK: Mode
 
     var isLight: Bool {
@@ -119,6 +166,8 @@ final class ThemeStore {
         // migrate to Default and the photo file is removed (its UI is gone,
         // so a lingering choice would be unreachable state).
         background = Self.backgrounds[0]
+        let picked = d.string(forKey: "theme.pick")
+        pick = Self.picks.first { $0.name == picked } ?? Self.picks[0]
         d.removeObject(forKey: "theme.background")
         try? FileManager.default.createDirectory(
             at: Self.photoURL.deletingLastPathComponent(),

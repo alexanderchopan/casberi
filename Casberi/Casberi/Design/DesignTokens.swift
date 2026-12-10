@@ -443,8 +443,10 @@ enum DS {
         // Music's hue (prd §1252) on glyphs: the mark's own value in dark,
         // lifted under Increase Contrast; the light page takes it a step
         // darker, as Music's own light tint reads. Neither re-spells `brand`.
-        let darkInk = Color.fixed(moreContrast ? "#ff5c70" : "#fb3a53")
-        let lightInk = Color.fixed(moreContrast ? "#b80d28" : "#e0193a")
+        // Your colour (D1, 2026-12-10): pink unless Settings says otherwise.
+        let pick = ThemeStore.shared.pick
+        let darkInk = Color.fixed(moreContrast ? pick.darkMore : pick.dark)
+        let lightInk = Color.fixed(moreContrast ? pick.lightMore : pick.light)
         return Color(uiColor: UIColor { traits in
             UIColor(traits.userInterfaceStyle == .light ? lightInk : darkInk)
         })
@@ -457,6 +459,17 @@ enum DS {
     /// glyphs (`brandInk` on a symbol), Music's way. One token, so the words
     /// can take the hue back in one line if the ruling turns.
     static var headInk: Color { textPrimary }
+
+    /// The fill of a main act in your colour (Move's Send and Swap), and the
+    /// words on it (D1, 2026-12-10). Pink is the mark's own value.
+    static var pickFill: Color {
+        let pick = ThemeStore.shared.pick
+        return Color.adaptive(dark: pick.fillDark, light: pick.fillLight)
+    }
+    static var onPickFill: Color {
+        let pick = ThemeStore.shared.pick
+        return Color.adaptive(dark: pick.onDark, light: pick.onLight)
+    }
 
     // The swipe's table (`swipeTable`, `swipeTableInk`, prd §898–§898e) is
     // deleted with the dealt card: since prd §1207 item 3 the pages are one
@@ -913,8 +926,11 @@ enum DS {
         static let card: CGFloat  = 10   // §8 law (prototype rendered 18)
         static let sheet: CGFloat = 16   // §8 law (prototype rendered 22)
         static let control: CGFloat = 12 // prototype
-        /// A widget or tile surface: the v94 prototype's 20, kept over §8's 10.
-        static let widget: CGFloat = 20
+        /// A widget or tile surface: the v94 prototype's 20, kept over §8's 10;
+        /// 22 since 2026-12-10, the bubbles' own corner (`DSBubble.radius`),
+        /// so Receive's cards, Account's plates and every tile turn as Move's
+        /// bubbles do (canvas "The chat look, across the app").
+        static let widget: CGFloat = 22
         static let pill: CGFloat = 9999
         /// App-icon squircle ratio — brief §8: 22.37%.
         static let appIconRatio: CGFloat = 0.2237

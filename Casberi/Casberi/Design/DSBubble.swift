@@ -11,9 +11,11 @@ import SwiftUI
 /// for Move alone:** Home, Activity and every room keep their bare rows.
 enum DSBubble {
     /// A bubble you are told, or one at rest: a step up from the page.
-    static let quiet = Color.adaptive(dark: "#1c1c1e", light: "#f2f2f7")
+    /// Light mode a step darker than iOS's grouped grey: on the white page
+    /// `#f2f2f7` all but vanished (2026-12-10).
+    static let quiet = Color.adaptive(dark: "#1c1c1e", light: "#ebebf0")
     /// The open field, and a grey reply: the Move button's own grey.
-    static let lifted = Color.adaptive(dark: "#2c2c2e", light: "#e5e5ea")
+    static let lifted = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")
     /// A field's and a list's corner.
     static let radius: CGFloat = 22
     /// The air between two bubbles on a page.
@@ -21,6 +23,14 @@ enum DSBubble {
     /// How far a bubble's fill reaches past its content on each side, so
     /// marks and words keep the title's edge.
     static let outset: CGFloat = DS.Space.s3
+    /// Where a row's mark starts inside its 40pt lead: a head inside a
+    /// bubble starts there too, so the word and the marks under it share
+    /// one edge.
+    /// How long after a page opens its bubbles still land, and the beat
+    /// between two of them.
+    static let landWindow: TimeInterval = 0.7
+    static let landStep: Double = 0.045
+    static let markEdge: CGFloat = (MovePad.pillMark - MoveDeck.lead) / 2
 
     /// What you say: every corner round but the one nearest the thumb.
     static func reply(_ r: CGFloat = radius) -> UnevenRoundedRectangle {
@@ -43,11 +53,78 @@ extension ContainerValues {
     @Entry var bubbleHead = false
     /// This row stands on the page, outside any bubble (a paste row, a strip).
     @Entry var bubbleLoose = false
+    /// This row draws nothing (a carrier for a `.task`): it is kept alive
+    /// behind the stack and never given a bubble of its own.
+    @Entry var bubbleHidden = false
 }
 
+/// **BUBBLES LAND (2026-12-10, the B1 polish).** A page's bubbles arrive
+/// one after another as the menu's verbs do, on the folder's spring: each
+/// rises a little and settles. Only in the page's first moments: a bubble
+/// that appears later (a list opening) is simply there. Reduce Motion lands
+/// them still.
+struct DSBubbleClock: ViewModifier {
+    @State private var opened = Date()
+    func body(content: Content) -> some View {
+        content.environment(\.bubblesOpened, opened)
+    }
+}
+
+private struct BubbleArrives: ViewModifier {
+    let order: Int
+    @Environment(\.bubblesOpened) private var opened
+    @Environment(\.accessibilityReduceMotion) private var still
+    @State private var landed = false
+
+    func body(content: Content) -> some View {
+        let fresh = !still && !landed && opened.map { Date().timeIntervalSince($0) < DSBubble.landWindow } ?? false
+        content
+            .opacity(fresh ? 0 : 1)
+            .offset(y: fresh ? DS.Space.s3 : 0)
+            .scaleEffect(fresh ? 0.97 : 1, anchor: .bottomLeading)
+            .onAppear {
+                guard !landed else { return }
+                withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
+            }
+    }
+}
+
+/// **A PICK ANSWERS (2026-12-10).** A field that takes a new answer gives
+/// one small press and settles, with the selection haptic it already has.
+private struct BubbleAnswers<T: Equatable>: ViewModifier {
+    let trigger: T
+    @Environment(\.accessibilityReduceMotion) private var still
+
+    func body(content: Content) -> some View {
+        if still {
+            content
+        } else {
+            content.keyframeAnimator(initialValue: CGFloat(1), trigger: trigger) { view, scale in
+                view.scaleEffect(scale, anchor: .leading)
+            } keyframes: { _ in
+                SpringKeyframe(0.96, duration: 0.09)
+                SpringKeyframe(1, duration: 0.32, spring: .snappy)
+            }
+        }
+    }
+}
+
+extension View {
+    /// Land in turn with the page's other bubbles (`DSBubbleClock`).
+    func bubbleArrives(_ order: Int) -> some View { modifier(BubbleArrives(order: order)) }
+    /// Press once and settle when `trigger` changes.
+    func bubbleAnswers<T: Equatable>(_ trigger: T) -> some View { modifier(BubbleAnswers(trigger: trigger)) }
+}
+
+private struct BubblesOpenedKey: EnvironmentKey { static let defaultValue: Date? = nil }
 private struct DSInBubbleKey: EnvironmentKey { static let defaultValue = false }
 extension EnvironmentValues {
     /// The row stands inside a list's bubble: its head needs no air above.
+    /// When the page holding these bubbles opened (`DSBubbleClock`).
+    var bubblesOpened: Date? {
+        get { self[BubblesOpenedKey.self] }
+        set { self[BubblesOpenedKey.self] = newValue }
+    }
     var dsInBubble: Bool {
         get { self[DSInBubbleKey.self] }
         set { self[DSInBubbleKey.self] = newValue }
@@ -63,9 +140,12 @@ struct DSBubbleStack<Content: View>: View {
     @ViewBuilder let content: () -> Content
 
     var body: some View {
-        Group(subviews: content()) { rows in
+        // The flag goes on the rows where they are written: a subview keeps
+        // the environment of its declaration, not of where the stack lays it.
+        Group(subviews: content().environment(\.dsInBubble, true)) { rows in
             VStack(alignment: .leading, spacing: DSBubble.gap) {
-                ForEach(Self.runs(rows)) { run in
+                ForEach(Array(Self.runs(rows).enumerated()), id: \.element.id) { n, run in
+                    Group {
                     if run.loose {
                         VStack(alignment: .leading, spacing: 0) { ForEach(run.rows) { $0 } }
                     } else {
@@ -77,9 +157,16 @@ struct DSBubbleStack<Content: View>: View {
                             .padding(.vertical, DS.Space.s2)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .background(DSBubble.quiet, in: DSBubble.list())
+                            // One container per bubble: VoiceOver's
+                            // containers rotor walks section to section.
+                            .accessibilityElement(children: .contain)
                     }
+                    }
+                    .bubbleArrives(3 + n)
                 }
             }
+            // A row that draws nothing never makes an empty bubble.
+            .background { ForEach(rows.filter { $0.containerValues.bubbleHidden }) { $0 } }
         }
     }
 
@@ -91,7 +178,7 @@ struct DSBubbleStack<Content: View>: View {
 
     static func runs(_ rows: SubviewsCollection) -> [Run] {
         var out: [Run] = []
-        for row in rows {
+        for row in rows where !row.containerValues.bubbleHidden {
             let loose = row.containerValues.bubbleLoose
             let head = row.containerValues.bubbleHead
             if let last = out.last, last.loose == loose, !head {

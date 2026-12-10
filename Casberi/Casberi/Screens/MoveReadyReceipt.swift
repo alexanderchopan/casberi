@@ -80,6 +80,8 @@ struct MoveReadyReceipt: View {
                 MoveReceiptRow(title: MoveDetails.waitingWords(network), ink: DS.textSecondary) { DSSpinner() }
             }
         }
+        // On the paper, its lines keep the bubbles' inner edge.
+        .padding(.horizontal, paper ? DSBubble.outset : 0)
         .transition(.opacity)
     }
 
@@ -237,6 +239,8 @@ struct MoveListHeader: View {
             // under the receipt is its air.
             .padding(.top, first || bubbled ? 0 : MoveDeck.sectionAir)
             .padding(.bottom, MoveDeck.headGap)
+            // Inside a bubble the word starts at the marks' edge.
+            .padding(.leading, bubbled ? DSBubble.markEdge : 0)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
             .containerValue(\.bubbleHead, true)

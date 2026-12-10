@@ -284,24 +284,16 @@ private struct MoveSlipLine: View {
 /// roll running on, or once torn, teeth.
 struct MoveSlipEdge: Shape {
     var torn: Bool
-    static let corner: CGFloat = 12
     private static let tooth: CGFloat = 13
 
     func path(in rect: CGRect) -> Path {
-        var p = Path()
-        let r = Self.corner
-        p.move(to: CGPoint(x: rect.minX, y: rect.maxY))
-        p.addLine(to: CGPoint(x: rect.minX, y: rect.minY + r))
-        p.addQuadCurve(to: CGPoint(x: rect.minX + r, y: rect.minY), control: CGPoint(x: rect.minX, y: rect.minY))
-        p.addLine(to: CGPoint(x: rect.maxX - r, y: rect.minY))
-        p.addQuadCurve(to: CGPoint(x: rect.maxX, y: rect.minY + r), control: CGPoint(x: rect.maxX, y: rect.minY))
+        // The bubbles' shoulders (A1, 2026-12-10), drawn once for every paper.
+        var p = MoveReceiptTornEdge.shoulders(in: rect)
         guard torn else {
-            p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
             p.closeSubpath()
             return p
         }
         let depth = MoveReceiptTornEdge.depth
-        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         let teeth = max(1, Int((rect.width / Self.tooth).rounded()))
         let step = rect.width / CGFloat(teeth)
         for n in 0..<teeth {

@@ -137,6 +137,8 @@ struct WalletHistoryScreen: View {
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .dsAdaptiveContentWidth()
+        // A Wallet page reads a step larger (B1, 2026-12-10).
+        .environment(\.dsLargerRows, true)
         .dsPageBackground()
         .dsSoftScrollEdges()
         .dsScreenTitle(title)
