@@ -416,6 +416,7 @@ struct MovePasteRow: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
+        .containerValue(\.bubbleLoose, true)
     }
 }
 
@@ -1335,7 +1336,7 @@ struct MoveTokenGrid: View {
         })
         let pickedID = shown.flatMap(\.choices).first(where: \.picked)?.id
         ScrollViewReader { proxy in
-        VStack(alignment: .leading, spacing: 0) {
+        DSBubbleStack {
             ForEach(Array(shown.enumerated()), id: \.element.id) { n, place in
                 let grouped = shown.contains { $0.group != nil }
                 let folding = folds && titled && grouped && !allOpen
@@ -1354,10 +1355,10 @@ struct MoveTokenGrid: View {
                         .dsText(grouped ? .fact15 : .heading17)
                         .fontWeight(grouped ? .medium : .bold)
                         .foregroundStyle(grouped ? DS.textSecondary : head.1)
-                        .padding(.top, n == 0 ? 0 : MoveDeck.sectionAir)
                         .padding(.bottom, MoveDeck.headGap)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
+                        .containerValue(\.bubbleHead, true)
                 }
                 if folding, let title = place.title, place.choices.count == 1, place.rule == nil, place.more == nil,
                    let c = place.choices.first {

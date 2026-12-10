@@ -7007,7 +7007,7 @@ struct MoveSentence: View, Equatable {
         }
         // The person the line above goes to leads, said so (§1442h).
         let above = keptSends.last.flatMap { p in WalletWatch.sameAddress(p.to, resolved?.address ?? "") ? nil : p }
-        return VStack(alignment: .leading, spacing: 0) {
+        return DSBubbleStack {
             let recent = q.isEmpty ? recentTo.filter { a in
                 !(above.map { WalletWatch.sameAddress($0.to, a) || $0.toName?.caseInsensitiveCompare(a) == .orderedSame } ?? false)
             } : []
@@ -7172,7 +7172,7 @@ struct MoveSentence: View, Equatable {
             // sends are mostly to yourself; they stand under Private and
             // Public, before the people.
             if stripShown {
-                peerAppStrip.padding(.top, privateShown || publicShown ? MoveDeck.sectionAir : 0)
+                peerAppStrip.containerValue(\.bubbleLoose, true)
             }
             // **THE WALLETS YOU FOLLOW (2026-12-08):** most are your own
             // other wallets, so they stand before the people. At rest two;

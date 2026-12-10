@@ -146,7 +146,15 @@ right, A–Z, graded by use: Buy small and Earn larger, both grey and leaning,
 then a wider gap, then Send and Swap square in `DS.brand` with white words.
 These bubbles are the one written exception to "two pills only" and "no
 plates", on the floating layer and in this menu alone (`MoveMenuTier`,
-`MoveMenuBubble`).
+`DSBubble`).
+
+**Move's pages speak in bubbles too (2026-12-10, the canvas's B1):** From and
+To are each a bubble, as wide as what they say (one with a fact at its end
+takes the width), grey at rest and a step lighter while open; each list
+section is one round bubble with its head inside (`DSBubbleStack` reads the
+heads, `bubbleHead`; a verb row like Paste or Sweep stands loose,
+`bubbleLoose`). Bubbles stand inside the page's column, never past it. Move
+only: Home, Activity and the rooms keep their bare rows.
 
 **Notes and sheets, the same day's calls (2026-12-10):** a verb tile's word
 takes the unpicked ink, so "New" never reads as the pick; a note's page has

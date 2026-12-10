@@ -42,17 +42,18 @@ enum MovePad {
     static let sideMark: CGFloat = pillMark
     /// The open row's plate stands this far inside its row, so the arrow
     /// between two rows is in clear air (review item 2).
-    static let plateInset: CGFloat = 4
+    static let plateInset: CGFloat = 5
 }
 
-/// The open row's one fill, inset from its row's top and bottom.
+/// **EVERY SIDE IS A BUBBLE (owner, 2026-12-10, B1; retiring 2026-12-06's
+/// "lets do bare").** Shut, it is the quiet grey; open, the lifted one, its
+/// word in the pick's ink.
 struct MovePadPlate: View {
     let on: Bool
     var body: some View {
-        RoundedRectangle(cornerRadius: MovePad.plateRadius, style: .continuous)
-            .fill(on ? DS.fillFaint : .clear)
+        DSBubble.told()
+            .fill(on ? DSBubble.lifted : DSBubble.quiet)
             .padding(.vertical, MovePad.plateInset)
-            .padding(.horizontal, -MovePad.plateOutset)
     }
 }
 
@@ -159,21 +160,27 @@ struct MovePadSide: View {
                             .foregroundStyle(fact.warn ? DS.attentionInk : DS.textSecondary)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
                 if let fact, !typeSize.isAccessibilitySize { fact.fixedSize() }
             }
             .foregroundStyle(ink)
-            .padding(.horizontal, MovePad.inset)
-            .padding(.vertical, MovePad.plateInset)
-            .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight)
+            .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
+            .padding(.trailing, wide ? 0 : DS.Space.s2)
+            .padding(.vertical, MovePad.plateInset + DS.Space.s1)
+            .frame(maxWidth: wide ? .infinity : nil, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight)
             .background { MovePadPlate(on: tone == .open) }
             .contentShape(MovePadSeat.alone.shape())
         }
         .buttonStyle(PressSpring())
+        .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(disabled)
         .accessibilityLabel(Text(verbatim: ([placeName.map { "\(word), \($0)" } ?? word, text] + (fact.map { [$0.word, $0.value] } ?? [])).joined(separator: ", ")))
         .accessibilityAddTraits(tone == .open ? [.isSelected] : [])
     }
+
+    /// A side with a fact at its end keeps the page's width, so the fact
+    /// stands at the edge; any other is as wide as what it says.
+    private var wide: Bool { fact != nil && !typeSize.isAccessibilitySize }
 
     private var ink: Color {
         switch tone {
@@ -237,7 +244,7 @@ struct MovePadFieldRow<Field: View>: View {
                 field()
             }
         }
-        .padding(.horizontal, MovePad.inset)
+        .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
         .padding(.vertical, MovePad.plateInset)
         .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight, alignment: .leading)
         .background { MovePadPlate(on: true) }
@@ -433,7 +440,7 @@ struct MovePadAmount: View {
                 } else if let unit { unit }
             }
             // The figure never moves when its row opens.
-            .padding(.horizontal, MovePad.inset)
+            .padding(.horizontal, MovePad.inset + MovePad.plateOutset)
             .padding(.vertical, MovePad.plateInset)
             .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, alignment: .leading)
             // Bare at rest, as every row is; open, the one fill on the pad.

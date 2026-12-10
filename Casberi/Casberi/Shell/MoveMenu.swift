@@ -170,8 +170,8 @@ struct MoveMenuVerbs: View {
                         .lineLimit(1)
                         .padding(.horizontal, tier.pad)
                         .frame(minHeight: tier.height)
-                        .background(tier.fill, in: MoveMenuBubble.reply(tier.radius))
-                        .contentShape(MoveMenuBubble.reply(tier.radius))
+                        .background(tier.fill, in: DSBubble.reply(tier.radius))
+                        .contentShape(DSBubble.reply(tier.radius))
                 }
                 .buttonStyle(PressSpring())
                 // A reply lands leaning further than it rests, and settles.
@@ -211,10 +211,10 @@ struct MoveMenuTier {
         switch verb {
         case .buy:
             (rung, height, pad, radius) = (.heading24, 54, 20, 24)
-            (fill, ink, tilt, inset, main) = (MoveMenuBubble.quiet, DS.textSecondary, -5, 52, false)
+            (fill, ink, tilt, inset, main) = (DSBubble.lifted, DS.textSecondary, -5, 52, false)
         case .earn:
             (rung, height, pad, radius) = (.heading34, 72, 26, 30)
-            (fill, ink, tilt, inset, main) = (MoveMenuBubble.quiet, DS.textPrimary, 2.5, 14, false)
+            (fill, ink, tilt, inset, main) = (DSBubble.lifted, DS.textPrimary, 2.5, 14, false)
         case .send, .swap, .receive:
             (rung, height, pad, radius) = (.price52, 104, 36, 36)
             (fill, ink, tilt, inset, main) = (DS.brand, .white, 0, 0, true)
@@ -226,21 +226,6 @@ struct MoveMenuTier {
     func gap(to next: MoveMenuTier) -> CGFloat {
         if main && next.main { return 18 }
         return main == next.main ? 28 : 38
-    }
-}
-
-/// A bubble's shape: every corner round but the one nearest who said it.
-enum MoveMenuBubble {
-    /// A grey bubble's fill: the Move button's own grey, a step up from the
-    /// blurred page so the bubble's edge reads (the raised surface did not).
-    static let quiet = Color.adaptive(dark: "#2c2c2e", light: "#ffffff")
-    static func reply(_ r: CGFloat) -> UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r,
-                               bottomTrailingRadius: r / 4, topTrailingRadius: r, style: .continuous)
-    }
-    static func told(_ r: CGFloat) -> UnevenRoundedRectangle {
-        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r / 4,
-                               bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
     }
 }
 
@@ -267,7 +252,7 @@ struct MoveMenuBalance: View {
             }
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s3)
-            .background(MoveMenuBubble.quiet, in: MoveMenuBubble.told(24))
+            .background(DSBubble.lifted, in: DSBubble.told(24))
             .accessibilityElement(children: .combine)
             .scaleEffect(landed || reduceMotion ? 1 : 0.7, anchor: .bottomLeading)
             .opacity(landed ? 1 : 0)

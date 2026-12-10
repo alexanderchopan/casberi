@@ -226,6 +226,7 @@ struct MoveListHeader: View {
     /// list's groups are (user, 2026-12-06): Send's To list drew them bold
     /// over the same places Swap's From list drew grey (2026-12-08).
     var quiet = false
+    @Environment(\.dsInBubble) private var bubbled
 
     var body: some View {
         Text(verbatim: text)
@@ -234,9 +235,10 @@ struct MoveListHeader: View {
             .foregroundStyle(quiet ? DS.textSecondary : DS.textPrimary)
             // The list's first head stands on its top: the deck's own gap
             // under the receipt is its air.
-            .padding(.top, first ? 0 : MoveDeck.sectionAir)
+            .padding(.top, first || bubbled ? 0 : MoveDeck.sectionAir)
             .padding(.bottom, MoveDeck.headGap)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityAddTraits(.isHeader)
+            .containerValue(\.bubbleHead, true)
     }
 }
