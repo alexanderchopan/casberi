@@ -1739,7 +1739,7 @@ struct MoveRailgunSentence<Head: View>: View {
         case .ready where !DemoMode.isActive && move.amount.isEmpty:
             // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
             // does:** never a grey act that says nothing.
-            MoveFootWord(word: String(localized: "Choose an amount"), ink: DS.textSecondary) { toggle(.amount) }
+            MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo")
                             : move.mode == .swap ? String(localized: "Hold to swap") : String(localized: "Hold to send"),

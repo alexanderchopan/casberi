@@ -982,7 +982,7 @@ struct MovePrivateSentence<Head: View>: View {
             if move.mode == .send, move.recipient == nil, move.tag == nil {
                 // The word names what is missing (prd §1805).
                 // Grey, as public Send's ask is: pink is the act's.
-                MoveFootWord(word: String(localized: "Choose an address"), ink: DS.textSecondary) { toggle(.recipient) }
+                MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
             } else {
                 MoveHoldWord(word: String(localized: "Hold to send"), enabled: ready) {
                     open = nil

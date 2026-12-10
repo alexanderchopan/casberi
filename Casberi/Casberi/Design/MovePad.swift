@@ -11,12 +11,21 @@ enum MovePad {
     static let pillHeight: CGFloat = 52
     /// The mark at a pill's end.
     static let pillMark: CGFloat = 40
-    /// A side's row in the well.
-    static let rowHeight: CGFloat = 66
-    /// A choice alone in its well (When, Category).
-    static let aloneHeight: CGFloat = 56
-    /// The gap between the well's two rows, and its corners there.
-    static let seam: CGFloat = 3
+    /// A side's row in the well. **ONE EDGE, ONE PITCH (Move review,
+    /// 2026-12-09, "the from to bars look ill fitted or bolted on"):** every
+    /// row the same height, its mark at the title's edge, no seam.
+    static let rowHeight: CGFloat = 64
+    /// A choice alone in its well (When, Category): the same pitch.
+    static let aloneHeight: CGFloat = 64
+    /// The gap between the well's rows: none, the rows are bare.
+    static let seam: CGFloat = 0
+    /// Where a row's mark starts: the title's edge, so nothing reads as
+    /// indented for a plate only the open row has.
+    static let inset: CGFloat = 0
+    /// The open row's plate reaches past its content this far on each side,
+    /// a highlight behind the row, never a field it sits in.
+    static let plateOutset: CGFloat = 12
+    static let plateRadius: CGFloat = 14
     static let seamRadius: CGFloat = 6
     static let wellRadius: CGFloat = DS.Radius.widget
     /// The arrow's hole on the seam.
@@ -27,9 +36,24 @@ enum MovePad {
     static var wordWidth: CGFloat { MoveReceipt.wordsColumn - MoveReceipt.chipInset - DS.Space.s2 }
     /// The leads' column: a mark and the room its network badge takes, so
     /// every row's words start together, badge or none.
-    static var leadColumn: CGFloat { pillMark + pillMark / 6 }
-    /// A side said on the receipt: its mark.
-    static let sideMark: CGFloat = 44
+    static var leadColumn: CGFloat { pillMark }
+    /// A side said on the receipt: its mark, the pad's size, so the
+    /// paper's marks stand under the rows' (review item 8).
+    static let sideMark: CGFloat = pillMark
+    /// The open row's plate stands this far inside its row, so the arrow
+    /// between two rows is in clear air (review item 2).
+    static let plateInset: CGFloat = 4
+}
+
+/// The open row's one fill, inset from its row's top and bottom.
+struct MovePadPlate: View {
+    let on: Bool
+    var body: some View {
+        RoundedRectangle(cornerRadius: MovePad.plateRadius, style: .continuous)
+            .fill(on ? DS.fillFaint : .clear)
+            .padding(.vertical, MovePad.plateInset)
+            .padding(.horizontal, -MovePad.plateOutset)
+    }
 }
 
 /// Where a side sits in the well: the seam's corners are tight, the well's
@@ -59,19 +83,9 @@ struct MovePadWell<Rows: View>: View {
     @ViewBuilder let rows: () -> Rows
 
     var body: some View {
+        // No arrow (review 2026-12-09): From over To says the direction,
+        // as the paper's sides do; the glyph had no air of its own.
         VStack(spacing: MovePad.seam) { rows() }
-            .overlay(alignment: .leading) {
-                if joined {
-                    // In the marks' column, in the air between them.
-                    Image(systemName: "arrow.down")
-                        .dsGlyph(.caption, weight: .bold)
-                        .foregroundStyle(DS.textSecondary)
-                        .frame(width: MovePad.pillMark)
-                        .padding(.leading, MoveReceipt.chipInset)
-                        .allowsHitTesting(false)
-                        .accessibilityHidden(true)
-                }
-            }
     }
 }
 
@@ -116,20 +130,22 @@ struct MovePadSide: View {
                         .dsText(.fact15)
                         .foregroundStyle(tone == .open ? DS.pickInk : DS.textSecondary)
                         .lineLimit(1)
+                    // A side still to choose says so quietly, in the
+                    // answer's line box, so the row never changes height.
                     Text(verbatim: text)
-                        .dsText(.heading24)
+                        .dsText(tone == .empty ? .body17 : .heading24)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
+                        .frame(minHeight: 29, alignment: .leading)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 if let fact { fact.fixedSize() }
             }
             .foregroundStyle(ink)
-            .padding(.leading, MoveReceipt.chipInset)
-            .padding(.trailing, MoveReceipt.chipInset)
-            .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight,
-                   maxHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight)
-            .background(tone == .open ? DS.fillFaint : .clear, in: MovePadSeat.alone.shape())
+            .padding(.horizontal, MovePad.inset)
+            .padding(.vertical, MovePad.plateInset)
+            .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight)
+            .background { MovePadPlate(on: tone == .open) }
             .contentShape(MovePadSeat.alone.shape())
         }
         .buttonStyle(PressSpring())
@@ -142,7 +158,8 @@ struct MovePadSide: View {
         switch tone {
         case .empty: DS.textSecondary
         case .warn: DS.attentionInk
-        case .aztec, .aztecOpen: DS.aztecInk
+        // Lime is Aztec's mark's, never its words (review item 13).
+        case .aztec, .aztecOpen: DS.textPrimary
         case .open, .answered, .done: DS.textPrimary
         }
     }
@@ -159,13 +176,22 @@ struct MovePadFieldRow<Field: View>: View {
     var searches = true
     /// A typed figure's own lead (When's clock), where there is no search.
     var glyph: String? = nil
+    /// What the row already holds keeps its mark while it is searched
+    /// (review 2026-12-09): opening a row never takes its identity away.
+    var mark: MoveRowMark? = nil
     let close: () -> Void
     @ViewBuilder let field: () -> Field
 
     var body: some View {
         HStack(spacing: DS.Space.s3) {
-            MovePadLead(glyph: searches ? "magnifyingglass" : glyph)
-                .frame(width: MovePad.leadColumn, alignment: .leading)
+            Group {
+                if let mark {
+                    MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.pillMark)
+                } else {
+                    MovePadLead(glyph: searches ? "magnifyingglass" : glyph)
+                }
+            }
+            .frame(width: MovePad.leadColumn, alignment: .leading)
             VStack(alignment: .leading, spacing: 0) {
                 Button {
                     close()
@@ -184,14 +210,16 @@ struct MovePadFieldRow<Field: View>: View {
                 field()
             }
         }
-        .padding(.horizontal, MoveReceipt.chipInset)
-        .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight,
-               maxHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight, alignment: .leading)
-        .background(DS.fillFaint, in: MovePadSeat.alone.shape())
+        .padding(.horizontal, MovePad.inset)
+        .padding(.vertical, MovePad.plateInset)
+        .frame(maxWidth: .infinity, minHeight: seat == .alone ? MovePad.aloneHeight : MovePad.rowHeight, alignment: .leading)
+        .background { MovePadPlate(on: true) }
     }
 }
 
 /// A row's lead where it has no mark: a faint disc, its glyph grey in it.
+/// **NEVER EMPTY (Move review 2026-12-09, item 1):** an empty disc read as
+/// a picture that failed to load; a side still to choose wears "+".
 struct MovePadLead: View {
     var glyph: String?
 
@@ -199,11 +227,9 @@ struct MovePadLead: View {
         Circle().fill(DS.fillFaint)
             .frame(width: MovePad.pillMark, height: MovePad.pillMark)
             .overlay {
-                if let glyph {
-                    Image(systemName: glyph)
-                        .dsGlyph(.body, weight: .semibold)
-                        .foregroundStyle(DS.textSecondary)
-                }
+                Image(systemName: glyph ?? "plus")
+                    .dsGlyph(.body, weight: .semibold)
+                    .foregroundStyle(DS.textSecondary)
             }
             .accessibilityHidden(true)
     }
@@ -220,8 +246,10 @@ struct MovePadFact: View {
 
     var body: some View {
         VStack(alignment: .trailing, spacing: 0) {
+            // The row's own two rungs, so both ends share their baselines
+            // (review item 6); the figure grey, under the answer's weight.
             Text(verbatim: word)
-                .dsText(.label12)
+                .dsText(.fact15)
                 .foregroundStyle(warn ? DS.attentionInk : DS.textSecondary)
                 .lineLimit(1)
             HStack(spacing: DS.Space.s1) {
@@ -232,12 +260,12 @@ struct MovePadFact: View {
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: value)
-                    .dsText(.body17)
-                    .foregroundStyle(warn ? DS.attentionInk : flips ? DS.textSecondary : DS.textPrimary)
+                    .dsText(.heading24)
+                    .foregroundStyle(warn ? DS.attentionInk : DS.textSecondary)
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .lineLimit(1)
-                    .minimumScaleFactor(0.7)
+                    .minimumScaleFactor(0.6)
             }
         }
         .animation(DS.Motion.standard, value: value)
@@ -272,7 +300,7 @@ struct MovePadAmount: View {
     /// Where its word starts at rest: under chip lines, at their labels'
     /// edge (user, 2026-12-07: "these rows aren't aligned"); open, the well
     /// keeps its inset.
-    var restInset: CGFloat = MoveReceipt.chipInset
+    var restInset: CGFloat = MovePad.inset
     /// The figure in the other unit at the row's end; a tap flips to it
     /// (retiring the $ | token switch).
     var flip: (word: String, value: String, act: () -> Void)? = nil
@@ -290,10 +318,12 @@ struct MovePadAmount: View {
                     Circle().fill(DS.fillFaint)
                         .frame(width: MovePad.pillMark, height: MovePad.pillMark)
                         .overlay {
-                            if leadDollars {
-                                Text(verbatim: "$").dsText(.heading20).foregroundStyle(DS.textSecondary)
-                            } else if let lead {
+                            // One rule (review item 1): the token's mark when
+                            // the figure is in a token, else "$".
+                            if let lead, !leadDollars {
                                 MoveRowMark(token: lead.token, brand: lead.brand, size: MovePad.pillMark * 0.55)
+                            } else {
+                                Text(verbatim: "$").dsText(.heading20).foregroundStyle(DS.textSecondary)
                             }
                         }
                         .frame(width: MovePad.leadColumn, alignment: .leading)
@@ -361,10 +391,12 @@ struct MovePadAmount: View {
                     .accessibilityHint(Text("Types the amount in the other unit"))
                 } else if let unit { unit }
             }
-            .padding(.horizontal, typing ? MoveReceipt.chipInset : restInset)
-            .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, maxHeight: MovePad.rowHeight, alignment: .leading)
+            // The figure never moves when its row opens.
+            .padding(.horizontal, MovePad.inset)
+            .padding(.vertical, MovePad.plateInset)
+            .frame(maxWidth: .infinity, minHeight: MovePad.rowHeight, alignment: .leading)
             // Bare at rest, as every row is; open, the one fill on the pad.
-            .background(typing ? DS.fillFaint : .clear, in: MovePadSeat.alone.shape())
+            .background { MovePadPlate(on: typing) }
             if let note {
                 Text(verbatim: note.text)
                     .dsText(.fact15)
@@ -374,7 +406,7 @@ struct MovePadAmount: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.numericText())
                     .animation(DS.Motion.standard, value: note.text)
-                    .padding(.leading, typing ? MoveReceipt.chipInset : restInset)
+                    .padding(.leading, MovePad.inset)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -443,7 +475,7 @@ struct MovePadSides: View {
                         Color.clear.frame(width: MovePad.sideMark, height: MovePad.sideMark)
                     }
                 }
-                .frame(width: MovePad.sideMark)
+                .frame(width: MovePad.leadColumn, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: s.line)
                         .dsText(.fact15)

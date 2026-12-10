@@ -153,22 +153,26 @@ struct MoveKindTitle: View {
             // step down, so every Move page's title is one size where it
             // can be (2026-12-08 walk: Earn's stood a rung under Swap's).
             row(.heading34, gap: DS.Space.s3)
-            row(.heading28)
-            row(.heading24)
-            row(.heading24, gap: DS.Space.s3)
-            // At the accessibility sizes (2026-12-09) even the smallest rung
-            // ran off the edge: the row shrinks as a whole, as a Move word
-            // wider than its line does (prd §1501).
-            row(.heading24, gap: DS.Space.s3, shrinks: true)
+            // **EVERY MOVE TITLE ONE SIZE (review item 3, 2026-12-09):** a
+            // rung down made Earn's title smaller than Send's, and the page
+            // jumped between verbs; where the words do not fit they wrap,
+            // a kind to a line, never a word smaller than the next.
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(kinds) { k in word(k, .heading34) }
+            }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(disabled)
         .animation(DS.Motion.standard, value: kinds.map(\.on))
     }
 
-    private func row(_ rung: DSTextStyle, gap: CGFloat = DS.Space.s4, shrinks: Bool = false) -> some View {
+    private func row(_ rung: DSTextStyle, gap: CGFloat = DS.Space.s4) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: gap) {
-            ForEach(kinds) { k in
+            ForEach(kinds) { k in word(k, rung) }
+        }
+    }
+
+    private func word(_ k: Kind, _ rung: DSTextStyle) -> some View {
                 Button {
                     guard !k.on else { return }
                     k.pick()
@@ -178,14 +182,11 @@ struct MoveKindTitle: View {
                         .dsText(rung)
                         .foregroundStyle(k.on ? DS.textPrimary : DS.textSecondary)
                         .lineLimit(1)
-                        .fixedSize(horizontal: !shrinks, vertical: false)
+                        .minimumScaleFactor(0.7)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressSpring())
                 .accessibilityAddTraits(k.on ? [.isSelected, .isHeader] : [])
-            }
-        }
-        .minimumScaleFactor(shrinks ? 0.5 : 1)
     }
 }
 
@@ -553,7 +554,7 @@ struct MoveChipLabel: View {
         case .empty: DS.textSecondary
         case .open: DS.pickInk
         case .warn: DS.attentionInk
-        case .aztec, .aztecOpen: DS.aztecInk
+        case .aztec, .aztecOpen: DS.textPrimary
         }
     }
 
@@ -707,7 +708,7 @@ struct MoveField: View {
         if placeholder { return DS.textTertiary }
         switch tone {
         case .warn: return DS.attentionInk
-        case .aztec, .aztecOpen: return DS.aztecInk
+        case .aztec, .aztecOpen: return DS.textPrimary
         default: return DS.textPrimary
         }
     }

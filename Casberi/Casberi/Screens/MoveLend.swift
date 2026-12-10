@@ -335,9 +335,9 @@ struct MoveLendSentence<Head: View>: View {
                     // **A SIDE'S LIST STANDS IN ITS PILL'S EDGES, AS SEND'S
                     // DOES (the 2026-12-08 walk: Earn's rows started at the
                     // page's edge, 16pt left of From's and To's marks).**
-                    MoveDeckScroll { fromRows }.padding(.horizontal, MoveReceipt.chipInset)
+                    MoveDeckScroll { fromRows }.padding(.horizontal, MovePad.inset)
                 } else if open == .place {
-                    MoveDeckScroll { placeRows }.padding(.horizontal, MoveReceipt.chipInset)
+                    MoveDeckScroll { placeRows }.padding(.horizontal, MovePad.inset)
                 } else {
                     // **THE RECEIPT IS THE DECK'S (prd §1927, §1929):** the
                     // facts under the steps, never between the sentence
@@ -421,7 +421,8 @@ struct MoveLendSentence<Head: View>: View {
         // with the row that was tapped).** Depositing, what it earns today
         // leads the line under the figure.
         if move.mode == .lend, n.ink != DS.attentionInk, let rate = AaveLend.rateOnly(move.rates[LendMove.key(m)]) {
-            return (text: String(localized: "Earns \(rate) today") + " · " + n.text, ink: n.ink)
+            // What you have stands at From's end (review item 6).
+            return (text: String(localized: "Earns \(rate) today"), ink: n.ink)
         }
         return (text: n.text, ink: n.ink)
     }
@@ -432,7 +433,9 @@ struct MoveLendSentence<Head: View>: View {
             if let m = market {
                 MovePadSide(word: String(localized: "From"), text: m.symbol,
                             mark: MoveRowMark(token: m.symbol, network: MoveSentence.networkMark(chainId: m.chainId)),
-                            tone: open == .network ? .open : .answered, disabled: !live, seat: .top) { toggle(.network) }
+                            tone: open == .network ? .open : .answered, disabled: !live, seat: .top,
+                            fact: move.mode == .lend ? MoveFieldNote.plain(units: move.available(m), decimals: m.decimals)
+                                .map { MovePadFact(word: String(localized: "You have"), value: $0 + " " + m.symbol) } : nil) { toggle(.network) }
             } else {
                 MovePadSide(word: String(localized: "From"), text: String(localized: "Choose"), tone: .empty, disabled: !live) { toggle(.network) }
             }
@@ -810,7 +813,9 @@ struct MoveLendSentence<Head: View>: View {
     private var homeDeck: some View {
         MoveReceiptDeck(title: title, inTray: inTray, back: {
             withAnimation(DS.Motion.standard) { back?() }
-        }, header: AnyView(kindTitle), lines: {
+        // Home is Earn, one word (review item 14): its rows are the doors to
+        // Deposit and Withdraw, which a deck's title then names.
+        }, lines: {
             homeHead
         }, content: {
             MoveDeckScroll {
@@ -982,7 +987,6 @@ struct MoveLendSentence<Head: View>: View {
     /// verbs after it in the order you do them, not A–Z (amends §1934).
     private var kindTitle: some View {
         MoveKindTitle(kinds: [
-            MoveKindTitle.Kind(id: "home", word: String(localized: "Earn"), on: move.home) { goHome() },
             MoveKindTitle.Kind(id: "lend", word: String(localized: "Deposit"), on: !move.home && move.mode == .lend) { kind(.lend) },
             MoveKindTitle.Kind(id: "takeBack", word: String(localized: "Withdraw"), on: !move.home && move.mode == .takeBack) { kind(.takeBack) },
         ], disabled: move.acting)
@@ -1054,15 +1058,15 @@ struct MoveLendSentence<Head: View>: View {
             // holds the reason, amber, and nothing to press.
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready where live && (placeAsked || (open == .place && move.units == nil && !move.claims)):
-            MoveFootWord(word: String(localized: "Choose a place"), ink: DS.textSecondary) { toggle(.place) }
+            MoveFootWord(word: String(localized: "Choose a place"), asks: true) { toggle(.place) }
         case .ready where live && open == .network && move.units == nil && !move.claims:
             // **THE FOOT NAMES THE OPEN LINE (the 2026-12-08 walk: From's
             // list stood open under "Choose an amount").**
-            MoveFootWord(word: String(localized: "Choose a token"), ink: DS.textSecondary) { toggle(.network) }
+            MoveFootWord(word: String(localized: "Choose a token"), asks: true) { toggle(.network) }
         case .ready where live && move.units == nil && !move.claims:
             // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
             // does:** never a grey Hold to deposit that says nothing.
-            MoveFootWord(word: String(localized: "Choose an amount"), ink: DS.textSecondary) { toggle(.amount) }
+            MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         case .ready:
             MoveHoldWord(word: move.claims ? String(localized: "Hold to claim")
                          : move.mode == .lend ? String(localized: "Hold to deposit") : String(localized: "Hold to withdraw"),

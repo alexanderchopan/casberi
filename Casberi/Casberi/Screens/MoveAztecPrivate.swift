@@ -340,7 +340,7 @@ final class AztecMove {
     /// A send's gas on Aztec: "Private gas" when the private fee contract
     /// pays it, else the account's own Fee Juice, which names it.
     @MainActor static var gasWords: String {
-        AztecGas.paysPrivately ? String(localized: "Private gas") : String(localized: "Gas, from your Fee Juice")
+        AztecGas.paysPrivately ? String(localized: "Private gas") : "Fee Juice"  // its own token's name: a short label keeps the figure on its line (review item 5)
     }
 
     /// What the cost line says after the dollars: what the move buys you.
@@ -1688,9 +1688,9 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         case .ready where !DemoMode.isActive && move.units == nil:
             // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
             // does:** never a grey Hold to send that says nothing.
-            MoveFootWord(word: String(localized: "Choose an amount"), ink: DS.textSecondary) { toggle(.amount) }
+            MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
         case .ready where !DemoMode.isActive && move.mode != .deposit && !move.toAztec && !move.toEthereum:
-            MoveFootWord(word: String(localized: "Choose an address"), ink: DS.textSecondary) { toggle(.recipient) }
+            MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
         default:
             MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
                          ink: DS.aztecInk, enabled: ready) {

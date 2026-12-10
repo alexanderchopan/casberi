@@ -132,7 +132,7 @@ struct MoveReceiptSteps: View {
                     }
                 }
                 ForEach(pair.filter { $0.note != nil }) { s in
-                    MoveFieldNote(text: s.note ?? "", ink: s.aztec ? DS.aztecInk : DS.textSecondary, inset: MoveReceipt.chipInset)
+                    MoveFieldNote(text: s.note ?? "", ink: DS.textSecondary, inset: MovePad.inset)
                 }
             }
             ForEach(rest) { s in line(s) }
@@ -148,7 +148,7 @@ struct MoveReceiptSteps: View {
                               // One column of leads down the pad (prd §2076, "A2"): the
                               // amount's unit, small in its disc, under From's mark.
                               lead: pair.count == 2 ? pair.first?.mark : nil,
-                              restInset: pair.count == 2 ? MoveReceipt.chipInset : 0, action: a.act)
+                              restInset: MovePad.inset, action: a.act)
             }
         }
         .animation(DS.Motion.standard, value: steps.map(\.on))
@@ -240,7 +240,7 @@ struct MoveReceiptSteps: View {
             }
         }
         if let note = s.note {
-            MoveFieldNote(text: note, ink: s.aztec ? DS.aztecInk : DS.textSecondary)
+            MoveFieldNote(text: note, ink: DS.textSecondary)
         }
     }
 
@@ -278,6 +278,9 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
     @ViewBuilder let word: () -> Word
 
     @State private var paperEnd: CGFloat = 0
+    /// How much taller than one line the foot stands (a word wrapped at a
+    /// large text size): the body clears it too (review item 4).
+    @State private var footExtra: CGFloat = 0
 
     /// A chip line stands in `lines` (`MoveChipLinesKey`): the receipt's words
     /// line up under its chips; with only the pad's sides, by their marks.
@@ -303,11 +306,14 @@ struct MoveReceiptDeck<Lines: View, Content: View, Word: View>: View {
                 ZStack(alignment: .bottom) {
                     content()
                         .environment(\.moveWordsColumn, paper ? 0 : MoveReceipt.column(chipsAbove: chipsAbove))
-                        .safeAreaPadding(.bottom, MoveDeck.footHeight)
+                        .safeAreaPadding(.bottom, MoveDeck.footHeight + footExtra)
                         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                         .padding(.top, MoveReceipt.gap)
-                        .deckUnderFoot()
+                        .deckUnderFoot(extra: footExtra)
                     MoveDeckFoot(backDisabled: backDisabled, back: back, lead: lead) { word() }
+                        .onGeometryChange(for: CGFloat.self) { $0.size.height } action: {
+                            footExtra = max(0, ($0 - MoveDeck.footHeight).rounded())
+                        }
                 }
                 .frame(maxHeight: .infinity)
             }
@@ -378,10 +384,15 @@ struct MovePasteRow: View {
     var body: some View {
         Button(action: action) {
             HStack(spacing: 0) {
-                Image(systemName: "doc.on.clipboard")
-                    .dsGlyph(.title, weight: .regular)
-                    .foregroundStyle(ink)
+                // A list row's lead, at a mark's size (review 2026-12-09):
+                // the bare glyph stood larger than the rows' marks.
+                Circle().fill(DS.fillFaint)
                     .frame(width: MoveSentence.listMark, height: MoveSentence.listMark)
+                    .overlay {
+                        Image(systemName: "doc.on.clipboard")
+                            .dsGlyph(.caption, weight: .semibold)
+                            .foregroundStyle(DS.textSecondary)
+                    }
                     .moveListLead()
                     .accessibilityHidden(true)
                 Text("Paste an address")
@@ -926,9 +937,39 @@ struct MoveFootWord: View {
     let word: String
     var ink: Color = DS.pickInk
     var glyph: String?
+    /// A step still to choose: drawn as the act's pill, empty (below).
+    var asks = false
     var action: (() -> Void)?
 
+    /// **A STEP STILL TO CHOOSE IS THE ACT'S PILL, EMPTY (review item 12,
+    /// 2026-12-09):** grey words at the foot's edge read as "can't", and the
+    /// foot changed shape between asking and ready. It wears the hold's well
+    /// unfilled, its words white; a tap opens the step.
+
     var body: some View {
+        if asks, action != nil {
+            Button {
+                action?()
+                DSHaptic.selection()
+            } label: {
+                Text(verbatim: word)
+                    .dsText(MoveDeck.footRung)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
+                    .foregroundStyle(DS.textPrimary)
+                    .contentTransition(.interpolate)
+                    .padding(.horizontal, DS.Space.s4)
+                    .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
+                    .background { DSHoldWell(fill: 0, ink: DS.pickInk) }
+                    .contentShape(Capsule(style: .continuous))
+            }
+            .buttonStyle(PressSpring())
+        } else {
+            plain
+        }
+    }
+
+    @ViewBuilder private var plain: some View {
         let label = HStack(spacing: DS.Space.s2) {
             if let glyph {
                 Image(systemName: glyph).dsGlyph(.title, weight: .semibold).foregroundStyle(ink)
@@ -1066,13 +1107,13 @@ extension View {
     /// bottom").** The body runs on under the foot, its scroll inset by the
     /// foot so the last row can rise above it, and fades out as it passes
     /// under the act's word: one surface to the panel's bottom, never a cut.
-    func deckUnderFoot() -> some View {
+    func deckUnderFoot(extra: CGFloat = 0) -> some View {
         mask {
                 VStack(spacing: 0) {
                     Color.black
                     LinearGradient(colors: [.black, .black.opacity(0.2), .clear], startPoint: .top, endPoint: .bottom)
                         .frame(height: MoveDeck.fade + MoveDeck.footHeight * 0.3)
-                    Color.clear.frame(height: MoveDeck.footHeight * 0.7)
+                    Color.clear.frame(height: MoveDeck.footHeight * 0.7 + extra)
                 }
             }
     }

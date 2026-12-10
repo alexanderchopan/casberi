@@ -98,7 +98,9 @@ struct MoveCostRows<Rows: View>: View {
             return [.init(name: "\(name) · \(cost.parts[0].words)", value: cost.amount, lead: .symbol("dollarsign"))]
         }
         return [.init(name: name, value: cost.amount, lead: .symbol("dollarsign"))]
-            + cost.parts.map { .init(name: $0.words, value: $0.figure, lead: $0.brand.map { .brand($0) } ?? lead) }
+            // The parts are what the cost is made of, grey under the total,
+            // never three charges side by side (review item 5).
+            + cost.parts.map { .init(name: $0.words, value: $0.figure, ink: DS.textSecondary, lead: $0.brand.map { .brand($0) } ?? lead) }
     }
 }
 
