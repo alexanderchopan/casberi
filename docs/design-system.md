@@ -140,6 +140,14 @@ address is known, and a pale card stands a shade darker on a light page, never
 edged; Account's accounts wear their Receive mark (`AccountCopyRow(mark:)`);
 the Move menu's blur carries no colour.
 
+**The Move menu is a thread (2026-12-10):** your balance is a grey bubble top
+left, Home's own figure in the balance's ink; the verbs are replies bottom
+right, A–Z, graded by use: Buy small and Earn larger, both grey and leaning,
+then a wider gap, then Send and Swap square in `DS.brand` with white words.
+These bubbles are the one written exception to "two pills only" and "no
+plates", on the floating layer and in this menu alone (`MoveMenuTier`,
+`MoveMenuBubble`).
+
 **Notes and sheets, the same day's calls (2026-12-10):** a verb tile's word
 takes the unpicked ink, so "New" never reads as the pick; a note's page has
 nothing at the top, its date under the title and its way back the dock's

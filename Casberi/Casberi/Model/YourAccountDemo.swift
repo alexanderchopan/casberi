@@ -128,14 +128,27 @@ enum YourAccountDemo {
         let book = YourAccountSwap.base
         let hop = YourAccountSwap.Hop(from: sell.contract?.lowercased() ?? book.weth, to: buy.contract?.lowercased() ?? book.weth,
                                       step: 500)
-        var quote = YourAccountSwap.Quote(sellAmount: amount, buyAmount: base(dollars * Decimal(0.997)),
-                                          minimumBuy: base(dollars * Decimal(0.99)),
+        // `-swapOffMarketSample 0.064` (DEBUG): the pools pay 6.4% under the
+        // market price, so `SwapPriceCheck`'s warning can be seen; the
+        // estimate drops by as much, so the figures agree with the line.
+        let off: Double = {
+            #if DEBUG
+            let sample = UserDefaults.standard.double(forKey: "swapOffMarketSample")
+            return sample > 0 && sample < 1 ? sample : 0
+            #else
+            return 0
+            #endif
+        }()
+        let pays = off > 0 ? Decimal(1 - off) : Decimal(0.997)
+        var quote = YourAccountSwap.Quote(sellAmount: amount, buyAmount: base(dollars * pays),
+                                          minimumBuy: base(dollars * (off > 0 ? pays * Decimal(0.993) : Decimal(0.99))),
                                           route: YourAccountSwap.Route(venue: book.venues[0], hops: [hop]), calls: [])
         #if DEBUG
         // `-swapImpactSample 0.064`: the demo's swaps move the price 6.4%, so
         // the warning can be seen (prd §1682). The demo's pools are deep.
         let sample = UserDefaults.standard.double(forKey: "swapImpactSample")
         if sample > 0 { quote.impact = sample }
+        if off > 0 { quote.offMarket = off }
         #endif
         return quote
     }

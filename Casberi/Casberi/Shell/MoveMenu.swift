@@ -53,7 +53,6 @@ enum MoveMenu {
     static let rowWidth: CGFloat = 200
     /// One row's height, the verbs' and the ground's under them.
     static let rowHeight: CGFloat = 56
-
     @MainActor static func close(_ chrome: ShellChrome) {
         withAnimation(DS.Motion.standard) { chrome.moveMenu = false }
     }
@@ -67,7 +66,19 @@ enum MoveMenu {
 /// it instead: a press now invalidates the dim and the verbs, nothing else.
 struct MoveMenuDimLayer: View {
     @Environment(ShellChrome.self) private var chrome
-    var body: some View { if chrome.moveMenu { MoveMenuDim() } }
+    var body: some View {
+        if chrome.moveMenu {
+            // The dim fills the screen; the thread's first message stands
+            // top left inside the safe area, where the eye starts.
+            ZStack(alignment: .topLeading) {
+                MoveMenuDim()
+                MoveMenuBalance()
+                    .padding(.leading, DSRoomChassis.rowInset - DS.Space.s2)
+                    .padding(.top, DS.Space.s6)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
 }
 
 struct MoveMenuVerbsLayer: View {
@@ -119,36 +130,158 @@ struct MoveMenuDim: View {
     }
 }
 
-/// The verbs, right-aligned over the Move button.
+/// Home's figures as Home last drew them, for the menu's first bubble. Home
+/// hands them over where it hands them to the Wallet tile, so the menu and
+/// Home never state two balances. Nil until Home has a total, and while
+/// balances are hidden: the menu then opens on the replies alone.
+@MainActor @Observable final class MoveMenuFigures {
+    static let shared = MoveMenuFigures()
+    var home: WidgetWalletHome?
+}
+
+/// **THE MENU IS A THREAD (owner, 2026-12-10, over nine drawings: "E8A is
+/// good", "buy and earn need to be slightly askew", "ship it. i love it").**
+/// Four same-size words stood in a corner of a blurred screen and the eye
+/// read the empty screen, not the verbs. A thread has the grammar the screen
+/// needed: what you are told stands top left, where the eye starts, and what
+/// you can say stands bottom right, at the thumb. So your balance is the
+/// message, and the verbs are your replies: Buy and Earn small and askew,
+/// offhand, then a breath, then Send and Swap square in the brand's pink,
+/// the two you use most, nearest the button.
+///
+/// **A WRITTEN EXCEPTION to "two pills, no more" and "no plates" (prd §746,
+/// §782; owner: "i think we can make an exception … look what we did with
+/// the receive cards").** A reply is a bubble, on the floating layer only,
+/// and only here.
 struct MoveMenuVerbs: View {
     @Environment(ShellChrome.self) private var chrome
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var landed = false
 
     var body: some View {
+        let verbs = MoveMenu.offered
         VStack(alignment: .trailing, spacing: 0) {
-            ForEach(MoveMenu.offered, id: \.self) { verb in
+            ForEach(Array(verbs.enumerated()), id: \.element) { i, verb in
+                let tier = MoveMenuTier(verb)
                 Button { MoveMenu.pick(verb, chrome) } label: {
-                    // **AN ACT'S RUNG (prd §1912, user, 2026-11-19: "should
-                    // the Move menu words be larger? do you think they are
-                    // tappable enough?", "they are the same size as our
-                    // section titles but not as big as the words in the
-                    // sentence"; amends §1889's heading24):** `heading34`,
-                    // Add's and the foot's acts' size (§1616), a step under
-                    // the sentence. Every row is one width, so "Buy" is
-                    // as easy to hit as "Receive".
                     Text(verbatim: verb.label)
-                        .dsText(.heading34)
-                        .foregroundStyle(DS.textPrimary)
+                        .dsText(tier.rung)
+                        .foregroundStyle(tier.ink)
                         .lineLimit(1)
-                        .frame(minWidth: MoveMenu.rowWidth, minHeight: MoveMenu.rowHeight, alignment: .trailing)
-                        .contentShape(Rectangle())
+                        .padding(.horizontal, tier.pad)
+                        .frame(minHeight: tier.height)
+                        .background(tier.fill, in: MoveMenuBubble.reply(tier.radius))
+                        .contentShape(MoveMenuBubble.reply(tier.radius))
                 }
-                .buttonStyle(RowPress())
+                .buttonStyle(PressSpring())
+                // A reply lands leaning further than it rests, and settles.
+                .rotationEffect(.degrees(landed || reduceMotion ? tier.tilt : tier.tilt * 3), anchor: .bottomTrailing)
+                .offset(y: landed || reduceMotion ? 0 : 22)
+                .opacity(landed ? 1 : 0)
+                .animation(reduceMotion ? DS.Motion.standard : DS.Motion.folder.delay(0.08 + Double(i) * 0.06), value: landed)
+                .padding(.trailing, tier.inset)
+                .padding(.bottom, i + 1 < verbs.count ? tier.gap(to: MoveMenuTier(verbs[i + 1])) : 0)
             }
         }
-        // The verbs end on the Move button's trailing edge (design pass
-        // D15): the band's stack aligns both to one trailing line, so no
-        // inset of their own.
+        // The replies end on the Move button's trailing edge (design pass
+        // D15): the band's stack aligns both to one trailing line.
         .padding(.bottom, DS.Space.s2)
-        .transition(.opacity.combined(with: .offset(y: 16)))
+        .onAppear { landed = true }
+        .transition(.opacity)
+    }
+}
+
+/// How a reply is drawn: the two you use most are large and pink, Earn is
+/// between, Buy the smallest. The order stays A–Z (§1547); the size says
+/// what matters.
+struct MoveMenuTier {
+    let rung: DSTextStyle
+    let height: CGFloat
+    let pad: CGFloat
+    let radius: CGFloat
+    let fill: Color
+    let ink: Color
+    /// Degrees a reply rests at: the offhand ones lean, the main ones stand.
+    let tilt: Double
+    /// How far in from the trailing edge it stands.
+    let inset: CGFloat
+    let main: Bool
+
+    init(_ verb: MoveMenu.Verb) {
+        switch verb {
+        case .buy:
+            (rung, height, pad, radius) = (.heading24, 54, 20, 24)
+            (fill, ink, tilt, inset, main) = (MoveMenuBubble.quiet, DS.textSecondary, -5, 52, false)
+        case .earn:
+            (rung, height, pad, radius) = (.heading34, 72, 26, 30)
+            (fill, ink, tilt, inset, main) = (MoveMenuBubble.quiet, DS.textPrimary, 2.5, 14, false)
+        case .send, .swap, .receive:
+            (rung, height, pad, radius) = (.price52, 104, 36, 36)
+            (fill, ink, tilt, inset, main) = (DS.brand, .white, 0, 0, true)
+        }
+    }
+
+    /// A thread's spacing: the main pair close, the offhand pair looser
+    /// (their lean eats the gap), and a breath between the two pairs.
+    func gap(to next: MoveMenuTier) -> CGFloat {
+        if main && next.main { return 18 }
+        return main == next.main ? 28 : 38
+    }
+}
+
+/// A bubble's shape: every corner round but the one nearest who said it.
+enum MoveMenuBubble {
+    /// A grey bubble's fill: the Move button's own grey, a step up from the
+    /// blurred page so the bubble's edge reads (the raised surface did not).
+    static let quiet = Color.adaptive(dark: "#2c2c2e", light: "#ffffff")
+    static func reply(_ r: CGFloat) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r,
+                               bottomTrailingRadius: r / 4, topTrailingRadius: r, style: .continuous)
+    }
+    static func told(_ r: CGFloat) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r / 4,
+                               bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
+    }
+}
+
+/// The thread's first message: your balance as Home states it, top left,
+/// where the eye starts. Home's own figure, rung-for-rung smaller, in the
+/// balance's ink, so it reads as Home's and not a second total.
+struct MoveMenuBalance: View {
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var landed = false
+
+    var body: some View {
+        if let home = MoveMenuFigures.shared.home, let total = home.total {
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+                Text("Ready to move")
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                Text(verbatim: WalletValue.exactMoney(total))
+                    .dsText(.price40).monospacedDigit().foregroundStyle(DS.balanceInk)
+                    .lineLimit(1).minimumScaleFactor(0.6)
+                if let sides = Self.sides(home) {
+                    Text(verbatim: sides)
+                        .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+            }
+            .padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s3)
+            .background(MoveMenuBubble.quiet, in: MoveMenuBubble.told(24))
+            .accessibilityElement(children: .combine)
+            .scaleEffect(landed || reduceMotion ? 1 : 0.7, anchor: .bottomLeading)
+            .opacity(landed ? 1 : 0)
+            .animation(reduceMotion ? DS.Motion.standard : DS.Motion.folder, value: landed)
+            .onAppear { landed = true }
+            .transition(.opacity)
+        }
+    }
+
+    /// "$1,256 public · $4,028 private", each side only as Home heads it.
+    static func sides(_ home: WidgetWalletHome) -> String? {
+        var parts: [String] = []
+        if let pub = home.publicUSD { parts.append(String(localized: "\(WalletValue.exactMoney(pub)) public")) }
+        if let priv = home.privateUSD { parts.append(String(localized: "\(WalletValue.exactMoney(priv)) private")) }
+        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }

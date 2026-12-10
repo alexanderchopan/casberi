@@ -5941,10 +5941,12 @@ struct MoveSentence: View, Equatable {
 
     /// The ledger's lines as the receipt's facts, each with its mark; `listed`
     /// leaves out what the receipt says itself (what comes back, the fee,
-    /// where it goes, the price it moves).
+    /// where it goes, the price it moves, a quote off the market: the last
+    /// two are its warnings, and listed here too they were said twice,
+    /// found recording the 3.0.56 reel).
     private func readyFacts(listed: Bool) -> [MoveDeckFacts.Fact] {
         ledgerRows.filter { r in
-            r.id != "total" && !(listed && (["get", "fee", "impact"].contains(r.id) || r.id.hasPrefix("through")))
+            r.id != "total" && !(listed && (["get", "fee", "impact", "offMarket"].contains(r.id) || r.id.hasPrefix("through")))
         }.map { r in
             let lead: MoveFactLead = switch r.id {
             case "get": .token((crossBuy ?? buy?.token)?.symbol ?? Op.eth.symbol, network: Self.networkMark(buyHome))
@@ -5953,7 +5955,7 @@ struct MoveSentence: View, Equatable {
             case "people": .none
             case "soldBy": .brand("Bitrefill")
             case "fee": .network(Self.networkMark(network))
-            case "impact": .status("exclamationmark.circle.fill", DS.attention)
+            case "impact", "offMarket": .status("exclamationmark.circle.fill", DS.attention)
             default: r.marks.first.map { .brand($0) } ?? .none
             }
             return .init(name: r.name, value: r.value.isEmpty ? nil : r.value, ink: r.value.isEmpty ? r.ink ?? DS.textPrimary : DS.textPrimary, lead: lead)

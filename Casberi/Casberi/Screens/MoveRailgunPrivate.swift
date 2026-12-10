@@ -110,6 +110,20 @@ final class RailgunMove {
     /// it landed, and Move opened on it again shows this same sentence.
     /// Moving in and taking back are signed by your account after, and stay.
     static var kept: RailgunMove?
+    #if DEBUG
+    /// `-railgunExitSample YES` (DEBUG, demo only): a shield of 25 of the
+    /// picked token three hours ago, so the take-back's exit-match line shows
+    /// (`ExitMatch`), and the new-address row with a sample address no key
+    /// holds. The demo sends nothing (`run()`).
+    static var exitSample: Bool { DemoMode.isActive && UserDefaults.standard.bool(forKey: "railgunExitSample") }
+    static let sampleFresh = "0x5f3a9c1e7b2d4086a1c3e5f7092b4d6e8f0a1c3e"
+    static var sampleShields: [ExitMatch.Deposit] {
+        exitSample ? [ExitMatch.Deposit(amount: 25, at: .now.addingTimeInterval(-3 * 3600))] : []
+    }
+    #else
+    static var exitSample: Bool { false }
+    static var sampleShields: [ExitMatch.Deposit] { [] }
+    #endif
     /// **THE KEPT SEND IS ITS OWN RECIPIENT'S (prd §1988 item 2).** A send
     /// kept behind its sheet, running or failed, is the sentence Move opens
     /// on only for the recipient it was written to: one picked for someone
@@ -213,6 +227,15 @@ final class RailgunMove {
     /// for and again after any failure (a booked one is never used twice).
     private func pickFresh() async {
         guard wantsFresh, mode == .takeBack else { return }
+        #if DEBUG
+        if Self.exitSample {
+            freshExit = .init(index: 0, address: Self.sampleFresh, root: "")
+            recipient = Self.sampleFresh
+            stage = .ready
+            amountChanged()
+            return
+        }
+        #endif
         stage = .quoting
         do {
             let picked = try await FreshExit.pick(tokens: [holding?.contract].compactMap { $0 })
@@ -1504,7 +1527,7 @@ struct MoveRailgunSentence<Head: View>: View {
     private var exitMatchFact: MoveDeckFacts.Fact? {
         guard move.mode == .takeBack, !move.toPrivate, let symbol = move.holding?.symbol,
               let exit = Decimal(string: move.amount.replacingOccurrences(of: ",", with: ".")), exit > 0,
-              let found = ExitMatch.finding(exit: exit, deposits: shields[symbol] ?? [], now: .now) else { return nil }
+              let found = ExitMatch.finding(exit: exit, deposits: (shields[symbol] ?? []) + RailgunMove.sampleShields, now: .now) else { return nil }
         return .init(name: ExitMatch.words(found),
                      value: ExitMatch.suggestionText(found).map { String(localized: "Try \($0) \(symbol)") },
                      ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention))
@@ -1778,7 +1801,7 @@ struct MoveRailgunSentence<Head: View>: View {
             })
             // **A NEW ADDRESS OF YOURS (`FreshExit`):** only where the switch
             // is on, and only for money coming back to you.
-            if FreshExit.enabled, !DemoMode.isActive, move.wantsFresh || !move.toSomeoneElse {
+            if FreshExit.enabled, !DemoMode.isActive || RailgunMove.exitSample, move.wantsFresh || !move.toSomeoneElse {
                 out.append(MoveDeckStep(id: "fresh", word: String(localized: "Address"), answered: true,
                                         value: move.wantsFresh ? String(localized: "New, not linked to your deposit")
                                             : String(localized: "Your account")) { move.setFresh(!move.wantsFresh) })
