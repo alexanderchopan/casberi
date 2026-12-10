@@ -101,6 +101,20 @@ enum BridgeHealth {
         return next
     }
 
+    /// A refusal the STATUS hid (improve spec 2026-12-10 item 21). TikTok's
+    /// dead session is a 200 with `status_code` 8, Instagram's a 200 or 400
+    /// with `login_required`; the funnel above folded each as a good read (or
+    /// a transient one), so the seat read as healthy while its door was shut.
+    /// The reader that knows the body calls this right after, keyed by the
+    /// seat's CATALOG NAME, and the next `reconcile` marks it, so Needs you
+    /// shows Reconnect. Folded as a 401: sticky until a good read.
+    static func refused(bridge: String) {
+        lock.lock(); defer { lock.unlock() }
+        var book = loaded()
+        book[bridge] = folded(book[bridge] ?? Record(), status: 401, now: .now)
+        save(book)
+    }
+
     /// Which seat owns this call. `NetworkReach` already maps host → service
     /// and declares which bridge owns each service, so this reads that
     /// registry rather than introducing a second mapping to keep in step.
@@ -168,7 +182,7 @@ enum BridgeHealth {
     /// state IT set — Photos, Obsidian and Files reach the same state for
     /// local-access reasons this knows nothing about, and healing those would
     /// be a lie told by the wrong file.
-    static let attentionLine = String(localized: "Needs reconnecting — it stopped letting us in")
+    static let attentionLine = String(localized: "Needs reconnecting — it stopped letting Casberi in")
 
     /// Fold what the last sweep learned onto the seats' own status.
     ///

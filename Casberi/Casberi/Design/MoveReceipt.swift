@@ -273,6 +273,9 @@ struct MoveReceiptRow<Lead: View>: View {
     @Environment(\.moveMarkCentred) private var centred
     @Environment(\.movePaper) private var paper
     @State private var lit = false
+    /// The line's pitch grows with the type (design pass D20): at the
+    /// first accessibility size a fixed pitch let two lines touch.
+    @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
 
     var body: some View {
         if paper { printed } else { listed }
@@ -316,7 +319,7 @@ struct MoveReceiptRow<Lead: View>: View {
                     .accessibilityHidden(true)
             }
         }
-        .frame(maxWidth: .infinity, minHeight: MoveReceiptPaperMetrics.lineHeight, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: MoveReceiptPaperMetrics.lineHeight * typeScale, alignment: .leading)
         .accessibilityElement(children: .combine)
         .moveHoldReads($lit)
     }

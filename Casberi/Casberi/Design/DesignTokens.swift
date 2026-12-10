@@ -265,7 +265,14 @@ enum DS {
     /// SAME colour as Account's plates (`SectionPanel.fill`; user,
     /// 2026-12-06: "same color as the account plates"), a step off the page
     /// in either theme, so its torn end reads.
-    static let receiptPaper = Color.adaptive(dark: "#111113", light: "#ffffff")
+    ///
+    /// **LIGHT IS A STEP UNDER WHITE (design pass D19, 2026-12-10):** at
+    /// `#ffffff` the paper was the Move sheet itself and its plate and torn
+    /// edge vanished. `#e5e5ea` (the system's grey 5) stands off the white
+    /// sheet as the dark paper stands off black, and off the light page
+    /// (`#f2f2f7`) as far as the white toast did. Account's plates
+    /// (`SectionPanel.fill`) keep white in light.
+    static let receiptPaper = Color.adaptive(dark: "#111113", light: "#e5e5ea")
 
     /// The lift under a `surfaceRaised` container. **Transparent in DARK on
     /// purpose** — `cardShadow` is calibrated for a card on the BLACK page,

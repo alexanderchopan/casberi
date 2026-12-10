@@ -63,6 +63,230 @@
         }
       }
     },
+    "%@ stopped letting Casberi in. Nothing new arrives until you reconnect it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ dejó de dar acceso a Casberi. No llegará nada nuevo hasta que lo vuelvas a conectar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ が Casberi のアクセスを止めました。再接続するまで新しいものは届きません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에서 Casberi의 접근을 막았습니다. 다시 연결할 때까지 새 항목이 오지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 不再允许 Casberi 访问。重新连接前不会收到新内容。"
+          }
+        }
+      }
+    },
+    "%@'s pools pay %@%% under the market price, so this swap was not written" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los pools de %@ pagan un %@%% por debajo del precio de mercado, así que este intercambio no se preparó"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のプールは市場価格より%@%%低いため、このスワップは作成されませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 풀이 시장 가격보다 %@%% 낮게 지급해 이 스왑은 작성되지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 的资金池比市场价格低 %@%%，因此未生成此兑换"
+          }
+        }
+      }
+    },
+    "0xBow's relayer" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El relayer de 0xBow"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0xBowのリレイヤー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0xBow의 릴레이어"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "0xBow 的中继者"
+          }
+        }
+      }
+    },
+    "A new address isn't switched on. Nothing was sent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La dirección nueva no está activada. No se envió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新しいアドレスはオンになっていません。何も送信されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "새 주소가 켜져 있지 않습니다. 아무것도 보내지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新地址未开启。没有发送任何内容。"
+          }
+        }
+      }
+    },
+    "a new address of yours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una dirección nueva tuya"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたの新しいアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 새 주소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的新地址"
+          }
+        }
+      }
+    },
+    "a new address of yours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una dirección nueva tuya."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたの新しいアドレス。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 새 주소."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的新地址。"
+          }
+        }
+      }
+    },
+    "A new address, not linked to your deposit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una dirección nueva, sin vínculo con tu depósito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "入金とひも付かない新しいアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "입금과 연결되지 않는 새 주소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一个不与你的存入关联的新地址"
+          }
+        }
+      }
+    },
+    "A wallet with private and public accounts, and a feed of what is new in your apps." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Una cartera con cuentas privadas y públicas, y un feed de lo nuevo en tus apps."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開と公開のアカウントを持つウォレットと、アプリの新着をまとめたフィード。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 및 공개 계정이 있는 지갑, 그리고 내 앱의 새 소식 피드."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "一个拥有私密与公开账户的钱包，以及你的应用里的最新动态。"
+          }
+        }
+      }
+    },
     "Amounts on %@ from your node" : {
       "localizations" : {
         "es" : {
@@ -119,6 +343,62 @@
         }
       }
     },
+    "Can't tell if it landed · check Transactions before sending again" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se sabe si llegó · revisa Transacciones antes de enviar de nuevo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "届いたか不明 · もう一度送る前に取引を確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "도착했는지 알 수 없음 · 다시 보내기 전에 거래 내역을 확인하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法确定是否到账 · 再次发送前请查看交易"
+          }
+        }
+      }
+    },
+    "CardPointers gave an answer Casberi couldn't read." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CardPointers dio una respuesta que Casberi no pudo leer."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CardPointers から Casberi が読み取れない応答が返りました。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CardPointers가 Casberi가 읽을 수 없는 응답을 보냈습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "CardPointers 返回了 Casberi 无法解读的响应。"
+          }
+        }
+      }
+    },
     "Casberi doesn't send on %@" : {
       "localizations" : {
         "es" : {
@@ -147,6 +427,34 @@
         }
       }
     },
+    "Chain %lld" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cadena %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェーン %lld"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "체인 %lld"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "链 %lld"
+          }
+        }
+      }
+    },
     "Checked against Ethereum" : {
       "localizations" : {
         "es" : {
@@ -171,6 +479,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已用 Ethereum 核验"
+          }
+        }
+      }
+    },
+    "Checking a new address…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprobando una dirección nueva…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新しいアドレスを確認中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "새 주소 확인 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在核实新地址…"
           }
         }
       }
@@ -289,6 +625,34 @@
         }
       }
     },
+    "Import it into any wallet as a private key; the money at this address is there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Impórtala en cualquier billetera como clave privada; el dinero de esta dirección está ahí."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "秘密鍵として任意のウォレットに読み込むと、このアドレスのお金がそこにあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "아무 지갑에나 개인 키로 가져오면 이 주소의 돈이 그곳에 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以私钥导入任意钱包；此地址上的资金就在那里。"
+          }
+        }
+      }
+    },
     "In %lld linked accounts" : {
       "localizations" : {
         "es" : {
@@ -341,6 +705,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在 1 个已关联账户中"
+          }
+        }
+      }
+    },
+    "In a new address of yours" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En una dirección nueva tuya"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたの新しいアドレスに"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 새 주소로"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已到你的新地址"
+          }
+        }
+      }
+    },
+    "In a new address of yours." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "En una dirección nueva tuya."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたの新しいアドレスに。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 새 주소로."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已到你的新地址。"
           }
         }
       }
@@ -1024,6 +1444,34 @@
         }
       }
     },
+    "%@ doesn't report token counts to Casberi." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ no informa a Casberi del número de tokens."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ は Casberi にトークン数を報告しません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@은(는) Casberi에 토큰 수를 알려주지 않습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 不会向 Casberi 报告令牌数量。"
+          }
+        }
+      }
+    },
     "Changes the amount" : {
       "localizations" : {
         "es" : {
@@ -1164,6 +1612,90 @@
         }
       }
     },
+    "New address · %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Dirección nueva · %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新しいアドレス · %@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "새 주소 · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新地址 · %@"
+          }
+        }
+      }
+    },
+    "New, not linked to your deposit" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Nueva, sin vínculo con tu depósito"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新規、入金とひも付かない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "새 주소, 입금과 연결되지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新地址，不与你的存入关联"
+          }
+        }
+      }
+    },
+    "No new address could be checked. Nothing was sent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No se pudo comprobar ninguna dirección nueva. No se envió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新しいアドレスを確認できませんでした。何も送信されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "새 주소를 확인하지 못했습니다. 아무것도 보내지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "无法核实新地址。没有发送任何内容。"
+          }
+        }
+      }
+    },
     "Not Ethereum's beacon chain" : {
       "localizations" : {
         "es" : {
@@ -1216,6 +1748,62 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "未计入总额"
+          }
+        }
+      }
+    },
+    "Not seen on %@ in 30 minutes. Nothing moved." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No visto en %@ en 30 minutos. No se movió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@で30分間確認されていません。何も移動していません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "30분 동안 %@에서 확인되지 않았습니다. 아무것도 이동하지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "30 分钟内未在 %@ 上看到。没有任何资金移动。"
+          }
+        }
+      }
+    },
+    "Not seen yet · checking" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún no visto · comprobando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "まだ確認されていません · 確認中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "아직 확인되지 않음 · 확인 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "尚未看到 · 正在检查"
           }
         }
       }
@@ -1276,6 +1864,90 @@
         }
       }
     },
+    "Pays %@%% under the market price" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Paga un %@%% por debajo del precio de mercado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "市場価格より%@%%低い支払いです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "시장 가격보다 %@%% 낮게 지급합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "比市场价格低 %@%%"
+          }
+        }
+      }
+    },
+    "Private — nothing routes through Casberi" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privado: nada pasa por Casberi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "プライベート — Casberi を経由するものはありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 — Casberi를 거치는 것은 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "私密 — 没有任何内容经过 Casberi"
+          }
+        }
+      }
+    },
+    "Read and relay for Tacit; without them, its pool stays on Ethereum" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leen y retransmiten para Tacit; sin ellos, su pool sigue en Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitの読み取りと中継を担います。なくても、プールはEthereum上に残ります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit의 읽기와 중계를 맡습니다. 없어도 풀은 Ethereum에 남습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为 Tacit 读取和中继；没有它们，其资金池仍留在 Ethereum 上"
+          }
+        }
+      }
+    },
     "Relay didn't answer" : {
       "localizations" : {
         "es" : {
@@ -1300,6 +1972,174 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Relay 没有回应"
+          }
+        }
+      }
+    },
+    "Same amount as your deposit %@: easy to match" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Misma cantidad que tu depósito %@: fácil de relacionar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の入金と同じ金額：結び付けられやすいです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 입금과 같은 금액: 연결되기 쉽습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "与你%@的存款金额相同：容易被对应"
+          }
+        }
+      }
+    },
+    "Show the key of a receive address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mostrar la clave de una dirección de recepción"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "受け取りアドレスの鍵を表示"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "받기 주소의 키 보기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "显示收款地址的密钥"
+          }
+        }
+      }
+    },
+    "Simulating on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Simulando en %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@でシミュレーション中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@에서 시뮬레이션 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在 %@ 上模拟"
+          }
+        }
+      }
+    },
+    "Soon after your deposit %@: easy to match" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Poco después de tu depósito %@: fácil de relacionar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の入金の直後：結び付けられやすいです"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 입금 직후: 연결되기 쉽습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "紧随你%@的存款之后：容易被对应"
+          }
+        }
+      }
+    },
+    "Tacit owes it to your new address and pays it out itself. Nothing more to do" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit lo debe a tu dirección nueva y lo paga por su cuenta. No hay nada más que hacer"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit が新しいアドレスへの支払いを負っており、自ら支払います。これ以上の操作は不要です"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit이 새 주소에 지급할 몫을 직접 지급합니다. 더 할 일은 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 欠你新地址这笔款，会自行支付。无需其他操作"
+          }
+        }
+      }
+    },
+    "Tacit's servers" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Los servidores de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitのサーバー"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit의 서버"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 的服务器"
           }
         }
       }
@@ -1360,6 +2200,34 @@
         }
       }
     },
+    "The new address changed before it was used. Nothing was sent. Try again." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La dirección nueva cambió antes de usarse. No se envió nada. Inténtalo de nuevo."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新しいアドレスは使う前に変わりました。何も送信されていません。もう一度お試しください。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "새 주소가 사용 전에 바뀌었습니다. 아무것도 보내지 않았습니다. 다시 시도하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "新地址在使用前已变化。没有发送任何内容。请重试。"
+          }
+        }
+      }
+    },
     "The node or beacon chain did not answer" : {
       "localizations" : {
         "es" : {
@@ -1416,6 +2284,62 @@
         }
       }
     },
+    "The one relayer; without it, a deposit can still go back to where it came from" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "El único relayer; sin él, un depósito aún puede volver a su origen"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "唯一のリレイヤー。なくても、入金は元の場所に戻せます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "유일한 릴레이어. 없어도 입금은 원래 주소로 돌려받을 수 있습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "唯一的中继者；没有它，存款仍可退回原处"
+          }
+        }
+      }
+    },
+    "The one way in and out of Aztec; sends inside Aztec need no one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La única vía de entrada y salida de Aztec; los envíos dentro de Aztec no necesitan a nadie"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aztecへの唯一の出入口。Aztec内の送金には誰も必要ありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aztec으로 들어가고 나오는 유일한 길. Aztec 안의 송금에는 누구도 필요 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "进出 Aztec 的唯一通道；Aztec 内部的发送无需任何人"
+          }
+        }
+      }
+    },
     "This address's check doesn't match %@" : {
       "localizations" : {
         "es" : {
@@ -1440,6 +2364,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此地址的校验与 %@ 不符"
+          }
+        }
+      }
+    },
+    "Threads asked Casberi to slow down — it reads again in a few minutes." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Threads pidió a Casberi ir más despacio — vuelve a leer en unos minutos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Threads から Casberi に頻度を下げるよう求められました — 数分後にもう一度読み込みます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Threads가 Casberi에 속도를 늦추라고 요청했습니다 — 몇 분 후에 다시 읽습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Threads 要求 Casberi 放慢速度——几分钟后会再次读取。"
           }
         }
       }
@@ -1496,6 +2448,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tor 未能连接"
+          }
+        }
+      }
+    },
+    "Tor refused the relay: try again in a minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tor rechazó el relé: inténtalo de nuevo en un minuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tor が中継を拒否しました:1分後にもう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tor가 릴레이를 거부했습니다: 1분 후에 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tor 拒绝了中继:请一分钟后重试"
+          }
+        }
+      }
+    },
+    "Try %@ %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Prueba %@ %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ を試す"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ %@ 시도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试试 %@ %@"
           }
         }
       }
@@ -37387,6 +38395,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld 项低于 $10"
+          }
+        }
+      }
+    },
+    "%lld unseen" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld sin ver"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未確認 %lld件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "확인하지 않음 %lld개"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 项未查看"
           }
         }
       }
@@ -80926,6 +81962,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "正在连接 Tor：请重试"
+          }
+        }
+      }
+    },
+    "Connecting to Tor…" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conectando con Tor…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Torに接続中…"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tor에 연결하는 중…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在连接 Tor…"
           }
         }
       }
@@ -133271,6 +134335,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "需要重新连接 · %@"
+          }
+        }
+      }
+    },
+    "Needs reconnecting — it stopped letting Casberi in" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hay que volver a conectar: dejó de dar acceso a Casberi"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再接続が必要です — Casberi のアクセスが拒否されるようになりました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "다시 연결해야 합니다 — Casberi의 접근이 거부되기 시작했습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "需要重新连接 — 它不再允许 Casberi 访问"
           }
         }
       }
@@ -246188,6 +247280,34 @@
         }
       }
     },
+    "You watch five wallets already, so a new address wouldn't count on Home. Nothing was sent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ya sigues cinco carteras, así que una dirección nueva no contaría en Inicio. No se envió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "すでに5つのウォレットを見ているため、新しいアドレスはホームに数えられません。何も送信されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이미 지갑 다섯 개를 보고 있어 새 주소가 홈에 집계되지 않습니다. 아무것도 보내지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你已关注五个钱包，新地址不会计入首页。没有发送任何内容。"
+          }
+        }
+      }
+    },
     "You watch this" : {
       "localizations" : {
         "es" : {
@@ -259270,6 +260390,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "地址"
+          }
+        }
+      }
+    },
+    "an address Casberi can't name" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "una dirección que Casberi no puede nombrar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi が名前を付けられないアドレス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi가 이름을 알 수 없는 주소"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Casberi 无法命名的地址"
           }
         }
       }

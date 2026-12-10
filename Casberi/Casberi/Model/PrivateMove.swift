@@ -55,6 +55,17 @@ final class PrivateMove {
     }
     /// When `run()` began: what the relayer was asked since counts.
     private var runBegan: Date?
+
+    /// **A REFUSED RELAY IS NEVER POSTED FROM YOUR IP (spec 2026-12-10 item
+    /// 12).** The fee quote may still go around Tor (`directWhenRefused`);
+    /// the relay may not (`TorRoute.neverDirect`), so when every circuit
+    /// refused it during this run, the move fails in words that say so.
+    private func failureWords(_ error: Error, network: PrivacyNetwork = .sepolia) -> String {
+        if let began = runBegan, TorFallback.shared.relayWasRefused(since: began) {
+            return String(localized: "Tor refused the relay: try again in a minute")
+        }
+        return Self.words(error, network: network)
+    }
     /// **THE SHEET MAY CLOSE (2026-11-27, user: "a banner or something
     /// would be nicer than having to stare at a sheet").** Set when the sheet
     /// closes on a send still going: told each step, so the toast says it and
@@ -873,8 +884,8 @@ final class PrivateMove {
             NSLog("privateMove| ethereum | %@ | %@ %@ | %d s", mode == .send ? (balanceToBalance == true ? "balance to balance" : "sent") : "deposited",
                   amount, symbol, Int(Date().timeIntervalSince(started)))
         } catch {
-            PrivateSendSteps.shared.fail(Self.words(error, network: network), from: .privacyPools, complete: true)
-            stage = .failed(Self.words(error, network: network))
+            PrivateSendSteps.shared.fail(failureWords(error, network: network), from: .privacyPools, complete: true)
+            stage = .failed(failureWords(error, network: network))
             NSLog("privateMove| ethereum failed | %@", String(describing: error))
         }
     }
@@ -919,7 +930,7 @@ final class PrivateMove {
                 PrivateMoneyStore.shared.reconcile(after, root: account == PrivateRoot.legacy ? nil : account)
             }
         } catch {
-            stage = .failed(Self.words(error))
+            stage = .failed(failureWords(error))
             NSLog("privateMove| failed | %@", String(describing: error))
         }
         #endif

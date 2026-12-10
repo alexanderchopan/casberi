@@ -1755,6 +1755,12 @@ final class ShellChrome {
             toastMark = mark
             toastTone = tone
         }
+        // **VOICEOVER HEARS IT (spec 2026-12-10 item 34):** the toast is
+        // never focused, so its words are said as it rises, and one carrying
+        // an action stays until it is taken or dismissed (`dismissToast`):
+        // five seconds is not long enough to find it by swiping.
+        AccessibilityNotification.Announcement(action.map { "\(text), \($0.label)" } ?? text).post()
+        if action != nil, UIAccessibility.isVoiceOverRunning { return }
         let seconds = action == nil ? seconds : max(seconds, Self.toastActionSeconds)
         Task {
             try? await Task.sleep(for: .seconds(seconds))
@@ -1766,6 +1772,17 @@ final class ShellChrome {
                     toastTone = .neutral
                 }
             }
+        }
+    }
+
+    /// The toast taken down by hand: VoiceOver's escape, or its action
+    /// taken, for a toast kept up while VoiceOver runs.
+    func dismissToast() {
+        withAnimation(DS.Motion.standard) {
+            toast = nil
+            toastAction = nil
+            toastMark = nil
+            toastTone = .neutral
         }
     }
 }

@@ -54,10 +54,25 @@ let nextSwap = MoveFailure.words("Quote ran out", moved: .nothing, swap: true, n
 check(nextSwap == "Quote ran out. Nothing was swapped. Try again.", "a swap's next step, no doubled stop — got \(nextSwap)")
 let nextAfter = MoveFailure.words("Couldn't finish", reachedNetwork: true, nothingMoved: false, swap: false, next: "Try again")
 check(!nextAfter.contains("Try again"), "after the hand-off the step is to check, never to try again — got \(nextAfter)")
+let queued = "Not seen yet · on its way"
+check(MoveFailure.words(queued, moved: .nothing) == queued, "a send on its way is never told nothing was sent")
+// A public send taken and not yet seen (improve spec 2026-12-10, items 1 and 3).
+typealias R = PublicPendingRule
+check(R.verdict(receipt: true, tx: "0x1", nonceMoved: true, age: 0) == .landed(tx: "0x1"), "a receipt is landed")
+check(R.verdict(receipt: false, tx: nil, nonceMoved: true, age: 0) == .failed, "a failed receipt is failed")
+check(R.verdict(receipt: nil, tx: nil, nonceMoved: true, age: 10) == .waiting, "the nonce alone, early, waits for a receipt")
+check(R.verdict(receipt: nil, tx: nil, nonceMoved: true, age: R.receiptGrace) == .unknown, "the nonce alone is never landed")
+check(R.verdict(receipt: nil, tx: nil, nonceMoved: false, age: R.givesUp - 1) == .waiting, "unseen waits")
+check(R.verdict(receipt: nil, tx: nil, nonceMoved: false, age: R.givesUp) == .dropped, "unseen and the nonce still, past the window, moved nothing")
+check(R.verdict(receipt: nil, tx: nil, nonceMoved: nil, age: R.givesUp * 4) == .waiting, "no answer is never a verdict")
+check(R.mayBeQueued("already known") && R.mayBeQueued("replacement transaction underpriced") && R.mayBeQueued("AA25 invalid account nonce"),
+      "a refusal that says it is queued is followed")
+check(!R.mayBeQueued("AA21 didn't pay prefund"), "a refusal of the operation itself is final")
 exit(failures == 0 ? 0 : 1)
 SWIFT
 
-build() { swiftc -O -o "$TMP/run" "$1" "$TMP/main.swift" 2>"$TMP/build.log" || { cat "$TMP/build.log"; echo "✗ did not compile"; exit 1; }; }
+PENDING="Casberi/Casberi/Model/PublicPendingRule.swift"
+build() { swiftc -O -o "$TMP/run" "$1" "$PENDING" "$TMP/main.swift" 2>"$TMP/build.log" || { cat "$TMP/build.log"; echo "✗ did not compile"; exit 1; }; }
 build "$RULE"
 "$TMP/run" || { echo "✗ move failure: the rule is wrong"; exit 1; }
 
@@ -70,6 +85,16 @@ use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'let next = AztecEngine.nex
 use "Casberi/Casberi/Model/LendMove.swift" 'steps.fail(raw, from: .earn, next: next)' "Earn's failure no longer names its next step"
 [[ $(grep -c 'next: next)' "$STEPS") -ge 3 ]] || { echo "✗ a run's failure drops its next step"; exit 1; }
 
+# Public sends taken and not seen (improve spec 2026-12-10): wired, never stamped, told when away.
+MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
+use "$MOVE" 'case .pending: steps.unseen(' "a public send not yet seen is stamped Sent again"
+use "$MOVE" 'PublicPending.shared.add(' "a public send not yet seen is no longer kept"
+use "$MOVE" 'let moved: MoveFailure.Moved = failure.afterSending ? .maybe : .nothing' "a refusal after sending says nothing was sent again"
+[[ $(grep -c 'Notifications.outcome(.moveFailed' "$MOVE") -ge 2 ]] || { echo "✗ a public move that fails while you are away is not told"; exit 1; }
+use "Casberi/Casberi/Model/YourAccountChain.swift" 'PublicPendingRule.mayBeQueued(r)' "a queued refusal is thrown as final again"
+use "Casberi/Casberi/Model/YourAccountChain.swift" 'throw Failure(message: refusal, afterSending: true)' "a refusal after sending is not marked as such"
+use "Casberi/Casberi/Model/WalletIngest.swift" 'PublicPending.shared.settle()' "the wallet pass no longer settles public sends not yet seen"
+
 # Mutations: each must be caught by the checks above.
 mutate() {
   local name="$1" from="$2" to="$3"
@@ -79,7 +104,7 @@ src=open(sys.argv[1]).read()
 assert sys.argv[3] in src, "mutation target not found: "+sys.argv[3]
 open(sys.argv[2],'w').write(src.replace(sys.argv[3],sys.argv[4],1))
 PY
-  swiftc -O -o "$TMP/mrun" "$TMP/mut.swift" "$TMP/main.swift" 2>/dev/null || { echo "✗ mutant did not compile, so it proved nothing: $name"; exit 1; }
+  swiftc -O -o "$TMP/mrun" "$TMP/mut.swift" "$PENDING" "$TMP/main.swift" 2>/dev/null || { echo "✗ mutant did not compile, so it proved nothing: $name"; exit 1; }
   if "$TMP/mrun" >/dev/null 2>&1; then echo "✗ mutation survived: $name"; exit 1; else echo "  ok   catches  $name"; fi
 }
 mutate "nothing was sent after the hand-off" 'nothingMoved || !reachedNetwork ? .nothing : .maybe' 'nothingMoved || reachedNetwork ? .nothing : .maybe'

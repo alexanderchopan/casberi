@@ -423,11 +423,19 @@ enum WalletIngest {
         defer { running = false }
         // Tag payments still on their way (prd §2054).
         Task { @MainActor in await ZkMoneyArrivals.shared.read() }
+        // Public sends taken and not yet seen, and Activity rows a save lost (improve spec 2026-12-10, items 1, 7).
+        Task { @MainActor in await PublicPending.shared.settle(); PrivateActivity.retryUnsaved(context: context) }
 
         // Watched entries can be ENS or `.sol` names; the APIs need an address —
         // resolve first, or nothing ever lands (the bug: a watched name
         // returned empty silently).
-        let addresses = await resolvedAddresses(watched)
+        // On the SAVED resolution when every name has one (2026-12-10), the
+        // names asked again beside the transfer reads; a name that moved
+        // drops this pass before anything lands and a new one starts.
+        let savedResolution = await savedAddresses(watched)
+        async let movedRead = resolutionMoved(watched, saved: savedResolution)
+        let addresses: [String]
+        if let savedResolution { addresses = savedResolution } else { addresses = await resolvedAddresses(watched) }
         guard !addresses.isEmpty else { return nil }
         perf.mark("resolved")
 
@@ -465,11 +473,22 @@ enum WalletIngest {
         // …and a send to a payment-app handle owns its transaction (prd §2036).
         let seatCovered = WalletRowSupersede.coveredContent(context).union(WalletPeerSends.coveredContent())
 
+        // Every (address, chain) pair's NFT legs, both directions in ONE
+        // JSON-RPC batch, started BESIDE Zerion's transactions (2026-12-10).
+        // They were asked after Zerion, one request per direction: 2 × chains
+        // per wallet, in a row behind the slowest Tor read of the pass. The
+        // NFT categories are asked for every wallet whatever Zerion answers,
+        // so nothing here is asked that was not asked before.
+        let pairs = evmAddresses.flatMap { address in transferChains.map { (address, $0) } }
+        async let nftReads = IngestSupport.boundedGather(pairs, maxConcurrent: 4) { pair in
+            await fetchAlchemyBoth(address: pair.0, chain: pair.1, categories: ["erc721", "erc1155"])
+        }
+
         // Zerion first for EVM fungible activity — one request per wallet,
         // covering every chain and both directions at once. Only used for a
         // wallet where it actually answers (`zerionByAddress[addr] != nil`);
-        // a miss leaves that wallet's entry absent and `fetch` falls through
-        // to the original full Alchemy call for it.
+        // a miss leaves that wallet's entry absent and that wallet's fungible
+        // categories are asked of Alchemy for it.
         let zerionResults = await IngestSupport.boundedGather(evmAddresses, maxConcurrent: 4) { addr in
             (addr.lowercased(),
              await ZerionAPI.transactions(address: addr, networks: Set(networks(for: addr))))
@@ -481,27 +500,28 @@ enum WalletIngest {
         let zerionByAddress = Dictionary(zerionResults, uniquingKeysWith: { first, _ in first })
         perf.mark("zerionTransactions")
 
-        // Every (address, chain, direction) combination is an independent
-        // network call — fetched serially before, up to
-        // `addresses × chains × 2` round trips in a row on every foreground
-        // (2026-07-13: seconds of wall-clock for a couple of watched
-        // wallets). Fanned out, capped at 4 in flight — Alchemy's free-tier
-        // key rate-limits per second, and an uncapped burst (up to 30
-        // requests for 3 wallets) drew silent 429s that the old serial
-        // pacing never triggered (review 2026-07-13). `boundedGather`
-        // preserves job order, matching `topHoldingsByWallet` below.
-        let jobs = evmAddresses.flatMap { address in
-            transferChains.flatMap { chain in
-                [true, false].map { received in (address, chain, received) }   // received (to) + sent (from)
-            }
-        }
-        let results = await IngestSupport.boundedGather(jobs, maxConcurrent: 4) { job in
-            let (address, chain, received) = job
+        // Each pair is one batched request for both directions now (was one
+        // per direction, `addresses × chains × 2`), fanned out at 4 in flight
+        // — Alchemy's shared key rate-limits per second (review 2026-07-13).
+        // `boundedGather` preserves job order.
+        let nfts = await nftReads
+        let pairResults = await IngestSupport.boundedGather(Array(pairs.enumerated()), maxConcurrent: 4) { item in
+            let (i, (address, chain)) = item
             let zerion = zerionByAddress[address.lowercased()] ?? nil
-            return (address, chain, received,
-                   await fetch(address: address, chain: chain, received: received, zerion: zerion))
+            return (address, chain,
+                    await fetch(address: address, chain: chain, zerion: zerion, nfts: nfts[i]))
+        }
+        let results: [(String, Chain, Bool, [[String: Any]]?)] = pairResults.flatMap { r in
+            [(r.0, r.1, true, r.2.received), (r.0, r.1, false, r.2.sent)]
         }
         perf.mark("transferReads")
+        if savedResolution != nil, await movedRead != nil {
+            // A name now names another wallet: nothing read here is that
+            // wallet's. The next pass reads on the new address.
+            NSLog("[Casberi] walletPass| a name moved; the pass starts again")
+            Task { @MainActor in _ = await refresh(context: context) }
+            return 0
+        }
 
         // A hash whose SWAP already landed (ref "wallet:swap:<network>:<hash>")
         // must keep BOTH its legs suppressed forever — the legs' own per-uid
@@ -1529,6 +1549,43 @@ enum WalletIngest {
         return out
     }
 
+    /// Every watched entry at its SAVED address (2026-12-10): an address as
+    /// itself, a name as its last resolution (`WalletStore.resolvedForm`).
+    /// nil when any name has none yet, so the caller resolves first, as it
+    /// always did.
+    static func savedAddresses(_ raw: [String]) async -> [String]? {
+        await MainActor.run {
+            var out: [String] = []
+            for a in raw {
+                if ENS.isHexAddress(a) || BitcoinAddress.isWatchable(a) || SNS.isAddress(a) { out.append(a) }
+                else if let r = WalletStore.shared.resolvedForm(of: a) { out.append(r) }
+                else { return nil }
+            }
+            return out
+        }
+    }
+
+    /// The names asked again, beside a read made on `saved`: the new list when
+    /// one now names a DIFFERENT address, nil when every name still matches.
+    /// A name that answers nothing this time (an outage, a node down) keeps its
+    /// saved address for this read rather than dropping the wallet, or every
+    /// pass under an outage would read twice.
+    static func resolutionMoved(_ raw: [String], saved: [String]?) async -> [String]? {
+        guard let saved, raw.count == saved.count else { return nil }
+        var out = saved
+        var moved = false
+        for (i, a) in raw.enumerated() {
+            guard !(ENS.isHexAddress(a) || BitcoinAddress.isWatchable(a) || SNS.isAddress(a)),
+                  let resolved = await NameResolve.resolve(a) else { continue }
+            if resolved.lowercased() != saved[i].lowercased() {
+                await MainActor.run { WalletStore.shared.noteResolution(a, resolved: resolved) }
+                out[i] = resolved
+                moved = true
+            }
+        }
+        return moved ? out : nil
+    }
+
     /// The hex addresses among a resolved set. The EVM-only pipelines can't do
     /// anything with a base58 one but spend a request finding out.
     private static func evmOnly(_ addresses: [String]) -> [String] {
@@ -1701,22 +1758,29 @@ enum WalletIngest {
     /// wallet, its matching fungible legs are used directly and Alchemy is
     /// asked ONLY for the NFT categories (small, cheap, unconditional — see
     /// the type header on `WalletIngest`).
-    private static func fetch(address: String, chain: Chain, received: Bool,
-                              zerion: [ZerionAPI.Transfer]?) async -> [[String: Any]]? {
+    private static func fetch(address: String, chain: Chain, zerion: [ZerionAPI.Transfer]?,
+                              nfts: Both) async -> Both {
         if let zerion {
-            let mapped = zerion
-                .filter { $0.network == chain.network && $0.received == received }
-                .map(zerionTransferDict)
-            let nfts = await fetchAlchemy(address: address, chain: chain, received: received,
-                                          categories: ["erc721", "erc1155"]) ?? []
-            return mapped + nfts
+            func mapped(_ received: Bool) -> [[String: Any]] {
+                zerion.filter { $0.network == chain.network && $0.received == received }
+                      .map(zerionTransferDict)
+            }
+            return (mapped(true) + (nfts.received ?? []), mapped(false) + (nfts.sent ?? []))
         }
+        // Zerion did not answer this wallet: its fungible categories from
+        // Alchemy, beside the NFT legs already read. A direction whose
+        // fungible read failed is unreached, as the full read's was.
         let categories = chain.internalTransfers
-            ? ["external", "internal", "erc20", "erc721", "erc1155"]
-            : ["external", "erc20", "erc721", "erc1155"]
-        return await fetchAlchemy(address: address, chain: chain, received: received,
-                                  categories: categories)
+            ? ["external", "internal", "erc20"]
+            : ["external", "erc20"]
+        let fungible = await fetchAlchemyBoth(address: address, chain: chain, categories: categories)
+        return (fungible.received.map { $0 + (nfts.received ?? []) },
+                fungible.sent.map { $0 + (nfts.sent ?? []) })
     }
+
+    /// One (address, chain)'s transfers in both directions: nil for a
+    /// direction that was not reached.
+    private typealias Both = (received: [[String: Any]]?, sent: [[String: Any]]?)
 
     /// Maps one Zerion fungible leg into the Alchemy-shaped dictionary —
     /// only this fetch layer differs by source; every downstream rule (swap
@@ -1768,30 +1832,40 @@ enum WalletIngest {
         return d
     }
 
-    private static func fetchAlchemy(address: String, chain: Chain, received: Bool,
-                                     categories: [String]) async -> [[String: Any]]? {
+    /// Both directions of one (address, chain) in ONE JSON-RPC batch
+    /// (2026-12-10): `toAddress` as id 1, `fromAddress` as id 2.
+    private static func fetchAlchemyBoth(address: String, chain: Chain,
+                                         categories: [String]) async -> Both {
         let url = "https://\(chain.network).g.alchemy.com/v2/\(IngestSupport.alchemyKey)"
-        let params: [String: Any] = [
-            "fromBlock": "0x0", "toBlock": "latest",
-            received ? "toAddress" : "fromAddress": address,
-            // "internal" added (2026-07-09): ETH that moves through a
-            // contract call — swap proceeds, unwrapped WETH, a DeFi
-            // withdrawal — rides an internal transfer, not "external". A
-            // wallet whose recent activity is mostly onchain interactions
-            // rather than direct sends was showing "connected, nothing
-            // landed" because that whole category was unfetched.
-            "category": categories,
-            "withMetadata": true, "excludeZeroValue": true,
-            "maxCount": "0xa", "order": "desc",
-        ]
-        let body: [String: Any] = [
-            "id": 1, "jsonrpc": "2.0",
-            "method": "alchemy_getAssetTransfers", "params": [params],
-        ]
-        guard let root = await IngestSupport.postJSON(url, body: body) as? [String: Any],
-              let result = root["result"] as? [String: Any],
-              let transfers = result["transfers"] as? [[String: Any]] else { return nil }
-        return await withBlockTimes(transfers, url: url, network: chain.network)
+        func call(_ id: Int, received: Bool) -> [String: Any] {
+            let params: [String: Any] = [
+                "fromBlock": "0x0", "toBlock": "latest",
+                received ? "toAddress" : "fromAddress": address,
+                // "internal" added (2026-07-09): ETH that moves through a
+                // contract call — swap proceeds, unwrapped WETH, a DeFi
+                // withdrawal — rides an internal transfer, not "external". A
+                // wallet whose recent activity is mostly onchain interactions
+                // rather than direct sends was showing "connected, nothing
+                // landed" because that whole category was unfetched.
+                "category": categories,
+                "withMetadata": true, "excludeZeroValue": true,
+                "maxCount": "0xa", "order": "desc",
+            ]
+            return ["id": id, "jsonrpc": "2.0", "method": "alchemy_getAssetTransfers", "params": [params]]
+        }
+        guard let answers = await IngestSupport.postJSONArray(url, body: [call(1, received: true),
+                                                                         call(2, received: false)]) else {
+            return (nil, nil)
+        }
+        func transfers(_ id: Int) -> [[String: Any]]? {
+            guard let answer = answers.first(where: { ($0["id"] as? Int) == id }),
+                  let result = answer["result"] as? [String: Any] else { return nil }
+            return result["transfers"] as? [[String: Any]]
+        }
+        var received = transfers(1), sent = transfers(2)
+        if let r = received { received = await withBlockTimes(r, url: url, network: chain.network) }
+        if let s = sent { sent = await withBlockTimes(s, url: url, network: chain.network) }
+        return (received, sent)
     }
 
     /// The rows §790 fixed only going forward: every Alchemy transfer already
@@ -2430,9 +2504,21 @@ enum WalletIngest {
         let extrasBegan = Date()
         async let exchangeRead = WalletPerf.extra("exchanges", since: extrasBegan) { combined ? await ExchangeBridge.pricedBalances() : [] }
         async let cashRead = WalletPerf.extra("cash", since: extrasBegan) { await Self.cashIfCombined(combined) }
-        async let pooledRead = WalletPerf.extra("privacyPools", since: extrasBegan) { privatelyOn ? await PrivateMoneyStore.shared.walletHolding() : [] }
-        async let railgunRead = WalletPerf.extra("railgun", since: extrasBegan) { privatelyOn ? await RailgunHoldings.shared.walletHolding() : [] }
-        async let aztecRead = WalletPerf.extra("aztec", since: extrasBegan) { privatelyOn ? await AztecAccountStore.shared.walletHolding() : [] }
+        async let pooledRead = WalletPerf.extra("privacyPools", since: extrasBegan) {
+            privatelyOn ? await Self.privateWithin(
+                { await PrivateMoneyStore.shared.walletHolding() },
+                standing: { (PrivateMoneyStore.shared.storedHolding(), PrivateMoneyStore.shared.pricedAt) }) : (venues: [], asOf: nil)
+        }
+        async let railgunRead = WalletPerf.extra("railgun", since: extrasBegan) {
+            privatelyOn ? await Self.privateWithin(
+                { await RailgunHoldings.shared.walletHolding() },
+                standing: { (RailgunHoldings.shared.storedHolding(), RailgunHoldings.shared.shownReadAt) }) : (venues: [], asOf: nil)
+        }
+        async let aztecRead = WalletPerf.extra("aztec", since: extrasBegan) {
+            privatelyOn ? await Self.privateWithin(
+                { await AztecAccountStore.shared.walletHolding() },
+                standing: { (AztecAccountStore.shared.storedHolding(), AztecAccountStore.shared.shownReadAt) }) : (venues: [], asOf: nil)
+        }
         async let lentRead = WalletPerf.extra("lent", since: extrasBegan) { await Self.lentIfAsked(lentAccount) }
         let read = await holdingsByWallet()
         let perfHoldings = Date()
@@ -2513,7 +2599,9 @@ enum WalletIngest {
         // Your Aztec account counts the same way, its own block (prd §1700e).
         // Railgun's tokens join Privacy Pools' in the one Private block
         // (prd §1713 item 1, §1721): the same symbol, summed.
-        let privately = privatelyOn ? (await pooledRead) + (await railgunRead) + (await aztecRead) : []
+        let privateParts = privatelyOn ? [await pooledRead, await railgunRead, await aztecRead] : []
+        let privately = privateParts.flatMap(\.venues)
+        let privateAsOf = privateParts.compactMap(\.asOf).min()
         // What your account has lent on Aave, Round-ups included (prd §1695):
         // counted where Private is, the same way, so Tokens, Lent and Private
         // add up to this number. Zerion leaves the aTokens out and
@@ -2531,6 +2619,7 @@ enum WalletIngest {
                                              asOf: asOf)
         portfolio.unpricedCash = unpricedCash
         if let lentAsOf { portfolio.asOf = min(portfolio.asOf ?? lentAsOf, lentAsOf) }
+        if let privateAsOf { portfolio.asOf = min(portfolio.asOf ?? privateAsOf, privateAsOf) }
         // What the total leaves out (prd §1078). Combined read only, as the
         // cash and Privy themselves are.
         if combined {
@@ -2600,6 +2689,26 @@ enum WalletIngest {
     }
 
     /// What your account has lent on Aave, when the read asks for it.
+    /// **THE PRIVATE PLACES WAIT LIKE LENT (2026-12-10).** Privacy Pools,
+    /// Railgun and Aztec took 5–10 s of the phone's total, behind a cold price
+    /// read and Railgun's engine start. Past `LendMove.totalWait` the total
+    /// stands on each place's last reading (`standing`, nothing asked),
+    /// dated once it is older than the window stamp (§825), and the read
+    /// finishes behind it for the next pass. Never cancelled.
+    private static func privateWithin(
+        _ read: @escaping @MainActor () async -> [(symbol: String, usd: Double, holderID: String, label: String)],
+        standing: @escaping @MainActor () -> ([(symbol: String, usd: Double, holderID: String, label: String)], Date?)
+    ) async -> (venues: [(symbol: String, usd: Double, holderID: String, label: String)], asOf: Date?) {
+        let reading = Task { @MainActor in await read() }
+        if await LendMove.within(seconds: LendMove.totalWait, Task { _ = await reading.value }) {
+            return (await reading.value, nil)
+        }
+        let (venues, at) = await MainActor.run { standing() }
+        let asOf = at.flatMap { Date().timeIntervalSince($0) >= windowStampAfter ? $0 : nil }
+        if WalletPerf.logs { NSLog("[Casberi] walletPerf| private stands on its last reading") }
+        return (venues, asOf)
+    }
+
     private static func lentIfAsked(_ account: String?) async
         -> (venues: [(symbol: String, usd: Double, holderID: String, label: String)], asOf: Date?) {
         guard let account else { return ([], nil) }
@@ -2751,8 +2860,28 @@ enum WalletIngest {
     /// `wrappedNativeContract` already uses for ETH/MATIC/SOL's own cells.
     private static let bitcoinChartRoute = "ethereum:0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"
 
+    /// **READ ON THE SAVED RESOLUTION, CHECK IT BESIDE (2026-12-10).** A
+    /// named wallet re-resolved its name over Tor before every holdings read.
+    /// The name's last address is read at once and the name is asked again
+    /// beside it; if it now names another address, that read is dropped and
+    /// the wallet is read again at the new one (`resolutionMoved`).
     private static func walletGroupOutcome(_ entry: WalletStore.WatchedAddress) async -> WalletHoldingsOutcome {
-        guard let address = await resolvedAddresses([entry.address]).first else { return .unreachable }
+        // The demo reaches nothing, a name's resolution included (see below).
+        if DemoMode.isActive { return .empty }
+        guard let saved = await savedAddresses([entry.address])?.first else {
+            guard let address = await resolvedAddresses([entry.address]).first else { return .unreachable }
+            return await walletGroupOutcome(entry, address: address)
+        }
+        async let moved = resolutionMoved([entry.address], saved: [saved])
+        let outcome = await walletGroupOutcome(entry, address: saved)
+        if let now = await moved?.first {
+            if WalletPerf.logs { NSLog("[Casberi] walletPerf| resolution moved %@", AddressTail.short(now)) }
+            return await walletGroupOutcome(entry, address: now)
+        }
+        return outcome
+    }
+
+    private static func walletGroupOutcome(_ entry: WalletStore.WatchedAddress, address: String) async -> WalletHoldingsOutcome {
         // THE DEMO REACHES NOTHING, on the branch the funnel gate cannot see
         // (2026-08-22). `holdings(addresses:)` below gates the EVM path at
         // `fetchHeldTokens`, the funnel BOTH providers pass through — and
@@ -3059,6 +3188,11 @@ enum WalletIngest {
         /// both arms: Zerion for the chains it maps, Alchemy for the ones it
         /// does not (see `collectCandidates`).
         var trashFiltered = false
+        /// Already through the pricing chain (`priceSPL`, `backstopPrices`):
+        /// the Robinhood arm is priced while Zerion is still answering
+        /// (`collectCandidates`, 2026-12-10), so the second pass over the union
+        /// must not ask DeFiLlama or the pools for it again.
+        var priced = false
     }
 
     /// Coalesces concurrent holdings reads and briefly caches the result — the
@@ -3528,32 +3662,53 @@ enum WalletIngest {
         // to the Alchemy path below, so holdings never depend on Zerion being up.
         // See `ZerionAPI`.
         if ZerionAPI.isConfigured {
+            // The selected chains Zerion cannot see, for these addresses —
+            // and the ones it maps but leaves real tokens out of
+            // (`zerionOmits`).
+            let blind = Set(addresses.flatMap { networks(for: $0) })
+                .subtracting(Set(ZerionAPI.networkFor.values).subtracting(zerionOmits))
+                .intersection(alchemyNetworks)
+            // **ASKED BESIDE ZERION, AND PRICED AT ONCE (2026-12-10).** The
+            // blind chains' rows are the unpriced ones (Robinhood: Alchemy
+            // prices none of it, §828), so their DeFiLlama and pool asks were
+            // the price stage's 3–4 s, run only after Zerion's 4–5 s over Tor.
+            // Now they overlap. Every wallet is asked here once; a wallet
+            // Zerion then does not answer has its full Alchemy read LESS these
+            // chains, so no chain is asked twice.
+            @Sendable func blindRead() async -> (candidates: [Candidate], reached: Bool) {
+                guard !blind.isEmpty else { return ([], false) }
+                let t0 = Date()
+                let read = await collectCandidatesAlchemy(addresses: addresses, only: blind)
+                let t1 = Date()
+                let rows = await backstopPrices(await priceSPL(read.candidates)).map { c -> Candidate in
+                    var done = c; done.priced = true; return done
+                }
+                if WalletPerf.logs {
+                    NSLog("[Casberi] walletPerf| blind find=%.0f price=%.0f rows=%d",
+                          t1.timeIntervalSince(t0) * 1000, Date().timeIntervalSince(t1) * 1000, rows.count)
+                }
+                return (rows, read.reached)
+            }
+            async let early = blindRead()
             let z = await collectCandidatesZerion(addresses: addresses)
+            let b = await early
             if z.reached {
-                // The selected chains Zerion cannot see, for these addresses —
-                // and the ones it maps but leaves real tokens out of
-                // (`zerionOmits`).
-                let blind = Set(addresses.flatMap { networks(for: $0) })
-                    .subtracting(Set(ZerionAPI.networkFor.values).subtracting(zerionOmits))
-                    .intersection(alchemyNetworks)
                 // A wallet Zerion did not answer (a refusal past the lane's
                 // retries, prd §934) is asked on Alchemy for EVERY chain it
                 // routes — it was skipped here before, and one wallet's
                 // holdings vanished from the total while the others' stood.
                 var out = z.candidates
                 if !z.unreached.isEmpty {
-                    out += await collectCandidatesAlchemy(addresses: z.unreached).candidates
+                    out += await collectCandidatesAlchemy(addresses: z.unreached, except: blind).candidates
                 }
-                let answered = addresses.filter { !z.unreached.contains($0) }
-                if !blind.isEmpty, !answered.isEmpty {
-                    // A token Zerion already returned is Zerion's row; the
-                    // Alchemy copy of it would count it twice.
-                    let zerionHeld = Set(z.candidates.map(heldKey))
-                    out += await collectCandidatesAlchemy(addresses: answered, only: blind).candidates
-                        .filter { !zerionHeld.contains(heldKey($0)) }
-                }
+                // A token Zerion already returned is Zerion's row; the
+                // Alchemy copy of it would count it twice.
+                let zerionHeld = Set(z.candidates.map(heldKey))
+                out += b.candidates.filter { !zerionHeld.contains(heldKey($0)) }
                 return (out, true)
             }
+            let a = await collectCandidatesAlchemy(addresses: addresses, except: blind)
+            return (a.candidates + b.candidates, a.reached || b.reached)
         }
         let a = await collectCandidatesAlchemy(addresses: addresses)
         return (a.candidates, a.reached)
@@ -3643,7 +3798,8 @@ enum WalletIngest {
     /// `only`, when given, restricts the body to those networks — the union
     /// pass above asks for the chains Zerion cannot map and nothing else, so a
     /// person following such a chain pays for it and for no other.
-    private static func collectCandidatesAlchemy(addresses: [String], only: Set<String>? = nil)
+    private static func collectCandidatesAlchemy(addresses: [String], only: Set<String>? = nil,
+                                                 except: Set<String> = [])
         async -> (candidates: [Candidate], reached: Bool) {
         guard !addresses.isEmpty else { return ([], false) }
         // network → the native coin's symbol AND decimals. A chain's own coin
@@ -3659,7 +3815,8 @@ enum WalletIngest {
         // ask and is dropped rather than sent with an empty list.
         let routed = addresses.map { (address: $0, networks: networks(for: $0)
                                         .filter(alchemyNetworks.contains)
-                                        .filter { only?.contains($0) ?? true }) }
+                                        .filter { only?.contains($0) ?? true }
+                                        .filter { !except.contains($0) }) }
                               .filter { !$0.networks.isEmpty }
         guard !routed.isEmpty else { return ([], false) }
 
@@ -3852,7 +4009,7 @@ enum WalletIngest {
     /// and its treemap cells would come and go with the holdings unchanged.
     private static func priceSPL(_ candidates: [Candidate]) async -> [Candidate] {
         let mints = candidates.filter {
-            $0.network == "solana-mainnet" && $0.price == nil
+            $0.network == "solana-mainnet" && $0.price == nil && !$0.priced
         }.compactMap(\.contract)
         guard !mints.isEmpty else { return candidates }
         var seen = Set<String>()
@@ -3906,7 +4063,7 @@ enum WalletIngest {
         }
         var seen = Set<String>()
         let unpriced = candidates.compactMap { c -> (network: String, contract: String)? in
-            guard c.price == nil, let contract = priceContract(c),
+            guard c.price == nil, !c.priced, let contract = priceContract(c),
                   seen.insert("\(c.network)|\(contract)").inserted else { return nil }
             return (network: c.network, contract: contract)
         }
@@ -3917,7 +4074,19 @@ enum WalletIngest {
         // by the first 100. Deduped first (a token held by several watched
         // wallets appears once per owner) so the cap counts distinct mints.
         guard !unpriced.isEmpty else { return candidates }
-        let found = await DefiLlamaPrices.prices(for: Array(unpriced.prefix(100)))
+        // **ON THE WALLET'S OWN CIRCUIT (2026-12-10, improve spec item 27).**
+        // A price read names tokens, never a wallet, so `TorRoute` keyed it on
+        // the first contract in the URL, and the order of a dictionary's keys
+        // is random per process: a cold circuit built for every price read,
+        // and token lists from different wallets on different exits for no
+        // reason. One owner's read rides that owner's circuit, already warm
+        // from Zerion; a read for several owners keys on its URL, sorted
+        // (`DefiLlamaPrices`), so one set of tokens is one circuit.
+        let owners = Set(candidates.map { $0.owner.lowercased() })
+        let isolation = owners.count == 1 ? owners.first : nil
+        let found = await IngestSupport.$torIsolation.withValue(isolation ?? IngestSupport.torIsolation) {
+            await DefiLlamaPrices.prices(for: Array(unpriced.prefix(100)))
+        }
 
         let llamaPriced = found.isEmpty ? candidates : candidates.map { c in
             guard c.price == nil, let contract = priceContract(c),
@@ -3933,12 +4102,14 @@ enum WalletIngest {
         // depth, per holding, so an airdrop quoted in a one-dollar pool stays
         // out of the total.
         let dexAsk = llamaPriced.compactMap { c -> (network: String, contract: String)? in
-            guard c.price == nil, DexPrices.network[c.network] != nil,
+            guard c.price == nil, !c.priced, DexPrices.network[c.network] != nil,
                   let contract = c.contract else { return nil }
             return (network: c.network, contract: contract)
         }
         guard !dexAsk.isEmpty else { return llamaPriced }
-        let pools = await DexPrices.prices(for: dexAsk)
+        let pools = await IngestSupport.$torIsolation.withValue(isolation ?? IngestSupport.torIsolation) {
+            await DexPrices.prices(for: dexAsk)
+        }
         guard !pools.isEmpty else { return llamaPriced }
         return llamaPriced.map { c in
             guard c.price == nil, let contract = c.contract,

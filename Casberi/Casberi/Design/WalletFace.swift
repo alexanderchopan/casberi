@@ -125,29 +125,11 @@ struct WalletFace: View {
                    let bundled = UIImage.demoSample(for: ref) {
                     Image(uiImage: bundled).resizable().scaledToFill()
                 } else if let avatarURL {
-                    AsyncImage(url: avatarURL) { phase in
-                        if let image = phase.image {
-                            image.resizable().scaledToFill()
-                                .transition(.opacity.combined(with: .scale(scale: 1.06)))
-                        }
-                    }
-                    .animation(DS.Motion.standard, value: avatarURL)
+                    AvatarImage(url: avatarURL, side: size)
                 }
                 #else
                 if let avatarURL {
-                    AsyncImage(url: avatarURL) { phase in
-                        if let image = phase.image {
-                            // The hatch (prd §171, 2026-07-22): a resolved ENS
-                            // avatar doesn't pop over the identicon, it settles
-                            // onto it — a crossfade with a touch of scale, the
-                            // wallet introducing itself. The moment is real (a
-                            // name resolved just now), which is the only kind
-                            // of moment §79 lets us animate.
-                            image.resizable().scaledToFill()
-                                .transition(.opacity.combined(with: .scale(scale: 1.06)))
-                        }   // failure/empty: the identicon shows through
-                    }
-                    .animation(DS.Motion.standard, value: avatarURL)
+                    AvatarImage(url: avatarURL, side: size)
                 }
                 #endif
             }
@@ -270,4 +252,37 @@ struct WalletFace: View {
         .fixed("#A8B4E0"), .fixed("#D8A2AE"), .fixed("#93C3CC"), .fixed("#BEB2CE"),
         .fixed("#A7C79B"), .fixed("#DCB88E"), .fixed("#9EAAD4"), .fixed("#CBA6B4"),
     ]
+}
+
+/// **A FACE IS FETCHED THROUGH TOR (spec 2026-12-10 item 9).** An avatar names
+/// the person it belongs to, so its host learning this phone's IP ties the
+/// person to you; `AsyncImage` rode `URLSession.shared`, outside Tor. This
+/// loads through `RemoteImageLoader` with `viaTor`, on the host's circuit,
+/// and the identicon shows through until it lands or if it never does.
+///
+/// The hatch (prd §171, 2026-07-22): a resolved ENS avatar doesn't pop over
+/// the identicon, it settles onto it — a crossfade with a touch of scale, the
+/// wallet introducing itself. The moment is real (a name resolved just now),
+/// which is the only kind of moment §79 lets us animate.
+struct AvatarImage: View {
+    let url: URL
+    var side: CGFloat = 36
+    @State private var image: UIImage?
+
+    var body: some View {
+        Color.clear
+            .overlay {
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .transition(.opacity.combined(with: .scale(scale: 1.06)))
+                }   // failure/empty: what is beneath shows through
+            }
+            .task(id: url) {
+                image = nil
+                if case .image(let ui, let fresh) = await RemoteImageLoader.load(
+                    urlString: url.absoluteString, targetSide: side * 3, viaTor: true) {
+                    if fresh { withAnimation(DS.Motion.standard) { image = ui } } else { image = ui }
+                }
+            }
+    }
 }

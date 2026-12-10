@@ -24,6 +24,10 @@ struct ExportKeysTray: View {
     /// Nil where there is nothing of that account to export on this device.
     let railgun: (() -> Void)?
     let aztec: (() -> Void)?
+    /// Fresh receive addresses that may still hold money (improve spec
+    /// 2026-12-10 item 16, `FreshExport.funded`), each opening its key.
+    var fresh: [FreshAddress.Entry] = []
+    var openFresh: (FreshAddress.Entry) -> Void = { _ in }
 
     var body: some View {
         DSTray(title: String(localized: "Export keys"), height: 560, detents: [.height(560), .large]) {
@@ -31,6 +35,10 @@ struct ExportKeysTray: View {
                 // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
                 if Self.hasPrivate {
                     AccountSubhead(text: String(localized: "Private"))
+                    // A–Z, as Receive and Account list them (design pass D39).
+                    if let aztec {
+                        AccountLine(label: "Aztec", value: String(localized: "3 keys"), end: .opens, action: aztec)
+                    }
                     if PrivateMove.freshAvailable {
                         AccountLine(label: "Privacy Pools", value: String(localized: "In Casberi only"))
                     }
@@ -39,9 +47,6 @@ struct ExportKeysTray: View {
                                     value: railgun == nil ? String(localized: "None") : String(localized: "24 words"),
                                     end: railgun == nil ? .states : .opens, action: railgun)
                     }
-                    if let aztec {
-                        AccountLine(label: "Aztec", value: String(localized: "3 keys"), end: .opens, action: aztec)
-                    }
                     if TacitAccount.shared.shownInHoldings {
                         AccountLine(label: "Tacit", value: String(localized: "Opens with your co-signer"),
                                     short: String(localized: "Co-signer"))
@@ -49,9 +54,16 @@ struct ExportKeysTray: View {
                 }
                 AccountSubhead(text: String(localized: "Public"))
                 AccountLine(label: "Safe", value: safe.value, end: safe.end, action: safe.action)
+                ForEach(fresh) { entry in
+                    AccountLine(label: "\(FreshExport.networkName(entry.network)) \(AddressTail.short(entry.address))",
+                                value: String(localized: "Private key"), end: .opens, action: { openFresh(entry) })
+                }
                 DSFootnote("Each one moves that money on its own, without Face ID.")
                     .padding(.top, DS.Space.s3)
             }
+            // A tray's lines stand in the column the guide's plates keep
+            // their words in (design pass D39, as D38 sets the guide's head).
+            .padding(.horizontal, AccountPlate<EmptyView>.bleed)
         }
     }
 

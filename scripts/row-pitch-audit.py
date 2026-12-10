@@ -52,6 +52,7 @@ ALLOWED = {
     "Casberi/Casberi/Screens/MoveBack.swift": 2,
     "Casberi/Casberi/Screens/MoveDeck.swift": 3,
     "Casberi/Casberi/Screens/MoveExportKey.swift": 4,
+    "Casberi/Casberi/Screens/FreshKeyExport.swift": 1,   # the blurred key's well, as MoveExportKey's
     "Casberi/Casberi/Screens/MoveLend.swift": 1,
     "Casberi/Casberi/Screens/MovePrivate.swift": 3,
     "Casberi/Casberi/Screens/MoveRailgunPrivate.swift": 1,  # + Send's note field (prd §2009), a control

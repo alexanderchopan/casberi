@@ -149,7 +149,11 @@ struct ToastPill: View {
             if let action = chrome.toastAction {
                 // The one action is a word in the pick's ink, as the slip's
                 // Try again is; drawn on the paper, targeted 44.
-                Button(action: action.run) {
+                Button {
+                    action.run()
+                    // Kept up for VoiceOver (`ShellChrome.flash`): taken, it goes.
+                    if UIAccessibility.isVoiceOverRunning, chrome.toast == text { chrome.dismissToast() }
+                } label: {
                     Text(action.label)
                         .dsText(.fact15)
                         .fontWeight(.semibold)
@@ -166,5 +170,8 @@ struct ToastPill: View {
         // The paper's own outline, torn at its end: never a pill (user:
         // "they should be square like not pill shaped"), never a card.
         .background(DS.receiptPaper, in: MoveReceiptTornEdge())
+        // VoiceOver's escape takes down a toast kept up for it (spec
+        // 2026-12-10 item 34).
+        .accessibilityAction(.escape) { chrome.dismissToast() }
     }
 }

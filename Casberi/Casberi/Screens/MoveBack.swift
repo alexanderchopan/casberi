@@ -156,6 +156,9 @@ struct MoveFactRow: View {
     /// A word that acts on the fact, in the figure's place ("Use all",
     /// prd §1916).
     var act: (word: String, run: () -> Void)? = nil
+    /// The row's pitch grows with the type (design pass D20): at the
+    /// first accessibility size a fixed pitch let two facts touch.
+    @ScaledMetric(relativeTo: .body) private var typeScale: CGFloat = 1
 
     var body: some View {
         // A value too wide beside its name stands under it (2026-12-09: at
@@ -179,7 +182,7 @@ struct MoveFactRow: View {
                 line
             }
         }
-        .frame(minHeight: height)
+        .frame(minHeight: height * typeScale)
         .padding(.leading, indented ? MoveChoiceRowLabel.leadColumn : 0)
         .accessibilityElement(children: .combine)
     }

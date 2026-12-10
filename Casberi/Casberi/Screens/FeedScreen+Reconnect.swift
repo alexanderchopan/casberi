@@ -19,7 +19,8 @@ extension FeedScreen {
     @ViewBuilder
     var reconnectSection: some View {
         let broken = bridges.bridges.filter { $0.status == .attention }
-        if !broken.isEmpty {
+        // Phone Home names them under Needs you (`activityNeedsSection`).
+        if !broken.isEmpty, !homeHeadShown {
             Section {
                 ForEach(broken) { app in
                     DSPushRow(title: Text(verbatim: app.name),

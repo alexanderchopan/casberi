@@ -628,7 +628,7 @@ struct WalletFlowBand: View {
         guard let lane = picked else { return nil }
         let money = WalletValue.money(lane.usd)
         let name = lane.name.isEmpty
-            ? String(localized: "an address we can't name") : lane.name
+            ? String(localized: "an address Casberi can't name") : lane.name
         if lane.count > 1 {
             return String(localized: "\(name) · \(money) over \(lane.count) moves")
         }

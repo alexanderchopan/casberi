@@ -974,6 +974,13 @@ print -P "%F{cyan}▶ Address-route audit%f"
   || fail "the address-route audit's own self-test failed — the check is broken, not the code"
 "$ROOT/scripts/address-route-audit.py" || fail "a Wallet service is outside Tor with no written exception — see the output above"
 print -P "%F{green}✓ address-route audit%f"
+# Faces and token icons load through Tor (spec 2026-12-10 item 9): an
+# AsyncImage or URLSession.shared beside a face shows your IP to the host.
+print -P "%F{cyan}▶ Image-route audit%f"
+"$ROOT/scripts/image-route-audit.py" --self-test >/dev/null \
+  || fail "the image-route audit's own self-test failed — the check is broken, not the code"
+"$ROOT/scripts/image-route-audit.py" || fail "a face or icon loads outside Tor — see the output above"
+print -P "%F{green}✓ image-route audit%f"
 
 # A landed row carries its door (prd §909, §912). `Thing.init` defaults
 # `content` to "", so a row with nowhere to go is the path of least resistance
@@ -2509,6 +2516,15 @@ harness "Dust-sweep self-test" "dust sweep self-test" "scripts/dust-sweep-selfte
 # Risks' What you rely on (user, 2026-12-09): each risk where it touches
 # you, never Tacit on the curve, never counted once seen.
 harness "Known-risks self-test" "known risks self-test" "scripts/known-risks-selftest.sh" "the known-risks self-test failed — run scripts/known-risks-selftest.sh"
+# A swap's quote against DeFiLlama's price (improve spec 2026-12-10 item 17):
+# warned or refused past the fees, never blocked without a price.
+harness "Swap price-check self-test" "swap price check self-test" "scripts/swap-price-check-selftest.sh" "the swap price-check self-test failed — run scripts/swap-price-check-selftest.sh"
+# A private exit matching a deposit is said (improve spec 2026-12-10 item 13).
+harness "Exit-match self-test" "exit match self-test" "scripts/exit-match-selftest.sh" "the exit-match self-test failed — run scripts/exit-match-selftest.sh"
+# A private exit to a new address of yours (ETHBEAT's exit unlinkability),
+# switched off in Release: never a used or unsignable address, never the
+# account in its place.
+harness "Fresh-exit self-test" "fresh exit self-test" "scripts/fresh-exit-selftest.sh" "the fresh-exit self-test failed — run scripts/fresh-exit-selftest.sh"
 # Transactions folds a stranger's cents (user, 2026-12-09): never a send, a
 # marked lookalike, an unpriced arrival, a friend's, or money that stayed yours.
 harness "Wallet-dust self-test" "wallet dust self-test" "scripts/wallet-dust-selftest.sh" "the wallet-dust self-test failed — run scripts/wallet-dust-selftest.sh"

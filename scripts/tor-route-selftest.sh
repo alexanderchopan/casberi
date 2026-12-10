@@ -48,7 +48,9 @@ if grep -rn -E 'readDirectly|Read without Tor|setDirect' Casberi/Casberi --inclu
     echo "✗ a way around Tor came back — wallet reads are never optional"; exit 1
 fi
 # The fallback asks Tor first, only with Tor up, and counts the direct read.
-use "$FUNNEL" 'if answer == nil, TorRoute.fallsBack(host: request.url?.host()), TorClient.shared.isConnected {' "the relayer's fallback no longer waits for Tor's refusal with Tor up"
+use "$FUNNEL" 'if answer == nil, TorRoute.fallsBack(host: request.url?.host(), path: request.url?.path() ?? ""), TorClient.shared.isConnected {' "the relayer's fallback no longer waits for Tor's refusal with Tor up, or no longer hands the rule its path"
+use "$FUNNEL" 'TorFallback.shared.relayRefused()' "a relay Tor refused is no longer noted, so the move cannot say so"
+use "Casberi/Casberi/Model/PrivateMove.swift" 'Tor refused the relay: try again in a minute' "a relay Tor refused no longer fails in words that say so"
 use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: false)' "a direct read after Tor's refusal is not counted as one"
 # Since §1896 the private send's line is facts: "Not through Tor" is one.
 use "Casberi/Casberi/Screens/MovePrivate.swift" 'if move.relayerDirect { facts.append(.init(name: String(localized: "Not through Tor")' "a private send reached directly no longer says it is not through Tor"
@@ -94,6 +96,24 @@ check(way("https://public.pimlico.io/v2/8453/rpc", body: rpcBody(b)) == .tor(iso
 check(way("https://mempool.space/api/address/bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq/txs")
       == .tor(isolation: "bc1qar0srrr7xfkvy5l643lydnw9re59gtzzwf5mdq"),
       "a Bitcoin address keys its own circuit")
+// A token read keys on its OWNER, not the token (spec 2026-12-10 item 8):
+// every wallet asking USDC its balance shared one exit.
+let usdc = "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48"
+let balanceOf = { (owner: String) in
+    #"{"jsonrpc":"2.0","method":"eth_call","params":[{"to":"\#(usdc)","data":"0x70a08231000000000000000000000000\#(owner.dropFirst(2))"},"latest"]}"# }
+check(way("https://rpc.mevblocker.io", body: balanceOf(a)) == .tor(isolation: a.lowercased()),
+      "a balanceOf read goes on its owner's circuit, not the token's")
+check(way("https://rpc.mevblocker.io", body: balanceOf(a)) != way("https://rpc.mevblocker.io", body: balanceOf(b)),
+      "two owners asking one token never share a circuit")
+let allowance = #"{"method":"eth_call","params":[{"to":"\#(usdc)","data":"0xdd62ed3e000000000000000000000000\#(b.dropFirst(2))000000000000000000000000\#(a.dropFirst(2))"},"latest"]}"#
+check(way("https://rpc.mevblocker.io", body: allowance) == .tor(isolation: b.lowercased()),
+      "an allowance read goes on its owner's circuit (the first word), not the spender's")
+let amountFirst = #"{"method":"eth_call","params":[{"to":"\#(usdc)","data":"0xa9059cbb0000000000000000000000000000000000000000000000000de0b6b3a7640000000000000000000000000000\#(a.dropFirst(2))"},"latest"]}"#
+check(way("https://rpc.mevblocker.io", body: amountFirst) == .tor(isolation: a.lowercased()),
+      "a number word is not an address")
+let logs = #"{"method":"eth_getLogs","params":[{"address":"\#(usdc)","topics":["0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925","0x000000000000000000000000\#(a.dropFirst(2))"]}]}"#
+check(way("https://rpc.mevblocker.io", body: logs) == .tor(isolation: a.lowercased()),
+      "a log filter goes on its owner topic's circuit, not the token's")
 check(way("https://base-rpc.publicnode.com") == .tor(isolation: "base-rpc.publicnode.com"),
       "a wallet host's read naming no wallet shares the host's circuit")
 check(way("https://api.bitrefill.com/v2/products", body: rpcBody(a)) == .refusesTor, "Bitrefill refuses Tor and is told apart")
@@ -121,6 +141,10 @@ check(way(llama) == .tor(isolation: "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
 check(named(llama, "Token prices") == .direct, "the watchlist's price read goes direct")
 check(named("https://rpc.mevblocker.io", "Token prices", body: rpcBody(a)) == .tor(isolation: a.lowercased()),
       "a read whose body names a wallet stays on Tor, whatever service it names")
+// On a host the named service DECLARES (gas left "Token prices" 2026-12-10,
+// so the line above no longer stands on a shared host).
+check(named("https://coins.llama.fi/batchHistorical", "Token prices", body: rpcBody(a)) == .tor(isolation: a.lowercased()),
+      "a read on a shared host whose body names a wallet stays on Tor, whatever service it names")
 check(named("https://api.zerion.io/v1/wallets/\(a)/positions/", "Token prices") == .tor(isolation: a.lowercased()),
       "a service that does not declare the host routes nothing")
 check(named(llama, "Wallet") == way(llama), "naming a routed service changes nothing")
@@ -136,6 +160,13 @@ for e in NetworkReach.endpoints where !e.refusesTor.isEmpty {
 // refused it, and only a routed entry's own host may be listed so.
 check(TorRoute.fallsBack(host: "relayer-v2-prod-149184580131.us-east1.run.app"), "0xBow's relayer no longer falls back when Tor refuses it")
 check(!TorRoute.fallsBack(host: "api-v2.0xbow.io"), "0xBow's review service falls back around Tor")
+// The quote may go around Tor; the relay never (spec 2026-12-10 item 12).
+let relayer = "relayer-v2-prod-149184580131.us-east1.run.app"
+check(TorRoute.fallsBack(host: relayer, path: "/v1/quote/evm/1/receive"), "the relayer's fee quote no longer falls back")
+check(TorRoute.fallsBack(host: relayer, path: "/v1/details/evm/1"), "the relayer's details no longer fall back")
+for p in ["/v1/relay/evm/1/relay", "/v1/relay/evm/1/withdrawal", "/v1/relay/evm/1/batch", "/V1/Relay/evm/1/register"] {
+    check(!TorRoute.fallsBack(host: relayer, path: p), "a relay is posted around Tor: \(p)")
+}
 check(!TorRoute.fallsBack(host: "rpc.mevblocker.io"), "a node falls back around Tor")
 check(!TorRoute.fallsBack(host: "api.zerion.io"), "Zerion falls back around Tor")
 for e in NetworkReach.endpoints where !e.directWhenRefused.isEmpty {
@@ -176,4 +207,7 @@ mutate "every wallet shares one circuit" 's/return \.tor\(isolation: isolationKe
 mutate "a refusing host's subdomain is routed" 's/endpoint\.refusesTor\.contains\(where: \{ NetworkReach\.matches\(host: host, declared: \$0\) \}\)/endpoint.refusesTor.contains(host)/'
 mutate "every host goes through Tor" 's/guard let endpoint = endpoint\(forHost: host\), endpoint\.throughTor else \{ return \.direct \}/guard let endpoint = endpoint(forHost: host) else { return .tor(isolation: host) }/'
 mutate "a named service carries a wallet's RPC around Tor" 's/\),\n\s+isolationKey\(url: "", body: body, host: host\) == host \{/) {/'
-echo "  ok   5 mutations"
+mutate "a relay falls back around Tor" 's/guard !neverDirect\.contains\(where: \{ path\.lowercased\(\)\.contains\(\$0\) \}\) else \{ return false \}/_ = path/'
+mutate "a token read keys on the token, not its owner" 's/if let owner = abiAddress\(in: bodyText\) \{ return owner \}/_ = bodyText/'
+mutate "a number word keys a circuit" 's/guard address\.prefix\(8\) != "00000000" else \{ return nil \}/_ = address/'
+echo "  ok   8 mutations"

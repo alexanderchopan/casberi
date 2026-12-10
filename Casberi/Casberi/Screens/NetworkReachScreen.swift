@@ -137,8 +137,10 @@ struct NetworkReachScreen: View {
     var body: some View {
         List {
             Section {
+                // A pushed PAGE's title, at a page's top inset (design pass
+                // D43): it was set as a sheet's, under a reserved bar.
                 DSRoomTitleRow(title: String(localized: "Who sees what"))
-                    .dsRoomTitleListRow(inSheet: true)
+                    .dsRoomTitleListRow()
                 Text(lede)
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
@@ -216,13 +218,11 @@ struct NetworkReachScreen: View {
         .dsAdaptiveContentWidth()
         .dsPageBackground()
         .dsSoftScrollEdges()
+        // The name is in the content and the way back is the dock's seat, so
+        // nothing stands at the top edge (prd §767), as Settings' page: the
+        // inline bar this kept on the phone pushed the title ~50pt down.
         .navigationTitle(Text("Who sees what"))
-        #if targetEnvironment(macCatalyst)
         .toolbar(.hidden, for: .navigationBar)
-        #else
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar(removing: .title)
-        #endif
         // The ledger is read on appear, never in a body (§628).
         .onAppear {
             entries = NetworkLedger.shared.snapshot()
@@ -389,10 +389,11 @@ private struct ReachMark: View {
         if BridgeIconArt.image(BridgeIconArt.assetName(for: brand)) != nil {
             BridgeIcon(name: brand, size: DS.Face.list, circular: true)
         } else {
-            Image(systemName: glyph)
-                .dsGlyph(.subhead)
-                .foregroundStyle(DS.textSecondary)
+            // No brand: the glyph on the row's lead disc, the size of the
+            // brand discs beside it, never a bare globe (§744, design pass D45).
+            DSGlyphLead(glyph: glyph, tint: DS.textSecondary, size: DS.Face.list)
                 .frame(width: DS.Mark.list, height: DS.Mark.list)
+                .accessibilityHidden(true)
         }
     }
 }

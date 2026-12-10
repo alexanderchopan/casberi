@@ -93,7 +93,10 @@ extension FreshReceive {
     /// `balanceOf(owner)` of `token` on `node`, base units ("0" when unread).
     private static func tokenBalance(_ token: String, of owner: String, node: String, name: String) async -> String {
         let data = "0x70a08231" + String(repeating: "0", count: 24) + owner.dropFirst(2).lowercased()
-        let answer = (try? await PrivateRPC.call(at: node, named: name, "eth_call", [["to": token, "data": data], "latest"])) as? String
+        // The fresh address's own circuit, never the token's (spec 2026-12-10 item 8).
+        let answer = await IngestSupport.$torIsolation.withValue(owner.lowercased()) {
+            try? await PrivateRPC.call(at: node, named: name, "eth_call", [["to": token, "data": data], "latest"])
+        } as? String
         return answer.flatMap { PrivateYield.word($0, 0) } ?? "0"
     }
 
@@ -101,7 +104,9 @@ extension FreshReceive {
     private static func allowance(_ token: String, owner: String, spender: String, node: String, name: String) async -> String {
         let data = "0xdd62ed3e" + String(repeating: "0", count: 24) + owner.dropFirst(2).lowercased()
             + String(repeating: "0", count: 24) + spender.dropFirst(2).lowercased()
-        let answer = (try? await PrivateRPC.call(at: node, named: name, "eth_call", [["to": token, "data": data], "latest"])) as? String
+        let answer = await IngestSupport.$torIsolation.withValue(owner.lowercased()) {
+            try? await PrivateRPC.call(at: node, named: name, "eth_call", [["to": token, "data": data], "latest"])
+        } as? String
         return answer.flatMap { PrivateYield.word($0, 0) } ?? "0"
     }
 

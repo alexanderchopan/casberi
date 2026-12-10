@@ -1091,4 +1091,8 @@ final class TacitAccount {
         return said == String(localized: "Tacit could not be read")
             ? String(localized: "Tacit didn't answer. Try again") : said
     }
+
+    /// When what the screens draw was read: nil in the demo (its sample is
+    /// always now) and before a first reading. Home dates a stale line by it.
+    var shownReadAt: Date? { DemoMode.isActive ? nil : reading?.asOf }
 }

@@ -48,14 +48,29 @@ function logger(service = 'sdk') {
 // Circuits come from the app, which downloads each file once and checks its
 // SHA-256 against the pin for this network before serving a byte
 // (`PrivacyArtifacts.swift`). A file that fails the check never reaches here.
+//
+// Each file is fetched once per page (2026-12-10): a proof reloaded its
+// circuit, 5–8 s of every send on a phone. The memo holds the fetch's promise,
+// so two asks at once share one read; a failed read is forgotten. Each caller
+// gets its own copy, so nothing the prover does to a buffer reaches the next.
 let lastCircuit = null;
+const fetched = new Map();
 const artifacts = {
   async fetchBytes(name, kind) {
     if (!/^[a-z0-9_]+$/.test(name)) throw new Error(`bad circuit name ${name}`);
     lastCircuit = name;
-    const res = await fetch(`casberi-engine://engine/artifact/${name}/${kind}`);
-    if (!res.ok) throw new Error(`artifact ${name}/${kind}: ${res.status} ${await res.text()}`);
-    return new Uint8Array(await res.arrayBuffer());
+    const key = `${name}/${kind}`;
+    let read = fetched.get(key);
+    if (!read) {
+      read = (async () => {
+        const res = await fetch(`casberi-engine://engine/artifact/${name}/${kind}`);
+        if (!res.ok) throw new Error(`artifact ${name}/${kind}: ${res.status} ${await res.text()}`);
+        return new Uint8Array(await res.arrayBuffer());
+      })();
+      fetched.set(key, read);
+      read.catch(() => fetched.delete(key));
+    }
+    return (await read).slice();
   },
   getWasm(name) { return this.fetchBytes(name, 'wasm'); },
   getProvingKey(name) { return this.fetchBytes(name, 'zkey'); },
@@ -571,6 +586,22 @@ const methods = {
     if (!option) throw Object.assign(new Error('the relayer quoted nothing'), { name: 'NoQuote' });
     const r = await s.relayTransfer(option);
     return { tx: r.txReceipt.txHash, ms: Math.round(now() - t) };
+  },
+
+  // The circuits a send proves with, read into the page's memo ahead of the
+  // send (`PrivacyArtifactStore.prefetchSend`): its proof then loads nothing.
+  // Only what the page asks the app for, so the same pins check every byte.
+  async warm({ circuits = [] }) {
+    const t = now();
+    let ready = 0;
+    for (const circuit of circuits) {
+      if (!/^(deposit|ragequit|transact_[1-5]x[1-5])$/.test(circuit)) continue;
+      try {
+        await Promise.all(['wasm', 'zkey', 'vkey'].map((kind) => artifacts.fetchBytes(circuit, kind)));
+        ready += 1;
+      } catch {}
+    }
+    return { ready, ms: Math.round(now() - t) };
   },
 
   // A proof with the network's real circuit and keys, on synthetic inputs

@@ -819,12 +819,15 @@ struct MoveLendSentence<Head: View>: View {
             homeHead
         }, content: {
             MoveDeckScroll {
+                // Each group named in the pad's grey word, as every Move
+                // list names its groups (`MoveListHeader(quiet:)`; design
+                // pass D24): a group, never a white title.
                 MoveTokenGrid(places: [
-                    MoveTokenPlace(id: "earning", title: String(localized: "Earning"), choices: earningRows.map(\.choice)),
+                    MoveTokenPlace(id: "earning", group: String(localized: "Earning"), choices: earningRows.map(\.choice)),
                     // **READY TO EARN (prd §2001; user: "earn more shows what i
                     // am earning too doesn't it?"):** what you hold that a
                     // place takes and is not in yet.
-                    MoveTokenPlace(id: "more", title: String(localized: "Ready to earn"), choices: moreRows),
+                    MoveTokenPlace(id: "more", group: String(localized: "Ready to earn"), choices: moreRows),
                 ])
             }
         }, word: { EmptyView() })
@@ -877,14 +880,15 @@ struct MoveLendSentence<Head: View>: View {
             let net = YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network
             let earned = move.earned(m).flatMap { move.dollars($0.units, in: m) }
             let usd = move.dollars(units, in: m)
-            // The network rides the mark as a badge (prd §1972), so the line
-            // and the dollars fit the row unclipped (user, 2026-11-28).
-            let line = [m.placeName, AaveLend.rateOnly(move.rates[key])].compactMap { $0 }.joined(separator: " · ")
+            // **THE NETWORK IS A WORD ON THE LINE, NEVER A SQUARE ON THE
+            // MARK (design-system ruling 9, user, 2026-12-09, over §1972's
+            // badge; design pass D23).** The figure still never cuts
+            // (§2010): it keeps its width and the line gives way.
+            let line = [net, m.placeName, AaveLend.rateOnly(move.rates[key])].compactMap { $0 }.joined(separator: " · ")
             out.append(Earning(choice: MoveTokenChoice(id: "earning|\(key)", symbol: m.symbol, network: net,
                                                        // Dollars or nothing: a raw amount shown while the
                                                        // price reads was a different number, clipped
                                                        // (user, 2026-11-28: "264..." then $2).
-                                                       badge: MoveSentence.networkMark(chainId: m.chainId),
                                                        sub: usd.map { MoveSentence.money($0, whole: true) },
                                                        place: m.placeName, line: line) { withdraw(m) },
                                usd: usd, year: move.yearly(units, in: m), earned: earned))

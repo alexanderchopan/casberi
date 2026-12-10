@@ -863,7 +863,7 @@ enum PrivateActivity {
         let thing = Thing(kind: .link, title: title, content: PrivateMoney.explorerTx(hash, chainId: chainId),
                           source: "Wallet", capturedAt: date, sourceRef: ref)
         context.insert(thing)
-        try? context.save()
+        keep(Unsaved.Row(ref: ref, title: title, content: thing.content, at: date), in: context)
         NSLog("privateMove| landed | %@", title)
     }
 
@@ -879,7 +879,7 @@ enum PrivateActivity {
         let thing = Thing(kind: .link, title: title, content: aztecscanTx(hash),
                           source: "Wallet", capturedAt: .now, sourceRef: ref)
         context.insert(thing)
-        try? context.save()
+        keep(Unsaved.Row(ref: ref, title: title, content: thing.content, at: thing.capturedAt), in: context)
         NSLog("privateMove| landed aztec | %@", title)
     }
 
@@ -889,7 +889,7 @@ enum PrivateActivity {
         let ref = PrivateMoney.activityPrefix + "aztec-in-" + String(Int(Date().timeIntervalSince1970 * 1000))
         let thing = Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: .now, sourceRef: ref)
         context.insert(thing)
-        try? context.save()
+        keep(Unsaved.Row(ref: ref, title: title, content: "", at: thing.capturedAt), in: context)
         NSLog("privateMove| landed aztec in | %@", title)
     }
 
@@ -898,8 +898,101 @@ enum PrivateActivity {
         let ref = PrivateMoney.activityPrefix + "tacit-in-" + String(Int(Date().timeIntervalSince1970 * 1000))
         let thing = Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: .now, sourceRef: ref)
         context.insert(thing)
-        try? context.save()
+        keep(Unsaved.Row(ref: ref, title: title, content: "", at: thing.capturedAt), in: context)
         NSLog("privateMove| landed tacit in | %@", title)
+    }
+
+    // MARK: - The only record, kept until it is saved (improve spec 2026-12-10, item 7)
+
+    /// **A ROW NOTHING READS BACK IS NEVER SAVED WITH `try?`.** An Aztec
+    /// send and a payment into Aztec or Tacit are known only at the moment
+    /// they happen: no chain read lands them later. A save that failed lost
+    /// the only record. Now a failed save is logged, a copy waits in
+    /// defaults, and the next wallet pass (`retryUnsaved`) writes it again;
+    /// a relayed send's row that Ethereum reverted waits the same way to go.
+    struct Unsaved: Codable, Equatable {
+        struct Row: Codable, Equatable {
+            let ref: String
+            let title: String
+            let content: String
+            let at: Date
+        }
+        var rows: [Row] = []
+        /// Rows to delete (a send that reverted), by `sourceRef`.
+        var gone: [String] = []
+        var isEmpty: Bool { rows.isEmpty && gone.isEmpty }
+    }
+
+    private static let unsavedKey = "privateActivity.unsaved.v1"
+
+    static var unsaved: Unsaved {
+        get { UserDefaults.standard.data(forKey: unsavedKey).flatMap { try? JSONDecoder().decode(Unsaved.self, from: $0) } ?? Unsaved() }
+        set {
+            if newValue.isEmpty { DefaultsWrite.remove(unsavedKey); return }
+            guard let data = try? JSONEncoder().encode(newValue) else {
+                NSLog("privateMove| could not encode %d unsaved rows", newValue.rows.count)
+                return
+            }
+            DefaultsWrite.set(data, forKey: unsavedKey)
+        }
+    }
+
+    /// Saves the context; failed, the row waits in defaults for the next pass.
+    static func keep(_ row: Unsaved.Row, in context: ModelContext) {
+        do {
+            try context.save()
+        } catch {
+            NSLog("privateMove| SAVE FAILED | %@ | %@ | kept to retry", row.ref, String(describing: error))
+            var u = unsaved
+            u.rows.removeAll { $0.ref == row.ref }
+            u.rows.append(row)
+            unsaved = u
+        }
+    }
+
+    /// Deletes the rows a reverted send landed; failed, they wait too.
+    static func drop(ref: String, in context: ModelContext) {
+        for row in (try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? [] {
+            context.delete(row)
+        }
+        var u = unsaved
+        u.rows.removeAll { $0.ref == ref }
+        do {
+            try context.save()
+            u.gone.removeAll { $0 == ref }
+        } catch {
+            NSLog("privateMove| DELETE FAILED | %@ | %@ | kept to retry", ref, String(describing: error))
+            u.gone.removeAll { $0 == ref }
+            u.gone.append(ref)
+        }
+        unsaved = u
+    }
+
+    /// The wallet pass: every row a save lost, written again (once per
+    /// `sourceRef`), and every reverted row that would not go, deleted.
+    @MainActor
+    static func retryUnsaved(context: ModelContext) {
+        let u = unsaved
+        guard !u.isEmpty else { return }
+        for row in u.rows {
+            let ref = row.ref
+            let existing = (try? context.fetchCount(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? 0
+            guard existing == 0 else { continue }
+            context.insert(Thing(kind: .link, title: row.title, content: row.content, source: "Wallet",
+                                 capturedAt: row.at, sourceRef: ref))
+        }
+        for ref in u.gone {
+            for row in (try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? [] {
+                context.delete(row)
+            }
+        }
+        do {
+            try context.save()
+            unsaved = Unsaved()
+            NSLog("privateMove| retried | %d rows kept | %d gone", u.rows.count, u.gone.count)
+        } catch {
+            NSLog("privateMove| retry FAILED | %d rows | %d gone | %@", u.rows.count, u.gone.count, String(describing: error))
+        }
     }
 
     static func aztecscanTx(_ hash: String) -> String { "https://aztecscan.xyz/tx-effects/\(hash.lowercased())" }

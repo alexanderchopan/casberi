@@ -486,7 +486,7 @@ struct AccountDetailSheet: View {
                 // capsule. prd §718: "answers" named the deprecated ask. The
                 // app's own claim without it is the one NetworkReach makes
                 // checkable.
-                DSStamp(word: String(localized: "Private — nothing routes through us"),
+                DSStamp(word: String(localized: "Private — nothing routes through Casberi"),
                         weight: .good, glyph: "sparkles")
                 // Only with a key configured — an unkeyed install reads
                 // exactly as it did before. The sentence names the AGENT (who

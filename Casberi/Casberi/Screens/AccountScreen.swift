@@ -91,6 +91,10 @@ struct SettingsRows: View {
                 boxGrid(allRows)
             case .colophon:
                 colophon
+                    // The page's last line ends a band's height above the
+                    // bottom (design pass D36): at the end of the scroll the
+                    // title capsule, the seat's height, covered the version.
+                    .padding(.bottom, DSDock.seatClearance)
             case .tiles:
                 tileGrid(allRows)
                 colophon

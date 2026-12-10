@@ -170,12 +170,17 @@ struct MoveReceiptSteps: View {
         return pair
     }
 
-    /// The face of the address a side goes to, at a row's face tier, as
-    /// Send's pad draws a face in its pill (`chipFace`).
+    /// The face of the address a side goes to, at the side's mark size, as
+    /// Send's pad draws a face on its side (`chipFace(side:)`): what you
+    /// chose stands as large as the marks around it (design pass D16).
     static func face(_ address: String?) -> AnyView? {
         guard let address, ENS.isHexAddress(address) else { return nil }
-        return AnyView(WalletFace(address: address, size: DS.Face.row, circular: true).accessibilityHidden(true))
+        return AnyView(WalletFace(address: address, size: sideFace, circular: true).accessibilityHidden(true))
     }
+
+    /// A side's face: the token mark's size on the side, never under the
+    /// row tier (`face-ramp-audit.py` reads the tier here).
+    static let sideFace: CGFloat = max(DS.Face.row, MovePad.sideMark)
 
     /// A private place's own mark, for a pill that names it (user, 2026-12-05:
     /// "it doesn't have the exact aztec logo").
@@ -906,7 +911,10 @@ struct MoveHoldWord: View {
     private func fire() {
         fired = true
         armedAt = nil
-        DSHaptic.success()
+        // A commit, not an outcome (spec 2026-12-10 item 38): the filled
+        // hold is a firm impact; success is the landing stamp's, once the
+        // move has happened.
+        DSHaptic.lift()
         action()
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(400))
@@ -1091,14 +1099,25 @@ struct MoveAddAnotherWord: View {
 
     var body: some View {
         Button(action: action) {
-            Text(compact ? "+" : "+ Add another")
-                .dsText(.heading17)
-                .foregroundStyle(DS.textSecondary)
-                // One line: it broke over two beside Hold to send (2026-12-05 walk).
-                .lineLimit(1)
-                .fixedSize()
-                .frame(minHeight: DS.Hit.min)
-                .contentShape(Rectangle())
+            if compact {
+                // **THE "+" ALONE IS THE BACK CHEVRON'S SIZE (design pass
+                // D18):** a heading17 "+" stood a third of the chevron
+                // beside it; a glyph at the same rung, in a whole hit square.
+                Image(systemName: "plus")
+                    .dsGlyph(.title, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
+                    .frame(width: DS.Hit.min, height: DS.Hit.min)
+                    .contentShape(Rectangle())
+            } else {
+                Text("+ Add another")
+                    .dsText(.heading17)
+                    .foregroundStyle(DS.textSecondary)
+                    // One line: it broke over two beside Hold to send (2026-12-05 walk).
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minHeight: DS.Hit.min)
+                    .contentShape(Rectangle())
+            }
         }
         .buttonStyle(RowPress())
         .accessibilityLabel(Text("Add another"))

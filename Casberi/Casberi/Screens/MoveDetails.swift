@@ -25,6 +25,9 @@ struct MoveDetails: View {
     /// addresses were checked against.
     var warnings: [(text: String, red: Bool)] = []
     var checkedWith: [String] = []
+    /// The network the simulation runs on, named while it runs ("Simulating
+    /// on Base"): Move's one waiting form, a spinner and what is being done.
+    var network: String? = nil
     let onRaw: () -> Void
 
     var body: some View {
@@ -41,7 +44,7 @@ struct MoveDetails: View {
             } else {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
-                    Text("Checking").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: Self.waitingWords(network)).dsText(.body17).foregroundStyle(DS.textSecondary)
                 }
                 .walletRowPitch()
             }
@@ -219,6 +222,15 @@ struct MoveDetails: View {
 /// with Copy. It takes the sentence's place in Move, its title the way back.
 /// What Raw transaction shows, whoever signs it: Move's own operation, or
 /// a Safe transaction the co-signer is asked for (prd §1514).
+extension MoveDetails {
+    /// Move's one waiting form, a spinner and what is being done (spec
+    /// 2026-12-10 item 41): "Simulating on Base", or "Checking" before a
+    /// network is known.
+    static func waitingWords(_ network: String?) -> String {
+        network.map { String(localized: "Simulating on \($0)") } ?? String(localized: "Checking")
+    }
+}
+
 struct RawTransaction: Equatable {
     let words: [YourAccountPreview.Step]
     /// The account's nonce, which the receipt no longer shows (prd §1916).
@@ -327,7 +339,7 @@ struct MoveRawPage: View {
             } else {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
-                    Text("Checking").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: MoveDetails.waitingWords(nil)).dsText(.body17).foregroundStyle(DS.textSecondary)
                 }
             }
         }

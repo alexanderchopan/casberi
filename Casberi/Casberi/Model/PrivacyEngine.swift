@@ -279,6 +279,23 @@ final class PrivacyEngine: NSObject {
         try await call(.labelHash, Wire.Label(label: label), as: Wire.LabelHash.self).labelHash
     }
 
+    /// **THE SEND'S CIRCUITS, READ INTO THE PAGE AHEAD (2026-12-10).** The
+    /// page keeps each circuit file it fetched (`engine.js`, `fetchBytes`), so
+    /// a proof after this loads nothing. Only on a page already running, on
+    /// the network named: a warm-up never starts the engine, and the page
+    /// reads the open network's pins, never another's.
+    func warmCircuits(_ circuits: [String], chainId: Int) async {
+        guard running, network?.chainId == chainId, let webView,
+              let params = try? JSONSerialization.data(withJSONObject: ["circuits": circuits]),
+              let json = String(data: params, encoding: .utf8) else { return }
+        let t = Date()
+        let reply = try? await webView.callAsyncJavaScript(
+            "return await casberiEngine.call(method, params)",
+            arguments: ["method": "warm", "params": json], in: nil, contentWorld: .page)
+        NSLog("[Casberi] walletPerf| privacyWarm ms=%.0f %@", Date().timeIntervalSince(t) * 1000,
+              String((reply as? String ?? "no reply").prefix(120)))
+    }
+
     func bench(circuit: String, singleThread: Bool = false) async throws -> Wire.Benched {
         try await call(.bench, Wire.Bench(circuit: circuit, singleThread: singleThread), as: Wire.Benched.self)
     }
@@ -535,6 +552,38 @@ actor PrivacyArtifactStore {
 
     private var inFlight: [String: Task<Data, Error>] = [:]
 
+    /// **HASHED ONCE A LAUNCH (2026-12-10).** Every proof re-read and
+    /// re-hashed tens of MB per circuit file. A file that passed its pin is
+    /// remembered by its size and modification time, and read again without
+    /// hashing while both still match; any change hashes it again.
+    private struct Stamp: Equatable { let size: Int; let modified: Date }
+    private var verified: [String: Stamp] = [:]
+
+    private nonisolated static func stamp(_ path: URL) -> Stamp? {
+        guard let a = try? FileManager.default.attributesOfItem(atPath: path.path),
+              let size = (a[.size] as? NSNumber)?.intValue, let modified = a[.modificationDate] as? Date else { return nil }
+        return Stamp(size: size, modified: modified)
+    }
+
+    /// The kept copy at `path`, if it is the pinned file: read off this
+    /// actor (tens of MB), hashed only when the stamp does not vouch for it.
+    private func kept(_ file: PrivacyArtifacts.File, at path: URL) async -> Data? {
+        let known = verified[file.sha256]
+        let read = await Task.detached(priority: .userInitiated) { () -> (Data, Stamp?)? in
+            let before = Self.stamp(path)
+            guard let data = try? Data(contentsOf: path) else { return nil }
+            if let known, before == known { return (data, known) }
+            guard PrivacyArtifacts.verify(data, against: file) else {
+                try? FileManager.default.removeItem(at: path)
+                return nil
+            }
+            return (data, before)
+        }.value
+        guard let (data, stamp) = read else { verified[file.sha256] = nil; return nil }
+        verified[file.sha256] = stamp
+        return data
+    }
+
     private func directory() throws -> URL {
         guard let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first else {
             throw Failure.noDirectory
@@ -564,31 +613,37 @@ actor PrivacyArtifactStore {
     /// read is; one already here costs a read and a hash.
     static let sendCircuits = ["transact_1x1", "transact_1x2", "transact_2x2"]
 
+    /// Once a launch: a file found here and verified stays so, and
+    /// checking means reading and hashing tens of MB.
+    private var prefetched = Set<Int>()
+
     func prefetchSend(chainId: Int) async {
-        guard let pins = PrivacyArtifacts.pins(chainId: chainId) else { return }
+        guard prefetched.insert(chainId).inserted,
+              let pins = PrivacyArtifacts.pins(chainId: chainId) else { return }
         for name in Self.sendCircuits {
             guard let circuit = pins[name] else { continue }
             for kind in PrivacyArtifacts.Kind.allCases {
                 let file = circuit.file(kind)
-                if isCached(file) { continue }
+                if await isCached(file) { continue }
                 _ = try? await data(for: file)
             }
         }
+        // And into the engine's page, when it already runs (never started
+        // for this): the proof then reads nothing at all.
+        await PrivacyEngine.shared.warmCircuits(Self.sendCircuits, chainId: chainId)
     }
 
     /// Whether a file is already here and verified (no download).
-    func isCached(_ file: PrivacyArtifacts.File) -> Bool {
-        guard let dir = try? directory(),
-              let data = try? Data(contentsOf: PrivacyArtifacts.cacheURL(for: file, in: dir)) else { return false }
-        return PrivacyArtifacts.verify(data, against: file)
+    func isCached(_ file: PrivacyArtifacts.File) async -> Bool {
+        guard let dir = try? directory() else { return false }
+        let path = PrivacyArtifacts.cacheURL(for: file, in: dir)
+        if let known = verified[file.sha256], Self.stamp(path) == known { return true }
+        return await kept(file, at: path) != nil
     }
 
     private func load(_ file: PrivacyArtifacts.File) async throws -> Data {
         let path = PrivacyArtifacts.cacheURL(for: file, in: try directory())
-        if let kept = try? Data(contentsOf: path) {
-            if PrivacyArtifacts.verify(kept, against: file) { return kept }
-            try? FileManager.default.removeItem(at: path)
-        }
+        if let kept = await kept(file, at: path) { return kept }
         for url in PrivacyArtifacts.urls(for: file) {
             var request = URLRequest(url: url)
             request.timeoutInterval = 120
@@ -599,6 +654,7 @@ actor PrivacyArtifactStore {
                 continue
             }
             try data.write(to: path, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            verified[file.sha256] = Self.stamp(path)
             return data
         }
         throw Failure.noCopyMatched(file.cid)

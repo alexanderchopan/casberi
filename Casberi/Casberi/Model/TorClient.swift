@@ -292,6 +292,7 @@ final class TorClient: @unchecked Sendable {
         defer { closeControl(fd) }
         guard fd >= 0 else { publish(.failed, run: run); return }
         var failedOnce = false
+        var told = -1
         while true {
             guard let reply = command(fd, "GETINFO status/bootstrap-phase") else {
                 publish(.failed, run: run); return
@@ -301,10 +302,14 @@ final class TorClient: @unchecked Sendable {
             if !failedOnce, Date().timeIntervalSince(startedAt) > Self.connectWait {
                 failedOnce = true
                 publish(.failed, run: run)
-            } else if !failedOnce {
+            } else if !failedOnce, progress != told {
+                told = progress
                 publish(.connecting(progress), run: run)
             }
-            Thread.sleep(forTimeInterval: 0.5)
+            // 50 ms, was 500 (2026-12-10): a local control-socket read, and
+            // the half second was up to that much on every first wallet read
+            // after the bootstrap had already finished.
+            Thread.sleep(forTimeInterval: 0.05)
         }
         guard let reply = command(fd, "GETINFO net/listeners/socks"),
               let port = Self.socksPort(in: reply) else {

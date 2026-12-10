@@ -53,7 +53,7 @@ struct PrivateStepRows: View {
         let words = switch phase {
         case .done: step.done
         case .failed: run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent"))
-        case .now, .next: step.running
+        case .now, .next: i == run.currentIndex ? run.unseen ?? step.running : step.running
         }
         line(phase, words: words, time: time)
     }
@@ -159,7 +159,7 @@ struct StepCardLabel: View {
         // Max's sends count, "2 of 3" (2026-11-27).
         let count = run.part.flatMap { k in run.parts.map { String(localized: " · \(k) of \($0)") } } ?? ""
         let line = failed ? run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent"))
-            : waiting ?? (done ? landed ?? step.done : step.running + count)
+            : run.unseen ?? waiting ?? (done ? landed ?? step.done : step.running + count)
         HStack(spacing: DS.Space.s3) {
             StepRing(run: run, subject: subject)
             if expanded {
@@ -453,7 +453,10 @@ struct MoveStepCapsule: View {
         if run.ok == false { retry(run); return }
         DSHaptic.selection()
         guard run.ok == true else {
-            // Under way: Activity holds it, its steps and its seconds.
+            // Under way: Activity holds it, its steps and its seconds. Taken
+            // and not yet seen, the slip goes once looked at: what the chain
+            // says later is told by `PublicPending`, not by this paper.
+            if run.unseen != nil { withAnimation(DS.Motion.standard) { steps.clearAway() } }
             chrome.openWalletActivity()
             return
         }

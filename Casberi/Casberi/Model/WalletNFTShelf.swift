@@ -118,7 +118,49 @@ enum WalletNFTShelf {
     /// a flaky network into a silent spam filter.
     private actor CollectionCache {
         static let shared = CollectionCache()
-        private var entries: [String: (at: Date, cols: [NFTCollection])] = [:]
+        /// Kept on disk with each read's time (2026-12-10), same fifteen-minute
+        /// window: a launch inside it asks Alchemy for none of a wallet's
+        /// chains, where it asked for every one before.
+        private var entries: [String: (at: Date, cols: [NFTCollection])] = CollectionCache.load()
+
+        private struct Saved: Codable {
+            let network, contract, name: String
+            let imageURL: String?
+            let count: Int
+            let isSpam, isVerified: Bool
+            let arrival: Int
+        }
+        private struct SavedEntry: Codable { let at: Date; let cols: [Saved] }
+
+        private static var file: URL? {
+            FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+                .appendingPathComponent("wallet-nft-collections.v1.json")
+        }
+
+        private static func load() -> [String: (at: Date, cols: [NFTCollection])] {
+            guard let file, let data = try? Data(contentsOf: file),
+                  let saved = try? JSONDecoder().decode([String: SavedEntry].self, from: data) else { return [:] }
+            var out: [String: (at: Date, cols: [NFTCollection])] = [:]
+            for (key, entry) in saved where entry.at.timeIntervalSinceNow > -window {
+                out[key] = (entry.at, entry.cols.map {
+                    NFTCollection(network: $0.network, contract: $0.contract, name: $0.name,
+                                  imageURL: $0.imageURL, count: $0.count, isSpam: $0.isSpam,
+                                  isVerified: $0.isVerified, arrival: $0.arrival)
+                })
+            }
+            return out
+        }
+
+        private func save() {
+            guard let file = Self.file else { return }
+            let saved = entries.filter { $0.value.at.timeIntervalSinceNow > -window }.mapValues { e in
+                SavedEntry(at: e.at, cols: e.cols.map {
+                    Saved(network: $0.network, contract: $0.contract, name: $0.name, imageURL: $0.imageURL,
+                          count: $0.count, isSpam: $0.isSpam, isVerified: $0.isVerified, arrival: $0.arrival)
+                })
+            }
+            if let data = try? JSONEncoder().encode(saved) { try? data.write(to: file, options: .atomic) }
+        }
         /// In-flight reads, so a foreground refresh and a picker opening in the
         /// same moment make one request rather than two.
         private var inFlight: [String: Task<[NFTCollection]?, Never>] = [:]
@@ -133,12 +175,13 @@ enum WalletNFTShelf {
             inFlight[key] = nil
             // A failed read is never remembered — the `HoldingsCache` rule, so a
             // rate-limited miss can't pin an empty picker for fifteen minutes.
-            if let result { entries[key] = (.now, result) }
+            if let result { entries[key] = (.now, result); save() }
             return result
         }
 
         func invalidate() {
             entries = [:]
+            if let file = Self.file { try? FileManager.default.removeItem(at: file) }
         }
     }
 

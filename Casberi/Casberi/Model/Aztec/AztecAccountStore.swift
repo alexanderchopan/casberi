@@ -244,8 +244,17 @@ final class AztecAccountStore {
             prices = found
             LastPrices.keep(found, key: Self.pricesKey)
         }
+        let held = storedHolding()
+        NSLog("aztecEngine| worth | $%.2f | %d prices", held.first?.usd ?? 0, found.count)
+        return held
+    }
+
+    /// The figure from the last reading, nothing asked: the total stands on
+    /// it past its five seconds (`WalletIngest`, 2026-12-10), dated by
+    /// `shownReadAt`.
+    func storedHolding() -> [(symbol: String, usd: Double, holderID: String, label: String)] {
+        guard isShown else { return [] }
         let total = shown.holdings.compactMap(usd).reduce(0, +)
-        NSLog("aztecEngine| worth | $%.2f | %d prices", total, found.count)
         return total > 0 ? [(symbol: Self.walletSymbol, usd: total, holderID: Self.holderID,
                              label: String(localized: "Aztec"))] : []
     }
@@ -484,4 +493,8 @@ final class AztecAccountStore {
         guard let data = try? JSONEncoder().encode(snapshot) else { return }
         DefaultsWrite.set(data, forKey: Self.key)
     }
+
+    /// When what the screens draw was read: nil in the demo and before a
+    /// first reading. Home dates a stale line by it.
+    var shownReadAt: Date? { shown.readAt }
 }

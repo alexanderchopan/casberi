@@ -29,6 +29,8 @@ struct MoveReadyReceipt: View {
     var through = String(localized: "Through")
     var warnings: [(text: String, red: Bool)] = []
     var checkedWith: [String] = []
+    /// The network the simulation runs on, named while it runs.
+    var network: String? = nil
     var open = false
     var onOpen: () -> Void = {}
     var onRaw: () -> Void = {}
@@ -75,7 +77,7 @@ struct MoveReadyReceipt: View {
                 detailsDoor
                 if open { opened(preview) }
             } else {
-                MoveReceiptRow(title: String(localized: "Checking"), ink: DS.textSecondary) { DSSpinner() }
+                MoveReceiptRow(title: MoveDetails.waitingWords(network), ink: DS.textSecondary) { DSSpinner() }
             }
         }
         .transition(.opacity)

@@ -35,7 +35,7 @@ enum ReconnectNotify {
                 id: "broken:\(seat.name):\(Int(seat.since.timeIntervalSince1970))",
                 kind: .connectionBroken,
                 title: NotifyKind.connectionBroken.headline,
-                body: String(localized: "\(seat.name) stopped letting us in. Nothing new arrives until you reconnect it."),
+                body: String(localized: "\(seat.name) stopped letting Casberi in. Nothing new arrives until you reconnect it."),
                 // No per-app door exists as a link; opening the app lands on
                 // Home, whose first rows name what needs reconnecting.
                 link: nil,

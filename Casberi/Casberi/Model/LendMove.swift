@@ -220,18 +220,45 @@ final class LendMove {
         // prices (`readLent`), never on gas, what is held, the reserves or
         // Olla's 30-day archive call, which only Earn's page and its rates
         // need. Those follow in the whole read, not waited on.
-        let reading = Task { await readLent(account: account) }
-        let heard = await Self.within(seconds: Self.totalWait, reading)
-        let lead = leadMarket()
-        if heard, lentAnswered, let usd = lentUSD(), !YourAccountDemo.isDemo(account),
-           let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now, market: lead,
-                                                         rate: lead.flatMap { rates[$0] } ?? Self.lastReading(for: account)?.rate)) {
-            DefaultsWrite.set(data, forKey: Self.readingKey)
+        // **A READING UNDER TEN MINUTES OLD STANDS (2026-12-10, measured on
+        // the owner's phone):** over Tor, Aave answered in 3.5–5 s and Olla
+        // in 5.4, so the total ran out its 5 s bound on every launch. Lent
+        // money moves only when you move it, and your own move re-reads it;
+        // the holdings window's rule (`HoldingsCache`: ten minutes, dated past
+        // one) holds it too. The read still runs, behind, for the next pass.
+        if !YourAccountDemo.isDemo(account), let last = Self.lastReading(for: account),
+           case let age = Date().timeIntervalSince(last.at), age >= 0, age < Self.freshFor {
+            Task {
+                await YourAccountChain.$quickRead.withValue(true) { await readLent(account: account) }
+                keepReading(account: account)
+                await read(account: account)
+            }
+            guard last.usd > 0 else { return ([], nil) }
+            return ([(symbol: Self.walletSymbol, usd: last.usd, holderID: Self.holderID, label: String(localized: "Lent"))],
+                    age > Self.stampAfter ? last.at : nil)
         }
-        Task { await reading.value; await read(account: account) }
+        let reading = Task { await YourAccountChain.$quickRead.withValue(true) { await readLent(account: account) } }
+        let heard = await Self.within(seconds: Self.totalWait, reading)
+        if heard { keepReading(account: account) }
+        Task { await reading.value; if !heard { keepReading(account: account) }; await read(account: account) }
         guard let stand = standing(account: account) else { return ([], nil) }
         return ([(symbol: Self.walletSymbol, usd: stand.usd, holderID: Self.holderID, label: String(localized: "Lent"))], stand.asOf)
     }
+    /// How long a lent reading stands without the total waiting on a new
+    /// one, and past what age it is dated: the holdings window's numbers.
+    nonisolated static let freshFor: TimeInterval = 600
+    nonisolated static let stampAfter: TimeInterval = 60
+
+    /// Keeps what this read heard as the last reading, when it heard it all.
+    private func keepReading(account: String) {
+        let lead = leadMarket()
+        guard lentAnswered, let usd = lentUSD(), !YourAccountDemo.isDemo(account),
+              let data = try? JSONEncoder().encode(Reading(account: account, usd: usd, at: .now, market: lead,
+                                                            rate: lead.flatMap { rates[$0] } ?? Self.lastReading(for: account)?.rate))
+        else { return }
+        DefaultsWrite.set(data, forKey: Self.readingKey)
+    }
+
     /// How long the total waits for what is lent (`walletHolding`).
     /// Five seconds, the total's budget (2026-12-09): on the phone the read
     /// ran out the old ten on every launch, so the total waited ten for a
@@ -426,12 +453,28 @@ final class LendMove {
         if YourAccountDemo.isDemo(account) {
             readDemo()
         } else {
-            async let aave = Self.readAave(account: account, lentOnly: true)
-            async let ollaHeard = readOlla(account: account)
+            let t0 = Date()
+            async let aave = Self.timed("aave", t0) { await Self.readAave(account: account, lentOnly: true) }
+            async let ollaHeard = readOllaTimed(account: account, t0)
             apply(await aave, ollaAnswered: await ollaHeard, account: account)
         }
+        let t1 = Date()
         let found = await priced
+        if WalletPerf.logs { NSLog("walletPerf| lent prices waited=%d", Int(Date().timeIntervalSince(t1) * 1000)) }
         if found != prices { prices = found }
+    }
+
+    /// Each branch of the lent read, timed for `-walletPerf` (2026-12-10:
+    /// the total's 5 s bound ran out on every phone launch; which branch?).
+    private nonisolated static func timed<T: Sendable>(_ name: String, _ t0: Date, _ work: @Sendable () async -> T) async -> T {
+        let value = await work()
+        if WalletPerf.logs { NSLog("walletPerf| lent %@ ms=%d", name, Int(Date().timeIntervalSince(t0) * 1000)) }
+        return value
+    }
+    private func readOllaTimed(account: String, _ t0: Date) async -> Bool {
+        let heard = await readOlla(account: account)
+        if WalletPerf.logs { NSLog("walletPerf| lent olla ms=%d", Int(Date().timeIntervalSince(t0) * 1000)) }
+        return heard
     }
 
     private func readDemo() {

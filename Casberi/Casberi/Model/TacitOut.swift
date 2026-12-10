@@ -69,7 +69,8 @@ final class TacitOut {
             steps.forget(.move)
             steps.begin(.move, plan: plan, quiet: true)
             guard onAway != nil || !sheetUp else { return }
-            let landed = payTo == nil ? String(localized: "Back in your account") : String(localized: "Sent from Tacit")
+            let landed = payTo != nil ? String(localized: "Sent from Tacit")
+                : freshTo != nil ? String(localized: "In a new address of yours") : String(localized: "Back in your account")
             if steps.sendAway(from: .tacitOut, landed: landed), sheetUp { onAway?() }
         }
         switch step {
@@ -108,6 +109,12 @@ final class TacitOut {
     /// to public (prd §1982): its `tc1…` or `tacit1…` address. Nothing to
     /// collect: the note is theirs once a block takes it.
     var payTo: String?
+
+    /// **OUT TO A NEW ADDRESS OF YOURS (`FreshExit`, switched off in
+    /// Release).** The address this send pays when it is one: Tacit's leader
+    /// pays it out at its own cost, and your account never claims for it
+    /// (a claim from your account would put the two on one transaction).
+    private(set) var freshTo: String?
 
     /// **AGAIN (prd §1983, as Send's §1904 item 5):** the last private send,
     /// kept on this phone; Send's To leads with it.
@@ -176,8 +183,19 @@ final class TacitOut {
     }
 
     /// Proves, hands, waits for the block, then collects to `to`.
-    func send(to: String) async {
+    func send(to: String, fresh: FreshExit.Picked? = nil) async {
         guard case .ready = step, units > 0 else { return }
+        freshTo = nil
+        // A new address asked for is the only place it goes
+        // (`FreshExitPick.destination`): never your account in its place.
+        if let fresh {
+            guard payTo == nil, case .fresh(_, let address) = FreshExitPick.destination(
+                enabled: FreshExit.enabled, wantsFresh: true, account: YourAccountKey.address,
+                fresh: .use(index: fresh.index, address: fresh.address)), FreshExitPick.paysPicked(to: to, picked: address) else {
+                step = .failed(FreshExit.words(FreshExit.Failure.changed))
+                return
+            }
+        }
         TacitAccount.shared.ownMoveStarted()
         sending = true
         defer {
@@ -204,6 +222,14 @@ final class TacitOut {
                     throw Stop.notOpen
                 }
                 opened = true
+            }
+            // Read again, booked and watched (Home counts it) before
+            // anything is proved: nothing goes to an address that fails.
+            if let fresh {
+                try await FreshExit.commit(fresh, to: to, place: "Tacit", tokens: [TacitPocket.tacToken])
+                freshTo = to
+            } else {
+                freshTo = nil
             }
             step = .proving
             provingSince = .now
@@ -237,12 +263,15 @@ final class TacitOut {
             }
             step = .collecting
             if await paidOut(to: to, before: before) { await finishOut(tac: Double(units) / 1e8) }
+            else if freshTo != nil { throw Stop.leaderOwes }
             else { try await collect(to: to) }
         } catch is CancellationError {
             step = .ready
         } catch let stop as Stop {
             step = .failed(stop.words)
             notifyFailed(stop.words)
+        } catch let refused as FreshExit.Failure {
+            step = .failed(FreshExit.words(refused))
         } catch {
             step = .failed(TacitAccount.actWords(error))
             notifyFailed(TacitAccount.actWords(error))
@@ -331,6 +360,9 @@ final class TacitOut {
 
     /// Pays out what the contract owes `to`, from your Casberi account.
     func collect(to: String) async throws {
+        // Never from your account to a new address of yours: Tacit's
+        // leader pays it out, and the claim would link the two.
+        guard !FreshExit.isExit(to) else { throw Stop.leaderOwes }
         // Read again here, never trusted from before: a read that failed
         // after the block must not leave "Try again" (a second withdrawal)
         // where Collect belongs.
@@ -458,6 +490,8 @@ final class TacitOut {
 
     enum Stop: Error {
         case refused, slow, nothingOwed, badAddress, tooLong, notOpen, moreThanCanGo
+        /// Owed to a new address of yours, for Tacit's leader to pay out.
+        case leaderOwes
 
         var words: String {
             switch self {
@@ -468,6 +502,7 @@ final class TacitOut {
             case .tooLong: return String(localized: "Tacit took too long. Your TAC stays private. Try again")
             case .notOpen: return String(localized: "Your Tacit account didn't open. Try again")
             case .moreThanCanGo: return String(localized: "More than can go now. Your TAC stays private")
+            case .leaderOwes: return String(localized: "Tacit owes it to your new address and pays it out itself. Nothing more to do")
             }
         }
     }

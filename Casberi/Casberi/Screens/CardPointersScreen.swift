@@ -154,7 +154,7 @@ struct CardPointersScreen: View {
                 await MainActor.run { fail(String(localized: "The code expired. Try again.")) }
                 return
             case .unreadable:
-                await MainActor.run { fail(String(localized: "CardPointers gave an answer we couldn't read.")) }
+                await MainActor.run { fail(String(localized: "CardPointers gave an answer Casberi couldn't read.")) }
                 return
             }
         }

@@ -374,7 +374,7 @@ draw through `DSStepRow`/`DSStepMark`.
    open search's magnifier), the amount's unit small in its disc. Only the
    open row takes a fill, `fillFaint`, rounded whole. The arrow stands
    between From's and To's marks. Each row's fact is at its end
-   (`MovePadFact`: a grey `label12` word over a `body17` figure, amber when
+   (`MovePadFact`: a grey `fact15` word over a `heading24` figure, amber when
    it stops the move): "You have" on From, "You get" on a swap's To, and on
    the amount the figure in the other unit, a tap flipping to it (retiring
    the $ | token switch on Send and Swap, and since 2026-12-08 on Buy, the
@@ -429,9 +429,14 @@ draw through `DSStepRow`/`DSStepMark`.
    page where a colour names a place, because the place is what you choose
    there. Private's cards overlap as a stack: one open with every line, the
    others their name and rule (who can pay it, else what it takes), a tap
-   bringing one up. Your public account is a card of its own, always open. A
+   bringing one up. One card is open on the whole page, Public by default
+   (else the one you last opened); opening another shuts Public to its head. A
    pale card sets the light theme's inks for its words; on a card Copy takes
-   the card's own ink, never the pick's pink.
+   the card's own ink, never the pick's pink. How your accounts work keeps
+   its plates on the panel fill and names each account with its Receive mark,
+   Private first A–Z as Receive (user, 2026-12-10, option C over tinted
+   plates: long paragraphs read on the plate, and the colour stays
+   Receive's).
 6. **Apps and Notes (2026-12-05):** Apps' Feed categories follow the product's
    order (`CategoryOrder`), not A–Z; the Wallet's line under the Wallet's word
    reads Apps. No row in the Notes page carries an age (§902 everywhere).

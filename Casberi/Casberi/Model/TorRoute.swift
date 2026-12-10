@@ -11,8 +11,9 @@ import Foundation
 /// never go through Tor: a signed-in session met from a new exit every few
 /// minutes reads as a hijacked account, and none of them carries an address.
 ///
-/// One circuit per wallet: the isolation key is the first address the request
-/// names, so two wallets you follow never share an exit (Tor's
+/// One circuit per wallet: the isolation key is the wallet the request is
+/// about (a call's owner word, else the first address it names), so two
+/// wallets you follow never share an exit (Tor's
 /// `IsolateSOCKSAuth`, keyed by the SOCKS username). A request naming no
 /// address shares its host's circuit.
 ///
@@ -74,9 +75,25 @@ enum TorRoute {
 
     /// Whether `host` may be read directly once Tor refused it
     /// (`NetworkReach.Endpoint.directWhenRefused`).
-    static func fallsBack(host: String?) -> Bool {
+    ///
+    /// **THE QUOTE MAY, THE RELAY NEVER (spec 2026-12-10 item 12).** A fee
+    /// quote or the relayer's details name no one; the relay itself is your
+    /// private send, and posted from your IP it ties the withdrawal to you.
+    /// A path under `neverDirect` is not read around Tor whatever its host:
+    /// Tor's refusal is the answer, and the move says so.
+    static func fallsBack(host: String?, path: String = "") -> Bool {
         guard let host = host?.lowercased(), let endpoint = endpoint(forHost: host) else { return false }
+        guard !neverDirect.contains(where: { path.lowercased().contains($0) }) else { return false }
         return endpoint.directWhenRefused.contains { NetworkReach.matches(host: host, declared: $0) }
+    }
+
+    /// Paths that never go around Tor: 0xBow's relay (`/v1/relay/…`, the
+    /// send itself, its registration and its batches).
+    static let neverDirect = ["/v1/relay/"]
+
+    /// Whether this request is one `neverDirect` keeps on Tor.
+    static func isRelay(path: String) -> Bool {
+        neverDirect.contains { path.lowercased().contains($0) }
     }
 
     /// The entry that owns `host`, longest declared host first — the
@@ -85,11 +102,19 @@ enum TorRoute {
         NetworkReach.service(forHost: host).flatMap(NetworkReach.endpoint(forService:))
     }
 
-    /// The first wallet the request names — an EVM address, a Solana or
-    /// Bitcoin one in the path — lowercased where case carries nothing; else
-    /// the host.
+    /// The wallet the request is about — a call's owner word (`abiAddress`),
+    /// else the first EVM address it names, or a Bitcoin one in the path —
+    /// lowercased where case carries nothing; else the host.
     static func isolationKey(url: String, body: Data?, host: String) -> String {
-        let text = url + " " + (body.flatMap { String(data: $0, encoding: .utf8) } ?? "")
+        let bodyText = body.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        // **THE OWNER, NOT THE TOKEN (spec 2026-12-10 item 8).** A token
+        // read's first address is the token contract (`"to"`), so every
+        // wallet asking USDC its balance shared one exit: your Safe and your
+        // fresh receive addresses met at one IP. The wallet a call is about
+        // is the first address-shaped ABI word in its calldata (12 zero bytes,
+        // then 20 bytes), or a log filter's padded topic.
+        if let owner = abiAddress(in: bodyText) { return owner }
+        let text = url + " " + bodyText
         if let evm = text.range(of: #"0x[0-9a-fA-F]{40}(?![0-9a-fA-F])"#, options: .regularExpression) {
             return String(text[evm]).lowercased()
         }
@@ -98,6 +123,44 @@ enum TorRoute {
             return String(url[btc].dropFirst("/address/".count))
         }
         return host
+    }
+
+    /// The first address an `eth_call`'s calldata (`"data"`/`"input"`) or a
+    /// log filter's topic carries as an ABI word, lowercased; nil when none.
+    /// A word whose first four address bytes are zero is a number, not an
+    /// address (an amount, an index), and is passed over.
+    static func abiAddress(in body: String) -> String? {
+        guard !body.isEmpty else { return nil }
+        let word = #"0{24}([0-9a-fA-F]{40})"#
+        // Calldata: a selector, then 32-byte words.
+        let calldata = #""(?:data|input)"\s*:\s*"0x[0-9a-fA-F]{8}((?:[0-9a-fA-F]{64})+)"#
+        if let regex = try? NSRegularExpression(pattern: calldata) {
+            let ns = body as NSString
+            for match in regex.matches(in: body, range: NSRange(location: 0, length: ns.length)) {
+                let words = ns.substring(with: match.range(at: 1))
+                var index = words.startIndex
+                while let end = words.index(index, offsetBy: 64, limitedBy: words.endIndex), index < end {
+                    let w = String(words[index..<end])
+                    if let address = owner(word: w, pattern: word) { return address }
+                    index = end
+                }
+            }
+        }
+        // A log filter: `"topics":[sig, "0x000…<owner>"]`.
+        if let regex = try? NSRegularExpression(pattern: #""0x(0{24}[0-9a-fA-F]{40})""#) {
+            let ns = body as NSString
+            for match in regex.matches(in: body, range: NSRange(location: 0, length: ns.length)) {
+                if let address = owner(word: ns.substring(with: match.range(at: 1)), pattern: word) { return address }
+            }
+        }
+        return nil
+    }
+
+    private static func owner(word: String, pattern: String) -> String? {
+        guard word.count == 64, word.range(of: "^" + pattern + "$", options: .regularExpression) != nil else { return nil }
+        let address = word.suffix(40)
+        guard address.prefix(8) != "00000000" else { return nil }
+        return "0x" + address.lowercased()
     }
 }
 
@@ -116,5 +179,19 @@ final class TorFallback: @unchecked Sendable {
     func happened(_ host: String, since: Date) -> Bool {
         lock.lock(); defer { lock.unlock() }
         return (at[host.lowercased()] ?? .distantPast) >= since
+    }
+
+    /// When a relay (`TorRoute.neverDirect`) was refused by every circuit,
+    /// so the move fails in those words rather than the engine's.
+    private var relayRefusedAt: Date = .distantPast
+
+    func relayRefused() {
+        lock.lock(); defer { lock.unlock() }
+        relayRefusedAt = Date()
+    }
+
+    func relayWasRefused(since: Date) -> Bool {
+        lock.lock(); defer { lock.unlock() }
+        return relayRefusedAt >= since
     }
 }

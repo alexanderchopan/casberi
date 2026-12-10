@@ -47,23 +47,77 @@ enum YourAccountTokens {
     /// Uniswap's list, fetched once a day (it is about 860 KB), the
     /// account's networks only. Empty when it could not be read: For then
     /// offers what you hold, and typed or pasted contracts read off the chain.
+    ///
+    /// **KEPT ON DISK, PARSED OFF MAIN (2026-12-10).** It lived in memory
+    /// only, so every cold launch fetched 860 KB over Tor before Move's first
+    /// read, and parsed it on the main actor. The account's networks' slice
+    /// is kept in Caches with its date, under the same one-day rule.
     @MainActor
     private static func openList() async -> [Int: [OpenTokenList.Entry]] {
         if let open, open.at.timeIntervalSinceNow > -86_400, !open.tokens.isEmpty { return open.tokens }
         if let reading { return await reading.value }
+        let chains = Set(Op.networks.filter { !$0.isTest }.map(\.chainId))
         let task = Task { @MainActor () -> [Int: [OpenTokenList.Entry]] in
+            if let kept = await Task.detached(priority: .userInitiated, operation: { ListFile.read("uniswap", chains: chains) }).value,
+               kept.at.timeIntervalSinceNow > -86_400, !kept.tokens.isEmpty {
+                open = kept
+                return kept.tokens
+            }
             guard let url = URL(string: OpenTokenList.url),
                   let (data, http) = await IngestSupport.sendRequest(URLRequest(url: url), service: "Your account"),
                   http.statusCode == 200 else { return [:] }
-            let chains = Set(Op.networks.filter { !$0.isTest }.map(\.chainId))
-            return OpenTokenList.parse(data, chains: chains)
+            return await Task.detached(priority: .userInitiated) { () -> [Int: [OpenTokenList.Entry]] in
+                let tokens = OpenTokenList.parse(data, chains: chains)
+                if !tokens.isEmpty { ListFile.write("uniswap", chains: chains, tokens: tokens) }
+                return tokens
+            }.value
         }
         reading = task
         let tokens = await task.value
         reading = nil
         guard !tokens.isEmpty else { return open?.tokens ?? [:] }
-        open = (tokens, .now)
+        if open?.tokens != tokens { open = (tokens, .now) }
         return tokens
+    }
+
+    /// A parsed list on disk (Caches), with the day it was read and the
+    /// networks it was cut to: a different set of networks reads it again.
+    private enum ListFile {
+        private struct Saved: Codable {
+            struct E: Codable { let address, symbol, name: String; let decimals: Int; let logo: String? }
+            let at: Date
+            let chains: [Int]
+            let tokens: [String: [E]]
+        }
+
+        private static func url(_ name: String) -> URL? {
+            FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+                .appendingPathComponent("token-list-\(name).v1.json")
+        }
+
+        static func read(_ name: String, chains: Set<Int>) -> (tokens: [Int: [OpenTokenList.Entry]], at: Date)? {
+            guard let url = url(name), let data = try? Data(contentsOf: url),
+                  let saved = try? JSONDecoder().decode(Saved.self, from: data),
+                  Set(saved.chains) == chains else { return nil }
+            var out: [Int: [OpenTokenList.Entry]] = [:]
+            for (key, list) in saved.tokens {
+                guard let chainId = Int(key) else { continue }
+                out[chainId] = list.map {
+                    OpenTokenList.Entry(chainId: chainId, address: $0.address, symbol: $0.symbol,
+                                        name: $0.name, decimals: $0.decimals, logo: $0.logo)
+                }
+            }
+            return (out, saved.at)
+        }
+
+        static func write(_ name: String, chains: Set<Int>, tokens: [Int: [OpenTokenList.Entry]]) {
+            guard let url = url(name) else { return }
+            let saved = Saved(at: .now, chains: chains.sorted(), tokens: Dictionary(uniqueKeysWithValues: tokens.map { chainId, list in
+                (String(chainId), list.map { Saved.E(address: $0.address, symbol: $0.symbol, name: $0.name,
+                                                     decimals: $0.decimals, logo: $0.logo) })
+            }))
+            if let data = try? JSONEncoder().encode(saved) { try? data.write(to: url, options: .atomic) }
+        }
     }
 
     /// The list's tokens on `net` matching `term`; with nothing typed, the
@@ -140,9 +194,18 @@ enum YourAccountTokens {
         if let kept = wide[chainId], kept.at.timeIntervalSinceNow > -86_400 { return kept.tokens }
         if let reading = wideReading[chainId] { return await reading.value }
         let task = Task { @MainActor () -> [OpenTokenList.Entry] in
+            // On disk and parsed off main, as Uniswap's is (2026-12-10).
+            if let kept = await Task.detached(priority: .utility, operation: { ListFile.read("wide-\(chainId)", chains: [chainId]) }).value,
+               kept.at.timeIntervalSinceNow > -86_400, let tokens = kept.tokens[chainId], !tokens.isEmpty {
+                return tokens
+            }
             guard let (data, http) = await IngestSupport.sendRequest(URLRequest(url: url), service: "Your account"),
                   http.statusCode == 200 else { return [] }
-            return OpenTokenList.parse(data, chains: [chainId])[chainId] ?? []
+            return await Task.detached(priority: .utility) { () -> [OpenTokenList.Entry] in
+                let tokens = OpenTokenList.parse(data, chains: [chainId])
+                if !tokens.isEmpty { ListFile.write("wide-\(chainId)", chains: [chainId], tokens: tokens) }
+                return tokens[chainId] ?? []
+            }.value
         }
         wideReading[chainId] = task
         let tokens = await task.value
@@ -164,7 +227,45 @@ enum YourAccountTokens {
         return Listed(token: token, name: token.symbol, onList: false)
     }
 
+    /// **WHAT A CONTRACT SAID IT IS, KEPT (2026-12-10).** A token's symbol and
+    /// decimals never change, and each was two `eth_call`s over Tor on every
+    /// first read. Keyed by network and contract; filled from the chain's
+    /// answers and from Uniswap's list where it names the token.
+    private static let factsKey = "yourAccount.tokenFacts.v1"
+    private static let factsLock = NSLock()
+    nonisolated(unsafe) private static var factsMemo: [String: Kept]?
+
+    private static func factKey(_ address: String, _ net: Op.Network) -> String { "\(net.chainId)|\(address.lowercased())" }
+
+    static func knownToken(_ address: String, on net: Op.Network) -> Op.Token? {
+        factsLock.lock(); defer { factsLock.unlock() }
+        if factsMemo == nil {
+            factsMemo = UserDefaults.standard.data(forKey: factsKey)
+                .flatMap { try? JSONDecoder().decode([String: Kept].self, from: $0) } ?? [:]
+        }
+        return factsMemo?[factKey(address, net)].map { Op.Token(symbol: $0.symbol, decimals: $0.decimals, contract: $0.contract) }
+    }
+
+    private static func keep(_ token: Op.Token, on net: Op.Network) {
+        guard let contract = token.contract else { return }
+        _ = knownToken(contract, on: net)
+        factsLock.lock()
+        let key = factKey(contract, net)
+        guard factsMemo?[key] == nil else { factsLock.unlock(); return }
+        factsMemo?[key] = Kept(symbol: token.symbol, decimals: token.decimals, contract: contract)
+        let data = try? JSONEncoder().encode(factsMemo ?? [:])
+        factsLock.unlock()
+        if let data { DefaultsWrite.set(data, forKey: factsKey) }
+    }
+
     private static func readToken(_ address: String, on net: Op.Network) async -> Op.Token? {
+        if let known = knownToken(address, on: net) { return known }
+        guard let token = await readTokenOffChain(address, on: net) else { return nil }
+        keep(token, on: net)
+        return token
+    }
+
+    private static func readTokenOffChain(_ address: String, on net: Op.Network) async -> Op.Token? {
         async let symbolHex = try? YourAccountChain.ethCall(net, to: address, data: YourAccount.sel("symbol()"))
         async let decimalsHex = try? YourAccountChain.ethCall(net, to: address, data: YourAccount.sel("decimals()"))
         guard let s = await symbolHex, let symbol = Op.abiString(s),
@@ -275,28 +376,54 @@ enum YourAccountTokens {
             candidates.contains { $0.contract?.lowercased() == token.contract?.lowercased() }
         }
         for token in remembered(on: net) where !has(token) { candidates.append(token) }
-        let listed = await list(net)
-        var unread: [String] = []
+        // **THE BALANCES START BESIDE THE LIST (2026-12-10).** A token the
+        // Wallet saw is read at once when this phone already knows what it is
+        // (`knownToken`); only one it has never met waits for Uniswap's list
+        // or the chain, and is read in a second call after.
+        var unknown: [String] = []
         for r in reading.prefix(30) {
             guard let contract = r.contract, ENS.isHexAddress(contract),
                   !candidates.contains(where: { $0.contract?.lowercased() == contract.lowercased() }),
-                  !unread.contains(where: { $0.lowercased() == contract.lowercased() }) else { continue }
-            if let known = listed.first(where: { $0.token.contract?.lowercased() == contract.lowercased() }) {
-                candidates.append(known.token)
-            } else {
-                unread.append(contract)
+                  !unknown.contains(where: { $0.lowercased() == contract.lowercased() }) else { continue }
+            if let known = knownToken(contract, on: net) { candidates.append(known) } else { unknown.append(contract) }
+        }
+        let t0 = Date()
+        async let firstRead = balances(account, candidates, on: net)
+        var later: [Op.Token] = []
+        if unknown.isEmpty {
+            // Nothing waits on it; For still wants it, so it is read anyway.
+            Task { @MainActor in _ = await openList() }
+        } else {
+            let listed = await list(net)
+            var unread: [String] = []
+            for contract in unknown {
+                if let known = listed.first(where: { $0.token.contract?.lowercased() == contract.lowercased() }) {
+                    later.append(known.token)
+                    keep(known.token, on: net)
+                } else {
+                    unread.append(contract)
+                }
             }
+            // The list's strangers read off the chain at once (prd §1601), not
+            // one after another.
+            let strangers = await withTaskGroup(of: (Int, Op.Token?).self) { group in
+                for (i, contract) in unread.enumerated() { group.addTask { (i, await readToken(contract, on: net)) } }
+                var out: [Int: Op.Token] = [:]
+                for await (i, token) in group { if let token { out[i] = token } }
+                return out
+            }
+            later += unread.indices.compactMap { strangers[$0] }
         }
-        // The list's strangers read off the chain at once (prd §1601), not
-        // one after another.
-        let strangers = await withTaskGroup(of: (Int, Op.Token?).self) { group in
-            for (i, contract) in unread.enumerated() { group.addTask { (i, await readToken(contract, on: net)) } }
-            var out: [Int: Op.Token] = [:]
-            for await (i, token) in group { if let token { out[i] = token } }
-            return out
+        var (found, answered) = await firstRead
+        if !later.isEmpty {
+            let more = await balances(account, later, on: net)
+            found += more.held
+            answered = answered || more.answered
         }
-        candidates += unread.indices.compactMap { strangers[$0] }
-        var (found, answered) = await balances(account, candidates, on: net)
+        if WalletPerf.logs {
+            NSLog("[Casberi] walletPerf| moveHeld %@ ms=%.0f known=%d later=%d", net.name,
+                  Date().timeIntervalSince(t0) * 1000, candidates.count, later.count)
+        }
         #if DEBUG
         let samples = await sampleHoldings(on: net)
         found = found.filter { h in !samples.contains { $0.token == h.token } } + samples

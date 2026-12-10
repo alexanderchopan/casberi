@@ -179,7 +179,7 @@ extension FeedScreen {
             Spacer(minLength: DS.Space.s2)
             HomeHeadShape.bar(width: 64, height: 14)
         }
-        .frame(minHeight: Self.homeSideLinePitch)
+        .modifier(HomeSideLinePitch())
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
         .feedRowBackground()
         .listRowSeparator(.hidden)
@@ -225,17 +225,15 @@ extension FeedScreen {
                         // for a prefix that line never has ("$3.2K · as of
                         // 5m ago"), so from 2026-11-16 to 2026-12-08 an old
                         // balance stood here as a live one.
+                        // A private place on an old reading dates it too,
+                        // the oldest of them (spec 2026-12-10 item 5).
+                        let stale = homePrivateStale
                         if let asOf = shown.asOf {
-                            // **AND WHAT IS HAPPENING NOW (2026-12-08):** while a
-                            // read is out the line says so, and names Tor
-                            // while its circuit is still being built, as Move
-                            // does; an old figure never just sat there.
-                            let ago = AccountPageShape.ago(asOf)
-                            let torStarting: Bool = { if case .connecting = TorStatus.shared.state { true } else { false } }()
-                            (holdingsReads == 0 ? Text("as of \(AccountPageShape.ago(asOf))")
-                             : torStarting ? Text("as of \(ago) · connecting to Tor")
-                             : Text("as of \(ago) · reading now"))
-                                .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                            let older = stale?.readAt.map { $0 < asOf } ?? false
+                            homeStampLine(older ? stale?.readAt ?? asOf : asOf,
+                                          readingNow: holdingsReads > 0 || (older && stale?.reading == true))
+                        } else if let stale, let asOf = stale.readAt {
+                            homeStampLine(asOf, readingNow: stale.reading)
                         } else if let day {
                             // The pill says what it measures (prd §1862); the
                             // whose word beside it is Holdings' alone.
@@ -255,25 +253,26 @@ extension FeedScreen {
                             Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
                         }
                     }
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
                 }
+                homeUncountedLine
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
                 // where Ethereum could not prove a balance; Home drew the
                 // total as if all of it were. Amber where it disagreed, grey
                 // where the check could not run; Holdings names the rows.
+                // Each a door to Holdings, as the balance is (spec 2026-12-10
+                // item 39): the rows it speaks of are there.
                 let check = HoldingsCheckStore.shared
                 if shown.positions.contains(where: { check.mismatched($0) }) {
-                    Text("Some of it doesn't match Ethereum")
-                        .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    homeBalanceNote(Text("Some of it doesn't match Ethereum"), ink: DS.attentionInk)
                 } else if shown.positions.contains(where: { check.unchecked($0) }) {
-                    Text("Some of it not checked against Ethereum")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    homeBalanceNote(Text("Some of it not checked against Ethereum"), ink: DS.textSecondary)
                 }
                 // With your own node, say whose amounts these are: the token
                 // list is still Zerion's and Alchemy's (`OwnNodeAmounts`).
                 if let names = OwnNodeAmounts.namesFromNode {
                     Text("Amounts on \(names) from your node")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
                 }
             } else if homeZero {
                 // Private money counts (a new account can be paid privately
@@ -298,6 +297,7 @@ extension FeedScreen {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+                homeUncountedLine
             } else if walletAccountSlots.allSatisfy(\.id.isEmpty) {
                 // No account at all: the first one starts here (§1364).
                 WalletStartFigure(bare: homeBare).frame(height: homeBare ? nil : Self.homeStartHeight)
@@ -308,15 +308,21 @@ extension FeedScreen {
                     .frame(height: homeBare ? nil : Self.homeStartHeight)
             } else if homeReadingHead {
                 // The balance's own line, as a bar (`homeReadingHead`).
+                // No spinner (spec 2026-12-10 item 36): the skeleton is the
+                // wait, and the words say what it waits on, where the dated
+                // balance's stamp stands, so nothing moves when it lands.
+                let words = WalletScopeEmptyFigure.readingWords
                 HStack(spacing: DS.Space.s2) {
                     Text(verbatim: "$00,000").dsText(.price52).monospacedDigit().lineLimit(1).hidden()
                         .overlay(alignment: .leading) { HomeHeadShape.bar(width: 150, height: 30) }
                     Spacer(minLength: DS.Space.s2)
-                    DSSpinner()
+                    Text(verbatim: words)
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .lineLimit(2).multilineTextAlignment(.trailing)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Loading…"))
+                .accessibilityLabel(Text(verbatim: words))
             } else {
                 // Still reading says so, never "No balance yet" (§1587).
                 WalletScopeEmptyFigure(section: .home, padded: false, reading: holdingsReads > 0)
@@ -326,6 +332,60 @@ extension FeedScreen {
                 HStack { Spacer(minLength: 0); homeWhoseMenu }
             }
         }
+    }
+
+    /// **AND WHAT IS HAPPENING NOW (2026-12-08):** while a read is out the
+    /// line says so, and names Tor while its circuit is still being built,
+    /// as Move does; an old figure never just sat there. Two lines at large
+    /// text, so the reason is never cut (spec 2026-12-10 item 40).
+    func homeStampLine(_ asOf: Date, readingNow: Bool) -> some View {
+        let ago = AccountPageShape.ago(asOf)
+        return (!readingNow ? Text("as of \(AccountPageShape.ago(asOf))")
+                : Self.homeTorStarting ? Text("as of \(ago) · connecting to Tor")
+                : Text("as of \(ago) · reading now"))
+            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            .lineLimit(2).multilineTextAlignment(.trailing)
+    }
+
+    /// Tor's circuit is still being built.
+    static var homeTorStarting: Bool { if case .connecting = TorStatus.shared.state { true } else { false } }
+
+    /// The balance's stamp: the public reading's, or an older private
+    /// place's past its interval; nil while both are live.
+    static func homeStamp(public: Date?, private: Date?) -> Date? {
+        [`public`, `private`].compactMap { $0 }.min()
+    }
+
+    /// The private places Home counts, while it shows them.
+    var homeShownPrivatePlaces: [HomePlace] { walletShowsPrivatePlaces ? homePrivatePlaces : [] }
+
+    /// The private place on the oldest reading past its interval.
+    var homePrivateStale: HomePlace? {
+        homeShownPrivatePlaces.compactMap { place in place.stale().map { (place, $0) } }
+            .min { $0.1 < $1.1 }?.0
+    }
+
+    /// **NEVER A SMALLER TOTAL WITH NO WORD (spec 2026-12-10 item 4).** A
+    /// private place with no figure yet (a price not read, Tacit past its
+    /// three days) adds nothing to the balance; this line names it.
+    @ViewBuilder
+    var homeUncountedLine: some View {
+        let names = homeShownPrivatePlaces.filter { $0.usd == nil }.map(\.name)
+        if !names.isEmpty {
+            homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: DS.textSecondary)
+        }
+    }
+
+    /// A line under the balance about it: a door to Holdings, as the
+    /// balance is, its words never cut (spec 2026-12-10 items 39, 40).
+    func homeBalanceNote(_ words: Text, ink: Color) -> some View {
+        Button { homeOpen(.holdings) } label: {
+            words.dsText(.subhead12).foregroundStyle(ink).lineLimit(2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
     }
 
     /// The day's move of what Home shows, as a fraction: its five biggest
@@ -365,7 +425,8 @@ extension FeedScreen {
     var homeWidgetFigures: WidgetWalletHome? {
         guard walletReadsHere, walletOnAll, selectedWallet == nil, !walletOnFollowing,
               let shown = portfolioShown, shown.totalUSD > 0 else { return nil }
-        let asOf = shown.asOf ?? .distantFuture
+        // An old private reading dates the tile as it dates Home's stamp.
+        let asOf = Self.homeStamp(public: shown.asOf, private: homePrivateStale?.readAt) ?? .distantFuture
         if BalancePrivacy.shared.hidden { return .withheld(asOf: asOf) }
         // The tile states what Home's heads print (user, 2026-11-21: "the
         // balances should add up").
@@ -523,7 +584,11 @@ extension FeedScreen {
         // Activity group's name under it.
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
         if !places.isEmpty {
-            homeSideLine(String(localized: "Private"), mask ?? WalletValue.exactMoney(hidden), lens: .privately)
+            // The place on the oldest reading past its interval says when
+            // (spec 2026-12-10 item 5); the balance's stamp folds it in.
+            let stale = places.compactMap { place in place.stale().map { (place.name, $0) } }.min { $0.1 < $1.1 }
+            homeSideLine(String(localized: "Private"), mask ?? WalletValue.exactMoney(hidden), lens: .privately,
+                         note: stale.map { String(localized: "\($0.0) · as of \(AccountPageShape.ago($0.1))") })
                 // Home reads the private places' prices itself, as Holdings
                 // does: a place whose price never came drew $0 (prd §1929).
                 .task {
@@ -563,7 +628,7 @@ extension FeedScreen {
     /// **LINKED OPENS ITS OWN LIST (2026-12-07).** Holdings' All ends in one
     /// Linked row, a door to the list of them; Home's line opens that list,
     /// where it opened All's top, the balance's door (`lens` nil).
-    private func homeSideLine(_ name: String, _ figure: String, lens: HoldingsLens?) -> some View {
+    private func homeSideLine(_ name: String, _ figure: String, lens: HoldingsLens?, note: String? = nil) -> some View {
         Button {
             DSHaptic.selection()
             if let lens {
@@ -574,7 +639,12 @@ extension FeedScreen {
             }
         } label: {
             DSLineOrStack {
-                Text(verbatim: name).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: name).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                    if let note {
+                        Text(verbatim: note).dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
+                    }
+                }
             } figure: {
                 HStack(spacing: DS.Space.s2) {
                     Text(verbatim: figure).dsText(.heading20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
@@ -584,11 +654,11 @@ extension FeedScreen {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(minHeight: Self.homeSideLinePitch)
+            .modifier(HomeSideLinePitch())
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
-        .accessibilityLabel(Text(verbatim: [name, figure].joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: ([name, figure] + (note.map { [$0] } ?? [])).joined(separator: ", ")))
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
         .feedRowBackground()
         .listRowSeparator(.hidden)
@@ -643,7 +713,7 @@ extension FeedScreen {
                         .accessibilityHidden(true)
                 }
             }
-            .frame(minHeight: Self.homeSideLinePitch)
+            .modifier(HomeSideLinePitch())
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -664,6 +734,22 @@ extension FeedScreen {
         /// Nil while something there has no price yet.
         let usd: Double?
         var ink: Color = DS.textPrimary
+        /// When its figure was read, for a place that stands on a saved
+        /// reading (Railgun, Aztec, Tacit); nil for one read live or kept
+        /// as this phone's own record (Privacy Pools' notes).
+        var readAt: Date? = nil
+        /// How old its reading may be before Home dates it.
+        var staleAfter: TimeInterval = .infinity
+        /// A read of it is under way now.
+        var reading = false
+
+        /// **A SAVED READING PAST ITS INTERVAL IS DATED (spec 2026-12-10
+        /// item 5).** Railgun, Aztec and Tacit stood on old readings with no
+        /// date while only the public reading stamped the balance.
+        func stale(now: Date = .now) -> Date? {
+            guard let readAt, now.timeIntervalSince(readAt) > staleAfter else { return nil }
+            return readAt
+        }
     }
 
     /// **THE BALANCE IS ITS SECTIONS' SUM (user, 2026-11-21: "the balances
@@ -812,6 +898,21 @@ extension FeedScreen {
         // so its row can say so (user, 2026-12-01).
         if TacitAccount.shared.shownInHoldings {
             out.append(HomePlace(id: Self.homeTacitPlace, name: TacitAccount.name, usd: TacitAccount.shared.countedUSD))
+        }
+        // Each saved reading's time and how long it stands undated (spec
+        // 2026-12-10 item 5): Railgun its read interval, read while Home
+        // stands (`homeHoldingRows`); Aztec a day, read after your own moves,
+        // not on a clock; Tacit an hour, as its own status dates it.
+        let readings: [String: (at: Date?, after: TimeInterval, reading: Bool)] = [
+            Self.homeRailgunPlace: (railgun.shownReadAt, RailgunHoldings.interval, railgun.shownSyncing),
+            Self.homeAztecPlace: (aztecStore.shownReadAt, 86_400, false),
+            Self.homeTacitPlace: (TacitAccount.shared.shownReadAt, 3_600, false),
+        ]
+        for i in out.indices {
+            guard let read = readings[out[i].id] else { continue }
+            out[i].readAt = read.at
+            out[i].staleAfter = read.after
+            out[i].reading = read.reading
         }
         // By dollars, most first (prd §1973 item 6); one still waiting on a
         // price keeps its place after the priced ones, never moves by a guess.
@@ -1366,4 +1467,13 @@ struct HomeArrivalBalance<Trailing: View>: View {
         withAnimation(.easeOut(duration: 0.5)) { plus = nil }
         arrival = nil
     }
+}
+
+/// The sides' one pitch, scaled with the lines' own rung (`heading20` is
+/// `.title3`), so at accessibility sizes Private, Public, Linked and the
+/// doors keep the same air instead of touching (design pass D3). Still one
+/// pitch for every line, as 2026-12-07 ruled.
+private struct HomeSideLinePitch: ViewModifier {
+    @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = FeedScreen.homeSideLinePitch
+    func body(content: Content) -> some View { content.frame(minHeight: pitch) }
 }

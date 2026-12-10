@@ -28,6 +28,7 @@ struct LibrarySearch: View {
     @Environment(FeedFilter.self) private var filter
     @Environment(BridgeStore.self) private var bridges
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.modelContext) private var context
     @Environment(\.openURL) private var openURL
 
@@ -1105,7 +1106,7 @@ struct LibrarySearch: View {
             HStack(spacing: DS.Space.s2) {
                 ForEach(offered) { token in
                     Button {
-                        withAnimation(reduceMotion ? DS.Motion.standard : .spring(duration: 0.45, bounce: 0.2)) {
+                        withAnimation(reduceMotion ? DS.Motion.standard : DS.Motion.glide) {
                             take(token)
                         }
                     } label: {
@@ -1138,14 +1139,20 @@ struct LibrarySearch: View {
                     recentSearches = []
                     TraySearchHistory.clear()
                 } label: {
+                    // Its words end on the rows' trailing column (design pass
+                    // D48): a centred 44pt target left them ~7pt short.
                     Text("Clear").dsText(.label12).foregroundStyle(DS.pickInk)
+                        .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .trailing)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
-                .dsTapTarget()
             }
             .accessibilityAddTraits(.isHeader)
             ForEach(recentSearches, id: \.self) { words in
-                hitRow(Hit(id: "recent:" + words, group: "", name: words,
+                // An address is its tail (prd §1553, design pass D47); the
+                // tap still searches the whole of it.
+                hitRow(Hit(id: "recent:" + words, group: "",
+                           name: Self.isAddress(words) ? AddressTail.short(words) : words,
                            mark: .glyph("clock.arrow.circlepath")) {
                     DSHaptic.selection()
                     query = words
@@ -1159,6 +1166,14 @@ struct LibrarySearch: View {
                 .accessibilityAddTraits(.isHeader)
             tokenStrip(tries)
         }
+    }
+
+    /// A hex address (an account, an Aztec address, a contract): words a
+    /// recent search draws as its tail.
+    private static func isAddress(_ words: String) -> Bool {
+        let q = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard q.count >= 42, q.lowercased().hasPrefix("0x") else { return false }
+        return q.dropFirst(2).allSatisfy(\.isHexDigit)
     }
 
     private func submit() {
@@ -1260,20 +1275,20 @@ struct LibrarySearch: View {
                     }
                 }
                 .frame(width: Self.icon, height: Self.icon)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(Self.marked(hit.name, words))
-                        .dsText(.body17)
-                        .foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
-                    if !line.isEmpty {
-                        Text(Self.marked(line, words))
-                            .dsText(.subhead12)
-                            .foregroundStyle(DS.textTertiary)
-                            .lineLimit(1)
+                // At the accessibility sizes the edge stands under the words,
+                // as `DSFeedRow`'s does, so a figure is never cut (spec
+                // 2026-12-10 item 44).
+                if typeSize.isAccessibilitySize {
+                    VStack(alignment: .leading, spacing: 2) {
+                        hitWords(hit, line: line, words: words)
+                        trailing(hit.trailing)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
+                    hitWords(hit, line: line, words: words)
+                    Spacer(minLength: DS.Space.s2)
+                    trailing(hit.trailing)
                 }
-                Spacer(minLength: DS.Space.s2)
-                trailing(hit.trailing)
             }
             .frame(minHeight: Self.resultHeight)
             .contentShape(Rectangle())
@@ -1282,15 +1297,30 @@ struct LibrarySearch: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// A hit's name over its line, the line in `DSFeedRow`'s grey.
+    private func hitWords(_ hit: Hit, line: String, words: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(Self.marked(hit.name, words))
+                .dsText(.body17)
+                .foregroundStyle(DS.textPrimary)
+                .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
+            if !line.isEmpty {
+                Text(Self.marked(line, words))
+                    .dsText(.subhead12)
+                    .foregroundStyle(DS.textSecondary)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+            }
+        }
+    }
+
     /// A hit's edge: Add, a figure, or a quote with its day's move.
     @ViewBuilder
     private func trailing(_ trailing: Trailing?) -> some View {
         switch trailing {
         case .word(let word):
-            Text(verbatim: word)
-                .dsText(.body17)
-                .foregroundStyle(DS.textSecondary)
-                .lineLimit(1)
+            // A verb at the trailing edge is one shape everywhere (spec
+            // 2026-12-10 item 41): the word in the pick's ink.
+            DSPushRowTrail(fact: Text(verbatim: word), factTone: DS.pickInk, opens: false)
         case .money(let figure):
             Text(verbatim: figure)
                 .dsText(.price17)

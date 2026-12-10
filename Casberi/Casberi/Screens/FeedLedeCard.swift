@@ -599,8 +599,17 @@ struct FeedLedeCard: View {
                 .dsText(.label12)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
-            LiveTimeText(date: thing.capturedAt)
+            if !ageless { LiveTimeText(date: thing.capturedAt) }
         }
+    }
+
+    /// A note carries no age (§902; design-system Decided 6): no Notes row
+    /// says one, so the Notes lede ("You 12m") did not either. A note of
+    /// yours, or one from a written app (Day One, Obsidian).
+    private var ageless: Bool {
+        if Pinboard.isNote(thing) || Pinboard.writtenSources.contains(thing.source) { return true }
+        if case .notes = FeedScreen.Shape(source: thing.source) { return true }
+        return false
     }
 
     /// The remote art URL, when the row has one worth enlarging.
@@ -666,8 +675,10 @@ struct FeedLedeCard: View {
                 Text(verbatim: "·")
                 Text(verbatim: by)
             }
-            Text(verbatim: "·")
-            LiveTimeText(date: thing.capturedAt)
+            if !ageless {
+                Text(verbatim: "·")
+                LiveTimeText(date: thing.capturedAt)
+            }
         }
         .dsText(.subhead12)
         .foregroundStyle(DS.textSecondary)
@@ -944,8 +955,10 @@ struct FeedLedeCard: View {
                 }
                 HStack(spacing: DS.Space.s1) {
                     Text(thing.source)
-                    Text(verbatim: "·")
-                    LiveTimeText(date: thing.capturedAt)
+                    if !ageless {
+                        Text(verbatim: "·")
+                        LiveTimeText(date: thing.capturedAt)
+                    }
                 }
                 .dsText(.subhead12)
                 .foregroundStyle(DS.textTertiary)

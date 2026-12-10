@@ -91,8 +91,11 @@ enum RailgunBridge {
     /// deliberately so: this is a topic-filtered `eth_getLogs` over a wide
     /// range, which is exactly the read `publicnode` token-walls and `drpc`
     /// caps at 10k blocks.
-    private static let rpcs = ["https://rpc.mevblocker.io",
-                               "https://gateway.tenderly.co/public/mainnet"]
+    /// **NO DIRECT FALLBACK (spec 2026-12-10 item 11).** Tenderly's gateway
+    /// stood second here and refuses every Tor exit, so whenever MEV Blocker
+    /// failed the read went direct from your IP, naming the wallet. Gone: a
+    /// pass MEV Blocker does not answer keeps its cursor and is read next time.
+    private static let rpcs = ["https://rpc.mevblocker.io"]
 
     /// Blocks per `eth_getLogs` call.
     ///
@@ -104,10 +107,8 @@ enum RailgunBridge {
     /// a loud JSON-RPC error (`-32005`, which even names the sub-range to
     /// retry). An error returns nil from `fetchTransfers`, which breaks the
     /// chunk loop and LEAVES THE CURSOR, so the range is retried rather than
-    /// skipped. The fallback, Tenderly (OnFinality's keyless endpoint went to
-    /// "Too Many Requests" in October 2026), DOES truncate silently past
-    /// ~10,000 results (measured 2026-10-14: 285 logs for a window holding
-    /// over 10,000), so it is safe here only because of the next paragraph.
+    /// skipped. (Tenderly, the old fallback, truncated silently past ~10,000
+    /// results, measured 2026-10-14, and refuses Tor; it is gone.)
     ///
     /// The result cap also can't bind on the reads this file actually issues:
     /// it was hit only by an UNSCOPED survey (6,306 logs / 500k blocks), while

@@ -286,12 +286,15 @@ enum YourAccountSwap {
                pair: ["0x8292bb45bf1ee4d140127049757c2e0ff06317ed", "0xdc035d45d973e3ec169d2276ddab16f1e407384f"]),  // RLUSD / USDS, $17,070,909
         V4Pool(fee: 8, tickSpacing: 1,
                pair: ["0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48", "0xdac17f958d2ee523a2206206994597c13d831ec7"]),  // USDC / USDT, $3,206,296
-        V4Pool(fee: 50, tickSpacing: 1,
-               pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"]),  // cbBTC / WBTC 0.005%, $4,070,375
+        // cbBTC / WBTC 0.005% and apyUSD / USDC stopped quoting (nightly,
+        // 2026-12-03 on); WBTC / ETH's hooked pool and EUROC / USDC 0.025%
+        // take their places (measured 2026-12-10), every later step as it was.
+        V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0x9f7c0d898d94aed87b8fccbe77d419c9677728c0",
+               pair: [native, "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599"]),  // WBTC / ETH, $2,192,447
         V4Pool(fee: 2500, tickSpacing: 50,
                pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0x7f39c581f595b53c5cb19bd0b3f8da6c935e2ca0"]),  // WBTC / wstETH 0.25%, $2,606,497
-        V4Pool(fee: 2500, tickSpacing: 25,
-               pair: ["0x38eeb52f0771140d10c4e9a9a72349a329fe8a6a", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]),  // apyUSD / USDC 0.25%, $1,118,722
+        V4Pool(fee: 250, tickSpacing: 3,
+               pair: ["0x1abaea1f7c830bd89acc67ec4af516284b1bc33c", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]),  // EUROC / USDC 0.025%, $529,408
         // TAC, Tacit's token (prd §1971 item 17, user: "we really need to
         // find a way you can swap for it too"): pinned under the measuring
         // floor on purpose, because the app reads a Tacit account. Its key
@@ -374,10 +377,11 @@ enum YourAccountSwap {
     ]
 
     static let robinhoodV4Pools = v4Standard + [
-        // PONS moved to a new token (0xd445…); its zero-fee pool with USDG
-        // takes the old one's place, so every later step keeps its index.
+        // PONS moved to a new token again (0xc746…, measured 2026-12-10);
+        // its zero-fee pool with USDG takes the old one's place, so every
+        // later step keeps its index.
         V4Pool(fee: 0, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0xd445ef19561cdf6269c11e0de3facf6b5935dc60"]),  // PONS / USDG
+               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0xc74671ed890124ca88478ac9f0f17c42de7e2e32"]),  // PONS / USDG, $39,851,527
         V4Pool(fee: 8388608, tickSpacing: 1, hooks: "0x987e330f00b79864a07fe81dfac344d0078abcc0",
                pair: [native, "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // ETH / USDG
         V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0x06a889870c8f83640d6816319f72e2aa579b6080",
@@ -406,8 +410,10 @@ enum YourAccountSwap {
                pair: [native, "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // ETH / USDG 0.046%
         V4Pool(fee: 250, tickSpacing: 3,
                pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3"]),  // GOOGL / SPY 0.025%
+        // HPHONE / ETH stopped quoting (2026-12-03 on); CASHCAT / USDG
+        // takes its place (measured 2026-12-10).
         V4Pool(fee: 0, tickSpacing: 1,
-               pair: [native, "0xd167df6670106e9292177144beb70d9a376b6010"]),  // HPHONE / ETH
+               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x9c611ab7ce9ad4993854f18d1bc670dc6a436109"]),  // CASHCAT / USDG, $15,245,457
         V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0xa0e8fbff13e24af2b5e61a72800e08a161bde080",
                pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // SPY / USDG
         // Anthropic / USDG stopped quoting too; META / SPY takes its place.
@@ -418,8 +424,9 @@ enum YourAccountSwap {
         V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0x08e52564bad99e05a694b4809f397edca417a080",
                pair: ["0x39dbed3a2bd333467115de45665cc57f813c4571", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // PONS / USDG, $634,351
         // BABA / USDG stood last and stopped quoting (2026-12-01): dropped,
-        // no step after it to move. PONS / USDG's zero-fee pool (step 4) no
-        // longer quotes either and stays: the self-test's vectors stand on it.
+        // no step after it to move. Measured 2026-12-10, added at the end:
+        V4Pool(fee: 0, tickSpacing: 1,
+               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x77115855107f1daa2587afccd3cc547b85b4709b"]),  // AI / USDG, $5,661,938
     ]
 
     static let books: [Book] = [base, ethereum, robinhood]
@@ -757,6 +764,10 @@ enum YourAccountSwap {
         /// How far this swap moves its pools' price (prd §1682): 0.064 for
         /// 6.4%; nil where it could not be read.
         var impact: Double? = nil
+        /// How far under DeFiLlama's price the pools pay, past the fees and
+        /// `SwapPriceCheck.warnsPast` (improve spec item 17); nil when fine
+        /// or unchecked. Said by `SwapPriceCheck.words`.
+        var offMarket: Double? = nil
 
         var exchange: String? { route?.venue.exchange }
     }

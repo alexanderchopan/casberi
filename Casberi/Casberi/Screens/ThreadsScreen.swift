@@ -87,7 +87,7 @@ struct ThreadsScreen: View {
         guard let added else {
             switch ThreadsLive.lastFailure {
             case .throttled?:
-                result = .says(String(localized: "Threads asked us to slow down — it reads again in a few minutes."))
+                result = .says(String(localized: "Threads asked Casberi to slow down — it reads again in a few minutes."))
             case .refused?, .noSession?:
                 result = .failed(String(localized: "Threads signed this app out — tap Connect to sign in again."))
             default:

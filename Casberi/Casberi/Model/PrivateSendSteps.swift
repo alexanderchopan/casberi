@@ -116,6 +116,12 @@ final class PrivateSendSteps {
         /// Max's send `part` of `parts`, one note each (2026-11-27).
         var part: Int?
         var parts: Int?
+        /// **TAKEN, NOT YET SEEN (improve spec 2026-12-10, item 1).** A
+        /// public send the bundler took that the chain has not shown within
+        /// its follow: over, but neither landed nor failed, so never the
+        /// stamp. Its line says so ("Not seen yet · checking") until
+        /// `PublicPending` settles it (`settleUnseen`).
+        var unseen: String?
 
         var isRunning: Bool { ended == nil }
 
@@ -243,6 +249,38 @@ final class PrivateSendSteps {
         current.ok = true
         current.reachedNetwork = true
         away = current
+    }
+
+    /// `source`'s send was taken and not seen on chain in time: its run
+    /// ends, not landed and not failed, saying `words` (item 1 of the
+    /// improve spec, 2026-12-10). No stamp and no notification: those wait
+    /// for `settleUnseen`.
+    func unseen(_ words: String, from source: Source) {
+        func ended(_ run: Run) -> Run {
+            var current = run
+            current.ended = .now
+            current.ok = nil
+            current.reachedNetwork = true
+            current.unseen = words
+            return current
+        }
+        if source == awayFrom, let behind = away, behind.isRunning { away = ended(behind) }
+        else if let current = run, current.isRunning { run = ended(current) }
+    }
+
+    /// A run left unseen, settled: landed (`ok` true, the stamp), failed
+    /// (`reason`), or still unknown (new `words`). Matched by its start,
+    /// behind the sheet or in it; a run put away meanwhile stays away.
+    func settleUnseen(started: Date, ok: Bool?, words: String? = nil) {
+        func settled(_ run: Run) -> Run {
+            var current = run
+            current.ok = ok
+            current.unseen = ok == nil ? (words ?? current.unseen) : nil
+            if ok == false { current.reason = words }
+            return current
+        }
+        if let behind = away, behind.started == started, behind.unseen != nil { away = settled(behind) }
+        else if let current = run, current.started == started, current.unseen != nil { run = settled(current) }
     }
 
     /// The toast has said it landed, or a failure was opened.

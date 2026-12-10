@@ -63,6 +63,9 @@ enum TikTokLive {
         let reply = await get(TikTokLiveFeed.inboxURL(), cookies: cookies)
         if let failure = TikTokLiveFeed.classify(status: reply.status, json: reply.json) {
             if case .refused = failure { TikTokLiveAuth.clear() }
+            // A dead session is a 200 here, which the funnel read as fine;
+            // say it, so Needs you shows Reconnect (improve spec item 21).
+            if case .refused = failure { BridgeHealth.refused(bridge: "TikTok") }
             return nil
         }
         guard let notices = TikTokLiveFeed.notices(reply.json) else { return nil }

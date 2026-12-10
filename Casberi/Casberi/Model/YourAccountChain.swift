@@ -31,8 +31,14 @@ enum YourAccountChain {
         /// F): set where the cause is known to pass, a node or bundler that
         /// did not answer. A message that names its own step leaves it nil.
         var next: String? = nil
-        init(message: String, from: String? = nil, settled: Bool = false, next: String? = nil) {
+        /// Thrown after the operation was handed to a bundler (improve spec
+        /// 2026-12-10, item 3): whether anything moved cannot be known
+        /// from here, so Move says "may have gone through", never "Nothing
+        /// was sent".
+        var afterSending = false
+        init(message: String, from: String? = nil, settled: Bool = false, next: String? = nil, afterSending: Bool = false) {
             self.message = message; self.from = from; self.settled = settled; self.next = next
+            self.afterSending = afterSending
         }
         /// A node or bundler that did not answer: worth one more try.
         static func noAnswer(_ message: String) -> Failure {
@@ -60,6 +66,15 @@ enum YourAccountChain {
     /// A node's answer: the first host that answers wins; a refusal (an
     /// `error` object) is the answer too, since the next host would refuse it
     /// the same way.
+    /// **A FIGURE FOR THE TOTAL, NOT A FACT A MOVE IS BUILT ON (2026-12-10).**
+    /// Measured on the phone: Helios took ~34 s to answer Earn's lent read,
+    /// so the total ran out its 5 s bound on every launch and stood on the
+    /// last reading. Set only around `LendMove.readLent`, the total's read:
+    /// it goes to the node over Tor, as every other part of the total does
+    /// (Zerion and Alchemy are not proven either). The whole read that
+    /// follows, which Earn's page and every move use, is still proven.
+    @TaskLocal static var quickRead = false
+
     static func rpc(_ net: Network, _ method: String, _ params: [Any], verify: Bool = true) async throws -> Any {
         // CHAIN VERIFICATION (`ChainVerify`): Ethereum's balance, nonce,
         // code, storage and calls are proven against the beacon chain by
@@ -70,7 +85,7 @@ enum YourAccountChain {
         // Helios answers at its verified head, a block or so behind, which
         // could build the next send on the last one's nonce, and the
         // EntryPoint checks both itself, so a lie there fails, never spends.
-        if verify, ChainVerify.verifies(chainId: net.chainId, method: method),
+        if verify, !Self.quickRead, ChainVerify.verifies(chainId: net.chainId, method: method),
            let verified = await ChainVerifyStore.read(method, params) {
             return verified
         }
@@ -202,7 +217,10 @@ enum YourAccountChain {
     static func balance(_ net: Network, _ token: YourAccountOp.Token, of account: String) async -> String? {
         if let contract = token.contract {
             let data = YourAccount.sel("balanceOf(address)") + YourAccount.w(account)
-            guard let hex = try? await ethCall(net, to: contract, data: data) else { return nil }
+            // The account's circuit, never the token's (spec 2026-12-10 item 8).
+            guard let hex = await IngestSupport.$torIsolation.withValue(account.lowercased(), operation: {
+                try? await ethCall(net, to: contract, data: data)
+            }) else { return nil }
             return YourAccountOp.decimal(hexQuantity: hex.count > 2 ? hex : "0x0")
         }
         guard let hex = try? await rpc(net, "eth_getBalance", [account, "latest"]) as? String else { return nil }
@@ -2144,6 +2162,12 @@ enum YourAccountChain {
             // No bundler answering in time is not a refusal (prd §1601): one
             // may have taken it late, so it is followed the full two minutes.
             if failure.message != "No bundler answered on \(net.name)" { refusal = failure.message }
+            // **A REFUSAL THAT SAYS IT IS ALREADY QUEUED (improve spec
+            // 2026-12-10, item 3).** "Already known", a replacement refused,
+            // or AA25 (the nonce) can mean this very operation sits in a
+            // bundler's queue: followed the full two minutes and, unseen,
+            // `.pending` like any other, never thrown as nothing sent.
+            if let r = refusal, PublicPendingRule.mayBeQueued(r) { refusal = nil }
         }
         await stage(.landing)
         func landed() async -> Bool { ((try? await nonce(net, account, key: op.nonceKey)) ?? op.nonce) > op.nonce }
@@ -2168,7 +2192,7 @@ enum YourAccountChain {
             // one refusing the same operation.
             if let refusal, tick.isMultiple(of: 3) {
                 if await landed() { return .landed(transaction: nil, rotated: false) }
-                if Date().timeIntervalSince(start) >= 30 { throw Failure(message: refusal) }
+                if Date().timeIntervalSince(start) >= 30 { throw Failure(message: refusal, afterSending: true) }
             }
         }
         if await landed() { return .landed(transaction: nil, rotated: false) }

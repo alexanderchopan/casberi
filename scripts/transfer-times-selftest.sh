@@ -129,13 +129,13 @@ swiftc -O -o "$TMP/run" "$TIMES" "$TMP/main.swift" 2>"$TMP/build.log" \
 "$TMP/run"
 
 # --- drift guard: the Alchemy arm goes through the fill -----------------------
-body=$(awk '/private static func fetchAlchemy\(/,/^    }$/' "$INGEST")
-[[ -n "$body" ]] || { echo "✗ could not find fetchAlchemy in $INGEST"; exit 1; }
-echo "$body" | grep -q 'return await withBlockTimes(transfers' \
-  || { echo "✗ fetchAlchemy no longer fills missing block times — HyperEVM and World Chain transfers land dated now"; exit 1; }
-if echo "$body" | grep -qE '^\s*return transfers\s*$'; then
-  echo "✗ fetchAlchemy returns raw transfers — a transfer with no time lands dated now"; exit 1
-fi
+# Both directions are one batched read since 2026-12-10 (`fetchAlchemyBoth`).
+body=$(awk '/private static func fetchAlchemyBoth\(/,/^    }$/' "$INGEST")
+[[ -n "$body" ]] || { echo "✗ could not find fetchAlchemyBoth in $INGEST"; exit 1; }
+echo "$body" | grep -q 'received = await withBlockTimes(r, url: url' \
+  || { echo "✗ fetchAlchemyBoth no longer fills received transfers' block times — HyperEVM and World Chain transfers land dated now"; exit 1; }
+echo "$body" | grep -q 'sent = await withBlockTimes(s, url: url' \
+  || { echo "✗ fetchAlchemyBoth no longer fills sent transfers' block times — HyperEVM and World Chain transfers land dated now"; exit 1; }
 
 # --- drift guards: the heal is scheduled, and forgets nothing it did not answer --
 grep -q 'await WalletIngest.healUntimedTransferDates(context: context)' Casberi/Casberi/Model/BridgeRefresh.swift \

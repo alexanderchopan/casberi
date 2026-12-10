@@ -55,6 +55,9 @@ enum FreshSigner {
                      kept: (_ hash: String, _ nonce: String) -> Void) async throws -> String {
         // `latest` for a sweep (prd §2009): a send MEV Blocker holds and
         // never mines must not leave the next one waiting behind it.
+        // A raw transaction names no address a circuit key can see, so the
+        // sender names its own circuit (spec 2026-12-10 item 8): two fresh
+        // addresses never broadcast from one exit.
         let nonce = try await PrivateRPC.call(network, "eth_getTransactionCount", [from, nonceAt]) as? String ?? "0x0"
         // **A RAILGUN RELAY IS RUN BEFORE IT IS SENT (prd §1894).** MEV
         // Blocker drops a transaction that would revert and says nothing:
@@ -108,7 +111,7 @@ enum FreshSigner {
         let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
         kept(hash, PrivateMoney.decimal(hex: nonce))
         do {
-            _ = try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+            _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
             // The node has it already: out.
         }
@@ -140,7 +143,7 @@ enum FreshSigner {
         let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
         kept(hash, PrivateMoney.decimal(hex: nonce))
         do {
-            _ = try await PrivateRPC.call(at: node, named: name, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+            _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(at: node, named: name, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
         NSLog("freshAddress| sent dollar | %@ | %@ | gas %d", name, hash, gas)
@@ -172,7 +175,7 @@ enum FreshSigner {
         }
         let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
         do {
-            _ = try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+            _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
         NSLog("freshAddress| refund sent on | %@ | to receive %u", hash, receiveIndex)
@@ -203,7 +206,7 @@ enum FreshSigner {
         let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
         kept(hash, PrivateMoney.decimal(hex: nonce))
         do {
-            _ = try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+            _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(network, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
         NSLog("freshAddress| sent away | %@ | gas %d", hash, gas)
@@ -234,7 +237,7 @@ enum FreshSigner {
         let hash = "0x" + Keccak256.hexString(Keccak256.hash(raw))
         kept(hash, PrivateMoney.decimal(hex: nonce))
         do {
-            _ = try await PrivateRPC.call(at: node, named: name, "eth_sendRawTransaction", [TestnetTx.hex(raw)])
+            _ = try await IngestSupport.$torIsolation.withValue(from.lowercased()) { try await PrivateRPC.call(at: node, named: name, "eth_sendRawTransaction", [TestnetTx.hex(raw)]) }
         } catch Failure.refused(let why) where why.lowercased().contains("already known") {
         }
         NSLog("freshAddress| sent home | %@ | %@ | gas %d", name, hash, gas)
@@ -308,7 +311,10 @@ enum PrivateRPC {
     static func tokenBalance(_ network: PrivacyNetwork, token: String, of owner: String) async throws -> String {
         guard PrivateMoney.isAddress(owner) else { return "0" }
         let data = "0x70a08231" + String(repeating: "0", count: 24) + owner.dropFirst(2).lowercased()
-        let answer = try await call(network, "eth_call", [["to": token, "data": data], "latest"]) as? String ?? "0x"
+        // The owner's circuit, never the token's (spec 2026-12-10 item 8).
+        let answer = try await IngestSupport.$torIsolation.withValue(owner.lowercased()) {
+            try await call(network, "eth_call", [["to": token, "data": data], "latest"])
+        } as? String ?? "0x"
         return PrivateYield.word(answer, 0) ?? "0"
     }
 

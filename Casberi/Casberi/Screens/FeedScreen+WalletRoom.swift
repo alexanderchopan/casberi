@@ -1646,6 +1646,22 @@ extension FeedScreen {
     /// The group a still-moving row stands in at the head of the stream.
     static var underWayGroup: String { String(localized: "Under way") }
 
+    /// A row's line with its state word alone in the attention ink (§1004):
+    /// Wise leads with the stage ("Sending · €141 arrives"), a Peer send ends
+    /// with it ("… · Waiting for a buyer"); the rest of the line stays grey.
+    static func walletStateLine(_ line: String, waiting: Bool) -> Text {
+        guard waiting else { return Text(verbatim: line).foregroundStyle(DS.textSecondary) }
+        let seam = " · "
+        let parts = line.components(separatedBy: seam)
+        let state = parts.firstIndex(of: WalletPeerSends.stageWords(.waiting)) ?? 0
+        var out = Text(verbatim: "")
+        for (i, part) in parts.enumerated() {
+            if i > 0 { out = out + Text(verbatim: seam).foregroundStyle(DS.textSecondary) }
+            out = out + Text(verbatim: part).foregroundStyle(i == state ? DS.attentionInk : DS.textSecondary)
+        }
+        return out
+    }
+
     /// A row whose money is still moving: a send to a payment app waiting on
     /// a buyer (§2036), or a transfer whose words say it is still sending
     /// (`WalletRowWords.waits`, §2025).
@@ -2197,10 +2213,10 @@ extension FeedScreen {
                     if !line.isEmpty {
                         // 15 in secondary ink, Holdings' line (prd §2024); a
                         // state still waiting takes the attention ink (§2025).
-                        Text(line)
+                        // Only the state WORD takes it (§1004, design pass
+                        // D10): "Sending" amber, "· €141 arrives" grey.
+                        Self.walletStateLine(line, waiting: acted?.waits == true || Self.walletIsUnderWay(thing))
                             .dsText(.fact15)
-                            .foregroundStyle(acted?.waits == true || Self.walletIsUnderWay(thing)
-                                             ? DS.attentionInk : DS.textSecondary)
                             .lineLimit(1)
                     }
                 }

@@ -17,7 +17,9 @@ import Foundation
 /// monogram last. **No new request is made to learn a mark**: the URL rides
 /// the read the wallet already pays for, and only the picture itself is
 /// fetched, through `RemoteImageLoader`'s cache, from the one host the read
-/// names (`cdn.zerion.io`, declared in `NetworkReach`). A URL on any other
+/// names (`cdn.zerion.io`, declared in `NetworkReach`) — through Tor, on that
+/// host's circuit, since the set of icons a phone fetches is its portfolio
+/// (spec 2026-12-10 item 9, `RemoteImageLoader.fetch`, `image-route-audit.py`). A URL on any other
 /// host is dropped at the parser, so the book can never send the app
 /// somewhere a receipt does not resolve.
 ///

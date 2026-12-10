@@ -239,7 +239,7 @@ enum NetworkReach {
         // so the row names the chains it really talks to.
         Endpoint(service: "Wallet",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads the public onchain activity, balances, approvals, and DeFi positions of the accounts you follow — across Ethereum, Base, Arbitrum, Optimism, Polygon, HyperEVM, Monad, World Chain and Solana. Each request carries only a public address you chose to follow. Before you sign a Safe transaction, the call it would make is simulated here from the Safe's public address, to show what it does to the Safe's balances. Block explorers open in your browser, not from here.",
+                 purpose: "Reads the public onchain activity, balances, approvals, and DeFi positions of the accounts you follow — across Ethereum, Base, Arbitrum, Optimism, Polygon, HyperEVM, Monad, World Chain and Solana. Each request carries only a public address you chose to follow. Before you sign a Safe transaction, the call it would make is simulated here from the Safe's public address, to show what it does to the Safe's balances. New approvals are read on Ethereum, Base, Arbitrum and World Chain. On Base the read also names the tokens and collections the account holds there, because the one node that answers it through Tor will not search without them, and an approval on a token you don't hold can take nothing. On Optimism and Polygon no node that answers through Tor serves that read, so it is not made. Block explorers open in your browser, not from here.",
                  hosts: ["api.g.alchemy.com", "eth-mainnet.g.alchemy.com",
                          "base-mainnet.g.alchemy.com", "arb-mainnet.g.alchemy.com",
                          "opt-mainnet.g.alchemy.com", "matic-mainnet.g.alchemy.com",
@@ -266,15 +266,21 @@ enum NetworkReach {
                          // (`DexPrices`, 2026-09-28): carries the token's
                          // contract, never your address.
                          "api.geckoterminal.com",
-                         "rpc.mevblocker.io", "mainnet.base.org", "mainnet.optimism.io",
+                         "rpc.mevblocker.io", "mainnet.base.org",
                          "arb1.arbitrum.io",
-                         // The keyless fallbacks since OnFinality went to
-                         // "apply an API key" (2026-10-14): Tenderly's public
-                         // gateway for Ethereum, Polygon and Base, publicnode
-                         // for Base's recent logs.
-                         "gateway.tenderly.co", "base-rpc.publicnode.com"],
+                         // publicnode for Base's logs, Base's approvals
+                         // included: it names the wallet's Base holdings,
+                         // because publicnode refuses a getLogs naming no
+                         // contract (`WalletApprovals.scopedRange`). Tenderly's
+                         // gateway and Optimism's own node stood here too and
+                         // refuse every Tor exit, so the approval reads that
+                         // used them went direct from your IP: they are gone
+                         // (spec 2026-12-10 item 11). Optimism's and Polygon's
+                         // calls ride Alchemy over Tor; their approvals are
+                         // not read (`WalletApprovals.notRead`).
+                         "base-rpc.publicnode.com"],
                  throughTor: true,
-                 refusesTor: ["mainnet.optimism.io", "gateway.tenderly.co", "api.geckoterminal.com"]),
+                 refusesTor: ["api.geckoterminal.com"]),
         // World ID (2026-09-16, prd §785). ITS OWN HOST, and that is a fix
         // rather than a preference (`/code-review`, same day). This read
         // happens whether or not you watch a wallet — opening an address card
@@ -300,7 +306,13 @@ enum NetworkReach {
         // network needs an entry written by hand, exactly like this one.
         Endpoint(service: "Connect a wallet",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "When you tap “Connect a wallet”, and at launch once this phone holds a co-signer key, so a paired app can reach it. Casberi asks WalletConnect for the list of wallets and their icons, then relays one connection request to the wallet you pick — the relay carries an encrypted handshake it can't read. The request asks for your address and NOTHING else: no signing, no transactions. Once the wallet approves, WalletConnect looks that address up once for its display name and picture, sending the address and which chain it's on. Nothing is sent when you type or paste an address instead.",
+                 // Said truthfully 2026-12-10 (spec item 10): the relay saw
+                 // this phone's IP, and AppKit sent the connected address to
+                 // rpc.walletconnect.com outside Tor. The socket rides Tor
+                 // now (`WalletConnectSocket`), and the lookup is answered on
+                 // the phone (`WalletConnectIdentityOff`); the host stays
+                 // declared because the SDK still names it.
+                 purpose: "When you tap “Connect a wallet”, and at launch once this phone holds a co-signer key, so a paired app can reach it. Casberi asks WalletConnect for the list of wallets and their icons, and its verify service for the asking app's origin; those carry Casberi's project id, never an address. The connection goes over WalletConnect's relay, through Tor on iPhone and iPad (directly on the Mac): the relay sees Casberi's project id, an id this install's relay client keeps, and an encrypted handshake it can't read. The request asks for your address and NOTHING else: no signing, no transactions. WalletConnect's software would then look that address up for a name and picture; Casberi answers that lookup on the phone, so the address is never sent. Nothing is sent when you type or paste an address instead.",
                  hosts: ["relay.walletconnect.org", "api.web3modal.com",
                          "explorer-api.walletconnect.com", "verify.walletconnect.org",
                          "rpc.walletconnect.com"]),
@@ -421,10 +433,14 @@ enum NetworkReach {
                          // A followed coin's mark (prd §1250), keyless.
                          "static.coinpaprika.com",
                          // A watched stock's logo (prd §1081), keyless.
-                         "financialmodelingprep.com",
-                         // Gas (prd §1250): `eth_gasPrice` on the keyless nodes
-                         // the Wallet's send preview reads (`WalletApprovals`).
-                         "rpc.mevblocker.io", "gateway.tenderly.co", "mainnet.base.org"]),
+                         "financialmodelingprep.com"]),
+                         // Gas (prd §1250) was listed here, on the keyless
+                         // nodes the send preview reads, as if it went direct.
+                         // It never named this service: `eth_gasPrice` rides
+                         // the Wallet's own nodes, through Tor (spec
+                         // 2026-12-10 item 15). The prices themselves stay
+                         // direct by ruling (2026-11-01, `TorRoute.way`): a
+                         // token, a ticker or typed words, never an account.
         // The thumbnail CDN is listed beside the API because a Daily Paper row
         // draws its cover image, and an image loaded into a row is a real
         // reach even though `NetworkLedger` doesn't record it (its own stated
@@ -474,11 +490,12 @@ enum NetworkReach {
         Endpoint(service: "Privacy Pools",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads your Privacy Pools deposits, v1 and v2, from the public chain and their review status from 0xBow's public APIs, for the accounts you follow.",
-                 hosts: ["api.0xbow.io", "api-v2.0xbow.io", "rpc.mevblocker.io", "gateway.tenderly.co",
+                 hosts: ["api.0xbow.io", "api-v2.0xbow.io", "rpc.mevblocker.io",
                          // The standby when MEV Blocker does not answer (2026-12-02).
                          "ethereum.publicnode.com"],
-                 throughTor: true,
-                 refusesTor: ["gateway.tenderly.co"]),
+                 // Tenderly, the log fallback, refused Tor and read direct:
+                 // gone (spec 2026-12-10 item 11).
+                 throughTor: true),
         // The Privacy Pools engine (prd §1540): 0xBow's SDK in a hidden web
         // view, on Ethereum (§1563) and Sepolia. The page can reach no host itself (its
         // Content-Security-Policy); every request it makes is handed to
@@ -503,6 +520,9 @@ enum NetworkReach {
                  // Tenderly refuses every Tor exit (the Railgun entry's
                  // measurement), so its log reads go direct and say so.
                  refusesTor: ["sepolia.gateway.tenderly.co"],
+                 // The relayer's fee quote and details only: the relay itself
+                 // never leaves Tor (`TorRoute.neverDirect`, spec 2026-12-10
+                 // item 12).
                  directWhenRefused: ["relayer-v2-prod-149184580131.us-east1.run.app",
                                      "relayer-v2-staging-149184580131.us-east1.run.app"]),
         // The circuit files the engine proves with, each fetched once by its
@@ -532,9 +552,8 @@ enum NetworkReach {
         Endpoint(service: "Railgun",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads what you shield into Railgun and what comes back out, off Ethereum's public chain, for the accounts you follow — the two public doors, never anything inside the pool.",
-                 hosts: ["rpc.mevblocker.io", "gateway.tenderly.co"],
-                 throughTor: true,
-                 refusesTor: ["gateway.tenderly.co"]),
+                 hosts: ["rpc.mevblocker.io"],
+                 throughTor: true),
         // The Tacit engine: Tacit's own private-ETH wallet in a hidden web
         // view, opened read-only, on the Privacy Pools engine's pattern. The
         // page can reach no host itself; every request is handed to
@@ -602,9 +621,8 @@ enum NetworkReach {
                  // and its reader runs inside every wallet pass.
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads your settled Peer trades off Base's public chain, for the accounts you follow, so the Wallet's Activity can say what each one was.",
-                 hosts: ["mainnet.base.org", "base-rpc.publicnode.com", "gateway.tenderly.co"],
-                 throughTor: true,
-                 refusesTor: ["gateway.tenderly.co"]),
+                 hosts: ["mainnet.base.org", "base-rpc.publicnode.com"],
+                 throughTor: true),
         // Send to a payment-app handle (prd §2034): Peer's own SDK, its sell
         // half, in a hidden web view (`PeerSendEngine`), on the Tacit engine's
         // pattern. The page can reach no host itself; every request is handed
@@ -749,15 +767,16 @@ enum NetworkReach {
         Endpoint(service: "ether.fi",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Reads your ether.fi unstake requests off Ethereum's public chain, for the accounts you follow — how much is queued, and when it becomes claimable. Read-only: claiming happens in ether.fi's own app.",
-                 hosts: ["rpc.mevblocker.io", "gateway.tenderly.co"],
-                 throughTor: true,
-                 refusesTor: ["gateway.tenderly.co"]),
+                 hosts: ["rpc.mevblocker.io"],
+                 throughTor: true),
+        // ether.fi Cash read Tenderly and Optimism's own node, both refusing
+        // Tor, so it went direct from your IP; publicnode answers over Tor and
+        // keeps the last ~5 hours (spec 2026-12-10 item 11).
         Endpoint(service: "ether.fi Cash",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads your ether.fi Cash card spending and credit position off Optimism's public chain, for the accounts you follow — the amount and the moment, which is all the chain carries.",
-                 hosts: ["optimism.gateway.tenderly.co", "mainnet.optimism.io"],
-                 throughTor: true,
-                 refusesTor: ["gateway.tenderly.co", "mainnet.optimism.io"]),
+                 purpose: "Reads your ether.fi Cash card spending and credit position off Optimism's public chain, for the accounts you follow — the amount and the moment, which is all the chain carries. Spends from more than about five hours before you open the app are not read: the one node that answers through Tor keeps no older history.",
+                 hosts: ["optimism-rpc.publicnode.com"],
+                 throughTor: true),
         Endpoint(service: "Exchange rates",
                  reach: .whenConnected(bridge: "Wallet"),
                  purpose: "Fetches public reference prices to show token and account values in your currency. Carries only the pair being priced.",
@@ -838,9 +857,9 @@ enum NetworkReach {
                  reach: .always,
                  purpose: "When you tap Scan on an address in Wallet › Risks, and only then: sends that address to Nymis, which reads what its public activity gives away by looking it up with blockchain providers and, for names tied to it, search services. Casberi then reads Nymis's findings, facts and summaries once the scan is done. The reading is kept on this phone.",
                  hosts: ["nymis.io"],
-                 // It is sent your own address once, unasked, after your
-                 // first transaction: through Tor (measured answering there
-                 // as directly, 2026-12-08).
+                 // Every scan rides Tor (measured answering there as
+                 // directly, 2026-12-08), and none is sent unasked: a scan
+                 // starts from your tap only (`NymisScans`, 2026-12-08).
                  throughTor: true),
         // Walletbeat and ETHBEAT as scans (2026-12-06, `BeatScan`) — no seat:
         // Wallet › Risks' Ratings rows, reached only when you tap Scan.

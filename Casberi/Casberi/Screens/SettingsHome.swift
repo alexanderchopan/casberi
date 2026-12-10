@@ -475,8 +475,9 @@ struct SettingsHome: View {
         if let app = bridges.bridges.first(where: { $0.name == name && $0.status != .paused }) {
             appRow(app, card: card)
         } else if card {
-            DSPushRow(title: Text(verbatim: name), subtitle: Text("Add"),
-                      subtitleTone: DS.pickInk, opens: false) {
+            // Add is one shape everywhere (spec 2026-12-10 item 41): a
+            // trailing word in the pick's ink.
+            DSPushRow(title: Text(verbatim: name), fact: Text("Add"), factTone: DS.pickInk, opens: false) {
                 setup(name)
             } leading: {
                 BridgeIcon(name: name, size: DS.Face.row)

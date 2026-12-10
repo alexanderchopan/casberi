@@ -347,6 +347,20 @@ extension FeedScreen {
         // and the copy glyph for its address. Privacy Pools' address is made
         // new each time; Railgun's is your one 0zk address; Aztec's is paid
         // from Aztec only, which the copy says (prd §1779).
+        // A–Z, as Receive lists them (design-system: "Private first, A–Z"):
+        // Aztec, Privacy Pools, Railgun, Tacit.
+        // The account is yours from the start (prd §1700t): its line stands
+        // from the first frame; its copy waits on the address it reads.
+        // Grey like every place: colour is a move or a warning, never a
+        // place (prd §1973 item 3, retiring §1779's ink here too).
+        if store.isShown {
+            AccountCopyRow(name: "Aztec", line: AccountNetworks.on(["Aztec"]),
+                           copy: aztec.map { address -> () -> Void in {
+                               if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
+                               DSPasteboard.copy(address)
+                               chrome.flash(String(localized: "Copied · paid from Aztec only"), tone: .success)
+                           } })
+        }
         if PrivateMove.freshAvailable {
             // Watched on Base, Ethereum and Robinhood (prd §1878).
             AccountCopyRow(name: "Privacy Pools", line: AccountNetworks.on(ReceivePools.names), copy: {
@@ -369,18 +383,6 @@ extension FeedScreen {
                     chrome.flash(String(localized: "Address copied"), tone: .success)
                 }
             })
-        }
-        // The account is yours from the start (prd §1700t): its line stands
-        // from the first frame; its copy waits on the address it reads.
-        // Grey like every place: colour is a move or a warning, never a
-        // place (prd §1973 item 3, retiring §1779's ink here too).
-        if store.isShown {
-            AccountCopyRow(name: "Aztec", line: AccountNetworks.on(["Aztec"]),
-                           copy: aztec.map { address -> () -> Void in {
-                               if DemoMode.isActive { chrome.flash(YourAccountDemo.actsLater); return }
-                               DSPasteboard.copy(address)
-                               chrome.flash(String(localized: "Copied · paid from Aztec only"), tone: .success)
-                           } })
         }
         // Your Tacit account, as Home's Private lists it (prd §1981): its
         // Tacit chain address, the one a Tacit account pays.

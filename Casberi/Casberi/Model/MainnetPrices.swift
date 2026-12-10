@@ -85,32 +85,64 @@ extension MainnetPrices {
 
 /// The half-hour memory behind `MainnetPrices`, an actor so two rooms
 /// mounting at once ask once.
+///
+/// **ON DISK, AND ONE READ PER ID (2026-12-10).** Privacy Pools, Railgun and
+/// Aztec all waited on one cold read at launch; each price is now kept in
+/// Caches with its own time, same half-hour life, so a launch inside it asks
+/// nothing. A read in flight is joined by id: a second caller asking other
+/// ids used to wait on the first read and come back with nothing for its own.
 actor MainnetPriceCache {
     static let shared = MainnetPriceCache()
     static let ttl: TimeInterval = 30 * 60
 
-    private var known: [String: (price: Double, at: Date)] = [:]
-    private var inFlight: Task<[String: Double], Never>?
+    private var known: [String: (price: Double, at: Date)] = MainnetPriceCache.load()
+    private var inFlight: [String: Task<[String: Double], Never>] = [:]
 
     func prices(ids: [String]) async -> [String: Double] {
         let now = Date()
-        let stale = ids.filter { id in
+        let stale = Set(ids.filter { id in
             guard let hit = known[id] else { return true }
             return now.timeIntervalSince(hit.at) > Self.ttl
-        }
+        })
         if !stale.isEmpty {
-            if let inFlight {
-                _ = await inFlight.value
-            } else {
-                let task = Task { await DefiLlamaPrices.prices(coingeckoIDs: stale) }
-                inFlight = task
+            let joined = Set(stale.filter { inFlight[$0] != nil })
+            let asked = stale.subtracting(joined)
+            var waits = Set(joined.compactMap { inFlight[$0] })
+            if !asked.isEmpty {
+                let list = asked.sorted()
+                let task = Task { await DefiLlamaPrices.prices(coingeckoIDs: list) }
+                for id in list { inFlight[id] = task }
                 let fetched = await task.value
-                inFlight = nil
-                for (id, price) in fetched { known[id] = (price, now) }
+                for id in list where inFlight[id] == task { inFlight[id] = nil }
+                let at = Date()
+                for (id, price) in fetched { known[id] = (price, at) }
+                if !fetched.isEmpty { save() }
             }
+            for task in waits { _ = await task.value }
         }
         var out: [String: Double] = [:]
         for id in ids { if let hit = known[id] { out[id] = hit.price } }
         return out
+    }
+
+    private struct Saved: Codable { let price: Double; let at: Date }
+
+    private static var file: URL? {
+        FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+            .appendingPathComponent("mainnet-prices.v1.json")
+    }
+
+    private static func load() -> [String: (price: Double, at: Date)] {
+        guard let file, let data = try? Data(contentsOf: file),
+              let saved = try? JSONDecoder().decode([String: Saved].self, from: data) else { return [:] }
+        let now = Date()
+        return saved.filter { now.timeIntervalSince($0.value.at) <= ttl }
+                    .mapValues { (price: $0.price, at: $0.at) }
+    }
+
+    private func save() {
+        guard let file = Self.file else { return }
+        let saved = known.mapValues { Saved(price: $0.price, at: $0.at) }
+        if let data = try? JSONEncoder().encode(saved) { try? data.write(to: file, options: .atomic) }
     }
 }

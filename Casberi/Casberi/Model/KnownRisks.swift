@@ -16,6 +16,14 @@ import Foundation
 /// - **0xBow.** Privacy Pools' approver checks every deposit; one it
 ///   declines can only go back to where it came from. Shown with a Privacy
 ///   Pools place.
+/// - **Single operators (improve spec 2026-12-10 item 18).** One company
+///   runs each, and each line says what still works without it: Shield
+///   (human.tech) is Aztec's one way in and out, and sends inside Aztec need
+///   no one; 0xBow runs Privacy Pools' one relayer, and a ragequit returns a
+///   deposit to the address it came from without it; Tacit's servers
+///   (`*.onrender.com`, `NetworkReach`) read the chain's notes and relay a
+///   farm's steps, and the Ethereum pool stays on Ethereum without them.
+///   Shown with the place each touches.
 ///
 /// - **Unproven balances (user, 2026-12-09: "move the 'not proven' stuff to
 ///   Risks").** Helios proves Ethereum only; Base and Robinhood balances are
@@ -30,7 +38,7 @@ enum KnownRisks {
     struct Place { let id: String; let name: String; let usd: Double? }
 
     enum Kind: String, CaseIterable {
-        case curve, unproven, passport, asp
+        case curve, unproven, passport, asp, shield, relayer, tacitServers
 
         /// One id each, so `ThreatsSeen` keeps them with the findings.
         var id: UUID {
@@ -39,6 +47,9 @@ enum KnownRisks {
             case .passport: UUID(uuidString: "B2540000-2026-1208-0000-0000000070A5")!
             case .asp: UUID(uuidString: "B2540000-2026-1209-0000-00000000A5B0")!
             case .unproven: UUID(uuidString: "B2540000-2026-1209-0000-0000000F4CF5")!
+            case .shield: UUID(uuidString: "B2540000-2026-1210-0000-00000005A1E1")!
+            case .relayer: UUID(uuidString: "B2540000-2026-1210-0000-0000000E1A7E")!
+            case .tacitServers: UUID(uuidString: "B2540000-2026-1210-0000-00000007AC17")!
             }
         }
 
@@ -48,7 +59,9 @@ enum KnownRisks {
             case .unproven: nil
             case .curve: URL(string: "https://blog.ethereum.org/2026/12/06/bn254-security-warning")!
             case .passport: URL(string: "https://github.com/passportxyz/passport/issues/3973")!
-            case .asp: URL(string: "https://privacypools.com")!
+            case .asp, .relayer: URL(string: "https://privacypools.com")!
+            case .shield: URL(string: "https://shield.human.tech")!
+            case .tacitServers: URL(string: "https://tacit.finance")!
             }
         }
     }
@@ -84,9 +97,19 @@ enum KnownRisks {
             out.append(Risk(kind: .passport, name: "Human Passport",
                             line: String(localized: "Refuses Tor, so it would see your IP address")))
         }
+        if places.contains(where: { $0.id == "aztec" }) {
+            out.append(Risk(kind: .shield, name: "Shield",
+                            line: String(localized: "The one way in and out of Aztec; sends inside Aztec need no one")))
+        }
         if places.contains(where: { $0.id == "pools" }) {
             out.append(Risk(kind: .asp, name: "0xBow",
                             line: String(localized: "A deposit it declines can only go back")))
+            out.append(Risk(kind: .relayer, name: String(localized: "0xBow's relayer"),
+                            line: String(localized: "The one relayer; without it, a deposit can still go back to where it came from")))
+        }
+        if places.contains(where: { $0.id == "tacit" }) {
+            out.append(Risk(kind: .tacitServers, name: String(localized: "Tacit's servers"),
+                            line: String(localized: "Read and relay for Tacit; without them, its pool stays on Ethereum")))
         }
         return out
     }

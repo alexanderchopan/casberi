@@ -139,7 +139,9 @@ struct MoveMenuVerbs: View {
                 .buttonStyle(RowPress())
             }
         }
-        .padding(.trailing, DS.Space.s2)
+        // The verbs end on the Move button's trailing edge (design pass
+        // D15): the band's stack aligns both to one trailing line, so no
+        // inset of their own.
         .padding(.bottom, DS.Space.s2)
         .transition(.opacity.combined(with: .offset(y: 16)))
     }

@@ -124,8 +124,13 @@ struct MoveSentence: View, Equatable {
 
     /// Which Receive place's Copy reads "Copied" just now (prd §1929).
     @State private var copiedPlace: String?
-    /// Receive's open card (`ReceiveCard`); nil opens the stack's first.
+    /// Receive's open card (`ReceiveCard`); nil opens the one last opened,
+    /// else Public (`ReceiveFront`, spec 2026-12-10 item 1).
     @State private var receiveFront: String?
+    /// Money that reached a card while Receive showed (spec item 5).
+    @State private var receiveLanded: ReceiveArrivals.Landed?
+    /// The first Receive of a launch deals its stack (spec item 11).
+    @State private var receiveDeal = !ReceiveFront.dealt
     /// Your private balance on Ethereum for any token but ETH and USDC:
     /// Railgun's sentence, in or back (prd §1713, §1721).
     @State private var railgunOpen = false
@@ -256,6 +261,12 @@ struct MoveSentence: View, Equatable {
     /// The networks no node answered for: their empty list is unknown,
     /// never "nothing there".
     @State private var unread: Set<Int> = []
+    /// **THE LAST READING AT ANY AGE, DATED (spec 2026-12-10 item 33).**
+    /// When Move opened on a reading older than the warm-up's, when it was
+    /// read and the networks still showing it; each leaves as it answers.
+    @State private var olderReadingAt: Date?
+    @State private var olderNetworks: Set<Int> = []
+    @State private var olderReading = true
     /// The networks this phone can use the account on (§1442k); nil until
     /// read, and every network on the phone that made the account.
     @State private var reach: [Op.Network]?
@@ -1064,15 +1075,18 @@ struct MoveSentence: View, Equatable {
         heldEverywhere && !unread.isEmpty && heldBy.values.allSatisfy(\.isEmpty)
     }
 
-    private var unreadNames: String {
-        ListFormatter.localizedString(byJoining: Op.networks.filter { unread.contains($0.chainId) }.map(\.name))
+    private func unreadNames(_ ids: Set<Int>) -> String {
+        ListFormatter.localizedString(byJoining: Op.networks.filter { ids.contains($0.chainId) }.map(\.name))
     }
 
     /// **TOR, NAMED WHEN IT IS WHY (prd §1549, user, on "Couldn't read Base,
     /// Ethereum, and Robinhood": "can't read networks why").** Every read
     /// here leaves by Tor (§1495), so while Tor is still connecting, or could
     /// not, the networks are not what failed and are not named.
-    private var readFailedWords: String {
+    /// Every failed read in Move says it in these words (spec 2026-12-10
+    /// item 37): `ids` are the networks the line is about, and Tor is named
+    /// in their place when it is why.
+    private func readFailedWords(_ ids: Set<Int>) -> String {
         switch TorStatus.shared.state {
         case .connecting: String(localized: "Connecting to Tor: try again")
         case .failed: String(localized: "Couldn't reach Tor: try again")
@@ -1083,7 +1097,45 @@ struct MoveSentence: View, Equatable {
         // Try again builds new circuits. A network on your own node is not
         // read through Tor and keeps its name.
         default: unreadThroughTor ? String(localized: "Tor couldn't get through: try again")
-                                  : String(localized: "Couldn't read \(unreadNames): try again")
+                                  : String(localized: "Couldn't read \(unreadNames(ids)): try again")
+        }
+    }
+
+    /// A failed read, in the attention ink, whose tap reads again: never a
+    /// dead end (spec 2026-12-10 item 37).
+    private func readFailedLine(_ ids: Set<Int>) -> some View {
+        Button {
+            DSHaptic.selection()
+            Task { await readHoldings() }
+        } label: {
+            Text(verbatim: readFailedWords(ids)).dsText(.body17).foregroundStyle(DS.attentionInk)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(minHeight: 44, alignment: .leading)
+        }
+        .buttonStyle(RowPress())
+    }
+
+    /// Move waiting on a read: a spinner and what is being done, and the
+    /// last reading's age while an older one stands (spec 2026-12-10 items
+    /// 33, 41).
+    private var readingLine: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            DSSpinner()
+            Text("Reading…").dsText(.body17).foregroundStyle(DS.textSecondary)
+        }
+        .frame(minHeight: 44, alignment: .leading)
+    }
+
+    /// "as of 14m ago · reading now", as Home dates its balance, while a
+    /// network still shows a reading older than the warm-up's
+    /// (`MoveWarm.shownLife`) and Move is reading it again.
+    @ViewBuilder private var olderReadingStamp: some View {
+        if let at = olderReadingAt, !olderNetworks.isEmpty,
+           !networkPicked || olderNetworks.contains(network.chainId) {
+            (olderReading ? Text("as of \(AccountPageShape.ago(at)) · reading now")
+                          : Text("as of \(AccountPageShape.ago(at))"))
+                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -1488,6 +1540,18 @@ struct MoveSentence: View, Equatable {
             return nil
         }.max()
         return YourAccountSwap.impactWords(worst)
+    }
+
+    /// The most any swap here pays under the market price, in words, once
+    /// the price check warns (`Quote.offMarket`, `SwapPriceCheck`); said as
+    /// the price it moves is, in the same ink and place.
+    private var offMarketWarning: String? {
+        guard verb == .swap || verb == .sweep else { return nil }
+        let worst = signing.compactMap { item -> Double? in
+            if case .swap(let s) = item { return s.quote.offMarket }
+            return nil
+        }.max()
+        return worst.flatMap { SwapPriceCheck.words(.warn($0)) }
     }
 
     /// One line of the swap's credit: its words and the services they name,
@@ -2448,7 +2512,7 @@ struct MoveSentence: View, Equatable {
                 }
             }
         } else if heldBy[network.chainId] == nil {
-            Text("Reading…").dsText(.body17).foregroundStyle(DS.textSecondary)
+            readingLine
         }
     }
 
@@ -2688,38 +2752,52 @@ struct MoveSentence: View, Equatable {
             let poolsRow = PrivateMove.freshAvailable || DemoMode.isActive
             // Tacit's addresses, from its last reading (prd §1981).
             let tacit = TacitAccount.shared.reading
-            if poolsRow || RailgunPocket.available || aztec != nil || tacit != nil {
-                receiveGroup(String(localized: "Private"))
+            let privateShown = poolsRow || RailgunPocket.available || aztec != nil || tacit != nil
+            if privateShown {
+                receiveGroup(String(localized: "Private"), first: true)
             }
-            // **A WALLET OF CARDS (user, 2026-12-09):** one card open, the
-            // rest showing their name and rule (`ReceiveCard`).
+            // **A WALLET OF CARDS (user, 2026-12-09):** ONE card open on the
+            // whole page, Public's too (spec 2026-12-10 item 1): Public by
+            // default, else the one you opened last; the rest show their
+            // name and rule (`ReceiveCard`).
             let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
                          RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
-            let front = Binding<String>(get: { receiveFront.flatMap { stack.contains($0) ? $0 : nil } ?? stack.first ?? "" },
+            let ids = stack + ["public"]
+            let front = Binding<String>(get: { (receiveFront ?? ReceiveFront.last).flatMap { ids.contains($0) ? $0 : nil } ?? "public" },
                                         set: { receiveFront = $0 })
+            let shared: Binding<String>? = ids.count > 1 ? front : nil
+            let at: (String) -> (index: Int, count: Int)? = { id in
+                ids.firstIndex(of: id).map { (index: $0 + 1, count: ids.count) }
+            }
+            let landed: (String) -> ReceiveCardNews? = { id in receiveLanded?.place == id ? receiveLanded?.news : nil }
+            // Dealt once a launch, never under Reduce Motion (spec item 11).
+            let dealing = receiveDeal && !reduceMotion
+            let deal: (String) -> Int? = { id in dealing ? stack.firstIndex(of: id) : nil }
+            VStack(alignment: .leading, spacing: 0) {
             // A–Z under Private, as every Move list (prd §1985).
             if let aztec {
                 // Grey like every place (prd §1973 item 3, retiring §1779's
                 // ink here): "From: Another Aztec account only" says its rule.
                 ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",
                             line: receiveCardLine(.aztec), tail: AddressTail.short(aztec),
-                            tint: ReceiveCardTint.aztec, front: stack.count > 1 ? front : nil, first: stack.first == "aztec") {
+                            tint: ReceiveCardTint.aztec, front: shared, first: stack.first == "aztec", covered: stack.last != "aztec",
+                            position: at("aztec"), arrival: landed("aztec"),
+                            address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) }, deal: deal("aztec")) {
                 ReceivePlace(name: ReceiveWords.name(.aztec), mark: "brand-aztec", facts: receiveFacts(.aztec),
                              copied: copiedPlace == "aztec", tail: AddressTail.short(aztec),
-                             copy: {
-                                 if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
-                                 DSPasteboard.copy(aztec)
-                                 DSHaptic.tap()
-                                 markCopied("aztec")
-                             })
+                             copy: { copyAztec(aztec) })
                 }
             }
             if poolsRow {
                 // A one-time address; what arrives moves in by itself (prd §1560).
+                // A shut card says its newest Status (spec item 4).
                 ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                            line: receiveCardLine(.pools), tint: ReceiveCardTint.pools, light: true,
-                            front: stack.count > 1 ? front : nil, first: stack.first == "pools") {
-                    ReceivePoolsPlace(facts: receiveFacts(.pools), payGas: { address, eth in payGas(address, eth) })
+                            line: receiveCardLine(.pools), tint: ReceiveCardTint.pools,
+                            lightPageTint: ReceiveCardTint.poolsOnLight, light: true,
+                            front: shared, first: stack.first == "pools", covered: stack.last != "pools", position: at("pools"),
+                            news: ReceivePoolsPlace.news(FreshReceive.shared), arrival: landed("pools"), deal: deal("pools")) {
+                    ReceivePoolsPlace(facts: receiveFacts(.pools), payGas: { address, eth in payGas(address, eth) },
+                                      copiedMark: (copied: copiedPlace == "pools", mark: { markCopied("pools") }))
                 }
             }
             if RailgunPocket.available {
@@ -2727,19 +2805,10 @@ struct MoveSentence: View, Equatable {
                 // balance pays it (prd §1877).
                 ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
                             line: receiveCardLine(.railgun), tint: ReceiveCardTint.railgun,
-                            front: stack.count > 1 ? front : nil, first: stack.first == "railgun") {
+                            front: shared, first: stack.first == "railgun", covered: stack.last != "railgun", position: at("railgun"),
+                            arrival: landed("railgun"), copy: copyRailgun, deal: deal("railgun")) {
                 ReceivePlace(name: ReceiveWords.name(.railgun), mark: "brand-railgun", facts: receiveFacts(.railgun),
-                             copied: copiedPlace == "railgun",
-                             copy: {
-                                 Task { @MainActor in
-                                     let address = DemoMode.isActive ? ReceiveDemo.privateAddress
-                                         : try? await RailgunPocket.privateAddress()
-                                     guard let address else { say(String(localized: "Railgun did not answer")); return }
-                                     DSPasteboard.copy(address)
-                                     DSHaptic.tap()
-                                     markCopied("railgun")
-                                 }
-                             })
+                             copied: copiedPlace == "railgun", copy: copyRailgun)
                 }
             }
             if let tacit {
@@ -2751,9 +2820,11 @@ struct MoveSentence: View, Equatable {
                           line: tacit.receiveNetwork.flatMap { $0.isEmpty ? nil : String(localized: "\($0), in a few minutes") }
                               ?? String(localized: "In a few minutes")),
                 ].filter { !$0.address.isEmpty }
+                // What it takes, as every other card's rule (spec item 12).
                 ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
-                            line: String(localized: "\(lines.count) addresses"), tint: ReceiveCardTint.tacit,
-                            front: stack.count > 1 ? front : nil, first: stack.first == "tacit") {
+                            line: "TAC, ETH", tint: ReceiveCardTint.tacit,
+                            front: shared, first: stack.first == "tacit", covered: stack.last != "tacit", position: at("tacit"),
+                            arrival: landed("tacit"), deal: deal("tacit")) {
                 ReceiveTacitPlace(addresses: lines, copiedPlace: copiedPlace) { item in
                     if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
                     DSPasteboard.copy(item.address)
@@ -2763,32 +2834,100 @@ struct MoveSentence: View, Equatable {
                 }
             }
         
-            receiveGroup(String(localized: "Public"))
+            receiveGroup(String(localized: "Public"), first: !privateShown)
             if receiveNetworks.isEmpty {
                 // Never an address the account cannot follow (§1442k).
-                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: "",
-                            tint: ReceiveCardTint.account) {
+                let nowhere = String(localized: "Not on any network from this \(ThisDevice.name) yet")
+                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: nowhere,
+                            tint: ReceiveCardTint.account, front: shared, covered: false, position: at("public")) {
                 ReceivePlace(name: ReceiveWords.name(.public), mark: "brand-safe",
-                             facts: [ReceiveWords.Fact(label: String(localized: "On"),
-                                                       value: String(localized: "Not on any network from this \(ThisDevice.name) yet"))],
+                             facts: [ReceiveWords.Fact(label: String(localized: "On"), value: nowhere)],
                              ink: DS.textPrimary, copy: nil)
                 }
                 .padding(.top, DS.Space.s2)
             } else {
-                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: "",
-                            tint: ReceiveCardTint.account) {
+                // Shut, it says where it is good: "Base, Ethereum, Robinhood only".
+                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe",
+                            line: Self.onlyOn(receiveNetworks.map(\.name)), tail: AddressTail.short(account),
+                            tint: ReceiveCardTint.account, front: shared, covered: false, position: at("public"),
+                            arrival: landed("public"), address: YourAccountDemo.isDemo(account) ? nil : account,
+                            copy: copyPublic) {
                 ReceivePlace(name: ReceiveWords.name(.public), mark: "brand-safe", facts: receiveFacts(.public),
                              copied: copiedPlace == "public", tail: AddressTail.short(account),
-                             copy: { copy(); if !YourAccountDemo.isDemo(account) { markCopied("public") } })
+                             copy: copyPublic)
                 }
                 .padding(.top, DS.Space.s2)
             }
+            }
+            // Under Reduce Motion the stack crossfades whole, with no travel
+            // (spec item 7): a new open card is a new stack.
+            .id(reduceMotion ? front.wrappedValue : "stack")
+            .transition(.opacity)
+        }
+        .onAppear {
+            // Dealt once a launch: from here the stack never moves by itself.
+            if receiveDeal { ReceiveFront.dealt = true }
         }
         // Privacy Pools' minimums, rates and fee for its lines, read once a
         // minute at most (`PrivateMoneyStore.readYield`).
         .task {
             if PrivateMove.available, !DemoMode.isActive {
                 await PrivateMoneyStore.shared.readYield(including: .ethereum)
+            }
+        }
+        // Privacy Pools' one-time addresses are looked at while Receive
+        // shows, its card open or shut (spec item 3).
+        .task {
+            if PrivateMove.freshAvailable { await ReceivePoolsPlace.watch(context: context) }
+        }
+        // Money that lands while Receive shows brings its card up (spec item 5).
+        .task { await watchReceiveArrivals() }
+    }
+
+    private func copyAztec(_ aztec: String) {
+        if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
+        DSPasteboard.copy(aztec)
+        DSHaptic.tap()
+        markCopied("aztec")
+    }
+
+    private func copyRailgun() {
+        Task { @MainActor in
+            let address = DemoMode.isActive ? ReceiveDemo.privateAddress
+                : try? await RailgunPocket.privateAddress()
+            guard let address else { say(String(localized: "Railgun did not answer")); return }
+            DSPasteboard.copy(address)
+            DSHaptic.tap()
+            markCopied("railgun")
+        }
+    }
+
+    private func copyPublic() {
+        copy()
+        if !YourAccountDemo.isDemo(account) { markCopied("public") }
+    }
+
+    /// Every 10 s while Receive shows: money that landed brings its card to
+    /// the front on `glide`, says "Received $120 · just now" in the confirm
+    /// ink with one success, and settles to grey 8 s later (spec item 5).
+    private func watchReceiveArrivals() async {
+        guard !DemoMode.isActive else { return }
+        var mark = ReceiveArrivals.mark(context, account: account)
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(10))
+            guard !Task.isCancelled else { return }
+            guard let landed = ReceiveArrivals.take(context, account: account, since: &mark) else { continue }
+            withAnimation(DS.Motion.glide) {
+                receiveFront = landed.place
+                receiveLanded = landed
+            }
+            DSHaptic.success()
+            AccessibilityNotification.Announcement(String(localized: "Received \(landed.news.words)")).post()
+            Task {
+                try? await Task.sleep(for: .seconds(8))
+                if receiveLanded == landed {
+                    withAnimation(DS.Motion.standard) { receiveLanded?.settled = true }
+                }
             }
         }
     }
@@ -2870,7 +3009,10 @@ struct MoveSentence: View, Equatable {
     }
 
     /// A group's name over its places (prd §1928): the section rung, at the edge.
-    private func receiveGroup(_ name: String) -> some View {
+    /// `first`: the page's first group stands on the deck's own gap under
+    /// the title, as every Move page's first row does (design pass D28: it
+    /// stood 78pt down where the others stand 35).
+    private func receiveGroup(_ name: String, first: Bool = false) -> some View {
         // Public and Private wear every Move list's head (prd §1985).
         // Home's side line (`homeSideLine`): Receive reads as Home's
         // balances do (user, 2026-12-05).
@@ -2878,8 +3020,8 @@ struct MoveSentence: View, Equatable {
             .dsText(.heading20)
             .fontWeight(.heavy)
             .foregroundStyle(DS.textPrimary)
-            .padding(.top, DS.Space.s3)
-            .frame(minHeight: 30, alignment: .bottomLeading)
+            .padding(.top, first ? 0 : DS.Space.s3)
+            .frame(minHeight: first ? 0 : 30, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
     }
 
@@ -5118,13 +5260,7 @@ struct MoveSentence: View, Equatable {
             // The foot's act is Receive (prd §1791).
             EmptyView()
         } else if readFailed, verb != .receive {
-            Button {
-                DSHaptic.selection()
-                Task { await readHoldings() }
-            } label: {
-                Text(verbatim: readFailedWords).dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
-            }
-            .buttonStyle(RowPress())
+            readFailedLine(unread)
         } else if verb == .sweep {
             sweepLine
         } else if receiveList {
@@ -5265,14 +5401,15 @@ struct MoveSentence: View, Equatable {
                 if network.isTest {
                     Text("test tokens").dsText(.body17).foregroundStyle(DS.attentionInk)
                 }
+                olderReadingStamp
             }
             .fixedSize(horizontal: false, vertical: true)
         } else if !networkPicked {
             EmptyView()
         } else if heldBy[network.chainId] == nil {
-            Text("Reading…").dsText(.body17).foregroundStyle(DS.textSecondary)
+            readingLine
         } else if held.isEmpty, unread.contains(network.chainId) {
-            Text("Couldn't read \(network.name)").dsText(.body17).foregroundStyle(DS.attentionInk)
+            readFailedLine([network.chainId])
         } else if held.isEmpty {
             Text("Nothing on \(network.name) yet").dsText(.body17).foregroundStyle(DS.textSecondary)
         }
@@ -5402,6 +5539,7 @@ struct MoveSentence: View, Equatable {
                 : LedgerRow(id: "through\(n)", name: line.text, marks: line.marks))
         }
         if let impact = impactWarning { rows.append(LedgerRow(id: "impact", name: impact, ink: DS.attentionInk)) }
+        if let off = offMarketWarning { rows.append(LedgerRow(id: "offMarket", name: off, ink: DS.attentionInk)) }
         let sold: Double? = verb == .sweep ? sweepSoldUSD : (verb == .send || verb == .swap ? soldDollarsTotal : nil)
         if let sold {
             rows.append(LedgerRow(id: "total", name: String(localized: "Total"), value: Self.money(sold + (change ?? 0)), strong: true))
@@ -5703,7 +5841,8 @@ struct MoveSentence: View, Equatable {
         return MoveDetails(preview: shownPreview, swap: verb != .send, to: to, account: account,
                            networkFeeUSD: networkFeeUSD,
                            warnings: shownFindings.map { (warningLine($0), $0.red) },
-                           checkedWith: checkedWith) {
+                           checkedWith: checkedWith,
+                           network: networkPicked ? network.name : nil) {
             withAnimation(DS.Motion.standard) { rawOpen = true }
             DSHaptic.selection()
         }
@@ -5721,8 +5860,9 @@ struct MoveSentence: View, Equatable {
             networkFeeUSD: networkFeeUSD,
             others: readyFacts(listed: true),
             through: verb == .send ? String(localized: "Round-up") : String(localized: "Through"),
-            warnings: readyWarnings + (impactWarning.map { [($0, false)] } ?? []),
+            warnings: readyWarnings + (impactWarning.map { [($0, false)] } ?? []) + (offMarketWarning.map { [($0, false)] } ?? []),
             checkedWith: checkedWith,
+            network: networkPicked ? network.name : nil,
             open: receiptDetails,
             onOpen: { withAnimation(DS.Motion.standard) { receiptDetails.toggle() } },
             onRaw: {
@@ -6560,12 +6700,18 @@ struct MoveSentence: View, Equatable {
             }
             MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
             if places.allSatisfy({ $0.choices.isEmpty }) {
-                Text(verbatim: !heldEverywhere && (!networkPicked || heldBy[network.chainId] == nil) ? String(localized: "Reading…")
-                     : !q.isEmpty ? String(localized: "You have no \(search.trimmingCharacters(in: .whitespaces).uppercased())")
-                     : lookIn.count == 1 && unread.contains(network.chainId) ? String(localized: "Couldn't read \(network.name)")
-                     : lookIn.count == 1 ? String(localized: "Nothing on \(network.name) yet")
-                     : String(localized: "Nothing to spend yet"))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                if !heldEverywhere && (!networkPicked || heldBy[network.chainId] == nil) {
+                    readingLine
+                } else if q.isEmpty, lookIn.count == 1, unread.contains(network.chainId) {
+                    readFailedLine([network.chainId])
+                } else {
+                    Text(verbatim: !q.isEmpty ? String(localized: "You have no \(search.trimmingCharacters(in: .whitespaces).uppercased())")
+                         : lookIn.count == 1 ? String(localized: "Nothing on \(network.name) yet")
+                         : String(localized: "Nothing to spend yet"))
+                        .dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                }
+            } else if q.isEmpty {
+                olderReadingStamp
             }
         }
     }
@@ -8291,7 +8437,7 @@ struct MoveSentence: View, Equatable {
                         } else {
                             // A picked category keeps the glyph its list
                             // drew (the 2026-12-08 walk: an empty disc).
-                            MovePadSide(word: word, text: padText(r), mark: r.mark, face: chipFace(r),
+                            MovePadSide(word: word, text: padText(r), mark: r.mark, face: chipFace(r, side: true),
                                         glyph: r.opens == .group ? buyGroup?.glyph : nil,
                                         tone: chipTone(r, on: on), disabled: stage != nil, seat: seat,
                                         fact: padFact(r)) { lineTap(r) }
@@ -8465,7 +8611,7 @@ struct MoveSentence: View, Equatable {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             MovePadSide(word: word,
-                        text: chipText(r, on: on), mark: r.mark, face: chipFace(r),
+                        text: chipText(r, on: on), mark: r.mark, face: chipFace(r, side: true),
                         glyph: which == .group ? buyGroup?.glyph
                             : r.mark == nil && chipFace(r) == nil && which == .when ? "clock" : nil,
                         tone: receipt != nil ? .done : chipTone(r, on: on),
@@ -9205,7 +9351,6 @@ struct MoveSentence: View, Equatable {
                 .scrollIndicators(.hidden)
                 .contentMargins(.bottom, MoveDeck.listClearance, for: .scrollContent)
             }
-            .padding(.top, DS.Space.s2)
             .transition(.opacity)
         } else if deckReady {
             // **READY IS THE RECEIPT, LONGER (prd §1931):** its facts are
@@ -10044,6 +10189,8 @@ struct MoveSentence: View, Equatable {
             return sum + Op.dollars(p.amount, decimals: p.token.decimals, price: price)
         }
         let leavingFeeUSD = networkFeeUSD ?? 0
+        // Home's balance at the tap, which the send is measured from (item 6).
+        let homeAtTap = OwnSendPendingStore.shared.balanceAtTap
         stage = .preparing
         clock = MoveClock()
         let tripLog = IngestSupport.TripLog()
@@ -10228,17 +10375,31 @@ struct MoveSentence: View, Equatable {
                 if case .landed = sent.outcome, !YourAccountDemo.isDemo(account) {
                     WalletIngest.readAgainAfterOwnMove(account: account)
                     // A swap or a sweep leaves only its fee (spec G, 2026-12-09).
-                    OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD, feeOnly: leavingUSD <= 0)
+                    OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD, feeOnly: leavingUSD <= 0, before: homeAtTap)
                     // Said only if you left while it was on its way.
                     let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic
                     let id = "public:" + thisSend.uuidString
                     let body = String(localized: "On \(net.name)")
                     Task { await Notifications.outcome(kind, id: id, place: String(localized: "Your account"), body: body) }
                 }
+                // **TAKEN, NOT YET SEEN (improve spec 2026-12-10, item 1):** kept
+                // and followed by `PublicPending`, not by this view, and told
+                // landed or failed when the chain says; never stamped Sent.
+                if case .pending = sent.outcome, let id = followed.id, !YourAccountDemo.isDemo(account) {
+                    let unseenStart = away.went ? steps.away?.started : steps.run?.started
+                    PublicPending.shared.add(.init(id: id, chainId: net.chainId, account: account,
+                                                   nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
+                                                   swap: verb == .swap || sweeping, usd: leavingUSD + leavingFeeUSD,
+                                                   feeOnly: leavingUSD <= 0, before: homeAtTap,
+                                                   started: away.began ? unseenStart : nil))
+                }
                 // The capsule's end, behind the sheet or in it.
                 if away.began {
-                    if case .dryRun = sent.outcome { if away.went { steps.clearAway() } else { steps.clear() } }
-                    else { steps.finish(from: .move) }
+                    switch sent.outcome {
+                    case .dryRun: if away.went { steps.clearAway() } else { steps.clear() }
+                    case .pending: steps.unseen(String(localized: "Not seen yet · checking"), from: .move)
+                    case .landed: steps.finish(from: .move)
+                    }
                 }
                 let took = timed(sent.outcome)
                 chrome.refreshRooms()
@@ -10314,6 +10475,11 @@ struct MoveSentence: View, Equatable {
                             try? await Task.sleep(for: .seconds(5))
                             guard receipt?.id == made.id else { return }
                             let f = await Chain.followup(id: id, nonceKey: key, nonce: nonce, account: account, on: net)
+                            // The store acts on what the chain said, once,
+                            // whichever follow hears it first.
+                            if f.receipt != nil {
+                                PublicPending.shared.conclude(id: id, f.receipt == true ? .landed(tx: f.tx) : .failed, network: net.name)
+                            }
                             if f.receipt == false {
                                 withAnimation(DS.Motion.standard) {
                                     receipt?.detail = String(localized: "It reached \(net.name) and failed: nothing moved but the fee")
@@ -10358,24 +10524,39 @@ struct MoveSentence: View, Equatable {
                 // whatever they threw, nothing was signed.
                 if unlock?.refused == true, away.began { steps.clear() }
                 if unlock?.refused == true { say(String(localized: "Not sent"), failure: true); return }
+                // Thrown after the operation went to a bundler, nothing can
+                // say it did not move (improve spec 2026-12-10, item 3).
+                let moved: MoveFailure.Moved = failure.afterSending ? .maybe : .nothing
                 // Behind its sheet, the capsule says it and keeps the sentence.
                 if away.began {
                     if away.went { chrome.moveDraft = keptDraft ?? heldDraft }
-                    steps.fail(failure.message, from: .move, nothingMoved: true)
+                    steps.fail(failure.message, from: .move, nothingMoved: moved == .nothing)
                     if !away.went { steps.clear() }
+                }
+                // Told while you are away, as a landed one is (item 2).
+                if away.went {
+                    let words = MoveFailure.words(failure.message, moved: moved, swap: swaps && !sweeping)
+                    let id = "public:" + thisSend.uuidString
+                    Task { await Notifications.outcome(.moveFailed, id: id, place: String(localized: "Your account"), body: words) }
                 }
                 // A stale fact could explain it (prd §1602): read afresh.
                 Task { await Chain.forgetFacts(net, account); await Chain.readAhead(account, on: net) }
                 #if DEBUG
                 NSLog("moveSign: failed %@", failure.message)
                 #endif
-                say(MoveFailure.words(failure.message, moved: .nothing, next: failure.next), failure: true, seconds: 6, from: failure.from)
+                say(MoveFailure.words(failure.message, moved: moved, next: failure.next), failure: true, seconds: 6, from: failure.from)
             } catch {
                 stage = nil
                 _ = timed(nil)
                 #if DEBUG
                 NSLog("moveSign: not sent %@", String(describing: error))
                 #endif
+                // Face ID cancelled or the Enclave refused, while you were away (item 2).
+                if away.went {
+                    let id = "public:" + thisSend.uuidString
+                    Task { await Notifications.outcome(.moveFailed, id: id, place: String(localized: "Your account"),
+                                                       body: String(localized: "Not sent")) }
+                }
                 // Face ID cancelled, or the Enclave refused: nothing left the phone.
                 if away.began {
                     if away.went { chrome.moveDraft = keptDraft ?? heldDraft; steps.fail(String(localized: "Not sent"), from: .move) }
@@ -10738,6 +10919,7 @@ struct MoveSentence: View, Equatable {
     /// `shared`: Move's opening read joins the Wallet's warm-up or takes
     /// its reading (`MoveWarm`, prd §1610); every later read is its own.
     private func readHoldings(shared: Bool = false) async {
+        if !olderNetworks.isEmpty { olderReading = true }
         // **A WARM OPEN IS ONE WRITE (user, 2026-12-01: "its jittery").**
         // With the Wallet's reading in hand, Move's opening read lands
         // whole and at once, with no hop between the tokens, the read's
@@ -10751,8 +10933,11 @@ struct MoveSentence: View, Equatable {
         }
         // An older reading draws now, whole, and the read below replaces it
         // network by network (`Tokens.shownLife`).
-        if shared, heldBy.isEmpty, let last = Tokens.warmHoldings(account, within: Tokens.shownLife) {
-            landHoldings(last, failed: [])
+        // Any age (spec 2026-12-10 item 33), dated while it stands.
+        if shared, heldBy.isEmpty, let last = Tokens.warmReading(account, within: Tokens.shownLife) {
+            landHoldings(last.held, failed: [])
+            olderReadingAt = last.at
+            olderNetworks = Set(last.held.keys)
         }
         // Every network at once: one slow node holds none of the others.
         var found: [Int: [Tokens.Held]] = [:]
@@ -10769,6 +10954,7 @@ struct MoveSentence: View, Equatable {
                 // Each network's tokens show as it answers (prd §1586): the
                 // fast ones never wait on the slowest.
                 if let held, heldBy[id] != held { heldBy[id] = held }
+                if held != nil, olderNetworks.contains(id) { olderNetworks.remove(id) }
             }
         }
         // **A FAILED NETWORK IS ASKED ONCE MORE, ON ITS OWN (prd §1532, user:
@@ -10786,6 +10972,7 @@ struct MoveSentence: View, Equatable {
                 for await (id, held) in group where held != nil {
                     found[id] = held
                     failed.remove(id)
+                    olderNetworks.remove(id)
                 }
             }
         }
@@ -10804,6 +10991,9 @@ struct MoveSentence: View, Equatable {
             if !wallet.isEmpty { found[id] = wallet }
         }
         landHoldings(found, failed: failed)
+        // The read is over: a network that didn't answer still stands on
+        // the older reading, dated, no longer "reading now".
+        olderReading = false
         reach = await YourAccountReach.usable(account)
     }
 
@@ -10847,7 +11037,7 @@ struct MoveSentence: View, Equatable {
             else { now = await Tokens.walletHeld(account, on: network) }
         }
         heldBy[network.chainId] = now
-        if read == nil { unread.insert(network.chainId) } else { unread.remove(network.chainId) }
+        if read == nil { unread.insert(network.chainId) } else { unread.remove(network.chainId); olderNetworks.remove(network.chainId) }
         if let w = with { with = now.first { $0.id == w.id } }
         listedBy[network.chainId] = await Tokens.list(network)
     }
@@ -11594,7 +11784,7 @@ struct MoveSentence: View, Equatable {
         if !buyAvailable { return String(localized: "Make your account first") }
         if with == nil {
             if heldBy[network.chainId] == nil { return String(localized: "Reading…") }
-            return unread.contains(Op.base.chainId) ? String(localized: "Couldn't read Base")
+            return unread.contains(Op.base.chainId) ? readFailedWords([Op.base.chainId])
                 : String(localized: "You have no ETH or USDC on Base or Ethereum")
         }
         if buyProduct == nil { return String(localized: "Pick a merchant") }

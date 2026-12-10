@@ -60,38 +60,73 @@ enum WalletApprovals {
         let chainId: Int           // Revoke.cash / EVM chain id
         let rpcs: [String]         // keyless hosts, first that answers wins
         let maxRange: Int          // widest getLogs block range the host takes
-        /// Chunks one pass may scan. Base's 1,000-block cap needs more to
-        /// reach the day the other small-range chains cover in 16.
+        /// Chunks one pass may scan (Base's 16 of 50,000 blocks ≈ 18 days).
         var maxChunks = WalletApprovals.maxChunks
         /// Where this chain's LOGS come from when its RPCs cannot serve them
         /// (prd §797) — World Chain's Blockscout. nil = `eth_getLogs` on `rpcs`.
         var logsViaBlockscout = false
+        /// Whether a host that answers over Tor serves this chain's
+        /// owner-filtered approval logs (spec 2026-12-10 item 11). False is
+        /// "not read": the pass skips it and says so (`notRead`), never a
+        /// direct read from your IP.
+        var readsLogs = true
+        /// Set when the only host serving this chain's logs over Tor answers
+        /// an owner-filtered read only if it also names CONTRACTS (Base's
+        /// publicnode): the read is scoped to the tokens and collections the
+        /// wallet holds on this network, at most `scopedBatch` a request, and
+        /// this is its block range. nil = the owner-only read on `maxRange`.
+        var scopedRange: Int? = nil
     }
+
+    /// publicnode's cap on an `address` array (measured 2026-12-09 over Tor:
+    /// 10 answers, 11 is "A maximum of 10 addresses is allowed").
+    private static let scopedBatch = 10
+
+    /// **NO APPROVAL READ LEAVES TOR (spec 2026-12-10 item 11).** Optimism's
+    /// own node and Tenderly's gateways refuse every Tor exit, so Optimism's,
+    /// Polygon's and often Base's reads went direct, from your IP, naming
+    /// every wallet you follow. Those hosts are gone from this table. Their
+    /// calls, receipts and fees ride the Wallet's Alchemy hosts over Tor;
+    /// Optimism's and Polygon's approval LOGS have no Tor-reachable host that
+    /// serves them (measured 2026-12-09: Alchemy's key takes a 10-block
+    /// range, dRPC 100 blocks), so those chains' approvals are not read, and
+    /// `notRead` names them. Base's ride publicnode, scoped to what the
+    /// wallet holds there (`scopedRange`).
+    private static let alchemy = { (network: String) in "https://\(network).g.alchemy.com/v2/\(IngestSupport.alchemyKey)" }
     private static let allChains: [Chain] = [
         Chain(network: "eth-mainnet", chainId: 1,
-              rpcs: ["https://rpc.mevblocker.io", "https://gateway.tenderly.co/public/mainnet"],
+              rpcs: ["https://rpc.mevblocker.io"],
               maxRange: 900_000),
         // Base (measured 2026-10-14): `mainnet.base.org` refuses every
         // getLogs ("request limit reached", after shrinking 2,000 → 500 over
         // September) but still answers eth_call, fees and receipts, so it
         // leads for the prepare and DeFi reads and a log read falls through.
-        // publicnode keeps ~10k blocks and wants an address (Permit2's read);
-        // Tenderly keeps full history and takes the owner-only Approval read,
-        // but errors past 1,000 blocks.
+        // Tenderly took the owner-only Approval read, but refuses Tor (item
+        // 11). publicnode answers over Tor (measured 2026-12-09) but refuses
+        // a getLogs naming no contract ("Please specify an address"), takes
+        // 50,000 blocks and at most 10 addresses a request, and keeps
+        // history well past 1M blocks back. So Base's approval read names
+        // the wallet's Base holdings: the ERC-20s it holds above the dust
+        // floor and its non-spam collections, batched by 10, Permit2 read
+        // as before. That is the honest scope, not a shortcut: an approval
+        // on a token you don't hold can take nothing, and `things(from:)`
+        // already drops every grant outside exactly that set. `maxRange`
+        // stays 1,000 for the other files that page Base's logs by it.
         Chain(network: "base-mainnet", chainId: 8453,
-              rpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com",
-                     "https://gateway.tenderly.co/public/base"],
-              maxRange: 1_000, maxChunks: 44),
+              rpcs: ["https://mainnet.base.org", "https://base-rpc.publicnode.com"],
+              maxRange: 1_000, scopedRange: 50_000),
         Chain(network: "arb-mainnet", chainId: 42161,
               rpcs: ["https://arb1.arbitrum.io/rpc"], maxRange: 450_000),
+        // Optimism's own node refuses Tor; Alchemy answers over it, and takes
+        // a 10-block log range (measured 2026-12-09), so the approval read is
+        // not made.
         Chain(network: "opt-mainnet", chainId: 10,
-              rpcs: ["https://mainnet.optimism.io"], maxRange: 9_000),
+              rpcs: [alchemy("opt-mainnet")], maxRange: 10, readsLogs: false),
+        // OnFinality's keyless endpoint answers "Too Many Requests, apply an
+        // API key" to most calls (2026-10-14), and Tenderly refuses Tor:
+        // Alchemy over Tor, approvals not read.
         Chain(network: "matic-mainnet", chainId: 137,
-              // OnFinality's keyless endpoint answers "Too Many Requests,
-              // apply an API key" to most calls (2026-10-14). Tenderly served
-              // 90k blocks; past ~10k RESULTS it truncates SILENTLY, which an
-              // owner-filtered read never reaches.
-              rpcs: ["https://gateway.tenderly.co/public/polygon"], maxRange: 90_000),
+              rpcs: [alchemy("matic-mainnet")], maxRange: 10, readsLogs: false),
         // World Chain (prd §797). MEASURED: its public RPCs cap eth_getLogs at
         // 100 blocks and the app's Alchemy key at 10, so the owner-filtered
         // log reads ride Blockscout (whole-chain ranges, one request) while
@@ -106,6 +141,12 @@ enum WalletApprovals {
     private static var chains: [Chain] {
         let active = Set(WalletChainStore.activeNetworkIDs())
         return allChains.filter { active.contains($0.network) }
+    }
+
+    /// The selected networks whose approvals are not read, because no host
+    /// that answers over Tor serves the read (item 11). Alchemy ids.
+    static var notRead: [String] {
+        chains.filter { !$0.readsLogs }.map(\.network)
     }
 
     /// Chunks per (wallet, chain) pass — bounds the catch-up after a long
@@ -391,16 +432,22 @@ enum WalletApprovals {
         // run side by side, `scanWidth` at a time (a wallet's reads share
         // its own Tor circuit), and land one pair at a time on the main
         // actor, each saved before its cursor moves, as before.
-        var pairs: [(chain: Chain, address: String, cursor: Int, latest: Int)] = []
+        var pairs: [(chain: Chain, address: String, cursor: Int, latest: Int,
+                     contracts: [String])] = []
+        // Not read over Tor, so not read at all (item 11); their cursors stay.
+        let logChains = chains.filter(\.readsLogs)
+        if logChains.count < chains.count {
+            NSLog("walletApprovals| not read (no host over Tor) | %@", notRead.joined(separator: ","))
+        }
         let heads = await withTaskGroup(of: (Int, Int?).self) { group in
-            for (i, chain) in chains.enumerated() {
+            for (i, chain) in logChains.enumerated() {
                 group.addTask { (i, await blockNumber(chain)) }
             }
             var out: [Int: Int] = [:]
             for await (i, head) in group { if let head { out[i] = head } }
             return out
         }
-        for (i, chain) in chains.enumerated() {
+        for (i, chain) in logChains.enumerated() {
             guard let latest = heads[i] else { continue }
             for address in addresses {
                 let key = cursorKey(chain.network, address)
@@ -411,7 +458,10 @@ enum WalletApprovals {
                     continue
                 }
                 guard latest > cursor else { continue }
-                pairs.append((chain, address, cursor, latest))
+                let contracts = chain.scopedRange == nil ? [] : await heldOn(
+                    chain, owner: address, held: heldByOwner[address.lowercased()],
+                    ownedNFTs: ownedNFTs["\(address.lowercased())|\(chain.network)"])
+                pairs.append((chain, address, cursor, latest, contracts))
             }
         }
         let scans = await withTaskGroup(of: (Int, Int, [[String: Any]]).self) { group in
@@ -422,7 +472,8 @@ enum WalletApprovals {
                 next += 1
                 group.addTask {
                     let r = await scan(pair.chain, owner: pair.address,
-                                       cursor: pair.cursor, latest: pair.latest)
+                                       cursor: pair.cursor, latest: pair.latest,
+                                       contracts: pair.contracts)
                     return (i, r.0, r.1)
                 }
             }
@@ -701,18 +752,22 @@ enum WalletApprovals {
     /// how far it read without a gap and what it found; a mid-scan failure
     /// stops at the last whole chunk, so the rest retries next pass.
     private static func scan(_ chain: Chain, owner: String,
-                             cursor: Int, latest: Int) async -> (Int, [[String: Any]]) {
+                             cursor: Int, latest: Int,
+                             contracts: [String]) async -> (Int, [[String: Any]]) {
         var from = cursor + 1
-        let budget = chain.maxRange * chain.maxChunks
+        let range = chain.scopedRange ?? chain.maxRange
+        let budget = range * chain.maxChunks
         if latest - from >= budget { from = latest - budget + 1 }   // hole accepted
         var scanned = from - 1
         var logs: [[String: Any]] = []
         while scanned < latest {
             let chunkFrom = scanned + 1
-            let to = min(scanned + chain.maxRange, latest)
+            let to = min(scanned + range, latest)
             // Both queries at once; either failing ends the walk, so
             // `scanned` never passes a chunk whose Permit2 grants went unread.
-            async let approvalChunk = fetchLogs(chain, owner: owner, from: chunkFrom, to: to)
+            async let approvalChunk = chain.scopedRange == nil
+                ? fetchLogs(chain, owner: owner, from: chunkFrom, to: to)
+                : fetchScopedLogs(chain, owner: owner, contracts: contracts, from: chunkFrom, to: to)
             async let permit2Chunk = fetchPermit2Logs(chain, owner: owner, from: chunkFrom, to: to)
             guard let a = await approvalChunk, let p = await permit2Chunk else { break }
             logs += a
@@ -749,6 +804,48 @@ enum WalletApprovals {
             "topics": [[approvalTopic, forAllTopic], ownerTopic],
         ]
         return await call(chain, method: "eth_getLogs", params: [params]) as? [[String: Any]]
+    }
+
+    /// `fetchLogs` for a chain whose host names contracts (`scopedRange`):
+    /// the same owner-filtered Approval + ApprovalForAll read, over the
+    /// wallet's holdings on this chain, `scopedBatch` contracts a request,
+    /// one after another (a shared public host). Any batch failing fails the
+    /// chunk. No holdings is an empty answer, not a failure: nothing could
+    /// land.
+    private static func fetchScopedLogs(_ chain: Chain, owner: String, contracts: [String],
+                                        from: Int, to: Int) async -> [[String: Any]]? {
+        let ownerTopic = "0x000000000000000000000000" + owner.dropFirst(2).lowercased()
+        var out: [[String: Any]] = []
+        var start = 0
+        while start < contracts.count {
+            let batch = Array(contracts[start..<min(start + scopedBatch, contracts.count)])
+            start += scopedBatch
+            let params: [String: Any] = [
+                "address": batch,
+                "fromBlock": hex(from), "toBlock": hex(to),
+                "topics": [[approvalTopic, forAllTopic], ownerTopic],
+            ]
+            guard let logs = await call(chain, method: "eth_getLogs", params: [params]) as? [[String: Any]]
+            else { return nil }
+            out += logs
+        }
+        return out
+    }
+
+    /// The contracts a scoped read names for one wallet on one chain: the
+    /// ERC-20s it holds there above the dust floor (the spam filter's own
+    /// set, narrowed to this network through the same holdings window) and
+    /// its non-spam collections there. Sorted, so a pass's batches are stable.
+    private static func heldOn(_ chain: Chain, owner: String, held: Set<String>?,
+                               ownedNFTs: Set<String>?) async -> [String] {
+        var out = Set(ownedNFTs ?? [])
+        for contract in held ?? [] where ENS.isHexAddress(contract) {
+            if await WalletIngest.heldPosition(owner: owner, network: chain.network,
+                                               contract: contract) != nil {
+                out.insert(contract.lowercased())
+            }
+        }
+        return out.sorted()
     }
 
     /// Permit2's own grants where the OWNER topic is this wallet — unlike

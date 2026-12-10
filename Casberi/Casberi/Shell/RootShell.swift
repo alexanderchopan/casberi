@@ -2017,6 +2017,15 @@ struct RootShell: View {
             // platform. Ungated by platform: a door that only exists on Mac is
             // how the first cut of this gate shipped.
             if UIApplication.shared.applicationState != .background { shellMounted = true }
+            // TOR AT THE SHELL'S FIRST ATTACH (2026-12-10, improve spec item
+            // 26): ahead of activation, which waits out the launch's first
+            // frame, and every first wallet read waits on the bootstrap. The
+            // same guards as `handleActivation`'s start, which stays (a later
+            // foreground); `start()` is idempotent, a thread and a return.
+            if WalletHere.isOn, UIApplication.shared.applicationState != .background,
+               !WalletStore.shared.addresses.isEmpty, !DemoMode.isActive {
+                TorClient.shared.start()
+            }
             guard ProcessInfo.processInfo.isMacCatalystApp,
                   UIApplication.shared.applicationState == .active else { return }
             handleActivation()

@@ -176,15 +176,18 @@ final class RailgunHoldings {
     /// Reads the wallet when its reading is old (never in the demo), then
     /// the prices.
     func refresh(force: Bool = false) async {
-        await readPrices()
+        // The prices BESIDE the sync (2026-12-10), never before it: a cold
+        // price read was a Tor round trip the sync waited behind.
+        async let early: Void = readPrices()
         guard shows, !DemoMode.isActive, RailgunPocket.hasWallet, !syncing,
-              let account = YourAccountKey.address else { return }
-        if !force, let readAt, Date().timeIntervalSince(readAt) < Self.interval { return }
+              let account = YourAccountKey.address else { await early; return }
+        if !force, let readAt, Date().timeIntervalSince(readAt) < Self.interval { await early; return }
         syncing = true
         defer { syncing = false }
         do {
             try await RailgunPocket.open(reason: nil)
             let synced = try await RailgunPocket.sync()
+            await early
             var held: [Held] = []
             for b in synced.balances {
                 let amount = PrivateMoney.decimal(hex: b.amount)
@@ -206,6 +209,7 @@ final class RailgunHoldings {
             NSLog("railgunHoldings| read | %d tokens", held.count)
             await readPrices()
         } catch {
+            await early
             // The last reading stands: a sync the roots did not confirm, or
             // a node that did not answer, shows nothing new as yours.
             NSLog("railgunHoldings| read failed | %@", String(describing: error))
@@ -245,6 +249,13 @@ final class RailgunHoldings {
     /// one Private balance): the whole amount, pending included, priced.
     func walletHolding() async -> [(symbol: String, usd: Double, holderID: String, label: String)] {
         await refresh()
+        return storedHolding()
+    }
+
+    /// The figure from the last reading, nothing asked: the total stands on
+    /// it past its five seconds (`WalletIngest`, 2026-12-10), dated by
+    /// `shownReadAt`.
+    func storedHolding() -> [(symbol: String, usd: Double, holderID: String, label: String)] {
         let total = shown.compactMap { usd($0, units: $0.amount) }.reduce(0, +)
         return total > 0 ? [(symbol: PrivateMoney.walletSymbol, usd: total, holderID: PrivateMoney.holderID,
                              label: String(localized: "Private"))] : []
@@ -257,4 +268,10 @@ final class RailgunHoldings {
         Held(contract: "0x514910771AF9Ca656af840dff83E8264EcF986CA", symbol: "LINK", decimals: 18,
              amount: "600000000000000000", spendable: "0"),
     ]
+
+    /// When what the screens draw was read: nil in the demo (its sample has
+    /// no time) and before a first reading. Home dates a stale line by it.
+    var shownReadAt: Date? { DemoMode.isActive ? nil : readAt }
+    /// A read is under way now.
+    var shownSyncing: Bool { !DemoMode.isActive && syncing }
 }

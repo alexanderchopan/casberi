@@ -195,7 +195,7 @@ struct AgentSpendRow: View {
                 } else {
                     // The honest blank. A "0 in · 0 out" here would claim the
                     // requests were free.
-                    DSFootnote("\(provider.company) doesn't report token counts to us.")
+                    DSFootnote("\(provider.company) doesn't report token counts to Casberi.")
                 }
                 // What THIS APP spent, above what the key has spent — the
                 // narrower and more useful of the two, so it leads (2026-08-23,

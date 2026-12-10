@@ -334,20 +334,41 @@ final class PrivateMoneyStore {
     func walletHolding() async -> [(symbol: String, usd: Double, holderID: String, label: String)] {
         let real = notes.filter { $0.status == .approved && !PrivateMoney.testnets.contains($0.chainId) }
         guard !real.isEmpty else { return [] }
-        let found = LastPrices.settled(await MainnetPrices.prices(for: real.map(\.symbol)), over: prices)
+        // The prices and the yield together (2026-12-10): the yield waited on
+        // the price read before, one Tor read after another.
+        async let priced = MainnetPrices.prices(for: real.map(\.symbol))
+        await readYield()
+        let heard = await priced
+        let found = LastPrices.settled(heard, over: prices)
         if found != prices {
             prices = found
             LastPrices.keep(found, key: Self.pricesKey)
         }
-        await readYield()
-        // The store's prices, never this call's own answer: two reads run at
-        // once (Home and Holdings), and the one whose price read failed
-        // counted nothing while the other had just priced the same notes.
+        if !heard.isEmpty {
+            pricedAt = .now
+            if let data = try? JSONEncoder().encode(Date()) { DefaultsWrite.set(data, forKey: Self.pricedAtKey) }
+        }
+        let held = storedHolding()
+        NSLog("privateMoney| worth | $%.2f | %d prices", held.first?.usd ?? 0, prices.count)
+        return held
+    }
+
+    /// The figure from what the store already holds, nothing asked: the
+    /// total stands on it past its five seconds (`WalletIngest`, 2026-12-10).
+    /// The store's prices, never one call's own answer: two reads run at
+    /// once (Home and Holdings), and the one whose price read failed
+    /// counted nothing while the other had just priced the same notes.
+    func storedHolding() -> [(symbol: String, usd: Double, holderID: String, label: String)] {
         let usd = PrivateMoney.worthUSD(notes, prices: prices, rates: rates)
-        NSLog("privateMoney| worth | $%.2f | %d prices", usd, prices.count)
         return usd > 0 ? [(symbol: PrivateMoney.walletSymbol, usd: usd, holderID: PrivateMoney.holderID,
                            label: String(localized: "Private"))] : []
     }
+
+    /// When the notes were last priced: what a figure standing on
+    /// `storedHolding` is dated by.
+    private(set) var pricedAt: Date? = UserDefaults.standard.data(forKey: PrivateMoneyStore.pricedAtKey)
+        .flatMap { try? JSONDecoder().decode(Date.self, from: $0) }
+    private static let pricedAtKey = "privateMoney.pricedAt.v1"
 
     /// The approved private money on `chainId` one send can spend, base
     /// units: the most any one account holds (prd §1562: a withdrawal spends

@@ -209,13 +209,16 @@ enum InstagramLive {
     }
 
     /// A refusal, and ONLY a refusal, clears the session — so the account page
-    /// says "Needs reconnecting" (through `BridgeHealth`, which the funnel
-    /// already stamped on the 401/403) and the next tap is a sign-in, not a
+    /// says "Needs reconnecting" (through `BridgeHealth`: the funnel stamps a
+    /// 401/403, and `refused(bridge:)` the `login_required` a 200 or 400 hides) and the next tap is a sign-in, not a
     /// silent hour of nothing (§711). A checkpoint keeps the cookies: the fix
     /// is in the person's Instagram app, and the cookies work again after it.
     private static func forgetSessionIfRefused(_ reply: (json: Any?, status: Int)) {
         guard case .refused = classify(reply) else { return }
         InstagramLiveAuth.clear()
+        // `login_required` comes back as a 200 or a 400, which the funnel
+        // reads as fine or as transient; say it here (improve spec item 21).
+        BridgeHealth.refused(bridge: "Instagram")
     }
 
     static func classify(_ reply: (json: Any?, status: Int)) -> Failure? {

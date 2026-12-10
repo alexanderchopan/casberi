@@ -34,23 +34,34 @@ struct WalletScopeEmptyFigure: View {
     /// and this fills it like any other scope's empty state: top-aligned, in
     /// the box, at the same rung.
     var padded: Bool = true
-    /// A read is on its way: the skeleton with the spinner over it, never
-    /// the short state, which would say "Nothing held" over money not yet
-    /// read (user: "wallet holdings sometimes don't load").
+    /// A read is on its way: the skeleton with what it waits on under it,
+    /// never the short state, which would say "Nothing held" over money not
+    /// yet read (user: "wallet holdings sometimes don't load").
     var reading: Bool = false
+
+    /// **WHAT A FIRST READ WAITS ON (spec 2026-12-10 item 36).** A skeleton
+    /// and a spinner said "Loading…" twice and nothing once: the words are
+    /// the dated balance's own, Tor while its circuit is built, then your
+    /// accounts. VoiceOver hears the same.
+    static var readingWords: String {
+        if case .connecting = TorStatus.shared.state { return String(localized: "Connecting to Tor…") }
+        return String(localized: "Reading your accounts…")
+    }
 
     var body: some View {
         // `.home` returned nil for both until §761 and never reached here; it
         // has words now, and this is still the one place they are drawn.
         if reading {
-            ZStack {
+            let words = Self.readingWords
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
                 DSSkeletonFigure(figure: section.skeleton)
-                DSSpinner()
+                Text(verbatim: words)
+                    .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(.horizontal, padded ? WalletCardStyle.pad : 0)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text("Loading…"))
+            .accessibilityLabel(Text(verbatim: words))
         } else if let words = section.emptyBody {
             DSEmptyState(headline: section.emptyHeadline.map { Text($0) },
                          words: Text(words), scale: .room(section.skeleton))

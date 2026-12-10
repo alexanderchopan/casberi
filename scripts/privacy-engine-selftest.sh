@@ -61,9 +61,13 @@ if grep -nE 'URLSession|dataTask\(|[Ss]ession\.data\(' "$ENGINE" >/dev/null; the
     echo "✗ PrivacyEngine reaches the network around the funnel"; exit 1
 fi
 use "$ENGINE" 'NetworkReach.endpoint(forService: service)?.hosts' "the door no longer reads its hosts from NetworkReach"
-# The pin is checked before a downloaded file is kept, and on every cached read.
+# The pin is checked before a downloaded file is kept, and on a cached read
+# (2026-12-10: once a launch, while the file's size and modification time are
+# the ones that passed; any change hashes it again). Read and isCached share it.
 awk '/actor PrivacyArtifactStore/,/^}$/' "$ENGINE" > /tmp/pe-store.$$
-[[ $(grep -c 'PrivacyArtifacts.verify(' /tmp/pe-store.$$) -ge 3 ]] || { echo "✗ the store no longer checks the pin on download, on read and on isCached"; rm -f /tmp/pe-store.$$; exit 1; }
+[[ $(grep -c 'PrivacyArtifacts.verify(' /tmp/pe-store.$$) -ge 2 ]] || { echo "✗ the store no longer checks the pin on download and on read"; rm -f /tmp/pe-store.$$; exit 1; }
+[[ $(grep -c 'await kept(file, at: path)' /tmp/pe-store.$$) -ge 2 ]] || { echo "✗ a cached read or isCached skips the pin"; rm -f /tmp/pe-store.$$; exit 1; }
+grep -q 'if let known, before == known { return (data, known) }' /tmp/pe-store.$$ || { echo "✗ a kept file is trusted without the stamp that passed its pin"; rm -f /tmp/pe-store.$$; exit 1; }
 if awk '/guard PrivacyArtifacts.verify\(data, against: file\)/{v=1} /try data.write/{ if (!v) bad=1 } END{exit bad}' /tmp/pe-store.$$; then :; else
     echo "✗ a downloaded file is written before it is verified"; rm -f /tmp/pe-store.$$; exit 1
 fi

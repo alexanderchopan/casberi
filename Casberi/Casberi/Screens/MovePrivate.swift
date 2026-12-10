@@ -481,7 +481,28 @@ struct MovePrivateSentence<Head: View>: View {
         }
         // The relayer refused Tor and was asked directly (`TorFallback`).
         if move.relayerDirect { facts.append(.init(name: String(localized: "Not through Tor"), ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention))) }
+        if let match = exitMatchFact { facts.insert(match, at: 0) }
         return facts
+    }
+
+    /// **AN EXIT THAT MATCHES A DEPOSIT (improve spec 2026-12-10 item 13,
+    /// `ExitMatch`).** Paid out in the amount a deposit of yours came in;
+    /// "Wait a day" already says soon, so soon is not said here.
+    private var exitMatchFact: MoveDeckFacts.Fact? {
+        guard move.mode == .send, move.finishing == nil,
+              let exit = Decimal(string: move.amount.replacingOccurrences(of: ",", with: ".")), exit > 0 else { return nil }
+        let chain = move.network.chainId
+        let deposits = store.shownNotes.filter {
+            $0.symbol == move.symbol && $0.chainId == chain && PrivateMoney.kind($0.status) != .refused
+        }.compactMap { note -> ExitMatch.Deposit? in
+            let worth = PrivateMoney.worth(note, rates: store.rates)
+            guard let units = Decimal(string: worth.amount) else { return nil }
+            return ExitMatch.Deposit(amount: units / pow(10, worth.decimals), at: note.at)
+        }
+        guard let found = ExitMatch.finding(exit: exit, deposits: deposits, now: .now, saysSoon: false) else { return nil }
+        return .init(name: ExitMatch.words(found),
+                     value: ExitMatch.suggestionText(found).map { String(localized: "Try \($0) \(move.symbol)") },
+                     ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention))
     }
 
     private var approval: String {

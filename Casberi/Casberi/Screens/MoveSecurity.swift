@@ -164,7 +164,13 @@ struct MoveSecurity: View {
         .sheet(isPresented: $exportOpen) {
             ExportKeysTray(safe: exportSafeLine,
                            railgun: exportHasRoot ? { export(.railgun) } : nil,
-                           aztec: AztecAccountStore.shared.isShown && AztecProver.isAvailable ? { export(.aztec) } : nil)
+                           aztec: AztecAccountStore.shared.isShown && AztecProver.isAvailable ? { export(.aztec) } : nil,
+                           fresh: DemoMode.isActive ? [] : FreshExport.funded(FreshReceive.shared.entries) + FreshExit.exportable,
+                           openFresh: { entry in
+                               Task { @MainActor in
+                                   if let key = await FreshExport.reveal(entry) { FreshExport.present(entry, key: key) }
+                               }
+                           })
         }
         // Read again whenever a send lands (`MoveSentence` bumps the rooms'
         // revision): a first send creates the account and moves its key.
@@ -291,7 +297,7 @@ struct MoveSecurity: View {
             if unread.isEmpty || reading {
                 // Its copy glyph stands on the demo too, as the private
                 // places' do: the demo says it acts later (2026-12-05 walk).
-                AccountCopyRow(name: "Safe", line: AccountNetworks.on(Self.publicNetworks), copy: {
+                AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks), copy: {
                     if YourAccountDemo.isDemo(account) { chrome.flash(YourAccountDemo.actsLater); return }
                     DSPasteboard.copy(account)
                     chrome.flash(String(localized: "Address copied"), tone: .success)
@@ -553,7 +559,7 @@ struct MoveSecurity: View {
     }
 
     private func names(_ list: [Op.Network]) -> String {
-        list.map(\.name).formatted(.list(type: .and))
+        NetworkList.words(list.map(\.name))
     }
 
     /// **A READ THAT FAILED IS NOT A FACT (prd §1549, user, on a Keys card
@@ -1171,7 +1177,7 @@ struct MoveSecurity: View {
             outsideText = ""
             await read()
             if failed.isEmpty {
-                chrome.flash(String(localized: "Co-signer on \(done.formatted(.list(type: .and)))"), tone: .success)
+                chrome.flash(String(localized: "Co-signer on \(NetworkList.words(done))"), tone: .success)
             } else {
                 chrome.flash(failed.joined(separator: " · "), tone: done.isEmpty ? .failure : .neutral, seconds: 6)
             }
@@ -1260,7 +1266,7 @@ struct MoveSecurity: View {
             working = nil
             await read()
             if failed.isEmpty {
-                chrome.flash(String(localized: "Recovery key on \(done.formatted(.list(type: .and)))"), tone: .success)
+                chrome.flash(String(localized: "Recovery key on \(NetworkList.words(done))"), tone: .success)
             } else {
                 chrome.flash(failed.joined(separator: " · "), tone: done.isEmpty ? .failure : .neutral, seconds: 6)
             }
@@ -1379,7 +1385,7 @@ struct RecoveryKeyNudge: View {
     static var shown: Bool { YourAccountProtection.shown }
 
     var body: some View {
-        let names = YourAccountProtection.unprotected.map(\.name).formatted(.list(type: .and))
+        let names = NetworkList.words(YourAccountProtection.unprotected.map(\.name))
         Button {
             DSHaptic.selection()
             chrome.openYourAccount(at: FeedScreen.SecurityAnchor.account.id)

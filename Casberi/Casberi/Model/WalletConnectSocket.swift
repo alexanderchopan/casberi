@@ -1,4 +1,5 @@
 import Foundation
+import Network
 import WalletConnectRelay
 
 /// The relay's socket, on URLSession. Reown ships no default `WebSocketFactory`
@@ -51,7 +52,21 @@ final class WalletConnectSocket: WebSocketConnecting {
     private var _isConnected = false
     private var _task: URLSessionWebSocketTask?
     private var _session: URLSession?
+    /// Bumped by every connect and disconnect, so a Tor circuit that arrives
+    /// after a newer connect (or a disconnect) opens nothing.
+    private var _generation = 0
     private let delegate = SocketDelegate()
+
+    /// **THE RELAY'S SOCKET RIDES TOR (spec 2026-12-10 item 10).** The relay
+    /// sees only an encrypted handshake, but it saw it from this phone's IP,
+    /// beside the pairing that names your address to the wallet you picked.
+    /// One circuit for the relay, the proxy set before the socket opens with
+    /// no failover (`TorClient.proxyConfiguration`, as `AztecBrowser` does);
+    /// no Tor is a disconnect the SDK retries, never a direct socket. The Mac
+    /// has no Tor in its build and connects directly, as every read there does.
+    static let circuit = "walletconnect-relay"
+
+    struct TorUnavailable: Error {}
 
     /// The SDK mutates this (Authorization refresh on reconnect) from its
     /// syncQueue while a connect on another thread reads it — locked like
@@ -75,22 +90,38 @@ final class WalletConnectSocket: WebSocketConnecting {
     }
 
     func connect() {
+        guard TorRoute.available else { open(proxy: nil, generation: nil); return }
+        let generation = lock.withLock { () -> Int in _generation += 1; return _generation }
+        Task.detached { [weak self] in
+            let proxy = await TorClient.shared.proxyConfiguration(isolation: Self.circuit)
+            guard let self, self.lock.withLock({ self._generation == generation }) else { return }
+            guard let proxy else { self.onDisconnect?(TorUnavailable()); return }
+            self.open(proxy: proxy, generation: generation)
+        }
+    }
+
+    private func open(proxy: ProxyConfiguration?, generation: Int?) {
         // A session can't be reused after invalidation, so each connect gets a
         // fresh one and each disconnect invalidates it. Build outside the lock,
         // swap inside it, kill the old one after — concurrent connects (the
         // periodic timer racing handleInternalConnect) each settle on exactly
         // one live session, and the loser's callbacks fail the staleness guard.
-        let session = URLSession(configuration: .default,
+        let config = URLSessionConfiguration.default
+        if let proxy { config.proxyConfigurations = [proxy] }
+        let session = URLSession(configuration: config,
                                  delegate: delegate,
                                  delegateQueue: nil)
         let task = session.webSocketTask(with: request)
-        let old: URLSession? = lock.withLock {
+        let old: URLSession?? = lock.withLock {
+            // A newer connect or a disconnect came while the circuit was built.
+            if let generation, generation != _generation { return .none }
             let old = _session
             _session = session
             _task = task
             _isConnected = false
-            return old
+            return .some(old)
         }
+        guard let old else { session.invalidateAndCancel(); return }
         old?.invalidateAndCancel()
         receive(on: task)
         task.resume()
@@ -98,7 +129,7 @@ final class WalletConnectSocket: WebSocketConnecting {
 
     func disconnect() {
         let (task, session): (URLSessionWebSocketTask?, URLSession?) = lock.withLock {
-            defer { _task = nil; _session = nil; _isConnected = false }
+            defer { _task = nil; _session = nil; _isConnected = false; _generation += 1 }
             return (_task, _session)
         }
         task?.cancel(with: .goingAway, reason: nil)

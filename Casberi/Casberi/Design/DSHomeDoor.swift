@@ -52,7 +52,8 @@ struct DSHomeDoor: View {
         .animation(DS.Motion.standard, value: tone)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: name))
-        .accessibilityValue(count.map { Text(verbatim: "\($0)") } ?? Text(verbatim: ""))
+        // "3 unseen", never a bare number (spec 2026-12-10).
+        .accessibilityValue(count.flatMap { $0 > 0 ? Text("\($0) unseen") : nil } ?? Text(verbatim: ""))
         .accessibilityAddTraits(.isButton)
     }
 }

@@ -157,6 +157,17 @@ struct MoveSlip: View {
         // Each line feeds the paper up in one smooth pull, a tick as it comes.
         .animation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1), value: (lines.first?.id ?? 0) + (stamp == nil ? 0 : 1000))
         .sensoryFeedback(.selection, trigger: lines.first?.id)
+        // **VOICEOVER HEARS EACH STEP AND THE LANDING (spec 2026-12-10 item
+        // 34):** the slip is never focused, so each new line and the stamp
+        // are said as they print.
+        .onChange(of: lines.first?.id) { _, _ in
+            guard stamp == nil, let words = lines.first?.words else { return }
+            AccessibilityNotification.Announcement(words).post()
+        }
+        .onChange(of: stamp) { _, now in
+            guard let now else { return }
+            AccessibilityNotification.Announcement([now, head.title].joined(separator: ", ")).post()
+        }
         .accessibilityElement(children: .combine)
         .accessibilityLabel(Text(verbatim: ([head.title, head.line, stamp].compactMap { $0 } + lines.map(\.words)).joined(separator: ", ")))
     }
@@ -187,6 +198,10 @@ struct MoveSlip: View {
         } else if run.ok == false {
             return [Line(id: id + 2, words: run.reason ?? (run.swap ? String(localized: "Not swapped") : String(localized: "Not sent")),
                          tone: .failed)]
+        } else if let unseen = run.unseen {
+            // Taken, not yet seen on chain: still being checked, so no
+            // stamp and no seconds (improve spec 2026-12-10, item 1).
+            return [Line(id: id + 2, words: unseen, tone: .now)]
         } else if let waiting = run.waitingOnYou {
             return [Line(id: id + 3, words: waiting, tone: .waiting)]
         }

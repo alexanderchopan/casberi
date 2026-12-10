@@ -107,7 +107,7 @@ first=$(grep -n 'ChainVerifyStore.read(method, params)' "$TMP/rpc.swift" | head 
 own=$(grep -n 'if let own = OwnNodeStore.settings.address(for: net.chainId) {' "$TMP/rpc.swift" | head -1 | cut -d: -f1)
 [[ -n "$first" && -n "$own" && "$first" -lt "$own" ]] \
   || { echo "✗ Your account's Ethereum reads no longer ask the light client first"; exit 1; }
-grep -q 'if verify, ChainVerify.verifies(chainId: net.chainId, method: method),' "$TMP/rpc.swift" \
+grep -q 'if verify, !Self.quickRead, ChainVerify.verifies(chainId: net.chainId, method: method),' "$TMP/rpc.swift" \
   || { echo "✗ every read goes to the light client, not only the ones it proves"; exit 1; }
 grep -q 'let word = try await ethCall(net, to: YourAccount.entryPoint, data: data, verify: false)' "$CHAIN" \
   || { echo "✗ an operation's nonce is read at the light client's head, a block behind: the next send reuses the last nonce"; exit 1; }
@@ -158,3 +158,11 @@ mutate "any beacon chain is mainnet's" 'guard root == mainnetGenesisRoot else { 
 mutate "a revert is not told apart" 'raw.lowercased().contains("revert")' 'raw.isEmpty'
 mutate "an unchecked read is green" 'return (String(localized: "Not verified"), why, false)' 'return (String(localized: "Not verified"), why, true)'
 true
+
+# --- the total's quick read stays the total's (2026-12-10) --------------------
+# `YourAccountChain.quickRead` skips Helios for Earn's lent figure in the total
+# only. Set anywhere else, a move could be built on an unproven read.
+quick=$(grep -rln '\$quickRead.withValue(true)' "$(dirname "$0")/../Casberi/Casberi" | sed 's#.*/##' | sort -u | tr '\n' ' ')
+[[ "$quick" == "LendMove.swift " ]] \
+  || { echo "✗ quickRead is set outside LendMove's total read: $quick"; exit 1; }
+echo "  ✓ only the total's lent read skips the light client"

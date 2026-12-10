@@ -83,13 +83,14 @@ enum PeerBridge {
     /// Peer's home chain. The RPC hosts and range cap are the Wallet bridge's
     /// measured Base values (WalletApprovals, re-measured 2026-10-14):
     /// `mainnet.base.org` refuses every getLogs now but still answers the
-    /// token `eth_call`s, publicnode serves logs ~10k blocks back, Tenderly
-    /// the whole history at 1,000 blocks a call. 44 chunks reach a day back;
-    /// as before, a longer gap scans the newest window and accepts the hole.
-    private static let rpcs = ["https://mainnet.base.org", "https://base-rpc.publicnode.com",
-                               "https://gateway.tenderly.co/public/base"]
+    /// token `eth_call`s, publicnode serves logs ~10k blocks back. Tenderly
+    /// kept the whole history but refuses every Tor exit, so it read from
+    /// your IP; it is gone (spec 2026-12-10 item 11). Nine chunks reach as
+    /// far back as publicnode keeps (~5 hours); a longer gap scans the newest
+    /// window and accepts the hole, as before.
+    private static let rpcs = ["https://mainnet.base.org", "https://base-rpc.publicnode.com"]
     private static let maxRange = 1_000
-    private static let maxChunks = 44
+    private static let maxChunks = 9
     static let network = "base-mainnet"
 
     /// Every orchestrator Peer deployed on Base; fills flow through whichever

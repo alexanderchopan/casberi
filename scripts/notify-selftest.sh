@@ -424,7 +424,7 @@ ok(NotifyRules.deadlinePhrase(cal.date(byAdding: .day, value: -1, to: at(9))!,
 ok(NotifyKind.nodeDown.cls == .alarm && NotifyKind.nodeDown.severity > NotifyKind.runningLow.severity
    && NotifyKind.nodeDown.severity < NotifyKind.priceRose.severity && !NotifyKind.nodeDown.isTimeSensitive,
    "a stopped node: an alarm above running low, below money, never breaking a Focus")
-// An app that stopped letting us in (prd §1162): an alarm that waits for the
+// An app that stopped letting Casberi in (prd §1162): an alarm that waits for the
 // digest, above a stopped node, below money already gone.
 ok(NotifyKind.connectionBroken.cls == .alarm && !NotifyKind.connectionBroken.standsAlone
    && NotifyKind.connectionBroken.severity > NotifyKind.nodeDown.severity

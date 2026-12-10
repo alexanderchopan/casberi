@@ -320,9 +320,7 @@ struct AccountCopyRow: View {
     }
 }
 
-/// "Base, Ethereum and Robinhood": a list of networks as a sentence says it.
+/// "On Base, Ethereum and Robinhood": said through `NetworkList` (D32).
 enum AccountNetworks {
-    static func on(_ names: [String]) -> String {
-        String(localized: "On \(ListFormatter.localizedString(byJoining: names))")
-    }
+    static func on(_ names: [String]) -> String { NetworkList.on(names) }
 }

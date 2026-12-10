@@ -99,8 +99,11 @@ enum PrivacyPoolsBridge {
     /// Mainnet only for now — Optimism/Arbitrum share a different Entrypoint
     /// (0x44192215…d15E) and Base is delisted in 0xBow's own config; add L2s
     /// only after measuring their hosts the way mainnet was.
-    private static let rpcs = ["https://rpc.mevblocker.io",
-                               "https://gateway.tenderly.co/public/mainnet"]
+    /// **NO DIRECT FALLBACK (spec 2026-12-10 item 11).** Tenderly's gateway
+    /// stood second here and refuses every Tor exit, so whenever MEV Blocker
+    /// failed the read went direct from your IP, naming the wallet. Gone: a
+    /// pass MEV Blocker does not answer keeps its cursor and is read next time.
+    private static let rpcs = ["https://rpc.mevblocker.io"]
     private static let maxRange = 900_000
     private static let maxChunks = 16
 

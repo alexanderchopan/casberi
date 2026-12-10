@@ -47,5 +47,7 @@ swiftc -O -o "$TMP/run" "$RULE" "$TMP/main.swift" 2>"$TMP/build.log" \
 "$TMP/run"
 
 grep -q 'OwnSendPendingStore.shared.sent(' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ Move no longer notes a landed send"; exit 1; }
+grep -q 'before: homeAtTap)' Casberi/Casberi/Screens/MoveSentence.swift || { echo "✗ the send is measured from Home's balance at landing, not at the tap: it can come off twice"; exit 1; }
+grep -q 'endAtWindow(made)' Casberi/Casberi/Model/OwnSendPendingStore.swift || { echo "✗ the checking line ends only when Home draws, not at its window"; exit 1; }
 grep -q 'OwnSendPending.shown(' Casberi/Casberi/Screens/FeedScreen+HomeHead.swift || { echo "✗ Home no longer draws the send being checked"; exit 1; }
 grep -q 'OwnSendPendingStore.shared.read(' Casberi/Casberi/Screens/FeedScreen+HomeHead.swift || { echo "✗ Home no longer hands its reads over"; exit 1; }

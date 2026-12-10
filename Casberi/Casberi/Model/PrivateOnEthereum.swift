@@ -256,11 +256,8 @@ enum PrivateOnEthereum {
         let back = try? await PrivacyEngine.shared.release(tx: tx)
         NSLog("privateEthereum| reverted | %@ | %d notes back", tx, back?.released ?? -1)
         if let context = SharedStore.live?.mainContext {
-            let ref = PrivateMoney.activityPrefix + tx.lowercased()
-            for row in (try? context.fetch(FetchDescriptor<Thing>(predicate: #Predicate { $0.sourceRef == ref }))) ?? [] {
-                context.delete(row)
-            }
-            try? context.save()
+            // A failed delete waits for the next pass, never a silent `try?` (item 7).
+            PrivateActivity.drop(ref: PrivateMoney.activityPrefix + tx.lowercased(), in: context)
         }
         PrivateSendSteps.shared.reverted(words, from: .privacyPools)
         reverted?(tx, words)

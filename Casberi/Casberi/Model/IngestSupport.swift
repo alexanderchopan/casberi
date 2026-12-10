@@ -658,8 +658,13 @@ enum IngestSupport {
             // **THE ONE WAY AROUND A REFUSAL (0xBow's relayer, 2026-10-27).**
             // A host listed `directWhenRefused`, with Tor up and every circuit
             // refused, is read directly, counted so, and the move says so; no
-            // Tor is still an outage, never a direct read.
-            if answer == nil, TorRoute.fallsBack(host: request.url?.host()), TorClient.shared.isConnected {
+            // Tor is still an outage, never a direct read. Its quote and
+            // details only: the relay itself is the private send, and never
+            // leaves Tor (spec 2026-12-10 item 12, `TorRoute.neverDirect`).
+            if answer == nil, TorRoute.isRelay(path: request.url?.path() ?? ""), TorClient.shared.isConnected {
+                TorFallback.shared.relayRefused()
+            }
+            if answer == nil, TorRoute.fallsBack(host: request.url?.host(), path: request.url?.path() ?? ""), TorClient.shared.isConnected {
                 NetworkLedger.shared.record(request, as: service, throughTor: false)
                 answer = try? await session.data(for: request)
                 if answer != nil, let host = request.url?.host() { TorFallback.shared.note(host) }

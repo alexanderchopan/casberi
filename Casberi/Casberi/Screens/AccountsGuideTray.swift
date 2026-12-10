@@ -37,6 +37,9 @@ struct AccountsGuideTray: View {
                         .foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
+                // The intro stands in the plates' words column, not at their
+                // edge (design pass D38), as a page's words do.
+                .padding(.horizontal, AccountPlate<EmptyView>.bleed)
                 .padding(.bottom, DS.Space.s2)
                 ForEach(AccountsGuide.accounts(pools: .current)) { account in
                     plate(account)
@@ -82,6 +85,7 @@ struct AccountsGuideTray: View {
                     // summary left out what made it true, "kind of misleading").
                     // The kind is the line's fact, at the trailing edge where
                     // Account's lines keep theirs (prd §2051).
+                    ReceiveMark(image: account.mark)
                     Text(verbatim: account.name)
                         .dsText(.heading20)
                         .foregroundStyle(account.aztec ? DS.aztecInk : DS.textPrimary)

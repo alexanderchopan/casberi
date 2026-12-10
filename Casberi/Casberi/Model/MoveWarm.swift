@@ -91,19 +91,29 @@ extension YourAccountTokens {
     /// swap it always lags to load the public balances").** The warm-up runs
     /// once a minute and its reading opens Move for 30 s, so Swap opened
     /// from Home a minute on read every network cold, over Tor, with Public
-    /// empty until each answered. A reading up to `shownLife` old is drawn
-    /// while Move reads again; a send still reads its own balances at the tap,
-    /// and `forgetShared` drops it after one.
-    static let shownLife: TimeInterval = 10 * 60
+    /// empty until each answered. A reading of any age is drawn, dated as
+    /// Home dates its balance (spec 2026-12-10 item 33: after ten minutes
+    /// away Move said "Reading…" over money it had read), while Move reads
+    /// again; a send still reads its own balances at the tap, and
+    /// `forgetShared` drops it after one.
+    static let shownLife: TimeInterval = .infinity
 
     @MainActor static func warmHoldings(_ account: String, within life: TimeInterval = holdingsLife) -> [Int: [Held]]? {
+        warmReading(account, within: life)?.held
+    }
+
+    /// Every network's warm reading under `life`, with the oldest network's
+    /// stamp, or nil if any is missing or too old.
+    @MainActor static func warmReading(_ account: String, within life: TimeInterval = holdingsLife) -> (at: Date, held: [Int: [Held]])? {
         var out: [Int: [Held]] = [:]
+        var oldest = Date.distantFuture
         for net in Op.networks {
             guard let k = warm[sharedKey(account, net)],
                   Date().timeIntervalSince(k.at) < life else { return nil }
             out[net.chainId] = k.held
+            oldest = min(oldest, k.at)
         }
-        return out
+        return (oldest, out)
     }
 
     /// One network's warm reading under `life`, or nil.

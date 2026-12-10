@@ -53,6 +53,13 @@ struct WalletStartFigure: View {
                       title: Text(made ? "Add money" : "Create account")) {
                 DSHaptic.selection()
                 if walk { chrome.moveWalk = true }
+                // **ADD MONEY IS RECEIVE (spec 2026-12-10 item 35):** Move's
+                // menu has no Receive (it is the button's hold), so at $0 it
+                // offered every verb but the one that adds money.
+                if made, !walk {
+                    chrome.moveAsk = MoveMenu.Verb.receive.rawValue
+                    chrome.moveTall = true
+                }
                 chrome.moveTray = true
             }
             WalletWatchField(onWatched: {}, showsPeekChip: true, showsConnect: false,

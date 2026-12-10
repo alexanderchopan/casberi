@@ -519,11 +519,15 @@ extension FeedScreen {
         let yours = wallet ? YourAccountDemo.shownAddress : nil
         let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
         let wants = wallet && YourAccountArrived.shown ? true
-            : money.isEmpty ? false : pending ? true : (yours != nil && yourAccountNeeds != nil)
-        return Set(waiting.prefix(Self.homeAskRoom(account: wants, wallet: needs > 0)).map(\.source))
+            : money.isEmpty ? false : pending ? true : (yours != nil && (yourAccountNeeds ?? LegacySeedAsk.word) != nil)
+        let room = Self.homeAskRoom(account: wants, wallet: needs > 0)
+        let reconnect = min(room, bridges.attentionCount)  // homeHeadShown here
+        return Set(waiting.prefix(room - reconnect).map(\.source))
     }
 
-    /// Home's Needs you holds three rows: how many are left for your apps.
+    /// Home's Needs you holds three rows: how many are left after your
+    /// account's and the Wallet's, for a broken app's Reconnect and then
+    /// what your apps ask.
     static let homeAskRows = 3
     static func homeAskRoom(account: Bool, wallet: Bool) -> Int {
         max(0, homeAskRows - (account ? 1 : 0) - (wallet ? 1 : 0))
@@ -565,7 +569,7 @@ extension FeedScreen {
         // the one made here wants (prd §2042).
         let arrived = wallet && YourAccountArrived.shown
         let wants = arrived ? String(localized: "Found in iCloud") : walletCarries ? nil
-            : pending ? String(localized: "Finish setup") : (yours != nil ? yourAccountNeeds : nil)
+            : pending ? String(localized: "Finish setup") : (yours != nil ? (yourAccountNeeds ?? LegacySeedAsk.word) : nil)
         // What waits on you in your apps (prd §1813): the lists a category's
         // page led with, Coming up's asks and what is to you, now here.
         let waiting = quietActivity ? activityNeedThings(visible) : []
@@ -582,9 +586,16 @@ extension FeedScreen {
         // apps ask, newest first. An app whose ask has no room keeps its
         // row in its category (`activityAskSourcesDrawn`).
         let showsNeeds = needs > 0
+        // **A BROKEN APP IS AN ASK (improve spec 2026-12-10 item 20).** Its
+        // only sign on the phone was a ring on a door Home does not show;
+        // it stands here, before what your apps ask, inside the three.
+        let room = Self.homeAskRoom(account: wants != nil, wallet: needs > 0)
+        // Phone Home only: elsewhere `reconnectSection` names them.
+        let broken = homeHeadShown ? bridges.attention : []
+        let shownBroken = Array(broken.prefix(room))
         let shownWaiting = homeHeadShown
-            ? Array(waiting.prefix(Self.homeAskRoom(account: wants != nil, wallet: needs > 0))) : waiting
-        if needs > 0 || wants != nil || !waiting.isEmpty || risks > 0 {
+            ? Array(waiting.prefix(room - shownBroken.count)) : waiting
+        if needs > 0 || wants != nil || !waiting.isEmpty || risks > 0 || !broken.isEmpty {
             SectionPanelGroup(anchor: Self.scrollAnchor(WalletSection.needsYou.label)) {
                 ActivityWord(name: WalletSection.needsYou.label, open: nil)
             } rows: {
@@ -617,6 +628,9 @@ extension FeedScreen {
                         chrome.openWalletPage(.threats, fromActivity: WalletSection.needsYou.label,
                                               keepingScope: true)
                     }
+                }
+                ForEach(shownBroken) { app in
+                    reconnectAskRow(app)
                 }
                 if !shownWaiting.isEmpty {
                     // What waits on you opens the thing, the whole row (prd
@@ -681,14 +695,32 @@ extension FeedScreen {
         })
     }
 
-    /// One ask: its glyph in the attention hue, its name, its state in the
+    /// A broken app's ask: its icon, its name, Reconnect in the attention
+    /// ink, onto its own page, where the fix is (`FeedScreen+Reconnect`).
+    func reconnectAskRow(_ app: BridgeApp) -> some View {
+        DSPushRow(title: Text(verbatim: app.name), fact: Text("Reconnect"), factTone: DS.attentionInk) {
+            ActivitySeen.shared.leavingForPage()
+            route.openAccount(BridgeRouter.destination(forID: app.id))
+        } leading: {
+            BridgeIcon(name: app.name, size: DS.Mark.row)
+                .frame(width: DS.Mark.row)
+                .accessibilityHidden(true)
+        }
+        .feedRowBackground()
+        .listRowInsets(.init(top: Self.rowAir, leading: DSRoomChassis.rowInset,
+                             bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))
+        .listRowSeparator(.hidden)
+    }
+
+    /// One ask: its glyph in the attention hue on the lead disc, its name, its state in the
     /// attention ink (prd §1004), the chevron of a row that opens.
     func activityAskRow(glyph: String, name: String, word: String, act: @escaping () -> Void) -> some View {
         DSPushRow(title: Text(verbatim: name), fact: Text(verbatim: word), factTone: DS.attentionInk,
                   action: act) {
-            Image(systemName: glyph)
-                .dsGlyph(.body)
-                .foregroundStyle(DS.attention)
+            // The glyph stands on the row's 30pt lead disc, as every other
+            // lead in Needs you does (an app's tile, a face; §744), never
+            // bare; it keeps the attention hue (§1004).
+            DSGlyphLead(glyph: glyph, tint: DS.attention)
                 .frame(width: DS.Mark.row)
                 .accessibilityHidden(true)
         }
@@ -2023,4 +2055,45 @@ enum ActivityNeedMemo {
             MainActor.assumeIsolated { entry = nil; sections = nil; clearing = false }
         }
     }
+}
+
+/// **THE OLD DEVICE-ONLY PRIVACY POOLS SEED STILL HOLDS MONEY (improve spec
+/// 2026-12-10 item 19).** Losing this phone loses it (`PrivacyPoolsKey`), and
+/// the only door was Security's Back up, which nothing pointed at. While
+/// `PrivateMigration.needed` says it holds money worth moving, your account's
+/// Needs you row says "Not backed up" and opens the page with Back up.
+///
+/// The seed's presence is a Keychain read, so it is read once, off the main
+/// thread, never in a body (prd §628); no flow makes this seed any more, so
+/// one read a launch is the truth. `PrivateMigration` is DEBUG (Sepolia).
+@MainActor @Observable
+final class LegacySeedAsk {
+    static let shared = LegacySeedAsk()
+    private var exists: Bool?
+    @ObservationIgnored private var asked = false
+
+    /// The Account row's word, or nil.
+    static var word: String? {
+        #if DEBUG
+        guard !DemoMode.isActive, shared.seedExists,
+              PrivateMigration.needed(PrivateMoneyStore.shared.notes) else { return nil }
+        return String(localized: "Not backed up")
+        #else
+        return nil
+        #endif
+    }
+
+    #if DEBUG
+    private var seedExists: Bool {
+        if let exists { return exists }
+        if !asked {
+            asked = true
+            Task.detached(priority: .utility) {
+                let found = PrivateAccount.legacyExists
+                await MainActor.run { LegacySeedAsk.shared.exists = found }
+            }
+        }
+        return false
+    }
+    #endif
 }

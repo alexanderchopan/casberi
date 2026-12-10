@@ -45,23 +45,59 @@ extension YourAccountChain {
     /// beside its price probe.
     static func bestRoute(_ net: Network, sell: String, buy: String, amount: String,
                           ends: (sellsETH: Bool, buysETH: Bool)? = nil, fees: Bool = true) async throws -> YourAccountSwap.Priced? {
+        guard let found = try await bestRouteProbed(net, sell: sell, buy: buy, amount: amount, ends: ends, probe: nil) else { return nil }
+        guard fees else { return found.best }
+        return YourAccountSwap.Priced(route: await withFees(found.best.route, net), out: found.best.out)
+    }
+
+    /// `bestRoute`, with the price probe (prd §1682) asked IN THE SAME
+    /// ROUNDS (2026-12-10): each first-round pool is asked for `probe` too,
+    /// and each second-round pool for what its first pool paid for `probe`,
+    /// in the same `aggregate3` slices. The best route's probe answer is then
+    /// exactly what `routeOut` asked hop by hop after the quote: one or two
+    /// round trips over Tor fewer.
+    static func bestRouteProbed(_ net: Network, sell: String, buy: String, amount: String,
+                                ends: (sellsETH: Bool, buysETH: Bool)?, probe: String?)
+        async throws -> (best: YourAccountSwap.Priced, probeOut: String?)? {
         typealias S = YourAccountSwap
         guard let book = S.book(net.chainId), S.isPositive(amount) else { return nil }
-        func ask(_ asks: [S.Ask]) async throws -> [String?] {
+        /// The asks' answers, and the probe asks' (nil where none was asked),
+        /// in one aggregate.
+        func ask(_ asks: [S.Ask], probes: [S.Ask?]) async throws -> (answers: [String?], probed: [String?]) {
             let calls = asks.compactMap(\.call)
-            guard calls.count == asks.count else { return asks.map { _ in nil } }
-            let answers = try await aggregate(net, calls)
-            return zip(asks, answers).map { S.amountOut($0.venue.kind, ok: $1.ok, data: $1.data) }
+            guard calls.count == asks.count else { return (asks.map { _ in nil }, asks.map { _ in nil }) }
+            let probeCalls = probes.map { $0?.call }
+            let asked = probeCalls.compactMap { $0 }
+            let answers = try await aggregate(net, calls + asked)
+            let main = zip(asks, answers.prefix(asks.count)).map { S.amountOut($0.venue.kind, ok: $1.ok, data: $1.data) }
+            var rest = answers.dropFirst(asks.count).makeIterator()
+            let probed: [String?] = zip(probes, probeCalls).map { p, call in
+                guard let p, call != nil, let a = rest.next() else { return nil }
+                return S.amountOut(p.venue.kind, ok: a.ok, data: a.data)
+            }
+            return (main, probed)
         }
         let first = S.firstRound(book, sell: sell, buy: buy, amount: amount)
-        let firstAnswers = try await ask(first)
+        let firstProbes: [S.Ask?] = first.map { a in probe.map { S.Ask(venue: a.venue, hops: a.hops, amount: $0) } }
+        let (firstAnswers, firstProbed) = try await ask(first, probes: firstProbes)
         let second = S.secondRound(first, answers: firstAnswers, buy: buy)
-        let secondAnswers = second.isEmpty ? [] : try await ask(second)
+        // A second pool is probed with what its first pool paid for the probe.
+        let secondProbes: [S.Ask?] = second.map { a in
+            let lead = Array(a.hops.dropLast())
+            guard let i = first.firstIndex(where: { $0.venue == a.venue && $0.hops == lead }),
+                  let into = firstProbed[i], S.isPositive(into) else { return nil }
+            return S.Ask(venue: a.venue, hops: a.hops, amount: into)
+        }
+        let (secondAnswers, secondProbed) = second.isEmpty ? ([], []) : try await ask(second, probes: secondProbes)
         let routes = (S.priced(first, answers: firstAnswers, buy: buy) + S.priced(second, answers: secondAnswers, buy: buy))
             .filter { p in ends.map { S.writable(p.route, sellsETH: $0.sellsETH, buysETH: $0.buysETH) } ?? true }
         guard let best = S.best(routes, in: book) else { return nil }
-        guard fees else { return best }
-        return S.Priced(route: await withFees(best.route, net), out: best.out)
+        let probeOut: String? = {
+            if let i = first.firstIndex(where: { $0.venue == best.route.venue && $0.hops == best.route.hops }) { return firstProbed[i] }
+            if let i = second.firstIndex(where: { $0.venue == best.route.venue && $0.hops == best.route.hops }) { return secondProbed[i] }
+            return nil
+        }()
+        return (best, probeOut)
     }
 
     /// An Aerodrome route's pool fees, read off its pools (Slipstream's are
@@ -69,11 +105,22 @@ extension YourAccountChain {
     /// read keeps none, and its words name the exchange alone. A Sushi
     /// route's pools are read here too, since its calls name them; one
     /// without them cannot be written ("This swap could not be written").
+    ///
+    /// **KEPT ON DISK (2026-12-10).** A pool's address is its factory's
+    /// answer for its tokens and step, the same forever, so it is kept and
+    /// never asked again; a fee is the pool's or the factory's setting and
+    /// can be changed, so it is kept a day (`PoolBook.feeLife`). A route
+    /// whose pools and fees are both kept asks nothing here.
     private static func withFees(_ route: YourAccountSwap.Route, _ net: Network) async -> YourAccountSwap.Route {
         typealias S = YourAccountSwap
         let finds = route.hops.compactMap { S.poolCall(route.venue, $0) }
-        guard finds.count == route.hops.count, let pools = try? await aggregate(net, finds) else { return route }
-        let addresses = pools.map { $0.ok ? S.pool(fromAnswer: $0.data) : nil }
+        guard finds.count == route.hops.count else { return route }
+        var addresses: [String?] = route.hops.map { PoolBook.pool(net.chainId, route.venue, $0) }
+        if addresses.contains(where: { $0 == nil }) {
+            guard let pools = try? await aggregate(net, finds) else { return route }
+            addresses = pools.map { $0.ok ? S.pool(fromAnswer: $0.data) : nil }
+            for (hop, pool) in zip(route.hops, addresses) { if let pool { PoolBook.keepPool(pool, net.chainId, route.venue, hop) } }
+        }
         if route.venue.kind == .sushi {
             let found = addresses.compactMap { $0 }
             guard found.count == route.hops.count else { return route }
@@ -81,13 +128,81 @@ extension YourAccountChain {
             r.pools = found
             return r
         }
+        let kept = zip(route.hops, addresses).compactMap { hop, pool in pool.flatMap { PoolBook.fee(net.chainId, route.venue, hop, pool: $0) } }
+        if kept.count == route.hops.count {
+            var r = route
+            r.fees = kept
+            return r
+        }
         let reads = zip(route.hops, addresses).compactMap { hop, pool in pool.flatMap { S.feeCall(route.venue, hop, pool: $0) } }
         guard reads.count == route.hops.count, let answers = try? await aggregate(net, reads) else { return route }
         let fees = answers.compactMap { $0.ok ? S.fee(route.venue, answer: $0.data) : nil }
         guard fees.count == route.hops.count else { return route }
+        for ((hop, pool), fee) in zip(zip(route.hops, addresses), fees) {
+            if let pool { PoolBook.keepFee(fee, net.chainId, route.venue, hop, pool: pool) }
+        }
         var r = route
         r.fees = fees
         return r
+    }
+
+    /// Pool addresses and pool fees, by network, venue and hop, on disk.
+    enum PoolBook {
+        static let feeLife: TimeInterval = 86_400
+        private struct Saved: Codable {
+            var pools: [String: String] = [:]
+            var fees: [String: Fee] = [:]
+            struct Fee: Codable { let fee: Int; let at: Date }
+        }
+        private static let lock = NSLock()
+        nonisolated(unsafe) private static var memo: Saved?
+
+        private static var file: URL? {
+            FileManager.default.urls(for: .cachesDirectory, in: .userDomainMask).first?
+                .appendingPathComponent("swap-pools.v1.json")
+        }
+
+        private static func key(_ chainId: Int, _ venue: YourAccountSwap.Venue, _ hop: YourAccountSwap.Hop) -> String {
+            "\(chainId)|\(venue.kind.rawValue)|\(venue.factory.lowercased())|\(hop.from.lowercased())|\(hop.to.lowercased())|\(hop.step)"
+        }
+
+        private static func loaded() -> Saved {
+            if let memo { return memo }
+            let saved = file.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode(Saved.self, from: $0) } ?? Saved()
+            memo = saved
+            return saved
+        }
+
+        private static func change(_ edit: (inout Saved) -> Void) {
+            lock.lock()
+            var saved = loaded()
+            edit(&saved)
+            memo = saved
+            let data = try? JSONEncoder().encode(saved)
+            lock.unlock()
+            if let data, let file { try? data.write(to: file, options: .atomic) }
+        }
+
+        static func pool(_ chainId: Int, _ venue: YourAccountSwap.Venue, _ hop: YourAccountSwap.Hop) -> String? {
+            lock.lock(); defer { lock.unlock() }
+            return loaded().pools[key(chainId, venue, hop)]
+        }
+
+        static func keepPool(_ pool: String, _ chainId: Int, _ venue: YourAccountSwap.Venue, _ hop: YourAccountSwap.Hop) {
+            guard Self.pool(chainId, venue, hop) != pool else { return }
+            change { $0.pools[key(chainId, venue, hop)] = pool }
+        }
+
+        static func fee(_ chainId: Int, _ venue: YourAccountSwap.Venue, _ hop: YourAccountSwap.Hop, pool: String) -> Int? {
+            lock.lock(); defer { lock.unlock() }
+            guard let f = loaded().fees[key(chainId, venue, hop) + "|" + pool.lowercased()],
+                  -f.at.timeIntervalSinceNow < feeLife else { return nil }
+            return f.fee
+        }
+
+        static func keepFee(_ fee: Int, _ chainId: Int, _ venue: YourAccountSwap.Venue, _ hop: YourAccountSwap.Hop, pool: String) {
+            change { $0.fees[key(chainId, venue, hop) + "|" + pool.lowercased()] = .init(fee: fee, at: .now) }
+        }
     }
 
     /// The best pool's price and calls for selling `amount` of `sell` for
@@ -117,17 +232,27 @@ extension YourAccountChain {
         let key = [String(net.chainId), sell.contract?.lowercased() ?? "eth", buy.contract?.lowercased() ?? "eth", amount, account.lowercased()]
             .joined(separator: "|")
         if let kept = await quotes.fresh(key) { return kept }
-        guard let found = try await bestRoute(net, sell: from, buy: to, amount: amount,
-                                              ends: (sell.contract == nil, buy.contract == nil), fees: false) else {
+        // The market's price for both ends, beside every round (improve spec
+        // item 17): it reads no pool.
+        async let market = marketPrices(net, from, to)
+        // How far it moves the price (prd §1682: the same route asked for a
+        // sliver of the amount) is asked in the quote's own rounds
+        // (`bestRouteProbed`, 2026-12-10), never after them.
+        let probe = YourAccountSwap.probe(amount)
+        let t0 = Date()
+        guard let probed = try await bestRouteProbed(net, sell: from, buy: to, amount: amount,
+                                                     ends: (sell.contract == nil, buy.contract == nil), probe: probe) else {
             throw Failure(message: String(localized: "No pool on \(net.name) swaps \(sell.symbol) for \(buy.symbol)"))
         }
-        // The route's fees (and Sushi's pools, which its calls name) and how
-        // far it moves the price (prd §1682: the same route asked for a
-        // sliver of the amount) are asked at once: neither waits on the other.
-        let probe = YourAccountSwap.probe(amount)
-        async let feed = withFees(found.route, net)
-        async let probeOut: String? = probe == nil ? nil : routeOut(net, found.route, amount: probe ?? "0")
-        let route = await feed
+        let found = probed.best
+        let t1 = Date()
+        // The route's fees (and Sushi's pools, which its calls name): kept on
+        // disk, so mostly no round at all.
+        let route = await withFees(found.route, net)
+        if WalletPerf.logs {
+            NSLog("[Casberi] walletPerf| swapQuote %@ rounds=%.0f fees=%.0f", net.name,
+                  t1.timeIntervalSince(t0) * 1000, Date().timeIntervalSince(t1) * 1000)
+        }
         let deadline = Int(Date().timeIntervalSince1970) + YourAccountSwap.deadlineSeconds
         guard let least = YourAccountSwap.minimum(found.out, bps: book.slippageBps),
               let calls = YourAccountSwap.calls(route, in: book, sellsETH: sell.contract == nil, buysETH: buy.contract == nil,
@@ -135,11 +260,37 @@ extension YourAccountChain {
             throw Failure(message: String(localized: "This swap could not be written"))
         }
         var quote = YourAccountSwap.Quote(sellAmount: amount, buyAmount: found.out, minimumBuy: least, route: route, calls: calls)
-        if let probe, let probeOut = await probeOut {
-            quote.impact = YourAccountSwap.impact(amount: amount, out: found.out, probe: probe, probeOut: probeOut)
+        let sliverOut = probed.probeOut
+        if let probe, let sliverOut {
+            quote.impact = YourAccountSwap.impact(amount: amount, out: found.out, probe: probe, probeOut: sliverOut)
+        }
+        // **THE POOLS' PRICE AGAINST ONE NO NODE GAVE (improve spec item
+        // 17, `SwapPriceCheck`).** The sliver's rate where there is one, so
+        // the swap's own size is not counted twice; no market price, no check.
+        let prices = await market
+        let (sold, bought) = probe.flatMap { p in sliverOut.map { (p, $0) } } ?? (amount, found.out)
+        let verdict = SwapPriceCheck.verdict(
+            shortfall: SwapPriceCheck.shortfall(sold: sold, bought: bought, sellDecimals: sell.decimals, buyDecimals: buy.decimals,
+                                                sellUSD: prices.sell, buyUSD: prices.buy),
+            fees: SwapPriceCheck.feeFraction(route.fees, hops: route.hops.count))
+        switch verdict {
+        case .refuse(let off): throw Failure(message: SwapPriceCheck.refusal(off, network: net.name))
+        case .warn(let off): quote.offMarket = off
+        case .fine, .unchecked: break
         }
         await quotes.keep(quote, key)
         return quote
+    }
+
+    /// DeFiLlama's price for both tokens (WETH for ETH), each only at its
+    /// confidence floor or above; nil for a side it does not price.
+    private static func marketPrices(_ net: Network, _ sell: String, _ buy: String) async -> (sell: Double?, buy: Double?) {
+        guard let chain = YourAccountOp.appName(net), !net.isTest else { return (nil, nil) }
+        let found = await DefiLlamaPrices.prices(for: [(chain, sell), (chain, buy)])
+        func price(_ contract: String) -> Double? {
+            found["\(chain)|\(contract)"].flatMap { $0.confidence >= DefiLlamaPrices.confidenceFloor ? $0.price : nil }
+        }
+        return (price(sell), price(buy))
     }
 
     /// What `route` pays for `amount`, its pools asked one after another;

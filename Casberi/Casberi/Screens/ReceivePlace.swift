@@ -47,10 +47,13 @@ struct ReceivePlace<Extra: View>: View {
                         .layoutPriority(1)
                     Spacer(minLength: DS.Space.s2)
                     if copy != nil, let tail {
+                        // What is on your clipboard, for as long as Copied
+                        // says so (spec 2026-12-10 item 10).
                         Text(verbatim: tail)
                             .dsText(.fact15).monospacedDigit()
-                            .foregroundStyle(DS.textSecondary)
+                            .foregroundStyle(copied ? DS.textPrimary : DS.textSecondary)
                             .lineLimit(1)
+                            .fixedSize()
                     }
                     if copy != nil {
                         (copied ? Text("Copied") : Text("Copy"))
@@ -58,6 +61,8 @@ struct ReceivePlace<Extra: View>: View {
                             .fontWeight(onCard ? .semibold : nil)
                             .foregroundStyle(copied ? DS.confirmInk : onCard ? DS.textPrimary : ink == DS.textPrimary ? DS.pickInk : ink)
                             .contentTransition(.opacity)
+                            // The name gives way, never the verb ("Cop/y", 2026-12-10).
+                            .fixedSize()
                     }
                 }
                 .frame(minHeight: Self.headHeight)
@@ -70,6 +75,10 @@ struct ReceivePlace<Extra: View>: View {
             .buttonStyle(RowPress())
             .disabled(copy == nil)
             .accessibilityLabel(Text("Copy the \(name) address"))
+            // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).
+            .onChange(of: copied) { _, now in
+                if now { AccessibilityNotification.Announcement(String(localized: "Copied")).post() }
+            }
             ForEach(facts, id: \.self) { fact in
                 ReceiveFactLine(label: fact.label, value: fact.value,
                                 ink: fact.quiet ? DS.textSecondary : ink == DS.textPrimary ? DS.textPrimary : ink)
@@ -152,15 +161,20 @@ enum ReceiveDemo {
 /// copies an address never used (`unusedCurrent`): a new one once money
 /// has reached the last.
 ///
-/// While it shows, every one-time address is looked at at once, then every
-/// 15 s (`FreshReceive.check`), and the ASP is asked, as the page did.
+/// While Receive shows, its card open or shut, every one-time address is
+/// looked at at once, then every 15 s, and the ASP is asked (`watch`, run
+/// by the page since spec 2026-12-10 item 3: a shut card was never looked at).
 struct ReceivePoolsPlace: View {
     let facts: [ReceiveWords.Fact]
     /// Pay the gas: Send, filled with the address and the ETH it is short
     /// of. Nil where no account of yours can pay: the verb is not drawn (§83).
     var payGas: ((_ address: String, _ eth: String) -> Void)? = nil
+    /// The page's Copied mark, as every other card's (spec item 10). Nil:
+    /// the place keeps its own.
+    var copiedMark: (copied: Bool, mark: () -> Void)? = nil
 
-    @State private var copied = false
+    @State private var ownCopied = false
+    private var copied: Bool { copiedMark?.copied ?? ownCopied }
     @State private var reading: String?
     /// Failed token moves whose address is short of gas (prd §1823), read
     /// after each look, never in a body.
@@ -177,7 +191,9 @@ struct ReceivePoolsPlace: View {
     static let statusMax = 3
 
     /// The addresses with something to say, newest first, three at most.
-    private var live: [FreshAddress.Entry] {
+    private var live: [FreshAddress.Entry] { Self.live(book) }
+
+    static func live(_ book: FreshReceive) -> [FreshAddress.Entry] {
         let chain = book.network?.chainId
         return book.entries
             .filter { chain == nil || $0.network == chain }
@@ -194,6 +210,31 @@ struct ReceivePoolsPlace: View {
             .map { $0 }
     }
 
+    /// What a shut card says in place of its rule (spec item 4): the look's
+    /// failure, else the newest address's Status, in its ink. Nil: its rule.
+    static func news(_ book: FreshReceive) -> ReceiveCardNews? {
+        guard !DemoMode.isActive else { return nil }
+        if let failure = book.failure { return ReceiveCardNews(words: failure, ink: DS.attentionInk) }
+        guard let newest = live(book).first else { return nil }
+        let said = status(newest, book: book)
+        return said.words.isEmpty ? nil : ReceiveCardNews(words: said.words, ink: said.ink)
+    }
+
+    /// Every one-time address looked at at once (a failed move is tried
+    /// again), then every 15 s, and the ASP asked, until the task ends.
+    static func watch(context: ModelContext) async {
+        guard !DemoMode.isActive else { return }
+        let book = FreshReceive.shared
+        await book.check(context: context, force: true)
+        await PrivateMoneyStore.shared.refresh(force: true)
+        while !Task.isCancelled {
+            try? await Task.sleep(for: .seconds(15))
+            guard !Task.isCancelled else { return }
+            await book.check(context: context)
+            await PrivateMoneyStore.shared.refresh()
+        }
+    }
+
     var body: some View {
         ReceivePlace(name: ReceiveWords.name(.pools), mark: "brand-privacy-pools", facts: facts, copied: copied, copy: copy) {
             if let failure = book.failure {
@@ -208,19 +249,11 @@ struct ReceivePoolsPlace: View {
                 }
             }
         }
-        .task {
+        // The page looks at the addresses (`watch`); the open card reads
+        // which are short of gas each time what they hold changes.
+        .task(id: live) {
             guard !DemoMode.isActive else { return }
-            // Opened, every address is looked at at once (a failed move is
-            // tried again); then every 15 s while Receive shows.
-            await book.check(context: context, force: true)
             await readShortOfGas()
-            await PrivateMoneyStore.shared.refresh(force: true)
-            while !Task.isCancelled {
-                try? await Task.sleep(for: .seconds(15))
-                await book.check(context: context)
-                await readShortOfGas()
-                await PrivateMoneyStore.shared.refresh()
-            }
         }
     }
 
@@ -276,12 +309,13 @@ struct ReceivePoolsPlace: View {
             return
         }
         DSPasteboard.copy(entry.address)
-        DSHaptic.tap()
+        // One buzz: the flash's success (spec 2026-12-10 item 41).
         chrome.flash(String(localized: "Copied · new address each time"), tone: .success)
-        withAnimation(DS.Motion.standard) { copied = true }
+        if let copiedMark { copiedMark.mark(); return }
+        withAnimation(DS.Motion.standard) { ownCopied = true }
         Task {
             try? await Task.sleep(for: .milliseconds(1200))
-            withAnimation(DS.Motion.standard) { copied = false }
+            withAnimation(DS.Motion.standard) { ownCopied = false }
         }
     }
 
@@ -387,6 +421,7 @@ enum ReceivePools {
 /// as Receive draws it. No Pay the gas: no account of yours can pay.
 struct ReceiveWithoutAccount: View {
     var inTray = false
+    @Environment(\.modelContext) private var context
 
     var body: some View {
         ScrollView {
@@ -403,7 +438,8 @@ struct ReceiveWithoutAccount: View {
                     .accessibilityAddTraits(.isHeader)
                 let facts = ReceiveWords.facts(.pools, networks: "", poolsNetworks: ReceivePools.networks, pools: .current)
                 ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                            line: facts.first?.value ?? "", tint: ReceiveCardTint.pools, light: true) {
+                            line: facts.first?.value ?? "", tint: ReceiveCardTint.pools,
+                            lightPageTint: ReceiveCardTint.poolsOnLight, light: true, covered: false) {
                     ReceivePoolsPlace(facts: facts)
                 }
                 .padding(.top, DS.Space.s2)
@@ -418,6 +454,7 @@ struct ReceiveWithoutAccount: View {
                 await PrivateMoneyStore.shared.readYield(including: .ethereum)
             }
         }
+        .task { await ReceivePoolsPlace.watch(context: context) }
     }
 }
 
@@ -463,7 +500,8 @@ struct ReceiveTacitPlace: View {
                         }
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: AddressTail.short(item.address))
-                            .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
+                            .dsText(.fact15).monospacedDigit()
+                            .foregroundStyle(copiedPlace == item.id ? DS.textPrimary : DS.textSecondary).lineLimit(1)
                         (copiedPlace == item.id ? Text("Copied") : Text("Copy"))
                             .dsText(.body17)
                             .fontWeight(onCard ? .semibold : nil)
@@ -484,6 +522,10 @@ struct ReceiveTacitPlace: View {
             }
             ReceiveFactLine(label: String(localized: "Earns"), value: String(localized: "TAC, a share of the chain's fees"),
                             ink: DS.textPrimary)
+        }
+        // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).
+        .onChange(of: copiedPlace) { _, now in
+            if now != nil { AccessibilityNotification.Announcement(String(localized: "Copied")).post() }
         }
         .padding(.bottom, DS.Space.s4)
     }

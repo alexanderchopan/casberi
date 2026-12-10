@@ -54,8 +54,8 @@ import SwiftData
 ///   Pay's silent-zero trap). `optimism.gateway.tenderly.co` served 2,000,000
 ///   blocks in 0.54s, and a wide read there was verified IDENTICAL to the sum
 ///   of 9k-block chunks from the official host over the same range — same 8
-///   spends, no truncation. Hence the two hosts below carry their own
-///   measured ranges instead of sharing one.
+///   spends, no truncation. Both refuse Tor, so neither is asked since
+///   2026-12-10 (`hosts`).
 /// - The DebtManager answers plain single-return calls, so no struct decoding
 ///   is guessed at. On a real borrower: collateral $4,148.11, debt $2,880.42,
 ///   remaining capacity $398.10 — and `getMaxBorrowAmount(user, true)` equals
@@ -143,18 +143,24 @@ enum EtherFiCash {
         /// per host, not shared. Do not raise either without re-measuring.
         let maxRange: Int
     }
+    /// **THROUGH TOR, OR NOT READ (spec 2026-12-10 item 11).** Tenderly's
+    /// gateway and Optimism's own node refuse every Tor exit, so this read
+    /// went direct from your IP, naming the card's account. publicnode
+    /// answers over Tor (3 of 3, 2026-12-09) and takes a contract-filtered
+    /// `eth_getLogs` of 9,000 blocks, but keeps only recent state: a range
+    /// starting further back than ~10,000 blocks is refused ("archive
+    /// requests require a personal token"). So the read covers the last
+    /// ~5 hours, and spends older than that when the app was last open are
+    /// not read (the hole the scan already accepts past its budget).
     private static let hosts: [Host] = [
-        Host(url: "https://optimism.gateway.tenderly.co", maxRange: 1_000_000),
-        Host(url: "https://mainnet.optimism.io", maxRange: 9_000),
+        Host(url: "https://optimism-rpc.publicnode.com", maxRange: 9_000),
     ]
 
-    /// ~6 days of OP blocks (2s each). Same reasoning as Gnosis Pay's: a card
-    /// is used often enough that a long first backfill would bury the feed on
-    /// the day someone starts watching.
-    private static let backfillBlocks = 250_000
-    /// Blocks scanned per pass; a wallet further behind catches up over
-    /// several passes because `scanned` persists either way.
-    private static let scanBudget = 500_000
+    /// What publicnode keeps (~5 hours of OP blocks at 2s): the first read
+    /// starts here, and a wallet further behind is read from here (item 11).
+    private static let backfillBlocks = 9_000
+    /// Blocks scanned per pass, the same window: past it, the hole is accepted.
+    private static let scanBudget = 9_000
 
     /// Which watched wallets are actually Cash accounts. Same reasoning as
     /// Gnosis Pay's: most wallets hold no card, and a seat claiming otherwise

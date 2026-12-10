@@ -147,7 +147,7 @@ struct MoveKeysWalk: View {
                 MoveWord(String(localized: "your apps,"))
                 MoveWord(String(localized: "privately."), ink: DS.pickInk)
             }
-            small(String(localized: "A wallet with public and private accounts, and a feed of what is new in your apps."))
+            small(String(localized: "A wallet with private and public accounts, and a feed of what is new in your apps."))
         case .recovery:
             MoveFlow {
                 // No line of one word (prd §2027, user: "these single words
@@ -229,8 +229,9 @@ struct MoveKeysWalk: View {
             }
             // Plain commas, so each side is one line (user: "if we got rid
             // of 'and' before railgun would it fit on the second line").
-            small(String(localized: "Public, on \(networks.map(\.name).sorted().joined(separator: ", "))."))
-            Text("Private, with Aztec, Privacy Pools, Railgun.")
+            // Private first, as it is the default (spec 2026-12-10 item 43).
+            small(String(localized: "Private, with Aztec, Privacy Pools, Railgun."))
+            Text(verbatim: String(localized: "Public, on \(networks.map(\.name).sorted().joined(separator: ", "))."))
                 .dsText(.body17).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             // Money it will move is said, with the way out (§83).

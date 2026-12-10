@@ -7,7 +7,8 @@
 #
 #   • TACIT ON THE CURVE. Its chain proves on Pasta; only its Ethereum pool is BN254.
 #   • A PLACE WITH NOTHING IN IT NAMED for the curve; one still reading left out.
-#   • PASSPORT WITHOUT AZTEC, 0XBOW WITHOUT PRIVACY POOLS.
+#   • PASSPORT OR SHIELD WITHOUT AZTEC, 0XBOW OR ITS RELAYER WITHOUT PRIVACY POOLS,
+#     TACIT'S SERVERS WITHOUT TACIT.
 #   • COUNTED ONCE SEEN, or two risks sharing one seen-id.
 #
 # And the wiring: Risks draws it and every Risks count adds it.
@@ -27,19 +28,20 @@ typealias K = KnownRisks
 let all = [K.Place(id: "pools", name: "Privacy Pools", usd: 1367), K.Place(id: "railgun", name: "Railgun", usd: 0),
            K.Place(id: "aztec", name: "Aztec", usd: nil), K.Place(id: "tacit", name: "Tacit", usd: 50)]
 check(K.curvePlaces(all) == ["Privacy Pools", "Aztec"], "curve: held and still-reading named, empty and Tacit not: \(K.curvePlaces(all))")
-check(K.risks(all).map(\.kind) == [.curve, .passport, .asp], "all three apply: \(K.risks(all).map(\.kind))")
-check(K.risks([K.Place(id: "tacit", name: "Tacit", usd: 900)]).isEmpty, "Tacit alone: nothing")
+check(K.risks(all).map(\.kind) == [.curve, .passport, .shield, .asp, .relayer, .tacitServers], "all apply: \(K.risks(all).map(\.kind))")
+check(K.risks([K.Place(id: "tacit", name: "Tacit", usd: 900)]).map(\.kind) == [.tacitServers], "Tacit alone: its servers, never the curve")
 check(K.risks([]).isEmpty, "no places: nothing")
 let empty = [K.Place(id: "aztec", name: "Aztec", usd: 0), K.Place(id: "pools", name: "Privacy Pools", usd: 0)]
-check(K.risks(empty).map(\.kind) == [.passport, .asp], "empty places: no curve, Passport and 0xBow still")
+check(K.risks(empty).map(\.kind) == [.passport, .shield, .asp, .relayer], "empty places: no curve, the operators still")
 check(!K.risks([K.Place(id: "railgun", name: "Railgun", usd: 5)]).contains { $0.kind != .curve }, "Railgun alone: the curve only")
 check(K.risks([], hasAccount: true).map(\.kind) == [.unproven], "an account alone: unproven balances")
-check(K.risks(all, hasAccount: true).map(\.kind) == [.curve, .unproven, .passport, .asp], "order: curve, unproven, Passport, 0xBow")
+check(K.risks(all, hasAccount: true).map(\.kind) == [.curve, .unproven, .passport, .shield, .asp, .relayer, .tacitServers], "order: curve, unproven, Passport, Shield, 0xBow, its relayer, Tacit")
 check(K.Kind.unproven.page == nil, "unproven opens Nodes, not a page")
 let r = K.risks(all)
-check(K.unseen(r) { _ in false } == 3, "none seen: 3")
-check(K.unseen(r) { $0 == K.Kind.curve.id } == 2, "curve seen: 2")
+check(K.unseen(r) { _ in false } == 6, "none seen: 6")
+check(K.unseen(r) { $0 == K.Kind.curve.id } == 5, "curve seen: 5")
 check(K.unseen(r) { _ in true } == 0, "all seen: 0")
+check(K.risks([K.Place(id: "railgun", name: "Railgun", usd: 5), K.Place(id: "tacit", name: "Tacit", usd: 5)]).map(\.kind) == [.curve, .tacitServers], "Railgun and Tacit: the curve names Railgun only, Tacit its servers")
 check(Set(K.Kind.allCases.map(\.id)).count == K.Kind.allCases.count, "every risk has its own id")
 check(K.Kind.curve.id == UUID(uuidString: "B2540000-2026-1206-0000-000000000254")!, "the curve keeps its shipped id")
 check(K.Kind.curve.page?.host == "blog.ethereum.org", "the curve opens the Foundation's post")

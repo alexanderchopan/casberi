@@ -161,6 +161,13 @@ enum WalletConnectBridge {
         // neither ever sends; `wallet-honesty-audit.py` holds both keys.
         UserDefaults.standard.set(false, forKey: "com.walletconnect.sdk.telemetryEnabled")
         UserDefaults.standard.set(false, forKey: "com.walletconnect.w3m.analyticsEnabled")
+        // **AND ITS IDENTITY LOOKUP IS ANSWERED HERE (spec 2026-12-10 item
+        // 10).** AppKit asks rpc.walletconnect.com for a connected address's
+        // name and picture (`/v1/identity/<address>`, with the chain, the
+        // project id and this install's relay client id) on every new
+        // session, from `URLSession.shared` outside Tor, and offers no switch.
+        // Casberi draws neither, so the ask is answered empty on the phone.
+        URLProtocol.registerClass(WalletConnectIdentityOff.self)
 
         Networking.configure(groupIdentifier: appGroup,
                              projectId: projectID,
@@ -713,4 +720,36 @@ private struct UnusedCryptoProvider: CryptoProvider {
                             + "if this fires, the proposal grew an authentication flow "
                             + "and needs a real CryptoProvider.")
     }
+}
+
+/// Answers AppKit's identity lookup on the phone with no name and no picture,
+/// so the address never leaves for `rpc.walletconnect.com` (spec 2026-12-10
+/// item 10). Registered for `URLSession.shared`, which is the session AppKit's
+/// `HTTPNetworkClient` defaults to; it claims that one path on that one host
+/// and nothing else. `image-route-audit.py` holds the registration in place.
+final class WalletConnectIdentityOff: URLProtocol {
+    static let host = "rpc.walletconnect.com"
+    static let path = "/v1/identity"
+
+    static func claims(_ url: URL?) -> Bool {
+        guard let url, url.host()?.lowercased() == host else { return false }
+        return url.path().hasPrefix(path)
+    }
+
+    override class func canInit(with request: URLRequest) -> Bool { claims(request.url) }
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
+
+    override func startLoading() {
+        guard let url = request.url,
+              let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1",
+                                             headerFields: ["Content-Type": "application/json"]) else {
+            client?.urlProtocol(self, didFailWithError: URLError(.cancelled))
+            return
+        }
+        client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
+        client?.urlProtocol(self, didLoad: Data(#"{"name":null,"avatar":null}"#.utf8))
+        client?.urlProtocolDidFinishLoading(self)
+    }
+
+    override func stopLoading() {}
 }

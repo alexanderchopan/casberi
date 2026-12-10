@@ -21,7 +21,7 @@ enum MoveFailure {
     /// `complete` (`PrivateSendSteps.fail`), which no language can miss.
     static let markers = ["nothing was sent", "nothing was signed", "nothing was swapped", "nothing moved",
                           "nothing left", "did not move", "not sent", "not swapped",
-                          "check activity", "check transactions", "may have gone through"]
+                          "check activity", "check transactions", "may have gone through", "on its way"]
 
     static func says(_ reason: String) -> Bool {
         let low = reason.lowercased()

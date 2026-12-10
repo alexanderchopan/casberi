@@ -1537,7 +1537,25 @@ enum RemoteImageLoader {
     /// is the perishable rule (a live-stream frame changes behind its URL):
     /// skip the decoded cache both ways so a second broadcast can't wear the
     /// first broadcast's frame, and never blacklist the URL.
-    static func load(urlString: String, targetSide: CGFloat, cached: Bool = true) async -> Outcome {
+    /// **A WALLET'S PICTURES GO THROUGH TOR (spec 2026-12-10 item 9).** A
+    /// token icon on a host a wallet read declares `throughTor` (Zerion's
+    /// CDN, CoinGecko's image hosts) and every face asked for `viaTor` (an
+    /// avatar names its person) ride the host's own circuit — the set of
+    /// icons a phone fetches is its portfolio. No Tor is a failure for this
+    /// appearance, never a direct fetch. The Feed's pictures, and every
+    /// picture on the Mac (no Tor in that build), keep the plain session.
+    static func fetch(_ url: URL, viaTor: Bool) async -> Data? {
+        let host = url.host()?.lowercased() ?? ""
+        let routed: Bool = if case .tor = TorRoute.way(host: host, url: url.absoluteString, body: nil) { true } else { false }
+        if routed || (viaTor && TorRoute.available) {
+            guard let session = await TorClient.shared.session(isolation: host) else { return nil }
+            return try? await session.data(from: url).0
+        }
+        return try? await URLSession.shared.data(from: url).0
+    }
+
+    static func load(urlString: String, targetSide: CGFloat, cached: Bool = true,
+                     viaTor: Bool = false) async -> Outcome {
         #if DEBUG
         // The demo corpus addresses BUNDLED photos through this loader
         // (`DemoSeedAll`), so a seeded mosaic, pin wall or album cover draws a
@@ -1566,7 +1584,7 @@ enum RemoteImageLoader {
             return .image(onDisk, fresh: false)
         }
         guard let url = URL(string: urlString),
-              let (data, _) = try? await URLSession.shared.data(from: url) else {
+              let data = await fetch(url, viaTor: viaTor) else {
             return .transientFailure
         }
         guard !Task.isCancelled else { return .transientFailure }

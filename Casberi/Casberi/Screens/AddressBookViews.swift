@@ -341,12 +341,7 @@ struct AddressMark: View {
                     }
                     .overlay {
                         if let raw = entry.avatarURL, let url = URL(string: raw) {
-                            AsyncImage(url: url) { phase in
-                                if let image = phase.image {
-                                    image.resizable().scaledToFill()
-                                        .transition(.opacity)
-                                }   // failure/empty: the silhouette shows through
-                            }
+                            AvatarImage(url: url)   // failure/empty: the silhouette shows through
                             .animation(DS.Motion.standard, value: raw)
                         }
                     }
@@ -373,12 +368,7 @@ struct AddressMark: View {
                 WalletFace(address: entry.address, size: size, circular: true)
                     .overlay {
                         if let raw = entry.avatarURL, let url = URL(string: raw) {
-                            AsyncImage(url: url) { phase in
-                                if let image = phase.image {
-                                    image.resizable().scaledToFill()
-                                        .transition(.opacity)
-                                }
-                            }
+                            AvatarImage(url: url)
                             .animation(DS.Motion.standard, value: raw)
                         }
                     }

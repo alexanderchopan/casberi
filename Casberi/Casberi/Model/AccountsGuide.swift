@@ -44,6 +44,16 @@ enum AccountsGuide {
         let parts: [Part]
         /// Aztec's name wears its ink (prd §1779).
         var aztec = false
+        /// Its Receive mark (user, 2026-12-10: "ok re c"): the guide names
+        /// each account as Receive draws it, on the plate's own fill.
+        var mark: String {
+            switch id {
+            case "aztec": "brand-aztec"
+            case "pools": "brand-privacy-pools"
+            case "railgun": "brand-railgun"
+            default: "brand-safe"
+            }
+        }
     }
 
     static var title: String { String(localized: "How your accounts work") }
@@ -59,18 +69,19 @@ enum AccountsGuide {
     static func accounts(pools: ReceiveWords.Pools) -> [Account] {
         let receive = String(localized: "Receive"), send = String(localized: "Send")
         let earns = String(localized: "Earns"), swap = String(localized: "Swap")
+        // **PRIVATE FIRST, A–Z, as Receive (user, 2026-12-10, option C).**
         return [
-            Account(id: "safe", name: "Safe", kind: .public,
+            Account(id: "aztec", name: "Aztec", kind: .private,
                     parts: [
                         Part(title: receive,
-                             paragraphs: [String(localized: "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Your account reads it over Tor.")],
-                             goodToKnow: String(localized: "USDC or a network's own token, from most other networks. Relay moves it to your public account. Relay doesn't accept Tor, so that request goes without it."),
-                             noteLabel: String(localized: "From another network")),
+                             paragraphs: [String(localized: "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over in 5 to 15 minutes. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Another Aztec account can also pay your Aztec address in USDC or WETH. Only Aztec can pay that address.")],
+                             goodToKnow: String(localized: "this iPhone can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score.")),
                         Part(title: send,
-                             paragraphs: [String(localized: "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This iPhone signs; with Co-signer on, your co-signer signs too. Anyone can see it.")],
-                             goodToKnow: String(localized: "moving your own money between Base, Ethereum and Robinhood goes through Across, over Tor.")),
-                        Part(title: earns, paragraphs: [String(localized: "Nothing until you lend it.")]),
-                    ]),
+                             paragraphs: [String(localized: "Send to another Aztec account in about 20 seconds; who, what and how much stay private. Or send out to any Ethereum address, your public account included; it arrives as WETH. Shield takes 0.5%. About an hour later, claim it on Ethereum from Home, one Face ID.")],
+                             goodToKnow: String(localized: "this iPhone can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked.")),
+                        Part(title: earns, paragraphs: [String(localized: "Nothing.")]),
+                    ],
+                    aztec: true),
             Account(id: "pools", name: "Privacy Pools", kind: .private,
                     parts: [
                         Part(title: receive,
@@ -97,17 +108,18 @@ enum AccountsGuide {
                              goodToKnow: String(localized: "the tokens go out to Uniswap and back in, in one transaction, so Railgun takes 0.25% each way, 0.5% in all.")),
                         Part(title: earns, paragraphs: [String(localized: "Nothing.")]),
                     ]),
-            Account(id: "aztec", name: "Aztec", kind: .private,
+            // Named as Receive names it (spec 2026-12-10 item 9), not "Safe".
+            Account(id: "safe", name: ReceiveWords.name(.public), kind: .public,
                     parts: [
                         Part(title: receive,
-                             paragraphs: [String(localized: "Move USDC, ETH or WETH in from your public account on Ethereum; ETH is wrapped to WETH on the way. Shield, Aztec's bridge, carries it over in 5 to 15 minutes. Shield takes 0.5%, and Ethereum's gas comes from your public account. Your first move also turns a little of what you move into Aztec's gas. Another Aztec account can also pay your Aztec address in USDC or WETH. Only Aztec can pay that address.")],
-                             goodToKnow: String(localized: "this iPhone can move in up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. Shield then sets how much each move can be, by that score.")),
+                             paragraphs: [String(localized: "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Your account reads it over Tor.")],
+                             goodToKnow: String(localized: "USDC or a network's own token, from most other networks. Relay moves it to your public account. Relay doesn't accept Tor, so that request goes without it."),
+                             noteLabel: String(localized: "From another network")),
                         Part(title: send,
-                             paragraphs: [String(localized: "Send to another Aztec account in about 20 seconds; who, what and how much stay private. Or send out to any Ethereum address, your public account included; it arrives as WETH. Shield takes 0.5%. About an hour later, claim it on Ethereum from Home, one Face ID.")],
-                             goodToKnow: String(localized: "this iPhone can send out up to $100 a day. More than that needs a co-signer with a Human Passport score of 20 or more. With Co-signer on, your co-signer approves every Aztec transaction: each send, each send out, and anything an Aztec app asks for. Moving money in is never asked.")),
-                        Part(title: earns, paragraphs: [String(localized: "Nothing.")]),
-                    ],
-                    aztec: true),
+                             paragraphs: [String(localized: "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This iPhone signs; with Co-signer on, your co-signer signs too. Anyone can see it.")],
+                             goodToKnow: String(localized: "moving your own money between Base, Ethereum and Robinhood goes through Across, over Tor.")),
+                        Part(title: earns, paragraphs: [String(localized: "Nothing until you lend it.")]),
+                    ]),
         ]
     }
 

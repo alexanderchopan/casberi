@@ -82,7 +82,10 @@ enum DefiLlamaPrices {
         var out: [String: Priced] = [:]
         // Chunked so no single request URL grows unreasonable (each id ~50
         // chars); the endpoint itself takes a comma-separated list of any size.
-        let ids = Array(idToKey.keys)
+        // Sorted: a dictionary's key order is random per process, and the
+        // URL is what `TorRoute` keys a circuit on when no caller names one
+        // (improve spec item 27), so one set of tokens is one URL.
+        let ids = idToKey.keys.sorted()
         for chunk in stride(from: 0, to: ids.count, by: 50).map({
             Array(ids[$0..<min($0 + 50, ids.count)])
         }) {

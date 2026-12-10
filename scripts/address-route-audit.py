@@ -21,7 +21,12 @@ REACH = ROOT / "Casberi/Casberi/Model/NetworkReach.swift"
 
 # service -> why it may be reached outside Tor.
 EXCEPTIONS = {
-    "Connect a wallet": "only on your tap; WalletConnect's relay sees an IP, never an address Casberi sends",
+    # Not `throughTor`: its hosts are the SDK's, reached by the SDK, not by
+    # the funnel. The relay's socket rides Tor on the phone itself
+    # (`WalletConnectSocket`); the wallet list and verify reads carry the
+    # project id only; the identity lookup that would send the address is
+    # answered on the phone (`WalletConnectIdentityOff`, spec 2026-12-10 item 10).
+    "Connect a wallet": "on your tap or a paired app's; the relay rides Tor on the phone and sees the project id, this install's relay client id and an encrypted handshake; the wallet list and verify reads carry the project id, never an address; the address lookup is answered on the phone",
     "Aztec proving parameters": "public files; the request names no one",
     "Privacy Pools circuits": "public files, checked against a pinned hash; the request names no one",
     "Token prices": "a token's public price; carries the token, never an account",
