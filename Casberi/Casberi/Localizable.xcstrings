@@ -63,6 +63,34 @@
         }
       }
     },
+    "Amounts on %@ from your node" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Importes en %@ desde tu nodo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ の金額はあなたのノードから"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@의 금액은 내 노드에서"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 上的金额来自你的节点"
+          }
+        }
+      }
+    },
     "Beacon chain" : {
       "localizations" : {
         "es" : {

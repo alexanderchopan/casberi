@@ -26,7 +26,7 @@ import Foundation
 /// Privacy Pools' "15 minutes to a few hours" is the user's range.
 enum ReceiveWords {
     enum Place: String, Identifiable {
-        case `public`, elsewhere, pools, railgun, aztec, tacit, tacitETH, tacitDeposit
+        case `public`, pools, railgun, aztec, tacit, tacitETH, tacitDeposit
         var id: String { rawValue }
     }
 
@@ -108,7 +108,6 @@ enum ReceiveWords {
     static func name(_ place: Place) -> String {
         switch place {
         case .public: String(localized: "Your public account")
-        case .elsewhere: String(localized: "From another network")
         case .pools: "Privacy Pools"
         case .railgun: "Railgun"
         case .aztec: "Aztec"
@@ -122,9 +121,6 @@ enum ReceiveWords {
         case .tacitDeposit: String(localized: "ETH · from any wallet")
         }
     }
-
-    /// "From another network"'s one line, under its name on its door.
-    static var elsewhereLine: String { String(localized: "Any token, most EVM networks") }
 
     /// `tacitNetwork` is the network Tacit's deposit address belongs to
     /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so
@@ -146,8 +142,6 @@ enum ReceiveWords {
             return [Fact(label: takes, value: String(localized: "Any token")),
                     Fact(label: on, value: networks),
                     Fact(label: ready, value: String(localized: "In seconds"))]
-        case .elsewhere:
-            return []
         case .pools:
             var lines = [Fact(label: takes, value: "ETH, USDC, USDG")]
             if let least = pools.leastWords { lines.append(Fact(label: String(localized: "At least"), value: least)) }

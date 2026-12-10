@@ -54,17 +54,10 @@ use "$FUNNEL" 'NetworkLedger.shared.record(request, as: service, throughTor: fal
 use "Casberi/Casberi/Screens/MovePrivate.swift" 'if move.relayerDirect { facts.append(.init(name: String(localized: "Not through Tor")' "a private send reached directly no longer says it is not through Tor"
 echo "  ok   the funnel routes through the rule, never fails over, has no bypass, and counts what went through Tor"
 
-# Every move Relay carries says it left Tor (prd §1512): its Through fact reads one
-# rule, and the rule names the two moves that still ask Relay. A swap and a
-# sweep go to the pools through the account's own nodes, through Tor (prd
-# §1539, measured 2026-10-26), so they are not Relay's and never say so.
+# Relay is gone (2026-12-09): nothing in Move says it carries a move.
 MOVE="Casberi/Casberi/Screens/MoveSentence.swift"
-use "$MOVE" 'if relayCarries, !(verb == .receive && elsewhere != nil) {' "Relay's Through fact no longer reads relayCarries"
-use "$MOVE" 'case .sweep: false' "a sweep says Relay carries it, though it goes to the pools through Tor (prd §1539)"
-use "$MOVE" 'case .swap, .send: false' "a send or swap says Relay carries it: round-ups buy nothing since §1690 (prd §1539)"
-use "$MOVE" 'case .receive: elsewhere != nil' "Receive from another network no longer says Relay carries it"
-use "$MOVE" 'value: TorRoute.available ? String(localized: "Relay, not through Tor") : "Relay"' "Relay's Through fact no longer says it is not through Tor"
-echo "  ok   every move Relay carries says it is not through Tor"
+grep -q 'relayCarries\|"Relay, not through Tor"' "$MOVE" && { echo "✗ Move says Relay carries a move again"; exit 1; }
+echo "  ok   no move says Relay carries it"
 
 TMP=$(mktemp -d /tmp/tor-route-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT
@@ -103,7 +96,7 @@ check(way("https://mempool.space/api/address/bc1qar0srrr7xfkvy5l643lydnw9re59gtz
       "a Bitcoin address keys its own circuit")
 check(way("https://base-rpc.publicnode.com") == .tor(isolation: "base-rpc.publicnode.com"),
       "a wallet host's read naming no wallet shares the host's circuit")
-check(way("https://api.relay.link/quote", body: rpcBody(a)) == .refusesTor, "Relay refuses Tor and is told apart")
+check(way("https://api.bitrefill.com/v2/products", body: rpcBody(a)) == .refusesTor, "Bitrefill refuses Tor and is told apart")
 check(way("https://tokens.uniswap.org") == .tor(isolation: "tokens.uniswap.org"),
       "Uniswap's token list (prd §1542) does not go through Tor, though it answered through it 3 of 3")
 check(way("https://tokens.coingecko.com/base/all.json") == .tor(isolation: "tokens.coingecko.com"),

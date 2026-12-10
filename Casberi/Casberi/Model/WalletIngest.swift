@@ -3393,7 +3393,7 @@ enum WalletIngest {
         let heldNative = Set(backstopped.filter { $0.contract == nil && $0.amount > 0 }.map(\.network))
         let stuck = heldNative.subtracting(pricedOn)
         await UnpricedNetworks.shared.record(stuck: stuck, touched: touched)
-        let held: [HeldToken] = backstopped.compactMap { c in
+        let indexed: [HeldToken] = backstopped.compactMap { c in
             guard let price = c.price, price > 0 else { return nil }
             let usd = c.amount * price
             // `.isFinite` FIRST: an untrusted balance/price can overflow to inf
@@ -3420,7 +3420,8 @@ enum WalletIngest {
         // as empty: cached for the window, and never `.unreachable`, so the
         // last-known reading could not stand in and the page said "Nothing
         // held". nil is never cached and reads as unreached.
-        if held.isEmpty, !stuck.isEmpty { return nil }
+        if indexed.isEmpty, !stuck.isEmpty { return nil }
+        let held = await ownNodeAmounts(indexed)
         // A live read, so a fresh one to check against Ethereum itself (prd
         // §1825); a window's hit never comes here, so once a window at most.
         for (owner, tokens) in Dictionary(grouping: held, by: \.owner) {
@@ -3431,6 +3432,42 @@ enum WalletIngest {
             }
         }
         return held
+    }
+
+    /// **YOUR NODE'S AMOUNTS (`OwnNodeAmounts`).** On a network you set a
+    /// node for, each holding's amount is read again from it and its dollars
+    /// follow at the provider's price; one it did not answer for keeps the
+    /// provider's, and its network is not named as your node's.
+    private static func ownNodeAmounts(_ held: [HeldToken]) async -> [HeldToken] {
+        let mine = held.indices.filter { OwnNodeAmounts.node(for: held[$0].network) != nil }
+        guard !mine.isEmpty else {
+            await MainActor.run { OwnNodeAmounts.fromNode = [] }
+            return held
+        }
+        let read = await withTaskGroup(of: (Int, Double?).self) { group in
+            for i in mine {
+                let t = held[i]
+                guard let net = OwnNodeAmounts.node(for: t.network) else { continue }; let owner = t.owner
+                group.addTask { (i, await OwnNodeAmounts.read(net, contract: t.contract, owner: owner)) }
+            }
+            var out: [Int: Double?] = [:]
+            for await (i, amount) in group { out[i] = amount }
+            return out
+        }
+        var out = held
+        var missed = Set<String>(), answered = Set<String>()
+        for i in mine {
+            let t = held[i]
+            guard let node = read[i] ?? nil, let was = t.amount, was > 0, node.isFinite else {
+                missed.insert(t.network); continue
+            }
+            answered.insert(t.network)
+            out[i] = HeldToken(symbol: t.symbol, contract: t.contract, network: t.network,
+                               usd: t.usd / was * node, amount: node, owner: t.owner)
+        }
+        let named = answered.subtracting(missed)
+        await MainActor.run { OwnNodeAmounts.fromNode = named }
+        return out.filter { $0.usd > 0 }
     }
 
     /// The raw holdings Alchemy's Portfolio `by-address` hands back for the

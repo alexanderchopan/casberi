@@ -131,7 +131,7 @@ enum BridgeCatalog {
         Offer(name: "Reminders",   tagline: "",                   group: "Schedule",  connectable: true),
         Offer(name: "Wallet",      tagline: "",          group: "Wallet",    connectable: true,
               alsoReads: ["Aave", "Morpho", "Uniswap", "Hyperliquid", "Aerodrome", "Spark"],
-              alsoMoves: ["Across", "CoW", "Relay", "Safe", "Railgun", "Privacy Pools", "Aztec", "zk.money", "Olla", "Nymis", "Kohaku", "Tor"],
+              alsoMoves: ["Across", "CoW", "Safe", "Railgun", "Privacy Pools", "Aztec", "zk.money", "Olla", "Nymis", "Kohaku", "Tor"],
               alsoSends: ["Venmo", "Cash App", "Revolut", "Zelle", "PayPal"],
               needsSetup: true),
         // (Privacy Pools and Railgun were offers here, the Wallet group's,

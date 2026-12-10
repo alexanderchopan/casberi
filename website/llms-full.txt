@@ -4,7 +4,7 @@
 
 Website: https://casberi.app · Docs: https://casberi.app/docs.html · App Store: https://apps.apple.com/us/app/casberi/id6788637831 · Privacy: https://casberi.app/privacy.html
 
-Last updated: December 6, 2026 · Describes Casberi 3.0.54. The App Store may be a version behind.
+Last updated: December 6, 2026 · Describes Casberi 3.0.55. The App Store may be a version behind.
 
 ## What Casberi does
 
@@ -204,7 +204,7 @@ Casberi has no server and no analytics. Your things are kept in a database on yo
 
 - Your things. On your device. iCloud sync is off until you turn it on; on, they're in your own iCloud, encrypted in transit and on Apple's servers, with Apple holding the keys unless you turn on Advanced Data Protection.
 - Your apps. Each one is read from your device, from its own service, under that service's own privacy policy. A key you paste goes only to the service it's for.
-- Your wallets. On iPhone and iPad, every request that names a wallet — yours or one you follow — goes through Tor, with one route per wallet, so no service learns where you are, or that the wallets you look at are one person's. A few services refuse Tor or cannot use it (Relay, Bitrefill, WalletConnect); each says "not through Tor" where you use it. The Feed's apps never go through Tor.
+- Your wallets. On iPhone and iPad, every request that names a wallet — yours or one you follow — goes through Tor, with one route per wallet, so no service learns where you are, or that the wallets you look at are one person's. A few services refuse Tor or cannot use it (Bitrefill, WalletConnect); each says "not through Tor" where you use it. The Feed's apps never go through Tor.
 - Your moves. Sends, swaps and sweeps go through Tor too. What lands on a network is public there, as on every network: the addresses, the amounts and the time.
 - Your private balance. Money going into it and coming out of it is public on Ethereum; what stays hidden is which deposit paid which payment. 0xBow approves each deposit before it can be spent privately, and its relayer sends what you pay out, so it sees where the money goes and how much, never who asked. Receiving to your private balance on Ethereum gives each payment its own fresh address.
 - Your Railgun balance. The same is true of Railgun: going in and coming out are public on Ethereum, and what stays hidden is which deposit paid which payment. A payment to someone else is posted by a Railgun broadcaster, reached over Tor on iPhone and iPad, so neither it nor Ethereum sees your account; if no broadcaster answers, a fresh address of yours posts it instead, its gas paid from your private ETH. Railgun's screening lists each deposit before it can be spent, about an hour.
@@ -214,7 +214,7 @@ Casberi has no server and no analytics. Your things are kept in a database on yo
 - Copying. What you copy expires after ten minutes. An address, a code or a key you copy stays on this device and expires after two.
 - Notifications. Made on your device. There's no server to send them.
 
-Good to know: a few services refuse Tor and are read directly — among them Relay, so Receive from another network, and a round-up bought on another network, say "not through Tor".
+Good to know: a few services refuse Tor and are read directly — among them Bitrefill, so a gift card says "not through Tor".
 
 What this app reaches, in Casberi's settings under Data, lists every service Casberi can reach and what it actually reached, including how much went through Tor and which services refuse it.
 

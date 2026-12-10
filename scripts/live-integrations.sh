@@ -131,6 +131,17 @@ http_ping "Dexscreener"    "https://api.dexscreener.com/latest/dex/tokens/0x912C
 http_ping "GeckoTerminal"  "https://api.geckoterminal.com/api/v2/networks/eth/trending_pools"
 http_ping "Jupiter"        "https://lite-api.jup.ag/tokens/v2/search?query=SOL"
 http_ping "Bluesky public" "https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=bsky.app"
+# NEAR Intents' 1Click (2026-12-09): a round-up on another network asks it
+# for a deposit address, keyless. Its token list must still name the
+# account's three networks, or every such round-up waits.
+ni=$(curl -s --max-time "$TIMEOUT" -H 'User-Agent: Casberi-heartbeat' "https://1click.chaindefuser.com/v0/tokens" 2>/dev/null)
+missing=()
+for want in 'nep141:eth.omft.near' 'nep141:base-0x833589fcd6edb6e08f4c7c32d4f71b54bda02913.omft.near' 'nep141:hood.omft.near'; do
+  [[ "$ni" == *"\"$want\""* ]] || missing+=("$want")
+done
+if [[ -z "$ni" ]]; then warn "NEAR Intents 1Click (unreachable) — round-ups to another network wait"
+elif (( ${#missing} )); then warn "NEAR Intents 1Click no longer lists ${missing[*]} — NearIntents.chainCode"
+else pass "NEAR Intents 1Click (Ethereum, Base and Robinhood listed)"; fi
 # Human Passport (prd §1962): every "Human Passport ›" door opens this one
 # page (`HumanPassport.site`). A move shows as a redirect to another host.
 hp=$(curl -s -o /dev/null -w '%{http_code} %{redirect_url}' --max-time "$TIMEOUT" -H 'User-Agent: Casberi-heartbeat' "https://app.passport.xyz" 2>/dev/null)

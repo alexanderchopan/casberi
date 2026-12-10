@@ -751,18 +751,14 @@ awk '/static func depositAddress\(tag: String\) async -> PayAnswer \{/,/^    }/'
 awk '/to: ZkMoneyWire.ensRegistry/{e=NR} /resolver = named/{n=NR} /to: resolver, data: call/{c=NR} /ZkMoneyWire.lookup\(revert: data, from: resolver\)/{l=NR} END{exit !(e && n && c && l && e<n && n<c && c<l)}' "$TMP/deposit.txt" \
   || { echo "✗ paying a tag no longer asks ENS for the resolver first, or reads a lookup from another contract"; exit 1; }
 
-# Receive's ways in (prd §1824, the zk.money row deleted by its successor):
-# they stand under the public account (itself after the private places since
-# 2026-12-08, "private first in all our lists"), and none
-# claims a zk.money link — Casberi cannot tell a link that pays to Ethereum
-# from one that only signs you up.
-awk '/private var receiveFromRows: some View \{/,/^    }/' "$SEND" > "$TMP/from.txt"
-grep -q 'receiveDoor(ReceiveWords.name(.elsewhere)' "$TMP/from.txt" \
-  && ! grep -q 'zk.money' "$TMP/from.txt" \
-  || { echo "✗ Receive's ways in changed, or a zk.money claim came back without reading the link's voucher"; exit 1; }
-awk '/@ViewBuilder private var receiveAddresses: some View \{/,/^    }/' "$SEND" \
-  | awk '!p && /ReceiveWords.name\(.public\)/{p=NR} /receiveFromRows/{f=NR} /ReceivePoolsPlace\(/{b=NR} END{exit !(p && f && b && b<p && p<f)}' \
-  || { echo "✗ the ways in no longer stand under the public account, or Public came back before the private places"; exit 1; }
+# Receive's places (prd §1824): the private places stand before Public
+# ("private first in all our lists", 2026-12-08), and none claims a zk.money
+# link — Casberi cannot tell a link that pays to Ethereum from one that only
+# signs you up.
+awk '/@ViewBuilder private var receiveAddresses: some View \{/,/^    }/' "$SEND" > "$TMP/from.txt"
+! grep -q 'zk.money' "$TMP/from.txt" \
+  && awk '!p && /ReceiveWords.name\(.public\)/{p=NR} /ReceivePoolsPlace\(/{b=NR} END{exit !(p && b && b<p)}' "$TMP/from.txt" \
+  || { echo "✗ Public came back before the private places, or a zk.money claim came back without reading the link's voucher"; exit 1; }
 
 # Paying a tag from your private balance (prd §1874): the tag goes to the
 # private sentence AS A TAG, never its deposit address as a plain one (ETH

@@ -124,8 +124,6 @@ struct MoveSentence: View, Equatable {
 
     /// Which Receive place's Copy reads "Copied" just now (prd §1929).
     @State private var copiedPlace: String?
-    /// "From another network" taken: the Network row and its list.
-    @State private var receiveOther = false
     /// Your private balance on Ethereum for any token but ETH and USDC:
     /// Railgun's sentence, in or back (prd §1713, §1721).
     @State private var railgunOpen = false
@@ -232,7 +230,7 @@ struct MoveSentence: View, Equatable {
     /// buying crypto, drawn **Buy** (prd §1599: money in is Buy, money out
     /// is Spend). The cases keep their first names.
     enum Verb: CaseIterable { case swap, send, receive, buy, sweep, deposit, lend }
-    enum Blank: Equatable { case verb, with, buy, to, network, destination, elsewhere, elsewhereCoin, arrives, group, merchant, depositCoin, depositNetwork, when, until, from, amount, under }
+    enum Blank: Equatable { case verb, with, buy, to, network, destination, elsewhere, group, merchant, depositCoin, depositNetwork, when, until, from, amount, under }
     enum Field: Hashable { case amount, search, to, price }
 
     struct Recipient: Equatable {
@@ -357,19 +355,6 @@ struct MoveSentence: View, Equatable {
     @State private var trips: IngestSupport.TripLog?
     /// What a signed transaction became, said in the sentence's place (§1438b).
     @State private var receipt: Receipt?
-    /// Receiving from another network (prd §1453): the route picked, the
-    /// networks Relay takes deposits on, and which token.
-    @State private var elsewhere: YourAccountElsewhere.Route?
-    @State private var elsewhereNetworks: [YourAccountElsewhere.Network] = []
-    /// Relay was asked and listed nothing: said, with Try again, never a
-    /// spinner that never stops (2026-12-05 walk).
-    @State private var elsewhereUnanswered = false
-    /// What you picked to receive (prd §1470); nil takes the default, the
-    /// network's dollar, or ETH for ETH.
-    @State private var elsewhereArrives: Op.Token?
-    @State private var elsewhereFinding: String?
-    /// The network Relay is being asked about, while it answers (prd §1928).
-    @State private var elsewhereAsking: YourAccountElsewhere.Network?
     /// What the sentence says back for a moment — what is missing, what
     /// failed — in its own line, because a toast draws under the tray
     /// (§1442c). Cleared after a few seconds, or by the next one.
@@ -1449,22 +1434,6 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// Whether Relay carries this move (prd §1512, §1539, §1545): a send
-    /// whose round-up buys a token on another network now, money arriving
-    /// from another network. A round-up on the send's own network is bought
-    /// on the exchanges, through Tor like a swap. Relay refuses
-    /// every Tor exit, key or no key, so each says it on the foot. A swap and
-    /// a sweep go straight to the pools through the account's own node, so
-    /// through Tor (measured 2026-10-26), and are not Relay's.
-    private var relayCarries: Bool {
-        switch verb {
-        case .swap, .send: false
-        case .receive: elsewhere != nil
-        case .buy, .deposit, .lend: false
-        case .sweep: false
-        }
-    }
-
     /// **THE EXCHANGE THAT DOES IT (prd §1539, user ruling).** "On Uniswap ·
     /// 0.05% pool fee" for one swap, "On Uniswap and Aerodrome" for several
     /// on both: the foot's credit for a swap or a sweep, in Relay's old
@@ -2172,7 +2141,7 @@ struct MoveSentence: View, Equatable {
     private var layoutKey: String {
         [amount, with?.token.symbol ?? "", buy?.token.symbol ?? "", String(network.chainId),
          String(items.count), String(slot), to, resolved?.name ?? "", inDollars ? "$" : "",
-         quote?.buyAmount ?? staleBack?.units ?? "", String(reach?.count ?? -1), elsewhere?.token.symbol ?? "",
+         quote?.buyAmount ?? staleBack?.units ?? "", String(reach?.count ?? -1),
          buyGroup?.rawValue ?? "", buyProduct?.id ?? "", stage == nil ? "" : "going"].joined(separator: "|")
     }
 
@@ -2667,28 +2636,7 @@ struct MoveSentence: View, Equatable {
     }
 
     @ViewBuilder private var receiveClauses: some View {
-        // A route taken is the sentence (prd §1470), even on an account just made.
-        if let route = elsewhere {
-            // **FROM ANOTHER NETWORK (prd §1453, user: "for z1 we wouldn't say
-            // 'send' we would say 'receive'").** The tab says Receive, as
-            // Send's amount stands with no word before it: the token leads.
-            MoveClause {
-                blank(route.token.symbol, ink: MoveSentence.settledInk, .elsewhereCoin, label: Text("Picks what they send"))
-            }
-            // Where the sender's money is (user: "'on' arbitrum would be better").
-            MoveClause(glue: String(localized: "on")) {
-                blank(route.from.name, ink: MoveSentence.settledInk, .elsewhere, label: Text("On \(route.from.name), change"))
-            }
-            // What arrives is your pick (prd §1470): Relay swaps on the way.
-            MoveClause(glue: String(localized: "as")) {
-                blank(route.arrives.symbol, ink: MoveSentence.settledInk, .arrives, label: Text("Picks what you receive"))
-            }
-            // Its own clause, so "on Base." moves to the next line whole
-            // rather than hanging under "as" (prd §1586).
-            MoveClause(glue: String(localized: "on")) {
-                word(route.to.name + ".", ink: DS.textPrimary)
-            }
-        } else if fresh {
+        if fresh {
             MoveClause {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     word(arrived ? String(localized: "Ready") : String(localized: "Your account"),
@@ -2711,22 +2659,13 @@ struct MoveSentence: View, Equatable {
             // is the same on other EVM chains … we should have them pick the
             // chain no matter what").** Until it is, the address is a word,
             // not a copy: a tap asks for the network first.
-            if !receiveOther {
-                MoveClause(glue: String(localized: "at")) {
-                    // A word (prd §1781): the foot's Copy copies it, and the
-                    // Network row picks where.
-                    word(YourAccount.short(account), ink: networkPicked ? MoveSentence.settledInk : DS.textPrimary)
-                        .accessibilityLabel(Text("Your address, \(account)"))
-                }
+            MoveClause(glue: String(localized: "at")) {
+                // A word (prd §1781): the foot's Copy copies it, and the
+                // Network row picks where.
+                word(YourAccount.short(account), ink: networkPicked ? MoveSentence.settledInk : DS.textPrimary)
+                    .accessibilityLabel(Text("Your address, \(account)"))
             }
-            if receiveOther {
-                // Nothing to copy until a network is picked (prd §1928).
-                MoveClause(glue: String(localized: "from")) {
-                    word(String(localized: "another network."), ink: DS.textTertiary)
-                }
-            } else {
-                MoveClause(glue: String(localized: "on")) { receiveNetworkWord }
-            }
+            MoveClause(glue: String(localized: "on")) { receiveNetworkWord }
         }
     }
 
@@ -2812,7 +2751,6 @@ struct MoveSentence: View, Equatable {
                              copied: copiedPlace == "public", tail: AddressTail.short(account),
                              copy: { copy(); if !YourAccountDemo.isDemo(account) { markCopied("public") } })
             }
-            receiveFromRows
         }
         // Privacy Pools' minimums, rates and fee for its lines, read once a
         // minute at most (`PrivateMoneyStore.readYield`).
@@ -2916,22 +2854,6 @@ struct MoveSentence: View, Equatable {
     /// The one gap between Receive's places and doors (prd §1901 item 4).
     static let placeGap: CGFloat = DS.Space.s4
 
-    private var receiveFromRows: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            // Any other network: a deposit address, by network and token.
-            Button {
-                DSHaptic.selection()
-                withAnimation(DS.Motion.standard) { receiveOther = true }
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(350))
-                    withAnimation(DS.Motion.standard) { open = .elsewhere }
-                }
-            } label: { receiveDoor(ReceiveWords.name(.elsewhere), sub: ReceiveWords.elsewhereLine) }
-                .buttonStyle(RowPress())
-            // Direct from wallet (prd §1506) is deleted (prd §1929): a wallet
-            // of yours pays To public account like anyone else.
-        }
-    }
 
     /// A way in from outside: its words, and the chevron that says it opens.
     private func receiveDoor(_ name: String, sub: String? = nil) -> some View {
@@ -2964,7 +2886,7 @@ struct MoveSentence: View, Equatable {
 
 
     /// Receive's one blank (prd §1486): the list it opens is your own
-    /// networks, then every network Relay takes deposits on.
+    /// networks.
     private var receiveNetworkWord: some View {
         Group {
             if networkPicked {
@@ -3328,7 +3250,7 @@ struct MoveSentence: View, Equatable {
         case .buy: return buyBare
         // The three addresses say it all, and "on network." is not said
         // before one is picked (prd §1803: no half-finished sentence).
-        case .receive: return receiveList || (elsewhere == nil && !networkPicked && !receiveOther && !fresh)
+        case .receive: return receiveList || (!networkPicked && !fresh)
         default: return false
         }
     }
@@ -3339,8 +3261,7 @@ struct MoveSentence: View, Equatable {
     private var receiveList: Bool {
         // Not "no network picked": Send's pick is the same state, and
         // Receive opens on its addresses whatever Send last asked.
-        verb == .receive && receipt == nil && stage == nil && !fresh && elsewhere == nil
-            && !receiveOther
+        verb == .receive && receipt == nil && stage == nil && !fresh
     }
 
     /// The networks your one public address is good on from this device
@@ -3549,8 +3470,6 @@ struct MoveSentence: View, Equatable {
         if v != verb, focus != nil { focus = nil }
         withAnimation(DS.Motion.standard) {
             open = nil
-            // Receive opens on its three addresses, every time (prd §1803).
-            receiveOther = false
             guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || peerPick != nil else { return }
             privateMode = nil
             peerPick = nil
@@ -4046,7 +3965,7 @@ struct MoveSentence: View, Equatable {
                 // (`lookUpPasted`), so the field says so and the list keeps no
                 // paste row at its foot (prd §1533, user: "inside search bar
                 // say search or paste").
-                let prompt = open == .buy || open == .arrives
+                let prompt = open == .buy
                     ? String(localized: "Search or paste an address")
                     : String(localized: "Search")
                 wordField(prompt, text: search) {
@@ -4137,7 +4056,7 @@ struct MoveSentence: View, Equatable {
     /// the search"):** what you hold is listed whole, Private then Public,
     /// so From (Send's, Swap's, Spend's Pay with) asks nothing typed.
     static func searches(_ which: Blank) -> Bool {
-        which == .buy || which == .to || which == .arrives || which == .merchant || which == .elsewhere || which == .elsewhereCoin
+        which == .buy || which == .to || which == .merchant || which == .elsewhere
     }
 
     /// One blank's list, wherever it is drawn.
@@ -4151,9 +4070,6 @@ struct MoveSentence: View, Equatable {
         case .network: networkList
         case .destination: destinationList
         case .elsewhere: elsewhereList
-        // One list for both (prd §1910).
-        case .elsewhereCoin: elsewhereList
-        case .arrives: arrivesList
         case .group: groupList
         case .merchant: merchantList
         case .depositCoin: depositCoinList
@@ -4274,9 +4190,6 @@ struct MoveSentence: View, Equatable {
             // report never came again, so the row said "Choose" under "on
             // Ethereum".
             if verb == .deposit, b.names == .depositNetwork { continue }
-            // **WHAT THEY SEND IS ONE ROW (prd §1910):** Relay's networks
-            // list their tokens under them, one pick for both.
-            if b.names == .elsewhereCoin { continue }
             // **A ROW ONLY WHERE THERE IS A CHOICE (prd §1805):** the one
             // network you hold anything on, and the one token there, are
             // said by the sentence and ask nothing.
@@ -4290,7 +4203,6 @@ struct MoveSentence: View, Equatable {
             var value = b.empty ? pick : Self.rowValue(b.text)
             if !b.empty, b.names == .with, folds, networkPicked { value += " · " + network.name }
             if !b.empty, b.names == .buy, folds, networkPicked { value += " · " + buyHome.name }
-            if !b.empty, b.names == .elsewhere, let route = elsewhere { value = "\(route.token.symbol) · \(route.from.name)" }
             if !b.empty, b.names == .amount, inDollars, let with, units != nil, let other = otherUnit(with) { value += " · " + other }
             var row = LedgerRow(id: id, name: Self.rowName(b.names, verb: verb), value: value, opens: b.opens)
             if !b.empty { row.mark = rowMark(b.names) }
@@ -4427,7 +4339,7 @@ struct MoveSentence: View, Equatable {
         switch which {
         case .to: String(localized: "Choose an address")
         case .network, .destination, .elsewhere, .depositNetwork: String(localized: "Choose a network")
-        case .with, .buy, .elsewhereCoin, .depositCoin: String(localized: "Choose a token")
+        case .with, .buy, .depositCoin: String(localized: "Choose a token")
         case .amount: String(localized: "Choose an amount")
         case .merchant: String(localized: "Choose a merchant")
         case .group: String(localized: "Choose a category")
@@ -4483,8 +4395,6 @@ struct MoveSentence: View, Equatable {
         case .network, .depositNetwork: return networkPicked ? Self.networkMark(network).map { MoveRowMark(network: $0) } : nil
         case .destination: return destinationShown ? Self.networkMark(buyHome).map { MoveRowMark(network: $0) } : nil
         case .depositCoin: return MoveRowMark(token: depositCoin.symbol)
-        case .elsewhereCoin: return elsewhere.map { MoveRowMark(token: $0.token.symbol) }
-        case .arrives: return elsewhere.map { MoveRowMark(token: $0.arrives.symbol) }
         // The merchant wears the mark its list drew (prd §1802).
         case .merchant: return buyProduct.flatMap { Self.merchantMark(Self.merchantName(BitrefillBuy.shortName($0.name))) }.map { MoveRowMark(brand: $0, circular: true) }
         default: return nil
@@ -4531,8 +4441,7 @@ struct MoveSentence: View, Equatable {
         // stands on a line of its own between them (`toHead`).
         case .network, .elsewhere, .depositNetwork: String(localized: "Network")
         case .destination: String(localized: "Network")
-        case .arrives: String(localized: "Arrives as")
-        case .elsewhereCoin, .depositCoin: String(localized: "Token")
+        case .depositCoin: String(localized: "Token")
         case .group: String(localized: "Category")
         case .merchant: String(localized: "Merchant")
         case .when: String(localized: "When")
@@ -4552,8 +4461,8 @@ struct MoveSentence: View, Equatable {
         // Swap's two pairs take the four ranks from the network's on
         // (`swapPairRows`); none of the others there is a swap's.
         let order: [Blank] = [.to, .from, .group, .merchant, .network, .elsewhere, .depositNetwork, .under,
-                              .with, .depositCoin, .elsewhereCoin, .buy, .amount,
-                              .destination, .arrives, .when, .until, .verb]
+                              .with, .depositCoin, .buy, .amount,
+                              .destination, .when, .until, .verb]
         return order.firstIndex(of: which) ?? order.count
     }
 
@@ -5191,16 +5100,10 @@ struct MoveSentence: View, Equatable {
             // stands in `space`'s ZStack, so two siblings here would draw
             // over each other.
             VStack(alignment: .leading, spacing: DS.Space.s6) {
-                if elsewhere != nil || receiveOther {
-                    // A route and its networks are the deck's (prd §1928).
-                    EmptyView()
-                } else if !fresh, !networkPicked {
+                if !fresh, !networkPicked {
                     // No address under the sentence until its network is picked
-                    // (prd §1486); a route Relay refused still says why.
-                    if let elsewhereFinding {
-                        Text(verbatim: elsewhereFinding).dsText(.body17).foregroundStyle(DS.attentionInk)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    // (prd §1486).
+                    EmptyView()
                 } else {
                     VStack(alignment: .leading, spacing: DS.Space.s3) {
                         // The arrival names no one network, so it shows no address to
@@ -5228,10 +5131,6 @@ struct MoveSentence: View, Equatable {
                             Text("Nothing in it yet.")
                                 .dsText(.body17).foregroundStyle(DS.textSecondary)
                                 .transition(.opacity)
-                        }
-                        if let elsewhereFinding {
-                            Text(verbatim: elsewhereFinding).dsText(.body17).foregroundStyle(DS.attentionInk)
-                                .fixedSize(horizontal: false, vertical: true)
                         }
                     }
                 }
@@ -7226,222 +7125,24 @@ struct MoveSentence: View, Equatable {
     }
 
 
-    /// Where the money is (prd §1453, Receive's one network list since
-    /// §1486): the account's own networks take your own address; every other
-    /// network Relay takes deposits on goes through Relay, to your account on
-    /// this network.
+    /// Receive's one network list (prd §1486): the account's own networks,
+    /// your own address on each.
     private var elsewhereList: some View {
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
-        return Group {
-            if receiveOther { otherNetworkList(q) } else { elsewhereAll(q) }
-        }
-        // Relay's networks are asked for outside the demo only (§1475).
-        .task { await askRelayNetworks() }
-    }
-
-    private func askRelayNetworks() async {
-        guard elsewhereNetworks.isEmpty, !YourAccountDemo.isOn else { return }
-        elsewhereUnanswered = false
-        elsewhereNetworks = await YourAccountElsewhere.networks()
-        elsewhereUnanswered = elsewhereNetworks.isEmpty
-    }
-
-    /// **FROM ANOTHER NETWORK IS NETWORKS ONLY (prd §1928, user: "can't a
-    /// user just pick network address why do they need to pick the token").**
-    /// Every network Relay takes deposits on that your public account is not
-    /// already on, A–Z; a pick asks Relay for USDC's address, and the plate
-    /// switches the token.
-    private func otherNetworkList(_ q: String) -> some View {
-        let own = Set(receiveNetworks.map(\.chainId))
-        let rows = elsewhereNetworks
-            .filter { !own.contains($0.id) && (q.isEmpty || $0.name.lowercased().contains(q)) }
-            .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
         return VStack(alignment: .leading, spacing: 0) {
-            ForEach(rows) { n in
-                listRow(n.name, image: Self.networkMark(chainId: n.id), remote: Self.networkMark(chainId: n.id) == nil ? n.icon : nil,
-                        picked: elsewhere?.from.id == n.id) {
-                    pick { elsewhere = nil }
-                    takeRoute(from: n, token: n.coin(like: nil))
-                }
-            }
-            if elsewhereNetworks.isEmpty, !YourAccountDemo.isOn {
-                if elsewhereUnanswered {
-                    listRow(String(localized: "Relay didn't answer"), sub: String(localized: "Try again"),
-                            symbol: "arrow.clockwise", subInk: DS.pickInk) {
-                        Task { await askRelayNetworks() }
-                    }
-                } else {
-                    HStack(spacing: DS.Space.s2) {
-                        DSSpinner()
-                        Text("Asking Relay").dsText(.body17).foregroundStyle(DS.textSecondary)
-                    }
-                    .frame(minHeight: DSFeed.headHeight)
-                }
-            }
-        }
-    }
-
-    /// **THE ROUTE'S PLATE (prd §1928, user: "these two screens can be
-    /// designed better they look busy").** The sentence says what is sent and
-    /// what lands, so the plate holds only what you act on: what they send,
-    /// the address in groups of four, the one warning, the fee. Share is the
-    /// foot's, beside Copy address.
-    private func routePlate(_ route: YourAccountElsewhere.Route) -> some View {
-        let choices = Self.routeChoices(route.from)
-        return VStack(alignment: .leading, spacing: DS.Space.s6) {
-            if choices.count > 1 {
-                HStack(spacing: DS.Space.s2) {
-                    ForEach(choices) { c in
-                        Button {
-                            guard c != route.token else { return }
-                            DSHaptic.selection()
-                            takeRoute(from: route.from, token: c)
-                        } label: { Chip(text: c.symbol, selected: c == route.token) }
-                        .buttonStyle(PressSpring())
-                    }
-                }
-            }
-            VStack(alignment: .leading, spacing: DS.Space.s2) {
-                Button { copy() } label: { AddressGroups(address: route.address) }
-                .buttonStyle(RowPress())
-                .accessibilityLabel(Text(verbatim: route.address))
-                .accessibilityHint(Text("Copies the address"))
-                // A wrong token sent here can be lost (§83).
-                Text("Send only \(route.token.symbol) on \(route.from.name) here")
-                    .dsText(.body17).foregroundStyle(DS.attentionInk)
-                    .fixedSize(horizontal: false, vertical: true)
-                // Who carries it, and that it is not through Tor (prd §1495),
-                // on the fee's line: one fact, not a row over the plate.
-                Group {
-                    if let fee = route.feeUSD {
-                        Text(TorRoute.available ? "Relay's fee about \(Self.money(max(fee, 0.01))) · not through Tor"
-                                                : "Relay's fee about \(Self.money(max(fee, 0.01)))")
-                    } else if TorRoute.available {
-                        Text("Through Relay · not through Tor")
-                    }
-                }
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
-                .fixedSize(horizontal: false, vertical: true)
-            }
-        }
-    }
-
-    /// What a sender may send from a network (prd §1928): USDC and the
-    /// network's own coin, where Relay takes them.
-    static func routeChoices(_ n: YourAccountElsewhere.Network) -> [YourAccountElsewhere.Coin] {
-        [n.coins.first { $0.symbol == "USDC" }, n.coins.first { $0.isNative }].compactMap { $0 }
-    }
-
-    private func elsewhereAll(_ q: String) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
             ForEach(networksByWorth.filter { q.isEmpty || $0.name.lowercased().contains(q) }) { n in
                 listRow(n.name, sub: n.isTest ? String(localized: "Test network · its tokens have no value") : String(localized: "your own address"),
-                        image: Self.networkMark(n), picked: elsewhere == nil && networkPicked && n == network) {
+                        image: Self.networkMark(n), picked: networkPicked && n == network) {
                     pick {
-                        elsewhere = nil
                         switchNetwork(n)
                         // A pick ends the arrival (prd §1488).
                         if fresh { fresh = false; arrived = true }
                     }
                 }
             }
-            // The private places are Receive's own, with their lines (prd
-            // §1946); this list is the public networks and Relay's.
-            // **ANOTHER NETWORK'S TOKENS, ONE PICK (prd §1910):** each network
-            // Relay brings from, under its title, what it takes as tiles.
-            MoveTokenGrid(places: [MoveTokenPlace(id: "relay", title: String(localized: "Through Relay"), choices: elsewhereNetworks.flatMap { n in
-                n.coins.filter { c in q.isEmpty || c.symbol.lowercased().hasPrefix(q) || n.name.lowercased().contains(q) }.map { c in
-                    MoveTokenChoice(id: "\(n.id)|\(c.id)", symbol: c.symbol, network: n.name, badge: Self.networkMark(chainId: n.id),
-                                    picked: elsewhere?.from.id == n.id && elsewhere?.token == c) {
-                        pick {}
-                        takeRoute(from: n, token: c)
-                    }
-                }
-            })])
-            if elsewhereNetworks.isEmpty, !YourAccountDemo.isOn {
-                if elsewhereUnanswered {
-                    listRow(String(localized: "Relay didn't answer"), sub: String(localized: "Try again"),
-                            symbol: "arrow.clockwise", subInk: DS.pickInk) {
-                        Task { await askRelayNetworks() }
-                    }
-                } else {
-                    HStack(spacing: DS.Space.s2) {
-                        DSSpinner()
-                        Text("Asking Relay").dsText(.body17).foregroundStyle(DS.textSecondary)
-                    }
-                    .frame(minHeight: DSFeed.headHeight)
-                }
-            }
         }
     }
 
-    /// Relay's address for the route, kept per route; on the network Receive
-    /// stands on, Base when that is a test network.
-    private func takeRoute(from: YourAccountElsewhere.Network, token: YourAccountElsewhere.Coin?) {
-        guard let token else { return }
-        let to = network.isTest ? Op.base : network
-        let who = account
-        let arrives = elsewhereArrives
-        elsewhereFinding = nil
-        elsewhereAsking = from
-        Task {
-            defer { if elsewhereAsking == from { elsewhereAsking = nil } }
-            do {
-                let route = try await YourAccountElsewhere.route(from: from, token: token, to: to, arrives: arrives, account: who)
-                #if DEBUG
-                NSLog("moveReceiveFrom: route %@ on %@ as %@ on %@ at %@ fee=%@", route.token.symbol, route.from.name,
-                      route.arrives.symbol, route.to.name, route.address, route.feeUSD.map { String($0) } ?? "-")
-                #endif
-                withAnimation(DS.Motion.standard) { elsewhere = route }
-                DSHaptic.tap()
-            } catch let failure as Chain.Failure {
-                elsewhereFinding = failure.message
-            } catch {
-                elsewhereFinding = String(localized: "Relay did not answer")
-            }
-        }
-    }
-
-    /// What you receive (prd §1470): what you hold on your network, then its
-    /// ETH and USDC, until you type (prd §1617); then any token on Uniswap's
-    /// list. Relay
-    /// brings what you pick, and says so if it cannot.
-    private var arrivesList: some View {
-        let to = network.isTest ? Op.base : network
-        let typed = !search.trimmingCharacters(in: .whitespaces).isEmpty
-        let pool = (typed ? (found[to.chainId] ?? []) : []) + (listedBy[to.chainId] ?? [])
-        let rows = Tokens.matches(search, in: pool, held: heldBy[to.chainId] ?? [], shows: Tokens.offeredUnasked)
-        return VStack(alignment: .leading, spacing: 0) {
-            // One network: the shared grid draws no titles (prd §1910).
-            MoveTokenGrid(places: [MoveTokenPlace(id: "arrives", choices: rows.map { l in
-                MoveTokenChoice(id: l.id, symbol: l.token.symbol, network: to.name, badge: Self.networkMark(to),
-                                sub: l.onList ? nil : String(localized: "Unlisted"), subInk: DS.attentionInk,
-                                picked: l.token == elsewhere?.arrives) {
-                    pick { elsewhereArrives = l.token }
-                    if let route = elsewhere, l.token != route.arrives { takeRoute(from: route.from, token: route.token) }
-                }
-            })])
-            if rows.isEmpty {
-                HStack(spacing: DS.Space.s2) {
-                    DSSpinner()
-                    Text("Reading…").dsText(.body17).foregroundStyle(DS.textSecondary)
-                }
-                .frame(minHeight: DSFeed.headHeight)
-            }
-        }
-        .task { if listedBy[to.chainId] == nil { listedBy[to.chainId] = await Tokens.list(to) } }
-    }
-
-    /// The one line under a route's address: what it takes, what lands, the
-    /// fee. "This deposit address takes only USDT on Arbitrum. Relay brings it to your account as
-    /// USDC on Base in seconds, at the price when it lands, for about $0.05."
-    static func elsewhereLine(_ route: YourAccountElsewhere.Route) -> String {
-        let brings = route.converts
-            ? String(localized: "Relay brings it to your account as \(route.arrives.symbol) on \(route.to.name) in seconds, at the price when it lands")
-            : String(localized: "Relay brings it to your account in seconds")
-        let fee = route.feeUSD.map { String(localized: ", for about \(money(max($0, 0.01)))") } ?? ""
-        return String(localized: "This deposit address takes only \(route.token.symbol) on \(route.from.name). \(brings)\(fee).")
-    }
 
     private var networkList: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -9508,26 +9209,6 @@ struct MoveSentence: View, Equatable {
             }
             .padding(.top, DS.Space.s2)
             .transition(.opacity)
-        } else if verb == .receive, elsewhere != nil || receiveOther {
-            // **THE ROUTE IS THE PLATE (prd §1928):** the address under the
-            // sentence that names it, on the screen the network was picked on.
-            Group {
-                if let route = elsewhere {
-                    routePlate(route)
-                } else if let asking = elsewhereAsking {
-                    HStack(spacing: DS.Space.s2) {
-                        DSSpinner()
-                        Text("Asking Relay for \(asking.name)").dsText(.body17).foregroundStyle(DS.textSecondary)
-                    }
-                    .frame(minHeight: DSFeed.headHeight)
-                } else if let elsewhereFinding {
-                    Text(verbatim: elsewhereFinding).dsText(.body17).foregroundStyle(DS.attentionInk)
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-            }
-            .padding(.top, DS.Space.s2)
-            .frame(maxWidth: .infinity, alignment: .topLeading)
-            .transition(.opacity)
         } else if deckReady {
             // **READY IS THE RECEIPT, LONGER (prd §1931):** its facts are
             // lines of the receipt's own shape, under its choices.
@@ -9740,8 +9421,6 @@ struct MoveSentence: View, Equatable {
     /// to be picked, else its last. The verb's kinds lead where it has two.
     private var deckSteps: [MoveDeckStep] {
         guard receipt == nil else { return [] }
-        // A route names everything in its sentence (prd §1928).
-        if verb == .receive, receiveOther || elsewhere != nil { return [] }
         let rows = choiceRowList
         let current: Blank? = focus == .amount ? .amount : deckOpen
         var order: [String] = []
@@ -9962,11 +9641,6 @@ struct MoveSentence: View, Equatable {
     /// Bitrefill" became "Sold by · Bitrefill").
     @ViewBuilder private var credits: some View {
         if receipt == nil, !nothingToMove {
-            // A route says it on its plate, with Relay's fee (prd §1928).
-            if relayCarries, !(verb == .receive && elsewhere != nil) {
-                MoveFactRow(name: String(localized: "Through"),
-                            value: TorRoute.available ? String(localized: "Relay, not through Tor") : "Relay", indented: false)
-            }
             // A limit order's Through is a fact of its receipt (`limitLedger`):
             // in this indented column its word wrapped, "Throu / gh".
             if shownPreview?.signerSigns == true, !readyListed {
@@ -9990,21 +9664,6 @@ struct MoveSentence: View, Equatable {
     /// the cost's list, then the menu.
     private func deckBack() {
         if costShown { details = false; return }
-        // Receive's own page (public, another network) steps back to its
-        // places, a page inside the verb.
-        // A route steps back to its networks (prd §1928).
-        if verb == .receive, receiveOther, elsewhere != nil || elsewhereAsking != nil {
-            elsewhere = nil
-            elsewhereAsking = nil
-            elsewhereFinding = nil
-            open = .elsewhere
-            return
-        }
-        if verb == .receive, elsewhere == nil, receiveOther {
-            receiveOther = false
-            open = nil
-            return
-        }
         // **BACK IS THE MENU (prd §1911, user, 2026-11-19: "when i tap the
         // chevron to go back, i think i am going back to the move menu,
         // instead it goes back through the titles on the tray. i don't think
@@ -10035,14 +9694,7 @@ struct MoveSentence: View, Equatable {
                 .animation(DS.Motion.standard, value: footVerb)
         } else if verb == .receive {
             if !receiveList {
-                let ready = elsewhere != nil || (!fresh && networkPicked)
-                if let shared = elsewhere?.address, !YourAccountDemo.isDemo(account) {
-                    // Share beside the copy (prd §1928), never a row on the plate.
-                    HStack(spacing: DS.Space.s3) {
-                        MoveShareDisc(item: shared)
-                        MoveFootWord(word: footVerb) { copy() }
-                    }
-                } else if ready {
+                if !fresh && networkPicked {
                     MoveFootWord(word: footVerb) { copy() }
                 } else {
                     MoveFootWord(word: String(localized: "Choose a network"), ink: DS.textSecondary) {
@@ -11006,8 +10658,8 @@ struct MoveSentence: View, Equatable {
         return URL(string: "https://\(host)/tx/\(transaction)")
     }
 
-    /// The address Receive shows: your own, or a route's (prd §1453).
-    private var receiveAddress: String { verb == .deposit ? account : elsewhere?.address ?? account }
+    /// The address Receive shows: your own.
+    private var receiveAddress: String { account }
 
     private func copy() {
         // The demo's address holds no key: money sent there is lost, so it
@@ -11293,12 +10945,12 @@ struct MoveSentence: View, Equatable {
         if open == .merchant { await searchMerchants(); return }
         pasted = [:]
         let text = search.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard open == .buy || open == .arrives, !text.isEmpty else { found = [:]; return }
+        guard open == .buy, !text.isEmpty else { found = [:]; return }
         try? await Task.sleep(for: .milliseconds(ENS.isHexAddress(text) ? 300 : 250))
         guard !Task.isCancelled else { return }
         // What you receive (§1470) is searched on the one network it lands on.
         let searched = open
-        let nets = searched == .arrives ? [network.isTest ? Op.base : network] : searchedIn
+        let nets = searchedIn
         let isAddress = ENS.isHexAddress(text)
         var matches: [Int: [Tokens.Listed]] = [:]
         var looked: [Int: Tokens.Listed] = [:]
@@ -11314,7 +10966,7 @@ struct MoveSentence: View, Equatable {
                 if let one { looked[id] = one }
             }
         }
-        guard !Task.isCancelled, open == searched, nets == (searched == .arrives ? [network.isTest ? Op.base : network] : searchedIn) else { return }
+        guard !Task.isCancelled, open == searched, nets == (searchedIn) else { return }
         found = matches
         pasted = looked
     }
@@ -12171,7 +11823,7 @@ struct MoveSentence: View, Equatable {
     #if DEBUG
     /// A launch hook fills the sentence, so the lists are read before it.
     static var drafting: Bool {
-        ["tacitReelSample", "peerSendTo", "moveWarnProbe", "moveWhenDraft", "moveSwapDraft", "moveSendDraft", "moveReceiveFrom", "moveBuyDraft", "moveSweepDraft", "moveDepositDraft"]
+        ["tacitReelSample", "peerSendTo", "moveWarnProbe", "moveWhenDraft", "moveSwapDraft", "moveSendDraft", "moveBuyDraft", "moveSweepDraft", "moveDepositDraft"]
             .contains { UserDefaults.standard.string(forKey: $0)?.isEmpty == false }
     }
 
@@ -12261,9 +11913,6 @@ struct MoveSentence: View, Equatable {
                 }
                 NSLog("peerSendTo: %@", peer)
             }
-        } else if let from = d.string(forKey: "moveReceiveFrom"), !from.isEmpty {
-            verb = .receive
-            receiveDraft(from)
         } else if let buyDraft = d.string(forKey: "moveBuyDraft"), !buyDraft.isEmpty {
             verb = .buy
             self.buyDraft(buyDraft)
@@ -12351,37 +12000,6 @@ struct MoveSentence: View, Equatable {
         }
     }
 
-    /// `-moveReceiveFrom "<Network>[|<COIN>[|<ARRIVES>]]"`: Receive from
-    /// another network with the route taken (prd §1470) — "Arbitrum|USDT",
-    /// "Polygon|USDT|ETH", or "list" for the networks alone — because no headless run can make the taps. Logs
-    /// `moveReceiveFrom:` with the route or the refusal.
-    private func receiveDraft(_ draft: String) {
-        let parts = draft.split(separator: "|").map(String.init)
-        Task {
-            let nets = await YourAccountElsewhere.networks()
-            // Through the From another network door, as a tap would (prd §1928);
-            // "list" stops at its networks.
-            receiveOther = true
-            if parts[0] == "list" {
-                elsewhereNetworks = nets
-                withAnimation(DS.Motion.standard) { open = .elsewhere }
-                return
-            }
-            guard let net = nets.first(where: { $0.name.caseInsensitiveCompare(parts[0]) == .orderedSame }) else {
-                NSLog("moveReceiveFrom: no network named %@ among %d", parts[0], nets.count); return
-            }
-            elsewhereNetworks = nets
-            let coin = parts.count > 1 ? net.coins.first { $0.symbol.caseInsensitiveCompare(parts[1]) == .orderedSame } : net.coin(like: nil)
-            if parts.count > 2 {
-                let to = network.isTest ? Op.base : network
-                let list = await Tokens.list(to)
-                elsewhereArrives = list.first { $0.token.symbol.caseInsensitiveCompare(parts[2]) == .orderedSame }?.token
-            }
-            NSLog("moveReceiveFrom: %@ coins=%@ coin=%@ arrives=%@", net.name, net.coins.map(\.symbol).joined(separator: ","),
-                  coin?.symbol ?? "-", elsewhereArrives?.symbol ?? "default")
-            takeRoute(from: net, token: coin)
-        }
-    }
 
     /// Lines are `;`-separated, each `<amount>|<to>[|<SYM>]` (`none` for one not yet picked); every line but
     /// the last is Added once its recipient resolves. A trailing

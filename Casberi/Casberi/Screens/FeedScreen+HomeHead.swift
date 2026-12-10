@@ -269,6 +269,12 @@ extension FeedScreen {
                     Text("Some of it not checked against Ethereum")
                         .dsText(.subhead12).foregroundStyle(DS.textSecondary)
                 }
+                // With your own node, say whose amounts these are: the token
+                // list is still Zerion's and Alchemy's (`OwnNodeAmounts`).
+                if let names = OwnNodeAmounts.namesFromNode {
+                    Text("Amounts on \(names) from your node")
+                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                }
             } else if homeZero {
                 // Private money counts (a new account can be paid privately
                 // first); no day beside it: nothing has moved (§83).

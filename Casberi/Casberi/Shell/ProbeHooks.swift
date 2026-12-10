@@ -4014,12 +4014,6 @@ enum ProbeHooks {
                     return
                 }
                 log(String(format: "connected after %.1fs · %@", Date().timeIntervalSince(start), TorClient.version))
-                let relay = URL(string: "https://api.relay.link/chains")!
-                NetworkLedger.shared.record(relay, throughTor: true)
-                let viaTor = ((try? await tor.data(from: relay))?.1 as? HTTPURLResponse)?.statusCode ?? 0
-                NetworkLedger.shared.record(relay)
-                let direct = ((try? await URLSession.shared.data(from: relay))?.1 as? HTTPURLResponse)?.statusCode ?? 0
-                log("relay /chains · tor=\(viaTor) direct=\(direct)")
                 let rpc = "https://rpc.mevblocker.io"
                 var request = URLRequest(url: URL(string: rpc)!)
                 request.httpMethod = "POST"

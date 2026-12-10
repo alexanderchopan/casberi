@@ -790,21 +790,7 @@ enum YourAccountChain {
         return .landed(transaction: tx, rotated: await rotated(net, account, to: next, x: x))
     }
 
-    // MARK: - Relay, for Receive from another network (prd §1453, §1470)
-
-    /// One Relay call, the body kept whatever the status: Relay's refusals
-    /// carry their reason (`message`).
-    private static func relay(_ path: String, body: [String: Any]?) async -> (json: Any?, status: Int) {
-        guard let u = URL(string: "https://api.relay.link/" + path) else { return (nil, 0) }
-        var request = URLRequest(url: u)
-        if let body, let payload = try? JSONSerialization.data(withJSONObject: body) {
-            request.httpMethod = "POST"
-            request.httpBody = payload
-            request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        }
-        guard let (data, http) = await IngestSupport.sendRequest(request, service: service) else { return (nil, 0) }
-        return (try? JSONSerialization.jsonObject(with: data, options: .fragmentsAllowed), http.statusCode)
-    }
+    // MARK: - Round-ups to another network (prd §1452), through NEAR Intents
 
     /// A round-up's buy (prd §1452): `units` of the network's dollar, for
     /// `target`.
@@ -813,11 +799,10 @@ enum YourAccountChain {
         let target: RoundUps.Target
     }
 
-    /// Relay's deposit address for a route (prd §1452): send `currency`
-    /// on `origin` to it and Relay delivers `target` to the account. The
-    /// answer is refused unless it names the account as the one that gets
-    /// it, the route asked for, and — where Relay hands back the transfer
-    /// itself — exactly a transfer of `amount` to that address.
+    /// A deposit address for a round-up (prd §1452): send `currency` on
+    /// `origin` to it and NEAR Intents delivers `target` to the account.
+    /// `NearIntents.check` refuses an answer that names anyone else, another
+    /// route or another amount.
     struct Deposit: Equatable, Sendable {
         let address: String
         let outUSD: Double?
@@ -835,13 +820,6 @@ enum YourAccountChain {
                                amount: String, account: String, name: String) async throws -> Deposit {
         try await NearIntents.depositAddress(fromChain: chainId, currency: currency, to: target,
                                              amount: amount, account: account, name: name)
-    }
-
-    /// Relay's networks (`/chains`), as it lists them.
-    static func relayChains() async -> [[String: Any]] {
-        let (json, status) = await relay("chains", body: nil)
-        guard status == 200 else { return [] }
-        return ((json as? [String: Any])?["chains"] as? [[String: Any]]) ?? []
     }
 
     /// One keyless GET, as JSON.
