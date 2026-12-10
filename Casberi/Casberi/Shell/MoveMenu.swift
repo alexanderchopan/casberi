@@ -132,11 +132,14 @@ struct MoveMenuDim: View {
 
 /// Home's figures as Home last drew them, for the menu's first bubble. Home
 /// hands them over where it hands them to the Wallet tile, so the menu and
-/// Home never state two balances. Nil until Home has a total, and while
-/// balances are hidden: the menu then opens on the replies alone.
+/// Home never state two balances. It starts on what Home last published for
+/// the Wallet tile, so a Move pressed before Home has read still opens on the
+/// balance; it is never cleared by a Home with no figure (reading, or on one
+/// account), only replaced. Hidden balances carry no total: the menu then
+/// opens on the replies alone.
 @MainActor @Observable final class MoveMenuFigures {
     static let shared = MoveMenuFigures()
-    var home: WidgetWalletHome?
+    var home: WidgetWalletHome? = WidgetWallet.published()
 }
 
 /// **THE MENU IS A THREAD (owner, 2026-12-10, over nine drawings: "E8A is
@@ -237,7 +240,7 @@ struct MoveMenuBalance: View {
     @State private var landed = false
 
     var body: some View {
-        if let home = MoveMenuFigures.shared.home, let total = home.total {
+        if !BalancePrivacy.shared.hidden, let home = MoveMenuFigures.shared.home, let total = home.total {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text("Ready to move")
                     .dsText(.fact15).foregroundStyle(DS.textSecondary)

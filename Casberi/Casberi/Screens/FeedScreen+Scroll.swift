@@ -2215,6 +2215,7 @@ struct SectionGrowFoot: View {
                     .dsText(.fact15)
                     .fontWeight(.semibold)
                     .foregroundStyle(DS.textSecondary)
+                    .monospacedDigit()
                     .contentTransition(.numericText())
                 Spacer(minLength: 0)
             }

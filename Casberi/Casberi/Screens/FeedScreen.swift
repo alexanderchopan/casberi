@@ -2095,8 +2095,11 @@ struct FeedScreen: View {
         // (prd §1881).
         .onChange(of: homeWidgetFigures, initial: true) { _, figures in
             if isActive || roomBoxPlace == .paneBox {
-                // Move's menu opens on this figure (`MoveMenuBalance`).
-                MoveMenuFigures.shared.home = figures
+                // Move's menu opens on this figure (`MoveMenuBalance`). Home
+                // has none while it reads or stands on one account; the menu
+                // keeps the last it drew rather than open without it (owner,
+                // 2026-12-10: "the balance doesn't always pop up").
+                if let figures { MoveMenuFigures.shared.home = figures }
                 publishHomeWidget(figures)
                 // All's and Private's lines are these figures too (prd §2048).
                 offerHomeSides(figures)
