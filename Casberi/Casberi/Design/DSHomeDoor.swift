@@ -21,8 +21,10 @@ struct DSHomeDoor: View {
     var tone: Tone = .rest
     /// How many wait behind it, after the word; nil draws none.
     var count: Int? = nil
-    /// Home's own: the doors lead the page where a title would, at the
-    /// title's rung (`DSRoomTitleRow.rung`); elsewhere a door is `body17`.
+    /// Home's own: the doors lead the page, quiet (2026-12-09, user: the
+    /// balance "doesn't feel special. everything around it is white and
+    /// bold"): grey, medium, `body17`, so the green balance is the one
+    /// loud thing. Elsewhere a door is a white `body17`, bold.
     var title = false
 
     var body: some View {
@@ -37,9 +39,9 @@ struct DSHomeDoor: View {
                 .padding(.leading, 2)
                 .accessibilityHidden(true)
         }
-        .dsText(title ? DSRoomTitleRow.rung : .body17)
-        .fontWeight(.bold)
-        .foregroundStyle(tone == .attention ? DS.attentionInk : DS.textPrimary)
+        .dsText(.body17)
+        .fontWeight(title ? .medium : .bold)
+        .foregroundStyle(tone == .attention ? DS.attentionInk : title ? DS.textSecondary : DS.textPrimary)
         .lineLimit(1)
         // **A DOOR IS NEVER SHRUNK OR CUT (2026-11-28, #563).** At the largest
         // text sizes the doors shrank by different amounts and then cut

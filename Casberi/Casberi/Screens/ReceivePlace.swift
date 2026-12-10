@@ -20,6 +20,7 @@ struct ReceivePlace<Extra: View>: View {
     /// Nil draws no Copy: an address the account cannot follow (§1442k).
     var copy: (() -> Void)?
     @ViewBuilder var extra: () -> Extra
+    @Environment(\.receiveOnCard) private var onCard
 
     /// **HOME'S PITCH (user, 2026-12-05: "on receive, i think we can
     /// collapse the line height so they are like the balances are on the
@@ -40,6 +41,10 @@ struct ReceivePlace<Extra: View>: View {
                         .dsText(.heading17)
                         .foregroundStyle(ink)
                         .lineLimit(1)
+                        // On a card's narrower measure "Your public account"
+                        // was cut beside its tail and Copy (2026-12-09).
+                        .minimumScaleFactor(0.8)
+                        .layoutPriority(1)
                     Spacer(minLength: DS.Space.s2)
                     if copy != nil, let tail {
                         Text(verbatim: tail)
@@ -50,7 +55,8 @@ struct ReceivePlace<Extra: View>: View {
                     if copy != nil {
                         (copied ? Text("Copied") : Text("Copy"))
                             .dsText(.body17)
-                            .foregroundStyle(copied ? DS.confirmInk : ink == DS.textPrimary ? DS.pickInk : ink)
+                            .fontWeight(onCard ? .semibold : nil)
+                            .foregroundStyle(copied ? DS.confirmInk : onCard ? DS.textPrimary : ink == DS.textPrimary ? DS.pickInk : ink)
                             .contentTransition(.opacity)
                     }
                 }
@@ -162,6 +168,7 @@ struct ReceivePoolsPlace: View {
     /// Try again pressed and not yet answered: its line says so at once
     /// (a retry read nothing on screen for ~15 s, 2026-11-23).
     @State private var retrying: Set<String> = []
+    @Environment(\.receiveOnCard) private var onCard
     @Environment(\.modelContext) private var context
     @Environment(ShellChrome.self) private var chrome
     private var book: FreshReceive { .shared }
@@ -251,7 +258,8 @@ struct ReceivePoolsPlace: View {
         } label: {
             Text(verbatim: word)
                 .dsText(.fact15)
-                .foregroundStyle(DS.pickInk)
+                .fontWeight(onCard ? .semibold : nil)
+                .foregroundStyle(onCard ? DS.textPrimary : DS.pickInk)
                 .fixedSize()
                 .padding(.leading, DS.Space.s2)
                 .frame(minHeight: DS.Hit.min)
@@ -393,8 +401,12 @@ struct ReceiveWithoutAccount: View {
                     .foregroundStyle(DS.textPrimary)
                     .frame(minHeight: DS.Hit.min, alignment: .bottomLeading)
                     .accessibilityAddTraits(.isHeader)
-                ReceivePoolsPlace(facts: ReceiveWords.facts(.pools, networks: "", poolsNetworks: ReceivePools.networks,
-                                                            pools: .current))
+                let facts = ReceiveWords.facts(.pools, networks: "", poolsNetworks: ReceivePools.networks, pools: .current)
+                ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
+                            line: facts.first?.value ?? "", tint: ReceiveCardTint.pools, light: true) {
+                    ReceivePoolsPlace(facts: facts)
+                }
+                .padding(.top, DS.Space.s2)
             }
             .padding(.horizontal, MoveSentence.sideInset(inTray))
             .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
@@ -428,6 +440,7 @@ struct ReceiveTacitPlace: View {
     /// The amount typed for a request, as Tacit writes TAC.
     @State private var requestTAC = ""
     @FocusState private var amountFocused: Bool
+    @Environment(\.receiveOnCard) private var onCard
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -453,7 +466,8 @@ struct ReceiveTacitPlace: View {
                             .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
                         (copiedPlace == item.id ? Text("Copied") : Text("Copy"))
                             .dsText(.body17)
-                            .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : DS.pickInk)
+                            .fontWeight(onCard ? .semibold : nil)
+                            .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : onCard ? DS.textPrimary : DS.pickInk)
                             .contentTransition(.opacity)
                     }
                     // Two lines fill the row's height, so three rows read
@@ -503,7 +517,8 @@ struct ReceiveTacitPlace: View {
             if let link {
                 ShareLink(item: link,
                           message: Text(amount.map { String(localized: "Pay \($0) TAC") } ?? String(localized: "Pay me in TAC"))) {
-                    Text("Share").dsText(.body17).foregroundStyle(DS.pickInk)
+                    Text("Share").dsText(.body17).fontWeight(onCard ? .semibold : nil)
+                        .foregroundStyle(onCard ? DS.textPrimary : DS.pickInk)
                 }
                 .buttonStyle(RowPress())
                 .simultaneousGesture(TapGesture().onEnded { amountFocused = false; DSHaptic.tap() })

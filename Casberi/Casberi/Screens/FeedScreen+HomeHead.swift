@@ -574,10 +574,10 @@ extension FeedScreen {
             }
         } label: {
             DSLineOrStack {
-                Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
+                Text(verbatim: name).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
             } figure: {
                 HStack(spacing: DS.Space.s2) {
-                    Text(verbatim: figure).dsText(.heading20).fontWeight(.heavy).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    Text(verbatim: figure).dsText(.heading20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
                     Image(systemName: "chevron.right")
                         .dsGlyph(.tick, weight: .bold)
                         .foregroundStyle(DS.textSecondary)
@@ -631,7 +631,7 @@ extension FeedScreen {
             action()
         } label: {
             DSLineOrStack {
-                Text(verbatim: name).dsText(.heading20).fontWeight(.heavy).foregroundStyle(DS.textPrimary)
+                Text(verbatim: name).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
             } figure: {
                 HStack(spacing: DS.Space.s2) {
                     if let figure {
@@ -983,7 +983,11 @@ extension FeedScreen {
     static func homeWatchItems(_ tokens: [WatchedToken], _ quotes: [String: WatchlistRules.Quote]) -> [DSHomeFactRow.Item] {
         if let mover = WatchlistRules.biggestMover(tokens, quotes: quotes) {
             return [DSHomeFactRow.Item(id: mover.symbol, name: mover.symbol, change: mover.change.words,
-                                       ink: mover.change.tone == .up ? DS.confirmInk : DS.destructiveInk)]
+                                       // Grey on Home (2026-12-09, user): green there is
+                                       // the balance's, and a green change beside it read
+                                       // as tied to it. The sign says up or down; the
+                                       // Watchlist page keeps its colours.
+                                       ink: DS.textSecondary)]
         }
         guard let first = tokens.first else { return [] }
         let day = (quotes[first.id]?.change).map(WatchlistRules.change)
@@ -1245,7 +1249,7 @@ struct HomeArrivalBalance<Trailing: View>: View {
                 Text(verbatim: mask ?? WalletValue.exactMoney(figure))
                     .dsText(.price52)
                     .monospacedDigit()
-                    .foregroundStyle(DS.textPrimary)
+                    .foregroundStyle(DS.balanceInk)
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.45)

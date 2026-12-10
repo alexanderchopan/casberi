@@ -124,6 +124,8 @@ struct MoveSentence: View, Equatable {
 
     /// Which Receive place's Copy reads "Copied" just now (prd §1929).
     @State private var copiedPlace: String?
+    /// Receive's open card (`ReceiveCard`); nil opens the stack's first.
+    @State private var receiveFront: String?
     /// Your private balance on Ethereum for any token but ETH and USDC:
     /// Railgun's sentence, in or back (prd §1713, §1721).
     @State private var railgunOpen = false
@@ -2689,10 +2691,19 @@ struct MoveSentence: View, Equatable {
             if poolsRow || RailgunPocket.available || aztec != nil || tacit != nil {
                 receiveGroup(String(localized: "Private"))
             }
+            // **A WALLET OF CARDS (user, 2026-12-09):** one card open, the
+            // rest showing their name and rule (`ReceiveCard`).
+            let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
+                         RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
+            let front = Binding<String>(get: { receiveFront.flatMap { stack.contains($0) ? $0 : nil } ?? stack.first ?? "" },
+                                        set: { receiveFront = $0 })
             // A–Z under Private, as every Move list (prd §1985).
             if let aztec {
                 // Grey like every place (prd §1973 item 3, retiring §1779's
                 // ink here): "From: Another Aztec account only" says its rule.
+                ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",
+                            line: receiveCardLine(.aztec), tail: AddressTail.short(aztec),
+                            tint: ReceiveCardTint.aztec, front: stack.count > 1 ? front : nil, first: stack.first == "aztec") {
                 ReceivePlace(name: ReceiveWords.name(.aztec), mark: "brand-aztec", facts: receiveFacts(.aztec),
                              copied: copiedPlace == "aztec", tail: AddressTail.short(aztec),
                              copy: {
@@ -2701,14 +2712,22 @@ struct MoveSentence: View, Equatable {
                                  DSHaptic.tap()
                                  markCopied("aztec")
                              })
+                }
             }
             if poolsRow {
                 // A one-time address; what arrives moves in by itself (prd §1560).
-                ReceivePoolsPlace(facts: receiveFacts(.pools), payGas: { address, eth in payGas(address, eth) })
+                ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
+                            line: receiveCardLine(.pools), tint: ReceiveCardTint.pools, light: true,
+                            front: stack.count > 1 ? front : nil, first: stack.first == "pools") {
+                    ReceivePoolsPlace(facts: receiveFacts(.pools), payGas: { address, eth in payGas(address, eth) })
+                }
             }
             if RailgunPocket.available {
                 // Your 0zk address, the same every time; only a Railgun
                 // balance pays it (prd §1877).
+                ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
+                            line: receiveCardLine(.railgun), tint: ReceiveCardTint.railgun,
+                            front: stack.count > 1 ? front : nil, first: stack.first == "railgun") {
                 ReceivePlace(name: ReceiveWords.name(.railgun), mark: "brand-railgun", facts: receiveFacts(.railgun),
                              copied: copiedPlace == "railgun",
                              copy: {
@@ -2721,6 +2740,7 @@ struct MoveSentence: View, Equatable {
                                      markCopied("railgun")
                                  }
                              })
+                }
             }
             if let tacit {
                 // One place, a line an address (2026-12-07).
@@ -2731,25 +2751,37 @@ struct MoveSentence: View, Equatable {
                           line: tacit.receiveNetwork.flatMap { $0.isEmpty ? nil : String(localized: "\($0), in a few minutes") }
                               ?? String(localized: "In a few minutes")),
                 ].filter { !$0.address.isEmpty }
+                ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
+                            line: String(localized: "\(lines.count) addresses"), tint: ReceiveCardTint.tacit,
+                            front: stack.count > 1 ? front : nil, first: stack.first == "tacit") {
                 ReceiveTacitPlace(addresses: lines, copiedPlace: copiedPlace) { item in
                     if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
                     DSPasteboard.copy(item.address)
                     DSHaptic.tap()
                     markCopied(item.place.rawValue)
                 }
+                }
             }
         
             receiveGroup(String(localized: "Public"))
             if receiveNetworks.isEmpty {
                 // Never an address the account cannot follow (§1442k).
+                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: "",
+                            tint: ReceiveCardTint.account) {
                 ReceivePlace(name: ReceiveWords.name(.public), mark: "brand-safe",
                              facts: [ReceiveWords.Fact(label: String(localized: "On"),
                                                        value: String(localized: "Not on any network from this \(ThisDevice.name) yet"))],
                              ink: DS.textPrimary, copy: nil)
+                }
+                .padding(.top, DS.Space.s2)
             } else {
+                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: "",
+                            tint: ReceiveCardTint.account) {
                 ReceivePlace(name: ReceiveWords.name(.public), mark: "brand-safe", facts: receiveFacts(.public),
                              copied: copiedPlace == "public", tail: AddressTail.short(account),
                              copy: { copy(); if !YourAccountDemo.isDemo(account) { markCopied("public") } })
+                }
+                .padding(.top, DS.Space.s2)
             }
         }
         // Privacy Pools' minimums, rates and fee for its lines, read once a
@@ -2759,6 +2791,13 @@ struct MoveSentence: View, Equatable {
                 await PrivateMoneyStore.shared.readYield(including: .ethereum)
             }
         }
+    }
+
+    /// What a shut card says under its name: who can pay it ("Another Aztec
+    /// account only"), else what it takes.
+    private func receiveCardLine(_ place: ReceiveWords.Place) -> String {
+        let facts = receiveFacts(place)
+        return (facts.first { $0.label == String(localized: "From") } ?? facts.first)?.value ?? ""
     }
 
     private func receiveFacts(_ place: ReceiveWords.Place) -> [ReceiveWords.Fact] {
@@ -6133,6 +6172,7 @@ struct MoveSentence: View, Equatable {
             // **THE WALLET'S PITCH (user, 2026-11-26: "please fix moves
             // rows"):** 40pt, as Home, Holdings and Activity (§1482).
             .walletRowPitch()
+            .frame(minHeight: MoveDeck.listPitch)
             .contentShape(Rectangle())
             .opacity(dim ? 0.4 : 1)
         }
@@ -7203,6 +7243,16 @@ struct MoveSentence: View, Equatable {
     /// Each network's own mark, from the brand set the Wallet already draws.
     static func networkMark(_ n: Op.Network) -> String? { networkMark(chainId: n.chainId) }
 
+    /// A network's name from its bundled mark (`networkMark`): the account's
+    /// three by their own names, another by its L2BEAT mark's one word.
+    static func networkName(mark: String) -> String? {
+        if let n = YourAccountOp.networks.first(where: { networkMark($0) == mark }) { return n.name }
+        guard mark.hasPrefix("brand-l2b-") else { return nil }
+        let word = String(mark.dropFirst("brand-l2b-".count))
+        guard !word.contains("-") else { return nil }
+        return word.prefix(1).uppercased() + word.dropFirst()
+    }
+
     /// **EVERY NETWORK WEARS ITS MARK (prd §1534).** The bundled set by chain
     /// id — the L2BEAT marks the Wallet already ships, Base's for its test
     /// network — and nil where none is bundled, so the row falls back to
@@ -7877,7 +7927,7 @@ struct MoveSentence: View, Equatable {
             VStack(alignment: .leading, spacing: 0) {
             receiptLines
                 .onGeometryChange(for: CGFloat.self) { $0.frame(in: .named(Self.paperSpace)).maxY } action: { pickersEnd = $0 }
-                .padding(.top, paperOn && verb != .sweep ? DS.Space.s4 : MoveReceipt.gap)
+                .padding(.top, MoveReceipt.gap)
                 // **THE SLIP SITS ON THE FOOT (round 4, 2026-12-08).** Ready,
                 // the paper stands on the hold, its torn edge just over it,
                 // so what you agree to and the act are one glance.
@@ -7925,7 +7975,11 @@ struct MoveSentence: View, Equatable {
             .background(alignment: .top) {
                 // Sweep's pickers are controls: they stand over the paper,
                 // never on it (2026-12-07).
-                if paperOn { MoveReadyPaper(end: paperEnd, top: verb == .sweep ? pickersEnd + MoveReceipt.gap : MoveReceipt.gap + paperLiftShown) }
+                // The rows stand over the paper, never on it, as Sweep's
+                // pickers always did: it starts where they end.
+                // A ready limit order still draws its sides on the paper, so its
+                // paper starts at the top as before.
+                if paperOn { MoveReadyPaper(end: paperEnd, top: limitReady ? MoveReceipt.gap : pickersEnd + MoveReceipt.gap - DS.Space.s2) }
             }
             .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { paperRoom = $0; relift() }
             .coordinateSpace(.named(Self.paperSpace))
@@ -8001,9 +8055,11 @@ struct MoveSentence: View, Equatable {
             EmptyView()
         } else if limitReady {
             limitSides.transition(.opacity)
-        } else if sidesShown, deckReady || stage != nil, with != nil, units != nil {
-            padSides.transition(.opacity)
         } else if padShown {
+            // **ONE SHAPE FOR FROM AND TO (user, 2026-12-09, of Fable's
+            // review: "yes"):** Ready keeps the rows you answered, bare under
+            // the title; the paper under them holds the receipt's lines
+            // alone. Large sides on the paper were a third way to draw them.
             padHead.transition(.opacity)
         } else if verb == .sweep {
             sweepWell
@@ -8135,8 +8191,9 @@ struct MoveSentence: View, Equatable {
     /// None while the keyboard or a stage is up, once done, or for Sweep,
     /// whose pickers stand over the paper.
     private var paperLiftShown: CGFloat {
-        guard paperOn, deckReady, verb != .sweep, focus == nil, stage == nil, receipt == nil else { return 0 }
-        return paperLift
+        // The slip no longer stands on the foot: with the rows over it,
+        // lowering it opened a void under them (Fable's review, gift cards).
+        return 0
     }
     /// The lift, worked out from where the paper ends with the lift it was
     /// measured under taken off, so lowering it never moves its own measure.
@@ -8304,88 +8361,6 @@ struct MoveSentence: View, Equatable {
             if let row { lineTap(row) }
         }
         .shake(on: overShakes)
-    }
-
-    /// **THE RECEIPT SAYS BOTH SIDES (prd §2076):** what leaves and where it
-    /// goes, large, each a tap from being changed.
-    @ViewBuilder private var padSides: some View {
-        let rows = choiceRowListAt(stageOK: true)
-        let amountRow = rows.first { $0.opens == .amount }
-        let toRow = rows.first { $0.opens == toSideKind }
-        if let with, let units, let toRow {
-            let worth = with.price.map { Self.money(Op.dollars(units, decimals: with.token.decimals, price: $0)) }
-            let tokens = Self.figure(units, decimals: with.token.decimals) + " " + with.token.symbol
-            // **IN THE UNIT IT WAS TYPED (prd §2076 item 3; user, 2026-12-05):**
-            // "$20" typed leads with $20, the token's figure under it; a
-            // figure typed in the token leads with the token, its worth under.
-            // **ON SWAP THE DOLLARS LEAD (user, 2026-12-09, of the canvas
-            // "Swap: dollars first"):** both sides say what they are worth,
-            // large, the tokens on the small line, however it was typed.
-            let typedDollars = amountInDollars && !amount.isEmpty
-            let swapDollars = verb == .swap && worth != nil
-            let fromSide = MovePadSides.Side(
-                text: swapDollars ? (worth ?? tokens) : typedDollars ? heroFigure(with) : tokens,
-                line: typedDollars || swapDollars
-                    ? [tokens, String(localized: "From \(network.name)")].joined(separator: " · ")
-                    : [String(localized: "From \(network.name)"), worth].compactMap { $0 }.joined(separator: " · "),
-                mark: rowMark(.with), hint: Text("Changes the amount")) {
-                    if let amountRow { lineTap(amountRow) }
-                }
-            let toSide: MovePadSides.Side = {
-                if verb == .swap {
-                    let gets = readyGets
-                    let figure = gets?.figure ?? quotePrint ?? padText(toRow)
-                    if let worth = gets?.worth {
-                        return MovePadSides.Side(text: "≈ " + worth, line: [String(localized: "To \(buyHome.name)"), figure].joined(separator: " · "),
-                                                 mark: rowMark(.buy), hint: Text("Changes what you get")) { lineTap(toRow) }
-                    }
-                    let line = String(localized: "To \(buyHome.name)")
-                    return MovePadSides.Side(text: figure, line: line, mark: rowMark(.buy),
-                                             hint: Text("Changes what you get")) { lineTap(toRow) }
-                }
-                // A gift card: the merchant it is for, wearing its mark.
-                if verb == .buy {
-                    return MovePadSides.Side(text: padText(toRow), line: String(localized: "Gift card"), mark: rowMark(.merchant),
-                                             hint: Text("Changes what you get")) { lineTap(toRow) }
-                }
-                // A handle on a payment app (Venmo, Cash App): the app's
-                // mark and its name, cashed out through Peer (2026-12-05
-                // walk: the ready page said "testuser · To", no app).
-                if let app = peerApp, resolved == nil {
-                    let handle = to.trimmingCharacters(in: .whitespaces)
-                    return MovePadSides.Side(text: handle.isEmpty ? padText(toRow) : app.shown(handle),
-                                             line: String(localized: "On \(app.name) · \(PeerSend.through)"),
-                                             mark: MoveRowMark(brand: app.name),
-                                             hint: Text("Changes who gets it")) { lineTap(toRow) }
-                }
-                // An address with no name is its tail already: never said twice.
-                let tail = resolved.map { AddressTail.short($0.address) }.flatMap { $0 == padText(toRow) ? nil : $0 }
-                let bare = resolved.map { AddressTail.short($0.address) == padText(toRow) } ?? false
-                return MovePadSides.Side(text: padText(toRow), line: [String(localized: "To"), tail].compactMap { $0 }.joined(separator: " · "),
-                                         face: chipFace(toRow, side: true), hint: Text("Changes who gets it"), quiet: bare) { lineTap(toRow) }
-            }()
-            // One column, said so: left as siblings, the deck's modifiers
-            // stacked When over the sides and it drew centred on them,
-            // across To's word (2026-12-08).
-            VStack(alignment: .leading, spacing: 0) {
-            MovePadSides(from: fromSide, to: toSide, disabled: stage != nil)
-            // Any other choice (Send's From, Swap's When) stays a line, so
-            // a private send or a price is a tap away on the ready page.
-            // A gift card's Category is said by its merchant once ready: it
-            // was how to find one, not part of what is bought.
-            let sideKinds: [Blank] = [.amount, .with, toSideKind] + (verb == .buy ? [.group] : [])
-            ForEach(rows.filter { r in !sideKinds.contains { $0 == r.opens } }) { r in
-                if r.opens == .when, deckOpen != .when {
-                    whenFact(r)
-                } else {
-                    padLine(r)
-                }
-            }
-            }
-        }
-        if let word = stageWord, !stepRowsShown {
-            MoveStatusLine(word: word)
-        }
     }
 
     @ViewBuilder private var chipLines: some View {

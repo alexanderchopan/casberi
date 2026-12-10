@@ -107,6 +107,15 @@ struct MovePadSide: View {
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
+    /// **THE NETWORK ON THE LABEL (user, 2026-12-09, of Fable's review:
+    /// "i like the label"):** a token's network is a word beside From or
+    /// To ("From · Base"), never the small square on its mark, which did
+    /// not read as a name. A network with no name to give keeps its square.
+    private var placeName: String? {
+        guard let mark, mark.token != nil, let n = mark.network else { return nil }
+        return MoveSentence.networkName(mark: n)
+    }
+
     var body: some View {
         Button {
             action()
@@ -120,14 +129,15 @@ struct MovePadSide: View {
                     if let face {
                         face.frame(width: MovePad.pillMark, height: MovePad.pillMark)
                     } else if let mark {
-                        MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.pillMark)
+                        MoveRowMark(token: mark.token, network: placeName == nil ? mark.network : nil,
+                                    brand: mark.brand, size: MovePad.pillMark)
                     } else {
                         MovePadLead(glyph: glyph)
                     }
                 }
                 .frame(width: MovePad.leadColumn, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: word)
+                    Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
                         .dsText(.fact15)
                         .foregroundStyle(tone == .open ? DS.pickInk : DS.textSecondary)
                         .lineLimit(1)
@@ -161,7 +171,7 @@ struct MovePadSide: View {
         }
         .buttonStyle(PressSpring())
         .disabled(disabled)
-        .accessibilityLabel(Text(verbatim: ([word, text] + (fact.map { [$0.word, $0.value] } ?? [])).joined(separator: ", ")))
+        .accessibilityLabel(Text(verbatim: ([placeName.map { "\(word), \($0)" } ?? word, text] + (fact.map { [$0.word, $0.value] } ?? [])).joined(separator: ", ")))
         .accessibilityAddTraits(tone == .open ? [.isSelected] : [])
     }
 
@@ -190,6 +200,10 @@ struct MovePadFieldRow<Field: View>: View {
     /// What the row already holds keeps its mark while it is searched
     /// (review 2026-12-09): opening a row never takes its identity away.
     var mark: MoveRowMark? = nil
+    private var placeName: String? {
+        guard let mark, mark.token != nil, let n = mark.network else { return nil }
+        return MoveSentence.networkName(mark: n)
+    }
     let close: () -> Void
     @ViewBuilder let field: () -> Field
 
@@ -197,7 +211,9 @@ struct MovePadFieldRow<Field: View>: View {
         HStack(spacing: DS.Space.s3) {
             Group {
                 if let mark {
-                    MoveRowMark(token: mark.token, network: mark.network, brand: mark.brand, size: MovePad.pillMark)
+                    // The network is a word on the label, as on a shut row.
+                    MoveRowMark(token: mark.token, network: placeName == nil ? mark.network : nil,
+                                brand: mark.brand, size: MovePad.pillMark)
                 } else {
                     MovePadLead(glyph: searches ? "magnifyingglass" : glyph)
                 }
@@ -208,7 +224,7 @@ struct MovePadFieldRow<Field: View>: View {
                     close()
                     DSHaptic.selection()
                 } label: {
-                    Text(verbatim: word)
+                    Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
                         .dsText(.fact15)
                         .foregroundStyle(DS.pickInk)
                         .lineLimit(1)
@@ -325,7 +341,29 @@ struct MovePadAmount: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             HStack(spacing: DS.Space.s3) {
-                if lead != nil || leadDollars || leadBlank {
+                if let flip {
+                    // **THE LEAD IS THE SWITCH (user, 2026-12-09, of Fable's
+                    // review: "amount: yes change it"):** where the figure
+                    // has another unit, its disc flips to it. The token's
+                    // mark here repeated From's, one row up.
+                    Button {
+                        flip.act()
+                    } label: {
+                        Circle().fill(DS.fillFaint)
+                            .frame(width: MovePad.pillMark, height: MovePad.pillMark)
+                            .overlay {
+                                Image(systemName: "arrow.up.arrow.down")
+                                    .dsGlyph(.body, weight: .semibold)
+                                    .foregroundStyle(DS.pickInk)
+                            }
+                            .frame(width: MovePad.leadColumn, height: DS.Hit.min, alignment: .leading)
+                            .contentShape(Rectangle())
+                    }
+                    .buttonStyle(PressSpring())
+                    .disabled(disabled)
+                    .accessibilityLabel(Text(verbatim: flip.word + ", " + flip.value))
+                    .accessibilityHint(Text("Types the amount in the other unit"))
+                } else if lead != nil || leadDollars || leadBlank {
                     Circle().fill(DS.fillFaint)
                         .frame(width: MovePad.pillMark, height: MovePad.pillMark)
                         .overlay {
@@ -387,19 +425,11 @@ struct MovePadAmount: View {
                 .accessibilityValue(cover?.said ?? Text(verbatim: ""))
                 .accessibilityHint(typing ? Text("Closes the keys") : Text("Opens the keys"))
                 .accessibilityAction { if !disabled { action() } }
+                // The other unit stands at the end as a fact; the lead flips.
                 if let flip {
-                    Button {
-                        flip.act()
-                    } label: {
-                        MovePadFact(word: flip.word, value: flip.value, flips: true)
-                            .frame(minHeight: DS.Hit.min)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressSpring())
-                    .disabled(disabled)
-                    .fixedSize()
-                    .accessibilityLabel(Text(verbatim: flip.word + ", " + flip.value))
-                    .accessibilityHint(Text("Types the amount in the other unit"))
+                    MovePadFact(word: flip.word, value: flip.value)
+                        .fixedSize()
+                        .accessibilityHidden(true)
                 } else if let unit { unit }
             }
             // The figure never moves when its row opens.

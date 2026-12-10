@@ -42,10 +42,16 @@ keeps it).
   the phone; still the pass's slowest rider.
 - A warm circuit load for private proofs (6–11 s today, proving 0.4–2.2 s
   of it); Railgun's proof not yet timed.
-- The live total: 10.1 s on the phone, the holdings read 9 s of it
-  (budget 5 s).
-- A4: drop the unfiltered Zerion retry after a day of logs (2 of 2 failed).
-- Read MetricKit's hangs once a release.
+- The live total: 10.1 s on the phone (budget 5 s). Measured per stage
+  2026-12-09: Earn's lent read ran out its 10 s wait every launch, now 5 s
+  (it no longer sets the total); the holdings read is 9–10 s, finding the
+  tokens 6 s (Tor 2.7–2.9 s, Zerion 4.2–4.6 s through it) and pricing them
+  3–4 s (DeFiLlama, then pools; asking both at once measured no gain). With
+  Tor kept, the finding alone is past the budget; the last reading, dated,
+  is what Home draws until then.
+- Read MetricKit's hangs once a release (read 2026-12-09 through App Store
+  Connect: no hang signatures on builds 1137–1148, and no hang rate
+  published, too few devices yet; read again after the next release).
 - Move's selecting pass (the 2026-12-09 review, items 1–15).
 
 ## Ruled, and not reopened here

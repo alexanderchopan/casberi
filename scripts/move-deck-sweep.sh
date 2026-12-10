@@ -108,7 +108,9 @@ xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
 for t in "${TARGETS[@]}"; do
   a=("${(@f)$(split "$t")}")
   name=${a[1]}; raised=${a[2]}
-  args=(${(z)a[3]})
+  # Split on spaces, never as shell words: (z) cut a draft at its own bars
+  # ("20|0x…|USDC@Base" launched as "20"), so Send never reached Ready.
+  args=(${(s: :)a[3]})
   xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
   xcrun simctl launch --console-pty "$DEV" "$BUNDLE" -onboarded YES -hideDemoBanner YES -theme.light NO \
     "${args[@]}" ${(z)${MOVE_DECKS_ARGS:-}} > "$OUT/$name.log" 2>&1 &

@@ -233,7 +233,11 @@ final class LendMove {
         return ([(symbol: Self.walletSymbol, usd: stand.usd, holderID: Self.holderID, label: String(localized: "Lent"))], stand.asOf)
     }
     /// How long the total waits for what is lent (`walletHolding`).
-    nonisolated static let totalWait: Double = 10
+    /// Five seconds, the total's budget (2026-12-09): on the phone the read
+    /// ran out the old ten on every launch, so the total waited ten for a
+    /// figure that then stood on its last reading anyway. It still does,
+    /// dated, and the read lands for the next pass.
+    nonisolated static let totalWait: Double = 5
 
     /// True when `task` finished inside the bound. The task is never
     /// cancelled and never waited past it (a task group would wait for it:

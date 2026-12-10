@@ -77,7 +77,8 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | A setting | `DSToggleRow` | the switch with what it costs |
 | The rest of a long list | `DSMoreRow` | |
 | Money: a token, a move, a holding | `walletListRow()` with `TokenRowLabel` | one pitch for every Wallet list |
-| A line on Account | `AccountLine` | the one exception to "no plates" |
+| A line on Account | `AccountLine` | an exception to "no plates" |
+| A place on Receive | `ReceiveCard` | a card in the place's colour; the other exception to "no plates" |
 | A label and its value (a fact) | `DSSpecTable` + `DSSpecRow` | grey label, white value trailing, 44pt |
 | A step in a process | `DSStepRow` with a `DSStepMark` | done, now, next, failed or numbered |
 | A name and its money, on one line or the money under it | `DSLineOrStack` | money is never cut: where both do not fit (an SE, the largest text, a long language) the figure stands under the name; `DSFeedRow` and `AccountLine` do this themselves |
@@ -158,7 +159,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
 ## Bans
 
 - No hairlines, dividers or strokes as separators.
-- No plates, cards or elevated surfaces under content (except Account's lines).
+- No plates, cards or elevated surfaces under content (except Account's lines and Receive's cards).
 - No `.kerning()`, no all-caps.
 - No `.font(.system(size:))`, no literal colours, no literal animation curves.
 - No `Button` styled `.plain`.
@@ -201,7 +202,7 @@ draw through `DSStepRow`/`DSStepMark`.
    head's lead and the faces.
 2. **Type ramp (§2083):** six headings; `heading52`, `heading44` and `stat24`
    are deleted.
-3. **Plates:** one exception, Account's lines; `MoneyPlateRows` is deleted.
+3. **Plates:** two exceptions, Account's lines and Receive's cards (2026-12-09); `MoneyPlateRows` is deleted.
    Receipt paper is not a plate: Move's receipts and slips, and Statement's
    slip (2026-12-06, straight, no tilt, no stamp: a page's statement, not a
    receipt just printed), and Transactions' head (2026-12-07,
@@ -216,10 +217,15 @@ draw through `DSStepRow`/`DSStepMark`.
    Linked's, the Watchlist's, Following's and a followed wallet's compose
    it; none is drawn by hand.
    **Home's eight lines (2026-12-07):** Public, Private, Linked and the five
-   doors are one flush block, `heading20` heavy at `homeSideLinePitch`
-   (34pt); a balance's figure is heavy white, a door's `body17` grey. The
-   places row over the balance is `DSHomeDoor(title: true)`, the page
-   title's rung.
+   doors are one flush block, `heading20` medium at `homeSideLinePitch`
+   (34pt); a balance's figure is medium white, a door's `body17` grey. The
+   places row over the balance is `DSHomeDoor(title: true)`: `body17`
+   medium, grey, Risks amber while a finding is unseen.
+   **The balance is the one loud thing (2026-12-09, user: it "doesn't feel
+   special. everything around it is white and bold"):** green
+   (`DS.balanceInk`), everything around it quieter. Nothing beside it wears
+   green: the Watchlist line's change is grey on Home, its sign saying up or
+   down; the Watchlist page keeps green and red.
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a
    sheet.
 5. **Lists and lines in Move (2026-12-05):** every row in a Move token list is
@@ -417,8 +423,15 @@ draw through `DSStepRow`/`DSStepMark`.
    once, and leaves "Your first money, $120 from ana.eth" under the balance.
    Receive reads as Home's balances: groups in Home's side head, each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
-   the word grey at the leading edge and its value at the trailing. Every
-   place is grey, Aztec's too; colour is a move or a warning, never a place.
+   the word grey at the leading edge and its value at the trailing.
+   **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each
+   place is a `ReceiveCard` in its own colour (`ReceiveCardTint`), the one
+   page where a colour names a place, because the place is what you choose
+   there. Private's cards overlap as a stack: one open with every line, the
+   others their name and rule (who can pay it, else what it takes), a tap
+   bringing one up. Your public account is a card of its own, always open. A
+   pale card sets the light theme's inks for its words; on a card Copy takes
+   the card's own ink, never the pick's pink.
 6. **Apps and Notes (2026-12-05):** Apps' Feed categories follow the product's
    order (`CategoryOrder`), not A–Z; the Wallet's line under the Wallet's word
    reads Apps. No row in the Notes page carries an age (§902 everywhere).
@@ -435,3 +448,15 @@ draw through `DSStepRow`/`DSStepMark`.
    `MoveScreen` (`.dynamicTypeSize(...accessibility1)`), every Move page and
    the tray. Rows that grow instead were drawn and declined: more work on 17
    decks for the few who read past that size, and longer pages that scroll.
+9. **Move, Fable's review ruled (user, 2026-12-09):** From and To keep one
+   shape from the first tap through Ready (`MovePadSide`); the receipt paper
+   starts under them and holds the receipt's lines alone. Sweep and a
+   ready limit order still draw `MovePadSides`' large sides on the paper:
+   Sweep has no From and To rows to keep, and the limit order is next. A token's network is a word on the
+   label ("From · Base"), never a square on its mark. Amount's lead is the
+   switch between dollars and the token where the figure has both; the other
+   unit stays at the row's end as a fact. A Move list's row is 48pt
+   (`MoveDeck.listPitch`); Home and Holdings keep 40. Declined: token-first
+   lists (the place sets the rules, and private stays first), Sweep moved to
+   the end of Swap's list (you choose to sweep before you choose a token),
+   payment apps as rows (the tiles stay).

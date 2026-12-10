@@ -6,6 +6,10 @@ import SwiftUI
 /// words; under them stands what the step on is asking (its rows, the keys);
 /// the foot is the way back and one word, held to act.
 enum MoveDeck {
+    /// **A MOVE LIST'S ROW IS 48PT (user, 2026-12-09, of Fable's review:
+    /// "taller rows in token list, ok"):** a pick of money gets more than
+    /// the 44pt floor; Home and Holdings keep the Wallet's 40.
+    static let listPitch: CGFloat = 48
     /// A step word's row, and the group words' row under it.
     static let stepsHeight: CGFloat = 52
     /// The kinds' chips over the steps (`MoveDeckKinds`): one Chip's target.
@@ -403,6 +407,7 @@ struct MovePasteRow: View {
                 Spacer(minLength: 0)
             }
             .walletRowPitch()
+            .frame(minHeight: MoveDeck.listPitch)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -1372,6 +1377,7 @@ struct MoveTokenGrid: View {
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, MoveReceipt.listColumn)
                             .walletRowPitch()
+                            .frame(minHeight: MoveDeck.listPitch)
                             .contentShape(Rectangle())
                     }
                     .buttonStyle(RowPress())
@@ -1396,6 +1402,7 @@ struct MoveTokenGrid: View {
             DSHaptic.selection()
         } label: {
             Self.row(c, flies: c.flies && flies.contains(c.id))
+                .frame(minHeight: MoveDeck.listPitch)
                 // An open place's tokens stand under its name, not
                 // its mark (2026-12-05 walk: Base's tokens read as
                 // more places).
@@ -1455,6 +1462,7 @@ struct MoveTokenGrid: View {
             // No inset of its own: it stands on its group's edge, as the
             // head over it does (2026-12-08).
             .walletRowPitch()
+            .frame(minHeight: MoveDeck.listPitch)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())

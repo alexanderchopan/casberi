@@ -3352,8 +3352,17 @@ enum WalletIngest {
     }
 
     private static func fetchHeldTokensUncached(addresses: [String]) async -> [HeldToken]? {
+        // Each stage timed per wallet (`walletPerf| wallet`, 2026-12-09): the
+        // holdings read was 9.2 s of the phone's 10.1 s total, and the sum
+        // said nothing about which stage.
+        let t0 = Date()
+        let tail = addresses.first.map { AddressTail.short($0) } ?? "?"
         let (candidates, reached) = await heldCandidates(addresses: addresses)
-        guard reached else { return nil }
+        let t1 = Date()
+        guard reached else {
+            if WalletPerf.logs { NSLog("[Casberi] walletPerf| wallet %@ candidates=%.0f unreached", tail, t1.timeIntervalSince(t0) * 1000) }
+            return nil
+        }
         // **THE FLOOR IS THE ARM'S, AND $1.99 WAS EATING REAL MONEY (prd §826,
         // user: "my balance is showing 6$ but i have more than that").**
         //
@@ -3421,7 +3430,13 @@ enum WalletIngest {
         // last-known reading could not stand in and the page said "Nothing
         // held". nil is never cached and reads as unreached.
         if indexed.isEmpty, !stuck.isEmpty { return nil }
+        let t2 = Date()
         let held = await ownNodeAmounts(indexed)
+        if WalletPerf.logs {
+            NSLog("[Casberi] walletPerf| wallet %@ candidates=%.0f prices=%.0f node=%.0f tokens=%d", tail,
+                  t1.timeIntervalSince(t0) * 1000, t2.timeIntervalSince(t1) * 1000,
+                  Date().timeIntervalSince(t2) * 1000, indexed.count)
+        }
         // A live read, so a fresh one to check against Ethereum itself (prd
         // §1825); a window's hit never comes here, so once a window at most.
         for (owner, tokens) in Dictionary(grouping: held, by: \.owner) {

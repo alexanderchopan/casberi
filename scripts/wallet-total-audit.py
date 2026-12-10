@@ -379,7 +379,9 @@ def audit(texts: dict) -> list:
                    "and reaches nobody (prd §825)")
 
     # 6 — a failure never reads as an empty wallet (prd §1592).
-    if "guard lastStatus == 200," not in body(code["ZerionAPI"], "func dataRows("):
+    # The status guard lives in `dataRowsStatus`, which `dataRows` wraps
+    # (2026-12-09: the retry reads the status to tell a refusal from no reach).
+    if "guard lastStatus == 200," not in body(code["ZerionAPI"], "func dataRowsStatus("):
         bad.append("ZerionAPI.dataRows takes a non-200 `data` as an answer — a wallet Zerion "
                    "is still indexing (202) reads as holding nothing (prd §1592)")
     if "guard !result.isEmpty else {" not in body(code["WalletIngest"], "func collectCandidatesZerion("):

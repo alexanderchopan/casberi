@@ -496,6 +496,11 @@ enum DS {
     static var confirmInk: Color {
         moreContrast ? confirm : Color.adaptive(dark: "#30d158", light: "#1f7936")
     }
+    /// **HOME'S BALANCE IS GREEN (2026-12-09, user picked it over white).**
+    /// The confirm hue, named apart because it is no status: it is the one
+    /// loud thing on Home. Nothing beside it may wear green (the Watchlist
+    /// row's change is grey there), or the two read as one fact.
+    static var balanceInk: Color { confirmInk }
 
     // MARK: - Glass & overlays  — liquid glass, brief §8 / shell spec
 

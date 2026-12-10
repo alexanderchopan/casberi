@@ -28,6 +28,12 @@ enum MoveWarm {
         AztecAccountStore.shared.warm()
         // Your Railgun wallet's sync too (prd §1728 item 3).
         RailgunHoldings.shared.warm()
+        // Privacy Pools' send circuits, once you hold private money there:
+        // a private send then proves from this phone's copy.
+        Task.detached(priority: .utility) {
+            guard !(await PrivateMoneyStore.shared.walletHolding()).isEmpty else { return }
+            await PrivacyArtifactStore.shared.prefetchSend(chainId: PrivacyNetwork.ethereum.chainId)
+        }
     }
 }
 

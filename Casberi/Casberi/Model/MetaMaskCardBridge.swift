@@ -491,15 +491,19 @@ enum MetaMaskCardBridge {
             var from = cursor + 1
             let budget = chain.maxRange * chain.maxChunks
             if latest - from >= budget { from = latest - budget + 1 }
+            // **FOUR AT ONCE (best-wallet spec, 2026-12-09):** Base's first
+            // sight is 44 windows, asked one after another the pass's slowest
+            // rider (12–21 s on the phone). The windows go four at a time;
+            // the cursor still moves only over the unbroken run from the
+            // start, so a window that failed is asked again next pass.
+            let windows = Self.windows(from: from, to: latest, range: chain.maxRange)
+            let chunks = await Self.fetchWindows(chain, wallet: address, windows: windows)
             var scanned = from - 1
             var logs: [[String: Any]] = []
-            while scanned < latest {
-                let to = min(scanned + chain.maxRange, latest)
-                guard let chunk = await fetchSpends(chain, wallet: address,
-                                                    from: scanned + 1, to: to)
-                else { break }   // transient — keep the cursor, retry next pass
+            for (window, chunk) in zip(windows, chunks) {
+                guard let chunk else { break }   // transient — keep the cursor, retry next pass
                 logs += chunk
-                scanned = to
+                scanned = window.to
             }
             guard scanned > cursor else { continue }
 
@@ -831,6 +835,40 @@ enum MetaMaskCardBridge {
     /// the `address` filter, the two settlements are an OR-array in the `to`
     /// topic, and one call is the whole read (measured: the OR count equals
     /// the two separate reads summed).
+    /// The block windows from `from` to `to`, each at most `range` wide.
+    nonisolated static func windows(from: Int, to: Int, range: Int) -> [(from: Int, to: Int)] {
+        guard range > 0, from <= to else { return [] }
+        var out: [(from: Int, to: Int)] = []
+        var start = from
+        while start <= to {
+            let end = min(start + range - 1, to)
+            out.append((start, end))
+            start = end + 1
+        }
+        return out
+    }
+
+    /// Each window's logs, in the windows' order, four asked at a time.
+    private static func fetchWindows(_ chain: Chain, wallet: String,
+                                     windows: [(from: Int, to: Int)]) async -> [[[String: Any]]?] {
+        var out = [[[String: Any]]?](repeating: nil, count: windows.count)
+        var next = 0
+        await withTaskGroup(of: (Int, [[String: Any]]?).self) { group in
+            func add() {
+                guard next < windows.count else { return }
+                let i = next, w = windows[i]
+                next += 1
+                group.addTask { (i, await fetchSpends(chain, wallet: wallet, from: w.from, to: w.to)) }
+            }
+            for _ in 0..<4 { add() }
+            for await (i, rows) in group {
+                out[i] = rows
+                add()
+            }
+        }
+        return out
+    }
+
     private static func fetchSpends(_ chain: Chain, wallet: String, from: Int,
                                     to: Int) async -> [[String: Any]]? {
         guard to - from <= chain.maxRange else { return nil }  // trap 2, structurally

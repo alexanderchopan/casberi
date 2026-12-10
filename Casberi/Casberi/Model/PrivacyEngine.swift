@@ -556,6 +556,26 @@ actor PrivacyArtifactStore {
         return try await task.value
     }
 
+    /// **A PRIVATE SEND NEVER DOWNLOADS ITS CIRCUITS (best-wallet spec, item
+    /// 3, 2026-12-09):** a proof took 6–11 s on the bench, proving 0.4–2.2 s
+    /// of it; the rest was loading. Move's warm-up (`MoveWarm`) fetches the
+    /// send circuits on Ethereum once you hold private money there, so the
+    /// proof starts from this phone's copy. Each is hash-checked as any
+    /// read is; one already here costs a read and a hash.
+    static let sendCircuits = ["transact_1x1", "transact_1x2", "transact_2x2"]
+
+    func prefetchSend(chainId: Int) async {
+        guard let pins = PrivacyArtifacts.pins(chainId: chainId) else { return }
+        for name in Self.sendCircuits {
+            guard let circuit = pins[name] else { continue }
+            for kind in PrivacyArtifacts.Kind.allCases {
+                let file = circuit.file(kind)
+                if isCached(file) { continue }
+                _ = try? await data(for: file)
+            }
+        }
+    }
+
     /// Whether a file is already here and verified (no download).
     func isCached(_ file: PrivacyArtifacts.File) -> Bool {
         guard let dir = try? directory(),

@@ -116,6 +116,12 @@ enum ZerionAPI {
     /// chain-filtered read and its unfiltered retry are the same request made
     /// twice, never two spellings that can drift apart.
     private static func dataRows(_ url: String, auth: String, ahead: Bool = false) async -> [[String: Any]]? {
+        await dataRowsStatus(url, auth: auth, ahead: ahead).rows
+    }
+
+    /// The same read with the status it ended on (0 when nothing was asked
+    /// or nothing answered), so a caller can tell a refusal from no reach.
+    private static func dataRowsStatus(_ url: String, auth: String, ahead: Bool = false) async -> (rows: [[String: Any]]?, status: Int) {
         // Through the lane (prd §934, §1722): three in flight, spaced, a
         // holdings read `ahead` of a transactions sweep, and a 429 waited out
         // rather than read as "unreached".
@@ -130,7 +136,7 @@ enum ZerionAPI {
                 #if DEBUG
                 NSLog("[Casberi] zerion: day pool exhausted, not asking %@", url.prefix(90).description)
                 #endif
-                return nil
+                return (nil, 0)
             }
             let (body, status, http) = await ZerionLane.shared.run(ahead: ahead) {
                 await IngestSupport.getJSONResponse(url, auth: "Basic \(auth)")
@@ -168,8 +174,8 @@ enum ZerionAPI {
         // relaunch (user: "it shows my private balance but not my main").
         // Anything else is unreached, which hands the wallet to Alchemy.
         guard lastStatus == 200, let root = json as? [String: Any],
-              let data = root["data"] as? [[String: Any]] else { return nil }
-        return data
+              let data = root["data"] as? [[String: Any]] else { return (nil, lastStatus) }
+        return (data, lastStatus)
     }
 
     /// Every simple (wallet) fungible holding for one address, across the chains
@@ -233,16 +239,23 @@ enum ZerionAPI {
         // The number the person is looking at goes before every transactions
         // sweep queued on the lane (prd §1722).
         var rows: [[String: Any]]?
+        var refused = false
         if !ids.isEmpty {
-            rows = await dataRows("\(stem)&filter[chain_ids]=\(ids)", auth: auth, ahead: true)
+            let read = await dataRowsStatus("\(stem)&filter[chain_ids]=\(ids)", auth: auth, ahead: true)
+            rows = read.rows
+            // A 400 is Zerion refusing the filter itself (the Solana id did).
+            refused = read.status == 400
         }
-        if rows == nil, !ids.isEmpty {
-            // A4 (wallet-perf spec): measure the unfiltered retry before
-            // removing it. Logged under `-walletPerf YES`: whether it fired
-            // and whether it found what the filtered read could not.
+        if rows == nil, refused {
+            // **THE RETRY IS FOR A REFUSED FILTER ALONE (wallet-perf spec A4,
+            // 2026-12-09).** It used to follow every failure; measured, both
+            // times it fired it failed too, because a read that timed out
+            // through Tor times out again, at a second round trip and a
+            // second request from the day's pool. A refused chain id is the
+            // one failure asking without the filter can answer (prd §825).
             rows = await dataRows(stem, auth: auth, ahead: true)
             if WalletPerf.logs { NSLog("walletPerf| zerionRetry %@", rows == nil ? "failed too" : "answered") }
-        } else if rows == nil { rows = await dataRows(stem, auth: auth, ahead: true) }
+        } else if rows == nil, ids.isEmpty { rows = await dataRows(stem, auth: auth, ahead: true) }
         guard let data = rows else { return nil }
 
         let owner = address.lowercased()   // matches the Alchemy candidate path
