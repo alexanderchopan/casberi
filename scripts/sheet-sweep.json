@@ -632,7 +632,7 @@
      "tap": "button:=Move"
     }
    ],
-   "anchor": "button:=Receive"
+   "anchor": "button:=Send"
   },
   {
    "id": "person-by-link",
