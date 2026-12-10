@@ -395,14 +395,25 @@ enum MetaMaskCardBridge {
         // answered, which is the difference between "nothing was spent" and
         // "we could not ask" — and this seat's whole surface is a feed, where
         // an empty pass is indistinguishable from a healthy one.
-        for chain in chains {
-            guard let n = await syncChain(chain, context: context,
-                                          addresses: addresses, existing: existing)
-            else { continue }
+        // The three chains and the allowance reads go side by side
+        // (2026-12-09): one after another they were the Wallet pass's
+        // floor, 24–28 s on the phone. Each chain keeps its own cursor.
+        async let canSpend: Void = readCanSpend(addresses: addresses)
+        let counts = await withTaskGroup(of: Int?.self) { group in
+            for chain in chains {
+                group.addTask { @MainActor in
+                    await syncChain(chain, context: context, addresses: addresses, existing: existing)
+                }
+            }
+            var counts: [Int?] = []
+            for await n in group { counts.append(n) }
+            return counts
+        }
+        for n in counts.compactMap({ $0 }) {
             anyChainAnswered = true
             added += n
         }
-        await readCanSpend(addresses: addresses)
+        await canSpend
         return anyChainAnswered ? added : nil
     }
 

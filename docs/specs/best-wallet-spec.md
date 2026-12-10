@@ -7,16 +7,14 @@ ruling stands. A budget marked "proposed" is a target to argue with.*
 
 ## The goal
 
-**Casberi believes** in everyone's right to information, the internet and
-digital privacy.
+Your life is scattered across a hundred apps and wallets. You spend the
+day switching apps to get anything done. **Casberi is a wallet that keeps
+you posted and private.** Keep it Moving, Privately.
 
-**Casberi believes in the world computer**, and Ethereum is it. Casberi
-holds to Ethereum's principles: censorship-resistant, open source, private
-and secure (CROPS).
+## How the work is guided
 
-**From these, Casberi is built on four principles.** The bar is one of the
-best-designed apps in the world, measured against the apps people love,
-not against other wallets.
+The bar is one of the best-designed apps in the world, measured against
+the apps people love, not only against other wallets.
 
 1. **Yours.** On device, self-custody, more than one key, safe backups. No servers, no tracking, verified on your phone, fallbacks. Open source, exportable, portable. Accessible.
 2. **Private.** Private by default, private reads, proofs on your phone. Several privacy systems, not one.
@@ -27,75 +25,28 @@ Yours leads: privacy held by someone else is a promise, so where the two
 conflict, Yours wins.
 
 Conceded on purpose: a card, tap to pay, perps, points, gas paid for you,
-fifty networks, a social login, a push the second money lands, Android, a
+fifty networks, receiving from another network, sites and apps connecting to the account, a social login, a push the second money lands, Android, a
 Mac build, a browser extension.
 
 ## Needs you
 
-Everything left that only you can settle, as one question each. Nothing
-here is done; what is done is gone from this spec (git keeps it).
+Nothing waits on you today; what is done is gone from this spec (git
+keeps it).
 
-### Decide
-
-1. **Receive from another network is broken (live in 3.0.55).** Relay now
-   refuses deposit addresses without a key. Pick one: a Relay API key (you
-   make the account; it ships in the app like the Alchemy key), or NEAR
-   Intents' 1Click (no key, 0.25% more, covers Ethereum, Base and
-   Robinhood). Round-ups to another network wait until then.
-2. **Your own node and Home.** A node can't list which tokens you hold.
-   With your node set, should Home count only the tokens Casberi knows on
-   that network, or keep asking Zerion and Alchemy for the list and say so?
-3. **Privacy Pools keys only open in Casberi.** 0xBow's app derives keys
-   from a plain key's signature; a Safe can't make one. Derive Casberi's the
-   same way once 0xBow fixes its placeholder app id (money already in would
-   move), or ask 0xBow to accept a seed?
-4. **Private exits (ETHBEAT's checks).** Railgun's and Tacit's exits go
-   back to the account that shielded: offer a fresh address, or say the
-   link on the page? Should Privacy Pools' "Wait a day" advice apply to
-   Railgun and Tacit too? One Tacit deposit address per network, not per
-   payer: keep and say so, or change?
-5. **Zerion order.** Holdings are re-read before transactions (prd §1722),
-   so new transactions can wait up to 36 s. Keep, or transactions first?
-6. **Two Move layouts.** Railgun's "A Railgun broadcaster sends it" now puts
-   its amount on the next line at normal size; keep? Buy by card prints the
-   value above its name ("Stripe / Card taken by"), unlike every other
-   page; flip it?
-7. **Connect (sites and apps).** Ruled "do it" 2026-12-08; it needs your
-   call on a drawing: a fresh account per app by default, what a site may
-   ask, and how a request reads before Face ID.
-
-### With your phone and real money
-
-Each moves money, so each needs you there to approve it.
-
-8. A send through Robinhood's second bundler (Alchemy answers and serves
-   Casberi's EntryPoint; no send has gone through it), and the "Get ETH
-   on Robinhood" door with a real refusal.
-9. Home after your own send: the "After your send of $20 · checking" line
-   with a real send.
-10. Hold to "Sent" timed: Base 5 s, Ethereum 20 s.
-11. "Without Casberi": opening your account in Safe's app and the others,
-    on a funded account.
-12. Walletbeat #1744: a traffic recording of each flow on a funded phone.
-
-### With your phone, no money
-
-13. Move walked with VoiceOver on.
-14. A real money-arriving slip, and Move's motion recorded.
-15. First open to an account that can receive (10 s), and new phone to
-    money back (2 min, two phones).
-
-### Your yes to send
-
-16. Walletbeat `#1881` review comments as they come; the ETHBEAT ask to
-    check Casberi's pages (after 4); listing asks to Safe, Railgun,
-    Privacy Pools, Aztec, Tacit, Helios and Tor, drafted in
-    `docs/marketing/listing-asks.md`. All after Apple approves the release.
+Settled 2026-12-09: Receive from another network is taken off, and Relay with it (its key must stay on a server; Casberi has none); sites and apps do not connect (few connect from a phone's browser, and it is the largest signing risk the app could take on); with your own node, Home keeps asking Zerion and Alchemy which tokens you hold, reads every amount from your node, and says so; Privacy Pools money opens in Casberi only (Export keys has nothing for it); 0xBow asked to open an account from a pasted root secret, and whether its placeholder app id is final (privacy-pools-website-v2#164); private exits (Railgun, Tacit) offer a fresh address,
+with no "wait a day" advice of Casberi's own; Tacit keeps one deposit
+address per network; Zerion keeps reading holdings before transactions
+(the balance is what you open the app for); Railgun's broadcaster line
+stays as drawn; Buy by card's lines are flipped, name left.
 
 ## Left for Claude
 
-- MetaMask Card's three chains side by side (24–28 s, the pass's floor):
-  built, measuring on the phone.
+- Railgun's and Tacit's exits to a fresh address (settled 2026-12-09).
+- Take off Receive from another network, and Relay with it.
+- With your own node: Home's token list from Zerion and Alchemy, every
+  amount from your node, and a line saying so.
+- MetaMask Card's three chains side by side: 24–28 s down to 12–21 s on
+  the phone; still the pass's slowest rider.
 - A warm circuit load for private proofs (6–11 s today, proving 0.4–2.2 s
   of it); Railgun's proof not yet timed.
 - The live total: 10.1 s on the phone, the holdings read 9 s of it
@@ -103,29 +54,54 @@ Each moves money, so each needs you there to approve it.
 - A4: drop the unfiltered Zerion retry after a day of logs (2 of 2 failed).
 - Read MetricKit's hangs once a release.
 
+## Checks for later
+
+Tests, not decisions; none is needed now. The first five move money.
+
+- A send through Robinhood's second bundler (Alchemy answers and serves
+  Casberi's EntryPoint; no send has gone through it), and the "Get ETH
+  on Robinhood" door with a real refusal.
+- Home after your own send: the "After your send of $20 · checking" line
+  with a real send.
+- Hold to "Sent" timed: Base 5 s, Ethereum 20 s.
+- "Without Casberi": opening your account in Safe's app and the others,
+  on a funded account.
+- Walletbeat #1744: a traffic recording of each flow on a funded phone.
+- Move walked with VoiceOver on.
+- A real money-arriving slip, and Move's motion recorded.
+- First open to an account that can receive (10 s), and new phone to
+  money back (2 min, two phones).
+
 ## Ruled, and not reopened here
 
-So nobody proposes them off this page: a seed phrase or key import; Keycard
-or a hardware tap; hardware wallet support; a backup-key step or any change
-to how accounts are made or recovered; the L2 escape hatch; a new network
-without send, receive and swap together; request links of Casberi's own (an
-app's own format, Tacit's, is read and shared); a private gas tank; public
-lending as its own venue; a new engine for a verb used rarely; a swap fee;
-affiliate links; writing through a connected app; viewing-key reads; a
-post-quantum owner before the Ethereum Foundation's account ships; app-side
-changes for the Privacy Pools label leak; sliders, a QR on Receive, a line
-of subtext, a renamed Move label; Candide's module; direct reads to save
-time; a "Scan all" on Risks (each address scans on its own tap, for
-privacy, 2026-12-09); profit, average cost or any cost basis per token
-(2026-12-09: it may make errors); a switch to leave an app off Home; Buy's price in the
-token before the hold; scam checks on Sweep, Earn and the private deposits.
+So nobody proposes them off this page, by the principle each serves.
 
-No audit or bounty for now, and nothing claims one. Nothing is charged;
-subscriptions when the app is mature, never a swap fee. A card buys on
-Ethereum only. Pimlico's public endpoint stays the first bundler until the
-refusal count says one send in a hundred is refused. WalletConnect's
-library stays linked (its analytics are off). Railgun's screening node
-through Tor is enough. Tor is not traded for speed.
+**Yours.** No seed phrase or key import; no Keycard, hardware tap or
+hardware wallet; no backup-key step or any change to how accounts are made
+or recovered; no L2 escape hatch; no post-quantum owner before the Ethereum
+Foundation's account ships; not Candide's module. Pimlico's public endpoint
+stays the first bundler until one send in a hundred is refused.
+WalletConnect's library stays linked (its analytics are off). No audit or
+bounty for now, and nothing claims one.
+
+**Private.** No private gas tank; no viewing-key reads; no app-side change
+for the Privacy Pools label leak; no direct reads to save time, and Tor is
+not traded for speed. Railgun's screening node through Tor is enough. No
+"Scan all" on Risks: each address scans on its own tap (2026-12-09).
+
+**Posted.** No new network without send, receive and swap together; no
+request links of Casberi's own (an app's own format, Tacit's, is read and
+shared); no public lending as its own venue; no writing through a connected
+app; no switch to leave an app off Home; no profit, average cost or cost
+basis per token (2026-12-09: it may make errors); no scam checks on Sweep,
+Earn or the private deposits. A card buys on Ethereum only.
+
+**Crafted.** No sliders, no QR on Receive, no line of subtext, no renamed
+Move label; no new engine for a verb used rarely; no Buy price in the token
+before the hold.
+
+**Money.** Nothing is charged; subscriptions when the app is mature. Never
+a swap fee, never affiliate links.
 
 ## Sources
 

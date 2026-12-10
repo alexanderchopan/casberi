@@ -31,7 +31,10 @@ enum TitleSeam {
     /// The title line's ceiling, `IngestSupport.titleLine`'s own number.
     static let cap = 80
 
-    /// `object — qualifier`, the object clamped so the qualifier is whole.
+    /// The least of a qualifier kept whole: "Opened · " and a repo's start.
+    static let qualifierFloor = 24
+
+    /// `object — qualifier`; the qualifier is cut before the object.
     /// An empty or nil qualifier is the object alone; an empty object is the
     /// qualifier alone, never a leading seam.
     static func join(_ object: String, _ qualifier: String?, cap: Int = cap) -> String {
@@ -41,8 +44,14 @@ enum TitleSeam {
             .trimmingCharacters(in: .whitespaces)
         guard !qualifier.isEmpty else { return clamp(object, to: cap) }
         guard !object.isEmpty else { return clamp(qualifier, to: cap) }
-        let room = max(8, cap - mark.count - qualifier.count)
-        return clamp(object, to: room) + mark + qualifier
+        // **THE OBJECT KEEPS ITS WORDS (user, 2026-12-09, of a GitHub row
+        // reading "…root secret......").** A row draws the object alone, so
+        // cutting it to keep a long qualifier whole put a stored "…" inside
+        // the line, and the row's own truncation added a second. The
+        // qualifier gives way first, down to `qualifierFloor`.
+        let shortQualifier = min(qualifier.count, qualifierFloor)
+        let kept = clamp(object, to: max(8, cap - mark.count - shortQualifier))
+        return kept + mark + clamp(qualifier, to: max(shortQualifier, cap - mark.count - kept.count))
     }
 
     /// The two halves a row draws: the name, and the line under it (nil when

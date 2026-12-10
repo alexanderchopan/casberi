@@ -126,6 +126,9 @@ enum YourAccountElsewhere {
         return out + erc20
     }
 
+    /// New addresses are paused until a provider makes open ones keylessly.
+    static let newAddressesPaused = true
+
     private struct Kept: Codable { let address: String; let fee: Double?; let seconds: Int? }
 
     /// One address per PAIR: what they send and what arrives (prd §1470).
@@ -173,6 +176,14 @@ enum YourAccountElsewhere {
         if let data = UserDefaults.standard.data(forKey: key), let kept = try? JSONDecoder().decode(Kept.self, from: data) {
             return Route(from: from, token: token, to: net, arrives: arrives,
                          address: kept.address, feeUSD: kept.fee, seconds: kept.seconds)
+        }
+        // **NO NEW ADDRESS FOR NOW (2026-12-09).** Relay asks a key for these
+        // since December, and NEAR Intents' keyless address takes only the
+        // amount it was quoted for: shown as an open address, a different
+        // amount would go back to an account that does not exist on the
+        // sender's network. An address already kept above still works.
+        if newAddressesPaused {
+            throw YourAccountChain.Failure(message: String(localized: "Relay is not making deposit addresses right now"))
         }
         guard from.coins.contains(token) else {
             throw YourAccountChain.Failure(message: String(localized: "Relay does not take \(token.symbol) from \(from.name)"))

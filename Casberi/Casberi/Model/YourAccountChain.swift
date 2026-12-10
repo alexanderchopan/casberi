@@ -833,52 +833,8 @@ enum YourAccountChain {
 
     static func depositAddress(fromChain chainId: Int, currency: String, to target: RoundUps.Target,
                                amount: String, account: String, name: String) async throws -> Deposit {
-        let body: [String: Any] = [
-            "user": account, "recipient": account, "refundTo": account,
-            "originChainId": chainId, "originCurrency": currency,
-            "destinationChainId": target.chainId, "destinationCurrency": target.address,
-            "tradeType": "EXACT_INPUT", "amount": amount, "useDepositAddress": true,
-        ]
-        let (json, status) = await relay("quote/v2", body: body)
-        guard status == 200, let o = json as? [String: Any],
-              let step = (o["steps"] as? [[String: Any]])?.first,
-              let address = step["depositAddress"] as? String, SafeABI.word(address: address) != nil,
-              let details = o["details"] as? [String: Any] else {
-            // Relay asks a key for these since 2026-12 (spec E): said
-            // plainly, in your language, never its English refusal.
-            if (json as? [String: Any])?["errorCode"] as? String == "UNAUTHORIZED" {
-                throw Failure(message: String(localized: "Relay is not making deposit addresses right now"))
-            }
-            let said = (json as? [String: Any])?["message"] as? String
-            throw said.map { Failure(message: $0, from: "Relay") } ?? Failure(message: String(localized: "Relay did not answer on \(name)"))
-        }
-        func side(_ key: String) -> (chain: Int, address: String)? {
-            guard let c = (details[key] as? [String: Any])?["currency"] as? [String: Any],
-                  let chain = c["chainId"] as? Int, let a = c["address"] as? String else { return nil }
-            return (chain, a)
-        }
-        let recipient = details["recipient"] as? String ?? ""
-        guard WalletWatch.sameAddress(recipient, account),
-              let input = side("currencyIn"), input.chain == chainId, input.address.caseInsensitiveCompare(currency) == .orderedSame,
-              let output = side("currencyOut"), output.chain == target.chainId,
-              output.address.caseInsensitiveCompare(target.address) == .orderedSame else {
-            throw Failure(message: String(localized: "Relay asked for something other than this swap, so nothing was signed"))
-        }
-        // An ERC-20 route hands back the transfer it expects: it must be the
-        // one this phone would write.
-        if let item = (step["items"] as? [[String: Any]])?.first, let data = item["data"] as? [String: Any],
-           let calldata = data["data"] as? String, calldata != "0x" {
-            let expected = YourAccountOp.transfer(to: address, amount: amount).map(SafeABI.hex)
-            guard let to = data["to"] as? String, to.caseInsensitiveCompare(currency) == .orderedSame,
-                  calldata.lowercased() == expected?.lowercased() else {
-                throw Failure(message: String(localized: "Relay asked for something other than this swap, so nothing was signed"))
-            }
-        }
-        func usd(_ any: Any?) -> Double? { (any as? String).flatMap(Double.init) ?? (any as? Double) }
-        let out = usd((details["currencyOut"] as? [String: Any])?["amountUsd"])
-        let fees = o["fees"] as? [String: Any]
-        let fee = ["gas", "relayer"].compactMap { usd((fees?[$0] as? [String: Any])?["amountUsd"]) }.reduce(0, +)
-        return Deposit(address: address, outUSD: out, feeUSD: fees == nil ? nil : fee, seconds: details["timeEstimate"] as? Int)
+        try await NearIntents.depositAddress(fromChain: chainId, currency: currency, to: target,
+                                             amount: amount, account: account, name: name)
     }
 
     /// Relay's networks (`/chains`), as it lists them.
@@ -1556,7 +1512,7 @@ enum YourAccountChain {
                     // So the landed send to it reads as this buy, never as spending (prd §1523).
                     RoundUps.noteDeposit(deposit.address, target: roundUp.target)
                     let payment = YourAccountOp.Payment(network: net, token: dollar, amount: roundUp.units,
-                                                        to: deposit.address, toName: "Relay")
+                                                        to: deposit.address, toName: "NEAR Intents")
                     guard let call = YourAccountOp.call(for: payment) else {
                         throw Failure(message: String(localized: "This send could not be written"))
                     }

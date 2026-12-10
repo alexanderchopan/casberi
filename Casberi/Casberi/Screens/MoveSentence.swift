@@ -9431,7 +9431,12 @@ struct MoveSentence: View, Equatable {
                         readyReceipt
                     } else {
                         let facts = readyFacts(listed: false)
-                        if !facts.isEmpty { MoveDeckFacts(title: readyTitle, facts: facts) }
+                        if !facts.isEmpty {
+                            // Buy by card prints the name at the left and the
+                            // answer at the right, as the paper's lines do
+                            // (user, 2026-12-09: "flip").
+                            MoveDeckFacts(title: readyTitle, facts: facts, lines: verb == .deposit, lineHeight: verb == .deposit ? MoveReceiptPaperMetrics.lineHeight : MoveSentence.factHeight)
+                        }
                     }
                     MoveStageRows(stage: stage)
                 }
@@ -9544,7 +9549,12 @@ struct MoveSentence: View, Equatable {
                         readyReceipt
                     } else {
                         let facts = readyFacts(listed: false)
-                        if !facts.isEmpty { MoveDeckFacts(title: readyTitle, facts: facts) }
+                        if !facts.isEmpty {
+                            // Buy by card prints the name at the left and the
+                            // answer at the right, as the paper's lines do
+                            // (user, 2026-12-09: "flip").
+                            MoveDeckFacts(title: readyTitle, facts: facts, lines: verb == .deposit, lineHeight: verb == .deposit ? MoveReceiptPaperMetrics.lineHeight : MoveSentence.factHeight)
+                        }
                     }
                 }
                 .environment(\.moveHoldSlot, (holdLines - 1, holdLines))

@@ -447,7 +447,7 @@ grep -A9 'static func publishAdapter' Casberi/Casberi/Model/YourAccountChain.swi
 grep -q 'YourAccountSigning\|AllowanceModule' Casberi/Casberi/Model/*.swift Casberi/Casberi/Screens/*.swift && { echo "✗ the dropped Allowance-module design is back (prd §1447 item 9, §1455)"; exit 1; }
 grep -q 'guard !calls.contains(where: YourAccount7579.approvesMulticall3) else' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ operations no longer refuse an approval to Multicall3, which anyone could then spend through it (prd §1447 item 15)"; exit 1; }
 grep -q '(c\["vmType"\] as? String) == "evm", (c\["depositAddressEnabled"\] as? Bool) == true' Casberi/Casberi/Model/YourAccountElsewhere.swift || { echo "✗ receiving from another network offers a network Relay takes no keyless deposit address on (prd §1453: EVM only, no Relay key)"; exit 1; }
-grep -q 'WalletWatch.sameAddress(recipient, account)' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a Relay deposit address is taken without Relay naming the account as the one that gets it (prd §1452, §1453)"; exit 1; }
+grep -q 'try await NearIntents.depositAddress(' Casberi/Casberi/Model/YourAccountChain.swift || { echo "✗ a round-up's deposit address no longer comes from NEAR Intents, whose answer is checked (near-intents-selftest.sh)"; exit 1; }
 # Round-ups on the exchanges (prd §1545, user 2026-10-26): a Face ID send buys
 # a token on its own network through the direct swap; Relay is only for a
 # token on another network; an exchange

@@ -9,8 +9,9 @@ import Foundation
 /// bought on the exchanges, as Swap buys (§1542): the best of the pinned
 /// pools, the dollar's exact `approve` to that router and one router call,
 /// the minimum written in and the simulation before Face ID. Only a token on
-/// ANOTHER network goes through Relay: a plain `transfer` of the dollar to
-/// Relay's deposit address for the route (`YourAccountChain.depositAddress`).
+/// ANOTHER network goes through NEAR Intents' 1Click (Relay's until
+/// 2026-12-09, when it began asking a key): a plain `transfer` of the dollar
+/// to the deposit address for the route (`NearIntents.depositAddress`).
 ///
 /// **Who may buy.** A send you approve with Face ID buys. One that did not
 /// buy keeps its change counting (`savedAfter(_:bought:)`), and the buy rides

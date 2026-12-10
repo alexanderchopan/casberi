@@ -2515,6 +2515,7 @@ harness "Wallet-dust self-test" "wallet dust self-test" "scripts/wallet-dust-sel
 # Home drops by your own send at once (user, 2026-12-09): taken off once,
 # ended by the read or the second re-read, never under zero.
 harness "Own-send-pending self-test" "own send pending self-test" "scripts/own-send-pending-selftest.sh" "the own-send-pending self-test failed — run scripts/own-send-pending-selftest.sh"
+harness "NEAR Intents self-test" "near intents self-test" "scripts/near-intents-selftest.sh" "the NEAR Intents self-test failed — run scripts/near-intents-selftest.sh"
 # Move's swaps, straight to the exchanges (prd §1539, §1542). The calls the
 # phone writes, byte for byte against swaps simulated on Base; only pinned
 # routers, exact approvals to the router that swaps, the quote less the

@@ -452,7 +452,12 @@ extension FeedScreen {
             // Apps is a chip at Home's head.
             let appsPanel = quietActivity && !homeHeadShown
             if appsPanel { activityAppsPanel }
-            jumpRoom(onPanel: appsPanel)
+            // **NO SCROLLING INTO NOTHING (user, 2026-12-09: "shouldn't be
+            // able to scroll up if there is nothing there").** The air under
+            // the last section, kept so a jump could bring its name to the
+            // top, stands only as the first run's panel foot; a jump to a
+            // last section stops where the page ends.
+            if appsPanel { jumpRoom(onPanel: true) }
         }
         }
     }

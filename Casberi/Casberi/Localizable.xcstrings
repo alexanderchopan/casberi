@@ -131672,6 +131672,90 @@
         }
       }
     },
+    "NEAR Intents asked for something other than this swap, so nothing was signed" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents pidió algo distinto de este intercambio, así que no se firmó nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intentsがこのスワップとは別のものを求めたため、何も署名していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents가 이 스왑과 다른 것을 요청해 아무것도 서명하지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents 请求的不是这笔兑换，因此未签署任何内容"
+          }
+        }
+      }
+    },
+    "NEAR Intents did not answer on %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents no respondió en %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intentsが%@で応答しませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents가 %@에서 응답하지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents 在 %@ 上没有响应"
+          }
+        }
+      }
+    },
+    "NEAR Intents does not take this route from %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents no acepta esta ruta desde %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intentsは%@からのこのルートに対応していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents는 %@에서 이 경로를 지원하지 않습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "NEAR Intents 不支持从 %@ 出发的这条路线"
+          }
+        }
+      }
+    },
     "NFT" : {
       "localizations" : {
         "es" : {

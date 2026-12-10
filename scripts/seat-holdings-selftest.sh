@@ -52,7 +52,7 @@ grep -qF 'walletSeatOwnHeld(visible).isEmpty ? "empty" : "full"' Casberi/Casberi
   || fail "the app-page probe no longer counts an app's own holdings"
 grep -qF 'ForEach(walletSeatItems(all), id: \.name)' Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
   || fail "Holdings no longer lists the app's own holdings"
-grep -qF 'await readCanSpend(addresses: addresses)' Casberi/Casberi/Model/MetaMaskCardBridge.swift \
+grep -qF 'async let canSpend: Void = readCanSpend(addresses: addresses)' Casberi/Casberi/Model/MetaMaskCardBridge.swift \
   || fail "MetaMask Card's sync no longer reads what the card can draw"
 grep -qF 'await readCards(token: token, transactions: rows)' Casberi/Casberi/Model/PrivacyBridge.swift \
   || fail "Privacy.com's pass no longer reads its cards"

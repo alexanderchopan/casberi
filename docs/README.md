@@ -7,6 +7,7 @@ Start with `product.md` (what Casberi is and what each surface does) and `design
 | File | What it is |
 | --- | --- |
 | `product.md` | What the product is, surface by surface. |
+| `values.md` | What the team believes, and why Casberi is built on Ethereum. |
 | `design-system.md` | Tokens, the component for each need, the bans. |
 | `prd.md` | The old ruling ledger, frozen 2026-12-05. Kept so `§N` citations in code resolve; not read through, and not added to. |
 | `glossary.md` | The words the code and docs use: thing, seat, bridge, room, door and the rest. |
