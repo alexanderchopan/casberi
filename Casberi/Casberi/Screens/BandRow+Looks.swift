@@ -56,23 +56,85 @@ extension BandRow {
 
     @ViewBuilder
     func lookRow(_ look: FeedLook) -> some View {
-        HStack(alignment: look.isTall ? .top : .center, spacing: DS.Space.s3) {
-            if groupedSource == nil {
-                if case let .file(_, type, _) = look {
-                    FileTypeMark(type: type)
-                } else if case let .session(_, _, state?) = look {
-                    SessionStateMark(tone: state.tone)
-                        .frame(width: DS.Mark.row, height: DS.Mark.row)
-                } else {
-                    leaderView
-                        .frame(width: DS.Mark.row, height: DS.Mark.row)
-                }
+        if thread, !typeSize.isAccessibilitySize {
+            // A thread's row (Home, `dsThread`): the lead outside, one line
+            // in a told bubble that hugs it, as `DSFeedRow`'s thread branch.
+            HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                if groupedSource == nil { lookLead(look) }
+                threadBody(look)
+                    .modifier(DSThreadBubble())
+                Spacer(minLength: DS.Space.s6)
             }
-            lookBody(look)
+            .foregroundStyle(DS.textPrimary)
+            .accessibilityElement(children: .combine)
+        } else {
+            HStack(alignment: look.isTall ? .top : .center, spacing: DS.Space.s3) {
+                if groupedSource == nil { lookLead(look) }
+                lookBody(look)
+            }
+            .foregroundStyle(DS.textPrimary)
+            .frame(minHeight: DSFeed.headHeight)
+            .accessibilityElement(children: .combine)
         }
-        .foregroundStyle(DS.textPrimary)
-        .frame(minHeight: DSFeed.headHeight)
-        .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder
+    private func lookLead(_ look: FeedLook) -> some View {
+        if case let .file(_, type, _) = look {
+            FileTypeMark(type: type)
+        } else if case let .session(_, _, state?) = look {
+            SessionStateMark(tone: state.tone)
+                .frame(width: DS.Mark.row, height: DS.Mark.row)
+        } else {
+            leaderView
+                .frame(width: DS.Mark.row, height: DS.Mark.row)
+        }
+    }
+
+    /// A look's one line, for a thread's bubble: its title, and the state
+    /// or figure the look carries at the edge. The second line stays on the
+    /// thing's sheet (Home is titles, prd §1497).
+    @ViewBuilder
+    private func threadBody(_ look: FeedLook) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            switch look {
+            case .plain:
+                EmptyView()
+            case .agentAsk(let question):
+                threadLine(Text(verbatim: question))
+            case let .session(title, _, state):
+                threadLine(Text(verbatim: title))
+                if let state, groupedSource != nil { statusWord(state) }
+            case let .post(name, _, words):
+                threadLine(Text(verbatim: name).fontWeight(.semibold) + Text(verbatim: " " + words))
+            case let .mail(who, what), let .byline(who, what):
+                threadLine(Text(verbatim: who).fontWeight(.semibold) + Text(verbatim: " " + what))
+            case let .code(title, _, state):
+                threadLine(Text(verbatim: Self.saidOnce(title, state?.word)))
+                if let state { statusWord(state) }
+            case let .file(name, _, _):
+                threadLine(Text(verbatim: name))
+                    .truncationMode(.middle)
+            case let .status(title, status):
+                threadLine(Text(verbatim: Self.saidOnce(title, status.word)))
+                statusWord(status)
+            case let .event(title, _, _, _, _, cancelled):
+                threadLine(Text(verbatim: title))
+                    .foregroundStyle(cancelled ? DS.textTertiary : DS.textPrimary)
+                    .strikethrough(cancelled, color: DS.textTertiary)
+            case let .review(title, _, _):
+                threadLine(Text(verbatim: title))
+            case let .figure(title, _, figure, style):
+                threadLine(Text(verbatim: title))
+                figureText(figure, style: style)
+            }
+        }
+    }
+
+    private func threadLine(_ text: Text) -> some View {
+        text
+            .dsText(.body17)
+            .lineLimit(1)
     }
 
     @ViewBuilder

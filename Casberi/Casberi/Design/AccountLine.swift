@@ -210,6 +210,27 @@ struct AccountPlate<Content: View>: View {
     }
 }
 
+/// **ONE GROUP, ONE BUBBLE (owner, 2026-12-10: a page is not a wall of
+/// stacked grey cards).** Your accounts' groups (Private, Public, Safes you
+/// sign for, Following) each stand on a short plate of their own, under a
+/// name and door that stand on the page; `AccountPlate`'s fill, bleed and
+/// corner, with no section name: the group's subhead leads it.
+struct AccountBubble<Content: View>: View {
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, AccountPlate<EmptyView>.bleed)
+        .padding(.top, DS.Space.s1)
+        .padding(.bottom, DS.Space.s3)
+        .background(SectionPanel.fill, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .padding(.horizontal, -AccountPlate<EmptyView>.bleed)
+    }
+}
+
 /// **A SWITCH IS TWO WORDS ON ONE TRACK (prd §1937, §1944):** Off | On,
 /// Dark | Light, Wallet | Activity; the lit one is the setting. A tap on the
 /// other word asks. Move's $ | token switch in a setting's place.

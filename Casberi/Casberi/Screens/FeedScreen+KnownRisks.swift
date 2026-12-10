@@ -21,7 +21,7 @@ extension FeedScreen {
         let risks = knownRisks
         if !risks.isEmpty {
             let fresh = risks.filter { !ThreatsSeen.shared.contains($0.kind.id) }
-            walletCard(String(localized: "What you rely on"), glyph: "") {
+            walletCard(String(localized: "What you rely on"), glyph: "", bubbled: false) {
                 ForEach(risks, id: \.kind) { risk in walletKnownRiskRow(risk) }
                 if !fresh.isEmpty {
                     DSDoorRow(icon: "eye", title: Text("Mark as seen")) {

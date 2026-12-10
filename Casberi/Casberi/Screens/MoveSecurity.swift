@@ -284,33 +284,47 @@ struct MoveSecurity: View {
     /// §1948); then Public, the Safe and the Safes you
     /// hold a key to; Private, each private account; Following, the
     /// read-only accounts. Each account its name, where it is, and its copy.
+    ///
+    /// **NOT ONE WALL (owner, 2026-12-10):** the name and its door stand on
+    /// the page, and each group is its own short bubble (`AccountBubble`),
+    /// `DSBubble.gap` between them.
     @ViewBuilder private var accountsPlate: some View {
-        AccountPlate(name: String(localized: "Your accounts")) {
-            AccountLine(label: String(localized: "How your accounts work"), end: .opens,
-                        action: { guideOpen = true })
+        VStack(alignment: .leading, spacing: DSBubble.gap) {
+            VStack(alignment: .leading, spacing: 0) {
+                SectionPanelName(name: String(localized: "Your accounts"), glyph: "", inset: 0)
+                AccountLine(label: String(localized: "How your accounts work"), end: .opens,
+                            action: { guideOpen = true })
+            }
             // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
             if let privateLines {
-                AccountSubhead(text: String(localized: "Private"))
-                privateLines
+                AccountBubble {
+                    AccountSubhead(text: String(localized: "Private"))
+                    privateLines
+                }
             }
-            AccountSubhead(text: String(localized: "Public"))
-            if unread.isEmpty || reading {
-                // Its copy glyph stands on the demo too, as the private
-                // places' do: the demo says it acts later (2026-12-05 walk).
-                AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks), mark: "brand-safe", copy: {
-                    if YourAccountDemo.isDemo(account) { chrome.flash(YourAccountDemo.actsLater); return }
-                    DSPasteboard.copy(account)
-                    chrome.flash(String(localized: "Address copied"), tone: .success)
-                })
-            } else {
-                // A network that did not answer says so, with its fix (prd §1548).
-                row(title: "Safe", value: networksValue, tone: DS.attentionInk, short: networksShort,
-                    verb: (String(localized: "Try again"), { _ = Task { _ = await read() } }))
+            AccountBubble {
+                AccountSubhead(text: String(localized: "Public"))
+                if unread.isEmpty || reading {
+                    // Its copy glyph stands on the demo too, as the private
+                    // places' do: the demo says it acts later (2026-12-05 walk).
+                    AccountCopyRow(name: "Safe", line: NetworkList.on(Self.publicNetworks), mark: "brand-safe", copy: {
+                        if YourAccountDemo.isDemo(account) { chrome.flash(YourAccountDemo.actsLater); return }
+                        DSPasteboard.copy(account)
+                        chrome.flash(String(localized: "Address copied"), tone: .success)
+                    })
+                } else {
+                    // A network that did not answer says so, with its fix (prd §1548).
+                    row(title: "Safe", value: networksValue, tone: DS.attentionInk, short: networksShort,
+                        verb: (String(localized: "Try again"), { _ = Task { _ = await read() } }))
+                }
             }
-            if let publicLines { publicLines }
+            // Safes you sign for: its own subhead, its own bubble.
+            if let publicLines { AccountBubble { publicLines } }
             if let following {
-                AccountSubhead(text: String(localized: "Following"))
-                following
+                AccountBubble {
+                    AccountSubhead(text: String(localized: "Following"))
+                    following
+                }
             }
         }
     }

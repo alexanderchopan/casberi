@@ -206,6 +206,24 @@ a small grey label over its bubbles (amber for Needs you). The category
 icons stay under the balance. Wallet pages keep their panels: a named set is
 a bubble, time and a page's own list run on the ground.
 
+**Every Wallet bubble is said to you (2026-12-10, owner: "the bubbles on the
+wallet pages should have that tear drop kind of pointy edge … so they look
+like a chat thing and not just a card").** `walletCard` and Transactions'
+Under way set the told corner (the foot's leading side; the trailing one is
+your reply's, Move). Statement's By month is time, so it draws no bubble
+(`walletCard(bubbled: false)`); its bars are greys on the ground, this month
+a step brighter, never white.
+
+**No walls (2026-12-10, owner: "we don't want cards or pages to look like a
+wall. the mix of bubbles and no bubbles is good").** A page never stacks
+three full-width bubbles. Its own main list runs on the page
+(`walletCard(bubbled: false)`): Risks' What you rely on, Permissions'
+Approvals. Accounts' one tall plate is a heading and a door on the page,
+then a short bubble each for Private, Public, Safes and Following
+(`AccountBubble`). The grey stays `#1c1c1e` (four tones compared on screen:
+darker lost the bubble's edge, lighter read heavier). A row with its own
+look (`BandRow.lookRow`, GitHub's) draws as a thread bubble on Home too.
+
 **Refining the bubbles (2026-12-10, canvas "Bubbles: refine and delight";
 owner: "do not do unread dots, you can do the rest").**
 - **One grey:** bubbles never alternate greys; the shape and what is inside

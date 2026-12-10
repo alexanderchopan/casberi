@@ -120,7 +120,7 @@ extension FeedScreen {
         if months.count > 1, SpendingReading.shared.month == nil {
             // **"BY MONTH", NOT "EARLIER" (design pass D13, owner
             // 2026-12-10):** the chart holds this month too.
-            walletCard(String(localized: "By month"), glyph: WalletSection.spending.glyph) {
+            walletCard(String(localized: "By month"), glyph: WalletSection.spending.glyph, bubbled: false) {
                 // The chart height every page's figure uses, plus the
                 // month names; a bar opens its month (2026-12-07).
                 StatementMonthBars(months: months) { month in
@@ -539,7 +539,11 @@ struct StatementMonthBars: View {
                             // pass D12, owner 2026-12-10):** a white bar
                             // outshouted the statement's figure.
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                .fill(last ? DS.fillStrong : DS.pourInk)
+                                // On the page's ground since the bubble went
+                                // (time is a ledger): greys that show on
+                                // black, this month a step brighter, never
+                                // white (D12).
+                                .fill(last ? DS.textSecondary : DS.textTertiary.opacity(0.55))
                                 .frame(height: Self.height(month.usd, of: top, in: geo.size.height))
                         }
                     }

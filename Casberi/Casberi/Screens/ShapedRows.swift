@@ -611,6 +611,11 @@ struct BandRow: View {
     @Environment(\.dsUnderNeedsYou) private var underNeedsYou
     /// On Activity, where a row is its title alone (prd §1497).
     @Environment(\.dsTitleOnly) var titleOnly
+    /// On Home a row is a thread (`dsThread`): a source's look draws its
+    /// lead outside and one line inside `DSThreadBubble`, as `DSFeedRow`
+    /// does, or a GitHub ask in Needs you stood bare among bubbles.
+    @Environment(\.dsThread) var thread
+    @Environment(\.dynamicTypeSize) var typeSize
 
     /// A lead that is a picture OF the thing, which under an app header rides
     /// the trailing edge as a thumbnail (prd §1103b). A face, a mark, a site's

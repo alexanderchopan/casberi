@@ -1039,7 +1039,8 @@ extension FeedScreen {
         let exposure = walletLive.exposure
         let revocable = Set(walletRevocable.keys)
         if !exposure.isEmpty {
-            walletCard(String(localized: "Approvals"), glyph: WalletWarning.Kind.approval.glyph, anchor: SecurityAnchor.approvals.id) {
+            walletCard(String(localized: "Approvals"), glyph: WalletWarning.Kind.approval.glyph, anchor: SecurityAnchor.approvals.id,
+                       bubbled: false) {
                 WalletApprovalExposureCard(exposure: exposure,
                                            cap: Self.walletHomeCap, open: walletSecurityOpen(.approvals),
                                            more: { walletSecurityToggle(.approvals) },
@@ -2539,7 +2540,7 @@ extension FeedScreen {
     /// (Needs you, Permissions, Threats) keeps each group's name.
     @ViewBuilder
     func walletCard<Rows: View>(_ name: String, glyph: String, anchor: String? = nil,
-                                mark: String? = nil,
+                                mark: String? = nil, bubbled: Bool = true,
                                 @ViewBuilder rows: () -> Rows) -> some View {
         if walletPageNames(name) {
             Section { rows() }
@@ -2551,8 +2552,15 @@ extension FeedScreen {
             } rows: {
                 Section { rows() }
             }
-            // One bubble per section, as the Feed's (4.0.1).
-            .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
+            // One bubble per section, as the Feed's (4.0.1). Time runs on the
+            // page (`bubbled: false`): a chart of months is a ledger.
+            .environment(\.feedSectionPanelFilled, bubbled && SectionPanel.bubbled)
+            // **EVERY WALLET BUBBLE IS SAID TO YOU (owner, 2026-12-10: "the
+            // bubbles on the wallet pages should have that tear drop kind of
+            // pointy edge … so they look like a chat thing and not just a
+            // card").** The small corner at the foot, on the leading side:
+            // the trailing one is your own reply's (Move).
+            .environment(\.feedSectionTold, true)
         }
     }
 
@@ -2597,7 +2605,7 @@ private struct DayBubbleCap: ViewModifier {
     @Environment(\.feedSectionPanelInset) private var inset
     func body(content: Content) -> some View {
         if on {
-            content.listRowBackground(SectionPanel(part: part, inset: inset, filled: true))
+            content.listRowBackground(SectionPanel(part: part, inset: inset, filled: true, told: true))
         } else {
             content.feedRowBackground()
         }
