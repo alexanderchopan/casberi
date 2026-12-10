@@ -190,3 +190,51 @@ struct DSBubbleStack<Content: View>: View {
         return out
     }
 }
+
+/// **A SECTION STILL READING TYPES (owner, 2026-12-10, canvas "Bubbles:
+/// refine and delight", 5).** Before its first answer a list draws a told
+/// bubble with three dots breathing in turn, as someone typing does, never
+/// grey bars: the bars stay for a list that read and is empty (prd §769).
+/// The dots are CoreAnimation, because a read runs ingest on the main actor
+/// and SwiftUI motion stutters exactly then (`TileRain`'s rule). Reduce
+/// Motion holds them still.
+struct DSTypingBubble: View {
+    var body: some View {
+        TypingDots()
+            .frame(width: 3 * 8 + 2 * 6, height: 8)
+            .padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s3 + 2)
+            .background(DSBubble.told().fill(DSBubble.quiet))
+            .accessibilityElement()
+            .accessibilityLabel(Text("Reading"))
+    }
+}
+
+private struct TypingDots: UIViewRepresentable {
+    func makeUIView(context: Context) -> UIView {
+        let view = UIView(frame: CGRect(x: 0, y: 0, width: 36, height: 8))
+        let still = UIAccessibility.isReduceMotionEnabled
+        for i in 0..<3 {
+            let dot = CALayer()
+            dot.frame = CGRect(x: CGFloat(i) * 14, y: 0, width: 8, height: 8)
+            dot.cornerRadius = 4
+            dot.backgroundColor = UIColor.systemGray.cgColor
+            dot.opacity = 0.45
+            view.layer.addSublayer(dot)
+            guard !still else { continue }
+            let pulse = CABasicAnimation(keyPath: "opacity")
+            pulse.fromValue = 0.35
+            pulse.toValue = 1
+            pulse.duration = 0.45
+            pulse.autoreverses = true
+            pulse.repeatCount = .infinity
+            pulse.beginTime = CACurrentMediaTime() + Double(i) * 0.18
+            pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+            pulse.fillMode = .backwards
+            dot.add(pulse, forKey: "typing")
+        }
+        return view
+    }
+
+    func updateUIView(_ view: UIView, context: Context) {}
+}

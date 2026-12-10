@@ -1673,7 +1673,9 @@ struct FeedScreen: View {
         .animation(DS.Motion.standard, value: listRevision(rows))   // new things rise in (debounced for All)
         .scrollContentBackground(.hidden)
         // The feed's panel, behind the rows (prd §1858).
-        .background(alignment: .top) { if homeHeadShown { HomePanelFade() } }
+        // **NO PLATE UNDER HOME'S FEED (owner, 2026-12-10, canvas "Home:
+        // plate or bubbles", B):** the sections are bubbles now, so the
+        // panel's grey was a third layer; the bubbles stand on the black.
         .overlay(alignment: .top) { feedSectionPill(proxy) }
         // The title rides the bar once it scrolls away (prd §2070).
         .bandTitleHooks(self, proxy)

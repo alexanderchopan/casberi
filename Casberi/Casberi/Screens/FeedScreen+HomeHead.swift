@@ -101,8 +101,11 @@ extension FeedScreen {
             // what is new, the head is your money.
             if !homeBare {
                 homeActivityRows(visible)
-                // The lines stand clear of the feed's panel (prd §1868).
-                Color.clear.frame(height: Self.homeDoorsFoot)
+                // The lines stand clear of the feed's panel (prd §1868), and
+                // that air carries the head's status line.
+                homeStatusLine
+                    .frame(maxWidth: .infinity)
+                    .frame(minHeight: Self.homeDoorsFoot)
                     .listRowInsets(EdgeInsets())
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
@@ -227,13 +230,12 @@ extension FeedScreen {
                         // balance stood here as a live one.
                         // A private place on an old reading dates it too,
                         // the oldest of them (spec 2026-12-10 item 5).
-                        let stale = homePrivateStale
-                        if let asOf = shown.asOf {
-                            let older = stale?.readAt.map { $0 < asOf } ?? false
-                            homeStampLine(older ? stale?.readAt ?? asOf : asOf,
-                                          readingNow: holdingsReads > 0 || (older && stale?.reading == true))
-                        } else if let stale, let asOf = stale.readAt {
-                            homeStampLine(asOf, readingNow: stale.reading)
+                        // **THE STAMP IS THE HEAD'S STATUS LINE NOW** (canvas
+                        // "Bubbles: refine and delight", 1): a dated balance
+                        // says when under the money (`homeStatusLine`), and
+                        // nothing claims "today" beside it.
+                        if homeStatus != nil {
+                            EmptyView()
                         } else if let day {
                             // The pill says what it measures (prd §1862); the
                             // whose word beside it is Holdings' alone.
@@ -344,7 +346,36 @@ extension FeedScreen {
                 : Self.homeTorStarting ? Text("as of \(ago) · connecting to Tor")
                 : Text("as of \(ago) · reading now"))
             .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-            .lineLimit(2).multilineTextAlignment(.trailing)
+            .lineLimit(2).multilineTextAlignment(.center)
+    }
+
+    /// When the balance was read, while it is not live, and whether a read
+    /// is out: the stamp's facts (§825, §1593), nil for a live balance.
+    var homeStatus: (asOf: Date, reading: Bool)? {
+        guard let shown = portfolioShown, shown.totalUSD > 0 else { return nil }
+        let stale = homePrivateStale
+        if let asOf = shown.asOf {
+            let older = stale?.readAt.map { $0 < asOf } ?? false
+            return (older ? stale?.readAt ?? asOf : asOf,
+                    holdingsReads > 0 || (older && stale?.reading == true))
+        }
+        if let stale, let asOf = stale.readAt { return (asOf, stale.reading) }
+        return nil
+    }
+
+    /// **A STATUS LINE BETWEEN THE MONEY AND THE BUBBLES (owner, 2026-12-10,
+    /// canvas "Bubbles: refine and delight", 1).** A thread prints its time
+    /// between messages, centred and grey; Home prints when its balance was
+    /// read there, in the air that already stood above the feed, so nothing
+    /// moves when it comes or goes. It replaces the stamp that stood beside
+    /// the balance ("as of 1d ago" in Private's row). A live balance prints
+    /// nothing.
+    @ViewBuilder
+    var homeStatusLine: some View {
+        if let status = homeStatus {
+            homeStampLine(status.asOf, readingNow: status.reading)
+                .transition(.opacity)
+        }
     }
 
     /// Tor's circuit is still being built.

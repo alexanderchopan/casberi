@@ -68,6 +68,10 @@ SOURCES = [
 # --- Exemptions -------------------------------------------------------------
 # Each entry is a ruling. "<file basename>:<struct>" -> why.
 KNOWN_EXEMPT = {
+    # DSTypingBubble is itself the motion: three dots breathing on
+    # CoreAnimation while a list reads; it draws no data, and an entrance
+    # would add a second motion to the one it already is.
+    "DSBubble.swift:DSTypingBubble": "the dots are the motion; it draws no data",
     # DSHoldWell is the hold's fill, not data: its width is the finger's
     # progress, animated by MoveHoldWord's own press (linear over the hold,
     # back on release). An entrance would fill it before anyone touched it.

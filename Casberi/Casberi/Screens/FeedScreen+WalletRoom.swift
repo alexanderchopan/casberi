@@ -726,6 +726,15 @@ extension FeedScreen {
     /// An empty scope's list: rows with nothing in them (prd §769), at the
     /// room's row insets. The lead above already says the state, so VoiceOver
     /// skips these.
+    /// A list still on its first read: a told bubble typing (canvas
+    /// "Bubbles: refine and delight", 5), where it will stand.
+    var walletTypingSection: some View {
+        Section {
+            HStack { DSTypingBubble(); Spacer(minLength: 0) }
+                .walletStackRow()
+        }
+    }
+
     var walletSkeletonRowsSection: some View {
         Section {
             DSSkeletonRows()
@@ -1713,7 +1722,19 @@ extension FeedScreen {
                     return false
                 },
                 isBoundary: { dayRows[$0].id == boundary })
+            // **EACH DAY IS ONE BUBBLE (4.0.1, owner 2026-12-10)**, as Move's
+            // lists and Home's sections: the gap stands between bubbles, the
+            // name caps the top, the rows stand bare inside.
+            let bubbled = !headless && SectionPanel.bubbled
             Section {
+                if bubbled {
+                    Color.clear
+                        .frame(height: groupIndex == 0 ? DS.Space.s1 : DS.Space.s4)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .accessibilityHidden(true)
+                }
                 // UNPINNED (2026-08-29) — a ROW, not a `header:`, for the reason
                 // the twin in `bundledSections` gives at length: `.plain` pins a
                 // header, this one clears the backdrop that would make a pinned one
@@ -1740,8 +1761,13 @@ extension FeedScreen {
                         let figure = nets[label].map { ($0 > 0 ? "+" : "−") + WalletValue.payment($0) }
                         if let words = [figure, left].compactMap({ $0 }).joined(separator: " · ").nilIfEmpty {
                             Spacer(minLength: DS.Space.s2)
+                            // **A DAY THAT CAME OUT AHEAD SAYS SO IN GREEN
+                            // (owner, 2026-12-10, canvas "Bubbles: refine and
+                            // delight", 10):** each day's bubble carries the
+                            // page's own fact; out stays grey.
                             Text(verbatim: words)
-                                .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                .dsText(.fact15)
+                                .foregroundStyle((nets[label] ?? 0) >= 0.005 ? DS.confirmInk : DS.textSecondary)
                                 .monospacedDigit()
                                 .lineLimit(1)
                         }
@@ -1757,10 +1783,10 @@ extension FeedScreen {
                     // macro pad belongs BETWEEN days, not above the first one, and
                     // spending it there opened a ~45pt dead band on Activity that
                     // Home (whose lead section is a small header) never had.
-                    .padding(.top, groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
+                    .padding(.top, bubbled ? DS.Space.s4 : (groupIndex == 0 ? DS.Space.s1 : DS.Space.s6))
                     .padding(.bottom, DS.Space.s1)
                     .listRowInsets(EdgeInsets())
-                    .feedRowBackground()
+                    .modifier(DayBubbleCap(part: .top, on: bubbled))
                     .listRowSeparator(.hidden)
                 }
                 if movingLeads, label == Self.underWayGroup {
@@ -1796,7 +1822,8 @@ extension FeedScreen {
                                                spoken: words.spoken ?? [words.clause, words.name].compactMap { $0 }.joined(separator: ", "))
                             } else {
                                 shapedListRow(thing, index: i, nextEventID: nextEventID,
-                                              position: positions[i], air: Self.rowAir)
+                                              position: positions[i],
+                                              air: walletPageLarger ? Self.rowAirLarger : Self.rowAir)
                                     // The heading says it waits on you (prd §1378).
                                     .environment(\.dsUnderNeedsYou, label == Self.needsYouGroup)
                                     // Holdings' 15pt line, as every move row here (prd §2024).
@@ -1812,7 +1839,17 @@ extension FeedScreen {
                 if let folded = dust[label] {
                     walletDustRow(label: label, count: folded.count, usd: folded.usd)
                 }
+                if bubbled {
+                    Color.clear
+                        .frame(height: DS.Space.s3)
+                        .listRowInsets(EdgeInsets())
+                        .modifier(DayBubbleCap(part: .bottom, on: true))
+                        .listRowSeparator(.hidden)
+                        .accessibilityHidden(true)
+                }
             }
+            .environment(\.feedSectionPanel, bubbled)
+            .environment(\.feedSectionPanelFilled, bubbled)
         }
     }
 
@@ -2501,15 +2538,15 @@ extension FeedScreen {
         if walletPageNames(name) {
             Section { rows() }
                 .id(anchor ?? name)
-                .environment(\.feedSectionPanelFilled, false)
+                .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
         } else {
             SectionPanelGroup(anchor: anchor) {
                 SectionPanelName(name: name, glyph: glyph, mark: mark)
             } rows: {
                 Section { rows() }
             }
-            // Bare, as the Feed's (prd §1382).
-            .environment(\.feedSectionPanelFilled, false)
+            // One bubble per section, as the Feed's (4.0.1).
+            .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
         }
     }
 
@@ -2544,4 +2581,19 @@ private struct DSUnderNeedsYouKey: EnvironmentKey {
 
 private struct DSNeedsYouSeeableKey: EnvironmentKey {
     static let defaultValue = false
+}
+
+/// A day bubble's cap: the panel's rounded top or foot, or the row's own
+/// bare background when the day stands unbubbled.
+private struct DayBubbleCap: ViewModifier {
+    let part: SectionPanel.Part
+    let on: Bool
+    @Environment(\.feedSectionPanelInset) private var inset
+    func body(content: Content) -> some View {
+        if on {
+            content.listRowBackground(SectionPanel(part: part, inset: inset, filled: true))
+        } else {
+            content.feedRowBackground()
+        }
+    }
 }

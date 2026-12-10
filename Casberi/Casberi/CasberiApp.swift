@@ -56,6 +56,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // "Daily Brief" a build before 2026-09-11 registered: dynamic items
         // persist on the device across launches until the app replaces them.
         application.shortcutItems = []
+        // **THE WINDOW IS THE THEME'S FROM ITS FIRST FRAME (2026-12-10).** The
+        // shell's `preferredColorScheme` lands only once its first body has
+        // drawn, and until then the window stood in the PHONE's appearance:
+        // a phone in light mode flashed white before a dark Casberi appeared.
+        // The window takes the person's theme and the page's ground as it is
+        // created; the shell's own modifier still decides after that.
+        NotificationCenter.default.addObserver(forName: UIWindow.didBecomeVisibleNotification,
+                                               object: nil, queue: .main) { note in
+            // The app's own window only: the normal level, not yet themed.
+            guard let window = note.object as? UIWindow, window.windowLevel == .normal,
+                  window.overrideUserInterfaceStyle == .unspecified else { return }
+            MainActor.assumeIsolated {
+                let light = ThemeStore.shared.isLight && ThemeStore.shared.backgroundPhoto == nil
+                #if DEBUG
+                NSLog("[Casberi] windowDress: %@ → %@", String(describing: type(of: window)), light ? "light" : "dark")
+                #endif
+                window.overrideUserInterfaceStyle = light ? .light : .dark
+                window.backgroundColor = light ? .systemBackground : .black
+            }
+        }
         #if DEBUG
         ChainReadsOff.install()
         #endif

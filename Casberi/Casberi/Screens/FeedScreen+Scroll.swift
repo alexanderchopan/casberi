@@ -318,14 +318,28 @@ extension FeedScreen {
         // A category with nothing new leaves Activity; a word that opens a
         // page (the Wallet's, Notes') stays, alone (prd §1831).
         if !rows.isEmpty || keepsWord {
+            // **PEEK, THEN GROW (owner, 2026-12-10, canvas "Bubbles: refine
+            // and delight", 3 and 7).** A long section shows its first four
+            // apps; the foot names the rest by their faces and "N more", and
+            // a tap grows the bubble in place, never a push. Two or fewer
+            // left over stand in the list: a foot for one row is a step for
+            // nothing.
+            let grown = SectionGrow.shared.open.contains(name)
+            let folds = rows.count > SectionGrow.cap + 2
+            let shown = folds && !grown ? Array(rows.prefix(SectionGrow.cap)) : rows
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
                 ActivityWord(name: name, open: open)
             } rows: {
-                ForEach(keyed(rows), id: \.id) { item in
+                ForEach(keyed(shown), id: \.id) { item in
                     if let thing = item.live { activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens) }
                 }
+                if folds {
+                    SectionGrowFoot(section: name,
+                                    hidden: rows.dropFirst(SectionGrow.cap).map(\.source),
+                                    grown: grown)
+                }
             }
-            .environment(\.feedSectionPanelFilled, false)
+            .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
             .environment(\.dsTitleOnly, true)
         }
     }
@@ -640,9 +654,12 @@ extension FeedScreen {
                     daySection("", shownWaiting, nextEventID: nil, dated: false, headed: false, inFeed: true)
                 }
             }
-            .environment(\.feedSectionPanelFilled, false)
+            // ONE BUBBLE, THE SECTIONS' GREY (owner, 2026-12-10: "needs you
+            // can be one bubble", "dont use a lighter gray for needs you").
+            .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
+            // It speaks to you: a told bubble's small foot corner.
+            .environment(\.feedSectionTold, true)
             .environment(\.dsTitleOnly, true)
-            .environment(\.feedToldBubbles, homeHeadShown)
         }
     }
 
@@ -902,8 +919,8 @@ extension FeedScreen {
         } rows: {
             rows()
         }
-        // Bare (prd §1382): the gaps stay, the fill goes.
-        .environment(\.feedSectionPanelFilled, false)
+        // One bubble per section (4.0.1, user 2026-12-10), was bare (prd §1382).
+        .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
     }
 
     /// Each category's own sections — the room's tiles and list — as its
@@ -1274,6 +1291,8 @@ extension EnvironmentValues {
     @Entry var feedSectionPanelFilled: Bool = false
     /// Rows here stand in told bubbles (Home's Needs you, C2).
     @Entry var feedToldBubbles: Bool = false
+    /// The section's bubble is told: its foot keeps the small corner.
+    @Entry var feedSectionTold: Bool = false
 }
 
 struct SectionPanel: View {
@@ -1293,11 +1312,16 @@ struct SectionPanel: View {
     /// rows read `feedSectionPanelFilled` (false); the top and bottom caps
     /// took this default, so every connect screen kept its grey card.
     var filled = false
+    /// A bubble that TELLS you something (Needs you, a risk, an empty
+    /// section's one line) keeps a received message's small corner at its
+    /// foot (owner, 2026-12-10, canvas "Bubbles: refine and delight", 2):
+    /// the shape says who is talking, never a second grey.
+    var told = false
 
     var body: some View {
-        let r = DS.Radius.widget
+        let r = DSBubble.radius
         UnevenRoundedRectangle(topLeadingRadius: part == .top ? r : 0,
-                               bottomLeadingRadius: part == .bottom ? r : 0,
+                               bottomLeadingRadius: part == .bottom ? (told ? r / 4 : r) : 0,
                                bottomTrailingRadius: part == .bottom ? r : 0,
                                topTrailingRadius: part == .top ? r : 0,
                                style: .continuous)
@@ -1310,7 +1334,14 @@ struct SectionPanel: View {
     ///
     /// White in light: the default page there is the grouped grey `#f2f2f7`
     /// (`ThemeStore`), and a plate of that same grey could not be seen.
-    static let fill = Color.adaptive(dark: "#111113", light: "#ffffff")
+    static let fill = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
+
+    /// **ONE BUBBLE PER SECTION (owner, 2026-12-10: "home w/o bubbles doesn't
+    /// necessarily look cohesive"; "did transactions change?").** Move's pages
+    /// put each list on one bubble; Home's categories, the Feed's sections and
+    /// every Wallet card now stand the same way, rows bare inside. Needs you
+    /// keeps a told bubble per ask instead. Amends prd §1382's bare panels.
+    static let bubbled = true
 }
 
 /// NEW SINCE YOU LOOKED (prd §1208d, §1208l): what scrolled past this
@@ -1771,6 +1802,7 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
     @Environment(\.dsPaneBoxRow) private var paneRow
     @Environment(\.feedSectionLeads) private var leads
     @Environment(\.feedSectionClose) private var close
+    @Environment(\.feedSectionTold) private var told
     @ViewBuilder let header: Header
     @ViewBuilder let rows: Rows
 
@@ -1804,6 +1836,15 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .accessibilityHidden(true)
+                } else if tight && panelFilled {
+                    // Two bubbles never touch (owner, 2026-12-10: "these need
+                    // spacing between sections").
+                    Color.clear
+                        .frame(height: DS.Space.s3)
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                        .listRowSeparator(.hidden)
+                        .accessibilityHidden(true)
                 } else if !tight {
                     Color.clear
                         .frame(height: DSRoomChassis.sectionGap - DS.Space.s4)
@@ -1828,7 +1869,7 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
                 .frame(height: panelFilled ? DS.Space.s4 : 0)
                 .listRowInsets(EdgeInsets())
                 .listRowSeparator(.hidden)
-                .listRowBackground(SectionPanel(part: .bottom, inset: panelInset, filled: panelFilled))
+                .listRowBackground(SectionPanel(part: .bottom, inset: panelInset, filled: panelFilled, told: told))
                 .accessibilityHidden(true)
         }
     }
@@ -2118,4 +2159,73 @@ final class LegacySeedAsk {
         return false
     }
     #endif
+}
+
+
+/// Which of Home's sections are grown past their first rows (canvas
+/// "Bubbles: refine and delight", 7). Kept for the launch, not saved: a
+/// section opened once is opened again by one tap.
+@MainActor @Observable final class SectionGrow {
+    static let shared = SectionGrow()
+    /// The rows a long section shows before its foot.
+    nonisolated static let cap = 4
+    var open: Set<String> = []
+
+    func toggle(_ section: String) {
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) {
+            if open.contains(section) { open.remove(section) } else { open.insert(section) }
+        }
+    }
+}
+
+/// **A SECTION'S FOOT NAMES WHAT IT HOLDS BACK BY ITS FACES (canvas
+/// "Bubbles: refine and delight", 3).** The apps past the first rows stand
+/// as overlapping marks, as a group thread shows who is in it, then "N more";
+/// grown, the foot says "Fewer". The faces are the ones you cannot see, so
+/// no mark is drawn twice on the bubble.
+struct SectionGrowFoot: View {
+    let section: String
+    let hidden: [String]
+    let grown: Bool
+
+    private static let face: CGFloat = 22
+    /// The faces a foot draws, at most.
+    private static let faceCount = 3
+
+    var body: some View {
+        Button { SectionGrow.shared.toggle(section) } label: {
+            HStack(spacing: DS.Space.s2) {
+                if !grown {
+                    HStack(spacing: -Self.face / 3) {
+                        ForEach(Array(hidden.prefix(Self.faceCount).enumerated()), id: \.offset) { i, source in
+                            // An app's mark is a rounded square, so its
+                            // ring is one too, in the bubble's own grey.
+                            BridgeIcon(name: source, size: Self.face)
+                                .clipShape(RoundedRectangle(cornerRadius: Self.face * 0.26, style: .continuous))
+                                .padding(2)
+                                .background(RoundedRectangle(cornerRadius: Self.face * 0.26 + 2, style: .continuous)
+                                    .fill(SectionPanel.fill))
+                                .zIndex(Double(Self.faceCount - i))
+                        }
+                    }
+                    .accessibilityHidden(true)
+                }
+                Text(grown ? String(localized: "Fewer") : String(localized: "\(hidden.count) more"))
+                    .dsText(.fact15)
+                    .fontWeight(.semibold)
+                    .foregroundStyle(DS.textSecondary)
+                    .contentTransition(.numericText())
+                Spacer(minLength: 0)
+            }
+            .frame(minHeight: DSFeed.headHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityLabel(grown ? Text("Show fewer in \(section)") : Text("Show \(hidden.count) more in \(section)"))
+        .feedRowBackground()
+        .listRowInsets(.init(top: FeedScreen.rowAir, leading: DSRoomChassis.rowInset,
+                             bottom: FeedScreen.rowAir, trailing: DSRoomChassis.rowInset))
+        .listRowSeparator(.hidden)
+    }
 }

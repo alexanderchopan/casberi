@@ -1111,9 +1111,44 @@ struct PressLift: ButtonStyle {
 /// a full-width row dipping 4% reads as a tile, and a row is not a tile.
 struct RowPress: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label
-            .scaleEffect(configuration.isPressed ? 0.99 : 1)
-            .opacity(configuration.isPressed ? 0.75 : 1)
-            .animation(DS.Motion.press, value: configuration.isPressed)
+        RowPressBody(label: configuration.label, pressed: configuration.isPressed)
     }
+}
+
+/// **A PRESS INSIDE A BUBBLE IS A PILL (owner, 2026-12-10, canvas "Bubbles:
+/// refine and delight", 8).** On a section's bubble a pressed row lights an
+/// inner pill, its corners inset from the bubble's, instead of dimming: a
+/// full-width flash would bleed to the bubble's edge. A row whose lead is
+/// drawn outside its button (Home's grouped rows) says how far the pill
+/// reaches back through `rowPressReach`. Anywhere else the dim stands.
+private struct RowPressBody<Label: View>: View {
+    let label: Label
+    let pressed: Bool
+    @Environment(\.feedSectionPanel) private var inPanel
+    @Environment(\.feedSectionPanelFilled) private var filled
+    @Environment(\.rowPressReach) private var reach
+
+    var body: some View {
+        let pill = inPanel && filled
+        label
+            .background {
+                if pill {
+                    RoundedRectangle(cornerRadius: DSBubble.radius - DS.Space.s2, style: .continuous)
+                        .fill(DSBubble.lifted)
+                        .padding(.leading, -(reach + DS.Space.s2))
+                        .padding(.trailing, -DS.Space.s2)
+                        .padding(.vertical, -DS.Space.s1)
+                        .opacity(pressed ? 1 : 0)
+                }
+            }
+            .scaleEffect(!pill && pressed ? 0.99 : 1)
+            .opacity(!pill && pressed ? 0.75 : 1)
+            .animation(DS.Motion.press, value: pressed)
+    }
+}
+
+extension EnvironmentValues {
+    /// How far a row's press pill reaches back past its button, over a lead
+    /// drawn beside it.
+    @Entry var rowPressReach: CGFloat = 0
 }

@@ -1140,7 +1140,7 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         switch section {
         case .places:
-            if reading.page.places.isEmpty { walletSkeletonRowsSection }
+            if reading.page.places.isEmpty { if reading.read { walletSkeletonRowsSection } else { walletTypingSection } }
             if !reading.page.places.isEmpty {
                 walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty),
                            glyph: WalletSection.places.glyph) {
@@ -1152,7 +1152,7 @@ extension FeedScreen {
         case .fees:
             // The skeleton stands only until the first read (it stood
             // forever over a window with no sends).
-            if reading.page.fees.isEmpty && !reading.read { walletSkeletonRowsSection }
+            if reading.page.fees.isEmpty && !reading.read { walletTypingSection }
             // **NO SENDS DRAWS WHAT WOULD FILL IT (prd §769; 2026-12-07):**
             // the page was a zero over nothing. The list's name and its rows
             // as shapes; the figure's line ("No sends yet") says the rest, so

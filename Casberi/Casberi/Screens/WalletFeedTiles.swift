@@ -77,14 +77,24 @@ extension View {
     /// head, then the list's air above and below. Applied INSIDE a `Button`'s
     /// label, so the air is part of the hit.
     func walletRowPitch() -> some View {
-        self.frame(minHeight: DSFeed.headHeight)
-            .padding(.vertical, FeedScreen.rowAir)
+        modifier(WalletRowPitch())
     }
 
     /// A one-line ledger row's height inside a stack (prd §1954): 40pt.
     func walletLedgerPitch() -> some View {
         self.frame(minHeight: WalletCardStyle.ledgerHead)
             .padding(.vertical, FeedScreen.rowAir)
+    }
+}
+
+/// The row's air: `rowAir`, or twice it on a larger Wallet page (owner,
+/// 2026-12-10: "make the rows in transactions larger too more airy … look
+/// how it is on home").
+struct WalletRowPitch: ViewModifier {
+    @Environment(\.dsLargerRows) private var larger
+    func body(content: Content) -> some View {
+        content.frame(minHeight: DSFeed.headHeight)
+            .padding(.vertical, larger ? FeedScreen.rowAirLarger : FeedScreen.rowAir)
     }
 }
 

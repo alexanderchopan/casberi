@@ -176,15 +176,50 @@ the app tells you; everywhere else shares their corner and a larger voice.
 - **B1, larger rows:** every Wallet page but Home sets `dsLargerRows`, and
   `dsText` takes the next rung for a row's sizes (12→15, 15→17, 17→20);
   headings and figures are unchanged, and the paper keeps its own sizes.
-- **C2, told on Home:** each ask in Needs you stands in a told bubble
-  (`feedToldBubbles`, `ToldRowBubble`), `lifted` grey on the plate; the plate,
-  the circles, the balances and the feed stay as they were.
+- **C2, told on Home** (superseded the same day, below): each ask in Needs
+  you stood in its own `lifted` told bubble on the plate.
 - **D1, your colour:** Settings › App › Colour picks the pick's hue (Pink,
   Violet, Blue, Teal, Ink; `ThemeStore.pick`). `brandInk`/`pickInk` and Move's
   main acts (`DS.pickFill`) follow it; the mark stays pink. Green, amber and
   red are not on offer, because they already mean money in, a warning, a loss.
 - **One corner:** `DS.Radius.widget` is 22, the bubbles' own, so Receive's
   cards, Account's plates and every tile turn as the bubbles do.
+
+**One bubble per section (2026-12-10, owner: "home w/o bubbles doesn't
+necessarily look cohesive"; canvas "Home: plate or bubbles", B).** Amends prd
+§1382's bare panels and §782's no plates. Every Feed and Home section, every
+Wallet card and every Transactions day stands on one `SectionPanel` bubble
+(`SectionPanel.bubbled`, `#1c1c1e`, `DSBubble.radius`), rows bare inside, an
+s3 gap between two bubbles. Home has no plate under its feed. Needs you is
+ONE bubble in the same grey, never one per ask and never a lighter grey.
+Wallet pages' rows take `rowAirLarger`. Earn's Deposit and Withdraw stand
+under its title as Buy's kinds do. The launch screen and the app's window are
+black from the first frame unless your theme is Light.
+
+**Refining the bubbles (2026-12-10, canvas "Bubbles: refine and delight";
+owner: "do not do unread dots, you can do the rest").**
+- **One grey:** bubbles never alternate greys; the shape and what is inside
+  say the difference.
+- **Told corner:** a bubble that speaks to you (Needs you) keeps a received
+  message's small foot corner (`feedSectionTold`); lists stay round.
+- **Press pill:** inside a bubble `RowPress` lights a `lifted` pill inset from
+  the bubble's edge instead of dimming (`rowPressReach` for a lead drawn
+  outside the button).
+- **Peek, then grow:** a Home section with more than six apps shows four; its
+  foot names the rest by their faces (rounded-square marks ringed in the
+  bubble's grey, three at most) and "N more", and grows in place, "Fewer" to
+  fold (`SectionGrow`, `SectionGrowFoot`). No faces on a head: the rows
+  already wear them.
+- **Status line:** Home's "as of …" stamp is a centred grey line in the air
+  between the money and the bubbles (`homeStatusLine`); a live balance
+  prints none.
+- **Typing:** a Statement list on its first read is a told bubble with three
+  breathing dots (`DSTypingBubble`, CoreAnimation, still under Reduce
+  Motion); a list that read and is empty keeps its skeleton rows (§769).
+- **A day's net:** a Transactions day that came out ahead says so in
+  `confirmInk`; out stays grey.
+- **Declined:** unread dots (prd §1735 stands); an arrival "pop" (the row
+  already lands with its lead cycle, one motion per moment).
 
 **Notes and sheets, the same day's calls (2026-12-10):** a verb tile's word
 takes the unpicked ink, so "New" never reads as the pick; a note's page has

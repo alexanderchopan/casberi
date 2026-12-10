@@ -665,6 +665,8 @@ extension FeedScreen {
     /// inset went back to s2 was that EVERY gap was the same size; that is
     /// still not the case).
     static let rowAir: CGFloat = DS.Space.s1
+    /// A larger Wallet page's row air (4.0.1): the rows breathe as Home's.
+    static let rowAirLarger: CGFloat = DS.Space.s2 + DS.Space.s1
 
     /// A thing's row on the Feed and its pages takes s2 either side, a 16pt
     /// gap (prd §1661, user, of the canvas "Feed row spacing": "Build B").

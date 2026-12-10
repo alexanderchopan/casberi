@@ -813,9 +813,11 @@ struct MoveLendSentence<Head: View>: View {
     private var homeDeck: some View {
         MoveReceiptDeck(title: title, inTray: inTray, back: {
             withAnimation(DS.Motion.standard) { back?() }
-        // Home is Earn, one word (review item 14): its rows are the doors to
-        // Deposit and Withdraw, which a deck's title then names.
-        }, lines: {
+        // **THE VERBS ARE NAMED ON EARN'S FIRST PAGE TOO (owner, 2026-12-10:
+        // "Earn doesn't have Deposit and Withdraw … you have to tap an item";
+        // reverses review item 14):** both grey until one is picked; a tap
+        // opens the richest market that way (`kind`).
+        }, header: AnyView(kindTitle), lines: {
             homeHead
         }, content: {
             MoveDeckScroll {
@@ -989,10 +991,35 @@ struct MoveLendSentence<Head: View>: View {
     /// the two verbs are named before either is picked. Earn leads, the
     /// verbs after it in the order you do them, not A–Z (amends §1934).
     private var kindTitle: some View {
-        MoveKindTitle(kinds: [
-            MoveKindTitle.Kind(id: "lend", word: String(localized: "Deposit"), on: !move.home && move.mode == .lend) { kind(.lend) },
-            MoveKindTitle.Kind(id: "takeBack", word: String(localized: "Withdraw"), on: !move.home && move.mode == .takeBack) { kind(.takeBack) },
-        ], disabled: move.acting)
+        // **AS BUY'S GIFT CARDS · TOKENS (owner, 2026-12-10: "like gift cards
+        // and tokens eg under the verb"):** Earn is the title, the two verbs
+        // quiet words under it, the one you are on in white.
+        VStack(alignment: .leading, spacing: 0) {
+            Text(verbatim: title)
+                .dsText(.heading34)
+                .foregroundStyle(DS.textPrimary)
+                .accessibilityAddTraits(.isHeader)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            HStack(spacing: DS.Space.s4) {
+                kindWord(String(localized: "Deposit"), on: !move.home && move.mode == .lend) { kind(.lend) }
+                kindWord(String(localized: "Withdraw"), on: !move.home && move.mode == .takeBack) { kind(.takeBack) }
+            }
+            .disabled(move.acting)
+            .animation(DS.Motion.standard, value: move.mode)
+        }
+    }
+
+    private func kindWord(_ word: String, on: Bool, pick: @escaping () -> Void) -> some View {
+        Button(action: pick) {
+            Text(verbatim: word)
+                .dsText(.body17)
+                .fontWeight(on ? .semibold : .regular)
+                .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
+                .frame(minHeight: DS.Hit.min)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 
     /// Earn's home again: Deposit is where a deck opens from it next.
