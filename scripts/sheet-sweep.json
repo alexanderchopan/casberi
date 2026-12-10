@@ -1567,11 +1567,11 @@
      "wait": 4
     },
     {
-     "tap": "button:^Relay"
+     "tap": "button:^GeckoTerminal"
     }
    ],
    "anchor": "text:=Why not Tor",
-   "afterSwipe": "button:^Relay"
+   "afterSwipe": "button:^GeckoTerminal"
   }
  ],
  "exempt": [
