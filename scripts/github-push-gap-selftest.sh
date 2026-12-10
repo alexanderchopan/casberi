@@ -27,7 +27,7 @@ FEEDS="Casberi/Casberi/Model/GitHubFeeds.swift"
 for f in "$GAP" "$SHAPE" "$FEEDS"; do
   [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
 done
-code() { grep -vE '^[[:space:]]*(//|///)' "$1"; }
+code() { local t; t=$(grep -vE '^[[:space:]]*(//|///)' "$1"); printf '%s\n' "$t"; }
 
 # Drift guards: the feed builder reads the plan, skips a push already landed,
 # and remembers what it landed.

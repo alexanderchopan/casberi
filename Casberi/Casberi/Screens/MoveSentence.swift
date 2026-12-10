@@ -221,6 +221,7 @@ struct MoveSentence: View, Equatable {
     @Environment(\.openURL) private var openURL
     @Environment(\.horizontalSizeClass) private var sizeClass
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.scenePhase) private var scenePhase
 
     typealias Op = YourAccountOp
@@ -6250,7 +6251,11 @@ struct MoveSentence: View, Equatable {
         // **ALL FIVE IN THE COLUMN (2026-12-05 walk: Zelle stood cut at the
         // trailing edge):** the deck's scroll clips at the column, so the
         // apps share its width rather than scroll past it.
-        HStack(alignment: .top, spacing: 0) {
+        // At the accessibility sizes three to a row (2026-12-09: "Cash"
+        // alone was wider than a sixth of the column, "Cas…").
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 0, alignment: .top),
+                                 count: typeSize.isAccessibilitySize ? 3 : PeerApp.allCases.count),
+                  spacing: DS.Space.s3) {
             ForEach(PeerApp.allCases, id: \.self) { app in
                 Button {
                     DSHaptic.selection()
@@ -10562,7 +10567,8 @@ struct MoveSentence: View, Equatable {
                 // The balance follows the move, not the next pass (2026-12-08).
                 if case .landed = sent.outcome, !YourAccountDemo.isDemo(account) {
                     WalletIngest.readAgainAfterOwnMove(account: account)
-                    if leavingUSD > 0 { OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD) }
+                    // A swap or a sweep leaves only its fee (spec G, 2026-12-09).
+                    OwnSendPendingStore.shared.sent(usd: leavingUSD + leavingFeeUSD, feeOnly: leavingUSD <= 0)
                     // Said only if you left while it was on its way.
                     let kind: NotifyKind = verb == .swap ? .moveSwappedPublic : .moveSentPublic
                     let id = "public:" + thisSend.uuidString

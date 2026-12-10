@@ -277,8 +277,8 @@ PY
 
 # 1. A merged pull request worded "Closed" — true, and the news is gone.
 mutate "merged reads Closed" \
-  'case "closed":   return merged ? String(localized: "Merged") : String(localized: "Closed")' \
-  'case "closed":   return String(localized: "Closed")'
+  'case "closed":   return merged ? "Merged" : "Closed"' \
+  'case "closed":   return "Closed"'
 
 # 2. The door falling back to the repo's front page.
 mutate "a pull request's door is the repo" \

@@ -248,8 +248,14 @@ extension FeedScreen {
                 .buttonStyle(RowPress())
                 .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
                 if let sending, checking != nil, mask == nil {
-                    Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    Group {
+                        if sending.feeOnly {
+                            Text("After a fee of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
+                        } else {
+                            Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
+                        }
+                    }
+                    .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
                 }
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
                 // where Ethereum could not prove a balance; Home drew the

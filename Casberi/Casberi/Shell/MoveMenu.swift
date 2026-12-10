@@ -99,7 +99,7 @@ struct MoveMenuDim: View {
     static let cover = 0.4
 
     var body: some View {
-        Rectangle().fill(.ultraThinMaterial)
+        DSBlurScrim()
             .overlay(DS.page.opacity(Self.cover))
             .ignoresSafeArea()
             .contentShape(Rectangle())

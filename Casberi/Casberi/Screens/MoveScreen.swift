@@ -107,6 +107,9 @@ struct MoveTrayPresenter: ViewModifier {
             else if UserDefaults.standard.string(forKey: "moveSwapDraft")?.isEmpty == false { chrome.moveAsk = "swap" }
             else if UserDefaults.standard.string(forKey: "moveSweepDraft")?.isEmpty == false { chrome.moveAsk = "swap" }
             else if UserDefaults.standard.string(forKey: "moveBuyDraft")?.isEmpty == false { chrome.moveAsk = "buy" }
+            // Buy by card and Receive open on their pages too (spec C, 2026-12-09).
+            else if UserDefaults.standard.string(forKey: "moveDepositDraft")?.isEmpty == false { chrome.moveAsk = "buy" }
+            else if UserDefaults.standard.string(forKey: "moveReceiveFrom")?.isEmpty == false { chrome.moveAsk = "receive" }
             chrome.moveTray = true
         }
         // `-tacitAfterSwapSample <TAC>`: the offer a swap that bought TAC

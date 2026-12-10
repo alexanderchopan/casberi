@@ -20,6 +20,8 @@ enum OwnSendPending {
         /// Home's balance as last read before the send, when one was.
         let before: Double?
         let at: Date
+        /// Nothing left for somebody else: only a swap's or a sweep's fee.
+        var feeOnly = false
     }
 
     /// The second re-read after your own move: past it the read stands alone.

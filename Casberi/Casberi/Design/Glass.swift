@@ -720,3 +720,18 @@ private struct DSMenuGlass: ViewModifier {
         }
     }
 }
+
+/// **A FULL-SCREEN BLUR (Move's menu over Home).** The material lives here,
+/// so Reduce Transparency reaches it: under that setting the page behind is
+/// covered by the page's own colour instead of frosted (`dock-selftest.sh`).
+struct DSBlurScrim: View {
+    @Environment(\.accessibilityReduceTransparency) private var reduceTransparency
+
+    var body: some View {
+        if reduceTransparency {
+            Rectangle().fill(DS.page.opacity(0.94))
+        } else {
+            Rectangle().fill(.ultraThinMaterial)
+        }
+    }
+}

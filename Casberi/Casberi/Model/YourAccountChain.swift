@@ -844,6 +844,11 @@ enum YourAccountChain {
               let step = (o["steps"] as? [[String: Any]])?.first,
               let address = step["depositAddress"] as? String, SafeABI.word(address: address) != nil,
               let details = o["details"] as? [String: Any] else {
+            // Relay asks a key for these since 2026-12 (spec E): said
+            // plainly, in your language, never its English refusal.
+            if (json as? [String: Any])?["errorCode"] as? String == "UNAUTHORIZED" {
+                throw Failure(message: String(localized: "Relay is not making deposit addresses right now"))
+            }
             let said = (json as? [String: Any])?["message"] as? String
             throw said.map { Failure(message: $0, from: "Relay") } ?? Failure(message: String(localized: "Relay did not answer on \(name)"))
         }
@@ -1541,20 +1546,31 @@ enum YourAccountChain {
                     report("roundUp: waits, \(failure.message)")
                 }
             } else {
-                let deposit = try await depositAddress(from: net, currency: net.dollar, to: roundUp.target,
-                                                       amount: roundUp.units, account: account)
-                // So the landed send to it reads as this buy, never as spending (prd §1523).
-                RoundUps.noteDeposit(deposit.address, target: roundUp.target)
-                let payment = YourAccountOp.Payment(network: net, token: dollar, amount: roundUp.units,
-                                                    to: deposit.address, toName: "Relay")
-                guard let call = YourAccountOp.call(for: payment) else {
-                    throw Failure(message: String(localized: "This send could not be written"))
+                // **A REFUSED ROUTE NEVER STOPS THE SEND (2026-12-09).** Relay
+                // began refusing deposit addresses without a key, and the
+                // throw took the whole send with it. Like a pool that will
+                // not buy, the send goes and the change keeps counting.
+                do {
+                    let deposit = try await depositAddress(from: net, currency: net.dollar, to: roundUp.target,
+                                                           amount: roundUp.units, account: account)
+                    // So the landed send to it reads as this buy, never as spending (prd §1523).
+                    RoundUps.noteDeposit(deposit.address, target: roundUp.target)
+                    let payment = YourAccountOp.Payment(network: net, token: dollar, amount: roundUp.units,
+                                                        to: deposit.address, toName: "Relay")
+                    guard let call = YourAccountOp.call(for: payment) else {
+                        throw Failure(message: String(localized: "This send could not be written"))
+                    }
+                    payments.append(payment)
+                    steps.append(([call], nil))
+                    stepWords.append(Words.roundUp(figure(roundUp.units, dollar), dollar.symbol,
+                                                   buys: roundUp.target.symbol, on: roundUp.target.network))
+                    report("roundUp: \(roundUp.units) to \(deposit.address) for \(roundUp.target.symbol) on \(roundUp.target.network)")
+                } catch let failure as Failure {
+                    roundUpWaits = true
+                    stepWords.append(Words.Step(words: String(localized: "Keeps the round-ups for your next send"),
+                                                detail: failure.message))
+                    report("roundUp: waits, \(failure.message)")
                 }
-                payments.append(payment)
-                steps.append(([call], nil))
-                stepWords.append(Words.roundUp(figure(roundUp.units, dollar), dollar.symbol,
-                                               buys: roundUp.target.symbol, on: roundUp.target.network))
-                report("roundUp: \(roundUp.units) to \(deposit.address) for \(roundUp.target.symbol) on \(roundUp.target.network)")
             }
         }
         guard let approvalCalls = YourAccountSwap.approvalCalls(approvals) else {

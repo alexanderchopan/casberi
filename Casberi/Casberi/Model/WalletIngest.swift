@@ -925,79 +925,94 @@ enum WalletIngest {
         // Nothing in this list is seat-gated — see `BridgeStore
         // .reconcileWalletSeats`, where the seats are written FROM what these
         // sweeps find, never the other way round.)
-        let peerAdded = await perf.rider("PeerBridge.sync") { await PeerBridge.sync(context: context,
-                                              addresses: evmAddresses,
-                                              existing: existing) }
-        added += peerAdded ?? 0
-        // Privacy Pools rides the same pass (prd §162) — one filtered
-        // Entrypoint-log read per wallet on mainnet, landing deposits, plus
-        // the ASP status poll that lands "your deposit cleared" alerts.
-        // Inside the running guard like everything above; not seat-gated
-        // (see the Peer note).
-        let privacyPoolsAdded = await perf.rider("PrivacyPoolsBridge.sync") { await PrivacyPoolsBridge.sync(context: context,
-                                                              addresses: evmAddresses,
-                                                              existing: existing) }
-        added += privacyPoolsAdded ?? 0
-        // Railgun rides the same pass (prd §268) — two filtered ERC-20
-        // Transfer reads per wallet on mainnet (into the pool, and back out),
-        // landing "Shielded 1.2 WETH into Railgun" and "Received 500 USDC
-        // from Railgun". Inside the running guard like everything above; not
-        // seat-gated (see the Peer note).
-        let railgunAdded = await perf.rider("RailgunBridge.sync") { await RailgunBridge.sync(context: context,
-                                                     addresses: evmAddresses,
-                                                     existing: existing) }
-        added += railgunAdded ?? 0
-        // MetaMask Card spends ride the same pass (2026-09-20) — the shape the
-        // Gnosis Pay seat set (prd §222, removed §1318): one filtered
-        // settlement-transfer read per wallet on Linea, both card programmes
-        // in the same call, landing "Spent $12.40 with MetaMask Card" things. No-ops for a wallet that
-        // holds no card, which is almost all of them.
-        let metamaskCardAdded = await perf.rider("MetaMaskCardBridge.sync") { await MetaMaskCardBridge.sync(context: context,
-                                                              addresses: evmAddresses,
-                                                              existing: existing) }
-        added += metamaskCardAdded ?? 0
-        // Plasma One rides the same pass (prd §1311) — an onchain card, and
-        // the first that settles in a daily batch: one row a day per
-        // card. A plain key costs one `eth_getCode`, re-asked daily, and no
-        // scan; only an account with code on Plasma is walked.
-        let plasmaOneAdded = await perf.rider("PlasmaOneCard.sync") { await PlasmaOneCard.sync(context: context,
-                                                      addresses: evmAddresses,
-                                                      existing: existing) }
-        added += plasmaOneAdded ?? 0
-        // Rows landed before this seat had a room of its own move ONCE, here,
-        // so the first sync after updating leaves nothing behind in Wallet
-        // (prd §311). Cheap and self-terminating — see `moveToOwnRoomOnce`.
-        EtherFiCash.moveToOwnRoomOnce(context: context)
-        // ether.fi Cash card spends ride the same pass (2026-07-31) — one
-        // filtered `Spend` read per Cash account on Optimism, plus the credit
-        // line's risk crossing. Gated on `isEtherFiSafe`, so a wallet that
-        // holds no Cash account costs exactly one eth_call and no scan.
-        let etherfiCashAdded = await perf.rider("EtherFiCash.sync") { await EtherFiCash.sync(context: context,
-                                                       addresses: evmAddresses,
-                                                       existing: existing) }
-        added += etherfiCashAdded ?? 0
-        let etherfiRiskAdded = await perf.rider("EtherFiCash.syncRisk") { await EtherFiCash.syncRisk(context: context,
+        // **THE RIDERS OVERLAP (perf spec C1 step 2, 2026-12-09).** Measured
+        // on the phone: the pass took 105 s one rider at a time (MetaMask
+        // Card 28 s, Hyperliquid 11 s). Each rider waits on the network on
+        // the main actor, so lanes of them run side by side; within a lane
+        // the order stands. Zerion still goes through `ZerionLane` and
+        // Alchemy through `AlchemyBrake`. The seats join before the prune
+        // below, which must see every row they claimed (prd §271).
+        async let seatsPools = { @MainActor () async -> (Int?, Int?, Int?) in
+            let peerAdded = await perf.rider("PeerBridge.sync") { await PeerBridge.sync(context: context,
+                                                  addresses: evmAddresses,
+                                                  existing: existing) }
+            // Privacy Pools rides the same pass (prd §162) — one filtered
+            // Entrypoint-log read per wallet on mainnet, landing deposits, plus
+            // the ASP status poll that lands "your deposit cleared" alerts.
+            // Inside the running guard like everything above; not seat-gated
+            // (see the Peer note).
+            let privacyPoolsAdded = await perf.rider("PrivacyPoolsBridge.sync") { await PrivacyPoolsBridge.sync(context: context,
+                                                                  addresses: evmAddresses,
+                                                                  existing: existing) }
+            // Railgun rides the same pass (prd §268) — two filtered ERC-20
+            // Transfer reads per wallet on mainnet (into the pool, and back out),
+            // landing "Shielded 1.2 WETH into Railgun" and "Received 500 USDC
+            // from Railgun". Inside the running guard like everything above; not
+            // seat-gated (see the Peer note).
+            let railgunAdded = await perf.rider("RailgunBridge.sync") { await RailgunBridge.sync(context: context,
+                                                         addresses: evmAddresses,
+                                                         existing: existing) }
+            return (peerAdded, privacyPoolsAdded, railgunAdded)
+        }()
+        async let seatsCards = { @MainActor () async -> (Int?, Int?) in
+            // MetaMask Card spends ride the same pass (2026-09-20) — the shape the
+            // Gnosis Pay seat set (prd §222, removed §1318): one filtered
+            // settlement-transfer read per wallet on Linea, both card programmes
+            // in the same call, landing "Spent $12.40 with MetaMask Card" things. No-ops for a wallet that
+            // holds no card, which is almost all of them.
+            let metamaskCardAdded = await perf.rider("MetaMaskCardBridge.sync") { await MetaMaskCardBridge.sync(context: context,
+                                                                  addresses: evmAddresses,
+                                                                  existing: existing) }
+            // Plasma One rides the same pass (prd §1311) — an onchain card, and
+            // the first that settles in a daily batch: one row a day per
+            // card. A plain key costs one `eth_getCode`, re-asked daily, and no
+            // scan; only an account with code on Plasma is walked.
+            let plasmaOneAdded = await perf.rider("PlasmaOneCard.sync") { await PlasmaOneCard.sync(context: context,
+                                                          addresses: evmAddresses,
+                                                          existing: existing) }
+            return (metamaskCardAdded, plasmaOneAdded)
+        }()
+        async let seatsCash = { @MainActor () async -> (Int?, Int?, Int?) in
+            // Rows landed before this seat had a room of its own move ONCE, here,
+            // so the first sync after updating leaves nothing behind in Wallet
+            // (prd §311). Cheap and self-terminating — see `moveToOwnRoomOnce`.
+            EtherFiCash.moveToOwnRoomOnce(context: context)
+            // ether.fi Cash card spends ride the same pass (2026-07-31) — one
+            // filtered `Spend` read per Cash account on Optimism, plus the credit
+            // line's risk crossing. Gated on `isEtherFiSafe`, so a wallet that
+            // holds no Cash account costs exactly one eth_call and no scan.
+            let etherfiCashAdded = await perf.rider("EtherFiCash.sync") { await EtherFiCash.sync(context: context,
                                                            addresses: evmAddresses,
                                                            existing: existing) }
-        added += etherfiRiskAdded ?? 0
-        // …and the ether.fi unstake queue (2026-07-31) — a reconciling row per
-        // outstanding withdraw request, retitled in place when it turns
-        // claimable. Gated on `balanceOf`, so a wallet with nothing unstaking
-        // costs exactly one eth_call.
-        let etherfiUnstakeAdded = await perf.rider("EtherFiUnstake.syncEvents") { await EtherFiUnstake.syncEvents(context: context,
-                                                                   addresses: evmAddresses,
-                                                                   existing: existing) }
-        added += etherfiUnstakeAdded ?? 0
-        // …and AZTEC staked on Aztec (prd §1279): an exit that can be taken
-        // out, a staked sequencer that stopped attesting, an Aztec vote still
-        // to come. Rides the same five-minute book the Positions card reads.
-        let aztecAdded = await perf.rider("AztecStaking.syncEvents") { await AztecStaking.syncEvents(context: context, addresses: evmAddresses,
-                                                       existing: existing) }
-        added += aztecAdded ?? 0
-        // …and zFi orders whose escrow is waiting to be taken back (prd §1282),
-        // off the same five-minute book Positions reads.
-        let zfiAdded = await perf.rider("ZFiOrders.syncEvents") { await ZFiOrders.syncEvents(context: context, addresses: evmAddresses, existing: existing) }
-        added += zfiAdded ?? 0
+            let etherfiRiskAdded = await perf.rider("EtherFiCash.syncRisk") { await EtherFiCash.syncRisk(context: context,
+                                                               addresses: evmAddresses,
+                                                               existing: existing) }
+            // …and the ether.fi unstake queue (2026-07-31) — a reconciling row per
+            // outstanding withdraw request, retitled in place when it turns
+            // claimable. Gated on `balanceOf`, so a wallet with nothing unstaking
+            // costs exactly one eth_call.
+            let etherfiUnstakeAdded = await perf.rider("EtherFiUnstake.syncEvents") { await EtherFiUnstake.syncEvents(context: context,
+                                                                       addresses: evmAddresses,
+                                                                       existing: existing) }
+            return (etherfiCashAdded, etherfiRiskAdded, etherfiUnstakeAdded)
+        }()
+        async let seatsAztec = { @MainActor () async -> (Int?, Int?) in
+            // …and AZTEC staked on Aztec (prd §1279): an exit that can be taken
+            // out, a staked sequencer that stopped attesting, an Aztec vote still
+            // to come. Rides the same five-minute book the Positions card reads.
+            let aztecAdded = await perf.rider("AztecStaking.syncEvents") { await AztecStaking.syncEvents(context: context, addresses: evmAddresses,
+                                                           existing: existing) }
+            // …and zFi orders whose escrow is waiting to be taken back (prd §1282),
+            // off the same five-minute book Positions reads.
+            let zfiAdded = await perf.rider("ZFiOrders.syncEvents") { await ZFiOrders.syncEvents(context: context, addresses: evmAddresses, existing: existing) }
+            return (aztecAdded, zfiAdded)
+        }()
+        let (peerAdded, privacyPoolsAdded, railgunAdded) = await seatsPools
+        let (metamaskCardAdded, plasmaOneAdded) = await seatsCards
+        let (etherfiCashAdded, etherfiRiskAdded, etherfiUnstakeAdded) = await seatsCash
+        let (aztecAdded, zfiAdded) = await seatsAztec
+        for n in [peerAdded, privacyPoolsAdded, railgunAdded, metamaskCardAdded, plasmaOneAdded,
+                  etherfiCashAdded, etherfiRiskAdded, etherfiUnstakeAdded, aztecAdded, zfiAdded] { added += n ?? 0 }
         // The seats have all run, so any generic row written earlier THIS pass
         // for a transaction one of them just claimed can now go (prd §271).
         // Must run here, after them: the wallet sweep lands first, so on the
@@ -1006,103 +1021,112 @@ enum WalletIngest {
         // handles every later pass; this handles the overlap and the backlog.
         // Not counted into `added` — removing a duplicate isn't landing a thing.
         WalletRowSupersede.prune(context, covered: WalletRowSupersede.coveredContent(context))
-        // ENS names expire (2026-07-21) — keyless, one GET per readable name,
-        // landing a dated row the "What's coming up?" chip sorts on. Inside the
-        // running guard like everything above.
-        let ensAdded = await perf.rider("ENSExpiry.sync") { await ENSExpiry.sync(context: context, addresses: evmAddresses,
-                                            existing: existing) }
-        added += ensAdded ?? 0
-        // …and the Solana arm (prd §86), which lands its own things off its own
-        // two calls. Inside the running guard like everything above.
-        let solana = await perf.rider("solanaSync") { await solanaSync(context: context, addresses: solanaOnly(addresses),
-                                      existing: existing, heldPriced: heldPriced) }
-        added += solana.added
-        // …and Bitcoin (2026-07-27) — its own address family, its own read
-        // (Esplora, not RPC), landing sends/receives, settlement alerts, the
-        // halving deadline, and the two one-shot insights. Things land under
-        // `source: "Wallet"` like the EVM and Solana arms: Bitcoin is a
-        // CHAIN, not a product, and the chain is named by the explorer link
-        // (`chainName(forContent:)`), never by a source of its own — a
-        // "Bitcoin" source would mint a phantom chip beside Wallet for what
-        // is the same wallet. `bitcoinAdded` is nil exactly when BOTH
-        // Esplora hosts were unreachable for every watched BTC address.
-        let bitcoinAdded = await perf.rider("BitcoinBridge.sync") { await BitcoinBridge.sync(context: context,
-                                                    addresses: bitcoinOnly(addresses),
-                                                    existing: existing) }
-        added += bitcoinAdded ?? 0
-        // Aave health-factor risk watch (2026-07-20) rides the same pass —
-        // one getUserAccountData read per wallet per Aave-supported chain,
-        // landing a thing only on a NEW crossing into risk. Inside the
-        // running guard like everything above.
-        let defiAdded = await perf.rider("WalletDeFi.sync") { await WalletDeFi.sync(context: context,
-                                              addresses: evmAddresses,
-                                              existing: existing) }
-        added += defiAdded
-        // Morpho rides the same pass (2026-07-21) — the risk-crossing alert
-        // (the Aave rule, per chain on the wallet's worst market) plus the
-        // settled-activity sweep (the Peer cursor shape, timestamps not
-        // blocks). Both keyless via Morpho's own API; inside the running
-        // guard like everything above.
-        let morphoRiskAdded = await perf.rider("MorphoDeFi.sync") { await MorphoDeFi.sync(context: context,
-                                                    addresses: evmAddresses,
-                                                    existing: existing) }
-        added += morphoRiskAdded
-        let morphoActivityAdded = await perf.rider("MorphoDeFi.syncActivity") { await MorphoDeFi.syncActivity(context: context,
-                                                                addresses: evmAddresses,
-                                                                existing: existing) }
-        added += morphoActivityAdded ?? 0
-        // Vault delight (2026-07-30) rides the same pass — a reallocation
-        // alert when a held vault's collateral mix shifts materially, plus
-        // a one-time toast when the vault's own rate falls meaningfully
-        // behind Aave's for the same asset. Shares `sync()`'s own `book`
-        // read rather than fetching a third time.
-        let morphoVaultAdded = await perf.rider("MorphoDeFi.syncVaultDelight") { await MorphoDeFi.syncVaultDelight(context: context,
-                                                                 addresses: evmAddresses,
-                                                                 existing: existing) }
-        added += morphoVaultAdded
-        // Hyperliquid (2026-07-30) rides the same pass — position-transition
-        // events (opened/closed, never individual fills — see the file's own
-        // design-constraint doc) plus a liquidation-proximity risk crossing,
-        // then the staked-HYPE unlock's reconciling dueAt row. Both keyless
-        // via Hyperliquid's own public info endpoint; inside the running
-        // guard like everything above.
-        let hyperliquidAdded = await perf.rider("HyperliquidDeFi.sync") { await HyperliquidDeFi.sync(context: context,
-                                                          addresses: evmAddresses,
-                                                          existing: existing) }
-        added += hyperliquidAdded ?? 0
-        let hyperliquidUnlockAdded = await perf.rider("HyperliquidDeFi.syncUnlocks") { await HyperliquidDeFi.syncUnlocks(context: context,
-                                                                       addresses: evmAddresses,
-                                                                       existing: existing) }
-        added += hyperliquidUnlockAdded ?? 0
-        // Aerodrome (2026-07-30) rides the same pass — the weekly vote-
-        // deadline row and the lock-expiry row for any watched wallet's
-        // veAERO locks on Base, both reconciling dueAt (the ENSExpiry
-        // shape). Keyless via public Base RPC (WalletApprovals' shared host
-        // pool); inside the running guard like everything above.
-        let aerodromeAdded = await perf.rider("AerodromeDeFi.syncEvents") { await AerodromeDeFi.syncEvents(context: context,
-                                                            addresses: evmAddresses,
-                                                            existing: existing) }
-        added += aerodromeAdded ?? 0
-        // World ID grants (prd §795): the next grant's opening date and amount,
-        // for watched wallets that have received a grant before.
-        let worldAppGrantAdded = await perf.rider("WorldAppDeFi.syncGrantEvents") { await WorldAppDeFi.syncGrantEvents(context: context,
+        async let ridePlaces = { @MainActor () async -> (Int?, (added: Int, reached: Bool), Int?) in
+            // for a transaction one of them just claimed can now go (prd §271).
+            // Must run here, after them: the wallet sweep lands first, so on the
+            // pass a shield first appears the bare "Sent 1.2 WETH" is already
+            // written before anything knows it had a better name. The skip above
+            // handles every later pass; this handles the overlap and the backlog.
+            // Not counted into `added` — removing a duplicate isn't landing a thing.
+            // ENS names expire (2026-07-21) — keyless, one GET per readable name,
+            // landing a dated row the "What's coming up?" chip sorts on. Inside the
+            // running guard like everything above.
+            let ensAdded = await perf.rider("ENSExpiry.sync") { await ENSExpiry.sync(context: context, addresses: evmAddresses,
+                                                existing: existing) }
+            // …and the Solana arm (prd §86), which lands its own things off its own
+            // two calls. Inside the running guard like everything above.
+            let solana = await perf.rider("solanaSync") { await solanaSync(context: context, addresses: solanaOnly(addresses),
+                                          existing: existing, heldPriced: heldPriced) }
+            // …and Bitcoin (2026-07-27) — its own address family, its own read
+            // (Esplora, not RPC), landing sends/receives, settlement alerts, the
+            // halving deadline, and the two one-shot insights. Things land under
+            // `source: "Wallet"` like the EVM and Solana arms: Bitcoin is a
+            // CHAIN, not a product, and the chain is named by the explorer link
+            // (`chainName(forContent:)`), never by a source of its own — a
+            // "Bitcoin" source would mint a phantom chip beside Wallet for what
+            // is the same wallet. `bitcoinAdded` is nil exactly when BOTH
+            // Esplora hosts were unreachable for every watched BTC address.
+            let bitcoinAdded = await perf.rider("BitcoinBridge.sync") { await BitcoinBridge.sync(context: context,
+                                                        addresses: bitcoinOnly(addresses),
+                                                        existing: existing) }
+            return (ensAdded, solana, bitcoinAdded)
+        }()
+        async let rideLending = { @MainActor () async -> (Int, Int, Int?, Int) in
+            // Aave health-factor risk watch (2026-07-20) rides the same pass —
+            // one getUserAccountData read per wallet per Aave-supported chain,
+            // landing a thing only on a NEW crossing into risk. Inside the
+            // running guard like everything above.
+            let defiAdded = await perf.rider("WalletDeFi.sync") { await WalletDeFi.sync(context: context,
+                                                  addresses: evmAddresses,
+                                                  existing: existing) }
+            // Morpho rides the same pass (2026-07-21) — the risk-crossing alert
+            // (the Aave rule, per chain on the wallet's worst market) plus the
+            // settled-activity sweep (the Peer cursor shape, timestamps not
+            // blocks). Both keyless via Morpho's own API; inside the running
+            // guard like everything above.
+            let morphoRiskAdded = await perf.rider("MorphoDeFi.sync") { await MorphoDeFi.sync(context: context,
+                                                        addresses: evmAddresses,
+                                                        existing: existing) }
+            let morphoActivityAdded = await perf.rider("MorphoDeFi.syncActivity") { await MorphoDeFi.syncActivity(context: context,
                                                                     addresses: evmAddresses,
                                                                     existing: existing) }
-        added += worldAppGrantAdded ?? 0
-        // Uniswap V3 liquidity positions (2026-07-30) ride the same pass —
-        // the range-crossing alert (both directions, unlike a liquidation
-        // alert) plus the settled-activity sweep (Increase/Decrease/Collect,
-        // the WalletApprovals cursor shape — blocks, not Morpho's
-        // timestamps, since this rides raw RPC not a timestamp-filtered
-        // API). Inside the running guard like everything above.
-        let uniswapRangeAdded = await perf.rider("UniswapLiquidity.sync") { await UniswapLiquidity.sync(context: context,
-                                                            addresses: evmAddresses,
-                                                            existing: existing) }
-        added += uniswapRangeAdded
-        let uniswapActivityAdded = await perf.rider("UniswapLiquidity.syncActivity") { await UniswapLiquidity.syncActivity(context: context,
-                                                                       addresses: evmAddresses,
-                                                                       existing: existing) }
-        added += uniswapActivityAdded ?? 0
+            // Vault delight (2026-07-30) rides the same pass — a reallocation
+            // alert when a held vault's collateral mix shifts materially, plus
+            // a one-time toast when the vault's own rate falls meaningfully
+            // behind Aave's for the same asset. Shares `sync()`'s own `book`
+            // read rather than fetching a third time.
+            let morphoVaultAdded = await perf.rider("MorphoDeFi.syncVaultDelight") { await MorphoDeFi.syncVaultDelight(context: context,
+                                                                     addresses: evmAddresses,
+                                                                     existing: existing) }
+            return (defiAdded, morphoRiskAdded, morphoActivityAdded, morphoVaultAdded)
+        }()
+        async let rideMarkets = { @MainActor () async -> (Int?, Int?, Int?, Int?, Int, Int?) in
+            // Hyperliquid (2026-07-30) rides the same pass — position-transition
+            // events (opened/closed, never individual fills — see the file's own
+            // design-constraint doc) plus a liquidation-proximity risk crossing,
+            // then the staked-HYPE unlock's reconciling dueAt row. Both keyless
+            // via Hyperliquid's own public info endpoint; inside the running
+            // guard like everything above.
+            let hyperliquidAdded = await perf.rider("HyperliquidDeFi.sync") { await HyperliquidDeFi.sync(context: context,
+                                                              addresses: evmAddresses,
+                                                              existing: existing) }
+            let hyperliquidUnlockAdded = await perf.rider("HyperliquidDeFi.syncUnlocks") { await HyperliquidDeFi.syncUnlocks(context: context,
+                                                                           addresses: evmAddresses,
+                                                                           existing: existing) }
+            // Aerodrome (2026-07-30) rides the same pass — the weekly vote-
+            // deadline row and the lock-expiry row for any watched wallet's
+            // veAERO locks on Base, both reconciling dueAt (the ENSExpiry
+            // shape). Keyless via public Base RPC (WalletApprovals' shared host
+            // pool); inside the running guard like everything above.
+            let aerodromeAdded = await perf.rider("AerodromeDeFi.syncEvents") { await AerodromeDeFi.syncEvents(context: context,
+                                                                addresses: evmAddresses,
+                                                                existing: existing) }
+            // World ID grants (prd §795): the next grant's opening date and amount,
+            // for watched wallets that have received a grant before.
+            let worldAppGrantAdded = await perf.rider("WorldAppDeFi.syncGrantEvents") { await WorldAppDeFi.syncGrantEvents(context: context,
+                                                                        addresses: evmAddresses,
+                                                                        existing: existing) }
+            // Uniswap V3 liquidity positions (2026-07-30) ride the same pass —
+            // the range-crossing alert (both directions, unlike a liquidation
+            // alert) plus the settled-activity sweep (Increase/Decrease/Collect,
+            // the WalletApprovals cursor shape — blocks, not Morpho's
+            // timestamps, since this rides raw RPC not a timestamp-filtered
+            // API). Inside the running guard like everything above.
+            let uniswapRangeAdded = await perf.rider("UniswapLiquidity.sync") { await UniswapLiquidity.sync(context: context,
+                                                                addresses: evmAddresses,
+                                                                existing: existing) }
+            let uniswapActivityAdded = await perf.rider("UniswapLiquidity.syncActivity") { await UniswapLiquidity.syncActivity(context: context,
+                                                                           addresses: evmAddresses,
+                                                                           existing: existing) }
+            return (hyperliquidAdded, hyperliquidUnlockAdded, aerodromeAdded, worldAppGrantAdded, uniswapRangeAdded, uniswapActivityAdded)
+        }()
+        let (ensAdded, solana, bitcoinAdded) = await ridePlaces
+        let (defiAdded, morphoRiskAdded, morphoActivityAdded, morphoVaultAdded) = await rideLending
+        let (hyperliquidAdded, hyperliquidUnlockAdded, aerodromeAdded, worldAppGrantAdded,
+             uniswapRangeAdded, uniswapActivityAdded) = await rideMarkets
+        added += (ensAdded ?? 0) + solana.added + (bitcoinAdded ?? 0) + defiAdded + morphoRiskAdded
+            + (morphoActivityAdded ?? 0) + morphoVaultAdded + (hyperliquidAdded ?? 0) + (hyperliquidUnlockAdded ?? 0)
+            + (aerodromeAdded ?? 0) + (worldAppGrantAdded ?? 0) + uniswapRangeAdded + (uniswapActivityAdded ?? 0)
 
         // `reachedAny` speaks only for the EVM TRANSFER sync, which a
         // Solana-only watch list never runs — left alone it is vacuously false

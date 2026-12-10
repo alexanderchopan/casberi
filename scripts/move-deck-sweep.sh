@@ -34,6 +34,7 @@ TARGETS=(
   "buy-card|openMove: raised|-openMove YES -moveDepositDraft 50|USDC"
   "gift-card|openMove: raised|-openMove YES -bitrefillSample YES -moveBuyDraft Amazon|25"
   "receive|openMove: raised|-openMove YES -moveReceiveFrom list"
+  "receive-from|moveReceiveFrom: route|-openMove YES -moveReceiveFrom Arbitrum|USDC"
   "slip|awayReceipt:|-awayReceiptSample swap"
   "pools-in|movePrivately: raised deposit|-moveToPrivate YES"
   "pools-send|movePrivately: raised send|-movePrivateSend YES -privateMoneySample YES -movePrivateTo 0x8ba1f109551bd432803012645ac136ddd64dba72"

@@ -23,12 +23,24 @@ enum StoredTitle {
             let ref = String(title[title.index(title.startIndex, offsetBy: verb.count)..<cut.lowerBound])
             return say(ref, String(title[cut.upperBound...]))
         }
-        // Snapchat's "Memory · <date>".
         let seam = TitleSeam.split(title)
+        // A GitHub pull request or issue: "<title> — <Verb> · <repo>".
+        if let line = seam.line {
+            for (verb, say) in verbs where line.hasPrefix(verb + " · ") {
+                return TitleSeam.join(seam.name, say + line.dropFirst(verb.count))
+            }
+        }
+        // Snapchat's "Memory · <date>".
         if seam.name == "Memory", let line = seam.line {
             return TitleSeam.join(String(localized: "Memory"), line)
         }
         return title
+    }
+
+    private static var verbs: [(String, String)] {
+        [("Opened", String(localized: "Opened")), ("Reopened", String(localized: "Reopened")),
+         ("Merged", String(localized: "Merged")), ("Closed", String(localized: "Closed")),
+         ("Updated", String(localized: "Updated"))]
     }
 
     private static let created: [(String, (String, String) -> String)] = [

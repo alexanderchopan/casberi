@@ -155,10 +155,12 @@ enum GitHubEventShape {
     /// capital letter on it.
     static func verb(_ action: String, merged: Bool) -> String {
         switch action {
-        case "opened":   return String(localized: "Opened")
-        case "reopened": return String(localized: "Reopened")
-        case "closed":   return merged ? String(localized: "Merged") : String(localized: "Closed")
-        default:         return String(localized: "Updated")
+        // English on purpose (2026-12-09): the title is a record, and
+        // `StoredTitle` says the verb in your language as the row draws.
+        case "opened":   return "Opened"
+        case "reopened": return "Reopened"
+        case "closed":   return merged ? "Merged" : "Closed"
+        default:         return "Updated"
         }
     }
 

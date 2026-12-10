@@ -171,7 +171,7 @@ grep -q 'if Self.kept === self, steps.away != nil { steps.failAway(raw, nothingM
   || { echo "✗ a failure behind the sheet fails whatever is in the sheet (prd §1777)"; exit 1; }
 grep -q 'let aztecMove = (aztec == .send ? AztecMove.kept : nil) ?? AztecMove()' Casberi/Casberi/Screens/MoveSentence.swift \
   || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet (prd §1777)"; exit 1; }
-grep -q 'MoveStepCapsule()' Casberi/Casberi/Shell/RootShell.swift \
+grep -q 'MoveStepCapsule(' Casberi/Casberi/Shell/RootShell.swift \
   || { echo "✗ the shell no longer draws a send behind its sheet (prd §1777)"; exit 1; }
 grep -q 'if let run = steps.away {' $ROWS_SWIFT \
   || { echo "✗ the shell's card ticks with nothing to draw, or draws the sheet's own run (prd §1777)"; exit 1; }

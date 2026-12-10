@@ -178075,6 +178075,34 @@
         }
       }
     },
+    "Relay is not making deposit addresses right now" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relay no está creando direcciones de depósito ahora"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relayは現在、入金アドレスを作成していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relay가 지금은 입금 주소를 만들지 않습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Relay 目前不生成充值地址"
+          }
+        }
+      }
+    },
     "Relay said: %@" : {
       "localizations" : {
         "es" : {
@@ -295787,6 +295815,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隐藏它们"
+          }
+        }
+      }
+    },
+    "After a fee of %@ · checking" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tras una comisión de %@ · comprobando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@の手数料の後 · 確認中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 수수료 후 · 확인 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已减去手续费 %@ · 正在核对"
           }
         }
       }

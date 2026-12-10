@@ -158,6 +158,33 @@ struct MoveFactRow: View {
     var act: (word: String, run: () -> Void)? = nil
 
     var body: some View {
+        // A value too wide beside its name stands under it (2026-12-09: at
+        // the first accessibility size Railgun Swap's "You get" was cut to
+        // "Y…" by its figure). The act keeps its one line.
+        Group {
+            if act == nil, let value {
+                ViewThatFits(in: .horizontal) {
+                    line
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(verbatim: name).dsText(.body17).foregroundStyle(nameInk)
+                            .fixedSize(horizontal: false, vertical: true)
+                        Text(verbatim: value).dsText(.body17).foregroundStyle(valueInk)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.8)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+            } else {
+                line
+            }
+        }
+        .frame(minHeight: height)
+        .padding(.leading, indented ? MoveChoiceRowLabel.leadColumn : 0)
+        .accessibilityElement(children: .combine)
+    }
+
+    private var line: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: name).dsText(.body17).foregroundStyle(nameInk)
                 .fixedSize(horizontal: false, vertical: true)
@@ -179,13 +206,9 @@ struct MoveFactRow: View {
                 Text(verbatim: value).dsText(.body17).foregroundStyle(valueInk)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .minimumScaleFactor(0.8)
                     .layoutPriority(1)
             }
         }
-        .frame(minHeight: height)
-        .padding(.leading, indented ? MoveChoiceRowLabel.leadColumn : 0)
-        .accessibilityElement(children: .combine)
     }
 }
 

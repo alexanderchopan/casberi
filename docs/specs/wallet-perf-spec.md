@@ -127,7 +127,7 @@ Record the pass in `docs/product.md` if it changes what the product does.
 
 ## Status (2026-11-09)
 
-**Built:** Phase 0 (`Model/WalletPerf.swift`: `WalletOpen`, `WalletCurrent`, `WalletPass` in `PerfReadings`, request and decode counters, `-walletPerf YES` logs every rider), A1, A2, A3, B1, B3 (the scope resolved once per filter), B4 (one keyed read per open instead of up to three, after the hand is still), B6, C1 step 1, C2 (the spam filters' three reads start beside the transfer reads), C3 (Spotlight once per pass), C4. Guarded by `scripts/wallet-perf-audit.py` (8 rules, 9 mutations); `wallet-total-audit.py` rules 6–7 follow A2 and A3.
+**Built:** Phase 0 (`Model/WalletPerf.swift`: `WalletOpen`, `WalletCurrent`, `WalletPass` in `PerfReadings`, request and decode counters, `-walletPerf YES` logs every rider), A1, A2, A3, B1, B3 (the scope resolved once per filter), B4 (one keyed read per open instead of up to three, after the hand is still), B6, C1 step 1, C1 step 2 (lanes, 2026-12-09), C2 (the spam filters' three reads start beside the transfer reads), C3 (Spotlight once per pass), C4. Guarded by `scripts/wallet-perf-audit.py` (8 rules, 9 mutations); `wallet-total-audit.py` rules 6–7 follow A2 and A3.
 
 **Not built, and why:**
 - **A4** (the unfiltered retry): measure only. `walletPerf| zerionRetry answered|failed too` logs each time it fires (2026-12-09); remove it if a phone's day of logs shows no "answered". First reading (2026-12-09, three launches): fired twice, failed both times.
@@ -135,7 +135,7 @@ Record the pass in `docs/product.md` if it changes what the product does.
 - **B3, the rest** (`walletMoves`, `walletAccountRows`, `walletAccountSlots`, `portfolioShown` computed more than once per pass): these sections live in files with uncommitted work from another session; the scope fix was the per-row part.
 - **B4 step 1 and 3** (a row revision for the key, a background actor): no cheap revision of those sources exists, and a price heal changes amounts without changing the row count, so a count-based key would leave Spending stale (§83). Step 2 and the duplicate reads are done.
 - **B5**: the fetch is predicated on `securityFlag != nil`, so it returns only flagged rows, and its rows feed a `ForEach`; a count cannot replace it. Measure before moving it.
-- **C1 step 2** (overlapping the riders): the spec gates it on a measurement of step 1.
+- **C1 step 2**: built 2026-12-09, after the phone measured the pass at 105 s one rider at a time. Not split into fetch and land: each rider already waits on the network on the main actor, so seven `async let` lanes (four of seats, joined before the prune; three after) overlap them. 55 s on the phone; MetaMask Card (24–28 s) is now the floor.
 - **C3, the second `coveredContent`**: it reads the seat rows the riders above it just landed, so it is not a repeat.
 - **D**: D3 needed nothing (both engines already join a read under way); D1/D2 wait on a phone reading.
 - **B7, B8**: only where a sample asks.

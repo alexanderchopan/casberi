@@ -162,7 +162,7 @@ enum TacitPocket {
     static func publicTAC(of wallet: String) async -> Double? {
         let hex = wallet.lowercased().dropFirst(wallet.hasPrefix("0x") || wallet.hasPrefix("0X") ? 2 : 0)
         guard hex.count == 40, hex.allSatisfy(\.isHexDigit),
-              let url = URL(string: TacitNetwork.ethereum.rpcUrl) else { return nil }
+              let url = URL(string: TacitNetwork.ethereum.yours.rpcUrl) else { return nil }
         let call: [String: Any] = ["to": tacToken, "data": "0x70a08231" + String(repeating: "0", count: 24) + hex]
         let body: [String: Any] = ["jsonrpc": "2.0", "id": 1, "method": "eth_call", "params": [call, "latest"]]
         var request = URLRequest(url: url)
@@ -170,7 +170,7 @@ enum TacitPocket {
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try? JSONSerialization.data(withJSONObject: body)
         request.timeoutInterval = 30
-        guard let (data, http) = await IngestSupport.sendRequest(request, service: TacitEngine.service),
+        guard let (data, http) = await IngestSupport.sendRequest(request, service: TacitEngine.service(for: url)),
               http.statusCode == 200,
               let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
               let result = object["result"] as? String, result.count == 66,

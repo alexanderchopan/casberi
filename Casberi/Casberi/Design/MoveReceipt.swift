@@ -155,13 +155,18 @@ struct MoveKindTitle: View {
             row(.heading34, gap: DS.Space.s3)
             row(.heading28)
             row(.heading24)
+            row(.heading24, gap: DS.Space.s3)
+            // At the accessibility sizes (2026-12-09) even the smallest rung
+            // ran off the edge: the row shrinks as a whole, as a Move word
+            // wider than its line does (prd §1501).
+            row(.heading24, gap: DS.Space.s3, shrinks: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .disabled(disabled)
         .animation(DS.Motion.standard, value: kinds.map(\.on))
     }
 
-    private func row(_ rung: DSTextStyle, gap: CGFloat = DS.Space.s4) -> some View {
+    private func row(_ rung: DSTextStyle, gap: CGFloat = DS.Space.s4, shrinks: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: gap) {
             ForEach(kinds) { k in
                 Button {
@@ -173,13 +178,14 @@ struct MoveKindTitle: View {
                         .dsText(rung)
                         .foregroundStyle(k.on ? DS.textPrimary : DS.textSecondary)
                         .lineLimit(1)
-                        .fixedSize()
+                        .fixedSize(horizontal: !shrinks, vertical: false)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressSpring())
                 .accessibilityAddTraits(k.on ? [.isSelected, .isHeader] : [])
             }
         }
+        .minimumScaleFactor(shrinks ? 0.5 : 1)
     }
 }
 
@@ -277,20 +283,21 @@ struct MoveReceiptRow<Lead: View>: View {
         HStack(alignment: .center, spacing: DS.Space.s2) {
             if paperLead { lead().accessibilityHidden(true) }
             if let sub {
-                Text(verbatim: sub.replacingOccurrences(of: "\n", with: ", "))
-                    .dsText(.body17)
-                    .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                Spacer(minLength: DS.Space.s2)
-                Text(verbatim: title)
-                    .dsText(.body17)
-                    .foregroundStyle(ink)
-                    .monospacedDigit()
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.7)
-                    .layoutPriority(1)
+                // Name and answer on one line where both fit whole; else the
+                // answer stands under its name (2026-12-09: at the first
+                // accessibility size "You get" was cut to "Y…").
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .center, spacing: DS.Space.s2) {
+                        printedName(sub).lineLimit(1)
+                        Spacer(minLength: DS.Space.s2)
+                        printedAnswer.layoutPriority(1)
+                    }
+                    VStack(alignment: .leading, spacing: 0) {
+                        printedName(sub).fixedSize(horizontal: false, vertical: true)
+                        printedAnswer
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
             } else {
                 Text(verbatim: title)
                     .dsText(.body17)
@@ -311,6 +318,22 @@ struct MoveReceiptRow<Lead: View>: View {
         .frame(maxWidth: .infinity, minHeight: MoveReceiptPaperMetrics.lineHeight, alignment: .leading)
         .accessibilityElement(children: .combine)
         .moveHoldReads($lit)
+    }
+
+    private func printedName(_ sub: String) -> some View {
+        Text(verbatim: sub.replacingOccurrences(of: "\n", with: ", "))
+            .dsText(.body17)
+            .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
+    }
+
+    private var printedAnswer: some View {
+        Text(verbatim: title)
+            .dsText(.body17)
+            .foregroundStyle(ink)
+            .monospacedDigit()
+            .contentTransition(.numericText())
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
     }
 
     private var listed: some View {

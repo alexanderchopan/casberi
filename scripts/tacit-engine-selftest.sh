@@ -161,7 +161,7 @@ has "$ENGINE" '"connect-src \(scheme):",' "the page's Content-Security-Policy le
 has "$ENGINE" '"default-src '"'"'none'"'"'",' "the page's Content-Security-Policy no longer starts from nothing"
 has "$ENGINE" "config.websiteDataStore = .nonPersistent()" "the page keeps data on disk"
 allows=$(grep -n "PrivacyEngineWire.allows(url, declared: declared)" "$ENGINE" | head -1 | cut -d: -f1)
-sends=$(grep -n "IngestSupport.sendRequest(request, service: TacitEngine.service)" "$ENGINE" | head -1 | cut -d: -f1)
+sends=$(grep -n "guard let (data, http) = await IngestSupport.sendRequest(" "$ENGINE" | head -1 | cut -d: -f1)
 [[ -n "$allows" && -n "$sends" && "$allows" -lt "$sends" ]] || fail "a request is sent before its host is checked"
 has "Casberi/Casberi/Model/NetworkReach.swift" 'Endpoint(service: "Tacit engine",' "the engine's hosts are not declared"
 # The Tacit chain: read with Tacit's own wallet, given no prover, at the
@@ -180,7 +180,8 @@ has "$M/TacitEngineWire.swift" 'static let leader = "https://tacit-chain-leader.
 has "Casberi/Casberi/Model/NetworkReach.swift" '"tacit-chain-leader.onrender.com",' "the Tacit chain's server is not declared"
 has "$M/TacitPocket.swift" "digest: TacitIdentity.digest, signer: coSigner," "the co-signer's answer is no longer checked against Tacit's message"
 has "$M/TacitPocket.swift" 'static let tacToken = "0xA1313eb9f3A445606D9583bcAc3ebeB56a858279"' "TAC's token address moved: Public would read another token"
-has "$M/TacitPocket.swift" "IngestSupport.sendRequest(request, service: TacitEngine.service)" "the public TAC read leaves the engine's funnel"
+has "$M/TacitPocket.swift" "IngestSupport.sendRequest(request, service: TacitEngine.service(for: url))" "the public TAC read leaves the engine's funnel"
+has "$M/TacitEngine.swift" "guard let own = OwnNodeStore.settings.address(for: chainId) else { return self }" "Tacit no longer reads your own node"
 hasnt "$M/TacitAccount.swift" "kSecClass" "the account keeps something in the Keychain: the key is never stored"
 
 # ── The wallet file is the pinned one, and the bundle is built from it ───────

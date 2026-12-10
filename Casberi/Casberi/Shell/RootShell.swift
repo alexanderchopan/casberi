@@ -2480,7 +2480,7 @@ struct RootShell: View {
 
             // A send that goes on behind its sheet (prd §1777): over the
             // band, under every sheet, drawn only while there is one.
-            MoveStepCapsule()
+            MoveStepCapsule(arrivalShown: sceneState.route.path.isEmpty && !chrome.moveMenu)
                 .environment(chrome)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
                 .padding(.bottom, MoveStepCapsule.overBand)

@@ -160,7 +160,8 @@ final class TacitEngine: NSObject {
     /// inside the page. The key is not kept by this object.
     func open(key: [UInt8], networks: [TacitNetwork] = TacitNetwork.all) async throws -> Wire.Opened {
         guard key.count == 32 else { throw Wire.Failure(name: "BadKey", message: "the key must be 32 bytes") }
-        let request = Wire.Open(key: "0x" + key.map { String(format: "%02x", $0) }.joined(), networks: networks)
+        let request = Wire.Open(key: "0x" + key.map { String(format: "%02x", $0) }.joined(),
+                                networks: networks.map(\.yours))
         let opened = try await call(.open, request, as: Wire.Opened.self)
         isOpen = true
         return opened
@@ -174,7 +175,7 @@ final class TacitEngine: NSObject {
     /// Your private TAC on the Tacit chain: the chain's notes tried with the
     /// open account's key. About ten seconds on a Mac for 3,200 notes.
     func chain(from: Int = 0, known: [Wire.KeptNote] = [], upTo: Int = 0) async throws -> Wire.ChainReading {
-        try await call(.chain, Wire.Chain(rpcUrl: TacitNetwork.ethereum.rpcUrl, blocks: TacitChain.blocks,
+        try await call(.chain, Wire.Chain(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, blocks: TacitChain.blocks,
                                           leader: TacitChain.leader, from: from, known: known, upTo: upTo),
                        as: Wire.ChainReading.self)
     }
@@ -226,7 +227,7 @@ final class TacitEngine: NSObject {
     /// the relay bonds the share. Status says the step at any time.
     func farmJoinQuote(lpAsset: String, wei: String, from: String,
                        tacEth: Double = 0, ethUsd: Double = 0, btcUsd: Double = 0) async throws -> Wire.FarmJoinQuote {
-        try await call(.farmJoinQuote, Wire.FarmJoinAsk(rpcUrl: TacitNetwork.ethereum.rpcUrl, lpAsset: lpAsset, wei: wei, from: from,
+        try await call(.farmJoinQuote, Wire.FarmJoinAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, lpAsset: lpAsset, wei: wei, from: from,
                                                         tacEth: tacEth, ethUsd: ethUsd, btcUsd: btcUsd),
                        as: Wire.FarmJoinQuote.self)
     }
@@ -252,7 +253,7 @@ final class TacitEngine: NSObject {
     /// transaction), the account sends it and says so, or stops.
     func swapQuote(to: String, wei: String, from: String,
                    tacEth: Double = 0, ethUsd: Double = 0, btcUsd: Double = 0) async throws -> Wire.SwapQuote {
-        try await call(.swapQuote, Wire.SwapAsk(rpcUrl: TacitNetwork.ethereum.rpcUrl, to: to, wei: wei, from: from,
+        try await call(.swapQuote, Wire.SwapAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, to: to, wei: wei, from: from,
                                                 tacEth: tacEth, ethUsd: ethUsd, btcUsd: btcUsd),
                        as: Wire.SwapQuote.self)
     }
@@ -272,7 +273,7 @@ final class TacitEngine: NSObject {
     // MARK: - Making TAC private
 
     private func shieldAsk(_ units: UInt64) -> Wire.ShieldAsk {
-        Wire.ShieldAsk(rpcUrl: TacitNetwork.ethereum.rpcUrl, blocks: TacitChain.blocks, leader: TacitChain.leader,
+        Wire.ShieldAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, blocks: TacitChain.blocks, leader: TacitChain.leader,
                        units: "0x" + String(units, radix: 16))
     }
 
@@ -295,7 +296,7 @@ final class TacitEngine: NSObject {
     // MARK: Back to public (prd §1977)
 
     private func outAsk(to: String, units: UInt64) -> Wire.OutAsk {
-        Wire.OutAsk(rpcUrl: TacitNetwork.ethereum.rpcUrl, blocks: TacitChain.blocks, leader: TacitChain.leader,
+        Wire.OutAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, blocks: TacitChain.blocks, leader: TacitChain.leader,
                     to: to, units: "0x" + String(units, radix: 16))
     }
 
@@ -328,7 +329,7 @@ final class TacitEngine: NSObject {
     }
 
     func owed(_ address: String) async throws -> Wire.Owed {
-        try await call(.owed, Wire.OwedAsk(rpcUrl: TacitNetwork.ethereum.rpcUrl, blocks: TacitChain.blocks,
+        try await call(.owed, Wire.OwedAsk(rpcUrl: TacitNetwork.ethereum.yours.rpcUrl, blocks: TacitChain.blocks,
                                            leader: TacitChain.leader, address: address), as: Wire.Owed.self)
     }
 
@@ -343,7 +344,27 @@ final class TacitEngine: NSObject {
 
     /// The hosts the engine may reach: its `NetworkReach` entry's.
     static var declaredHosts: [String] {
-        NetworkReach.endpoint(forService: service)?.hosts ?? []
+        (NetworkReach.endpoint(forService: service)?.hosts ?? []) + TacitNetwork.yourNodeHosts
+    }
+
+    /// The service a request goes as: your own node's, directly (prd §1517),
+    /// or the engine's, through Tor.
+    static func service(for url: URL) -> String {
+        TacitNetwork.yourNodeHosts.contains(url.host?.lowercased() ?? "") ? OwnNodeStore.service : service
+    }
+}
+
+/// **TACIT READS YOUR OWN NODE (2026-12-09, ETHBEAT's Tacit review).** A
+/// network you gave an address reads from it and nothing else, directly, as
+/// every other read of your account does (`YourAccountChain.rpc`, prd §1517).
+extension TacitNetwork {
+    var yours: TacitNetwork {
+        guard let own = OwnNodeStore.settings.address(for: chainId) else { return self }
+        return TacitNetwork(chainId: chainId, name: name, rpcUrl: own, relayUrl: relayUrl)
+    }
+
+    static var yourNodeHosts: [String] {
+        all.compactMap { OwnNodeStore.settings.address(for: $0.chainId).flatMap { URL(string: $0)?.host?.lowercased() } }
     }
 }
 
@@ -487,7 +508,8 @@ private final class TacitEngineNet: NSObject, WKScriptMessageHandlerWithReply {
     @MainActor
     private static func send(_ request: URLRequest) async -> (Data, HTTPURLResponse)? {
         for attempt in 0..<5 {
-            guard let (data, http) = await IngestSupport.sendRequest(request, service: TacitEngine.service) else {
+            guard let (data, http) = await IngestSupport.sendRequest(
+                request, service: request.url.map(TacitEngine.service(for:)) ?? TacitEngine.service) else {
                 NSLog("tacitEngine| no answer | %@", request.url?.host ?? "?")
                 return nil
             }

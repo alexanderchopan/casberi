@@ -12,11 +12,13 @@ final class OwnSendPendingStore {
     @ObservationIgnored private var lastRead: Double?
 
     /// A send from your account landed, `usd` out (amount and fee).
-    func sent(usd: Double) {
+    /// `feeOnly`: a swap or a sweep, whose only cost to Home is its fee.
+    func sent(usd: Double, feeOnly: Bool = false) {
         guard OwnSendPending.worthNoting(usd) else { return }
         // A second send while the first is checked: both are out.
         let standing = note.flatMap { n in OwnSendPending.settled(read: lastRead ?? .infinity, note: n, now: .now) ? nil : n }
-        note = .init(usd: usd + (standing?.usd ?? 0), before: standing?.before ?? lastRead, at: .now)
+        note = .init(usd: usd + (standing?.usd ?? 0), before: standing?.before ?? lastRead, at: .now,
+                     feeOnly: feeOnly && (standing?.feeOnly ?? true))
         NSLog("[Casberi] ownSend: checking, $%.2f out", usd)
     }
 

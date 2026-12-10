@@ -219,6 +219,9 @@ struct StepCardLabel: View {
 /// sentence again with the reason on its step and Try again.
 /// Mounted on the shell, and it ticks only while there is a send to draw.
 struct MoveStepCapsule: View {
+    /// Money arriving prints over Home only: never over a pushed page
+    /// (Statement) or Move's menu (spec J, 2026-12-09).
+    var arrivalShown = true
     @State private var steps = PrivateSendSteps.shared
     @State private var railgunSync = RailgunSync.shared
     @Environment(ShellChrome.self) private var chrome
@@ -267,7 +270,7 @@ struct MoveStepCapsule: View {
                 .padding(.trailing, PhoneHome.isOn ? Self.moveColumn : DSRoomChassis.leadInset)
                 // It comes up out of the edge it prints from.
                 .transition(.move(edge: .bottom))
-            } else if let arrival = chrome.arrivalSlip {
+            } else if let arrival = chrome.arrivalSlip, arrivalShown {
                 arrivalSlip(arrival)
                     .frame(maxWidth: .infinity, alignment: PhoneHome.isOn ? .leading : .center)
                     .padding(.leading, DSRoomChassis.leadInset)
