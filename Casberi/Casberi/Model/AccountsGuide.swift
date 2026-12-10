@@ -17,8 +17,8 @@ enum AccountsGuide {
         /// Written to follow a label mid-sentence, so it starts in lower
         /// case; drawn through `noteSentence`.
         var goodToKnow: String?
-        /// What the note's glyph says aloud: "Good to know", or Safe's "From
-        /// another network", which is also drawn (`namedLabel`).
+        /// What the note's glyph says aloud: "Good to know", or a label that
+        /// states a fact, which is also drawn (`namedLabel`).
         var noteLabel: String = String(localized: "Good to know")
         var id: String { title }
 
@@ -57,7 +57,9 @@ enum AccountsGuide {
     }
 
     static var title: String { String(localized: "How your accounts work") }
-    static var intro: String { String(localized: "You have one public account and three private ones.") }
+    /// No count: Tacit is a private place only once you open it (prd §1971),
+    /// so a number here was wrong for someone (#617).
+    static var intro: String { String(localized: "One of your accounts is public; the rest are private.") }
     static var lede: String {
         String(localized: "Anyone can see what your public account holds and sends. Your private accounts keep that hidden, and each one does it differently.")
     }
@@ -112,9 +114,7 @@ enum AccountsGuide {
             Account(id: "safe", name: ReceiveWords.name(.public), kind: .public,
                     parts: [
                         Part(title: receive,
-                             paragraphs: [String(localized: "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Your account reads it over Tor.")],
-                             goodToKnow: String(localized: "USDC or a network's own token, from most other networks. Relay moves it to your public account. Relay doesn't accept Tor, so that request goes without it."),
-                             noteLabel: String(localized: "From another network")),
+                             paragraphs: [String(localized: "Any token, on Base, Ethereum or Robinhood, at your public address. Ready in seconds. Your account reads it over Tor.")]),
                         Part(title: send,
                              paragraphs: [String(localized: "Any token, to any address on Base, Ethereum or Robinhood, over Tor. This iPhone signs; with Co-signer on, your co-signer signs too. Anyone can see it.")],
                              goodToKnow: String(localized: "moving your own money between Base, Ethereum and Robinhood goes through Across, over Tor.")),

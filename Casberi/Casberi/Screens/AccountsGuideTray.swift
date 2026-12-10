@@ -148,7 +148,7 @@ struct AccountsGuideTray: View {
 
     /// A note: the glyph says "Good to know", the words are a sentence of
     /// their own in grey, hung in from the part's edge. A label that carries
-    /// a fact (Safe's "From another network") stands on its own line.
+    /// a fact stands on its own line.
     private func noteView(_ note: String, label: String?, says: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Image(systemName: "info.circle")
