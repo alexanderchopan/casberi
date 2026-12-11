@@ -4,14 +4,24 @@
 //
 // The SDK reads its logs from one node, over Tor. A node can omit a log or
 // invent one; Tor does nothing about that. So each tree the balance stands
-// on is rebuilt from those logs, its root computed here, and the contract
-// asked whether it knows that root, through a provider that checks the
-// answer against the beacon chain's signatures and refuses anything it
-// cannot prove (`Strategy.VerifiedOnly`: Kohaku's adapter passes no
-// strategy, and Colibri's default answers unverified when a proof fails).
-// One proven call vouches for every leaf. Then every note the balance
-// counts must be a leaf of the proven state tree, checked here: nothing
-// asked names a note, so the check tells no one which notes are yours.
+// on is rebuilt from those logs, its root computed here, and compared with
+// the root the contract held AT THE BLOCK THE LOGS WERE READ TO, read
+// through a provider that checks the answer against the beacon chain's
+// signatures and refuses anything it cannot prove (`Strategy.VerifiedOnly`:
+// Kohaku's adapter passes no strategy, and Colibri's default answers
+// unverified when a proof fails). One proven call vouches for every leaf.
+// Then every note the balance counts must be a leaf of the proven state
+// tree, checked here: nothing asked names a note, so the check tells no one
+// which notes are yours.
+//
+// The CURRENT root at that block, never "a root the pool once had"
+// (`isKnownRoot`, 3.0.30 to 2026-12-11): a node that held back your newest
+// deposit handed over an older tree whose root the pool had once held, and
+// the check said it matched (measured 2026-12-11 on Ethereum: the tree
+// without its newest 4, 6 or 8 leaves, whole insertions, passed it). Kohaku's own audit found the same in its pools
+// (V12 F-21, fixed in ethereum/kohaku#414). And the block is the node's
+// claim, so it must sit near the head Colibri proves: a node that stops its
+// logs at an old block is not checked, never believed.
 //
 // What it does not prove: that a note is unspent. Spends are not leaves,
 // and asking the chain about one note's nullifier would name it.
@@ -36,8 +46,19 @@ const CHAINS = {
   },
 };
 
-const IS_KNOWN_ROOT = [{ type: 'function', name: 'isKnownRoot', stateMutability: 'view',
-  inputs: [{ name: '_root', type: 'uint256' }], outputs: [{ name: 'isKnown_', type: 'bool' }] }];
+// The pool keeps its roots in a ring (`roots(currentRootIndex())` is the
+// current one); the keystore answers `currentRoot()`. Read on Ethereum and
+// Sepolia, 2026-12-11.
+const ROOTS = [
+  { type: 'function', name: 'currentRootIndex', stateMutability: 'view', inputs: [], outputs: [{ name: '', type: 'uint256' }] },
+  { type: 'function', name: 'roots', stateMutability: 'view', inputs: [{ name: '', type: 'uint256' }], outputs: [{ name: '', type: 'uint256' }] },
+  { type: 'function', name: 'currentRoot', stateMutability: 'view', inputs: [], outputs: [{ name: '', type: 'uint256' }] },
+];
+
+// How far behind Colibri's proven head the node's last block may be: 64
+// blocks, two epochs, about 13 minutes. Further, the node is behind or
+// holding back, and the tree is not checked (unknown, never a mismatch).
+const MAX_LAG = 64n;
 
 const providers = new Map();
 // The two tree readers per chain, kept for the page's life: each `open`
@@ -77,10 +98,36 @@ async function provider(network, say) {
   return providers.get(id);
 }
 
-async function knows(p, contract, root) {
+// One proven read at a block: the call, and the answer decoded.
+async function callAt(p, contract, functionName, args, block, what) {
   const data = await bounded(p.request({ method: 'eth_call',
-    params: [{ to: contract, data: encodeFunctionData({ abi: IS_KNOWN_ROOT, functionName: 'isKnownRoot', args: [BigInt(root)] }) }, 'latest'] }), 'isKnownRoot');
-  return decodeFunctionResult({ abi: IS_KNOWN_ROOT, functionName: 'isKnownRoot', data });
+    params: [{ to: contract, data: encodeFunctionData({ abi: ROOTS, functionName, args }) }, hex(block)] }), what);
+  return decodeFunctionResult({ abi: ROOTS, functionName, data });
+}
+
+// The root a tree's contract held at `block`, proven.
+async function rootAt(p, name, contract, block) {
+  if (name === 'keystore') return callAt(p, contract, 'currentRoot', [], block, 'currentRoot');
+  const index = await callAt(p, contract, 'currentRootIndex', [], block, 'currentRootIndex');
+  return callAt(p, contract, 'roots', [index], block, 'roots');
+}
+
+// A reader reads its logs to the node's head, but Colibri proves a block's
+// state through the NEXT block's parent root, so the newest block cannot be
+// proven yet (measured 2026-12-11: "the Block after 26608781, which should
+// contain the parentBeaconBlockRoot", on a second pass that synced to the
+// head). The check's readers stop one block short of the head Colibri
+// proved, `limit.to`, set before each pass.
+function makeReader(name, n, limit) {
+  const rpcInteractor = ViemRPCInteractor.create({ rpcUrl: n.rpcUrl });
+  const nodeHead = rpcInteractor.getBlockNumber.bind(rpcInteractor);
+  rpcInteractor.getBlockNumber = async () => {
+    const head = BigInt(await nodeHead());
+    return hex(limit.to != null && limit.to < head ? limit.to : head);
+  };
+  return name === 'state'
+    ? createEvmPoolVaultInteractor({ rpcInteractor, contractAddress: n.pool, deploymentBlock: BigInt(n.fromBlock) })
+    : createEvmKeystoreInteractor({ rpcInteractor, contractAddress: n.keystore, deploymentBlock: BigInt(n.fromBlock) });
 }
 
 const leafKey = (h) => BigInt(h).toString(16);
@@ -90,27 +137,43 @@ const hex = (n) => `0x${BigInt(n).toString(16)}`;
 // It needs no open account, only the network and the commitments `discover`
 // returned, so the app runs it outside the engine's one-flow queue: a check
 // that takes a minute never holds a Move.
+//
+// A tree whose root differs is read again from its first block before it is
+// believed: the reader keeps its leaves and fetches only new logs, so a
+// reorganised block would otherwise stay in its tree for the page's life
+// (Kohaku V12 F-5).
 export async function checkTrees(n, { notes, hash, say, now }) {
   const key = `${n.chainId}:${n.pool}:${n.keystore}`;
   if (!readers.has(key)) {
-    const rpcInteractor = ViemRPCInteractor.create({ rpcUrl: n.rpcUrl });
-    readers.set(key, {
-      state: createEvmPoolVaultInteractor({ rpcInteractor, contractAddress: n.pool, deploymentBlock: BigInt(n.fromBlock) }),
-      keystore: createEvmKeystoreInteractor({ rpcInteractor, contractAddress: n.keystore, deploymentBlock: BigInt(n.fromBlock) }),
-    });
+    const limit = { to: null };
+    readers.set(key, { limit, state: makeReader('state', n, limit), keystore: makeReader('keystore', n, limit) });
   }
   const tree = readers.get(key);
   const merkle = new MerkleService({ hashService: hash });
   const p = await bounded(provider(n, say), 'light client');
+  const head = BigInt(await bounded(p.request({ method: 'eth_blockNumber', params: [] }), 'eth_blockNumber'));
+  tree.limit.to = head - 1n;
   const trees = {};
   let stateLeaves = [];
   for (const [name, read, contract] of [['state', 'getStateLeaves', n.pool], ['keystore', 'getKeystoreLeaves', n.keystore]]) {
-    const t = now();
-    const leaves = await tree[name][read]();
-    const root = await merkle.computeRoot(leaves);
-    const r = now();
-    const known = await knows(p, contract, root);
-    trees[name] = { leaves: leaves.length, known, readMs: Math.round(r - t), verifyMs: Math.round(now() - r) };
+    let leaves, block, known, rescanned = false, readMs = 0, verifyMs = 0;
+    for (;;) {
+      const t = now();
+      leaves = await tree[name][read]();
+      block = BigInt(tree[name].exportLeafCache()?.toBlock ?? -1);
+      if (block < 0n || head - block > MAX_LAG) {
+        throw Object.assign(new Error(`${name}: the node's logs end at block ${block}, ${head - block} behind the proven head`), { name: 'NodeBehind' });
+      }
+      const root = await merkle.computeRoot(leaves);
+      const r = now();
+      known = BigInt(await rootAt(p, name, contract, block)) === BigInt(root);
+      readMs += Math.round(r - t);
+      verifyMs += Math.round(now() - r);
+      if (known || rescanned) break;
+      tree[name] = makeReader(name, n, tree.limit);
+      rescanned = true;
+    }
+    trees[name] = { leaves: leaves.length, known, atBlock: Number(block), rescanned, readMs, verifyMs };
     if (name === 'state') stateLeaves = leaves;
   }
   // A note's leaf is not its commitment: the vault inserts

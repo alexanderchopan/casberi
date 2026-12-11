@@ -231,10 +231,12 @@ enum PrivateWatch {
         do {
             let checked = try await PrivacyEngine.shared.check(network: network, notes: counted(found))
             PrivateMoneyStore.shared.recordCheck(checked, root: root)
-            NSLog("privateWatch| checked | %@ | %@ | state %d leaves %@ | keystore %d leaves %@ | %d of %d notes in the tree | %d untimed | %d ms",
+            NSLog("privateWatch| checked | %@ | %@ | state %d leaves %@ at %d | keystore %d leaves %@ at %d | %d of %d notes in the tree | %d untimed | %d ms",
                   network.name, checked.checked ? "matches" : "MISMATCH",
-                  checked.trees["state"]?.leaves ?? 0, (checked.trees["state"]?.known ?? false) ? "known" : "unknown",
-                  checked.trees["keystore"]?.leaves ?? 0, (checked.trees["keystore"]?.known ?? false) ? "known" : "unknown",
+                  checked.trees["state"]?.leaves ?? 0, (checked.trees["state"]?.known ?? false) ? "current" : "differs",
+                  checked.trees["state"]?.atBlock ?? 0,
+                  checked.trees["keystore"]?.leaves ?? 0, (checked.trees["keystore"]?.known ?? false) ? "current" : "differs",
+                  checked.trees["keystore"]?.atBlock ?? 0,
                   checked.notes - checked.notesMissing, checked.notes, checked.notesUnplaced ?? 0, checked.ms)
         } catch {
             lastChecked[root] = nil

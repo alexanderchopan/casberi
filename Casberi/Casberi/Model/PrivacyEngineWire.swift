@@ -237,7 +237,13 @@ enum PrivacyEngineWire {
     struct Checked: Decodable, Equatable {
         struct Tree: Decodable, Equatable {
             let leaves: Int
+            /// The root rebuilt from the node's logs equals the contract's
+            /// current root at `atBlock`, proven.
             let known: Bool
+            /// The block the logs were read to, where the root was proven.
+            var atBlock: Int? = nil
+            /// Read again from the first block after a first read differed.
+            var rescanned: Bool? = nil
             let readMs: Int
             let verifyMs: Int
         }

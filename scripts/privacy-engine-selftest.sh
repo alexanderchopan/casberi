@@ -117,13 +117,31 @@ python3 -I -c 'import json,sys; r=json.load(open(sys.argv[1])); assert r["scenar
 use "$KEY" "kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, [.biometryCurrentSet]" "the seed is no longer device-only behind Face ID"
 use "$KEY" "kSecAttrSynchronizable as String: false" "the seed may sync"
 # Checked against Ethereum through Kohaku's provider (prd §1569a): it fails
-# closed, it asks only whether a tree's root is known (never a note), its
+# closed, it asks only for the head and a tree's current root (never a note), its
 # hosts are the engine's declared ones, binary proofs cross the door intact,
 # and the watch checks what it has just discovered.
 use "$VERIFIED" "proofStrategy: Strategy.VerifiedOnly" "the verified provider answers unverified when a proof fails"
 # The private-money half only: the holdings check below asks for balances.
 awk '/export async function verifyHoldings/{exit} {print}' "$VERIFIED" > /tmp/pe-trees.$$
-[[ $(grep -c "p.request(" /tmp/pe-trees.$$) -eq 1 ]] || { echo "✗ the check asks the chain something besides isKnownRoot"; rm -f /tmp/pe-trees.$$; exit 1; }
+# Two questions only, neither naming a note: the proven head, and a root at a block.
+[[ $(grep -c "p.request(" /tmp/pe-trees.$$) -eq 2 ]] || { echo "✗ the check asks the chain something besides the head and a tree's root"; rm -f /tmp/pe-trees.$$; exit 1; }
+# The CURRENT root at the block the logs were read to, never "a root the pool
+# once had": a tree without its newest 4, 6 or 8 leaves passed isKnownRoot on
+# Ethereum (measured 2026-12-11; Kohaku's audit V12 F-21).
+grep -q "isKnownRoot'" /tmp/pe-trees.$$ && { echo "✗ the check accepts any root the pool once had (isKnownRoot)"; rm -f /tmp/pe-trees.$$; exit 1; }
+grep -q "'latest'" /tmp/pe-trees.$$ && { echo "✗ the check reads a root at the latest block, not at the block its logs end"; rm -f /tmp/pe-trees.$$; exit 1; }
+use /tmp/pe-trees.$$ "known = BigInt(await rootAt(p, name, contract, block)) === BigInt(root);" "the check no longer compares the rebuilt root with the contract's at the logs' block"
+use /tmp/pe-trees.$$ "block = BigInt(tree[name].exportLeafCache()?.toBlock ?? -1);" "the check no longer takes its block from where the reader's logs end"
+use /tmp/pe-trees.$$ "params: [{ to: contract, data: encodeFunctionData({ abi: ROOTS, functionName, args }) }, hex(block)] }), what);" "a root is no longer read at a given block"
+use /tmp/pe-trees.$$ "return callAt(p, contract, 'roots', [index], block, 'roots');" "the pool's current root is no longer roots(currentRootIndex())"
+use /tmp/pe-trees.$$ "return callAt(p, contract, 'currentRoot', [], block, 'currentRoot');" "the keystore's current root is no longer currentRoot()"
+# A node whose logs end far behind the proven head is unknown (a throw), never a match.
+use /tmp/pe-trees.$$ "if (block < 0n || head - block > MAX_LAG) {" "a node that stops its logs at an old block is believed"
+use /tmp/pe-trees.$$ "{ name: 'NodeBehind' });" "a node behind the head is reported as a result, not as unknown"
+# Colibri proves a block through the next one: the readers stop a block short.
+use /tmp/pe-trees.$$ "tree.limit.to = head - 1n;" "the readers read to a block Colibri cannot prove yet"
+# A tree that differs is read again from its first block before it is believed (a reorg, Kohaku V12 F-5).
+use /tmp/pe-trees.$$ "tree[name] = makeReader(name, n, tree.limit);" "a differing tree is believed without a fresh read"
 rm -f /tmp/pe-trees.$$
 # The holdings check (prd §1825): hybrid mode, so the prover is never sent an
 # address (remote mode sent it two of three times, measured); fail closed;
@@ -136,7 +154,6 @@ use /tmp/pe-hold.$$ "purpose: 'holdings'" "the holdings check's requests are no 
 if grep -q "prover_mode: 'remote'" /tmp/pe-hold.$$; then echo "✗ the holdings check runs in remote mode"; rm -f /tmp/pe-hold.$$; exit 1; fi
 rm -f /tmp/pe-hold.$$
 use "$ENGINE" "static let accountFree: Set<Wire.Method> = [.info, .close, .bench, .labelHash, .check, .verifyHoldings, .release]" "the holdings check waits on the engine's one-flow queue"
-use "$VERIFIED" "functionName: 'isKnownRoot', args: [BigInt(root)]" "the check no longer asks whether a root is known"
 for host in $(grep -oE "https://[a-z0-9.-]+" "$VERIFIED" | sed 's#https://##' | sort -u); do
     awk '/service: "Privacy Pools engine"/,/directWhenRefused/' "$REACH" | grep -qF "\"$host\"" || { echo "✗ the verified provider reaches $host, which the engine does not declare"; exit 1; }
 done
@@ -153,7 +170,8 @@ awk '/PrivacyEngine.exclusive \{/{d=1} d&&/^            \}$/{d=0} d' /tmp/pe-wat
 rm -f /tmp/pe-watch.$$
 grep -qF '.labelHash, .check, .verifyHoldings, .release]' "$ENGINE" || { echo "✗ check is not account-free, so it must run inside the queue"; exit 1; }
 grep -q 'account\.' "$VERIFIED" && { echo "✗ verified.js reads the open account, so the check cannot leave the queue"; exit 1; }
-use "$BUNDLE" "isKnownRoot" "the shipped bundle has no Ethereum check — rebuild"
+use "$BUNDLE" "currentRootIndex" "the shipped bundle does not check the current root — rebuild"
+use "$BUNDLE" "NodeBehind" "the shipped bundle believes a node behind the head — rebuild"
 # A note's leaf is Poseidon(COMMITMENT_LEAF_TAG, commitment, its block's
 # timestamp), never the bare commitment: comparing commitments called every
 # real note "Doesn't match Ethereum" from 3.0.30 to 3.0.33 (prd §1569c).

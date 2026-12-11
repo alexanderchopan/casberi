@@ -409,7 +409,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
   verifies Robinhood (Arbitrum Orbit). Two light clients, on purpose: Helios
   for the account's own reads (no proof server, works with your own nodes),
   and Kohaku's verified provider (Colibri) where it already checks private
-  notes and holdings inside the privacy engine.
+  notes and holdings inside the privacy engine. The private check compares
+  each Privacy Pools tree with the contract's current root at the block its
+  logs end, near the proven head, so a node that holds back a deposit is
+  caught; a node far behind is "not checked", never a match (2026-12-11,
+  after Kohaku's audit found the same in its pools).
 - **What the phone sends about you (2026-12-08):** Railgun's screening node
   is asked about your own notes, so it is reached through Tor, as its own
   entry. WalletConnect's SDK sends no analytics: both of its senders are

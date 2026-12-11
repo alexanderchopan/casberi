@@ -97,7 +97,7 @@ enum PrivacyEngineProbe {
             let c = Date()
             let checked = try await engine.check(network: engine.network ?? .sepolia, notes: PrivateWatch.counted(found))
             let trees = checked.trees.sorted { $0.key < $1.key }
-                .map { "\($0.key) \($0.value.leaves) leaves \($0.value.known ? "known" : "UNKNOWN") read \($0.value.readMs) ms verify \($0.value.verifyMs) ms" }
+                .map { "\($0.key) \($0.value.leaves) leaves \($0.value.known ? "current" : "DIFFERS") at \($0.value.atBlock ?? 0)\(($0.value.rescanned ?? false) ? " rescanned" : "") read \($0.value.readMs) ms verify \($0.value.verifyMs) ms" }
             log("check", ms(c), "\(checked.checked ? "matches" : "MISMATCH") · \(trees.joined(separator: " · ")) · \(checked.notes - checked.notesMissing)/\(checked.notes) notes in the tree")
         case "bench":
             let single = UserDefaults.standard.bool(forKey: "privacyEngineSingleThread")
