@@ -796,9 +796,12 @@ struct BandRow: View {
         let isNew = newSinceLastSeen
         let isAlarm = isAlarmClass(isNew: isNew)
         // A price in a money row's title is what a card paid ("Whole Foods ·
-        // $84.20"): money out, signed as every spend is (prd §2025).
+        // $84.20"): money out, signed as every spend is (prd §2025). A
+        // balance is not a spend (2026-12-11, Linked's "Not in your total"
+        // drew Acorns' Invest as −$3,481.22): a state row stays unsigned.
         let titleFigure: String? = titleMoney.map { $0.amount }.map { amount in
-            moneyColumn && !(amount.hasPrefix("−") || amount.hasPrefix("-") || amount.hasPrefix("+"))
+            moneyColumn && !MoneyReceipt.isState(source: thing.source, ref: thing.sourceRef)
+                && !(amount.hasPrefix("−") || amount.hasPrefix("-") || amount.hasPrefix("+"))
                 ? "−" + amount : amount
         }
         // ONE ANATOMY (prd §744). The title leads; the line says who and

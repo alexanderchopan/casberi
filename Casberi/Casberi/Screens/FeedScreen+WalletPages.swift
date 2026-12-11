@@ -977,9 +977,15 @@ extension FeedScreen {
     func walletHolderAppsPage(all: [Thing], nextEventID: UUID?) -> some View {
         let apps = walletHolderGroups.apps
         let appAccounts = walletAccountRows(all)
-        if apps.isEmpty && appAccounts.isEmpty { walletSkeletonRowsSection }
-        walletHolderList(apps, section: .apps)
-        walletAccountsSection(appAccounts, nextEventID: nextEventID, apart: !apps.isEmpty)
+        // Until the holdings have read, the page is its skeleton: the
+        // uncounted accounts drew alone where the list lands, nameless, and
+        // jumped under it a second later (2026-12-11).
+        if apps.isEmpty && (appAccounts.isEmpty || portfolioShown == nil) {
+            walletSkeletonRowsSection
+        } else {
+            walletHolderList(apps, section: .apps)
+            walletAccountsSection(appAccounts, nextEventID: nextEventID, apart: !apps.isEmpty)
+        }
     }
 
     /// A venue row's mark: its own name's when one is bundled ("Apple
