@@ -9,14 +9,29 @@ import Testing
 @MainActor
 @Suite(.serialized)
 struct ContactsRemovedTests {
+    private static let wallet = Identity.make(.wallet, "0x00000000000000000000000000000000000c0de1")
+    private static let ens = Identity.make(.ens, "removed-test.eth")
+    private static let other = Identity.make(.email, "a@removed-test.example")
+
+    /// Start from nothing this suite removed. `ContactsRemoved` persists
+    /// through `DefaultsWrite`, an async queue, so the `defer` restore of a
+    /// previous run can be lost when the test host is torn down: the next
+    /// launch read Mia as still removed and the first `isListed` failed
+    /// (verify, 2026-12-11), while a rerun passed because that run's own
+    /// restore had healed the store.
+    init() {
+        for key in [Self.wallet.key, Self.ens.key, Self.other.key] {
+            ContactsRemoved.shared.restore(key)
+        }
+    }
+
     private func contact(_ name: String, _ identities: [Identity]) -> Contact {
         Contact(id: identities[0].key, name: name, kind: .person, identities: identities, avatar: nil,
                 lastActedAt: nil, lastThing: nil, keywords: [])
     }
 
     @Test func aRemovedContactLeavesTheListAndNamingItBringsItBack() {
-        let wallet = Identity.make(.wallet, "0x00000000000000000000000000000000000c0de1")
-        let ens = Identity.make(.ens, "removed-test.eth")
+        let wallet = Self.wallet, ens = Self.ens
         let mia = contact("Mia", [wallet, ens])
         defer { ContactsRemoved.shared.restore(wallet.key) }
 
@@ -34,7 +49,7 @@ struct ContactsRemovedTests {
     }
 
     @Test func anotherContactIsUntouched() {
-        let a = contact("A", [Identity.make(.email, "a@removed-test.example")])
+        let a = contact("A", [Self.other])
         let b = contact("B", [Identity.make(.email, "b@removed-test.example")])
         defer { ContactsRemoved.shared.restore(a.lead.key) }
         ContactsRemoved.shared.remove(a)
