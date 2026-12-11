@@ -123,8 +123,11 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                     trailing
                 }
                 .modifier(DSThreadBubble())
-                Spacer(minLength: DS.Space.s6)
             }
+            // A margin, not a `Spacer`: a spacer took a share of the row and
+            // wrapped a title that fit (`DSThreadBubble.lines`).
+            .padding(.trailing, DS.Space.s6)
+            .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             plain
         }
@@ -210,7 +213,8 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                 .fontWeight(emphasized ? .medium : .regular)
                 .foregroundStyle(done ? DS.textTertiary : DS.textPrimary)
                 .strikethrough(done, color: DS.textTertiary)
-                .lineLimit(1)
+                .lineLimit(thread ? DSThreadBubble.lines : 1)
+                .fixedSize(horizontal: false, vertical: thread)
                 .contentTransition(.opacity)
                 .animation(DS.Motion.standard.delay(Double(ripple % 8) * 0.045),
                            value: name)

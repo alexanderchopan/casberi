@@ -63,8 +63,11 @@ extension BandRow {
                 if groupedSource == nil { lookLead(look) }
                 threadBody(look)
                     .modifier(DSThreadBubble())
-                Spacer(minLength: DS.Space.s6)
             }
+            // A margin, not a `Spacer`: a spacer took a share of the row and
+            // wrapped a title that fit (`DSThreadBubble.lines`).
+            .padding(.trailing, DS.Space.s6)
+            .frame(maxWidth: .infinity, alignment: .leading)
             .foregroundStyle(DS.textPrimary)
             .accessibilityElement(children: .combine)
         } else {
@@ -134,7 +137,8 @@ extension BandRow {
     private func threadLine(_ text: Text) -> some View {
         text
             .dsText(.body17)
-            .lineLimit(1)
+            .lineLimit(DSThreadBubble.lines)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     @ViewBuilder

@@ -248,11 +248,20 @@ struct DSThreadBubble: ViewModifier {
     static let padH: CGFloat = 14
     static let padV: CGFloat = 8
     static let radius: CGFloat = 20
+    /// **TWO LINES (2026-12-10, owner: "should feed items be allowed to be
+    /// two lines long so there isn't so much truncation").** A message that
+    /// wraps is a chat's normal; the mark and the padding cost a thread
+    /// ~60pt, so one line cut most titles mid-thought. Three would let one
+    /// bubble grow into a wall. Ledgers keep one line (§902).
+    static let lines = 2
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, Self.padH)
             .padding(.vertical, Self.padV)
             .background(DSBubble.quiet, in: DSBubble.told(Self.radius))
+            // The words take the line before the air beside them does: with
+            // a `Spacer` sharing the row, a title wrapped at half the width.
+            .layoutPriority(1)
     }
 }
 

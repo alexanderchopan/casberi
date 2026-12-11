@@ -214,6 +214,14 @@ your reply's, Move). Statement's By month is time, so it draws no bubble
 (`walletCard(bubbled: false)`); its bars are greys on the ground, this month
 a step brighter, never white.
 
+**A thread's words take two lines (2026-12-10, owner: "should feed items be
+allowed to be two lines long so there isn't so much truncation").** A
+message that wraps is a chat's normal, and the mark and padding cost a
+thread about 60pt, so one line cut most titles mid-thought
+(`DSThreadBubble.lines`). Three would let one bubble grow into a wall.
+Ledgers keep one line (§902). The bubble's row ends in a margin, never a
+`Spacer`, which wrapped titles that fit.
+
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks
 three full-width bubbles. Its own main list runs on the page
