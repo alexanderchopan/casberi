@@ -266,7 +266,10 @@ final class TacitOut {
             else if freshTo != nil { throw Stop.leaderOwes }
             else { try await collect(to: to) }
         } catch is CancellationError {
-            step = .ready
+            // **A SIGNATURE NOT GIVEN SAYS SO (user, 2026-12-10: "'hold to
+            // send' for tacit didn't fire").** Back at Hold with no word, a
+            // co-signer that did not sign read as a hold that never fired.
+            step = .failed(String(localized: "Your co-signer didn't sign. Nothing was sent"))
         } catch let stop as Stop {
             step = .failed(stop.words)
             notifyFailed(stop.words)

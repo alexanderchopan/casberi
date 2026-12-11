@@ -390,6 +390,10 @@ struct TacitOutSheet: View {
             switch out.step {
             case .ready where blocked != nil:
                 MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
+            case .ready where whyNot != nil:
+                // A grey "Hold to send" read as a hold that did not fire
+                // (user, 2026-12-10): the foot says what it waits on.
+                MoveFootWord(word: whyNot ?? "", ink: DS.textSecondary)
             case .ready:
                 MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
                              enabled: canSend) {
@@ -440,6 +444,18 @@ struct TacitOutSheet: View {
         guard !DemoMode.isActive, to != nil, yourAccount != nil, coSigner != nil, !toFresh || offersFresh, let tac, tac > 0, tac <= most,
               out.quote != nil else { return false }
         return true
+    }
+
+    /// Why the hold cannot send yet, in the foot's words; nil when it can
+    /// (or in the demo, whose hold says so itself).
+    private var whyNot: String? {
+        guard !DemoMode.isActive, !canSend else { return nil }
+        if yourAccount == nil || coSigner == nil { return String(localized: "Needs your account and co-signer") }
+        if toFresh && (!offersFresh || fresh == nil) { return String(localized: "Checking a new address…") }
+        guard let tac, tac > 0 else { return String(localized: "Type an amount") }
+        if tac > most { return String(localized: "More than you have") }
+        if out.quote == nil { return String(localized: "Reading the fee…") }
+        return nil
     }
 
     private var footWaiting: String {
