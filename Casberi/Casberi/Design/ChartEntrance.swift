@@ -226,6 +226,11 @@ struct ShareBar: View {
     /// there is still exactly one bar object in the app.
     var fill: Color = DS.tint
     let reduceMotion: Bool
+    /// The bar's thickness; a row's share under its words is thinner (Places).
+    var height: CGFloat = 6
+    /// The faint full-length ground behind the fill. Off where the bars of a
+    /// list compare with each other, not with a whole (Places).
+    var track = true
 
     @State private var entered = false
 
@@ -238,13 +243,13 @@ struct ShareBar: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
-                Capsule(style: .continuous).fill(DS.fillFaint)
+                if track { Capsule(style: .continuous).fill(DS.fillFaint) }
                 Capsule(style: .continuous)
                     .fill(fill)
                     .frame(width: max(2, geo.size.width * width))
             }
         }
-        .frame(height: 6)
+        .frame(height: height)
         .accessibilityHidden(true)
         .onAppear {
             guard !entered else { return }

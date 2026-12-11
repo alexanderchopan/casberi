@@ -2148,7 +2148,20 @@ extension FeedScreen {
         // place that could say why the figure above it is smaller.
         let held = WalletCards.isSpend(thing) || thing.source == AppleWalletBridge.sourceName
             ? (thing.tags.contains("Pending") ? String(localized: "Pending") : nil) : nil
-        let line = peerLine ?? [verb, account ?? cardLine, held, arrived == nil ? quantity : nil].compactMap { $0 }.joined(separator: " · ")
+        // **ONE LINE UNLESS THE LINE SAYS SOMETHING (owner, 2026-12-10:
+        // the day ledger read "like the back of an aspirin bottle").** Every
+        // row was two lines of one weight. The line stays for a state
+        // (Pending, Sending, collected), the words' own clause and a
+        // token's quantity; a bare "Received"/"Sent" (the sign says it), a
+        // dollar token's quantity (the dollars say it) and an account or
+        // card name alone go, and the row is its name and its money.
+        let plainVerb = arrived == nil && acted?.clause == nil
+        let tellsQuantity = arrived == nil && quantity != nil
+            && !WalletStables.isDollar(WalletFlow.tokenSymbol(thing.transferAmount ?? ""))
+        let says = [plainVerb ? nil : verb, held, tellsQuantity ? quantity : nil].compactMap { $0 }
+        let line = peerLine ?? (says.isEmpty ? ""
+            : [plainVerb ? nil : verb, account ?? cardLine, held, tellsQuantity ? quantity : nil]
+                .compactMap { $0 }.joined(separator: " · "))
         // Money that stayed yours (into a private place, a move) is unsigned
         // and grey (prd §2025): it did not leave you.
         let stays = acted?.stayed == true && acted?.spent != true

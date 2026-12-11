@@ -225,8 +225,17 @@ Ledgers keep one line (§902). The bubble's row ends in a margin, never a
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks
 three full-width bubbles. Its own main list runs on the page
-(`walletCard(bubbled: false)`): Risks' What you rely on, Permissions'
-Approvals. Accounts' one tall plate is a heading and a door on the page,
+(`walletCard(bubbled: false)`): Permissions' Approvals. Risks' What you
+rely on is a thread (2026-12-10, owner: "a total eyesore … I want it to be
+a joy"): a small grey label, then each risk its own told bubble, the warning
+outside as the speaker, its name over its amber reason inside
+(`dsThreadLine`), in the panels' grey (`dsThreadFill`). Home's bubbles stay
+titles in `DSBubble.quiet`. Transactions' pace line and Week · Month stand
+on its slip; a ledger row is one line unless its line says a state, the
+words' own clause or a non-dollar quantity, never an account name alone.
+Places draws each place's share of the largest under its words (a 4pt grey
+`ShareBar`, no track), and a place that is only an address takes its book
+name and `WalletFace`. Accounts' one tall plate is a heading and a door on the page,
 then a short bubble each for Private, Public, Safes and Following
 (`AccountBubble`). The grey stays `#1c1c1e` (four tones compared on screen:
 darker lost the bubble's edge, lighter read heavier). A row with its own

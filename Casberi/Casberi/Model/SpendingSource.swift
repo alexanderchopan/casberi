@@ -106,7 +106,8 @@ final class SpendingReading {
         let charges = raw.compactMap { c in
             WalletCash.usd(c.amount, c.currency, rates: rates)
                 .map { Spending.Charge(place: c.place, usd: $0, at: c.at, via: c.card,
-                                       app: c.app.isEmpty ? nil : c.app, wallet: c.wallet) }
+                                       app: c.app.isEmpty ? nil : c.app, wallet: c.wallet,
+                                       address: c.address) }
         }
         tracked = plans.compactMap { c in
             WalletCash.usd(c.amount, c.currency, rates: rates)
@@ -310,6 +311,8 @@ enum SpendingSource {
         /// The wallet it left, lowercased: a send, or a card read off one
         /// (prd §1524).
         var wallet: String? = nil
+        /// The address a send went to, when the place is only that address.
+        var address: String? = nil
     }
 
     /// A card spend's card as the person knows it.
@@ -386,9 +389,22 @@ enum SpendingSource {
     @MainActor
     static func walletCharges(_ things: [Thing], followed own: Set<String>) -> [Raw] {
         Spending.walletSpends(walletMoves(things), own: own).compactMap { move in
-            guard let place = move.place, let usd = move.usd else { return nil }
+            guard var place = move.place, let usd = move.usd else { return nil }
+            // **A PLACE THAT IS ONLY AN ADDRESS (owner, 2026-12-10, of a
+            // Places page of tails):** it takes the name you gave it in your
+            // book, and keeps the address so its row wears the holder's face.
+            var address: String?
+            if let to = move.counterparty,
+               place.caseInsensitiveCompare(WalletStore.shortAddress(to)) == .orderedSame {
+                address = to
+                if let name = AddressBook.shared.entry(for: to)?.name, !name.isEmpty,
+                   !WalletStore.isAutoName(name, for: to),
+                   name.caseInsensitiveCompare(place) != .orderedSame {
+                    place = name
+                }
+            }
             return Raw(place: place, amount: usd, currency: "USD", at: move.at,
-                       app: SpendingReading.walletSource, wallet: move.wallet)
+                       app: SpendingReading.walletSource, wallet: move.wallet, address: address)
         }
     }
 

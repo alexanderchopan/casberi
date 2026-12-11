@@ -27,6 +27,9 @@ enum Spending {
         /// Nil for a plan tracked by hand, which is no account's.
         var app: String? = nil
         var wallet: String? = nil
+        /// The address it went to, when an address is all the place is (an
+        /// onchain send to nobody the read named): Places draws its face.
+        var address: String? = nil
     }
 
     /// **WHOSE SPENDING THE TILE READS (prd §1524).** All is every account's,
@@ -68,6 +71,8 @@ enum Spending {
         /// subscription's line says both ("Oct 14 · Apple Card").
         var lastAt: Date? = nil
         var via: String? = nil
+        /// The address behind a place that is only an address (`Charge.address`).
+        var address: String? = nil
     }
 
     /// One network's running fees, a value per day of the window.
@@ -440,6 +445,7 @@ enum Spending {
                 var place = byPlace[key] ?? Place(name: charge.place, usd: 0, count: 0)
                 place.usd += charge.usd
                 if charge.usd > 0 { place.count += 1 }
+                if place.address == nil { place.address = charge.address }
                 if charge.usd > 0, charge.at > (place.lastAt ?? .distantPast) {
                     place.lastAt = charge.at
                     place.via = charge.via

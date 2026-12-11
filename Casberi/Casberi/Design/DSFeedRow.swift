@@ -104,6 +104,9 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// page pass, 2026-12-09: "$4,…" beside a cut name on an iPhone SE).
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.dsThread) private var thread
+    /// A thread whose bubbles carry their line under the words (Risks'
+    /// "What you rely on"); Home's stay titles alone.
+    @Environment(\.dsThreadLine) private var threadLine
 
     /// The line this row draws, nil on the Feed (prd §1497).
     private var shownLine: Text? { titleOnly ? nil : line }
@@ -118,9 +121,15 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                     lead
                         .frame(width: Self.leadSize, height: Self.leadSize)
                 }
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    title
-                    trailing
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                        title
+                        trailing
+                    }
+                    if threadLine, let line = shownLine {
+                        styledLine(line, lines: DSThreadBubble.lines)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 }
                 .modifier(DSThreadBubble())
             }
@@ -221,12 +230,12 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
         }
     }
 
-    private func styledLine(_ line: Text) -> some View {
+    private func styledLine(_ line: Text, lines: Int? = nil) -> some View {
         line
             .dsText(lineStyle)
             .environment(\.dsYourWords, yourWords)
             .foregroundStyle(done ? DS.textTertiary : DS.textSecondary)
-            .lineLimit(lineLines)
+            .lineLimit(lines ?? lineLines)
     }
 }
 

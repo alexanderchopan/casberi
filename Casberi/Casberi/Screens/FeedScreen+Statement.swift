@@ -181,17 +181,24 @@ extension FeedScreen {
     /// using same type scale we are using in holdings").** A place that is a
     /// twentieth of the window's spending or more stands on Holdings' rungs,
     /// its dollars on the name's line; the rest stay the list's size.
-    func statementPlaceRow(_ place: Spending.Place, of total: Double = 0, mask: String?) -> some View {
+    /// **EACH PLACE DRAWS ITS SHARE (owner, 2026-12-10: places was
+    /// "boring", most of all with no icons).** A thin bar under the words, as
+    /// long as the place against the window's largest, so the list reads as
+    /// where the money went before a figure is read. A place that is only an
+    /// address wears its holder's face (`WalletFace`: a card photo, a
+    /// published avatar, else its identicon), never a letter.
+    func statementPlaceRow(_ place: Spending.Place, of total: Double = 0, largest: Double = 0,
+                           index: Int = 0, mask: String?) -> some View {
         let rung = HoldingsAssets.rung(worth: place.usd, of: total)
         let money = mask ?? AppleWalletRoom.money(place.usd, "USD")
         return Button {
             DSHaptic.selection()
             feedSheet = .spendingPlace(place.name)
         } label: {
-            Group {
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
                 if rung > .plain {
                     HStack(spacing: DS.Space.s3) {
-                        SubscriptionFace(name: place.name)
+                        statementPlaceFace(place)
                         VStack(alignment: .leading, spacing: 2) {
                             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                                 // Only the number grows, as on Transactions.
@@ -212,16 +219,38 @@ extension FeedScreen {
                     }
                     .frame(minHeight: Self.holdingsPitch(rung))
                 } else {
-                    SubscriptionRow(name: place.name, line: Text(verbatim: Self.statementVisits(place.count))) {
+                    DSFeedRow(name: place.name, line: Text(verbatim: Self.statementVisits(place.count))) {
+                        statementPlaceFace(place)
+                    } trailing: {
                         Text(verbatim: money)
                             .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
                     }
+                }
+                // Under Hide balances the lengths would tell the sizes.
+                if mask == nil, largest > 0 {
+                    // A floor: a place at 2% of the largest drew a speck
+                    // that read as a stray dot, not a bar.
+                    ShareBar(fraction: max(0.05, min(1, place.usd / largest)), index: index,
+                             fill: DS.textTertiary, reduceMotion: reduceMotion,
+                             height: 4, track: false)
+                        .padding(.leading, DS.Face.row + DS.Space.s3)
                 }
             }
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .walletListRow()
+    }
+
+    /// A place's lead: its holder's face when it is only an address, else
+    /// the merchant's mark or its letter (`SubscriptionFace`).
+    @ViewBuilder
+    func statementPlaceFace(_ place: Spending.Place) -> some View {
+        if let address = place.address {
+            WalletFace(address: address, size: DS.Face.row, circular: true)
+        } else {
+            SubscriptionFace(name: place.name)
+        }
     }
 
     static func statementVisits(_ count: Int) -> String {

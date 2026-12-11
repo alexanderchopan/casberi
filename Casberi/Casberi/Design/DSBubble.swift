@@ -254,11 +254,15 @@ struct DSThreadBubble: ViewModifier {
     /// ~60pt, so one line cut most titles mid-thought. Three would let one
     /// bubble grow into a wall. Ledgers keep one line (§902).
     static let lines = 2
+    /// The bubble's grey (`dsThreadFill`): Home's `DSBubble.quiet`; Risks
+    /// takes its panels' own grey, so its bubbles and the Privacy and
+    /// Ratings panels over them are one tone (owner, 2026-12-10).
+    @Environment(\.dsThreadFill) private var fill
     func body(content: Content) -> some View {
         content
             .padding(.horizontal, Self.padH)
             .padding(.vertical, Self.padV)
-            .background(DSBubble.quiet, in: DSBubble.told(Self.radius))
+            .background(fill, in: DSBubble.told(Self.radius))
             // The words take the line before the air beside them does: with
             // a `Spacer` sharing the row, a title wrapped at half the width.
             .layoutPriority(1)
@@ -269,4 +273,9 @@ extension EnvironmentValues {
     /// Rows in this subtree are a thread: the lead stands outside, the words
     /// in a bubble that hugs them (Home, `DSThreadBubble`).
     @Entry var dsThread = false
+    /// A thread's bubble carries the row's line under its words, up to
+    /// `DSThreadBubble.lines` (Risks). Off on Home, whose bubbles are titles.
+    @Entry var dsThreadLine = false
+    /// A thread bubble's grey (`DSThreadBubble`).
+    @Entry var dsThreadFill: Color = DSBubble.quiet
 }

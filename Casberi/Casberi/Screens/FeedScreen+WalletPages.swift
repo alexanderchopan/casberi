@@ -1144,8 +1144,9 @@ extension FeedScreen {
             if !reading.page.places.isEmpty {
                 walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty),
                            glyph: WalletSection.places.glyph) {
-                    ForEach(reading.page.places, id: \.name) { place in
-                        statementPlaceRow(place, of: reading.page.rest, mask: mask)
+                    let largest = reading.page.places.map(\.usd).max() ?? 0
+                    ForEach(Array(reading.page.places.enumerated()), id: \.element.name) { i, place in
+                        statementPlaceRow(place, of: reading.page.rest, largest: largest, index: i, mask: mask)
                     }
                 }
             }
@@ -1169,20 +1170,16 @@ extension FeedScreen {
                     ForEach(reading.page.fees, id: \.name) { network in
                         statementFeeRow(network, of: reading.page.feesTotal, mask: mask)
                     }
-                    statementDoor(String(localized: "Every send and its fee")) {
-                        chrome.walletSection = .activity
-                    }
                 }
             }
         case .roundUps:
-            // **THE RING, WHERE IT CAME FROM, THEN TWO DOORS (the canvas's
+            // **THE RING, WHERE IT CAME FROM, THEN ONE DOOR (the canvas's
             // "Round-ups page (2)", 2026-12-07):** each send's change, then
-            // what it bought (Transactions) and how it works (Account).
+            // how it works (Account). The door to its buys in Transactions
+            // went (owner, 2026-12-10): it sent you off the page to read
+            // what the list above already names.
             walletRoundUpsFrom
             Section {
-                statementDoor(String(localized: "Its buys are in Transactions")) {
-                    chrome.walletSection = .activity
-                }
                 statementDoor(String(localized: "Settings")) {
                     chrome.openSettings()
                 }

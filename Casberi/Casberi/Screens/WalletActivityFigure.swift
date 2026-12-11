@@ -12,8 +12,8 @@ import SwiftUI
 /// straight slip, the comparison under them, then the line that draws it:
 /// money out so far, day by day, over the last window's. The days under it
 /// came off their slips: one piece of paper a screen, and it is the page's
-/// document, never its list. Week · Month stand under the paper, as slim
-/// words (§942, §1468).
+/// document, never its list. The pace line and Week · Month stand on the
+/// paper under the figures, as slim words (§942, §1468; owner 2026-12-10).
 ///
 /// It sums `WalletActivityMoney`'s entries, the same the day headers add, so
 /// the box, the days and the rows can never disagree. A move that stayed
@@ -102,10 +102,10 @@ struct WalletActivityFigure: View {
         // dollars: the head is a size, and the rows under it keep the cents.
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             MoveReceiptPaper(tilts: false) {
-                VStack(alignment: .leading, spacing: DS.Space.s1) {
+                VStack(alignment: .leading, spacing: DS.Space.s3) {
                     HStack(alignment: .top, spacing: DS.Space.s6) {
                         // "In", never "In this month": Week · Month under the
-                        // paper names the window already (user, 2026-12-07).
+                        // figures names the window already (user, 2026-12-07).
                         figure(String(localized: "In"),
                                mask ?? (reading.flow.inUSD >= 0.5 ? "+" : "") + WalletValue.exactMoney(reading.flow.inUSD.rounded()),
                                value: reading.flow.inUSD,
@@ -117,18 +117,13 @@ struct WalletActivityFigure: View {
                                value: reading.flow.outUSD, tone: DS.textPrimary)
                         Spacer(minLength: 0)
                     }
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            // **THE COMPARISON AND ITS LINE ARE OFF THE PAPER (user,
-            // 2026-12-07: "that's what i'm saying").** Paper is a record you
-            // are handed: In and Out. What analyses the record,
-            // the line the comparison is read off, is drawn on the
-            // page under it, as Places and Fees draw theirs.
-            if reading.earlierOut != nil {
-                VStack(alignment: .leading, spacing: DS.Space.s3) {
+                    // **THE LINE AND ITS WINDOW ARE ON THE SLIP (owner,
+                    // 2026-12-10, retiring 2026-12-07's "off the paper").** On
+                    // the bare page under the slip the chart and its chips
+                    // were a second object, loose on the black; the slip is
+                    // the page's one paper, so what reads it stands on it.
                     // Drawn only once there is a last window to draw against (§83).
-                    if let pace = Self.pace(reading), mask == nil {
+                    if reading.earlierOut != nil, let pace = Self.pace(reading), mask == nil {
                         // The lines say the comparison; VoiceOver reads it
                         // in words (the caption went, user 2026-12-09).
                         WalletPaceLines(now: pace.now, before: pace.before)
@@ -136,24 +131,22 @@ struct WalletActivityFigure: View {
                             .accessibilityElement()
                             .accessibilityLabel(Text(verbatim: compareLine(reading)))
                     }
+                    HStack(spacing: DS.Space.s4) {
+                        // Yours · Everything leads the foot (prd §1526).
+                        WalletWhoseSwitch()
+                        // **EVERY TEXT SWITCH AT THE LEFT EDGE (design pass D8,
+                        // owner 2026-12-10, over prd §1731's trailing window):**
+                        // Week · Month stands where Holdings' lens does.
+                        DSRangeChips(ranges: Spending.Window.allCases, range: window,
+                                     label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
+                                     slim: true, reads: true) { picked in
+                            withAnimation(DS.Motion.standard) { windowRaw = picked.rawValue }
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                        Spacer(minLength: 0)
+                    }
                 }
-                // In the paper's own column, so the words stand under "In".
-                .padding(.horizontal, MoveReceiptPaperMetrics.inset)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            }
-            HStack(spacing: DS.Space.s4) {
-                // Yours · Everything leads the foot (prd §1526).
-                WalletWhoseSwitch()
-                // **EVERY TEXT SWITCH AT THE LEFT EDGE (design pass D8,
-                // owner 2026-12-10, over prd §1731's trailing window):**
-                // Week · Month stands where Holdings' lens does.
-                DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                             label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
-                             slim: true, reads: true) { picked in
-                    withAnimation(DS.Motion.standard) { windowRaw = picked.rawValue }
-                }
-                .fixedSize(horizontal: true, vertical: false)
-                Spacer(minLength: 0)
             }
         }
         .frame(maxWidth: .infinity, alignment: .topLeading)

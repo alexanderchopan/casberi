@@ -21,15 +21,33 @@ extension FeedScreen {
         let risks = knownRisks
         if !risks.isEmpty {
             let fresh = risks.filter { !ThreatsSeen.shared.contains($0.kind.id) }
-            walletCard(String(localized: "What you rely on"), glyph: "", bubbled: false) {
-                ForEach(risks, id: \.kind) { risk in walletKnownRiskRow(risk) }
-                if !fresh.isEmpty {
-                    DSDoorRow(icon: "eye", title: Text("Mark as seen")) {
-                        withAnimation(DS.Motion.standard) { ThreatsSeen.shared.markAll(fresh.map(\.kind.id)) }
+            // **A THREAD, NEVER A WALL (owner, 2026-12-10: "a total eyesore
+            // … a very important screen and I want it to be a joy").** A
+            // long run of warning rows on the bare page read as a terms
+            // page. Each risk is told to you as Home's rows are: the warning
+            // as the speaker, its name and its reason in a bubble that hugs
+            // them, under a small grey label (`ActivityWord`'s thread form).
+            SectionPanelGroup(anchor: "What you rely on") {
+                ActivityWord(name: String(localized: "What you rely on"), open: nil)
+            } rows: {
+                Section {
+                    ForEach(risks, id: \.kind) { risk in walletKnownRiskRow(risk) }
+                    if !fresh.isEmpty {
+                        DSDoorRow(icon: "eye", title: Text("Mark as seen")) {
+                            withAnimation(DS.Motion.standard) { ThreatsSeen.shared.markAll(fresh.map(\.kind.id)) }
+                        }
+                        // Under the bubbles' words, not at the speakers' edge.
+                        .padding(.leading, DS.Mark.row + DS.Space.s2 + DSThreadBubble.padH)
+                        .walletListRow()
                     }
-                    .walletListRow()
                 }
             }
+            .environment(\.feedSectionPanelFilled, false)
+            .environment(\.dsThread, true)
+            .environment(\.dsThreadLine, true)
+            // The panels' grey, never Home's lighter one: on Risks the
+            // bubbles stand under Privacy and Ratings as one tone (owner).
+            .environment(\.dsThreadFill, SectionPanel.fill)
         }
     }
 

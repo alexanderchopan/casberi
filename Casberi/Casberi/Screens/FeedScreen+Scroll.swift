@@ -1330,7 +1330,14 @@ struct SectionPanel: View {
     ///
     /// White in light: the default page there is the grouped grey `#f2f2f7`
     /// (`ThemeStore`), and a plate of that same grey could not be seen.
-    static let fill = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
+    ///
+    /// **THE SLIP'S GREY IN DARK (owner, 2026-12-10: "our receipts are
+    /// different colors than our bubbles … darker is probably more calming";
+    /// seen side by side, "ok sounds good").** A full-width bubble and a
+    /// receipt slip are one surface (`DS.receiptPaper`'s `#111113`): three
+    /// panels on a page stop reading as slabs. A thread's small bubble keeps
+    /// `DSBubble.quiet`'s lighter `#1c1c1e`, or it would vanish.
+    static let fill = Color.adaptive(dark: "#111113", light: "#ffffff")
 
     /// **ONE BUBBLE PER SECTION (owner, 2026-12-10: "home w/o bubbles doesn't
     /// necessarily look cohesive"; "did transactions change?").** Move's pages

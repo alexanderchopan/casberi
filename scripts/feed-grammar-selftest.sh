@@ -161,8 +161,10 @@ guards() {
     || echo "DSFeedRow's head is no longer a fixed-minimum block for a row with a lead (prd §902, §1136j)"
   grep -q -- 'HStack(alignment: groupedSource == nil ? .center : .top, spacing: DS.Space.s3)' <<< "$T" \
     || echo "DSFeedRow's lead is no longer centred in the head (prd §902)"
-  grep -q -- '.lineLimit(1)' <<< "$T" \
-    || echo "DSFeedRow's title wraps again (prd §902: one line)"
+  # One line everywhere but a thread's bubble, which takes two (Home,
+  # `DSThreadBubble.lines`, 2026-12-10): a message that wraps is a chat's.
+  grep -qF -- '.lineLimit(thread ? DSThreadBubble.lines : 1)' <<< "$T" \
+    || echo "DSFeedRow's title wraps again (prd §902: one line outside a thread)"
   grep -q -- 'lineTail' <<< "$T" \
     && echo "a line tail is back on DSFeedRow — a fold's count left in prd §902"
   grep -q -- 'DSFeed.more' <<< "$R" \
@@ -203,7 +205,7 @@ mutate() {  # label, file-var, perl expression
 mutate "the alarm's age back in the tint" rows \
   's/LiveTimeText\(date: thing\.capturedAt, color: DS\.destructiveInk\)/LiveTimeText(date: thing.capturedAt, color: DS.tint)/'
 mutate "the title wraps again (prd §902)" template \
-  's/\.lineLimit\(1\)\n(\s*\.contentTransition\(\.opacity\))/.lineLimit(2)\n$1/'
+  's/\.lineLimit\(thread \? DSThreadBubble\.lines : 1\)/.lineLimit(thread ? DSThreadBubble.lines : 2)/'
 mutate "the head lost its floor (prd §902)" template \
   's/\.frame\(minHeight: groupedSource == nil \? Self\.headHeight : 0,/.frame(/'
 mutate "the lead back at the top of the head (prd §902)" template \
