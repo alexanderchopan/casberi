@@ -37,10 +37,13 @@ struct WalletSubscriptionsFigure: View {
 
     private func line(mask: String?) -> String {
         var parts: [String] = []
-        if mask == nil, let charged, charged > 0 {
+        // **THE LINE NEVER REPEATS THE FIGURE (owner, 2026-12-11, board C):**
+        // "$350.99 charged in December" under $350.99 said one number twice.
+        // What the cards charged stays where it differs from the figure.
+        if mask == nil, let charged, charged > 0, abs(charged - monthly.monthly) >= 0.01 {
             let month = Date.now.formatted(.dateTime.month(.wide))
             parts.append(String(localized: "\(CardSpendRoom.money(charged, code: "USD")) charged in \(month)"))
-        } else {
+        } else if monthly.counted == 0 || charged == nil {
             parts.append(String(localized: "\(subscriptions.count) subscriptions"))
         }
         if monthly.counted > 0 {

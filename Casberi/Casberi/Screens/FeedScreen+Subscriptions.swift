@@ -79,9 +79,15 @@ extension FeedScreen {
         let all = SubscriptionsReading.shared.items(in: walletSubscriptionSources)
         let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
         let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
+        let soon = Self.nextRenewals(counted)
+        let rest = counted.filter { item in !soon.items.contains { $0.id == item.id } }
+        if let day = soon.day, !soon.items.isEmpty {
+            walletRenewalCard(day: day, items: soon.items,
+                              total: counted.compactMap(\.monthly).reduce(0, +))
+        }
         Section {
             // The tile names the list (prd §1111), so no group header.
-            ForEach(counted) { item in walletSubscriptionButton(item) }
+            ForEach(rest) { item in walletSubscriptionButton(item) }
             if left.isEmpty { walletSubscriptionTrack }
         }
         if !left.isEmpty {
@@ -105,6 +111,59 @@ extension FeedScreen {
         .walletListRow()
     }
 
+    /// **THE NEXT RENEWAL IS A CARD (owner, 2026-12-11, board C: "Build C").**
+    /// What charges on the next day anything charges, from today on, told to
+    /// you on one bubble named for the day, most expensive first, each amount
+    /// sized by its share of the month as Places sizes a place. The calendar
+    /// says when; the card says what it will cost. The rest stay bare under it.
+    static func nextRenewals(_ items: [Subscriptions.Item], now: Date = .now,
+                             calendar cal: Calendar = .current) -> (day: Date?, items: [Subscriptions.Item]) {
+        let today = cal.startOfDay(for: now)
+        guard let day = items.compactMap(\.next).filter({ $0 >= today }).min() else { return (nil, []) }
+        let due = items.filter { $0.next.map { cal.isDate($0, inSameDayAs: day) } ?? false }
+        return (day, due.sorted { ($0.monthly ?? 0) > ($1.monthly ?? 0) })
+    }
+
+    /// The card: "Renews Jan 1" and how far off, then its rows.
+    @ViewBuilder
+    private func walletRenewalCard(day: Date, items: [Subscriptions.Item], total: Double) -> some View {
+        let renews = items.allSatisfy { $0.cadenceDays != nil }
+        let title = renews ? String(localized: "Renews \(WalletSubscriptionRow.day(day))")
+                           : String(localized: "Next charge \(WalletSubscriptionRow.day(day))")
+        SectionPanelGroup {
+            SectionPanelName(name: title, glyph: WalletSection.subscriptions.glyph) {
+                // The header ends in its own Spacer, so the words take the
+                // width themselves (a second Spacer split it in half), yield
+                // it to the day's name, and close the header's one gap before
+                // that Spacer, so they end on the amounts' edge.
+                Text(verbatim: Self.renewalDistance(day))
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                    .lineLimit(1)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .padding(.trailing, -DSRoomChassis.headGap)
+                    .layoutPriority(-1)
+            }
+        } rows: {
+            Section {
+                ForEach(items) { item in
+                    walletSubscriptionButton(item, rung: HoldingsAssets.rung(worth: item.monthly ?? 0, of: total))
+                }
+            }
+        }
+        .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
+        .environment(\.feedSectionTold, true)
+    }
+
+    /// "Today", "Tomorrow", "In 22 days".
+    static func renewalDistance(_ day: Date, now: Date = .now, calendar cal: Calendar = .current) -> String {
+        let days = cal.dateComponents([.day], from: cal.startOfDay(for: now), to: cal.startOfDay(for: day)).day ?? 0
+        switch days {
+        case ...0: return String(localized: "Today")
+        case 1: return String(localized: "Tomorrow")
+        default: return String(localized: "In \(days) days")
+        }
+    }
+
     /// The next charge first; one with no date after every dated one, by name.
     static func subscriptionsByDate(_ items: [Subscriptions.Item]) -> [Subscriptions.Item] {
         items.sorted { a, b in
@@ -117,11 +176,12 @@ extension FeedScreen {
         }
     }
 
-    private func walletSubscriptionButton(_ item: Subscriptions.Item) -> some View {
+    private func walletSubscriptionButton(_ item: Subscriptions.Item,
+                                          rung: HoldingsAssets.Rung? = nil) -> some View {
         Button {
             feedSheet = .subscription(item.id)
         } label: {
-            WalletSubscriptionRow(item: item)
+            WalletSubscriptionRow(item: item, rung: rung)
                 .contentShape(Rectangle())
                 // Just tracked: one pink pass as it lands (prd §1199).
                 .arrivalWash(SubscriptionStore.shared.justTracked(item.id), hue: DS.brand)
@@ -152,24 +212,91 @@ extension FeedScreen {
 /// pays it.
 struct WalletSubscriptionRow: View {
     let item: Subscriptions.Item
+    /// On the next renewal's card: its amount at its share's rung, and a line
+    /// that says its history, since the card names the day.
+    var rung: HoldingsAssets.Rung? = nil
 
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         // The app's own name when the card's merchant is a catalogue app
         // ("Netflix.com" is Netflix, §1113's rule), else the merchant's.
-        SubscriptionRow(name: FeedScreen.shownName(item.name),
-                        line: Self.line(item, mask: mask)) {
-            if item.amount == 0 {
-                Text(verbatim: SubscriptionWords.free)
-                    .dsText(.price17).foregroundStyle(DS.textSecondary)
-            } else if let monthly = item.monthly {
-                Text(verbatim: mask ?? CardSpendRoom.money(monthly, code: item.currency))
-                    .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
-            } else if let amount = item.amount {
-                Text(verbatim: mask ?? CardSpendRoom.money(amount, code: item.currency))
-                    .dsText(.price17).monospacedDigit().foregroundStyle(DS.textTertiary)
+        let name = FeedScreen.shownName(item.name)
+        if let rung, rung > .plain {
+            HStack(spacing: DS.Space.s3) {
+                SubscriptionFace(name: name)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                        // Only the number grows, as on Places.
+                        Text(verbatim: name)
+                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .lineLimit(1)
+                        Spacer(minLength: DS.Space.s2)
+                        figure(mask: mask, style: Self.figure(rung))
+                            .lineLimit(1)
+                            .layoutPriority(1)
+                    }
+                    Self.renewalLine(item, mask: mask)
+                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        .lineLimit(1)
+                }
+            }
+            .frame(minHeight: FeedScreen.holdingsPitch(rung))
+        } else {
+            SubscriptionRow(name: name,
+                            line: rung == nil ? Self.line(item, mask: mask) : Self.renewalLine(item, mask: mask)) {
+                figure(mask: mask, style: .price17)
             }
         }
+    }
+
+    @ViewBuilder
+    private func figure(mask: String?, style: DSTextStyle) -> some View {
+        if item.amount == 0 {
+            Text(verbatim: SubscriptionWords.free)
+                .dsText(.price17).foregroundStyle(DS.textSecondary)
+        } else if let monthly = item.monthly {
+            Text(verbatim: mask ?? CardSpendRoom.money(monthly, code: item.currency))
+                .dsText(style).monospacedDigit().foregroundStyle(DS.textPrimary)
+        } else if let amount = item.amount {
+            Text(verbatim: mask ?? CardSpendRoom.money(amount, code: item.currency))
+                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textTertiary)
+        }
+    }
+
+    /// A share's rung on the card: half the month and more at 28, a tenth
+    /// at 20, the rest the row's 17 (the board's sizes; Places' hero is a
+    /// page's single figure, so it stops a step under).
+    static func figure(_ rung: HoldingsAssets.Rung) -> DSTextStyle {
+        switch rung {
+        case .hero: .price28
+        case .large: .price20
+        case .medium, .plain: .price17
+        }
+    }
+
+    /// On the card: a price rise first, then since when and what it has cost
+    /// ("Since March · $1,800 so far"); one Casberi has never seen charged
+    /// says what pays it, or how it is billed.
+    static func renewalLine(_ item: Subscriptions.Item, mask: String?) -> Text {
+        var rest: [String] = []
+        if let since = item.since {
+            let sameYear = Calendar.current.isDate(since, equalTo: .now, toGranularity: .year)
+            let when = sameYear ? since.formatted(.dateTime.month(.wide)) : since.formatted(.dateTime.year())
+            rest.append(String(localized: "Since \(when)"))
+            if let paid = item.paid, paid > 0 {
+                rest.append(String(localized: "\(mask ?? CardSpendRoom.money(paid, code: item.currency)) so far"))
+            }
+        } else {
+            if item.isYearly, let amount = item.amount, amount > 0 {
+                rest.append(String(localized: "\(mask ?? CardSpendRoom.money(amount, code: item.currency)) yearly"))
+            }
+            if let pays = item.paysWith { rest.append(pays) }
+        }
+        let tail = Text(verbatim: rest.joined(separator: " · "))
+        guard let was = item.was else { return tail }
+        let word = Text("Price rise · was \(mask ?? CardSpendRoom.money(was, code: item.currency))")
+            .foregroundStyle(DS.attentionInk).fontWeight(.semibold)
+        return rest.isEmpty ? word : word + Text(verbatim: " · ") + tail
     }
 
     static func day(_ date: Date) -> String {

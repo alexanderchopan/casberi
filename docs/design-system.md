@@ -235,7 +235,12 @@ on its slip; a ledger row is one line unless its line says a state, the
 words' own clause or a non-dollar quantity, never an account name alone.
 Places draws each place's share of the largest under its words (a 4pt grey
 `ShareBar`, no track), and a place that is only an address takes its book
-name and `WalletFace`. Accounts' one tall plate is a heading and a door on the page,
+name and `WalletFace`. Subscriptions keeps its five weeks of calendar
+(a crowded day is one face with a white count on its corner) and tells the
+next renewal on a told bubble, "Renews Jan 1" over "In 22 days", its rows
+sized by share of the month (28 at half, 20 at a tenth) with their history
+("Since March · $1,800 so far"); the rest stand bare under it, and the line
+under the figure never repeats it. Accounts' one tall plate is a heading and a door on the page,
 then a short bubble each for Private, Public, Safes and Following
 (`AccountBubble`). The grey stays `#1c1c1e` (four tones compared on screen:
 darker lost the bubble's edge, lighter read heavier). A row with its own

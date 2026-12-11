@@ -102,15 +102,15 @@ struct WalletCalendar: View {
                 // A dated thing TAKES its day (the box is 206pt, prd §919):
                 // the face stands where the number would, the grid says which
                 // day it is, and today keeps its tint as a ring.
-                // More on the day stand behind the first, up to two, each a
-                // step up and right (2026-12-07: a "2" beside a face read as
-                // a date, not a second renewal).
-                let behind = counts && partner == nil ? Array(marks.dropFirst().prefix(2)) : []
+                // **A CROWDED DAY IS ONE FACE WITH ITS COUNT (owner,
+                // 2026-12-11, board C):** four renewals on one day stacked
+                // three faces over the day and read as a smudge. The first
+                // face takes the day, a white count sits on its corner, as an
+                // app's badge does. (2026-12-07 moved a "2" off the side of a
+                // face because beside it, it read as a date; on its corner it
+                // reads as a count.)
+                let more = counts && partner == nil ? marks.count : 1
                 ZStack {
-                    ForEach(Array(behind.enumerated()).reversed(), id: \.offset) { i, mark in
-                        SubscriptionFace(name: mark.face, size: Self.faceSize, url: mark.url)
-                            .offset(x: CGFloat(i + 1) * 4, y: -CGFloat(i + 1) * 3)
-                    }
                     HStack(spacing: 2) {
                         SubscriptionFace(name: first.face, size: partner == nil ? Self.faceSize : Self.pairSize,
                                          url: first.url)
@@ -124,6 +124,9 @@ struct WalletCalendar: View {
                         if let partner {
                             SubscriptionFace(name: partner.face, size: Self.pairSize, url: partner.url)
                         }
+                    }
+                    .overlay(alignment: .topTrailing) {
+                        if more > 1 { countBadge(more) }
                     }
                 }
             } else {
@@ -141,6 +144,23 @@ struct WalletCalendar: View {
         .opacity(isPast ? 0.5 : 1)
         .frame(maxWidth: .infinity, minHeight: Self.rowHeight, maxHeight: Self.rowHeight)
     }
+
+    /// How many marks share a day, on the first face's corner: black on
+    /// white, as an app's badge, "9+" past nine.
+    private func countBadge(_ count: Int) -> some View {
+        Text(verbatim: count > 9 ? "9+" : "\(count)")
+            .dsText(.dockCaption10).fontWeight(.bold).monospacedDigit()
+            .foregroundStyle(Color.black)
+            .minimumScaleFactor(0.7)
+            .lineLimit(1)
+            .frame(width: Self.badgeSize, height: Self.badgeSize)
+            .background(Circle().fill(Color.white))
+            .offset(x: Self.badgeSize / 2, y: -Self.badgeSize / 3)
+            .accessibilityHidden(true)
+    }
+
+    /// The count's disc: two digits fit it at the calendar's caption rung.
+    static let badgeSize: CGFloat = 13
 
     /// The first day of this week, in the person's own week; looking back,
     /// the first day of the week four before it.
