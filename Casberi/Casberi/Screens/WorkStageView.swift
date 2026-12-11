@@ -47,12 +47,12 @@ struct WorkStageView: View {
         VStack(alignment: .leading, spacing: 0) {
             statusLine
             if !titleDrawn || (drawsMoneyFigure && !moneyInTitle) {
-                headline.padding(.top, DS.Space.s1 - 2)
+                headline.padding(.leading, Self.hang).padding(.top, DS.Space.s1 - 2)
             }
             if titleDrawn, let line {
-                projectLine(line).padding(.top, DS.Space.s1 + 2)
+                projectLine(line).padding(.leading, Self.hang).padding(.top, DS.Space.s1 + 2)
             } else if !titleDrawn, !projectInHead, let project = reading.project {
-                projectLine(project).padding(.top, DS.Space.s1 + 2)
+                projectLine(project).padding(.leading, Self.hang).padding(.top, DS.Space.s1 + 2)
             }
             // Always amber (user ruling 2026-08-12: "those don't need to be
             // red tho, b/c it's not necessarily an alert for someone that is
@@ -64,7 +64,7 @@ struct WorkStageView: View {
                 deadlineLine(due).padding(.top, DS.Space.s3)
             }
             if !pills.isEmpty {
-                pillStrip.padding(.top, DS.Space.s4)
+                pillStrip.padding(.leading, Self.hang).padding(.top, DS.Space.s4)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -72,11 +72,19 @@ struct WorkStageView: View {
 
     // MARK: - Status
 
+    /// **ONE COLUMN FOR THE WORDS (2026-12-11, the tap walk):** the box stands
+    /// at the room's inset and every word starts `hang` in, on the sheet
+    /// title's column; the status dot and the deadline's clock hang in the
+    /// gutter before it. The due line's words stood 14pt right of the title
+    /// and the note under it 14pt left.
+    static let hang: CGFloat = DSRoomChassis.leadInset - DSRoomChassis.inset
+
     private var statusLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2 - 3) {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
             Circle()
                 .fill(tint)
                 .frame(width: 7, height: 7)
+                .frame(width: Self.hang, alignment: .leading)
                 .accessibilityHidden(true)
             // The detail carries the status word inside it when it exists
             // ("Resolved after 2 hours"), so the two are never printed
@@ -206,10 +214,15 @@ struct WorkStageView: View {
     // MARK: - Deadline
 
     private func deadlineLine(_ due: Date) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+        HStack(alignment: .firstTextBaseline, spacing: 0) {
             Image(systemName: "clock")
                 .dsGlyph(.subhead)
                 .foregroundStyle(DS.attention)
+                .fixedSize()
+                // Wider than the dot, so it hangs further out, its right edge
+                // where the dot's air begins.
+                .frame(width: Self.hang, alignment: .trailing)
+                .offset(x: -(Self.hang - 7))
                 .accessibilityHidden(true)
             Text(verbatim: dueSentence(due))
                 .dsText(.body17)

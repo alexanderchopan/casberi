@@ -683,6 +683,10 @@ struct AccountDetailSheet: View {
             }
             notifySwitch(Notifications.Settings.feed, detail: Text("Everything else"))
             DSFootnote("They arrive as Casberi finds them, one per app.")
+                // Apart from the Feed row's own line (the tap walk,
+                // 2026-12-11): flush under "Everything else" it read as a
+                // second line of that row.
+                .padding(.top, DS.Space.s2)
         }
         .task { notifyAuthorized = await Notifications.authorized() }
     }
@@ -695,6 +699,9 @@ struct AccountDetailSheet: View {
                                       else { notifySettings.off.insert(name) }
                                       saveNotify()
                                   }))
+            // A card's rows carry their own height (`SheetCard`); a switch
+            // with a line under it stood flush against the next one.
+            .padding(.vertical, DS.Space.s2)
     }
 
     private var notifyStatusLine: String {

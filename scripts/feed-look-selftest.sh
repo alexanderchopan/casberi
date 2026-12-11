@@ -98,6 +98,14 @@ check(FeedLook.of(F(source: "Files", kind: "file", title: "notes.txt", content: 
 let alarm = FeedLook.Status(word: "Firing", tone: .failed)
 check(FeedLook.of(F(source: "AWS", kind: "link", title: "prod-api-5xx", workOutcome: alarm))
       == .status(title: "prod-api-5xx", alarm), "an alarm says it is firing")
+let resolved = FeedLook.Status(word: "Resolved", tone: .landed)
+check(FeedLook.of(F(source: "PagerDuty", kind: "link",
+                    title: "Resolved after 22 minutes · quillmark-sync · Queue depth", workOutcome: resolved))
+      == .status(title: "quillmark-sync · Queue depth", resolved), "the status word is not said twice")
+check(FeedLook.of(F(source: "PagerDuty", kind: "link", title: "Resolved", workOutcome: resolved))
+      == .status(title: "Resolved", resolved), "a title that is only its status keeps it")
+check(FeedLook.of(F(source: "npm", kind: "link", title: "Resolvedness · 1.0", workOutcome: resolved))
+      == .status(title: "Resolvedness · 1.0", resolved), "a word that only starts with it stays")
 check(FeedLook.of(F(source: "Stripe", kind: "link", title: "Ada Lovelace · $49.00",
                     workOutcome: .init(word: "Paid", tone: .landed), hasPrice: true)) == .plain,
       "a payment keeps its money column")

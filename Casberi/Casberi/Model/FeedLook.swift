@@ -227,10 +227,23 @@ enum FeedLook: Equatable {
         }
 
         if !f.hasPrice, let outcome = f.workOutcome, outcome.tone != .neutral, !title.isEmpty {
-            return .status(title: title, outcome)
+            return .status(title: droppingStatus(title, word: outcome.word), outcome)
         }
 
         return .plain
+    }
+
+    /// The title without a lead clause the status word already says (the tap
+    /// walk, 2026-12-11): PagerDuty's rows read "Resolved after 22 minutes ·
+    /// quillmark-sync · Queue…" beside "Resolved", the incident cut off. The
+    /// sheet strips it the same way (`WorkStage.subject`); a title that is
+    /// only the clause keeps it.
+    static func droppingStatus(_ title: String, word: String) -> String {
+        guard let sep = title.range(of: " · ") else { return title }
+        let head = title[..<sep.lowerBound]
+        guard head == word || head.hasPrefix(word + " ") else { return title }
+        let rest = title[sep.upperBound...].trimmingCharacters(in: .whitespaces)
+        return rest.isEmpty ? title : rest
     }
 
     // MARK: - Claude Code cloud sessions
