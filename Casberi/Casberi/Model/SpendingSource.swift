@@ -161,6 +161,21 @@ final class SpendingReading {
             .sorted { $0.at > $1.at }
     }
 
+    /// **PLACES' HISTORY (owner, 2026-12-10: "most money, most transactions,
+    /// and then history of transactions"):** every charge at the page's
+    /// places, newest first, in the window and the account the page reads.
+    /// A plan Subscriptions believes recurs is not a place, so not here.
+    func placeCharges(now real: Date = .now, calendar: Calendar = .current) -> [Spending.Charge] {
+        let now = Self.clock(month: month, now: real, calendar: calendar)
+        guard let (start, _, _) = Spending.bounds(window, now: now, calendar: calendar) else { return [] }
+        let names = Set(page.places.map { $0.name.lowercased() })
+        let scope = self.scope
+        return (charges + tracked)
+            .filter { names.contains($0.place.lowercased()) && $0.at >= start && $0.at <= now
+                && scope.holds(app: $0.app, wallet: $0.wallet) }
+            .sorted { $0.at > $1.at }
+    }
+
     /// The clock a page is read at: now, or a past month's last second.
     static func clock(month: Date?, now: Date, calendar: Calendar = .current) -> Date {
         guard let month, let span = calendar.dateInterval(of: .month, for: month), span.end <= now

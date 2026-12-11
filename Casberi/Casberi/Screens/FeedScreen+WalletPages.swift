@@ -1142,11 +1142,15 @@ extension FeedScreen {
         case .places:
             if reading.page.places.isEmpty { if reading.read { walletSkeletonRowsSection } else { walletTypingSection } }
             if !reading.page.places.isEmpty {
-                walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty),
-                           glyph: WalletSection.places.glyph) {
-                    let largest = reading.page.places.map(\.usd).max() ?? 0
-                    ForEach(Array(reading.page.places.enumerated()), id: \.element.name) { i, place in
-                        statementPlaceRow(place, of: reading.page.rest, largest: largest, index: i, mask: mask)
+                // **HISTORY (owner, 2026-12-10):** after Most money and Most
+                // transactions, every charge at a place, newest first; a row
+                // opens its place's charges. The places themselves are the
+                // charts above, so no list of them stands here.
+                walletCard(String(localized: "History"), glyph: WalletSection.places.glyph) {
+                    let places = Dictionary(reading.page.places.map { ($0.name.lowercased(), $0) },
+                                            uniquingKeysWith: { a, _ in a })
+                    ForEach(Array(reading.placeCharges().enumerated()), id: \.offset) { _, charge in
+                        statementChargeRow(charge, place: places[charge.place.lowercased()], mask: mask)
                     }
                 }
             }

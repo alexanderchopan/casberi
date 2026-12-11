@@ -184,8 +184,8 @@ Pages behind Home, each with a way back by swiping right.
   nothing. Money that stayed yours (a swap, a move between your accounts,
   into a private place) is one grey line: a glyph for what it did, the
   pair, the amount; its venue and quantities are on its sheet. Home's lists
-  and the Mac's pane keep every row at the list's size. Places sizes each
-  place by its share of the window the same way. Fees draws the window's
+  and the Mac's pane keep every row at the list's size, and so does Places'
+  History, whose sizes are its Most money chart. Fees draws the window's
   fees as they added up, one line per network from zero, the largest in
   white and each smaller one quieter, each ending in its network's mark, and its rows carry no bar. Round-ups draws its change
   since it last moved as a heap of coins, each as big as its cents, over
@@ -249,13 +249,20 @@ Pages behind Home, each with a way back by swiping right.
   says "So far"; a past month's bar opens it) and as rows; a month opens as its own Statement,
   and back returns to this month (2026-12-07). The total names its month,
   "Spent in December", and nothing stands over the slip (2026-12-09). Places
-  keeps the spending line against last month and every place, and a place
-  opens its visits in a tray. The line is one soft line you can slide along
-  (2026-12-07, the canvas's mockup 6): "Spent at places this month" over
-  the figure, the comparison green when less, a 200pt smooth line with a
-  soft fill and November grey behind it; press and slide and the caption
-  ("By Dec 6"), the figure and "than by Nov 6" follow the day, a grey dot
-  on November's line; letting go returns to today. Rows, never tiles.
+  (2026-12-10, the canvas's option C, over the spending line and the
+  per-row bars): the typed head, then two charts as sections. Most money
+  sets every place's name on the type ramp at the size of what it cost,
+  largest first, flowing like a sentence on shared baselines, its whole
+  dollars beside it in grey, a place under a twentieth grey. Most
+  transactions draws the four places paid most often, one dot a
+  transaction, the first white. A tap on a place turns the head to it ("At Uber this
+  month", its dollars, "1 transaction · 2% of places") and dims the rest;
+  a second tap gives the month back. The names rise in largest first and
+  the dots land one by one. Under Hide balances Most money is not drawn.
+  History (owner: "most money, most transactions, and then history of
+  transactions") is every charge at a place, newest first, its day and
+  what paid it; a row opens that place's charges in a tray. Counts say
+  transactions, never visits. Rows, never tiles.
   Statement, Places, Fees and Round-ups each take their head's own height
   (2026-12-07: type heads, the fee lines and the heap; the fixed 220pt
   box left them black or clipped them); Fees counts sends and what one cost, each

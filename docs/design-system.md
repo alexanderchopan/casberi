@@ -58,7 +58,7 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | `heading20` | a day |
 | `heading17` | a switcher, a sheet's title |
 | `sentence32` | Move's sentence (words, regular weight) |
-| `price17` · `price20` · `price28` · `price40` · `price52` · `price64` | money, by size; Holdings' size-is-worth figures take 20 and 28 (§2055), bold so a bigger row never weighs less; Transactions and Places size a row by its share on the same rungs, the half-or-more row at `heading34` for both name and figure |
+| `price17` · `price20` · `price28` · `price40` · `price52` · `price64` | money, by size; Holdings' size-is-worth figures take 20 and 28 (§2055), bold so a bigger row never weighs less; Transactions sizes a row by its share on the same rungs, the half-or-more row at `heading34` for both name and figure |
 | `body17` · `reading17` · `reading22` | a row's title, body text, reading |
 | `fact15` · `tile15` | a fact, a tile's word |
 | `subhead12` · `label12` | a row's second line, small labels |
@@ -233,9 +233,12 @@ outside as the speaker, its name over its amber reason inside
 titles in `DSBubble.quiet`. Transactions' pace line and Week · Month stand
 on its slip; a ledger row is one line unless its line says a state, the
 words' own clause or a non-dollar quantity, never an account name alone.
-Places draws each place's share of the largest under its words (a 4pt grey
-`ShareBar`, no track), and a place that is only an address takes its book
-name and `WalletFace`. Subscriptions keeps its five weeks of calendar
+Places draws its sizes once, over the list (`PlacesHead`): Most money is
+the names on the ramp's rungs (17 to 40) by the square root of their
+dollars, baselines shared; Most transactions is a 10pt dot a transaction;
+a tap focuses the head and dims the rest to 28%. History's rows (each
+charge) are plain `DSFeedRow`s, and a place that is only an address takes its book name and
+`WalletFace` (`PlaceFace`). Subscriptions keeps its five weeks of calendar
 (a crowded day is one face with a white count on its corner) and tells the
 next renewal on a told bubble, "Renews Jan 1" over "In 22 days", its rows
 sized by share of the month (28 at half, 20 at a tenth) with their history

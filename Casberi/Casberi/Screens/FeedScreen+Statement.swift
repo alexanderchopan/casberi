@@ -145,23 +145,26 @@ extension FeedScreen {
 
     // MARK: - Places: the figure, the line by day, then the places
 
-    /// **PLACES' HEAD IS TYPE, AND DRAWS NO LINE (user, 2026-12-07: "why
-    /// would we use the same chart as we do on transactions page").** The
-    /// running line against last month was Transactions' chart again, and
-    /// the comparison is said on Statement already. Places answers where:
-    /// what the window spent at places, and where the most of it went. The
-    /// list under it is the rest.
-    @ViewBuilder
+    /// **PLACES' HEAD IS TYPE, THEN TWO CHARTS (owner, 2026-12-10, the
+    /// canvas's option C, over 2026-12-07's type alone).** The figure and
+    /// where the most went, then Most money (names at their size) and Most
+    /// transactions (a dot each); a tap on a place turns the head to it
+    /// (`PlacesHead`). The list under it is the rest.
     var walletPlacesFigure: some View {
         let reading = SpendingReading.shared
-        let page = reading.page
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let top = page.places.max { $0.usd < $1.usd }
-        DSTypedHead(caption: Self.placesCaption(reading.window, month: reading.month),
-                    figure: mask ?? AppleWalletRoom.money(page.rest, "USD"),
-                    line: mask == nil && page.places.count > 1
-                        ? top.map { String(localized: "\(AppleWalletRoom.money($0.usd, "USD")) of it at \($0.name)") }
-                        : nil)
+        return PlacesHead(places: reading.page.places,
+                          total: reading.page.rest,
+                          caption: Self.placesCaption(reading.window, month: reading.month),
+                          when: Self.placesWhen(reading.window, month: reading.month),
+                          mask: BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil)
+    }
+
+    /// The focused place's caption tail: "this month", "this week", "in November".
+    static func placesWhen(_ window: Spending.Window, month: Date?) -> String {
+        if let month {
+            return String(localized: "in \(month.formatted(.dateTime.month(.wide)))")
+        }
+        return window == .week ? String(localized: "this week") : String(localized: "this month")
     }
 
     /// "Spent at places this month", "this week", or "in November" on a past month.
@@ -173,68 +176,21 @@ extension FeedScreen {
                                : String(localized: "Spent at places this month")
     }
 
-    /// A place's row on Places: its name, how many visits, what it cost.
-    /// The figure above carries the comparison, so the row does not.
-    /// Each place is a door: its charges, in a tray. A Feed row is its own
-    /// door and draws no chevron (prd §1272).
-    /// **SIZE IS THE SHARE (user, 2026-12-07: "places is fine if we are
-    /// using same type scale we are using in holdings").** A place that is a
-    /// twentieth of the window's spending or more stands on Holdings' rungs,
-    /// its dollars on the name's line; the rest stay the list's size.
-    /// **EACH PLACE DRAWS ITS SHARE (owner, 2026-12-10: places was
-    /// "boring", most of all with no icons).** A thin bar under the words, as
-    /// long as the place against the window's largest, so the list reads as
-    /// where the money went before a figure is read. A place that is only an
-    /// address wears its holder's face (`WalletFace`: a card photo, a
-    /// published avatar, else its identicon), never a letter.
-    func statementPlaceRow(_ place: Spending.Place, of total: Double = 0, largest: Double = 0,
-                           index: Int = 0, mask: String?) -> some View {
-        let rung = HoldingsAssets.rung(worth: place.usd, of: total)
-        let money = mask ?? AppleWalletRoom.money(place.usd, "USD")
+    /// One charge in Places' History: the place's face and name, its day
+    /// and what paid it, the dollars. It opens the place's charges in a tray.
+    /// A Feed row is its own door and draws no chevron (prd §1272).
+    func statementChargeRow(_ charge: Spending.Charge, place: Spending.Place?, mask: String?) -> some View {
+        let line = [Self.statementDay(charge.at), charge.via].compactMap { $0 }.joined(separator: " · ")
+        let face = place ?? Spending.Place(name: charge.place, usd: charge.usd, count: 1, address: charge.address)
         return Button {
             DSHaptic.selection()
-            feedSheet = .spendingPlace(place.name)
+            feedSheet = .spendingPlace(face.name)
         } label: {
-            VStack(alignment: .leading, spacing: DS.Space.s1) {
-                if rung > .plain {
-                    HStack(spacing: DS.Space.s3) {
-                        statementPlaceFace(place)
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                                // Only the number grows, as on Transactions.
-                                Text(verbatim: place.name)
-                                    .dsText(.body17).foregroundStyle(DS.textPrimary)
-                                    .lineLimit(1)
-                                Spacer(minLength: DS.Space.s2)
-                                Text(verbatim: money)
-                                    .dsText(rung == .hero ? .heading34 : Self.holdingsFigure(rung))
-                                    .monospacedDigit().foregroundStyle(DS.textPrimary)
-                                    .lineLimit(1)
-                                    .layoutPriority(1)
-                            }
-                            Text(verbatim: Self.statementVisits(place.count))
-                                .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                                .lineLimit(1)
-                        }
-                    }
-                    .frame(minHeight: Self.holdingsPitch(rung))
-                } else {
-                    DSFeedRow(name: place.name, line: Text(verbatim: Self.statementVisits(place.count))) {
-                        statementPlaceFace(place)
-                    } trailing: {
-                        Text(verbatim: money)
-                            .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
-                    }
-                }
-                // Under Hide balances the lengths would tell the sizes.
-                if mask == nil, largest > 0 {
-                    // A floor: a place at 2% of the largest drew a speck
-                    // that read as a stray dot, not a bar.
-                    ShareBar(fraction: max(0.05, min(1, place.usd / largest)), index: index,
-                             fill: DS.textTertiary, reduceMotion: reduceMotion,
-                             height: 4, track: false)
-                        .padding(.leading, DS.Face.row + DS.Space.s3)
-                }
+            DSFeedRow(name: face.name, line: Text(verbatim: line)) {
+                PlaceFace(place: face)
+            } trailing: {
+                Text(verbatim: mask ?? AppleWalletRoom.money(charge.usd, "USD"))
+                    .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
             }
             .contentShape(Rectangle())
         }
@@ -242,20 +198,9 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// A place's lead: its holder's face when it is only an address, else
-    /// the merchant's mark or its letter (`SubscriptionFace`).
-    @ViewBuilder
-    func statementPlaceFace(_ place: Spending.Place) -> some View {
-        if let address = place.address {
-            WalletFace(address: address, size: DS.Face.row, circular: true)
-        } else {
-            SubscriptionFace(name: place.name)
-        }
-    }
-
-    static func statementVisits(_ count: Int) -> String {
+    static func statementTransactions(_ count: Int) -> String {
         // Numerals for every count, one column (polish sweep, 2026-12-07).
-        count == 1 ? String(localized: "1 visit") : String(localized: "\(count) visits")
+        count == 1 ? String(localized: "1 transaction") : String(localized: "\(count) transactions")
     }
 
     // MARK: - Fees: the figure and its words, then by network

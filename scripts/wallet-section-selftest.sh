@@ -627,9 +627,12 @@ deny DSSectionSwitcher.swift "WalletSection" \
 grep -q 'AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+Statement.swift \
   || fail "drift: Statement's places line no longer takes its name from what stands beside it (#609)"
-grep -q 'walletCard(WalletSection.placesLabel(alone: reading.page.subscriptions.isEmpty)' \
+# Since 2026-12-10 the page's list is History, every charge at a place, not
+# a second list of places: the page keeps the door's name in its title, and
+# the card says what its rows are.
+grep -q 'walletCard(String(localized: "History"), glyph: WalletSection.places.glyph)' \
   Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
-  || fail "drift: the places card is not named as its door (#609)"
+  || fail "drift: Places' list is not History (2026-12-10)"
 grep -q 'return WalletSection.placesLabel(alone: SpendingReading.shared.page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+RoomTitle.swift \
   || fail "drift: the places page's title is not named as its door (#609)"
