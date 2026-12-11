@@ -52,7 +52,7 @@ extension FeedScreen {
                 // The card's words stand in the rows' column (§763): its
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
-                .listRowInsets(.init(top: homePlated || homeReadingHead ? 0 : DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
+                .listRowInsets(.init(top: homePlated || homeReadingHead || homeEmptyZero ? 0 : DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
                                      bottom: Self.homeGroupGap, trailing: DSRoomChassis.rowInset - DS.Space.s3))
                 .feedRowBackground()
                 .listRowSeparator(.hidden)
@@ -139,7 +139,7 @@ extension FeedScreen {
     /// rows' left edge. Only the start (no balance yet) keeps its well.
     @ViewBuilder
     var homeMoneyCard: some View {
-        if homePlated || homeReadingHead {
+        if homePlated || homeReadingHead || homeEmptyZero {
             // **THE BALANCE IS THE PAGE'S FIRST LINE (prd §1857, over §1855's
             // plate and §1856's foot; user, of the mock: "this is probably
             // the smartest option").** No plate: the balance, the day with
@@ -277,28 +277,7 @@ extension FeedScreen {
                         .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
                 }
             } else if homeZero {
-                // Private money counts (a new account can be paid privately
-                // first); no day beside it: nothing has moved (§83).
-                let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
-                Button { homeOpen(.holdings) } label: {
-                    HStack(spacing: DS.Space.s2) {
-                        Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
-                            .dsText(.price52)
-                            .monospacedDigit()
-                            .foregroundStyle(DS.textPrimary)
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.45)
-                        Image(systemName: "chevron.right")
-                            .dsGlyph(.tick, weight: .bold)
-                            .foregroundStyle(DS.textSecondary)
-                            .accessibilityHidden(true)
-                        Spacer(minLength: DS.Space.s2)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
-                .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+                homeZeroBalance(mask: mask)
                 homeUncountedLine
             } else if walletAccountSlots.allSatisfy(\.id.isEmpty) {
                 // No account at all: the first one starts here (§1364).
@@ -326,14 +305,50 @@ extension FeedScreen {
                 .accessibilityElement(children: .ignore)
                 .accessibilityLabel(Text(verbatim: words))
             } else {
-                // Still reading says so, never "No balance yet" (§1587).
-                WalletScopeEmptyFigure(section: .home, padded: false, reading: holdingsReads > 0)
-                    .frame(maxWidth: .infinity, alignment: .topLeading)
-                    .frame(height: Self.homeStartHeight, alignment: .topLeading)
+                // **NOTHING TO READ IS HOME AT $0 (owner, 2026-12-10).** No
+                // read is out (that is `homeReadingHead`'s skeleton) and no
+                // money stands: the head's own figure at zero, never a grey
+                // card of placeholder bars that looked like loading. The top
+                // row and Transactions already offer Create account; a third
+                // under the figure was one too many.
+                homeZeroBalance(mask: mask)
                 // A scope with nothing read still offers the way back (§1526).
                 HStack { Spacer(minLength: 0); homeWhoseMenu }
             }
         }
+    }
+
+    /// The balance at zero, a door to Holdings: private money counts (a new
+    /// account can be paid privately first); no day beside it, since
+    /// nothing has moved (§83).
+    func homeZeroBalance(mask: String?) -> some View {
+        let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
+        return Button { homeOpen(.holdings) } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
+                    .dsText(.price52)
+                    .monospacedDigit()
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.45)
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+                Spacer(minLength: DS.Space.s2)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+    }
+
+    /// Nothing to read and no money: the head stands on the page at $0
+    /// (`homeMoneyStack`'s last branch), never in the start's well.
+    var homeEmptyZero: Bool {
+        !homePlated && !homeReadingHead && !walletAccountSlots.allSatisfy(\.id.isEmpty)
+            && !(walletOnlyYourEmptyAccount || homeNewHere)
     }
 
     /// **AND WHAT IS HAPPENING NOW (2026-12-08):** while a read is out the

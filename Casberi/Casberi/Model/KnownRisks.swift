@@ -82,7 +82,16 @@ enum KnownRisks {
     }
 
     /// What applies, in the order drawn.
-    static func risks(_ places: [Place], hasAccount: Bool = false) -> [Risk] {
+    ///
+    /// **NO ACCOUNT, NO OPERATOR (owner, 2026-12-10: a wallet with no account
+    /// was told "Risks 3").** Privacy Pools and Railgun stand on Home at $0
+    /// for everyone, because they exist for the account you would make; with
+    /// no account of yours a place counts only while it shows money, so
+    /// nothing is relied on before there is anything. A place with no
+    /// figure (Tacit's place keeps a status line after its account is gone)
+    /// is not money shown.
+    static func risks(_ all: [Place], hasAccount: Bool = false) -> [Risk] {
+        let places = hasAccount ? all : all.filter { ($0.usd ?? 0) > 0 }
         var out: [Risk] = []
         let curve = curvePlaces(places)
         if !curve.isEmpty {
