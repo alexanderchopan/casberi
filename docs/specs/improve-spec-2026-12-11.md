@@ -374,6 +374,14 @@ reads Production before archiving). 23's promo text is live (your three
 lines); the description's two false lines wait for the next version.
 **This week:** 2–4 and 6 (the rest of the crashes), 10 and 13 (captures that vanish), 19, 25–26, 37, 39, D33 and #11.
 **Then:** 35–36 (a faster pass), 15–16, 7 and 38 together.
-**Private payments first:** 42 (the bug), then 44, 45 and 55 (small,
-and they make every dead end a door), then 43 (pay when it's private).
-**Yours to decide:** 9, 18, 20, 21, 24, 28, 30, 33, 46, 48–51, and #14 from yesterday.
+**Private payments, ruled 2026-12-11:** 42, 50 and 55 done (From lists
+only a place that can pay what To names; fee ETH rides a Railgun move-in
+when Railgun holds no WETH or USDC; the dead ends name the payment).
+Yes: 45 (on Privacy Pools' title in From, since To has no second line;
+awaiting the wording's OK), 51, 54 (three or four people a send: Railgun's
+circuits take five outputs, change and the fee among them). Dropped: 52 (a
+new 0zk is a new wallet, a pot of its own, never one balance), 43 (low value), 44 (a
+take-back with nothing private isn't a door), 46 (Receive already says
+it), 47, 49 (overkill). 48: only Tacit is read from a name today
+(`WeiNamesSource.swift:70`); no 0zk or Aztec record exists to read.
+**Yours to decide:** 9, 18, 20, 21, 24, 28, 30, 33, 48, and #14 from yesterday.

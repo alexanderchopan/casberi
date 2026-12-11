@@ -217,12 +217,14 @@ enum RailgunPocket {
     /// Moves `amount` (base units, decimal) of `token` from your account into
     /// your Railgun wallet: approve and shield, one Face ID operation.
     /// Returns the transaction's hash, or nil while it is not yet seen.
-    static func shield(token: String, amount: String,
+    /// `feesWei`, when given, is ETH for broadcasters' fees moved in beside
+    /// it as WETH, in the same operation (`RailgunRouting.addsFees`).
+    static func shield(token: String, amount: String, feesWei: String? = nil,
                        stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         guard let hexAmount = PrivateMoney.hex(amount) else { throw Failure.notWritten }
         let opened = try await open(reason: nil)
         let prepared = try await RailgunEngine.shared.prepareShield(token: token, amount: hexAmount)
-        let calls: [(to: String, data: String, value: String)]
+        var calls: [(to: String, data: String, value: String)]
         if token.lowercased() == RailgunRouting.eth {
             // **ETH IN (2026-11-27):** the relay adapter wraps it to WETH and
             // shields it; no approval, and the value is exactly the amount.
@@ -236,10 +238,15 @@ enum RailgunPocket {
             calls = [(to: approve.to, data: approve.data, value: "0"),
                      (to: prepared.tx.to, data: prepared.tx.data, value: PrivateMoney.decimal(hex: prepared.tx.value))]
         }
+        if let feesWei {
+            calls += try await feeCalls(wei: feesWei)
+        }
         let sent = try await YourAccountChain.privateCalls(calls, on: accountNetwork,
                                                            reason: String(localized: "Move to private"), stage: stage)
         let hash = landed(sent)
-        NSLog("railgunPocket| shielded | %@ | %@ of %@", hash ?? "not yet seen", amount, token)
+        NSLog("railgunPocket| shielded | %@ | %@ of %@%@", hash ?? "not yet seen", amount, token,
+              feesWei.map { " | with \($0) wei for fees" } ?? "")
+        if feesWei != nil { RailgunHoldings.shared.movedIn(token: weth) }
         RailgunHoldings.shared.movedIn(token: token)
         return hash
     }
@@ -537,21 +544,27 @@ enum RailgunPocket {
     /// wrap, approve and shield, one Face ID operation from your account.
     static func addFees(wei: String,
                         stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
-        guard let hexAmount = PrivateMoney.hex(wei) else { throw Failure.notWritten }
         try await open(reason: nil)
-        let prepared = try await RailgunEngine.shared.prepareShield(token: weth, amount: hexAmount)
-        guard prepared.tx.to.lowercased() == proxy, let approve = prepared.approve,
-              approve.to.lowercased() == weth,
-              approve.data.lowercased() == approveCall(amount: hexAmount) else { throw Failure.notRailgun }
-        // WETH's `deposit()`: the ETH becomes WETH in your account first.
-        let calls = [(to: weth, data: "0xd0e30db0", value: wei),
-                     (to: approve.to, data: approve.data, value: "0"),
-                     (to: prepared.tx.to, data: prepared.tx.data, value: PrivateMoney.decimal(hex: prepared.tx.value))]
+        let calls = try await feeCalls(wei: wei)
         let sent = try await YourAccountChain.privateCalls(calls, on: accountNetwork,
                                                            reason: String(localized: "Move to private"), stage: stage)
         let hash = landed(sent)
         NSLog("railgunPocket| fees added | %@ | %@ wei", hash ?? "not yet seen", wei)
         return hash
+    }
+
+    /// Wrap `wei` of ETH, approve and shield it as WETH: the three calls,
+    /// checked, for `addFees` or beside a move-in (`shield(feesWei:)`).
+    private static func feeCalls(wei: String) async throws -> [(to: String, data: String, value: String)] {
+        guard let hexAmount = PrivateMoney.hex(wei) else { throw Failure.notWritten }
+        let prepared = try await RailgunEngine.shared.prepareShield(token: weth, amount: hexAmount)
+        guard prepared.tx.to.lowercased() == proxy, let approve = prepared.approve,
+              approve.to.lowercased() == weth,
+              approve.data.lowercased() == approveCall(amount: hexAmount) else { throw Failure.notRailgun }
+        // WETH's `deposit()`: the ETH becomes WETH in your account first.
+        return [(to: weth, data: "0xd0e30db0", value: wei),
+                (to: approve.to, data: approve.data, value: "0"),
+                (to: prepared.tx.to, data: prepared.tx.data, value: PrivateMoney.decimal(hex: prepared.tx.value))]
     }
 
     // MARK: - Swap inside your private balance (prd §1875)

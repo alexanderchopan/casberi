@@ -75,6 +75,13 @@ let taken = [weth, usdc]
 check(RailgunRouting.feeToken(sending: dai, taken: taken, spendable: [dai.lowercased(): 400, usdc.lowercased(): 3]) == usdc, "DAI pays in a token a broadcaster takes and the wallet holds")
 check(RailgunRouting.feeToken(sending: weth, taken: taken, spendable: [weth.lowercased(): 1, usdc.lowercased(): 3]) == weth, "a token a broadcaster takes pays its own fee")
 check(RailgunRouting.feeToken(sending: dai, taken: taken, spendable: [dai.lowercased(): 400, weth.lowercased(): 0]) == nil, "nothing to pay in is nil, never a token the wallet cannot spend")
+// One wait, not two (2026-12-11): a move-in of a token no broadcaster takes
+// brings fee ETH along only while Railgun holds no WETH or USDC.
+check(RailgunRouting.addsFees(movingIn: dai, held: []), "DAI into an empty Railgun brings fee ETH along")
+check(!RailgunRouting.addsFees(movingIn: dai, held: [usdc]), "DAI beside USDC already in Railgun brings nothing")
+check(!RailgunRouting.addsFees(movingIn: dai, held: [weth.uppercased()]), "WETH held, in any case, brings nothing")
+check(!RailgunRouting.addsFees(movingIn: usdc, held: []), "USDC pays its own fee")
+check(!RailgunRouting.addsFees(movingIn: RailgunRouting.eth, held: []), "ETH arrives as WETH and pays its own fee")
 check(RailgunRouting.feeToken(sending: dai, taken: [], spendable: [usdc.lowercased(): 3]) == nil, "no broadcaster, no fee token")
 check(!RailgunRouting.covers(amount: 1, of: weth, fee: Decimal(string: "0.001")!, in: weth, spendable: [weth.lowercased(): 1]), "a send and its fee in one token cannot overdraw it")
 check(RailgunRouting.covers(amount: 400, of: dai, fee: Decimal(string: "0.14")!, in: usdc, spendable: [dai.lowercased(): 400, usdc.lowercased(): 3]), "a send and its fee in two tokens each draw on their own")

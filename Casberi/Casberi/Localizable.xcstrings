@@ -85,6 +85,34 @@
         }
       }
     },
+    "ETH for Railgun's fees, moved in with it" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ETH para las comisiones de Railgun, movido con él"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgunの手数料用ETH(一緒に移動)"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun 수수료용 ETH, 함께 이동"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用于 Railgun 手续费的 ETH,一并转入"
+          }
+        }
+      }
+    },
     "Gray" : {
       "localizations" : {
         "es" : {
@@ -193,6 +221,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "交易最多"
+          }
+        }
+      }
+    },
+    "No TAC to pay this Tacit address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No tienes TAC para pagar a esta dirección de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このTacitアドレスに支払うTACがありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 Tacit 주소로 보낼 TAC가 없습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "没有可支付给此 Tacit 地址的 TAC"
+          }
+        }
+      }
+    },
+    "Nothing in Railgun to pay %@." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No hay nada en Railgun para pagar a %@."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgunに%@へ支払える資産がありません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun에 %@에게 보낼 자산이 없습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun 中没有可支付给 %@ 的资产。"
           }
         }
       }

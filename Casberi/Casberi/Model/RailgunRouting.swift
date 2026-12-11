@@ -65,6 +65,21 @@ enum RailgunRouting {
     /// broadcaster takes it, else the first taken token the wallet can spend
     /// any of, in the broadcasters' own order. Nil when the wallet holds none:
     /// the send cannot pay its way (Move offers a little ETH for fees).
+    /// The tokens Railgun's broadcasters take their fee in: WETH and USDC.
+    static let feeTokens = ["0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2", ethereumUSDC]
+
+    /// **ONE WAIT, NOT TWO (2026-12-11, owner).** Whether moving `token` in
+    /// should bring about $10 of ETH for fees in the same operation: the
+    /// token is not one a broadcaster takes (nor ETH, which arrives as WETH),
+    /// and Railgun holds none of either, pending included. Otherwise the
+    /// first send from it waits an hour for the shield, then says "add ETH",
+    /// then waits another hour.
+    static func addsFees(movingIn token: String, held: [String]) -> Bool {
+        let t = token.lowercased()
+        guard t != eth, !feeTokens.contains(t) else { return false }
+        return !held.contains { feeTokens.contains($0.lowercased()) }
+    }
+
     static func feeToken(sending token: String, taken: [String], spendable: [String: Decimal]) -> String? {
         let has = { (t: String) in (spendable[t.lowercased()] ?? 0) > 0 }
         if let same = taken.first(where: { $0.lowercased() == token.lowercased() }), has(same) { return same }

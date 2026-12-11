@@ -4717,6 +4717,15 @@ struct MoveSentence: View, Equatable {
         return tacitByName.first { $0.value == address }?.key
     }
     private var sendsFromAztec: Bool { AztecProver.isAvailable && AztecAccountStore.shared.shown.address != nil }
+    /// Privacy Pools pays an Ethereum address, or a zk.money tag (prd §1874):
+    /// never a 0zk, Aztec or Tacit address, nor a name not yet read, which
+    /// would open its sentence with nobody to pay.
+    private var poolsCanPay: Bool {
+        let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !RailgunSwap.isPrivateAddress(typed), !AztecAddressText.isAztec(typed),
+              !TacitOut.isTacitAddress(typed) else { return false }
+        return typed.isEmpty || resolved != nil || toIsTag
+    }
 
 
     /// This verb's lines in order, the one being filled at its slot.
@@ -5448,6 +5457,11 @@ struct MoveSentence: View, Equatable {
         if verb == .swap, let quoteNote { return quoteNote }
         if verb == .send {
             if malformed { return String(localized: "Check the address") }
+            // A Tacit address with nothing to pay it from drew no row and no
+            // word (2026-12-11).
+            if typedTacit != nil, (TacitAccount.shared.reading?.privateTAC ?? 0) <= 0, !DemoMode.isActive {
+                return String(localized: "No TAC to pay this Tacit address")
+            }
             if let zkMoneyRefusal { return zkMoneyRefusal }
             if tagConverts || tagCrosses, let tagSwapNote { return tagSwapNote }
         }
@@ -6727,7 +6741,9 @@ struct MoveSentence: View, Equatable {
     /// Your private TAC on the Tacit chain, a From on Send only, while the
     /// last reading holds some (prd §1977).
     private var tacitFromChoices: [MoveTokenChoice] {
-        guard verb == .send, YourAccountKey.address != nil || DemoMode.isActive,
+        // Only while Tacit can pay To (prd §1988): you, or a Tacit address;
+        // someone's Ethereum address would quietly come back to you.
+        guard verb == .send, YourAccountKey.address != nil || DemoMode.isActive, sendsFromTacit,
               let tac = TacitAccount.shared.reading?.privateTAC, tac > 0 else { return [] }
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
         guard q.isEmpty || "tac".contains(q) || "tacit".contains(q) else { return [] }
@@ -6736,7 +6752,7 @@ struct MoveSentence: View, Equatable {
                                 sub: usd.map { Self.money($0, whole: true) } ?? "\(TacitAccountRows.amount(tac)) TAC",
                                 line: TacitAccountRows.amount(tac)) {
             DSHaptic.selection()
-            withAnimation(DS.Motion.standard) { open = nil; tacitOutOpen = true }
+            withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = typedTacit; tacitOutOpen = true }
         }]
     }
 
@@ -6764,9 +6780,15 @@ struct MoveSentence: View, Equatable {
     /// Your private tokens as Send's "what" rows (prd §1719): what your
     /// private balance holds on Ethereum (Privacy Pools' approved notes, by
     /// token) and on Aztec, biggest first, filtered as the list is.
+    ///
+    /// **ONLY A PLACE THAT CAN PAY TO (2026-12-11, prd §1988).** Each place's
+    /// rows stand only while it can pay what To holds, and carry it along: the
+    /// pad rewrite (12-05) left the guards unread, so a Railgun row with a 0zk
+    /// address in To went back to your own account, and Privacy Pools dropped
+    /// a 0zk, Aztec or Tacit address it cannot pay.
     private func privateWithRows(_ q: String) -> [(key: String, symbol: String, network: String, amount: String, usd: Double?, act: () -> Void)] {
         var out: [(key: String, symbol: String, network: String, amount: String, usd: Double?, act: () -> Void)] = []
-        if PrivateMove.available {
+        if PrivateMove.available, poolsCanPay {
             let pools = PrivateMoneyStore.shared
             // By token and by the network the money is on (the row's own,
             // never the build's test network).
@@ -6793,13 +6815,13 @@ struct MoveSentence: View, Equatable {
         // already in the sentence through a broadcaster, or takes it back to
         // your account when there is none (§1721 item 3).
         let railgun = RailgunHoldings.shared
-        for h in railgun.spendableShown {
+        for h in railgun.spendableShown where sendsFromRailgun {
             out.append(("railgun|" + h.id, h.symbol, "Ethereum", RailgunHoldings.figure(h.spendable, decimals: h.decimals),
                         railgun.usd(h, units: h.spendable), { [self] in
-                goRailgun(.takeBack, contract: h.contract, recipient: resolved?.address)
+                goRailgun(.takeBack, contract: h.contract, recipient: railgunPayee)
             }))
         }
-        if AztecProver.isAvailable, YourAccountKey.address != nil || DemoMode.isActive {
+        if AztecProver.isAvailable, YourAccountKey.address != nil || DemoMode.isActive, aztecCanPay {
             let aztec = AztecAccountStore.shared
             if aztec.isShown {
                 for h in aztec.privateHeld {
@@ -11233,6 +11255,9 @@ struct MoveSentence: View, Equatable {
             return
         }
         if text.lowercased().hasPrefix("0x") {
+            // An Aztec address is 0x and longer than Ethereum's: Aztec's own
+            // row pays it, so it is never "Check the address" (2026-12-11).
+            if AztecAddressText.isAztec(text) { return }
             guard ENS.isHexAddress(text), AddressSafety.checksum(text) != .failed else {
                 // Said once the typing pauses, so it never flickers mid-word.
                 try? await Task.sleep(for: .milliseconds(600))

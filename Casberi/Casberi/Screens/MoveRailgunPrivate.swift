@@ -714,9 +714,15 @@ final class RailgunMove {
                                figure: RailgunHoldings.figure(cutText, decimals: h.decimals) + " " + h.symbol, brand: "Railgun")]
         switch mode {
         case .deposit:
-            guard let gas = gasUSD(RailgunPocket.shieldGas) else { return nil }
+            guard let gas = gasUSD(RailgunPocket.shieldGas * (feesAlong == nil ? 1 : 2)) else { return nil }
             usd += gas
             parts.append(.init(words: String(localized: "Gas, from your account"), figure: String(localized: "about \(Self.usd(gas))")))
+            // Not a cost: it stays yours, in Railgun, for the first send's fee.
+            if let fees = feesAlong, let ethUSD {
+                let feeUSD = NSDecimalNumber(decimal: fees / pow(10, 18)).doubleValue * ethUSD
+                parts.append(.init(words: String(localized: "ETH for Railgun's fees, moved in with it"),
+                                   figure: String(localized: "about \(Self.usd(feeUSD))")))
+            }
         case .takeBack where toSomeoneElse && viaFresh:
             guard let gas = gasUSD(RailgunPocket.unshieldGas, plus: RailgunPocket.lastRelayerFeeWei ?? 0) else { return nil }
             usd += gas
@@ -770,6 +776,27 @@ final class RailgunMove {
     /// The broadcaster's fee, hex base units: a send's or a swap's.
     private var broadcastFee: String? { quote?.fee ?? swapPlan?.broadcast?.fee ?? transferPlan?.broadcast?.fee }
 
+    /// About $10 of ETH in wei, whole, at `price`.
+    static func feesWei(price: Double) -> Decimal {
+        var wei = Decimal(RailgunRouting.nice(RailgunRouting.floorUSD / price)) * pow(10, 18), whole = Decimal()
+        NSDecimalRound(&whole, &wei, 0, .up)
+        return whole
+    }
+
+    /// **FEES RIDE THE MOVE-IN (2026-12-11, owner: "yes").** Moving in a
+    /// token no broadcaster takes, with no WETH or USDC in Railgun, brings
+    /// about $10 of ETH along in the same Face ID, when your account holds
+    /// that much beside the gas: one hour's wait, not two. nil otherwise.
+    var feesAlong: Decimal? {
+        guard mode == .deposit, let picked, let ethUSD, ethUSD > 0,
+              RailgunRouting.addsFees(movingIn: picked.contract,
+                                      held: RailgunHoldings.shared.reading.filter { (Decimal(string: $0.amount) ?? 0) > 0 }.map(\.contract)) else { return nil }
+        let wei = Self.feesWei(price: ethUSD)
+        let ethHeld = holdings.first { $0.contract.lowercased() == RailgunRouting.eth }.flatMap { Decimal(string: $0.units) } ?? 0
+        // Twice the fee: the gas for the move-in comes out of the same ETH.
+        return ethHeld >= wei * 2 ? wei : nil
+    }
+
     /// About $10 of ETH, as WETH, for broadcasters' fees.
     func addFees() async {
         feesAdded = false
@@ -779,8 +806,7 @@ final class RailgunMove {
             guard let price = prices["eth"] ?? prices["ETH"], price > 0 else {
                 stage = .failed(String(localized: "Couldn't price ETH. Nothing was sent.")); return
             }
-            var wei = Decimal(RailgunRouting.nice(RailgunRouting.floorUSD / price)) * pow(10, 18), whole = Decimal()
-            NSDecimalRound(&whole, &wei, 0, .up)
+            let whole = Self.feesWei(price: price)
             // A shield like any move-in: its rows are signed (§1728 item 5).
             PrivateSendSteps.shared.forget(.move)
             unlockedFirst = false
@@ -863,7 +889,8 @@ final class RailgunMove {
             case .deposit:
                 steps.begin(.move, plan: .signed(.ethereum))
                 stage = .working(String(localized: "Sending…"))
-                _ = try await RailgunPocket.shield(token: picked.contract, amount: picked.units) { [weak self] s in
+                let fees = feesAlong.map { NSDecimalNumber(decimal: $0).stringValue }
+                _ = try await RailgunPocket.shield(token: picked.contract, amount: picked.units, feesWei: fees) { [weak self] s in
                     await self?.say(s)
                 }
                 if Self.kept === self, steps.away != nil { steps.finishAway(); Self.kept = nil } else { steps.finish() }
@@ -1266,7 +1293,9 @@ struct MoveRailgunSentence<Head: View>: View {
                 MovePhrase(move.mode == .deposit
                            ? String(localized: "Nothing on Ethereum to move in yet.")
                            : move.mode == .swap ? String(localized: "Nothing private to swap yet.")
-                           : String(localized: "Nothing private to take back yet."), ink: DS.textSecondary)
+                           // Paying someone is not taking back (2026-12-11).
+                           : move.recipient.map { String(localized: "Nothing in Railgun to pay \(AddressBook.shared.name(for: $0) ?? AddressTail.short($0)).") }
+                           ?? String(localized: "Nothing private to take back yet."), ink: DS.textSecondary)
             }
         default:
             if !isDone { head() }
