@@ -43,6 +43,13 @@ enum FreshTx {
         if let pool = network.yield.first(where: { $0.router.lowercased() == t }) {
             return pool.native ? (d.hasPrefix(nativeDeposit) && !carried.isEmpty) : (d.hasPrefix(tokenDeposit) && carried.isEmpty)
         }
+        // **A PAYMENT OUT OF AZTEC, CLAIMED (2026-12-11, item 51):** a
+        // Shield portal's `withdraw`, carrying no ETH. It pays only the
+        // address Aztec's message names, whoever sends it, so the key that
+        // pays its gas cannot move the money anywhere else.
+        if network.chainId == railgunChain, shieldPortals.contains(t) {
+            return d.hasPrefix(shieldWithdraw) && carried.isEmpty
+        }
         // Railgun, Ethereum only: the proxy's shield, or a listed token's
         // approval of the proxy. Nothing carries ETH.
         if network.chainId == railgunChain {
@@ -131,6 +138,19 @@ enum FreshTx {
     /// The gas a fresh address's approval is held to: measured at 55,558 and
     /// 55,570 (mainnet simulation), ×1.25 rounded up, with room.
     static let approveGas = 80_000
+
+    // MARK: - Aztec's exit (2026-12-11, item 51)
+
+    /// Shield's portals on Ethereum, USDC's then ETH's (`ShieldBridge.assets`,
+    /// held equal by `aztec-claim-selftest.sh`).
+    static let shieldPortals = ["0x6c34d66633ffc36be2dfddc7b0c652fbb305e74c",
+                                "0x477a911f76c44a5d3e5e692c59945263f61426c4"]
+    /// The portal's `withdraw(address,uint256,bool,uint256,uint256,uint256,bytes32[])`.
+    static let shieldWithdraw = "0xaab5a3f1"
+    /// The most a one-time address's claim may use: estimated each time and
+    /// held to it. Not yet measured on Ethereum; an outbox consume and a
+    /// token transfer, with room.
+    static let aztecClaimGas = 400_000
 
     // MARK: - Railgun (prd §1713 item 7, §1724)
 

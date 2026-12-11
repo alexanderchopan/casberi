@@ -112,6 +112,10 @@ final class AztecAccountStore {
         let outbox: String?
         var withdrawal: String?
         let at: Date
+        /// Claimed by a one-time address, its gas from your private ETH
+        /// (2026-12-11, item 51): set when it was sent, so the claim never
+        /// falls back to your account after Send said it would not.
+        var unlinked: Bool? = nil
         var id: String { transaction }
         var withdrawn: Bool { withdrawal != nil }
     }

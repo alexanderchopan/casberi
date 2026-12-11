@@ -86,7 +86,9 @@ struct WalletAztecExitAsks: View {
                     chrome.flash(String(localized: "Sent, not yet seen"))
                 } else {
                     DSHaptic.success()
-                    chrome.flash(String(localized: "In your account"), tone: .success)
+                    // Paid to someone else, it is theirs now (item 51).
+                    let yours = exit.recipient.lowercased() == YourAccountKey.address?.lowercased()
+                    chrome.flash(yours ? String(localized: "In your account") : String(localized: "Claimed"), tone: .success)
                 }
                 ready.remove(exit.id)
                 chrome.refreshRooms()

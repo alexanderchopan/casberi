@@ -398,6 +398,12 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Every Aztec transaction is padded to shared counts with Aztec's default
   expiry; a deposit waiting to be claimed asks iOS for time while Casberi is
   shut.
+- A payment out of Aztec to an Ethereum address is claimed unlinked
+  (2026-12-11, item 51): releasing it shows where it goes and who paid the
+  fee, so a one-time address pays the fee, its gas your private ETH, and what
+  is left goes back to Railgun. With no private ETH, Send says before it goes
+  that the claim shows your public account; a claim never falls back after
+  Send said it would not. To your own account it is claimed as before.
 - Account holds Your accounts (Public: the Safe and Safes you sign for;
   Private: each private place, Tacit included; Following), each with its copy;
   Security (where it signs, Backup, the co-signer, Export, Tor); Saving

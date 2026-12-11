@@ -323,6 +323,13 @@ TMPF=$(mktemp /tmp/private-money-fresh.XXXXXX)
 for f in "$FSIGN" "$FTX"; do [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }; done
 ! grep -q '#if DEBUG' "$FSIGN" "$FTX" || { echo "✗ the fresh addresses' mainnet signer is DEBUG-only (it must ship)"; exit 1; }
 use "$FSIGN" 'guard let tx = FreshTx.Tx(network: network, nonce: nonce,' "a fresh key signs something FreshTx did not make"
+# The portals a one-time address may claim from are Shield's own (item 51).
+for portal in $(grep -o 'portal: "0x[0-9a-f]*"' Casberi/Casberi/Model/Aztec/ShieldWire.swift | grep -o '0x[0-9a-f]*'); do
+  use "$FTX" "\"$portal\"" "Shield's portal $portal is not one a one-time address may claim from"
+done
+use "Casberi/Casberi/Model/Aztec/ShieldBridge.swift" 'case .ready(let calldata) where exit.unlinked == true:' "a claim Send said is unlinked falls back to your account"
+use "Casberi/Casberi/Model/Aztec/ShieldBridge.swift" 'if !unlinked, !saidLinked, recipient.lowercased() != YourAccountKey.address?.lowercased() {' "a payment out of Aztec is claimed from your account where Send did not say so"
+use "Casberi/Casberi/Screens/MoveAztecPrivate.swift" 'saidLinked: finishLinksYou' "Send's own warning is not what the exit is held to"
 use "$FSIGN" 'guard let tx = FreshTx.Tx(home: chainId, from: from, nonce: nonce,' "a fresh key sends home something FreshTx did not make"
 for pair in "8453 0x09aea4b2242abc8bb4bb78d537a67a245a7bec64" "4663 0xd29c85f15df544ba632c9e25829fd29d767d7978"; do
     set -- ${=pair}
@@ -829,6 +836,13 @@ testnetWithPools.yield = eth.yield
 check(!made(ppRouter, depData, "0x1", testnetWithPools), "a test network's chain id is signed for by FreshTx")
 check(!made(ppRouter, "0x12345678" + String(repeating: "ab", count: 66), "0x1"), "a fresh key calls the router's other functions")
 check(!made(ppRouter, depData, "0x0"), "a native deposit carries no ETH")
+// An unlinked claim out of Aztec (item 51): a Shield portal's withdraw,
+// carrying no ETH, and nothing else on the portal.
+let portalUSDC = FreshTx.shieldPortals[0], claimData = "0xaab5a3f1" + String(repeating: "ab", count: 224)
+check(made(portalUSDC, claimData, "0x0"), "a one-time address cannot claim a payment out of Aztec")
+check(!made(portalUSDC, claimData, "0x1"), "a claim out of Aztec carries ETH")
+check(!made(portalUSDC, "0x12345678" + String(repeating: "ab", count: 66), "0x0"), "a fresh key calls a Shield portal's other functions")
+check(!made(portalUSDC, claimData, "0x0", PrivacyNetwork.sepolia), "a claim out of Aztec is signed off Ethereum")
 check(!made(ppUSDC.router, "0xc63148e8" + String(repeating: "ab", count: 66), "0x1") && made(ppUSDC.router, "0xc63148e8" + String(repeating: "ab", count: 66), "0x0"),
       "a token deposit carries ETH, or the token router's deposit is refused")
 let otherSpender = "0x095ea7b3" + String(repeating: "0", count: 24) + "4a1a2b3c4d5e6f708192a3b4c5d6e7f809102030" + String(repeating: "0", count: 63) + "1"

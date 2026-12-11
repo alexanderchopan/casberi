@@ -451,7 +451,7 @@ extension ShieldBridge {
     /// Aztec's proof is there.
     @MainActor
     static func exit(_ asset: Asset, units: String, to recipient: String, usd: Double? = nil,
-                     unlocked: @MainActor () -> Void = {}) async throws -> AztecAccountStore.ShieldExit {
+                     saidLinked: Bool = false, unlocked: @MainActor () -> Void = {}) async throws -> AztecAccountStore.ShieldExit {
         guard !DemoMode.isActive else { throw Failure(message: String(localized: "The demo moves nothing")) }
         guard let account = YourAccountKey.address else { throw Failure(message: String(localized: "There is no account on this iPhone")) }
         guard let standing = await eligibility(account) else { throw Failure(message: String(localized: "Shield did not answer")) }
@@ -502,6 +502,14 @@ extension ShieldBridge {
         guard recipient.count == 42, recipient.lowercased().hasPrefix("0x"), recipient.dropFirst(2).allSatisfy(\.isHexDigit) else {
             throw Failure(message: String(localized: "That isn't an Ethereum address"))
         }
+        // Claimed by a one-time address when it pays anyone but your account
+        // and your private ETH covers the claim (item 51); else Send said it
+        // is claimed from your account.
+        let unlinked = await claimsUnlinked(recipient)
+        // Linked only where Send said so before it went (`saidLinked`).
+        if !unlinked, !saidLinked, recipient.lowercased() != YourAccountKey.address?.lowercased() {
+            throw Failure(message: String(localized: "Not enough private ETH to claim it unlinked"))
+        }
         try await PrivateRootKey.unlock(reason: String(localized: "Send \(asset.symbol) out of Aztec"))
         try await AztecCoSign.approve(String(localized: "Send \(PrivateMoney.figure(units, decimals: asset.decimals, symbol: asset.symbol)) from Aztec to \(recipient)"))
         // Every ask is answered: the caller may let its sheet go (2026-11-27).
@@ -514,7 +522,8 @@ extension ShieldBridge {
         AztecGas.spent(by: out)
         if !byCoSigner, let usd { ShieldKey.noteMovedOut(usd) }
         let exit = AztecAccountStore.ShieldExit(symbol: asset.symbol, amountUnits: units, recipient: recipient, transaction: transaction,
-                                                message: message, outbox: out["outbox"] as? String, withdrawal: nil, at: .now)
+                                                message: message, outbox: out["outbox"] as? String, withdrawal: nil, at: .now,
+                                                unlinked: unlinked)
         AztecAccountStore.shared.addExit(exit)
         await AztecAccountStore.shared.refresh()
         return exit
@@ -585,6 +594,8 @@ extension ShieldBridge {
             throw Failure(message: String(localized: "Aztec's proof is not on Ethereum yet"))
         case .done:
             AztecAccountStore.shared.markExitWithdrawn(exit.transaction, withdrawal: "consumed")
+        case .ready(let calldata) where exit.unlinked == true:
+            try await finishUnlinked(exit, portal: asset.portal, calldata: calldata)
         case .ready(let calldata):
             let sent = try await YourAccountChain.privateCalls(
                 [(to: asset.portal, data: calldata, value: "0")], on: YourAccountOp.ethereum,
@@ -595,4 +606,69 @@ extension ShieldBridge {
         }
     }
 
+}
+
+// MARK: - The unlinked claim (2026-12-11, item 51)
+
+extension ShieldBridge {
+    /// **CLAIMED BY A ONE-TIME ADDRESS.** Releasing a payment out of Aztec on
+    /// Ethereum shows two addresses: where it goes, and who paid the fee to
+    /// release it. Paid to anyone but your account, the fee is a one-time
+    /// address's, its gas a relayed withdrawal of your private ETH (as a
+    /// Railgun send from a fresh sender, prd §1726), so nothing on Ethereum
+    /// points to your account.
+    @MainActor
+    static func claimsUnlinked(_ recipient: String) async -> Bool {
+        guard recipient.lowercased() != YourAccountKey.address?.lowercased() else { return false }
+        return await RailgunPocket.privateGasCovers(gas: FreshTx.aztecClaimGas)
+    }
+
+    /// The claim itself: the one-time address funded if short, the portal's
+    /// withdraw sent from it, and what is left of its gas taken back into
+    /// Railgun once it lands. Never your account: with no private ETH it
+    /// throws, and the row stays to claim again.
+    @MainActor
+    static func finishUnlinked(_ exit: AztecAccountStore.ShieldExit, portal: String, calldata: String) async throws {
+        guard let network = PrivacyNetwork.forChain(FreshTx.railgunChain), let ethPool = network.yieldPool(for: PrivateMove.eth) else {
+            throw Failure(message: String(localized: "Ethereum did not answer"))
+        }
+        let sender = try await RailgunPocket.senderAddress()
+        let fees = try await PrivateRPC.fees(network)
+        let estimate = Int(try await PrivateRPC.decimal(network, "eth_estimateGas",
+                                                        [["from": sender.address, "to": portal, "data": calldata, "value": "0x0"]])) ?? 0
+        guard estimate > 0, estimate <= FreshTx.aztecClaimGas else {
+            throw Failure(message: String(localized: "This claim could not be checked"))
+        }
+        try await PrivateRootKey.unlock(reason: String(localized: "Claim \(exit.symbol) moved out of Aztec"))
+        let need = Decimal(FreshTx.aztecClaimGas) * Decimal(fees.maxFee)
+        let held = Decimal(string: try await PrivateRPC.decimal(network, "eth_getBalance", [sender.address, "latest"])) ?? 0
+        if held < need {
+            let short = need - held
+            let fee = Decimal(string: await PrivateMove.relayerFee(ethPool, network: network) ?? "") ?? 0
+            let spendable = Decimal(string: PrivateMoneyStore.shared.spendable(chainId: network.chainId, symbol: "ETH")) ?? 0
+            guard fee > 0, spendable >= short + fee else {
+                throw Failure(message: String(localized: "Not enough private ETH to claim it unlinked"))
+            }
+            let tx = try await PrivateOnEthereum.send(token: PrivateMove.eth, amount: PrivateMoney.plain(short), to: sender.address,
+                                                      reason: String(localized: "Claim \(exit.symbol) moved out of Aztec"))
+            NSLog("aztecClaim| gas | %@ | %@ wei | %@", YourAccount.short(sender.address), PrivateMoney.plain(short), tx)
+            guard try await FreshSigner.landed(tx, on: network) else {
+                throw Failure(message: String(localized: "Its gas is on its way: claim again in a minute"))
+            }
+        }
+        let hash = try await FreshSigner.send(to: portal, data: calldata, value: "0x0", index: sender.index, root: sender.root,
+                                              from: sender.address, network: network, gas: FreshTx.aztecClaimGas,
+                                              tip: fees.tip, maxFee: fees.maxFee) { _, _ in
+            // Sent: the next one takes a new address, whatever this one does.
+            RailgunPocket.senderUsed(sender)
+        }
+        NSLog("aztecClaim| claimed | %@ | from %@ to %@", hash, YourAccount.short(sender.address), YourAccount.short(exit.recipient))
+        AztecAccountStore.shared.markExitWithdrawn(exit.transaction, withdrawal: hash)
+        // What is left of its gas goes back once the claim has landed, never
+        // while it is pending (the sweep sends from the same address).
+        Task.detached {
+            guard (try? await FreshSigner.landed(hash, on: network, seconds: 600)) == true else { return }
+            await RailgunPocket.sweepLeftovers()
+        }
+    }
 }

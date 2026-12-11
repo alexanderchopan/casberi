@@ -329,12 +329,23 @@ final class AztecMove {
         return NSDecimalNumber(decimal: whole - cut).stringValue
     }
 
-    /// Out to an Ethereum address that is not your own account: Finish
-    /// withdraws it from your account, so the payout is linked to you on
-    /// Ethereum (`ShieldBridge.finish`, prd §1988 item 4).
+    /// Out to an Ethereum address that is not your own account, with no
+    /// private ETH to claim it from a one-time address: Finish withdraws it
+    /// from your account, so the payout is linked to you on Ethereum
+    /// (`ShieldBridge.finish`, prd §1988 item 4; item 51, 2026-12-11).
     var finishLinksYou: Bool {
         guard mode == .send, toEthereum, let recipient else { return false }
-        return recipient.lowercased() != YourAccountKey.address?.lowercased()
+        return recipient.lowercased() != YourAccountKey.address?.lowercased() && claimUnlinked == false
+    }
+
+    /// Whether this payment's claim goes through a one-time address
+    /// (`ShieldBridge.claimsUnlinked`); nil until read, when nothing is said.
+    var claimUnlinked: Bool?
+    /// What `claimUnlinked` was read for.
+    var claimRead: String { mode == .send && toEthereum ? recipient ?? "" : "" }
+    func readClaim() async {
+        guard !claimRead.isEmpty, !DemoMode.isActive, let recipient else { claimUnlinked = nil; return }
+        claimUnlinked = await ShieldBridge.claimsUnlinked(recipient)
     }
 
     /// A send's gas on Aztec: "Private gas" when the private fee contract
@@ -870,7 +881,7 @@ final class AztecMove {
                     // user: "shouldn't this sheet close", amends §1806 item 3):**
                     // once Face ID and your co-signer answered, the proof and
                     // the send need nobody, as a send within Aztec.
-                    let exit = try await ShieldBridge.exit(asset, units: units, to: recipient, usd: amountUSD) { [weak self] in
+                    let exit = try await ShieldBridge.exit(asset, units: units, to: recipient, usd: amountUSD, saidLinked: finishLinksYou) { [weak self] in
                         guard let self, let onAway = self.onAway,
                               steps.sendAway(from: .aztec, landed: String(localized: "On its way: claim it on Home in about an hour")) else { return }
                         Self.kept = self
@@ -982,6 +993,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         // Measured while you choose, so the send after Face ID goes straight
         // to its proof (2026-11-28, faster sends).
         .task(id: move.warmPlan) { await move.warm() }
+        .task(id: move.claimRead) { await move.readClaim() }
         .onAppear { if AztecMove.kept === move { PrivateSendSteps.shared.bringBack() } }
         // Another token types in its own unit first.
         .onChange(of: move.symbol) { _, _ in inDollars = false; dollars = "" }
