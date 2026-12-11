@@ -1078,6 +1078,12 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 out.append(.init(name: String(localized: "Reaches"), value: move.toEthereum ? "Ethereum" : "Aztec", ink: DS.aztecInk,
                                  lead: move.toEthereum ? .network(Self.ethereumMark) : .brand("Aztec")))
             }
+            // **A FIRST PAYMENT IS SAID (2026-12-11).** It opens a handshake
+            // tagged from the recipient's address, so it shows they were
+            // paid, never by whom or how much (AztecPaid).
+            if firstPayment {
+                out.append(.init(name: String(localized: "A first payment shows they were paid, not by whom or how much"), lead: .none))
+            }
             // Out to Ethereum: who signs in to Shield (prd §1950).
             if live, move.toEthereum {
                 out.append(move.outFitsKey
@@ -1297,6 +1303,13 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         }
     }
 
+    /// A send to Aztec accounts with someone this phone has not paid before.
+    private var firstPayment: Bool {
+        guard move.mode == .send, !move.toEthereum else { return false }
+        let to = (move.recipient.map { [$0] } ?? []) + move.pays.map(\.recipient)
+        return !to.isEmpty && AztecPaid.anyFirst(to)
+    }
+
     private var readyLine: String {
         if case .working(let words) = move.stage { return words }
         switch move.mode {
@@ -1311,13 +1324,6 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             if move.toEthereum {
                 return [String(localized: "Through Shield"), String(localized: "0.5% fee"), String(localized: "claim on Ethereum in about an hour")]
                     .joined(separator: " · ")
-            }
-            // A first payment opens a handshake tagged from the recipient's
-            // address: it shows the address was paid, not by whom or how
-            // much (AztecPaid).
-            let to = (move.recipient.map { [$0] } ?? []) + move.pays.map(\.recipient)
-            if AztecPaid.anyFirst(to) {
-                return String(localized: "Sender and amount stay private · a first payment shows this address was paid · about 20 seconds")
             }
             return String(localized: "Who, what and how much stay private · about 20 seconds")
         }

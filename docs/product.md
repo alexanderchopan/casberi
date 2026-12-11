@@ -363,7 +363,8 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - A first Aztec payment to an address is sent and said (2026-12-11): Aztec
   v6 marks that the address was contacted, not by whom or for how much, and
   has no private first contact for a stranger's wallet yet, so Send reads
-  "a first payment shows this address was paid" until this phone has paid it.
+  "A first payment shows they were paid, not by whom or how much"
+  until this phone has paid it.
   Every Aztec transaction is padded to shared counts with Aztec's default
   expiry; a deposit waiting to be claimed asks iOS for time while Casberi is
   shut.
