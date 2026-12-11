@@ -679,7 +679,10 @@ draw through `DSStepRow`/`DSStepMark`.
    decks for the few who read past that size, and longer pages that scroll.
 9. **Move, Fable's review ruled (user, 2026-12-09):** From and To keep one
    shape from the first tap through Ready (`MovePadSide`); the receipt paper
-   starts under them and holds the receipt's lines alone. Sweep and a
+   starts under them and holds the receipt's lines alone. Every other choice
+   on a Move page (Note, Name, And, a kept payment with its ×) is a
+   `MovePadSide` bubble too, never a label beside a small chip (user,
+   2026-12-11: "isn't same as our chat bubble style"). Sweep and a
    ready limit order still draw `MovePadSides`' large sides on the paper:
    Sweep has no From and To rows to keep, and the limit order is next. A token's network is a word on the
    label ("From · Base"), never a square on its mark. Amount's lead is the

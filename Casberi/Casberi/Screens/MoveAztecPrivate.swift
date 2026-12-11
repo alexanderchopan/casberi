@@ -1619,7 +1619,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // done state's Save is seldom seen. An unsaved Aztec account on
             // the line has a Name line that saves it now.
             if let to = move.recipient, AztecAddressText.isAztec(to), AddressBook.shared.entry(for: to) == nil {
-                out.append(MoveDeckStep(id: "name", word: String(localized: "Name"), value: String(localized: "Save")) {
+                out.append(MoveDeckStep(id: "name", word: String(localized: "Name"), value: String(localized: "Save"), glyph: "person.crop.circle.badge.plus") {
                     savingName = ""
                     saving = to
                 })

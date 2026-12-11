@@ -239,31 +239,19 @@ struct MoveReceiptSteps: View {
         return steps.compactMap { s in s.id == "from" ? pill : s.id == "token" ? nil : s }
     }
 
+    /// **A LINE UNDER THE WELL IS A BUBBLE (2026-12-11, owner, of Railgun's
+    /// Note and Name: "this design isn't same as our chat bubble style"):**
+    /// as Send's own lines under its well are (`padLine`), never a label and
+    /// a small chip.
     @ViewBuilder private func line(_ s: MoveDeckStep) -> some View {
-        MoveReceiptLine(label: s.word, chip: true) {
-            HStack(spacing: DS.Space.s2) {
-                MoveChip(text: s.value ?? String(localized: "Choose"), mark: s.mark,
-                         tone: tone(s), glyph: s.glyph,
-                         disabled: disabled || s.fixed, action: s.act)
-                if let remove = s.remove {
-                    Spacer(minLength: 0)
-                    Button {
-                        remove()
-                        DSHaptic.selection()
-                    } label: {
-                        Image(systemName: "xmark").dsGlyph(.caption, weight: .semibold)
-                            .foregroundStyle(DS.textSecondary)
-                            .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .trailing)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(PressSpring())
-                    .disabled(disabled)
-                    .accessibilityLabel(Text("Remove"))
-                }
-            }
-        }
+        let place = s.mark == nil ? s.value.flatMap { Self.placeMarks[$0] } : nil
+        MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"),
+                    mark: s.mark ?? place.map { MoveRowMark(network: $0) },
+                    face: s.mark == nil ? Self.face(s.face) : nil,
+                    glyph: s.mark == nil && place == nil ? s.glyph : nil, tone: tone(s),
+                    disabled: disabled || s.fixed, remove: s.remove, action: s.act)
         if let note = s.note {
-            MoveFieldNote(text: note, ink: DS.textSecondary)
+            MoveFieldNote(text: note, ink: DS.textSecondary, inset: MoveReceipt.listColumn + MovePad.plateOutset)
         }
     }
 

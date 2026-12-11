@@ -1953,7 +1953,7 @@ struct MoveRailgunSentence<Head: View>: View {
             // **NAME IT BEFORE IT GOES (prd §1965):** a send to someone
             // leaves its sheet once Face ID answers, so the receipt asks too.
             if let address = unsavedRecipient {
-                out.append(MoveDeckStep(id: "name", word: String(localized: "Name"), answered: false, value: String(localized: "Save")) {
+                out.append(MoveDeckStep(id: "name", word: String(localized: "Name"), answered: false, value: String(localized: "Save"), glyph: "person.crop.circle.badge.plus") {
                     savingName = ""
                     saving = address
                 })
