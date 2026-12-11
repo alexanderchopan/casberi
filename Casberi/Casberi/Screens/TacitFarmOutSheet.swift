@@ -63,12 +63,15 @@ struct TacitFarmOutSheet: View {
 
     // MARK: - The deck
 
-    /// From the farm, All of it: a farm bonds a position whole.
+    /// From the farm, to Tacit, All of it: a farm bonds a position whole.
     private var deckSteps: [MoveDeckStep] {
         let usd = position.flatMap { account.farmUSD($0) }
         return [
             MoveDeckStep(id: "from", word: String(localized: "From"), answered: true,
                          value: String(localized: "\(pair) farm"), mark: MoveRowMark(token: coins.first ?? "TAC"), fixed: true) {},
+            // It comes back private in Tacit: the well's second side, so the
+            // page is bubbles as every Move page is (2026-12-11, owner).
+            MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: "Tacit", fixed: true) {},
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), answered: true,
                          value: usd.map { String(localized: "All · \(MoveSentence.money($0, whole: false))") } ?? String(localized: "All"),
                          fixed: true) {},

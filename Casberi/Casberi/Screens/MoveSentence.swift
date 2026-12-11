@@ -1958,6 +1958,10 @@ struct MoveSentence: View, Equatable {
                 let name = nameDraft.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard let address = naming, !name.isEmpty else { return }
                 AddressBook.shared.setName(name, for: address)
+                // To says the name from now on, the tail beside it in the list.
+                if let r = resolved, WalletWatch.sameAddress(r.address, address) {
+                    resolved = Recipient(address: r.address, name: name, imitates: r.imitates)
+                }
                 CounterpartyRetitle.applyCurrentName(for: address, in: context)
                 withAnimation(DS.Motion.standard) {
                     receipt?.names.removeAll { WalletWatch.sameAddress($0, address) }
@@ -8496,6 +8500,18 @@ struct MoveSentence: View, Equatable {
                                   inset: r.opens == .when ? MoveReceipt.wordsColumn : MovePad.inset)
                 }
             }
+            // **NAME IT BEFORE IT GOES (2026-12-11, owner: "how would i save
+            // this address?"), as Railgun's and Aztec's §1964–§1965:** an
+            // address the book has no name for has a Name line under the
+            // well; Done's "Name …" row stays for one sent before.
+            if !listing, let address = unsavedTo {
+                MovePadSide(word: String(localized: "Name"), text: String(localized: "Save"),
+                            glyph: "person.crop.circle.badge.plus") {
+                    nameDraft = ""
+                    naming = address
+                }
+                .transition(.opacity)
+            }
         }
         .animation(DS.Motion.standard, value: deckOpen)
     }
@@ -8618,6 +8634,16 @@ struct MoveSentence: View, Equatable {
         // column in two.
         .padding(.bottom, -(MoveReceipt.gap + DS.Space.s2))
         .accessibilityHint(Text("Changes when"))
+    }
+
+    /// Send's To, when it is a 0x the book has no name for and not yours:
+    /// what the pad's Name line saves.
+    private var unsavedTo: String? {
+        guard verb == .send, receipt == nil, stage == nil,
+              let a = resolved?.address, ENS.isHexAddress(a), resolved?.name == nil,
+              AddressBook.shared.entry(for: a) == nil,
+              !(YourAccountKey.address.map { WalletWatch.sameAddress($0, a) } ?? false) else { return nil }
+        return a
     }
 
     @ViewBuilder private func padLine(_ r: LedgerRow) -> some View {

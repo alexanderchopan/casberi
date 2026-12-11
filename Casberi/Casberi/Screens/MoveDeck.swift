@@ -124,15 +124,17 @@ struct MoveReceiptSteps: View {
         // options for tac than there should have been").
         let rest = steps.filter { s in s.id != "amount" && !(s.id == "token" && s.fixed && Self.ownCoins.values.contains(s.mark?.token ?? "")) && !pair.contains { $0.id == s.id } }
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
-            if pair.count == 2 {
+            if pair.count >= 2 {
                 MovePadWell {
-                    ForEach(pair) { s in
+                    ForEach(Array(pair.enumerated()), id: \.element.id) { i, s in
                         let place = s.mark == nil ? s.value.flatMap { Self.placeMarks[$0] } : nil
                         MovePadSide(word: s.word, text: s.value ?? String(localized: "Choose"),
                                     mark: s.mark ?? place.map { MoveRowMark(network: $0) },
                                     face: s.mark == nil ? Self.face(s.face) : nil,
                                     glyph: s.mark == nil && place == nil ? s.glyph : nil, tone: tone(s),
-                                    disabled: disabled || s.fixed, seat: s.id == pair.first?.id ? .top : .bottom, action: s.act)
+                                    disabled: disabled || s.fixed,
+                                    seat: i == 0 ? .top : i == pair.count - 1 ? .bottom : .middle,
+                                    remove: s.remove, action: s.act)
                     }
                 }
                 ForEach(pair.filter { $0.note != nil }) { s in
@@ -155,7 +157,7 @@ struct MoveReceiptSteps: View {
                               cover: a.cover,
                               // One column of leads down the pad (prd §2076, "A2"): the
                               // amount's unit, small in its disc, under From's mark.
-                              lead: pair.count == 2 ? pair.first?.mark : nil,
+                              lead: pair.count >= 2 ? pair.first?.mark : nil,
                               restInset: MovePad.inset, action: a.act)
             }
         }
@@ -163,13 +165,21 @@ struct MoveReceiptSteps: View {
     }
 
     /// The move's two sides, From then To: a swap's are what leaves and what
-    /// comes back; a send's, where it leaves and who gets it. A send to more
-    /// than one person has no single To, so its steps stay lines.
+    /// comes back; a send's, where it leaves and who gets it. **A send to
+    /// several people keeps the well (2026-12-11, owner, of Railgun's: "this
+    /// design isn't the same"):** From, then each payment kept (`pay-…`,
+    /// with its ×), then the one being written.
     private func sides(_ steps: [MoveDeckStep]) -> [MoveDeckStep] {
-        let ids = steps.contains { $0.id == "buy" } ? ["token", "buy"] : ["from", "to"]
-        let pair = ids.compactMap { id in steps.first { $0.id == id && $0.remove == nil } }
-        guard pair.count == 2, !steps.contains(where: { $0.remove != nil }) else { return [] }
-        return pair
+        if steps.contains(where: { $0.id == "buy" }) {
+            let pair = ["token", "buy"].compactMap { id in steps.first { $0.id == id && $0.remove == nil } }
+            return pair.count == 2 ? pair : []
+        }
+        guard let from = steps.first(where: { $0.id == "from" && $0.remove == nil }),
+              let to = steps.first(where: { $0.id == "to" && $0.remove == nil }) else { return [] }
+        let kept = steps.filter { $0.id.hasPrefix("pay-") }
+        // Anything else with a × is not a payment: lines, as before.
+        guard !steps.contains(where: { $0.remove != nil && !$0.id.hasPrefix("pay-") }) else { return [] }
+        return [from] + kept + [to]
     }
 
     /// The face of the address a side goes to, at the side's mark size, as

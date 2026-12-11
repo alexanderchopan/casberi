@@ -376,6 +376,14 @@ signed by this phone's key with a recovery key and an optional co-signer.
   0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,
   Send offers Privacy Pools beside Railgun and you pick. Sends to Base or
   Robinhood and zk.money tags stay ETH and USDC.
+- A Railgun send to 0zk addresses pays up to three people in one proof
+  (2026-12-11), as Aztec's Add another does: each kept payment stands as
+  its own To in Send's well, with its ×, and "You have" counts what is
+  already spoken for. A circuit carries five outputs: the people, the
+  change and the broadcaster's fee.
+- An address no name in your book stands for has a Name · Save line under
+  Send's well before it goes (2026-12-11), as Railgun's and Aztec's pages
+  have; Done's "Name …" row stays for one sent before.
 - A Privacy Pools fee quote names no address, yours or the payee's
   (2026-12-08, ETHBEAT's finding): the relayer's fee is the same for any.
   The payee is named once, by the quote the send itself commits to.

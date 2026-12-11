@@ -153,6 +153,15 @@ enum RailgunEngineWire {
         var fee: String? = nil
         var maxFeePerGas: String? = nil
         var maxPriorityFeePerGas: String? = nil
+        /// More people paid the same token in the same proof (2026-12-11):
+        /// two at most, three with `to` (the engine's `MAX_ALSO`).
+        var also: [Pay]? = nil
+
+        struct Pay: Encodable, Equatable, Sendable {
+            /// Base units, hex.
+            let amount: String
+            let to: String
+        }
     }
 
     // MARK: - Replies

@@ -691,6 +691,10 @@ enum RailgunPocket {
 
     // MARK: - Send to a private address (prd §1877)
 
+    /// People paid in one private send besides the first: a Railgun circuit
+    /// carries five outputs, your change and a broadcaster's fee among them.
+    static let maxAlso = 2
+
     /// A private send ready to go: what moves, and how it is carried.
     struct TransferPlan: Equatable, Sendable {
         let wire: RailgunEngineWire.Transfer
@@ -701,12 +705,25 @@ enum RailgunPocket {
     /// Prices sending `amount` (base units, decimal) of `token` from your
     /// Railgun wallet to the private address `to`, inside Railgun: the
     /// broadcaster's fee, or the fresh sender's gas found. Reads only.
-    static func quoteTransfer(token: String, amount: String, to: String, memo: String?) async throws -> TransferPlan {
+    /// `also` pays more private addresses the same token in the same proof:
+    /// (address, base units decimal), two at most (`maxAlso`).
+    static func quoteTransfer(token: String, amount: String, to: String, memo: String?,
+                              also: [(to: String, amount: String)] = []) async throws -> TransferPlan {
         guard RailgunSwap.isPrivateAddress(to), let hexAmount = PrivateMoney.hex(amount),
-              let wanted = Decimal(string: amount), wanted > 0 else { throw Failure.notWritten }
+              let first = Decimal(string: amount), first > 0, also.count <= maxAlso else { throw Failure.notWritten }
+        var more: [RailgunEngineWire.Transfer.Pay] = []
+        var wanted = first
+        for a in also {
+            guard RailgunSwap.isPrivateAddress(a.to), let hex = PrivateMoney.hex(a.amount),
+                  let each = Decimal(string: a.amount), each > 0 else { throw Failure.notWritten }
+            wanted += each
+            more.append(.init(amount: hex, to: a.to.trimmingCharacters(in: .whitespacesAndNewlines)))
+        }
         let opened = try await open(reason: nil)
         // Your own 0zk address says so, never "could not be written" (prd §1988).
-        guard to.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() != opened.address.lowercased() else { throw Failure.ownAddress }
+        let everyone = [to] + also.map(\.to)
+        guard !everyone.contains(where: { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == opened.address.lowercased() })
+        else { throw Failure.ownAddress }
         let synced = try await sync()
         var spendable: [String: Decimal] = [:]
         for b in synced.balances { spendable[b.token.lowercased()] = Decimal(string: PrivateMoney.decimal(hex: b.spendable)) ?? 0 }
@@ -715,6 +732,7 @@ enum RailgunPocket {
         var wire = RailgunEngineWire.Transfer(token: token.lowercased(), amount: hexAmount,
                                               to: to.trimmingCharacters(in: .whitespacesAndNewlines),
                                               memo: note?.isEmpty == false ? String(note!.prefix(140)) : nil)
+        if !more.isEmpty { wire.also = more }
         var broadcast: RailgunEngineWire.TransferQuote?
         if let taken = try? await RailgunEngine.shared.broadcasters(), !taken.isEmpty,
            let feeToken = RailgunRouting.feeToken(sending: token.lowercased(), taken: taken.map(\.token), spendable: spendable) {

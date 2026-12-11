@@ -385,5 +385,11 @@ use "Casberi/Casberi/Model/FreshTx.swift" "return !carried.isEmpty && d.contains
 [[ $(grep -c "Task { await RailgunPocket.sweepLeftovers() }" "$MOVEF") -eq 3 ]] && echo "  ✓ every one-time sender's move sends its leftover back" || { echo "  ✗ a one-time sender's move leaves its gas behind"; fail=1; }
 use "Casberi/Casberi/Model/RailgunSyncTask.swift" "request.requiresExternalPower = true" "Railgun syncs in the background only on power"
 use "Casberi/Casberi/Info.plist" "com.casberi.app.railgunsync" "the background sync's id is permitted"
+# Several people in one proof (2026-12-11): the app's cap is the engine's.
+app_also=$(grep -o "static let maxAlso = [0-9]*" Casberi/Casberi/Model/RailgunPocket.swift | grep -o "[0-9]*$")
+eng_also=$(grep -o "^const MAX_ALSO = [0-9]*" tools/railgun-engine/src/engine.js | grep -o "[0-9]*$")
+[[ -n "$app_also" && "$app_also" == "$eng_also" ]] && echo "  ✓ the app pays as many people a send as the engine proves ($app_also more)" || { echo "  ✗ the app's maxAlso ($app_also) is not the engine's MAX_ALSO ($eng_also)"; fail=1; }
+use "Casberi/Casberi/Model/RailgunPocket.swift" "if !more.isEmpty { wire.also = more }" "the people a send pays reach the engine"
+use "Casberi/Casberi/Screens/MoveDeck.swift" 'return [from] + kept + [to]' "several people stay bubbles in the well"
 if (( fail )); then echo "railgun-selftest: FAILED"; exit 1; fi
 echo "railgun-selftest: ok"

@@ -16217,6 +16217,34 @@
         }
       }
     },
+    "%@ sent privately to %lld people" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ enviados en privado a %2$lld personas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@を%2$lld人に非公開で送金しました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@을(를) %2$lld명에게 비공개로 보냈습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已私下向 %2$lld 人发送 %1$@"
+          }
+        }
+      }
+    },
     "%@ sent you" : {
       "localizations" : {
         "es" : {
@@ -34739,6 +34767,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "%lld 人"
+          }
+        }
+      }
+    },
+    "%lld people's private balances." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los saldos privados de %lld personas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld人の非公開残高へ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld명의 비공개 잔액으로."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 人的私密余额。"
           }
         }
       }
@@ -122432,6 +122488,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保留在本次交易中并开始下一笔"
+          }
+        }
+      }
+    },
+    "Keeps this payment in the send and starts the next one" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mantiene este pago en el envío y empieza el siguiente"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "この支払いを送金に残し、次の支払いを始めます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 결제를 전송에 남기고 다음 결제를 시작합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "将此笔付款保留在本次发送中，并开始下一笔"
           }
         }
       }
@@ -212536,6 +212620,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "这不是 Radicle 仓库 ID。"
+          }
+        }
+      }
+    },
+    "That isn't a Railgun address" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Esa no es una dirección de Railgun"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgunのアドレスではありません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Railgun 주소가 아닙니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "这不是 Railgun 地址"
           }
         }
       }

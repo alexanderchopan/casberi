@@ -110,6 +110,9 @@ struct MovePadSide: View {
     /// What the row's answer means at its end: "You have 0.0842", "You get
     /// ≈ 191.92" (canvas "A2": the facts stand in their rows).
     var fact: MovePadFact? = nil
+    /// A kept payment's ×, at the row's end outside its plate (2026-12-11,
+    /// owner: several people stay bubbles in the well, as one does).
+    var remove: (() -> Void)? = nil
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -123,6 +126,26 @@ struct MovePadSide: View {
     }
 
     var body: some View {
+        HStack(spacing: DS.Space.s2) {
+            pill
+            if let remove {
+                Button {
+                    remove()
+                    DSHaptic.selection()
+                } label: {
+                    Image(systemName: "xmark").dsGlyph(.caption, weight: .semibold)
+                        .foregroundStyle(DS.textSecondary)
+                        .frame(width: DS.Hit.min, height: DS.Hit.min, alignment: .trailing)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(PressSpring())
+                .disabled(disabled)
+                .accessibilityLabel(Text("Remove"))
+            }
+        }
+    }
+
+    private var pill: some View {
         Button {
             action()
             DSHaptic.selection()

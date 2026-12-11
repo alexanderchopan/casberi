@@ -133,7 +133,9 @@ final class RailgunMove {
         guard let kept else { return nil }
         guard let recipient else { return kept }
         let wanted = recipient.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
-        return kept.recipient?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == wanted ? kept : nil
+        // A send paying several is any of theirs.
+        let paid = (kept.recipient.map { [$0] } ?? []) + kept.pays.map(\.recipient)
+        return paid.contains { $0.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == wanted } ? kept : nil
     }
     /// Closes the sheet; nil where the sentence is a page, which stays.
     var onAway: (() -> Void)?
@@ -196,9 +198,9 @@ final class RailgunMove {
 
     /// A send to someone else: a broadcaster sends it, never your account.
     var toSomeoneElse: Bool {
-        guard mode == .takeBack, let recipient else { return false }
+        guard mode == .takeBack else { return false }
         if toPrivate { return true }
-        guard PrivateMoney.isAddress(recipient) else { return false }
+        guard let recipient, PrivateMoney.isAddress(recipient) else { return false }
         return recipient.lowercased() != YourAccountKey.address?.lowercased()
     }
 
@@ -251,7 +253,47 @@ final class RailgunMove {
 
     /// To someone's private balance on Railgun (prd §1877): the send stays
     /// inside Railgun, a broadcaster (or a fresh sender) carrying it.
-    var toPrivate: Bool { mode == .takeBack && recipient.map(RailgunSwap.isPrivateAddress) == true }
+    var toPrivate: Bool { mode == .takeBack && (recipient.map(RailgunSwap.isPrivateAddress) == true || !pays.isEmpty) }
+
+    /// **PAY SEVERAL PEOPLE IN ONE SEND (2026-12-11, as Aztec's prd §1952).**
+    /// The payments Add another kept, in the order kept; the line being
+    /// written is `recipient` and `amount`. One token for all, each its own
+    /// amount, one proof: Railgun's circuit carries five outputs, so three
+    /// people at most (`RailgunPocket.maxAlso`).
+    struct Pay: Identifiable, Equatable {
+        let id = UUID()
+        let recipient: String
+        /// As typed, in the token.
+        let amount: String
+        /// Base units, decimal.
+        let units: String
+    }
+    private(set) var pays: [Pay] = []
+
+    /// The kept payments' total, in base units.
+    var paysUnits: Decimal { pays.reduce(Decimal(0)) { $0 + (Decimal(string: $1.units) ?? 0) } }
+
+    /// Add another keeps the line and starts the next: a 0zk on the line,
+    /// an amount that fits, room for one more.
+    var canAddAnother: Bool {
+        toPrivate && recipient != nil && stage == .ready && amountOK && pays.count < RailgunPocket.maxAlso
+    }
+    func addAnother() {
+        guard canAddAnother, let recipient, let units else { return }
+        pays.append(Pay(recipient: recipient, amount: amount, units: units))
+        self.recipient = nil
+        amount = ""
+        amountChanged()
+    }
+    func removePay(_ id: UUID) {
+        pays.removeAll { $0.id == id }
+        amountChanged()
+    }
+    /// The next line's 0zk, typed or picked in the sheet.
+    func setNext(_ address: String) {
+        recipient = address.trimmingCharacters(in: .whitespacesAndNewlines)
+        amountChanged()
+    }
     /// The finish was ETH for fees moving in, not this send (prd §1990).
     private(set) var feesAdded = false
     /// A note only the receiver can read (prd §1877).
@@ -283,7 +325,7 @@ final class RailgunMove {
 
     var amountProblem: AmountProblem? {
         guard let h = holding, let units, let want = Decimal(string: units), want > 0 else { return nil }
-        if let have = Decimal(string: h.units), want > have {
+        if let have = Decimal(string: h.units), want + paysUnits > have {
             return .moreThanHeld(RailgunHoldings.figure(h.units, decimals: h.decimals) + " " + h.symbol)
         }
         if mode == .deposit, !RailgunRouting.meetsFloor(units: units, decimals: h.decimals, price: h.price, floorUSD: Self.floorUSD) {
@@ -568,8 +610,10 @@ final class RailgunMove {
         stage = .quoting
         if DemoMode.isActive { stage = .ready; return }
         do {
-            let plan = try await RailgunPocket.quoteTransfer(token: picked.contract, amount: picked.units, to: to, memo: note)
-            guard self.picked == picked, recipient == to else { return }
+            let kept = pays
+            let plan = try await RailgunPocket.quoteTransfer(token: picked.contract, amount: picked.units, to: to, memo: note,
+                                                             also: kept.map { (to: $0.recipient, amount: $0.units) })
+            guard self.picked == picked, recipient == to, pays == kept else { return }
             if let b = plan.broadcast {
                 if let held = RailgunHoldings.shared.shown.first(where: { $0.id == b.feeToken.lowercased() }) {
                     feeToken = (held.symbol, held.decimals)
@@ -1173,8 +1217,10 @@ struct MoveRailgunSentence<Head: View>: View {
 
     /// The deck's open step (prd §1927): the token, what a swap buys, the
     /// amount on Move's keys, or the note.
-    private enum Blank { case token, buy, amount, note }
+    private enum Blank { case token, buy, amount, note, recipient }
     @State private var open: Blank?
+    /// The next person's 0zk, as typed (Add another).
+    @State private var typedNext = ""
     /// Your shields into Railgun, by token, for `exitMatchFact` (read in a
     /// task, never in a body).
     @State private var shields: [String: [ExitMatch.Deposit]] = [:]
@@ -1331,7 +1377,8 @@ struct MoveRailgunSentence<Head: View>: View {
                 // Your account (your account sends it), or someone else (a
                 // broadcaster sends it, §1721 item 3); a tap picks who.
                 MoveWordsClause(glue: String(localized: "to"),
-                                words: move.toPrivate ? String(localized: "\(YourAccount.short(move.recipient ?? ""))'s private balance.")
+                                words: !move.pays.isEmpty ? String(localized: "\(move.pays.count + (move.recipient == nil ? 0 : 1)) people's private balances.")
+                                    : move.toPrivate ? String(localized: "\(YourAccount.short(move.recipient ?? ""))'s private balance.")
                                     : move.wantsFresh ? String(localized: "a new address of yours.")
                                     : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") + "." : String(localized: "your account."),
                                 ink: DS.textPrimary,
@@ -1486,6 +1533,12 @@ struct MoveRailgunSentence<Head: View>: View {
         case .swap: return String(localized: "\(what) swapped privately")
         case .takeBack:
             if move.exitsFresh { return PrivateFinish.headline(what, to: .yours(String(localized: "a new address of yours"))) }
+            // Several people: the whole, and how many (2026-12-11).
+            if !move.pays.isEmpty, let h = move.holding {
+                let all = move.paysUnits + (move.units.flatMap { Decimal(string: $0) } ?? 0)
+                let whole = RailgunHoldings.figure(NSDecimalNumber(decimal: all).stringValue, decimals: h.decimals) + " " + h.symbol
+                return String(localized: "\(whole) sent privately to \(move.pays.count + 1) people")
+            }
             guard let to = move.recipient, move.toSomeoneElse else { return PrivateFinish.headline(what, to: .yourPublic) }
             return PrivateFinish.headline(what, to: move.toPrivate ? .theirPrivate(PrivateFinish.who(to)) : .theirPublic(PrivateFinish.who(to)))
         }
@@ -1740,7 +1793,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 // Back is the menu, never the step before (prd §1911).
                 open = nil; back?()
             }
-        }, folding: folding, lines: {
+        }, lead: move.canAddAnother ? AnyView(addAnotherWord) : nil, folding: folding, lines: {
             // **THE LINES STAND WHILE IT GOES, AS PUBLIC SEND'S (prd §1980).**
             if (picking || move.acting), !isDone {
                 MoveReceiptSteps(steps: steps, disabled: !picking)
@@ -1773,6 +1826,8 @@ struct MoveRailgunSentence<Head: View>: View {
                         listBody { buyList }
                     } else if open == .note, picking {
                         listBody { noteField.frame(minHeight: 48) }
+                    } else if open == .recipient, picking {
+                        listBody { nextRecipients }
                     } else if picking, !isDone {
                         listBody {
                             VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -1825,11 +1880,23 @@ struct MoveRailgunSentence<Head: View>: View {
                                         ?? YourAccount.short(move.recipient ?? ""))
                 : move.wantsFresh ? String(localized: "New address")
                 : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") : String(localized: "Your public account")
-            out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: to,
-                                    face: move.toPrivate || move.wantsFresh ? nil : move.recipient ?? YourAccountDemo.shownAddress) {
-                if move.wantsFresh { move.setFresh(false) }
-                leave(.pickRecipient)
-            })
+            if move.pays.isEmpty {
+                out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: to,
+                                        face: move.toPrivate || move.wantsFresh ? nil : move.recipient ?? YourAccountDemo.shownAddress) {
+                    if move.wantsFresh { move.setFresh(false) }
+                    leave(.pickRecipient)
+                })
+            } else {
+                // The payments Add another kept, each with its × (as Aztec's, prd §1952).
+                let symbol = move.holding?.symbol ?? ""
+                for pay in move.pays {
+                    out.append(MoveDeckStep(id: "pay-\(pay.id.uuidString)", word: String(localized: "To"), answered: true,
+                                            value: "\(Self.said(pay.recipient)) · \(MoveSentence.grouped(pay.amount)) \(symbol)",
+                                            remove: { withAnimation(DS.Motion.standard) { move.removePay(pay.id) } }) {})
+                }
+                out.append(MoveDeckStep(id: "to", word: String(localized: "And"), on: open == .recipient,
+                                        answered: move.recipient != nil, value: move.recipient.map(Self.said)) { toggle(.recipient) })
+            }
             // **A NEW ADDRESS OF YOURS (`FreshExit`):** only where the switch
             // is on, and only for money coming back to you.
             if FreshExit.enabled, !DemoMode.isActive || RailgunMove.exitSample, move.wantsFresh || !move.toSomeoneElse {
@@ -1869,7 +1936,9 @@ struct MoveRailgunSentence<Head: View>: View {
                                     })
                                 },
                                 fieldNote: underWords.map { (text: $0, ink: DS.attentionInk) } ?? move.holding.flatMap { h in
-                                    let against = MoveFieldNote.against(typed: move.amount, have: MoveFieldNote.plain(units: h.units, decimals: h.decimals),
+                                    // Kept payments are spoken for: what is left is what this line has.
+                                    let left = max((Decimal(string: h.units) ?? 0) - move.paysUnits, 0)
+                                    let against = MoveFieldNote.against(typed: move.amount, have: MoveFieldNote.plain(units: NSDecimalNumber(decimal: left).stringValue, decimals: h.decimals),
                                                                         symbol: h.symbol)
                                     // Typed in dollars, the token it works out to.
                                     if inDollars, !move.amount.isEmpty, against?.ink != DS.attentionInk {
@@ -1891,6 +1960,73 @@ struct MoveRailgunSentence<Head: View>: View {
             }
         }
         return out
+    }
+
+    /// A Railgun address as a line says it: its name and tail, or its tail.
+    private static func said(_ address: String) -> String {
+        AddressBook.shared.name(for: address).map { "\($0) · \(AddressTail.short(address))" } ?? YourAccount.short(address)
+    }
+
+    /// **ADD ANOTHER IN THE FOOT, BESIDE BACK (as Aztec's, prd §1952).**
+    private var addAnotherWord: some View {
+        MoveAddAnotherWord(hint: Text("Keeps this payment in the send and starts the next one")) {
+            withAnimation(DS.Motion.standard) { move.addAnother(); typedNext = ""; open = .recipient }
+            DSHaptic.selection()
+        }
+    }
+
+    /// The next person: your saved Railgun addresses, then the field and
+    /// Paste. A 0zk only: one proof pays inside Railgun.
+    @ViewBuilder private var nextRecipients: some View {
+        let q = typedNext.trimmingCharacters(in: .whitespaces).lowercased()
+        let taken = Set(move.pays.map { $0.recipient.lowercased() })
+        let saved = RailgunSwap.isPrivateAddress(q) ? [] : AddressBook.shared.railgunAccounts
+            .filter { !taken.contains($0.address.lowercased()) && (q.isEmpty || $0.name.lowercased().contains(q)) }
+            .prefix(20)
+        ForEach(Array(saved), id: \.address) { e in
+            Button { takeNext(e.address) } label: {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: e.name).dsText(MoveSentence.choiceRung).foregroundStyle(DS.textPrimary)
+                        .lineLimit(1).minimumScaleFactor(0.5)
+                    Text(verbatim: "Railgun · " + AddressTail.short(e.address)).dsText(.body17).foregroundStyle(DS.textSecondary).lineLimit(1)
+                }
+                .frame(maxWidth: .infinity, minHeight: MoveDeck.rowHeight, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+        }
+        if nextRefused {
+            Text("That isn't a Railgun address").dsText(.body17).foregroundStyle(DS.attentionInk)
+                .padding(.top, DS.Space.s2)
+        }
+        TextField(text: $typedNext, prompt: Text(verbatim: "0zk…").foregroundStyle(DS.textTertiary)) { Text("Address") }
+            .dsText(.body17)
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+            .moveFieldBar()
+            .padding(.vertical, DS.Space.s1)
+            .onSubmit { takeNext(typedNext) }
+            .onChange(of: typedNext) { nextRefused = false }
+        MovePasteRow(ink: DS.pickInk) { takeNext(UIPasteboard.general.string ?? "") }
+    }
+
+    /// Typed and submitted, or pasted, and not a 0zk.
+    @State private var nextRefused = false
+
+    private func takeNext(_ raw: String) {
+        let address = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+        let taken = move.pays.contains { $0.recipient.lowercased() == address.lowercased() }
+        guard RailgunSwap.isPrivateAddress(address), !taken else {
+            typedNext = address
+            nextRefused = true
+            DSHaptic.failure()
+            return
+        }
+        nextRefused = false
+        typedNext = ""
+        move.setNext(address)
+        withAnimation(DS.Motion.standard) { open = .amount }
+        DSHaptic.selection()
     }
 
     /// The Railgun address this send pays, if the book has no name for it (prd §1965).
@@ -1921,6 +2057,8 @@ struct MoveRailgunSentence<Head: View>: View {
                          glyph: footVerb == String(localized: "Confirm with Face ID") ? "faceid" : nil)
         case _ where blocked != nil:
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
+        case .ready where move.toPrivate && move.recipient == nil:
+            MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
         case .ready where !DemoMode.isActive && move.amount.isEmpty:
             // **THE FOOT NAMES WHAT IS MISSING (prd §1917), as public Send's
             // does:** never a grey act that says nothing.

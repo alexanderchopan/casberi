@@ -440,9 +440,26 @@ function transferParts(p) {
   if (!validateRailgunAddress(to)) throw Object.assign(new Error('not a private address'), { name: 'NotPrivateAddress' });
   if (to === getRailgunAddress(walletID)) throw Object.assign(new Error('that is your own private address'), { name: 'NotPrivateAddress' });
   const memo = p.memo ? String(p.memo).slice(0, 140) : undefined;
-  return { token, amount, to, memo, recipients: [{ tokenAddress: token, amount, recipientAddress: to }] };
+  // **SEVERAL PEOPLE, ONE PROOF (2026-12-11).** `also` pays more private
+  // addresses the same token in the same transaction. A circuit carries five
+  // outputs: the payments, your change and a broadcaster's fee among them,
+  // so three people at most.
+  const also = Array.isArray(p.also) ? p.also : [];
+  if (also.length > MAX_ALSO) throw new Error(`at most ${MAX_ALSO + 1} people a send`);
+  const recipients = [{ tokenAddress: token, amount, recipientAddress: to }];
+  for (const a of also) {
+    const each = BigInt(a.amount);
+    if (each <= 0n) throw new Error('amount must be positive');
+    const other = String(a.to ?? '').trim();
+    if (!validateRailgunAddress(other)) throw Object.assign(new Error('not a private address'), { name: 'NotPrivateAddress' });
+    if (other === getRailgunAddress(walletID)) throw Object.assign(new Error('that is your own private address'), { name: 'NotPrivateAddress' });
+    recipients.push({ tokenAddress: token, amount: each, recipientAddress: other });
+  }
+  return { token, amount, to, memo, recipients };
 }
-const transferKey = (p) => plainJSON([getAddress(p.token), BigInt(p.amount), String(p.to).trim(), p.memo ? String(p.memo).slice(0, 140) : null]);
+const MAX_ALSO = 2;
+const transferKey = (p) => plainJSON([getAddress(p.token), BigInt(p.amount), String(p.to).trim(), p.memo ? String(p.memo).slice(0, 140) : null,
+  (Array.isArray(p.also) ? p.also : []).map((a) => [BigInt(a.amount), String(a.to).trim()])]);
 
 // A swap's parts, checked: the token out and its amount, the token back, and
 // the calls the adapter makes. No call may touch Railgun's own contracts or
