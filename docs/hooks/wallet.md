@@ -506,3 +506,9 @@ Measured 2026-11-24 on a simulator through Tor: open 3.8 s, read 18.5 s Ethereum
 
 - `-railgunRefusedSample YES` — on the demo, the LINK shield in Railgun refused by its screening instead of waiting: Holdings › Private draws "Not approved" in red and its steps offer Take it back (`RailgunHoldings.demoShields`); nothing is sent
 - `-railgunExitSample YES` — on the demo, with `-moveRailgun back`: a shield of 25 of the picked token three hours ago, so the take-back shows the exit-match line (`ExitMatch`), and its Address row offers a new address (a sample no key holds); nothing is sent (`RailgunMove.exitSample`)
+
+
+## Tacit and fresh exits (moved from the index, 2026-12-11)
+
+- `-tacitEngineProbe identity|load|keyless|open|read|chain|stretch|defi|warm|join|swap|swapprove|joinprove|all` `-tacitEngineKey <0x…>` `-tacitSample open|closed|tac|dated|stale|missed|paid|clear` — Tacit, an app (prd §1971): an account you already have, opened by your co-signer; its money in Holdings › Private, its verbs in Move, its addresses on Receive (no page of its own, prd §1981); the probe opens a random account, nothing sent (`tacitEngine|`, `tacit-engine-selftest.sh`); `swapprove`/`joinprove` quote and prove a swap or farm join from a burn address and stop before the send. `-tacitWalk YES` on the demo draws Tacit's swap, farm deposit and Request with a live quote and Hold off
+- `-freshExit YES|NO` — on in Release since 2026-12-10 (`FreshExit.enabled`; NO draws the old branch in DEBUG): Railgun's take-back and Tacit's back to public offer "a new address of yours", picked from the exit range (`FreshExitPick`, never used, its key signing), booked and watched before anything is proved; Railgun's goes by broadcaster, Tacit's leader pays it, your account never claims for it; Export keys lists it (`fresh-exit-selftest.sh`). Aztec's Finish is not built: its L1 claim needs gas

@@ -32,6 +32,14 @@ for v in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_PATH; do
 done
 [ -f "$ASC_KEY_PATH" ] || { echo "✗ key file not found: $ASC_KEY_PATH"; exit 1; }
 
+# --- CloudKit Production carries every Thing field ------------------------
+# A TestFlight build mirrors to Production, where CloudKit never creates a
+# field, and an undeployed one fails its export silently (docs/cloudkit-deploy.md).
+# verify.sh checks only the checked-in snapshot; this reads the live schema.
+# `CD_authorAvatarData` sat recorded as owed for five weeks (2026-11-02 → 12-11).
+"$(dirname "$0")/cloudkit-schema-audit.py" --live production \
+  || { echo "✗ CloudKit Production is missing a Thing field — import and promote it first (docs/cloudkit-deploy.md)"; exit 1; }
+
 # --- sweep abandoned keys -------------------------------------------------
 # The staged `.p8` is the ONE real secret in this flow — it grants upload
 # access to the App Store Connect account. This script deletes its own copy on

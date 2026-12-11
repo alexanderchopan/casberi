@@ -1,49 +1,35 @@
 {
-  "readAt": "2026-11-14T21:53:15Z",
+  "readAt": "2026-12-11T20:41:02Z",
   "appId": "6788637831",
   "versions": {
     "IOS": {
       "live": {
-        "id": "051f37b2-4aaf-4115-82d4-a7b4b27e84d8",
-        "version": "3.0.29",
+        "id": "2c180392-ff78-4f8a-a02e-095ece16b9ed",
+        "version": "4.0",
         "state": "READY_FOR_SALE",
         "locales": {
           "en-US": {
-            "id": "8784b6c8-33dd-4bc3-8bf0-e417e04b026b",
-            "description": "Your life and money are scattered across apps. Casberi gives you an inbox and a wallet for all your accounts. Keep up with your feeds and finances on your iPhone, iPad and Mac, privately and with no server.\n\nAn inbox for all your apps.\nMore than 100 apps, sorted into the categories you live in: social, work, reading, media, mail, calendar and more. See them all together in one feed, or one app at a time. Apple's apps connect with one tap; other services with a read-only key.\n\nA wallet for all your accounts.\nYour wallets, exchanges, cards and cash add up to one number. See it all together, or one account at a time. Follow any wallet address without a key; following only reads.\n\nYour own account.\nCreate it in a tap and sign with Face ID. Send, receive and swap on Ethereum, Base and Robinhood. Only you hold the key.\n\nBuy with a card. Swap anything.\nBuy USDC or ETH with a card, on Stripe's page. Swap any token in one sentence, even to another network. Every move is checked on the network before you sign, and Casberi adds no fee.\n\nSend and receive privately.\nMove money into your private balance with 0xBow Privacy Pools on Ethereum. Send privately, receive at a fresh address, and take a deposit back anytime while it waits for approval.\n\nA private balance that earns.\nYour private balance earns interest in Aave, and counts once in your total.\n\nRound up your spare change.\nTurn on Round-ups and the spare change from what you send is saved privately in dollars, in your private balance, where it earns.\n\nSee what you spend, and where.\nSpending by place, every subscription and what it costs, and the fees you paid. Spend USDC on gift cards, powered by Bitrefill.\n\nCatch threats before they cost you.\nCasberi flags address poisoning, fake tokens and fake transfers, and shows every app that can spend from you.\n\nSafe by design.\nYour keys stay on your iPhone. Add a recovery key in iCloud Keychain and a co-signer for every send and swap. Every wallet request goes through Tor.\n\nYour agents.\nBring a key for the agent you use, or connect your own model running on your own computer.\n\nTry it first.\nCasberi opens with a demo you can browse, wallet included. Clear it when you're ready and connect your own.\n\nYours.\nNo server, no sign-up, no ads, no tracking. Sync through your own iCloud. Export everything to one file, or delete it all for good.",
-            "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,feed,reader,ai,agent",
-            "promotionalText": "Keep it Moving, Privately. One wallet for what you have, what's new, and what you want to do.",
-            "whatsNew": "Features\n• Connected Apps: the Aztec apps you connect stay as tiles in Apps and reconnect on their own\n• Add gas for Aztec from an approval or from Holdings\n• See the authorizations you gave Aztec apps in Permissions, and revoke one\n• Approvals name what each call says, like who it pays and how much\n• Aztec apps' transactions appear in Activity\n• Aztec NFTs you hold privately appear in Holdings\n• Pay a zk.money tag by name or @name: Send moves to Ethereum and picks the dollar you hold\n• Pay a zk.money tag from Base: Across carries your USDC to the tag on Ethereum\n• Pay a zk.money tag with ETH or any token on Ethereum: it is swapped to USDC in the same transaction\n• Save a zk.money tag as a contact, find one in Contacts, and pay from its card\n• Activity names the zk.money tag you paid\n• Paste a zk.money request link right under Send\n• Send again from any transfer you made\n• The people you paid last lead Send's list\n\nDesign\n• A tighter Move, with one pink card to act\n• A shorter emoji check that keeps the site in view\n• Aztec's new mark\n\nFixes\n• Connecting to an Aztec app you tapped shows the emoji check again\n• Aztec apps can ask for an authorization, like RavenHouse's wallet check\n• Aztec apps' transactions pay from your private gas\n• Connected apps wear their own icon, and Galactica its name\n• A paid zk.money request says Paid\n• A warning when zk.money's fee is more than the amount\n• Your Aztec account restarts itself if its storage stops answering"
-          }
-        }
-      },
-      "inReview": {
-        "id": "d3e3b657-94e3-4e72-8564-a93538bbe96a",
-        "version": "3.0.30",
-        "state": "WAITING_FOR_REVIEW",
-        "locales": {
-          "en-US": {
-            "id": "1c35a44c-f0a1-405e-811e-9de7c3b2b53d",
+            "id": "d96191a2-f119-4742-8cd7-ee2633bee208",
             "description": "Casberi is one wallet for your money and the apps around it.\n\nHome shows what you have: your balance, public and private, and a map of what you hold.\n\nActivity shows what's new: what needs you, your latest moves, and the newest thing from each app you've connected.\n\nMove is what you want to do: send, swap, buy and receive, written as one sentence.\n\nPrivate by design\n• Your account is made on your phone, with keys and recovery you control.\n• Keep a private balance beside your public one.\n• Wallet reads can go through Tor.\n• No analytics and no ads. The app lists every service it reaches.\n\nYour apps in one place\n• Connect the apps you use and see the newest from each, grouped by kind.\n• Track what you pay for and when it renews.\n\nAlso on Mac.",
             "keywords": "crypto,swap,ethereum,usdc,privacy,tor,portfolio,budget,spending,subscriptions,feed,reader,ai,agent",
-            "promotionalText": "Keep it Moving, Privately. One wallet for what you have, what's new, and what you want to do.",
-            "whatsNew": "Design\n- Rebuild Move: the verb is the title, each choice is a row, and the sentence sits over the button.\n- Open each choice in Move as a glass menu on its row, with the pick checked.\n- Show all three addresses in Receive.\n- Name your public account at the top of Account.\n- Give Round-ups, the savings goal and Nodes their own sheets.\n- Put Feed and Wallet in the tab bar, with Move at the right.\n- Move Apps to the top right of the Feed and the Wallet.\n- Give your private account its own page.\n\nFeatures\n- Pay a send's network fee in USDC.\n- Show money on its way, step by step."
+            "promotionalText": "Keep it Moving, Privately.\nYour life is scattered across a hundred apps and wallets.\nCasberi is a wallet that keeps you posted and private.",
+            "whatsNew": "Casberi 4.0 is a new design built on the feel of a chat, so the whole app is more polished and alive.\n\nNew\n• Move is a conversation: your balance asks, Send, Swap, Buy and Earn answer, and every page lays out in bubbles.\n• Receive is a stack of cards, one for each of your places.\n• Round-ups cross networks through NEAR Intents.\n• Railgun's reads go through Tor.\n• On Home, what needs you is told to you, one bubble each.\n• Wallet pages read larger and clearer.\n• Pick your colour in Settings: Pink, Violet, Blue, Teal or Ink.\n\nFaster\n• Launch no longer freezes: the longest pauses left the main thread.\n• Transfers show up sooner, and wallet reads ask the host that answers first."
           }
         }
       }
     },
     "MAC_OS": {
       "live": {
-        "id": "52965462-0980-45aa-b5d0-ed19fbf66822",
-        "version": "3.0.29",
+        "id": "c310beab-7278-474b-83ca-fe16da2dc6db",
+        "version": "3.0.36",
         "state": "READY_FOR_SALE",
         "locales": {
           "en-US": {
-            "id": "628f54e6-85fb-4fde-91ae-d2502619fc7b",
+            "id": "d72b8944-0d3d-44ca-8d9b-b3d66da3cf9c",
             "description": "Everything you do is scattered across apps, agents, wallets. Casberi is an inbox for your apps and a wallet of your own. It all comes together on your Mac, iPhone and iPad, with no sign-up, no servers and no tracking.\n\nA wallet of your own.\nCreate your account in a tap and sign with Touch ID. Send, receive and swap on Base, Ethereum and Robinhood Chain, and receive any token from another network, converted to the one you want. Only you hold the key: Casberi can never move your money.\n\nSwap in one sentence.\n\"Swap $20 of USDC for ETH on Base.\" Fill in the blanks, see what you get, confirm with Touch ID. Every swap is checked on the network first, so one that would fail or pay less than quoted is never signed. Swaps are powered by Relay.\n\nBuy gift cards with crypto.\nPick a category and a merchant, and pay with USDC from your account. No card to add and no store account to make. Powered by Bitrefill.\n\nSafe by design.\nAdd a recovery key so a lost phone never means lost money, add a second signer, and set a spend limit. Round up your transactions and save the change in any token.\n\nOne wallet for all your money.\nYour wallets, exchanges, cards, savings and cash add up to one number. Follow any wallet address without a key or a signature; following only reads. See what you hold, what you spend and what's at risk.\n\nEvery subscription, in one place.\nSee the newsletters and lists filling your inbox beside the software and services you pay for. What each one costs, when it renews, and which you haven't used in a month.\n\nFollow the stocks behind your apps.\nEvery app you use is made by a company. Markets shows its stock or token, with a heat map of your day and price alerts.\n\nWallet, Work, Day, Life, Agents, Media, Social, Reading.\nMore than 90 apps, sorted into the categories you live in. Apple's apps connect with one tap; other services with a read-only key, so Casberi can see but never change.\n\nOne feed per category.\nEverything in a category lands in one feed, newest first: a deploy that failed, a payment that landed, a reply, a meeting coming up.\n\nTry it first.\nCasberi opens with a demo you can browse, wallet included. Clear it when you're ready and connect your own.\n\nYours.\nNo server, no sign-up, no ads. Sync through your own iCloud. Export everything to one file, or delete it all for good.",
             "keywords": "crypto,swap,ethereum,usdc,gift card,portfolio,defi,budget,spending,feed,reader,rss,ai,agent,notes",
             "promotionalText": null,
-            "whatsNew": "Features\n• Pay a zk.money request from a link you saved\n• Paste a zk.money request link right under Send\n• Send again from any transfer you made\n• The people you paid last lead Send's list\n\nDesign\n• A tighter Move, with one pink card to act\n\nFixes\n• A paid zk.money request says Paid\n• A warning when zk.money's fee is more than the amount\n• Listen appears only over text long enough to read aloud"
+            "whatsNew": "Design and performance improvements"
           }
         }
       }
@@ -51,24 +37,13 @@
   },
   "appInfo": {
     "live": {
-      "id": "a32771af-c876-4e7c-a4a0-7906a376b045",
+      "id": "bb33738d-eae4-4fec-b615-10aacb274fcb",
       "state": "READY_FOR_SALE",
       "locales": {
         "en-US": {
-          "id": "e56a441a-b625-4c20-ac1b-dca0948a4b89",
+          "id": "3eed8d28-2051-43c6-b941-9d3679f740cf",
           "name": "Casberi",
-          "subtitle": "Subscription tracker & wallet"
-        }
-      }
-    },
-    "inReview": {
-      "id": "d70b95f1-1263-4880-a84a-b9722ee4e557",
-      "state": "WAITING_FOR_REVIEW",
-      "locales": {
-        "en-US": {
-          "id": "6a68d442-bef2-496c-82f0-a94fa840bf8b",
-          "name": "Casberi",
-          "subtitle": "Money and apps in one wallet"
+          "subtitle": "Your private wallet and feed."
         }
       }
     }

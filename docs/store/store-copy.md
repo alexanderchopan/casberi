@@ -18,6 +18,19 @@ appInfo reads `One app for your things`; the subtitle rides the app, so it chang
 The iOS description's opening line below carries the same line; the Mac description's opening is owed the same edit
 when it is next rewritten.
 
+## iOS 4.0 — promotional text APPLIED 2026-12-11 (user's words, the 12-08 short description)
+
+Written to live iOS 4.0 (READY_FOR_SALE) and read back. It is the first
+`### Promotional text` in this file, so `drafts()` takes it from here.
+Still owed with the next version: the 4.0 description says "a map of what
+you hold" (Home has no map) and "Also on Mac" (the Mac is not shipped).
+
+### Promotional text (139)
+
+Keep it Moving, Privately.
+Your life is scattered across a hundred apps and wallets.
+Casberi is a wallet that keeps you posted and private.
+
 ## iOS 3.0.23 — private accounts with Aztec, privacy scanning with Nymis (build 943; user, 2026-11-05)
 
 **What's New** (user: "just say private accounts with aztec and privacy scanning w/ nymis"):
