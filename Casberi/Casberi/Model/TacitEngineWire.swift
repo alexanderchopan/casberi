@@ -161,6 +161,14 @@ enum TacitEngineWire {
         /// The most that can go back now, 8 decimals; nil before the
         /// account is open (prd §2013), when only the fee can be read.
         let most: String?
+        /// Notes merged before it can go, and their fee (8 decimals): a
+        /// spend proves two notes at most. Nil when none are needed.
+        var merge: Merge? = nil
+
+        struct Merge: Decodable, Equatable {
+            let steps: Int
+            let fee: String
+        }
     }
 
     struct OutProved: Decodable, Equatable {

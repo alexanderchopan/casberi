@@ -289,7 +289,9 @@ final class TacitOut {
         let payTo = self.payTo, units = self.units
         // Just opened, your notes are scanned first; a read under way is
         // waited for in the engine (`settle`). Both are this clock's too.
-        let limit = opened || TacitAccount.shared.isBusy ? 600 : TacitShield.proveLimit
+        // Each merge is a proof of its own and waits for its block.
+        let merges = Double(quote?.merge?.steps ?? 0)
+        let limit = (opened || TacitAccount.shared.isBusy ? 600 : TacitShield.proveLimit) + merges * TacitShield.proveLimit
         let once = Once()
         try await withCheckedThrowingContinuation { (cont: CheckedContinuation<Void, Error>) in
             Task { @MainActor in

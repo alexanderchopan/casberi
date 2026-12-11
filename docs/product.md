@@ -164,6 +164,11 @@ Make private and Bridge live inside those pages.
   Move page: from 15% given up, or an unchecked price. It is a Move page
   in the tray (From, To, Amount, 25% · 50% · Max). A farm with no ETH side
   still opens Tacit's site.
+- **Tacit sends:** a send back to public or to another Tacit account
+  merges your notes first when the amount needs more than two of them, as
+  Tacit's own app does (2026-12-10): each merge is a pay to yourself, its
+  fee is in the Fee line before the hold, and Max is the most that can go
+  after those fees, not the whole balance.
 - **Round-ups:** every buy, send and swap rounds up; the change is saved, earns,
   and moves into your private balance.
 - After Face ID the sheet closes; a capsule says the step under way and a toast

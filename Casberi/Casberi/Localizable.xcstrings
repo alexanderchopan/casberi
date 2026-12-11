@@ -1,6 +1,90 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "More than your Tacit account holds with the fee. Nothing was sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Más de lo que tiene tu cuenta de Tacit con la comisión. No se envió nada"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "手数料込みで Tacit アカウントの残高を超えています。何も送られていません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "수수료를 포함하면 Tacit 계정 잔액보다 많습니다. 아무것도 보내지 않았습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "加上手续费超出你的 Tacit 账户余额。未发送任何内容"
+          }
+        }
+      }
+    },
+    "Your last Tacit move is still landing. Nothing was sent. Try again in a minute" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu último movimiento en Tacit aún se está confirmando. No se envió nada. Inténtalo de nuevo en un minuto"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "前回の Tacit の操作がまだ反映中です。何も送られていません。1 分後にもう一度お試しください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "지난 Tacit 이동이 아직 처리 중입니다. 아무것도 보내지 않았습니다. 1분 후 다시 시도하세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你上一笔 Tacit 操作仍在上链。未发送任何内容。请一分钟后再试"
+          }
+        }
+      }
+    },
+    "Your TAC is in too many pieces to send that much at once. Nothing was sent. Send a little less" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu TAC está en demasiadas partes para enviar tanto de una vez. No se envió nada. Envía un poco menos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TAC が細かく分かれすぎていて、一度にその額は送れません。何も送られていません。少し減らして送ってください"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "TAC가 너무 여러 조각으로 나뉘어 있어 한 번에 그만큼 보낼 수 없습니다. 아무것도 보내지 않았습니다. 조금 적게 보내세요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "你的 TAC 分得太散，无法一次发送这么多。未发送任何内容。请少发一点"
+          }
+        }
+      }
+    },
     "%@ has no address on %@" : {
       "localizations" : {
         "es" : {

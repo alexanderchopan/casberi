@@ -114,6 +114,19 @@ struct TacitOutSheet: View {
             guard !sending, let tac, tac > 0, tac <= held else { return }
             await out.quote(tac: tac)
         }
+        // **MAX IS WHAT CAN GO, NOT WHAT YOU HOLD (user, 2026-12-10: "it
+        // worked but then said this … something about doing max").** Before
+        // the account opens, Max is the whole balance; the hold opens it and
+        // reads the most that can go, under it by the fee, and the send
+        // stopped. Max then becomes that most, ready to hold again (§2072).
+        .onChange(of: out.step) { _, step in
+            guard case .failed(let why) = step, why == TacitOut.Stop.moreThanCanGo.words,
+                  amount == TacitShieldSheet.maxText(held), out.quote?.most != nil, most > 0, most < held else { return }
+            let fits = TacitShieldSheet.maxText(most)
+            inDollars = false
+            out.reset()
+            amount = fits
+        }
         .task(id: to) {
             // A new address is read by nothing before it is used.
             if let to, !toFresh { await out.readOwed(to) }
@@ -293,7 +306,9 @@ struct TacitOutSheet: View {
     /// pay stays on the Tacit chain, a Send and no Ethereum fee: in TAC.
     private var feeWords: String? {
         guard let q = out.quote, let fee = TacitEngineWire.tac(q.fee) else { return nil }
-        let tac = NSDecimalNumber(decimal: fee).doubleValue
+        // Merging your notes first is part of what this send costs.
+        let merging = q.merge.flatMap { TacitEngineWire.tac($0.fee) } ?? 0
+        let tac = NSDecimalNumber(decimal: fee + merging).doubleValue
         let text = TacitShieldSheet.tacText(tac)
         return payTo == nil ? (account.feeCost(tac: tac)?.amount ?? text) : text
     }

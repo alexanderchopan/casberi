@@ -153,6 +153,37 @@ async function settle(kind) {
   say(`spend ${kind} waited ${Math.round(now() - t)} ms`);
 }
 
+// **A SPEND PROVES TWO NOTES AT MOST (user, 2026-12-10: "Tacit didn't
+// answer" over $164 in many earned notes).** Tacit's own `withdraw` merges
+// notes first (`combine`); Casberi called `prepareWithdraw` alone, and the
+// client refused any amount past the two largest notes. The quote says how
+// many merges and their fee (`merge`), the receipt shows it before the hold,
+// and the prove merges first, each merge a pay to yourself on Tacit's chain.
+function mergeOf(q) {
+  return q?.merge?.steps ? { steps: Number(q.merge.steps), fee: hex(q.merge.fee ?? 0n) } : null;
+}
+
+async function merged(c, kind, units) {
+  const t = now();
+  const done = await named(c.combine(kind, BigInt(units), {
+    onProgress: () => {},
+    onCombine: (s) => say(s.done ? `spend ${kind} merged ${s.done} at ${Math.round(now() - t)} ms` : `spend ${kind} merge ${s.step} of ${s.steps}`),
+  }));
+  return done;
+}
+
+// The client's refusals, named so the phone says each in its own words
+// (`TacitAccount.actWords`), never "Tacit didn't answer".
+async function named(p) {
+  try { return await p; } catch (e) {
+    const m = String(e?.message ?? '');
+    if (e?.settling || /settling/.test(m)) throw Object.assign(new Error(m), { name: 'Settling' });
+    if (/too many to merge|more than your notes carry/.test(m)) throw Object.assign(new Error(m), { name: 'TooManyNotes' });
+    if (/more than you hold/.test(m)) throw Object.assign(new Error(m), { name: 'MoreThanHeld' });
+    throw e;
+  }
+}
+
 function nextBackIndex() {
   if (!backIndex) {
     const key = Uint8Array.from(identity);
@@ -713,15 +744,16 @@ const methods = {
     const c = await chainClient({ rpcUrl, blocks, leader });
     await c.scan();
     const q = await c.quote('withdraw', BigInt(units || 0));
-    return { fee: hex(q.fee), holders: hex(q.holders ?? 0n), most: hex(q.most ?? 0n) };
+    return { fee: hex(q.fee), holders: hex(q.holders ?? 0n), most: hex(q.most ?? 0n), merge: mergeOf(q) };
   },
 
   // Proves the withdrawal of `units` to `to`; nothing leaves the phone.
   async outProve({ rpcUrl, blocks, leader, to, units }) {
     const c = await chainClient({ rpcUrl, blocks, leader });
     await settle('withdraw');
+    await merged(c, 'withdraw', units);
     const t = now();
-    const made = c.prepareWithdraw(String(to), BigInt(units), { onProgress: stages('withdraw', t) });
+    const made = named(c.prepareWithdraw(String(to), BigInt(units), { onProgress: stages('withdraw', t) }));
     proving = made;
     try { outPending = await made; } finally { if (proving === made) proving = null; }
     say(`spend withdraw proved in ${Math.round(now() - t)} ms`);
@@ -752,15 +784,16 @@ const methods = {
     const c = await chainClient({ rpcUrl, blocks, leader });
     await c.scan();
     const q = await c.quote('pay', BigInt(units || 0));
-    return { fee: hex(q.fee), holders: hex(q.holders ?? 0n), most: hex(q.most ?? 0n) };
+    return { fee: hex(q.fee), holders: hex(q.holders ?? 0n), most: hex(q.most ?? 0n), merge: mergeOf(q) };
   },
 
   async payProve({ rpcUrl, blocks, leader, to, units }) {
     const c = await chainClient({ rpcUrl, blocks, leader });
     const recipient = await payRecipient(c, String(to).trim());
     await settle('pay');
+    await merged(c, 'pay', units);
     const t = now();
-    const made = c.preparePay(recipient, BigInt(units), { onProgress: stages('pay', t) });
+    const made = named(c.preparePay(recipient, BigInt(units), { onProgress: stages('pay', t) }));
     proving = made;
     try { outPending = await made; } finally { if (proving === made) proving = null; }
     say(`spend pay proved in ${Math.round(now() - t)} ms`);
