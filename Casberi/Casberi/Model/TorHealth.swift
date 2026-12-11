@@ -46,11 +46,13 @@ enum TorHealth {
     /// any NAT's idle timeout we could rely on, longer than a glance at
     /// another app.
     static let awayBeforeRenew: TimeInterval = 30
-    /// Runs of tor in one process. tor's embedding API warns that a second
-    /// `tor_run_main` "may crash or behave strangely" (BUG 23847), so a tor
-    /// that keeps exiting is an outage until the app is opened again, not a
-    /// loop.
-    static let maxRuns = 3
+    /// Runs of tor in one process: ONE (2026-12-11, was 3). tor's embedding
+    /// API warns that a second `tor_run_main` "may crash or behave strangely"
+    /// (BUG 23847), and tor's own exit aborted the app four times in the
+    /// field, so nothing here stops tor and a tor that exits is an outage
+    /// until the app is opened again — the wallet stands on its last
+    /// reading, stamped (prd §825).
+    static let maxRuns = 1
 
     /// The question the client asks every `pollEvery`.
     static let healthQuery = "GETINFO status/circuit-established network-liveness"

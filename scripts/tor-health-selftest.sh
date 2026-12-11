@@ -16,6 +16,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 SRC="Casberi/Casberi/Model/TorHealth.swift"
 CLIENT="Casberi/Casberi/Model/TorClient.swift"
+HEALTH="Casberi/Casberi/Model/TorHealth.swift"
 ROWS="Casberi/Casberi/Screens/TorRows.swift"
 for f in "$SRC" "$CLIENT" "$ROWS"; do
     [[ -f "$f" ]] || { echo "✗ $f not found"; exit 1; }
@@ -71,9 +72,16 @@ use "$CLIENT" 'SO_NOSIGPIPE' "a write after tor exits raises SIGPIPE and kills t
 if grep -nE 'URLSession\.shared|allowFailover = true' "$CLIENT" >/dev/null; then
     echo "✗ TorClient reaches a direct session"; exit 1
 fi
+# tor exiting inside the app aborts in its own teardown, and the config free
+# closes a descriptor number already handed out again (four field crashes,
+# 2026-12-09): nothing here stops tor or frees what it was given.
+if grep -nE '^[^/]*([^a-z_]close\(|tor_main_configuration_free\()' "$CLIENT" >/dev/null; then
+    echo "✗ TorClient closes tor's control socket or frees its config, and tor's exit kills the app"; exit 1
+fi
+grep -q 'static let maxRuns = 1$' "$HEALTH" || { echo "✗ tor may run a second time in one process (BUG 23847)"; exit 1; }
 # The row's word follows the state: a lost circuit is "Connecting", never "On".
 use "$ROWS" 'case .connecting: String(localized: "Connecting")' "the Tor row no longer says Connecting"
-echo "  ok   the watch keeps asking, a return resets, a new network resets, an ended run runs again"
+echo "  ok   the watch keeps asking, a return resets, a new network resets, tor is never stopped from here"
 
 TMP=$(mktemp -d /tmp/tor-health-selftest.XXXXXX)
 trap 'rm -rf "$TMP"' EXIT

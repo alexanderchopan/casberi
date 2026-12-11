@@ -12,8 +12,8 @@ import UIKit
 /// far it has connected and which port it listens on, then, for as long as it
 /// runs, whether it has a working circuit (`TorHealth`). It renews circuits
 /// when the app comes back after `TorHealth.awayBeforeRenew`, resets tor's
-/// connections when the network changes or a circuit stays lost, and, if tor
-/// exits, lets the next wallet request run it again (`TorHealth.maxRuns`).
+/// connections when the network changes or a circuit stays lost. tor runs
+/// ONCE per process and is never stopped from here (`TorHealth.maxRuns`).
 ///
 /// A wallet request asks `session(isolation:)` for the URLSession of its
 /// circuit and waits for Tor to connect, up to `connectWait`; an answer of nil
@@ -114,14 +114,15 @@ final class TorClient: @unchecked Sendable {
         control = fd
         lock.unlock()
 
-        let count = args.count
         let thread = Thread { [weak self] in
             let code = tor_run_main(config)
             NSLog("tor: run %ld exited %d", run, code)
-            // Closes tor's end of the control socket; the watch closes ours.
-            tor_main_configuration_free(config)
-            for i in 0..<count { free(argv[i]) }
-            argv.deallocate()
+            // **NOTHING IS FREED AFTER tor RETURNS (2026-12-11).** The config
+            // and argv are leaked on purpose: `tor_main_configuration_free`
+            // closes tor's end of the control socket, which tor's own exit has
+            // usually closed already, and the number was handed out again to
+            // a guarded descriptor — EXC_GUARD "CLOSE on file descriptor",
+            // two field crashes (builds 1144, 1146). A few hundred bytes, once.
             self?.ended(run: run)
         }
         thread.name = "tor"
@@ -286,16 +287,24 @@ final class TorClient: @unchecked Sendable {
     /// Wallet states; polling goes on, so a late connection still lands.
     /// Then, for as long as the run lasts, asks every `TorHealth.pollEvery`
     /// whether tor has a working circuit and publishes what it says (prd
-    /// §1546). Closing our end of the socket when the watch ends stops tor if
-    /// it still runs (an owning controller), so a run is never left unwatched.
+    /// §1546).
+    ///
+    /// **THE WATCH NEVER CLOSES THE SOCKET (2026-12-11).** This is tor's
+    /// owning controller: closing our end stops tor, and tor stopping inside
+    /// the app aborts in its own teardown (`tor_free_all → tor_mutex_*`,
+    /// four field crashes on builds 1146–1147, the App Store build among
+    /// them). So a read that fails is tried again a second later, for as
+    /// long as this run is current; the socket lives as long as the process.
     private func watch(fd: Int32, run: Int) {
-        defer { closeControl(fd) }
         guard fd >= 0 else { publish(.failed, run: run); return }
         var failedOnce = false
         var told = -1
         while true {
+            guard isCurrent(run) else { return }
             guard let reply = command(fd, "GETINFO status/bootstrap-phase") else {
-                publish(.failed, run: run); return
+                publish(.failed, run: run)
+                Thread.sleep(forTimeInterval: 1)
+                continue
             }
             let progress = Self.progress(in: reply) ?? 0
             if progress >= 100 { break }
@@ -311,10 +320,18 @@ final class TorClient: @unchecked Sendable {
             // after the bootstrap had already finished.
             Thread.sleep(forTimeInterval: 0.05)
         }
-        guard let reply = command(fd, "GETINFO net/listeners/socks"),
-              let port = Self.socksPort(in: reply) else {
-            publish(.failed, run: run); return
+        var listener: UInt16?
+        while listener == nil {
+            guard isCurrent(run) else { return }
+            if let reply = command(fd, "GETINFO net/listeners/socks") {
+                listener = Self.socksPort(in: reply)
+            }
+            if listener == nil {
+                publish(.failed, run: run)
+                Thread.sleep(forTimeInterval: 1)
+            }
         }
+        guard let port = listener else { return }
         let seconds = Date().timeIntervalSince(startedAt)
         NSLog("tor: run %ld connected in %.1fs, socks %d, %@", run, seconds, port, Self.version)
         setPort(port, run: run)
@@ -324,7 +341,8 @@ final class TorClient: @unchecked Sendable {
         var last = TorState.ready(seconds: seconds)
         while isCurrent(run) {
             Thread.sleep(forTimeInterval: TorHealth.pollEvery)
-            guard let reply = command(fd, TorHealth.healthQuery) else { return }
+            // A failed read is not tor gone: `ended` ends this loop when it is.
+            guard let reply = command(fd, TorHealth.healthQuery) else { continue }
             let lostBefore = health.lostSince
             guard let noted = health.note(TorHealth.reading(in: reply), at: Date()) else { continue }
             let state = noted.state
@@ -491,17 +509,6 @@ final class TorClient: @unchecked Sendable {
         return started && control >= 0 ? control : nil
     }
 
-    /// The watch's last act: no command reaches the socket once it is closed,
-    /// so a number the system hands out again is never written to.
-    private func closeControl(_ fd: Int32) {
-        guard fd >= 0 else { return }
-        controlLock.lock(); defer { controlLock.unlock() }
-        lock.lock()
-        if control == fd { control = -1 }
-        lock.unlock()
-        close(fd)
-    }
-
     /// One command, and its reply up to the closing `250 OK` (or an error
     /// line); nil once `fd` is not the current run's open socket.
     private func command(_ fd: Int32, _ line: String) -> String? {
@@ -510,8 +517,8 @@ final class TorClient: @unchecked Sendable {
         let open = fd >= 0 && control == fd
         lock.unlock()
         guard open else { return nil }
-        // A signal (EINTR) or a short write is not tor gone: a nil here ends
-        // the watch, which closes the socket and so stops tor.
+        // A signal (EINTR) or a short write is not tor gone; a nil here is
+        // tried again by the watch, which never closes the socket.
         let bytes = Array((line + "\r\n").utf8)
         var sent = 0
         while sent < bytes.count {
