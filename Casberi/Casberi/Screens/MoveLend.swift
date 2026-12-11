@@ -36,7 +36,8 @@ struct MoveLendSentence<Head: View>: View {
     @ViewBuilder let head: () -> Head
 
     @State private var open: Blank?
-    /// Deposit from the title asks where: To reads "Choose" until a place is picked.
+    /// Deposit or Withdraw from the title asks where: To (From, withdrawing)
+    /// reads "Choose" until a place is picked.
     @State private var placeAsked = false
     /// $ | token on the amount (2026-11-27, user: "on withdraw in earn there
     /// isn't a toggle same in deposit"), a dollar token aside (§1989).
@@ -69,7 +70,11 @@ struct MoveLendSentence<Head: View>: View {
         // The deck opens on the keys once Aave is read: never an empty panel
         // under a sentence that asks how much (prd §1782).
         .onChange(of: live, initial: true) { _, on in
-            if on, !move.home, open == nil, move.units == nil { withAnimation(DS.Motion.standard) { open = .amount } }
+            guard on, !move.home, open == nil, move.units == nil else { return }
+            // Withdraw not opened on one position asks where first, as
+            // Deposit does (owner, 2026-12-10).
+            if move.mode == .takeBack, !move.onRow { placeAsked = true }
+            withAnimation(DS.Motion.standard) { open = placeAsked ? askBlank : .amount }
         }
         .onChange(of: chrome.moveTall) { _, tall in
             if !tall, open != nil { withAnimation(DS.Motion.standard) { open = nil } }
@@ -230,13 +235,15 @@ struct MoveLendSentence<Head: View>: View {
     private func flip(_ mode: LendMove.Mode) {
         withAnimation(DS.Motion.standard) {
             // Deposit asks where again only when it is a change of kind.
-            if move.mode != mode { placeAsked = mode == .lend }
+            // **WITHDRAW OPENS LIKE DEPOSIT (owner, 2026-12-10: "when i go
+            // to withdraw i'm in a mode that has the keypad already up and
+            // it's not showing me my places"):** a change of kind asks
+            // where first, the list of places, then the keys.
+            if move.mode != mode { placeAsked = true }
             move.mode = mode
             move.pick(nil, all: false)
             move.settle()
-            // The amount was cleared, so the keys ask it, as Deposit's open
-            // does (user, 2026-11-21: Withdraw opened on an empty "0 USDC").
-            if live { open = placeAsked ? .place : .amount }
+            if live { open = placeAsked ? askBlank : .amount }
         }
         DSHaptic.selection()
     }
@@ -261,11 +268,14 @@ struct MoveLendSentence<Head: View>: View {
 
     private func toggle(_ blank: Blank) {
         guard live, !(blank == .amount && move.claims) else { return }
-        // No amount before a place: To's list stands until one is picked.
-        let blank = placeAsked && blank == .amount ? .place : blank
+        // No amount before a place: its list stands until one is picked.
+        let blank = placeAsked && blank == .amount ? askBlank : blank
         withAnimation(DS.Motion.standard) { open = open == blank ? nil : blank }
         DSHaptic.selection()
     }
+
+    /// The blank that holds the place: To depositing, From withdrawing.
+    private var askBlank: Blank { move.mode == .lend ? .place : .network }
 
     // MARK: - The foot
 
@@ -434,7 +444,10 @@ struct MoveLendSentence<Head: View>: View {
     /// From as a pill: the token, its network on the mark's badge.
     private var fromSide: some View {
         Group {
-            if let m = market {
+            if placeAsked, move.mode == .takeBack {
+                MovePadSide(word: String(localized: "From"), text: String(localized: "Choose"),
+                            tone: open == .network ? .open : .empty, disabled: !live, seat: .top) { toggle(.network) }
+            } else if let m = market {
                 MovePadSide(word: String(localized: "From"), text: m.symbol,
                             mark: MoveRowMark(token: m.symbol, network: MoveSentence.networkMark(chainId: m.chainId)),
                             tone: open == .network ? .open : .answered, disabled: !live, seat: .top,
@@ -609,21 +622,58 @@ struct MoveLendSentence<Head: View>: View {
     /// Withdrawing, every place under Public or Private, its name a grey
     /// head, as Holdings groups money (§1985): Aave, Olla and the farms you
     /// are in under Public, Tacit's private TAC under Private.
-    private var fromRows: some View {
-        let byWorth: (AaveLend.Market, AaveLend.Market) -> Bool = { (worth($0) ?? 0) > (worth($1) ?? 0) }
+    @ViewBuilder private var fromRows: some View {
         if move.mode == .lend {
+            let byWorth: (AaveLend.Market, AaveLend.Market) -> Bool = { (worth($0) ?? 0) > (worth($1) ?? 0) }
             let here = offered.filter { $0.place == market?.place }.sorted(by: byWorth)
-            return MoveTokenGrid(places: [MoveTokenPlace(id: "lend", choices: here.map(choice))])
+            MoveTokenGrid(places: [MoveTokenPlace(id: "lend", choices: here.map(choice))])
+        } else {
+            positionRows
         }
-        let aave = offered.filter { $0.place == .aave }.sorted(by: byWorth)
-        let olla = offered.filter { $0.place == .olla }
-        // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-        var places = [MoveTokenPlace(id: "aave-private", title: "Aave", group: String(localized: "Private"), choices: aavePrivateChoice)]
-        places.append(MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitChoice))
-        places += farmPlace
-        places.append(MoveTokenPlace(id: "aave", title: "Aave", group: String(localized: "Public"), choices: aave.map(choice)))
-        places.append(MoveTokenPlace(id: "olla", title: "Olla", group: String(localized: "Public"), choices: olla.map(choice)))
-        return MoveTokenGrid(places: places)
+    }
+
+    /// **FROM, WITHDRAWING: YOUR POSITIONS (owner, 2026-12-10: "earn deposit
+    /// and earn withdraw look different").** Only the places you have money
+    /// in, in To's anatomy on Deposit: Private first (Aave through Privacy
+    /// Pools, Tacit, the farms you are in), then Public (each Aave or Olla
+    /// market you have lent to, as Earn's home lists it). A pick opens the
+    /// keys on it, or the place's own sheet; nothing in, the home's words.
+    @ViewBuilder private var positionRows: some View {
+        let mine = (aavePrivateChoice + tacitChoice).filter { !$0.dim }
+        let farms = farmPlace
+        let lent = publicPositions
+        if mine.isEmpty && lent.isEmpty && farms.allSatisfy(\.choices.isEmpty) {
+            Text("Nothing earning yet")
+                .dsText(.body17).foregroundStyle(DS.textTertiary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.leading, DSBubble.markEdge)
+        } else {
+            // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
+            MoveTokenGrid(places: [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: mine)]
+                          + farms
+                          + [MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: lent)])
+        }
+    }
+
+    /// Each Aave or Olla market with money in it (Olla's requests too), as
+    /// Earn's home draws it; a tap opens the keys on it.
+    private var publicPositions: [MoveTokenChoice] {
+        let held = earningRows.map(\.choice).filter { $0.id.hasPrefix("earning|") && $0.id != "earning|tacit" && !$0.id.hasPrefix("earning|farm|") }
+        let waiting = AaveLend.markets.filter { m in
+            m.place == .olla && move.anyOlla && (Decimal(string: move.lent[LendMove.key(m)] ?? "0") ?? 0) <= 0
+                && !move.refused.contains(LendMove.key(m))
+        }.map { m in
+            MoveTokenChoice(id: "earning|\(LendMove.key(m))", symbol: m.symbol,
+                            network: YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network,
+                            place: m.placeName,
+                            line: [YourAccountOp.networks.first { $0.chainId == m.chainId }?.name ?? m.network, m.placeName]
+                                .joined(separator: " · ")) { withdraw(m) }
+        }
+        return (held + waiting).map { c in
+            var c = c
+            c.picked = !placeAsked && c.id == "earning|\(market.map(LendMove.key) ?? "")"
+            return c
+        }
     }
 
     /// **TO, DEPOSITING (prd §1998).** Where the money earns, under Public
@@ -978,6 +1028,7 @@ struct MoveLendSentence<Head: View>: View {
             move.symbol = m.symbol
             move.pick(nil, all: false)
             move.home = false
+            placeAsked = false
             open = .amount
         }
         DSHaptic.selection()
@@ -1052,9 +1103,10 @@ struct MoveLendSentence<Head: View>: View {
         // From's (2026-12-08 walk: From's list opened with Aave already
         // standing as To, a place picked for you).
         enter(mode, place: has)
+        // Withdraw asks where too: your positions' list (owner, 2026-12-10).
         withAnimation(DS.Motion.standard) {
-            placeAsked = mode == .lend
-            open = .place
+            placeAsked = true
+            open = askBlank
         }
     }
 
@@ -1092,7 +1144,7 @@ struct MoveLendSentence<Head: View>: View {
             // holds the reason, amber, and nothing to press.
             MoveFootWord(word: blocked ?? "", ink: DS.attentionInk)
         case .ready where live && (placeAsked || (open == .place && move.units == nil && !move.claims)):
-            MoveFootWord(word: String(localized: "Choose a place"), asks: true) { toggle(.place) }
+            MoveFootWord(word: String(localized: "Choose a place"), asks: true) { toggle(askBlank) }
         case .ready where live && open == .network && move.units == nil && !move.claims:
             // **THE FOOT NAMES THE OPEN LINE (the 2026-12-08 walk: From's
             // list stood open under "Choose an amount").**

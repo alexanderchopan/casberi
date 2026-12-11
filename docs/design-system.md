@@ -241,6 +241,16 @@ then a short bubble each for Private, Public, Safes and Following
 darker lost the bubble's edge, lighter read heavier). A row with its own
 look (`BandRow.lookRow`, GitHub's) draws as a thread bubble on Home too.
 
+**Receive's cards stack like a wallet's (2026-12-10, owner: "the receive
+cards should be like actual credit cards so you shouldn't see these curves at
+their bottoms"; "that makes it look like they are short cards").** Each card
+lies over the one above by twice the corner plus 4pt, so only top corners
+show and a card reads full size, partly covered; a group's last card keeps
+its round foot. Names take `heading20` and the padding grew, so the stack
+fills the sheet. Earn's Withdraw opens as Deposit does: From reads "Choose"
+over the places you have money in (`positionRows`), never straight to the
+keys.
+
 **Refining the bubbles (2026-12-10, canvas "Bubbles: refine and delight";
 owner: "do not do unread dots, you can do the rest").**
 - **One grey:** bubbles never alternate greys; the shape and what is inside

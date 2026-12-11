@@ -27,8 +27,13 @@ struct ReceivePlace<Extra: View>: View {
     /// home screen"):** every line at Home's place row's 26pt, fact15, the
     /// word grey at the leading edge and its value at the trailing.
     static var lineHeight: CGFloat { FeedScreen.homePlacePitch }
-    /// The place's name: Home's side-head height, Copy at its end.
-    static var headHeight: CGFloat { 30 }
+    /// The place's name, Copy at its end. **A CARD'S HEAD HAS ROOM (owner,
+    /// 2026-12-10: "bottom part of the screen is empty"):** 36pt for the
+    /// name a rung up (`nameRung`), the touch still 44pt.
+    static var headHeight: CGFloat { 36 }
+    /// A card's name: `heading20`, a rung over the lines' `heading17`
+    /// (owner, 2026-12-10), still under the page's Private and Public.
+    static var nameRung: DSTextStyle { .heading20 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -36,15 +41,15 @@ struct ReceivePlace<Extra: View>: View {
                 copy?()
             } label: {
                 HStack(spacing: DS.Space.s2) {
-                    if let mark { ReceiveMark(image: mark) }
-                    Text(verbatim: name)
-                        .dsText(.heading17)
-                        .foregroundStyle(ink)
-                        .lineLimit(1)
-                        // On a card's narrower measure "Your public account"
-                        // was cut beside its tail and Copy (2026-12-09).
-                        .minimumScaleFactor(0.8)
-                        .layoutPriority(1)
+                    if let mark { ReceiveMark(image: mark, side: ReceiveMark.cardSide) }
+                    // On a card's narrower measure "Your public account"
+                    // was cut beside its tail and Copy (2026-12-09): the
+                    // larger rung where it fits whole, else the old one.
+                    ViewThatFits(in: .horizontal) {
+                        nameText(Self.nameRung).fixedSize()
+                        nameText(.heading17).minimumScaleFactor(0.8)
+                    }
+                    .layoutPriority(1)
                     Spacer(minLength: DS.Space.s2)
                     if copy != nil, let tail {
                         // What is on your clipboard, for as long as Copied
@@ -87,6 +92,13 @@ struct ReceivePlace<Extra: View>: View {
         }
         .padding(.bottom, DS.Space.s4)
     }
+
+    private func nameText(_ rung: DSTextStyle) -> some View {
+        Text(verbatim: name)
+            .dsText(rung)
+            .foregroundStyle(ink)
+            .lineLimit(1)
+    }
 }
 
 extension ReceivePlace where Extra == EmptyView {
@@ -100,13 +112,16 @@ extension ReceivePlace where Extra == EmptyView {
 /// head's own height, so the lines under it keep the page's left edge.
 struct ReceiveMark: View {
     let image: String
+    var side: CGFloat = Self.side
     static let side: CGFloat = 22
+    /// On a Receive card, beside the name's larger rung (owner, 2026-12-10).
+    static let cardSide: CGFloat = 26
 
     var body: some View {
         Image(image)
             .resizable()
             .scaledToFill()
-            .frame(width: Self.side, height: Self.side)
+            .frame(width: side, height: side)
             .clipShape(Circle())
             .accessibilityHidden(true)
     }
@@ -482,9 +497,9 @@ struct ReceiveTacitPlace: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: DS.Space.s2) {
-                ReceiveMark(image: "brand-tacit")
+                ReceiveMark(image: "brand-tacit", side: ReceiveMark.cardSide)
                 Text(verbatim: "Tacit")
-                    .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                    .dsText(ReceivePlace<EmptyView>.nameRung).foregroundStyle(DS.textPrimary)
             }
             .frame(minHeight: ReceivePlace<EmptyView>.headHeight, alignment: .leading)
             .accessibilityAddTraits(.isHeader)

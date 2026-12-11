@@ -56,7 +56,16 @@ struct ReceiveCard<Content: View>: View {
 
     /// How far a card lies over the one before it; it grows with the type
     /// (spec item 7).
-    @ScaledMetric(relativeTo: .body) private var overlap: CGFloat = DS.Space.s3
+    /// **LIKE CARDS IN A WALLET (owner, 2026-12-10: "the receive cards
+    /// should be like actual credit cards so you shouldn't see these curves
+    /// at their bottoms"):** the next card lies over at least the corner's
+    /// radius, so only each card's top corners show, never a bottom curve
+    /// or the page between two cards. Each covered card keeps that much air
+    /// at its foot, so nothing on it is under the next one. Twice the
+    /// radius: at one radius the card above still curved inside the next
+    /// one's top corner (measured on the iPhone 17, 2026-12-10).
+    @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = DS.Radius.widget * 2 + DS.Space.s1
+    private var overlap: CGFloat { max(scaledOverlap, DS.Radius.widget * 2 + DS.Space.s1) }
     /// The page's theme, read before the card sets its own.
     @Environment(\.colorScheme) private var pageScheme
     @Environment(\.dynamicTypeSize) private var typeSize
@@ -131,12 +140,16 @@ struct ReceiveCard<Content: View>: View {
     private func card(@ViewBuilder _ inner: () -> some View) -> some View {
         inner()
             .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s3)
+            // **THE CARDS FILL THE SHEET (owner, 2026-12-10: "bottom part of
+            // the screen is empty … i don't think the solution is to make
+            // the sheet shorter"):** `s4` over the head where it was `s3`,
+            // and a shut card's foot `s4` where it was `s2`.
+            .padding(.top, DS.Space.s4)
             // Room for the next card to lie over this one's foot, only
             // where one does: the open card's foot is then its lines' own
             // `s4`, as near its edge as the head (design pass D27).
-            // A shut card nothing lies over keeps its top's `s3` under it.
-            .padding(.bottom, covered ? overlap + (open ? 0 : DS.Space.s2) : (open ? 0 : DS.Space.s3))
+            // A shut card nothing lies over keeps its top's `s4` under it.
+            .padding(.bottom, covered ? overlap + (open ? 0 : DS.Space.s4) : (open ? 0 : DS.Space.s4))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous)
@@ -149,11 +162,11 @@ struct ReceiveCard<Content: View>: View {
     /// The open head's row (mark, name, tail) at the open head's height, its
     /// rule under the name, so the name does not move when the card opens.
     private var shutHead: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(spacing: DS.Space.s2) {
-                ReceiveMark(image: mark)
+                ReceiveMark(image: mark, side: ReceiveMark.cardSide)
                 Text(verbatim: name)
-                    .dsText(.heading17)
+                    .dsText(ReceivePlace<EmptyView>.nameRung)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -175,7 +188,7 @@ struct ReceiveCard<Content: View>: View {
                 .minimumScaleFactor(0.8)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
-                .padding(.leading, ReceiveMark.side + DS.Space.s2)
+                .padding(.leading, ReceiveMark.cardSide + DS.Space.s2)
         }
         .frame(minHeight: DS.Hit.min, alignment: .leading)
     }
