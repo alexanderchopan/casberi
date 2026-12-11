@@ -339,6 +339,14 @@ that nothing remembers.
     isn't, hand the recipient their claim (anyone may withdraw from the
     portal and it pays only the recipient, `WalletAztecExitAsks.swift:6`)
     instead of claiming from your public account. Not measured. M
+    **Ruled 2026-12-11:** no claim links. Releasing the money from Aztec's
+    portal shows two addresses on Ethereum: where it goes, and who paid the
+    fee to release it. Casberi pays that fee from a new one-time address,
+    funded from your private money (as a private exit's new address is), so
+    only the recipient and an untraceable address show. With no private ETH
+    to fund it, Send says before sending that the payment shows your public
+    account. In code: "unlinked claim"; no name in the app. Next, after
+    measuring the funding on Sepolia.
 52. **A fresh 0zk per person who pays you.** L2BEAT advises it, and Cake
     Wallet (Monero) and Penumbra do it per payment. Receive hands out a
     new Railgun address per contact or per request, all spent from one
