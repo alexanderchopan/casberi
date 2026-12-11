@@ -87,11 +87,11 @@ One scroll and the only root.
   and the circles above jump to its section. Life holds the day's calendars and
   to-dos, your notes and Life's apps, as one section. No You section closes
   Home (2026-12-09): a thing with no category is not news. An app's row is its icon
-  and its newest thing, and opens the app's page. A row that was on screen
-  when you last left Home is left out on the next visit, and comes back with
-  its app's next thing; a category with nothing new leaves with its circle.
-  Nothing leaves while you are looking. With nothing new anywhere, one grey
-  line says so.
+  and its newest thing, and opens the app's page. Each app's newest thing
+  always stands, so Home reads as notifications and never empties
+  (2026-12-11, over 2026-12-08's "seen rows leave"). What is new (not on
+  screen when you last left Home, not opened since) leads its section in
+  semibold; a seen row keeps full ink. Nothing moves while you are looking.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new. A card's offer is not an ask: it stays
   on its card, never in Needs you; a price rise is said once, as its two

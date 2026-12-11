@@ -61,6 +61,10 @@ final class ActivitySeen {
     /// Whether this visit leaves the row out.
     func isHidden(_ id: UUID) -> Bool { hidden.contains(id.uuidString) }
 
+    /// New on Home (2026-12-11): neither on screen when you last left nor
+    /// opened since. It stands first in its section, its words semibold.
+    func isNew(_ id: UUID) -> Bool { !isHidden(id) && !has(id) }
+
     /// Activity drew this row.
     @discardableResult func noteShown(_ id: UUID) -> Bool { shown.insert(id).inserted }
 

@@ -208,6 +208,13 @@ a small grey label over its bubbles (amber for Needs you). The category
 icons stay under the balance. Wallet pages keep their panels: a named set is
 a bubble, time and a page's own list run on the ground.
 
+**New is weight, never grey (2026-12-11, owner: "ones that have been seen
+are sort of grayed out which makes them hard to read"; "should the most
+recent of each item stay on the feed, i kinda think so").** On Home a seen
+row keeps full ink; a new row's words are semibold and it leads its section
+(`ActivitySeen.isNew`, `homePerApp`). No unread dots. The thread is Home's
+alone: app pages stay lists, so Home reads as notifications.
+
 **Every Wallet bubble is said to you (2026-12-10, owner: "the bubbles on the
 wallet pages should have that tear drop kind of pointy edge … so they look
 like a chat thing and not just a card").** `walletCard` and Transactions'

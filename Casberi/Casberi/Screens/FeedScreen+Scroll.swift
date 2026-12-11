@@ -166,7 +166,7 @@ extension FeedScreen {
                    return !life.coming.isEmpty || !life.newest.isEmpty
                }
                if category == RoomAccounts.dayRoom { return !Self.nextPerApp(dayFeedRows.live).isEmpty }
-               return !Self.unseenPerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) }).isEmpty
+               return !Self.homePerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) }).isEmpty
            }) {
             Text("Nothing new in your apps")
                 .dsText(.body17).foregroundStyle(DS.textSecondary)
@@ -215,7 +215,7 @@ extension FeedScreen {
                 activitySection(category,
                                 isDay ? Self.nextPerApp(dayFeedRows.live)
                                     // One thing, one row across apps (spec 44).
-                                    : objectFolded(Self.unseenPerApp(rows.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) })),
+                                    : objectFolded(Self.homePerApp(rows.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) })),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection)
                 }
@@ -284,7 +284,7 @@ extension FeedScreen {
     func lifeActivityRows(_ byCategory: [String: [Thing]], asked: Set<String>) -> (coming: [Thing], newest: [Thing]) {
         let coming = Self.nextPerApp(dayFeedRows.live)
         let comingApps = Set(coming.map(\.source))
-        let newest = (quietActivity ? Self.unseenPerApp : Self.newestPerApp)((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
+        let newest = (quietActivity ? Self.homePerApp : Self.newestPerApp)((notesFeedRows.live + (byCategory[RoomAccounts.lifeRoom] ?? []).live)
             .filter { !asked.contains($0.source) && !comingApps.contains($0.source) })
         return (coming, newest)
     }
@@ -361,7 +361,11 @@ extension FeedScreen {
 
     func activityAppRow(_ thing: Thing, from section: String, fades: Bool = true,
                         opens: (() -> Void)? = nil) -> some View {
-        let seen = fades && ActivitySeen.shared.has(thing.id)
+        // **NEW IS WEIGHT, SEEN STAYS READABLE (owner, 2026-12-11: "ones that
+        // have been seen are sort of grayed out which makes them hard to
+        // read").** A new row's words are semibold; a seen row keeps full
+        // ink, never the old half-opacity grey.
+        let new = fades && ActivitySeen.shared.isNew(thing.id)
         let words = thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let app = Self.activityAppName(thing.source)
         // **AN OWN ACT READS AS IN ITS ROOM (prd §1987, user, of Home's
@@ -375,10 +379,11 @@ extension FeedScreen {
         // A screenshot with no words yet says what it is, never its app's
         // name beside its app's icon ("Photos" under the Photos mark).
         let wordless = thing.kind == .screenshot ? String(localized: "Screenshot") : app
-        return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? wordless : words)),
+        return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? wordless : words))
+                            .fontWeight(new ? .semibold : nil),
                          fact: acted?.figure.map { Text(verbatim: $0) },
-                         factTone: seen ? DS.textSecondary : DS.textPrimary,
-                         tint: seen ? DS.textSecondary : DS.textPrimary,
+                         factTone: DS.textPrimary,
+                         tint: DS.textPrimary,
                          action: {
                              ActivitySeen.shared.mark(thing.id)
                              ActivitySeen.shared.leavingForPage()
@@ -421,7 +426,6 @@ extension FeedScreen {
                     BridgeIcon(name: thing.source, size: DS.Mark.row)
                 }
             }
-            .opacity(seen ? 0.5 : 1)
             .accessibilityHidden(true)
         }
         .accessibilityLabel(Text(verbatim: words.isEmpty ? app : "\(app), \(words)"))
@@ -542,13 +546,16 @@ extension FeedScreen {
         max(0, homeAskRows - (account ? 1 : 0) - (wallet ? 1 : 0))
     }
 
-    /// **WHAT IS NEW (user, 2026-12-08: seen rows leave, over 2026-12-05's
-    /// "goes grey, it never leaves").** Each app's newest thing, less the
-    /// ones on screen when you last left Home (`ActivitySeen.hidden`, fixed
-    /// for the visit, so nothing leaves while you look). An app comes back
-    /// with its next thing.
-    static func unseenPerApp(_ things: [Thing]) -> [Thing] {
-        newestPerApp(things).filter { !ActivitySeen.shared.isHidden($0.id) }
+    /// **HOME IS NOTIFICATIONS (owner, 2026-12-11: "should the most recent
+    /// of each item stay on the feed, i kinda think so", over 2026-12-08's
+    /// "seen rows leave").** Each app's newest thing always stands, so Home
+    /// never empties; what is new leads its section (`ActivitySeen.hidden`,
+    /// fixed for the visit, so nothing moves while you look), newest first
+    /// within each half.
+    static func homePerApp(_ things: [Thing]) -> [Thing] {
+        let newest = newestPerApp(things)
+        return newest.filter { !ActivitySeen.shared.isHidden($0.id) }
+            + newest.filter { ActivitySeen.shared.isHidden($0.id) }
     }
 
     /// One row per app is drawn; this is room for the asks among them.
@@ -767,7 +774,7 @@ extension FeedScreen {
         let moves = Self.newestPerApp(landed)
         // **THE WALLET ALWAYS SHOWS ONE THING (prd §1847, user: "wallet
         // should have one transaction").** With nothing new its last move
-        // stands, in the seen ink (`activityAppRow`).
+        // stands (`activityAppRow`).
         let fresh = moves.filter { !ActivitySeen.shared.isHidden($0.id) }
         // **NOTHING HAS MOVED YET: YOUR ACCOUNT STANDS (prd §1839, user:
         // "wallet activity should be there as a place holder too").** A

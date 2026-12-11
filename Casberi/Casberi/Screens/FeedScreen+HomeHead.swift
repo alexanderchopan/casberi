@@ -1237,7 +1237,7 @@ extension FeedScreen {
         for category in activityCategories {
             let life = category == RoomAccounts.lifeRoom ? lifeActivityRows(byCategory, asked: asked) : nil
             let drawn = life.map { !$0.coming.isEmpty || !$0.newest.isEmpty }
-                ?? !Self.unseenPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) }).isEmpty
+                ?? !Self.homePerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) }).isEmpty
             if drawn { names.append(category) }
         }
         // Apps is a jump only while its panel is on the page (prd §1848).
@@ -1325,7 +1325,7 @@ extension FeedScreen {
             let life = lifeActivityRows(byCategory, asked: asked)
             return (life.coming + life.newest).first?.source
         }
-        return Self.unseenPerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
+        return Self.homePerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
             .first?.source
     }
 
