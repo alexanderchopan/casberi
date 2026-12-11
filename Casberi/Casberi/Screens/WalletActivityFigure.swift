@@ -255,15 +255,33 @@ struct WalletPaceLines: View {
                     }
                 }
                 .stroke(DS.textTertiary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [1, 7]))
-                if let beforeName, let last = before.indices.last {
-                    // Over the line's end, or under it when the end is the top.
+                if let last = before.indices.last {
+                    // **THE DOTTED LINE ENDS IN A RING (owner, 2026-12-11: "on
+                    // the transactions chart 'last week' you can't see well
+                    // where it is placed").** The white line ends in a dot,
+                    // the dotted one in a ring, and its name stands beside
+                    // the ring, never loose over the chart.
                     let end = point(last, before[last])
-                    Text(verbatim: beforeName)
-                        .dsText(.label12)
-                        .foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
-                        .frame(width: end.x, alignment: .trailing)
-                        .position(x: end.x / 2, y: end.y < 20 ? end.y + 14 : end.y - 14)
+                    Circle().stroke(DS.textTertiary, lineWidth: 2)
+                        .frame(width: dot, height: dot)
+                        .position(end)
+                    if let beforeName {
+                        // Over the ring, or under it when the ring is at the
+                        // top or today's line ends where the name would sit.
+                        let above = end.y - 16, below = end.y + 16
+                        let today = now.indices.last.map { point($0, now[$0]) }
+                        let crowded: (CGFloat) -> Bool = { y in
+                            guard let today else { return false }
+                            return today.x > end.x - 96 && abs(today.y - y) < 18
+                        }
+                        let y = (above < 8 || crowded(above)) && !crowded(below) ? below : above
+                        Text(verbatim: beforeName)
+                            .dsText(.label12)
+                            .foregroundStyle(DS.textSecondary)
+                            .lineLimit(1)
+                            .frame(width: end.x, alignment: .trailing)
+                            .position(x: end.x / 2, y: y)
+                    }
                 }
                 Path { path in
                     for (i, share) in now.enumerated() {

@@ -235,7 +235,7 @@ enum BrandMark {
 
     static func image(for name: String) -> UIImage? {
         if let own = UIImage(named: "brand-" + slug(for: name)) { return own }
-        // MetaMask's contracts (its EIP-7702 delegator, "Metamask Delegator")
+        // MetaMask's contracts (its EIP-7702 delegator, "MetaMask Delegator")
         // wear MetaMask's own mark, the one Walletbeat's snapshot bundles; a
         // name with a mark of its own (MetaMask Card) took it above.
         if name.range(of: "metamask", options: .caseInsensitive) != nil {

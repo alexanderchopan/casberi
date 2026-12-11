@@ -2869,7 +2869,7 @@ struct MoveSentence: View, Equatable {
                 let nowhere = String(localized: "Not on any network from this \(ThisDevice.name) yet")
                 ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: nowhere,
                             tint: ReceiveCardTint.account, first: false, covered: false,
-                            position: at("public"), deal: deal("public")) {
+                            position: at("public"), deal: deal("public"), cardShaped: true) {
                     ReceivePlace(facts: [ReceiveWords.Fact(label: String(localized: "On"), value: nowhere)])
                 }
             } else {
@@ -2878,7 +2878,8 @@ struct MoveSentence: View, Equatable {
                             line: Self.onlyOn(receiveNetworks.map(\.name)), tail: AddressTail.short(account),
                             tint: ReceiveCardTint.account, first: false, covered: false, position: at("public"),
                             arrival: landed("public"), address: YourAccountDemo.isDemo(account) ? nil : account,
-                            copy: copyPublic, copied: copiedPlace == "public", deal: deal("public")) {
+                            copy: copyPublic, copied: copiedPlace == "public", deal: deal("public"),
+                            cardShaped: true) {
                     ReceivePlace(facts: receiveFacts(.public))
                 }
             }
@@ -9355,13 +9356,28 @@ struct MoveSentence: View, Equatable {
                 if let hint {
                     hintText(hint).transition(.opacity)
                 }
-                ScrollView {
-                    receiveAddresses
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                ScrollViewReader { reader in
+                    ScrollView {
+                        receiveAddresses
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollIndicators(.hidden)
+                    .contentMargins(.bottom, MoveDeck.listClearance, for: .scrollContent)
+                    // **AN OPENED CARD COMES INTO VIEW (owner, 2026-12-11:
+                    // "the movement could be better"):** Tacit opened at the
+                    // foot grew its lines under the fold. Once it has opened,
+                    // the page brings the whole card up, as little as it must.
+                    .onChange(of: receiveFront) { _, now in
+                        guard let now, !now.isEmpty else { return }
+                        Task { @MainActor in
+                            try? await Task.sleep(for: .milliseconds(200))
+                            withAnimation(reduceMotion ? nil : ReceiveDeck.open) {
+                                reader.scrollTo("receiveCard." + now, anchor: nil)
+                            }
+                        }
+                    }
                 }
-                .scrollBounceBehavior(.basedOnSize)
-                .scrollIndicators(.hidden)
-                .contentMargins(.bottom, MoveDeck.listClearance, for: .scrollContent)
             }
             .transition(.opacity)
         } else if deckReady {

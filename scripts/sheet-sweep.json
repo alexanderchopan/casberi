@@ -993,7 +993,7 @@
      "wait": 8
     },
     {
-     "tap": "button:^Metamask Delegator"
+     "tap": "button:^MetaMask Delegator"
     }
    ],
    "anchor": "text:=Contract"

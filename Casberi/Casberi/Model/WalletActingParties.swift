@@ -230,7 +230,7 @@ enum WalletActingParties {
                                   name: "Spending limit"),
                             Party(kind: .delegate(network: "eth-mainnet"),
                                   address: "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
-                                  name: "Metamask Delegator"),
+                                  name: "MetaMask Delegator"),
                         ],
                         modulesUnreadable: false)]
     }

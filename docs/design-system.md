@@ -261,8 +261,13 @@ fills the sheet. **Receive is ONE deck (owner, same day: "the public and
 private section titles could be cards themselves"):** Private and Public are
 slim `#1c1c1e` cards in it (`ReceiveTitleCard`, `heading24`), and a card is
 one view open or shut, its lines revealed in place (`ReceiveReveal`), so
-opening one grows it and everything under it slides as one on `glide`, at
-once under Reduce Motion. Every head carries its tail and Copy, shut too. Earn's Withdraw opens as Deposit does: From reads "Choose"
+opening one grows it and everything under it slides as one, at once under
+Reduce Motion. **A card has weight (2026-12-11, owner: "the movement could be
+better"; "the public Safe one should be taller"):** it opens and deals on
+`ReceiveDeck.open` (0.42 s, a little settle, never `glide`'s snap), a dealt
+card rises its last 24pt as it lands, the WHOLE card dips under the finger
+(never its words inside a still card), an opened card is scrolled into view,
+and Public is at least a credit card's height (`cardShaped`, 216pt). Every head carries its tail and Copy, shut too. Earn's Withdraw opens as Deposit does: From reads "Choose"
 over the places you have money in (`positionRows`), never straight to the
 keys.
 
@@ -416,7 +421,8 @@ draw through `DSStepRow`/`DSStepMark`.
    receipt just printed), and Transactions' head (2026-12-07,
    `WalletActivityFigure`: In and Out, the line against last window, and
    `WalletPaceLines`, this window solid over the last one dotted, the
-   dotted one named at its end, "November" or "Last week", 2026-12-11).
+   dotted one ending in a ring with its name beside it, "November" or
+   "Last week", never loose over the chart, 2026-12-11).
    **One piece of paper a screen (2026-12-07):** paper is the page's
    document, the record of your money, never its list. Transactions' days
    are off the paper (`DaySlip` is deleted); Linked's head is type alone,

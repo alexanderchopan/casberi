@@ -58,6 +58,10 @@ struct ReceiveCard<Content: View>: View {
     /// The first open of a launch deals the stack: this card rises into its
     /// overlap `deal` × 40 ms after the page shows (spec item 11).
     var deal: Int? = nil
+    /// **A CARD'S SHAPE (owner, 2026-12-11: "the public Safe one should be
+    /// taller").** At least a credit card's height for the deck's width, its
+    /// lines at the top and the rest the card's own colour; Public's.
+    var cardShaped = false
     @ViewBuilder var content: () -> Content
 
     /// **LIKE CARDS IN A WALLET (owner, 2026-12-10: "the receive cards
@@ -73,16 +77,18 @@ struct ReceiveCard<Content: View>: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     /// Dealt: the card lies at its overlap. False for the deal's first frame.
     @State private var dealt: Bool
+    /// A finger is on the card: the WHOLE card dips, its colour with its words.
+    @State private var pressed = false
 
     init(id: String, name: String, mark: String, line: String, tail: String? = nil, tint: Color,
          lightPageTint: Color? = nil, light: Bool = false, front: Binding<String>? = nil, first: Bool = true, covered: Bool = true,
          position: (index: Int, count: Int)? = nil, news: ReceiveCardNews? = nil, arrival: ReceiveCardNews? = nil,
          address: String? = nil, copy: (() -> Void)? = nil, copied: Bool = false, deal: Int? = nil,
-         @ViewBuilder content: @escaping () -> Content) {
+         cardShaped: Bool = false, @ViewBuilder content: @escaping () -> Content) {
         self.id = id; self.name = name; self.mark = mark; self.line = line; self.tail = tail
         self.tint = tint; self.lightPageTint = lightPageTint; self.light = light; self.front = front
         self.first = first; self.covered = covered; self.position = position; self.news = news; self.arrival = arrival
-        self.address = address; self.copy = copy; self.copied = copied; self.deal = deal; self.content = content
+        self.address = address; self.copy = copy; self.copied = copied; self.deal = deal; self.cardShaped = cardShaped; self.content = content
         _dealt = State(initialValue: deal == nil || first)
     }
 
@@ -95,7 +101,7 @@ struct ReceiveCard<Content: View>: View {
                 if open { copy?(); return }
                 // Under Reduce Motion the deck takes its new shape at once:
                 // no travel (spec item 7).
-                withAnimation(reduceMotion ? nil : DS.Motion.glide) { front?.wrappedValue = id }
+                withAnimation(reduceMotion ? nil : ReceiveDeck.open) { front?.wrappedValue = id }
                 DSHaptic.selection()
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
@@ -105,7 +111,11 @@ struct ReceiveCard<Content: View>: View {
                 .contentShape(Rectangle())
             }
             // A whole card is a slab: it dips as one (prd §965, spec item 8).
-            .buttonStyle(PressSpring())
+            // **THE CARD DIPS, NOT ITS WORDS (owner, 2026-12-11: "the
+            // movement could be better"):** `PressSpring` here scaled the
+            // head inside a still card; the press is reported and the whole
+            // card, colour and all, takes the dip below.
+            .buttonStyle(ReceiveCardPress(pressed: $pressed))
             .dsHover()
             .accessibilityLabel(open ? (copy != nil ? Text("Copy the \(name) address") : spoken(nil)) : spoken(news?.words ?? line))
             .accessibilityHint(open ? Text(verbatim: "") : Text("Shows its lines"))
@@ -137,10 +147,12 @@ struct ReceiveCard<Content: View>: View {
         // Room for the next card to lie over this one's foot, only where
         // one does (design pass D27).
         .padding(.bottom, covered ? overlap : 0)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, minHeight: cardShaped ? ReceiveDeck.cardHeight : nil, alignment: .topLeading)
         .background {
             RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(fill)
         }
+        .scaleEffect(pressed && !open ? 0.97 : 1)
+        .animation(DS.Motion.press, value: pressed)
         .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(front != nil && open ? .isSelected : [])
@@ -148,9 +160,13 @@ struct ReceiveCard<Content: View>: View {
         .environment(\.colorScheme, light ? .light : .dark)
         .environment(\.receiveOnCard, true)
         .padding(.top, first || !dealt ? 0 : -overlap)
+        // Dealt, a card rises the last of the way into place as it lands.
+        .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
+        .opacity(dealt ? 1 : 0)
+        .id("receiveCard." + id)
         .onAppear {
             guard let deal, !dealt else { return }
-            withAnimation(DS.Motion.glide.delay(Double(deal) * 0.04)) { dealt = true }
+            withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
         }
     }
 
@@ -276,11 +292,13 @@ struct ReceiveTitleCard: View {
             }
             .environment(\.colorScheme, .dark)
             .padding(.top, first || !dealt ? 0 : -overlap)
+            .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
+            .opacity(dealt ? 1 : 0)
             .onAppear {
                 guard let deal, !dealt else { return }
                 // Never dealt under Reduce Motion (spec item 11): it lies at its overlap.
                 if reduceMotion { dealt = true; return }
-                withAnimation(DS.Motion.glide.delay(Double(deal) * 0.04)) { dealt = true }
+                withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
             }
     }
 }
@@ -290,6 +308,27 @@ enum ReceiveDeck {
     /// curved inside the next one's top corner (measured on the iPhone 17,
     /// 2026-12-10).
     static let minOverlap: CGFloat = DS.Radius.widget * 2 + DS.Space.s1
+    /// **HOW A CARD MOVES (owner, 2026-12-11: "on the receive cards the
+    /// movement could be better").** `glide` (0.28 s, no give) snapped a card
+    /// open like a list row; a card in a wallet has weight, so it opens and
+    /// deals on a slower spring with a little settle. Not an indicator, so
+    /// §667's no-bounce rule does not apply.
+    static let open = Animation.spring(duration: 0.42, bounce: 0.14)
+    /// How far below its place a dealt card starts: it rises the last of the way.
+    static let dealRise: CGFloat = 24
+    /// A credit card's proportion (85.6 × 54 mm) at the phone's deck width.
+    static let cardHeight: CGFloat = 216
+}
+
+/// A card's press, reported so the card can dip as a whole (its colour is
+/// drawn outside the button's label).
+struct ReceiveCardPress: ButtonStyle {
+    @Binding var pressed: Bool
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .onChange(of: configuration.isPressed) { _, now in pressed = now }
+    }
 }
 
 /// **A CARD'S LINES ARE REVEALED, NOT SWAPPED.** Lays its content out at its
