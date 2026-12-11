@@ -23,7 +23,7 @@ final class ThemeStore {
     /// **YOUR COLOUR (user, 2026-12-10, canvas "The chat look, across the
     /// app", D1: "give the user the ability to change the pink color to a
     /// color of their custom choosing").** The pick's hue, chosen in
-    /// Settings: pink by default, four more. Green, amber and red are not on
+    /// Settings: gray by default (below), five more. Green, amber and red are not on
     /// offer: they already say money in, a warning, a loss. The mark stays
     /// pink (`DS.brand`): a logo that changes colour is two logos.
     struct Pick: Identifiable, Equatable {
@@ -37,7 +37,15 @@ final class ThemeStore {
         var id: String { name }
     }
 
+    /// **GRAY IS THE DEFAULT (user, 2026-12-10, canvas "Move menu without
+    /// pink": "the rest of our app is very calm … i think the gray is more
+    /// cohesive").** Send and Swap take the grey Earn and Buy wear, so size
+    /// alone says which two matter; the colour on screen is the apps' own,
+    /// never Casberi's. Pink stays on the glyphs (§1252: white words, pink
+    /// glyphs), and the full pink is one tap away below.
     static let picks: [Pick] = [
+        Pick(name: "Gray", dark: "#fb3a53", light: "#e0193a", darkMore: "#ff5c70", lightMore: "#b80d28",
+             fillDark: "#2c2c2e", fillLight: "#dedee3", onDark: "#ffffff", onLight: "#000000"),
         Pick(name: "Pink", dark: "#fb3a53", light: "#e0193a", darkMore: "#ff5c70", lightMore: "#b80d28",
              fillDark: "#FA2D48", fillLight: "#FA2D48", onDark: "#ffffff", onLight: "#ffffff"),
         Pick(name: "Violet", dark: "#a47bff", light: "#6a3fe0", darkMore: "#bb9bff", lightMore: "#4f22c4",
@@ -61,7 +69,8 @@ final class ThemeStore {
         case "Blue": String(localized: "Blue")
         case "Teal": String(localized: "Teal")
         case "Ink": String(localized: "Ink")
-        default: String(localized: "Pink")
+        case "Pink": String(localized: "Pink")
+        default: String(localized: "Gray")
         }
     }
 

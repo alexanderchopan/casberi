@@ -143,7 +143,8 @@ the Move menu's blur carries no colour.
 **The Move menu is a thread (2026-12-10):** your balance is a grey bubble top
 left, Home's own figure in the balance's ink; the verbs are replies bottom
 right, A–Z, graded by use: Buy small and Earn larger, both grey and leaning,
-then a wider gap, then Send and Swap square in `DS.brand` with white words.
+then a wider gap, then Send and Swap square in your colour (`DS.pickFill`):
+grey by default, the grey Earn wears, so size alone says which two matter.
 These bubbles are the one written exception to "two pills only" and "no
 plates", on the floating layer and in this menu alone (`MoveMenuTier`,
 `DSBubble`).
@@ -178,9 +179,10 @@ the app tells you; everywhere else shares their corner and a larger voice.
   headings and figures are unchanged, and the paper keeps its own sizes.
 - **C2, told on Home** (superseded the same day, below): each ask in Needs
   you stood in its own `lifted` told bubble on the plate.
-- **D1, your colour:** Settings › App › Colour picks the pick's hue (Pink,
-  Violet, Blue, Teal, Ink; `ThemeStore.pick`). `brandInk`/`pickInk` and Move's
-  main acts (`DS.pickFill`) follow it; the mark stays pink. Green, amber and
+- **D1, your colour:** Settings › App › Colour picks the pick's hue (Gray,
+  Pink, Violet, Blue, Teal, Ink; `ThemeStore.pick`). `brandInk`/`pickInk` and
+  Move's main acts (`DS.pickFill`) follow it; the mark stays pink. Gray is the
+  default (2026-12-10, calm): Send and Swap in Earn's grey, glyphs still pink. Green, amber and
   red are not on offer, because they already mean money in, a warning, a loss.
 - **One corner:** `DS.Radius.widget` is 22, the bubbles' own, so Receive's
   cards, Account's plates and every tile turn as the bubbles do.

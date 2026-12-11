@@ -149,8 +149,9 @@ struct MoveMenuDim: View {
 /// needed: what you are told stands top left, where the eye starts, and what
 /// you can say stands bottom right, at the thumb. So your balance is the
 /// message, and the verbs are your replies: Buy and Earn small and askew,
-/// offhand, then a breath, then Send and Swap square in the brand's pink,
-/// the two you use most, nearest the button.
+/// offhand, then a breath, then Send and Swap square in your colour (gray
+/// by default, so size alone marks them), the two you use most, nearest the
+/// button.
 ///
 /// **A WRITTEN EXCEPTION to "two pills, no more" and "no plates" (prd §746,
 /// §782; owner: "i think we can make an exception … look what we did with
@@ -194,7 +195,7 @@ struct MoveMenuVerbs: View {
     }
 }
 
-/// How a reply is drawn: the two you use most are large and pink, Earn is
+/// How a reply is drawn: the two you use most are large, in your colour, Earn is
 /// between, Buy the smallest. The order stays A–Z (§1547); the size says
 /// what matters.
 struct MoveMenuTier {
