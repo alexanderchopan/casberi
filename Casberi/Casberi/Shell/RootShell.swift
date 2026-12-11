@@ -655,7 +655,7 @@ struct RootShell: View {
                 // One-time migrations run once per install (bump the version
                 // when adding one) — steady-state launches skip the scans.
                 let migrationsKey = "migrations.version"
-                let migrationsCurrent = 9
+                let migrationsCurrent = 10
                 let migrationsStored = UserDefaults.standard.integer(forKey: migrationsKey)
                 if migrationsStored < migrationsCurrent {
                     if migrationsStored < 1 {
@@ -843,6 +843,20 @@ struct RootShell: View {
                     // caught whenever it lands. `migrationsCurrent` stays 9 on
                     // purpose — the stamp is a stored value on real devices, and
                     // nothing is gained by moving it.
+                    if migrationsStored < 10 {
+                        // One-time removal (2026-12-10): the dev corpus a DEBUG
+                        // build poured into a REAL store before `seedsDemoData`
+                        // was held to the simulator and scratch runs. Its rows
+                        // mirrored through iCloud, so every device carries them;
+                        // deleting through the context tombstones them there
+                        // too. Refuses while a demo is live or this install
+                        // seeds on purpose (a dev simulator).
+                        if !DemoMode.isActive && !DemoState.seedsDemoData {
+                            let corpus = DemoCorpus.clear(modelContext)
+                            let seeded = DemoSeedAll.clear(modelContext)
+                            NSLog("[Casberi] devFixtureSweep: corpus=%d seeded=%d", corpus, seeded)
+                        }
+                    }
                     modelContext.saveHonestly()
                     UserDefaults.standard.set(migrationsCurrent, forKey: migrationsKey)
                 }

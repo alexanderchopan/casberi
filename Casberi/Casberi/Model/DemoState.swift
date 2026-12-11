@@ -29,8 +29,18 @@ enum DemoState {
     /// approvals read as real). The decision is made ONCE, at first launch:
     /// dev flows launch with `-onboarded YES` and keep the corpus; anything
     /// that starts at the Connect screen stays corpus-free forever.
+    ///
+    /// ONLY where the store is not the person's (2026-12-10, the third time):
+    /// the simulator, or a `-storeScratch` run. A DEBUG build installed over
+    /// TestFlight on the phone, or a Mac DEBUG launch without scratch, opens
+    /// the REAL store, and a real install has `onboarded` set, so the rule
+    /// above switched the corpus on and iCloud carried its notes to every
+    /// device (Aug 19 on the Mac, Nov 5 and Dec 10 on the phone).
     static var seedsDemoData: Bool {
         #if DEBUG
+        #if !targetEnvironment(simulator)
+        guard UserDefaults.standard.bool(forKey: "storeScratch") else { return false }
+        #endif
         let defaults = UserDefaults.standard
         if defaults.object(forKey: "demo.corpusAllowed") == nil {
             defaults.set(defaults.bool(forKey: "onboarded"), forKey: "demo.corpusAllowed")
