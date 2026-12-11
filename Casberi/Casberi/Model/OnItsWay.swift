@@ -41,6 +41,9 @@ enum OnItsWay {
         let needs: String?
         /// The Privacy Pools notes Take it back returns (`.approval` only).
         var commitments: [String] = []
+        /// The Railgun shields Take it back returns (`.railgun` only): each
+        /// shield's Ethereum transaction.
+        var shields: [String] = []
 
         /// "Waiting for gas · step 2 of 4".
         var line: String {
@@ -79,11 +82,17 @@ enum OnItsWay {
     }
 
     /// Moved into Railgun: its screening lists it in about an hour.
-    /// `privateBy` says by when (prd §2009).
-    static func railgun(id: String, title: String, usd: Double?, privateBy: Date? = nil) -> Item {
-        Item(id: "railgun:" + id, trip: .railgun, title: title, usd: usd,
-             steps: [String(localized: "Moved into Railgun"), railgunWait(by: privateBy)],
-             current: 1, needs: nil)
+    /// `privateBy` says by when (prd §2009); `wait` overrides those words
+    /// (change waiting on its proof has no hour). `refused`: the screening
+    /// turned it down, and only Take it back moves it. `shields` are what
+    /// Take it back returns.
+    static func railgun(id: String, title: String, usd: Double?, privateBy: Date? = nil, wait: String? = nil,
+                        refused: Bool = false, shields: [String] = []) -> Item {
+        var item = Item(id: "railgun:" + id + (refused ? ":refused" : ""), trip: .railgun, title: title, usd: usd,
+                        steps: [String(localized: "Moved into Railgun"), wait ?? railgunWait(by: privateBy)],
+                        current: 1, needs: refused ? String(localized: "Not approved") : nil)
+        item.shields = shields
+        return item
     }
 
     /// "Private by 4:12 PM" while Railgun's hour runs, "Still being checked"

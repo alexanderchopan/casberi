@@ -26,15 +26,18 @@ import {
   calculateBroadcasterFeeERC20Amount,
   gasEstimateForUnprovenCrossContractCalls, generateCrossContractCallsProof, populateProvedCrossContractCalls,
   gasEstimateForUnprovenTransfer, generateTransferProof, populateProvedTransfer, validateRailgunAddress,
+  getUnshieldToOriginStatus, getERC20AndNFTAmountRecipientsForUnshieldToOrigin, getUnshieldToOriginOwnershipTypedData,
+  gasEstimateForUnprovenUnshieldToOrigin, generateUnshieldToOriginProof, populateProvedUnshieldToOrigin,
+  getFallbackProviderForNetwork,
 } from '@railgun-community/wallet';
 import { WakuBroadcasterClient, BroadcasterTransaction } from '@railgun-community/waku-broadcaster-client-web';
-import { NetworkName, NETWORK_CONFIG, TXIDVersion, EVMGasType } from '@railgun-community/shared-models';
-import { RailgunEngine, Merkletree, TokenType, ByteUtils, ByteLength } from '@railgun-community/engine';
+import { NetworkName, NETWORK_CONFIG, TXIDVersion, EVMGasType, POI_SHIELD_PENDING_SEC } from '@railgun-community/shared-models';
+import { RailgunEngine, Merkletree, TokenType, ByteUtils, ByteLength, POI, CommitmentType, WalletBalanceBucket } from '@railgun-community/engine';
 import memdown from 'memdown';
 import leveljs from 'level-js';
 import axios from 'axios';
 import * as snarkjs from 'snarkjs';
-import { Wallet, Mnemonic, keccak256, concat, toUtf8Bytes, getAddress, Interface, JsonRpcProvider } from 'ethers';
+import { Wallet, Mnemonic, keccak256, concat, toUtf8Bytes, getAddress, Interface, JsonRpcProvider, TypedDataEncoder } from 'ethers';
 
 const SDK = { wallet: '11.3.0', engine: '9.9.1', snarkjs: '0.7.5' };
 const V2 = TXIDVersion.V2_PoseidonMerkle;
@@ -379,6 +382,43 @@ async function balanceList() {
   return out;
 }
 
+// **EACH SHIELD STILL IN SCREENING, OR REFUSED BY IT (2026-12-11).** The
+// wallet's own reading of every note a shield made and nothing has spent:
+// waiting for Railgun's screening (the node lists it POI_SHIELD_PENDING_SEC
+// after its block) or blocked by it, which never becomes spendable. One entry
+// per shield and token, with its block's time, so the app counts down to the
+// real moment and says "Not approved" where it is, never "about an hour" over
+// a refusal. Both can go back where they came from (`prepareReturn`).
+const blockTimes = new Map();
+async function shieldList() {
+  const wallet = walletForID(walletID);
+  const by = new Map();
+  for (const txo of await wallet.TXOs(V2, CHAIN)) {
+    if (txo.commitmentType !== CommitmentType.ShieldCommitment && txo.commitmentType !== CommitmentType.LegacyGeneratedCommitment) continue;
+    const bucket = POI.getBalanceBucket(txo);
+    const status = bucket === WalletBalanceBucket.ShieldPending ? 'pending' : bucket === WalletBalanceBucket.ShieldBlocked ? 'blocked' : null;
+    if (!status || txo.note.tokenData.tokenType !== TokenType.ERC20) continue;
+    const token = getAddress(`0x${txo.note.tokenData.tokenAddress.replace(/^0x/, '').slice(-40)}`);
+    const id = `0x${txo.txid.replace(/^0x/, '').toLowerCase()}`;
+    const k = `${id}|${token}|${status}`;
+    const entry = by.get(k) ?? { txid: id, token, status, amount: 0n, block: txo.blockNumber, at: txo.timestamp ?? null };
+    entry.amount += BigInt(txo.note.value);
+    by.set(k, entry);
+  }
+  const out = [];
+  for (const e of by.values()) {
+    if (e.at == null) {
+      if (!blockTimes.has(e.block)) {
+        const b = await getFallbackProviderForNetwork(NETWORK).getBlock(e.block).catch(() => null);
+        if (b?.timestamp) blockTimes.set(e.block, b.timestamp);
+      }
+      e.at = blockTimes.get(e.block) ?? null;
+    }
+    out.push({ txid: e.txid, token: e.token, status: e.status, amount: hex(e.amount), at: e.at, waitSec: POI_SHIELD_PENDING_SEC });
+  }
+  return out;
+}
+
 // ---- Railgun's broadcasters (prd §1721 item 3). A send to someone else is
 // submitted by a broadcaster, who pays the gas and takes its fee in a token
 // out of this wallet, so no account of yours appears on the transaction.
@@ -432,9 +472,19 @@ function swapParts(p) {
 const swapKey = (p) => plainJSON([getAddress(p.token), BigInt(p.amount), getAddress(p.buyToken),
   p.calls.map((c) => [getAddress(c.to), String(c.data).toLowerCase()])]);
 
+// Railgun's screening list, as every broadcaster but one requires it
+// (measured 2026-12-11). With an empty list the client dropped each of their
+// fees as "not active": 0 broadcasters on Ethereum heard, against 27 with it.
+// The engine's own active keys once it has started; Railgun's default before.
+const RAILGUN_POI_LIST = 'efc6ddb59c098a13fb2b618fdae94c1c3a807abc8fb1837c93620c9143ee9e88';
+const poiListKeys = () => {
+  const keys = POI.getActiveListKeys?.() ?? [];
+  return keys.length ? keys : [RAILGUN_POI_LIST];
+};
+
 async function startBroadcasters() {
   broadcasting ??= WakuBroadcasterClient.start(CHAIN, {
-    poiActiveListKeys: [], useDNSDiscovery: false, feeExpirationTimeout: 60000, peerDiscoveryTimeout: 30000,
+    poiActiveListKeys: poiListKeys(), useDNSDiscovery: false, feeExpirationTimeout: 60000, peerDiscoveryTimeout: 30000,
   }, () => {}, { log: (m) => { if (/error|fail|connected/i.test(String(m))) say(`waku ${String(m).slice(0, 200)}`); }, error: (e) => say(`wakuError ${String(e?.message ?? e).slice(0, 200)}`) })
     .catch((e) => { broadcasting = null; throw e; });
   await broadcasting;
@@ -573,12 +623,12 @@ const methods = {
       done: complete(), utxo: tree(utxo), txid: tree(txid), trees,
       utxoRootsValid: trees.length > 0 && trees.every((x) => x.onChain),
       txidIndex: tTree * 65536 + tIndex, screeningIndex, txidRootValid: txidRootValid === true,
-      balances: await balanceList(), syncMs: synced, ms: Math.round(now() - t),
+      balances: await balanceList(), shields: await shieldList(), syncMs: synced, ms: Math.round(now() - t),
     };
   },
 
   async balances() {
-    return { balances: await balanceList() };
+    return { balances: await balanceList(), shields: await shieldList() };
   },
 
   // The shield of `amount` of `token` into this wallet: the proxy call for
@@ -649,6 +699,59 @@ const methods = {
       gasEstimate: hex(est.gasEstimate), token, amount: hex(amount), to,
       fee: fees?.unshieldFeeBps ? hex(amount * BigInt(fees.unshieldFeeBps) / 10000n) : null,
       proofMs, ms: Math.round(now() - t),
+    };
+  },
+
+  // **TAKE IT BACK (2026-12-11):** a shield still in Railgun's screening, or
+  // refused by it, returned whole to the account its tokens came from — the
+  // SDK resolves the recipients from the shield's own transaction and pays
+  // no one else (unshield-to-origin, wallet 11.3.0). That account proves it
+  // is yours by signing Railgun's EIP-712 ownership message (ERC-1271 for
+  // your account); without `proofs` this answers `needs`: each address to
+  // sign and the typed data it signs. With them it proves the unshield on
+  // this phone and returns the proxy call for your account to send, refused
+  // unless it is a plain call to Railgun.
+  async prepareReturn(p) {
+    requireOpen();
+    const t = now();
+    const shield = String(p.txid ?? '');
+    const proofs = (p.proofs ?? []).map(({ address, signature }) => ({ address: getAddress(address), signature }));
+    const status = await getUnshieldToOriginStatus(V2, NETWORK, walletID, shield);
+    if (status !== 'Pending' && status !== 'Blocked') throw Object.assign(new Error(`that shield is ${status}`), { name: 'NotReturnable' });
+    let resolved;
+    try {
+      resolved = await getERC20AndNFTAmountRecipientsForUnshieldToOrigin(V2, NETWORK, walletID, shield, { ownershipProofs: proofs, encryptionKey });
+    } catch (e) {
+      if (e?.name !== 'UnshieldToOriginOwnershipError' || !Array.isArray(e.addresses)) throw e;
+      // As eth_signTypedData_v4 carries it (primaryType and EIP712Domain
+      // added), and its digest by ethers, which the app's own must equal
+      // before it signs.
+      return {
+        needs: e.addresses.map((address) => {
+          const { domain, types, message } = getUnshieldToOriginOwnershipTypedData(NETWORK, walletID, shield, address);
+          const fieldTypes = { name: 'string', version: 'string', chainId: 'uint256', verifyingContract: 'address' };
+          const EIP712Domain = Object.keys(fieldTypes).filter((k) => domain[k] != null).map((name) => ({ name, type: fieldTypes[name] }));
+          return {
+            address: getAddress(address),
+            typedData: plainJSON({ types: { EIP712Domain, ...types }, primaryType: 'UnshieldToOriginOwnership', domain, message }),
+            digest: TypedDataEncoder.hash(domain, types, message),
+          };
+        }),
+      };
+    }
+    const est = await gasEstimateForUnprovenUnshieldToOrigin(shield, V2, NETWORK, walletID, encryptionKey, proofs);
+    const pt = now();
+    say('step proving');
+    await proving(() => generateUnshieldToOriginProof(shield, V2, NETWORK, walletID, encryptionKey, proofs, () => {}));
+    const proofMs = Math.round(now() - pt);
+    const { transaction } = await populateProvedUnshieldToOrigin(shield, V2, NETWORK, walletID, encryptionKey, proofs, gasDetails(p, est.gasEstimate));
+    if (transaction.type === 4 || getAddress(transaction.to) !== getAddress(PROXY)) {
+      throw Object.assign(new Error(`return is type ${transaction.type} to ${transaction.to}: not a plain call to Railgun`), { name: 'NotForSafe' });
+    }
+    return {
+      tx: { to: getAddress(transaction.to), data: transaction.data, value: hex(transaction.value ?? 0n) },
+      recipients: resolved.erc20AmountRecipients.map((r) => ({ token: getAddress(r.tokenAddress), amount: hex(r.amount), to: getAddress(r.recipientAddress) })),
+      gasEstimate: hex(est.gasEstimate), status: status.toLowerCase(), proofMs, ms: Math.round(now() - t),
     };
   },
 

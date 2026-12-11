@@ -195,11 +195,22 @@ extension FeedScreen {
                         opens: walletRailgunDoor(h, units: h.spendable, line: nil, pending: false, mask: mask).open)
                 }
                 for h in railgun.pendingShown {
-                    let words = RailgunHoldings.pendingWords(by: railgun.privateBy(h))
-                    add(Entry(symbol: h.symbol, place: place.name, fact: words,
-                              amount: Self.wholeUnits(h.pending, decimals: h.decimals),
-                              usd: railgun.usd(h, units: h.pending) ?? 0),
-                        opens: walletRailgunDoor(h, units: h.pending, line: words, pending: true, mask: mask).open)
+                    let waiting = railgun.waitingUnits(h)
+                    if waiting != "0" {
+                        let words = railgun.pendingWords(h)
+                        add(Entry(symbol: h.symbol, place: place.name, fact: words,
+                                  amount: Self.wholeUnits(waiting, decimals: h.decimals),
+                                  usd: railgun.usd(h, units: waiting) ?? 0),
+                            opens: walletRailgunDoor(h, units: waiting, line: words, pending: true, mask: mask).open)
+                    }
+                    let refused = railgun.blockedUnits(h)
+                    if refused != "0" {
+                        let words = String(localized: "Not approved")
+                        add(Entry(symbol: h.symbol, place: place.name, fact: words,
+                                  amount: Self.wholeUnits(refused, decimals: h.decimals),
+                                  usd: railgun.usd(h, units: refused) ?? 0, warns: true),
+                            opens: walletRailgunDoor(h, units: refused, line: words, pending: true, refused: true, mask: mask).open)
+                    }
                 }
             case Self.homeAztecPlace where walletShowsAztec:
                 let aztec = AztecAccountStore.shared

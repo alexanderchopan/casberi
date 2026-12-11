@@ -232,7 +232,16 @@ extension FeedScreen {
             walletRailgunRow(h, units: h.spendable, line: nil, pending: false, mask: mask)
         }
         ForEach(store.pendingShown) { h in
-            walletRailgunRow(h, units: h.pending, line: RailgunHoldings.pendingWords(by: store.privateBy(h)), pending: true, mask: mask)
+            let waiting = store.waitingUnits(h)
+            if waiting != "0" {
+                walletRailgunRow(h, units: waiting, line: store.pendingWords(h), pending: true, mask: mask)
+            }
+            // Refused by Railgun's screening (2026-12-11): red, as Privacy
+            // Pools' refusal, and its steps offer Take it back.
+            let refused = store.blockedUnits(h)
+            if refused != "0" {
+                walletRailgunRow(h, units: refused, line: String(localized: "Not approved"), pending: true, refused: true, mask: mask)
+            }
         }
     }
 
@@ -478,18 +487,26 @@ extension FeedScreen {
         }
     }
 
-    private func walletRailgunRow(_ h: RailgunHoldings.Held, units: String, line: String?, pending: Bool, mask: String?) -> some View {
-        let door = walletRailgunDoor(h, units: units, line: line, pending: pending, mask: mask)
+    private func walletRailgunRow(_ h: RailgunHoldings.Held, units: String, line: String?, pending: Bool, refused: Bool = false,
+                                  mask: String?) -> some View {
+        let door = walletRailgunDoor(h, units: units, line: line, pending: pending, refused: refused, mask: mask)
         let (holding, figure) = (door.holding, door.holding.figure)
         return Button {
             door.open()
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                // Still in Railgun's hour, its mark recedes (prd §2048).
-                walletRowMark(h.symbol, waiting: pending)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                walletLedgerWords(h.symbol, fact: line)
+                // Still in Railgun's hour, its mark recedes (prd §2048);
+                // refused, Privacy Pools' refused glyph and ink.
+                Group {
+                    if refused {
+                        Image(systemName: "xmark.circle").dsGlyph(.body, weight: .regular).foregroundStyle(DS.destructive)
+                    } else {
+                        walletRowMark(h.symbol, waiting: pending)
+                    }
+                }
+                .frame(width: DSRoomChassis.headGlyph)
+                .accessibilityHidden(true)
+                walletLedgerWords(h.symbol, fact: line, factInk: refused ? DS.destructiveInk : DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
                 walletRowFigure(figure, tone: pending ? DS.textSecondary : DS.textPrimary)
             }
@@ -509,8 +526,8 @@ extension FeedScreen {
     /// it (user, 2026-11-21; Send opens with your account in To, §1721 item
     /// 3); still in Railgun's hour, its steps (prd §1787), nothing to move
     /// yet. Its row under Railgun and All's opened token take the one door.
-    func walletRailgunDoor(_ h: RailgunHoldings.Held, units: String, line: String?, pending: Bool, mask: String?)
-        -> (holding: WalletHolding, open: () -> Void) {
+    func walletRailgunDoor(_ h: RailgunHoldings.Held, units: String, line: String?, pending: Bool, refused: Bool = false,
+                           mask: String?) -> (holding: WalletHolding, open: () -> Void) {
         let store = RailgunHoldings.shared
         let usd = store.usd(h, units: units)
         let figure = mask ?? usd.map(WalletValue.exactMoney) ?? RailgunHoldings.figure(units, decimals: h.decimals)
@@ -522,8 +539,12 @@ extension FeedScreen {
         return (holding, {
             DSHaptic.selection()
             if pending {
-                let item = OnItsWay.railgun(id: h.id, title: RailgunHoldings.figure(h.pending, decimals: h.decimals) + " " + h.symbol,
-                                            usd: store.usd(h, units: h.pending), privateBy: store.privateBy(h))
+                // Its steps, and Take it back on the shields it sums: a
+                // waiting one inside its hour, or one the screening refused.
+                let item = OnItsWay.railgun(id: h.id, title: RailgunHoldings.figure(units, decimals: h.decimals) + " " + h.symbol,
+                                            usd: store.usd(h, units: units), privateBy: store.privateBy(h),
+                                            wait: refused ? nil : store.pendingWords(h), refused: refused,
+                                            shields: store.shields(of: h, blocked: refused).map(\.txid))
                 feedSheet = .onItsWay(item)
                 return
             }
@@ -739,6 +760,28 @@ extension FeedScreen {
 }
 
 extension FeedScreen {
+    /// **TAKE IT BACK, FROM RAILGUN (2026-12-11):** each shield named, one
+    /// after another, back to your account; a failure says its words and
+    /// stops. The Wallet reads Railgun again as blocks land.
+    func walletRailgunTakeBack(_ txids: [String]) {
+        guard !txids.isEmpty else { return }
+        Task {
+            for txid in txids {
+                do {
+                    let hash = try await RailgunPocket.takeBack(txid: txid, stage: { _ in })
+                    DSHaptic.success()
+                    chrome.flash(String(localized: "Back in your account"), tone: .success)
+                    NSLog("railgunTakeBack| %@ | %@", txid, hash ?? "not yet seen")
+                } catch {
+                    chrome.flash(RailgunMove.words(error))
+                    break
+                }
+            }
+            RailgunHoldings.shared.afterMove()
+            chrome.refreshRooms()
+        }
+    }
+
     /// Take it back on a deposit Privacy Pools is still checking (prd §1576,
     /// from its steps sheet since §1841): each note, one after another, as
     /// Needs you's row does it; a failure says its words.

@@ -43,9 +43,28 @@ final class RailgunHoldings {
         let account: String
         let held: [Held]
         let at: Date
+        /// Each shield still in screening or refused; nil from a reading
+        /// made before the engine said (the hour then counts from when
+        /// Casberi first saw it waiting, `pendingSince`).
+        var shields: [Shield]? = nil
+    }
+
+    /// **ONE SHIELD THE SCREENING HAS NOT LISTED (2026-12-11).** `pending`
+    /// is listed `waitSec` after its block (`at`); `blocked` never is, and
+    /// only Take it back moves it. Base units, decimal.
+    struct Shield: Codable, Equatable, Identifiable {
+        let txid: String
+        let contract: String
+        let blocked: Bool
+        let amount: String
+        let at: Date?
+        let wait: TimeInterval
+        var id: String { txid.lowercased() + ":" + contract.lowercased() }
     }
 
     private(set) var reading: [Held]
+    /// The last reading's shields; nil before an engine that reads them.
+    private(set) var shieldsRead: [Shield]?
     private(set) var readAt: Date?
     /// Dollars for one whole token, by symbol (upper case). A launch starts
     /// on the last read's (`LastPrices`).
@@ -73,12 +92,52 @@ final class RailgunHoldings {
         saveSince()
     }
 
-    /// When Railgun should list this token's waiting part: an hour after it began.
-    func privateBy(_ h: Held) -> Date? { pendingSince[h.id].map { $0.addingTimeInterval(3600) } }
+    /// What the screens draw of the shields: the demo's, or the last reading's.
+    var shownShields: [Shield] {
+        guard shows else { return [] }
+        return DemoMode.isActive ? Self.demoShields : (shieldsRead ?? [])
+    }
 
-    /// "Private by 4:12 PM" while the hour runs, "Still being checked" past it.
-    nonisolated static func pendingWords(by: Date?, now: Date = .now) -> String {
-        OnItsWay.railgunWait(by: by, now: now)
+    /// This token's shields still waiting, or refused.
+    func shields(of h: Held, blocked: Bool) -> [Shield] {
+        shownShields.filter { $0.contract.lowercased() == h.id && $0.blocked == blocked }
+    }
+
+    /// What Railgun's screening refused of this token: never spendable.
+    func blockedUnits(_ h: Held) -> String {
+        Self.sum(shields(of: h, blocked: true).map(\.amount))
+    }
+
+    /// The part still waiting: everything not spendable and not refused.
+    func waitingUnits(_ h: Held) -> String {
+        let p = (Decimal(string: h.pending) ?? 0) - (Decimal(string: blockedUnits(h)) ?? 0)
+        return p > 0 ? NSDecimalNumber(decimal: p).stringValue : "0"
+    }
+
+    /// When Railgun lists this token's waiting part: its newest waiting
+    /// shield's block plus Railgun's own wait, as the screening node counts
+    /// it. With no shield waiting (change from a move of yours, waiting on
+    /// its proof) there is no clock: nil. Before the engine read shields,
+    /// an hour after Casberi first saw it waiting.
+    func privateBy(_ h: Held) -> Date? {
+        guard DemoMode.isActive || shieldsRead != nil else { return pendingSince[h.id].map { $0.addingTimeInterval(3600) } }
+        return shields(of: h, blocked: false).compactMap { s in s.at.map { $0.addingTimeInterval(s.wait) } }.max()
+    }
+
+    /// Whether this token's waiting part is a shield's hour (else a proof's).
+    func waitsOnShield(_ h: Held) -> Bool {
+        guard DemoMode.isActive || shieldsRead != nil else { return true }
+        return !shields(of: h, blocked: false).isEmpty
+    }
+
+    /// "Private by 4:12 PM" while the hour runs, "Still being checked" past
+    /// it; "Being checked" for change waiting on its proof, which has no hour.
+    func pendingWords(_ h: Held, now: Date = .now) -> String {
+        waitsOnShield(h) ? OnItsWay.railgunWait(by: privateBy(h), now: now) : String(localized: "Being checked")
+    }
+
+    nonisolated static func sum(_ units: [String]) -> String {
+        NSDecimalNumber(decimal: units.compactMap { Decimal(string: $0) }.reduce(0, +)).stringValue
     }
 
     private func notePending(_ held: [Held]) {
@@ -98,6 +157,7 @@ final class RailgunHoldings {
             .flatMap { try? JSONDecoder().decode(Reading.self, from: $0) }
         if let saved, saved.account.lowercased() == YourAccountKey.address?.lowercased() {
             reading = saved.held
+            shieldsRead = saved.shields
             readAt = saved.at
         } else {
             reading = []
@@ -199,11 +259,14 @@ final class RailgunHoldings {
                 held.append(Held(contract: b.token, symbol: symbol, decimals: decimals,
                                  amount: amount, spendable: PrivateMoney.decimal(hex: b.spendable)))
             }
+            let shields = synced.shields.map { $0.compactMap(Self.shield) }
             announceReady(was: reading, now: held)
+            announceRefused(was: shieldsRead, now: shields, held: held)
             notePending(held)
             reading = held
+            shieldsRead = shields
             readAt = .now
-            if let data = try? JSONEncoder().encode(Reading(account: account, held: held, at: .now)) {
+            if let data = try? JSONEncoder().encode(Reading(account: account, held: held, at: .now, shields: shields)) {
                 UserDefaults.standard.set(data, forKey: Self.key)
             }
             NSLog("railgunHoldings| read | %d tokens", held.count)
@@ -229,6 +292,27 @@ final class RailgunHoldings {
                 ?? String(localized: "Your \(h.symbol) is in Railgun")
             Task { await Notifications.outcome(.readyToUse, id: "railgun:ready:\(h.id):\(h.spendable)",
                                                place: "Railgun", body: body, mark: "Railgun") }
+        }
+    }
+
+    /// The engine's shield, in the screens' units.
+    private static func shield(_ s: RailgunEngineWire.ShieldState) -> Shield? {
+        guard s.status == "pending" || s.status == "blocked" else { return nil }
+        return Shield(txid: s.txid, contract: s.token, blocked: s.status == "blocked", amount: PrivateMoney.decimal(hex: s.amount),
+                      at: s.at.map { Date(timeIntervalSince1970: TimeInterval($0)) }, wait: TimeInterval(s.waitSec))
+    }
+
+    /// A shield Railgun's screening refused, newly: told once while you are
+    /// away, in Privacy Pools' words for its own refusal (Holdings' row says
+    /// it while you are here).
+    private func announceRefused(was old: [Shield]?, now new: [Shield]?, held: [Held]) {
+        let before = Set((old ?? []).filter(\.blocked).map(\.id))
+        for s in new ?? [] where s.blocked && !before.contains(s.id) {
+            guard let h = held.first(where: { $0.id == s.contract.lowercased() }) else { continue }
+            let figure = Self.figure(s.amount, decimals: h.decimals) + " " + h.symbol
+            Task { await Notifications.outcome(.moveReturned, id: "railgun:refused:\(s.id)", place: "Railgun",
+                                               body: String(localized: "\(figure) wasn't approved. Take it back from Holdings."),
+                                               mark: "Railgun") }
         }
     }
 
@@ -268,6 +352,19 @@ final class RailgunHoldings {
         Held(contract: "0x514910771AF9Ca656af840dff83E8264EcF986CA", symbol: "LINK", decimals: 18,
              amount: "600000000000000000", spendable: "0"),
     ]
+
+    /// The demo's LINK shield, twenty minutes into its hour; with
+    /// `-railgunRefusedSample YES`, refused instead, so a simulator draws
+    /// the refused row and its Take it back (DEBUG).
+    static var demoShields: [Shield] {
+        #if DEBUG
+        let refused = UserDefaults.standard.bool(forKey: "railgunRefusedSample")
+        #else
+        let refused = false
+        #endif
+        return [Shield(txid: "0x" + String(repeating: "1", count: 64), contract: "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+                       blocked: refused, amount: "600000000000000000", at: .now.addingTimeInterval(-20 * 60), wait: 3600)]
+    }
 
     /// When what the screens draw was read: nil in the demo (its sample has
     /// no time) and before a first reading. Home dates a stale line by it.

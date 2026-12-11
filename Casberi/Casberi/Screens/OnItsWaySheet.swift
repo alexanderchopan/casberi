@@ -16,6 +16,8 @@ struct OnItsWaySheet: View {
     var openAddress: () -> Void = {}
     /// Takes back the notes named, once the sheet has gone (as above).
     var takeBack: ([String]) -> Void = { _ in }
+    /// Takes back the Railgun shields named, once the sheet has gone.
+    var takeBackRailgun: ([String]) -> Void = { _ in }
 
     @Environment(\.dismiss) private var dismiss
     @State private var opens = false
@@ -30,7 +32,9 @@ struct OnItsWaySheet: View {
 
     var body: some View {
         let notes = item.trip == .approval ? takeable : []
-        DSTray(title: item.title, height: CGFloat(200 + item.steps.count * 44 + (item.trip == .address || !notes.isEmpty ? 56 : 0))) {
+        let shields = item.trip == .railgun ? item.shields : []
+        DSTray(title: item.title, height: CGFloat(200 + item.steps.count * 44
+                                                  + (item.trip == .address || !notes.isEmpty || !shields.isEmpty ? 56 : 0))) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 ForEach(item.steps.indices, id: \.self) { n in
                     row(n)
@@ -42,7 +46,7 @@ struct OnItsWaySheet: View {
                     }
                     .padding(.top, DS.Space.s2)
                 }
-                if !notes.isEmpty {
+                if !notes.isEmpty || !shields.isEmpty {
                     DSDoorRow(icon: "arrow.uturn.backward", label: "Take it back") {
                         confirming = true
                     }
@@ -58,13 +62,15 @@ struct OnItsWaySheet: View {
             Button(String(localized: "Cancel"), role: .cancel) {}
         } message: {
             // Where it goes, on the network it is on, and what it gives up.
-            Text(notes.first?.chainId == PrivacyNetwork.ethereum.chainId
+            Text(!shields.isEmpty || notes.first?.chainId == PrivacyNetwork.ethereum.chainId
                  ? String(localized: "It goes back to your account on Ethereum, in public. This deposit won't be private.")
                  : String(localized: "It goes back to \(WalletPrivateAsks.owner) on Sepolia, in public."))
         }
         .onDisappear {
             if opens { openAddress() }
-            if takes { takeBack(notes.map(\.commitment)) }
+            if takes {
+                if shields.isEmpty { takeBack(notes.map(\.commitment)) } else { takeBackRailgun(shields) }
+            }
         }
     }
 

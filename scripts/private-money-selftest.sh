@@ -227,7 +227,7 @@ use "$HOLD" 'return Text("Take it back").foregroundStyle(DS.destructiveInk)' "Ta
 awk '/guard !working else \{ return \}/{getline; print}' "$HOLD" | grep -q 'confirming = ask' || { echo "✗ Take it back opens without the dialog"; exit 1; }
 # A deposit still being checked: Take it back on its steps sheet, behind the dialog (prd §1576, §1841).
 use "Casberi/Casberi/Screens/OnItsWaySheet.swift" 'DSDoorRow(icon: "arrow.uturn.backward", label: "Take it back") {' "a deposit being checked can no longer be taken back (prd §1576, §1841)"
-use "Casberi/Casberi/Screens/OnItsWaySheet.swift" 'if takes { takeBack(notes.map(\.commitment)) }' "Take it back on the steps sheet takes nothing back"
+use "Casberi/Casberi/Screens/OnItsWaySheet.swift" 'if shields.isEmpty { takeBack(notes.map(\.commitment)) } else { takeBackRailgun(shields) }' "Take it back on the steps sheet takes nothing back"
 use "$HOLD" 'commitments: notes.map(\.commitment))' "a waiting row's steps sheet is not handed its notes"
 use "$ENGJS" 'const r = await s.prepareRageQuit({ commitment: note.commitment });' "the engine no longer proves a ragequit"
 use "$BUNDLE" 'prepareRagequit' "the shipped bundle cannot take back — rebuild with tools/privacy-pools-engine/build.mjs"

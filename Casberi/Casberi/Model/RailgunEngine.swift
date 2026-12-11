@@ -207,6 +207,12 @@ final class RailgunEngine: NSObject {
         try await call(.balances, Wire.Empty(), as: Wire.Balances.self).balances
     }
 
+    /// Take it back on the shield `txid`: who must sign first, or, with
+    /// their `proofs`, the proved return for your account to send.
+    func prepareReturn(txid: String, proofs: [Wire.Return.Proof] = []) async throws -> Wire.PreparedReturn {
+        try await call(.prepareReturn, Wire.Return(txid: txid, proofs: proofs), as: Wire.PreparedReturn.self)
+    }
+
     /// A shield of `amount` (0x-hex base units) of `token` into the wallet,
     /// for your account to send: the proxy call and its approval.
     func prepareShield(token: String, amount: String) async throws -> Wire.PreparedShield {

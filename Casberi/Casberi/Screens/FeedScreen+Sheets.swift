@@ -326,7 +326,7 @@ extension FeedScreen {
             // Receive, where the one-time address and its Status stand (prd §1946).
             OnItsWaySheet(item: item, openAddress: {
                 MoveMenu.pick(.receive, chrome)
-            }, takeBack: walletTakeBack)
+            }, takeBack: walletTakeBack, takeBackRailgun: walletRailgunTakeBack)
         case .walletTokens:
             // Every token Holdings folded (prd §1107). A pick closes the tray
             // first, then opens the token: one sheet at a time (§872).

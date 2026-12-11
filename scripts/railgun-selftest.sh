@@ -104,7 +104,12 @@ use "$POCKET" '!= nil || !PrivateRootKey.madeHere(id)' "a root this phone did no
 use "$POCKET" 'try await findSenders(root)' "a new phone goes on from the senders the last one used (prd §2042)"
 use "$INGEST" 'await RailgunHoldings.shared.walletHolding()' "Railgun counts in the Wallet's number"
 use "$PRIV" 'walletRailgunRows(mask: mask)' "Holdings draws Railgun's rows in Private"
-use "$PRIV" 'line: RailgunHoldings.pendingWords(by: store.privateBy(h)), pending: true' "a shield in screening reads as a state, by when (§1713 item 5, §2009)"
+use "$PRIV" 'walletRailgunRow(h, units: waiting, line: store.pendingWords(h), pending: true, mask: mask)' "a shield in screening reads as a state, by when (§1713 item 5, §2009)"
+use "$HOLD" 'return shields(of: h, blocked: false).compactMap { s in s.at.map { $0.addingTimeInterval(s.wait) } }.max()' "by when is the shield's block plus Railgun's own wait, never a guess (2026-12-11)"
+use "$PRIV" 'line: String(localized: "Not approved"), pending: true, refused: true' "a shield the screening refused says so (2026-12-11)"
+use "$POCKET" 'recipients.allSatisfy({ $0.to.lowercased() == account })' "Take it back pays your account and no one else (2026-12-11)"
+use "$POCKET" 'hex(digest, prefix: true) == need.digest.lowercased()' "Take it back signs only the digest the engine made too (2026-12-11)"
+use "$ENGINE" 'poiActiveListKeys: poiListKeys()' "broadcasters are heard with Railgun's screening list, never an empty one (2026-12-11)"
 use "$MOVE" 'RailgunRouting.goesToRailgun(symbol: held.token.symbol, contract: held.token.contract,' "Send's To names Railgun for a token that goes there (prd §1713 item 1, §1929)"
 use "$SENT" 'move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") + "." : String(localized: "your account.")' "the recipient is your account, or someone else by their tail"
 use "$SENT" 'case .takeBack where toSomeoneElse:' "a send to someone else is the broadcaster's path, before taking back"
@@ -195,7 +200,7 @@ use "$MOVEF" "PrivateStepRows(run: run, confirmed: move.unlockedFirst" "the step
 use "$MOVEF" "steps.fail(Self.words(error), complete: true)" "a failure stays on the step it reached"
 use "$MOVEF" "steps.begin(.move, plan: .signed(.ethereum))" "a move-in's rows are signed, as Aztec's Shield deposit's"
 use "Casberi/Casberi/Model/RailgunEngine.swift" 'PrivateSendSteps.shared.mark(key, from: .railgun)' "the engine's step lines move the rows"
-[[ $(grep -c "say('step proving')" "$ENGINE") == 7 && $(grep -c "say('step sent')" "$ENGINE") == 3 ]] \
+[[ $(grep -c "say('step proving')" "$ENGINE") == 8 && $(grep -c "say('step sent')" "$ENGINE") == 3 ]] \
   && echo "  ✓ every proof says it starts, and the broadcaster's hand-over says it left" \
   || { echo "  ✗ a Railgun proof or hand-over no longer says its step (§1728 item 5)"; fail=1; }
 grep -q "step proving" Casberi/Casberi/Resources/railgun-engine.js \

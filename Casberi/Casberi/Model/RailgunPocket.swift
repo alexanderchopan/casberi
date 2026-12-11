@@ -61,6 +61,11 @@ enum RailgunPocket {
         case gasOnItsWay
         /// A private send to this wallet's own 0zk address (prd §1988 item 6).
         case ownAddress
+        /// Take it back: the shield's tokens came from an account that is
+        /// not this phone's, so it cannot prove they were yours.
+        case notYourShield
+        /// Take it back: Railgun has listed the shield since (or it is spent).
+        case notReturnable
     }
 
     /// Ethereum's WETH: what a little ETH for broadcasters' fees becomes.
@@ -271,6 +276,50 @@ enum RailgunPocket {
                                                            reason: String(localized: "Send from Railgun"), stage: stage)
         let hash = landed(sent)
         NSLog("railgunPocket| unshielded | %@ | %@ of %@ to %@ | proof %d ms", hash ?? "not yet seen", amount, token, YourAccount.short(to), u.proofMs)
+        return hash
+    }
+
+    // MARK: - Take it back (2026-12-11)
+
+    /// **TAKE IT BACK, FROM RAILGUN (unshield-to-origin, wallet 11.3.0).** A
+    /// shield still in Railgun's screening, or refused by it, returned whole
+    /// to your account, which sent it in. Railgun pays only the account the
+    /// shield's own transaction names, once that account proves it is yours:
+    /// your account signs Railgun's EIP-712 ownership message (ERC-1271,
+    /// `YourAccountMessage`, checked against the chain before it leaves),
+    /// after this phone's digest of it equals the engine's. Then the return
+    /// is proved here and your account sends it, a plain call to Railgun
+    /// paying your account and no one else. Two Face IDs: the signature,
+    /// then the send. UNMEASURED with real money (2026-12-11): the first one
+    /// is the user's.
+    static func takeBack(txid: String, stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
+        guard let account = YourAccountKey.address?.lowercased() else { throw Failure.noAccount }
+        try await open(reason: String(localized: "Take it back"))
+        _ = try await sync()
+        var prepared: RailgunEngineWire.PreparedReturn
+        do {
+            prepared = try await RailgunEngine.shared.prepareReturn(txid: txid)
+        } catch let f as RailgunEngineWire.Failure where f.name == "NotReturnable" {
+            throw Failure.notReturnable
+        }
+        if let needs = prepared.needs {
+            var proofs: [RailgunEngineWire.Return.Proof] = []
+            for need in needs {
+                guard need.address.lowercased() == account else { throw Failure.notYourShield }
+                guard let typed = EIP712.parse(need.typedData), let digest = EIP712.digest(typed),
+                      hex(digest, prefix: true) == need.digest.lowercased() else { throw Failure.notRailgun }
+                let signature = try await YourAccountMessage.signTypedData(need.typedData, on: accountNetwork, account: need.address,
+                                                                           reason: String(localized: "Take it back"))
+                proofs.append(.init(address: need.address, signature: hex(signature, prefix: true)))
+            }
+            prepared = try await RailgunEngine.shared.prepareReturn(txid: txid, proofs: proofs)
+        }
+        guard let tx = prepared.tx, tx.to.lowercased() == proxy, let recipients = prepared.recipients, !recipients.isEmpty,
+              recipients.allSatisfy({ $0.to.lowercased() == account }) else { throw Failure.notRailgun }
+        let sent = try await YourAccountChain.privateCalls([(to: tx.to, data: tx.data, value: PrivateMoney.decimal(hex: tx.value))],
+                                                           on: accountNetwork, reason: String(localized: "Take it back"), stage: stage)
+        let hash = landed(sent)
+        NSLog("railgunPocket| taken back | %@ | shield %@ | proof %d ms", hash ?? "not yet seen", txid, prepared.proofMs ?? 0)
         return hash
     }
 

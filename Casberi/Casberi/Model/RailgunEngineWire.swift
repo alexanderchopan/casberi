@@ -15,7 +15,7 @@ import Foundation
 enum RailgunEngineWire {
 
     enum Method: String, CaseIterable {
-        case info, open, sync, balances, prepareShield, prepareUnshield, broadcasters, quoteBroadcast, broadcastSend,
+        case info, open, sync, balances, prepareShield, prepareUnshield, prepareReturn, broadcasters, quoteBroadcast, broadcastSend,
              quoteSwap, broadcastSwap, prepareSwap, quoteTransfer, broadcastTransfer, prepareTransfer, close
     }
 
@@ -90,6 +90,20 @@ enum RailgunEngineWire {
         /// is what a Safe can send. False: a plain wallet's, which for ETH is
         /// an EIP-7702 transaction.
         var forSafe = true
+        var maxFeePerGas: String? = nil
+        var maxPriorityFeePerGas: String? = nil
+    }
+
+    /// Take it back: one shield still in screening or refused by it,
+    /// returned to the account its tokens came from. No `proofs` asks who
+    /// must sign; with them the return is proved.
+    struct Return: Encodable, Equatable {
+        struct Proof: Encodable, Equatable {
+            let address: String
+            let signature: String
+        }
+        let txid: String
+        var proofs: [Proof] = []
         var maxFeePerGas: String? = nil
         var maxPriorityFeePerGas: String? = nil
     }
@@ -202,12 +216,50 @@ enum RailgunEngineWire {
         let screeningIndex: Int?
         let txidRootValid: Bool
         let balances: [Balance]
+        /// Each shield still in screening or refused (an older engine sent none).
+        var shields: [ShieldState]? = nil
         let syncMs: Int
         let ms: Int
     }
 
     struct Balances: Decodable, Equatable {
         let balances: [Balance]
+        var shields: [ShieldState]? = nil
+    }
+
+    /// One shield of one token the wallet's screening has not listed:
+    /// `pending` (listed `waitSec` after its block, `at`, in Unix seconds)
+    /// or `blocked` (never spendable; only Take it back moves it). Hex base
+    /// units. The txid is the shield's Ethereum transaction.
+    struct ShieldState: Codable, Equatable {
+        let txid: String
+        let token: String
+        let status: String
+        let amount: String
+        let at: Int?
+        let waitSec: Int
+    }
+
+    /// Take it back's answer: who must sign first (`needs`, each with the
+    /// typed data and the digest ethers made of it), or the proved proxy
+    /// call for your account to send and whom it pays.
+    struct PreparedReturn: Decodable, Equatable {
+        struct Need: Decodable, Equatable {
+            let address: String
+            let typedData: String
+            let digest: String
+        }
+        struct Recipient: Decodable, Equatable {
+            let token: String
+            let amount: String
+            let to: String
+        }
+        var needs: [Need]? = nil
+        var tx: Tx? = nil
+        var recipients: [Recipient]? = nil
+        var gasEstimate: String? = nil
+        var status: String? = nil
+        var proofMs: Int? = nil
     }
 
     struct Tx: Codable, Equatable {

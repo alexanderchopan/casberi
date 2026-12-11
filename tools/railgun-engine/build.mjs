@@ -16,6 +16,38 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
+import * as mr21 from './patches/engine-mr21.mjs';
+
+// Patches carried against a pinned package until its release has them
+// (patches/*.mjs): each edit must match exactly once, or the build stops.
+const PATCHES = [mr21];
+const patching = {
+  name: 'casberi-patches',
+  setup(b) {
+    for (const p of PATCHES) {
+      const root = join(here, 'node_modules', p.pkg);
+      const installed = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
+      if (installed !== p.version) throw new Error(`${p.pkg} is ${installed}; its patch is for ${p.version}: re-read it against the new code`);
+      const byPath = new Map(Object.entries(p.files).map(([f, edits]) => [join(root, f), edits]));
+      const used = new Set();
+      b.onLoad({ filter: /\.js$/ }, (args) => {
+        const edits = byPath.get(args.path);
+        if (!edits) return undefined;
+        let text = readFileSync(args.path, 'utf8');
+        for (const [find, replace] of edits) {
+          const n = text.split(find).length - 1;
+          if (n !== 1) throw new Error(`${p.pkg} patch: ${n} matches in ${args.path} for ${JSON.stringify(find.slice(0, 80))}`);
+          text = text.replace(find, () => replace);
+        }
+        used.add(args.path);
+        return { contents: text, loader: 'js' };
+      });
+      b.onEnd(() => {
+        for (const path of byPath.keys()) if (!used.has(path)) throw new Error(`${p.pkg} patch: ${path} was never bundled`);
+      });
+    }
+  },
+};
 
 const here = dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
@@ -45,6 +77,7 @@ const r = await build({
   // reads chain through it (7 minutes → 61 s on an iPhone, prd §1713).
   inject: [join(here, 'src/inject.js')],
   external: ['fs', 'fs/promises', 'os', 'worker_threads', 'readline', 'constants', 'http', 'https', 'zlib', 'url', 'net', 'tls', 'child_process', 'node:*', 'react-native-*'],
+  plugins: [patching],
   logLevel: 'warning', write: false, metafile: true,
 });
 const bytes = r.outputFiles[0].contents;

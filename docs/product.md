@@ -350,6 +350,15 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Taking money back out of Railgun or Tacit can go to a new address of
   yours (2026-12-10), never used before, its key in Export keys; Move
   warns when an exit's amount or timing matches a deposit.
+- Money moved into Railgun says what Railgun's screening says of it
+  (2026-12-11): waiting rows count to the shield's block plus Railgun's own
+  wait, change from a move of yours waiting on its proof says "Being
+  checked" with no clock, and a shield the screening refused says "Not
+  approved" in red. Both a waiting and a refused shield offer Take it back,
+  which returns it whole to your account (Railgun's unshield-to-origin: your
+  account signs Railgun's ownership message, then sends the return). The
+  Railgun engine carries Railgun's unreleased sync fix (engine MR !21) until
+  a release has it.
 - Privacy Pools holds ETH, USDC and USDT, each earning on Aave through
   0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,
   Send offers Privacy Pools beside Railgun and you pick. Sends to Base or
