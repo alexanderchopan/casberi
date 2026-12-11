@@ -415,7 +415,8 @@ draw through `DSStepRow`/`DSStepMark`.
    slip (2026-12-06, straight, no tilt, no stamp: a page's statement, not a
    receipt just printed), and Transactions' head (2026-12-07,
    `WalletActivityFigure`: In and Out, the line against last window, and
-   `WalletPaceLines`, this window solid over the last one dotted).
+   `WalletPaceLines`, this window solid over the last one dotted, the
+   dotted one named at its end, "November" or "Last week", 2026-12-11).
    **One piece of paper a screen (2026-12-07):** paper is the page's
    document, the record of your money, never its list. Transactions' days
    are off the paper (`DaySlip` is deleted); Linked's head is type alone,

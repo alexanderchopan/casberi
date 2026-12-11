@@ -126,7 +126,9 @@ struct WalletActivityFigure: View {
                     if reading.earlierOut != nil, let pace = Self.pace(reading), mask == nil {
                         // The lines say the comparison; VoiceOver reads it
                         // in words (the caption went, user 2026-12-09).
-                        WalletPaceLines(now: pace.now, before: pace.before)
+                        WalletPaceLines(now: pace.now, before: pace.before,
+                                        beforeName: window == .week ? String(localized: "Last week")
+                                            : FeedScreen.spendingLastWindow(.month))
                             .frame(height: WalletPaceLines.height)
                             .accessibilityElement()
                             .accessibilityLabel(Text(verbatim: compareLine(reading)))
@@ -221,6 +223,11 @@ struct WalletPaceLines: View {
     /// Running totals as shares of the taller line's end, a value a day.
     let now: [Double]
     let before: [Double]
+    /// **THE DOTTED LINE SAYS WHOSE IT IS (owner, 2026-12-11: "what are the
+    /// two lines for").** Its window's name at its end, "November" or "Last
+    /// week", in the dotted line's own grey; the white line is today's, and
+    /// its dot says so. Nothing else is labelled.
+    var beforeName: String? = nil
 
     static let height: CGFloat = 96
 
@@ -248,6 +255,16 @@ struct WalletPaceLines: View {
                     }
                 }
                 .stroke(DS.textTertiary, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round, dash: [1, 7]))
+                if let beforeName, let last = before.indices.last {
+                    // Over the line's end, or under it when the end is the top.
+                    let end = point(last, before[last])
+                    Text(verbatim: beforeName)
+                        .dsText(.label12)
+                        .foregroundStyle(DS.textTertiary)
+                        .lineLimit(1)
+                        .frame(width: end.x, alignment: .trailing)
+                        .position(x: end.x / 2, y: end.y < 20 ? end.y + 14 : end.y - 14)
+                }
                 Path { path in
                     for (i, share) in now.enumerated() {
                         i == 0 ? path.move(to: point(i, share)) : path.addLine(to: point(i, share))
