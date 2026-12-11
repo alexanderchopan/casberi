@@ -56,7 +56,7 @@ extension FeedScreen {
         let seen = ThreatsSeen.shared.contains(risk.kind.id)
         Button {
             DSHaptic.selection()
-            if let page = risk.kind.page { feedSheet = .web(page) } else { feedSheet = .ownNodes }
+            feedSheet = .web(risk.kind.page)
         } label: {
             DSFeedRow(name: risk.name,
                       line: Text(verbatim: risk.line).foregroundStyle(seen ? DS.textSecondary : DS.attentionInk)) {

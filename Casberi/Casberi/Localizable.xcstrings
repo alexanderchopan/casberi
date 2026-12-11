@@ -1,6 +1,62 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "If it stops, your money stays in Aztec until it's back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Si se detiene, tu dinero se queda en Aztec hasta que vuelva"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停止すると、復旧するまでお金はAztecに留まります"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "멈추면 다시 작동할 때까지 돈은 Aztec에 남습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果它停止，你的资金会留在 Aztec，直到它恢复"
+          }
+        }
+      }
+    },
+    "Shield signs every move into and out of Aztec" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shield firma cada movimiento hacia y desde Aztec"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ShieldはAztecへの入出金をすべて署名します"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shield가 Aztec 입출금을 모두 서명합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shield 为每笔进出 Aztec 的转移签名"
+          }
+        }
+      }
+    },
     "More than your Tacit account holds with the fee. Nothing was sent" : {
       "localizations" : {
         "es" : {
@@ -199,34 +255,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 的资金池比市场价格低 %@%%，因此未生成此兑换"
-          }
-        }
-      }
-    },
-    "0xBow's relayer" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El relayer de 0xBow"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBowのリレイヤー"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow의 릴레이어"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "0xBow 的中继者"
           }
         }
       }
@@ -2290,30 +2318,30 @@
         }
       }
     },
-    "Read and relay for Tacit; without them, its pool stays on Ethereum" : {
+    "If they stop, Casberi can't show or move it; money in Tacit's Ethereum pool stays there" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Leen y retransmiten para Tacit; sin ellos, su pool sigue en Ethereum"
+            "value" : "Si se detienen, Casberi no puede mostrarlo ni moverlo; el dinero en el pool de Tacit en Ethereum se queda ahí"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tacitの読み取りと中継を担います。なくても、プールはEthereum上に残ります"
+            "value" : "停止すると Casberi では表示も移動もできません。Tacit の Ethereum プールのお金はそのまま残ります"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tacit의 읽기와 중계를 맡습니다. 없어도 풀은 Ethereum에 남습니다"
+            "value" : "멈추면 Casberi에서 보거나 옮길 수 없습니다. Tacit의 Ethereum 풀에 있는 돈은 그대로 남습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "为 Tacit 读取和中继；没有它们，其资金池仍留在 Ethereum 上"
+            "value" : "如果它们停止，Casberi 无法显示或转移它；Tacit 以太坊池中的资金仍留在那里"
           }
         }
       }
@@ -2486,30 +2514,30 @@
         }
       }
     },
-    "Tacit's servers" : {
+    "Tacit's servers read your private TAC" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Los servidores de Tacit"
+            "value" : "Los servidores de Tacit leen tu TAC privado"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tacitのサーバー"
+            "value" : "Tacitのサーバーがあなたのプライベート TAC を読み取ります"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tacit의 서버"
+            "value" : "Tacit 서버가 비공개 TAC를 읽습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tacit 的服务器"
+            "value" : "Tacit 的服务器读取你的私密 TAC"
           }
         }
       }
@@ -2650,62 +2678,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "节点的响应未能通过证明"
-          }
-        }
-      }
-    },
-    "The one relayer; without it, a deposit can still go back to where it came from" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "El único relayer; sin él, un depósito aún puede volver a su origen"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "唯一のリレイヤー。なくても、入金は元の場所に戻せます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "유일한 릴레이어. 없어도 입금은 원래 주소로 돌려받을 수 있습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "唯一的中继者；没有它，存款仍可退回原处"
-          }
-        }
-      }
-    },
-    "The one way in and out of Aztec; sends inside Aztec need no one" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La única vía de entrada y salida de Aztec; los envíos dentro de Aztec no necesitan a nadie"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aztecへの唯一の出入口。Aztec内の送金には誰も必要ありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aztec으로 들어가고 나오는 유일한 길. Aztec 안의 송금에는 누구도 필요 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "进出 Aztec 的唯一通道；Aztec 内部的发送无需任何人"
           }
         }
       }
@@ -297905,90 +297877,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "它拒绝 Tor，因此会看到你的 IP 地址"
-          }
-        }
-      }
-    },
-    "A deposit it declines can only go back" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Un depósito que rechace solo puede volver"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "却下された入金は元に戻すしかありません"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "거절한 입금은 돌려보낼 수만 있습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "被它拒绝的存款只能退回"
-          }
-        }
-      }
-    },
-    "Base and Robinhood balances" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Saldos en Base y Robinhood"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base と Robinhood の残高"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base 및 Robinhood 잔액"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Base 和 Robinhood 余额"
-          }
-        }
-      }
-    },
-    "Read from Zerion and Alchemy, not proven" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Leídos de Zerion y Alchemy, sin probar"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zerion と Alchemy から読み取り、未証明"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Zerion과 Alchemy에서 읽음, 증명되지 않음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "读取自 Zerion 和 Alchemy，未经证明"
           }
         }
       }

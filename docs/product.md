@@ -299,10 +299,18 @@ Pages behind Home, each with a way back by swiping right.
   where it is said and counted in Risks until marked seen: Aztec, Railgun and
   Privacy Pools prove on BN254, which the Ethereum Foundation calls unsafe
   (named where they hold money; Tacit's chain proves on Pasta, so not
-  Tacit); Human Passport refuses Tor (with an Aztec account); 0xBow can
-  decline a deposit, which can then only go back (with Privacy Pools). None
-  tells anyone to move money. Bundlers are not listed: every network has
-  two, both through Tor. Each address and each rating keeps its own Scan, so nothing is
+  Tacit); Human Passport refuses Tor (with an Aztec account); Shield signs
+  every move into and out of Aztec, so without it money stays in Aztec;
+  Tacit's servers read private TAC. Each name says what the company does,
+  each line what happens if it stops. None tells anyone to move money. **The
+  rule (2026-12-10): a risk can cost you money or expose you, with no way
+  around it.** So these are not listed: 0xBow's approval (a feature: a no
+  sends the deposit back, which reveals nothing new; the deposit says
+  "Being checked" and "Not approved"), 0xBow's relayer (a ragequit gets
+  around it), bundlers (every network has two, both through Tor), and Base
+  and Robinhood balances being read from Zerion and Alchemy. None of them is
+  explained elsewhere either: "posted" means the moment says it, never an
+  operating manual. Each address and each rating keeps its own Scan, so nothing is
   sent unasked; the page explains none of them (2026-12-09). A scan shows findings in the source's words, worst first, with no
   score, and says what moved since the last one. Walletbeat and ETHBEAT stay
   feeds in Media; their posts never rescan.
@@ -400,7 +408,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver, or "Tap twice" in Account › App, it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
   network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its slip, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A Holdings row whose check against
-  Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood are not proven: that is stated once, on Risks › What you rely on, counted until seen; only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
+  Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood come from Zerion and Alchemy, said nowhere (2026-12-10, out of Risks: a wrong figure cannot spend what is not there); only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it
   usually takes, from your own approvals or its usual range. A send
   refused for want of ETH on a network offers "Get ETH on <network>": a
   swap from another network that can pay its own fee, already filled in. A day on Transactions says how many of its
