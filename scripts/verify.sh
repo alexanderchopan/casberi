@@ -2534,6 +2534,7 @@ harness "Wallet-row-fold self-test" "wallet row fold self-test" "scripts/wallet-
 # Home drops by your own send at once (user, 2026-12-09): taken off once,
 # ended by the read or the second re-read, never under zero.
 harness "Own-send-pending self-test" "own send pending self-test" "scripts/own-send-pending-selftest.sh" "the own-send-pending self-test failed — run scripts/own-send-pending-selftest.sh"
+harness "Holdings-where self-test" "holdings where self-test" "scripts/holdings-where-selftest.sh" "the holdings-where self-test failed — run scripts/holdings-where-selftest.sh"
 harness "NEAR Intents self-test" "near intents self-test" "scripts/near-intents-selftest.sh" "the NEAR Intents self-test failed — run scripts/near-intents-selftest.sh"
 # Move's swaps, straight to the exchanges (prd §1539, §1542). The calls the
 # phone writes, byte for byte against swaps simulated on Base; only pinned

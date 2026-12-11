@@ -370,6 +370,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
 | A room's head and its geometry | `DSRoomChassis` |
 | Marks by size | `DSCirclePack` |
 | Holdings by value | `HoldingsTreemap`; words by count `UnitTreemap` |
+| Your money by side and network (Holdings › All) | `HoldingsWhereMap`, its sums `HoldingsWhere` |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |
 | A statement (Statement's slip) | `MoveReceiptPaper(tilts: false)` holding `AccountLine`s; a line that cannot open `MoveReceiptPaperLine` |

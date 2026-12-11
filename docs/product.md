@@ -209,6 +209,19 @@ Pages behind Home, each with a way back by swiping right.
   All row totals, by Networks and Private; exchanges stay on the Linked line.
   Money lent on Aave is a row of its token ("USDC" over "5.1% on Aave"),
   never an Aave row, Aave's last reading included (2026-12-08).
+  **Where it sits (2026-12-11):** All's tokens end with one picture, before
+  Linked, Positions, NFTs and the apps to add: Private over Public, each a
+  map of the networks its money is on, each side as tall as its share:
+  the biggest network on the left (40 to 62% of the width, by its share),
+  the rest stacked on the right by share, each tall enough for its name
+  over its dollars, never cut, so every block carries both (exact area gives way to that). Private is Ethereum (Privacy Pools
+  and Railgun, read on Ethereum only, and Tacit's pool there), Robinhood
+  (Tacit's pool), Aztec, and Tacit (TAC, farms, its DeFi pool); Public is
+  Home's networks. The sums are Home's, dollar for dollar. Linked stays out:
+  apps hold money off any network as well as on these. A press opens that
+  side's view. No
+  range, no axis: the line at the top is the one about time. Nothing draws
+  with one block in all.
 - **Transactions (2026-12-07, was Activity: the page takes its door's
   word):** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not

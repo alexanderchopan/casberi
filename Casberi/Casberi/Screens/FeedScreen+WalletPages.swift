@@ -601,6 +601,9 @@ extension FeedScreen {
                     DSMoreRow(title: Text("See all \(tokens.count) tokens")) { feedSheet = .walletTokens }
                         .walletListRow()
                 }
+                // Where it sits (2026-12-11): your own money by side and
+                // network, before the doors. Your own money only, as the lens.
+                if lensOn, selectedSeat == nil { holdingsWhereRow }
             }
             // **PUBLIC, BY NETWORK (prd §1973 item 4, §2046):** Home's
             // networks, each with what your accounts hold there in the open —
