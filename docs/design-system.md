@@ -344,10 +344,10 @@ only its exception.
 **Paper (2026-12-07).** Paper is something you are handed: a receipt for one
 move, a statement for a period, a notice at the foot. It records what
 happened. Charts, comparisons and breakdowns are drawn on the page. One piece
-of paper a screen. On paper: Statement's slip, Transactions' In, Out and
-count, a transaction's sheet, the slip a move prints, the toast. Not on
-paper: Places, Fees, Round-ups, Watchlist, Following, Linked, and the line
-under Transactions' slip.
+of paper a screen, and only where its lines add up (2026-12-11). On paper:
+Statement's slip, a transaction's sheet, the slip a move prints, the toast.
+Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
+2026-12-11), Places, Fees, Round-ups, Watchlist, Following, Linked.
 
 **The toast is a notice on paper.** On the phone it stands at the foot's
 left, clear of Move, on `DS.receiptPaper` with the torn edge; a failure's

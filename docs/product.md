@@ -218,11 +218,11 @@ Pages behind Home, each with a way back by swiping right.
   A send to a payment app waits in Under way until a buyer pays; no buyer
   ever may, so its sheet offers Cancel send, which takes the money back
   out of Peer's escrow (2026-12-08). The head is
-  one straight torn slip (2026-12-07): In and Out side by side in whole
-  dollars. Under the paper, on the page: money out so far
-  drawn solid over the last window's, dotted, drawing itself once a day
-  (2026-12-09: the count and the comparison sentence went; VoiceOver reads
-  the comparison from the chart);
+  on the page, as Fees' is (2026-12-11; a straight slip from 2026-12-07):
+  In and Out side by side in whole dollars, the comparison under them
+  ("$58 less out than by now in November", green when less went out; back
+  2026-12-11 after 2026-12-09 took it out), then money out so far
+  drawn solid over the last window's, dotted, drawing itself once a day;
   Week · Month trails under it. The days are plain rows
   under it, each with its total; no day stands on paper.
   A row opens its sheet: who it was with, the amount on its paper with
