@@ -853,6 +853,7 @@ final class AztecMove {
                     // without the word is done all the same.
                     steps.finishAway()
                     paidInTheOpen = (out?["paid"] as? String) == "own"
+                    AztecPaid.record(every.map(\.to))
                     // Its Activity row, now: nothing reads it back (prd §1953).
                     if let tx = out?["tx"] as? String, !tx.isEmpty, let context = SharedStore.live?.mainContext {
                         let total = every.reduce(Decimal(0)) { $0 + (Decimal(string: $1.units) ?? 0) }
@@ -1310,6 +1311,13 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             if move.toEthereum {
                 return [String(localized: "Through Shield"), String(localized: "0.5% fee"), String(localized: "claim on Ethereum in about an hour")]
                     .joined(separator: " · ")
+            }
+            // A first payment opens a handshake tagged from the recipient's
+            // address: it shows the address was paid, not by whom or how
+            // much (AztecPaid).
+            let to = (move.recipient.map { [$0] } ?? []) + move.pays.map(\.recipient)
+            if AztecPaid.anyFirst(to) {
+                return String(localized: "Sender and amount stay private · a first payment shows this address was paid · about 20 seconds")
             }
             return String(localized: "Who, what and how much stay private · about 20 seconds")
         }

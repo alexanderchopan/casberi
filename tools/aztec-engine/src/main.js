@@ -37,7 +37,8 @@ import { poseidon2HashWithSeparator } from '@aztec-labs/foundation/crypto/poseid
 import { Gas, GasFees } from '@aztec-labs/stdlib/gas';
 import { siloNullifier } from '@aztec-labs/stdlib/hash';
 import { MerkleTreeId } from '@aztec-labs/stdlib/trees';
-import { DomainSeparator } from '@aztec-labs/constants';
+import { DomainSeparator, MAX_TX_LIFETIME } from '@aztec-labs/constants';
+import { paddingHook } from './padding.js';
 import { ProtocolContractAddress } from '@aztec-labs/protocol-contracts';
 import { PrivateFPCContract } from '@alejoamiras/private-fee-juice/artifacts/private';
 import { FPCFeePaymentMethod, PrivateMintAndPayFeePaymentMethod } from '@alejoamiras/private-fee-juice/fee-payment-methods';
@@ -102,7 +103,9 @@ function getWallet() {
   walletPromise ??= (async () => {
     log('walletStarting', { node: new URL(NODE_URL).host });
     const wallet = await BrowserEmbeddedWallet.create(NODE_URL, {
-      pxe: { proverEnabled: true },
+      // Every transaction padded to shared counts, with the PXE's own
+      // default expiry (src/padding.js, aztec-skill §4.8).
+      pxe: { proverEnabled: true, hooks: { resolveExpirationAndPadding: paddingHook(MAX_TX_LIFETIME) } },
       nodeClientOptions: { maxBatchSize: 3 }, // dRPC's free plan refuses larger batches
     });
     const chain = await wallet.getChainInfo();

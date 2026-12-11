@@ -360,6 +360,13 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Aztec apps do not connect to your Aztec account (2026-12-06): an Aztec
   app's link opens as any link does, and nothing stands in Apps for one.
   Authorizations given to an app before stay in Risks, with Revoke, until used.
+- A first Aztec payment to an address is sent and said (2026-12-11): Aztec
+  v6 marks that the address was contacted, not by whom or for how much, and
+  has no private first contact for a stranger's wallet yet, so Send reads
+  "a first payment shows this address was paid" until this phone has paid it.
+  Every Aztec transaction is padded to shared counts with Aztec's default
+  expiry; a deposit waiting to be claimed asks iOS for time while Casberi is
+  shut.
 - Account holds Your accounts (Public: the Safe and Safes you sign for;
   Private: each private place, Tacit included; Following), each with its copy;
   Security (where it signs, Backup, the co-signer, Export, Tor); Saving

@@ -148,6 +148,8 @@ struct CasberiApp: App {
             PrivateWatchTask.register()
             // Railgun, while the phone charges (prd §2009 item 4).
             RailgunSyncTask.register()
+            // Aztec deposits, claimed while Casberi is shut.
+            AztecClaimTask.register()
         }
         // Publish the container so the background task can sweep the corpus
         // for notifications (prd §306) with no view above it. Must be the SAME

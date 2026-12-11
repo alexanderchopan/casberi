@@ -2606,6 +2606,9 @@ harness "Aztec connect self-test" "aztec connect self-test" "scripts/aztec-conne
 # The authorizations given to Aztec apps before 2026-12-06 (prd §1762): kept until used or
 # revoked, an unread one never dropped, a revoke behind Face ID and the co-signer.
 harness "Aztec authorizations self-test" "aztec authorizations self-test" "scripts/aztec-grants-selftest.sh" "the Aztec authorizations self-test failed — run scripts/aztec-grants-selftest.sh"
+# Every Aztec transaction padded to shared counts (aztec-skill §4.8): no count left bare or
+# below the real one, two phases apart and within 64, the PXE's own default expiry.
+harness "Aztec padding self-test" "aztec padding self-test" "scripts/aztec-padding-selftest.sh" "the Aztec padding self-test failed — run scripts/aztec-padding-selftest.sh"
 # zFi's order boards and Tacit's pools (prd §1281): a stranger's or a closed order drawn
 # as yours, an expired one read as open, a router's leg titled as a pool move.
 harness "zFi + Tacit self-test" "zfi + tacit self-test" "scripts/zfi-selftest.sh" "the zFi + Tacit self-test failed — run scripts/zfi-selftest.sh"
