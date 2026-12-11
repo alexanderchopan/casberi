@@ -322,6 +322,26 @@ enum WalletRowWords {
                      act: .exchanged)
     }
 
+    /// A swap title's two sides and its venue, for the steady row (2026-12-10):
+    /// what went, what came, and where. nil for any other title.
+    static func swapLegs(_ title: String) -> (out: (amount: String?, symbol: String),
+                                              inn: (amount: String?, symbol: String), venue: String?)? {
+        let seam = TitleSeam.split(title)
+        let prefix = "Swapped "
+        guard seam.name.hasPrefix(prefix), let arrow = seam.name.range(of: " → ") else { return nil }
+        let start = seam.name.index(seam.name.startIndex, offsetBy: prefix.count)
+        let out = leg(String(seam.name[start..<arrow.lowerBound]))
+        var rest = String(seam.name[arrow.upperBound...])
+        var venue: String?
+        if let on = rest.range(of: " on ", options: .backwards) {
+            venue = String(rest[on.upperBound...]).trimmingCharacters(in: .whitespaces)
+            rest = String(rest[..<on.lowerBound])
+        }
+        let inn = leg(rest)
+        guard !out.symbol.isEmpty, !inn.symbol.isEmpty else { return nil }
+        return (out, inn, venue.flatMap { $0.isEmpty ? nil : $0 })
+    }
+
     // MARK: - Wise
 
     /// "<Stage> · <amounts>[ · <reference>]" (`WiseBridge.rowTitle`). The

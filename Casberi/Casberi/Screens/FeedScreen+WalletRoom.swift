@@ -1553,7 +1553,9 @@ extension FeedScreen {
                               panelled: Bool = false, headless: Bool = false,
                               nextEventID: UUID?, yours: Bool = true,
                               scaled: Bool = false) -> some View {
-        let layout = walletStreamLayout(rows, ownMoves: ownMoves)
+        // Steady rows on Transactions only (owner, 2026-12-10): Home's pane
+        // and a followed wallet keep their rows as they are.
+        let layout = walletStreamLayout(rows, ownMoves: ownMoves, steady: scaled)
         // A move running behind its sheet leads Under way, a group of its
         // own when nothing stored is moving (`MoveUnderWayRow`).
         let moving = yours && MoveUnderWayRow.shown
@@ -1565,13 +1567,14 @@ extension FeedScreen {
                           fresh: layout.fresh, nextEventID: nextEventID,
                           movingLeads: moving,
                           rungs: scaled ? layout.shares.mapValues { HoldingsAssets.rung(worth: $0, of: 1) } : [:],
-                          quiet: scaled, ledger: scaled)
+                          quiet: scaled, ledger: scaled, steady: layout.steady)
     }
 
     /// The stream's groups, each day's net and the new rows' count.
-    func walletStreamLayout(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing])
+    func walletStreamLayout(_ rows: [FeedRow], ownMoves: [UUID: KeyedThing], steady: Bool = false)
         -> (groups: [(String, [FeedRow])], nets: [String: Double], fresh: (id: String, count: Int)?,
-            shares: [UUID: Double], unpriced: [String: Int], dust: [String: (count: Int, usd: Double)]) {
+            shares: [UUID: Double], unpriced: [String: Int], dust: [String: (count: Int, usd: Double)],
+            steady: WalletSteadyBook) {
         // **WHAT IS STILL MOVING LEADS (prd §2039).** A send waiting on a
         // buyer, a transfer still sending: lifted out of its day into one
         // group at the head, so nothing unfinished is a scroll away.
@@ -1596,13 +1599,17 @@ extension FeedScreen {
             .compactMap { $0.counterpartyAddress?.lowercased() })
             .union(WalletSafety.namedBookAddresses())
         var dust: [String: (count: Int, usd: Double)] = [:]
-        let days = allDays.map { label, dayRows -> (String, [FeedRow]) in
+        let dustedDays = allDays.map { label, dayRows -> (String, [FeedRow]) in
             var kept: [FeedRow] = []
             for row in dayRows {
                 guard case .single(let item) = row.kind, let thing = item.live, let entry = entries[thing.id],
                       ownMoves[thing.id] == nil,
                       WalletDust.isDust(.init(received: entry.received, usd: entry.usd, stayed: entry.stayed,
-                                              flagged: thing.isFlagged, counterparty: thing.counterpartyAddress),
+                                              flagged: thing.isFlagged, counterparty: thing.counterpartyAddress,
+                                              // "0.0000 ETH" from a stranger is small whatever its price
+                                              // (steady rows); Transactions only.
+                                              zero: steady && WalletRowFold.isZero(
+                                                  Self.walletSteadySplit(thing.transferAmount).amount)),
                                         paidOrNamed: paidOrNamed)
                 else { kept.append(row); continue }
                 dust[label, default: (0, 0)].count += 1
@@ -1611,6 +1618,12 @@ extension FeedScreen {
             }
             return (label, kept)
         }
+        // **STEADY ROWS (owner, 2026-12-10):** a swap absorbs its legs and
+        // its approval, a day's repeats fold. After the nets' rows are read
+        // (below, over `allDays`), so folding never moves a figure.
+        var book = WalletSteadyBook()
+        var days = dustedDays
+        if steady { (days, book) = walletSteadyLayout(days, ownMoves: ownMoves) }
         let groups = (waiting.isEmpty ? [] : [(Self.underWayGroup, rows.filter { waiting.contains($0.id) })]) + days
         var nets: [String: Double] = [:]
         var unpricedDays: [String: Int] = [:]
@@ -1636,7 +1649,7 @@ extension FeedScreen {
             guard let first = new.first, new.count < all.count else { return nil }
             return (first.id, new.count)
         }()
-        return (groups, nets, fresh, WalletActivityMoney.monthShares(entries), unpricedDays, dust)
+        return (groups, nets, fresh, WalletActivityMoney.monthShares(entries), unpricedDays, dust, book)
     }
 
     /// "4 new since you last looked", over the first of them, in the rows'
@@ -1718,7 +1731,8 @@ extension FeedScreen {
                            movingLeads: Bool = false,
                            rungs: [UUID: HoldingsAssets.Rung] = [:],
                            quiet: Bool = false,
-                           ledger: Bool = false) -> some View {
+                           ledger: Bool = false,
+                           steady: WalletSteadyBook = .init()) -> some View {
         ForEach(Array(groups.enumerated()), id: \.element.0) { groupIndex, group in
             let (label, dayRows) = group
             // The days stand on the ground (2026-12-07, over the same day's
@@ -1842,7 +1856,14 @@ extension FeedScreen {
                         // (corollary 3): this re-evaluates against the array
                         // it already holds when a heal's delete lands.
                         if let thing = item.live {
-                            if let partner = ownMoves[thing.id]?.live {
+                            if steady.heads[row.id] != nil, let head = steady.rows[row.id] {
+                                // A fold's head (steady rows): a tap opens it in place.
+                                walletSteadyRow(head, thing: thing, index: i, fold: row.id)
+                            } else if steady.children.contains(row.id), let member = steady.rows[row.id] {
+                                walletFoldChildRow(member, thing: thing, index: i)
+                            } else if let entry = steady.rows[row.id], !entry.transfer {
+                                walletSteadyRow(entry, thing: thing, index: i)
+                            } else if let partner = ownMoves[thing.id]?.live {
                                 walletOwnMoveRow(sent: thing, received: partner, index: i,
                                                  quiet: quiet && label != Self.underWayGroup
                                                      && label != Self.needsYouGroup,
@@ -1927,6 +1948,453 @@ extension FeedScreen {
         .buttonStyle(RowPress())
         .accessibilityLabel(Text(verbatim: "\(WalletDust.words(count: count)), \(figure)"))
         .accessibilityHint(open ? Text("Hides them") : Text("Shows them"))
+        .listRowInsets(EdgeInsets())
+        .feedRowBackground()
+        .listRowSeparator(.hidden)
+    }
+
+    // MARK: - Steady rows (owner, 2026-12-10)
+
+    /// **STEADY ROWS.** Transactions' money rows, read once per layout pass:
+    /// each row's words in the one shape, then `WalletRowFold`'s plan (a swap
+    /// absorbs its money-less legs and its approval, a day's repeats fold),
+    /// then the days rewritten as drawn: a fold's head stands where its first
+    /// member stood, its members under it only while it is open. The day's
+    /// net was read before any of this, over every row (`walletStreamLayout`).
+    func walletSteadyLayout(_ days: [(String, [FeedRow])], ownMoves: [UUID: KeyedThing])
+        -> (days: [(String, [FeedRow])], book: WalletSteadyBook) {
+        var book = WalletSteadyBook()
+        var facts: [WalletRowFold.Facts] = []
+        var rowsByID: [String: FeedRow] = [:]
+        for (label, rows) in days {
+            for row in rows {
+                rowsByID[row.id] = row
+                guard case .single(let item) = row.kind, let thing = item.live,
+                      let entry = walletSteadyEntry(thing, day: label, rowID: row.id,
+                                                    partner: ownMoves[thing.id]?.live) else { continue }
+                book.rows[row.id] = entry
+                facts.append(entry.facts)
+            }
+        }
+        let plan = WalletRowFold.plan(facts)
+        // A swap's venue said by the approval it absorbed.
+        for (id, venue) in plan.venues { book.rows[id]?.said = String(localized: "Swapped on \(venue)") }
+        let drawn = days.map { label, rows -> (String, [FeedRow]) in
+            var kept: [FeedRow] = []
+            for item in WalletRowFold.drawn(rows.map(\.id), plan: plan, open: walletDustOpen) {
+                switch item {
+                case .row(let id):
+                    if let row = rowsByID[id] { kept.append(row) }
+                case .head(let fold):
+                    guard let first = fold.ids.first, let row = rowsByID[first],
+                          let lead = book.rows[first] else { continue }
+                    // The head is its own row, keyed by the fold, so an open
+                    // fold's first member can stand under it as itself.
+                    kept.append(FeedRow(id: fold.key, date: row.date, kind: row.kind,
+                                        ambient: row.ambient, source: row.source))
+                    book.heads[fold.key] = fold
+                    book.rows[fold.key] = Self.walletFoldHead(fold, lead: lead)
+                case .child(let id, _):
+                    if let row = rowsByID[id] { kept.append(row); book.children.insert(id) }
+                }
+            }
+            return (label, kept)
+        }
+        return (drawn, book)
+    }
+
+    /// A fold's head: its first member's name and mark, what they did and
+    /// how many times, the sums on the right.
+    static func walletFoldHead(_ fold: WalletRowFold.Fold, lead: WalletSteady) -> WalletSteady {
+        var head = lead
+        let count = fold.ids.count
+        if fold.act == .minted, lead.facts.key == WalletSteady.nftKey {
+            // "3 NFTs / Minted": the name already counts them.
+            head.name = String(localized: "\(count) NFTs")
+        } else {
+            head.said = String(localized: "\(lead.said) · \(count) times")
+        }
+        head.extra = nil
+        head.dollars = fold.usd.flatMap { usd in
+            Self.walletSteadyDollars(usd).map { lead.sign + $0 }
+        }
+        head.quantity = fold.amount.map { amount in
+            let text = [amount, fold.symbol].compactMap { $0 }.joined(separator: " ")
+            return BalancePrivacy.shared.amount(text, unit: fold.symbol)
+        }
+        head.noPrice = fold.usd == nil && lead.noPrice
+        head.spoken = [head.name, head.said, head.money ?? "", head.under ?? ""]
+            .filter { !$0.isEmpty }.joined(separator: ", ")
+        head.transfer = false
+        return head
+    }
+
+    /// Dollars as a row says them, nil when they read as nothing ("$0.00").
+    static func walletSteadyDollars(_ usd: Double) -> String? {
+        guard usd.isFinite else { return nil }
+        let text = WalletValue.payment(usd)
+        return text.contains(where: { ("1"..."9").contains($0) }) ? text : nil
+    }
+
+    /// The transaction a row belongs to, lowercased, read off its ref (a
+    /// light column; `content` is not prefetched, so reading it here would
+    /// fault every row): "wallet:swap:<network>:<hash>", an approval's
+    /// "wallet:approval:<network>:<hash>:<log>", a Zerion leg's
+    /// "wallet:zerion:<hash>:…" and an Alchemy leg's "wallet:<hash>:log:N".
+    static func walletTxHash(_ thing: Thing) -> String? {
+        guard let ref = thing.sourceRef, ref.hasPrefix("wallet:") else { return nil }
+        for prefix in ["wallet:swap:", "wallet:approval:", "wallet:permit2:"] where ref.hasPrefix(prefix) {
+            let parts = ref.dropFirst(prefix.count).split(separator: ":")
+            return parts.count >= 2 ? parts[1].lowercased() : nil
+        }
+        var rest = ref.dropFirst("wallet:".count)
+        if rest.hasPrefix("zerion:") { rest = rest.dropFirst("zerion:".count) }
+        guard let hash = rest.split(separator: ":").first, hash.hasPrefix("0x"), hash.count == 66 else { return nil }
+        return hash.lowercased()
+    }
+
+    /// "+0.000498 WETH" → ("0.000498", "WETH"); "All USDC" → (nil, "All USDC").
+    static func walletSteadySplit(_ figure: String?) -> (amount: String?, symbol: String?) {
+        guard var text = figure?.trimmingCharacters(in: .whitespaces), !text.isEmpty else { return (nil, nil) }
+        if let first = text.first, first == "+" || first == "−" || first == "-" { text.removeFirst() }
+        guard let first = text.first, first.isNumber, let space = text.firstIndex(of: " ") else { return (nil, text) }
+        return (String(text[..<space]), String(text[text.index(after: space)...]).trimmingCharacters(in: .whitespaces))
+    }
+
+    /// The mark a token row leads with: its own, else (an Aave deposit
+    /// receipt, "aBasUSDC") its underlying's, as a wrapper wears what it
+    /// wraps (`BrandMark`); a symbol with neither keeps its monogram.
+    static func walletSteadyTokenMark(_ symbol: String) -> String {
+        guard !AssetMark.hasAsset(symbol) else { return symbol }
+        for prefix in ["aBas", "aEth", "aArb", "aOpt", "aPol", "aAva", "aGno", "aLin", "aScr", "a"]
+        where symbol.hasPrefix(prefix) && symbol.count > prefix.count {
+            let under = String(symbol.dropFirst(prefix.count))
+            if under.first?.isUppercase == true, AssetMark.hasAsset(under) { return under }
+        }
+        return symbol
+    }
+
+    /// A place's mark for a row that names it ("Aztec", "Public → Railgun"):
+    /// the protocol's, else a brand the app bundles; nil for anyone else.
+    static func walletSteadyPlaceMark(_ name: String) -> String? {
+        for part in name.components(separatedBy: " → ").reversed() {
+            if let mark = ProtocolMark.mark(forVenue: part) { return mark }
+        }
+        return nil
+    }
+
+    /// One row's steady words and its facts for the plan; nil keeps the row's
+    /// own drawing (a Safe row, a card's sentence, a Wise stage, a marked
+    /// row the words cannot read).
+    func walletSteadyEntry(_ thing: Thing, day: String, rowID: String, partner: Thing?) -> WalletSteady? {
+        let base = WalletRowFold.Facts(id: rowID, day: day, act: .other, key: nil,
+                                       tx: Self.walletTxHash(thing), wallet: thing.walletAddress?.lowercased(),
+                                       party: thing.counterpartyAddress?.lowercased(), at: thing.capturedAt,
+                                       stands: thing.isFlagged || Self.walletIsUnderWay(thing))
+        func facts(_ act: WalletRowFold.Act, key: String?, usd: Double? = nil, amount: String? = nil,
+                   symbol: String? = nil, stands: Bool = false) -> WalletRowFold.Facts {
+            Self.walletSteadyFacts(base, act, key: key, usd: usd, amount: amount, symbol: symbol, stands: stands)
+        }
+        func masked(_ amount: String?, _ symbol: String?) -> String? {
+            guard let amount else { return nil }
+            return BalancePrivacy.shared.amount([amount, symbol].compactMap { $0 }.joined(separator: " "), unit: symbol)
+        }
+        // A move between your own accounts: the pair, "Moved", unsigned.
+        if let partner {
+            guard !thing.isFlagged, !partner.isFlagged else { return nil }
+            let (route, bank) = Self.walletOwnRoute(walletPlaceName(thing), walletPlaceName(partner))
+            let raw = thing.transferAmount ?? ""
+            let split = Self.walletSteadySplit(raw)
+            let usd = Self.walletRowUSD(thing)
+            let bankMove = thing.source == SimpleFINShape.source
+            return WalletSteady(name: route, said: String(localized: "Moved"),
+                                extra: bankMove ? bank : nil,
+                                dollars: usd.flatMap(Self.walletSteadyDollars),
+                                quantity: bankMove ? nil : masked(split.amount, split.symbol),
+                                noPrice: usd == nil,
+                                lead: .glyph("arrow.left.arrow.right"),
+                                spoken: String(localized: "\(route), moved \(raw)"),
+                                facts: facts(.moved, key: nil, stands: true))
+        }
+        let direction = thing.transferDirection
+        if direction == "sent" || direction == "received" {
+            let received = direction == "received"
+            let acted = Self.walletMoveWords(thing)
+            // Into or out of a private place: your money moved between your
+            // own places, told by its words (unsigned, the place's mark).
+            if let acted, acted.stayed, !acted.spent, !acted.waits, !thing.isFlagged {
+                return walletSteadyWords(thing, words: acted, base: base)
+            }
+            let raw = thing.transferAmount ?? ""
+            let symbol = WalletFlow.tokenSymbol(raw)
+            let split = Self.walletSteadySplit(raw)
+            let tokenMove = !symbol.isEmpty && !WalletCards.isSpend(thing)
+            let usd = Self.walletRowUSD(thing)
+            let sign = received ? "+" : "−"
+            let dollars = usd.flatMap(Self.walletSteadyDollars).map { sign + $0 }
+            let privately = thing.title.contains(" privately")
+            let act: WalletRowFold.Act = privately ? (received ? .receivedPrivately : .sentPrivately)
+                : (received ? .received : .sent)
+            let name = Self.walletMoveName(thing, acted: acted)
+            let said = acted?.clause ?? (received ? String(localized: "Received") : String(localized: "Sent"))
+            let key = thing.counterpartyAddress?.lowercased()
+                ?? thing.transferCounterparty.flatMap { $0.isEmpty ? nil : $0.lowercased() }
+            let peer = thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true
+            return WalletSteady(name: name, said: said,
+                                dollars: dollars,
+                                quantity: tokenMove ? masked(split.amount, symbol) : nil,
+                                sign: sign,
+                                ink: received && !thing.hasSecurityFlag("symbol") ? .into : .out,
+                                noPrice: usd == nil,
+                                lead: .move,
+                                spoken: [name, said, dollars ?? "", raw].filter { !$0.isEmpty }.joined(separator: ", "),
+                                facts: facts(act, key: key, usd: dollars == nil ? nil : usd,
+                                             amount: tokenMove ? split.amount : nil,
+                                             symbol: symbol.isEmpty ? nil : symbol,
+                                             stands: !tokenMove || peer || acted?.waits == true),
+                                transfer: true)
+        }
+        // Told only in its title: a swap, an approval, a mint, a private receive.
+        guard !thing.isFlagged, let words = WalletRowWords.read(thing.title),
+              !words.spent, !words.waits else { return nil }
+        return walletSteadyWords(thing, words: words, base: base)
+    }
+
+    /// The plan's facts for a row, over the ones every row carries.
+    static func walletSteadyFacts(_ base: WalletRowFold.Facts, _ act: WalletRowFold.Act, key: String?,
+                                  usd: Double? = nil, amount: String? = nil, symbol: String? = nil,
+                                  venue: String? = nil, stands: Bool = false) -> WalletRowFold.Facts {
+        var f = base
+        f.act = act
+        f.key = key
+        f.usd = usd
+        f.amount = amount
+        f.symbol = symbol
+        f.venue = venue
+        f.stands = base.stands || stands
+        return f
+    }
+
+    /// A row read from its words, in the steady shape.
+    func walletSteadyWords(_ thing: Thing, words: WalletRowWords.Words,
+                           base: WalletRowFold.Facts) -> WalletSteady? {
+        func facts(_ act: WalletRowFold.Act, _ key: String?, _ usd: Double?, _ amount: String?, _ symbol: String?,
+                   _ venue: String?, _ stands: Bool) -> WalletRowFold.Facts {
+            Self.walletSteadyFacts(base, act, key: key, usd: usd, amount: amount, symbol: symbol,
+                                   venue: venue, stands: stands)
+        }
+        let split = Self.walletSteadySplit(words.figure)
+        func masked(_ amount: String?, _ symbol: String?) -> String? {
+            guard let amount else { return nil }
+            return BalancePrivacy.shared.amount([amount, symbol].compactMap { $0 }.joined(separator: " "), unit: symbol)
+        }
+        /// Dollars a dollar token's quantity already is.
+        func stable(_ amount: String?, _ symbol: String?) -> Double? {
+            guard let amount, let symbol, WalletStables.isDollar(symbol) else { return nil }
+            return Double(amount.replacingOccurrences(of: ",", with: ""))
+        }
+        let spoken = words.spoken ?? [words.name, words.clause].compactMap { $0 }.joined(separator: ", ")
+        // A swap: the pair, "Swapped [on venue]", what came in, the dollars
+        // of a dollar side, unsigned (the money stayed yours).
+        if let legs = WalletRowWords.swapLegs(thing.title) {
+            let venue = legs.venue ?? thing.transferCounterparty.flatMap { $0.isEmpty ? nil : $0 }
+            let usd = stable(legs.inn.amount, legs.inn.symbol) ?? stable(legs.out.amount, legs.out.symbol)
+            return WalletSteady(name: words.name,
+                                said: venue.map { String(localized: "Swapped on \($0)") } ?? String(localized: "Swapped"),
+                                dollars: usd.flatMap(Self.walletSteadyDollars),
+                                quantity: masked(legs.inn.amount, legs.inn.symbol),
+                                noPrice: usd == nil,
+                                lead: .asset(Self.walletSteadyTokenMark(legs.inn.symbol)),
+                                spoken: spoken,
+                                facts: facts(.swapped, words.name.lowercased(), usd, legs.inn.amount,
+                                             legs.inn.symbol, venue, false))
+        }
+        let place = Self.walletSteadyPlaceMark(words.name)
+        switch words.act {
+        case .granted?:
+            // An approval: who holds the key, "Approved", what it opens. Not
+            // money, so no "No price" under it.
+            return WalletSteady(name: words.name, said: String(localized: "Approved"), extra: words.clause,
+                                quantity: words.figure.map { BalancePrivacy.shared.amount($0, unit: split.symbol) },
+                                noPrice: false,
+                                lead: place.map(WalletSteady.Lead.asset) ?? .act(.granted),
+                                spoken: spoken,
+                                facts: facts(.approved, words.name.lowercased(), nil, split.amount, split.symbol,
+                                             words.name, false))
+        case .received?, .sent?:
+            let received = words.act == .received
+            let privately = thing.title.contains(" privately")
+            let usd = stable(split.amount, split.symbol)
+            let sign = received ? "+" : "−"
+            let stays = words.stayed
+            return WalletSteady(name: words.name, said: words.clause ?? "",
+                                dollars: usd.flatMap(Self.walletSteadyDollars).map { stays ? $0 : sign + $0 },
+                                quantity: masked(split.amount, split.symbol),
+                                sign: stays ? "" : sign,
+                                ink: stays ? .even : received && !thing.hasSecurityFlag("symbol") ? .into : .out,
+                                noPrice: usd == nil,
+                                lead: place.map(WalletSteady.Lead.asset) ?? .act(received ? .received : .sent),
+                                spoken: spoken,
+                                facts: facts(privately ? (received ? .receivedPrivately : .sentPrivately)
+                                                       : (received ? .received : .sent),
+                                             words.name.lowercased(), usd, split.amount, split.symbol, nil, stays))
+        case .minted?, .burned?:
+            let minted = words.act == .minted
+            return WalletSteady(name: words.name, said: words.clause ?? "",
+                                quantity: masked(split.amount, split.symbol),
+                                sign: minted ? "+" : "−",
+                                ink: minted && !thing.hasSecurityFlag("symbol") ? .into : .out,
+                                noPrice: true,
+                                lead: .act(minted ? .minted : .burned),
+                                spoken: spoken,
+                                facts: facts(minted ? .minted : .other,
+                                             split.amount == nil ? WalletSteady.nftKey : split.symbol?.lowercased(),
+                                             nil, split.amount, split.symbol, nil, false))
+        case .some(let act):
+            // Deposited, withdrew, revoked, bought: named, said, unsigned.
+            let usd = stable(split.amount, split.symbol)
+            return WalletSteady(name: words.name, said: words.clause ?? "",
+                                dollars: usd.flatMap(Self.walletSteadyDollars),
+                                quantity: masked(split.amount, split.symbol),
+                                noPrice: usd == nil,
+                                lead: place.map(WalletSteady.Lead.asset)
+                                    ?? (act == .exchanged ? split.symbol.map(WalletSteady.Lead.asset) : nil)
+                                    ?? .act(act),
+                                spoken: spoken,
+                                facts: facts(.other, nil, usd, split.amount, split.symbol, nil, true))
+        case nil:
+            // A move between your own accounts the ingest named ("Moved").
+            guard words.stayed, thing.title.hasPrefix("Moved ") else { return nil }
+            let usd = stable(split.amount, split.symbol)
+            return WalletSteady(name: words.name, said: words.clause ?? String(localized: "Moved"),
+                                dollars: usd.flatMap(Self.walletSteadyDollars),
+                                quantity: masked(split.amount, split.symbol),
+                                noPrice: usd == nil,
+                                lead: .glyph("arrow.left.arrow.right"),
+                                spoken: spoken,
+                                facts: facts(.moved, nil, usd, split.amount, split.symbol, nil, true))
+        }
+    }
+
+    /// The steady row's lead: the transfer row's own mark, a token's or a
+    /// place's, what it did where nothing better is known.
+    @ViewBuilder
+    func walletSteadyLead(_ lead: WalletSteady.Lead, thing: Thing) -> some View {
+        switch lead {
+        case .move:
+            walletMoveMark(thing, acted: Self.walletMoveWords(thing),
+                           peerLine: thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true
+                               ? TitleSeam.split(thing.title).line : nil,
+                           steady: true)
+        case .asset(let name):
+            AssetMark(name: name, size: DS.Face.list)
+                .accessibilityHidden(true)
+        case .act(let act):
+            WalletMarkView(mark: .kind(thing.kind, flagged: thing.isFlagged, symbol: act.symbol,
+                                       tint: Color(hex: act.hex), badge: nil),
+                           size: DS.Face.list)
+        case .glyph(let symbol):
+            WalletMarkView(mark: .symbol(symbol, tint: DS.textSecondary), size: DS.Face.list)
+        }
+    }
+
+    /// **ONE ROW SHAPE (steady rows).** The mark, the name over what
+    /// happened, and on the right the dollars over the token's quantity (or
+    /// the quantity over "No price"). Money in is green and semibold; the
+    /// rest regular, in the primary ink (the quiet ledger). A fold's head
+    /// opens its members in place instead of a sheet.
+    func walletSteadyRow(_ s: WalletSteady, thing: Thing, index: Int, fold: String? = nil) -> some View {
+        let open = fold.map { walletDustOpen.contains($0) } ?? false
+        let money = s.money
+        let inGreen = s.ink == .into
+        return Button {
+            DSHaptic.selection()
+            if let fold {
+                withAnimation(DS.Motion.standard) {
+                    if open { walletDustOpen.remove(fold) } else { walletDustOpen.insert(fold) }
+                }
+            } else {
+                openThing(thing)
+            }
+        } label: {
+            HStack(spacing: DS.Space.s3) {
+                walletSteadyLead(s.lead, thing: thing)
+                // Each line shares its width with its own figure: the name
+                // with the money, what happened with the grey quantity, so
+                // "Received privately" is never cut for "+0.000498 WETH".
+                VStack(alignment: .leading, spacing: 2) {
+                    // The Spacer carries the gap; a stack spacing too would
+                    // charge it three times and cut "· 2 times".
+                    HStack(alignment: .firstTextBaseline, spacing: 0) {
+                        Text(s.name)
+                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .lineLimit(1)
+                        Spacer(minLength: DS.Space.s2)
+                        if let money {
+                            Text(money)
+                                .dsText(.price17)
+                                .foregroundStyle(inGreen ? DS.confirmInk : DS.textPrimary)
+                                .fontWeight(inGreen ? .semibold : .regular)
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .layoutPriority(1)
+                        }
+                    }
+                    if !s.line.isEmpty || s.under != nil {
+                        HStack(alignment: .firstTextBaseline, spacing: 0) {
+                            Text(s.line)
+                                .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                .lineLimit(1)
+                            Spacer(minLength: DS.Space.s2)
+                            if let under = s.under {
+                                Text(under)
+                                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                                    .layoutPriority(1)
+                            }
+                        }
+                    }
+                }
+            }
+            .frame(minHeight: DSFeed.headHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .dsHover()
+        .modifier(rowEntrance(index))
+        .accessibilityLabel(Text(verbatim: s.spoken))
+        .accessibilityHint(fold == nil ? Text(verbatim: "") : open ? Text("Hides them") : Text("Shows them"))
+        .walletListRow()
+    }
+
+    /// One member of an open fold, under its head: its quantity (or its
+    /// name), and its dollars, one grey line in the text column. A tap
+    /// opens its sheet.
+    func walletFoldChildRow(_ s: WalletSteady, thing: Thing, index: Int) -> some View {
+        let left = s.quantity ?? s.name
+        let right = s.dollars ?? ""
+        return Button {
+            DSHaptic.selection()
+            openThing(thing)
+        } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text(verbatim: left)
+                    .dsText(.fact15).monospacedDigit().lineLimit(1)
+                Spacer(minLength: DS.Space.s2)
+                if !right.isEmpty {
+                    Text(verbatim: right).dsText(.fact15).monospacedDigit().lineLimit(1)
+                }
+            }
+            .foregroundStyle(DS.textSecondary)
+            .padding(.vertical, DS.Space.s1)
+            .padding(.leading, DSRoomChassis.rowInset + DS.Face.list + DS.Space.s3)
+            .padding(.trailing, DSRoomChassis.rowInset)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .modifier(rowEntrance(index))
+        .accessibilityLabel(Text(verbatim: [s.name, left, right].filter { !$0.isEmpty }.joined(separator: ", ")))
         .listRowInsets(EdgeInsets())
         .feedRowBackground()
         .listRowSeparator(.hidden)
@@ -2120,15 +2588,9 @@ extension FeedScreen {
         // **ONE RULE (prd §2025):** the name is the other side, the line the
         // verb and one fact, the right the money. A title the words can read
         // (a Wise stage, a private place, a receive) gives its name and verb.
-        let acted = thing.transferCounterparty?.isEmpty == false || thing.counterpartyAddress != nil
-            || WalletCards.isSpend(thing) ? nil : WalletRowWords.read(thing.title)
-        // An asset is not who sent it: the app names the other side, unless
-        // the app is the Wallet itself, where the asset is all we know.
+        let acted = Self.walletMoveWords(thing)
         let seat = BridgeCatalog.seatName(forSource: thing.source)
-        let actedName = acted.map { $0.nameIsAsset && thing.source != "Wallet" ? seat : $0.name }
-        let named = thing.transferCounterparty.flatMap { $0.isEmpty ? nil : $0 }
-            ?? thing.counterpartyAddress.map(WalletStore.shortAddress)
-            ?? (WalletCards.isSpend(thing) ? seat : actedName ?? thing.title)
+        let named = Self.walletMoveName(thing, acted: acted)
         // Under "Needs you" a stuck Wise transfer leads with its amounts, not
         // the heading's own words (prd §1378).
         let who = underNeedsYou ? NeedsYouWords.name(named) : named
@@ -2198,7 +2660,15 @@ extension FeedScreen {
         let tellsQuantity = arrived == nil && quantity != nil
             && !WalletStables.isDollar(WalletFlow.tokenSymbol(thing.transferAmount ?? ""))
         let says = [plainVerb ? nil : verb, held, tellsQuantity ? quantity : nil].compactMap { $0 }
-        let line = peerLine ?? (says.isEmpty ? ""
+        // **STEADY ROWS (owner, 2026-12-10).** On Transactions every money
+        // row is one shape: the line always says what happened ("Sent",
+        // "Received"), and the token's quantity stands under the dollars on
+        // the right, never on the line.
+        let steady = ledger && !told
+        let line = peerLine ?? (steady
+            ? [verb ?? (received ? String(localized: "Received") : nil), account ?? cardLine, held]
+                .compactMap { $0 }.joined(separator: " · ")
+            : says.isEmpty ? ""
             : [plainVerb ? nil : verb, account ?? cardLine, held, tellsQuantity ? quantity : nil]
                 .compactMap { $0 }.joined(separator: " · "))
         // Money that stayed yours (into a private place, a move) is unsigned
@@ -2208,7 +2678,7 @@ extension FeedScreen {
         // ETH into Privacy Pools" beside "−0.3000 ETH" said it twice and
         // truncated the title to do so. The column stays for dollars.
         let trailing: String = {
-            var text = !amount.dollars && amount.known && who.contains(thing.transferAmount ?? "\u{0}")
+            var text = !steady && !amount.dollars && amount.known && who.contains(thing.transferAmount ?? "\u{0}")
                 ? "" : amount.text
             // A move with no stamped amount still says the one its title held.
             if text.isEmpty, let figure = acted?.figure { text = figure }
@@ -2222,6 +2692,11 @@ extension FeedScreen {
         // Size is the amount (2026-12-07): a row that is a twentieth of its
         // month or more stands on Holdings' rungs, its money on the name's line.
         let sized = rung > .plain && !stays && amount.dollars
+        // The right column's second line (steady rows): the token's quantity
+        // under its dollars, or "No price" under a quantity nothing priced.
+        let under: String? = !steady ? nil
+            : amount.dollars ? quantity
+            : amount.known && !stays && usd == nil ? String(localized: "No price") : nil
         if quiet, stays, !thing.isFlagged, acted?.waits != true, !Self.walletIsUnderWay(thing) {
             walletQuietRow(thing, glyph: acted?.act?.symbol
                                ?? WalletActionMark.action(direction: thing.transferDirection,
@@ -2234,63 +2709,7 @@ extension FeedScreen {
             DSHaptic.selection()
             openThing(thing)
         } label: {
-            let mark = Group {
-                let symbol = WalletFlow.tokenSymbol(thing.transferAmount ?? "")
-                // **A PROTOCOL'S ROW LEADS WITH WHAT IT DID (prd §1685).** A
-                // swap's counterparty is a router, whose face is a stranger's
-                // tint, and a deposit's lead was its token; the action glyph
-                // leads and the protocol rides its corner, so its mark is
-                // never read as the token that moved.
-                let carrier = ProtocolMark.mark(counterparty: thing.transferCounterparty,
-                                                venue: thing.transferVenue, source: thing.source)
-                if peerLine != nil, let app = thing.transferVenue {
-                    // The payment app it went to (prd §2036), an app's squircle.
-                    BridgeIcon(name: app, size: DS.Face.list)
-                } else if let carrier, !WalletCards.isSpend(thing), thing.source != SimpleFINShape.source,
-                   !(thing.counterpartyAddress ?? "").isEmpty || !symbol.isEmpty {
-                    let act = WalletActionMark.action(direction: thing.transferDirection,
-                                                      sourceRef: thing.sourceRef)
-                    WalletMarkView(mark: .kind(thing.kind, flagged: thing.isFlagged,
-                                               symbol: act.symbol, tint: Color(hex: act.hex),
-                                               badge: carrier),
-                                   size: DS.Face.list)
-                } else if let address = thing.counterpartyAddress, !address.isEmpty {
-                    WalletFace(address: address, size: DS.Face.list, circular: true)
-                } else if WalletCards.isSpend(thing) {
-                    // A card spend's subject is the CARD, not the coin it
-                    // settled in (prd §1311, user: "why is this showing
-                    // Tether"): the row is named for the card two lines down,
-                    // and a Tether mark beside "Plasma One" reads as Tether's
-                    // row. The token stays on the subline.
-                    BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
-                               size: DS.Face.list)
-                } else if thing.source == SimpleFINShape.source {
-                    // A bank account's row wears its bank (prd §1663).
-                    // **APPS ARE SQUIRCLES, TOKENS AND PEOPLE CIRCLES (prd §2020):**
-                    // a bank, a card and a folded app wear the app's shape.
-                    BankMark(connID: SimpleFINShape.connID(fromRef: thing.sourceRef),
-                             size: DS.Face.list)
-                } else if symbol.isEmpty, thing.source != "Wallet" {
-                    // A folded app's row with no token (a Wise transfer, prd
-                    // §1067) wears its app's mark, not a "?" monogram.
-                    BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
-                               size: DS.Face.list)
-                } else if symbol.isEmpty {
-                    // No address and no token (a transfer named only in its
-                    // title, "from sam.eth"): the way it moved, never
-                    // AssetMark's "?" for an empty name (prd §1076).
-                    WalletMarkView(mark: .symbol(thing.transferDirection == "sent"
-                                                    ? "arrow.up.right" : "arrow.down.left",
-                                                 tint: DS.textSecondary),
-                                   size: DS.Face.list)
-                } else if acted?.nameIsAsset == true, thing.source != "Wallet" {
-                    // The app names the other side, so its mark leads, an
-                    // app's squircle (prd §2025), never the token's coin.
-                    BridgeIcon(name: seat, size: DS.Face.list)
-                } else {
-                    AssetMark(name: symbol, size: DS.Face.list)
-                }
-            }
+            let mark = walletMoveMark(thing, acted: acted, peerLine: peerLine, steady: steady)
             if told {
                 // A thread's row (Under way): the mark is the speaker, the
                 // name over its state line in one bubble that hugs them
@@ -2328,15 +2747,31 @@ extension FeedScreen {
                 .frame(minHeight: DSFeed.headHeight)
                 .contentShape(Rectangle())
             } else {
+            // A steady row pairs each line with its own figure, as a sized
+            // row does: the name with the money, the line with the quantity.
+            let paired = sized || steady
             HStack(spacing: DS.Space.s3) {
                 mark
                 VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    HStack(alignment: .firstTextBaseline, spacing: steady ? 0 : DS.Space.s2) {
                         // Only the number grows (user, 2026-12-07: "accountless.eth
                         // wrapped on second row. we should make only the numbers large").
                         Text(who)
                             .dsText(.body17).foregroundStyle(DS.textPrimary)
                             .lineLimit(1)
+                        if !sized, steady, !trailing.isEmpty {
+                            Spacer(minLength: DS.Space.s2)
+                            Text(trailing)
+                                .dsText(.price17)
+                                .foregroundStyle(stays ? DS.textSecondary
+                                                 : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
+                                                 : amount.known || acted?.figure != nil ? DS.textPrimary : DS.textTertiary)
+                                .fontWeight(Self.walletLedgerWeight(trailing, ledger: ledger,
+                                                                    inGreen: !stays && !thing.hasSecurityFlag("symbol")))
+                                .monospacedDigit()
+                                .lineLimit(1)
+                                .layoutPriority(1)
+                        }
                         if sized {
                             Spacer(minLength: DS.Space.s2)
                             Text(trailing)
@@ -2350,17 +2785,27 @@ extension FeedScreen {
                                 .layoutPriority(1)
                         }
                     }
-                    if !line.isEmpty {
-                        // 15 in secondary ink, Holdings' line (prd §2024); a
-                        // state still waiting takes the attention ink (§2025).
-                        // Only the state WORD takes it (§1004, design pass
-                        // D10): "Sending" amber, "· €141 arrives" grey.
-                        Self.walletStateLine(line, waiting: acted?.waits == true || Self.walletIsUnderWay(thing))
-                            .dsText(.fact15)
-                            .lineLimit(1)
+                    if !line.isEmpty || (paired && under != nil) {
+                        HStack(alignment: .firstTextBaseline, spacing: steady ? 0 : DS.Space.s2) {
+                            // 15 in secondary ink, Holdings' line (prd §2024); a
+                            // state still waiting takes the attention ink (§2025).
+                            // Only the state WORD takes it (§1004, design pass
+                            // D10): "Sending" amber, "· €141 arrives" grey.
+                            Self.walletStateLine(line, waiting: acted?.waits == true || Self.walletIsUnderWay(thing))
+                                .dsText(.fact15)
+                                .lineLimit(1)
+                            if paired, let under {
+                                Spacer(minLength: DS.Space.s2)
+                                Text(under)
+                                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                    .monospacedDigit()
+                                    .lineLimit(1)
+                                    .layoutPriority(1)
+                            }
+                        }
                     }
                 }
-                if !sized {
+                if !paired {
                 Spacer(minLength: DS.Space.s2)
                 // − out in the primary ink, + in green, what stayed yours grey
                 // (prd §2025); a look-alike token never wears the green.
@@ -2384,11 +2829,99 @@ extension FeedScreen {
         .modifier(rowEntrance(index))
         // Read as drawn for a folded app's row, never "Sent to £200".
         .accessibilityLabel(Text(verbatim: (folded || acted != nil
-            ? [acted?.spoken ?? who, line, trailing]
-            : ["\(received ? String(localized: "Received from") : String(localized: "Sent to")) \(who)", arrived ?? "", trailing])
+            ? [acted?.spoken ?? who, line, trailing, under ?? ""]
+            : ["\(received ? String(localized: "Received from") : String(localized: "Sent to")) \(who)", arrived ?? "", trailing, under ?? ""])
             .filter { !$0.isEmpty }.joined(separator: ", ")))
         .walletListRow()
         }
+    }
+
+    /// Who the move was with and how it moved, as its row's lead: the
+    /// transfer row's mark, and a fold's head of such rows (steady rows,
+    /// 2026-12-10) wears its first member's.
+    @ViewBuilder
+    func walletMoveMark(_ thing: Thing, acted: WalletRowWords.Words?, peerLine: String?,
+                        steady: Bool = false) -> some View {
+        let seat = BridgeCatalog.seatName(forSource: thing.source)
+        let symbol = WalletFlow.tokenSymbol(thing.transferAmount ?? "")
+        // **A PROTOCOL'S ROW LEADS WITH WHAT IT DID (prd §1685).** A
+        // swap's counterparty is a router, whose face is a stranger's
+        // tint, and a deposit's lead was its token; the action glyph
+        // leads and the protocol rides its corner, so its mark is
+        // never read as the token that moved.
+        let carrier = ProtocolMark.mark(counterparty: thing.transferCounterparty,
+                                        venue: thing.transferVenue, source: thing.source)
+        if peerLine != nil, let app = thing.transferVenue {
+            // The payment app it went to (prd §2036), an app's squircle.
+            BridgeIcon(name: app, size: DS.Face.list)
+        } else if steady, let carrier, !thing.isFlagged, !WalletCards.isSpend(thing),
+                  thing.source != SimpleFINShape.source {
+            // **A KNOWN PLACE IS ITS OWN MARK (steady rows, 2026-12-10).** On
+            // Transactions the line says what it did, so the protocol leads
+            // whole, never as a corner on a generic tile.
+            AssetMark(name: carrier, size: DS.Face.list)
+        } else if let carrier, !WalletCards.isSpend(thing), thing.source != SimpleFINShape.source,
+           !(thing.counterpartyAddress ?? "").isEmpty || !symbol.isEmpty {
+            let act = WalletActionMark.action(direction: thing.transferDirection,
+                                              sourceRef: thing.sourceRef)
+            WalletMarkView(mark: .kind(thing.kind, flagged: thing.isFlagged,
+                                       symbol: act.symbol, tint: Color(hex: act.hex),
+                                       badge: carrier),
+                           size: DS.Face.list)
+        } else if let address = thing.counterpartyAddress, !address.isEmpty {
+            WalletFace(address: address, size: DS.Face.list, circular: true)
+        } else if WalletCards.isSpend(thing) {
+            // A card spend's subject is the CARD, not the coin it
+            // settled in (prd §1311, user: "why is this showing
+            // Tether"): the row is named for the card two lines down,
+            // and a Tether mark beside "Plasma One" reads as Tether's
+            // row. The token stays on the subline.
+            BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
+                       size: DS.Face.list)
+        } else if thing.source == SimpleFINShape.source {
+            // A bank account's row wears its bank (prd §1663).
+            // **APPS ARE SQUIRCLES, TOKENS AND PEOPLE CIRCLES (prd §2020):**
+            // a bank, a card and a folded app wear the app's shape.
+            BankMark(connID: SimpleFINShape.connID(fromRef: thing.sourceRef),
+                     size: DS.Face.list)
+        } else if symbol.isEmpty, thing.source != "Wallet" {
+            // A folded app's row with no token (a Wise transfer, prd
+            // §1067) wears its app's mark, not a "?" monogram.
+            BridgeIcon(name: BridgeCatalog.seatName(forSource: thing.source),
+                       size: DS.Face.list)
+        } else if symbol.isEmpty {
+            // No address and no token (a transfer named only in its
+            // title, "from sam.eth"): the way it moved, never
+            // AssetMark's "?" for an empty name (prd §1076).
+            WalletMarkView(mark: .symbol(thing.transferDirection == "sent"
+                                            ? "arrow.up.right" : "arrow.down.left",
+                                         tint: DS.textSecondary),
+                           size: DS.Face.list)
+        } else if acted?.nameIsAsset == true, thing.source != "Wallet" {
+            // The app names the other side, so its mark leads, an
+            // app's squircle (prd §2025), never the token's coin.
+            BridgeIcon(name: seat, size: DS.Face.list)
+        } else {
+            AssetMark(name: symbol, size: DS.Face.list)
+        }
+    }
+
+    /// The row's own words when nothing names the other side ("Received 12.40
+    /// USDC"); nil for a named counterparty or a card spend.
+    static func walletMoveWords(_ thing: Thing) -> WalletRowWords.Words? {
+        thing.transferCounterparty?.isEmpty == false || thing.counterpartyAddress != nil
+            || WalletCards.isSpend(thing) ? nil : WalletRowWords.read(thing.title)
+    }
+
+    /// A move's name: the other side, its short address, the card, else what
+    /// the words name. An asset is not who sent it: the app names the other
+    /// side, unless the app is the Wallet itself, where the asset is all we know.
+    static func walletMoveName(_ thing: Thing, acted: WalletRowWords.Words?) -> String {
+        let seat = BridgeCatalog.seatName(forSource: thing.source)
+        let actedName = acted.map { $0.nameIsAsset && thing.source != "Wallet" ? seat : $0.name }
+        return thing.transferCounterparty.flatMap { $0.isEmpty ? nil : $0 }
+            ?? thing.counterpartyAddress.map(WalletStore.shortAddress)
+            ?? (WalletCards.isSpend(thing) ? seat : actedName ?? thing.title)
     }
 
     /// The due rows grouped under the day each falls due, soonest first.
@@ -2730,4 +3263,57 @@ private struct DayBubbleCap: ViewModifier {
             content.feedRowBackground()
         }
     }
+}
+
+/// **ONE MONEY ROW ON TRANSACTIONS, STEADY (owner, 2026-12-10).** Read once
+/// per layout pass (`walletSteadyLayout`), drawn by `walletSteadyRow`: the
+/// name over what happened, the dollars over the token's quantity.
+struct WalletSteady {
+    enum Lead {
+        /// The transfer row's own mark (`walletMoveMark`).
+        case move
+        /// A token's or a place's mark (`AssetMark`).
+        case asset(String)
+        /// What it did, where nothing better is known.
+        case act(WalletActionMark.Action)
+        case glyph(String)
+    }
+    enum Ink { case into, out, even }
+    /// The fold key every NFT mint shares.
+    static let nftKey = "nft"
+
+    var name: String
+    /// What happened: "Sent", "Received privately", "Swapped on Aerodrome".
+    var said: String
+    /// A fact after it: the account, Pending, "Through Permit2".
+    var extra: String? = nil
+    /// Signed dollars ("−$2.00"), unsigned when the money stayed yours.
+    var dollars: String? = nil
+    /// The token's quantity, unsigned ("0.0013 ETH").
+    var quantity: String? = nil
+    /// The quantity's sign when it stands in the dollars' place.
+    var sign = ""
+    var ink: Ink = .even
+    /// Nothing priced it: the quantity leads and "No price" stands under it.
+    var noPrice = false
+    var lead: Lead
+    var spoken: String
+    var facts: WalletRowFold.Facts
+    /// Drawn by the transfer row unless it heads or sits in a fold.
+    var transfer = false
+
+    var line: String { [said, extra ?? ""].filter { !$0.isEmpty }.joined(separator: " · ") }
+    var money: String? { dollars ?? quantity.map { sign + $0 } }
+    var under: String? {
+        if dollars != nil { return quantity }
+        return noPrice && quantity != nil ? String(localized: "No price") : nil
+    }
+}
+
+/// Transactions' steady rows for one layout pass: each row's words, the
+/// folds' heads by their row id, and the members drawn under an open head.
+struct WalletSteadyBook {
+    var rows: [String: WalletSteady] = [:]
+    var heads: [String: WalletRowFold.Fold] = [:]
+    var children: Set<String> = []
 }

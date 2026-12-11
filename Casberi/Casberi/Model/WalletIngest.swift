@@ -4795,3 +4795,142 @@ enum WalletIngest {
         return f
     }()
 }
+
+#if DEBUG
+extension WalletIngest {
+    /// The mark in every hash and ref the crypto sample lands under; the
+    /// refs are the same on every launch, so a relaunch adds no second set.
+    static let txSampleMark = "0x7e57a5"
+
+    /// **`-txCryptoSample YES` (steady rows, 2026-12-10).** A crypto day set
+    /// built through the ingest's OWN row builders (`thing(from:)`,
+    /// `swapThing`, `zerionTransferDict`), so the rows carry the titles,
+    /// fields and refs a real Zerion or Alchemy pass writes: NFT mints, a
+    /// swap's money-less leg on its own transaction, sends to a named
+    /// address, a stranger's zero-quantity arrival. Approvals and Aztec's
+    /// private receives are written in their stores' own shapes
+    /// (`WalletApprovals`, `PrivateActivity.landAztecReceived`). DEBUG only.
+    @MainActor
+    static func txCryptoSample(wallet: String, now: Date = .now) -> [Thing] {
+        guard let base = allChains.first(where: { $0.network == "base-mainnet" }) else { return [] }
+        let calendar = Calendar.current
+        let today = calendar.startOfDay(for: now)
+        func at(_ day: Int, _ hour: Double) -> Date {
+            let start = calendar.date(byAdding: .day, value: -day, to: today) ?? today
+            // Today's rows stay before now.
+            return day == 0 ? min(now.addingTimeInterval(-60 * (12 - hour)), start.addingTimeInterval(hour * 3600))
+                            : start.addingTimeInterval(hour * 3600)
+        }
+        var n = 0
+        func hash() -> String { n += 1; return txSampleMark + String(format: "%058x", n) }
+        let accountless = "0x7e57a5000000000000000000000000000000acc1"
+        let names = [accountless: "accountless.eth"]
+        let usdc = "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913"
+        let dai = "0x50c5725949a6f0c72e6c4a641f24049a917db0cb"
+        let tac = "0x7e57a5000000000000000000000000000000ac01"
+        let aBasUSDC = "0x4e65fe4dba92790696d040ac24aa414708f5c0ab"
+        let aerodromeRouter = "0xcf77a3ba9a5ca399b7c97c74d54e5b1beb874e43"
+        var out: [Thing] = []
+
+        func zerion(_ h: String, _ received: Bool, _ symbol: String, _ contract: String?, _ amount: Double,
+                    _ counterparty: String?, _ when: Date, op: String, usd: Double?) -> [String: Any] {
+            zerionTransferDict(ZerionAPI.Transfer(hash: h, network: base.network, received: received, symbol: symbol,
+                                                  contract: contract, amount: amount, counterparty: counterparty,
+                                                  when: when, operationType: op, applicationName: nil,
+                                                  valueUSD: usd, feeUSD: received ? nil : 0.01))
+        }
+        func leg(_ t: [String: Any], _ received: Bool) -> Leg {
+            Leg(t: t, chain: base, received: received, ref: "wallet:\(t["uniqueId"] as? String ?? "")", address: wallet)
+        }
+        func transfer(_ t: [String: Any], received: Bool) {
+            let ref = "wallet:\(t["uniqueId"] as? String ?? hash())"
+            if let thing = thing(from: t, chain: base, received: received, ref: ref, address: wallet, names: names) {
+                out.append(thing)
+            }
+        }
+        /// An NFT leg as Alchemy's NFT read returns it: no asset, no value.
+        func nft(_ h: String, received: Bool, from: String, when: Date) -> [String: Any] {
+            ["hash": h, "category": "erc1155", received ? "from" : "to": from,
+             "uniqueId": "\(h):log:\(n)", "metadata": ["blockTimestamp": IngestSupport.isoString(when)],
+             "rawContract": ["address": "0x7e57a5000000000000000000000000000000f7f7"]]
+        }
+        func mint(_ when: Date) {
+            let h = hash()
+            transfer(["hash": h, "category": "erc721", "from": "0x0000000000000000000000000000000000000000",
+                      "tokenId": "0x\(String(n, radix: 16))", "uniqueId": "\(h):log:0",
+                      "metadata": ["blockTimestamp": IngestSupport.isoString(when)],
+                      "rawContract": ["address": "0x7e57a5000000000000000000000000000000f7f7"]], received: true)
+        }
+        func swap(_ sold: (String, String?, Double, Double?), _ bought: (String, String?, Double, Double?),
+                  router: String, when: Date, bareLeg: String? = nil) {
+            let h = hash()
+            let sent = leg(zerion(h, false, sold.0, sold.1, sold.2, router, when, op: "trade", usd: sold.3), false)
+            let got = leg(zerion(h, true, bought.0, bought.1, bought.2, router, when, op: "trade", usd: bought.3), true)
+            if let thing = swapThing(sent: sent, received: got, ref: "wallet:swap:\(base.network):\(h)", names: names) {
+                out.append(thing)
+            }
+            // A leg of the same transaction that carries no amount, as the
+            // NFT read lands one (the bare "…3c86" row on the owner's phone).
+            if let bareLeg { transfer(nft(h, received: true, from: bareLeg, when: when), received: true) }
+        }
+        func aztec(_ when: Date) {
+            let figure = PrivateMoney.figure("498000000000000", decimals: 18, symbol: "WETH")
+            let title = String(localized: "Received \(figure) privately on Aztec")
+            n += 1
+            out.append(Thing(kind: .link, title: title, content: "", source: "Wallet", capturedAt: when,
+                             sourceRef: PrivateMoney.activityPrefix + "aztec-in-\(txSampleMark)-\(n)"))
+        }
+        func approval(spender: String, label: String, amount: String, asset: String, when: Date) {
+            let h = hash()
+            let via = ""   // `WalletApprovals.title`'s Permit2 clause, absent
+            let thing = Thing(kind: .transaction,
+                              title: String(localized: "Approved \(label) to spend \(amount) \(asset)\(via)"),
+                              content: "https://revoke.cash/address/\(wallet)?chainId=8453",
+                              source: "Wallet", capturedAt: when,
+                              sourceRef: "wallet:approval:\(base.network):\(h):0")
+            thing.walletAddress = wallet
+            thing.grantedAt = when
+            thing.counterpartyAddress = spender
+            out.append(thing)
+        }
+
+        // Today: one private receive.
+        aztec(at(0, 9.5))
+        // Yesterday: three mints, two private receives, two small swaps with
+        // a bare leg each, three sends to one name, a stranger's zero.
+        mint(at(1, 21.2)); aztec(at(1, 20.4)); aztec(at(1, 19.8))
+        swap(("ETH", nil, 0.00004, 0.10), ("USDC", usdc, 0.1, 0.10), router: "0x7e57a5000000000000000000000000000000c0de",
+                 when: at(1, 18.6), bareLeg: "0x7e57a500000000000000000000000000000c3c86")
+        swap(("ETH", nil, 0.000004, 0.01), ("USDC", usdc, 0.01, 0.01), router: "0x7e57a5000000000000000000000000000000c0de",
+                 when: at(1, 18.1), bareLeg: "0x7e57a500000000000000000000000000000cea1a")
+        transfer(zerion(hash(), false, "ETH", nil, 0.0013, accountless, at(1, 16), op: "send", usd: 2.00), received: false)
+        transfer(["hash": hash(), "asset": "ETH", "value": 0.00000001, "category": "external",
+                  "from": "0x7e57a5000000000000000000000000000000a032", "uniqueId": "zero:\(n)",
+                  "metadata": ["blockTimestamp": IngestSupport.isoString(at(1, 15))]], received: true)
+        transfer(zerion(hash(), false, "ETH", nil, 0.0007, accountless, at(1, 14), op: "send", usd: 1.02), received: false)
+        transfer(zerion(hash(), false, "ETH", nil, 0.0007, accountless, at(1, 13), op: "send", usd: 1.02), received: false)
+        mint(at(1, 11)); mint(at(1, 10.5))
+        // Two days ago: two mints, and an approval with no swap after it.
+        mint(at(2, 15)); mint(at(2, 14.2))
+        approval(spender: "0x111111125421ca6dc452d289314280a0f8842a65", label: "1inch", amount: "5.00", asset: "USDC",
+                 when: at(2, 12))
+        // Three days ago: swaps, an approval just before its swap, a send of
+        // TAC after buying it, two receives from one name.
+        swap(("DAI", dai, 1.17, 1.17), ("USDC", usdc, 1.17, 1.17), router: "0x7e57a5000000000000000000000000000000c0de",
+                 when: at(3, 20))
+        approval(spender: aerodromeRouter, label: "Aerodrome", amount: "1.16", asset: "USDC", when: at(3, 19.49))
+        swap(("USDC", usdc, 1.16, 1.16), ("ETH", nil, 0.0008, 1.15), router: aerodromeRouter, when: at(3, 19.5))
+        transfer(zerion(hash(), false, "TAC", tac, 5.74, "0x7e57a50000000000000000000000000000006414", at(3, 18),
+                        op: "send", usd: 5.61), received: false)
+        swap(("ETH", nil, 0.0019, 5.61), ("TAC", tac, 5.74, nil), router: "0x7e57a5000000000000000000000000000000c0de",
+                 when: at(3, 17.5))
+        transfer(zerion(hash(), true, "ETH", nil, 0.0037, accountless, at(3, 15), op: "receive", usd: 5.24), received: true)
+        transfer(zerion(hash(), true, "ETH", nil, 0.0036, accountless, at(3, 14), op: "receive", usd: 5.23), received: true)
+        swap(("ETH", nil, 0.0006, 1.65), ("USDC", usdc, 1.65, 1.65), router: "0x7e57a5000000000000000000000000000000c0de",
+                 when: at(3, 12))
+        swap(("USDC", usdc, 0.17, 0.17), ("aBasUSDC", aBasUSDC, 0.1701, 0.17), router: "0x7e57a5000000000000000000000000000000aa7e",
+                 when: at(3, 11))
+        return out
+    }
+}
+#endif

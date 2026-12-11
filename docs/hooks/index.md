@@ -257,6 +257,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-holdingsLens all|private|public` — with `-openRoom Wallet -openSection holdings`, land Holdings on a view (`HoldingsAssets`); alone it does nothing → prd §2046
 - `-swapOffMarketSample <fraction>` — the demo's swaps pay that far under the market price (0.064: 6.4%), the estimate lowered to match, so `SwapPriceCheck`'s warning shows (`YourAccountDemo.quote`)
 - `-feesSample YES` — Fees' stacked chart over three sample networks
+- `-txCryptoSample YES` — a crypto day set on Transactions through the ingest's own row builders (mints, Aztec receives, swaps with a bare leg and an approval, repeated sends, a stranger's zero), landed once and deduped by ref; reinstall to remove (`WalletIngest.txCryptoSample`; NSLogs `txCryptoSample|`) → steady rows, `wallet-row-fold-selftest.sh`
 - `-ownSendSample <dollars>` — Home's figure less that send and its grey "After your send of … · checking" line, for 150 s (`OwnSendPending`, `own-send-pending-selftest.sh`)
 - `-holdingsMismatchSample <SYMBOL>` `-privateMismatchSample YES` — draw a token row's or the private rows' "Doesn't match Ethereum" amber line (§1825, §1569a) on a simulator; `-holdingsUncheckedSample <SYMBOL>` draws its grey "Not checked against Ethereum"
 - `-aztecStakeProbe <0x…>` `-zkMoneyProbe "<tag|link|short=<r#>|deposit=0x…|escrow=0x…|portal>"` `-zfiOrdersProbe` `-tacitProbe <0x>` → prd §1273 · §1277 · §1279 · §1281 · §1384 · §1688

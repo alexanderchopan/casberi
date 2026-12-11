@@ -30,7 +30,8 @@ struct ReceiveCard<Content: View>: View {
     var lightPageTint: Color? = nil
     /// A pale card: its words take the light theme's inks.
     var light = false
-    /// The page's open card. Nil: the card stands alone, always open.
+    /// The page's open private card. Nil: the card is always open, Public's
+    /// or one alone (owner, 2026-12-10: Public never shuts to a sliver).
     var front: Binding<String>? = nil
     /// The stack's first card overlaps nothing.
     var first = true
@@ -95,7 +96,6 @@ struct ReceiveCard<Content: View>: View {
                 // Under Reduce Motion the deck takes its new shape at once:
                 // no travel (spec item 7).
                 withAnimation(reduceMotion ? nil : DS.Motion.glide) { front?.wrappedValue = id }
-                ReceiveFront.last = id
                 DSHaptic.selection()
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
@@ -354,27 +354,11 @@ enum ReceiveCardTint {
     static let title = Color(hex: "#1c1c1e")
 }
 
-/// **THE CARD YOU LAST OPENED (spec 2026-12-10 item 1).** Remembered on this
-/// device; nothing remembered, or a place that has gone, opens Public.
-/// Persisted through `DefaultsWrite` (prd §721), read once per launch.
+/// **THE DECK'S ONE MEMORY (spec 2026-12-10 item 11).** The card you last
+/// opened is no longer remembered (owner, 2026-12-10): Public stands open
+/// and every private card opens shut, so the page never lands as a wall.
 @MainActor
 enum ReceiveFront {
-    private static let key = "receive.front.v1"
-    private static var cached: String??
-
-    static var last: String? {
-        get {
-            if let cached { return cached }
-            let read = UserDefaults.standard.data(forKey: key).flatMap { String(data: $0, encoding: .utf8) }
-            cached = .some(read)
-            return read
-        }
-        set {
-            cached = .some(newValue)
-            if let newValue { DefaultsWrite.set(Data(newValue.utf8), forKey: key) } else { DefaultsWrite.remove(key) }
-        }
-    }
-
     /// The stack has been dealt this launch (spec item 11): it deals once.
     static var dealt = false
 }

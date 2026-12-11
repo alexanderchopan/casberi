@@ -124,8 +124,8 @@ struct MoveSentence: View, Equatable {
 
     /// Which Receive place's Copy reads "Copied" just now (prd §1929).
     @State private var copiedPlace: String?
-    /// Receive's open card (`ReceiveCard`); nil opens the one last opened,
-    /// else Public (`ReceiveFront`, spec 2026-12-10 item 1).
+    /// Receive's open private card (`ReceiveCard`); nil opens none. Public
+    /// stands open always (owner, 2026-12-10).
     @State private var receiveFront: String?
     /// Money that reached a card while Receive showed (spec item 5).
     @State private var receiveLanded: ReceiveArrivals.Landed?
@@ -2762,16 +2762,18 @@ struct MoveSentence: View, Equatable {
             // Tacit's addresses, from its last reading (prd §1981).
             let tacit = TacitAccount.shared.reading
             let privateShown = poolsRow || RailgunPocket.available || aztec != nil || tacit != nil
-            // **A WALLET OF CARDS (user, 2026-12-09):** ONE card open on the
-            // whole page, Public's too (spec 2026-12-10 item 1): Public by
-            // default, else the one you opened last; the rest show their
-            // name and rule (`ReceiveCard`).
+            // **A WALLET OF CARDS (user, 2026-12-09):** one PRIVATE card
+            // open at a time, none at rest; the rest show their name and
+            // rule (`ReceiveCard`). **PUBLIC STANDS OPEN (owner, 2026-12-10:
+            // "this public card for safe can't be some little sliver like
+            // that it is fine for it to start expanded b/c its the first in
+            // the list"):** it takes no `front`, so it never shuts, and the
+            // page at rest is the private heads over Public's lines.
             let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
                          RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
             let ids = stack + ["public"]
-            let front = Binding<String>(get: { (receiveFront ?? ReceiveFront.last).flatMap { ids.contains($0) ? $0 : nil } ?? "public" },
-                                        set: { receiveFront = $0 })
-            let shared: Binding<String>? = ids.count > 1 ? front : nil
+            let shared = Binding<String>(get: { receiveFront.flatMap { stack.contains($0) ? $0 : nil } ?? "" },
+                                         set: { receiveFront = $0 })
             let at: (String) -> (index: Int, count: Int)? = { id in
                 ids.firstIndex(of: id).map { (index: $0 + 1, count: ids.count) }
             }
@@ -2866,15 +2868,15 @@ struct MoveSentence: View, Equatable {
                 // Never an address the account cannot follow (§1442k).
                 let nowhere = String(localized: "Not on any network from this \(ThisDevice.name) yet")
                 ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: nowhere,
-                            tint: ReceiveCardTint.account, front: shared, first: false, covered: false,
+                            tint: ReceiveCardTint.account, first: false, covered: false,
                             position: at("public"), deal: deal("public")) {
                     ReceivePlace(facts: [ReceiveWords.Fact(label: String(localized: "On"), value: nowhere)])
                 }
             } else {
-                // Shut, it says where it is good: "Base, Ethereum, Robinhood only".
+                // Always open (it takes no `front`): its lines say where it is good.
                 ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe",
                             line: Self.onlyOn(receiveNetworks.map(\.name)), tail: AddressTail.short(account),
-                            tint: ReceiveCardTint.account, front: shared, first: false, covered: false, position: at("public"),
+                            tint: ReceiveCardTint.account, first: false, covered: false, position: at("public"),
                             arrival: landed("public"), address: YourAccountDemo.isDemo(account) ? nil : account,
                             copy: copyPublic, copied: copiedPlace == "public", deal: deal("public")) {
                     ReceivePlace(facts: receiveFacts(.public))
@@ -2936,7 +2938,8 @@ struct MoveSentence: View, Equatable {
             guard !Task.isCancelled else { return }
             guard let landed = ReceiveArrivals.take(context, account: account, since: &mark) else { continue }
             withAnimation(DS.Motion.glide) {
-                receiveFront = landed.place
+                // Public stands open already: its money shuts no private card.
+                if landed.place != "public" { receiveFront = landed.place }
                 receiveLanded = landed
             }
             DSHaptic.success()

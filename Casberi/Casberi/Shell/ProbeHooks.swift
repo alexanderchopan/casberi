@@ -6647,6 +6647,40 @@ enum ProbeHooks {
                       sessions.map(\.state.rawValue).joined(separator: ","))
             }
         },
+        // `-txCryptoSample YES` — a crypto day set on Transactions built by the
+        // ingest's own row builders (steady rows, 2026-12-10): mints, private
+        // receives, swaps with a bare leg and an approval, repeated sends, a
+        // stranger's zero. Lands once, deduped by ref as the ingest does: a
+        // delete at mount detaches rows the stream already holds (measured,
+        // a SwiftData fault crash), so a reinstall is the way to remove it
+        // (logs `txCryptoSample|`).
+        Hook(key: "txCryptoSample") { _, context in
+            Task { @MainActor in
+                var stored = FetchDescriptor<Thing>(predicate: #Predicate { $0.source == "Wallet" },
+                                                    sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+                stored.fetchLimit = 2000
+                let wallets = (try? context.fetch(stored)) ?? []
+                // A wallet the page lists: on the demo, your account's (the
+                // room shows the demo's own rows, measured); else the first
+                // one you follow.
+                let wallet = DemoMode.isActive ? YourAccountDemo.address
+                    : WalletStore.shared.addresses.first?.address ?? YourAccountDemo.address
+                let held = Dictionary(wallets.compactMap { t in t.sourceRef.map { ($0, t) } },
+                                      uniquingKeysWith: { a, _ in a })
+                var added = 0
+                for thing in WalletIngest.txCryptoSample(wallet: wallet) {
+                    if let landed = held[thing.sourceRef ?? ""] {
+                        // Already landed: point it at this wallet in place.
+                        if landed.walletAddress != nil { landed.walletAddress = wallet }
+                    } else {
+                        context.insert(thing)
+                        added += 1
+                    }
+                }
+                _ = context.saveHonestly()
+                NSLog("txCryptoSample| added=%d wallet=%@", added, wallet)
+            }
+        },
         // `-grokProbe YES|"<question>"` — the same for Grok (prd §1626), and
         // then the SHAPE of the chat's JSON (keys and the last response's
         // fields, never words), what Grok's reader was checked against.

@@ -281,6 +281,22 @@ owner: "do not do unread dots, you can do the rest").**
   Transactions only (`walletLedgerWeight`, `walletLedgerAmounts`); Home's
   Needs you and Coming up, the Mac pane and a followed wallet keep the rung's
   bold. Under way's amount keeps it too.
+- **Steady rows (owner, same day, drawn over the real phone):** on
+  Transactions every money row is one shape: the 30pt mark, the name, a grey
+  line that says what happened (Sent, Received privately, Swapped on
+  Aerodrome, Minted, Approved), and on the right the dollars over the
+  token's quantity in grey, or the quantity over "No price". A swap is one
+  row: the pair, its received token's mark, the dollars of a dollar side
+  unsigned; a leg of its transaction with no money of its own leaves the
+  list, and an approval given for it becomes its "Swapped on <venue>" line
+  (one with no swap stands). A day's repeats fold: one act, one other side,
+  one token ("accountless.eth · Sent · 3 times", "3 NFTs · Minted"), the sums
+  on the right, opened in place by a tap like the small-transactions fold. A
+  known place is its own mark, never a corner on a generic tile. A
+  stranger's zero-quantity arrival joins the small transactions; a zero you
+  sent stands. Folding never moves a figure: the day's net is read over every
+  row first. Transactions only (`WalletRowFold`, `walletSteadyLayout`); Home,
+  the Mac pane and a followed wallet keep their rows.
 - **One pitch on Wallet pages:** the larger air is room a row grows into
   (`WalletRowPitch`), never padding around it, so a name alone and a name
   over its line end at the same pitch on every Wallet page.
@@ -611,8 +627,9 @@ draw through `DSStepRow`/`DSStepMark`.
    page where a colour names a place, because the place is what you choose
    there. The cards overlap as one stack: one open with every line, the
    others their name and rule (who can pay it, else what it takes), a tap
-   bringing one up. One card is open on the whole page, Public by default
-   (else the one you last opened); opening another shuts Public to its head. A
+   bringing one up. Public always stands open, the deck's last card, because
+   shut it read as a sliver over empty black (owner, 2026-12-10); one private
+   card opens at a time, none at rest. A
    pale card sets the light theme's inks for its words; on a card Copy takes
    the card's own ink, never the pick's pink. How your accounts work keeps
    its plates on the panel fill and names each account with its Receive mark,

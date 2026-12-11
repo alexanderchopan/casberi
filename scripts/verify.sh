@@ -2528,6 +2528,9 @@ harness "Fresh-exit self-test" "fresh exit self-test" "scripts/fresh-exit-selfte
 # Transactions folds a stranger's cents (user, 2026-12-09): never a send, a
 # marked lookalike, an unpriced arrival, a friend's, or money that stayed yours.
 harness "Wallet-dust self-test" "wallet dust self-test" "scripts/wallet-dust-selftest.sh" "the wallet-dust self-test failed — run scripts/wallet-dust-selftest.sh"
+# Steady rows on Transactions (owner, 2026-12-10): a swap absorbs its money-
+# less legs and its approval, a day's repeats fold, nothing counted is hidden.
+harness "Wallet-row-fold self-test" "wallet row fold self-test" "scripts/wallet-row-fold-selftest.sh" "the wallet-row-fold self-test failed — run scripts/wallet-row-fold-selftest.sh"
 # Home drops by your own send at once (user, 2026-12-09): taken off once,
 # ended by the read or the second re-read, never under zero.
 harness "Own-send-pending self-test" "own send pending self-test" "scripts/own-send-pending-selftest.sh" "the own-send-pending self-test failed — run scripts/own-send-pending-selftest.sh"
