@@ -138,7 +138,9 @@ struct MoveReceiptSteps: View {
                 ForEach(pair.filter { $0.note != nil }) { s in
                     // In the words' column, under the answer it explains
                     // (Fable's review: at the label's edge it broke the rows).
-                    MoveFieldNote(text: s.note ?? "", ink: DS.textSecondary, inset: MoveReceipt.listColumn)
+                    // The pill's words start its plate outset further in (walked
+                    // 2026-12-10: "To Aztec, or out to Ethereum" stood 12pt short).
+                    MoveFieldNote(text: s.note ?? "", ink: DS.textSecondary, inset: MoveReceipt.listColumn + MovePad.plateOutset)
                 }
             }
             ForEach(rest) { s in line(s) }
@@ -1371,13 +1373,12 @@ struct MoveTokenGrid: View {
                 if folding, let title = place.title, place.choices.count == 1, place.rule == nil, place.more == nil,
                    let c = place.choices.first {
                     // **ONE TOKEN, ONE ROW (Fable's Move review, 2026-12-09):**
-                    // a place holding one token is that token's row, the
-                    // place named on its line, never a head over one child.
-                    let lone = MoveTokenChoice(id: c.id, symbol: c.symbol, network: c.network, badge: c.badge, sub: c.sub,
-                                               subInk: c.subInk, rate: c.rate, place: c.place,
-                                               line: [title, c.line].compactMap { $0 }.joined(separator: " · "),
-                                               picked: c.picked, dim: c.dim, door: c.door, flies: c.flies, act: c.act)
-                    choiceButton(lone, flies: flies, nested: false)
+                    // a place holding one token is one row, never a head
+                    // over one child. **THE PLACE LEADS IT (user, 2026-12-10:
+                    // "my aztec account is showing as Weth"):** network
+                    // first, as every other place in the list; the token and
+                    // its amount are its grey word, and a tap picks it.
+                    placeRow(place, title: title, open: false, lone: c)
                 } else if folding, let title = place.title {
                     placeRow(place, title: title, open: isOpen)
                 } else if titled, grouped, let title = place.title {
@@ -1460,9 +1461,14 @@ struct MoveTokenGrid: View {
     /// name, its grey word beside it, the total trailing at the token's own
     /// rung. It was a 40pt mark over two lines at a larger rung, so one list
     /// held two rows and a child's figure was bolder than its parent's.
-    private func placeRow(_ place: MoveTokenPlace, title: String, open: Bool) -> some View {
-        Button {
+    private func placeRow(_ place: MoveTokenPlace, title: String, open: Bool, lone: MoveTokenChoice? = nil) -> some View {
+        // A lone token's place picks it: its word is the token and amount,
+        // its figure the token's dollars.
+        let word = lone.map { c in [c.symbol, c.line].compactMap { $0 }.joined(separator: " · ") } ?? place.word
+        let total = lone.flatMap { c in c.sub.flatMap { $0.first == "$" ? $0 : nil } } ?? place.total
+        return Button {
             DSHaptic.selection()
+            if let lone { lone.act(); return }
             withAnimation(DS.Motion.standard) {
                 if open { shut.insert(place.id) } else { shut.remove(place.id) }
             }
@@ -1479,7 +1485,7 @@ struct MoveTokenGrid: View {
                 .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)
-                    if let word = place.word, !(place.wordCounts && open) {
+                    if let word, !(place.wordCounts && open) {
                         Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
                     }
                 }
@@ -1487,7 +1493,7 @@ struct MoveTokenGrid: View {
                 .minimumScaleFactor(0.8)
                 .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
-                if let total = place.total {
+                if let total {
                     // Open, its tokens carry the figures: the place's sum
                     // goes grey, so the column never reads as sums counted
                     // twice (Fable's review); folded, it is the figure.
@@ -1502,10 +1508,12 @@ struct MoveTokenGrid: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
+        .disabled(lone?.dim ?? false)
+        .opacity(lone?.dim == true ? 0.4 : 1)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [title, place.word, place.total].compactMap { $0 }.joined(separator: ". ")))
-        .accessibilityValue(Text(open ? "Open" : "Folded"))
-        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: [title, word, total].compactMap { $0 }.joined(separator: ". ")))
+        .accessibilityValue(Text(lone != nil ? "" : open ? "Open" : "Folded"))
+        .accessibilityAddTraits(lone?.picked == true ? [.isButton, .isSelected] : .isButton)
     }
 
     /// **HOME'S ROW, NOT A TILE (prd §1917, amending §1904 item 11 and

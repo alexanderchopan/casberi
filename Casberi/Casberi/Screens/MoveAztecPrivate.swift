@@ -1596,7 +1596,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                                     // The name keeps the address's tail, to check by (prd §1964b).
                                     value: move.recipient.map { to in
                                         AddressBook.shared.entry(for: to).map { "\($0.name) · \(AddressTail.short(to))" } ?? AddressTail.short(to)
-                                    }) { toggle(.recipient) })
+                                    },
+                                    // A chosen recipient wears its face, as Privacy
+                                    // Pools' and Railgun's To do; never the "+".
+                                    face: move.recipient) { toggle(.recipient) })
             // **NAME IT BEFORE IT GOES (prd §1964, from the Railgun session's
             // §1965):** the sheet goes behind once Face ID answers, so the
             // done state's Save is seldom seen. An unsaved Aztec account on

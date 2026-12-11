@@ -1088,8 +1088,16 @@ final class TacitAccount {
             }
         }
         let said = words(error)
-        return said == String(localized: "Tacit could not be read")
-            ? String(localized: "Tacit didn't answer. Try again") : said
+        guard said == String(localized: "Tacit could not be read") else { return said }
+        // **THE CATCH-ALL NAMES ITS CAUSE IN THE LOG (user, 2026-12-10: "i
+        // also got 'tacit didn't answer'").** The words stay plain; the
+        // console says which error it was, so the next one can be named.
+        if let f = error as? TacitEngineWire.Failure {
+            NSLog("tacitAct| unnamed | %@ | %@", f.name, String(f.message.prefix(200)))
+        } else {
+            NSLog("tacitAct| unnamed | %@", String(String(describing: error).prefix(200)))
+        }
+        return String(localized: "Tacit didn't answer. Try again")
     }
 
     /// When what the screens draw was read: nil in the demo (its sample is

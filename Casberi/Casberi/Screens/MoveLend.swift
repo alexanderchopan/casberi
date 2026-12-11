@@ -385,7 +385,11 @@ struct MoveLendSentence<Head: View>: View {
                 } else {
                     fromSide
                     if market != nil {
-                        MovePadSide(word: String(localized: "To"), text: String(localized: "Your public account"), disabled: true, seat: .bottom) {}
+                        // Your account's face, as Railgun's and Tacit's To wear it
+                        // (walked 2026-12-10: the empty "+" read as unchosen).
+                        MovePadSide(word: String(localized: "To"), text: String(localized: "Your public account"),
+                                    face: MoveReceiptSteps.face(YourAccountDemo.shownAddress),
+                                    disabled: true, seat: .bottom) {}
                     }
                 }
             }

@@ -565,6 +565,10 @@ struct MoveSentence: View, Equatable {
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
+        // At the column's left edge, never floated to a parent's middle: on
+        // a ready Send the demo's words stood a third of the way in (walked
+        // 2026-12-10).
+        .frame(maxWidth: .infinity, alignment: .leading)
         .transition(.opacity)
     }
 
@@ -9302,6 +9306,9 @@ struct MoveSentence: View, Equatable {
                             // answer at the right, as the paper's lines do
                             // (user, 2026-12-09: "flip").
                             MoveDeckFacts(title: readyTitle, facts: facts, lines: verb == .deposit, lineHeight: verb == .deposit ? MoveReceiptPaperMetrics.lineHeight : MoveSentence.factHeight)
+                                // On the paper (a gift card) its facts stand `outset` in, as
+                                // the paper's own lines (walked 2026-12-10: flush to the edge).
+                                .padding(.horizontal, paperOn ? DSBubble.outset : 0)
                         }
                     }
                     MoveStageRows(stage: stage)
@@ -9400,6 +9407,9 @@ struct MoveSentence: View, Equatable {
                             // answer at the right, as the paper's lines do
                             // (user, 2026-12-09: "flip").
                             MoveDeckFacts(title: readyTitle, facts: facts, lines: verb == .deposit, lineHeight: verb == .deposit ? MoveReceiptPaperMetrics.lineHeight : MoveSentence.factHeight)
+                                // On the paper (a gift card) its facts stand `outset` in, as
+                                // the paper's own lines (walked 2026-12-10: flush to the edge).
+                                .padding(.horizontal, paperOn ? DSBubble.outset : 0)
                         }
                     }
                 }
@@ -9722,11 +9732,16 @@ struct MoveSentence: View, Equatable {
             keptFacts
             // A warning and a credit stand where the chips' words do, as
             // the receipt's other notes (prd §1932).
+            // At the facts' own edge since the bubbles (4.0): the old words
+            // column stood "This works once you leave the demo." a third of
+            // the way into the receipt (walked 2026-12-10).
             Group {
                 line
                 credits
             }
-            .padding(.leading, MoveReceipt.wordsColumn)
+            // On the paper its lines stand `outset` in; with no paper (Buy
+            // by card) the facts stand at the edge, and so does this.
+            .padding(.horizontal, paperOn ? DSBubble.outset : 0)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -12208,7 +12223,9 @@ struct MoveSentence: View, Equatable {
             await chooseProduct(product)
             if parts.count > 1, !parts[1].isEmpty { amount = parts[1] }
             // A third part opens a list: `group` or `merchant`.
-            if parts.count > 2 { open = parts[2] == "group" ? .group : .merchant }
+            // Otherwise none: Buy opens on Tokens' list, and left open it
+            // stood under the card and held the hold grey (walked 2026-12-10).
+            open = parts.count > 2 ? (parts[2] == "group" ? .group : .merchant) : nil
             NSLog("moveBuyDraft: %@ %@ for %@ at %@ ready=%d missing=%@", amount, buyProduct?.noun ?? "-",
                   buyGroup?.title ?? "-", buyProduct?.name ?? "-", buyReady ? 1 : 0, buyMissing ?? "-")
         }
