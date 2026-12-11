@@ -209,7 +209,7 @@ a bubble, time and a page's own list run on the ground.
 **Every Wallet bubble is said to you (2026-12-10, owner: "the bubbles on the
 wallet pages should have that tear drop kind of pointy edge … so they look
 like a chat thing and not just a card").** `walletCard` and Transactions'
-Under way set the told corner (the foot's leading side; the trailing one is
+Under way's bubbles set the told corner (the foot's leading side; the trailing one is
 your reply's, Move). Statement's By month is time, so it draws no bubble
 (`walletCard(bubbled: false)`); its bars are greys on the ground, this month
 a step brighter, never white.
@@ -245,9 +245,14 @@ look (`BandRow.lookRow`, GitHub's) draws as a thread bubble on Home too.
 cards should be like actual credit cards so you shouldn't see these curves at
 their bottoms"; "that makes it look like they are short cards").** Each card
 lies over the one above by twice the corner plus 4pt, so only top corners
-show and a card reads full size, partly covered; a group's last card keeps
+show and a card reads full size, partly covered; the deck's last card keeps
 its round foot. Names take `heading20` and the padding grew, so the stack
-fills the sheet. Earn's Withdraw opens as Deposit does: From reads "Choose"
+fills the sheet. **Receive is ONE deck (owner, same day: "the public and
+private section titles could be cards themselves"):** Private and Public are
+slim `#1c1c1e` cards in it (`ReceiveTitleCard`, `heading24`), and a card is
+one view open or shut, its lines revealed in place (`ReceiveReveal`), so
+opening one grows it and everything under it slides as one on `glide`, at
+once under Reduce Motion. Every head carries its tail and Copy, shut too. Earn's Withdraw opens as Deposit does: From reads "Choose"
 over the places you have money in (`positionRows`), never straight to the
 keys.
 
@@ -266,7 +271,16 @@ owner: "do not do unread dots, you can do the rest").**
 - **A day is not a message (owner, same day: "a bubble for a whole day makes
   a long day look weird", "transactions page feels like a regression"):** on
   Transactions only Under way and Needs you are bubbles; the days run on the
-  ground as a ledger, each under its name and net.
+  ground as a ledger, each under its name and net. Under way is a thread, not
+  a panel (Transactions pass, same day): a small grey label, then each move
+  its own told bubble, name and money over the line with its amber state word,
+  so no full-width grey stands under the slip's torn edge.
+- **Transactions is a quiet ledger (owner's pick, same day):** a day row's
+  amount is regular weight in the primary ink, and money in keeps its green
+  at semibold, so a day reads as a ledger, not a column of bold figures.
+  Transactions only (`walletLedgerWeight`, `walletLedgerAmounts`); Home's
+  Needs you and Coming up, the Mac pane and a followed wallet keep the rung's
+  bold. Under way's amount keeps it too.
 - **One pitch on Wallet pages:** the larger air is room a row grows into
   (`WalletRowPitch`), never padding around it, so a name alone and a name
   over its line end at the same pitch on every Wallet page.
@@ -589,13 +603,13 @@ draw through `DSStepRow`/`DSStepMark`.
    arrivals play as one; dust, flagged and unpriced money never play (the
    notifier's own rule). The first money an account ever gets drops larger,
    once, and leaves "Your first money, $120 from ana.eth" under the balance.
-   Receive reads as Home's balances: groups in Home's side head, each place's
+   Receive reads as Home's balances: groups as title cards in the deck, each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each
    place is a `ReceiveCard` in its own colour (`ReceiveCardTint`), the one
    page where a colour names a place, because the place is what you choose
-   there. Private's cards overlap as a stack: one open with every line, the
+   there. The cards overlap as one stack: one open with every line, the
    others their name and rule (who can pay it, else what it takes), a tap
    bringing one up. One card is open on the whole page, Public by default
    (else the one you last opened); opening another shuts Public to its head. A

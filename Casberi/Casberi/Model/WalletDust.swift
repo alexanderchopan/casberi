@@ -32,8 +32,8 @@ enum WalletDust {
         return true
     }
 
-    /// "3 tiny arrivals" / "1 tiny arrival".
+    /// "3 small transactions" / "1 small transaction".
     static func words(count: Int) -> String {
-        count == 1 ? String(localized: "1 tiny arrival") : String(localized: "\(count) tiny arrivals")
+        count == 1 ? String(localized: "1 small transaction") : String(localized: "\(count) small transactions")
     }
 }

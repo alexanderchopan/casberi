@@ -297449,58 +297449,58 @@
         }
       }
     },
-    "1 tiny arrival" : {
+    "1 small transaction" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 llegada mínima"
+            "value" : "1 transacción pequeña"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "少額の着金1件"
+            "value" : "少額の取引1件"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소액 입금 1건"
+            "value" : "소액 거래 1건"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "1 笔小额到账"
+            "value" : "1 笔小额交易"
           }
         }
       }
     },
-    "%lld tiny arrivals" : {
+    "%lld small transactions" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld llegadas mínimas"
+            "value" : "%lld transacciones pequeñas"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "少額の着金%lld件"
+            "value" : "少額の取引%lld件"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "소액 입금 %lld건"
+            "value" : "소액 거래 %lld건"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%lld 笔小额到账"
+            "value" : "%lld 笔小额交易"
           }
         }
       }

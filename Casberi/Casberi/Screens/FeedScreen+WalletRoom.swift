@@ -1565,7 +1565,7 @@ extension FeedScreen {
                           fresh: layout.fresh, nextEventID: nextEventID,
                           movingLeads: moving,
                           rungs: scaled ? layout.shares.mapValues { HoldingsAssets.rung(worth: $0, of: 1) } : [:],
-                          quiet: scaled)
+                          quiet: scaled, ledger: scaled)
     }
 
     /// The stream's groups, each day's net and the new rows' count.
@@ -1655,6 +1655,16 @@ extension FeedScreen {
             .listRowSeparator(.hidden)
     }
 
+    /// **TRANSACTIONS IS A QUIET LEDGER (owner's pick, 2026-12-10, canvas
+    /// "Quiet ledger").** A day of bold figures read as a column of shouts;
+    /// on Transactions an amount is regular, and money in, green, takes
+    /// semibold so it still stands out. Nil elsewhere: the rung's own weight
+    /// (Home's Needs you and Coming up, the Mac pane, a followed wallet).
+    static func walletLedgerWeight(_ figure: String, ledger: Bool, inGreen: Bool = false) -> Font.Weight? {
+        guard ledger else { return nil }
+        return inGreen && figure.hasPrefix("+") ? .semibold : .regular
+    }
+
     /// The group a still-moving row stands in at the head of the stream.
     static var underWayGroup: String { String(localized: "Under way") }
 
@@ -1707,7 +1717,8 @@ extension FeedScreen {
                            nextEventID: UUID?,
                            movingLeads: Bool = false,
                            rungs: [UUID: HoldingsAssets.Rung] = [:],
-                           quiet: Bool = false) -> some View {
+                           quiet: Bool = false,
+                           ledger: Bool = false) -> some View {
         ForEach(Array(groups.enumerated()), id: \.element.0) { groupIndex, group in
             let (label, dayRows) = group
             // The days stand on the ground (2026-12-07, over the same day's
@@ -1731,8 +1742,14 @@ extension FeedScreen {
             // feels like a regression").** A busy day was one very tall box
             // and the ledger stopped running. Only what is told to you is a
             // bubble: Under way and Needs you. The days run on the ground.
-            let bubbled = !headless && SectionPanel.bubbled
-                && (named.contains(label) || label == Self.underWayGroup || label == Self.needsYouGroup)
+            // **UNDER WAY IS A THREAD (Transactions pass, 2026-12-10).** Its
+            // full-width panel stood under the slip's torn edge, wider and the
+            // same grey: two boxes stacked out of line. What is still moving
+            // is told to you as Home's Needs you is: a small label, then each
+            // row its own bubble that hugs its words (`DSThreadBubble`).
+            let told = !headless && label == Self.underWayGroup
+            let bubbled = !headless && !told && SectionPanel.bubbled
+                && (named.contains(label) || label == Self.needsYouGroup)
             Section {
                 if bubbled {
                     Color.clear
@@ -1751,7 +1768,22 @@ extension FeedScreen {
                 // did.
                 // A list whose panel already says its name draws no second
                 // header (prd §1219).
-                if !headless {
+                if told {
+                    // The thread's label (`ActivityWord`'s thread form): small,
+                    // grey, over the bubbles' leading edge.
+                    Text(label)
+                        .dsText(.fact15).fontWeight(.semibold)
+                        .foregroundStyle(DS.textSecondary)
+                        .lineLimit(1)
+                        .accessibilityAddTraits(.isHeader)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.leading, DSRoomChassis.rowInset + DS.Face.list + DS.Space.s2)
+                        .padding(.top, groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
+                        .padding(.bottom, DS.Space.s1)
+                        .listRowInsets(EdgeInsets())
+                        .feedRowBackground()
+                        .listRowSeparator(.hidden)
+                } else if !headless {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                         // The day wears the brand hue, as every day header in
                         // the feed does (prd §740); this was the one in primary.
@@ -1813,12 +1845,14 @@ extension FeedScreen {
                             if let partner = ownMoves[thing.id]?.live {
                                 walletOwnMoveRow(sent: thing, received: partner, index: i,
                                                  quiet: quiet && label != Self.underWayGroup
-                                                     && label != Self.needsYouGroup)
+                                                     && label != Self.needsYouGroup,
+                                                 ledger: ledger && !told)
                             } else if thing.transferDirection == "received" || thing.transferDirection == "sent" {
                                 walletMoveRow(thing, index: i,
                                               underNeedsYou: label == Self.needsYouGroup,
                                               rung: rungs[thing.id] ?? .plain,
-                                              quiet: quiet && label != Self.underWayGroup)
+                                              quiet: quiet && label != Self.underWayGroup,
+                                              told: told, ledger: ledger && !told)
                             } else if quiet, label != Self.underWayGroup, label != Self.needsYouGroup,
                                       !thing.isFlagged,
                                       let words = WalletRowWords.read(thing.title),
@@ -1857,6 +1891,8 @@ extension FeedScreen {
             }
             .environment(\.feedSectionPanel, bubbled)
             .environment(\.feedSectionPanelFilled, bubbled)
+            .modifier(UnderWayThread(on: told))
+            .environment(\.walletLedgerAmounts, ledger && !told)
         }
     }
 
@@ -1901,7 +1937,8 @@ extension FeedScreen {
     /// no sign and no colour, because the money stayed yours (§83). It opens
     /// the leg that left.
     @ViewBuilder
-    func walletOwnMoveRow(sent: Thing, received: Thing, index: Int, quiet: Bool = false) -> some View {
+    func walletOwnMoveRow(sent: Thing, received: Thing, index: Int, quiet: Bool = false,
+                          ledger: Bool = false) -> some View {
         let amount = sent.transferAmount ?? ""
         let money = Self.walletRowUSD(sent).flatMap { usd -> String? in
             guard usd.isFinite else { return nil }
@@ -1943,6 +1980,7 @@ extension FeedScreen {
                 if let money {
                     Text(money)
                         .dsText(.price17).foregroundStyle(DS.textSecondary)
+                        .fontWeight(Self.walletLedgerWeight(money, ledger: ledger))
                         .monospacedDigit()
                         .lineLimit(1)
                 }
@@ -2067,7 +2105,8 @@ extension FeedScreen {
     /// tile over are mark, name, amount.
     @ViewBuilder
     func walletMoveRow(_ thing: Thing, index: Int, underNeedsYou: Bool = false,
-                       rung: HoldingsAssets.Rung = .plain, quiet: Bool = false) -> some View {
+                       rung: HoldingsAssets.Rung = .plain, quiet: Bool = false,
+                       told: Bool = false, ledger: Bool = false) -> some View {
         let received = thing.transferDirection == "received"
         let sign = received ? "+" : "−"
         // **WHO, THEN DOLLARS, THEN THE QUANTITY ON THE LINE (prd §1090).**
@@ -2195,7 +2234,7 @@ extension FeedScreen {
             DSHaptic.selection()
             openThing(thing)
         } label: {
-            HStack(spacing: DS.Space.s3) {
+            let mark = Group {
                 let symbol = WalletFlow.tokenSymbol(thing.transferAmount ?? "")
                 // **A PROTOCOL'S ROW LEADS WITH WHAT IT DID (prd §1685).** A
                 // swap's counterparty is a router, whose face is a stranger's
@@ -2251,6 +2290,46 @@ extension FeedScreen {
                 } else {
                     AssetMark(name: symbol, size: DS.Face.list)
                 }
+            }
+            if told {
+                // A thread's row (Under way): the mark is the speaker, the
+                // name over its state line in one bubble that hugs them
+                // (`DSThreadBubble`), only the state word amber; the money
+                // stands in the amount column, outside, as the days' rows do.
+                HStack(alignment: .center, spacing: DS.Space.s2) {
+                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                        mark
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(who)
+                                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                                .lineLimit(DSThreadBubble.lines)
+                                .fixedSize(horizontal: false, vertical: true)
+                            if !line.isEmpty {
+                                Self.walletStateLine(line, waiting: true)
+                                    .dsText(.fact15)
+                                    .lineLimit(DSThreadBubble.lines)
+                                    .fixedSize(horizontal: false, vertical: true)
+                            }
+                        }
+                        .modifier(DSThreadBubble())
+                    }
+                    Spacer(minLength: DS.Space.s2)
+                    if !trailing.isEmpty {
+                        Text(trailing)
+                            .dsText(.price17)
+                            .foregroundStyle(stays ? DS.textSecondary
+                                             : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
+                                             : DS.textPrimary)
+                            .monospacedDigit()
+                            .lineLimit(1)
+                            .layoutPriority(2)
+                    }
+                }
+                .frame(minHeight: DSFeed.headHeight)
+                .contentShape(Rectangle())
+            } else {
+            HStack(spacing: DS.Space.s3) {
+                mark
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                         // Only the number grows (user, 2026-12-07: "accountless.eth
@@ -2264,6 +2343,8 @@ extension FeedScreen {
                                 .dsText(rung == .hero ? .heading34 : Self.holdingsFigure(rung))
                                 .foregroundStyle(trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol")
                                                  ? DS.confirmInk : DS.textPrimary)
+                                .fontWeight(Self.walletLedgerWeight(trailing, ledger: ledger,
+                                                                    inGreen: !thing.hasSecurityFlag("symbol")))
                                 .monospacedDigit()
                                 .lineLimit(1)
                                 .layoutPriority(1)
@@ -2288,12 +2369,15 @@ extension FeedScreen {
                     .foregroundStyle(stays ? DS.textSecondary
                                      : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
                                      : amount.known || acted?.figure != nil ? DS.textPrimary : DS.textTertiary)
+                    .fontWeight(Self.walletLedgerWeight(trailing, ledger: ledger,
+                                                        inGreen: !stays && !thing.hasSecurityFlag("symbol")))
                     .monospacedDigit()
                     .lineLimit(1)
                 }
             }
             .frame(minHeight: sized ? Self.holdingsPitch(rung) : DSFeed.headHeight)
             .contentShape(Rectangle())
+            }
         }
         .buttonStyle(RowPress())
         .dsHover()
@@ -2608,6 +2692,29 @@ private struct DSUnderNeedsYouKey: EnvironmentKey {
 
 private struct DSNeedsYouSeeableKey: EnvironmentKey {
     static let defaultValue = false
+}
+
+extension EnvironmentValues {
+    /// Transactions' day rows draw their amounts as a quiet ledger
+    /// (`FeedScreen.walletLedgerWeight`): regular, money in semibold.
+    @Entry var walletLedgerAmounts = false
+}
+
+/// Under way's rows as a thread (`DSThreadBubble`), in the panels' grey as
+/// Risks' are: a `DSFeedRow` in it (a move running behind its sheet) draws
+/// its line inside its bubble. Off, the environment is left as it was.
+private struct UnderWayThread: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on {
+            content
+                .environment(\.dsThread, true)
+                .environment(\.dsThreadLine, true)
+                .environment(\.dsThreadFill, SectionPanel.fill)
+        } else {
+            content
+        }
+    }
 }
 
 /// A day bubble's cap: the panel's rounded top or foot, or the row's own

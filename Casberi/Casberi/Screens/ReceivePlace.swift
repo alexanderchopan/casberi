@@ -1,89 +1,31 @@
 import SwiftData
 import SwiftUI
 
-/// **ONE PLACE ON RECEIVE (prd §1946).** Its name, Copy at the end (the head
-/// is the copy's whole target), then its labelled lines (`ReceiveWords.Fact`)
-/// at Home's place-row pitch, so every place on the page reads the same way
-/// and none needs a page or an ⓘ of its own. Every place is grey, Aztec's
-/// too: colour is a move or a warning, never a place (prd §1973 item 3).
+/// **ONE PLACE ON RECEIVE (prd §1946).** Its labelled lines
+/// (`ReceiveWords.Fact`) at Home's place-row pitch, so every place on the
+/// page reads the same way and none needs a page or an ⓘ of its own. Its
+/// name, tail and Copy are the card's head (`ReceiveCard`), the same row
+/// open or shut (owner, 2026-12-10, "A · Titles are cards").
 struct ReceivePlace<Extra: View>: View {
-    let name: String
-    /// The place's mark before its name (user, 2026-12-08: "Add the
-    /// marks"), so five places tell apart before a word is read.
-    var mark: String? = nil
     let facts: [ReceiveWords.Fact]
     var ink: Color = DS.textPrimary
-    var copied = false
-    /// The address's tail ("...e07a") before Copy, so you see what you copy
-    /// (2026-12-07). Nil where the address is made or read on the tap.
-    var tail: String? = nil
-    /// Nil draws no Copy: an address the account cannot follow (§1442k).
-    var copy: (() -> Void)?
     @ViewBuilder var extra: () -> Extra
-    @Environment(\.receiveOnCard) private var onCard
 
     /// **HOME'S PITCH (user, 2026-12-05: "on receive, i think we can
     /// collapse the line height so they are like the balances are on the
     /// home screen"):** every line at Home's place row's 26pt, fact15, the
     /// word grey at the leading edge and its value at the trailing.
     static var lineHeight: CGFloat { FeedScreen.homePlacePitch }
-    /// The place's name, Copy at its end. **A CARD'S HEAD HAS ROOM (owner,
-    /// 2026-12-10: "bottom part of the screen is empty"):** 36pt for the
-    /// name a rung up (`nameRung`), the touch still 44pt.
+    /// A card's head: its name, tail and Copy. **A CARD'S HEAD HAS ROOM
+    /// (owner, 2026-12-10: "bottom part of the screen is empty"):** 36pt for
+    /// the name a rung up (`nameRung`), the touch still 44pt.
     static var headHeight: CGFloat { 36 }
     /// A card's name: `heading20`, a rung over the lines' `heading17`
-    /// (owner, 2026-12-10), still under the page's Private and Public.
+    /// (owner, 2026-12-10), under the deck's Private and Public.
     static var nameRung: DSTextStyle { .heading20 }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Button {
-                copy?()
-            } label: {
-                HStack(spacing: DS.Space.s2) {
-                    if let mark { ReceiveMark(image: mark, side: ReceiveMark.cardSide) }
-                    // On a card's narrower measure "Your public account"
-                    // was cut beside its tail and Copy (2026-12-09): the
-                    // larger rung where it fits whole, else the old one.
-                    ViewThatFits(in: .horizontal) {
-                        nameText(Self.nameRung).fixedSize()
-                        nameText(.heading17).minimumScaleFactor(0.8)
-                    }
-                    .layoutPriority(1)
-                    Spacer(minLength: DS.Space.s2)
-                    if copy != nil, let tail {
-                        // What is on your clipboard, for as long as Copied
-                        // says so (spec 2026-12-10 item 10).
-                        Text(verbatim: tail)
-                            .dsText(.fact15).monospacedDigit()
-                            .foregroundStyle(copied ? DS.textPrimary : DS.textSecondary)
-                            .lineLimit(1)
-                            .fixedSize()
-                    }
-                    if copy != nil {
-                        (copied ? Text("Copied") : Text("Copy"))
-                            .dsText(.body17)
-                            .fontWeight(onCard ? .semibold : nil)
-                            .foregroundStyle(copied ? DS.confirmInk : onCard ? DS.textPrimary : ink == DS.textPrimary ? DS.pickInk : ink)
-                            .contentTransition(.opacity)
-                            // The name gives way, never the verb ("Cop/y", 2026-12-10).
-                            .fixedSize()
-                    }
-                }
-                .frame(minHeight: Self.headHeight)
-                // The row keeps its 30pt; the touch takes the 44pt minimum
-                // (Tacit's rows already did, 2026-12-08).
-                .padding(.vertical, (DS.Hit.min - Self.headHeight) / 2)
-                .contentShape(Rectangle())
-                .padding(.vertical, -(DS.Hit.min - Self.headHeight) / 2)
-            }
-            .buttonStyle(RowPress())
-            .disabled(copy == nil)
-            .accessibilityLabel(Text("Copy the \(name) address"))
-            // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).
-            .onChange(of: copied) { _, now in
-                if now { AccessibilityNotification.Announcement(String(localized: "Copied")).post() }
-            }
             ForEach(facts, id: \.self) { fact in
                 ReceiveFactLine(label: fact.label, value: fact.value,
                                 ink: fact.quiet ? DS.textSecondary : ink == DS.textPrimary ? DS.textPrimary : ink)
@@ -92,19 +34,11 @@ struct ReceivePlace<Extra: View>: View {
         }
         .padding(.bottom, DS.Space.s4)
     }
-
-    private func nameText(_ rung: DSTextStyle) -> some View {
-        Text(verbatim: name)
-            .dsText(rung)
-            .foregroundStyle(ink)
-            .lineLimit(1)
-    }
 }
 
 extension ReceivePlace where Extra == EmptyView {
-    init(name: String, mark: String? = nil, facts: [ReceiveWords.Fact], ink: Color = DS.textPrimary, copied: Bool = false,
-         tail: String? = nil, copy: (() -> Void)?) {
-        self.init(name: name, mark: mark, facts: facts, ink: ink, copied: copied, tail: tail, copy: copy) { EmptyView() }
+    init(facts: [ReceiveWords.Fact], ink: Color = DS.textPrimary) {
+        self.init(facts: facts, ink: ink) { EmptyView() }
     }
 }
 
@@ -172,9 +106,9 @@ enum ReceiveDemo {
 /// privacy pools page").** The place's lines, then one Status line for each
 /// one-time address money has reached and not yet finished with: what
 /// arrived and where it is, in its state's ink, with Try again where a move
-/// failed and Pay the gas where it waits for ETH (prd §1779, §1823). Copy
-/// copies an address never used (`unusedCurrent`): a new one once money
-/// has reached the last.
+/// failed and Pay the gas where it waits for ETH (prd §1779, §1823). The
+/// card's Copy (`copyNew`) copies an address never used (`unusedCurrent`):
+/// a new one once money has reached the last.
 ///
 /// While Receive shows, its card open or shut, every one-time address is
 /// looked at at once, then every 15 s, and the ASP is asked (`watch`, run
@@ -184,12 +118,6 @@ struct ReceivePoolsPlace: View {
     /// Pay the gas: Send, filled with the address and the ETH it is short
     /// of. Nil where no account of yours can pay: the verb is not drawn (§83).
     var payGas: ((_ address: String, _ eth: String) -> Void)? = nil
-    /// The page's Copied mark, as every other card's (spec item 10). Nil:
-    /// the place keeps its own.
-    var copiedMark: (copied: Bool, mark: () -> Void)? = nil
-
-    @State private var ownCopied = false
-    private var copied: Bool { copiedMark?.copied ?? ownCopied }
     @State private var reading: String?
     /// Failed token moves whose address is short of gas (prd §1823), read
     /// after each look, never in a body.
@@ -199,7 +127,6 @@ struct ReceivePoolsPlace: View {
     @State private var retrying: Set<String> = []
     @Environment(\.receiveOnCard) private var onCard
     @Environment(\.modelContext) private var context
-    @Environment(ShellChrome.self) private var chrome
     private var book: FreshReceive { .shared }
 
     /// How many addresses' Status lines Receive shows, newest first.
@@ -251,7 +178,7 @@ struct ReceivePoolsPlace: View {
     }
 
     var body: some View {
-        ReceivePlace(name: ReceiveWords.name(.pools), mark: "brand-privacy-pools", facts: facts, copied: copied, copy: copy) {
+        ReceivePlace(facts: facts) {
             if let failure = book.failure {
                 ReceiveFactLine(label: String(localized: "Status"), value: failure, ink: DS.attentionInk)
             }
@@ -317,21 +244,19 @@ struct ReceivePoolsPlace: View {
         .padding(.vertical, -(DS.Hit.min - ReceivePlace<EmptyView>.lineHeight) / 2)
     }
 
-    private func copy() {
-        guard !DemoMode.isActive else { chrome.flash(YourAccountDemo.actsLater); return }
+    /// The card's Copy: an address never used, a new one once money has
+    /// reached the last. True when one was copied (the card marks Copied).
+    @MainActor static func copyNew(_ chrome: ShellChrome) -> Bool {
+        guard !DemoMode.isActive else { chrome.flash(YourAccountDemo.actsLater); return false }
+        let book = FreshReceive.shared
         guard let entry = book.unusedCurrent() else {
             chrome.flash(book.failure ?? String(localized: "No new address could be made"), tone: .failure)
-            return
+            return false
         }
         DSPasteboard.copy(entry.address)
         // One buzz: the flash's success (spec 2026-12-10 item 41).
         chrome.flash(String(localized: "Copied · new address each time"), tone: .success)
-        if let copiedMark { copiedMark.mark(); return }
-        withAnimation(DS.Motion.standard) { ownCopied = true }
-        Task {
-            try? await Task.sleep(for: .milliseconds(1200))
-            withAnimation(DS.Motion.standard) { ownCopied = false }
-        }
+        return true
     }
 
     /// A token waiting for gas, or a failed token move whose address is
@@ -437,6 +362,8 @@ enum ReceivePools {
 struct ReceiveWithoutAccount: View {
     var inTray = false
     @Environment(\.modelContext) private var context
+    @Environment(ShellChrome.self) private var chrome
+    @State private var copied = false
 
     var body: some View {
         ScrollView {
@@ -446,18 +373,16 @@ struct ReceiveWithoutAccount: View {
                     .foregroundStyle(DS.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                     .padding(.bottom, DS.Space.s2)
-                Text("Private")
-                    .dsText(.heading24)
-                    .foregroundStyle(DS.textPrimary)
-                    .frame(minHeight: DS.Hit.min, alignment: .bottomLeading)
-                    .accessibilityAddTraits(.isHeader)
+                // One deck, as Receive's (owner, 2026-12-10): Private is a card.
+                ReceiveTitleCard(String(localized: "Private"), first: true)
+                    .padding(.top, DS.Space.s2)
                 let facts = ReceiveWords.facts(.pools, networks: "", poolsNetworks: ReceivePools.networks, pools: .current)
                 ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
                             line: facts.first?.value ?? "", tint: ReceiveCardTint.pools,
-                            lightPageTint: ReceiveCardTint.poolsOnLight, light: true, covered: false) {
+                            lightPageTint: ReceiveCardTint.poolsOnLight, light: true, first: false, covered: false,
+                            copy: copy, copied: copied) {
                     ReceivePoolsPlace(facts: facts)
                 }
-                .padding(.top, DS.Space.s2)
             }
             .padding(.horizontal, MoveSentence.sideInset(inTray))
             .padding(.top, inTray ? DS.Space.s2 : DS.Space.s6)
@@ -471,10 +396,19 @@ struct ReceiveWithoutAccount: View {
         }
         .task { await ReceivePoolsPlace.watch(context: context) }
     }
+
+    private func copy() {
+        guard ReceivePoolsPlace.copyNew(chrome) else { return }
+        withAnimation(DS.Motion.standard) { copied = true }
+        Task {
+            try? await Task.sleep(for: .milliseconds(1200))
+            withAnimation(DS.Motion.standard) { copied = false }
+        }
+    }
 }
 
 /// **TACIT IS ONE PLACE WITH THREE ADDRESSES (2026-12-07, the board "Receive
-/// · refined").** Its name once, then a line an address: what it takes and
+/// · refined").** Its name once (the card's head), then a line an address: what it takes and
 /// who pays it, where, its tail and its own Copy. Three places of three
 /// lines each were a third of the page.
 struct ReceiveTacitPlace: View {
@@ -496,13 +430,6 @@ struct ReceiveTacitPlace: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: DS.Space.s2) {
-                ReceiveMark(image: "brand-tacit", side: ReceiveMark.cardSide)
-                Text(verbatim: "Tacit")
-                    .dsText(ReceivePlace<EmptyView>.nameRung).foregroundStyle(DS.textPrimary)
-            }
-            .frame(minHeight: ReceivePlace<EmptyView>.headHeight, alignment: .leading)
-            .accessibilityAddTraits(.isHeader)
             ForEach(addresses) { item in
                 Button { copy(item) } label: {
                     HStack(spacing: DS.Space.s2) {

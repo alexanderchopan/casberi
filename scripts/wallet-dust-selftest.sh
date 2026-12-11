@@ -43,7 +43,7 @@ check(!W.isDust(f(flagged: true), paidOrNamed: paid), "a marked lookalike stands
 check(!W.isDust(f(stayed: true), paidOrNamed: paid), "money that stayed yours is not dust")
 check(!W.isDust(f(from: "0xFRIEND"), paidOrNamed: paid), "an address you paid, in any case, is not a stranger")
 check(W.isDust(f(from: nil), paidOrNamed: paid), "no counterparty still folds a stranger's cent")
-check(W.words(count: 1) == "1 tiny arrival" && W.words(count: 3) == "3 tiny arrivals", "the fold's words")
+check(W.words(count: 1) == "1 small transaction" && W.words(count: 3) == "3 small transactions", "the fold's words")
 if failures > 0 { print("✗ wallet-dust-selftest: \(failures) failure(s)"); exit(1) }
 print("✓ wallet-dust-selftest: a stranger's cents fold; sends, marks, friends and unpriced rows stand")
 SWIFT
