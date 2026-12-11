@@ -1418,10 +1418,10 @@ use "$SENT" 'if let d = chrome.moveDraft, Date().timeIntervalSince(d.at) < 5 * 6
 # Receive asks where (prd §1929): each private place a row that copies.
 # prd §1946: Receive draws every place through ReceivePlace, in its order.
 use "$SENT" 'ReceivePoolsPlace(facts: receiveFacts(.pools), payGas:' "Receive lost Privacy Pools (prd §1779, §1946)"
-use "$SENT" 'ReceivePlace(name: ReceiveWords.name(.railgun), mark: "brand-railgun", facts: receiveFacts(.railgun),' "Receive lost Railgun (prd §1877, §1946)"
+use "$SENT" 'ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",' "Receive lost Railgun (prd §1877, §1946)"
 # Grey like every place since 2026-12-05 (colour is a move or a warning,
 # never a place, prd §1973 item 3): no ink of its own.
-use "$SENT" 'ReceivePlace(name: ReceiveWords.name(.aztec), mark: "brand-aztec", facts: receiveFacts(.aztec),' "Receive's Aztec place is hidden again (prd §1779, §1946)"
+use "$SENT" 'ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",' "Receive's Aztec place is hidden again (prd §1779, §1946)"
 use "Casberi/Casberi/Screens/ReceivePlace.swift" 'chrome.flash(String(localized: "Copied · new address each time"), tone: .success)' "copying Privacy Pools' address no longer says it is new each time (prd §1892, §1946)"
 use "$FRESHV" '} else if let payGas, waitsForGas(entry), !DemoMode.isActive {' "a token waiting for gas is a dead end again (prd §1779), or Pay the gas stands where no account can pay (prd §1823)"
 use "$FRESHV" 'case .failed: entry.symbol != nil && shortOfGas.contains(entry.id)' "a failed token move short of gas has no way on (prd §1823)"
