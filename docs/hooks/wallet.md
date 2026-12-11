@@ -501,3 +501,8 @@ Measured 2026-11-24 on a simulator through Tor: open 3.8 s, read 18.5 s Ethereum
 - **A send to a handle in Activity (prd §2036).** `-peerSendSample YES` keeps two sample sends (Venmo waiting, Cash App paid) with made-up transactions and lands their rows, demo included; pair with `-openRoom Wallet -openSection activity`. Logs `peerSendSample|`; a pass that folds a send's own permission and legs logs `walletPeerSends| folded N rows`.
 - `-safeKeysSample YES` `-safeCard key.signer|key.enclave|pair|request` — with `-openSafe YES`, the Safe page with both keys drawn as made over sample addresses, and one of its trays raised at mount; nothing is made, stored or deleted (prd §2052). `-accountsGuide safe|pools|railgun|aztec` — with `-openSettings YES`, How your accounts work raised with that account open (prd §2051).
 - `-holdingPage "<SYMBOL>@<Place>"` — with `-openRoom Wallet -openSection holdings -holdingsLens all`, open that holding's page, no tap (prd §2060; NSLogs `holdingPage:`, and every name it knows when yours is not one).
+
+## Railgun's demo samples (moved from the index, 2026-12-11)
+
+- `-railgunRefusedSample YES` — on the demo, the LINK shield in Railgun refused by its screening instead of waiting: Holdings › Private draws "Not approved" in red and its steps offer Take it back (`RailgunHoldings.demoShields`); nothing is sent
+- `-railgunExitSample YES` — on the demo, with `-moveRailgun back`: a shield of 25 of the picked token three hours ago, so the take-back shows the exit-match line (`ExitMatch`), and its Address row offers a new address (a sample no key holds); nothing is sent (`RailgunMove.exitSample`)
