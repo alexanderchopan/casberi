@@ -52,9 +52,10 @@ extension FeedScreen {
                 // The card's words stand in the rows' column (§763): its
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
-                .listRowInsets(.init(top: homePlated || homeReadingHead || homeEmptyZero ? 0 : DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
+                .listRowInsets(.init(top: homeBare ? DS.Space.s2 : DS.Space.s4, leading: DSRoomChassis.rowInset - DS.Space.s3,
                                      bottom: Self.homeGroupGap, trailing: DSRoomChassis.rowInset - DS.Space.s3))
-                .feedRowBackground()
+                // The head of the slip; a first run has no lines to print.
+                .modifier(HomeCardGround(bare: homeBare))
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
                 // §1561): the launch's scope, the recovery check, the ASP.
@@ -103,11 +104,17 @@ extension FeedScreen {
                 homeActivityRows(visible)
                 // The lines stand clear of the feed's panel (prd §1868), and
                 // that air carries the head's status line.
-                homeStatusLine
+                // The slip's foot: a reading that is behind says so here
+                // (user, 2026-12-12: "i don't know about positives"), then
+                // the paper is torn off above the feed.
+                // A stack, so a live balance's empty line still has its row:
+                // without one there is no tear.
+                VStack(spacing: 0) { homeStatusLine }
                     .frame(maxWidth: .infinity)
-                    .frame(minHeight: Self.homeDoorsFoot)
+                    .frame(minHeight: DS.Space.s3)
+                    .padding(.bottom, MoveReceiptTornEdge.depth + HomeSlipPaper.gap)
                     .listRowInsets(EdgeInsets())
-                    .feedRowBackground()
+                    .homeSlipRow(.foot)
                     .listRowSeparator(.hidden)
                     .accessibilityHidden(true)
             }
@@ -139,7 +146,7 @@ extension FeedScreen {
     /// rows' left edge. Only the start (no balance yet) keeps its well.
     @ViewBuilder
     var homeMoneyCard: some View {
-        if homePlated || homeReadingHead || homeEmptyZero {
+        if !homeBare || homePlated || homeReadingHead || homeEmptyZero {
             // **THE BALANCE IS THE PAGE'S FIRST LINE (prd §1857, over §1855's
             // plate and §1856's foot; user, of the mock: "this is probably
             // the smartest option").** No plate: the balance, the day with
@@ -184,7 +191,7 @@ extension FeedScreen {
         }
         .modifier(HomeSideLinePitch())
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .feedRowBackground()
+        .homeSlipRow()
         .listRowSeparator(.hidden)
         .accessibilityHidden(true)
     }
@@ -660,7 +667,7 @@ extension FeedScreen {
         let lines = [!places.isEmpty, !networks.isEmpty, !apps.isEmpty].filter { $0 }.count
         Color.clear.frame(height: 0)
             .listRowInsets(EdgeInsets())
-            .feedRowBackground()
+            .homeSlipRow()
             .listRowSeparator(.hidden)
             .accessibilityHidden(true)
             .task(id: lines) { HomeHeadShape.remember(lines) }
@@ -711,7 +718,7 @@ extension FeedScreen {
         .buttonStyle(RowPress())
         .accessibilityLabel(Text(verbatim: ([name, figure] + (note.map { [$0] } ?? [])).joined(separator: ", ")))
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .feedRowBackground()
+        .homeSlipRow()
         .listRowSeparator(.hidden)
     }
 
@@ -769,7 +776,7 @@ extension FeedScreen {
         }
         .buttonStyle(RowPress())
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .feedRowBackground()
+        .homeSlipRow()
         .listRowSeparator(.hidden)
     }
 
@@ -1576,6 +1583,15 @@ struct HomeArrivalBalance<Trailing: View>: View {
         try? await Task.sleep(for: .seconds(2))
         withAnimation(.easeOut(duration: 0.5)) { plus = nil }
         arrival = nil
+    }
+}
+
+/// The card's ground: the slip's head, or the page on a first run.
+private struct HomeCardGround: ViewModifier {
+    let bare: Bool
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if bare { content.feedRowBackground() } else { content.homeSlipRow(.head) }
     }
 }
 

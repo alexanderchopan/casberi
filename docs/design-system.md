@@ -360,9 +360,8 @@ owner: "do not do unread dots, you can do the rest").**
 - **One pitch on Wallet pages:** the larger air is room a row grows into
   (`WalletRowPitch`), never padding around it, so a name alone and a name
   over its line end at the same pitch on every Wallet page.
-- **Status line:** Home's "as of …" stamp is a centred grey line in the air
-  between the money and the bubbles (`homeStatusLine`); a live balance
-  prints none.
+- **Status line:** Home's "as of …" stamp is a centred grey line at the foot
+  of Home's slip (`homeStatusLine`); a live balance prints none.
 - **Typing:** a Statement list on its first read is a told bubble with three
   breathing dots (`DSTypingBubble`, CoreAnimation, still under Reduce
   Motion); a list that read and is empty keeps its skeleton rows (§769).
@@ -383,9 +382,17 @@ only its exception.
 move, a statement for a period, a notice at the foot. It records what
 happened. Charts, comparisons and breakdowns are drawn on the page. One piece
 of paper a screen, and only where its lines add up (2026-12-11). On paper:
-Statement's slip, a transaction's sheet, the slip a move prints, the toast.
+Statement's slip, a transaction's sheet, the slip a move prints, the toast, and
+Home's money.
 Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
 2026-12-11), Places, Fees, Round-ups, Watchlist, Following, Linked.
+
+**Home's slip (2026-12-12).** The phone's balance and every line under it
+stand on one slip in `DS.receiptPaper`, torn above the category icons
+(`HomeSlip`). Accounts, Risks and Apps stay above it. It is the one paper
+whose lines do not all add up: Transactions to Following are doors. No stamp
+and no "checked": it speaks only when a reading is behind, in the status
+line at its foot. A first run has no slip.
 
 **The toast is a notice on paper.** On the phone it stands at the foot's
 left, clear of Move, on `DS.receiptPaper` with the torn edge; a failure's

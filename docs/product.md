@@ -116,6 +116,8 @@ One scroll and the only root.
 - **A last reading says its age (2026-12-08):** a balance not read just now
   shows "as of 5m ago" under it. After your own send or swap lands, the
   balance is read again at 30 seconds and 150 seconds.
+- **On a slip (2026-12-12):** the balance and the lines under it, the five
+  doors included, are printed on one receipt slip, torn off above the feed.
 - **Your money first:** the balance (a door to Holdings), the day's change,
   then Private, Public and Linked as one bold line each (Private first, in
   every list: Home, Holdings, Receive, Move, Account, the widget). Public and Private
