@@ -539,21 +539,15 @@
    ],
    "launch": [
     "demo",
-    "-openTray",
-    "YES",
-    "-traySearch",
-    "Calendar"
+    "-sectionAdd",
+    "Life|Calendar"
    ],
    "steps": [
     {
-     "tap": "button:=Calendar"
-    },
-    {
-     "tap": "button:^Subscribe by link"
+     "wait": 6
     }
    ],
-   "anchor": "button:=Sheet Grabber",
-   "afterSwipe": "button:^Subscribe by link"
+   "anchor": "button:=Sheet Grabber"
   },
   {
    "id": "feed-reorder",
@@ -1152,9 +1146,6 @@
      "maybe": "button:=All"
     },
     {
-     "swipeUp": 3
-    },
-    {
      "tap": "button:^DAI"
     }
    ],
@@ -1324,10 +1315,7 @@
      "tap": "button:^New, Write"
     },
     {
-     "tap": "button:=Attach"
-    },
-    {
-     "tap": "button:^Link"
+     "tap": "button:=Link something"
     }
    ],
    "anchor": "text:=Link something",
@@ -1511,10 +1499,10 @@
      "wait": 8
     },
     {
-     "tap": "button:^Blue Bottle"
+     "tap": "button:~6.50, Today"
     }
    ],
-   "anchor": "text:=Today"
+   "anchor": "button:=Sheet Grabber"
   },
   {
    "id": "reach-service",
