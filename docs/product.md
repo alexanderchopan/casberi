@@ -260,7 +260,7 @@ Pages behind Home, each with a way back by swiping right.
   the first time its page opens after it moved into your private balance. A
   Watchlist price that moves while you look turns only its changed digits.
   A followed wallet you have read glides from New to Quiet. Money that
-  arrives while you look prints a slip, stamped "Received".
+  arrives prints on Home's balance, on the slip it already stands on.
 - **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
   figure is Home's balance, Linked included. A token's page totals what its
   All row totals, by Networks and Private; exchanges stay on the Linked line.

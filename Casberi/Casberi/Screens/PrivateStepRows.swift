@@ -219,9 +219,10 @@ struct StepCardLabel: View {
 /// sentence again with the reason on its step and Try again.
 /// Mounted on the shell, and it ticks only while there is a send to draw.
 struct MoveStepCapsule: View {
-    /// Money arriving prints over Home only: never over a pushed page
-    /// (Statement) or Move's menu (spec J, 2026-12-09).
-    var arrivalShown = true
+    /// Home is in front: no pushed page, no Move menu. There a landed slip
+    /// stamps, tears and leaves at once, and Home's own slip takes the result
+    /// (2026-12-12).
+    var overHome = false
     @State private var steps = PrivateSendSteps.shared
     @State private var railgunSync = RailgunSync.shared
     @Environment(ShellChrome.self) private var chrome
@@ -246,6 +247,9 @@ struct MoveStepCapsule: View {
     @State private var dropped: Date?
     /// How long the stamped slip stands before it tears.
     static let holds: TimeInterval = 4
+    /// On Home the result is already on Home's slip: the move's slip stays
+    /// only long enough to read its stamp.
+    static let homeHolds: TimeInterval = 1.2
     /// From landing until the slip has fallen away: its last line, the
     /// stamp, the hold, the tear and the fall. A toast after it waits this.
     static let lands: TimeInterval = 0.45 + 0.12 + 0.6 + holds + 0.45
@@ -270,20 +274,9 @@ struct MoveStepCapsule: View {
                 .padding(.trailing, PhoneHome.isOn ? Self.moveColumn : DSRoomChassis.leadInset)
                 // It comes up out of the edge it prints from.
                 .transition(.move(edge: .bottom))
-            } else if let arrival = chrome.arrivalSlip, arrivalShown {
-                arrivalSlip(arrival)
-                    .frame(maxWidth: .infinity, alignment: PhoneHome.isOn ? .leading : .center)
-                    .padding(.leading, DSRoomChassis.leadInset)
-                    .padding(.trailing, PhoneHome.isOn ? Self.moveColumn : DSRoomChassis.leadInset)
-                    .transition(.move(edge: .bottom))
             }
         }
         .animation(DS.Motion.standard, value: steps.away != nil)
-        .animation(DS.Motion.standard, value: chrome.arrivalSlip)
-        .onChange(of: chrome.arrivalSlip) { _, arrival in
-            guard let arrival else { arrived = .printing; return }
-            landArrival(arrival)
-        }
         // **LANDED (prd §2026, amending §1806's toast):** the stamp, the
         // hold, the tear. Under Move's sheet the slip is covered, so the
         // toast still says it there.
@@ -323,69 +316,6 @@ struct MoveStepCapsule: View {
         }
     }
 
-    /// Where an arrival's slip stands.
-    private enum Arrived { case printing, stamped, torn, dropped }
-
-    /// **MONEY ARRIVING PRINTS A SLIP (user, 2026-12-07, of the board "Slip":
-    /// "i am fine w/ what you have").** What came in, in green, from whom;
-    /// "Received" stamped on it; its tap opens that receipt. A move's own
-    /// slip comes first: this one never prints over it.
-    @ViewBuilder private func arrivalSlip(_ a: MoneyArrival) -> some View {
-        let from = a.from.flatMap { $0.isEmpty ? nil : String(localized: "From \($0)") }
-        let head = SlipHead(title: MoneyArrival.plus(a.usd), line: from ?? a.network,
-                            stamp: String(localized: "Received"), token: a.symbol)
-        Button {
-            DSHaptic.selection()
-            let thing = Self.arrivedThing(in: context)
-            withAnimation(DS.Motion.standard) { chrome.arrivalSlip = nil }
-            if let thing, let url = URL(string: "casberi://thing/\(thing.uuidString)") {
-                openURL(url)
-            } else {
-                chrome.openWalletActivity()
-            }
-        } label: {
-            MoveSlip(arrived: a.newest, head: head, stamp: arrived == .printing ? nil : head.stamp,
-                     torn: arrived == .torn || arrived == .dropped)
-        }
-        .buttonStyle(PressSpring())
-        .rotationEffect(.degrees(arrived == .dropped ? -5 : arrived == .torn ? -1.5 : 0), anchor: .bottomLeading)
-        .offset(y: arrived == .dropped ? 420 : arrived == .torn ? -30 : 0)
-        .simultaneousGesture(DragGesture(minimumDistance: 16).onEnded { drag in
-            guard arrived != .printing, drag.translation.height > 24 else { return }
-            withAnimation(DS.Motion.standard) { chrome.arrivalSlip = nil }
-        })
-        .accessibilityHint(Text("Opens Activity"))
-    }
-
-    /// The newest money that came in.
-    static func arrivedThing(in context: ModelContext) -> UUID? {
-        let received = "received"
-        var d = FetchDescriptor<Thing>(predicate: #Predicate<Thing> { $0.transferDirection == received },
-                                       sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
-        d.fetchLimit = 8
-        return ((try? context.fetch(d)) ?? []).first(where: \.isLive)?.id
-    }
-
-    private func landArrival(_ a: MoneyArrival) {
-        Task { @MainActor in
-            arrived = .printing
-            try? await Task.sleep(for: .milliseconds(450))
-            guard chrome.arrivalSlip == a else { return }
-            withAnimation(reduceMotion ? .linear(duration: 0.2) : .spring(duration: 0.3, bounce: 0.4)) { arrived = .stamped }
-            try? await Task.sleep(for: .milliseconds(720))
-            guard chrome.arrivalSlip == a else { return }
-            if !reduceMotion { withAnimation(.spring(duration: 0.4, bounce: 0.3)) { arrived = .torn } }
-            try? await Task.sleep(for: .seconds(Self.holds))
-            guard chrome.arrivalSlip == a else { return }
-            if !reduceMotion {
-                withAnimation(.easeIn(duration: 0.45)) { arrived = .dropped }
-                try? await Task.sleep(for: .milliseconds(450))
-            }
-            guard chrome.arrivalSlip == a else { return }
-            withAnimation(DS.Motion.standard) { chrome.arrivalSlip = nil }
-        }
-    }
-
     /// The stamp, the tear off its roll, a rest, the fall, then the run goes.
     private func land(_ started: Date) {
         Task { @MainActor in
@@ -403,7 +333,7 @@ struct MoveStepCapsule: View {
                 DSHaptic.selection()
                 withAnimation(.spring(duration: 0.4, bounce: 0.3)) { torn = started }
             }
-            try? await Task.sleep(for: .seconds(Self.holds))
+            try? await Task.sleep(for: .seconds(PhoneHome.isOn && overHome ? Self.homeHolds : Self.holds))
             guard steps.away?.started == started, steps.away?.ok == true else { stamped = nil; torn = nil; return }
             if !reduceMotion {
                 withAnimation(.easeIn(duration: 0.45)) { dropped = started }
@@ -652,7 +582,6 @@ struct MoveStepCapsule: View {
 
     /// The subject read while it is still on the page.
     @State private var kept: (started: Date, subject: StepSubject)?
-    @State private var arrived: Arrived = .printing
 
     private var liveSubject: StepSubject? {
         #if DEBUG

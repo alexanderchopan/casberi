@@ -1718,9 +1718,6 @@ final class ShellChrome {
     /// The current toast's outcome: a failure's words take the attention
     /// ink (2026-12-07; 46 failures were drawn exactly as successes were).
     var toastTone: Tone = .neutral
-    /// Money that arrived, printing its slip at the foot as Home's balance
-    /// catches it (2026-12-07; `MoveStepCapsule`).
-    var arrivalSlip: MoneyArrival?
 
     /// How long a toast carrying an action stands at least: there is
     /// something to read and then press (2026-12-07; it was 2s).

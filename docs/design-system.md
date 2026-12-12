@@ -394,14 +394,19 @@ whose lines do not all add up: Transactions to Following are doors. No stamp
 and no "checked": it speaks only when a reading is behind, in the status
 line at its foot. A first run has no slip.
 
+**It prints when money changes, never on open (2026-12-12).** Money in, and
+your own send once its slip has torn off, bring the new figure up in one
+pull; "After your send of $20 · checking" prints at the slip's foot until a
+read shows it. One piece of paper for one event. Reduce Motion fades.
+
 **The toast is a notice on paper.** On the phone it stands at the foot's
 left, clear of Move, on `DS.receiptPaper` with the torn edge; a failure's
 words take `DS.attentionInk`; one with an action holds five seconds.
 
 **The slip.** A move behind its sheet prints a slip (`MoveSlip`): its name
 keeps its own line, the stamp lands where the last step stood, it holds four
-seconds, a pull down puts it away, and no tiles rain over it. Money arriving
-prints one too, its figure and "Received" in green.
+seconds, a pull down puts it away, and no tiles rain over it. With Home in
+front it stays only 1.2 seconds past the stamp: Home's slip takes the result.
 
 **Motion marks an event, once (2026-12-07).** Money in, a goal reached, a
 month changing, a price moving, something read. Never a page opening for the
@@ -681,14 +686,14 @@ draw through `DSStepRow`/`DSStepMark`.
    **A side that goes to an address wears that address's face, yours when
    it is you (2026-12-08):** Send's To, and the private decks' To
    (`MoveDeckStep.face`).
-   **Money that arrives drops into Home's balance (`MoneyArrival`,
-   `HomeArrivalBalance`, same ruling).** Once per arrival, the next time Home
-   is in front: the token's mark falls into the figure, the figure dips to
-   catch it with one tap, the digits that changed roll, and "+$120" stands in
-   the day pill's place in the status green for two seconds. Several
-   arrivals play as one; dust, flagged and unpriced money never play (the
-   notifier's own rule). The first money an account ever gets drops larger,
-   once, and leaves "Your first money, $120 from ana.eth" under the balance.
+   **Money that arrives prints on Home's balance (`MoneyArrival`,
+   `HomeArrivalBalance`; 2026-12-12, over the falling mark).** Once per
+   arrival, the next time Home is in front: the figure it had leaves upward
+   and the new one comes up in one pull, with a tick, and "+$120" stands in
+   the day pill's place in the status green for two seconds. No slip of its
+   own. Several arrivals play as one; dust, flagged and unpriced money never
+   play (the notifier's own rule). The first money an account ever gets
+   leaves "Your first money, $120 from ana.eth" under the balance.
    Receive reads as Home's balances: groups as title cards in the deck, each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
    the word grey at the leading edge and its value at the trailing.

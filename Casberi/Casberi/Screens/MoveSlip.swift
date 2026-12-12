@@ -13,7 +13,7 @@ import SwiftUI
 /// amount and the paper gives under it; then it lifts off its roll, the
 /// teeth showing at the edge it left, rests, and falls.
 struct MoveSlip: View {
-    /// The steps reached, two at most; none on money that arrived.
+    /// The steps reached, two at most.
     let lines: [Line]
     let started: Date
     let head: MoveStepCapsule.SlipHead
@@ -22,26 +22,12 @@ struct MoveSlip: View {
     /// Torn off at the edge: the roll it came from drops away, and its end
     /// is teeth.
     let torn: Bool
-    /// Money came in: the figure and the stamp take green, as on every
-    /// receipt.
-    var gain = false
-
     init(run: PrivateSendSteps.Run, now: Date, head: MoveStepCapsule.SlipHead, stamp: String?, torn: Bool) {
         self.lines = Self.lines(run, now: now)
         self.started = run.started
         self.head = head
         self.stamp = stamp
         self.torn = torn
-    }
-
-    /// Money that arrived: no steps, its stamp.
-    init(arrived: Date, head: MoveStepCapsule.SlipHead, stamp: String?, torn: Bool) {
-        self.lines = []
-        self.started = arrived
-        self.head = head
-        self.stamp = stamp
-        self.torn = torn
-        self.gain = true
     }
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -62,7 +48,7 @@ struct MoveSlip: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: head.title)
                         .dsText(.heading28)
-                        .foregroundStyle(gain ? DS.confirmInk : DS.textPrimary)
+                        .foregroundStyle(DS.textPrimary)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
@@ -82,7 +68,7 @@ struct MoveSlip: View {
                 // the stamp stands where the last step stood: it says what
                 // that line said.
                 if let stamp {
-                    MoveReceiptStamp(word: stamp, ink: gain ? DS.confirmInk : DS.textPrimary)
+                    MoveReceiptStamp(word: stamp, ink: DS.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                         .padding(.bottom, DS.Space.s1)
                         .transition(reduceMotion ? .opacity : .scale(scale: 1.7).combined(with: .opacity))

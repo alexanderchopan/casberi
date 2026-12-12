@@ -109,14 +109,22 @@ extension FeedScreen {
                 // the paper is torn off above the feed.
                 // A stack, so a live balance's empty line still has its row:
                 // without one there is no tear.
-                VStack(spacing: 0) { homeStatusLine }
+                VStack(spacing: DS.Space.s1) {
+                    if let sending = homeSendLine {
+                        homeSendText(sending)
+                            .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                    }
+                    homeStatusLine
+                }
+                    .clipped()
+                    .animation(.spring(duration: 0.42, bounce: 0.1), value: homeSendLine?.at)
                     .frame(maxWidth: .infinity)
                     .frame(minHeight: DS.Space.s3)
                     .padding(.bottom, MoveReceiptTornEdge.depth + HomeSlipPaper.gap)
                     .listRowInsets(EdgeInsets())
                     .homeSlipRow(.foot)
                     .listRowSeparator(.hidden)
-                    .accessibilityHidden(true)
+                    .accessibilityHidden(homeSendLine == nil)
             }
             // What is new stands on its panel from here down (prd §1858).
             if !homeBare {
@@ -127,6 +135,18 @@ extension FeedScreen {
             }
             homeCircles(jumps, visible)
         }
+    }
+
+    private func homeSendText(_ sending: OwnSendPending.Note) -> some View {
+        Group {
+            if sending.feeOnly {
+                Text("After a fee of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
+            } else {
+                Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
+            }
+        }
+        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+        .lineLimit(2).multilineTextAlignment(.center)
     }
 
     // MARK: - The card
@@ -213,6 +233,21 @@ extension FeedScreen {
         return walletOnlyYourEmptyAccount || homeNewHere
     }
 
+    /// The send Home is checking. Not while its own slip still stands over
+    /// Home: Home takes the result when that one has torn off.
+    var homeSendNote: OwnSendPending.Note? {
+        guard walletOnAll, selectedWallet == nil, PrivateSendSteps.shared.away?.ok != true else { return nil }
+        return OwnSendPendingStore.shared.note
+    }
+
+    /// The send's line at the slip's foot, while the read has not shown it.
+    var homeSendLine: OwnSendPending.Note? {
+        guard !BalancePrivacy.shared.withheld, let shown = portfolioShown, shown.totalUSD > 0,
+              let note = homeSendNote,
+              OwnSendPending.shown(read: homeBalanceUSD(shown), note: note, now: .now) != nil else { return nil }
+        return note
+    }
+
     @ViewBuilder
     private var homeMoneyStack: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
@@ -221,13 +256,14 @@ extension FeedScreen {
                 let day = Self.homeDay(homeDayChange(shown))
                 // Your own send, taken off until the read shows it
                 // (`OwnSendPending`): on your whole Wallet only.
-                let sending = walletOnAll && selectedWallet == nil ? OwnSendPendingStore.shared.note : nil
+                let sending = homeSendNote
                 let checking = sending.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
                 Button { homeOpen(.holdings) } label: {
                     // Whole dollars, as the rows under it (prd §1930):
                     // "$3,151", never "$3K", so the sides add up to it.
                     // Money that arrived drops into it (`HomeArrivalBalance`).
-                    HomeArrivalBalance(balanceUSD: checking ?? homeBalanceUSD(shown), mask: mask) {
+                    HomeArrivalBalance(balanceUSD: checking ?? homeBalanceUSD(shown), mask: mask,
+                                       sendAt: sending?.at) {
                         // The day beside the balance; a last reading says
                         // when it was read (§825, §1593).
                         // The Wallet tile's own phrase (`WalletFeedTiles`).
@@ -254,16 +290,6 @@ extension FeedScreen {
                 }
                 .buttonStyle(RowPress())
                 .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
-                if let sending, checking != nil, mask == nil {
-                    Group {
-                        if sending.feeOnly {
-                            Text("After a fee of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
-                        } else {
-                            Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
-                        }
-                    }
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
-                }
                 homeUncountedLine
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
                 // where Ethereum could not prove a balance; Home drew the
@@ -1413,13 +1439,12 @@ enum HomeCirclePale {
     }
 }
 
-/// **MONEY ARRIVING DROPS INTO THE BALANCE (2026-12-06, `MoneyArrival`).**
-/// The token's mark falls from above into the figure, the figure dips to
-/// catch it with one tap, only the digits that changed roll, and what came
-/// in stands where the day's pill does, in green, for two seconds. The first
-/// money an account gets drops larger and leaves a line under the balance
-/// saying where it came from. Reduce Motion: no drop, the figure and the
-/// green words only.
+/// **MONEY CHANGING PRINTS ON HOME'S SLIP (2026-12-12, over 2026-12-06's
+/// falling mark).** Money that arrived, or your own send, comes up into the
+/// figure in one pull, as Move's slip feeds a line. What came in stands
+/// beside it in green for two seconds, and the first money an account gets
+/// leaves a line saying who sent it. No other slip prints for it, and
+/// opening the app moves nothing. Reduce Motion: a fade.
 /// The head's shape, kept for the next launch's placeholder: how many side
 /// lines (Private, Public, Linked) stood under the balance.
 enum HomeHeadShape {
@@ -1443,36 +1468,42 @@ enum HomeHeadShape {
 struct HomeArrivalBalance<Trailing: View>: View {
     let balanceUSD: Double
     let mask: String?
+    /// The send being checked, when one stands: a new one prints.
+    var sendAt: Date? = nil
     @ViewBuilder let trailing: () -> Trailing
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @Environment(ShellChrome.self) private var chrome
     @State private var arrival: MoneyArrival?
-    /// The figure before the arrival, while the mark is falling.
+    /// The figure before the arrival, until it prints.
     @State private var held: Double?
-    @State private var fallen = false
-    @State private var caught = false
-    @State private var dip = false
     @State private var plus: String?
     /// The first money's line, which stays while Home does.
     @State private var firstLine: MoneyArrival?
-
-    /// How far above the figure the mark starts.
-    static var drop: CGFloat { 180 }
+    /// One more for each arrival printed: the figure's identity.
+    @State private var prints = 0
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(spacing: DS.Space.s2) {
-                Text(verbatim: mask ?? WalletValue.exactMoney(figure))
-                    .dsText(.price52)
-                    .monospacedDigit()
-                    .foregroundStyle(DS.balanceInk)
-                    .contentTransition(.numericText())
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.45)
-                    .offset(y: dip ? 5 : 0)
-                    .overlay { mark }
+                ZStack(alignment: .leading) {
+                    Text(verbatim: mask ?? WalletValue.exactMoney(figure))
+                        .dsText(.price52)
+                        .monospacedDigit()
+                        .foregroundStyle(DS.balanceInk)
+                        .contentTransition(.numericText())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.45)
+                        // A new print: the old figure leaves upward as this
+                        // one comes, only when money changed.
+                        .id("\(prints)|\(sendAt?.timeIntervalSince1970 ?? 0)")
+                        .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                }
+                // Padded round the clip, or the dollar sign loses its ends.
+                .padding(.vertical, DS.Space.s1)
+                .clipped()
+                .padding(.vertical, -DS.Space.s1)
+                .animation(.spring(duration: 0.42, bounce: 0.1), value: sendAt)
                 // The one door to Holdings wears its chevron again
                 // (prd §1858, §1815): no "Holdings" word stands on
                 // Home to say so for it.
@@ -1523,24 +1554,14 @@ struct HomeArrivalBalance<Trailing: View>: View {
         }
     }
 
-    /// What the balance draws: before a queued arrival plays, the figure as
-    /// it stood, so the show never starts with a jump.
+    /// What the balance draws: before a queued arrival prints, the figure as
+    /// it stood, so it never jumps first.
     private var figure: Double {
         if let held { return held }
-        if arrival == nil, plus == nil, let q = MoneyArrivalSource.queued, !reduceMotion {
+        if arrival == nil, plus == nil, let q = MoneyArrivalSource.queued {
             return max(0, balanceUSD - q.usd)
         }
         return balanceUSD
-    }
-
-    @ViewBuilder private var mark: some View {
-        if let arrival, !caught {
-            AssetMark(name: arrival.symbol, size: arrival.first ? 64 : 44)
-                .offset(y: fallen ? 0 : -Self.drop)
-                .opacity(fallen || held != nil ? 1 : 0)
-                .accessibilityHidden(true)
-                .transition(.scale(scale: 0.3).combined(with: .opacity))
-        }
     }
 
     /// "Your first money · 120 USDC from ana.eth" in its parts.
@@ -1554,29 +1575,16 @@ struct HomeArrivalBalance<Trailing: View>: View {
 
     private func play(_ a: MoneyArrival) async {
         NSLog("[Casberi] arrival: play %@ %.2f first=%d", a.symbol, a.usd, a.first ? 1 : 0)
-        // Home settles first: the drop is seen, never mid-scroll.
+        // Home settles first: the print is seen, never mid-scroll.
+        if held == nil { held = max(0, balanceUSD - a.usd) }
+        arrival = a
         try? await Task.sleep(for: .milliseconds(600))
         guard !Task.isCancelled else { return }
         AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(a.usd)) arrived")).post()
-        if !reduceMotion {
-            if held == nil { held = max(0, balanceUSD - a.usd) }
-            fallen = false
-            caught = false
-            arrival = a
-            try? await Task.sleep(for: .milliseconds(30))
-            withAnimation(.easeIn(duration: a.first ? 0.6 : 0.5)) { fallen = true }
-            try? await Task.sleep(for: .milliseconds(a.first ? 600 : 500))
-            DSHaptic.tap()
-            withAnimation(.easeIn(duration: 0.16)) { caught = true }
-            withAnimation(.spring(duration: 0.18, bounce: 0)) { dip = true }
-            try? await Task.sleep(for: .milliseconds(160))
-            withAnimation(.spring(duration: 0.4, bounce: 0.5)) { dip = false }
-        }
-        // Its slip prints at the foot as the figure catches it, unless a
-        // move's own slip stands there.
-        if PrivateSendSteps.shared.away == nil, !chrome.moveTray { chrome.arrivalSlip = a }
-        withAnimation(.spring(duration: 0.7, bounce: 0)) {
+        DSHaptic.selection()
+        withAnimation(.spring(duration: 0.42, bounce: 0.1)) {
             held = nil
+            prints += 1
             plus = MoneyArrival.plus(a.usd)
             if a.first { firstLine = a }
         }
