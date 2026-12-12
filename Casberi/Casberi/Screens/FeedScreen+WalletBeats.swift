@@ -17,7 +17,17 @@ extension FeedScreen {
                 // whose rating it is.
                 ForEach(BeatScan.Kind.allCases, id: \.self) { kind in walletBeatRow(kind) }
             }
+            // Their posts about your places are a store read: here, never in
+            // the row's body, again when a scan lands.
+            .task(id: BeatScans.shared.reading(.ethbeat)?.scannedAt) { BeatScans.shared.findPosts(context: modelContext) }
+            .task(id: BeatScans.shared.reading(.walletbeat)?.scannedAt) { BeatScans.shared.findPosts(context: modelContext) }
         }
+    }
+
+    /// Your dollars per place in the ETHBEAT reading, from Home's own sums.
+    var walletBeatAmounts: [String: Double] {
+        BeatScan.amounts(networks: homePublicPlaces().map { (id: $0.id, usd: $0.usd) },
+                         privatePlaces: Self.privatePlaces.map { (id: $0.id, usd: $0.usd) })
     }
 
     @ViewBuilder
@@ -35,7 +45,8 @@ extension FeedScreen {
                 break
             }
         } label: {
-            DSFeedRow(name: kind.title, line: Self.beatLine(state, kind: kind), trailingBesideLine: true) {
+            DSFeedRow(name: kind.title, line: Self.beatLine(state, kind: kind, lead: walletBeatLead(kind, state: state)),
+                      trailingBesideLine: true) {
                 BridgeIcon(name: kind.source, size: DS.Face.row, circular: true)
             } trailing: {
                 switch state {
@@ -62,10 +73,28 @@ extension FeedScreen {
         .walletListRow()
     }
 
+    /// What leads a read row's line: a post about one of your places you
+    /// have not opened, else ETHBEAT's grades counted in your dollars.
+    func walletBeatLead(_ kind: BeatScan.Kind, state: BeatScans.State) -> (words: String, attention: Bool)? {
+        guard case .done(let reading) = state else { return nil }
+        if let post = BeatScans.shared.unseenPost(kind) {
+            return (String(localized: "New from \(kind.source) about \(post.placeName)"), false)
+        }
+        if let line = BeatScan.moneyLine(reading, amounts: walletBeatAmounts, money: WalletValue.money) {
+            return (line, reading.flagged > 0)
+        }
+        return nil
+    }
+
     /// Under the name: what the reading found, or who reads it.
-    static func beatLine(_ state: BeatScans.State, kind: BeatScan.Kind) -> Text? {
+    static func beatLine(_ state: BeatScans.State, kind: BeatScan.Kind,
+                         lead: (words: String, attention: Bool)? = nil) -> Text? {
         switch state {
         case .done(let reading):
+            if let lead {
+                let line = Text(verbatim: lead.words)
+                return lead.attention ? line.foregroundStyle(DS.attentionInk) : line
+            }
             let line = Text(verbatim: "\(kind.source) · \(reading.rowLine)")
             return reading.flagged > 0 ? line.foregroundStyle(DS.attentionInk) : line
         case .scanning:

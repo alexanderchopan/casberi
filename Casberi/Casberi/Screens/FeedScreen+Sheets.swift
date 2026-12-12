@@ -381,7 +381,7 @@ extension FeedScreen {
         case .nymisReading(let address, let name):
             NymisReadingSheet(address: address, name: name)
         case .beatReading(let kind):
-            BeatReadingSheet(kind: kind) { walletBeatScan(kind) }
+            BeatReadingSheet(kind: kind, amounts: kind == .ethbeat ? walletBeatAmounts : [:]) { walletBeatScan(kind) }
         case .web(let url):
             DSWebSheet(url: url) { feedSheet = nil }
         case .nftPicks(let address, let label):

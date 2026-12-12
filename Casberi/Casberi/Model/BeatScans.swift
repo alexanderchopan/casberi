@@ -1,5 +1,6 @@
 import Foundation
 import Observation
+import SwiftData
 
 /// **THE TWO SCANS' SHELF (2026-12-06).** `BeatScan` is the shape; this runs
 /// a scan when you tap one and keeps its reading on this phone, as Nymis's
@@ -35,6 +36,10 @@ final class BeatScans {
                let reading = try? JSONDecoder().decode(BeatScan.Reading.self, from: data) {
                 readings[kind] = reading
             }
+            if let data = UserDefaults.standard.data(forKey: Self.seenKey(kind)),
+               let seen = try? JSONDecoder().decode(Date.self, from: data) {
+                postsSeen[kind] = seen
+            }
         }
     }
 
@@ -47,9 +52,62 @@ final class BeatScans {
 
     func reading(_ kind: BeatScan.Kind) -> BeatScan.Reading? { readings[kind] }
 
+    // MARK: Posts about your places (2026-12-12)
+
+    /// The feed's posts naming a place in each reading, since that scan:
+    /// read by `findPosts` off the store (never in a body), drawn by the
+    /// Risks row and under the place in the reading.
+    private(set) var posts: [BeatScan.Kind: [BeatScan.Post]] = [:]
+
+    private static func seenKey(_ kind: BeatScan.Kind) -> String { "beatScan.\(kind.rawValue).postsSeen.v1" }
+
+    /// The newest post you have seen in each reading, kept on this phone.
+    private var postsSeen: [BeatScan.Kind: Date] = [:]
+
+    /// The row names a post until you open the reading it sits in.
+    func unseenPost(_ kind: BeatScan.Kind) -> BeatScan.Post? {
+        let seen = postsSeen[kind] ?? .distantPast
+        return posts[kind]?.first { $0.date > seen }
+    }
+
+    func markPostsSeen(_ kind: BeatScan.Kind) {
+        guard let newest = posts[kind]?.first?.date, newest > (postsSeen[kind] ?? .distantPast),
+              let data = try? JSONEncoder().encode(newest) else { return }
+        postsSeen[kind] = newest
+        DefaultsWrite.set(data, forKey: Self.seenKey(kind))
+    }
+
+    /// Find each reading's posts in the store: ETHBEAT's and Walletbeat's
+    /// own rows (watch rows excluded), newest 200 of each source.
+    func findPosts(context: ModelContext) {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "beatScanSample") {
+            // The sample's post: no ETHBEAT row on the demo names Railgun.
+            posts[.ethbeat] = [BeatScan.Post(placeID: "railgun", placeName: "Railgun",
+                                             title: "A sample ETHBEAT post about Railgun",
+                                             date: .now, url: "https://ethbeat.org/privacy/projects/railgun")]
+            return
+        }
+        #endif
+        for kind in BeatScan.Kind.allCases {
+            guard let reading = readings[kind] else { posts[kind] = nil; continue }
+            let source = kind.source
+            var descriptor = FetchDescriptor<Thing>(
+                predicate: #Predicate { $0.source == source },
+                sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+            descriptor.fetchLimit = 200
+            let rows = ((try? context.fetch(descriptor)) ?? [])
+                .filter { !$0.tags.contains("Watchlist") }
+                .map { (handle: $0.authorHandle, title: $0.title, date: $0.capturedAt,
+                        url: $0.externalLink ?? ($0.content.hasPrefix("https://") ? $0.content : nil)) }
+            posts[kind] = BeatScan.posts(rows, in: reading, after: reading.scannedAt)
+        }
+    }
+
     private func keep(_ reading: BeatScan.Reading) {
         var reading = reading
         reading.changes = BeatScan.changes(from: readings[reading.kind], to: reading)
+        reading.since = readings[reading.kind]?.scannedAt
         readings[reading.kind] = reading
         failed.remove(reading.kind)
         if let data = try? JSONEncoder().encode(reading) {
@@ -160,8 +218,13 @@ final class BeatScans {
             BeatScan.unratedNetwork(id: "eth-mainnet", name: "Ethereum", base: true),
         ])))
         keep(BeatScan.Reading(kind: .walletbeat, scannedAt: .now, places: BeatScan.sorted([
-            BeatScan.Place(id: "casberi", name: "Casberi", role: String(localized: "This app"), tone: .unrated,
-                           line: String(localized: "Not on Walletbeat yet"), findings: []),
+            // Casberi's two failures as Walletbeat publishes them (2026-12-12),
+            // in sample words; leads its reading whatever the sort says.
+            BeatScan.Place(id: "casberi", name: "Casberi", role: String(localized: "This app"), tone: .flagged,
+                           line: "Security audits", findings: [
+                .init(title: "Security audits", detail: "A sample finding, not Walletbeat's words.", tone: .flagged),
+                .init(title: "Duress resistance", detail: "A sample finding, not Walletbeat's words.", tone: .flagged),
+            ], url: "https://walletbeat.eth.limo/casberi/"),
             BeatScan.Place(id: "metamask", name: "MetaMask", role: String(localized: "Connected"), tone: .caveat,
                            line: "Scam alerts", stage: "Stage 0", findings: [
                 .init(title: "Scam alerts", detail: "A sample finding, not Walletbeat's words.", tone: .caveat),

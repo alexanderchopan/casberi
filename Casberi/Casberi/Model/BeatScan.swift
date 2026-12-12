@@ -89,6 +89,9 @@ enum BeatScan {
         let places: [Place]
         /// What moved since the scan before, in words. Empty on a first scan.
         var changes: [String] = []
+        /// When the scan before was read, so the sheet says "Since Dec 3";
+        /// nil on a first scan and on readings kept before 2026-12-12.
+        var since: Date? = nil
 
         var flagged: Int { places.filter { $0.tone == .flagged }.count }
         var caveats: Int { places.filter { $0.tone == .caveat }.count }
@@ -104,6 +107,68 @@ enum BeatScan {
             }
             return String(localized: "Nothing flagged in \(places.count)")
         }
+    }
+
+    // MARK: - Your money in it (2026-12-12)
+
+    /// Dollars per place, keyed by the reading's place ids, from Home's sums:
+    /// a network by its ETHBEAT id (or its own where ETHBEAT has none), a
+    /// private place by `ethbeatPrivateIDs`. A place with no price yet is left
+    /// out, never counted as zero.
+    static func amounts(networks: [(id: String, usd: Double?)],
+                        privatePlaces: [(id: String, usd: Double?)]) -> [String: Double] {
+        var out: [String: Double] = [:]
+        for network in networks {
+            guard let usd = network.usd, usd > 0 else { continue }
+            out[ethbeatPlaceID(network: network.id), default: 0] += usd
+        }
+        for place in privatePlaces {
+            guard let usd = place.usd, usd > 0, let id = ethbeatPrivateIDs[place.id]?.id else { continue }
+            out[id, default: 0] += usd
+        }
+        return out
+    }
+
+    /// The Risks row's line counted in money: what sits where ETHBEAT flags,
+    /// else where it has a caveat. Nil when nothing priced sits in either, so
+    /// the row falls back to its count. No score and no advice: the source's
+    /// grade and your dollars, side by side.
+    static func moneyLine(_ reading: Reading, amounts: [String: Double], money: (Double) -> String) -> String? {
+        guard reading.kind == .ethbeat else { return nil }
+        func sum(_ tone: Tone) -> Double {
+            reading.places.filter { $0.tone == tone }.reduce(0) { $0 + (amounts[$1.id] ?? 0) }
+        }
+        let flagged = sum(.flagged)
+        if flagged >= 1 { return String(localized: "\(money(flagged)) sits where ETHBEAT flags") }
+        let caveat = sum(.caveat)
+        if caveat >= 1 { return String(localized: "\(money(caveat)) sits where ETHBEAT has a caveat") }
+        return nil
+    }
+
+    // MARK: - Their posts about your places (2026-12-12)
+
+    /// One ETHBEAT or Walletbeat post that names a place in your reading.
+    struct Post: Equatable, Sendable {
+        let placeID: String
+        let placeName: String
+        let title: String
+        let date: Date
+        let url: String?
+    }
+
+    /// The feed's posts about places in the reading, newer than `after`,
+    /// newest first, one per place. A post names its place by the source's
+    /// own id (`Thing.authorHandle`, the join both bridges key on).
+    static func posts(_ things: [(handle: String?, title: String, date: Date, url: String?)],
+                      in reading: Reading, after: Date) -> [Post] {
+        let names = Dictionary(reading.places.map { ($0.id, $0.name) }, uniquingKeysWith: { a, _ in a })
+        var seen = Set<String>()
+        var out: [Post] = []
+        for thing in things.sorted(by: { $0.date > $1.date }) where thing.date > after {
+            guard let id = thing.handle, let name = names[id], seen.insert(id).inserted else { continue }
+            out.append(Post(placeID: id, placeName: name, title: thing.title, date: thing.date, url: thing.url))
+        }
+        return out
     }
 
     /// Worst first, A–Z within a tone, so a reading reads the same each open.
@@ -295,6 +360,9 @@ extension BeatScan {
               findings: [])
     }
 
+    /// A network's id in a reading: ETHBEAT's where it rates it, else its own.
+    static func ethbeatPlaceID(network id: String) -> String { ethbeatNetworkIDs[id] ?? id }
+
     /// Casberi's networks as ETHBEAT names them; nil is not on ETHBEAT
     /// (measured 2026-12-06 against `/api/scaling/summary`).
     static let ethbeatNetworkIDs: [String: String] = [
@@ -340,7 +408,7 @@ extension BeatScan {
             }
         }
         for network in networks {
-            if let id = ethbeatNetworkIDs[network.id], let chain = chains[id] {
+            if let chain = chains[ethbeatPlaceID(network: network.id)] {
                 places.append(place(chain, name: network.name, role: String(localized: "Public")))
             } else {
                 places.append(unratedNetwork(id: network.id, name: network.name, base: network.id == "eth-mainnet"))
@@ -350,6 +418,9 @@ extension BeatScan {
     }
 
     // MARK: Walletbeat
+
+    /// This app's Walletbeat id.
+    static let casberiID = "casberi"
 
     /// What Walletbeat says about one wallet: each FAIL, then each PARTIAL,
     /// and the row's line as the bridge's own lead says it (thin coverage
@@ -410,6 +481,12 @@ extension BeatScan {
                                     findings: []))
             }
         }
-        return Reading(kind: .walletbeat, scannedAt: now, places: sorted(places))
+        // Casberi leads its own reading, whatever its grade: this app's gaps
+        // stand first, in Walletbeat's words, not sorted among the rest.
+        var ordered = sorted(places)
+        if let mine = ordered.firstIndex(where: { $0.id == casberiID }) {
+            ordered.insert(ordered.remove(at: mine), at: 0)
+        }
+        return Reading(kind: .walletbeat, scannedAt: now, places: ordered)
     }
 }

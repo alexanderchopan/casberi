@@ -114,6 +114,41 @@ check(moved.contains("Gone no longer yours"), "a place you left is named")
 check(moved.contains("Railgun added"), "a new place is named")
 check(BeatScan.changes(from: nil, to: reading).isEmpty, "a first scan has no changes")
 
+// Your money in it (2026-12-12).
+let amounts = BeatScan.amounts(
+    networks: [(id: "eth-mainnet", usd: 4405), (id: "tempo-mainnet", usd: nil)],
+    privatePlaces: [(id: "railgun", usd: 1050), (id: "tacit", usd: 190), (id: "pools", usd: nil)])
+check(amounts["railgun"] == 1050 && amounts["tacit-pay"] == 190, "a private place counts under ETHBEAT's id")
+check(amounts["eth-mainnet"] == 4405, "an unrated network counts under its own id")
+check(amounts["privacy-pools-v2"] == nil && amounts["tempo-mainnet"] == nil, "a place with no price is left out, never zero")
+let fmt: (Double) -> String = { "$\(Int($0))" }
+check(BeatScan.moneyLine(reading, amounts: amounts, money: fmt) == "$1240 sits where ETHBEAT flags",
+      "the row counts the dollars where ETHBEAT flags (got \(BeatScan.moneyLine(reading, amounts: amounts, money: fmt) ?? "nil"))")
+check(BeatScan.moneyLine(reading, amounts: ["eth-mainnet": 10], money: fmt) == nil, "no priced flagged place: no money line")
+check(BeatScan.moneyLine(wb, amounts: amounts, money: fmt) == nil, "Walletbeat's reading has no money line")
+
+// Their posts about your places.
+let t0 = Date(timeIntervalSince1970: 0)
+let found = BeatScan.posts([
+    (handle: "railgun", title: "old", date: t0, url: nil),
+    (handle: "railgun", title: "newer", date: t0 + 20, url: nil),
+    (handle: "railgun", title: "newest", date: t0 + 30, url: nil),
+    (handle: "zksync", title: "not yours", date: t0 + 40, url: nil),
+    (handle: nil, title: "no place", date: t0 + 50, url: nil),
+], in: reading, after: t0 + 10)
+check(found.count == 1 && found.first?.title == "newest", "one post per place, newest, yours only, after the scan (got \(found.map(\.title)))")
+
+check(BeatScan.posts([(handle: "railgun", title: "before", date: t0, url: nil)], in: reading, after: t0 + 10).isEmpty,
+      "a post from before the scan is not new")
+
+// Casberi leads its own Walletbeat reading, whatever its grade.
+let rabbyBad = WalletbeatCard(walletID: "rabby", name: "Rabby", hardware: false, stage: nil, lastUpdated: nil, site: nil,
+    attributes: [attr("Scam alerts", .fail)], fetchedAt: t0)
+let wbLead = BeatScan.walletbeatReading(
+    wallets: [(id: "rabby", name: "Rabby", role: "Connected"), (id: "casberi", name: "Casberi", role: "This app")],
+    cards: ["rabby": rabbyBad], unpublished: ["casberi"], at: t0)
+check(wbLead.places.first?.id == "casberi", "Casberi leads its own reading (got \(wbLead.places.first?.id ?? "none"))")
+
 if failures > 0 { print("beat-scan-selftest: ✗ \(failures) assertion(s) failed"); exit(1) }
 print("beat-scan-selftest: OK")
 SWIFT
@@ -145,5 +180,9 @@ mutate "an unrated network dropped" 'places.append(unratedNetwork(' '_ = (unrate
 mutate "stage no longer grades" 'case .stage1?: .caveat' 'case .stage1?: .flagged'
 mutate "a thin card's failure ignored" 'worst.tone > tone {' 'false {'
 mutate "grade change not reported" 'if was.tone != place.tone {' 'if false {'
+mutate "money counted on the wrong grade" 'let flagged = sum(.flagged)' 'let flagged = sum(.fine)'
+mutate "an unpriced place counted" 'guard let usd = place.usd, usd > 0,' 'guard let usd = place.usd ?? 0,'
+mutate "a post older than the scan kept" 'where thing.date > after {' 'where true {'
+mutate "Casberi sorted among the rest" 'ordered.insert(ordered.remove(at: mine), at: 0)' '_ = mine'
 
 echo "beat-scan-selftest: OK — assertions pass and every mutation is caught."

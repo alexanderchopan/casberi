@@ -380,8 +380,17 @@ Pages behind Home, each with a way back by swiping right.
   explained elsewhere either: "posted" means the moment says it, never an
   operating manual. Each address and each rating keeps its own Scan, so nothing is
   sent unasked; the page explains none of them (2026-12-09). A scan shows findings in the source's words, worst first, with no
-  score, and says what moved since the last one. Walletbeat and ETHBEAT stay
-  feeds in Media; their posts never rescan.
+  score, and says what moved since the last one ("Since Dec 3"). Walletbeat and ETHBEAT stay
+  feeds in Media; their posts never rescan. **Counted in money, posted, and
+  Casberi first (2026-12-12):** the ETHBEAT row says how many dollars sit where
+  ETHBEAT flags ("$3K sits where ETHBEAT flags"), and each place in the reading
+  carries your amount, since a place's count treats a leftover like savings.
+  Each place shows its worst finding, the rest one tap down ("1 more from
+  ETHBEAT"). A post in either feed about a place in your reading, since the
+  scan, leads the row ("New from ETHBEAT about Railgun") until you open the
+  reading, and stands under its place there. Casberi leads its own Walletbeat
+  reading whatever its grade, with its code and its answers waiting on
+  Walletbeat's review: this app's gaps shown first, in Walletbeat's words.
 - **Following:** wallets you watch. A wallet you follow is never your money.
   The page leads with type: "Since Nov 30", how many moved ("2 new", or
   "Nothing new"). The ones that moved stand under "New", with what moved,
