@@ -57,6 +57,55 @@ in the world, not other wallets.
    - One root (Home), one action button (Move), a thing always opens as a
      sheet, an app is a page. No dead controls.
 
+## Never ships broken
+
+Adopted 2026-12-11. The principles above, as rules a build can fail. If a
+change breaks one, it does not ship. Ranked as the principles are, Yours
+first. Each names the check that holds it; a rule with no check says so,
+and a new rule lands with its check in the same commit.
+
+**Yours**
+1. You sign only what you can read: plain words for every call, the digest
+   the keys sign under Details, and "Unknown" for a call no reader names.
+   `clearsign-selftest.sh`, `safetx-selftest.sh`, `safe-signer-selftest.sh`.
+2. Keys stay on the phone or in iCloud Keychain, and no secret is in the
+   tree. `keychain-audit.py`, `secret-scan-selftest.py`.
+3. Nothing you kept is deleted because a server stopped mentioning it.
+   `delete-guard-audit.py`.
+4. Every verb reaches VoiceOver, large text and Reduce Motion.
+   `accessibility-audit.py`, `design-ramp-audit.py`, `design-motion-audit.py`.
+
+**Private**
+5. Every read that names a wallet goes through Tor, or is a written
+   exception listed first in Who sees what. `address-route-audit.py`,
+   `tor-route-selftest.sh`.
+6. No analytics or telemetry, and no money shows in the app switcher or
+   while balances are hidden. `privacy-cover-audit.py`,
+   `hide-balances-audit.py`; telemetry only for WalletConnect's two senders
+   (`wallet-honesty-audit.py`), no check for an analytics SDK yet.
+7. No log or receipt carries a secret. `redaction-coverage-audit.py`.
+
+**Posted**
+8. Every host the app reaches is declared, and what it reached is shown.
+   `network-reach-audit.sh`, `receipts-coverage-audit.py`.
+9. No figure claims more than its data: totals count each dollar once, an
+   old reading says its age, a refused read is never an empty answer.
+   `wallet-total-audit.py`, `wallet-honesty-audit.py`, `safe-gate-selftest.sh`.
+10. A status word takes its ink, and a row that names a place opens it.
+    `status-ink-audit.py`, `empty-door-audit.py`.
+
+**Crafted**
+11. No dead controls, and every screen has a way back.
+    `dead-closure-audit.py`, `way-back-audit.py`.
+12. One component per thing: nothing hand-drawn that `Design/` already draws.
+    `ds-template-audit.py`, `row-anatomy-audit.py`, `wallet-row-audit.py`,
+    `plate-audit.py`.
+13. Fast: no fetch in a body, bounded rows, nothing unbounded on main.
+    `fetch-bound-audit.py`, `row-cost-audit.py`, `query-read-audit.py`.
+14. No crash class already paid for comes back.
+    `swiftdata-liveness-audit.py`, `defaults-lock-audit.py`,
+    `background-launch-audit.py`.
+
 ## Surfaces (iPhone)
 
 ### Home
