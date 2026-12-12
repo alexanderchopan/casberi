@@ -354,9 +354,10 @@ grep -q 'acting: await actingRead' "$STATE" \
   || fail "the acting-parties read is no longer published into WalletLiveState"
 
 
-# An operator grant must never carry a figure — §292 prices no NFT.
-grep -q 'usd: grant.forAll ? nil : grant.usd' "$MAP" \
-  || fail "an operator grant can now carry a dollar amount"
+# An operator grant, or one NFT's approval, must never carry a figure — §292
+# prices no NFT.
+grep -q 'usd: grant.forAll || grant.tokenNumber != nil ? nil : grant.usd' "$MAP" \
+  || fail "an operator grant or one NFT's approval can now carry a dollar amount"
 # ...and must be tested BEFORE unlimited, or a collection lands in a rung whose
 # sentence names a token.
 strip "$MAP" | grep -A 2 'static func power(for grant:' | grep -q 'if grant.forAll' \
