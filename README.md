@@ -20,15 +20,15 @@ Your life is scattered across a hundred apps and wallets. Casberi is a wallet th
 
 ## What it is
 
-- **One wallet.** Onchain and offchain balances and activity on one Home: your accounts, exchanges, cards and cash, each dollar counted once.
-- **100+ apps.** What is new and what needs you, from the apps you build and live in.
-- **Public account.** A Safe on Base, Ethereum and Robinhood. No seed phrase: multisig, a co-signer, rotating keys, keys you can export.
-- **Private balances.** Privacy Pools and Railgun on Ethereum, an Aztec account, and Tacit. Send, receive, swap and earn privately.
-- **Private reads.** Every read that names your wallet goes through Tor. No sign-up, no analytics, no Casberi server.
-- **Checked on your phone.** Your account's Ethereum reads proven by Helios, a light client in the app; your private balances checked against Ethereum through Kohaku's verified provider; every signature shown in plain words before Face ID.
+- **One wallet.** Onchain and offchain balances and activity on one Home.
+- **100+ apps.** What is new and what needs you.
+- **Public account.** A Safe on Base, Ethereum and Robinhood. No seed phrase: multisig, a co-signer, rotating passkeys, keys you can export.
+- **Private balances.** Privacy Pools, Railgun, Aztec and Tacit. Send, receive, swap and earn privately.
+- **Private reads.** Every read that names your wallet goes through Tor. No sign-up, no analytics, no server.
+- **Checked on your phone.** Balances proven by Helios and Kohaku, and every signature in plain words before Face ID.
 - **Risks.** Permissions to revoke, a privacy check on your addresses, independent ratings.
 
-**Not audited yet.** Casberi's own code has had no independent audit, and there is no bug bounty. The account runs on contracts Safe, Rhinestone and the ERC-4337 EntryPoint deployed and audited. Start with small amounts. To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
+**Not audited yet.** Casberi's own code has no independent audit and no bug bounty; the account's contracts are Safe's, Rhinestone's and the ERC-4337 EntryPoint, audited by their authors. Start with small amounts. To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
 
 ## Repository map
 
