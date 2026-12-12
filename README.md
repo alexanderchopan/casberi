@@ -20,10 +20,17 @@ Your life is scattered across a hundred apps and wallets. Casberi is a wallet th
 
 ## What it is
 
-- **One wallet.** Onchain and offchain balances and activity on one Home.
-- **100+ apps.** What is new and what needs you.
+- **One wallet.** Onchain and offchain balances and activity on one Home. Link exchanges (Coinbase, Kraken, Binance, Gemini), cards (MetaMask Card, ether.fi, Plasma One, Apple Card), banks through SimpleFIN, and Wise.
+- **100+ apps.** What is new and what needs you, by category: Build (GitHub, Vercel, Linear, Cloudflare), Agents (Claude Code, ChatGPT), Social (Bluesky, X, Gmail), Media (YouTube, RSS), Life (Calendar, Reminders, Photos).
 - **Public account.** A Safe on Base, Ethereum and Robinhood. No seed phrase: multisig, a co-signer, rotating passkeys, keys you can export.
 - **Private balances.** Privacy Pools, Railgun, Aztec and Tacit. Send, receive, swap and earn privately.
+- **Move.** One button, five verbs:
+  - **Buy** tokens, or gift cards through Bitrefill.
+  - **Send** to an address, an ENS name, a contact or a zk.money tag, publicly or privately, or cash out to Venmo, Cash App, Revolut, Zelle and PayPal.
+  - **Swap** on Uniswap and Aerodrome, across networks with Across, limit orders on CoW, and sweep small tokens.
+  - **Earn** on Aave, Tacit and Olla.
+  - **Receive** at a private or a public address.
+  - **Round-ups** on every move, saved into your private balance.
 - **Private reads.** Every read that names your wallet goes through Tor. No sign-up, no analytics, no server.
 - **Checked on your phone.** Balances proven by Helios and Kohaku, and every signature in plain words before Face ID.
 - **Risks.** Permissions to revoke, a privacy check on your addresses, independent ratings.
