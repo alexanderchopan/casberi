@@ -272,7 +272,11 @@ enum DS {
     /// sheet as the dark paper stands off black, and off the light page
     /// (`#f2f2f7`) as far as the white toast did. Account's plates
     /// (`SectionPanel.fill`) keep white in light.
-    static let receiptPaper = Color.adaptive(dark: "#111113", light: "#e5e5ea")
+    ///
+    /// **`#1c1c1e` IN DARK (user, 2026-12-12: "do you think our slips are
+    /// too dark").** At `#111113` the paper and its torn edge nearly left the
+    /// black page.
+    static let receiptPaper = Color.adaptive(dark: "#1c1c1e", light: "#e5e5ea")
 
     /// The lift under a `surfaceRaised` container. **Transparent in DARK on
     /// purpose** — `cardShadow` is calibrated for a card on the BLACK page,

@@ -625,7 +625,7 @@ draw through `DSStepRow`/`DSStepMark`.
    under From's mark. Every field on Move is one bar (`moveFieldBar`) and
    Paste an address one row (`MovePasteRow`).
    Paper, the slip, the toasts and Account's plates are
-   one colour in dark (`DS.receiptPaper` = `SectionPanel.fill`, `#111113`).
+   one colour in dark (`DS.receiptPaper` = `SectionPanel.fill`, `#1c1c1e`).
    **The pad's rows are taller, the word over its answer, the mark leading
    (user, 2026-12-06, of pad D: "D for sure").** 66pt rows (a choice alone 56, so the keys keep their room), 40pt marks,
    `heading24` answers; the open row's magnifier stands where the mark
