@@ -55,7 +55,7 @@ enum WalletPermissionsSource {
                              // its `usd` is dropped even when one somehow
                              // arrived — a priced collection would put a
                              // figure on the one rung that must not have one.
-                             usd: grant.forAll ? nil : grant.usd,
+                             usd: grant.forAll || grant.tokenNumber != nil ? nil : grant.usd,
                              note: nil,
                              // A GRANT NEVER MERGES WITH ANOTHER GRANT. Its
                              // own id, so an unpriced operator grant held by

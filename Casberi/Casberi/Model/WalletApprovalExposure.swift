@@ -92,12 +92,16 @@ struct WalletApprovalExposure: Equatable, Sendable, Codable {
         /// block timestamp (§253), so nil stays silent rather than dating a
         /// years-old grant to today.
         let grantedAt: Date?
+        /// One NFT's grant: "#4021" (`NFTApproval.number`). Like `forAll`, no
+        /// amount and never priced; nil for every other grant.
+        var tokenNumber: String? = nil
 
         var id: String { thingID.uuidString }
 
         /// "Unlimited USDC" / "Capped at 500 USDC" / "Manages all Doodles".
         var stateLine: String {
             if forAll { return String(localized: "Manages all \(symbol)") }
+            if let tokenNumber { return String(localized: "Can move \(symbol) \(tokenNumber)") }
             if unlimited { return String(localized: "Unlimited \(symbol)") }
             guard let capTokens else { return String(localized: "Limited \(symbol)") }
             return String(localized: "Capped at \(WalletApprovalExposure.number(capTokens)) \(symbol)")

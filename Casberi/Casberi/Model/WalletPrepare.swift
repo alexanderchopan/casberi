@@ -38,6 +38,10 @@ enum WalletPrepare {
         let active: Bool
         /// An operator grant (ApprovalForAll) vs an ERC-20 allowance.
         let forAll: Bool
+        /// One NFT's approval (`NFTApproval`): its token id word, 64 hex
+        /// digits. nil for an allowance or a collection grant. Like `forAll`,
+        /// it has no amount: `allowanceRaw` stays 0.
+        var tokenWord: String? = nil
         /// The live allowance, in the token's RAW units (2026-08-03, prd §292).
         ///
         /// This read has always happened — `active` is literally this number
@@ -115,7 +119,7 @@ enum WalletPrepare {
         (UserDefaults.standard.dictionary(forKey: logFactsKey) as? [String: String]) ?? [:]
 
     private enum LogRead {
-        case facts(contract: String, forAll: Bool)
+        case facts(contract: String, forAll: Bool, tokenWord: String?)
         case fail(String)
     }
 
@@ -124,8 +128,10 @@ enum WalletPrepare {
                                 owner: String, spender: String, viaPermit2: Bool) async -> LogRead {
         if let kept = logFacts[ref] {
             let parts = kept.split(separator: "|")
-            if parts.count == 2, ENS.isHexAddress(String(parts[0])) {
-                return .facts(contract: String(parts[0]), forAll: parts[1] == "1")
+            // "<contract>|<forAll>" or, for one NFT, "<contract>|0|<token id word>".
+            if parts.count == 2 || parts.count == 3, ENS.isHexAddress(String(parts[0])) {
+                return .facts(contract: String(parts[0]), forAll: parts[1] == "1",
+                              tokenWord: parts.count == 3 ? String(parts[2]) : nil)
             }
         }
         // The event's log, refetched — the token contract lives only there
@@ -151,6 +157,7 @@ enum WalletPrepare {
         // own address and the spender in topics[2].
         let contract: String
         let forAll: Bool
+        var tokenWord: String?
         if viaPermit2 {
             guard topics.count >= 4,
                   topics[1].lowercased().hasSuffix(String(owner.dropFirst(2))),
@@ -165,10 +172,12 @@ enum WalletPrepare {
             else { return .fail("log/thing mismatch") }
             contract = logContract
             forAll = topics[0].lowercased() == WalletApprovals.forAllTopic
+            // Four topics under `Approval`: one NFT, its id the fourth.
+            if !forAll { tokenWord = NFTApproval.tokenWord(topics: topics) }
         }
-        logFacts[ref] = "\(contract)|\(forAll ? 1 : 0)"
+        logFacts[ref] = "\(contract)|\(forAll ? 1 : 0)" + (tokenWord.map { "|\($0)" } ?? "")
         UserDefaults.standard.set(logFacts, forKey: logFactsKey)
-        return .facts(contract: contract, forAll: forAll)
+        return .facts(contract: contract, forAll: forAll, tokenWord: tokenWord)
     }
 
     /// The three fields a check reads off an approval thing, taken on the
@@ -221,11 +230,17 @@ enum WalletPrepare {
 
         let contract: String
         let forAll: Bool
+        let tokenWord: String?
         switch await logRead(ref: grant.ref, network: network, txHash: txHash,
                              logIndex: logIndex, owner: owner, spender: spender,
                              viaPermit2: viaPermit2) {
-        case .facts(let c, let f): contract = c; forAll = f
+        case .facts(let c, let f, let t): contract = c; forAll = f; tokenWord = t
         case .fail(let step): return .fail(step)
+        }
+        if let tokenWord {
+            return await nftOutcome(contract: contract, tokenWord: tokenWord, owner: owner,
+                                    spender: spender, network: network, chainId: chainId,
+                                    revokeURL: revokeURL, quoteFee: quoteFee)
         }
 
         // The grant's live state: allowance(owner, spender) on the token,
@@ -284,25 +299,8 @@ enum WalletPrepare {
         "to": "\(toContract)", "value": "0x0"}
         """
 
-        // The fee — estimateGas doubles as a dry run (a reverting revoke
-        // fails the estimate), so a quoted fee also means "would succeed".
-        // The two reads are independent — one round-trip's wait, not two.
-        var feeLine: String?
-        if quoteFee {
-            async let gasRead = WalletApprovals.rpcRead(
-                network: network, method: "eth_estimateGas",
-                params: [["from": owner, "to": toContract, "data": calldata]])
-            async let priceRead = WalletApprovals.rpcRead(
-                network: network, method: "eth_gasPrice", params: [])
-            if let gasHex = await gasRead as? String,
-               let priceHex = await priceRead as? String {
-                let fee = WalletIngest.hexToDouble(gasHex)
-                    * WalletIngest.hexToDouble(priceHex) / 1e18
-                if fee > 0, let symbol = WalletIngest.nativeSymbol(forNetwork: network) {
-                    feeLine = "~\(WalletIngest.format(fee)) \(symbol)"
-                }
-            }
-        }
+        let feeLine = quoteFee ? await revokeFee(network: network, owner: owner,
+                                                 to: toContract, calldata: calldata) : nil
         return .ok(Check(active: true, forAll: forAll, allowanceRaw: allowanceRaw,
                          contract: contract, network: network, feeLine: feeLine,
                          transactionJSON: json, revokeTo: toContract, revokeData: calldata,
@@ -310,6 +308,58 @@ enum WalletPrepare {
     }
 
     /// The first 32-byte word of a multi-word `eth_call` return — Permit2's
+    /// One NFT's grant (`NFTApproval`): it stands while `getApproved(tokenId)`
+    /// still names the spender. A transfer clears it, sometimes with no event,
+    /// so the live read is the whole truth; a revert (the token was burned) is
+    /// a grant that no longer stands, and only an unreachable host is
+    /// "could not look". The revoke is `approve(address(0), tokenId)`.
+    @MainActor
+    private static func nftOutcome(contract: String, tokenWord: String, owner: String,
+                                   spender: String, network: String, chainId: Int,
+                                   revokeURL: String, quoteFee: Bool) async -> Outcome {
+        let reply: String
+        switch await WalletApprovals.ethCallKeepingRevert(
+            network: network, to: contract, data: NFTApproval.stateCall(tokenWord: tokenWord)) {
+        case .result(let hex) where hex.count >= 66: reply = hex
+        case .result, .reverted: reply = "0x"
+        case .unreachable: return .fail(stateUnreadable)
+        }
+        guard NFTApproval.stands(reply: reply, spender: spender) else {
+            return .ok(Check(active: false, forAll: false, tokenWord: tokenWord, allowanceRaw: 0,
+                             contract: contract, network: network, feeLine: nil,
+                             transactionJSON: nil, revokeURL: revokeURL))
+        }
+        let calldata = NFTApproval.revokeCall(tokenWord: tokenWord)
+        let json = """
+        {"chainId": \(chainId), "data": "\(calldata)", "from": "\(owner)", \
+        "to": "\(contract)", "value": "0x0"}
+        """
+        let feeLine = quoteFee ? await revokeFee(network: network, owner: owner,
+                                                 to: contract, calldata: calldata) : nil
+        return .ok(Check(active: true, forAll: false, tokenWord: tokenWord, allowanceRaw: 0,
+                         contract: contract, network: network, feeLine: feeLine,
+                         transactionJSON: json, revokeTo: contract, revokeData: calldata,
+                         revokeURL: revokeURL))
+    }
+
+    /// "~0.00042 ETH": estimateGas doubles as a dry run (a reverting revoke
+    /// fails the estimate), so a quoted fee also means "would succeed". The
+    /// two reads are independent, one round-trip's wait.
+    @MainActor
+    private static func revokeFee(network: String, owner: String, to: String,
+                                  calldata: String) async -> String? {
+        async let gasRead = WalletApprovals.rpcRead(
+            network: network, method: "eth_estimateGas",
+            params: [["from": owner, "to": to, "data": calldata]])
+        async let priceRead = WalletApprovals.rpcRead(
+            network: network, method: "eth_gasPrice", params: [])
+        guard let gasHex = await gasRead as? String,
+              let priceHex = await priceRead as? String else { return nil }
+        let fee = WalletIngest.hexToDouble(gasHex) * WalletIngest.hexToDouble(priceHex) / 1e18
+        guard fee > 0, let symbol = WalletIngest.nativeSymbol(forNetwork: network) else { return nil }
+        return "~\(WalletIngest.format(fee)) \(symbol)"
+    }
+
     /// `allowance` packs three (amount, expiration, nonce); only the first
     /// says whether a grant is live.
     private static func firstWord(_ hex: String) -> Double {

@@ -353,7 +353,7 @@ Pages behind Home, each with a way back by swiping right.
   category map (2026-12-07, user: it "isn't supposed to be there"; deleted
   with its model). Every add row on the Wallet's pages (Watch a token, Follow an
   account, Track a subscription) is one look: a pink + and pink words.
-- **Risks:** permissions (approvals, delegations) and threats (address
+- **Risks:** permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that
   landed before you first paid the real one is flagged before Copy. Three scans, each run only on a

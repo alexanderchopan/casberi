@@ -56,7 +56,7 @@ extension WalletApprovalExposure {
                 ?? String(localized: "a token")
 
             func grant(usd: Double?, capTokens: Double?) -> Grant {
-                Grant(thingID: thing.id,
+                var g = Grant(thingID: thing.id,
                       spender: name ?? WalletStore.shortAddress(spenderHex),
                       spenderAddress: spenderHex,
                       named: name != nil,
@@ -64,11 +64,13 @@ extension WalletApprovalExposure {
                       forAll: check.forAll,
                       unlimited: check.allowanceRaw >= WalletApprovals.unlimitedThreshold,
                       usd: usd, capTokens: capTokens, grantedAt: grantedAt)
+                g.tokenNumber = check.tokenWord.map(NFTApproval.number(tokenWord:))
+                return g
             }
 
             // An operator grant has no amount and this app prices no NFT —
-            // stated, never counted as zero.
-            guard !check.forAll else {
+            // stated, never counted as zero. One NFT's grant, the same.
+            guard !check.forAll, check.tokenWord == nil else {
                 unpriced.append(grant(usd: nil, capTokens: nil))
                 continue
             }

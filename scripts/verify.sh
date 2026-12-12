@@ -1673,6 +1673,10 @@ print -P "%F{green}✓ harness-exists audit%f"
 # and the page reaching its two nodes only, serving the source in the repo.
 harness "Claim-links self-test" "claim-links self-test" "scripts/claim-links-selftest.sh" "the claim-links self-test failed — run scripts/claim-links-selftest.sh"
 
+# One NFT's approval (2026-12-12): which log is one, whether getApproved still
+# names the spender, the revoke's calldata, the token number drawn.
+harness "Single-NFT approval self-test" "nft-approval self-test" "scripts/nft-approval-selftest.sh" "the single-NFT approval self-test failed — run scripts/nft-approval-selftest.sh"
+
 harness "Keccak-256 self-test" "keccak256 self-test" "scripts/keccak256-selftest.sh" "the Keccak-256 self-test failed — run scripts/keccak256-selftest.sh"
 
 # Key shape (prd §1162): whose key a paste is, by its issuer's prefix, and what

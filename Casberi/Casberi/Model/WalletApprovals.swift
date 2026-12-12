@@ -159,9 +159,10 @@ enum WalletApprovals {
     private static let maxChunks = 16
 
     /// ERC-20 `Approval(owner, spender, value)` — also emitted per-token by
-    /// ERC-721s with a FOURTH topic (the indexed tokenId); those single-token
-    /// grants are skipped below (low risk, high noise — Revoke.cash's own
-    /// dashboard leads with allowances and operators too).
+    /// ERC-721s with a FOURTH topic (the indexed tokenId). Those single-token
+    /// grants were skipped as low risk, high noise and land since 2026-12-12
+    /// (`NFTApproval`): a wallet that says it shows every ERC-721 approval
+    /// has to show this one too.
     private static let approvalTopic =
         "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"
     /// `ApprovalForAll(owner, operator, approved)` — the NFT operator grant.
@@ -308,7 +309,8 @@ enum WalletApprovals {
             let mechanism = (entry.thing.sourceRef ?? "").split(separator: ":").dropFirst().first.map(String.init) ?? ""
             let key = [entry.check.network ?? "", (entry.thing.walletAddress ?? "").lowercased(),
                        (entry.check.contract ?? "").lowercased(),
-                       (entry.thing.counterpartyAddress ?? "").lowercased(), mechanism].joined(separator: "|")
+                       (entry.thing.counterpartyAddress ?? "").lowercased(), mechanism,
+                       entry.check.tokenWord ?? ""].joined(separator: "|")
             if let kept = newest[key] {
                 if entry.thing.capturedAt > kept.thing.capturedAt { newest[key] = entry }
             } else {
@@ -569,6 +571,8 @@ enum WalletApprovals {
         let contract: String
         let spender: String
         let forAll: Bool
+        /// One NFT's grant: its token id word (`NFTApproval.tokenWord`).
+        var tokenWord: String? = nil
         /// True for a grant read off Permit2's own `Approval` event rather
         /// than the token's plain ERC-20 one — same story, different
         /// mechanism, so the title says so and the sourceRef gets its own
@@ -607,6 +611,7 @@ enum WalletApprovals {
             let forAll: Bool
             let viaPermit2 = topic0 == permit2ApprovalTopic
             let rawValue: Double
+            var tokenWord: String?
 
             if viaPermit2 {
                 // Permit2's own Approval: owner/token/spender all indexed
@@ -621,14 +626,20 @@ enum WalletApprovals {
                 guard let contract = (log["address"] as? String)?.lowercased()
                 else { continue }
                 // 4 topics under the Approval signature = an ERC-721
-                // single-token grant (indexed tokenId) — skipped, see
-                // `approvalTopic`.
-                if topic0 == approvalTopic, topics.count != 3 { continue }
-                guard topics.count == 3, let spenderTopic = topics.last else { continue }
+                // single-token grant (indexed tokenId), see `approvalTopic`.
+                if topic0 == approvalTopic, topics.count == 4 {
+                    guard let word = NFTApproval.tokenWord(topics: topics) else { continue }
+                    tokenWord = word
+                    spender = "0x" + topics[2].suffix(40).lowercased()
+                    // The approved address IS the grant: the zero address clears it.
+                    rawValue = spender == "0x" + String(repeating: "0", count: 40) ? 0 : 1
+                } else {
+                    guard topics.count == 3, let spenderTopic = topics.last else { continue }
+                    spender = "0x" + spenderTopic.suffix(40).lowercased()
+                    rawValue = WalletIngest.hexToDouble((log["data"] as? String) ?? "0x0")
+                }
                 asset = contract
-                spender = "0x" + spenderTopic.suffix(40).lowercased()
                 forAll = topic0 == forAllTopic
-                rawValue = WalletIngest.hexToDouble((log["data"] as? String) ?? "0x0")
             }
             // The spam filter (lesson 2): an ERC-20/Permit2 approval counts
             // only for a token THIS wallet holds above the dust floor; an
@@ -636,13 +647,13 @@ enum WalletApprovals {
             // holdings. A nil set means that wallet's read failed or found
             // nothing — closed either way (a fake story is worse than a late
             // one).
-            if forAll {
+            if forAll || tokenWord != nil {
                 guard ownedNFTs?.contains(asset) == true else { continue }
             } else {
                 guard held?.contains(asset) == true else { continue }
             }
             events.append(Event(
-                contract: asset, spender: spender, forAll: forAll,
+                contract: asset, spender: spender, forAll: forAll, tokenWord: tokenWord,
                 viaPermit2: viaPermit2, rawValue: rawValue,
                 block: WalletIngest.hexToInt(blockHex),
                 txHash: txHash,
@@ -707,6 +718,12 @@ enum WalletApprovals {
         // The one clause that differs from a plain approval — same story,
         // a different mechanism, stated honestly rather than folded in silent.
         let via = e.viaPermit2 ? " through Permit2" : ""
+        if let word = e.tokenWord {
+            let number = NFTApproval.number(tokenWord: word)
+            return e.rawValue == 0
+                ? String(localized: "Cleared the approval on \(asset) \(number)")
+                : String(localized: "Approved \(spender) to move \(asset) \(number)")
+        }
         if e.forAll {
             return e.rawValue == 0
                 ? String(localized: "Revoked \(spender)'s access to all \(asset)")

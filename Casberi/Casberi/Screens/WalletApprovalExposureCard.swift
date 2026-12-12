@@ -200,8 +200,12 @@ struct WalletApprovalExposureCard: View {
         .disabled(revoking != nil)
     }
 
-    /// "No limit · USDC", "Capped · USDT", "All Field Notes".
+    /// "No limit · USDC", "Capped · USDT", "All Field Notes", "#4021 · Field Notes".
     private func line(_ grant: WalletApprovalExposure.Grant) -> Text {
+        if let number = grant.tokenNumber {
+            return Text(verbatim: number).foregroundStyle(DS.textSecondary)
+                + Text(" · \(grant.symbol)").foregroundStyle(DS.textTertiary)
+        }
         if grant.forAll {
             return Text(String(localized: "All")).foregroundStyle(DS.attentionInk)
                 + Text(" \(grant.symbol)").foregroundStyle(DS.textTertiary)

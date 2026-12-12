@@ -81,6 +81,9 @@ struct ApprovalPrepareCard: View {
     private var statusLine: String {
         let cp = thing.counterpartyAddress ?? ""
         let spender = WalletIngest.knownLabel(for: cp) ?? WalletStore.shortAddress(cp)
+        if check.tokenWord != nil {
+            return String(localized: "Still active — \(spender) can move this one")
+        }
         return check.forAll
             ? String(localized: "Still active — \(spender) can manage this collection")
             : String(localized: "Still active — \(spender) can spend this token")
