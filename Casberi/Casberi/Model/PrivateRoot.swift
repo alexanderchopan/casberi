@@ -40,6 +40,8 @@ enum PrivateRoot {
         case railgunDatabase = "railgun database"
         /// The one key that moves money into Aztec without a co-signer (prd §1920).
         case shieldKey = "aztec shield key"
+        /// Claim links' keys, one per link by counter (docs/specs/claim-links-spec.md).
+        case claimLinks = "claim links"
     }
 
     /// The 32 bytes `purpose` takes from `root`; nil for a root that is not 32 bytes.

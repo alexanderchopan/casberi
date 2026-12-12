@@ -157,8 +157,10 @@ use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveR
 # The savings goal's sheet is the section's own (prd §1667); any other sheet
 # would be a private flow outside Move.
 # On its way's steps (prd §1779) are a read: the sheet moves nothing, and its
-# one door opens Move.
-[[ -z "$(grep 'feedSheet' "$HOLD" | grep -v 'feedSheet = \.savingsGoal' | grep -v 'feedSheet = \.onItsWay(item)')" ]] || { echo "✗ Holdings raises a private flow of its own"; exit 1; }
+# one door opens Move. A claim link's sheet is the link's own
+# (docs/specs/claim-links-spec.md): Copy, Share and Take it back, which can
+# pay only your own account (`FreshTx.Tx(linkBack:)`, claim-links-selftest).
+[[ -z "$(grep 'feedSheet' "$HOLD" | grep -v 'feedSheet = \.savingsGoal' | grep -v 'feedSheet = \.onItsWay(item)' | grep -v 'feedSheet = \.claimLink(link.id)')" ]] || { echo "✗ Holdings raises a private flow of its own"; exit 1; }
 ! grep -q 'PrivateMove\|PrivateSender\|sendPrivately\|FreshReceive.shared.move' Casberi/Casberi/Screens/OnItsWaySheet.swift \
     || { echo "✗ On its way's steps sheet moves money: that is Move's alone (prd §1779)"; exit 1; }
 [[ ! -e Casberi/Casberi/Screens/MovePrivateSheet.swift ]] || { echo "✗ the standalone Move to private sheet is back"; exit 1; }

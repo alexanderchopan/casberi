@@ -189,6 +189,19 @@ struct MoveSentence: View, Equatable {
         Task { await railgunMove.read() }
     }
 
+    /// Send from your private ETH to a new claim link.
+    private func goPrivateLink() {
+        privateMove.mode = .send
+        do {
+            try privateMove.payLink()
+        } catch {
+            chrome.flash(ClaimLinks.words(error), tone: .failure)
+            return
+        }
+        withAnimation(DS.Motion.standard) { open = nil; privateMode = .send }
+        DSHaptic.selection()
+    }
+
     private func goPrivate(_ mode: PrivateMove.Mode) {
         privateMove.mode = mode
         // **A TAG GOES AS A TAG (prd §1874).** Its deposit address was handed
@@ -7190,6 +7203,17 @@ struct MoveSentence: View, Equatable {
             // Public, before the people.
             if stripShown {
                 peerAppStrip.containerValue(\.bubbleLoose, true)
+            }
+            // **ANYONE, WITH A LINK (docs/specs/claim-links-spec.md):** your
+            // private ETH into a link they claim on the web, no address and
+            // no app; beside the payment apps, the other way to pay someone
+            // without their address.
+            if verb == .send, items.isEmpty, PrivateMove.available, picked == nil || picked == "ETH",
+               atRest || searched(String(localized: "Anyone, with a link")) || searched("link") {
+                toRow(String(localized: "Anyone, with a link"), sub: String(localized: "Make a link they can claim on the web"),
+                      symbol: "link", bareSymbol: true) {
+                    goPrivateLink()
+                }
             }
             // **THE WALLETS YOU FOLLOW (2026-12-08):** most are your own
             // other wallets, so they stand before the people. At rest two;

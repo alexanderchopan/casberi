@@ -79,6 +79,10 @@ final class PrivateMove {
     /// it in USDC (a deposit takes dollars; your private balance holds USDC
     /// and ETH). Ethereum only. Nil for an address.
     var tag: String?
+    /// **ANYONE, WITH A LINK (docs/specs/claim-links-spec.md).** The claim
+    /// link this send pays: `recipient` is its address, checked unused and
+    /// marked sent just before the relay (`ClaimLinks.ready`). ETH only.
+    var link: ClaimLink.Link?
     /// The one-time address `tag` was paid at (prd §2054).
     private(set) var paidAt: String?
     /// **WHERE A SEND ARRIVES (prd §1879, §1880):** Ethereum, or ETH or USDC
@@ -259,11 +263,21 @@ final class PrivateMove {
     /// USDC's if it was ETH's (prd §1874).
     func pay(tag newTag: String?, address: String? = nil) {
         tag = newTag
+        link = nil
         recipient = newTag == nil ? address : nil
         if newTag != nil { destination = PrivacyNetwork.ethereum.chainId }
         if newTag != nil, !options.contains(where: { $0.symbol == symbol && $0.amount == amount }), let first = options.first {
             pick(first.amount, of: first.symbol)
         }
+    }
+
+    /// Pays a new claim link: its address is the recipient, in ETH.
+    func payLink() throws {
+        let made = try ClaimLinks.shared.make()
+        tag = nil
+        link = made
+        recipient = made.address
+        if symbol != "ETH", let first = options.first(where: { $0.symbol == "ETH" }) { pick(first.amount, of: first.symbol) }
     }
 
     /// **ANY AMOUNT, NOT ONLY THE STEPS (2026-11-25, user: "this private
@@ -797,6 +811,13 @@ final class PrivateMove {
                     to = deposit
                     paidAt = deposit
                     NSLog("privateMove| tag | %@ | deposit %@", tag, YourAccount.short(deposit))
+                } else if let made = link {
+                    guard symbol == "ETH" else { stage = .failed(String(localized: "A link holds ETH only")); return }
+                    stage = .preparing
+                    let readied = try await ClaimLinks.shared.ready(made, on: destination)
+                    link = readied
+                    recipient = readied.address
+                    to = readied.address
                 } else {
                     guard let r = recipient, PrivateMoney.isAddress(r) else { return }
                     to = r

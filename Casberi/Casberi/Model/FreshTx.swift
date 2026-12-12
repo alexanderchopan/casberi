@@ -693,3 +693,28 @@ extension FreshTx.Tx {
                   gas: gas, to: to, value: value, data: data)
     }
 }
+
+// MARK: - A claim link's way home (docs/specs/claim-links-spec.md)
+
+extension FreshTx {
+    /// What a claim link's key may sign on this phone, and nothing else:
+    /// on Ethereum or Base, plain ETH to `account` (your own account), no
+    /// call. The link itself can do anything (that is what a link is); the
+    /// phone only ever takes it back.
+    static func linkBackAllowed(to: String, data: String, value: String, chainId: Int, account: String) -> Bool {
+        guard chainId == 1 || chainId == 8453, PrivateMoney.isAddress(account), PrivateMoney.isAddress(to),
+              let carried = TestnetTx.quantity(value) else { return false }
+        return to.lowercased() == account.lowercased() && (data == "0x" || data.isEmpty) && !carried.isEmpty
+    }
+}
+
+extension FreshTx.Tx {
+    /// A claim link taken back, nil unless `linkBackAllowed`.
+    init?(linkBack account: String, chainId: Int, nonce: String, maxPriorityFeePerGas: String, maxFeePerGas: String,
+          gas: String, value: String) {
+        guard FreshTx.linkBackAllowed(to: account, data: "0x", value: value, chainId: chainId, account: account) else { return nil }
+        for q in [nonce, maxPriorityFeePerGas, maxFeePerGas, gas, value] where TestnetTx.quantity(q) == nil { return nil }
+        self.init(chainId: chainId, nonce: nonce, maxPriorityFeePerGas: maxPriorityFeePerGas, maxFeePerGas: maxFeePerGas,
+                  gas: gas, to: account, value: value, data: "0x")
+    }
+}

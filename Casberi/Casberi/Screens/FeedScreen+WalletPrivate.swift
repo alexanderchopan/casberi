@@ -71,6 +71,8 @@ extension FeedScreen {
         // What a fresh address was paid moves in from here too (prd §1560):
         // its row appears as "moving in".
         await FreshReceive.shared.check(context: modelContext)
+        // Your claim links: waiting, claimed or taken back (claim-links spec).
+        await ClaimLinks.shared.look()
         // A note waiting on the ASP is asked again while the section shows
         // (the store spaces the asks 20 s).
         while PrivateMoney.anyWaiting(store.notes), !Task.isCancelled {
@@ -91,6 +93,8 @@ extension FeedScreen {
             // What arrived at a one-time address and has not moved in (prd
             // §1778): never invisible. Its addresses are Privacy Pools'.
             walletFreshWaitingRows(mask: mask, prices: store.shownPrices)
+            // Your links nobody has claimed: still yours, sent out of here.
+            walletClaimLinkRows(mask: mask, prices: store.shownPrices)
         case Self.homeRailgunPlace:
             // Railgun's tokens (prd §1713, §1721): spendable first, then what
             // Railgun's screening has yet to list.
@@ -429,6 +433,41 @@ extension FeedScreen {
 
     /// A Tacit move still travelling: TAC's mark dimmed (prd §2048), grey
     /// words, its steps on tap.
+    /// **YOUR LINKS, WAITING (docs/specs/claim-links-spec.md):** each a
+    /// grey row behind its mark, "Link · waiting" or after a week, in amber,
+    /// "Link · not claimed for a week"; a tap opens it (Copy, Share, Take
+    /// it back). Not counted: whoever holds the link may claim it any time.
+    @ViewBuilder
+    func walletClaimLinkRows(mask: String?, prices: [String: Double]) -> some View {
+        ForEach(ClaimLinks.shared.waiting) { link in
+            let nudges = ClaimLink.nudges(link, now: .now)
+            let line = nudges ? String(localized: "Link · not claimed for a week") : String(localized: "Link · waiting")
+            let usd = prices["eth"].map { (Double(link.held ?? "0") ?? 0) / 1e18 * $0 }
+            let figure = usd.map { mask ?? WalletValue.exactMoney($0) }
+            Button {
+                DSHaptic.selection()
+                feedSheet = .claimLink(link.id)
+            } label: {
+                HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+                    walletRowMark("ETH", waiting: true)
+                        .frame(width: DSRoomChassis.headGlyph)
+                        .accessibilityHidden(true)
+                    walletLedgerWords("ETH", fact: line, factInk: nudges ? DS.attentionInk : DS.textSecondary)
+                    Spacer(minLength: DS.Space.s2)
+                    if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
+                }
+                .frame(minHeight: WalletCardStyle.ledgerHead)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .dsHover()
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text(verbatim: [ClaimLinkSheet.figure(link), line, figure].compactMap { $0 }.joined(separator: ". ")))
+            .walletListRow()
+        }
+    }
+
     private func walletTacitWaitingRow(_ item: OnItsWay.Item, line: String, figure: String?) -> some View {
         Button {
             DSHaptic.selection()

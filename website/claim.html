@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- The page's promise, held by the browser: its own script only, and it
+     talks to two nodes and nowhere else. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; img-src data:; connect-src https://ethereum-rpc.publicnode.com https://base-rpc.publicnode.com; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>Claim · Casberi</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0a0c10; color: #f4f6f9;
+    font: 400 17px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  main { width: 100%; max-width: 440px; margin: 0 auto; padding: 72px 24px 32px; flex: 1; }
+  section[hidden] { display: none; }
+  h1 { font-size: 44px; font-weight: 700; line-height: 1.1; letter-spacing: -0.01em; }
+  .sub { color: #9aa3b2; margin-top: 8px; }
+  label { display: block; color: #f4f6f9; margin: 40px 0 2px; }
+  .hint { color: #9aa3b2; font-size: 15px; margin-bottom: 10px; }
+  input {
+    width: 100%; font: inherit; color: #f4f6f9; background: #14171e;
+    border: 0; border-radius: 14px; padding: 14px 16px; outline: none;
+  }
+  input:focus { background: #1b1f28; }
+  .resolved, .line { color: #9aa3b2; font-size: 15px; margin-top: 10px; min-height: 1.5em; word-break: break-all; }
+  button {
+    width: 100%; margin-top: 28px; font-family: inherit; font-size: 19px; font-weight: 600; line-height: 1;
+    color: #fff; background: #FA2D48; border: 0; border-radius: 14px; padding: 18px; cursor: pointer;
+  }
+  button:disabled { background: #1b1f28; color: #6b7280; cursor: default; }
+  a { color: #3b8cf0; text-decoration: none; }
+  .door { display: inline-block; margin-top: 20px; }
+  footer { max-width: 440px; margin: 0 auto; padding: 24px; color: #6b7280; font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <section id="loading"><p class="sub">Reading the link…</p></section>
+
+  <section id="claim" hidden>
+    <h1><span id="amount"></span> is waiting for you</h1>
+    <p class="sub">On <span id="network"></span></p>
+    <label for="to">Where should it go?</label>
+    <p class="hint">An address or an ENS name, like name.eth</p>
+    <input id="to" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="0x… or name.eth">
+    <p class="resolved" id="resolved"></p>
+    <button id="go" disabled>Claim</button>
+    <p class="line" id="line"></p>
+  </section>
+
+  <section id="done" hidden>
+    <h1>Claimed</h1>
+    <p class="sub" id="sent"></p>
+    <a class="door" id="explorer" href="#" rel="noreferrer">See the transaction</a>
+  </section>
+
+  <section id="claimed-already" hidden>
+    <h1>This link was already claimed</h1>
+  </section>
+
+  <section id="empty" hidden>
+    <h1>Nothing is in this link yet</h1>
+    <p class="sub">If it was just sent, it can take a few minutes to arrive. Open the link again then.</p>
+  </section>
+
+  <section id="broken" hidden>
+    <h1>This link isn't complete</h1>
+    <p class="sub">Ask whoever sent it to send it again, whole.</p>
+  </section>
+
+  <section id="unreachable" hidden>
+    <h1>The network didn't answer</h1>
+    <p class="sub">Open the link again in a minute.</p>
+  </section>
+</main>
+<footer>
+  Sent privately with Casberi. This page is <a href="https://github.com/alexanderchopan/casberi/blob/main/tools/claim-page/claim.js" rel="noreferrer">open source</a> and talks only to <span id="nodes">an Ethereum node</span>.
+</footer>
+<script src="/claim/claim.js" integrity="sha384-/Zzjaii8VZOtRNE8OLWCn3yE79ttX9hHWLxJthv9WoTRm42HUlUin6fsWGnV21tg" crossorigin="anonymous"></script>
+</body>
+</html>

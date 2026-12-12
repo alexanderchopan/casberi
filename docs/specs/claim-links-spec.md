@@ -36,19 +36,21 @@ commit that builds it edits `product.md` in the same change.
    Either way nothing on-chain connects your account to the link.
 3. **Share.** Once Across has filled (seconds to minutes), the page shows
    the link with **Copy** and **Share**, as Receive's Request shares
-   Tacit's pay link; the link itself is never printed on screen. The link: `https://casberi.app/claim#v1.<key>` — the key
+   Tacit's pay link; the link itself is never printed on screen. The link: `https://casberi.app/claim#v1.<eth|base>.<key>` — the key
    is in the fragment, which browsers never send to a server.
 4. **Claim.** The page reads the link address's balance on its network,
    asks for an address or an ENS name, and signs one plain ETH transfer of
    the balance less gas to it. A claim on Ethereum costs its gas out of the
    link (the page says how much before Claim); on Base, a fraction of a
    cent.
-5. **Watch.** Transactions shows the link as one row ("Link · 0.01 ETH ·
-   waiting") that turns to "Claimed" when the address empties, or "Taken
-   back".
+5. **Watch.** The send's Activity row says it went "to a link"; while it
+   waits, Holdings › Private shows "ETH · Link · waiting", which opens the
+   link (Copy, Share, Take it back). A link is settled when its key sends
+   (its nonce leaves 0; a claim leaves gas dust, so never by balance), and a
+   claim is told by a notification.
 6. **Take back.** An unclaimed link can be taken back from its row at any
    time: the phone signs the same transfer to your public account on the
-   link's network. After a week unclaimed, Needs you asks once.
+   link's network. After a week unclaimed, its row says so in amber.
 
 ## The key
 
@@ -123,7 +125,7 @@ commit that builds it edits `product.md` in the same change.
    world computer.
 3. **Take-back lands in your public account** on the link's network, and
    the row says so.
-4. **Needs you asks after a week** unclaimed; no automatic take-back (it
+4. **The row turns amber after a week** unclaimed (where take-back already lives since §1841, not Needs you); no automatic take-back (it
    would race a late claimer).
 5. **$5 minimum** in the link.
 6. **ENS names on the page**, resolved on the Ethereum node the page
@@ -135,6 +137,11 @@ commit that builds it edits `product.md` in the same change.
 - Claim straight into a private account on the page (needs an in-browser
   prover; Tacit's prover measured 6–9 s on iPhone Safari).
 - USDC links; a QR to print; NFC cards.
+- **Claim to Cash App, Venmo and the rest through Peer** (the owner asked,
+  2026-12-11): the claimer types a `$cashtag` or `@name`; the page swaps the
+  link to USDC on Base and opens a Peer deposit paying that handle, as Send's
+  Peer rows do. It costs the page Peer's API and contracts beyond one node,
+  and arrives when a buyer fills (usually minutes), which the page says.
 - A link to yourself as the exit for Privacy Pools money ("In Casberi only"
   today), behind a passphrase.
 

@@ -16,3 +16,16 @@ Verbatim. CLAUDE.md now carries a one-line index entry for each, pointing here.
 - The audit fails the pass when the copies differ, when the two "Last updated" lines disagree, or when a retired word stands on any page or text file under `website/`. The words are `RETIRED` in the script, each with the ruling that retired it: add one there when the app stops saying a word.
 - Why: by 2026-11-14 the plain-text copy was missing five things the page said, and "Library", "Threats" and "the slider" had stood on casberi.app for days after the app dropped them. The rule sheet has no line for this (it is at its size budget); the gate in `verify.sh` is the reminder.
 - What the audit cannot do is say the docs are true. After a ruling that changes what a person sees, read the page.
+
+## The claim page (2026-12-11)
+
+- `website/claim.html` is where a Casberi claim link is claimed
+  (`docs/specs/claim-links-spec.md`). Its script is `website/claim/claim.js`,
+  built by `tools/claim-page/build.sh` from `tools/claim-page/claim.js` (the
+  file to read) and viem from the privacy-pools engine's `node_modules`. The
+  build writes the bundle's SHA-384 into the page's `integrity`.
+- It reaches `ethereum-rpc.publicnode.com` and `base-rpc.publicnode.com` only,
+  held by its own Content-Security-Policy; ENS names are on-chain only
+  (`ccipRead: false`, so a `*.base.eth` name asks for the address instead).
+- No analytics, cookies or storage; the key leaves the address bar on load.
+  `scripts/claim-links-selftest.sh` holds all of this.

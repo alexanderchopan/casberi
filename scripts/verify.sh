@@ -1667,6 +1667,12 @@ print -P "%F{green}✓ harness-exists audit%f"
 # that drifts from a separately-maintained copy of its tests is worse than no
 # primitive: a wrong checksum is a DIFFERENT BUT VALID address, with no crash
 # and no warning — and the wrong wallet/Safe label rides along with it.
+# Claim links (docs/specs/claim-links-spec.md): the link format the app makes
+# and the page reads, a claim known by the key moving (never a zero balance),
+# the one transaction a link key signs on the phone (home to your account),
+# and the page reaching its two nodes only, serving the source in the repo.
+harness "Claim-links self-test" "claim-links self-test" "scripts/claim-links-selftest.sh" "the claim-links self-test failed — run scripts/claim-links-selftest.sh"
+
 harness "Keccak-256 self-test" "keccak256 self-test" "scripts/keccak256-selftest.sh" "the Keccak-256 self-test failed — run scripts/keccak256-selftest.sh"
 
 # Key shape (prd §1162): whose key a paste is, by its issuer's prefix, and what

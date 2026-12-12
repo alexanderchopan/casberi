@@ -70,6 +70,8 @@ extension FeedScreen {
         case aztecGas
         /// One thing on its way, its steps (prd §1779).
         case onItsWay(OnItsWay.Item)
+        /// One claim link, by its address (docs/specs/claim-links-spec.md).
+        case claimLink(String)
         /// Watch a token (prd §1632 item 4).
         case watchToken
         /// One subscription, by its key (prd §1105).
@@ -113,6 +115,7 @@ extension FeedScreen {
             case .ownNodes: "ownNodes"
             case .aztecGas: "aztecGas"
             case .onItsWay(let item): "onItsWay:\(item.id)"
+            case .claimLink(let id): "claimLink:\(id)"
             case .watchToken: "watchToken"
             case .subscription(let id): "subscription:\(id)"
             case .subscriptionAdd: "subscriptionAdd"
@@ -322,6 +325,8 @@ extension FeedScreen {
             OwnNodeTray()
         case .aztecGas:
             AztecGasTray()
+        case .claimLink(let id):
+            if let link = ClaimLinks.shared.links.first(where: { $0.id == id }) { ClaimLinkSheet(link: link) }
         case .onItsWay(let item):
             // Receive, where the one-time address and its Status stand (prd §1946).
             OnItsWaySheet(item: item, openAddress: {

@@ -306,6 +306,8 @@ struct MovePrivateSentence<Head: View>: View {
                 Group {
                     if let tag = move.tag {
                         MoveWord(ZkMoneyWire.display(tag), ink: MoveSentence.settledInk)
+                    } else if move.link != nil {
+                        MoveWord(String(localized: "a link"), ink: MoveSentence.settledInk)
                     } else if let to = move.recipient {
                         MoveWord(YourAccount.short(to), ink: MoveSentence.settledInk)
                     } else {
@@ -366,6 +368,11 @@ struct MovePrivateSentence<Head: View>: View {
                 // What went and where it is (prd §1990).
                 PrivateFinishLines(headline: finishHeadline)
                     .onAppear { chrome.rain(sources: ["Wallet"]) }
+                // **THE LINK, TO GIVE (docs/specs/claim-links-spec.md):**
+                // copied or shared, never printed on the screen.
+                if let link = move.link, let url = ClaimLinks.shared.url(link) {
+                    ClaimLinkGive(url: url)
+                }
                 if move.mode == .deposit {
                     Text(verbatim: approval)
                         .dsText(.body17)
@@ -395,6 +402,10 @@ struct MovePrivateSentence<Head: View>: View {
             return PrivateFinish.headline(figure, to: .theirPrivate(ZkMoneyWire.display(tag)))
         }
         guard let to = move.recipient else { return String(localized: "Sent privately") }
+        if move.link != nil {
+            return move.away ? String(localized: "\(figure) is on its way to your link")
+                : String(localized: "\(figure) is waiting in your link")
+        }
         if move.balanceToBalance == true, !move.away {
             return PrivateFinish.headline(figure, to: .theirPrivate(PrivateFinish.who(to)))
         }
@@ -451,7 +462,9 @@ struct MovePrivateSentence<Head: View>: View {
         // Paid out: say where, as balance to balance does.
         // Only once the check has answered: "their public account" must not
         // flip to "private balance" a moment later (prd §1988).
-        if let to = move.recipient, move.tag == nil, !move.away, move.balanceToBalance == false {
+        if move.link != nil {
+            facts.insert(.init(name: String(localized: "Anyone with the link can claim it"), lead: .symbol("link")), at: 0)
+        } else if let to = move.recipient, move.tag == nil, !move.away, move.balanceToBalance == false {
             facts.insert(.init(name: String(localized: "Arrives"), value: PrivateMove.isYours(to)
                 ? String(localized: "in your public account") : String(localized: "in their public account"), lead: .none), at: 0)
         }
@@ -531,10 +544,11 @@ struct MovePrivateSentence<Head: View>: View {
             // the network it arrives on, the token, how much.
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true,
                                     value: "Privacy Pools", glyph: "lock.fill") { leave(.switchOff) })
-            let to: String? = move.tag.map(ZkMoneyWire.display) ?? move.recipient.map(YourAccount.short)
+            let to: String? = move.tag.map(ZkMoneyWire.display)
+                ?? (move.link != nil ? String(localized: "A link") : move.recipient.map(YourAccount.short))
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .recipient,
                                     answered: to != nil, value: to,
-                                    face: move.tag == nil ? move.recipient : nil) { toggle(.recipient) })
+                                    face: move.tag == nil && move.link == nil ? move.recipient : nil) { toggle(.recipient) })
             if move.canGoAway {
                 out.append(MoveDeckStep(id: "network", word: String(localized: "Network"), on: open == .network,
                                         answered: true, value: Self.networkName(move.destination)) { toggle(.network) })
@@ -803,6 +817,14 @@ struct MovePrivateSentence<Head: View>: View {
     /// **THE FOOT SAYS WHY IT CAN'T ACT (prd §2068):** said where the act
     /// would be, amber, while the keys are down; typing, the field says it.
     private var blocked: String? {
+        // A link: ETH, and at least $5 in it (docs/specs/claim-links-spec.md).
+        if move.link != nil, open != .amount {
+            if move.symbol != "ETH" { return String(localized: "A link holds ETH only") }
+            if let price, let units = Decimal(string: move.amount), units > 0,
+               NSDecimalNumber(decimal: units * Decimal(price)).doubleValue < ClaimLink.leastUSD {
+                return String(localized: "A link holds at least $5")
+            }
+        }
         guard open != .amount, !move.isDollar || move.dollarShort(move.symbol) == nil else { return nil }
         let line = amountLine
         guard line.ink == DS.attentionInk else { return nil }
@@ -1157,7 +1179,8 @@ enum MovePrivateToast {
         let figure = PrivateMoney.figure(PrivateMoney.baseUnits(move.amount, decimals: move.decimals) ?? "0",
                                          decimals: move.decimals, symbol: move.symbol)
         let title = PrivateMoney.activityTitle(figure: figure,
-                                               to: move.mode == .send ? (move.tag.map(ZkMoneyWire.display) ?? move.recipient.map(YourAccount.short)) : nil)
+                                               to: move.mode == .send ? (move.tag.map(ZkMoneyWire.display)
+                                                   ?? (move.link != nil ? String(localized: "a link") : move.recipient.map(YourAccount.short))) : nil)
         PrivateActivity.land(hash: hash, title: title, chainId: move.network.chainId, context: context)
         // So its row can say when it arrived (prd §2054).
         if let tag = move.tag, let at = move.paidAt {

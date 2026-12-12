@@ -165,7 +165,13 @@ Make private and Bridge live inside those pages.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or
-  privately. Private by default: From's list leads with Private's places,
+  privately. Or to **anyone, with a link** (2026-12-11,
+  `docs/specs/claim-links-spec.md`): your private ETH goes to a one-time
+  address whose key is only in the link, on Ethereum (first) or Base, at
+  least $5; they claim it on casberi.app/claim, to an address or an ENS
+  name, with no app. The link is Copy and Share, never printed; a waiting
+  link stands in Holdings › Private (amber after a week) with Take it back,
+  home to your public account; a claim is told. Private by default: From's list leads with Private's places,
   each with what it holds, and nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
   seen). To lists your private places and your public account, each with
