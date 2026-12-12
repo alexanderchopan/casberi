@@ -5,19 +5,30 @@
 [![Logic self-tests](https://github.com/alexanderchopan/casberi/actions/workflows/logic-selftests.yml/badge.svg?branch=main)](https://github.com/alexanderchopan/casberi/actions/workflows/logic-selftests.yml)
 [![Engine reproducibility](https://github.com/alexanderchopan/casberi/actions/workflows/engine-reproducibility.yml/badge.svg?branch=main)](https://github.com/alexanderchopan/casberi/actions/workflows/engine-reproducibility.yml)
 
-**Keep it Moving, Privately.**
+**Keep it moving, privately.**
 
-Your life and money are spread across accounts. You spend the day switching between apps to get anything done. Casberi gives you an inbox and a wallet to keep it all moving, privately.
+Your life is scattered across a hundred apps and wallets. Casberi is a wallet that keeps you posted and private: your money and what is new in the apps you use, on one Home, on your phone, with no server of its own.
 
-A native app for iPhone, iPad and Mac, with a self-custody wallet. Live on the App Store; site at [casberi.app](https://casberi.app).
+**[Get it on the App Store](https://apps.apple.com/us/app/casberi/id6788637831)** · iPhone and iPad · [casberi.app](https://casberi.app)
 
 <p>
-  <img src="docs/images/01-inbox-wallet.jpg" alt="An inbox and a wallet for all your accounts" width="250">
-  <img src="docs/images/04-money.jpg" alt="Your money in one place" width="250">
-  <img src="docs/images/07-private.jpg" alt="Send and receive privately" width="250">
+  <img src="docs/images/01-posted-private.jpg" alt="Home: your balance, private, public and linked, and what needs you" width="200">
+  <img src="docs/images/02-balances.jpg" alt="Holdings: all your balances, onchain and offchain" width="200">
+  <img src="docs/images/03-every-app.jpg" alt="Every app in one place" width="200">
+  <img src="docs/images/05-send-private.jpg" alt="Send from private balances" width="200">
 </p>
 
-Casberi holds keys and signs transactions. To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
+## What it is
+
+- **One wallet.** Onchain and offchain balances and activity on one Home: your accounts, exchanges, cards and cash, each dollar counted once.
+- **100+ apps.** What is new and what needs you, from the apps you build and live in.
+- **Public account.** A Safe on Base, Ethereum and Robinhood. No seed phrase: multisig, a co-signer, rotating keys, keys you can export.
+- **Private balances.** Privacy Pools and Railgun on Ethereum, an Aztec account, and Tacit. Send, receive, swap and earn privately.
+- **Private reads.** Every read that names your wallet goes through Tor. No sign-up, no analytics, no Casberi server.
+- **Checked on your phone.** Ethereum balances proven by a light client (Helios), and every signature shown in plain words before Face ID.
+- **Risks.** Permissions to revoke, a privacy check on your addresses, independent ratings.
+
+**Not audited yet.** Casberi's own code has had no independent audit, and there is no bug bounty. The account runs on contracts Safe, Rhinestone and the ERC-4337 EntryPoint deployed and audited. Start with small amounts. To report a vulnerability, see [`SECURITY.md`](SECURITY.md).
 
 ## Repository map
 
