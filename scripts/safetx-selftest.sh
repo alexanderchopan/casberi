@@ -226,14 +226,19 @@ for verb in 'postJSONArray' 'deleteJSON' '"PUT"' '"PATCH"' '"DELETE"' 'httpMetho
     && { echo "✗ SafeSigner.swift gained a write verb ($verb) — the one-POST promise is now false"; exit 1; }
 done
 # TWO POSTS since prd §1249, of ONE signature, to Safe's two confirmation
-# doors in turn: the Client Gateway's `addConfirmation` first, the transaction
-# service's confirmations endpoint only when the gateway did not take it.
+# doors in turn: the Client Gateway's `addConfirmation` first, the Queue
+# Service's signatures endpoint only when the gateway did not take it.
 # Still one write — the second door is reached only on a non-2xx from the
 # first — and still Safe's own two hosts and nothing else (`host_check`).
 [[ $(printf '%s' "$SIGNER_CODE" | grep -o 'postJSONStatus\|postJSON(' | wc -l | tr -d ' ') -eq 2 ]] \
   || { echo "✗ SafeSigner.swift's POST count changed — it may offer one signature at Safe's two confirmation doors and nothing else"; exit 1; }
-printf '%s' "$SIGNER_CODE" | grep -q 'multisig-transactions/\\(safeTxHash)/confirmations/' \
-  || { echo "✗ the second door no longer goes to the transaction service's confirmations endpoint"; exit 1; }
+# The second door is Safe's Queue Service since 2026-12-11: the transaction
+# service's pending endpoints close on 2027-01-19, so a confirmation sent there
+# after that date would fail on every phone that reached it.
+printf '%s' "$SIGNER_CODE" | grep -q '(queueURL)/multisig-transactions/\\(safeTxHash)/signatures"' \
+  || { echo "✗ the second door no longer goes to the Queue Service's signatures endpoint"; exit 1; }
+printf '%s' "$SIGNER_CODE" | grep -q 'tx-service' \
+  && { echo "✗ SafeSigner.swift names the transaction service again — its pending endpoints close 2027-01-19"; exit 1; }
 printf '%s' "$SIGNER_CODE" | grep -q '(gatewayURL(rail))/transactions/\\(ready.safeTxHash)/confirmations"' \
   || { echo "✗ the first door no longer goes to the gateway's confirmations endpoint (prd §1249)"; exit 1; }
 # …and the second door is reached ONLY when the first did not take it.

@@ -108,9 +108,10 @@ enum SafeStatementSigner {
         "https://safe-client.safe.global/v1/chains/\(chainId)"
     }
 
-    private static func serviceURL(seg: String) -> String {
-        "https://api.safe.global/tx-service/\(seg)/api/v1"
-    }
+    /// Safe's Queue Service, one host for every chain. It took the
+    /// transaction service's message writes, which Safe removes on
+    /// 2027-01-19 (safe-docs `safe-queue-service-migration`, 2026-12-02).
+    private static let queueURL = "https://api.safe.global/queue/api/v1"
 
     /// One message as the Client Gateway serves it. **UNMEASURED against the
     /// gateway** (2026-09-24, prd §913): built to the gateway's documented
@@ -283,9 +284,10 @@ enum SafeStatementSigner {
 
     /// The writes. A message the service knows takes a signature on its own
     /// path; one it does not is created with this signature as its first.
-    /// Both bodies are read from the service's own serializers
-    /// (`SafeMessageSignatureSerializer`: `signature`; `SafeMessageSerializer`:
-    /// `message` as a string or an EIP-712 object, plus `signature`).
+    /// Both go to Safe's Queue Service since 2026-12-11, with the bodies its
+    /// migration guide gives: `{"signatures": [ … ]}` to sign, and
+    /// `chainId`, `message` (a string or an EIP-712 object) and `signatures`
+    /// to create. Neither is measured with a real signature yet.
     ///
     /// A signature on a message the service already knows is offered to the
     /// Client Gateway first (prd §1249): `POST /v1/chains/{chainId}/messages/
@@ -293,7 +295,7 @@ enum SafeStatementSigner {
     /// gateway's `updateMessageSignature`, the transaction-confirmation door's
     /// twin, and for the same reason (the service's keyless pool, §789).
     /// UNMEASURED: no build host has sent one; a non-2xx falls through to the
-    /// service as before. CREATING a message stays on the service: the
+    /// Queue Service. CREATING a message stays on the Queue Service: the
     /// gateway's create route takes fields (`safeAppId`, `origin`) this app
     /// has not measured, and a guessed body is a write nobody can read back.
     private static func post(_ ready: Ready, signature: String) async -> Int {
@@ -307,11 +309,12 @@ enum SafeStatementSigner {
                 return gateway
             }
             let (_, status) = await IngestSupport.postJSONStatus(
-                "\(serviceURL(seg: ready.seg))/messages/\(ready.safeMessageHash)/signatures/",
+                "\(queueURL)/messages/\(ready.safeMessageHash)/signatures",
                 auth: SafeServiceGate.authorization,
-                body: ["signature": signature],
+                body: ["signatures": [signature]],
                 service: "Safe")
-            return status
+            // 409: this owner already signed it, so the signature is there.
+            return status == 409 ? 200 : status
         }
         var message: Any = ready.messageJSON
         if !ready.messageIsText,
@@ -320,9 +323,9 @@ enum SafeStatementSigner {
             message = object
         }
         let (_, status) = await IngestSupport.postJSONStatus(
-            "\(serviceURL(seg: ready.seg))/safes/\(EIP55.checksum(ready.safeAddress))/messages/",
+            "\(queueURL)/safes/\(EIP55.checksum(ready.safeAddress))/messages",
             auth: SafeServiceGate.authorization,
-            body: ["message": message, "signature": signature],
+            body: ["chainId": ready.chainId, "message": message, "signatures": [signature]],
             service: "Safe")
         return status
     }

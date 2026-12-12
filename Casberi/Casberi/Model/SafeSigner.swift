@@ -342,13 +342,13 @@ enum SafeSigner {
 
     // MARK: - Reading the proposal
 
-    /// The transaction service — the confirmation's SECOND door since prd
-    /// §1249 (the gateway below is tried first; see `post`). It was the only
-    /// door until then, on the belief that the gateway is a read path; the
-    /// gateway's own `addConfirmation` route says otherwise, unmeasured.
-    private static func baseURL(_ seg: String) -> String {
-        "https://api.safe.global/tx-service/\(seg)/api/v1"
-    }
+    /// Safe's Queue Service — the confirmation's SECOND door (the gateway
+    /// below is tried first; see `post`). One host for every chain, so no
+    /// `seg`. It replaced the transaction service's pending endpoints, which
+    /// Safe removes on 2027-01-19 (safe-docs `safe-queue-service-migration`,
+    /// 2026-12-02). Keyless, it reached the handler on 2026-12-11 (a 404 for
+    /// an unknown hash, not a 401), as the transaction service did.
+    private static let queueURL = "https://api.safe.global/queue/api/v1"
 
     /// The READ's host, and the write's first door (prd §1249) — Safe's own
     /// Client Gateway, which takes a bare
@@ -729,11 +729,12 @@ enum SafeSigner {
     ///    **UNMEASURED: no build host has sent one.** The route and the body's
     ///    field name are read from the gateway's own controller and DTO, not
     ///    from a response; a 4xx/5xx or no answer at all falls through.
-    /// 2. **The transaction service**, as before: `multisig-transactions/
-    ///    <hash>/confirmations/` with `{"signature": …}`, read from its own
-    ///    `SafeMultisigConfirmationSerializer`. `SafeServiceGate.authorization`
-    ///    rides along so this draws on the same quota the reads did (nil while
-    ///    no key ships — prd §789).
+    /// 2. **Safe's Queue Service**: `multisig-transactions/<hash>/signatures`
+    ///    with `{"signatures": [ … ]}`, all or nothing. A 409 means this owner
+    ///    has already confirmed, so the signature is on record and counts as
+    ///    posted. `SafeServiceGate.authorization` rides along (nil while no
+    ///    key ships — prd §789). Until 2026-12-11 this door was the transaction
+    ///    service's `confirmations/`, which Safe removes on 2027-01-19.
     ///
     /// Only a non-2xx from the gateway reaches the second door, so a
     /// signature is never posted twice; a failure at both is handed back and
@@ -750,21 +751,22 @@ enum SafeSigner {
                 recordDoor(.gateway, status: gateway)
                 return gateway
             }
-            NSLog("safeSign| gateway confirmation refused status=%d — trying the transaction service", gateway)
+            NSLog("safeSign| gateway confirmation refused status=%d — trying the Queue Service", gateway)
         }
-        let status = await postToService(seg: ready.seg, safeTxHash: ready.safeTxHash, signature: signature)
-        recordDoor((200..<300).contains(status) ? .transactionService : .neither, status: status)
+        let status = await postToQueue(safeTxHash: ready.safeTxHash, signature: signature)
+        recordDoor((200..<300).contains(status) ? .queueService : .neither, status: status)
         return status
     }
 
-    /// The transaction service's confirmations endpoint — the second door.
-    private static func postToService(seg: String, safeTxHash: String, signature: String) async -> Int {
+    /// The Queue Service's signatures endpoint — the second door. A 409 (this
+    /// owner already confirmed) is answered as 200: the signature is there.
+    private static func postToQueue(safeTxHash: String, signature: String) async -> Int {
         let (_, status) = await IngestSupport.postJSONStatus(
-            "\(baseURL(seg))/multisig-transactions/\(safeTxHash)/confirmations/",
+            "\(queueURL)/multisig-transactions/\(safeTxHash)/signatures",
             auth: SafeServiceGate.authorization,
-            body: ["signature": signature],
+            body: ["signatures": [signature]],
             service: "Safe")
-        return status
+        return status == 409 ? 200 : status
     }
 
     // MARK: - Which door took the last signature (prd §1249)
@@ -772,7 +774,9 @@ enum SafeSigner {
     /// Where the last posted signature landed. `neither` means both doors
     /// refused and the signature went to the clipboard.
     enum Door: String, Codable, Sendable {
-        case gateway, transactionService, neither
+        /// `transactionService` stays so a record written before 2026-12-11
+        /// still decodes; nothing writes it now.
+        case gateway, queueService, transactionService, neither
     }
 
     struct DoorRecord: Codable, Equatable, Sendable {
