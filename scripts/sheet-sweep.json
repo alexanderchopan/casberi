@@ -1543,6 +1543,12 @@
  "exempt": [
   {
    "covers": [
+    "Screens/FeedScreen+Sheets.swift:feedSheet#claimLink"
+   ],
+   "why": "its one door is a waiting claim-link row (walletClaimLinkRows), drawn over a link you made and funded; the demo holds none, and the sweep sends nothing"
+  },
+  {
+   "covers": [
     "Shell/MainSurface.swift:route.sheet#node.settings"
    ],
    "why": "Settings' own page is asked for only on the Mac (ShellChrome.openSettings, prd §1893), where HomeRoute.pushes is true, so it is pushed on the stack and never rises as this sheet"
