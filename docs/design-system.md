@@ -9,7 +9,11 @@ product does is `docs/product.md`.
 `Design/` first, then use it. A screen never draws its own row, sheet, pill or
 button style.
 
-## Principles
+## Principles: Crafted, in practice
+
+The product's four principles (Yours, Private, Posted, Crafted) are in
+`docs/product.md`. These are how Crafted (calm, polished, alive) is drawn.
+
 
 1. **Air, not lines or plates.** Blocks are separated by space. Nothing draws a
    hairline, and content stands on no card or plate.

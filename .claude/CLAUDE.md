@@ -13,6 +13,17 @@ with), and `docs/prd.md` (the FROZEN ruling ledger, kept so `§N` citations reso
 Every index line below names the file to open. **Keep this file under 100KB** —
 `verify.sh` fails the pass above that; new long-form entries go to `docs/`, not here.
 
+## Principles (RULE)
+
+Every rule below serves one of four principles, in this order: **Yours**
+(on device, self-custody, no servers), **Private** (private by default,
+private reads), **Posted** (your money and apps on one Home: what's new,
+what needs you, risks) and **Crafted** (calm, polished, alive). Where Yours
+and Private conflict, Yours wins. Definitions are in `docs/product.md`
+"Principles"; its "Never ships broken" turns them into 14 rules, each held by
+a check `verify.sh` runs. A change that breaks one does not ship. Weigh a
+decision by them, and name the principle when a ruling trades one off.
+
 ## Repository & working directory (RULE)
 
 - **The canonical working copy is `~/Developer/casberi` — NOT iCloud Drive.** Always work here. The old iCloud copy (`.../myStuff/product/casberi`) is deprecated; do not edit it.

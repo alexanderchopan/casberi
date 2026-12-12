@@ -1,8 +1,9 @@
-# Principles: draft (2026-12-09)
+# Principles: the reasoning (2026-12-09)
 
-Not adopted. Once every part is ruled, this replaces product.md's "What it
-is" and "Principles", and the spec's goal. Names are settled first;
-definitions and measures come after, one principle at a time.
+**Adopted.** The principles live in `docs/product.md` ("What it is",
+"Principles" and "Never ships broken"); where this page and that one differ,
+product.md stands. This page keeps why each name and phrase was chosen, and
+what was still open when they were adopted.
 
 ## Settled: the preamble
 
