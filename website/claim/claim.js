@@ -20469,6 +20469,7 @@ ${prettyStateOverride(stateOverride)}`;
   }
   var $ = (id) => document.getElementById(id);
   var show = (id) => {
+    document.body.dataset.s = id;
     for (const s of document.querySelectorAll("section")) s.hidden = s.id !== id;
   };
   var eth = (wei) => {
@@ -20477,9 +20478,9 @@ ${prettyStateOverride(stateOverride)}`;
     return (f ? `${w}.${f.slice(0, 6).replace(/0+$/, "")}`.replace(/\.$/, "") : w) + " ETH";
   };
   var tail = (a) => "\u2026" + a.slice(-4);
-  async function main() {
-    const link = parseLink(location.hash);
-    if (!location.hash) return show("landing");
+  async function main(fragment = location.hash) {
+    if (!fragment) return show("landing");
+    const link = parseLink(fragment);
     if (location.hash) history.replaceState(null, "", location.pathname);
     if (!link) return show("broken");
     const net = NODES[link.net];
@@ -20595,7 +20596,24 @@ ${prettyStateOverride(stateOverride)}`;
       }
     });
   }
-  if (typeof document !== "undefined") main();
+  function landing() {
+    const field = $("paste"), line = $("pasteline");
+    $("open").addEventListener("click", () => {
+      const typed = field.value.trim(), at = typed.lastIndexOf("#");
+      const fragment = at >= 0 ? typed.slice(at) : typed;
+      if (!parseLink(fragment)) {
+        line.textContent = "That isn't a Casberi link.";
+        return;
+      }
+      field.value = "";
+      line.textContent = "";
+      main(fragment);
+    });
+  }
+  if (typeof document !== "undefined") {
+    landing();
+    main();
+  }
 })();
 /*! Bundled license information:
 

@@ -47,7 +47,7 @@ export function sendable(balance, gas, maxFeePerGas, l1Fee) {
 }
 
 const $ = (id) => document.getElementById(id)
-const show = (id) => { for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id }
+const show = (id) => { document.body.dataset.s = id; for (const s of document.querySelectorAll('section')) s.hidden = s.id !== id }
 const eth = (wei) => {
   const s = formatEther(wei)
   const [w, f = ''] = s.split('.')
@@ -55,9 +55,9 @@ const eth = (wei) => {
 }
 const tail = (a) => '…' + a.slice(-4)
 
-async function main() {
-  const link = parseLink(location.hash)
-  if (!location.hash) return show('landing')
+async function main(fragment = location.hash) {
+  if (!fragment) return show('landing')
+  const link = parseLink(fragment)
   // The key leaves the address bar at once: not in history, not on screen.
   if (location.hash) history.replaceState(null, '', location.pathname)
   if (!link) return show('broken')
@@ -165,4 +165,18 @@ async function main() {
   })
 }
 
-if (typeof document !== 'undefined') main()
+// The landing: a link pasted whole (the page's address, then #v1.…) opens the
+// claim without leaving the page.
+function landing() {
+  const field = $('paste'), line = $('pasteline')
+  $('open').addEventListener('click', () => {
+    const typed = field.value.trim(), at = typed.lastIndexOf('#')
+    const fragment = at >= 0 ? typed.slice(at) : typed
+    if (!parseLink(fragment)) { line.textContent = "That isn't a Casberi link."; return }
+    field.value = ''
+    line.textContent = ''
+    main(fragment)
+  })
+}
+
+if (typeof document !== 'undefined') { landing(); main() }
