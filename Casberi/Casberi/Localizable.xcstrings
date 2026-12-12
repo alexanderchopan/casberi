@@ -82712,34 +82712,6 @@
         }
       }
     },
-    "Connected — your contacts land under Addresses." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Conectado: tus contactos aparecen en Direcciones."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "接続しました。連絡先はアドレスに表示されます。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "연결됨 — 연락처는 주소 아래에 표시됩니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已连接 — 你的联系人显示在“地址”下。"
-          }
-        }
-      }
-    },
     "Connected, but the session wouldn't close — open your wallet and disconnect Casberi. Nothing was followed." : {
       "localizations" : {
         "es" : {
@@ -299417,6 +299389,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "链接"
+          }
+        }
+      }
+    },
+    "Connected — your contacts are in Contacts." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Conectado: tus contactos están en Contactos."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "接続しました。連絡先は「連絡先」にあります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "연결됨 — 연락처는 ‘연락처’에 있습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已连接 — 你的联系人在“通讯录”中。"
           }
         }
       }
