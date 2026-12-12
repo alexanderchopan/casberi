@@ -685,10 +685,15 @@ extension FeedScreen {
             }
         } label: {
             DSLineOrStack {
-                VStack(alignment: .leading, spacing: 0) {
+                // The note stands BESIDE the name, on its baseline (user,
+                // 2026-12-11: "on the same line … it would look cleaner"),
+                // so a stamped line keeps the one pitch its neighbours do.
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: name).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                        .fixedSize()
                     if let note {
-                        Text(verbatim: note).dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
+                        Text(verbatim: note).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                            .lineLimit(1).truncationMode(.tail)
                     }
                 }
             } figure: {
