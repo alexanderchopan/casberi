@@ -1,0 +1,145 @@
+# Claim links — spec (2026-12-11, proposal)
+
+**Pay anyone with a link, privately.** The sender makes a link in Send; the
+money leaves their private account for a new one-time address whose key is
+only in the link; the recipient opens the link on casberi.app, says where
+the money should go, and claims it. No app, no sign-up, no address needed
+up front.
+
+Not built. Nothing here changes `product.md` until the decisions below are
+made; the commit that builds it edits `product.md` in the same change.
+
+## The problem
+
+1. **The recipient's end is public.** A private send ends at the recipient's
+   public address: anyone can see who received it and how much. The
+   sender's end is private today (Privacy Pools, Railgun, Aztec, Tacit); the
+   receiving end is private only when the recipient is in a privacy system.
+2. **Someone with no wallet can't be paid.** You need their address first.
+3. **"Private" should be checkable.** A small open-source page that works
+   without Casberi shows exactly what happens to the money.
+
+## What it is, end to end
+
+1. **Make.** Send's To gains one row, **Anyone, with a link**. Pick the
+   amount (ETH, from your private ETH). The receipt says what leaves, what
+   the link will hold, and the fees, before the hold.
+2. **Fund.** It is the existing private send to Base (`PrivateSendAway`,
+   prd §1879) with one change: the payee is the link's address. Your
+   private ETH is withdrawn by 0xBow's relayer to a fresh sender on
+   Ethereum; the sender makes one Across deposit; Across pays the link
+   address on Base. Nothing on-chain connects your account to the link.
+3. **Share.** Once Across has filled (seconds to minutes), the page shows
+   the link with **Copy** and **Share**, as Receive's Request shares
+   Tacit's pay link; the link itself is never printed on screen. The link: `https://casberi.app/claim#v1.<key>` — the key
+   is in the fragment, which browsers never send to a server.
+4. **Claim.** The page reads the link address's balance on Base, asks for
+   an address or ENS name, and signs one plain ETH transfer of the balance
+   less gas to it. Base gas is a fraction of a cent.
+5. **Watch.** Transactions shows the link as one row ("Link · 0.01 ETH ·
+   waiting") that turns to "Claimed" when the address empties, or "Taken
+   back".
+6. **Take back.** An unclaimed link can be taken back from its row at any
+   time: the phone signs the same transfer to your public account on Base.
+   After 30 days unclaimed, Needs you asks once.
+
+## The key
+
+- Derived, not random: `PrivateRoot.derive(root, .claimLinks, counter: n)`,
+  a new purpose beside `.freshAddresses`, its index booked on this phone
+  before the send (never handed out twice). A new phone walks the same keys
+  back from iCloud Keychain, so **losing the phone or the link never loses
+  the money**: take-back still works.
+- The phone's signer for a link key can make one transaction only: a
+  transfer of the whole balance less gas to your own public account
+  (`FreshSigner`'s shape). The link itself can do anything; that is what a
+  link is.
+- Export keys does not list link keys: they are in the links.
+
+## The page
+
+- `website/claim.html`, one file: no framework, no third-party script, no
+  analytics, no fonts from elsewhere. The signing library (viem's
+  secp256k1 and transaction encoding, or `@noble/curves` alone) is vendored
+  under `website/claim/` and loaded with a pinned SHA-384 (SRI).
+- **What it reaches:** one public Base RPC to read the balance, the gas
+  price and the nonce, and to send. Named on the page under the button, and
+  in `docs/website.md`. An ENS name is resolved through the same RPC's
+  Ethereum sibling, or refused if that adds a host (decision 6).
+- **What it never does:** send the key anywhere (it is read from the
+  fragment and kept in memory), store it, or show it.
+- **A self-test** (`scripts/claim-page-selftest.sh`): the page's transaction
+  for a fixture key and balance matches viem's byte for byte; the page names
+  no host but the RPC; the SRI hashes match the vendored files; the key
+  never reaches `fetch`, `localStorage` or the URL bar after load (the page
+  replaces the fragment once read).
+
+## Words (sentence case, no "us")
+
+- Send's row: **Anyone, with a link** — "Make a link they can claim on the web."
+- The receipt's foot: "Anyone with this link can claim it. Send it only to
+  the person it's for."
+- The page: "**0.01 ETH is waiting for you.** Where should it go?" ·
+  "Claim" · after: "**Claimed.** 0.0099 ETH is on its way to …9f3c." ·
+  already empty: "This link was already claimed."
+- Under the button: "Sent privately with Casberi. This page is open source
+  and talks only to Base."
+
+## Privacy, said exactly
+
+- **Hidden from everyone, the recipient included:** who sent it. The link
+  address is paid by an Across relayer from a fresh sender funded out of a
+  privacy pool.
+- **Hidden until the claim:** who receives it. No recipient address is on
+  chain when the link is made.
+- **Public:** the amount (ETH on Base), and at claim, the link address
+  paying the claimer's address.
+- **The sender can see the claim** (they know the link's address). A claim
+  into a private account, which would hide it from the sender too, is a
+  later phase.
+
+## Costs and minimum
+
+- What leaves = the link amount + 0xBow's relayer fee + the fresh sender's
+  Across deposit gas on Ethereum + Across's fee (at most 5%) + a little ETH
+  left for the claim's Base gas. The receipt says each before the hold.
+- Minimum: what `FreshTx.homeWorthIt` already enforces for a private send
+  to Base (at least $1 arrives); proposed floor for a link: **$5**, so fees
+  are not most of it.
+
+## Decisions for the owner
+
+1. **ETH only in v1?** A USDC link needs ETH for its claim's gas at the
+   link address, a second Across fill. Recommended: ETH now, USDC next.
+2. **Base only in v1?** Ethereum claims cost dollars of gas. Recommended: Base.
+3. **Where take-back lands:** your public account on Base (shows, after the
+   fact, that the link was yours) — or a fresh address of yours (needs more
+   plumbing). Recommended: public account, said on the row.
+4. **Expiry:** a nudge at 30 days, no automatic take-back (it would race a
+   late claimer). Recommended as written.
+5. **Minimum:** $5.
+6. **ENS on the page:** resolve names (one more host, an Ethereum RPC) or
+   addresses only. Recommended: addresses only in v1; the page says so.
+7. **The row's place:** a row in Send's To ("Anyone, with a link"), not a
+   fifth verb. Recommended as written (Move is settled: four verbs).
+
+## Later
+
+- Claim straight into a private account on the page (needs an in-browser
+  prover; Tacit's prover measured 6–9 s on iPhone Safari).
+- USDC and Ethereum links; a QR to print; NFC cards.
+- A link to yourself as the exit for Privacy Pools money ("In Casberi only"
+  today), behind a passphrase.
+
+## Build order
+
+1. `PrivateRoot.Purpose.claimLinks`, the booked index, the link key's
+   signer (take-back only), and a harness for derivation and the signer's
+   one transaction.
+2. Send's row and receipt on `PrivateSendAway` with the link as payee; the
+   Transactions row and its states (waiting, claimed, taken back).
+3. `website/claim.html`, its vendored library and its self-test.
+4. Demo hooks: `-claimLinkSample waiting|claimed|back`, and the page against
+   a Base Sepolia key.
+5. `product.md` and `docs/website.md` in the same commit; the website
+   catalogue untouched (no new app).
