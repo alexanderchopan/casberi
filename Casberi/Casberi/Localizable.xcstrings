@@ -1,6 +1,70 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Casberi doesn't make Tacit accounts. Make one on Tacit's site with a wallet, make that wallet your co-signer, and Casberi opens your Tacit account with it. Casberi never stores its key: the account closes when Casberi does." : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Casberi no crea cuentas de Tacit. Crea una en el sitio de Tacit con una billetera, haz de esa billetera tu cofirmante y Casberi abrirá tu cuenta de Tacit con ella. Casberi nunca guarda su clave: la cuenta se cierra cuando cierras Casberi." } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "Casberi は Tacit アカウントを作成しません。ウォレットで Tacit のサイト上にアカウントを作り、そのウォレットを共同署名者にすると、Casberi がそれで Tacit アカウントを開きます。Casberi は鍵を保存しません。Casberi を閉じるとアカウントも閉じます。" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "Casberi는 Tacit 계정을 만들지 않습니다. 지갑으로 Tacit 사이트에서 계정을 만들고 그 지갑을 공동 서명자로 지정하면 Casberi가 그 지갑으로 Tacit 계정을 엽니다. Casberi는 키를 저장하지 않으며, Casberi를 닫으면 계정도 닫힙니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "Casberi 不会创建 Tacit 账户。用一个钱包在 Tacit 网站上创建账户，把该钱包设为你的共同签名者，Casberi 就能用它打开你的 Tacit 账户。Casberi 从不保存其密钥：关闭 Casberi 时账户即关闭。" } }
+      }
+    },
+    "Get a Tacit account" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Consigue una cuenta de Tacit" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "Tacit アカウントを作る" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "Tacit 계정 만들기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "开设 Tacit 账户" } }
+      }
+    },
+    "Hold Move to receive" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Mantén pulsado Mover para recibir" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "「移動」を長押しすると受け取れます" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "이동을 길게 눌러 받기" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "按住“转移”即可收款" } }
+      }
+    },
+    "Make the TAC in your public account or your co-signer's wallet private, or swap ETH into private TAC, USD or BTC. Anyone can also pay you with your Tacit link, on Tacit's site, without Casberi." : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Haz privado el TAC de tu cuenta pública o de la billetera de tu cofirmante, o cambia ETH por TAC, USD o BTC privados. Cualquiera puede también pagarte con tu enlace de Tacit, en el sitio de Tacit, sin Casberi." } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "公開アカウントや共同署名者のウォレットにある TAC を非公開にするか、ETH を非公開の TAC・USD・BTC にスワップします。Casberi がなくても、Tacit のサイトであなたの Tacit リンクから誰でも支払えます。" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "공개 계정이나 공동 서명자 지갑의 TAC를 비공개로 만들거나 ETH를 비공개 TAC, USD 또는 BTC로 스왑하세요. 누구나 Casberi 없이 Tacit 사이트에서 Tacit 링크로 결제할 수도 있습니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "把公开账户或共同签名者钱包里的 TAC 转为私密，或将 ETH 兑换为私密 TAC、USD 或 BTC。任何人也可以在 Tacit 网站上通过你的 Tacit 链接向你付款，无需 Casberi。" } }
+      }
+    },
+    "Opens tacit.finance" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Abre tacit.finance" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "tacit.finance を開きます" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "tacit.finance를 엽니다" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "打开 tacit.finance" } }
+      }
+    },
+    "Private TAC earns a share of Tacit's fees. Farms are in Earn." : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "El TAC privado gana una parte de las comisiones de Tacit. Las granjas están en Ganar." } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "非公開の TAC は Tacit の手数料の一部を得ます。ファームは「稼ぐ」にあります。" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "비공개 TAC는 Tacit 수수료의 일부를 받습니다. 팜은 적립에 있습니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "私密 TAC 可分得 Tacit 的部分手续费。矿池在“赚取”里。" } }
+      }
+    },
+    "Send to another Tacit account, or back to your public account, your co-signer or a new address of yours, which Tacit pays out on Ethereum. You see the fee before you hold." : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Envía a otra cuenta de Tacit, o de vuelta a tu cuenta pública, tu cofirmante o una nueva dirección tuya, que Tacit paga en Ethereum. Ves la comisión antes de mantener pulsado." } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "別の Tacit アカウントに送るか、公開アカウント、共同署名者、または新しい自分のアドレスに戻します。そこへは Tacit が Ethereum 上で支払います。長押しする前に手数料が表示されます。" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "다른 Tacit 계정으로 보내거나, 공개 계정, 공동 서명자 또는 내 새 주소로 되돌리세요. 이 경우 Tacit이 이더리움에서 지급합니다. 길게 누르기 전에 수수료가 표시됩니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "发送到另一个 Tacit 账户，或转回你的公开账户、共同签名者或你的一个新地址，由 Tacit 在以太坊上支付。按住之前会显示手续费。" } }
+      }
+    },
+    "private TAC isn't public, but Tacit's servers read it." : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "el TAC privado no es público, pero los servidores de Tacit lo leen." } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "非公開の TAC は公開されませんが、Tacit のサーバーは読み取ります。" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "비공개 TAC는 공개되지 않지만 Tacit 서버는 이를 읽습니다." } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "私密 TAC 不公开，但 Tacit 的服务器能读取它。" } }
+      }
+    },
     "Not enough private ETH to claim it unlinked" : {
       "localizations" : {
         "es" : {

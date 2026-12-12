@@ -196,6 +196,7 @@ struct PlaceTabBar: View {
                 MoveMenu.close(chrome)
             } else if MoveMenu.rises {
                 withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
+                MoveMenu.sayHold(chrome)
             } else {
                 open(.move)
             }
@@ -221,6 +222,7 @@ struct PlaceTabBar: View {
         .simultaneousGesture(LongPressGesture(minimumDuration: 0.35).onEnded { _ in
             guard MoveMenu.rises, !chrome.moveMenu else { return }
             held = true
+            MoveMenu.learnedHold()
             MoveMenu.pick(.receive, chrome)
         })
         .accessibilityLabel(chrome.moveMenu ? Text("Close") : Text(verbatim: PlaceTab.move.label))

@@ -27,6 +27,21 @@ enum MoveMenu {
         }
     }
 
+    /// **THE HOLD IS SAID ONCE (user, 2026-12-12: "a slip could come up and
+    /// say that too").** A hold has no mark on the button, so the first time
+    /// the menu rises a slip says it, unless Receive has already been held.
+    private static let holdSaidKey = "move.holdHintSeen"
+
+    @MainActor static func sayHold(_ chrome: ShellChrome) {
+        guard !UserDefaults.standard.bool(forKey: holdSaidKey) else { return }
+        learnedHold()
+        chrome.flash(String(localized: "Hold Move to receive"), seconds: 4)
+    }
+
+    static func learnedHold() {
+        UserDefaults.standard.set(true, forKey: holdSaidKey)
+    }
+
     /// The verbs offered, A–Z in the reader's language (§1547's order).
     static var offered: [Verb] {
         // Receive is the button's hold (2026-12-08), never a row here.

@@ -15,6 +15,8 @@ struct AccountsGuideTray: View {
     @State private var open: Set<String> = []
     /// Human Passport's page, from Aztec's foot (prd §1962).
     @State private var passport = false
+    /// Tacit's site, from Tacit's foot: where an account is made.
+    @State private var tacitSite = false
 
     /// Between Receive, Send and Earns: twice what parts a paragraph from its
     /// note, so a part reads as one thing.
@@ -53,6 +55,9 @@ struct AccountsGuideTray: View {
         .sheet(isPresented: $passport) {
             AztecBrowserView(url: HumanPassport.site, ethereum: true, throughTor: true, above: nil)
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $tacitSite) {
+            DSWebSheet(url: TacitSite.url) { tacitSite = false }
         }
         #if DEBUG
         .onAppear {
@@ -113,6 +118,7 @@ struct AccountsGuideTray: View {
                     // Once, at the bottom of Aztec (prd §1962, user: "just put
                     // human passport once at the bottom").
                     if account.aztec { HumanPassportDoor { passport = true } }
+                    if account.id == "tacit" { TacitDoor { tacitSite = true } }
                 }
                 .padding(.top, DS.Space.s2)
                 .padding(.bottom, DS.Space.s6)
@@ -168,5 +174,34 @@ struct AccountsGuideTray: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// Tacit's own site, where an account is made (Casberi only opens one).
+enum TacitSite {
+    static let url = URL(string: "https://tacit.finance")!
+}
+
+/// "Get a Tacit account ›", a row at the foot of Tacit's plate.
+private struct TacitDoor: View {
+    let act: () -> Void
+
+    var body: some View {
+        Button {
+            DSHaptic.selection()
+            act()
+        } label: {
+            HStack(spacing: DS.Space.s2) {
+                Text("Get a Tacit account").dsText(.heading17).foregroundStyle(DS.textPrimary)
+                Spacer(minLength: DS.Space.s2)
+                Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+            .frame(minHeight: DSFeed.headHeight)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .accessibilityHint(Text("Opens tacit.finance"))
     }
 }

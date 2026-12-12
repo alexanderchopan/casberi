@@ -155,7 +155,9 @@ One scroll and the only root.
 The one button on the bar. A tap raises a menu of four verbs and no others:
 **Buy, Earn, Send, Swap.** A hold raises **Receive**, which has nothing to
 fill in and so is not a row in the menu (2026-12-08); its way back is the page
-it rose over, and VoiceOver takes it as a named action on the button. On Receive each
+it rose over, and VoiceOver takes it as a named action on the button. The
+first time the menu rises, a slip says "Hold Move to receive", once
+(2026-12-12). On Receive each
 place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,
@@ -221,6 +223,10 @@ Make private and Bridge live inside those pages.
   Move page: from 15% given up, or an unchecked price. It is a Move page
   in the tray (From, To, Amount, 25% · 50% · Max). A farm with no ETH side
   still opens Tacit's site.
+- **Tacit accounts:** Casberi opens the Tacit account you have, through your
+  co-signer's wallet, and never makes one (2026-12-11: its users are on
+  desktop). "How your accounts work" lists Tacit with a door to tacit.finance
+  (2026-12-12).
 - **Tacit sends:** a send back to public or to another Tacit account
   merges your notes first when the amount needs more than two of them, as
   Tacit's own app does (2026-12-10): each merge is a pay to yourself, its

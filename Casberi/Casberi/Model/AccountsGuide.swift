@@ -51,6 +51,7 @@ enum AccountsGuide {
             case "aztec": "brand-aztec"
             case "pools": "brand-privacy-pools"
             case "railgun": "brand-railgun"
+            case "tacit": "brand-tacit"
             default: "brand-safe"
             }
         }
@@ -109,6 +110,18 @@ enum AccountsGuide {
                              paragraphs: [String(localized: "Swap your Railgun tokens for DAI, USDT, WBTC, WETH, LINK, UNI or AAVE without leaving your private balance.")],
                              goodToKnow: String(localized: "the tokens go out to Uniswap and back in, in one transaction, so Railgun takes 0.25% each way, 0.5% in all.")),
                         Part(title: earns, paragraphs: [String(localized: "Nothing.")]),
+                    ]),
+            // Casberi opens a Tacit account you already have, never makes
+            // one (user, 2026-12-11), so the guide says where to get one.
+            Account(id: "tacit", name: TacitAccount.name, kind: .private,
+                    parts: [
+                        Part(title: receive,
+                             paragraphs: [String(localized: "Make the TAC in your public account or your co-signer's wallet private, or swap ETH into private TAC, USD or BTC. Anyone can also pay you with your Tacit link, on Tacit's site, without Casberi.")],
+                             goodToKnow: String(localized: "Casberi doesn't make Tacit accounts. Make one on Tacit's site with a wallet, make that wallet your co-signer, and Casberi opens your Tacit account with it. Casberi never stores its key: the account closes when Casberi does.")),
+                        Part(title: send,
+                             paragraphs: [String(localized: "Send to another Tacit account, or back to your public account, your co-signer or a new address of yours, which Tacit pays out on Ethereum. You see the fee before you hold.")],
+                             goodToKnow: String(localized: "private TAC isn't public, but Tacit's servers read it.")),
+                        Part(title: earns, paragraphs: [String(localized: "Private TAC earns a share of Tacit's fees. Farms are in Earn.")]),
                     ]),
             // Named as Receive names it (spec 2026-12-10 item 9), not "Safe".
             Account(id: "safe", name: ReceiveWords.name(.public), kind: .public,
