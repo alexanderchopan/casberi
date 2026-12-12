@@ -12,23 +12,41 @@ button style.
 ## Principles: Crafted, in practice
 
 The product's four principles (Yours, Private, Posted, Crafted) are in
-`docs/product.md`. These are how Crafted (calm, polished, alive) is drawn.
+`docs/product.md`. These are how Crafted is drawn, by its three parts.
 
+**Calm** is minimal and smooth.
 
 1. **Air, not lines or plates.** Blocks are separated by space. Nothing draws a
    hairline, and content stands on no card or plate.
 2. **Words in sentence case.** No all-caps, no letter-spacing. Size and weight
    carry hierarchy.
-3. **Weight carries a fact** (a state word, the next event, a figure), never a
-   row's title.
-4. **One explaining sentence per screen, at most.** If the controls already say
+3. **One explaining sentence per screen, at most.** If the controls already say
    it, the sentence goes.
-5. **No dead controls, no fake status.** A disabled control looks disabled; a
-   figure never claims more than its data.
-6. **Glass on the floating layer only** (the Move bar, the composer),
+4. **Glass on the floating layer only** (the Move bar, the composer),
    never on content. Toasts are paper, the Move slip's `DS.receiptPaper`.
-7. **Nothing at the top edge.** Pickers, scopes and back controls sit in the
+5. **Nothing at the top edge.** Pickers, scopes and back controls sit in the
    content or the bottom band.
+
+**Polished** is fast, exact and consistent.
+
+6. **Weight carries a fact** (a state word, the next event, a figure), never a
+   row's title.
+7. **No dead controls, no fake status.** A disabled control looks disabled; a
+   figure never claims more than its data.
+8. **One component per thing.** Nothing is hand-drawn that `Design/` already
+   draws (`ds-template-audit.py`).
+
+**Alive** is responsive and never in the way.
+
+9. **Every button answers the hand.** A row or a word wears `RowPress`; a
+   disc, chip, tile or slab wears `PressSpring` (`ds-template-audit.py` D).
+10. **Change moves, it does not jump.** Becoming the pick is a crossfade on
+    `DS.Motion.standard`, inside the template; a glyph that changes morphs
+    (`dsSymbolSwap`); an indicator glides and never bounces.
+11. **Motion never waits on work.** Motion during a refresh is CoreAnimation,
+    and deferred work waits for a still hand (`GestureGate`).
+12. **Nothing moves out of the way of the keyboard.** It covers the Move bar
+    and never lifts it.
 
 ## Tokens
 
