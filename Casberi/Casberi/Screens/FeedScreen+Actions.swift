@@ -280,6 +280,9 @@ extension FeedScreen {
             // a pull; the notes stay your co-signer's Read again (prd §2038).
             Task { await TacitAccount.shared.readPriceIfStale(force: true) }
         }
+        // The apps a pull asks type on Home until they answer (`SweepAsking`);
+        // a rain for an arrival asks nobody, so it is set here, not in `rain`.
+        SweepAsking.shared.asked(roster)
         chrome.rain(sources: roster)   // spins the avatar door, deals the shower
         await refreshFeed()
     }

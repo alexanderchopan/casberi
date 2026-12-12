@@ -322,11 +322,24 @@ extension FeedScreen {
             // and say 3 more. that is work a user has to do"; retiring the
             // same day's peek-then-grow).** A section is one row an app, so
             // it is never long enough to hide.
+            // The label says when its newest came (canvas "Home threads
+            // polish"); Day's rows are what is coming and carry no time.
+            let now = Date.now
+            let latest = fades ? rows.lazy.map(\.capturedAt).filter { $0 <= now }.max() : nil
+            // A section lands after the ones above it (`bubbleArrives`).
+            let base = 2 + (activityCategories.firstIndex(of: name) ?? 0)
+            let asking = SweepAsking.shared.asking(rows.map(\.source))
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
-                ActivityWord(name: name, open: open)
+                ActivityWord(name: name, open: open, time: latest)
             } rows: {
-                ForEach(keyed(rows), id: \.id) { item in
-                    if let thing = item.live { activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens) }
+                if let asking {
+                    activityTypingRow(asking, newest: rows.first?.id)
+                }
+                ForEach(Array(keyed(rows).enumerated()), id: \.element.id) { n, item in
+                    if let thing = item.live {
+                        activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens,
+                                       order: base + n)
+                    }
                 }
             }
             // **A THREAD, NOT CARDS (owner, 2026-12-10: "the bubbles on the
@@ -360,7 +373,7 @@ extension FeedScreen {
     static let actsInRoom: Set<String> = ["Wallet", RailgunBridge.sourceName, PrivacyPoolsBridge.sourceName]
 
     func activityAppRow(_ thing: Thing, from section: String, fades: Bool = true,
-                        opens: (() -> Void)? = nil) -> some View {
+                        opens: (() -> Void)? = nil, order: Int = 0) -> some View {
         // **NEW IS WEIGHT, SEEN STAYS READABLE (owner, 2026-12-11: "ones that
         // have been seen are sort of grayed out which makes them hard to
         // read").** A new row's words are semibold; a seen row keeps full
@@ -382,7 +395,10 @@ extension FeedScreen {
         return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? wordless : words))
                             .fontWeight(new ? .semibold : nil),
                          fact: acted?.figure.map { Text(verbatim: $0) },
-                         factTone: DS.textPrimary,
+                         // Money that came in says so in the received green,
+                         // as its Transactions row does (canvas "Home threads
+                         // polish"); a move or a spend stays in the words' ink.
+                         factTone: acted?.received == true ? DS.confirmInk : DS.textPrimary,
                          tint: DS.textPrimary,
                          action: {
                              ActivitySeen.shared.mark(thing.id)
@@ -429,6 +445,11 @@ extension FeedScreen {
             .accessibilityHidden(true)
         }
         .accessibilityLabel(Text(verbatim: words.isEmpty ? app : "\(app), \(words)"))
+        // **HOME'S BUBBLES LAND (canvas "Home threads polish", 2026-12-12):**
+        // in its first moments each rises and settles in turn on the folder
+        // spring, as Move's pages do (`DSBubbleClock` on the list); a row met
+        // later by scrolling is simply there.
+        .bubbleArrives(order)
         // On screen is seen, once you leave (prd §1831); Day's rows are what
         // is coming and are never left out. **ON SCREEN, NOT BUILT (spec
         // item 39, 2026-12-09):** a `List` builds rows below the fold, so
@@ -447,6 +468,51 @@ extension FeedScreen {
                 #endif
             }
         }
+        .feedRowBackground()
+        .listRowInsets(.init(top: Self.rowAir, leading: DSRoomChassis.rowInset,
+                             bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))
+        .listRowSeparator(.hidden)
+    }
+
+    /// When the newest thing Home's thread can show came: live, not ahead
+    /// of now, not left out as seen, and in a section Home draws. Its head's
+    /// stamp (`ThreadStamp`); nil draws none.
+    func homeThreadNewest(_ visible: [Thing]) -> Date? {
+        let now = Date.now
+        var categoryOf: [String: Bool] = [:]
+        var newest: Date?
+        for thing in visible where thing.isLive && thing.capturedAt <= now {
+            if let newest, thing.capturedAt <= newest { continue }
+            guard !ActivitySeen.shared.isHidden(thing.id) else { continue }
+            let shown: Bool
+            if let known = categoryOf[thing.source] {
+                shown = known
+            } else {
+                shown = Self.scrollCategory(ofSource: thing.source) != nil
+                categoryOf[thing.source] = shown
+            }
+            if shown { newest = thing.capturedAt }
+        }
+        return newest
+    }
+
+    /// **A SECTION STILL BEING ASKED TYPES (canvas "Home threads polish",
+    /// 2026-12-12).** After a pull, a section whose apps the sweep has not
+    /// finished with leads with the typing bubble, said by the app being
+    /// asked, where its next row will stand (`SweepAsking`). When a new
+    /// newest lands under it, one soft tap; the dots leave with the sweep.
+    func activityTypingRow(_ source: String, newest: UUID?) -> some View {
+        HStack(alignment: .bottom, spacing: DS.Space.s2) {
+            BridgeIcon(name: source, size: DS.Mark.row)
+                .frame(width: DS.Mark.row)
+                .accessibilityHidden(true)
+            DSTypingBubble()
+            Spacer(minLength: 0)
+        }
+        .sensoryFeedback(.impact(weight: .light, intensity: 0.6), trigger: newest) { old, new in
+            old != nil && new != old
+        }
+        .transition(.opacity)
         .feedRowBackground()
         .listRowInsets(.init(top: Self.rowAir, leading: DSRoomChassis.rowInset,
                              bottom: Self.rowAir, trailing: DSRoomChassis.rowInset))
@@ -620,7 +686,8 @@ extension FeedScreen {
             } rows: {
                 if let wants {
                     activityAskRow(glyph: WalletSection.yourAccount.glyph,
-                                   name: String(localized: "Account"), word: wants) {
+                                   name: String(localized: "Account"), word: wants,
+                                   verb: pending && !arrived) {
                         if arrived {
                             chrome.moveArrived = true
                             chrome.moveTray = true
@@ -663,6 +730,8 @@ extension FeedScreen {
             .environment(\.feedSectionPanelFilled, false)
             .environment(\.dsThread, true)
             .environment(\.dsTitleOnly, true)
+            // The thread's first speaker lands first (`bubbleArrives`).
+            .bubbleArrives(0)
         }
     }
 
@@ -721,13 +790,17 @@ extension FeedScreen {
     /// A broken app's ask: its icon, its name, Reconnect in the attention
     /// ink, onto its own page, where the fix is (`FeedScreen+Reconnect`).
     func reconnectAskRow(_ app: BridgeApp) -> some View {
-        DSPushRow(title: Text(verbatim: app.name), fact: Text("Reconnect"), factTone: DS.attentionInk) {
+        let act = {
             ActivitySeen.shared.leavingForPage()
             route.openAccount(BridgeRouter.destination(forID: app.id))
-        } leading: {
-            BridgeIcon(name: app.name, size: DS.Mark.row)
-                .frame(width: DS.Mark.row)
-                .accessibilityHidden(true)
+        }
+        return ThreadAsk(word: String(localized: "Reconnect"), act: act) { reply in
+            DSPushRow(title: Text(verbatim: app.name), fact: reply ? nil : Text("Reconnect"),
+                      factTone: DS.attentionInk, action: act) {
+                BridgeIcon(name: app.name, size: DS.Mark.row)
+                    .frame(width: DS.Mark.row)
+                    .accessibilityHidden(true)
+            }
         }
         .feedRowBackground()
         .listRowInsets(.init(top: Self.rowAir, leading: DSRoomChassis.rowInset,
@@ -737,15 +810,18 @@ extension FeedScreen {
 
     /// One ask: its glyph in the attention hue on the lead disc, its name, its state in the
     /// attention ink (prd §1004), the chevron of a row that opens.
-    func activityAskRow(glyph: String, name: String, word: String, act: @escaping () -> Void) -> some View {
-        DSPushRow(title: Text(verbatim: name), fact: Text(verbatim: word), factTone: DS.attentionInk,
-                  action: act) {
-            // The glyph stands on the row's 30pt lead disc, as every other
-            // lead in Needs you does (an app's tile, a face; §744), never
-            // bare; it keeps the attention hue (§1004).
-            DSGlyphLead(glyph: glyph, tint: DS.attention)
-                .frame(width: DS.Mark.row)
-                .accessibilityHidden(true)
+    func activityAskRow(glyph: String, name: String, word: String, verb: Bool = false,
+                        act: @escaping () -> Void) -> some View {
+        ThreadAsk(word: verb ? word : nil, act: act) { reply in
+            DSPushRow(title: Text(verbatim: name), fact: reply ? nil : Text(verbatim: word),
+                      factTone: DS.attentionInk, action: act) {
+                // The glyph stands on the row's 30pt lead disc, as every other
+                // lead in Needs you does (an app's tile, a face; §744), never
+                // bare; it keeps the attention hue (§1004).
+                DSGlyphLead(glyph: glyph, tint: DS.attention)
+                    .frame(width: DS.Mark.row)
+                    .accessibilityHidden(true)
+            }
         }
         .feedRowBackground()
         .listRowInsets(.init(top: Self.rowAir, leading: DSRoomChassis.rowInset,
@@ -2025,6 +2101,9 @@ struct ActivityWord: View {
     /// that row's state; it is the section's, so it sits on the head's
     /// baseline at the rows' trailing edge, in the attention ink. Nil: none.
     var more: String? = nil
+    /// When the section's newest came, at the trailing edge in a thread
+    /// (`ThreadTime.short`); a count, when there is one, stands there instead.
+    var time: Date? = nil
     @Environment(\.feedSectionClose) private var close
     /// In a thread the name is who is speaking: a small label over the
     /// bubbles, at their leading edge (canvas "Home: bubbles, not cards", A).
@@ -2082,11 +2161,19 @@ struct ActivityWord: View {
                     .foregroundStyle(DS.attentionInk)
                     .lineLimit(1)
                     .fixedSize()
+            } else if thread, let time {
+                Spacer(minLength: 0)
+                Text(verbatim: ThreadTime.short(time))
+                    .dsText(.subhead12)
+                    .foregroundStyle(DS.textTertiary)
+                    .lineLimit(1)
+                    .fixedSize()
             }
         }
             .padding(.leading, DSRoomChassis.rowInset + (thread ? DS.Mark.row + DS.Space.s2 : 0))
             // The count ends where the rows' facts end (D1).
-            .padding(.trailing, more?.isEmpty == false ? DSRoomChassis.rowInset : DS.Space.s4)
+            .padding(.trailing, more?.isEmpty == false || (thread && time != nil)
+                     ? DSRoomChassis.rowInset : DS.Space.s4)
             // Under Home's chips the header keeps this air and drops only
             // the section gap above it (`SectionPanelGroup`, prd §1846).
             .padding(.top, close ? DS.Space.s4 : DS.Space.s6)
@@ -2173,4 +2260,28 @@ final class LegacySeedAsk {
         return false
     }
     #endif
+}
+
+
+/// An ask's row in a thread: its told bubble, then, when the ask is one verb,
+/// that verb as your reply at the trailing edge (`DSReplyBubble`). At an
+/// accessibility size, or off a thread, the verb stays the row's fact.
+struct ThreadAsk<Row: View>: View {
+    /// The verb to reply with; nil keeps the row as it was.
+    let word: String?
+    let act: () -> Void
+    @ViewBuilder let row: (_ reply: Bool) -> Row
+    @Environment(\.dsThread) private var thread
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        let reply = word != nil && thread && !typeSize.isAccessibilitySize
+        VStack(alignment: .trailing, spacing: DS.Space.s1) {
+            row(reply)
+                .accessibilityValue(reply ? Text(verbatim: word ?? "") : Text(verbatim: ""))
+            if reply, let word {
+                DSReplyBubble(word: word, action: act)
+            }
+        }
+    }
 }

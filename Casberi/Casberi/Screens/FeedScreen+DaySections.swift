@@ -430,6 +430,16 @@ extension FeedScreen {
                 if homeHeadShown { homeHeadSection(visible, jumps: jumps, panel: false) }
                 // A new person's start leads the panel (prd §1858).
                 if starts, quietActivity, homeHeadShown { activityStartSection }
+                // The thread's head says when its newest came, once
+                // (canvas "Home threads polish", 2026-12-12).
+                if quietActivity, homeHeadShown, !starts, let newest = homeThreadNewest(visible) {
+                    ThreadStamp(date: newest)
+                        .padding(.top, DS.Space.s4)
+                        .feedRowBackground()
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                        .bubbleArrives(0)
+                }
                 Group {
                     if !starts || homeHeadShown { activityNeedsSection(visible) }
                     // No Money on the Mac, which carries no wallet (prd §1893).

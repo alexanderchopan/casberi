@@ -1656,6 +1656,9 @@ struct FeedScreen: View {
         // `LeadCycle`): a thing captured after this, appearing now, landed
         // while you were looking; the corpus the page opened to did not.
         .environment(\.feedWaveAt, shapeWaveAt)
+        // Home's thread lands in its first moments, as Move's pages do
+        // (`bubbleArrives`, canvas "Home threads polish").
+        .modifier(DSBubbleClock())
         // Every Wallet page but Home reads a step larger (B1, 2026-12-10).
         .environment(\.dsLargerRows, walletPageLarger)
         // ONE pull, both outcomes. This List carried TWO `.refreshable` until

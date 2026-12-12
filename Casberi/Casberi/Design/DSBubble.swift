@@ -279,3 +279,73 @@ extension EnvironmentValues {
     /// A thread bubble's grey (`DSThreadBubble`).
     @Entry var dsThreadFill: Color = DSBubble.quiet
 }
+
+/// **A THREAD TELLS TIME AS MESSAGES DOES (canvas "Home threads polish",
+/// 2026-12-12).** A thread's head says when its newest came, once, centred
+/// ("Today 9:41"); each speaker's label carries its own newest at the
+/// trailing edge, shorter ("9:41", "Yesterday", "Tue", "Dec 3"). Rows still
+/// carry no age (§902): the time is the section's, said once.
+enum ThreadTime {
+    /// A label's time: today's clock, "Yesterday", a weekday this week, else the date.
+    static func short(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
+        if calendar.isDate(date, inSameDayAs: now) {
+            return date.formatted(date: .omitted, time: .shortened)
+        }
+        if calendar.isDateInYesterday(date) { return String(localized: "Yesterday") }
+        if let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
+                                              to: calendar.startOfDay(for: now)).day, days < 7 {
+            return date.formatted(.dateTime.weekday(.abbreviated))
+        }
+        return date.formatted(.dateTime.month(.abbreviated).day())
+    }
+
+    /// The head's stamp, its day and its clock apart, so the day can stand heavier.
+    static func stamp(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> (day: String, time: String) {
+        let time = date.formatted(date: .omitted, time: .shortened)
+        if calendar.isDate(date, inSameDayAs: now) { return (String(localized: "Today"), time) }
+        if calendar.isDateInYesterday(date) { return (String(localized: "Yesterday"), time) }
+        if let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
+                                              to: calendar.startOfDay(for: now)).day, days < 7 {
+            return (date.formatted(.dateTime.weekday(.wide)), time)
+        }
+        return (date.formatted(.dateTime.month(.abbreviated).day()), time)
+    }
+}
+
+/// The thread's head: when its newest came, centred, small and grey.
+struct ThreadStamp: View {
+    let date: Date
+    var body: some View {
+        let stamp = ThreadTime.stamp(date)
+        (Text(verbatim: stamp.day).fontWeight(.semibold) + Text(verbatim: " " + stamp.time))
+            .dsText(.subhead12)
+            .foregroundStyle(DS.textSecondary)
+            .frame(maxWidth: .infinity)
+            .accessibilityAddTraits(.isHeader)
+    }
+}
+
+/// **AN ASK IS ANSWERED BY A REPLY (canvas "Home threads polish",
+/// 2026-12-12).** Where a row on Home asks you to do one thing ("Reconnect",
+/// "Finish setup"), the verb stands under it at the trailing edge as your
+/// reply: Move's reply shape, your colour, at the thumb. It does what a tap
+/// on the row does, so VoiceOver hears it once, as the row's value.
+struct DSReplyBubble: View {
+    let word: String
+    let action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            Text(verbatim: word)
+                .dsText(.body17)
+                .fontWeight(.semibold)
+                .foregroundStyle(DS.onPickFill)
+                .lineLimit(1)
+                .padding(.horizontal, DSThreadBubble.padH + 2)
+                .padding(.vertical, DSThreadBubble.padV)
+                .background(DS.pickFill, in: DSBubble.reply(DSThreadBubble.radius))
+                .contentShape(DSBubble.reply(DSThreadBubble.radius))
+        }
+        .buttonStyle(PressSpring())
+        .accessibilityHidden(true)
+    }
+}

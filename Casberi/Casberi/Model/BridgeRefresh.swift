@@ -47,6 +47,9 @@ enum BridgeRefresh {
     @discardableResult
     static func landingTask(_ work: @escaping @MainActor @Sendable () async -> Void) -> Task<Void, Never> {
         Task { @MainActor in
+            // Home's typing bubble ends with the sweep's last slot (`SweepAsking`).
+            let counted = SweepAsking.shared.began()
+            defer { SweepAsking.shared.ended(counted) }
             await SaveCoalescer.$landing.withValue(true) { await work() }
         }
     }

@@ -223,6 +223,22 @@ your reply's, Move). Statement's By month is time, so it draws no bubble
 (`walletCard(bubbled: false)`); its bars are greys on the ground, this month
 a step brighter, never white.
 
+**Home's thread, polished (2026-12-12, owner: "how do we enhance the
+threads on home"; canvas "Home threads polish"; press-to-lift declined: "it
+opens the page when you tap").** The thread tells time as Messages does: a
+centred grey stamp once at its head, its newest ("Today 9:41",
+`ThreadStamp`), and each label its own newest at the trailing edge ("9:41",
+"Yesterday", "Tue", `ThreadTime.short`); rows still carry no age (§902). An
+ask that is one verb (Reconnect, Finish setup) is answered by a reply bubble
+under it, Move's reply shape in your colour, doing what the row does
+(`ThreadAsk`, `DSReplyBubble`); a state or a count stays the row's amber
+fact. Money that came in is green inside its bubble. The bubbles land in
+turn on the folder spring in Home's first moments, as Move's pages do
+(`DSBubbleClock` on the feed's list, `bubbleArrives`). After a pull, a
+section whose apps are still being read leads with the typing bubble, said
+by the app asked (`SweepAsking`, ended by the sweep's last slot, 12 s at
+most); a new newest landing under it gives one light tap.
+
 **A thread's words take two lines (2026-12-10, owner: "should feed items be
 allowed to be two lines long so there isn't so much truncation").** A
 message that wraps is a chat's normal, and the mark and padding cost a
