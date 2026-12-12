@@ -12,7 +12,7 @@ import Foundation
 
 enum WalletbeatDirectory {
 	/// The day this snapshot was taken from walletbeat.eth.limo.
-	static let generated = "2026-12-10"
+	static let generated = "2026-12-12"
 
 	static let wallets: [WalletbeatEntry] = [
 		WalletbeatEntry(
@@ -65,9 +65,9 @@ enum WalletbeatDirectory {
 			name: "Casberi",
 			hardware: false,
 			variants: ["mobile"],
-			stage: "UNRATED",
+			stage: "Stage 0",
 			updated: "2026-11-18",
-			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 7, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 2, partial: 0, fail: 0, unrated: 3, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 2, unrated: 6, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .transparency: WalletbeatCounts(pass: 2, partial: 0, fail: 0, unrated: 3, exempt: 0), .ecosystem: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "cloaked",
@@ -84,8 +84,8 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["mobile", "browser"],
 			stage: "QUALIFIED_FOR_NO_STAGES",
-			updated: "2026-11-27",
-			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 4, unrated: 4, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 0, fail: 1, unrated: 3, exempt: 0), .ecosystem: WalletbeatCounts(pass: 2, partial: 0, fail: 0, unrated: 4, exempt: 0)]
+			updated: "2026-12-11",
+			counts: [.security: WalletbeatCounts(pass: 0, partial: 0, fail: 5, unrated: 3, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 0, unrated: 5, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 0, partial: 0, fail: 3, unrated: 2, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 0, fail: 1, unrated: 3, exempt: 0), .ecosystem: WalletbeatCounts(pass: 2, partial: 1, fail: 2, unrated: 1, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "cypherock",

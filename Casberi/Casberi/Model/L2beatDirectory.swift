@@ -11,7 +11,7 @@ import Foundation
 
 enum L2beatDirectory {
 	/// The day this snapshot was taken from ethbeat.org.
-	static let generated = "2026-12-10"
+	static let generated = "2026-12-12"
 
 	/// L2BEAT's risk sentences, stored once and indexed.
 	///
@@ -262,7 +262,7 @@ enum L2beatDirectory {
 			hostChain: "Arbitrum One",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "No mechanism", sentiment: .bad, explanation: note(17), second: nil),

@@ -313,6 +313,10 @@ enum YourAccountSwap {
         // the 4.8% pool from $5 to $1,000.
         V4Pool(fee: 10000, tickSpacing: 100,
                pair: [native, "0xa1313eb9f3a445606d9583bcac3ebeb56a858279"]),  // TAC / ETH 1%, $37,000
+        V4Pool(fee: 50, tickSpacing: 1,
+               pair: ["0x2260fac5e5542a773aa44fbcfedf7c193bc2c599", "0xcbb7c0000ab88b473b1f5afd9ef808440eed33bf"]),  // cbBTC / WBTC 0.005%, $3,517,158
+        V4Pool(fee: 2500, tickSpacing: 25,
+               pair: ["0x118b70df4f06fa5678e7d543e6066e028c8ea0c0", "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48"]),  // kite / USDC 0.25%, $597,462
     ]
 
     /// **Robinhood Chain.** Uniswap v3 from Uniswap's deployments page ("v3
@@ -427,6 +431,12 @@ enum YourAccountSwap {
         // no step after it to move. Measured 2026-12-10, added at the end:
         V4Pool(fee: 0, tickSpacing: 1,
                pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x77115855107f1daa2587afccd3cc547b85b4709b"]),  // AI / USDG, $5,661,938
+        V4Pool(fee: 0, tickSpacing: 1,
+               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x9eb0526711af74261c0c6fb93369a7fc299ee510"]),  // CASHCAT / USDG, $16,638,876
+        V4Pool(fee: 0, tickSpacing: 1,
+               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x74388fcaf6f82db26107b57f37c6e5c1d752cdb6"]),  // PONS / USDG, $43,746,505
+        V4Pool(fee: 0, tickSpacing: 1,
+               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x664be172f09592fe0800989abda828dedcf1179d"]),  // AI / USDG, $5,276,708
     ]
 
     static let books: [Book] = [base, ethereum, robinhood]
