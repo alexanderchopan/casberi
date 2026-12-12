@@ -77,7 +77,12 @@ tag() {
   if git -C "$ROOT" rev-parse -q --verify "refs/tags/build-$build" >/dev/null; then
     echo "build-record: build-$build already exists"; return 0
   fi
-  git -C "$ROOT" tag -a "build-$build" -m "Build $build" "$commit"
+  # Signed when this checkout has a signing key (`user.signingkey`, an SSH
+  # key since 2026-12-11), so GitHub marks the tag Verified and anyone can
+  # check it with `git tag -v`. A machine with no key still tags, unsigned.
+  local how=-a
+  [ -n "$(git -C "$ROOT" config --get user.signingkey || true)" ] && how=-s
+  git -C "$ROOT" tag "$how" "build-$build" -m "Build $build" "$commit"
   echo "build-record: tagged build-$build at $(git -C "$ROOT" rev-parse --short=9 "$commit")"
   [ "${BUILD_RECORD_NO_PUSH:-0}" = "1" ] || git -C "$ROOT" push -q origin "refs/tags/build-$build"
 }

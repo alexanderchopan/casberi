@@ -77,9 +77,16 @@ on:
 # own). `head_ref` is set on pull_request and empty otherwise, `ref_name` is
 # the branch on push — so both events on one branch now resolve to one group
 # and one verdict per head SHA.
+#
+# A run that has started FINISHES (2026-12-11). With cancel-in-progress the
+# post-commit auto-push cancelled every run before its ~20 minutes were up:
+# 27 of 30 on main were cancelled, the one failure stood as the badge's word
+# for hours after it was fixed, and a regression could sit unreported. Now
+# the group holds one running and at most one waiting; a newer push replaces
+# the waiting one, so main is always checked at its latest commit.
 concurrency:
   group: logic-selftests-${{ github.head_ref || github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 # Least privilege: this workflow only reads the repository.
 permissions:
