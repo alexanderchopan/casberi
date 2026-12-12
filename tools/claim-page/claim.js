@@ -57,6 +57,7 @@ const tail = (a) => '…' + a.slice(-4)
 
 async function main() {
   const link = parseLink(location.hash)
+  if (!location.hash) return show('landing')
   // The key leaves the address bar at once: not in history, not on screen.
   if (location.hash) history.replaceState(null, '', location.pathname)
   if (!link) return show('broken')

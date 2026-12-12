@@ -20479,6 +20479,7 @@ ${prettyStateOverride(stateOverride)}`;
   var tail = (a) => "\u2026" + a.slice(-4);
   async function main() {
     const link = parseLink(location.hash);
+    if (!location.hash) return show("landing");
     if (location.hash) history.replaceState(null, "", location.pathname);
     if (!link) return show("broken");
     const net = NODES[link.net];
