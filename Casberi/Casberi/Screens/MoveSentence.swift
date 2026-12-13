@@ -10537,10 +10537,11 @@ struct MoveSentence: View, Equatable {
                 if let took { made.detail = [made.detail, took].filter { !$0.isEmpty }.joined(separator: " · ") }
                 // A token a swap just bought is spendable now, not when the
                 // Wallet next reads the account (§1442l).
-                if case .landed = sent.outcome {
+                // One still on its way is asked after too: it may land unseen.
+                if sent.outcome != .dryRun {
                     for item in batch { if case .swap(let x) = item { Tokens.remember(x.buy, on: net) } }
-                    landedPulse &+= 1
                 }
+                if case .landed = sent.outcome { landedPulse &+= 1 }
                 settleRequest(batch, outcome: sent.outcome)
                 // Who Send sent to leads To next time (prd §1752): a send taken,
                 // never a dry run, a sweep or the demo's.

@@ -132,7 +132,9 @@ extension YourAccountTokens {
     @MainActor static func walletHeld(_ account: String, on net: Op.Network) async -> [Held] {
         let rows = await WalletIngest.lastKnownHoldings(owner: account).filter { $0.network == Op.appName(net) }
         var known = Op.tokens(on: net)
-        for t in remembered(on: net) where !known.contains(where: { $0.contract?.lowercased() == t.contract?.lowercased() }) { known.append(t) }
+        let last = lastRead(account, on: net)
+        for t in remembered(on: net) + (appTokens[net.chainId] ?? []).map(\.token) + last.map(\.token)
+        where !known.contains(where: { $0.contract?.lowercased() == t.contract?.lowercased() }) { known.append(t) }
         var out: [Held] = []
         for r in rows {
             guard let amount = r.amount, amount > 0, r.usd > 0,
@@ -144,6 +146,8 @@ extension YourAccountTokens {
                   !out.contains(where: { $0.token == token }) else { continue }
             out.append(Held(token: token, units: units, price: r.usd / amount))
         }
+        // What the Wallet's reading lacks stands on the last one a node gave.
+        for h in last where !out.contains(where: { $0.id == h.id }) { out.append(h) }
         return out.sorted { ($0.usd ?? -1) > ($1.usd ?? -1) }
     }
 

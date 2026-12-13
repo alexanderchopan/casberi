@@ -376,6 +376,12 @@ enum YourAccountTokens {
             candidates.contains { $0.contract?.lowercased() == token.contract?.lowercased() }
         }
         for token in remembered(on: net) where !has(token) { candidates.append(token) }
+        // The apps' own tokens and what this phone last read here are asked
+        // too (user, 2026-12-13: a token in Holdings was missing from Swap):
+        // the Wallet's reading is dropped by your own move until it is read
+        // again, and this list must not go with it.
+        for token in (appTokens[net.chainId] ?? []).map(\.token) where !has(token) { candidates.append(token) }
+        for held in lastRead(account, on: net) where !has(held.token) { candidates.append(held.token) }
         // **THE BALANCES START BESIDE THE LIST (2026-12-10).** A token the
         // Wallet saw is read at once when this phone already knows what it is
         // (`knownToken`); only one it has never met waits for Uniswap's list
@@ -443,9 +449,33 @@ enum YourAccountTokens {
             for await h in group { priced.append(h) }
         }
         var seen = Set<String>()
-        return priced
+        let out = priced
             .sorted { ($0.usd ?? -1, $0.token.symbol) > ($1.usd ?? -1, $1.token.symbol) }
             .filter { seen.insert($0.id).inserted }
+        keepRead(out, account, on: net)
+        return out
+    }
+
+    // MARK: - The last reading a node answered, kept
+
+    private struct KeptHeld: Codable { let symbol: String; let decimals: Int; let contract: String?; let units: String; let price: Double? }
+    private static func readKey(_ account: String, _ net: Op.Network) -> String {
+        "yourAccount.lastHeld.\(net.chainId).\(account.lowercased())"
+    }
+
+    /// What `read` last found, whatever its age: the tokens to ask again, and
+    /// what stands when no node answers. A send reads its own balance.
+    static func lastRead(_ account: String, on net: Op.Network) -> [Held] {
+        guard let data = UserDefaults.standard.data(forKey: readKey(account, net)),
+              let kept = try? JSONDecoder().decode([KeptHeld].self, from: data) else { return [] }
+        return kept.map { Held(token: Op.Token(symbol: $0.symbol, decimals: $0.decimals, contract: $0.contract),
+                               units: $0.units, price: $0.price) }
+    }
+
+    private static func keepRead(_ held: [Held], _ account: String, on net: Op.Network) {
+        let kept = held.prefix(40).map { KeptHeld(symbol: $0.token.symbol, decimals: $0.token.decimals,
+                                                  contract: $0.token.contract, units: $0.units, price: $0.price) }
+        if let data = try? JSONEncoder().encode(Array(kept)) { DefaultsWrite.set(data, forKey: readKey(account, net)) }
     }
 
     /// **EVERY BALANCE IN ONE CALL (prd §1601, user: "it takes way too long
