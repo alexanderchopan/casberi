@@ -207,7 +207,12 @@ private struct AcornsLoginWKWebView: UIViewRepresentable {
                                         "/reset-password"]
 
         func userContentController(_: WKUserContentController, didReceive message: WKScriptMessage) {
-            guard !captured, let body = message.body as? [String: String],
+            // The sign-in page calls Acorns' API with a token of its own
+            // before anyone has typed (measured 2026-12-13); taking it closed
+            // the sheet on opening, so only a page past sign-in counts.
+            guard !captured, let path = webView?.url?.path,
+                  !Self.authPaths.contains(where: { path.hasPrefix($0) }),
+                  let body = message.body as? [String: String],
                   let bearer = body["bearerToken"], !bearer.isEmpty else { return }
             pendingBearer = bearer
             tryExtract()
