@@ -81,12 +81,18 @@ struct SourcesLibrary: View {
                 .dsText(.heading24).foregroundStyle(DS.headInk)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, DS.Space.s1)
-            ForEach(folders) { folder in
-                SourcesCategoryRow(folder: folder, has: has, needs: needs, name: rowName(folder),
-                                   bubbled: true) {
-                    open(folder.category)
+            // One bubble per section, its lines bare inside (2026-12-12, the
+            // canvas's B): a list to pick from, not seven things said.
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(folders) { folder in
+                    SourcesCategoryRow(folder: folder, has: has, needs: needs, name: rowName(folder)) {
+                        open(folder.category)
+                    }
                 }
             }
+            .padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s1)
+            .background(DSBubble.quiet, in: DSBubble.list())
         }
     }
 
@@ -336,9 +342,6 @@ struct SourcesCategoryRow: View {
     var title: String? = nil
     /// The line's name when it is not the category's, keeping its count.
     var name: String? = nil
-    /// Apps' lines are each a bubble that hugs its words (2026-12-12, the
-    /// canvas's A, "Bubble per category"); Holdings' foot stays a bare row.
-    var bubbled = false
     let action: () -> Void
 
     static let mark: CGFloat = 28
@@ -356,7 +359,7 @@ struct SourcesCategoryRow: View {
                     .dsText(.body17)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
-                if !bubbled { Spacer(minLength: DS.Space.s2) }
+                Spacer(minLength: DS.Space.s2)
                 HStack(spacing: DS.Space.s1 + 2) {
                     ForEach(Array((folder.faces ?? folder.apps).prefix(Self.shown)), id: \.self) { name in
                         BridgeIcon(name: name, size: Self.mark)
@@ -373,15 +376,6 @@ struct SourcesCategoryRow: View {
                             .foregroundStyle(DS.attentionInk)
                             .lineLimit(1)
                             .fixedSize()
-                    } else if bubbled {
-                        // A bubble holds only what it says: no column kept.
-                        if !fact.text.isEmpty {
-                            Text(verbatim: fact.text)
-                                .dsText(.body17)
-                                .foregroundStyle(DS.textSecondary)
-                                .lineLimit(1)
-                                .fixedSize()
-                        }
                     } else {
                         Text(verbatim: "00 of 00")
                             .dsText(.body17)
@@ -402,10 +396,8 @@ struct SourcesCategoryRow: View {
                     .accessibilityHidden(true)
             }
             .frame(minHeight: DSFeed.headHeight)
-            .padding(.vertical, bubbled ? DS.Space.s2 : DS.Space.s3)
-            .padding(.horizontal, bubbled ? DS.Space.s4 : 0)
-            .background(bubbled ? DSBubble.quiet : .clear, in: DSBubble.list())
-            .contentShape(DSBubble.list(bubbled ? DSBubble.radius : 0))
+            .padding(.vertical, DS.Space.s3)
+            .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
         .accessibilityElement(children: .ignore)
