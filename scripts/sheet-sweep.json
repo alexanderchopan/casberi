@@ -137,7 +137,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Apps, "
+     "tap": "button:^Money"
     },
     {
      "tap": "button:=Acorns"
@@ -201,7 +201,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Apps, "
+     "tap": "button:^Money"
     },
     {
      "tap": "button:=ENS"
@@ -238,7 +238,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Apps, "
+     "tap": "button:^Money"
     },
     {
      "tap": "button:=Acorns"
@@ -272,7 +272,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Media, "
+     "tap": "button:^Media"
     },
     {
      "tap": "button:=Walletbeat"
@@ -309,7 +309,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Apps, "
+     "tap": "button:^Money"
     },
     {
      "tap": "button:=Acorns"
@@ -345,7 +345,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Apps, "
+     "tap": "button:^Money"
     },
     {
      "tap": "button:=Rocket Money"
@@ -515,7 +515,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Media, "
+     "tap": "button:^Media"
     },
     {
      "tap": "button:=Walletbeat"
@@ -786,7 +786,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Media, "
+     "tap": "button:^Media"
     },
     {
      "tap": "button:=Walletbeat"
@@ -1032,7 +1032,7 @@
      "tap": "button:^Where your money sits"
     }
    ],
-   "anchor": "text:=Since your last scan"
+   "anchor": "text:^Since "
   },
   {
    "id": "wallet-track-subscription",
@@ -1425,7 +1425,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Media, "
+     "tap": "button:^Media"
     },
     {
      "tap": "button:^ETHBEAT"
@@ -1464,7 +1464,7 @@
      "swipeUp": 1
     },
     {
-     "tap": "button:^Media, "
+     "tap": "button:^Media"
     },
     {
      "tap": "button:^ETHBEAT"
