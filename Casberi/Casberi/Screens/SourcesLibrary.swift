@@ -359,7 +359,11 @@ struct SourcesCategoryRow: View {
                     .dsText(.body17)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
-                Spacer(minLength: DS.Space.s2)
+                    // At large text sizes the name gives a little rather
+                    // than losing its letters to the icons and count.
+                    .minimumScaleFactor(0.75)
+                    .layoutPriority(1)
+                Spacer(minLength: 0)
                 HStack(spacing: DS.Space.s1 + 2) {
                     ForEach(Array((folder.faces ?? folder.apps).prefix(Self.shown)), id: \.self) { name in
                         BridgeIcon(name: name, size: Self.mark)
