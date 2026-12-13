@@ -714,7 +714,12 @@ draw through `DSStepRow`/`DSStepMark`.
    Receive's).
 6. **Apps and Notes (2026-12-05):** Apps' Feed categories follow the product's
    order (`CategoryOrder`), not A–Z; the Wallet's line under the Wallet's word
-   reads Apps. No row in the Notes page carries an age (§902 everywhere).
+   reads Money (2026-12-12). A row's three icons are yours by who posted
+   last, then the rest A–Z; the open folder stays A–Z. A category with
+   nothing of yours prints no count, never "0 of". Each of Apps' lines is its
+   own grey bubble, as wide as what it says (`DSBubble.quiet`, user,
+   2026-12-12, "Bubble per category", over one bubble per section); the
+   icons and counts no longer share a column. No row in the Notes page carries an age (§902 everywhere).
    Steam's pictures are store headers, drawn whole one to a row
    (`PhotoCell.Shape.header`); a plan with no mark letters its art at the
    art's size.

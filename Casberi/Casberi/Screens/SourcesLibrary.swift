@@ -17,6 +17,10 @@ struct SourcesLibrary: View {
         /// Yours first, A–Z, then the rest, A–Z.
         let apps: [String]
         let have: Int
+        /// The order its row's three icons are taken in: yours by who posted
+        /// last, then the rest of `apps`. Nil takes `apps`; the open folder
+        /// stays A–Z either way.
+        var faces: [String]? = nil
         /// The apps of yours that need you (prd §1733), A–Z.
         var needs: [String] = []
         var id: String { category }
@@ -55,10 +59,11 @@ struct SourcesLibrary: View {
             // Wallet stands first under its own word, then the Feed's
             // categories under theirs, in order: every one the same row
             // (§1974a). Never "Wallet" under "Wallet" (prd §1839): the
-            // Wallet's line reads Apps.
+            // Wallet's line reads Money (2026-12-12; it read Apps, under a
+            // page already called Apps).
             if let wallet = folders.first(where: { $0.category == CategoryFold.walletCategory }) {
                 section(String(localized: "Wallet"), [wallet],
-                        name: { _ in String(localized: "Apps") })
+                        name: { _ in String(localized: "Money") })
             }
             let feed = folders.filter { $0.category != CategoryFold.walletCategory }
             if !feed.isEmpty {
@@ -71,37 +76,50 @@ struct SourcesLibrary: View {
 
     private func section(_ name: String, _ folders: [Folder],
                          name rowName: @escaping (Folder) -> String? = { _ in nil }) -> some View {
-        VStack(alignment: .leading, spacing: 0) {
+        VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(verbatim: name)
                 .dsText(.heading24).foregroundStyle(DS.headInk)
                 .accessibilityAddTraits(.isHeader)
                 .padding(.bottom, DS.Space.s1)
             ForEach(folders) { folder in
-                SourcesCategoryRow(folder: folder, has: has, needs: needs, name: rowName(folder)) {
+                SourcesCategoryRow(folder: folder, has: has, needs: needs, name: rowName(folder),
+                                   bubbled: true) {
                     open(folder.category)
                 }
             }
         }
     }
 
-    /// Every category's apps, yours first.
+    /// Every category's apps, yours first. `speakers` is the apps by their
+    /// newest thing, newest first: a row's icons follow it (2026-12-12), as
+    /// Home's circle wears whoever posted last.
     static func folders(_ groups: [(category: String, apps: [BridgeCatalog.Offer])],
                         has: (String) -> Bool,
-                        needs: (String) -> Bool = { _ in false }) -> [Folder] {
-        groups.map { group in
+                        needs: (String) -> Bool = { _ in false },
+                        speakers: [String] = []) -> [Folder] {
+        let rank = Dictionary(speakers.enumerated().map { ($1, $0) },
+                              uniquingKeysWith: { first, _ in first })
+        return groups.map { group in
             let names = group.apps.map(\.name)
             let yours = names.filter(has)
+            let rest = names.filter { !has($0) }
+            // Yours that have posted, newest first; the quiet ones keep A–Z.
+            let spoke = yours.filter { rank[$0] != nil }
+                .sorted { rank[$0, default: 0] < rank[$1, default: 0] }
             return Folder(category: group.category,
-                          apps: yours + names.filter { !has($0) },
+                          apps: yours + rest,
                           have: yours.count,
+                          faces: spoke + yours.filter { rank[$0] == nil } + rest,
                           needs: yours.filter(needs))
         }
     }
 
-    /// A folder's line: what needs you, in words, else its count.
+    /// A folder's line: what needs you, in words, else its count, and nothing
+    /// while none of it is yours (2026-12-12: seven rows of "0 of" read as a
+    /// list of things not done).
     static func fact(_ folder: Folder) -> (text: String, needsYou: Bool) {
         switch folder.needs.count {
-        case 0:  return (String(localized: "\(folder.have) of \(folder.apps.count)"), false)
+        case 0:  return (folder.have == 0 ? "" : String(localized: "\(folder.have) of \(folder.apps.count)"), false)
         case 1:  return (String(localized: "\(folder.needs[0]) needs you"), true)
         default: return (String(localized: "\(folder.needs.count) need you"), true)
         }
@@ -306,7 +324,7 @@ struct FeedStartBox: View {
 /// a tap landed on the neighbour and "+12" ran out of room. Now every
 /// category, the Wallet's too, is one row of one height, as Settings draws
 /// one: its name, three of its apps small at the right (yours first, the
-/// rest stepped back), its fact ("3 of 22", or the amber word) and a
+/// rest stepped back), its fact ("3 of 22", the amber word, or nothing) and a
 /// chevron. The whole row is one door, to its folder (§1316); the apps are
 /// opened there. Holdings' foot draws the same row (prd §1974 item 3) under
 /// its own words, "Add to Wallet", with no fact.
@@ -318,6 +336,9 @@ struct SourcesCategoryRow: View {
     var title: String? = nil
     /// The line's name when it is not the category's, keeping its count.
     var name: String? = nil
+    /// Apps' lines are each a bubble that hugs its words (2026-12-12, the
+    /// canvas's A, "Bubble per category"); Holdings' foot stays a bare row.
+    var bubbled = false
     let action: () -> Void
 
     static let mark: CGFloat = 28
@@ -335,9 +356,9 @@ struct SourcesCategoryRow: View {
                     .dsText(.body17)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
-                Spacer(minLength: DS.Space.s2)
+                if !bubbled { Spacer(minLength: DS.Space.s2) }
                 HStack(spacing: DS.Space.s1 + 2) {
-                    ForEach(Array(folder.apps.prefix(Self.shown)), id: \.self) { name in
+                    ForEach(Array((folder.faces ?? folder.apps).prefix(Self.shown)), id: \.self) { name in
                         BridgeIcon(name: name, size: Self.mark)
                             .sourcesState(yours: has(name), needsYou: needs(name), size: 8, ring: DS.page)
                     }
@@ -352,6 +373,15 @@ struct SourcesCategoryRow: View {
                             .foregroundStyle(DS.attentionInk)
                             .lineLimit(1)
                             .fixedSize()
+                    } else if bubbled {
+                        // A bubble holds only what it says: no column kept.
+                        if !fact.text.isEmpty {
+                            Text(verbatim: fact.text)
+                                .dsText(.body17)
+                                .foregroundStyle(DS.textSecondary)
+                                .lineLimit(1)
+                                .fixedSize()
+                        }
                     } else {
                         Text(verbatim: "00 of 00")
                             .dsText(.body17)
@@ -372,12 +402,15 @@ struct SourcesCategoryRow: View {
                     .accessibilityHidden(true)
             }
             .frame(minHeight: DSFeed.headHeight)
-            .padding(.vertical, DS.Space.s3)
-            .contentShape(Rectangle())
+            .padding(.vertical, bubbled ? DS.Space.s2 : DS.Space.s3)
+            .padding(.horizontal, bubbled ? DS.Space.s4 : 0)
+            .background(bubbled ? DSBubble.quiet : .clear, in: DSBubble.list())
+            .contentShape(DSBubble.list(bubbled ? DSBubble.radius : 0))
         }
         .buttonStyle(RowPress())
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: title ?? "\(name ?? folder.category), \(fact.text)"))
+        .accessibilityLabel(Text(verbatim: title
+            ?? [name ?? folder.category, fact.text].filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityAddTraits(.isButton)
     }
 }
@@ -463,8 +496,10 @@ struct SourcesOpenFolder: View {
                     Text(verbatim: folder.category)
                         .dsText(.heading24).foregroundStyle(DS.headInk)
                     Spacer(minLength: DS.Space.s2)
-                    Text("\(folder.have) of \(folder.apps.count)")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    if folder.have > 0 {
+                        Text("\(folder.have) of \(folder.apps.count)")
+                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    }
                 }
                 // The whole folder when it fits; a long one (the Wallet's)
                 // scrolls inside the panel.

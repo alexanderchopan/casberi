@@ -53,6 +53,9 @@ struct SettingsHome: View {
     /// The apps last opened from Library, for its Recent row (prd §1733);
     /// read when the page appears, never in a body (§628).
     @State private var recents: [String] = []
+    /// The apps by their newest thing, newest first: each row's three icons
+    /// follow it. Read with `recents`, never in a body (§628).
+    @State private var speakers: [String] = []
     /// The category a door named (`route.openCategory`, prd §1300): its
     /// folder springs open once the page has risen, then lets go.
     @State private var landCategory: String?
@@ -85,7 +88,10 @@ struct SettingsHome: View {
                     .padding(.top, DS.Space.s2)
             }
         }
-        .onAppear { recents = LibraryRecents.load() }
+        .onAppear {
+            recents = LibraryRecents.load()
+            speakers = latestSpeakers()
+        }
         // Searching lifts the panel to the top of Activity (prd §1839), so
         // what it finds stands above the keyboard.
         .onChange(of: searching) { _, on in
@@ -200,7 +206,10 @@ struct SettingsHome: View {
                 .listRowSeparator(.hidden)
         }
         .dsRoomList()
-        .onAppear { recents = LibraryRecents.load() }
+        .onAppear {
+            recents = LibraryRecents.load()
+            speakers = latestSpeakers()
+        }
         .onChange(of: landCategory) { _, category in
             guard let category else { return }
             #if DEBUG
@@ -387,6 +396,19 @@ struct SettingsHome: View {
     }
 
     /// Whether an app is yours, as its row says it (a paused one is not).
+    /// One bounded read of the newest things. An app quieter than all of
+    /// them keeps its A–Z place; a thing dated ahead has not been posted yet.
+    private func latestSpeakers() -> [String] {
+        let now = Date()
+        var newest = FetchDescriptor<Thing>(
+            predicate: #Predicate { $0.capturedAt <= now },
+            sortBy: [SortDescriptor(\.capturedAt, order: .reverse)])
+        newest.fetchLimit = 1000
+        newest.propertiesToFetch = [\.source, \.capturedAt]
+        var seen = Set<String>()
+        return ((try? context.fetch(newest)) ?? []).map(\.source).filter { seen.insert($0).inserted }
+    }
+
     private func isYours(_ name: String) -> Bool {
         bridges.bridges.contains { $0.name == name && $0.status != .paused }
     }
@@ -398,7 +420,7 @@ struct SettingsHome: View {
 
     /// Every category as a folder, yours first in each (prd §1316).
     private var libraryFolders: [SourcesLibrary.Folder] {
-        SourcesLibrary.folders(appCategories, has: isYours, needs: needsYou)
+        SourcesLibrary.folders(appCategories, has: isYours, needs: needsYou, speakers: speakers)
     }
 
     /// An app in an open folder, as its row opens it: yours goes, the rest
