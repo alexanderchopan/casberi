@@ -137,6 +137,9 @@ extension EnvironmentValues {
 /// before the first head share one; a row marked `bubbleLoose` stands on the
 /// page between them.
 struct DSBubbleStack<Content: View>: View {
+    /// Each bubble keeps the point of one that is told (`DSBubble.told`), so
+    /// a list of places reads as bubbles, never as cards (2026-12-12, user).
+    var pointed = false
     @ViewBuilder let content: () -> Content
 
     var body: some View {
@@ -156,7 +159,7 @@ struct DSBubbleStack<Content: View>: View {
                             .padding(.horizontal, DSBubble.outset)
                             .padding(.vertical, DS.Space.s2)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(DSBubble.quiet, in: DSBubble.list())
+                            .background(DSBubble.quiet, in: pointed ? AnyShape(DSBubble.told()) : AnyShape(DSBubble.list()))
                             // One container per bubble: VoiceOver's
                             // containers rotor walks section to section.
                             .accessibilityElement(children: .contain)

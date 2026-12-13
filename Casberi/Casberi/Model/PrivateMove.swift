@@ -266,8 +266,8 @@ final class PrivateMove {
         link = nil
         recipient = newTag == nil ? address : nil
         if newTag != nil { destination = PrivacyNetwork.ethereum.chainId }
-        if newTag != nil, !options.contains(where: { $0.symbol == symbol && $0.amount == amount }), let first = options.first {
-            pick(first.amount, of: first.symbol)
+        if newTag != nil, symbol != "USDC", options.contains(where: { $0.symbol == "USDC" }) {
+            pick("", of: "USDC")
         }
     }
 
@@ -277,7 +277,7 @@ final class PrivateMove {
         tag = nil
         link = made
         recipient = made.address
-        if symbol != "ETH", let first = options.first(where: { $0.symbol == "ETH" }) { pick(first.amount, of: first.symbol) }
+        if symbol != "ETH", options.contains(where: { $0.symbol == "ETH" }) { pick("", of: "ETH") }
     }
 
     /// **ANY AMOUNT, NOT ONLY THE STEPS (2026-11-25, user: "this private
@@ -528,7 +528,6 @@ final class PrivateMove {
         stage = .reading
         let options = choices
         guard !options.isEmpty else { stage = .nothingPrivate; return }
-        if !typed(amount), !options.contains(amount) { amount = options[min(2, options.count - 1)] }
         if !DemoMode.isActive, terms == nil,
            let url = URL(string: PrivacyNetwork.sepolia.relayerUrl + "/v1/details/evm/\(PrivacyNetwork.sepolia.chainId)"),
            let (data, http) = await IngestSupport.sendRequest(URLRequest(url: url), service: PrivacyEngine.service),
@@ -559,7 +558,7 @@ final class PrivateMove {
                     stage = .failed(String(localized: "A zk.money tag is paid in USDC, and Privacy Pools has none to send"))
                     return
                 }
-                if !options.contains(where: { $0.symbol == symbol && $0.amount == amount }) { pick(first.amount, of: first.symbol) }
+                if symbol != first.symbol { pick("", of: first.symbol) }
                 stage = .ready
                 return
             }
@@ -613,9 +612,12 @@ final class PrivateMove {
                 stage = nothing ? .nothingPrivate : (quote.failure(on: network).map(Stage.failed) ?? .nothingPrivate)
                 return
             }
-            if !options.contains(where: { $0.symbol == symbol && $0.amount == amount }) {
-                let first = options[min(2, options.count - 1)]
-                pick(first.amount, of: first.symbol)
+            // **A SEND NEVER FILLS ITS OWN AMOUNT (2026-12-12, user: "yes,
+            // leave it empty").** The third step was taken from a list that
+            // starts with ETH's, so a USDC pick could open on ETH. The token
+            // you tapped stays; only one with nothing to send gives way.
+            if !options.contains(where: { $0.symbol == symbol }), let first = options.first {
+                pick("", of: first.symbol)
             }
             stage = .ready
             NSLog("privateMove| ethereum send read | %d choices | fee %@ wei", options.count, quotedFee ?? "-")

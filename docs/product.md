@@ -176,7 +176,9 @@ Make private and Bridge live inside those pages.
   name, with no app. The link is Copy and Share, never printed; a waiting
   link stands in Holdings › Private (amber after a week) with Take it back,
   home to your public account; a claim is told. Private by default: From's list leads with Private's places,
-  each with what it holds, and nothing is picked for you (2026-12-07: a
+  each in its own bubble with what it holds (2026-12-12). On Send, bubbles
+  over the list filter it: Private or Public, then that side's places; only a
+  row picks. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
   seen). To lists your private places and your public account, each with
   its balance; your public account takes private money back. Yours lead, then the wallets you follow,

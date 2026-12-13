@@ -6737,7 +6737,11 @@ struct MoveSentence: View, Equatable {
                 listRow(String(localized: "Sweep small tokens"), symbol: "wind", bareSymbol: true, home: true) { pickVerb(.sweep) }
                     .padding(.bottom, DS.Space.s2)
             }
-            MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
+            if verb == .send, q.isEmpty {
+                MovePlaceBubbles(places: places)
+            } else {
+                MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
+            }
             if places.allSatisfy({ $0.choices.isEmpty }) {
                 if !heldEverywhere && (!networkPicked || heldBy[network.chainId] == nil) {
                     readingLine
@@ -6823,6 +6827,7 @@ struct MoveSentence: View, Equatable {
                 let amount = NSDecimalNumber(decimal: v.amount).doubleValue
                     .formatted(.number.precision(.significantDigits(1...4)))
                 out.append(("pools|" + key, symbol, net, amount, v.usd, { [self] in
+                    if privateMove.symbol != symbol { privateMove.amount = "" }
                     privateMove.symbol = symbol
                     goPrivate(.send)
                 }))

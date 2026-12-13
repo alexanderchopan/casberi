@@ -1337,13 +1337,17 @@ struct MoveTokenGrid: View {
         // are also not showing").** ETH on Ethereum stands under your public
         // account AND under Privacy Pools; two marks under one matched key
         // hid one of them. The first row with a key keeps the flight.
-        var seen = Set<String>()
+        // **AND NEVER THE PICK'S (2026-12-12, user's screenshot):** USDC on
+        // Ethereum is held in Privacy Pools too, and that row's mark under
+        // the chip's key threw From up over the title.
+        var seen = Set(shown.flatMap(\.choices).filter(\.picked)
+            .map { MoveFlight.key(symbol: $0.symbol, network: $0.network) })
         let flies: Set<String> = Set(shown.flatMap(\.choices).compactMap { c in
             seen.insert(MoveFlight.key(symbol: c.symbol, network: c.network)).inserted ? c.id : nil
         })
         let pickedID = shown.flatMap(\.choices).first(where: \.picked)?.id
         ScrollViewReader { proxy in
-        DSBubbleStack {
+        DSBubbleStack(pointed: true) {
             ForEach(Array(shown.enumerated()), id: \.element.id) { n, place in
                 let grouped = shown.contains { $0.group != nil }
                 let folding = folds && titled && grouped && !allOpen
@@ -1362,11 +1366,14 @@ struct MoveTokenGrid: View {
                         .dsText(grouped ? .fact15 : .heading17)
                         .fontWeight(grouped ? .medium : .bold)
                         .foregroundStyle(grouped ? DS.textSecondary : head.1)
-                        .padding(.bottom, MoveDeck.headGap)
-                        .padding(.leading, DSBubble.markEdge)
+                        .padding(.bottom, grouped ? 0 : MoveDeck.headGap)
+                        // A group's word stands on the page over its
+                        // places' bubbles, so it steps in as they do.
+                        .padding(.leading, grouped ? DSBubble.markEdge + DSBubble.outset : DSBubble.markEdge)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .accessibilityAddTraits(.isHeader)
                         .containerValue(\.bubbleHead, true)
+                        .containerValue(\.bubbleLoose, grouped)
                 }
                 if folding, let title = place.title, place.choices.count == 1, place.rule == nil, place.more == nil,
                    let c = place.choices.first {
@@ -1377,8 +1384,12 @@ struct MoveTokenGrid: View {
                     // first, as every other place in the list; the token and
                     // its amount are its grey word, and a tap picks it.
                     placeRow(place, title: title, open: false, lone: c)
+                        .containerValue(\.bubbleHead, grouped)
                 } else if folding, let title = place.title {
+                    // **A BUBBLE A PLACE (2026-12-12, user: "ya do it"):**
+                    // Private and Public are the words over them.
                     placeRow(place, title: title, open: isOpen)
+                        .containerValue(\.bubbleHead, grouped)
                 } else if titled, grouped, let title = place.title {
                     // A place under its group: Holdings' grey side head.
                     // The group head's rung: one kind of head in a list
@@ -1395,6 +1406,7 @@ struct MoveTokenGrid: View {
                         .padding(.top, DS.Space.s3)
                         .padding(.bottom, DS.Space.s2)
                         .accessibilityAddTraits(.isHeader)
+                        .containerValue(\.bubbleHead, true)
                 }
                 if isOpen, let rule = place.rule {
                     Text(verbatim: rule).dsText(.body17).foregroundStyle(place.ink.opacity(0.75))
@@ -1402,6 +1414,7 @@ struct MoveTokenGrid: View {
                 let lone = folding && place.title != nil && place.choices.count == 1 && place.rule == nil && place.more == nil
                 ForEach(isOpen && !lone ? place.choices : []) { c in
                     choiceButton(c, flies: flies, nested: folding)
+                        .containerValue(\.bubbleHead, grouped && place.title == nil && c.id == place.choices.first?.id)
                 }
                 if isOpen, let more = place.more {
                     Button {

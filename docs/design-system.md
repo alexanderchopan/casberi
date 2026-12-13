@@ -506,7 +506,8 @@ draw through `DSStepRow`/`DSStepMark`.
    line, dollars trailing in white at `price17`; a place (a network, a
    private place) wears it as its tokens do, starts open and never dims, and
    a tap folds it away. Private stands before Public in every list that has
-   both. Two mark sizes in Move, never a third: 40pt for what you chose
+   both. **Each place is its own bubble** (2026-12-12), pointed as a told
+   bubble is, with Private and Public as words on the page over them. Two mark sizes in Move, never a third: 40pt for what you chose
    (the fields), 30pt for a choice (a row). One axis under the fields:
    a row's mark is centred under the fields' mark and its words start
    where theirs do (`moveListLead()`); a place's tokens start at the

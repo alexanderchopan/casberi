@@ -709,8 +709,8 @@ struct MovePrivateSentence<Head: View>: View {
         }
     }
 
-    /// The tokens the money holds, each once (prd §1979): a pick keeps the
-    /// typed amount when it fits the new token, else its first step.
+    /// The tokens the money holds, each once (prd §1979): another token
+    /// empties the amount.
     @ViewBuilder private var tokenChoices: some View {
         // USDC under the pool's minimum is listed too, and picked says why
         // (2026-11-27, user: "they should be able to pick the token from the
@@ -722,8 +722,9 @@ struct MovePrivateSentence<Head: View>: View {
         MoveTokenGrid(places: [MoveTokenPlace(id: "private", choices: symbols.map { token in
             MoveTokenChoice(id: token, symbol: token, network: move.network.name, picked: token == move.symbol) {
                 withAnimation(DS.Motion.standard) {
-                    if let first = move.options.first(where: { $0.symbol == token }) { move.pick(first.amount, of: token) }
-                    else { move.pick("", of: token) }
+                    // Another token starts empty: a figure typed for one
+                    // is not an amount of another.
+                    if token != move.symbol { move.pick("", of: token) }
                     inDollars = false
                     open = nil
                 }
