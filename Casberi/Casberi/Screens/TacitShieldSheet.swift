@@ -46,7 +46,7 @@ struct TacitShieldSheet: View {
     /// Amount as the sentence's chips, the amount on Move's own keys, then
     /// the receipt; while it goes, its steps.
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: busy, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: busy, paper: open == nil && !sending, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
@@ -66,7 +66,7 @@ struct TacitShieldSheet: View {
                                    places: inDollars ? 2 : 8, keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }
                 } else if open == .from, !sending {
-                    deckList { fromChoices }
+                    deckList { DSBubbleStack(pointed: true) { fromChoices } }
                 } else if sending {
                     // **THE SHARED STEPS (2026-11-27, the Move review: Tacit
                     // drew its own rows):** the sentence and `PrivateStepRows`,

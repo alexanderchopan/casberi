@@ -54,7 +54,7 @@ struct TacitOutSheet: View {
     /// sentence's words as chips, the amount on Move's own keys, then the
     /// receipt; while it goes, its steps; at the end, where it landed.
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: out.inFlight, back: {
+        MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: out.inFlight, paper: open == nil && !sending, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
@@ -72,7 +72,7 @@ struct TacitOutSheet: View {
                                    places: inDollars ? 2 : 8, keyHeight: MoveSentence.bigKeyHeight, big: true)
                     }
                 } else if open == .to, !sending {
-                    deckList { toChoices }
+                    deckList { DSBubbleStack(pointed: true) { toChoices } }
                 } else if sending {
                     // **THE SHARED STEPS (2026-11-27, the Move review: Tacit
                     // drew its own rows):** the sentence and `PrivateStepRows`,

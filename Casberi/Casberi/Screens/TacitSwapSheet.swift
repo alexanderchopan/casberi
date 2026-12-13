@@ -37,7 +37,7 @@ struct TacitSwapSheet: View {
     private var asks: Bool { quote.map { $0.checked != true || cost >= 15 } ?? false }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, back: close,
+        MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, paper: !keys && !swap.busy, back: close,
                         header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
             // (2026-12-12, user: "tacit should be the same as every other").**

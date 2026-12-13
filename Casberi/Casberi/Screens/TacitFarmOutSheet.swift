@@ -26,7 +26,7 @@ struct TacitFarmOutSheet: View {
     private var coins: [String] { pair.split(separator: "/").map(String.init) }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Withdraw"), inTray: true, backDisabled: out.inFlight, back: {
+        MoveReceiptDeck(title: String(localized: "Withdraw"), inTray: true, backDisabled: out.inFlight, paper: !working, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, header: header, lines: {
             // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
