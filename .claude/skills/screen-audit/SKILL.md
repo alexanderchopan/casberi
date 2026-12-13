@@ -38,8 +38,8 @@ Recurring sweep that catches regressions between working sessions. Everything ru
    - Dynamic Type XXL: `xcrun simctl ui booted content_size extra-extra-large`, re-sweep, then restore `medium` (note the underscore in `content_size`). **Broken on the iOS 26.5 runtime (verified 2026-07-20):** the setter and read-back report XXL but nothing rescales — not even the system Settings app, after reboot, in any app. XXL shots there come back pixel-identical to medium; that is the override failing, NOT the app ignoring Dynamic Type (the app's ramp demonstrably scaled on the 26.0 runtime, `scripts/output/20260711-010010/xxl-home.png` vs `home.png`). If an XXL shot looks unscaled, screenshot the system Settings app first — if that's unscaled too, mark the Dynamic Type step environment-uncovered and move on; do NOT file a typography bug or "fix" `Typography.swift`. The override works on the iOS 27.0 runtime (verified 2026-11-09: the whole ramp scaled), so an XXL defect shot there is the app's.
 
 4. **Review each screenshot against the law**:
-   - `docs/build-brief.md` §8 + CLAUDE.md "Design law" (no hairlines, zero exceptions; the catalog is a sectioned LIST behind a `DSSectionSwitcher` strip and the sources tray is the grid — the two must not share a grammar, §518; no glass on content, tray grammar, no dead controls, no fake status)
-   - `docs/prd.md` rulings — flag any screen contradicting a recorded ruling
+   - `docs/build-brief.md` §8 + CLAUDE.md "Design law" (no hairlines, zero exceptions; Apps is one bubble per section; no glass on content, tray grammar, no dead controls, no fake status)
+   - `docs/product.md` and `docs/design-system.md` — flag any screen contradicting them (`docs/prd.md` is frozen history)
    - Empty/denied/unavailable states render honestly (no blank panes, no lying copy)
 
 5. **Doc-drift check** — the docs and this skill can fall out of sync with each other and with the app; drift is a finding like any other:
