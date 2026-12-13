@@ -51,7 +51,9 @@ struct TacitShieldSheet: View {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
             }
         }, header: header, lines: {
-            if !sending { MoveReceiptSteps(steps: deckSteps) }
+            // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
+            // (2026-12-12, user: "tacit should be the same as every other").**
+            if !sending || going { MoveReceiptSteps(steps: deckSteps, disabled: going) }
         }, content: {
             Group {
                 if open == .amount, !sending {
@@ -69,7 +71,7 @@ struct TacitShieldSheet: View {
                     // **THE SHARED STEPS (2026-11-27, the Move review: Tacit
                     // drew its own rows):** the sentence and `PrivateStepRows`,
                     // as Railgun's and Aztec's sends draw theirs.
-                    MoveDeckStatus(linesStand: false, sentence: { MovePhrase(sentenceWords) }) {
+                    MoveDeckStatus(linesStand: going, sentence: { MovePhrase(sentenceWords) }) {
                         if let run = stepsRun { PrivateStepRows(run: run).transition(.opacity) }
                     }
                 } else {
@@ -217,6 +219,9 @@ struct TacitShieldSheet: View {
             }
         }
     }
+
+    /// Still on its way: sending, and not yet landed.
+    private var going: Bool { if case .landed = shield.step { false } else { sending } }
 
     private var sending: Bool {
         switch shield.step {

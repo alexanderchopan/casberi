@@ -29,11 +29,13 @@ struct TacitFarmOutSheet: View {
         MoveReceiptDeck(title: String(localized: "Withdraw"), inTray: true, backDisabled: out.inFlight, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, header: header, lines: {
-            if !working { MoveReceiptSteps(steps: deckSteps) }
+            // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
+            // (2026-12-12, user: "tacit should be the same as every other").**
+            if !working || out.inFlight { MoveReceiptSteps(steps: deckSteps, disabled: out.inFlight) }
         }, content: {
             Group {
                 if working {
-                    MoveDeckStatus(linesStand: false, sentence: { MovePhrase(sentenceWords) }) {
+                    MoveDeckStatus(linesStand: out.inFlight, sentence: { MovePhrase(sentenceWords) }) {
                         if let run = stepsRun { PrivateStepRows(run: run).transition(.opacity) }
                         finish
                     }

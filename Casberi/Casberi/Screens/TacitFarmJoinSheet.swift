@@ -38,7 +38,9 @@ struct TacitFarmJoinSheet: View {
     var body: some View {
         MoveReceiptDeck(title: String(localized: "Deposit"), inTray: true, backDisabled: join.busy, back: close,
                         header: header, lines: {
-            if !join.busy { MoveReceiptSteps(steps: steps) }
+            // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
+            // (2026-12-12, user: "tacit should be the same as every other").**
+            MoveReceiptSteps(steps: steps, disabled: join.busy)
         }, content: {
             Group {
                 if keys, !join.busy {

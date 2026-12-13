@@ -39,7 +39,9 @@ struct TacitSwapSheet: View {
     var body: some View {
         MoveReceiptDeck(title: String(localized: "Swap"), inTray: true, backDisabled: swap.busy, back: close,
                         header: header, lines: {
-            if !swap.busy { MoveReceiptSteps(steps: steps) }
+            // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
+            // (2026-12-12, user: "tacit should be the same as every other").**
+            MoveReceiptSteps(steps: steps, disabled: swap.busy)
         }, content: {
             Group {
                 if keys, !swap.busy {

@@ -57,7 +57,9 @@ struct TacitOutSheet: View {
         MoveReceiptDeck(title: String(localized: "Send"), inTray: true, backDisabled: out.inFlight, back: {
             withAnimation(DS.Motion.standard) { moveBack?() ?? leave() }
         }, header: header, lines: {
-            if !sending { MoveReceiptSteps(steps: deckSteps) }
+            // **THE LINES STAND WHILE IT GOES, AS EVERY PRIVATE SEND'S
+            // (2026-12-12, user: "tacit should be the same as every other").**
+            if !sending || out.inFlight { MoveReceiptSteps(steps: deckSteps, disabled: out.inFlight) }
         }, content: {
             Group {
                 if open == .amount, !sending {
@@ -76,7 +78,7 @@ struct TacitOutSheet: View {
                     // drew its own rows):** the sentence and `PrivateStepRows`,
                     // as Railgun's and Aztec's sends draw theirs; the finish
                     // under them.
-                    MoveDeckStatus(linesStand: false, sentence: { MovePhrase(sentenceWords) }) {
+                    MoveDeckStatus(linesStand: out.inFlight, sentence: { MovePhrase(sentenceWords) }) {
                         if let run = stepsRun { PrivateStepRows(run: run).transition(.opacity) }
                         finish
                     }

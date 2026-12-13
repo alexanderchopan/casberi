@@ -56,7 +56,8 @@ struct MovePlaceBubbles: View {
                     .foregroundStyle(on ? DS.page : DS.textPrimary)
             }
             .padding(.horizontal, DS.Space.s4)
-            .frame(minHeight: 48)
+            // 46 either way, a mark's row or a word's.
+            .padding(.vertical, mark == nil ? DS.Space.s3 : DS.Space.s2)
             .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.reply())
             .contentShape(Rectangle())
         }
