@@ -60,8 +60,17 @@ enum GitHubDeviceFlow {
     /// client id — the caller words it plainly.
     static func start() async -> Code? {
         guard isAvailable else { return nil }
-        guard let root = await post("https://github.com/login/device/code",
-                                    form: ["client_id": clientID, "scope": scope]),
+        // One quiet second try: a single dropped request read as "GitHub
+        // didn't answer" to a person who had only opened the page (the
+        // nightly's github journey, #324, green on the rerun of one commit).
+        var reply = await post("https://github.com/login/device/code",
+                               form: ["client_id": clientID, "scope": scope])
+        if reply == nil {
+            try? await Task.sleep(for: .seconds(1.5))
+            reply = await post("https://github.com/login/device/code",
+                               form: ["client_id": clientID, "scope": scope])
+        }
+        guard let root = reply,
               let userCode = root["user_code"] as? String,
               let device = root["device_code"] as? String,
               let uri = (root["verification_uri"] as? String).flatMap(URL.init(string:))
@@ -111,10 +120,16 @@ enum GitHubDeviceFlow {
             .data(using: .utf8)
         request.timeoutInterval = 30
         NetworkLedger.shared.record(request)
-        guard let (data, response) = try? await URLSession.shared.data(for: request),
-              (response as? HTTPURLResponse)?.statusCode == 200,
-              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
-        else { return nil }
+        let data: Data, response: URLResponse
+        do { (data, response) = try await URLSession.shared.data(for: request) } catch {
+            NSLog("[Casberi] GitHubDeviceFlow: %@ unreachable (%@)", request.url?.path ?? "", (error as NSError).code.description)
+            return nil
+        }
+        let status = (response as? HTTPURLResponse)?.statusCode ?? 0
+        guard status == 200, let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+            NSLog("[Casberi] GitHubDeviceFlow: %@ answered %ld", request.url?.path ?? "", status)
+            return nil
+        }
         return root
     }
 }
