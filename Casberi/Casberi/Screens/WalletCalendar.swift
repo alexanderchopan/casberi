@@ -42,11 +42,16 @@ struct WalletCalendar: View {
     // its five weeks of faces, and none takes a tap.
 
     static let weeks = 5
-    static let rowHeight: CGFloat = 27
-    /// The face ramp's badge tier: a mark beside a day number.
-    static let faceSize: CGFloat = DS.Face.badge
-    /// Two faces in one day: 34pt together with their gap.
-    static let pairSize: CGFloat = 16
+    /// **THE CALENDAR AT THE ROWS' SCALE (user, 2026-12-14: "the calendar
+    /// days look small in comparison to the row items … not cohesive").** A
+    /// day's face is a row's face (30pt), its number a row's line (15pt), so
+    /// the box and the list under it read as one size. Was 20pt faces and
+    /// 10pt numbers in 27pt weeks.
+    static let rowHeight: CGFloat = 40
+    /// A row's face: the same mark the list under the calendar leads with.
+    static let faceSize: CGFloat = DS.Face.row
+    /// Two faces in one day: 42pt together with their gap.
+    static let pairSize: CGFloat = 20
 
     var body: some View {
         let cal = Calendar.current
@@ -54,11 +59,11 @@ struct WalletCalendar: View {
         let today = cal.startOfDay(for: now)
         let days = (0..<(Self.weeks * 7)).compactMap { cal.date(byAdding: .day, value: $0, to: start) }
         let byDay = Dictionary(grouping: marks) { cal.startOfDay(for: $0.day) }
-        VStack(spacing: 2) {
+        VStack(spacing: DS.Space.s1) {
             HStack(spacing: 0) {
                 ForEach(Array(Self.weekdayLetters(cal).enumerated()), id: \.offset) { _, letter in
                     Text(verbatim: letter)
-                        .dsText(.dockCaption10).foregroundStyle(DS.textTertiary)
+                        .dsText(.label12).foregroundStyle(DS.textTertiary)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -131,7 +136,7 @@ struct WalletCalendar: View {
                 }
             } else {
                 Text(verbatim: label)
-                    .dsText(.dockCaption10)
+                    .dsText(.fact15)
                     .monospacedDigit()
                     .lineLimit(1)
                     .foregroundStyle(isToday ? Color.white : (isPast ? DS.textTertiary : DS.textSecondary))
@@ -160,7 +165,7 @@ struct WalletCalendar: View {
     }
 
     /// The count's disc: two digits fit it at the calendar's caption rung.
-    static let badgeSize: CGFloat = 13
+    static let badgeSize: CGFloat = 15
 
     /// The first day of this week, in the person's own week; looking back,
     /// the first day of the week four before it.

@@ -286,11 +286,13 @@ dollars, baselines shared; Most transactions is a 10pt dot a transaction;
 a tap focuses the head and dims the rest to 28%. History's rows (each
 charge) are plain `DSFeedRow`s, and a place that is only an address takes its book name and
 `WalletFace` (`PlaceFace`). Subscriptions keeps its five weeks of calendar
-(a crowded day is one face with a white count on its corner) and tells the
-next renewal on a told bubble, "Renews Jan 1" over "In 22 days", its rows
-sized by share of the month (28 at half, 20 at a tenth) with their history
-("Since March · $1,800 so far"); the rest stand bare under it, and the line
-under the figure never repeats it. Accounts' one tall plate is a heading and a door on the page,
+(a crowded day is one face with a white count on its corner), drawn at the
+rows' scale: a day's face is a row's 30pt face, its number the rows' 15pt
+line (2026-12-14). Under it is ONE list of plain rows, no bubble: the next
+renewal is a row like the rest, its line saying "Renews in 14 days" in place
+of the date, and what the monthly total leaves out is a plain named group
+(2026-12-14, retiring 12-11's next-renewal card: two cards with bare rows
+between them read as broken). The line under the figure never repeats it. Accounts' one tall plate is a heading and a door on the page,
 then a short bubble each for Private, Public, Safes and Following
 (`AccountBubble`). The grey stays `#1c1c1e` (four tones compared on screen:
 darker lost the bubble's edge, lighter read heavier). A row with its own
@@ -419,7 +421,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
 |---|---|
 | A room's head and its geometry | `DSRoomChassis` |
 | Marks by size | `DSCirclePack` |
-| Holdings by value | `HoldingsTreemap`; words by count `UnitTreemap` |
+| Holdings by value | `HoldingsTreemap` (grey tiles, a stronger grey when pressed; the day is its corner arrow, never the fill, 2026-12-14); words by count `UnitTreemap` |
 | Your money by side and network (Holdings › All) | `HoldingsWhereMap`, its sums `HoldingsWhere` |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |

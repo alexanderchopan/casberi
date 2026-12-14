@@ -21,7 +21,7 @@ import SwiftUI
 ///   share only; that tile is never narrower than `minSide`.
 /// - **A tap opens the token (prd §1595).** A tile with a chart route opens
 ///   it on the first press. A tile with nothing to open ("Other", a coin
-///   with no route) lights in the tint, quiets the rest, and the number
+///   with no route) lights a stronger grey, quiets the rest, and the number
 ///   above reads its value; a second press puts it out.
 enum HoldingsTreemapLayout {
     struct Tile: Equatable {
@@ -219,13 +219,9 @@ struct HoldingsTreemap: View {
                 let tiles = HoldingsTreemapLayout.layout(
                     holdings.map { (id: $0.id, share: sum > 0 ? $0.usd / sum : 0) },
                     in: CGRect(origin: .zero, size: geo.size), gap: Self.gap, minSide: Self.minSide)
-                // The board's strength is its biggest DRAWN move: a holding
-                // folded into "Other" shows no colour, so it cannot set the
-                // scale the drawn tiles are coloured against (§1081's rule).
-                let widest = tiles.compactMap { move($0.id) }.map(abs).max() ?? 0
                 ZStack(alignment: .topLeading) {
                     ForEach(tiles, id: \.id) { tile in
-                        tileView(tile, widest: widest)
+                        tileView(tile)
                             .frame(width: tile.rect.width, height: tile.rect.height)
                             .offset(x: tile.rect.minX, y: tile.rect.minY)
                     }
@@ -287,29 +283,13 @@ struct HoldingsTreemap: View {
         return change > 0 ? DS.confirmInk : DS.destructiveInk
     }
 
-    /// A tile's fill: the tint when pressed; else its move's hue at its
-    /// strength against the board's biggest move (Markets' rule, §1081); a
-    /// flat or unread move keeps the plain fill (§83).
-    private func fill(_ id: String, lit isLit: Bool, widest: Double) -> Color {
-        if isLit { return DS.tint }
-        // **THE MAP WEARS THE DAY (prd §1837, retiring §1389's "not painted";
-        // user, of the canvas "Stupid simple", the map filled by the day:
-        // "i like A").** A tile that moved is filled in its direction's hue,
-        // its strength the move's against the board's biggest (Markets'
-        // rule, §1081): the biggest mover at full strength, a small one
-        // faint. Flat (under 0.05%) or unread keeps the plain fill (§83),
-        // so dollars and cash stay grey. The corner glyph stays, the cue
-        // that is not colour.
-        return Self.dayFill(move: move(id), widest: widest)
-    }
-
-    /// A tile's fill by its day (prd §1837), shared with Home's band (§1843).
-    /// Brighter since prd §1850 (user: "is the green in our tree map too
-    /// dull?"): 24% to 60% of the hue, was 14% to 36%.
-    static func dayFill(move: Double?, widest: Double) -> Color {
-        guard let m = move, abs(m) >= 0.0005, widest > 0 else { return DS.fillFaint }
-        let strength = min(1, abs(m) / widest)
-        return (m > 0 ? DS.confirm : DS.destructive).opacity(0.24 + 0.36 * strength)
+    /// A tile's fill: grey, a step stronger when pressed. **The map is grey
+    /// (user, 2026-12-14: "we should make them all just be gray-ish", of the
+    /// pink pressed tile and the red and green day fills, retiring prd
+    /// §1837's "the map wears the day").** The day stays in the corner
+    /// glyph and the caption; the fill says only which tile you are on.
+    private func fill(lit isLit: Bool) -> Color {
+        isLit ? DS.fillStrong : DS.fillFaint
     }
 
     /// The day as words and their ink (prd §1815): "+0.5% today" in the
@@ -341,7 +321,7 @@ struct HoldingsTreemap: View {
     }
 
     @ViewBuilder
-    private func tileView(_ tile: HoldingsTreemapLayout.Tile, widest: Double) -> some View {
+    private func tileView(_ tile: HoldingsTreemapLayout.Tile) -> some View {
         let isOther = tile.id == HoldingsTreemapLayout.otherID
         let isLit = lit == tile.id
         // What VoiceOver says: an app's name, never its cell id.
@@ -439,7 +419,7 @@ struct HoldingsTreemap: View {
                     ViewThatFits(in: .horizontal) {
                         Text("Other")
                             .dsText(.label12)
-                            .foregroundStyle(isLit ? Color.white : DS.textSecondary)
+                            .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                         Color.clear.frame(width: 0, height: 0)
                     }
@@ -452,7 +432,7 @@ struct HoldingsTreemap: View {
                 if showsShares, (!small || worth(tile) == nil) && showsShare, !isOther {
                     Text(verbatim: spoken)
                         .dsText(.label12)
-                        .foregroundStyle(isLit ? Color.white.opacity(0.85) : DS.textSecondary)
+                        .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
                 if showsShares {
@@ -466,7 +446,7 @@ struct HoldingsTreemap: View {
                             Text(verbatim: worth)
                                 .dsText(.price17)
                                 .monospacedDigit()
-                                .foregroundStyle(isLit ? Color.white : DS.textPrimary)
+                                .foregroundStyle(DS.textPrimary)
                                 .lineLimit(1)
                                 .fixedSize()
                             // Too narrow for the dollars, a tile still says
@@ -474,7 +454,7 @@ struct HoldingsTreemap: View {
                             // its name since §1808, where its share stood).
                             Text(verbatim: spoken)
                                 .dsText(.label12)
-                                .foregroundStyle(isLit ? Color.white.opacity(0.85) : DS.textSecondary)
+                                .foregroundStyle(DS.textSecondary)
                                 .lineLimit(1)
                                 .fixedSize()
                             Color.clear.frame(width: 0, height: 0)
@@ -494,7 +474,7 @@ struct HoldingsTreemap: View {
             .frame(width: tile.rect.width, height: tile.rect.height, alignment: .topLeading)
             .clipped()
             .background(RoundedRectangle(cornerRadius: small ? 12 : 14, style: .continuous)
-                .fill(fill(tile.id, lit: isLit, widest: widest)))
+                .fill(fill(lit: isLit)))
             .overlay(alignment: .topTrailing) {
                 if let glyph = moveGlyph(tile.id, lit: isLit) {
                     Image(systemName: glyph.symbol)
