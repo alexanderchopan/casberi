@@ -215,15 +215,24 @@ for entry in "${TARGETS[@]}"; do
   else
     args=(-openRoom "$target")
   fi
-  xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
-  xcrun simctl launch --console-pty "$DEV" "$BUNDLE" -onboarded YES -appPageProbe YES \
-    -theme.light NO "${args[@]}" > "$OUT/$slug.log" 2>&1 &
-  pid=$!
-  sleep "$WAIT"
-  xcrun simctl io "$DEV" screenshot "$OUT/$slug.png" >/dev/null 2>&1
-  xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
-  kill $pid 2>/dev/null; wait $pid 2>/dev/null
-  grep -a "appPage|" "$OUT/$slug.log" | sed 's/.*appPage| //' > "$OUT/$slug.lines"
+  # A launch that never drew (#496: a black screen, the log silent seconds in,
+  # no crash; measured 2026-12-14 as 1 launch in 8 with the host's cores
+  # saturated, 0 in 8 without, on any page) says nothing about the page: open
+  # it once more, waiting twice as long, before it is judged. The first log is
+  # kept beside it.
+  for attempt in 1 2; do
+    xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
+    xcrun simctl launch --console-pty "$DEV" "$BUNDLE" -onboarded YES -appPageProbe YES \
+      -theme.light NO "${args[@]}" > "$OUT/$slug.log" 2>&1 &
+    pid=$!
+    sleep $(( WAIT * attempt ))
+    xcrun simctl io "$DEV" screenshot "$OUT/$slug.png" >/dev/null 2>&1
+    xcrun simctl terminate "$DEV" "$BUNDLE" 2>/dev/null
+    kill $pid 2>/dev/null; wait $pid 2>/dev/null
+    grep -a "appPage|" "$OUT/$slug.log" | sed 's/.*appPage| //' > "$OUT/$slug.lines"
+    [[ -s "$OUT/$slug.lines" ]] && break
+    [[ $attempt == 1 ]] && { cp "$OUT/$slug.log" "$OUT/$slug.first.log"; print -r -- "app-pages: $target never drew — opening it once more"; }
+  done
   verdict=$(python3 -c "$CLASSIFY
 lines = open(sys.argv[3]).read().splitlines()
 v, n = classify(sys.argv[1], sys.argv[2], choose(sys.argv[1], sys.argv[2], lines)); print(v + '\t' + n)" "$kind" "$target" "$OUT/$slug.lines")
