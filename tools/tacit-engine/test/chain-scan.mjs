@@ -6,6 +6,7 @@
 import { makeChainWallet, worthOf } from '../vendor/dapp/tacit-chain-wallet.js';
 import { chainSeed } from '../vendor/dapp/tacit-chain-lane.js';
 import { stretched } from '../src/stretch.js';
+import { spentList } from '../src/spent.js';
 import { poseidon2, poseidon3, poseidon4, poseidon5 } from '../vendor/dapp/vendor/tacit-poseidon.min.js';
 
 const POSEIDON = { 2: poseidon2, 3: poseidon3, 4: poseidon4, 5: poseidon5 };
@@ -87,6 +88,25 @@ check((await w.scan(mine, swapped, { from: 0, keep: false })).notes.length === 0
   check(read === 55 && st.seen() === 100, `the stretch is read whole and no further (${read})`);
   check([...asked].sort().join(' ') === '0+10 10+10 20+10 20+10 30+10 40+10 50+5',
     `each page is asked once, the lost one twice (${asked})`);
+}
+// Spent notes come from the whole list, never a question about one note: read
+// from the start once, then only what is new; unreadable is a failed read.
+{
+  const all = ['aa', 'bb', 'cc'].map((x) => '0x' + x.repeat(32));
+  let total = 2;
+  const asked = [];
+  const get = async (path) => {
+    asked.push(path);
+    const from = Number(new URLSearchParams(path.split('?')[1]).get('from'));
+    return { total, nullifiers: all.slice(from, total) };
+  };
+  const first = await spentList(w, get, 'c');
+  total = 3;
+  const second = await spentList(w, get, 'c');
+  check(first.has(all[1]) && second.has(all[2]), 'the spent list holds what the leader listed');
+  check(asked.join(' ') === '/nullifiers?from=0&limit=1000 /nullifiers?from=2&limit=1000', `only what is new is asked again (${asked})`);
+  const failed = await spentList(w, async () => ({ total: 'x' }), 'c').then(() => false, () => true);
+  check(failed, 'a list that cannot be read is not an empty one');
 }
 // Shares are worth the pool's rate, rounded down.
 check(worthOf(800_000_000n, { pool: 27979219725395n, shares: 27511884039471n }) === 813_589_297n, `8 shares at the rate read on 2026-11-24 (${worthOf(800_000_000n, { pool: 27979219725395n, shares: 27511884039471n })})`);

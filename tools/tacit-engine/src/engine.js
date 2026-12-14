@@ -13,6 +13,7 @@ import { makeEvmPoolWallet, CHAINS, POOL, ROUTER } from '../vendor/tacit-evm-poo
 // `spend`, `publish` or `makeNote`.
 import { makeChainWallet, worthOf } from '../vendor/dapp/tacit-chain-wallet.js';
 import { stretched } from './stretch.js';
+import { spentList } from './spent.js';
 import { chainSeed, chainLane } from '../vendor/dapp/tacit-chain-lane.js';
 import { unifiedAddress } from '../vendor/dapp/tacit-unified.js';
 import { zapQuote, zapRun, readReserves, assetRow, marketOf, ackKind } from '../vendor/dapp/farm/zap.js';
@@ -276,7 +277,7 @@ const methods = {
   // lying leader could show a wrong figure and could move nothing.
   // `from` and `known` resume a scan where the last one stopped: the notes it
   // found, kept by the app on this phone, and the next entry to try. Each
-  // known note is asked again whether it is spent.
+  // known note is checked again against the leader's spent list.
   async chain({ rpcUrl, blocks, leader, from = 0, known = [], upTo = 0 }) {
     if (!identity) throw Object.assign(new Error('the account is not open'), { name: 'NotOpen' });
     if (!/^0x[0-9a-fA-F]{40}$/.test(blocks ?? '') || !/^https:\/\//.test(leader ?? '')) throw Object.assign(new Error('the chain is not named'), { name: 'BadChain' });
@@ -299,17 +300,20 @@ const methods = {
     const seed = chainSeed(identity);
     let k;
     try { k = w.keys(seed); } finally { seed.fill(0); }
-    // No `state` on this object, so the wallet records no tree and asks
-    // `spent` for each note of yours.
     // **A SCAN IN STRETCHES (user, 2026-12-01: "my tacit balance isn't
     // showing up").** With `upTo`, this call tries at most that many notes
     // and says where it stopped: the phone keeps each stretch, so a scan
     // from the start that iOS ends part way is not begun again.
     const stretch = stretched((at, limit) => get(`/notes?from=${at}&limit=${limit}`), from, upTo);
+    // Read once, after the notes (so none spent meanwhile is counted), and
+    // read whether or not a note was found, so asking says nothing.
+    let list;
+    const spent = () => (list ||= spentList(w, get, chain));
     const found = await w.scan(k, {
       notes: stretch.notes,
-      spent: async (nullifier) => (await get(`/spent/${nullifier}`)).spent === true,
+      spent: async (nullifier) => (await spent()).has(nullifier.toLowerCase()),
     }, { from: Number(from) || 0, keep: false, known: (known || []).map((n) => ({ index: Number(n.index), value: BigInt(n.value), s: hexToBytes(strip(n.s)), leaf: BigInt(n.leaf) })) });
+    await spent();
     const held = found.notes.reduce((a, n) => a + BigInt(n.value), 0n);
     const rate = { pool: BigInt('0x' + pool), shares: BigInt('0x' + shares) };
     // A PQ ID: the key's own record names another chain address, whose notes
