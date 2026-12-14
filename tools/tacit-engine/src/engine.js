@@ -127,9 +127,20 @@ const SWAP_GAS = 750000n;
 // RELAY_TIP_TO, RELAY_TIP_SPLITTER): any other is refused.
 const RELAY_TIP_ADDRESSES = ['0x006cd14f36f65ecbb29b2519ccbe63a0dc8549f2', '0xf5ebbe5db610f64d29a0dc5e9534074af12834f9'];
 
+// `ownFetch`: the reads that name your own (a receipt, a lock's spent flag,
+// your deposits). Tacit sends them through its private route when a page
+// names no fetch, and otherwise to the first two nodes of its list, neither
+// of which the engine declares. Here each goes to the Ethereum node the app
+// opened the engine with (`nodes`: MEV Blocker, or your own node), through
+// the engine's one door (net.js: Tor, the receipts ledger).
+const ownFetch = (_url, init) => {
+  const at = nodes.get(1);
+  return at ? fetch(at, init) : Promise.reject(Object.assign(new Error('Ethereum is not open'), { name: 'NotOpen' }));
+};
+
 function poolUx() {
   setActiveNetwork('mainnet');
-  return (pool ||= makeConfidentialPoolUx({ secp, keccak256: keccak_256, sha256, network: 'mainnet', logStore }));
+  return (pool ||= makeConfidentialPoolUx({ secp, keccak256: keccak_256, sha256, ownFetch, network: 'mainnet', logStore }));
 }
 
 // A line in the app's log (`tacitEngine| page |`), never a key or a note.
@@ -880,8 +891,7 @@ async function keylessOut(kind, { rpcUrl, blocks, leader, units }) {
 // read the whole pool.
 async function readDefi() {
   const t = now();
-  setActiveNetwork('mainnet');
-  pool ||= makeConfidentialPoolUx({ secp, keccak256: keccak_256, sha256, network: 'mainnet', logStore });
+  poolUx();
   const key = Uint8Array.from(identity);
   try {
     // USDC and wstETH are registered on the pool but not in its asset list,

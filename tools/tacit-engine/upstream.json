@@ -197,7 +197,8 @@
     },
     "vendor/dapp/confidential-pool-ux.js": {
       "from": "dapp/confidential-pool-ux.js",
-      "sha256": "92e8ccb2681d1e7e6667b1f7635b91652bfc636bd6222ea135eec933c1b78bac"
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "740782ad2cda0da271198b51298e8b33b55c45a2ee7a9abd940cb94d5fa6e673"
     },
     "vendor/dapp/confidential-pool.js": {
       "from": "dapp/confidential-pool.js",
@@ -205,7 +206,8 @@
     },
     "vendor/dapp/confidential-recovery-btc.js": {
       "from": "dapp/confidential-recovery-btc.js",
-      "sha256": "00112c8461dd760d7466b5b4d95f6d379135f0cc6a421880a8b3ecd213efe923"
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "7dfc76befdedf5045ec4fe8c0f7655ea08db814e89ee05fa0a4580c46969a3b7"
     },
     "vendor/dapp/confidential-recovery-guard.js": {
       "from": "dapp/confidential-recovery-guard.js",
@@ -267,6 +269,16 @@
       "from": "dapp/deposit-pause.js",
       "sha256": "3c133fb0d169467b062bb10e3fc6f185f3dd17f3ac59d1c0576c7bf7292b2b38"
     },
+    "vendor/dapp/esplora-batch.js": {
+      "from": "dapp/esplora-batch.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "f09dc0499708a130c44aa69c07054e053ea5b6aa860c0f6dc15458536cc439db"
+    },
+    "vendor/dapp/esplora-route.js": {
+      "from": "dapp/esplora-route.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "ae758e02f47079d50e61dd22602ce602cfa8c050080e4f4863071ecaa54f8e41"
+    },
     "vendor/dapp/eth-nodes.js": {
       "from": "dapp/eth-nodes.js",
       "sha256": "42749e4242f4f80cc738a6d9a6d0883b49e330ba36f307dfa3a1a34853cd811f"
@@ -278,6 +290,11 @@
     "vendor/dapp/evm-confidential.js": {
       "from": "dapp/evm-confidential.js",
       "sha256": "27838566f60abe8083d4f6554c0f1a2a8af7dc38f9833b76d88eed045438b201"
+    },
+    "vendor/dapp/evm-pool-relays.js": {
+      "from": "dapp/evm-pool-relays.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "8f2af592bf62429a39141deb371c5ad2a455fae57e16d71fc6c5fc5866711921"
     },
     "vendor/dapp/evm-tx.js": {
       "from": "dapp/evm-tx.js",
@@ -295,6 +312,11 @@
       "from": "dapp/fastbridge-evm.js",
       "sha256": "f4571cf4e894561695f270785648a1e1f222c20b521f3111f797eb3d110a56ed"
     },
+    "vendor/dapp/json-rpc.js": {
+      "from": "dapp/json-rpc.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "03f174069602c3016d15b78316787d618cfa4d36b9682049952e66d423116b3c"
+    },
     "vendor/dapp/lp-zap.js": {
       "from": "dapp/lp-zap.js",
       "sha256": "1cc6342ae348da2cbecb2d6a72faa5ba57719dbe0976cec2a1db011dcfe85074"
@@ -307,6 +329,11 @@
       "from": "dapp/nodes-pin.js",
       "sha256": "49328e483148d35f95b275b864f327f708e1e6aecccf1f554ace408b38e016d1"
     },
+    "vendor/dapp/nostr-board.js": {
+      "from": "dapp/nostr-board.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "da974721a2a1a2617d977137ddb640e250135b51b659d336f5e8e305948e4f3a"
+    },
     "vendor/dapp/point-multiples.js": {
       "from": "dapp/point-multiples.js",
       "sha256": "5addc65bd95fb190db2cf93f6653211c650f0ce9981e087fce9784cf03c2694f"
@@ -315,6 +342,26 @@
       "from": "dapp/pool-snapshot.js",
       "sha256": "0740f053230935f90bf84837a9483df3a5fda0b13db1bcc9fc6e71787a6b097e"
     },
+    "vendor/dapp/private-route.js": {
+      "from": "dapp/private-route.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "7d5674ec47a04ea7a856a78d2c2e16bf02544502285ad95465f72e066f68e8fe"
+    },
+    "vendor/dapp/relay-gateway-doc.js": {
+      "from": "dapp/relay-gateway-doc.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "96ee34502ef75b3a32d6f9a742c7db8dee3a81823555c3dab7f833fe798b104e"
+    },
+    "vendor/dapp/route-community.js": {
+      "from": "dapp/route-community.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "9d14649c5d96289a1e9b29eec6b7071cf9f56b84984a8036e95397cb1b22d9da"
+    },
+    "vendor/dapp/route-nostr.js": {
+      "from": "dapp/route-nostr.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "9e86a4e203a6cec133b6405ccfdec6779788bb93c630b2a9b968db21e0353430"
+    },
     "vendor/dapp/rpc-body.js": {
       "from": "dapp/rpc-body.js",
       "sha256": "c03b101ca667065b93d0b4c5dd38dfd9874c3683648bd2f30d4f0059c14a5b2d"
@@ -322,6 +369,11 @@
     "vendor/dapp/rpc-pace.js": {
       "from": "dapp/rpc-pace.js",
       "sha256": "65a3585642df16339d1c947681946bf2a79763ca257fd2fad17b5bc2d4645481"
+    },
+    "vendor/dapp/sealed-request.js": {
+      "from": "dapp/sealed-request.js",
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "98552ea193ae978c44d1129adab138c4dfeb71946cc876681016e45445cf7586"
     },
     "vendor/dapp/sha3.js": {
       "from": "dapp/sha3.js",
@@ -344,7 +396,8 @@
     },
     "vendor/dapp/tacit-chain-client.js": {
       "from": "dapp/tacit-chain-client.js",
-      "sha256": "c5903996faab541b3c153a1af1fd0ed300e19e3cd540ae2801c905a0604e9204"
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "145520bc8cba4c021a851e02982cd0e229193d6ceb5bead55d8a5e5ba43497a8"
     },
     "vendor/dapp/tacit-chain-lane.js": {
       "from": "dapp/tacit-chain-lane.js",
@@ -364,7 +417,8 @@
     },
     "vendor/dapp/tacit-chain-wallet.js": {
       "from": "dapp/tacit-chain-wallet.js",
-      "sha256": "3b7e8c2f793bd20f9931d257d28ae3b8d752069693eddbb7712e12a34426b61e"
+      "commit": "efd86821028c67610569a0c385738fef77a1d42e",
+      "sha256": "4989f36fd97a67c106eddd6865bc22aae389d58e7fbe8b1a165f6f9098ff84f1"
     },
     "vendor/dapp/tacit-unified.js": {
       "from": "dapp/tacit-unified.js",
@@ -403,5 +457,5 @@
       "sha256": "cf5f4645fe2062051485829b1ebeb23d536f4b5675d37928570a3389118b54d7"
     }
   },
-  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends."
+  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door."
 }
