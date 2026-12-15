@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # World App self-test (prd §795, 2026-09-16) — the pure half of World App's money
 # on World Chain, compiled WHOLE and unmodified:
 #

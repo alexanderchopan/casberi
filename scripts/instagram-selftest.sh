@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Instagram self-test — the wiring the Instagram room rests on (prd
 # §395), and the room's lead (prd §821).
 #

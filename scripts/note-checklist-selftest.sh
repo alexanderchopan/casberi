@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi note-checklist self-test (prd §982) — the pure logic behind a note's
 # checklist, compiled WHOLE and UNMODIFIED:
 #

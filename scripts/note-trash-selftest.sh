@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi note-trash self-test — Recently Deleted (prd §985).
 #
 #   Casberi/Casberi/Model/NoteTrashRules.swift   (compiled whole)

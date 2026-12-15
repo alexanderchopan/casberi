@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Tacit, read only. Casberi opens a Tacit account a person ALREADY has, with
 # the key their co-signer's wallet makes by signing Tacit's fixed message, and
 # reads it through Tacit's own wallet in a hidden web view. This holds:

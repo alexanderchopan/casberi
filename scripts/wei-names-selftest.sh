@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Wei/Gwei name-service self-test — the SHIPPED pure logic behind
 # `.wei` and `.gwei` name resolution (prd §597, 2026-09-04):
 #

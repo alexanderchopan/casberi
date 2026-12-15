@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # privacy-engine-selftest.sh — the Privacy Pools engine's Swift side (prd §1540).
 #
 # The engine is 0xBow's SDK in a hidden web view (`PrivacyEngine`). What makes

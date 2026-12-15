@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # A money row's name fits its one line (prd §1414), compiled AS SHIPPED:
 # `Model/WalletRowWords.swift` is Foundation-only, so this compiles it whole
 # beside `TitleSeam`.

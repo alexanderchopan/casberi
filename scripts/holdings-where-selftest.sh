@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Holdings-where self-test (2026-12-11, compact map 2026-12-15) — Holdings ›
 # All's "Where it sits", Private beside Public, each by place:
 #

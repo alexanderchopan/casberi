@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi category-fold self-test — the ordering and resolution rules behind
 # EVERY folded chip in the source strip (prd §351, 2026-08-11), superseding
 # markets-fold-selftest.sh, which tested the same mechanism when it lived

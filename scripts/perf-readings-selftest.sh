@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi perf-readings self-test (prd §623, 2026-09-05) — proves the logic
 # behind the Diagnostics screen's "this device's own perf numbers" block, and
 # pins the wiring that makes those numbers exist.

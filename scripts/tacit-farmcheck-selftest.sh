@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # What your account may send to join a Tacit farm (`Model/TacitFarmCheck.swift`),
 # compiled AS SHIPPED. Tacit's zap answers with one transaction; this is the
 # phone's own check before Face ID. Each failure signs something it shouldn't:

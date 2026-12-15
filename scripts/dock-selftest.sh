@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # The dock's drift guards (prd §591, 2026-09-03).
 #
 # The source strip moved from the top of the screen to the bottom edge, the

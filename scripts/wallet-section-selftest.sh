@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # The wallet room's SCOPE rules (prd §483), compiled AS SHIPPED.
 #
 # `Model/WalletSection.swift` is Foundation-only by design, so this compiles it

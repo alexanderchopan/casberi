@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi note-folders self-test — the Notes room's folders (prd §980):
 #
 #   Casberi/Casberi/Model/NoteFolders.swift   (compiled WHOLE, Foundation-only)

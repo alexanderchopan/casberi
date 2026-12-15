@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi GitHub person-watch self-test — the SHIPPED pure logic behind
 # watching a person on GitHub (prd §519, 2026-08-29):
 #

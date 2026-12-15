@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Claude Code cloud self-test (prd §1625) — how a session from
 # claude.ai's `/v1/code/sessions` becomes a row, compiled WHOLE and unmodified:
 #

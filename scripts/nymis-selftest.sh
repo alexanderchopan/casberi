@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Nymis self-test (prd §1701, §1701a, §1701c, §1701d) — the SHIPPED pure logic behind
 # Wallet › Threats' Privacy rows, compiled WHOLE and unmodified:
 #

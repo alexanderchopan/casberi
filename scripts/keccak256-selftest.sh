@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Keccak-256 self-test — verifies the SHIPPED
 # Casberi/Casberi/Model/Keccak256.swift against ground truth (raw hashes
 # cross-checked against pycryptodome) and the EIP-55 spec's own four

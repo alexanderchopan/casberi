@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi co-signer Off self-test (prd §1647) — turning the co-signer off
 # never needs the co-signer: this iPhone signs with its own key and the
 # recovery key, the two owners it holds.

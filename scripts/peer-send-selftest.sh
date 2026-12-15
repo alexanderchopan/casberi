@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Send to a payment-app handle (prd §2034), compiled AS SHIPPED.
 #
 # `Model/PeerSend.swift` is Foundation-only, so this compiles it WHOLE. Every

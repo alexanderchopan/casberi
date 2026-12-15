@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi single-NFT approval self-test — runs the SHIPPED
 # Casberi/Casberi/Model/NFTApproval.swift with a driver appended: which log is
 # a one-token grant, whether getApproved's reply still names the spender (a

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # The monthly recovery check (prd §1515, Phase 4 of
 # docs/specs/signing-safety-spec.md) — `YourAccountRecoveryCheck`: the due rule
 # (thirty days from the last good check, else from the key's making, now

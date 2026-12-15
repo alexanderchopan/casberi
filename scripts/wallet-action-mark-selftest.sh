@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi wallet-action-mark self-test — the SHIPPED pure logic behind the mark
 # a transaction row leads with (2026-08-28, prd §516):
 #

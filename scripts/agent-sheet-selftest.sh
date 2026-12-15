@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi agent-sheet self-test — the SHIPPED pure judgement behind every agent
 # thing sheet (prd §367, 2026-08-12):
 #

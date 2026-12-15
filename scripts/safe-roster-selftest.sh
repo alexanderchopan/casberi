@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # The Safe pick's roster (prd §1614): your account leads, each Safe says who
 # signs it and how many must, and "Without a signature" never calls your
 # account's own send path a danger nor a stranger's module safe. A wrong word

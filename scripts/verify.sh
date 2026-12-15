@@ -341,7 +341,7 @@ run_harnesses() {
   if (( ran )); then
     export H_DUR="$_dur"
     { for i in "${_TODO[@]}"; do print -r -- "$i"; done } \
-      | xargs -P "$jobs" -I{} zsh -c '
+      | "$ROOT/scripts/selftest-lock.sh" xargs -P "$jobs" -I{} zsh -c '
           s="$1"; b="${s:t:r}"
           # Wall time per harness (PERF, 2026-09-01). This suite grew 52 → 86
           # harnesses in twelve days and nothing recorded what any one of them
@@ -1923,6 +1923,11 @@ harness "Gemini thread self-test" "Gemini thread self-test" "scripts/gemini-thre
 # the rule is pure (`Model/AppGroups.swift`) and compiled whole here, with the
 # provenance tier (§378) that outlived the folds.
 harness "Feed-groups self-test" "feed-groups self-test" "scripts/feed-groups-selftest.sh" "the feed-groups self-test failed — run scripts/feed-groups-selftest.sh"
+
+# One self-test at a time across sessions (2026-12-15): three sessions each
+# fanning out `swiftc` took 8 cores to a load of 73. Fails a new self-test that
+# lacks the guard line, so the lock cannot quietly stop covering them.
+harness "Self-test lock self-test" "self-test lock" "scripts/selftest-lock-selftest.sh" "the self-test lock failed — run scripts/selftest-lock-selftest.sh"
 
 # The bound that keeps a long list from costing a sheet drag ten seconds of
 # wall clock (prd §657, build 539's `0x8BADF00D`). The person room drew EVERY

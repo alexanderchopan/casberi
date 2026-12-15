@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi App Store Connect self-test — verifies the SHIPPED pure logic behind
 # the App Store Connect bridge (prd §323, 2026-08-06):
 #

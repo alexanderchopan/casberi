@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # A savings goal on your private balance (prd §1667): one number and maybe a
 # day, kept on this phone. The percent must never round up to "100%" before
 # it is reached, the weekly pace must divide what is LEFT over whole weeks

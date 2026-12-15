@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # What you follow, listed where you read it (prd §1118), compiled AS SHIPPED.
 #
 # `Model/Following.swift` is Foundation-only and compiles WHOLE beside

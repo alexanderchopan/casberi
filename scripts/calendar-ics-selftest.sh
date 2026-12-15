@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Subscribed calendars (prd §1137), the parser compiled AS SHIPPED.
 #
 # `Model/CalendarICS.swift` is Foundation-only and compiles WHOLE. A wrong

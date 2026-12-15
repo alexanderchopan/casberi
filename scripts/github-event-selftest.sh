@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi GitHub event-shape self-test — the SHIPPED pure logic behind what a
 # GitHub events row SAYS (prd §909, 2026-09-24):
 #

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # web3.bio self-test (prd §916, 2026-09-24) — the resolver behind `ENS` and the
 # linked-name rows on an address card:
 #

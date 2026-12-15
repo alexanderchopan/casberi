@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Face ID-ahead self-test (prd §1687) — Face ID is asked at the tap,
 # beside preparing, and the send's first signature takes what it passed.
 #

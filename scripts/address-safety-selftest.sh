@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi address-safety self-test — verifies the SHIPPED
 # Casberi/Casberi/Model/AddressSafety.swift by compiling the ACTUAL source
 # file with a test driver appended, never a duplicated copy.

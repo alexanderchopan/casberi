@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Chain verification (Walletbeat Stage 2) — `ChainVerify`: which reads Helios
 # proves (Ethereum's state reads, nothing else, no other network), the
 # checkpoint rule (a root, 13 days at most, never one from the future), the

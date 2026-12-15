@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi seat-holdings self-test (prd §1703) — what an app picked in the
 # Wallet shows under Holdings when no wallet read carries it, compiled WHOLE
 # and unmodified:

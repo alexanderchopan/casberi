@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Across self-test (prd §1555) — Move's swap to another network: the phone
 # asks Across only its fee and writes the SpokePool deposit itself.
 #

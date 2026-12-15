@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Apple's receipt mails, read strictly (`Model/AppleReceipts.swift`), compiled
 # AS SHIPPED — Foundation-only, so no stubs and no copied logic.
 #

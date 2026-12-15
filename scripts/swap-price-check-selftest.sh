@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Swap price-check self-test (improve spec 2026-12-10 item 17):
 #
 #   Casberi/Casberi/Model/SwapPriceCheck.swift   compiled WHOLE and unmodified

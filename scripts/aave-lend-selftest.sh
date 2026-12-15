@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Lend (prd §1674): Move's verb for Aave. The calls must be byte-exact to the
 # ones simulated against Base's and Ethereum's real state on 2026-11-02 (each
 # landed: USDC and ETH, lend and take back, on both networks), the approval

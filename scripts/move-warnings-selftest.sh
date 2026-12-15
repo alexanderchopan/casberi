@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Move's warnings (prd §1509 item 2, §1513, Phase 2 of
 # docs/specs/signing-safety-spec.md) — `MoveWarnings`: the lookalike of history,
 # the known set's one-way rule (received-from never makes an address known),

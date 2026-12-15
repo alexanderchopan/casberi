@@ -53,6 +53,7 @@ scripts/xcb.sh -project Casberi/Casberi.xcodeproj -scheme Casberi \
 ```
 
 **RULE: build through `scripts/xcb.sh`, never bare `xcodebuild`** — same arguments and exit, behind one machine-wide lock, so builds queue instead of running 3× over the cores (load 66 on 8, 2026-10-07). It says who holds the lock while it waits; `XCB_NO_LOCK=1` for a cheap `-showBuildSettings`. verify, verify-mac and both ship archives use it.
+Self-tests queue the same way on their own lock (`scripts/selftest-lock.sh`, 2026-12-15): every `*-selftest.sh` carries the line `--guard` prints under its shebang; run one that may wait in the background.
 
 Or just run `scripts/verify.sh` (build + install + screen sweep + answer probe).
 

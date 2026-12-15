@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # private-bridge-selftest.sh — round-ups saved from Base or Robinhood (prd §1574):
 # the handler's message on Ethereum (approve the router, the deposit, drain to
 # the account, NO fallback recipient so a failed deposit refunds where it

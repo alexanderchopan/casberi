@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Move › Buy (prd §1599): which seller a network gets, and the page it
 # opens. A network with no seller that drew the act, Ramp offered with no
 # key (its page refuses to draw), Stripe handed Base (its no-account link

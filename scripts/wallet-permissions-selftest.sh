@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # WHO CAN ACT FOR YOU — the Permissions rungs (prd §490), compiled AS SHIPPED.
 #
 # `Model/WalletPermissions.swift` is Foundation-only by design, so this

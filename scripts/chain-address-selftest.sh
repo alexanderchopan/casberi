@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Chain-specific addresses in Send's To (2026-12-06, `ChainAddress`), compiled
 # AS SHIPPED with the Keccak it hashes with. ERC-7828's own example checksum
 # (`0xFe89…44b7@eip155:1#80B12379`) must verify, a wrong one must not, labels

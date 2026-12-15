@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Move's Details (prd §1509 item 1, docs/specs/signing-safety-spec.md Phase 1) —
 # the fee arithmetic, ERC-8213's digests, the revert words and the calls in
 # words (`YourAccountPreview`), plus the wiring a compiler cannot see: sends

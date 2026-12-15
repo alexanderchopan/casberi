@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi wallet-visualization self-test — verifies the SHIPPED pure models
 # behind the three cards added 2026-08-01 (design/wallet-viz):
 #

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi MIME self-test — `MailMIME.attachmentNames` (2026-08-14).
 #
 # WHY IT NEEDS ONE. This is a parser pointed at bytes a STRANGER wrote: anyone

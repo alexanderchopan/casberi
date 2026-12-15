@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # L2BEAT's pure logic, compiled AS SHIPPED (prd §428).
 #
 # WHY THIS IS THE ONLY PROOF THESE NUMBERS ARE RIGHT: nothing on this host can make L2BEAT

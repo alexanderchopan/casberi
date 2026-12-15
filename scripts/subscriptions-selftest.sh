@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # The Wallet's Subscriptions tile (prd §1105), compiled AS SHIPPED.
 #
 # `Model/Subscriptions.swift`, the `AppleWalletRoom.swift` it reads and the

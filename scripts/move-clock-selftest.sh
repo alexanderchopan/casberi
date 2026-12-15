@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Move's stage clock (prd §1602): where a send's time went, from the tap to
 # landing. A clock that drops a stage, double-counts one, or counts from the
 # wrong instant sends the next speed pass at the wrong stage, and every number

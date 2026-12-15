@@ -639,6 +639,10 @@ The self-test breaks each check against a copy of the real tree: a cover with no
 `bodyBlock`, a `ForEach` inside `ViewThatFits`, the cast drawn as a `FacePile`, a
 `dsWell` inside `DSLeadQuote`, and a `BodyRung` case with no arm.
 
+## Self-test lock (scripts/selftest-lock.sh, 2026-12-15)
+
+Three sessions running self-tests at once took the Mac to a load of 73 on 8 cores: each test fans out a `swiftc` per mutation, and only `xcodebuild` was queued. Every `*-selftest.sh` now re-runs itself through one machine-wide `flock`, so tests from different sessions take turns. `verify.sh` and `verify-mac.sh` hold it once round their whole parallel batch, and a hosted runner (`CI`) skips it. It is not the build lock, so at most one build and one self-test run together. `selftest-lock-selftest.sh` fails a new self-test without the guard line. Not covered: the python audits, and `swiftc` run by hand.
+
 ## Harness-exists audit (scripts/harness-exists-audit.py, 2026-09-08)
 
 The missing half of the check-completeness guard. That guard globs the disk and

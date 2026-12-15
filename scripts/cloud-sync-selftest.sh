@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi cloud-sync self-test — the SHIPPED sentence the Data tray draws about
 # iCloud sync, plus the wiring around it (prd §607, 2026-09-04):
 #

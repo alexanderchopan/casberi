@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # zerion-lane-selftest.sh — the Zerion lane (prd §934, §1722): at most
 # `concurrent` requests in flight, their starts spaced, an `ahead` request
 # before every plain waiter, and a 429 waited out on a bounded schedule.

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Olla in Earn (prd §1970): AZTEC staked through Olla's vault from your
 # account. The calls must be byte-exact to the ones simulated against Ethereum
 # on 2026-11-24 (a real holder's requestRedeem returned request 17; the owner

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Muse thread self-test (prd §1619) — which of the messages on
 # muse.ai's page are Muse's reply to what Casberi typed, compiled WHOLE and
 # unmodified:

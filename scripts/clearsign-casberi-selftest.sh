@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi's own clear-signing descriptors self-test (2026-10-12, prd §1282):
 #
 #   scripts/support/clearsign-casberi.json   zRouter, zFi's boards, Tacit, CoW

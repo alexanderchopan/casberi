@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Transfer-times self-test (prd §790, 2026-09-16) — when an Alchemy transfer
 # happened, on the chains where Alchemy will not say:
 #

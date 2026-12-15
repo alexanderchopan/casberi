@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi SimpleFIN self-test (prd §1663) — the SHIPPED pure logic behind the
 # SimpleFIN seat, compiled WHOLE and unmodified:
 #

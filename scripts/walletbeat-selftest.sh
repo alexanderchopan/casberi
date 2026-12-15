@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Walletbeat's pure logic, compiled AS SHIPPED (prd §419).
 #
 # WHY THIS IS THE ONLY PROOF THESE NUMBERS ARE RIGHT: nothing on this host can make

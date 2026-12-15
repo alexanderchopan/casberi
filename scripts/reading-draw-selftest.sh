@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi reading-draw self-test — the ONE condition prd §645 pass 1 changed
 # (2026-09-08): the sheet draws the words the app already holds.
 #

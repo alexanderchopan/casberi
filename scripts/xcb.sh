@@ -16,12 +16,13 @@
 # are forwarded to the build, so `kill`/`pkill -P` on this script still stops it.
 #
 #   XCB_NO_LOCK=1   run xcodebuild unlocked (a cheap `-showBuildSettings`, say)
-#   XCB_LOCK=<path> a different lock file (the self-test's own)
+#   XCB_LOCK=<path> a different lock file (the self-test's own, and selftest-lock.sh's)
 #   --self-test     prove two holders serialise and the exit code survives
 #
 # Not covered: builds started from the Xcode IDE or the Xcode MCP server.
 
 LOCK=${XCB_LOCK:-/tmp/casberi-xcodebuild.lock}
+WHAT=${XCB_WHAT:-build lock}
 
 if [[ "$1" == "--self-test" ]]; then
   zmodload zsh/datetime
@@ -44,26 +45,28 @@ if [[ "$1" == "--self-test" ]]; then
 fi
 
 CMD=${XCB_CMD:-xcodebuild}
+OWN_CMD=${XCB_CMD:-}
+unset XCB_CMD XCB_LOCK XCB_WHAT   # never inherited by what runs under the lock
 [[ -n "${XCB_NO_LOCK:-}" ]] && exec "$CMD" "$@"
 # Your Aztec account's engine and prover are fetched and built, not committed
 # (prd §1700); a real build needs them current. A no-op when they are.
-if [[ -z "${XCB_CMD:-}" ]]; then
+if [[ -z "$OWN_CMD" ]]; then
   "${0:A:h}/aztec-engine.sh" ensure || { print -u2 "xcb: the Aztec engine could not be made"; exit 1; }
 fi
 
 exec /usr/bin/perl -MFcntl=:flock -MPOSIX=WNOHANG -e '
-  my ($lock, @cmd) = @ARGV;
+  my ($lock, $what, @cmd) = @ARGV;
   open(my $fh, "+>>", $lock) or die "xcb: cannot open $lock: $!\n";
   unless (flock($fh, LOCK_EX | LOCK_NB)) {
     seek($fh, 0, 0); my $who = <$fh> // "unknown"; chomp $who;
-    print STDERR "xcb: waiting for the build lock — held by $who\n";
+    print STDERR "xcb: waiting for the $what — held by $who\n";
     my $t = time;
     flock($fh, LOCK_EX) or die "xcb: flock: $!\n";
-    printf STDERR "xcb: got the build lock after %ds\n", time - $t;
+    printf STDERR "xcb: got the $what after %ds\n", time - $t;
   }
   truncate($fh, 0);
   my $cwd = `pwd`; chomp $cwd;
-  syswrite($fh, "pid $$ since " . scalar(localtime) . " in $cwd\n");
+  syswrite($fh, "pid $$ since " . scalar(localtime) . " in $cwd: $cmd[0]\n");
   my $pid = fork() // die "xcb: fork: $!\n";
   if ($pid == 0) { exec { $cmd[0] } @cmd; die "xcb: exec $cmd[0]: $!\n" }
   $SIG{INT} = "IGNORE";   # the terminal already sent it to the build
@@ -71,4 +74,4 @@ exec /usr/bin/perl -MFcntl=:flock -MPOSIX=WNOHANG -e '
   1 while waitpid($pid, 0) == -1 && $!{EINTR};
   my $st = $?;
   exit($st & 127 ? 128 + ($st & 127) : $st >> 8);
-' "$LOCK" "$CMD" "$@"
+' "$LOCK" "$WHAT" "$CMD" "$@"

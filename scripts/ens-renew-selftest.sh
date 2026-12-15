@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # ENS renew self-test — the SHIPPED encoding behind the renew card (prd §540,
 # paid in a stablecoin since ENSv2, prd §1585):
 #

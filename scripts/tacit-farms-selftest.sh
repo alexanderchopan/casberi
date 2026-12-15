@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Tacit's farms (prd §1993). Earn shows each farm's rate, priced from Tacit's
 # own pools: a year's TAC over what the bonded shares are worth, the pool
 # worth twice the side we can name, cETH named in TAC by the TAC/cETH pool.

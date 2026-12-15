@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Feed-seam self-test (prd §866, 2026-09-21) — the day seam you feel:
 #
 #   Casberi/Casberi/Model/FeedSeam.swift   compiled WHOLE and unmodified

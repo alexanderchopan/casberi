@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Rocket Money self-test (2026-09-15) — the READ-ONLY guarantee, and
 # the host disclosure this seat owes now that it SHIPS (§780b promoted it out
 # of `#if DEBUG`):

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Steady-rows self-test (owner, 2026-12-10) — Transactions draws one row shape,
 # a swap as one row, and a day's repeats as one row that opens in place:
 #

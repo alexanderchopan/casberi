@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Service identity (one identity per service), compiled AS SHIPPED.
 #
 # `Model/ServiceIdentity.swift` is Foundation-only and compiles WHOLE. It is

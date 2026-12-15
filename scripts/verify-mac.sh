@@ -286,7 +286,7 @@ export MST_DUR="$_MST_DUR"
     [[ -f "$_MST_DUR/$_b" ]] && _sec="$(<"$_MST_DUR/$_b")"
     printf '%s\t%s\n' "$_sec" "$_st"
   done | sort -rn -k1,1 | cut -f2- } \
-  | xargs -P "$(sysctl -n hw.ncpu 2>/dev/null || print 4)" -I{} zsh -c '
+  | "$ROOT/scripts/selftest-lock.sh" xargs -P "$(sysctl -n hw.ncpu 2>/dev/null || print 4)" -I{} zsh -c '
       s="$1"; b="${s:t:r}"
       # Wall time per harness, so growth is visible the week it lands rather
       # than when a pass crosses an hour. `zsh/datetime` because macOS `date`

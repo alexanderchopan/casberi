@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi row-window self-test — the bound that keeps a long list from costing
 # a sheet drag ten seconds of wall clock (prd §657, build 539's watchdog):
 #

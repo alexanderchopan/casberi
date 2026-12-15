@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi signer self-test, the §913 half — the arithmetic behind the three
 # things the co-signer signs beyond a Safe transaction, and the one way it is
 # asked (prd §913, docs/specs/signer-spec.md §12).

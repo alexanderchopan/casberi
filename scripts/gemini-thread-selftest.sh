@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Gemini thread self-test (prd §1627) — which of the answers on
 # gemini.google.com's page is the answer to what Casberi typed, compiled WHOLE
 # and unmodified:

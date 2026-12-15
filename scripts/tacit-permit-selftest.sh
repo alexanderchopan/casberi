@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Make TAC private (prd §1971 item 20): the permit your co-signer signs, and
 # the checks before it is asked for (`Casberi/Casberi/Model/TacitPermit.swift`),
 # compiled WHOLE with the general EIP-712 encoder it leans on.

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi claim-links self-test (docs/specs/claim-links-spec.md):
 #
 #   Casberi/Casberi/Model/ClaimLink.swift   (compiled whole)

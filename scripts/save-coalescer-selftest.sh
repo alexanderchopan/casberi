@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi save-coalescer self-test (prd §658, 2026-09-08) — proves that a
 # foreground sweep's ~45 per-bridge saves become a handful, and that nothing
 # else is ever held.

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi agent-panel self-test — what is left of the agent's instrument panel
 # (prd §334) after the chip peek went in §836 and took every per-room figure
 # and the ranking between them with it:

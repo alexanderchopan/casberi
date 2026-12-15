@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # alchemy-brake-selftest.sh — the Alchemy brake (2026-10-20): a 429 holds
 # EVERY Alchemy request on the phone, not one, then lets them go spaced.
 #

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # round-ups-pot-selftest.sh — Round-ups, set aside as you go (prd §1690): one
 # send's step (change, carry with what was owed, a move decided by what is
 # ALREADY set aside), Across's floor, the pot and owed after a send, the

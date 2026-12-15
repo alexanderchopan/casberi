@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Shield bridge self-test (prd §1700b, §1700d, §1700e) — the words Casberi
 # writes to Shield's contracts and the guards around them:
 #

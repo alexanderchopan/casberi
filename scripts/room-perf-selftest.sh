@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # room-perf-selftest.sh — the 2026-08-21 perf pass's invariants, as checks.
 #
 # Two costs were removed from paths a person feels, and BOTH removals are

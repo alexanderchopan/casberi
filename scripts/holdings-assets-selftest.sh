@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi holdings-assets self-test — Holdings' one list (prd §2046, user
 # 2026-12-03: "i really like the one list"; §2015: "i like the small balances
 # folded"):

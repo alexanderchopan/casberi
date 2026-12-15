@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # private-money-selftest.sh — Move to private and the private rows (prd §1554).
 #
 # Compiles the pure halves WHOLE and drives them:

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Aztec engine self-test (the name is the old one: it began as the connect
 # self-test, prd §1700j). Casberi stopped connecting to Aztec apps on
 # 2026-12-06, so the connect gate (`tools/aztec-engine/src/connect-gate.js`),

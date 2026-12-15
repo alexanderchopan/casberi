@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # A request for TAC (`Model/TacitPayLink.swift`), compiled AS SHIPPED.
 #
 # Receive's Tacit place shares the link Tacit's own Request card makes, and

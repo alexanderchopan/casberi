@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Your own node (prd §1517, Phase 5 of docs/specs/signing-safety-spec.md) —
 # `OwnNode`: the address rule (http or https, a host, nothing else), the
 # check's verdict (the chain id must be the network's and a block must

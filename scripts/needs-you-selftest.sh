@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi needs-you self-test — Needs you lives in its place, Day is dated
 # rows, the Feed has no Wallet section, and no tab wears a badge
 # (prd §1413, §1489, §1490; was day-needs-selftest.sh, prd §1327 item 9):

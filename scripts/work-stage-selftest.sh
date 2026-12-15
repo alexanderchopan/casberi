@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # work-stage-selftest.sh — the Work receipt's judgement, compiled AS SHIPPED.
 #
 # WHY THIS EXISTS. `WorkStage` decides what a Work thing sheet SAYS HAPPENED —

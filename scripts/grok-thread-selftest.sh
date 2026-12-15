@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Grok thread self-test (prd §1626) — which response in grok.com's
 # own `load-responses` read is the answer to what Casberi typed, compiled
 # WHOLE and unmodified:

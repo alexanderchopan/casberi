@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Walletbeat and ETHBEAT as scans (2026-12-06, `BeatScan`), compiled AS SHIPPED.
 #
 # Nothing on this host can make ETHBEAT re-rate Tacit Pay or Walletbeat publish

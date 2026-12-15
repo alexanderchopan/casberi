@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi Dodo Payments self-test — verifies the SHIPPED pure judgement behind
 # the Dodo Payments feed-room head (2026-09-01, prd §558):
 #

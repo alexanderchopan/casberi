@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi readable-body self-test — the extractor that turns a saved page into
 # the words the sheet draws (prd §645 pass 5, 2026-09-08).
 #

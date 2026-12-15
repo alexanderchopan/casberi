@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Buy, Move's fourth verb (prd §1473), compiled AS SHIPPED.
 #
 # `Model/BitrefillBuy.swift` is Foundation-only, so this compiles it WHOLE,

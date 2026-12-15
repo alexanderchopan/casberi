@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi feed-reading self-test — the §455 pass over the reading rooms
 # (2026-08-23): the article you can actually read, the board that narrows its
 # own room, and the feed that says when it stopped answering.

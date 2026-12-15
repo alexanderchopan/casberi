@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi ask-scope self-test — guards the PERF work of 2026-08-13, which made
 # tapping an agent chip stop materialising the entire store twice.
 #

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # recovery-phrase-selftest.sh — Export keys' recovery phrase (2026-12-08).
 #
 # Export keys shows Railgun's wallet as 24 words. A wrong word is a phrase

@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Addresses self-test (prd §916, 2026-09-24) — the contact index and the link
 # ledger, the pure half of the unified contacts list:
 #

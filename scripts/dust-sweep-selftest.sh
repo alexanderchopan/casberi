@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Dust-sweep self-test (prd §1537) — Move › Sweep: every token on one network
 # under $1 (or $5) swapped for ETH in one transaction:
 #

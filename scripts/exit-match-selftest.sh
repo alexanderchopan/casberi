@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Exit-match self-test (improve spec 2026-12-10 item 13): a private exit in
 # the amount a deposit came in, or soon after one, is said in Move.
 #

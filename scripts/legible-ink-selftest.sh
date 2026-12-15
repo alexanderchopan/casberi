@@ -1,4 +1,5 @@
 #!/bin/bash
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Legible-ink self-test (2026-08-14, the All-feed source tint).
 #
 # WHY THIS EXISTS. `BandRow`'s trailing label wears its SOURCE's brand hue.

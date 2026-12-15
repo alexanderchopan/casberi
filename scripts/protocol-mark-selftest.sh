@@ -1,4 +1,5 @@
 #!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
 # Casberi protocol-mark self-test — the SHIPPED rule for which protocol's mark
 # rides the corner of a wallet row's action glyph (prd §1685):
 #
