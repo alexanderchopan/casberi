@@ -22,11 +22,14 @@ extension FeedScreen {
             walletRestoringRow
             // Empty, a place is its name at $0 (§769: what would fill it,
             // empty); Move is the way in (prd §2017).
-            // Each place as big as its share of what is private (prd §2055).
-            let side = places.reduce(0) { $0 + ($1.usd ?? 0) }
-            ForEach(places) { place in
-                walletPlaceHead(place, mask: mask, first: place.id == places.first?.id, of: side)
-                walletPrivateGroupRows(place, rows: rows, mask: mask)
+            // Each place its own bubble, as Send's From (2026-12-14).
+            ForEach(Self.holdingsShown(places, id: \.id)) { place in
+                let empty = walletPrivatePlaceEmpty(place, rows: rows)
+                walletPlaceHead(place, mask: mask, alone: empty)
+                if !empty {
+                    walletPrivateGroupRows(place, rows: rows, mask: mask).walletBubble(.nested)
+                    WalletBubbleEnd()
+                }
             }
             // Privacy Pools' notes in a build that cannot move to private
             // still stand, under no name.
@@ -81,6 +84,22 @@ extension FeedScreen {
         }
     }
 
+    /// Nothing stands under this place's name.
+    func walletPrivatePlaceEmpty(_ place: HomePlace, rows: [PrivateMoney.Row]) -> Bool {
+        switch place.id {
+        case Self.homePoolsPlace:
+            return rows.isEmpty && walletFreshWaiting.isEmpty && ClaimLinks.shared.waiting.isEmpty
+        case Self.homeRailgunPlace:
+            return RailgunHoldings.shared.spendableShown.isEmpty && RailgunHoldings.shared.pendingShown.isEmpty
+        case Self.homeAztecPlace:
+            let store = AztecAccountStore.shared
+            return !walletShowsAztec || (store.privateHeld.isEmpty && store.nftsHeld.isEmpty && store.arriving.isEmpty
+                && store.publicHeld.isEmpty && !store.shown.used)
+        default:
+            return false
+        }
+    }
+
     /// The rows under one private place's header (prd §1973 item 7).
     @ViewBuilder
     func walletPrivateGroupRows(_ place: HomePlace, rows: [PrivateMoney.Row], mask: String?) -> some View {
@@ -111,35 +130,50 @@ extension FeedScreen {
         }
     }
 
-    /// **A PLACE (prd §2046, over §1973 item 7):** Home's place word for word
-    /// and dollar for dollar, the strongest words in the list, its tokens
-    /// under it. **ITS TOTAL IS GREY, AT THE ROWS' RUNG (prd §2048, user,
-    /// 2026-12-03: "i thik the place totals in gray is good"):** the page
-    /// has one big number, the balance over the switch, and a place's sum
-    /// reads as Activity's day total does beside its day. Words, never a door: Move is the way in (prd §2017), and
-    /// nothing folds. Air parts one place from the next.
-    func walletPlaceHead(_ place: HomePlace, mask: String?, first: Bool = false, of side: Double? = nil) -> some View {
+    /// **A PLACE, AS SEND'S FROM DRAWS IT (owner, 2026-12-14, over §2055's
+    /// names sized by share):** its mark, its name, the network it is on in
+    /// grey, and its total, grey (prd §2048, user: "i thik the place totals
+    /// in gray is good"): its tokens under it carry the white figures. Words,
+    /// never a door (prd §2017), and nothing folds. It opens the place's
+    /// bubble; `alone`, it is the whole of it.
+    func walletPlaceHead(_ place: HomePlace, mask: String?, alone: Bool = false) -> some View {
         let figure = place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) } ?? ""
-        // **A PLACE IS AS BIG AS ITS SHARE OF ITS SIDE (prd §2055):** never
-        // under the smallest heading, and its total at its own size, grey.
-        // With no side to share (an app's pick, a followed wallet) and under
-        // Hide balances it is the section rung, its total the row's.
-        let rung = side.flatMap { mask == nil ? max(.medium, HoldingsAssets.rung(worth: place.usd ?? 0, of: $0)) : nil }
-        return HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            Text(verbatim: place.name)
-                .dsText(rung.map(Self.holdingsName) ?? .heading24)
-                .foregroundStyle(DS.headInk)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .layoutPriority(1)
-            Spacer(minLength: DS.Space.s2)
-            walletRowFigure(figure, tone: DS.textSecondary, style: rung.map(Self.holdingsFigure) ?? .price17)
+        let word = Self.placeWord(place.id)
+        return HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+            Group {
+                if let mark = Self.placeMark(place.id) {
+                    DSPlaceMark(mark: mark)
+                } else {
+                    AssetMark(name: place.name, size: DS.Mark.row)
+                }
+            }
+            .accessibilityHidden(true)
+            // One line, as From draws it: the name gives way, never the
+            // money. Only the largest text sizes stack.
+            let large = typeSize.isAccessibilitySize
+            // One `Text`, so a tight line steps down whole: two beside each
+            // other cut the name first ("Privacy… Ethereum").
+            let name = (Text(verbatim: place.name).foregroundStyle(DS.textPrimary)
+                + Text(verbatim: word.map { "  " + $0 } ?? "").fontWeight(.regular).foregroundStyle(DS.textSecondary))
+                .dsText(.heading17)
+            if large {
+                VStack(alignment: .leading, spacing: 0) {
+                    name
+                    walletRowFigure(figure, tone: DS.textSecondary)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                name.lineLimit(1).minimumScaleFactor(0.8)
+                Spacer(minLength: 0)
+                walletRowFigure(figure, tone: DS.textSecondary)
+            }
         }
-        .padding(.top, first ? DS.Space.s2 : DS.Space.s4)
+        .frame(minHeight: WalletCardStyle.ledgerHead + DS.Space.s2)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [place.name, figure].joined(separator: ". ")))
+        .accessibilityLabel(Text(verbatim: [place.name, word, figure].compactMap { $0 }.joined(separator: ". ")))
         .accessibilityAddTraits(.isHeader)
         .walletListRow()
+        .walletBubble(alone ? .lone : .head)
     }
 
     /// Private money is yours alone: Yours and All, never a followed wallet
@@ -974,31 +1008,46 @@ extension WalletPortfolio {
 }
 
 extension FeedScreen {
-    /// **A HOLDINGS ROW'S WORDS (prd §2046, over §1954's two lines):** the
-    /// name, then one short fact after it in grey, on one line. The name
-    /// never gives way; a fact that does not fit beside it stands under it.
-    @ViewBuilder
+    /// A Holdings row's words (`WalletLedgerWords`).
     func walletLedgerWords(_ name: String, fact: String?, factInk: Color = DS.textSecondary,
                            nameInk: Color = DS.textPrimary, style: DSTextStyle = .body17) -> some View {
-        let nameText = Text(verbatim: name)
-            .dsText(style)
-            .foregroundStyle(nameInk)
-            .lineLimit(1)
-            .minimumScaleFactor(0.7)
+        WalletLedgerWords(name: name, fact: fact, factInk: factInk, nameInk: nameInk, style: style)
+    }
+
+    /// How many of a token, from its base units: a row's figure where it has
+    /// no price, masked under Hide balances.
+    static func heldWords(_ units: String, decimals: Int) -> String {
+        WalletValue.held(wholeUnits(units, decimals: decimals))
+    }
+}
+
+/// **A HOLDINGS ROW'S WORDS (prd §2046, over §1954's two lines):** the name,
+/// then one short fact after it in grey, on one line. The name never gives
+/// way; a fact that does not fit beside it stands under it. Stepped in under
+/// its place the fact always stands under the name (2026-12-14): beside it,
+/// "1.5% on Aave" ran into the dollars.
+struct WalletLedgerWords: View {
+    let name: String
+    let fact: String?
+    var factInk: Color = DS.textSecondary
+    var nameInk: Color = DS.textPrimary
+    var style: DSTextStyle = .body17
+    @Environment(\.walletBubble) private var bubble
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
         if let fact, !fact.isEmpty {
-            let factText = Text(verbatim: fact)
-                .dsText(.fact15)
-                .foregroundStyle(factInk)
-            // One line where both fit; at a large text size the fact goes
-            // under the name whole, never cut mid-word (#608, prd §2046).
-            ViewThatFits(in: .horizontal) {
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    nameText.layoutPriority(1)
-                    factText.lineLimit(1)
-                }
-                VStack(alignment: .leading, spacing: 0) {
-                    nameText
-                    factText.lineLimit(2)
+            if bubble == .nested {
+                stacked(fact, whole: fact.count <= 28 && !typeSize.isAccessibilitySize)
+            } else {
+                // One line where both fit; at a large text size the fact goes
+                // under the name whole, never cut mid-word (#608, prd §2046).
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                        nameText.layoutPriority(1)
+                        factText(fact).lineLimit(1)
+                    }
+                    stacked(fact)
                 }
             }
         } else {
@@ -1006,9 +1055,19 @@ extension FeedScreen {
         }
     }
 
-    /// How many of a token, from its base units: a row's figure where it has
-    /// no price, masked under Hide balances.
-    static func heldWords(_ units: String, decimals: Int) -> String {
-        WalletValue.held(wholeUnits(units, decimals: decimals))
+    /// A short fact steps down before it wraps ("Farm · earned 3.42 TAC").
+    private func stacked(_ fact: String, whole: Bool = false) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            nameText
+            factText(fact).lineLimit(whole ? 1 : 2).minimumScaleFactor(whole ? 0.8 : 1)
+        }
+    }
+
+    private var nameText: some View {
+        Text(verbatim: name).dsText(style).foregroundStyle(nameInk).lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private func factText(_ fact: String) -> some View {
+        Text(verbatim: fact).dsText(.fact15).foregroundStyle(factInk)
     }
 }

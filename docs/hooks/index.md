@@ -259,6 +259,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget` — Privacy Pools v2 engine, Sepolia only (`privacyEngine|`); `discover` also checks the balance against Ethereum through Kohaku's provider (`privacyEngine| check`) → docs/hooks/wallet.md · prd §1540 · §1569a
 - `-moveToPrivate YES` `-movePrivateSend YES` `-privateMoneySample YES|mainnet|clear` — Send, privately (Sepolia, DEBUG): Holdings' Private section; `-moveHiddenPreview soon|<n>`: How hidden, in the foot (§1738) → docs/hooks/wallet.md · prd §1554
 - `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's scramble (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
+- `-homeFeedless YES` — Home as someone with only a wallet has it: no feed, its three latest transactions large (`homeFeedless`)
 - `-figureCircleSample YES` — circle Home's Transactions figure 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`)
 - `-awayReceiptSample send|swap|private` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)

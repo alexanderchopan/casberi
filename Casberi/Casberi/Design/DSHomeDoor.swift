@@ -58,86 +58,13 @@ struct DSHomeDoor: View {
     }
 }
 
-/// **THE FEED'S SECTIONS, AS CIRCLES (prd §1850, over §1843's jump chips).**
-/// One circle a section standing on the page, its word under it: Needs you
-/// wears how many wait, the Wallet its glyph, and a category the mark of the
-/// app whose row leads it. A circle jumps to its section.
-///
-/// **A RING SAYS UNSEEN, NEVER "SOMETHING IS HERE" (owner, 2026-12-14, over
-/// §1850's "the circles shouldn't have rings b/c they always are new
-/// stuff").** The newest thing always stands, so a ring lights only for one
-/// you have not seen, and goes out once you reach its section
-/// (`ActivitySeen.rings`), as a story's does once you have looked.
-struct DSHomeCircle<Face: View>: View {
-    let name: String
-    var tone: DSHomeDoor.Tone = .rest
-    /// The things its section draws that could be new.
-    var ids: [UUID] = []
-    @ViewBuilder var face: Face
-
-    var body: some View {
-        VStack(spacing: DS.Space.s1) {
-            face
-                .frame(width: DSHomeCircleMetrics.face, height: DSHomeCircleMetrics.face)
-                .clipShape(Circle())
-                .overlay { HomeCircleRing(ids: ids) }
-                .padding(DSHomeCircleMetrics.ringReach)
-                .accessibilityHidden(true)
-            Text(verbatim: name)
-                .dsText(.label12)
-                .foregroundStyle(tone == .attention ? DS.attentionInk : DS.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
-        }
-        .frame(width: DSHomeCircleMetrics.column)
-        .contentShape(Rectangle())
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: name))
-        .accessibilityValue(ActivitySeen.shared.rings(ids) ? Text("New") : Text(verbatim: ""))
-        .accessibilityAddTraits(.isButton)
-    }
-}
-
-/// A circle's ring: the brand's while its section holds something new you
-/// have not reached, a faint one after. It reads `ActivitySeen` itself, so a
-/// ring going out redraws a ring and never the page.
-struct HomeCircleRing: View {
-    let ids: [UUID]
-
-    var body: some View {
-        let lit = ActivitySeen.shared.rings(ids)
-        Circle()
-            .strokeBorder(lit ? DS.brand : DS.fillLine,
-                          lineWidth: lit ? DSHomeCircleMetrics.ring : DSHomeCircleMetrics.ring / 2)
-            .padding(-DSHomeCircleMetrics.ringReach)
-            .animation(DS.Motion.standard, value: lit)
-    }
-}
-
+/// A token face and its column, Move's tiles (Home's circles wore it until
+/// 2026-12-14).
 enum DSHomeCircleMetrics {
-    /// The ring's line, and how far it stands out from the face: a gap as
-    /// wide as the line, then the line.
-    static let ring: CGFloat = 2.5
-    static let ringReach: CGFloat = ring * 2
     /// The circle, and the column its word may fill. A seat's face since
     /// prd §1857 (was `hero`, 60pt): five apps fit across a phone.
     static let face: CGFloat = DS.Face.seat
     static let column: CGFloat = 60
-}
-
-/// A glyph on the quiet wash: a category's face while no app of it has a
-/// mark to show.
-struct DSHomeCircleGlyph: View {
-    let glyph: String
-
-    var body: some View {
-        ZStack {
-            Circle().fill(DS.fillFaint)
-            Image(systemName: glyph)
-                .dsGlyph(.title)
-                .foregroundStyle(DS.brandInk)
-        }
-    }
 }
 
 /// **A FACT ROW (prd §1851).** Home's Holdings line and the Wallet section's

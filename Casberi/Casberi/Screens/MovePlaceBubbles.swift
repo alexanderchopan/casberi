@@ -23,7 +23,7 @@ struct MovePlaceBubbles: View {
             if sides.count > 1 {
                 FlowLayout(spacing: DS.Space.s2) {
                     ForEach(sides, id: \.self) { s in
-                        bubble(s, mark: nil, on: side == s) {
+                        DSBubbleChip(words: s, on: side == s) {
                             self.side = side == s ? nil : s
                             self.place = nil
                         }
@@ -32,7 +32,7 @@ struct MovePlaceBubbles: View {
                 if onSide.count > 1 {
                     FlowLayout(spacing: DS.Space.s2) {
                         ForEach(onSide) { p in
-                            bubble(p.title ?? "", mark: p.mark, on: place == p.id) {
+                            DSBubbleChip(words: p.title ?? "", mark: p.mark, on: place == p.id) {
                                 self.place = place == p.id ? nil : p.id
                             }
                         }
@@ -41,29 +41,5 @@ struct MovePlaceBubbles: View {
             }
             MoveTokenGrid(places: shown, folds: true)
         }
-    }
-
-    private func bubble(_ words: String, mark: String?, on: Bool, act: @escaping () -> Void) -> some View {
-        Button {
-            DSHaptic.selection()
-            withAnimation(DS.Motion.standard) { act() }
-        } label: {
-            HStack(spacing: DS.Space.s2) {
-                if let mark {
-                    Image(mark).resizable().scaledToFill()
-                        .frame(width: DS.Mark.row, height: DS.Mark.row)
-                        .clipShape(Circle())
-                }
-                Text(verbatim: words).dsText(.heading17)
-                    .foregroundStyle(on ? DS.page : DS.textPrimary)
-            }
-            .padding(.horizontal, DS.Space.s4)
-            // 46 either way, a mark's row or a word's.
-            .padding(.vertical, mark == nil ? DS.Space.s3 : DS.Space.s2)
-            .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.reply())
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(PressSpring())
-        .accessibilityAddTraits(on ? [.isSelected] : [])
     }
 }

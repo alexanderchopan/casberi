@@ -44,12 +44,35 @@ struct HomeMessageTests {
         #expect(DSThreadRun.at(0, of: 1) == DSThreadRun(opens: true, ends: true))
     }
 
-    /// The first section is told, the next answers it, whichever are drawn.
-    @MainActor @Test func sectionsTakeTurns() {
-        #expect(FeedScreen.trailingSections(["Build", "Agents", "Social", "Media"]) == ["Agents", "Media"])
-        #expect(FeedScreen.trailingSections(["Build", "Social"]) == ["Social"])
-        #expect(FeedScreen.trailingSections(["Build"]).isEmpty)
-        #expect(FeedScreen.trailingSections([]).isEmpty)
+    /// What you wrote stands on your side; a run ends where the side turns.
+    @MainActor @Test func yourOwnWordsStandOnYourSide() {
+        let told = UUID(), also = UUID(), yours = UUID()
+        let runs = FeedScreen.sides([told, also, yours], yours: [yours])
+        #expect(runs.map(\.opens) == [true, false, true])
+        #expect(runs.map(\.ends) == [false, true, true])
+        #expect(FeedScreen.sides([], yours: []).isEmpty)
+    }
+
+    /// Money that waits says how much; words stay words.
+    @Test func anAskOfMoneyIsItsFigure() {
+        #expect(HomeMessage.ask("£200 → €235 · Deposit")?.figure == "£200 → €235")
+        #expect(HomeMessage.ask("£200 → €235 · Deposit")?.words == "Deposit")
+        #expect(HomeMessage.ask("Renew casberi.eth") == nil)
+    }
+
+    /// A move's amount, unsigned, under the other side's name.
+    @Test func aMoveIsItsAmount() {
+        let swap = HomeMessage.move("Swapped 1,240 USDC → 0.4962 ETH on Uniswap")
+        #expect(swap?.name == "Uniswap")
+        #expect(swap?.figure == "0.4962 ETH")
+        #expect(swap?.words == "for 1,240 USDC")
+        let got = HomeMessage.move("Received 0.42 ETH from Coinbase")
+        #expect(got?.name == "From Coinbase")
+        #expect(got?.figure == "0.42 ETH")
+        #expect(HomeMessage.move("Renewed casberi.eth") == nil)
+        let charge = HomeMessage.move("Blue Bottle · $6.50")
+        #expect(charge?.name == "Blue Bottle")
+        #expect(charge?.figure == "$6.50")
     }
 
     /// Your reply ends the run over it; the next bubble begins another.
@@ -60,26 +83,18 @@ struct HomeMessageTests {
         #expect(DSThreadRun.runs(answered: []).isEmpty)
     }
 
-    /// A ring is out once its section is reached, and lights again only for
-    /// something that lands after.
-    @MainActor @Test func aRingGoesOutWhenReached() {
+    /// A thing seen on one visit is not new on the next.
+    @MainActor @Test func whatWasOnScreenIsSeenOnceYouLeave() {
         let seen = ActivitySeen.shared
         seen.forget()
-        let first = UUID(), second = UUID(), later = UUID()
-        #expect(!seen.rings([]))
-        #expect(seen.rings([first, second]))
-        seen.reach([first, second])
-        #expect(!seen.rings([first, second]))
-        #expect(seen.isNew(first), "the dot outlives the ring")
-        #expect(seen.rings([later, first, second]))
-        seen.mark(later)
-        #expect(!seen.rings([later, first, second]))
-        // Left with one row never on screen: the next visit rings for it.
+        let first = UUID(), second = UUID()
+        #expect(seen.isNew(first))
         seen.noteShown(first)
+        #expect(seen.isNew(first), "it keeps its dot while you look")
         seen.endVisit()
         seen.beginVisit()
         #expect(!seen.isNew(first))
-        #expect(seen.rings([first, second]))
+        #expect(seen.isNew(second))
         seen.forget()
     }
 }

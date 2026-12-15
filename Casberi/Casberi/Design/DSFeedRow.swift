@@ -108,6 +108,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// "What you rely on"); Home's stay titles alone.
     @Environment(\.dsThreadLine) private var threadLine
     @Environment(\.dsThreadInside) private var inside
+    @Environment(\.dsThreadName) private var opening
 
     /// The line this row draws, nil on the Feed (prd §1497).
     private var shownLine: Text? { titleOnly ? nil : line }
@@ -229,7 +230,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                 RemoteThumb(urlString: face, size: DS.Face.badge,
                             fallback: groupedSource, circular: true)
             }
-            Text(name)
+            (opening.map { $0.lead(Text($0.asks ? name == $0.name ? "" : FeedLook.saidOnce(name, $0.name) : name)) } ?? Text(name))
                 .dsText(.body17)
                 .environment(\.dsYourWords, yourWords)
                 .fontWeight(emphasized ? .medium : .regular)

@@ -142,7 +142,7 @@ One scroll and the only root.
   head lists the newest moves.
 - **Then what is new:** each app's newest thing, of any day, grouped by category; a
   category's name is a word, not a door (categories have no page on the phone),
-  and the circles above jump to its section. Life holds the day's calendars and
+  and chips above the feed show one category alone. Life holds the day's calendars and
   to-dos, your notes and Life's apps, as one section. No You section closes
   Home (2026-12-09): a thing with no category is not news. An app's row is one bubble
   holding its icon, its name and its newest thing, as a notification does
@@ -150,14 +150,16 @@ One scroll and the only root.
   always stands, so Home reads as notifications and never empties
   (2026-12-11, over 2026-12-08's "seen rows leave"). What is new (not on
   screen when you last left Home, not opened since) leads its section
-  with a dot after its name, and its category's circle wears a ring until you
-  reach that section (2026-12-14); a seen row wears nothing. Nothing moves while you are looking.
+  with a dot after its name (2026-12-14); a seen row wears nothing. Nothing moves while you are looking.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new. A card's offer is not an ask: it stays
   on its card, never in Needs you; a price rise is said once, as its two
-  prices ("Notion went up", "$10.00 to $12.00") (2026-12-09). On Home it is three rows at most: your
-  account's ask, the Wallet's, then what your apps ask, newest first. An app
-  whose ask has no room keeps its row in its category.
+  prices ("Notion went up", "$10.00 to $12.00") (2026-12-09). On Home it is every
+  app that asks, one row each (2026-12-14): your account's ask, the Wallet's,
+  then what your apps ask, newest first; such an app has no second row in its
+  category.
+- With no apps connected, Home is one screen: the money, then Latest, the
+  three newest transactions, large (2026-12-14).
 - Empty, Home draws the start: set up your wallet, set up your feed.
 
 ### Move

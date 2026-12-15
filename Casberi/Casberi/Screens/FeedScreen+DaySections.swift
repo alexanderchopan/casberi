@@ -427,7 +427,7 @@ extension FeedScreen {
                 // wallet; Apps is the door at the head, and "Set up your feed"
                 // closes for good (user: "can it be dismissable?").
                 let jumps = homeHeadShown ? homeJumpNames(visible, panel: false) : []
-                if homeHeadShown { homeHeadSection(visible, jumps: jumps, panel: false) }
+                if homeHeadShown { homeHeadSection(visible, panel: false) }
                 // A new person's start leads the panel (prd §1858).
                 if starts, quietActivity, homeHeadShown { activityStartSection }
                 Group {
@@ -435,9 +435,10 @@ extension FeedScreen {
                     // No Money on the Mac, which carries no wallet (prd §1893).
                     if WalletHere.isOn, !starts || quietActivity { activityMoneySection(visible, nextEventID: nextEventID) }
                 }
-                .environment(\.feedSectionLeads, Self.homeLeadAnchor(jumps))
                 .environment(\.feedSectionClose, homeHeadShown)
                 if starts, quietActivity, !homeHeadShown { activityStartSection }
+                // Under the money and what needs you, over the feed they filter.
+                if homeHeadShown { homeChips(jumps) }
             }
             feedScrollSections(visible,
                                hiding: drawsLead ? Set(homeCover.flatMap { $0.isLive ? [$0.id] : nil } ?? []) : [],
@@ -1174,7 +1175,10 @@ extension FeedScreen {
                                           threadRun: threadRuns[thing.id])
                                 // Who speaks, where Home's bubble holds its
                                 // mark (`DSThreadSpeaking`); unread elsewhere.
-                                .environment(\.dsThreadSpeaker, Self.activityAppName(thing.source))
+                                .environment(\.dsThreadSpeaker, threadRuns.isEmpty ? Self.activityAppName(thing.source) : nil)
+                                // On Home an ask opens with what it asks.
+                                .environment(\.dsThreadName, threadRuns.isEmpty ? nil : DSThreadName(name: Self.askName(thing), asks: true))
+                                .bubbleArrives(2 + (threadRuns[thing.id]?.order ?? 0), from: threadRuns.isEmpty ? 1 : DSBubble.dealt)
                         }
                     }
                 }

@@ -617,6 +617,7 @@ struct BandRow: View {
     @Environment(\.dsThread) var thread
     /// Home: the lead stands inside the bubble (`DSThreadSpeaking`).
     @Environment(\.dsThreadInside) var threadInside
+    @Environment(\.dsThreadName) var threadName
     /// Transactions' quiet ledger (`FeedScreen.walletLedgerWeight`): an
     /// amount regular, money in semibold.
     @Environment(\.walletLedgerAmounts) var ledgerAmounts

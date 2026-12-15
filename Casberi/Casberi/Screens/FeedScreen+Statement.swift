@@ -77,6 +77,8 @@ extension FeedScreen {
             // **A MONTH TEARS OFF (delight pass, 2026-12-07):** going to
             // another month, this sheet lifts off and falls away and that
             // month's feeds up from the edge under it.
+            // The slip at the bubbles' edge, its words in the page's column.
+            .padding(.horizontal, HomeSlipPaper.margin - DSRoomChassis.rowInset)
             .id(reading.month)
             .transition(reduceMotion ? .opacity : .asymmetric(
                 insertion: .move(edge: .bottom).combined(with: .opacity),

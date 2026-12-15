@@ -92,6 +92,10 @@ enum HomeScope {
     static let notesSection = "Notes"
 
     @MainActor static func feedCategories(chips: [String]) -> [String] {
+        #if DEBUG
+        // `-homeFeedless YES`: Home as someone with only a wallet has it.
+        if UserDefaults.standard.bool(forKey: "homeFeedless") { return [] }
+        #endif
         let present = Set(chips)
         // **DAY IS A FEED SECTION (prd §1343, user: "we just make day a
         // section").** Day leads by default and moves like any category, and

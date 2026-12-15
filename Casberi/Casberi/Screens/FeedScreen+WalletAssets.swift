@@ -10,6 +10,8 @@ final class HoldingsFold {
     static let allSmall = "all"
 
     private(set) var lens: HoldingsLens = .all
+    /// The one place the list is narrowed to, under Private or Public.
+    private(set) var place: String?
     /// The one token open on All.
     private(set) var openAsset: String?
     /// The places (a network's id, or `allSmall`) whose small rows stand open.
@@ -34,8 +36,12 @@ final class HoldingsFold {
     func pick(_ picked: HoldingsLens) {
         guard picked != lens else { return }
         lens = picked
+        place = nil
         openAsset = nil
     }
+
+    /// The place, or every place again when it is the one picked.
+    func pickPlace(_ id: String) { place = place == id ? nil : id }
 
     /// Opened from outside, Holdings is All: the balance just pressed is the
     /// one it shows. Back from a page under it, it stands as it was.
@@ -44,6 +50,7 @@ final class HoldingsFold {
         if Self.asked != nil { return }
         #endif
         pick(.all)
+        place = nil
         openAsset = nil
     }
 
@@ -57,19 +64,37 @@ extension FeedScreen {
     /// followed wallet's, which hold one kind of thing.
     var walletHoldingsLensOn: Bool { walletShowsPrivatePlaces }
 
-    /// The switch, one row under the figure (prd §752: a picker sits in the
-    /// content). **NO BAND (user, 2026-11-28: "get rid of this bar on
-    /// holdings"):** the heads fold their sections themselves.
-    func walletHoldingsLensRow() -> some View {
+    /// The switch, under the figure (prd §752: a picker sits in the
+    /// content), in Send's bubbles (owner, 2026-12-14: "making those chips so
+    /// its more cohesive"). One of All, Private and Public is always lit.
+    /// Under Private and Public the side's places stand as a second row: one
+    /// narrows the list to it, again brings the rest back; none where the
+    /// side has one place. The figure stays the side's.
+    func walletHoldingsLensRow(places: [HomePlace]) -> some View {
         let fold = HoldingsFold.shared
-        return VStack(alignment: .leading, spacing: 0) {
-            DSRangeChips(ranges: HoldingsLens.allCases, range: fold.lens, label: \.label, slim: true, reads: true) { picked in
-                withAnimation(DS.Motion.standard) { fold.pick(picked) }
+        return VStack(alignment: .leading, spacing: DS.Space.s3) {
+            FlowLayout(spacing: DS.Space.s2) {
+                ForEach(HoldingsLens.allCases) { lens in
+                    DSBubbleChip(words: lens.label, on: fold.lens == lens) { fold.pick(lens) }
+                }
             }
-            .fixedSize(horizontal: true, vertical: false)
             .accessibilityElement(children: .contain)
             .accessibilityLabel(Text("Holdings by"))
+            if places.count > 1 {
+                FlowLayout(spacing: DS.Space.s2) {
+                    ForEach(places) { place in
+                        DSBubbleChip(words: place.name, mark: Self.placeMark(place.id), on: fold.place == place.id) {
+                            fold.pickPlace(place.id)
+                        }
+                    }
+                }
+                .accessibilityElement(children: .contain)
+                .accessibilityLabel(Text("Places"))
+            }
         }
+        .padding(.bottom, DS.Space.s3)
+        // The chips share the bubbles' edge, as Home's do.
+        .padding(.horizontal, HomeSlipPaper.margin - DSRoomChassis.rowInset)
         .walletListRow()
         // A tile that names private money lands on it (prd §1738, §2046).
         .task(id: chrome.walletScrollRequest) {
@@ -77,6 +102,31 @@ extension FeedScreen {
             fold.pick(.privately)
             chrome.walletScrollRequest = nil
         }
+    }
+
+    /// The places the list shows: all of them, or the one picked. A pick
+    /// that has since emptied narrows nothing.
+    static func holdingsShown<P>(_ places: [P], id: (P) -> String) -> [P] {
+        guard let picked = HoldingsFold.shared.place, places.contains(where: { id($0) == picked }) else { return places }
+        return places.filter { id($0) == picked }
+    }
+
+    /// A place's mark, as Send's From draws it: a private place's own, a
+    /// network's bundled one, nil where none is bundled.
+    static func placeMark(_ id: String) -> String? {
+        switch id {
+        case homePoolsPlace: "brand-privacy-pools"
+        case homeRailgunPlace: "brand-railgun"
+        case homeAztecPlace: "brand-aztec"
+        case homeTacitPlace: "brand-tacit"
+        default: WalletTokenSheet.networkMarks[id].map { "brand-" + $0 }
+        }
+    }
+
+    /// The network a private place is on, said beside its name as From says
+    /// it; a place that is its own network says nothing twice.
+    static func placeWord(_ id: String) -> String? {
+        id == homePoolsPlace || id == homeRailgunPlace ? YourAccountOp.ethereum.name : nil
     }
 
     /// The box's figure (prd §2046): All is Home's balance, dollar for dollar;
@@ -310,12 +360,14 @@ extension FeedScreen {
             // **IN ONE PLACE, A TOKEN OPENS ITS PAGE (prd §2048):** unfolding
             // drew one line that said the row again.
             let lone = asset.entries.count == 1 ? asset.entries.first.flatMap { listed.opens[$0.key] } : nil
-            walletAssetRow(asset, first: asset.id == shown.first?.id, mask: mask,
-                           rung: HoldingsAssets.rung(worth: asset.usd, of: total), page: lone)
+            // One token, one bubble: the rows share it.
+            walletAssetRow(asset, mask: mask, rung: HoldingsAssets.rung(worth: asset.usd, of: total), page: lone)
+                .walletBubble(asset.id == shown.first?.id ? .head : .line)
             if fold.openAsset == asset.id, lone == nil {
                 ForEach(Array(asset.entries.enumerated()), id: \.offset) { _, entry in
                     walletAssetEntryRow(entry, open: listed.opens[entry.key], mask: mask)
                 }
+                .walletBubble(.line)
             }
         }
         #if DEBUG
@@ -335,12 +387,14 @@ extension FeedScreen {
             walletSmallFoldRow(count: assets.count - at, usd: assets[at...].reduce(0) { $0 + $1.usd }, mask: mask) {
                 fold.openSmallRows(HoldingsFold.allSmall)
             }
+            .walletBubble(shown.isEmpty ? .head : .line)
         }
+        if !assets.isEmpty { WalletBubbleEnd() }
     }
 
     /// One token of All. `page`: held in one place, the row opens what that
     /// place's row opens and never unfolds.
-    private func walletAssetRow(_ asset: HoldingsAssets.Asset, first: Bool, mask: String?,
+    private func walletAssetRow(_ asset: HoldingsAssets.Asset, mask: String?,
                                 rung: HoldingsAssets.Rung = .plain,
                                 page: (() -> Void)? = nil) -> some View {
         let fold = HoldingsFold.shared
@@ -377,8 +431,6 @@ extension FeedScreen {
                 }
             }
             .frame(minHeight: Self.holdingsPitch(rung))
-            // The list starts as far under the switch as a place's name does.
-            .padding(.top, first ? DS.Space.s2 : 0)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -501,26 +553,36 @@ extension FeedScreen {
 
     /// **ONE NETWORK OF PUBLIC (prd §2015, amending §1973 item 4's cap):**
     /// its header, its rows over $10 up to the cap, then its small rows
-    /// folded into one line that opens them in place.
+    /// folded into one line that opens them in place. The network is its own
+    /// bubble, as Send's From draws it.
     @ViewBuilder
-    func walletPublicNetworkRows(_ group: PublicNetwork, first: Bool = false, of: Double? = nil,
+    func walletPublicNetworkRows(_ group: PublicNetwork,
                                  lent: (lend: LendMove, account: String, rows: [AaveLend.Market], roundUps: String?)?,
                                  mask: String?) -> some View {
         let fold = HoldingsFold.shared
         let at = HoldingsAssets.foldIndex(group.usds)
         let smallOpen = fold.openSmall.contains(group.id)
         let big = Array(group.rows.prefix(min(at ?? group.rows.count, Self.publicNetworkCap)))
-        if !group.place.id.isEmpty { walletPlaceHead(group.place, mask: mask, first: first, of: of) }
-        ForEach(big) { row in walletPublicRow(row, lent: lent, mask: mask) }
+        // What no network names stands under no head: its first row opens it.
+        let headed = !group.place.id.isEmpty
+        if headed { walletPlaceHead(group.place, mask: mask) }
+        ForEach(big) { row in
+            walletPublicRow(row, lent: lent, mask: mask)
+                .walletBubble(headed ? .nested : row.id == big.first?.id ? .head : .line)
+        }
         if let at {
             if smallOpen {
-                ForEach(Array(group.rows[at...])) { row in walletPublicRow(row, lent: lent, mask: mask) }
+                ForEach(Array(group.rows[at...])) { row in
+                    walletPublicRow(row, lent: lent, mask: mask).walletBubble(headed ? .nested : .line)
+                }
             } else {
                 walletSmallFoldRow(count: group.rows.count - at, usd: group.usds[at...].reduce(0, +), mask: mask) {
                     fold.openSmallRows(group.id)
                 }
+                .walletBubble(headed ? .nested : big.isEmpty ? .head : .line)
             }
         }
+        WalletBubbleEnd()
     }
 
     /// A network holds more rows over $10 than it lists: "See all" stands.

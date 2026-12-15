@@ -60,9 +60,7 @@ extension View {
     /// separator. The row inside is a template (`DSPushRow`, `DSFeedRow`,
     /// `DSMoreRow`, `DSToggleRow`) and already holds the 44pt head.
     func walletListRow() -> some View {
-        self.listRowInsets(WalletCardStyle.rowInsets)
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
+        modifier(WalletListRowShape())
     }
 
     /// A Wallet list row holding a stack of rows that each wear

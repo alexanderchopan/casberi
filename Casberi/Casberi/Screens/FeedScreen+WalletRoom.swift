@@ -1786,15 +1786,15 @@ extension FeedScreen {
                 // A list whose panel already says its name draws no second
                 // header (prd §1219).
                 if told {
-                    // The thread's label (`ActivityWord`'s thread form): small,
-                    // grey, over the bubbles' leading edge.
+                    // At the days' rung and edge (2026-12-14), as Home's Needs
+                    // you stands over its bubbles.
                     Text(label)
-                        .dsText(.fact15).fontWeight(.semibold)
-                        .foregroundStyle(DS.textSecondary)
+                        .dsText(.heading20)
+                        .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .accessibilityAddTraits(.isHeader)
                         .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.leading, DSRoomChassis.rowInset + DS.Face.list + DS.Space.s2)
+                        .padding(.leading, DSRoomChassis.rowInset)
                         .padding(.top, groupIndex == 0 ? DS.Space.s1 : DS.Space.s6)
                         .padding(.bottom, DS.Space.s1)
                         .listRowInsets(EdgeInsets())
@@ -1847,6 +1847,7 @@ extension FeedScreen {
                 }
                 if movingLeads, label == Self.underWayGroup {
                     MoveUnderWayRow()
+                        .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
                         .walletListRow()
                 }
                 ForEach(Array(dayRows.enumerated()), id: \.element.id) { i, row in
@@ -2721,7 +2722,8 @@ extension FeedScreen {
                 // (`DSThreadBubble`), only the state word amber; the money
                 // stands in the amount column, outside, as the days' rows do.
                 HStack(alignment: .center, spacing: DS.Space.s2) {
-                    HStack(alignment: .bottom, spacing: DS.Space.s2) {
+                    // Its mark inside, the bubble at Home's edge (2026-12-14).
+                    HStack(alignment: .center, spacing: DS.Space.s3) {
                         mark
                         VStack(alignment: .leading, spacing: 2) {
                             Text(who)
@@ -2735,8 +2737,9 @@ extension FeedScreen {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
-                        .modifier(DSThreadBubble())
                     }
+                    .modifier(DSThreadBubble())
+                    .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
                     Spacer(minLength: DS.Space.s2)
                     if !trailing.isEmpty {
                         Text(trailing)
@@ -3248,6 +3251,7 @@ private struct UnderWayThread: ViewModifier {
             content
                 .environment(\.dsThread, true)
                 .environment(\.dsThreadLine, true)
+                .environment(\.dsThreadInside, true)
                 .environment(\.dsThreadFill, SectionPanel.fill)
         } else {
             content

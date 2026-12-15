@@ -16,6 +16,35 @@ enum HomeMessage {
         return (parts.amount, parts.title)
     }
 
+    /// What waits on you, when it is money: "£200 → €235 · Deposit" is
+    /// "£200 → €235" over "Deposit". Nil for words.
+    static func ask(_ title: String) -> (figure: String, words: String)? {
+        let parts = title.components(separatedBy: " · ")
+        guard let first = parts.first, first.components(separatedBy: " → ").allSatisfy(MoneyClause.isFigure) else { return nil }
+        return (first, parts.dropFirst().joined(separator: " · "))
+    }
+
+    /// One of the Wallet's moves as its amount: what a swap brought over what
+    /// it took, a send's or a receive's amount under the other side's name.
+    /// `mark` is whose art can lead it. Nil where the row says it better.
+    static func move(_ title: String) -> (name: String, figure: String, words: String, mark: String)? {
+        if let legs = WalletRowWords.swapLegs(title) {
+            guard let amount = legs.inn.amount else { return nil }
+            let gave = [legs.out.amount, legs.out.symbol].compactMap { $0 }.joined(separator: " ")
+            return (legs.venue ?? String(localized: "Swapped"), "\(amount) \(legs.inn.symbol)",
+                    String(localized: "for \(gave)"), legs.venue ?? legs.inn.symbol)
+        }
+        // A card's charge is the place and its sum: "Blue Bottle · $6.50".
+        let parts = title.components(separatedBy: " · ")
+        if parts.count == 2, MoneyClause.isFigure(parts[1]) { return (parts[0], parts[1], "", "") }
+        guard let read = WalletRowWords.read(title), let act = read.act, let figure = read.figure,
+              act == .received || act == .sent else { return nil }
+        let amount = figure.trimmingCharacters(in: CharacterSet(charactersIn: "+−-"))
+        let symbol = amount.components(separatedBy: " ").last ?? amount
+        if read.nameIsAsset { return (read.clause ?? read.name, amount, "", symbol) }
+        return (act == .received ? String(localized: "From \(read.name)") : String(localized: "To \(read.name)"), amount, "", read.name)
+    }
+
     /// "Uma · Slack": who said it, then where. The app alone when nobody did,
     /// or when all that is known of them is an address.
     static func speaker(_ person: String?, app: String) -> String {

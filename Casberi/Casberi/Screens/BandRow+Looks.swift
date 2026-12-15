@@ -121,13 +121,13 @@ extension BandRow {
                 threadLine(Text(verbatim: who).fontWeight(.semibold) + Text(verbatim: " " + what))
             case let .code(title, _, state):
                 threadLine(Text(verbatim: Self.saidOnce(title, state?.word)))
-                if let state { statusWord(state) }
+                if let state, threadName?.asks != true { statusWord(state) }
             case let .file(name, _, _):
                 threadLine(Text(verbatim: name))
                     .truncationMode(.middle)
             case let .status(title, status):
                 threadLine(Text(verbatim: Self.saidOnce(title, status.word)))
-                statusWord(status)
+                if threadName?.asks != true { statusWord(status) }
             case let .event(title, _, _, _, _, cancelled):
                 threadLine(Text(verbatim: title))
                     .foregroundStyle(cancelled ? DS.textTertiary : DS.textPrimary)
@@ -135,14 +135,15 @@ extension BandRow {
             case let .review(title, _, _):
                 threadLine(Text(verbatim: title))
             case let .figure(title, _, figure, style):
-                threadLine(Text(verbatim: title))
+                // An ask whose title is only its state says it once.
+                threadLine(Text(verbatim: threadName?.asks == true && threadName?.name == title ? "" : title))
                 figureText(figure, style: style)
             }
         }
     }
 
     private func threadLine(_ text: Text) -> some View {
-        text
+        (threadName.map { $0.lead(text) } ?? text)
             .dsText(.body17)
             .lineLimit(DSThreadBubble.lines)
             .fixedSize(horizontal: false, vertical: true)

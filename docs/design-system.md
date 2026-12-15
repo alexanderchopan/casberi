@@ -292,33 +292,40 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   green thing on Home. Amends the slip's four round corners.
 - **Runs.** A section's bubbles stand 4pt apart, shared corners tucked to 12,
   the point on the last alone (`DSThreadRun`). All share the balance's edge.
-- **The sections take turns.** Every other section stands on the trailing
-  side: marks at that edge, the point mirrored, the bubble a step lighter
-  (`DSBubble.lifted`). Whole sections, never every other bubble, so each reads
-  straight down and an app never changes sides because something landed above
-  it (`trailingSections`, over the sections on the page).
+- **Your own words stand on your side** (later the same day, over "the
+  sections take turns"): what you asked an agent, and what you wrote or saved
+  in Life, trailing, a step lighter (`DSBubble.lifted`), no app's name. All
+  else leads. The side means something, so it needs no counting
+  (`FeedScreen.sides`).
 - **The five places answer the balance:** one reply bubble on the trailing
   side, a name, the grey figure, the chevron, no dots. It was turned down on
   the same day, when nothing else on the page had two sides.
 - **A reply is pink.** Reconnect and Finish setup stand under the bubble that
   asks, the page's one pink bubble (`DSReplyBubble`), and end its run: grey,
   they would read as one more message on that side.
-- **Names are centred,** small and grey (amber for Needs you, its count after
-  it), with no times. The stamp at the head of the thread is gone.
+- **A section's name is large and leads** (`heading24`, over "names are
+  centred"), how many are new in grey beside it. Needs you is one, with its
+  count: every app that asks, a row each, no cap.
+- **One line, not two.** An app's name opens its words in grey
+  (`DSThreadName`: "Vercel  Ship the new pricing page"); an ask opens with
+  what it asks in amber. A person, a sale and a picture keep the name over.
+- **The categories are filter chips** (`DSBubbleChip`, Send's and Swap's),
+  between the money and the feed, over the circles ("i never tapped the
+  circles to be honest"). Nothing lit at rest; a tap shows that category alone
+  and the chips stay at the top; the lit one again brings all back.
+- **Bubbles are dealt.** In the page's first moments, and when a chip is
+  picked, each grows out of its corner in turn, as Move's verbs do
+  (`bubbleArrives(_:from:)`); never on a scroll, still under Reduce Motion.
+- **With only a wallet Home is one screen:** the money, then Latest, three
+  transactions at a sale's size (`HomeMessage.move`).
 - **A message looks like what it is (`HomeMessage`).** A sale is its amount at
   `heading28` over who paid (money in only: never a refund or a dispute); a
   post, a story or a video with a picture is the picture, one a section, its
   newest; a person is named before their app ("Uma · Slack"). A picture that
   cannot be had takes no room.
-- **New is a dot, then a ring; read is nothing (canvas "New and read on
-  Home", 4).** A thing you have not seen has one 7pt brand dot after its name
-  (`DSNewDot`), over the semibold words and the older "no unread dots". Its
-  category's circle wears a brand ring (`HomeCircleRing`), over prd §1850's
-  "no rings": the newest thing always stands, so a ring means unseen, never
-  "something is here". The ring goes out when you reach the section, by a tap
-  or a scroll; the dot when you open the thing or leave Home. Declined: checks
-  on what you have read (everything here is said to you, and nearly every row
-  would carry one).
+- **New is a dot; read is nothing.** A thing you have not seen has one brand
+  dot after its name; it goes when you open the thing or leave Home. No ring
+  (the circles are gone), no check on what you have read.
 - **The chevrons stay** on the balance and the five places (owner: "folks need
   to know it is tappable and leads somewhere different").
 
@@ -328,6 +335,14 @@ category icons never stand above the balance ("no matter what"). Declined:
 a time over the balance, the feed sorted by time, your own moves as bubbles on
 the right with Move as a message field (Transactions says them already), and
 sides by whose item it is (everything connected is yours).
+
+**One edge, and what stands in a bubble (2026-12-14).** Every bubble on every
+Wallet page stands at Home's margin (`HomeSlipPaper.margin`), so its words
+stand in the page's column under the figure. What you hold or watch is in a
+bubble (Holdings' places, each its own as Send's From; Watchlist; Fees); what
+runs by date is on the page (Transactions' days, Statement's months,
+Round-ups, Places' History). Holdings' All, Private and Public are chips, and
+on a side its places are chips too: they filter, the list always shows.
 
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks

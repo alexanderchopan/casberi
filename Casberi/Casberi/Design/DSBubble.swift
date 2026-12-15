@@ -30,6 +30,8 @@ enum DSBubble {
     /// between two of them.
     static let landWindow: TimeInterval = 0.7
     static let landStep: Double = 0.045
+    /// Home's bubbles start here and grow (`BubbleArrives.from`).
+    static let dealt: CGFloat = 0.72
     static let markEdge: CGFloat = (MovePad.pillMark - MoveDeck.lead) / 2
 
     /// What you say: every corner round but the one nearest the thumb.
@@ -70,6 +72,8 @@ struct DSThreadRun: Equatable {
     var opens = true
     /// The last of its run: it wears the point.
     var ends = true
+    /// Its place among the bubbles told together: they land in turn.
+    var order = 0
 
     /// The corner where two bubbles of a run meet.
     static let joined: CGFloat = 12
@@ -81,12 +85,21 @@ struct DSThreadRun: Equatable {
         DSThreadRun(opens: n == 0, ends: n == count - 1)
     }
 
+    /// Where each bubble stands, given which side each is on: a run ends
+    /// where the next bubble is said from the other side.
+    static func runs(trailing: [Bool]) -> [DSThreadRun] {
+        trailing.indices.map { n in
+            DSThreadRun(opens: n == 0 || trailing[n - 1] != trailing[n],
+                        ends: n == trailing.count - 1 || trailing[n + 1] != trailing[n], order: n)
+        }
+    }
+
     /// Where each bubble stands, given which of them you can answer: your
     /// reply stands under its bubble, so the run ends there and the next
     /// bubble begins another.
     static func runs(answered: [Bool]) -> [DSThreadRun] {
         answered.indices.map { n in
-            DSThreadRun(opens: n == 0 || answered[n - 1], ends: n == answered.count - 1 || answered[n])
+            DSThreadRun(opens: n == 0 || answered[n - 1], ends: n == answered.count - 1 || answered[n], order: n)
         }
     }
 }
@@ -125,6 +138,10 @@ struct DSBubbleClock: ViewModifier {
 
 private struct BubbleArrives: ViewModifier {
     let order: Int
+    /// How small it starts. Move's fields settle; Home's bubbles and a
+    /// picked category's are dealt, growing out of the corner they point
+    /// from as the Move menu's verbs do (owner, 2026-12-14).
+    var from: CGFloat = 0.97
     @Environment(\.bubblesOpened) private var opened
     @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.accessibilityReduceMotion) private var still
@@ -135,7 +152,7 @@ private struct BubbleArrives: ViewModifier {
         content
             .opacity(fresh ? 0 : 1)
             .offset(y: fresh ? DS.Space.s3 : 0)
-            .scaleEffect(fresh ? 0.97 : 1, anchor: trailing ? .bottomTrailing : .bottomLeading)
+            .scaleEffect(fresh ? from : 1, anchor: trailing ? .bottomTrailing : .bottomLeading)
             .onAppear {
                 guard !landed else { return }
                 withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
@@ -165,7 +182,9 @@ private struct BubbleAnswers<T: Equatable>: ViewModifier {
 
 extension View {
     /// Land in turn with the page's other bubbles (`DSBubbleClock`).
-    func bubbleArrives(_ order: Int) -> some View { modifier(BubbleArrives(order: order)) }
+    func bubbleArrives(_ order: Int, from: CGFloat = 0.97) -> some View {
+        modifier(BubbleArrives(order: order, from: from))
+    }
     /// Press once and settle when `trigger` changes.
     func bubbleAnswers<T: Equatable>(_ trigger: T) -> some View { modifier(BubbleAnswers(trigger: trigger)) }
 }
@@ -359,8 +378,14 @@ extension EnvironmentValues {
     /// where the bubble holds its mark (`dsThreadInside`). Nil where the
     /// words already name it (Reconnect's app, Account).
     @Entry var dsThreadSpeaker: String? = nil
+    /// The name a compact bubble's words open with (`DSThreadName`).
+    @Entry var dsThreadName: DSThreadName? = nil
+    /// The figure says it all: no line of words under it.
+    @Entry var dsThreadWordless = false
+    /// The figure is an ask's: drawn in the attention ink.
+    @Entry var dsThreadAsks = false
     /// This bubble stands on the trailing side, its mark at that edge, a step
-    /// lighter: Home's sections take turns (`FeedScreen.trailingSections`).
+    /// lighter: what you wrote or asked yourself (`FeedScreen.yours`).
     @Entry var dsThreadTrailing = false
     /// Where this bubble stands among the ones its side says in a row.
     @Entry var dsThreadRun = DSThreadRun()
@@ -371,6 +396,24 @@ extension EnvironmentValues {
     @Entry var dsThreadNew = false
     /// The picture this bubble is (`HomeMessage.picture`).
     @Entry var dsThreadPicture: DSThreadPicture? = nil
+}
+
+/// **ONE LINE, NOT TWO (owner, 2026-12-14, canvas "Home").** An app's name
+/// on a line of its own made every bubble two lines tall. The name opens the
+/// words instead, grey, then the dot when it is new: "Vercel Ship the new
+/// pricing page". An ask opens with what it asks, in the attention ink. A
+/// person's words, a sale and a picture keep the name over them.
+struct DSThreadName: Equatable {
+    let name: String
+    var asks = false
+    var new = false
+
+    func lead(_ words: Text) -> Text {
+        let opens = Text(verbatim: name).foregroundStyle(asks ? DS.attentionInk : DS.textSecondary)
+        let dot = new ? Text(verbatim: " ") + Text(Image(systemName: "circle.fill"))
+            .font(DSTextStyle.label12.scaledFont).foregroundStyle(DS.brand) : Text(verbatim: "")
+        return opens + dot + Text(verbatim: "  ") + words
+    }
 }
 
 /// A bubble's picture. One that cannot be had takes no room: the bubble is
@@ -450,6 +493,8 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
     @Environment(\.dsThreadNew) private var new
     @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.dsThreadPicture) private var picture
+    @Environment(\.dsThreadAsks) private var asks
+    @Environment(\.dsThreadWordless) private var wordless
     /// The mark inside a bubble (owner, 2026-12-14: larger in the feed, "ok").
     static var mark: CGFloat { 36 }
 
@@ -473,13 +518,16 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                     Text(verbatim: figure)
                         .dsText(.heading28)
                         .monospacedDigit()
-                        .foregroundStyle(DS.textPrimary)
+                        .foregroundStyle(asks ? DS.attentionInk : DS.textPrimary)
                         .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                 }
                 // A row that says only its app's name takes the dot there.
-                HStack(spacing: DS.Space.s2) {
-                    words
-                    if new, !named { DSNewDot() }
+                if !wordless {
+                    HStack(spacing: DS.Space.s2) {
+                        words
+                        if new, !named { DSNewDot() }
+                    }
                 }
             }
             .layoutPriority(1)

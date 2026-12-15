@@ -42,6 +42,7 @@ struct DSPushRowLabel<Leading: View>: View {
     @Environment(\.dsThread) private var thread
     @Environment(\.dsThreadInside) private var inside
     @Environment(\.dsThreadTrailing) private var trailing
+    @Environment(\.dsThreadName) private var opening
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -73,7 +74,7 @@ struct DSPushRowLabel<Leading: View>: View {
     /// A thread bubble's words and their fact.
     private var threadWords: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            title
+            (opening.map { $0.lead(title) } ?? title)
                 .dsText(.body17)
                 .foregroundStyle(tint)
                 .lineLimit(DSThreadBubble.lines)

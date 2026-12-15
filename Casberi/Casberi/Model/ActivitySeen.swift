@@ -39,11 +39,6 @@ final class ActivitySeen {
     /// A row or a word opened a page from Activity; coming back is the same
     /// visit, not a new one.
     @ObservationIgnored private var away = false
-    /// The new things whose section you have reached this visit, by tapping
-    /// its circle or scrolling to it: their circle's ring is out, their dots
-    /// are not (`HomeCircleRing`). Something landing after is not in it, so
-    /// its ring lights again.
-    private(set) var reached: Set<UUID> = []
 
     private init() {
         let data = UserDefaults.standard.data(forKey: Self.defaultsKey)
@@ -73,24 +68,12 @@ final class ActivitySeen {
     /// Activity drew this row.
     @discardableResult func noteShown(_ id: UUID) -> Bool { shown.insert(id).inserted }
 
-    /// A section of Home was reached: its circle's ring goes out.
-    func reach(_ ids: [UUID]) {
-        // Written only on a change: every ring reads this.
-        guard !reached.isSuperset(of: ids) else { return }
-        reached.formUnion(ids)
-    }
-
-    /// Whether a category's circle wears its ring: something new in it that
-    /// you have not been down to see.
-    func rings(_ ids: [UUID]) -> Bool { ids.contains { isNew($0) && !reached.contains($0) } }
-
     /// Activity is landed on: a new visit fixes its list, unless this is the
     /// way back from a page one of its rows opened.
     func beginVisit() {
         if away { away = false; return }
         let next = Set(stamps.keys)
         if next != hidden { hidden = next }
-        if !reached.isEmpty { reached = [] }
     }
 
     /// A row or a word is taking you to a page from Activity.
@@ -116,7 +99,6 @@ final class ActivitySeen {
         stamps = [:]
         hidden = []
         shown = []
-        reached = []
         DefaultsWrite.remove(Self.defaultsKey)
     }
     #endif

@@ -34,7 +34,7 @@ extension FeedScreen {
 
     /// The head's rows, first on the page.
     @ViewBuilder
-    func homeHeadSection(_ visible: [Thing], jumps: [String], panel: Bool) -> some View {
+    func homeHeadSection(_ visible: [Thing], panel: Bool) -> some View {
         Section {
             // **THE PLACES STAND WHERE A PAGE'S TITLE DOES (2026-12-07, user:
             // "i think home looks cleaner now").** Account, Risks and Apps
@@ -95,7 +95,7 @@ extension FeedScreen {
             // While the first read is out the lines hold their places, so
             // nothing under them moves when the figures land.
             else if homeReadingHead && !homeBare {
-                ForEach(0..<HomeHeadShape.lines, id: \.self) { _ in homeSidePlaceholder }
+                homeSidePlaceholder
             }
             // **ACTIVITY IS THE HEAD'S THIRD GROUP (2026-12-06, user: "it
             // still needs its own section so it's clear its different than
@@ -144,7 +144,6 @@ extension FeedScreen {
                     .listRowBackground(Color.clear)
                     .listRowSeparator(.hidden)
             }
-            homeCircles(jumps, visible)
         }
     }
 
@@ -213,13 +212,19 @@ extension FeedScreen {
             && !(walletOnlyYourEmptyAccount || homeNewHere)
     }
 
-    /// One side line's place while the read is out.
+    /// The sides' places while the read is out, as many as stood last time.
     private var homeSidePlaceholder: some View {
-        HStack(spacing: DS.Space.s2) {
-            HomeHeadShape.bar(width: 84, height: 14)
-            Spacer(minLength: DS.Space.s2)
-            HomeHeadShape.bar(width: 64, height: 14)
+        HStack(alignment: .top, spacing: DS.Space.s3) {
+            ForEach(0..<max(1, HomeHeadShape.lines), id: \.self) { _ in
+                VStack(alignment: .leading, spacing: DS.Space.s2) {
+                    HomeHeadShape.bar(width: 44, height: 10)
+                    HomeHeadShape.bar(width: 64, height: 16)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
         }
+        // As tall as a side's two lines, so the money landing moves nothing.
+        .dsTapTarget()
         .modifier(HomeSideLinePitch())
         .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: HomeSlipPaper.lineTrailing))
         .homeSlipRow()
@@ -642,7 +647,7 @@ extension FeedScreen {
     /// How many of the Wallet's latest moves Activity shows on Home while
     /// there is no feed (prd §1864, over §1858's three apps' newest): what
     /// reaches the foot of the screen under a three-token head.
-    static let homeFeedlessMoves = 6
+    static let homeFeedlessMoves = 3
 
     /// **PUBLIC BY NETWORK, PRIVATE BY PLACE (prd §1929, amending §1858's
     /// two tokens a side; user, 2026-11-20: "maybe we don't show largest
@@ -677,35 +682,34 @@ extension FeedScreen {
         // reaches the first screen. Each line is a door, at the size of the
         // Activity group's name under it.
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-        if !places.isEmpty {
-            // The place on the oldest reading past its interval says when
-            // (spec 2026-12-10 item 5); the balance's stamp folds it in.
-            let stale = places.compactMap { place in place.stale().map { (place.name, $0) } }.min { $0.1 < $1.1 }
-            homeSideLine(String(localized: "Private"), mask ?? WalletValue.exactMoney(hidden), lens: .privately,
-                         note: stale.map { String(localized: "\($0.0) · as of \(AccountPageShape.ago($0.1))") })
+        // The place on the oldest reading past its interval says when (spec
+        // 2026-12-10 item 5); the balance's stamp folds it in.
+        let stale = places.compactMap { place in place.stale().map { (place.name, $0) } }.min { $0.1 < $1.1 }
+        // The balance's third part (user, 2026-12-05): what apps hold for
+        // you, each app its sum, so the sections still add up to it.
+        let apps = homeApps
+        let sides = (places.isEmpty ? [] : [HomeSide(name: String(localized: "Private"), figure: mask ?? WalletValue.exactMoney(hidden), lens: .privately)])
+            + (networks.isEmpty ? [] : [HomeSide(name: String(localized: "Public"), figure: mask ?? WalletValue.exactMoney(publicUSD), lens: .publicly)])
+            + (apps.isEmpty ? [] : [HomeSide(name: WalletSection.apps.label, figure: mask ?? WalletValue.exactMoney(homeAppsUSD), lens: nil)])
+        if !sides.isEmpty {
+            homeSidesRow(sides, note: stale.map { String(localized: "\($0.0) · as of \(AccountPageShape.ago($0.1))") })
                 // Home reads the private places' prices itself, as Holdings
                 // does: a place whose price never came drew $0 (prd §1929).
-                .task {
+                .task(id: places.isEmpty) {
+                    guard !places.isEmpty else { return }
                     await PrivateMoneyStore.shared.readPrices()
                     await RailgunHoldings.shared.refresh()
                     _ = await AztecAccountStore.shared.walletHolding()
                 }
-        }
-        if !networks.isEmpty {
-            homeSideLine(String(localized: "Public"), mask ?? WalletValue.exactMoney(publicUSD), lens: .publicly)
                 // What Aave holds for you is Public's too (prd §1929): read
                 // here, as Holdings does, so Home's figure counts it.
-                .task { if AaveLend.on, let account = YourAccountDemo.shownAddress { await LendMove.holdings.read(account: account) } }
-        }
-        // The balance's third part (user, 2026-12-05): what apps hold for
-        // you, each app its sum, so the sections still add up to it.
-        let apps = homeApps
-        // One line too, as Public and Private: its apps are Holdings'.
-        if !apps.isEmpty {
-            homeSideLine(WalletSection.apps.label, mask ?? WalletValue.exactMoney(homeAppsUSD), lens: nil)
+                .task(id: networks.isEmpty) {
+                    guard !networks.isEmpty, AaveLend.on, let account = YourAccountDemo.shownAddress else { return }
+                    await LendMove.holdings.read(account: account)
+                }
         }
         // How many lines stood, for the next launch's placeholder.
-        let lines = [!places.isEmpty, !networks.isEmpty, !apps.isEmpty].filter { $0 }.count
+        let lines = sides.count
         Color.clear.frame(height: 0)
             .listRowInsets(EdgeInsets())
             .homeSlipRow()
@@ -714,53 +718,68 @@ extension FeedScreen {
             .task(id: lines) { HomeHeadShape.remember(lines) }
     }
 
-    /// **A SIDE IS ONE LINE, AND A DOOR (2026-12-06):** its name and total
-    /// at the Activity group's size, a chevron, and Holdings on that side's
-    /// own view ("public goes to the holdings public page and private goes
-    /// to the private one").
-    ///
-    /// **LINKED OPENS ITS OWN LIST (2026-12-07).** Holdings' All ends in one
-    /// Linked row, a door to the list of them; Home's line opens that list,
-    /// where it opened All's top, the balance's door (`lens` nil).
-    private func homeSideLine(_ name: String, _ figure: String, lens: HoldingsLens?, note: String? = nil) -> some View {
+    /// One part of the balance: what you have in private, in public, linked.
+    struct HomeSide: Identifiable {
+        let name: String
+        let figure: String
+        /// Holdings on this view; nil is Linked, which opens its own list.
+        let lens: HoldingsLens?
+        var id: String { name }
+    }
+
+    /// **THE SIDES STAND BESIDE EACH OTHER (owner, 2026-12-14, canvas "Home"),
+    /// over three lines since 2026-12-06.** Most people have two, so three
+    /// stacked lines spent the card's height on a list of two. Each is a
+    /// small grey name over its figure, and a door to Holdings on that
+    /// view; Linked opens its own list. At the accessibility sizes they
+    /// stack, a line each.
+    private func homeSidesRow(_ sides: [HomeSide], note: String?) -> some View {
+        VStack(alignment: .leading, spacing: DS.Space.s1) {
+            if typeSize.isAccessibilitySize {
+                ForEach(sides) { side in homeSide(side, note: note) }
+            } else {
+                HStack(alignment: .top, spacing: DS.Space.s3) {
+                    ForEach(sides) { side in homeSide(side, note: note) }
+                }
+            }
+            if let note {
+                Text(verbatim: note).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
+        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: HomeSlipPaper.lineTrailing))
+        .homeSlipRow()
+        .listRowSeparator(.hidden)
+    }
+
+    private func homeSide(_ side: HomeSide, note: String?) -> some View {
         Button {
             DSHaptic.selection()
-            if let lens {
+            if let lens = side.lens {
                 homeOpen(.holdings)
                 if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
             } else {
                 homeOpen(.apps)
             }
         } label: {
-            DSLineOrStack {
-                // The note stands BESIDE the name, on its baseline (user,
-                // 2026-12-11: "on the same line … it would look cleaner"),
-                // so a stamped line keeps the one pitch its neighbours do.
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    Text(verbatim: name).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-                        .fixedSize()
-                    if let note {
-                        Text(verbatim: note).dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                            .lineLimit(1).truncationMode(.tail)
-                    }
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: DS.Space.s1) {
+                    Text(verbatim: side.name).dsText(.fact15).lineLimit(1)
+                    homePlaceChevron
                 }
-            } figure: {
-                HStack(spacing: DS.Space.s2) {
-                    Text(verbatim: figure).dsText(.heading20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
-                    Image(systemName: "chevron.right")
-                        .dsGlyph(.tick, weight: .bold)
-                        .foregroundStyle(DS.textSecondary)
-                        .accessibilityHidden(true)
-                }
+                .foregroundStyle(DS.textSecondary)
+                // Money is never cut: a long figure steps down whole.
+                Text(verbatim: side.figure).dsText(.heading20).monospacedDigit()
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(1).minimumScaleFactor(0.6)
             }
-            .modifier(HomeSideLinePitch())
-            .contentShape(Rectangle())
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .dsTapTarget()
         }
         .buttonStyle(RowPress())
-        .accessibilityLabel(Text(verbatim: ([name, figure] + (note.map { [$0] } ?? [])).joined(separator: ", ")))
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: HomeSlipPaper.lineTrailing))
-        .homeSlipRow()
-        .listRowSeparator(.hidden)
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: ([side.name, side.figure] + (side.lens == .privately ? [note].compactMap { $0 } : [])).joined(separator: ", ")))
     }
 
     /// The gap between the balance and the lines under it.
@@ -800,6 +819,9 @@ extension FeedScreen {
         // bubble").** Turned down earlier that day, when nothing else on the
         // page had two sides; now the feed's sections take turns too.
         .background(DSBubble.lifted, in: DSBubble.reply(HomeSlipPaper.corner))
+        .environment(\.dsThreadTrailing, false)
+        .bubbleArrives(1, from: DSBubble.dealt)
+        .environment(\.dsThreadTrailing, true)
         .padding(.bottom, DS.Space.s4)
         // A finished move lands Home here (`chrome.feedJump`), where
         // Transactions names it.
@@ -1363,147 +1385,117 @@ extension FeedScreen {
             + knownRisksUnseen
     }
 
-    /// The jumps, one chip a section, in a row that runs off the trailing
-    /// edge when they do not fit (prd §1843): a chip lands on its section,
-    /// and nothing is lit, since the row jumps rather than narrows.
-    ///
-    /// **THE JUMPS ARE CIRCLES (prd §1850, over the chips):** Needs you with
-    /// how many wait, the Wallet, then each category wearing the mark of the
-    /// app whose row leads it.
+    /// **THE CATEGORIES ARE FILTER CHIPS (owner, 2026-12-14, canvas "Home":
+    /// "one thing i LOVE about the send and swap menu are those filter
+    /// chips"; over §1850's circles, "i never tapped the circles to be
+    /// honest").** Send's own bubbles (`DSBubbleChip`), between the money and
+    /// the feed, nothing lit at rest: the whole feed stands. A tap shows that
+    /// category alone with the chips at the top; the white one again brings
+    /// everything back.
     @ViewBuilder
-    func homeCircles(_ jumps: [String], _ visible: [Thing]) -> some View {
-        let names = Self.homeCircleNames(jumps)
-        if Self.homeCirclesDrawn(names) {
-            let byCategory = feedSectionRows(visible, hiding: [])
-            let asked = activityAskSourcesDrawn(visible)
-            let mine = socialMyHandles
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(alignment: .top, spacing: DS.Space.s2) {
-                    ForEach(names, id: \.self) { name in
-                        let section = homeCircleRows(name, byCategory, asked: asked, mine: mine)
-                        Button {
-                            DSHaptic.selection()
-                            // Tapped is reached: a last section too short to
-                            // rise to the top puts its ring out too.
-                            ActivitySeen.shared.reach(section.fresh)
-                            chrome.feedJump = name
-                        } label: {
-                            if let app = section.app,
-                                      BridgeIcon.hasMark(app) {
-                                DSHomeCircle(name: name, ids: section.fresh) {
-                                    // A pale mark keeps its edge on the light
-                                    // panel (design pass D5, owner 2026-12-10).
-                                    if colorScheme == .light && HomeCirclePale.isPale(app) {
-                                        ZStack {
-                                            Circle().fill(DS.fillLine)
-                                            BridgeIcon(name: app, size: DS.Face.seat, circular: true)
-                                                .blendMode(.multiply)
-                                        }
-                                    } else {
-                                        BridgeIcon(name: app, size: DS.Face.seat, circular: true)
-                                    }
-                                }
-                            } else {
-                                DSHomeCircle(name: name, ids: section.fresh) { DSHomeCircleGlyph(glyph: CategoryFold.glyph(for: name)) }
-                            }
-                        }
-                        .buttonStyle(PressSpring())
-                        .dsTapTarget()
-                    }
+    func homeChips(_ jumps: [String]) -> some View {
+        let names = Self.homeChipNames(jumps)
+        if Self.homeChipsDrawn(names) {
+            HomeChipRow(names: names, picked: homePicked(names), pick: homePick)
+                .padding(.top, DS.Space.s6)
+                .bubbleArrives(5)
+                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
+                    HomeChipsPlace.shared.foot = y
                 }
-                .padding(.horizontal, DSRoomChassis.rowInset - (DSHomeCircleMetrics.column - DSHomeCircleMetrics.face) / 2)
+                .onDisappear { HomeChipsPlace.shared.foot = -1 }
+                .id(Self.homeChipsAnchor)
+                .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: 0, trailing: HomeSlipPaper.margin))
+                .feedRowBackground()
+                .listRowSeparator(.hidden)
+        }
+    }
+
+    static let homeChipsAnchor = "home.chips"
+
+    /// The category Home is narrowed to, nil for the whole feed. A pick whose
+    /// category has left the page narrows nothing.
+    func homePicked(_ names: [String]) -> String? {
+        guard Self.homeChipsDrawn(names), let homeCategory, names.contains(homeCategory) else { return nil }
+        return homeCategory
+    }
+
+    private func homePick(_ name: String) {
+        homeCategory = homeCategory == name ? nil : name
+        homePickedAt = homeCategory == nil ? nil : .now
+    }
+
+    /// The chips again, held at the top once their row has scrolled past it
+    /// while a category is picked, so the way back is always in reach.
+    @ViewBuilder
+    func homePinnedChips(_ rows: [Thing]) -> some View {
+        if homeHeadShown, homeCategory != nil {
+            let names = Self.homeChipNames(homeJumpNames(rows, panel: false))
+            if let picked = homePicked(names) {
+                HomePinnedChips(names: names, picked: picked, top: Self.pinLine, pick: homePick)
             }
-            .listRowInsets(EdgeInsets())
-            .feedRowBackground()
-            .listRowSeparator(.hidden)
         }
     }
 
-    /// The app whose row leads a category's section this visit: the mark
-    /// its circle wears, and the things that can light its ring. Read as the
-    /// section itself reads its rows: a ring over something the section never
-    /// draws could never go out.
-    func homeCircleRows(_ category: String, _ byCategory: [String: [Thing]], asked: Set<String>,
-                        mine: Set<String>) -> (app: String?, fresh: [UUID]) {
-        if category == RoomAccounts.lifeRoom {
-            let life = lifeActivityRows(byCategory, asked: asked)
-            // What is coming is never new, as its rows never are (`keeps`).
-            return ((life.coming + life.newest).first?.source, life.newest.map(\.id))
-        }
-        let rows = objectFolded(Self.homePerApp((byCategory[category] ?? []).live
-            .filter { !asked.contains($0.source) && !Self.yourOwnPost($0, mine) }))
-        return (rows.first?.source, rows.map(\.id))
-    }
-
-    /// The circles drawn for the page's sections: every section standing on
-    /// it, once the feed has a category to jump to. The Wallet alone (with
-    /// or without Needs you) is the whole page: nothing to jump past, so no
-    /// row. Apps' panel takes none (it is a door at the head, §1848).
-    static func homeCircleNames(_ jumps: [String]) -> [String] {
-        // **THE CIRCLES ARE THE FEED'S APPS (prd §1857, user: "we no longer
-        // need the needs you and wallet circles do we? bc they are always at
-        // the top").** Needs you, Activity and Holdings stand right under the
-        // circles, so a jump to them goes nowhere.
+    /// The feed's categories among the page's sections: Needs you and the
+    /// Wallet stand over the chips and are never filtered.
+    static func homeChipNames(_ jumps: [String]) -> [String] {
         jumps.filter {
             $0 != PlaceTab.library.label && $0 != WalletSection.needsYou.label && $0 != homeWalletName
         }
     }
 
-    /// **NO STRIP FOR ONE CATEGORY (design pass D57, owner 2026-12-10).**
-    /// A lone circle jumps to the section standing right under it and read
-    /// as a stray beside the first run's card; the strip shows from two.
-    static func homeCirclesDrawn(_ names: [String]) -> Bool { names.count > 1 }
+    /// One category is the whole feed: nothing to narrow, so no chips.
+    static func homeChipsDrawn(_ names: [String]) -> Bool { names.count > 1 }
+}
 
-    /// The section standing right under the circles, which takes no chapter
-    /// air of its own (`feedSectionLeads`): the first on the page, when the
-    /// circles are drawn.
-    static func homeLeadAnchor(_ jumps: [String]) -> String? {
-        guard homeCirclesDrawn(homeCircleNames(jumps)), let first = jumps.first else { return nil }
-        return scrollAnchor(first)
+/// Home's chips on one line where they fit, else wrapped.
+struct HomeChipRow: View {
+    let names: [String]
+    let picked: String?
+    let pick: (String) -> Void
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: DS.Space.s1) { chips }
+            FlowLayout(spacing: DS.Space.s2) { chips }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .contain)
+        .accessibilityLabel(Text("Show one category"))
+    }
+
+    private var chips: some View {
+        ForEach(names, id: \.self) { name in
+            DSBubbleChip(words: name, on: picked == name, tight: true) { pick(name) }
+                .fixedSize()
+        }
     }
 }
 
-/// **A NEAR-WHITE MARK TAKES A FAINT GROUND IN LIGHT (design pass D5, owner
-/// 2026-12-10).** On the light panel NerdWallet's pale disc had no edge.
-/// A mark whose art's border is near-white is multiplied
-/// onto `DS.fillLine`, so its white takes the ground's grey and its colours
-/// stay: a fill, never a line, the dark-edge tile's own trick turned over
-/// (`BridgeIconArt.hasDarkEdge`). Read once per app off an 8×8 render.
-@MainActor
-enum HomeCirclePale {
-    private static var kept: [String: Bool] = [:]
+/// Where the chip row's foot stands on screen, read by the pinned copy alone
+/// so a scroll never redraws the page.
+@MainActor @Observable
+final class HomeChipsPlace {
+    static let shared = HomeChipsPlace()
+    var foot: CGFloat = .infinity
+}
 
-    static func isPale(_ app: String) -> Bool {
-        if let hit = kept[app] { return hit }
-        let asset = BridgeIconArt.assetName(for: app)
-        // Art only: a glyph tile's white glyph would multiply into its own
-        // ground and vanish. 225 takes NerdWallet's pale disc (234) and
-        // leaves a coloured edge (GridPlus, 219) alone.
-        let pale = BridgeIconArt.image(asset).map { edgeBrightness($0) > 225 } ?? false
-        kept[app] = pale
-        return pale
-    }
+private struct HomePinnedChips: View {
+    let names: [String]
+    let picked: String
+    let top: CGFloat
+    let pick: (String) -> Void
 
-    /// The mean of the border's channels, 0–255.
-    private static func edgeBrightness(_ art: UIImage) -> Double {
-        let side = 8
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        format.preferredRange = .standard
-        let small = UIGraphicsImageRenderer(size: CGSize(width: side, height: side), format: format).image { _ in
-            art.draw(in: CGRect(x: 0, y: 0, width: side, height: side))
+    var body: some View {
+        // Shown once the row itself is under the status bar.
+        if HomeChipsPlace.shared.foot < top + DS.Space.s8 {
+            HomeChipRow(names: names, picked: picked, pick: pick)
+                .padding(.horizontal, HomeSlipPaper.margin)
+                .padding(.top, top + DS.Space.s2)
+                .padding(.bottom, DS.Space.s2)
+                .background(DS.page)
+                .ignoresSafeArea(edges: .top)
         }
-        guard let cg = small.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) else { return 0 }
-        let row = cg.bytesPerRow, step = cg.bitsPerPixel / 8
-        var total = 0.0, count = 0.0
-        for y in 0..<side {
-            for x in 0..<side where x == 0 || y == 0 || x == side - 1 || y == side - 1 {
-                let i = y * row + x * step
-                total += (Double(bytes[i]) + Double(bytes[i + 1]) + Double(bytes[i + 2])) / 3
-                count += 1
-            }
-        }
-        return count > 0 ? total / count : 0
     }
 }
 

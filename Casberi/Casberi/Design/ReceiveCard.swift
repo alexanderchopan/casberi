@@ -340,7 +340,7 @@ struct ReceiveTitleCard: View {
             // Its own taps stop here: the open card it lies over runs on
             // beneath it, and would have shut.
             .contentShape(Rectangle())
-            .onTapGesture {}
+            .gesture(TapGesture())
             .accessibilityRemoveTraits(.isButton)
             .padding(.top, first || !dealt ? 0 : -overlap)
             .offset(y: dealt ? 0 : ReceiveDeck.dealRise)

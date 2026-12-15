@@ -630,7 +630,7 @@ grep -q 'AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.
 # Since 2026-12-10 the page's list is History, every charge at a place, not
 # a second list of places: the page keeps the door's name in its title, and
 # the card says what its rows are.
-grep -q 'walletCard(String(localized: "History"), glyph: WalletSection.places.glyph)' \
+grep -q 'walletCard(String(localized: "History"), glyph: WalletSection.places.glyph, bubbled: false)' \
   Casberi/Casberi/Screens/FeedScreen+WalletPages.swift \
   || fail "drift: Places' list is not History (2026-12-10)"
 grep -q 'return WalletSection.placesLabel(alone: SpendingReading.shared.page.subscriptions.isEmpty)' \

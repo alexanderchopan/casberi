@@ -585,8 +585,10 @@ extension FeedScreen {
         // other words. The switch is the one control; Holdings shows what it
         // picked.
         walletDoorsSection {
+            let networks = lens == .publicly ? walletPublicNetworks(tokens: tokens, lent: lent, cap: nil) : []
             if lensOn {
-                walletHoldingsLensRow()
+                walletHoldingsLensRow(places: lens == .privately ? homePrivatePlaces
+                                        : networks.map(\.place).filter { !$0.id.isEmpty })
                     // What every view reads starts here, never in one of them.
                     .task(id: lent?.account) {
                         if let lent { await lent.lend.read(account: lent.account) }
@@ -610,12 +612,8 @@ extension FeedScreen {
             // idle tokens and what Aave holds for you (prd §1695, §1718), by
             // worth. A row opens that token (prd §1670) or its holding.
             if lens == .publicly {
-                let networks = walletPublicNetworks(tokens: tokens, lent: lent, cap: nil)
-                // Each network as big as its share of what is public (§2055),
-                // on your own money only.
-                let side = lensOn ? networks.reduce(0) { $0 + ($1.place.usd ?? 0) } : nil
-                ForEach(networks) { group in
-                    walletPublicNetworkRows(group, first: group.id == networks.first?.id, of: side, lent: lent, mask: mask)
+                ForEach(lensOn ? Self.holdingsShown(networks, id: \.id) : networks) { group in
+                    walletPublicNetworkRows(group, lent: lent, mask: mask)
                 }
                 if seeAll(networks.contains(where: Self.publicNetworkCut)) {
                     DSMoreRow(title: Text("See all \(tokens.count) tokens")) { feedSheet = .walletTokens }
@@ -1155,7 +1153,8 @@ extension FeedScreen {
                 // transactions, every charge at a place, newest first; a row
                 // opens its place's charges. The places themselves are the
                 // charts above, so no list of them stands here.
-                walletCard(String(localized: "History"), glyph: WalletSection.places.glyph) {
+                // Time runs on the page, as Transactions' days do.
+                walletCard(String(localized: "History"), glyph: WalletSection.places.glyph, bubbled: false) {
                     let places = Dictionary(reading.page.places.map { ($0.name.lowercased(), $0) },
                                             uniquingKeysWith: { a, _ in a })
                     ForEach(Array(reading.placeCharges().enumerated()), id: \.offset) { _, charge in
