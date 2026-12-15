@@ -522,7 +522,7 @@ guard FeedScreen.swift "walletComingUpDays(upcoming)" \
 # Statement's lines are groups' sums through Hide balances, never one
 # purchase (prd §1246, §1480). Since Statement (2026-12-06) Fees is a line
 # of the slip and Round-ups Home's own line, never part of Spent.
-guard FeedScreen.swift 'statementPlace(WalletSection.fees.label, figure: mask ?? Self.statementMoney(page.feesTotal)' \
+guard FeedScreen.swift 'statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal)' \
   "Statement's Fees line no longer leads with its sum, through Hide balances (prd §1480)"
 guard FeedScreen.swift "spendingRoundUpWaiting(waiting, mask: mask)" \
   "Home's Round-ups line no longer says what waits, through Hide balances (prd §1690)"
@@ -583,9 +583,10 @@ import re, sys
 src = open(sys.argv[1]).read()
 m = re.search(r"func walletHoldingsDoors\(.*?\n    }\n", src, re.S)
 body = m.group(0) if m else ""
-# The tokens, then one line each for the rest (prd §2046).
-order = [body.find(k) for k in ("walletAssetRows(", "walletHoldingsDoor(.apps",
-                                "walletHoldingsDoor(.positions", "walletHoldingsDoor(.nfts")]
+# The tokens, then one line each for the rest (prd §2046), in one reply
+# bubble (2026-12-15): its lines' order, and the bubble after the tokens.
+order = [body.find(k) for k in ("walletHoldingsDoor(.apps", "walletHoldingsDoor(.positions",
+                                "walletHoldingsDoor(.nfts", "walletAssetRows(", "holdingsWhereRow", "DSReplyDoors(doors:")]
 # Whose money it is says money, never a count (user: "i don't care that i
 # have 90 apps. i care about the total of tokens in those apps").
 if '.count)")' in body:
@@ -624,7 +625,7 @@ deny DSSectionSwitcher.swift "WalletSection" \
 # The door, its page's title and its card take the one name (#609): a door
 # named Places must not open a page titled The rest.
 # Since Statement (2026-12-06) the places door is the slip's first line.
-grep -q 'statementPlace(WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
+grep -q 'statementDoor(WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+Statement.swift \
   || fail "drift: Statement's places line no longer takes its name from what stands beside it (#609)"
 # Since 2026-12-10 the page's list is History, every charge at a place, not

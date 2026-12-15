@@ -152,7 +152,7 @@ Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 Transactions' and Fees' Week · Month) stands at the left edge; a section's
 count ("4 more") stands on its head, never its first row; In takes "+" and
 Out "−"; Statement's month bars are pour ink, this month a step brighter
-(`fillStrong`), under "By month"; on a light ground a near-white app mark
+(`fillStrong`); on a light ground a near-white app mark
 multiplies onto `fillLine`; Home draws no category strip for one category.
 
 **Move and Account's calls (2026-12-10):** a verb with two kinds keeps one
@@ -214,7 +214,9 @@ the app tells you; everywhere else shares their corner and a larger voice.
   cards, Account's plates and every tile turn as the bubbles do.
 
 **One bubble per section (2026-12-10, owner: "home w/o bubbles doesn't
-necessarily look cohesive"; canvas "Home: plate or bubbles", B).** Amends prd
+necessarily look cohesive"; canvas "Home: plate or bubbles", B).** The
+section's name stands on the page over its bubble, never in it, on every page
+as on Home (2026-12-15). Amends prd
 §1382's bare panels and §782's no plates. Every Feed and Home section, every
 Wallet card stands on one `SectionPanel` bubble (a Transactions day does not, see below)
 (`SectionPanel.bubbled`, `#1c1c1e`, `DSBubble.radius`), rows bare inside, an
@@ -246,9 +248,8 @@ alone: app pages stay lists, so Home reads as notifications.
 wallet pages should have that tear drop kind of pointy edge … so they look
 like a chat thing and not just a card").** `walletCard` and Transactions'
 Under way's bubbles set the told corner (the foot's leading side; the trailing one is
-your reply's, Move). Statement's By month is time, so it draws no bubble
-(`walletCard(bubbled: false)`); its bars are greys on the ground, this month
-a step brighter, never white.
+your reply's, Move). Statement's month bars stand in its opening bubble
+(2026-12-15), greys, this month a step brighter, never white.
 
 **Home's thread, polished (2026-12-12, owner: "how do we enhance the
 threads on home"; canvas "Home threads polish"; press-to-lift declined: "it
@@ -368,7 +369,9 @@ one Move's menu already speaks:
   account, Track a subscription, a watched token's Swap and Stop watching, and a post's acts, where
   Share and Open in are the two big ones at the foot, as Send and Swap. Statement's
   Places, Subscriptions and Fees answer its figure in one reply bubble, as
-  Home's five places answer the balance.
+  Home's five places answer the balance, and so do Holdings' Linked,
+  Positions and NFTs (`DSReplyDoors`, the one template).
+- **One gap under every opening** (`DSBubble.gap`), whatever stands there.
 - **One filter:** a page's windows are `DSBubbleChip`s under its opening
   (`DSRangeChips(bubbles: true)`), never inside it.
 - **One line:** a Wallet page's chart is one plain line in the words' ink,
@@ -376,6 +379,13 @@ one Move's menu already speaks:
   Watchlist's is white for the token its head names, grey for the rest.
 - **A post is one told bubble** (who, words, pictures, its counts in one
   grey line), what it answers on your side over it when the words are yours.
+
+- **Your balance is green wherever it opens a page** (Home, Holdings), so it
+  keeps its colour on the trip; the change under it is grey.
+- **What you wrote is never new:** no dot on a trailing bubble, and it counts
+  in no section's "N new".
+- **A dark logo stands on a lighter tile** than the bubbles' greys
+  (`BridgeIconArt.hasDarkEdge`: near black, or a charcoal with no colour).
 
 **The rest of the app answers the same way (2026-12-15, owner, on the
 critique's fourteen: "do all").**
@@ -394,7 +404,7 @@ critique's fourteen: "do all").**
 - **Waiting is the page it becomes:** its bubble from the first frame, the
   figure you tapped standing in it (`DSOpeningWaiting`); rows wait in the
   bubble they will fill. Never grey bars loose on the page.
-- **Statement's bars are its list:** each month's sum stands on its bar and
+- **Statement's bars are its list, in its opening bubble, untitled:** each month's sum stands on its bar and
   the bar is the door; the months are rows at accessibility sizes only.
 - **What is under way is one told bubble,** its amount inside, and it settles
   into its day when it lands.
@@ -586,7 +596,8 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
 | A room's head and its geometry | `DSRoomChassis` |
 | Marks by size | `DSCirclePack` |
 | Holdings by value | `HoldingsTreemap` (grey tiles, a stronger grey when pressed; the day is its corner arrow, never the fill, 2026-12-14); words by count `UnitTreemap` |
-| Your money by side and network (Holdings › All) | `HoldingsWhereMap`, its sums `HoldingsWhere`; both sides in greys, never pink or white blocks |
+| Your money by side and place (Holdings › All) | `HoldingsWhereMap`, its sums `HoldingsWhere`; 150pt, after the tokens, Private beside Public, area is the money, two greys (Private the lighter), never pink or white blocks |
+| A page's own pages, or any list of doors under an opening | `DSReplyDoors`: one reply bubble, name, grey figure, chevron |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |
 | A Wallet page's head | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |

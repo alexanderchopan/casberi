@@ -136,6 +136,10 @@ struct WalletBalanceHeadline: View {
     /// In a page's opening bubble it takes its words' width and speaks in
     /// the head's rungs (`DSOpening`, `DSTypedHead`).
     @Environment(\.dsInOpening) private var inOpening
+    var yours = false
+    /// Your own balance on Holdings is the green Home says it in (owner,
+    /// 2026-12-15): the figure made the trip green and turned white on landing.
+    private var figureInk: Color { inOpening && yours ? DS.balanceInk : DS.textPrimary }
     /// The live total from the holdings read — the most current number the app
     /// knows, and the ONLY one on a first run (2026-07-21, prd §155). The line
     /// below is sampled at most every four hours, so before this the crown
@@ -548,8 +552,12 @@ struct WalletBalanceHeadline: View {
                             WalletFace(address: captionAddress,
                                        size: DS.Face.badge, circular: true)
                         }
-                        captionText
-                            .lineLimit(1)
+                        // In an opening it is every head's caption, same rung.
+                        if inOpening, captionDetail == nil {
+                            Text(verbatim: caption).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                        } else {
+                            captionText.lineLimit(1)
+                        }
                         // The door — only where a breakdown exists (the multi-
                         // wallet "All" view). A chevron promises more behind
                         // the tap.
@@ -589,7 +597,7 @@ struct WalletBalanceHeadline: View {
                     // `price40` (§766, `DSFigureReading`); the crown was the
                     // one figure left at the headline rung.
                     Text(format(displayed ?? 0))
-                        .dsText(.price40).foregroundStyle(DS.textPrimary)
+                        .dsText(.price40).foregroundStyle(figureInk)
                         .monospacedDigit()
                         .contentTransition(reduceMotion ? .identity
                                            : .numericText(value: displayed ?? 0))
@@ -598,7 +606,7 @@ struct WalletBalanceHeadline: View {
                         .fixedSize(horizontal: false, vertical: true)
                         // HOLD TO PEEK (prd §501) — nothing at all unless
                         // balances are hidden; see `HoldToPeek`.
-                        .figurePlace(DSTypedHead.place, figure: inOpening ? (total ?? chart?.price).map(format) : nil)
+                        .figurePlace(DSTypedHead.place, figure: inOpening ? (total ?? chart?.price).map(format) : nil, ink: figureInk)
                         .holdToPeek()
                     // DIRECTION AS A SENTENCE, not a pill (2026-08-16, the
                     // Apple redraw). Apple Card and Stocks both state the move
@@ -742,18 +750,20 @@ struct WalletBalanceHeadline: View {
         let signed = ((ratioless ? delta : change) >= 0 ? "+" : "\u{2212}") + spell(abs(delta))
         HStack(spacing: 5) {
             Text(flat ? String(localized: "Unchanged") : signed)
-                .dsText(.body17)
-                .foregroundStyle(ink)
+                .dsText(inOpening ? .fact15 : .body17)
+                // Under the green balance the move is said, not coloured: the
+                // sign and the line's own ink carry the direction.
+                .foregroundStyle(inOpening && yours ? DS.textSecondary : ink)
                 .monospacedDigit()
             // A finger on the line dates what it points at.
             if let day = end.flatMap({ dates.indices.contains($0) ? dates[$0] : nil }) {
                 Text(verbatim: "· " + day.formatted(.dateTime.month(.abbreviated).day()))
-                    .dsText(.body17)
+                    .dsText(inOpening ? .fact15 : .body17)
                     .foregroundStyle(DS.textSecondary)
             } else if let window {
                 Text(verbatim: "· \(window)")
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textTertiary)
+                    .dsText(inOpening ? .fact15 : .body17)
+                    .foregroundStyle(inOpening ? DS.textSecondary : DS.textTertiary)
             }
             Spacer(minLength: 0)
         }

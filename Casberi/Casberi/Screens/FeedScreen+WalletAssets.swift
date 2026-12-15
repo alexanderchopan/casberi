@@ -40,6 +40,12 @@ final class HoldingsFold {
         openAsset = nil
     }
 
+    /// One side, narrowed to one of its places: a block on the map.
+    func open(_ side: HoldingsLens, at id: String?) {
+        pick(side)
+        place = id
+    }
+
     /// The place, or every place again when it is the one picked.
     func pickPlace(_ id: String) { place = place == id ? nil : id }
 
@@ -93,6 +99,9 @@ extension FeedScreen {
             }
         }
         .padding(.bottom, DS.Space.s3)
+        // One gap under every opening (owner, 2026-12-15): the head's own
+        // foot and this row's air made it twice the other pages'.
+        .padding(.top, DSBubble.gap - DS.Space.s6 - Self.rowAir + 1)
         // The chips share the bubbles' edge, as Home's do.
         .padding(.horizontal, HomeSlipPaper.margin - DSRoomChassis.rowInset)
         .walletListRow()

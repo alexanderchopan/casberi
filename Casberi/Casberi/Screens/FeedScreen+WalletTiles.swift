@@ -419,6 +419,7 @@ extension FeedScreen {
                         let active = opens ? (w.offered.last ?? w.active) : w.active
                         let windowed = opens ? active.clip(samples) : w.samples
                         WalletBalanceHeadline(
+                            yours: opens && !walletOnFollowing,
                             total: total,
                             chart: chart == nil ? nil : opens ? TokenChart.from(samples: windowed) : w.chart,
                             // ALWAYS "accounts", never "wallets" (user ruling,

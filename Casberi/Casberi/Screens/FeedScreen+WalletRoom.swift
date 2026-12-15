@@ -183,7 +183,8 @@ extension FeedScreen {
             // **WAITING IS THE PAGE IT BECOMES (owner, 2026-12-15).** The same
             // bubble at the same size, saying what Home said; a grey map stood
             // here at a margin of its own, then everything moved.
-            DSOpeningWaiting(caption: walletHoldingsCaption, words: WalletScopeEmptyFigure.readingWords)
+            DSOpeningWaiting(caption: walletHoldingsCaption, words: WalletScopeEmptyFigure.readingWords,
+                             ink: walletOnFollowing ? DS.textPrimary : DS.balanceInk)
                 .frame(height: DSRoomChassis.visualSlot + DS.Space.s4, alignment: .top)
                 .dsOpeningEdge()
         case _ where walletScopeIsEmpty(section):

@@ -31,13 +31,14 @@ struct DSOpening<Content: View>: View {
 struct DSOpeningWaiting: View {
     let caption: String
     let words: String
+    var ink: Color = DS.textPrimary
     @State private var figure = FigureFlight.shared.carried
 
     var body: some View {
         DSOpening(wide: true) {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 if let figure {
-                    DSTypedHead(caption: caption, figure: figure)
+                    DSTypedHead(caption: caption, figure: figure, ink: ink)
                 } else {
                     Text(verbatim: caption).dsText(.fact15).foregroundStyle(DS.textSecondary)
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
@@ -148,6 +149,94 @@ struct DSReplyActs: View {
         .buttonStyle(PressSpring())
         .disabled(act.waits)
         .bubbleArrives(1 + up, from: DSBubble.dealt)
+    }
+}
+
+/// **WHERE YOU CAN GO ANSWERS ON YOUR SIDE (owner, 2026-12-15).** The pages a
+/// page leads to, in one reply bubble, as Home's five places answer the
+/// balance: the name, what stands there in grey, a chevron. Statement's
+/// Places, Subscriptions and Fees; Holdings' Linked, Positions and NFTs. Only
+/// a warning takes a colour.
+struct DSReplyDoors: View {
+    struct Door: Identifiable {
+        let name: String
+        var figure: String? = nil
+        var ink: Color = DS.textSecondary
+        /// Nil where there is nothing in it: the line stands and opens nothing.
+        var open: (() -> Void)? = nil
+        var id: String { name }
+    }
+
+    let doors: [Door]
+    @Environment(\.dynamicTypeSize) private var typeSize
+
+    var body: some View {
+        VStack(spacing: 0) {
+            ForEach(doors) { door in
+                if let open = door.open {
+                    Button {
+                        DSHaptic.selection()
+                        open()
+                    } label: { line(door) }
+                    .buttonStyle(RowPress())
+                } else {
+                    line(door).accessibilityElement(children: .combine)
+                }
+            }
+        }
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.vertical, DS.Space.s2)
+        .background(DSBubble.lifted, in: DSBubble.reply(HomeSlipPaper.corner))
+        .bubbleArrives(1, from: DSBubble.dealt)
+        .environment(\.dsThreadTrailing, true)
+        .padding(.leading, HomeSlipPaper.short)
+    }
+
+    private func line(_ door: Door) -> some View {
+        ViewThatFits(in: .horizontal) {
+            row(door, fitted: true)
+            // The largest sizes: the figure under its name, nothing cut. At
+            // the rest a long warning gives a size, never the line.
+            if typeSize.isAccessibilitySize {
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
+                    name(door)
+                    figure(door)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            } else {
+                row(door, fitted: false)
+            }
+        }
+        .frame(minHeight: DSFeed.headHeight)
+        .contentShape(Rectangle())
+    }
+
+    private func row(_ door: Door, fitted: Bool) -> some View {
+        HStack(spacing: DS.Space.s2) {
+            name(door).fixedSize()
+            Spacer(minLength: 0)
+            if fitted { figure(door).fixedSize() } else { figure(door) }
+        }
+    }
+
+    private func name(_ door: Door) -> some View {
+        Text(verbatim: door.name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+            .lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private func figure(_ door: Door) -> some View {
+        HStack(spacing: DS.Space.s2) {
+            if let figure = door.figure {
+                Text(verbatim: figure).dsText(.body17).monospacedDigit().foregroundStyle(door.ink)
+                    .lineLimit(1).minimumScaleFactor(0.7)
+            }
+            if door.open != nil {
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 }
 

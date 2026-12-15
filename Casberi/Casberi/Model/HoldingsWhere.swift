@@ -2,62 +2,45 @@ import Foundation
 import CoreGraphics
 
 /// **WHERE IT SITS (2026-12-11, user: "it's more like public and private and
-/// then where").** Holdings › All ends its tokens with one picture of your
-/// own money: Private and Public, each split into the networks it sits on,
-/// each block as big as what it holds. Private on Ethereum is Privacy Pools,
-/// Railgun and Tacit's Ethereum pool; on Robinhood, Tacit's pool there;
-/// Aztec is its own network; Tacit is what the Tacit chain holds (TAC, its
-/// farms, its DeFi pool). Public is Home's networks, dollar for dollar.
+/// then where"; 2026-12-15, owner: "that treemap is so large").** Holdings ›
+/// All ends its tokens with one picture of your own money: Private beside
+/// Public, each side as wide as its share and split into its places, each
+/// block's AREA what it holds. Private's are the places its chips name
+/// (Tacit, Privacy Pools, Railgun, Aztec), Public's are the networks: Home's
+/// own sums, dollar for dollar.
 ///
-/// What apps hold for you (Linked) is left out: it mixes money off any
-/// network with money on these, so a block for it would say nothing about
-/// where. The list above names every token; the picture names places only.
+/// What apps hold for you (Linked) is left out: it is a door under the
+/// picture. The list above names every token; the picture names places only.
 ///
 /// Foundation only: `holdings-where-selftest.sh` compiles it whole.
 enum HoldingsWhere {
     struct Block: Equatable, Identifiable {
+        let id: String
         let name: String
         let usd: Double
-        var id: String { name }
+    }
+
+    /// One drawn tile: a place, or the ones too small to stand alone.
+    struct Tile: Equatable {
+        let blocks: [Block]
+        let rect: CGRect
+        var usd: Double { blocks.reduce(0) { $0 + $1.usd } }
     }
 
     /// Under this a piece draws nothing: a block of cents is a sliver no
     /// finger can find and no eye can read.
     static let floorUSD: Double = 1
 
-    /// Pieces by network name → one block per network, biggest first, ties
-    /// by name; a network under `floorUSD` once merged is left out.
-    static func blocks(_ pieces: [(name: String, usd: Double)]) -> [Block] {
-        var by: [String: Double] = [:]
-        var order: [String] = []
+    /// Places → blocks, biggest first, ties by name; one place once, and one
+    /// under `floorUSD` left out.
+    static func blocks(_ pieces: [(id: String, name: String, usd: Double)]) -> [Block] {
+        var by: [String: (name: String, usd: Double)] = [:]
         for piece in pieces where piece.usd.isFinite && piece.usd > 0 && !piece.name.isEmpty {
-            if by[piece.name] == nil { order.append(piece.name) }
-            by[piece.name, default: 0] += piece.usd
+            by[piece.id] = (piece.name, (by[piece.id]?.usd ?? 0) + piece.usd)
         }
-        return order.compactMap { name in
-            guard let usd = by[name], usd >= floorUSD else { return nil }
-            return Block(name: name, usd: usd)
-        }
-        .sorted { $0.usd != $1.usd ? $0.usd > $1.usd : $0.name < $1.name }
-    }
-
-    /// Tacit's money by where it sits: each network's private ETH on that
-    /// network, and the rest of what Tacit counts (TAC, farms, the DeFi
-    /// pool) as "Tacit". Nothing while Tacit counts nothing, and never more
-    /// than it counts: the picture adds up to Home's Tacit line.
-    static func tacit(perNetwork: [(name: String, usd: Double?)], counted: Double?,
-                      chainName: String = "Tacit") -> [(name: String, usd: Double)] {
-        guard let counted, counted > 0 else { return [] }
-        var out: [(name: String, usd: Double)] = []
-        var placed = 0.0
-        for net in perNetwork {
-            guard let usd = net.usd, usd > 0, placed + usd <= counted + 0.005 else { continue }
-            out.append((net.name, usd))
-            placed += usd
-        }
-        let rest = counted - placed
-        if rest >= 0.005 { out.append((chainName, rest)) }
-        return out
+        return by.filter { $0.value.usd >= floorUSD }
+            .map { Block(id: $0.key, name: $0.value.name, usd: $0.value.usd) }
+            .sorted { $0.usd != $1.usd ? $0.usd > $1.usd : $0.name < $1.name }
     }
 
     /// The picture stands only when it can say something: money on at least
@@ -66,70 +49,94 @@ enum HoldingsWhere {
         priv.count + pub.count >= 2
     }
 
-    /// Each side's height out of `total`, by its share of the money, neither
-    /// under `floor` (a side too short to label is a stripe). One side alone
-    /// takes `single`.
-    static func heights(private priv: Double, public pub: Double,
-                        total: Double, floor: Double, single: Double) -> (private: Double, public: Double) {
+    /// Each side's width out of `total`, by its share of the money, neither
+    /// under `floor`, so its name and its largest place can stand in it. One
+    /// side alone takes all of it.
+    static func widths(private priv: Double, public pub: Double,
+                       total: Double, gap: Double, floor: Double) -> (private: Double, public: Double) {
         let p = max(0, priv), q = max(0, pub)
         if p <= 0 && q <= 0 { return (0, 0) }
-        if p <= 0 { return (0, single) }
-        if q <= 0 { return (single, 0) }
-        let raw = total * p / (p + q)
-        let first = min(max(raw, floor), total - floor)
-        return (first, total - first)
+        if p <= 0 { return (0, total) }
+        if q <= 0 { return (total, 0) }
+        let room = max(0, total - gap), low = min(floor, room / 2)
+        let first = min(max(room * p / (p + q), low), room - low)
+        return (first, room - first)
     }
 
-    /// **EVERY BLOCK CARRIES ITS NAME (user, 2026-12-11: "why not change
-    /// the shapes").** A squarified map gave Ethereum's 84% the side and the
-    /// rest slivers no words fit in. Here the biggest network stands on the
-    /// left, its width its share held between `leadMin` and `leadMax` of the
-    /// side; the rest stack on the right, each as tall as its share of what
-    /// is left but never under `row`, one line of words. A small block gives
-    /// up exact area for its name; its dollars stay exact.
-    static let leadMin = 0.4, leadMax = 0.62
-
-    /// The least height a side needs so every block on the right has `row`.
-    static func minHeight(count: Int, row: Double, gap: Double) -> Double {
-        count <= 1 ? row : Double(count - 1) * row + Double(count - 2) * gap
-    }
-
-    /// Rects for `usds` (biggest first) in `width` × `height`.
-    static func layout(_ usds: [Double], width: Double, height: Double,
-                       gap: Double, row: Double) -> [CGRect] {
-        guard !usds.isEmpty, width > 0, height > 0 else { return [] }
-        if usds.count == 1 { return [CGRect(x: 0, y: 0, width: width, height: height)] }
-        let total = usds.reduce(0, +)
-        let share = total > 0 ? usds[0] / total : 1
-        let leadW = (width - gap) * min(max(share, leadMin), leadMax)
-        var out = [CGRect(x: 0, y: 0, width: leadW, height: height)]
-        let rest = Array(usds.dropFirst())
-        let x = leadW + gap, w = width - x
-        let free = height - gap * Double(rest.count - 1)
-        // Each its share, then the short ones raised to `row` and the others
-        // shrunk to pay for it, so the column still fills the side.
-        var hs = rest.map { free * $0 / max(rest.reduce(0, +), .ulpOfOne) }
-        for _ in 0..<rest.count {
-            let low = hs.indices.filter { hs[$0] < row }
-            guard !low.isEmpty else { break }
-            let need = low.reduce(0) { $0 + (row - hs[$1]) }
-            for i in low { hs[i] = row }
-            let tall = hs.indices.filter { !low.contains($0) && hs[$0] > row }
-            let pool = tall.reduce(0) { $0 + (hs[$1] - row) }
-            guard pool > 0 else { break }
-            for i in tall { hs[i] -= need * (hs[i] - row) / pool }
+    /// **AREA IS THE MONEY (2026-12-15).** The lead block was held to a
+    /// column, so $3,392 stood barely larger than $848. Squarified, every
+    /// block is its true share. One too thin for `minSide` joins the next
+    /// smallest in one block; a lone small one keeps its name and is raised
+    /// to the floor, the one size here that is not exact.
+    static func layout(_ blocks: [Block], width: Double, height: Double,
+                       gap: Double, minSide: Double) -> [Tile] {
+        guard !blocks.isEmpty, width > 0, height > 0 else { return [] }
+        var kept = blocks, folded: [Block] = []
+        // Where no split clears the floor, the one that came nearest.
+        var best: (least: Double, tiles: [Tile]) = (-1, [])
+        while true {
+            let total = blocks.reduce(0) { $0 + $1.usd }
+            var groups = kept.map { (blocks: [$0], usd: $0.usd) }
+            if !folded.isEmpty {
+                let sum = folded.reduce(0) { $0 + $1.usd }
+                // Raised until it clears the floor.
+                var drawn = max(sum, total * min(0.5, minSide * minSide * 1.2 / (width * height)))
+                var rects: [CGRect] = []
+                for _ in 0..<8 {
+                    groups = kept.map { ([$0], $0.usd) } + [(folded, drawn)]
+                    groups.sort { $0.usd > $1.usd }
+                    rects = squarify(groups.map(\.usd), width: width, height: height, gap: gap)
+                    let at = groups.firstIndex { $0.blocks == folded } ?? 0
+                    if min(rects[at].width, rects[at].height) >= minSide { break }
+                    drawn *= 1.3
+                }
+            }
+            let rects = squarify(groups.map(\.usd), width: width, height: height, gap: gap)
+            let least = rects.map { min($0.width, $0.height) }.min() ?? 0
+            if least > best.least { best = (least, zip(groups, rects).map { Tile(blocks: $0.blocks, rect: $1) }) }
+            guard least < minSide, kept.count > 1, let small = kept.popLast() else { return best.tiles }
+            folded.insert(small, at: 0)
         }
-        var y = 0.0
-        for h in hs {
-            out.append(CGRect(x: x, y: y, width: w, height: h))
-            y += h + gap
-        }
-        return out
     }
 
-    /// A block's share of its side, as a whole percent for the reader.
-    static func percent(_ usd: Double, of side: Double) -> Int {
-        guard side > 0, usd.isFinite else { return 0 }
-        return Int((100 * usd / side).rounded())
+    /// Squarified rects for `values`, largest first (Bruls, Huizing & van
+    /// Wijk), `gap` between them and none along the outer edge.
+    static func squarify(_ values: [Double], width: Double, height: Double, gap: Double) -> [CGRect] {
+        let sum = values.reduce(0, +)
+        guard sum > 0 else { return [] }
+        let whole = CGRect(x: 0, y: 0, width: width, height: height)
+        var queue = values.map { $0 / sum * width * height }[...]
+        var free = whole
+        var out: [CGRect] = []
+        func worst(_ row: [Double], _ side: Double) -> Double {
+            let s = row.reduce(0, +)
+            guard s > 0, side > 0, let hi = row.max(), let lo = row.min(), lo > 0 else { return .infinity }
+            return max(side * side * hi / (s * s), s * s / (side * side * lo))
+        }
+        while let first = queue.popFirst() {
+            let side = min(free.width, free.height)
+            var row = [first]
+            while let next = queue.first, worst(row + [next], side) <= worst(row, side) {
+                row.append(next)
+                queue.removeFirst()
+            }
+            let area = row.reduce(0, +), thick = area / side
+            var offset = 0.0
+            let across = free.width >= free.height
+            for cell in row {
+                let long = cell / thick
+                out.append(across ? CGRect(x: free.minX, y: free.minY + offset, width: thick, height: long)
+                                  : CGRect(x: free.minX + offset, y: free.minY, width: long, height: thick))
+                offset += long
+            }
+            free = across ? CGRect(x: free.minX + thick, y: free.minY, width: free.width - thick, height: free.height)
+                          : CGRect(x: free.minX, y: free.minY + thick, width: free.width, height: free.height - thick)
+        }
+        return out.map { rect in
+            let h = gap / 2
+            let x0 = rect.minX > 0.5 ? rect.minX + h : rect.minX, x1 = rect.maxX < width - 0.5 ? rect.maxX - h : rect.maxX
+            let y0 = rect.minY > 0.5 ? rect.minY + h : rect.minY, y1 = rect.maxY < height - 0.5 ? rect.maxY - h : rect.maxY
+            return CGRect(x: x0, y: y0, width: max(0, x1 - x0), height: max(0, y1 - y0))
+        }
     }
 }

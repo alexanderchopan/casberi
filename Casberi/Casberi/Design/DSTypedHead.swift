@@ -42,6 +42,7 @@ struct DSTypedHead: View {
                     .dsText(.fact15).foregroundStyle(DS.textSecondary)
                     // Large text takes a second line before it is cut.
                     .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         // In a page's opening the bubble hugs these words (`DSOpening`).

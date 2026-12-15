@@ -290,19 +290,15 @@ Pages behind Home, each with a way back by swiping right.
   All row totals, by Networks and Private; exchanges stay on the Linked line.
   Money lent on Aave is a row of its token ("USDC" over "5.1% on Aave"),
   never an Aave row, Aave's last reading included (2026-12-08).
-  **Where it sits (2026-12-11):** All's tokens end with one picture, before
-  Linked, Positions, NFTs and the apps to add: Private over Public, each a
-  map of the networks its money is on, each side as tall as its share:
-  the biggest network on the left (40 to 62% of the width, by its share),
-  the rest stacked on the right by share, each tall enough for its name
-  over its dollars, never cut, so every block carries both (exact area gives way to that). Private is Ethereum (Privacy Pools
-  and Railgun, read on Ethereum only, and Tacit's pool there), Robinhood
-  (Tacit's pool), Aztec, and Tacit (TAC, farms, its DeFi pool); Public is
-  Home's networks. The sums are Home's, dollar for dollar. Linked stays out:
-  apps hold money off any network as well as on these. A press opens that
-  side's view. No
-  range, no axis: the line at the top is the one about time. Nothing draws
-  with one block in all.
+  **Where it sits (2026-12-11, compact since 2026-12-15):** All's tokens end
+  with one picture about a bubble tall: Private beside Public, each side as
+  wide as its share and split into its places, each block's area what it
+  holds. Private's places are the ones its chips name (Tacit, Privacy Pools,
+  Railgun, Aztec), Public's are the networks. A block carries its mark, and
+  its name and dollars where they fit; places too small for a mark share one
+  block. A press opens that place. The sums are Home's, dollar for dollar.
+  Linked stays out of it: it answers under it, with Positions and NFTs, in
+  one reply bubble. Nothing draws with one block in all.
 - **Transactions (2026-12-07, was Activity: the page takes its door's
   word):** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
@@ -336,8 +332,8 @@ Pages behind Home, each with a way back by swiping right.
   than by now in November") and what came in to your wallets; Places,
   Subscriptions charged and Fees (only when there are some) answer it on
   your side, each a door to its page (2026-12-15, the torn slip until then).
-  Spent is never green (green is money in or up). Under it, By month: up to six months as bars, each
-  with its sum, and a past month's bar opens it (2026-12-15; rows only at accessibility sizes); a month opens as its own Statement,
+  Spent is never green (green is money in or up). The same bubble
+  holds up to six months as bars, each with its sum, and a past month's bar opens it (2026-12-15; rows only at accessibility sizes); a month opens as its own Statement,
   and back returns to this month (2026-12-07). The total names its month,
   "Spent in December", and nothing stands over it (2026-12-09). Places
   (2026-12-10, the canvas's option C, over the spending line and the

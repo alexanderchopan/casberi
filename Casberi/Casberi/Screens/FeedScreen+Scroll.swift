@@ -345,14 +345,16 @@ extension FeedScreen {
             // **ALL NEW IS SAID ONCE (2026-12-15):** the count beside the name
             // says it, and a dot on every row says nothing more. Dots stand
             // where some are new and some are not.
-            let allNew = !alone && rows.count > 1 && ids.allSatisfy { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }
+            // Yours count for neither.
+            let told = ids.filter { !own.contains($0) }
+            let allNew = !alone && told.count > 1 && told.allSatisfy { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }
             let runs = Self.sides(shown.map { $0.live?.id ?? UUID() }, yours: own)
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
                 // Picked with a chip, the white chip is its name.
                 if alone {
                     Color.clear.frame(height: DS.Space.s3).accessibilityHidden(true)
                 } else {
-                    ActivityWord(name: name, open: open, news: fades ? ids.filter { !keeps.contains($0) } : [])
+                    ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [])
                 }
             } rows: {
                 if let asking {
@@ -409,7 +411,9 @@ extension FeedScreen {
         // (`DSNewDot`); a seen row keeps full ink and wears nothing. At
         // accessibility sizes the row has no bubble to hold a dot, and keeps
         // the weight.
-        let new = fades && ActivitySeen.shared.isNew(thing.id)
+        // What you wrote or asked yourself is never news (owner, 2026-12-15):
+        // the dots stood on your own notes and on nothing else in Life.
+        let new = fades && !trailing && ActivitySeen.shared.isNew(thing.id)
         let title = thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let app = Self.activityAppName(thing.source)
         // What this message is (`HomeMessage`): a sale's amount, a person's
@@ -2016,10 +2020,22 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
                         .listRowSeparator(.hidden)
                         .accessibilityHidden(true)
                 }
+                // **THE NAME STANDS OVER THE BUBBLE, EVERYWHERE (owner,
+                // 2026-12-15):** Home named its sections on the page and the
+                // Wallet's pages inside the bubble, so one kind of word stood
+                // in two places. The bubble holds what is said, never its title.
                 header
                     .listRowInsets(EdgeInsets())
                     .listRowSeparator(.hidden)
-                    .listRowBackground(SectionPanel(part: .top, lit: lit, inset: panelInset, filled: panelFilled))
+                    .listRowBackground(SectionPanel(part: .top, inset: panelInset))
+                if panelFilled {
+                    Color.clear
+                        .frame(height: DS.Space.s3)
+                        .listRowInsets(EdgeInsets())
+                        .listRowSeparator(.hidden)
+                        .listRowBackground(SectionPanel(part: .top, lit: lit, inset: panelInset, filled: true))
+                        .accessibilityHidden(true)
+                }
             }
         }
         Group {

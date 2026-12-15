@@ -40,34 +40,37 @@ extension FeedScreen {
         // slip):** Spent said to you, and the pages it adds up from answering
         // on your side, as Home's five places answer the balance.
         VStack(alignment: .leading, spacing: DSBubble.gap) {
-            DSOpening {
+            // **THE MONTHS STAND IN THE ANSWER (owner, 2026-12-15):** the bars
+            // were the one Wallet chart loose on the page, under a title.
+            // They wear their sums and names, so they need no title.
+            let months = reading.months
+            let charted = months.count > 1 && reading.month == nil && !typeSize.isAccessibilitySize
+            DSOpening(wide: charted) {
                 DSTypedHead(caption: words.month.map { String(localized: "Spent in \($0)") } ?? String(localized: "Spent"),
                             figure: mask ?? Self.statementMoney(spent), line: words.against)
                 if reading.cameIn > 0 {
                     Text(verbatim: String(localized: "Came in") + " " + (mask ?? Self.statementMoney(reading.cameIn)))
                         .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary)
                 }
-            }
-            VStack(spacing: 0) {
-                statementPlace(WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
-                               figure: mask ?? Self.statementMoney(page.rest),
-                               opens: page.places.isEmpty ? nil : .places)
-                // What charged in the window, not a month's worth: the
-                // Subscriptions page's head is that (polish sweep, 2026-12-07).
-                statementPlace(Self.statementSubscriptionsLabel,
-                               figure: mask ?? Self.statementMoney(page.recurring), opens: .subscriptions)
-                // Fees only when there are some (product.md).
-                if page.feesTotal > 0 || !page.fees.isEmpty {
-                    statementPlace(WalletSection.fees.label, figure: mask ?? Self.statementMoney(page.feesTotal),
-                                   opens: page.fees.isEmpty ? nil : .fees)
+                if charted {
+                    StatementMonthBars(months: months, mask: mask) { month in
+                        withAnimation(DS.Motion.standard) { SpendingReading.shared.show(month: month.start) }
+                    }
+                    .frame(height: StatementMonthBars.height)
                 }
             }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
-            .background(DSBubble.lifted, in: DSBubble.reply(HomeSlipPaper.corner))
-            .bubbleArrives(1, from: DSBubble.dealt)
-            .environment(\.dsThreadTrailing, true)
-            .padding(.leading, HomeSlipPaper.short)
+            DSReplyDoors(doors: [
+                statementDoor(WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
+                              mask ?? Self.statementMoney(page.rest), page.places.isEmpty ? nil : .places),
+                // What charged in the window, not a month's worth: the
+                // Subscriptions page's head is that (polish sweep, 2026-12-07).
+                statementDoor(Self.statementSubscriptionsLabel,
+                              mask ?? Self.statementMoney(page.recurring), .subscriptions),
+                // Fees only when there are some (product.md).
+                page.feesTotal > 0 || !page.fees.isEmpty
+                    ? statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
+                                    page.fees.isEmpty ? nil : .fees) : nil,
+            ].compactMap { $0 })
         }
         .dsOpeningEdge()
         .id(reading.month)
@@ -76,52 +79,10 @@ extension FeedScreen {
         .accessibilityElement(children: .contain)
     }
 
-    /// One line of Statement's reply: a page and what it came to, its figure
-    /// grey as Home's places set theirs. With nothing in it, it opens nothing.
-    @ViewBuilder
-    private func statementPlace(_ name: String, figure: String, opens: WalletSection?) -> some View {
-        let line = ViewThatFits(in: .horizontal) {
-            HStack(spacing: DS.Space.s2) {
-                statementPlaceName(name).fixedSize()
-                Spacer(minLength: DS.Space.s2)
-                statementPlaceFigure(figure, opens: opens != nil)
-            }
-            // The largest sizes: the figure under its name, nothing cut.
-            VStack(alignment: .leading, spacing: DS.Space.s1) {
-                statementPlaceName(name)
-                statementPlaceFigure(figure, opens: opens != nil)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-        }
-        .frame(minHeight: DSFeed.headHeight)
-        .contentShape(Rectangle())
-        if let opens {
-            Button {
-                DSHaptic.selection()
-                chrome.walletSection = opens
-            } label: { line }
-            .buttonStyle(RowPress())
-        } else {
-            line.accessibilityElement(children: .combine)
-        }
-    }
-
-    private func statementPlaceName(_ name: String) -> some View {
-        Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-            .lineLimit(1).minimumScaleFactor(0.7)
-    }
-
-    private func statementPlaceFigure(_ figure: String, opens: Bool) -> some View {
-        HStack(spacing: DS.Space.s2) {
-            Text(verbatim: figure).dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
-                .lineLimit(1).fixedSize()
-            if opens {
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
-            }
-        }
+    /// One line of Statement's reply: a page and what it came to. With
+    /// nothing in it, it opens nothing.
+    private func statementDoor(_ name: String, _ figure: String, _ opens: WalletSection?) -> DSReplyDoors.Door {
+        .init(name: name, figure: figure, open: opens.map { page in { chrome.walletSection = page } })
     }
 
     /// A past month's name over the slip ("All of November"), and the
@@ -150,31 +111,17 @@ extension FeedScreen {
     /// head is a month's worth, so the line says which it is.
     static var statementSubscriptionsLabel: String { String(localized: "Subscriptions charged") }
 
-    /// **BY MONTH (was Earlier):** the months as bars, this one a step
-    /// brighter, then each past month
-    /// as a line, newest first, each a door to that month's statement.
+    /// **BY MONTH, AS LINES (was Earlier), at accessibility sizes only:** there
+    /// a sum cannot fit over a bar, so each past month is a line, newest
+    /// first, a door to that month's statement. Every other size reads the
+    /// bars in the opening (owner, 2026-12-15).
     @ViewBuilder
     var walletStatementEarlier: some View {
         let months = SpendingReading.shared.months
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        if months.count > 1, SpendingReading.shared.month == nil {
-            // **"BY MONTH", NOT "EARLIER" (design pass D13, owner
-            // 2026-12-10):** the chart holds this month too.
+        if typeSize.isAccessibilitySize, months.count > 1, SpendingReading.shared.month == nil {
             walletCard(String(localized: "By month"), glyph: WalletSection.spending.glyph, bubbled: false) {
-                // The chart height every page's figure uses, plus the
-                // month names; a bar opens its month (2026-12-07).
-                StatementMonthBars(months: months, mask: mask) { month in
-                    withAnimation(DS.Motion.standard) { SpendingReading.shared.show(month: month.start) }
-                }
-                    .frame(height: StatementMonthBars.height)
-                    .padding(.top, DS.Space.s3)
-                    .padding(.bottom, DS.Space.s2)
-                    .walletListRow()
-                // **THE BARS ARE THE LIST (owner, 2026-12-15):** each wears
-                // its sum and opens its month, so the rows that said both
-                // again are gone. They stand at accessibility sizes only,
-                // where a sum cannot fit over a bar.
-                ForEach(typeSize.isAccessibilitySize ? months.dropLast().reversed() : [], id: \.start) { month in
+                ForEach(months.dropLast().reversed(), id: \.start) { month in
                     AccountLine(label: month.start.formatted(.dateTime.month(.wide)),
                                 value: mask ?? Self.statementMoney(month.usd), ink: DS.textPrimary,
                                 end: .opens,
@@ -563,10 +510,8 @@ struct StatementMonthBars: View {
                             // pass D12, owner 2026-12-10):** a white bar
                             // outshouted the statement's figure.
                             RoundedRectangle(cornerRadius: 6, style: .continuous)
-                                // On the page's ground since the bubble went
-                                // (time is a ledger): greys that show on
-                                // black, this month a step brighter, never
-                                // white (D12).
+                                // Greys that show on the bubble's, this month
+                                // a step brighter, never white (D12).
                                 .fill(last ? DS.textSecondary : DS.textTertiary.opacity(0.55))
                                 .frame(height: Self.height(month.usd, of: top, in: geo.size.height - Self.sum))
                         }

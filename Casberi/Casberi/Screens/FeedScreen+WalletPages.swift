@@ -97,7 +97,10 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    static func walletDoorAnchor(_ section: WalletSection) -> String { "wallet.door.\(section.rawValue)" }
+    /// Holdings' own pages stand in one reply bubble, so they share its place.
+    static func walletDoorAnchor(_ section: WalletSection) -> String {
+        [.apps, .positions, .nfts].contains(section) ? "wallet.doors.holdings" : "wallet.door.\(section.rawValue)"
+    }
 
     /// A Wallet row's figure: Activity's money rung, tabular, one line.
     func walletRowFigure(_ figure: String, tone: Color = DS.textPrimary, style: DSTextStyle = .price17) -> some View {
@@ -584,6 +587,18 @@ extension FeedScreen {
         // picked an account, the same choice the box's switch makes, under
         // other words. The switch is the one control; Holdings shows what it
         // picked.
+        let nearest = walletNearestFall
+        let doors: [DSReplyDoors.Door] = !showsDoors ? [] : [
+            showsAccounts ? walletHoldingsDoor(.apps, figure: mask ?? WalletValue.exactMoney(homeAppsUSD)) : nil,
+            // A warning keeps its amber.
+            positions > 0 ? walletHoldingsDoor(.positions, figure: nearest ?? positions.formatted(),
+                                               ink: nearest == nil ? DS.textSecondary : DS.attentionInk) : nil,
+            // An app the menu picked holds no collections (prd §1048b).
+            selectedSeat == nil ? walletHoldingsDoor(.nfts, figure: walletNFTCount) : nil,
+            lens == .all ? walletSavingsGoalPercent.map { percent in
+                .init(name: String(localized: "Savings goal"), figure: percent, open: { feedSheet = .savingsGoal })
+            } : nil,
+        ].compactMap { $0 }
         walletDoorsSection {
             let networks = lens == .publicly ? walletPublicNetworks(tokens: tokens, lent: lent, cap: nil) : []
             if lensOn {
@@ -643,24 +658,16 @@ extension FeedScreen {
             // (user: "the total on all doesn't match"), so it is drawn as
             // Home's Accounts section sums it, in white. A warning keeps its
             // amber.
-            if showsDoors, showsAccounts {
-                walletHoldingsDoor(.apps, figure: mask ?? WalletValue.exactMoney(homeAppsUSD),
-                                   tone: DS.textPrimary, air: DS.Space.s4)
-            }
-            if showsDoors, positions > 0 {
-                let alert = walletNearestFall
-                walletHoldingsDoor(.positions,
-                                   figure: alert ?? positions.formatted(),
-                                   tone: alert == nil ? DS.textSecondary : DS.attentionInk,
-                                   air: showsAccounts ? 0 : DS.Space.s4)
-            }
-            // An app the menu picked holds no collections (prd §1048b).
-            if showsDoors, selectedSeat == nil {
-                walletHoldingsDoor(.nfts, figure: walletNFTCount, tone: DS.textSecondary,
-                                   air: showsAccounts || positions > 0 ? 0 : DS.Space.s4)
-            }
-            if lens == .all, let percent = walletSavingsGoalPercent {
-                walletLineDoor(String(localized: "Savings goal"), figure: percent, tone: DS.textSecondary) { feedSheet = .savingsGoal }
+            //
+            // In one reply bubble since 2026-12-15, as Home's places and
+            // Statement's are: loose rows read as more of the map over them.
+            if !doors.isEmpty {
+                DSReplyDoors(doors: doors)
+                    .dsOpeningEdge()
+                    .padding(.top, DSBubble.gap - FeedScreen.rowAir)
+                    .walletListRow()
+                    // Where back from a door's page lands (prd §1587).
+                    .id(Self.walletDoorAnchor(.apps))
             }
         }
         // **AN APP PICKED LISTS WHAT IT HOLDS FOR YOU (prd §1618 item 2):**
@@ -686,41 +693,8 @@ extension FeedScreen {
     }
 
     /// One of All's doors, onto its own page (prd §2046).
-    func walletHoldingsDoor(_ section: WalletSection, figure: String?, tone: Color = DS.textPrimary,
-                            air: CGFloat = 0) -> some View {
-        walletLineDoor(section.label, figure: figure, tone: tone, air: air) { chrome.walletSection = section }
-            // Where back from this door's page lands (prd §1587).
-            .id(Self.walletDoorAnchor(section))
-    }
-
-    /// A door of one line at the rows' rung: its name, its figure, a chevron.
-    func walletLineDoor(_ name: String, figure: String?, tone: Color = DS.textPrimary, air: CGFloat = 0,
-                        act: @escaping () -> Void) -> some View {
-        Button {
-            DSHaptic.selection()
-            act()
-        } label: {
-            HStack(spacing: DS.Space.s3) {
-                Text(verbatim: name)
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-                    .layoutPriority(1)
-                Spacer(minLength: DS.Space.s2)
-                if let figure { walletRowFigure(figure, tone: tone) }
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.caption, weight: .semibold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
-            }
-            .walletRowPitch()
-            .padding(.top, air)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .dsHover()
-        .accessibilityLabel(Text(verbatim: [name, figure].compactMap { $0 }.joined(separator: ". ")))
-        .walletListRow()
+    func walletHoldingsDoor(_ section: WalletSection, figure: String?, ink: Color = DS.textSecondary) -> DSReplyDoors.Door {
+        .init(name: section.label, figure: figure, ink: ink, open: { chrome.walletSection = section })
     }
 
     /// How many collections you show; nil while you have picked none.

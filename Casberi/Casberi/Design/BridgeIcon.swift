@@ -80,15 +80,19 @@ enum BridgeIconArt {
             }
             if let cg = small.cgImage, let data = cg.dataProvider?.data, let bytes = CFDataGetBytePtr(data) {
                 let row = cg.bytesPerRow, step = cg.bitsPerPixel / 8
-                var total = 0.0, count = 0.0
+                var total = 0.0, count = 0.0, spread = 0.0
                 for y in 0..<side {
                     for x in 0..<side where x == 0 || y == 0 || x == side - 1 || y == side - 1 {
                         let i = y * row + x * step
-                        total += (Double(bytes[i]) + Double(bytes[i + 1]) + Double(bytes[i + 2])) / 3
+                        let rgb = [Double(bytes[i]), Double(bytes[i + 1]), Double(bytes[i + 2])]
+                        total += rgb.reduce(0, +) / 3
+                        spread += (rgb.max() ?? 0) - (rgb.min() ?? 0)
                         count += 1
                     }
                 }
-                dark = count > 0 && total / count < 28
+                // Near black, or a charcoal with no colour of its own
+                // (Cal.com, Claude Code): the bubbles' greys swallow both.
+                dark = count > 0 && (total / count < 28 || (total / count < 46 && spread / count < 10))
             }
         }
         darkEdges[asset] = dark
@@ -192,8 +196,11 @@ struct BridgeIcon: View {
                 // the art LIGHTENS onto it, so its black takes the tile's grey
                 // and the glyph keeps its own ink. No inset, so no ring
                 // (user, 2026-12-05: the inset ring "looks bad").
+                // Two steps over a reply bubble's grey (owner, 2026-12-15): at
+                // 0.17 the tile was the bubble's own grey and X, Cal.com and
+                // Claude Code were glyphs with no tile again.
                 shape
-                    .fill(Color(white: 0.17))
+                    .fill(Color(white: 0.27))
                     .frame(width: size, height: size)
                     .overlay(
                         Image(uiImage: ui)
