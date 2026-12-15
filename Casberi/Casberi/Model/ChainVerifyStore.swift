@@ -8,7 +8,7 @@ import HeliosShim
 /// Helios session at a time, started by the first Ethereum read that needs
 /// it and stopped after `ChainVerify.idleStop` without one. It asks your own
 /// node (`OwnNodeStore`) for proofs if you gave one, directly, else
-/// `ChainVerify.publicExecution` through Tor; and your beacon node directly,
+/// `ChainVerify.publicExecution` through Tor, and a second when it is slow; and your beacon node directly,
 /// else `ChainVerify.publicBeacon` through Tor. Helios is not a URLSession,
 /// so it reaches Tor as a SOCKS proxy (`TorClient.proxyURL`) and its hosts are
 /// written to `NetworkLedger` here.
@@ -102,12 +102,35 @@ enum ChainVerifyStore {
     }
 
     /// A finalized root from the beacon host, when no kept one is young
-    /// enough: the one moment the beacon host is trusted rather than checked
-    /// (weak subjectivity), once, and again only after 13 days unopened.
+    /// enough: the one answer nothing proves (weak subjectivity), once, and
+    /// again only after 13 days unopened. The public host's is used only
+    /// where a witness agrees (`ChainVerify.agreed`); your own node's as it is.
     static func fetchCheckpoint(from beacon: String, own: Bool) async -> String? {
         let url = beacon.trimmingCharacters(in: CharacterSet(charactersIn: "/")) + "/eth/v1/beacon/headers/finalized"
         let json = await IngestSupport.getJSON(url, service: own ? OwnNodeStore.service : nil)
-        return ChainVerify.finalizedRoot(json)
+        guard let root = ChainVerify.finalizedRoot(json) else { return nil }
+        if own { return root }
+        guard let slot = ChainVerify.finalizedSlot(json) else { return nil }
+        let said = await withTaskGroup(of: String?.self) { group in
+            for host in ChainVerify.checkpointWitnesses {
+                group.addTask {
+                    ChainVerify.witnessRoot(await IngestSupport.getJSON(host + "/eth/v1/beacon/blocks/\(slot)/root"))
+                }
+            }
+            return await group.reduce(into: [String?]()) { $0.append($1) }
+        }
+        let ok = ChainVerify.agreed(root, witnesses: said)
+        NSLog("chainVerify| checkpoint at slot %d · %d of %d witnesses answered · %@", slot,
+              said.compactMap { $0 }.count, said.count, ok ? "agreed" : "refused")
+        return ok ? root : nil
+    }
+
+    /// Starts the session, or keeps it, with no read to make: Move calls it
+    /// while it stands open on Ethereum, so the first sync (5 to 15 s over
+    /// Tor) is done before the tap.
+    static func warm() async {
+        guard available, !YourAccountDemo.isOn else { return }
+        _ = await ChainVerifySession.shared.read("eth_blockNumber", "[]")
     }
 
     // MARK: - Your beacon node
@@ -168,9 +191,16 @@ actor ChainVerifySession {
         #if canImport(HeliosShim)
         do {
             let s = try await ready()
-            if let execHost { NetworkLedger.shared.record(host: execHost, as: execOwn ? OwnNodeStore.service : nil,
+            // The newest block is the session's own: no node is asked.
+            if method != "eth_blockNumber" {
+                if let execHost { NetworkLedger.shared.record(host: execHost, as: execOwn ? OwnNodeStore.service : nil,
                                                           throughTor: !execOwn) }
-            let json = try await call(s, method, params)
+            }
+            let json: String
+            do {
+                defer { recordSecond() }
+                json = try await call(s, method, params)
+            }
             guard let value = ChainVerify.value(json) else { throw Failure(text: "empty answer") }
             lastRead = Date()
             scheduleStop()
@@ -287,6 +317,16 @@ actor ChainVerifySession {
                                      "checkpoint": cp.root, "syncWait": Self.syncWait]
         config["consensusProxy"] = beaconProxy
         config["executionProxy"] = execProxy
+        // Only beside the public node: the probe's lying node stands alone,
+        // or the second would prove what the lie could not.
+        // `-chainVerify.second YES` puts it back, to try a node that is down.
+        var beside = execution == ChainVerify.publicExecution
+        #if DEBUG
+        beside = beside || UserDefaults.standard.bool(forKey: "chainVerify.second")
+        #endif
+        if beside {
+            config["executionSecond"] = ChainVerify.executionSecond(own: ownExec)
+        }
         let data = try JSONSerialization.data(withJSONObject: config)
         let text = String(decoding: data, as: UTF8.self)
         var error: UnsafeMutablePointer<CChar>?
@@ -365,6 +405,19 @@ actor ChainVerifySession {
         }
     }
     #endif
+
+    /// The receipt for the second node, only when Helios did ask it.
+    private var secondRecorded: UInt64 = 0
+    private func recordSecond() {
+        #if canImport(HeliosShim)
+        let asked = helios_second_asked()
+        guard asked > secondRecorded else { return }
+        secondRecorded = asked
+        if let host = URL(string: ChainVerify.publicExecutionSecond)?.host() {
+            NetworkLedger.shared.record(host: host, throughTor: !Self.direct)
+        }
+        #endif
+    }
 
     private func scheduleStop() {
         idle?.cancel()

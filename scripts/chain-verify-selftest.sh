@@ -35,8 +35,10 @@ check(!C.verifies(chainId: 8453, method: "eth_getBalance"), "Base's reads went t
 check(!C.verifies(chainId: 4217, method: "eth_call"), "another network's call went to Ethereum's light client")
 check(!C.verifies(chainId: 1, method: "eth_simulateV1") && !C.verifies(chainId: 1, method: "eth_sendRawTransaction")
       && !C.verifies(chainId: 1, method: "eth_getTransactionReceipt"), "a read Helios cannot prove was sent to it")
-check(C.execution(own: nil) == "https://rpc.mevblocker.io" && C.execution(own: "http://n:8545") == "http://n:8545",
-      "the proof node is not yours, or not the one that proves behind the head")
+check(C.execution(own: nil) == "https://ethereum-rpc.publicnode.com" && C.execution(own: "http://n:8545") == "http://n:8545",
+      "the proof node is not yours, or is the one that stalls")
+check(C.executionSecond(own: nil) == "https://rpc.mevblocker.io", "a slow proof has no second node")
+check(C.executionSecond(own: "http://n:8545") == nil, "your own node's reads are also asked of a public one")
 check(C.beacon(own: nil) == "https://ethereum-beacon-api.publicnode.com", "the public beacon host moved")
 check(C.beaconKey < 0, "the beacon node is kept under a chain id")
 
@@ -56,6 +58,18 @@ check(C.usable(nil, now: now) == nil, "nothing kept read as a checkpoint")
 let finalized: [String: Any] = ["data": ["root": root.uppercased().replacingOccurrences(of: "0X", with: "0x"), "canonical": true]]
 check(C.finalizedRoot(finalized) == root, "the finalized root was not read, or not lowercased")
 check(C.finalizedRoot(["data": ["root": "0x00"]]) == nil && C.finalizedRoot(nil) == nil, "a bad finalized answer gave a root")
+
+// Where to start is agreed by someone other than the host that proves.
+let other = "0x" + String(repeating: "cd", count: 32)
+check(C.agreed(root, witnesses: [root, nil]) && C.agreed(root, witnesses: [root, root]), "an agreed checkpoint was refused")
+check(!C.agreed(root, witnesses: [nil, nil]) && !C.agreed(root, witnesses: []), "a checkpoint nobody else gave was used")
+check(!C.agreed(root, witnesses: [root, other]) && !C.agreed(root, witnesses: [other, nil]), "a disputed checkpoint was used")
+check(C.witnessRoot(["data": ["root": String(repeating: "AB", count: 32)]]) == root, "a witness's root with no 0x was lost")
+check(C.witnessRoot(["code": 500, "message": "block not found"]) == nil && C.witnessRoot(nil) == nil, "a witness with no answer gave one")
+check(C.finalizedSlot(["data": ["root": root, "header": ["message": ["slot": "15877888"]]]]) == 15_877_888
+      && C.finalizedSlot(finalized) == nil, "the checkpoint's slot was not read")
+check(C.checkpointWitnesses.count == 2 && C.checkpointWitnesses.allSatisfy { !$0.contains("publicnode") }, "publicnode vouches for itself")
+check(C.keepWarmEvery < C.idleStop, "the session stops under an open Move")
 
 // The cool-off.
 check(C.shouldTry(lastFailure: nil, now: now), "a first read did not try")
@@ -136,6 +150,14 @@ grep -q 'throw Failure(text: "tor did not connect")' "$STORE" \
 grep -q 'if ChainVerify.isRefusal(raw) || raw == "stopped" || raw == Self.superseded { return nil }' "$STORE" || { echo "✗ a reverted call stops verification"; exit 1; }
 grep -q 'return "socks5h://' "$TOR" || { echo "✗ the proxy resolves names outside Tor (socks5, not socks5h)"; exit 1; }
 grep -q '"ethereum-beacon-api.publicnode.com"' "$REACH" || { echo "✗ the beacon host is not declared in NetworkReach"; exit 1; }
+for h in mainnet.checkpoint.sigp.io mainnet-checkpoint-sync.attestant.io; do
+  grep -q "\"$h\"" "$REACH" || { echo "✗ the checkpoint witness $h is not declared in NetworkReach"; exit 1; }
+done
+grep -q 'return ok ? root : nil' "$STORE" || { echo "✗ a checkpoint no witness agreed to starts a session"; exit 1; }
+grep -q 'config\["executionSecond"\] = ChainVerify.executionSecond(own: ownExec)' "$STORE" \
+  || { echo "✗ a stalled proof is never asked of the second node"; exit 1; }
+grep -q 'await ChainVerifyStore.warm()' Casberi/Casberi/Screens/MoveSentence.swift \
+  || { echo "✗ Move no longer keeps the light client synced"; exit 1; }
 
 grep -q 'return await withinWait { await ChainVerifySession.shared.read(method, text) }' "$STORE" \
   || { echo "✗ a read waits on its proof with no time limit: a swap sits on Checking"; exit 1; }
@@ -168,6 +190,9 @@ mutate "the zero root is a root" '&& digits.contains { $0 != "0" }' ''
 mutate "the cool-off never ends" '>= coolOff || now < lastFailure' '>= .infinity || now < lastFailure'
 mutate "one slow proof ends verification" 'return age >= 0 && age < slowFor' 'return age >= 0'
 mutate "a read waits a minute for its proof" 'readWait: TimeInterval = 8' 'readWait: TimeInterval = 60'
+mutate "a checkpoint nobody confirmed is used" '!said.isEmpty && said' 'said'
+mutate "one dissenting witness is ignored" 'said.allSatisfy { $0 == root }' 'said.contains(root)'
+mutate "your own node's reads go to a second" 'own == nil ? publicExecutionSecond : nil' 'publicExecutionSecond'
 mutate "any beacon chain is mainnet's" 'guard root == mainnetGenesisRoot else { return .wrongChain(0) }' ''
 mutate "a revert is not told apart" 'raw.lowercased().contains("revert")' 'raw.isEmpty'
 mutate "an unchecked read is green" 'return (String(localized: "Not verified"), why, false)' 'return (String(localized: "Not verified"), why, true)'

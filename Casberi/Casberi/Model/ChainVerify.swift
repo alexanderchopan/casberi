@@ -36,14 +36,28 @@ enum ChainVerify {
     /// answered 503: none is used.
     static let publicBeacon = "https://ethereum-beacon-api.publicnode.com"
 
-    /// The node Helios asks for proofs when you have none of your own: it
-    /// must prove a block a few behind the head, which `ethereum-rpc.publicnode.com`
-    /// refuses ("distance to target block exceeds maximum proof window"), so
-    /// only the first of Ethereum's two public nodes serves.
-    static let publicExecution = "https://rpc.mevblocker.io"
+    /// The node Helios asks for proofs when you have none of your own.
+    /// publicnode, since 2026-12-15: it refused a block a few behind the head
+    /// on 2026-12-06 and now proves one 64 behind, and its slowest of six
+    /// reads took 3.5 s where mevblocker, which holds a request now and then,
+    /// took 17 to 20 s.
+    static let publicExecution = "https://ethereum-rpc.publicnode.com"
+    /// Asked as well when the first is slow or fails. Its answer is proven
+    /// against the same block. Never beside a node of your own: your reads
+    /// are then that node's alone.
+    static let publicExecutionSecond = "https://rpc.mevblocker.io"
 
     static func execution(own: String?) -> String { own ?? publicExecution }
+    static func executionSecond(own: String?) -> String? { own == nil ? publicExecutionSecond : nil }
     static func beacon(own: String?) -> String { own ?? publicBeacon }
+
+    /// **WHERE TO START IS NEVER ONE HOST'S WORD (2026-12-15).** publicnode
+    /// serves both the beacon chain and the proofs, so its first checkpoint,
+    /// the one answer nothing proves, is asked of two others: Sigma Prime
+    /// (who make Lighthouse) and Attestant, both running ethPandaOps'
+    /// Checkpointz. Not asked when the beacon node is yours.
+    static let checkpointWitnesses = ["https://mainnet.checkpoint.sigp.io",
+                                      "https://mainnet-checkpoint-sync.attestant.io"]
 
     /// Where your beacon node is kept, beside your nodes (`OwnNode.Settings`):
     /// never a chain id, and never counted as a network.
@@ -84,6 +98,30 @@ enum ChainVerify {
         return root.lowercased()
     }
 
+    /// The slot beside that root, which a witness is asked about.
+    static func finalizedSlot(_ json: Any?) -> Int? {
+        guard let data = (json as? [String: Any])?["data"] as? [String: Any],
+              let header = (data["header"] as? [String: Any])?["message"] as? [String: Any],
+              let slot = Int(header["slot"] as? String ?? ""), slot > 0 else { return nil }
+        return slot
+    }
+
+    /// A witness's `/eth/v1/beacon/blocks/<slot>/root` answer: Checkpointz
+    /// leaves the `0x` off.
+    static func witnessRoot(_ json: Any?) -> String? {
+        guard let data = (json as? [String: Any])?["data"] as? [String: Any],
+              let said = (data["root"] as? String)?.lowercased() else { return nil }
+        let root = said.hasPrefix("0x") ? said : "0x" + said
+        return isRoot(root) ? root : nil
+    }
+
+    /// Whether `root` may start a session: one witness at least says the same,
+    /// and none says another. A witness that did not answer is nil.
+    static func agreed(_ root: String, witnesses: [String?]) -> Bool {
+        let said = witnesses.compactMap { $0 }
+        return !said.isEmpty && said.allSatisfy { $0 == root }
+    }
+
     // MARK: - The session
 
     /// How long a first sync may take before the read goes to the node
@@ -93,6 +131,9 @@ enum ChainVerify {
     /// A session with no read for this long is stopped: while it runs it
     /// fetches every new block whole (~71 KB gzipped every 12s, measured).
     static let idleStop: TimeInterval = 90
+    /// How often Move, open on Ethereum, asks for the newest block, so the
+    /// session outlives `idleStop` while you type.
+    static let keepWarmEvery: TimeInterval = 45
     /// After a failure, reads go to the node unchecked for this long rather
     /// than each waiting out another `syncWait`.
     static let coolOff: TimeInterval = 120

@@ -72,7 +72,8 @@ fn reply(cb: Callback, ctx: *mut c_void, result: eyre::Result<Value>) {
 /// Starts a session from a JSON object: `consensus` and `execution` (URLs),
 /// `checkpoint` (a finalized beacon block root, at most 14 days old: an older
 /// one is refused, never replaced), and optional `consensusProxy` /
-/// `executionProxy` (`socks5h://…`) and `syncWait` (seconds). Returns NULL and
+/// `executionProxy` (`socks5h://…`), `executionSecond` (a second node, asked
+/// when the first is slow or fails) and `syncWait` (seconds). Returns NULL and
 /// writes the reason to `error` (freed with `helios_free`) on failure.
 #[no_mangle]
 pub extern "C" fn helios_start(config: *const c_char, error: *mut *mut c_char) -> *mut Session {
@@ -96,6 +97,7 @@ fn start(config: &str) -> eyre::Result<Session> {
     let checkpoint = B256::from_str(&field("checkpoint").ok_or_else(|| eyre::eyre!("no checkpoint"))?)?;
     let sync_wait = Duration::from_secs(c.get("syncWait").and_then(Value::as_u64).unwrap_or(30));
     helios_common::net::set_proxies(field("consensusProxy"), field("executionProxy"));
+    helios_common::net::set_execution_second(field("executionSecond"));
 
     let rt = tokio::runtime::Builder::new_multi_thread()
         .worker_threads(2)
@@ -235,6 +237,12 @@ pub extern "C" fn helios_stop(session: *mut Session) {
 #[no_mangle]
 pub extern "C" fn helios_free(p: *mut c_char) {
     if !p.is_null() { drop(unsafe { CString::from_raw(p) }) }
+}
+
+/// Reads sent to `executionSecond` since the process started.
+#[no_mangle]
+pub extern "C" fn helios_second_asked() -> u64 {
+    helios_common::net::second_asked()
 }
 
 /// The Helios release this was built from, proving the archive linked.

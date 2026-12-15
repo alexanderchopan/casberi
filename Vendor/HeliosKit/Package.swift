@@ -4,7 +4,8 @@
 // 0.12.1, commit 77a88ee), so Your account's Ethereum reads are checked against
 // the beacon chain before they are used. `scripts/helios-build.sh` builds it
 // from that commit with `patches/` applied (upstream fixes #871 and #872, and
-// Casberi's: per-session proxies for Tor, one proof at a time, no hickory-dns,
+// Casberi's: per-session proxies for Tor, four proofs at once with a second node for a
+// slow one, no hickory-dns,
 // no OpenSSL) and the C interface in `rust/`, as a LIBRARY xcframework
 // (`helios.xcframework.zip`), linked and never embedded, like TorKit.
 //

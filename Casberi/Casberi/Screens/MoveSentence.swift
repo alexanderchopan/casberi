@@ -2113,6 +2113,14 @@ struct MoveSentence: View, Equatable {
             zkMoneyUsed.insert(address)
             zkMoneyFresh += 1
         }
+        .task(id: network.chainId) {
+            // The light client stays synced while Move is open on Ethereum.
+            guard network.chainId == ChainVerify.chainId else { return }
+            while !Task.isCancelled {
+                await ChainVerifyStore.warm()
+                try? await Task.sleep(for: .seconds(ChainVerify.keepWarmEvery))
+            }
+        }
         .task {
             // What you hold opens the first list; Uniswap's lists, which only
             // For and a pasted contract need, follow (prd §1586).

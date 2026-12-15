@@ -1,0 +1,236 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Casberi <casberi@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 12:00:00 -0800
+Subject: [PATCH 3/3] Casberi: four proofs at once, and a second node asked
+ when the first is slow or fails
+
+Every answer is still proven against the same verified block, whichever node
+gave it; the access list is a hint, as before.
+---
+
+diff --git a/common/src/net.rs b/common/src/net.rs
+index f7ffb93..bcda5c5 100644
+--- a/common/src/net.rs
++++ b/common/src/net.rs
+@@ -21,3 +21,29 @@ pub fn consensus_proxy() -> Option<String> {
+ pub fn execution_proxy() -> Option<String> {
+     EXECUTION_PROXY.read().unwrap().clone()
+ }
++
++static EXECUTION_SECOND: RwLock<Option<String>> = RwLock::new(None);
++
++/// A second node for the execution reads, asked when the first is slow or
++/// fails (`RpcExecutionProvider::hedged`). Whatever it answers is proven
++/// against the same block as the first's, so it is trusted no more than it.
++pub fn set_execution_second(url: Option<String>) {
++    *EXECUTION_SECOND.write().unwrap() = url;
++}
++
++pub fn execution_second() -> Option<String> {
++    EXECUTION_SECOND.read().unwrap().clone()
++}
++
++static SECOND_ASKED: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(0);
++
++/// Counts a read sent to the second node, for the app's receipts.
++pub fn note_second_asked() {
++    if EXECUTION_SECOND.read().unwrap().is_some() {
++        SECOND_ASKED.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
++    }
++}
++
++pub fn second_asked() -> u64 {
++    SECOND_ASKED.load(std::sync::atomic::Ordering::Relaxed)
++}
+diff --git a/core/src/execution/constants.rs b/core/src/execution/constants.rs
+index d696af2..35f1726 100644
+--- a/core/src/execution/constants.rs
++++ b/core/src/execution/constants.rs
+@@ -1,6 +1,10 @@
+-// Casberi patch: one proof at a time. A public node (rpc.mevblocker.io,
+-// measured 2026-12-06) answered two of four concurrent eth_getProof and held the
+-// others 60 s; one at a time each answered in ~0.2 s.
+-pub const PARALLEL_QUERY_BATCH_SIZE: usize = 1;
++// Casberi patch: four at once, upstream's is 20. rpc.mevblocker.io held two of
++// four concurrent eth_getProof for 60 s (2026-12-06) and is now the second
++// node; ethereum-rpc.publicnode.com answered 40 of 40, five at a time, in
++// under 0.3 s each (2026-12-15).
++pub const PARALLEL_QUERY_BATCH_SIZE: usize = 4;
++
++// Casberi patch: how long the first node has before the second is asked too.
++pub const HEDGE_AFTER: std::time::Duration = std::time::Duration::from_secs(3);
+ 
+ pub const MAX_STATE_HISTORY_LENGTH: usize = 256;
+diff --git a/core/src/execution/providers/rpc.rs b/core/src/execution/providers/rpc.rs
+index dea2d37..b4991a2 100644
+--- a/core/src/execution/providers/rpc.rs
++++ b/core/src/execution/providers/rpc.rs
+@@ -14,12 +14,12 @@ use alloy::{
+         client::ClientBuilder,
+         types::{AccessListItem, Filter, FilterBlockOption, Log},
+     },
+-    transports::layers::RetryBackoffLayer,
++    transports::{layers::RetryBackoffLayer, TransportErrorKind, TransportResult},
+ };
+ use alloy_trie::{TrieAccount, KECCAK_EMPTY};
+ use async_trait::async_trait;
+ use eyre::{eyre, Result};
+-use futures::future::{join_all, try_join_all};
++use futures::future::{join_all, select, try_join_all, Either};
+ use reqwest::Url;
+ 
+ use helios_common::{
+@@ -32,7 +32,7 @@ use helios_common::{
+ };
+ 
+ use crate::execution::{
+-    constants::PARALLEL_QUERY_BATCH_SIZE,
++    constants::{HEDGE_AFTER, PARALLEL_QUERY_BATCH_SIZE},
+     errors::ExecutionError,
+     proof::{
+         verify_account_proof, verify_authenticated_block_receipts, verify_code_hash_proof,
+@@ -63,6 +63,8 @@ impl<N: NetworkSpec> HistoricalBlockProvider<N> for () {
+ pub struct RpcExecutionProvider<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>>
+ {
+     provider: RootProvider<N>,
++    /// Asked when `provider` is slow or fails (Casberi patch, `hedged`).
++    second: RootProvider<N>,
+     block_provider: B,
+     historical_provider: Option<H>,
+     fork_schedule: ForkSchedule,
+@@ -86,9 +88,11 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>>
+             .http_with_client(execution_http_client(), rpc_url);
+ 
+         let provider = ProviderBuilder::<_, _, N>::default().connect_client(client);
++        let second = second_provider::<N>().unwrap_or_else(|| provider.clone());
+ 
+         RpcExecutionProvider {
+             provider,
++            second,
+             block_provider,
+             historical_provider: None,
+             fork_schedule,
+@@ -106,15 +110,42 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>>
+             .http_with_client(execution_http_client(), rpc_url);
+ 
+         let provider = ProviderBuilder::<_, _, N>::default().connect_client(client);
++        let second = second_provider::<N>().unwrap_or_else(|| provider.clone());
+ 
+         Self {
+             provider,
++            second,
+             block_provider,
+             historical_provider: Some(historical_provider),
+             fork_schedule,
+         }
+     }
+ 
++    /// Asks the first node, and the second as well once the first has failed or
++    /// taken `HEDGE_AFTER`: the first answer wins (Casberi patch). Only for
++    /// reads whose answer is proven afterwards, or is only a hint.
++    async fn hedged<T, F, Fut>(&self, ask: F) -> TransportResult<T>
++    where
++        F: Fn(RootProvider<N>) -> Fut,
++        Fut: std::future::Future<Output = TransportResult<T>>,
++    {
++        let mut first = Box::pin(ask(self.provider.clone()));
++        match tokio::time::timeout(HEDGE_AFTER, &mut first).await {
++            Ok(Ok(answer)) => return Ok(answer),
++            Ok(Err(_)) => {
++                helios_common::net::note_second_asked();
++                return ask(self.second.clone()).await;
++            }
++            Err(_) => {}
++        }
++        helios_common::net::note_second_asked();
++        let second = Box::pin(ask(self.second.clone()));
++        match select(first, second).await {
++            Either::Left((Ok(answer), _)) | Either::Right((Ok(answer), _)) => Ok(answer),
++            Either::Left((Err(_), other)) | Either::Right((Err(_), other)) => other.await,
++        }
++    }
++
+     async fn verify_logs(&self, logs: &[Log]) -> Result<()> {
+         // get latest block
+         let latest = self
+@@ -244,10 +275,12 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>> Account
+             .await?
+             .ok_or(eyre!("block not found"))?;
+ 
++        let hash: BlockId = block.header().hash().into();
+         let proof = self
+-            .provider
+-            .get_proof(address, slots.to_vec())
+-            .block_id(block.header().hash().into())
++            .hedged(|node| {
++                let slots = slots.to_vec();
++                async move { node.get_proof(address, slots).block_id(hash).await }
++            })
+             .await?;
+ 
+         if proof.address != address {
+@@ -270,9 +303,7 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>> Account
+                 Some(Bytes::new())
+             } else {
+                 let code = self
+-                    .provider
+-                    .get_code_at(address)
+-                    .block_id(block.header().hash().into())
++                    .hedged(|node| async move { node.get_code_at(address).block_id(hash).await })
+                     .await?;
+                 verify_code_hash_proof(&proof, &code)?;
+                 Some(code)
+@@ -331,11 +362,20 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>> BlockPr
+         block_id: BlockId,
+         full_tx: bool,
+     ) -> Result<Option<<N>::BlockResponse>> {
+-        if full_tx {
+-            Ok(self.provider.get_block(block_id).full().await?)
+-        } else {
+-            Ok(self.provider.get_block(block_id).hashes().await?)
+-        }
++        // Checked by its caller against a hash it already trusts; a node that
++        // does not have the block yet has failed, and the second is asked.
++        Ok(self
++            .hedged(|node| async move {
++                let block = if full_tx {
++                    node.get_block(block_id).full().await?
++                } else {
++                    node.get_block(block_id).hashes().await?
++                };
++                block
++                    .map(Some)
++                    .ok_or_else(|| TransportErrorKind::custom_str("block not found"))
++            })
++            .await?)
+     }
+ 
+     async fn push_block(&self, block: N::BlockResponse, block_id: BlockId) {
+@@ -475,9 +515,10 @@ impl<N: NetworkSpec, B: BlockProvider<N>, H: HistoricalBlockProvider<N>> Executi
+             .ok_or(eyre!("block not found"))?;
+ 
+         let mut list = self
+-            .provider
+-            .create_access_list(tx)
+-            .block_id(block_id)
++            .hedged(|node| {
++                let tx = tx.clone();
++                async move { node.create_access_list(&tx).block_id(block_id).await }
++            })
+             .await?
+             .access_list
+             .0;
+@@ -541,3 +582,13 @@ fn execution_http_client() -> alloy::transports::http::reqwest::Client {
+     };
+     builder.build().expect("execution http client")
+ }
++
++/// The session's second node, or none (Casberi patch): a failed or slow read
++/// is then asked of the first again.
++fn second_provider<N: NetworkSpec>() -> Option<RootProvider<N>> {
++    let url = Url::parse(&helios_common::net::execution_second()?).ok()?;
++    let client = ClientBuilder::default()
++        .layer(RetryBackoffLayer::new(100, 50, 300))
++        .http_with_client(execution_http_client(), url);
++    Some(ProviderBuilder::<_, _, N>::default().connect_client(client))
++}

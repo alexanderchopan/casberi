@@ -534,7 +534,10 @@ signed by this phone's key with a recovery key and an optional co-signer.
   (balance, nonce, code, storage, calls such as the Safe's owners) are proven
   against the beacon chain by Helios, a light client in the app, before they
   are used. The beacon host and the node asked for proofs are reached through
-  Tor unless they are your own (the Nodes page takes a beacon node). A read
+  Tor unless they are your own (the Nodes page takes a beacon node). A public
+  node slow to prove is doubled by a second after 3 seconds, and the first
+  checkpoint is used only where Sigma Prime or Attestant gives the same one
+  (2026-12-15). Move keeps Helios synced while it is open on Ethereum. A read
   that cannot be proven reads from the node as before, and Nodes says "Not
   verified". Base and Robinhood are not verified: Base's light client trusts
   a16z's sequencer-commitment server and the sequencer's key, and nothing

@@ -4,8 +4,8 @@
 #
 # Takes Helios at the pinned commit, applies Vendor/HeliosKit/patches/*.patch
 # in order (the two upstream consensus-core fixes, #871 and #872, and
-# Casberi's: per-session proxies so the beacon host is read over Tor, one
-# eth_getProof at a time, no hickory-dns, no OpenSSL), builds the C interface
+# Casberi's: per-session proxies so the beacon host is read over Tor, four
+# proofs at once with a second node for a slow one, no hickory-dns, no OpenSSL), builds the C interface
 # in Vendor/HeliosKit/rust for the device and the arm64 simulator, and wraps
 # both as a LIBRARY xcframework (linked, never embedded), as
 # tor-repackage.sh does for Tor.

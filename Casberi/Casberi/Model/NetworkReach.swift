@@ -703,8 +703,9 @@ enum NetworkReach {
         // asked of Your account's own node (declared above).
         Endpoint(service: "Chain verification",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Checks what your account reads on Ethereum against Ethereum's beacon chain, in this phone, with Helios (an Ethereum light client): the beacon chain's validators sign each new block, and every answer your account's node gives is proven against that block before it is used. Asks publicnode's beacon API for those signatures through Tor, unless you give your own beacon node; when this phone has not been opened for 13 days, it also asks it where to start. Carries nothing about you or your account.",
-                 hosts: ["ethereum-beacon-api.publicnode.com"],
+                 purpose: "Checks what your account reads on Ethereum against Ethereum's beacon chain, in this phone, with Helios (an Ethereum light client): the beacon chain's validators sign each new block, and every answer your account's node gives is proven against that block before it is used. Asks publicnode's beacon API for those signatures through Tor, unless you give your own beacon node; when this phone has not been opened for 13 days, it also asks it where to start, and starts only where Sigma Prime or Attestant, asked the same through Tor, gives the same answer. Carries nothing about you or your account.",
+                 hosts: ["ethereum-beacon-api.publicnode.com",
+                         "mainnet.checkpoint.sigp.io", "mainnet-checkpoint-sync.attestant.io"],
                  credentialed: false,
                  throughTor: true),
         // Move's checks (prd §1509 item 2, §1513): what a send or a swap is
