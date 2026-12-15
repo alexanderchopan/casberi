@@ -42,6 +42,7 @@ extension FeedScreen {
             // Empty or still reading, the box keeps its size: the drawing of
             // what would fill it takes the height it is offered.
             || section == .watchedToken
+            || (section == .positions && walletPositionCount > 0)
             || (section == .watchlist && !walletScopeIsEmpty(.watchlist))
             || (section == .holdings && selectedSeat == nil
                 && (walletHoldingsWaits || !walletScopeIsEmpty(.holdings)))
@@ -143,6 +144,7 @@ extension FeedScreen {
         // reading here, its own fetch (§1105).
         case .subscriptions:
             walletSubscriptionsFigure
+                .padding(.bottom, -(DS.Space.s2 + 1))
                 .task(id: walletSubscriptionsKey) {
                     // The tile's reading, and the doors to each service's
                     // other pages (prd §1113).
@@ -175,8 +177,15 @@ extension FeedScreen {
         // page kept Holdings' box from when it was a tile (§1480): with no
         // collection picked it read as $230 of TAC and ETH over "Choose
         // collections". Its list is the page; the switch stays where it shows.
+        // It opens on its count and the pieces themselves (2026-12-15).
         case .nfts:
-            if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
+            VStack(alignment: .leading, spacing: DS.Space.s3) {
+                if let entry = nftShelfEntry, walletNFTCount != nil {
+                    WalletNFTOpening(wallet: entry.address)
+                        .padding(.bottom, -(DS.Space.s2 + 1))
+                }
+                if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
+            }
         // **THE EMPTY STATE IS IN THE SLOT (prd §611).** A tile onto a page
         // with nothing draws what would fill it, empty.
         case .holdings where walletHoldingsWaits:
@@ -213,8 +222,10 @@ extension FeedScreen {
             // Its list takes no name, so the head's own foot goes too: the
             // one gap under every opening.
             walletLinkedFigure.padding(.bottom, -(DS.Space.s2 + 1))
-        // Holdings' pages keep Holdings' box: the treemap says which tile
-        // you are in (prd §1480).
+        // **POSITIONS OPENS ON ITS OWN MONEY (owner, 2026-12-15).** It kept
+        // Holdings' map: "$35K" of Chase and Coinbase over two loans.
+        case .positions where walletPositionCount > 0:
+            walletPositionsFigure.padding(.bottom, -(DS.Space.s2 + 1))
         case .holdings, .positions, .apps:
             // The map takes what the switch leaves (prd §1526): its
             // GeometryReader shrinks, the box keeps its size.
@@ -316,7 +327,7 @@ extension FeedScreen {
                     || active == .needsYou || active == .nodes
                     // NFTs' list is the page (prd §2048): no box, and where
                     // the switch shows it alone, hugged below.
-                    || (active == .nfts && !WalletWhoseSwitch.shows(chrome)),
+                    || (active == .nfts && !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil),
                 // Holdings with no line yet is its number alone (prd §2028).
                 hugsLead: (active == .holdings && walletHoldingsLineless) || active == .nfts
                     // Statement and its pages hug what they hold: the slip
@@ -773,7 +784,7 @@ extension FeedScreen {
             DSSkeletonRows()
                 .padding(.horizontal, DS.Space.s4)
                 .padding(.vertical, DS.Space.s3)
-                .background(DSBubble.quiet, in: DSBubble.list())
+                .background(SectionPanel.fill, in: DSBubble.list())
                 .walletOpeningRow()
         }
     }
@@ -1357,6 +1368,32 @@ extension FeedScreen {
         }
     }
 
+    /// Positions' opening: what you put in, then what you borrowed against
+    /// it. **Never one net worth** (`WalletComposition`, prd §240): whether a
+    /// debt subtracts is yours to say, so both stand. What no price covers
+    /// (AZTEC staked) is its row's alone; with nothing priced, the count.
+    var walletPositionsFigure: some View {
+        let all = WalletComposition.from(aave: walletLive.positions, morpho: walletLive.morpho,
+                                         uniswap: walletLive.uniswap,
+                                         hyperliquid: HyperliquidDeFi.Book(
+                                            perpAccountValue: walletLive.hyperliquid.perpAccountValue),
+                                         aerodrome: AerodromeDeFi.Book())
+        let count = walletPositionCount
+        return DSOpening {
+            if all.hasDeposited {
+                DSTypedHead(caption: String(localized: "In positions"),
+                            figure: WalletValue.exactMoney(all.deposited),
+                            line: all.hasOwed
+                                ? String(localized: "\(WalletValue.exactMoney(all.owed)) borrowed") : nil)
+            } else if all.hasOwed {
+                DSTypedHead(caption: String(localized: "Borrowed"), figure: WalletValue.exactMoney(all.owed))
+            } else {
+                DSTypedHead(caption: String(localized: "Positions"), figure: count.formatted())
+            }
+        }
+        .dsOpeningEdge()
+    }
+
     /// Each borrowing protocol's closest position, in words a row can carry
     /// ("can fall 24%", `WalletRiskScale.shortFall`), read off the same
     /// entries the Risk tile drew, so the sentence and the old bars agree.
@@ -1366,6 +1403,13 @@ extension FeedScreen {
     var walletNearestFall: String? {
         walletLendingWorst.min { $0.value.headroom < $1.value.headroom }
             .flatMap { name, entry in WalletRiskScale.shortFall(entry).map { "\(name) \($0)" } }
+    }
+
+    /// Whether a borrow is near enough its line to warn, by the margin its
+    /// own row goes amber at: one warning, one colour on both pages.
+    var walletBorrowAtRisk: Bool {
+        (walletLive.positions.compactMap(\.healthFactor) + walletLive.morpho.positions.compactMap(\.healthFactor))
+            .contains { $0 < WalletLendingCard.riskMargin }
     }
 
     private var walletLendingWorst: [String: WalletRiskScale.Entry] {
@@ -3349,7 +3393,7 @@ private struct UnderWayThread: ViewModifier {
                 .environment(\.dsThread, true)
                 .environment(\.dsThreadLine, true)
                 .environment(\.dsThreadInside, true)
-                .environment(\.dsThreadFill, SectionPanel.fill)
+                .environment(\.dsThreadFill, SectionPanel.said)
         } else {
             content
         }
@@ -3370,7 +3414,7 @@ private struct UnderWaySettles: ViewModifier {
         content
             .background {
                 if held {
-                    DSBubble.list().fill(SectionPanel.fill)
+                    DSBubble.list().fill(SectionPanel.said)
                         .padding(.horizontal, HomeSlipPaper.margin - DSRoomChassis.rowInset)
                         .transition(.opacity.combined(with: .scale(scale: 0.97)))
                 }

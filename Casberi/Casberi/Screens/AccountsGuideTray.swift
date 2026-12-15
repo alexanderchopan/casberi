@@ -126,7 +126,7 @@ struct AccountsGuideTray: View {
             }
         }
         .padding(.horizontal, AccountPlate<EmptyView>.bleed)
-        .background(SectionPanel.fill, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .background(SectionPanel.said, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
     }
 
     private func partView(_ part: AccountsGuide.Part) -> some View {

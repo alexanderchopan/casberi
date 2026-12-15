@@ -76,8 +76,10 @@ extension FeedScreen {
     /// three options": "it seems odd two things in a card and then the
     /// middle not"), retiring 2026-12-11's next-renewal card.** Every row is
     /// the same row; the next renewal says how far off it is in its own line
-    /// ("Renews in 14 days"), and what the total leaves out is a plain named
-    /// group, no bubble.
+    /// ("Renews in 14 days").
+    ///
+    /// **EACH LIST IS ONE BUBBLE (owner, 2026-12-15),** as on every Wallet
+    /// page: all of it in, so no part stands out as a card.
     ///
     /// No category map (2026-12-07, user: "a treemap which isn't supposed to
     /// be there"): the box states the whole, and the rows say the rest.
@@ -87,16 +89,17 @@ extension FeedScreen {
         let counted = Self.subscriptionsByDate(all.filter { $0.monthly != nil || $0.amount == 0 })
         let left = Self.subscriptionsByDate(all.filter { $0.monthly == nil && $0.amount != 0 })
         let soonest = Self.nextRenewalDay(counted)
-        Section {
-            // The tile names the list (prd §1111), so no group header.
-            ForEach(counted) { item in
-                walletSubscriptionButton(item, soon: soonest.map { day in
-                    item.next.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false } ?? false)
+        if !counted.isEmpty {
+            // The page names the list, so it draws no name (`walletPageNames`).
+            walletCard(WalletSection.subscriptions.label, glyph: WalletSection.subscriptions.glyph) {
+                ForEach(counted) { item in
+                    walletSubscriptionButton(item, soon: soonest.map { day in
+                        item.next.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false } ?? false)
+                }
             }
         }
         if !left.isEmpty {
-            walletCard(String(localized: "Not in the monthly total"), glyph: WalletSection.subscriptions.glyph,
-                       bubbled: false) {
+            walletCard(String(localized: "Not in the monthly total"), glyph: WalletSection.subscriptions.glyph) {
                 ForEach(left) { item in walletSubscriptionButton(item) }
             }
         }
@@ -229,7 +232,8 @@ struct WalletSubscriptionRow: View {
                 rest.append(String(localized: "Renews \(day(next))"))
             }
         }
-        if let pays = item.paysWith { rest.append(pays) }
+        // A price rise takes its place: the two together never fit the line.
+        if item.was == nil, let pays = item.paysWith { rest.append(pays) }
         let tail = Text(verbatim: rest.joined(separator: " · "))
         guard let was = item.was else { return tail }
         let word = Text("Price rise · was \(mask ?? CardSpendRoom.money(was, code: item.currency))")

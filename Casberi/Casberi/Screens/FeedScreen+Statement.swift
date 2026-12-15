@@ -302,14 +302,15 @@ extension FeedScreen {
             ? " · " + (share < 1 && share >= 0.995 ? "99%" : HoldingsTreemapLayout.percent(share)) : ""
         // Each network wears its mark, and the bar stands in the words'
         // column under it (mockup A, 2026-12-07).
-        return HStack(alignment: .center, spacing: DS.Space.s3) {
+        // `DSFeedRow` since 2026-12-15: its money is the size every list's is.
+        return DSFeedRow(name: network.name,
+                         line: Text(verbatim: Self.statementSends(network.count) + each + percent)) {
             Self.feeNetworkMark(network.name)
-            DSPushRowLabel(title: Text(verbatim: network.name),
-                           subtitle: Text(verbatim: Self.statementSends(network.count) + each + percent),
-                           // Under a cent is "<1¢", never "$0.00" (§83).
-                           fact: Text(verbatim: mask ?? (network.usd < 0.01 ? Self.spendingFeeEach(network.usd)
-                                                                         : AppleWalletRoom.money(network.usd, "USD"))),
-                           factTone: DS.textPrimary, opens: false, factFits: true)
+        } trailing: {
+            // Under a cent is "<1¢", never "$0.00" (§83).
+            Text(verbatim: mask ?? (network.usd < 0.01 ? Self.spendingFeeEach(network.usd)
+                                                       : AppleWalletRoom.money(network.usd, "USD")))
+                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .accessibilityElement(children: .combine)
         .walletListRow()

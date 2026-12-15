@@ -47,15 +47,15 @@ private struct WalletBubbleGround: View {
         switch part {
         case .head:
             UnevenRoundedRectangle(topLeadingRadius: DSBubble.radius, topTrailingRadius: DSBubble.radius, style: .continuous)
-                .fill(DSBubble.quiet)
+                .fill(SectionPanel.fill)
                 .padding(.bottom, -Self.over)
                 .clipped()
         case .line, .nested:
-            Rectangle().fill(DSBubble.quiet)
+            Rectangle().fill(SectionPanel.fill)
         case .lone:
-            DSBubble.told().fill(DSBubble.quiet).padding(.bottom, DSBubble.gap)
+            DSBubble.told().fill(SectionPanel.fill).padding(.bottom, DSBubble.gap)
         case .foot:
-            WalletBubbleFoot().fill(DSBubble.quiet).padding(.bottom, DSBubble.gap)
+            WalletBubbleFoot().fill(SectionPanel.fill).padding(.bottom, DSBubble.gap)
         }
     }
 }

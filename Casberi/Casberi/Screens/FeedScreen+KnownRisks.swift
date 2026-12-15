@@ -47,7 +47,7 @@ extension FeedScreen {
             .environment(\.dsThreadLine, true)
             // The panels' grey, never Home's lighter one: on Risks the
             // bubbles stand under Privacy and Ratings as one tone (owner).
-            .environment(\.dsThreadFill, SectionPanel.fill)
+            .environment(\.dsThreadFill, SectionPanel.said)
         }
     }
 

@@ -111,7 +111,8 @@ struct WalletNFTCollectionRows: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .walletRowPitch()
+        // Linked's one-line rows' height: one list, one rhythm.
+        .frame(minHeight: DSFeed.headHeight + 2 * FeedScreen.rowAir)
         if let onOpen {
             Button {
                 DSHaptic.selection()
@@ -121,6 +122,39 @@ struct WalletNFTCollectionRows: View {
                 .dsHover()
         } else {
             body
+        }
+    }
+}
+
+/// **NFTS OPENS ON THE ART (2026-12-15):** how many collections you show, and
+/// their pieces under it. It was the one Wallet page with no opening.
+struct WalletNFTOpening: View {
+    let wallet: String
+    @ObservedObject private var picks = WalletNFTStore.shared
+    @State private var pieces: [WalletNFTShelf.NFTPiece] = DemoMode.isActive ? WalletNFTShelf.demoPieces() : []
+
+    private static let side: CGFloat = 56
+    private static let shown = 5
+
+    var body: some View {
+        let count = DemoMode.isActive ? WalletNFTCollectionRows.collections(pieces).count
+            : picks.book.picks(wallet: wallet).count
+        DSOpening {
+            DSTypedHead(caption: count == 1 ? String(localized: "Collection") : String(localized: "Collections"),
+                        figure: count.formatted())
+            if !pieces.isEmpty {
+                HStack(spacing: DS.Space.s2) {
+                    ForEach(Array(pieces.prefix(Self.shown).enumerated()), id: \.offset) { _, piece in
+                        WalletNFTArt(piece: piece, side: Self.side)
+                            .clipShape(RoundedRectangle(cornerRadius: DS.Space.s3, style: .continuous))
+                    }
+                }
+                .accessibilityHidden(true)
+            }
+        }
+        .dsOpeningEdge()
+        .task(id: picks.book.picks(wallet: wallet).count) {
+            pieces = await WalletNFTShelf.pieces(for: wallet, book: picks.book)
         }
     }
 }

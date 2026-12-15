@@ -219,8 +219,15 @@ section's name stands on the page over its bubble, never in it, on every page
 as on Home (2026-12-15); a list its page names has no name and still its bubble. Amends prd
 §1382's bare panels and §782's no plates. Every Feed and Home section, every
 Wallet card stands on one `SectionPanel` bubble (a Transactions day does not, see below)
-(`SectionPanel.bubbled`, `#1c1c1e`, `DSBubble.radius`), rows bare inside, an
-s3 gap between two bubbles. Home has no plate under its feed. Needs you is
+(`SectionPanel.bubbled`, `#121214`, `DSBubble.radius`), rows bare inside, an
+s3 gap between two bubbles. **Three greys, one order (2026-12-15): your
+replies `#2c2c2e` (`DSBubble.lifted`), what is said and a page's answer
+`#1c1c1e` (`DSBubble.quiet`, `SectionPanel.said`), a list `#121214`
+(`SectionPanel.fill`; white in light).** Every Wallet page opens on its own
+answer: Positions on what you put in and what you borrowed, two facts and
+never a net worth; NFTs on its count over the pieces. A borrow near its line
+is amber on Holdings and on its row, and its row says "Borrowed". A list's
+money is `price17`, every digit, never "$5K". Home has no plate under its feed. Needs you is
 ONE bubble in the same grey, never one per ask and never a lighter grey.
 Wallet pages' rows take `rowAirLarger`. Earn's Deposit and Withdraw stand
 under its title as Buy's kinds do. The launch screen and the app's window are
@@ -799,7 +806,7 @@ draw through `DSStepRow`/`DSStepMark`.
    under From's mark. Every field on Move is one bar (`moveFieldBar`) and
    Paste an address one row (`MovePasteRow`).
    Paper, the slip, the toasts and Account's plates are
-   one colour in dark (`DS.receiptPaper` = `SectionPanel.fill`, `#1c1c1e`).
+   one colour in dark (`DS.receiptPaper` = `SectionPanel.said`, `#1c1c1e`).
    **The pad's rows are taller, the word over its answer, the mark leading
    (user, 2026-12-06, of pad D: "D for sure").** 66pt rows (a choice alone 56, so the keys keep their room), 40pt marks,
    `heading24` answers; the open row's magnifier stands where the mark

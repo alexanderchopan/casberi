@@ -92,7 +92,7 @@ struct SourcesLibrary: View {
             }
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s1)
-            .background(DSBubble.quiet, in: DSBubble.list())
+            .background(SectionPanel.fill, in: DSBubble.list())
         }
     }
 

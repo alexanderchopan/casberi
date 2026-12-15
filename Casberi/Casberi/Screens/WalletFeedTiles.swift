@@ -979,13 +979,13 @@ struct WalletLendingCard: View {
     /// while the subline says "at risk" in words — orange alone means
     /// nothing to anyone who doesn't know where the margin sits (the
     /// 2026-07-21 ruling, kept).
-    private static let riskMargin: Double = 1.5
+    static let riskMargin: Double = 1.5
 
     var body: some View {
         if !aave.isEmpty || !morpho.isEmpty {
             // The group's name is the room's `DSGroupHeader` (prd §945); the
             // second headline ("1 position near its floor") is gone — the one
-            // row that needs you says so in red.
+            // row that needs you says so in amber.
             // **CLOSEST TO LIQUIDATION FIRST (prd §1107)**, the order Risk's
             // rows kept; a protocol with no debt follows, in the given order.
             VStack(alignment: .leading, spacing: 0) {
@@ -1047,7 +1047,7 @@ struct WalletLendingCard: View {
                       title: title,
                       subtitleText: Self.line(borrowing: borrowing, health: health, atRisk: atRisk,
                                               fall: borrowing ? falls[title] : nil)) {
-                WalletRowValue(value: WalletValue.money(borrowing ? debt : collateral))
+                WalletRowValue(value: WalletValue.exactMoney(borrowing ? debt : collateral))
             },
             borrowing: borrowing)
     }
@@ -1082,7 +1082,7 @@ struct WalletLendingCard: View {
         return withLineMenu(
             WalletRow(mark: .asset("Morpho", tint: atRisk ? DS.attention : DS.brandInk),
                       title: "Morpho", subtitleText: subtitle) {
-                WalletRowValue(value: WalletValue.money(borrowing ? morphoDebt : morphoDeposits))
+                WalletRowValue(value: WalletValue.exactMoney(borrowing ? morphoDebt : morphoDeposits))
             },
             borrowing: borrowing)
     }
@@ -1091,13 +1091,18 @@ struct WalletLendingCard: View {
 
     /// **ONE FACT A ROW (prd §1338, user: "don't need the subtext").** A
     /// borrow says how far it can fall ("can fall 24%", the distance that can
-    /// act), its health where that is not known, red only at risk; a supply
-    /// says so. The chain, the trend and "Borrowed · Health · …" went: the
+    /// act), its health where that is not known, amber only at risk; a supply
+    /// says so. The chain, the trend and the health number went: the
     /// figure on the right is the debt, and the sheet carries the rest.
     private static func line(borrowing: Bool, health: Double?, atRisk: Bool, fall: String?) -> Text {
         guard borrowing else { return Text("Supplied").foregroundStyle(DS.textTertiary) }
-        let ink = atRisk ? DS.destructiveInk : DS.textTertiary
-        if let fall { return Text(fall).foregroundStyle(ink) }
+        // Amber, as Holdings' door to this row says it (2026-12-15).
+        let ink = atRisk ? DS.attentionInk : DS.textTertiary
+        // "Borrowed" first (2026-12-15): the figure beside it is owed, and
+        // under "In positions" it read as money you have.
+        if let fall {
+            return Text("Borrowed · ").foregroundStyle(DS.textTertiary) + Text(fall).foregroundStyle(ink)
+        }
         if let health {
             return Text(String(localized: "Health \(WalletIngest.format(health))")).foregroundStyle(ink)
         }

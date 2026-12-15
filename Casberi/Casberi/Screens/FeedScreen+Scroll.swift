@@ -1501,7 +1501,15 @@ struct SectionPanel: View {
     /// seen side by side, "ok sounds good").** A full-width panel and a
     /// receipt slip are one surface (`DS.receiptPaper`, `#1c1c1e` since
     /// 2026-12-12).
-    static let fill = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
+    ///
+    /// **A LIST IS A STEP DARKER THAN WHAT IS SAID (owner, 2026-12-15:
+    /// "should we use darker gray for any of our bubbles?").** Three greys,
+    /// one order: your replies `DSBubble.lifted`, the page's answer
+    /// `DSBubble.quiet`, the list under it this one.
+    static let fill = Color.adaptive(dark: "#121214", light: "#ffffff")
+    /// Something said on a page of lists (a risk, a move under way), and
+    /// Account's plates, whose edge a darker grey lost.
+    static let said = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
 
     /// **ONE BUBBLE PER SECTION (owner, 2026-12-10: "home w/o bubbles doesn't
     /// necessarily look cohesive"; "did transactions change?").** Move's pages

@@ -80,7 +80,7 @@ struct WalletPerpsCard: View {
             // showed it would be wrong between reads far more often than it
             // was right, and the subject of this card is whether the position
             // survives — not what it is worth this instant.
-            WalletRowValue(value: WalletValue.money(position.positionValue))
+            WalletRowValue(value: WalletValue.exactMoney(position.positionValue))
         }
     }
 
@@ -101,15 +101,15 @@ struct WalletPerpsCard: View {
     /// number that appeared only in danger would make its absence the alarm.
     /// A position whose liquidation price the API withholds says nothing
     /// rather than guessing — there is no honest number to print there.
-    /// "3× cross · 34% from liquidation" — the distance red only when it is
+    /// "3× cross · 34% from liquidation" — the distance amber only when it is
     /// near (the one word on the row that needs you, prd §945).
     private static func line(_ position: HyperliquidDeFi.Position) -> Text {
-        // **ONE FACT A ROW (prd §1338).** The distance, red only when near;
+        // **ONE FACT A ROW (prd §1338).** The distance, amber only when near;
         // the leverage only where the API withholds the distance.
         if let proximity = position.liquidationProximity {
             let pct = Int((proximity * 100).rounded())
             return Text(String(localized: "\(pct)% from liquidation"))
-                .foregroundStyle(position.isNearLiquidation ? DS.destructiveInk : DS.textTertiary)
+                .foregroundStyle(position.isNearLiquidation ? DS.attentionInk : DS.textTertiary)
         }
         return Text(String(localized: "\(position.leverageX)× \(position.leverageType)"))
             .foregroundStyle(DS.textTertiary)

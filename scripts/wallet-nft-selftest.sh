@@ -218,9 +218,11 @@ if "walletHoldingsDoor(.nfts" not in src:
 # box; its list starts at the top.
 if re.search(r'case \.holdings, [^:\n]*\.nfts[^:\n]*:[^}]{0,400}?holdingsBlockSection', src, re.S):
     sys.exit("  ✗ the NFTs page draws Holdings' map of your tokens again (prd §2048)")
-if not re.search(r'case \.nfts:\n\s*if WalletWhoseSwitch\.shows\(chrome\) \{ WalletWhoseSwitch\(\) \}', src):
-    sys.exit("  ✗ the NFTs page's box is no longer the switch alone (prd §2048)")
-if "active == .nfts && !WalletWhoseSwitch.shows(chrome)" not in src:
+# 2026-12-15: it opens on its count and the pieces, only with collections
+# chosen; with none, nothing but the switch, so never an empty box.
+if not re.search(r'case \.nfts:\n\s*VStack[^\n]*\n\s*if let entry = nftShelfEntry, walletNFTCount != nil \{\n\s*WalletNFTOpening\(wallet: entry\.address\)', src):
+    sys.exit("  ✗ the NFTs page no longer opens on its own count and pieces (2026-12-15)")
+if "active == .nfts && !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil" not in src:
     sys.exit("  ✗ the NFTs page reserves an empty box over its list again (prd §2048)")
 PY
 grep -q 'static let holdingsDoors: \[WalletSection\] = \[.apps, .positions, .nfts\]' \

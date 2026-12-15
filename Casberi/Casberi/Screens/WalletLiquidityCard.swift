@@ -74,7 +74,7 @@ struct WalletLiquidityCard: View {
                   title: "\(position.token0Symbol)/\(position.token1Symbol)",
                   subtitle: Self.line(position)) {
             if let value = position.valueUSD, value > 0 {
-                WalletRowValue(value: WalletValue.money(value))
+                WalletRowValue(value: WalletValue.exactMoney(value))
             }
         }
     }

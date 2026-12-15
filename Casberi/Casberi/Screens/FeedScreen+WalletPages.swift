@@ -592,7 +592,7 @@ extension FeedScreen {
             showsAccounts ? walletHoldingsDoor(.apps, figure: mask ?? WalletValue.exactMoney(homeAppsUSD)) : nil,
             // A warning keeps its amber.
             positions > 0 ? walletHoldingsDoor(.positions, figure: nearest ?? positions.formatted(),
-                                               ink: nearest == nil ? DS.textSecondary : DS.attentionInk) : nil,
+                                               ink: nearest != nil && walletBorrowAtRisk ? DS.attentionInk : DS.textSecondary) : nil,
             // An app the menu picked holds no collections (prd §1048b).
             selectedSeat == nil ? walletHoldingsDoor(.nfts, figure: walletNFTCount) : nil,
             lens == .all ? walletSavingsGoalPercent.map { percent in
