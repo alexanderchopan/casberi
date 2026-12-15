@@ -333,6 +333,12 @@ final class TacitEngine: NSObject {
                                            leader: TacitChain.leader, address: address), as: Wire.Owed.self)
     }
 
+    /// Hands a kept deposit over again, when the leader no longer has it.
+    /// True when its note has already landed, so nothing was sent.
+    func shieldAgain(kept: String) async throws -> Bool {
+        try await call(.shieldAgain, Wire.ShieldAgainAsk(leader: TacitChain.leader, kept: kept), as: Wire.ShieldAgain.self).landed
+    }
+
     func shieldStatus(id: String) async throws -> Wire.ShieldStatus {
         try await call(.shieldStatus, Wire.ShieldStatusAsk(leader: TacitChain.leader, id: id), as: Wire.ShieldStatus.self)
     }

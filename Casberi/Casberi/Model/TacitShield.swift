@@ -102,6 +102,8 @@ final class TacitShield {
         let id: String
         let tac: Double
         let at: Date
+        /// Whose Tacit account it goes to; nil on one kept before 2026-12-15.
+        var coSigner: String?
     }
     private(set) var arriving: [Arriving] = []
 
@@ -111,7 +113,7 @@ final class TacitShield {
     private init() {
         if let data = UserDefaults.standard.data(forKey: Self.arrivingKey),
            let kept = try? JSONDecoder().decode([Arriving].self, from: data) {
-            arriving = kept.filter { Date.now.timeIntervalSince($0.at) < 3 * 3600 }
+            arriving = kept.filter { Date.now.timeIntervalSince($0.at) < Self.follows }
         }
     }
 
@@ -232,10 +234,9 @@ final class TacitShield {
                 r: "0x" + Keccak256.hexString(Array(signature[0..<32])),
                 s: "0x" + Keccak256.hexString(Array(signature[32..<64])))) }
             TacitShieldKept.save(handed.kept, id: handed.id)
-            arriving.append(Arriving(id: handed.id, tac: tac, at: .now))
-            keepArriving()
+            arrives(handed.id, tac: tac, coSigner: coSigner)
             step = .arriving
-            Task { await self.watch(handed.id, coSigner: coSigner) }
+            Task { await self.watch(handed.id) }
         } catch is CancellationError {
             step = .ready
         } catch let stop as Stop {
@@ -279,13 +280,29 @@ final class TacitShield {
             let payment = YourAccountOp.Payment(network: YourAccountOp.ethereum,
                                                 token: .init(symbol: "TAC", decimals: 18, contract: TacitPermit.token),
                                                 amount: wei, to: EIP55.checksum(chainInbox), toName: "Tacit")
-            let sent = try await YourAccountChain.send([payment], reason: String(localized: "Make private"), stage: { _ in })
-            if case .dryRun = sent.outcome { throw Stop.unreadable }
+            // **WRITTEN DOWN AS IT LEAVES (2026-12-15),** not once it is seen
+            // two minutes later: Casberi closed in between forgot a deposit
+            // whose TAC was already in Tacit's inbox.
             let tac = Double(units) / 1e8
-            arriving.append(Arriving(id: handed.id, tac: tac, at: .now))
-            keepArriving()
+            let id = handed.id
+            let sent: YourAccountChain.Sent
+            do {
+                sent = try await YourAccountChain.send([payment], reason: String(localized: "Make private"), stage: { stage in
+                    if stage == .sending { await self.arrives(id, tac: tac, coSigner: coSigner) }
+                })
+            } catch {
+                // It did not go: nothing arrives. What was kept stays.
+                arriving.removeAll { $0.id == id }
+                keepArriving()
+                throw error
+            }
+            if case .dryRun = sent.outcome {
+                finish(id)
+                throw Stop.unreadable
+            }
+            arrives(id, tac: tac, coSigner: coSigner)
             step = .arriving
-            Task { await self.watch(handed.id, coSigner: coSigner) }
+            Task { await self.watch(id) }
         } catch is CancellationError {
             step = .ready
         } catch let stop as Stop {
@@ -406,14 +423,56 @@ final class TacitShield {
         func take() -> Bool { if taken { return false }; taken = true; return true }
     }
 
+    /// How long a deposit not yet landed is followed and drawn "On its way".
+    private static let follows: TimeInterval = 48 * 3600
+
+    private func arrives(_ id: String, tac: Double, coSigner: String) {
+        guard !arriving.contains(where: { $0.id == id }) else { return }
+        arriving.append(Arriving(id: id, tac: tac, at: .now, coSigner: coSigner))
+        keepArriving()
+    }
+
+    /// **A DEPOSIT OUTLIVES THE APP (2026-12-15).** Its watch was a task that
+    /// died with Casberi: reopened, the row stood "On its way" for three hours
+    /// and vanished, landed or not, and what was kept to hand it over again
+    /// was never read. Every wallet pass takes up each one not being watched.
+    func resume() {
+        guard !DemoMode.isActive, !inFlight else { return }
+        for a in arriving where !watching.contains(a.id) { Task { await watch(a.id) } }
+    }
+    @ObservationIgnored private var watching: Set<String> = []
+    /// Handed over again this launch, at most once each ten minutes.
+    @ObservationIgnored private var again: [String: Date] = [:]
+
+    /// The leader no longer has it: handed over again from what was kept.
+    /// True once its note is found landed.
+    private func handAgain(_ id: String) async -> Bool {
+        if let last = again[id], Date().timeIntervalSince(last) < 600 { return false }
+        guard let kept = TacitShieldKept.read(id) else { return false }
+        again[id] = .now
+        do {
+            let landed = try await TacitEngine.shared.shieldAgain(kept: kept)
+            NSLog("tacitShield| %@… the leader had lost it | %@", String(id.prefix(10)), landed ? "already landed" : "handed again")
+            return landed
+        } catch {
+            NSLog("tacitShield| %@… could not be handed again | %@", String(id.prefix(10)), String(describing: error))
+            return false
+        }
+    }
+
     /// Asks the leader every few seconds until the deposit lands or is
     /// refused; then the page reads the chain again, if the account is open.
-    func watch(_ id: String, coSigner: String) async {
+    func watch(_ id: String) async {
+        guard watching.insert(id).inserted else { return }
+        defer { watching.remove(id) }
+        let coSigner = arriving.first { $0.id == id }?.coSigner
         let began = Date()
         while Date().timeIntervalSince(began) < 30 * 60 {
             try? await Task.sleep(for: .seconds(5))
             guard let s = try? await TacitEngine.shared.shieldStatus(id: id) else { continue }
-            if s.ok, s.status == "landed" {
+            var landed = s.ok && s.status == "landed"
+            if !s.ok, s.http == 404 { landed = await handAgain(id) }
+            if landed {
                 // Said while you are away, as Railgun's and Aztec's are (prd §1983, §1881).
                 let tac = arriving.first { $0.id == id }?.tac
                 Task { await Notifications.outcome(.readyToUse, id: "tacit:in:" + id, place: TacitAccount.name,
@@ -422,7 +481,7 @@ final class TacitShield {
                                                    mark: TacitAccount.name) }
                 finish(id)
                 if step == .arriving { step = .landed }
-                if TacitEngine.shared.isOpen, let chain = await TacitPocket.chain(coSigner: coSigner) {
+                if TacitEngine.shared.isOpen, let coSigner, let chain = await TacitPocket.chain(coSigner: coSigner) {
                     TacitAccount.shared.applyChain(chain, coSigner: coSigner)
                 }
                 return
@@ -432,7 +491,7 @@ final class TacitShield {
                                                    body: String(localized: "Tacit's chain didn't take it. It goes back to your DeFi pool."),
                                                    mark: TacitAccount.name) }
                 finish(id)
-                step = .failed(String(localized: "Tacit's chain didn't take it. It goes back to your DeFi pool."))
+                if step == .arriving { step = .failed(String(localized: "Tacit's chain didn't take it. It goes back to your DeFi pool.")) }
                 return
             }
         }
@@ -555,5 +614,6 @@ final class TacitShield {
 enum TacitShieldKept {
     static func key(_ id: String) -> String { "tacit.shield.kept.v1.\(id)" }
     static func save(_ kept: String, id: String) { TokenVault.set(kept, for: key(id)) }
+    static func read(_ id: String) -> String? { TokenVault.get(key(id)) }
     static func forget(_ id: String) { TokenVault.delete(key(id)) }
 }

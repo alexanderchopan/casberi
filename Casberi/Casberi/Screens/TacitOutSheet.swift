@@ -184,7 +184,7 @@ struct TacitOutSheet: View {
         } else {
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
                                     value: toCoSigner ? String(localized: "Co-signer") : String(localized: "Your public account"),
-                                    face: toCoSigner ? nil : YourAccountDemo.shownAddress) { toggle(.to) })
+                                    face: toCoSigner ? coSigner : YourAccountDemo.shownAddress) { toggle(.to) })
         }
         out.append(MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true,
                                 value: payTo == nil ? "TAC · Ethereum" : "TAC · Tacit chain", mark: mark, fixed: true) {})

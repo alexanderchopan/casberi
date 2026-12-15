@@ -830,6 +830,27 @@ const methods = {
   },
 
   // A handed deposit's state at the leader: queued, landed or refused.
+  // The same hand-off again, word for word, of a deposit the leader no
+  // longer has: what `offer` posted, kept by the app (`kept`). Asked first
+  // whether its note already landed, so nothing is handed twice. Needs no
+  // key and proves nothing; a deposit's place in the chain is its own, so
+  // the same one can land once.
+  async shieldAgain({ leader, kept }) {
+    const base = leader.replace(/\/$/, '');
+    const e = JSON.parse(kept);
+    if (!e?.submission?.publics || !e?.deposit || !e?.extra?.back) throw new Error('not a kept deposit');
+    const at = await Promise.all((e.leaves || []).map((l) => fetch(`${base}/leaf/${l}`).then((r) => r.ok, () => false)));
+    if (at.includes(true)) return { landed: true };
+    const r = await fetch(base + '/spend', {
+      method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ...e.submission, ...e.extra }),
+    });
+    if (!r.ok) {
+      const j = await r.json().catch(() => ({}));
+      throw new Error(j.error || `the leader refused it (${r.status})`);
+    }
+    return { landed: false };
+  },
+
   async shieldStatus({ leader, id }) {
     const r = await fetch(leader.replace(/\/$/, '') + '/receipt/' + encodeURIComponent(id));
     const j = await r.json().catch(() => ({}));

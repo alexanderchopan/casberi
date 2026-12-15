@@ -129,6 +129,11 @@ hasnt "$JS" "provider:" "the engine hands the wallet a provider: a wallet with o
 [[ "$(grep -c "\.offer(" "$JS")" == "2" ]] || fail "the engine hands a deposit to the leader from somewhere new"
 grep -A12 "async shieldHand" "$JS" | grep -qF ".offer(" || fail "the permit hand-off is not in shieldHand"
 grep -A8 "async shieldOffer" "$JS" | grep -qF ".offer({ back: p.back, meta:" || fail "the account's hand-off carries something besides the return path"
+# A lost deposit is handed again exactly as first handed (2026-12-15): asked
+# first whether it landed, its submission and its return path and no more.
+[[ "$(grep -c "'/spend'" "$JS")" == "1" ]] || fail "the engine posts a spend from somewhere new"
+grep -A16 "async shieldAgain" "$JS" | grep -qF "if (at.includes(true)) return { landed: true };" || fail "a landed deposit would be handed again"
+grep -A16 "async shieldAgain" "$JS" | grep -qF "JSON.stringify({ ...e.submission, ...e.extra })" || fail "a lost deposit is not handed again word for word"
 # Back to public (prd §1977) is the second: a withdrawal the app names the
 # address of, proved with the Tacit key (`prepareWithdraw`, in `outProve`
 # only) and handed to the leader once (`client.send(`, in `outHand` only).

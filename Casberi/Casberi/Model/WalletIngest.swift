@@ -423,6 +423,8 @@ enum WalletIngest {
         defer { running = false }
         // Tag payments still on their way (prd §2054).
         Task { @MainActor in await ZkMoneyArrivals.shared.read() }
+        // Tacit deposits handed and not yet landed (2026-12-15).
+        Task { @MainActor in TacitShield.shared.resume() }
         // Public sends taken and not yet seen, and Activity rows a save lost (improve spec 2026-12-10, items 1, 7).
         Task { @MainActor in await PublicPending.shared.settle(); PrivateActivity.retryUnsaved(context: context) }
 

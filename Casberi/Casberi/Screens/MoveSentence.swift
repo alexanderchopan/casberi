@@ -12248,7 +12248,7 @@ struct MoveSentence: View, Equatable {
     /// swap is Added once the pools price it, and the send fills the next sentence.
     private func draft() {
         let d = UserDefaults.standard
-        // `-tacitReelSample back|pay|to|shield|receive|earn` (prd §1983): back to public or a
+        // `-tacitReelSample back|pay|out|payto|to|shield|swap|join|receive|earn` (prd §1983): back to public or a
         // private send, finished, or Send's To with a saved Tacit address
         // and Again; for recording, where no co-signer opens the account.
         if let reel = d.string(forKey: "tacitReelSample"), !reel.isEmpty {
@@ -12264,6 +12264,18 @@ struct MoveSentence: View, Equatable {
                 tacitOutOpen = true
             case "shield":
                 tacitOpen = true
+            // The pages before they are sent (2026-12-15): back to public, to
+            // another Tacit account, a swap into TAC and a farm deposit.
+            case "out", "payto":
+                tacitAgainAmount = "5"
+                tacitPayTo = reel == "payto" ? maya : nil
+                tacitOutOpen = true
+            case "swap":
+                verb = .swap
+                tacitSwapTo = "TAC"
+            case "join":
+                verb = .lend
+                if let lp = TacitAccount.shared.reading?.farmed?.first?.lpAsset { tacitFarmJoin = [lp, "TAC/ETH"] }
             case "receive":
                 verb = .receive
             case "earn":

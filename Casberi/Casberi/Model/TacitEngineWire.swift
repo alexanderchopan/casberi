@@ -18,7 +18,7 @@ enum TacitEngineWire {
         case farmClaim, farmRelease, farmTakeOut, farmQuote
         case farmJoinQuote, farmJoinStart, farmJoinSent, farmJoinStopped, farmJoinStatus
         case swapQuote, swapStart, swapSent, swapStopped
-        case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus
+        case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus, shieldAgain
         case outQuote, outProve, outHand, owed
         case payQuote, payProve, payCheck
     }
@@ -241,6 +241,15 @@ enum TacitEngineWire {
     struct ShieldStatusAsk: Encodable {
         let leader: String
         let id: String
+    }
+
+    struct ShieldAgainAsk: Encodable {
+        let leader: String
+        let kept: String
+    }
+
+    struct ShieldAgain: Decodable, Equatable {
+        let landed: Bool
     }
 
     struct ShieldStatus: Decodable, Equatable {

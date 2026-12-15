@@ -99,7 +99,7 @@ struct MoveTrayPresenter: ViewModifier {
             NSLog("[Casberi] openMove: raised")
             // A Tacit sample opens on Send, past the phone's menu.
             if let reel = UserDefaults.standard.string(forKey: "tacitReelSample"), !reel.isEmpty {
-                chrome.moveAsk = reel == "receive" ? "receive" : reel == "earn" ? "earn" : "send"
+                chrome.moveAsk = reel == "receive" ? "receive" : reel == "earn" || reel == "join" ? "earn" : reel == "swap" ? "swap" : "send"
             }
             // A drafted send opens on Send too (`move-deck-sweep.sh`, prd §1992).
             if UserDefaults.standard.string(forKey: "moveSendDraft")?.isEmpty == false || UserDefaults.standard.string(forKey: "peerSendTo")?.isEmpty == false { chrome.moveAsk = "send" }

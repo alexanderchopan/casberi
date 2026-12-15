@@ -506,6 +506,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Every Aztec transaction is padded to shared counts with Aztec's default
   expiry; a deposit waiting to be claimed asks iOS for time while Casberi is
   shut.
+- A Tacit deposit is written down as it leaves and followed for two days,
+  whatever happens to Casberi in between; one Tacit's leader has lost is
+  handed over again from what the phone kept (2026-12-15).
 - A Railgun move Ethereum took and has not shown is said as that ("Sent, not
   yet seen") and followed until the chain answers, as a public send is
   (2026-12-15), never called done.

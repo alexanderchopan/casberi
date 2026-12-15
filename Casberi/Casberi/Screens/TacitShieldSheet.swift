@@ -151,7 +151,9 @@ struct TacitShieldSheet: View {
         ]
         if walletHeld > 0, accountHeld > 0 {
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), on: open == .from, answered: true,
-                                    value: from == .account ? String(localized: "Your public account") : String(localized: "Co-signer")) { toggle(.from) })
+                                    value: from == .account ? String(localized: "Your public account") : String(localized: "Co-signer"),
+                                    // Whose it is, never the "+" of one still to choose (2026-12-15).
+                                    face: from == .account ? YourAccountDemo.shownAddress : coSigner) { toggle(.from) })
         }
         out.append(MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true,
                                 value: "TAC · Ethereum", mark: MoveRowMark(token: "TAC"), fixed: true) {})

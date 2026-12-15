@@ -157,7 +157,7 @@ struct MoveReceiptSteps: View {
                               cover: a.cover,
                               // One column of leads down the pad (prd §2076, "A2"): the
                               // amount's unit, small in its disc, under From's mark.
-                              lead: pair.count >= 2 ? pair.first?.mark : nil,
+                              lead: pair.count >= 2 ? pair.first?.mark ?? steps.first { $0.id == "token" }?.mark : nil,
                               restInset: MovePad.inset, action: a.act)
             }
         }
@@ -189,7 +189,7 @@ struct MoveReceiptSteps: View {
         // An Aztec account is twice as long, a Railgun one starts 0zk, and each is a person all the same
         // (walked 2026-12-15: it drew the "+" of a side still to choose).
         guard let address, ENS.isHexAddress(address) || AztecAddressText.isAztec(address)
-                || address.hasPrefix("0zk") else { return nil }
+                || address.hasPrefix("0zk") || TacitOut.isTacitAddress(address) else { return nil }
         return AnyView(WalletFace(address: address, size: sideFace, circular: true).accessibilityHidden(true))
     }
 
