@@ -86,6 +86,7 @@ struct ReceiveFactLine<Trailing: View>: View {
             trailing()
         }
         .frame(minHeight: ReceivePlace<EmptyView>.lineHeight)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
     }
 }

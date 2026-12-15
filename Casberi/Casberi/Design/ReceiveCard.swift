@@ -171,6 +171,10 @@ struct ReceiveCard<Content: View>: View {
                             .transition(.opacity)
                     }
                 }
+                // The air between a line's word and its value takes the tap
+                // too: on Tacit it fell through and the card stayed open.
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
                 .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow?.lines[id] = $0 }
             }
         }
