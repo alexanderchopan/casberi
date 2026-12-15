@@ -205,7 +205,7 @@ struct MoveLendSentence<Head: View>: View {
                 Text("On its way to \(move.network?.name ?? "")").dsText(.body17).foregroundStyle(DS.textSecondary)
             } else if let link = explorer(hash) {
                 Button { openURL(link.url) } label: {
-                    Text("View on \(link.name)").dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                    Text("View on \(link.name)").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
                 }
                 .buttonStyle(RowPress())
             }

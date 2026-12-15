@@ -67,6 +67,9 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// The title and line are words the person wrote (a note of yours), drawn
     /// in New York; the trailing slot keeps the app's face.
     var yourWords = false
+    /// The line under a title of yours is the app's word, not yours ("Voice
+    /// note"): it keeps the app's face.
+    var appLine = false
     @ViewBuilder var lead: Lead
     @ViewBuilder var trailing: Trailing
     @ViewBuilder var below: Below
@@ -221,6 +224,13 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
         }
     }
 
+    /// The title as it is drawn: an ask's words once, separators held.
+    private var shownName: String {
+        guard thread else { return name }
+        guard let opening, opening.asks else { return name.seamBound }
+        return (name == opening.name ? "" : FeedLook.saidOnce(name, opening.name)).seamBound
+    }
+
     /// ONE LINE, always (prd §902 — user: "don't wrap them"). A title that
     /// runs on is cut at its tail; the line beneath says who and where, and
     /// the sheet has the rest.
@@ -230,7 +240,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                 RemoteThumb(urlString: face, size: DS.Face.badge,
                             fallback: groupedSource, circular: true)
             }
-            (opening.map { $0.lead(Text($0.asks ? name == $0.name ? "" : FeedLook.saidOnce(name, $0.name) : name)) } ?? Text(name))
+            Text(verbatim: shownName)
                 .dsText(.body17)
                 .environment(\.dsYourWords, yourWords)
                 .fontWeight(emphasized ? .medium : .regular)
@@ -247,7 +257,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     private func styledLine(_ line: Text, lines: Int? = nil) -> some View {
         line
             .dsText(lineStyle)
-            .environment(\.dsYourWords, yourWords)
+            .environment(\.dsYourWords, yourWords && !appLine)
             .foregroundStyle(done ? DS.textTertiary : DS.textSecondary)
             .lineLimit(lines ?? lineLines)
     }
@@ -336,12 +346,13 @@ extension DSFeedRow where Below == EmptyView {
          face: String? = nil,
          trailingBesideLine: Bool = false,
          yourWords: Bool = false,
+         appLine: Bool = false,
          @ViewBuilder lead: () -> Lead,
          @ViewBuilder trailing: () -> Trailing) {
         self.init(name: name, emphasized: emphasized,
                   done: done, ripple: ripple, line: line, lineLines: lineLines,
                   leadIsPicture: leadIsPicture, face: face, trailingBesideLine: trailingBesideLine,
-                  yourWords: yourWords,
+                  yourWords: yourWords, appLine: appLine,
                   lead: lead, trailing: trailing, below: { EmptyView() })
     }
 }

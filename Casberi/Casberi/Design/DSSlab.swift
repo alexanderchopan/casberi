@@ -331,7 +331,7 @@ struct DSSlabField: View {
         Button(action: action) {
             Image(systemName: "checkmark")
                 .dsGlyph(.subhead, weight: .semibold)
-                .foregroundStyle(armed ? Color.white : DS.textTertiary)
+                .foregroundStyle(armed ? DS.onPickInk : DS.textTertiary)
                 .frame(width: DSActRow.discSize, height: DSActRow.discSize)
                 .background {
                     if armed {
@@ -860,7 +860,7 @@ struct DSSlabSwitch: View {
                 }
             }
         }
-        .tint(DS.pickInk)
+        .tint(DS.toggleTint)
     }
 }
 

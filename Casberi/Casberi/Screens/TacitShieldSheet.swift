@@ -189,10 +189,10 @@ struct TacitShieldSheet: View {
             withAnimation(DS.Motion.standard) { open = .amount }
         } label: {
             HStack(spacing: DS.Space.s2) {
-                Text(verbatim: name).dsText(.body17).foregroundStyle(picked ? DS.pickInk : DS.textPrimary)
+                Text(verbatim: name).dsText(.body17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
                 Text(verbatim: detail).dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
-                if picked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.pickInk) }
+                if picked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.moveInk) }
             }
             .frame(minHeight: MoveDeck.rowHeight)
             .contentShape(Rectangle())

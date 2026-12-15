@@ -1333,6 +1333,7 @@ struct ChartScrubSurface: View {
     /// sample doesn't re-report it (and doesn't re-tick the haptic).
     let cursorIndex: Int?
     let onScrub: ((Int?) -> Void)?
+    @Environment(\.chartTicks) private var ticks
 
     var body: some View {
         Rectangle()
@@ -1351,13 +1352,18 @@ struct ChartScrubSurface: View {
                     .sequenced(before: DragGesture(minimumDistance: 0))
                     .onChanged { value in
                         guard let onScrub, count > 1,
-                              case .second(true, let drag) = value else { return }
-                        let x = (drag?.location.x ?? plot.maxX) - plot.minX
+                              case .second(true, let drag?) = value else { return }
+                        let x = drag.location.x - plot.minX
                         let i = Int((x / max(plot.width, 1) * CGFloat(span ?? Double(count - 1))).rounded())
                         let clamped = min(max(i, 0), count - 1)
                         if clamped != cursorIndex {
                             onScrub(clamped)
-                            DSHaptic.selection()
+                            // A tick a day where the points have days; a
+                            // point every four hours buzzed six times for one.
+                            let day = ticks.indices.contains(clamped) ? ticks[clamped] : clamped
+                            if cursorIndex.map({ ticks.indices.contains($0) ? ticks[$0] : $0 }) != day {
+                                DSHaptic.selection()
+                            }
                         }
                     }
                     .onEnded { _ in onScrub?(nil) },
@@ -1433,4 +1439,9 @@ struct PriceChartDescriptor: AXChartDescriptorRepresentable {
             series: [AXDataSeriesDescriptor(name: "", isContinuous: true,
                                             dataPoints: points)])
     }
+}
+
+extension EnvironmentValues {
+    /// The day each point of a chart stands on, so a drag ticks once a day.
+    @Entry var chartTicks: [Int] = []
 }

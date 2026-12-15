@@ -72,30 +72,23 @@ struct WorkStageView: View {
 
     // MARK: - Status
 
-    /// **ONE COLUMN FOR THE WORDS (2026-12-11, the tap walk):** the box stands
-    /// at the room's inset and every word starts `hang` in, on the sheet
-    /// title's column; the status dot and the deadline's clock hang in the
-    /// gutter before it. The due line's words stood 14pt right of the title
-    /// and the note under it 14pt left.
+    /// **ONE COLUMN, NOTHING IN THE GUTTER (2026-12-15).** Every word starts
+    /// on the sheet title's column. The status dot and the deadline's clock
+    /// hung outside it and read as stray marks; the ink says the state and
+    /// the words say the date.
     static let hang: CGFloat = DSRoomChassis.leadInset - DSRoomChassis.inset
 
     private var statusLine: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Circle()
-                .fill(tint)
-                .frame(width: 7, height: 7)
-                .frame(width: Self.hang, alignment: .leading)
-                .accessibilityHidden(true)
-            // The detail carries the status word inside it when it exists
-            // ("Resolved after 2 hours"), so the two are never printed
-            // together — that duration is the most specific true thing this
-            // row knows and it earns the slot outright.
-            Text(verbatim: detail ?? reading.statusWord ?? "")
-                .dsText(.body17)
-                .fontWeight(.medium)
-                .foregroundStyle(ink)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        // The detail carries the status word inside it when it exists
+        // ("Resolved after 2 hours"), so the two are never printed
+        // together — that duration is the most specific true thing this
+        // row knows and it earns the slot outright.
+        Text(verbatim: detail ?? reading.statusWord ?? "")
+            .dsText(.body17)
+            .fontWeight(.medium)
+            .foregroundStyle(ink)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, Self.hang)
     }
 
     /// Neutral deliberately resolves to ordinary text colour, not a hue —
@@ -214,21 +207,11 @@ struct WorkStageView: View {
     // MARK: - Deadline
 
     private func deadlineLine(_ due: Date) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            Image(systemName: "clock")
-                .dsGlyph(.subhead)
-                .foregroundStyle(DS.attention)
-                .fixedSize()
-                // Wider than the dot, so it hangs further out, its right edge
-                // where the dot's air begins.
-                .frame(width: Self.hang, alignment: .trailing)
-                .offset(x: -(Self.hang - 7))
-                .accessibilityHidden(true)
-            Text(verbatim: dueSentence(due))
-                .dsText(.body17)
-                .foregroundStyle(DS.attentionInk)
-                .fixedSize(horizontal: false, vertical: true)
-        }
+        Text(verbatim: dueSentence(due))
+            .dsText(.body17)
+            .foregroundStyle(DS.attentionInk)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(.leading, Self.hang)
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 

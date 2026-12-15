@@ -311,7 +311,7 @@ struct MovePrivateSentence<Head: View>: View {
                     } else if let to = move.recipient {
                         MoveWord(YourAccount.short(to), ink: MoveSentence.settledInk)
                     } else {
-                        MoveWord(String(localized: "address"), ink: open == .recipient ? DS.pickInk : DS.textTertiary)
+                        MoveWord(String(localized: "address"), ink: open == .recipient ? DS.moveInk : DS.textTertiary)
                     }
                 }
             }
@@ -349,7 +349,7 @@ struct MovePrivateSentence<Head: View>: View {
                 Task { await move.read() }
                 DSHaptic.selection()
             } label: {
-                Text("Check again").dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                Text("Check again").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
             }
             .buttonStyle(RowPress())
         case .nothingPrivate:
@@ -357,7 +357,7 @@ struct MovePrivateSentence<Head: View>: View {
                 DSHaptic.selection()
                 move.mode = .deposit
             } label: {
-                Text("Send to Privacy Pools first").dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                Text("Send to Privacy Pools first").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
             }
             .buttonStyle(RowPress())
         case .failed(let words):
@@ -382,7 +382,7 @@ struct MovePrivateSentence<Head: View>: View {
                 if !hash.isEmpty, let link = URL(string: PrivateMoney.explorerTx(hash, chainId: move.network.chainId)) {
                     let explorer = "Etherscan"
                     Button { openURL(link) } label: {
-                        Text("View on \(explorer)").dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                        Text("View on \(explorer)").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
                     }
                     .buttonStyle(RowPress())
                 }
@@ -881,7 +881,7 @@ struct MovePrivateSentence<Head: View>: View {
             .moveFieldBar()
             .padding(.vertical, DS.Space.s1)
             .onSubmit { take(typed) }
-        MovePasteRow(ink: DS.pickInk) { take(UIPasteboard.general.string ?? "") }
+        MovePasteRow(ink: DS.moveInk) { take(UIPasteboard.general.string ?? "") }
     }
 
     /// Your public account first, then the book's Ethereum-style addresses,
@@ -1140,7 +1140,7 @@ struct MovePrivateSwitch: View {
             // wallet" and the lines under the address (prd §1616 item 7).
             Image(systemName: "eye.slash")
                 .dsGlyph(.caption, weight: .semibold)
-                .foregroundStyle(isOn ? DS.pickInk : DS.textTertiary)
+                .foregroundStyle(isOn ? DS.moveInk : DS.textTertiary)
                 .frame(width: DSDoorRowLabel.glyphColumn, alignment: .center)
                 .accessibilityHidden(true)
             DSToggleRow(title: Text("Private"), isOn: $isOn)

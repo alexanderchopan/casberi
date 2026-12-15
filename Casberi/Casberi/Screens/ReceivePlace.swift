@@ -235,7 +235,7 @@ struct ReceivePoolsPlace: View {
             Text(verbatim: word)
                 .dsText(.fact15)
                 .fontWeight(onCard ? .semibold : nil)
-                .foregroundStyle(onCard ? DS.textPrimary : DS.pickInk)
+                .foregroundStyle(onCard ? DS.textPrimary : DS.moveInk)
                 .fixedSize()
                 .padding(.leading, DS.Space.s2)
                 .frame(minHeight: DS.Hit.min)
@@ -448,7 +448,7 @@ struct ReceiveTacitPlace: View {
                         (copiedPlace == item.id ? Text("Copied") : Text("Copy"))
                             .dsText(.body17)
                             .fontWeight(onCard ? .semibold : nil)
-                            .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : onCard ? DS.textPrimary : DS.pickInk)
+                            .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : onCard ? DS.textPrimary : DS.moveInk)
                             .contentTransition(.opacity)
                     }
                     // Two lines fill the row's height, so three rows read
@@ -492,7 +492,7 @@ struct ReceiveTacitPlace: View {
                 .dsText(.fact15).monospacedDigit()
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(requestTAC.isEmpty || amount != nil ? DS.textPrimary : DS.attentionInk)
-                .tint(DS.pickInk)
+                .tint(DS.moveInk)
                 .frame(maxWidth: 96)
                 .focused($amountFocused)
                 .accessibilityLabel(Text("TAC to request"))
@@ -503,7 +503,7 @@ struct ReceiveTacitPlace: View {
                 ShareLink(item: link,
                           message: Text(amount.map { String(localized: "Pay \($0) TAC") } ?? String(localized: "Pay me in TAC"))) {
                     Text("Share").dsText(.body17).fontWeight(onCard ? .semibold : nil)
-                        .foregroundStyle(onCard ? DS.textPrimary : DS.pickInk)
+                        .foregroundStyle(onCard ? DS.textPrimary : DS.moveInk)
                 }
                 .buttonStyle(RowPress())
                 .simultaneousGesture(TapGesture().onEnded { amountFocused = false; DSHaptic.tap() })

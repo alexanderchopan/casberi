@@ -351,7 +351,9 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                                      : wants ? DS.attentionInk
                                      : bare ? DS.textPrimary : DS.textTertiary)
             }
-            .foregroundStyle(isInert ? DS.textTertiary.opacity(0.6) : Self.glyphInk)
+            .foregroundStyle(isInert ? DS.textTertiary.opacity(0.6)
+                             // One ink now, so the pick says itself (2026-12-15).
+                             : isOn || bare || isVerb ? Self.glyphInk : DS.textSecondary)
             .frame(maxWidth: .infinity, minHeight: Self.tileHeight)
             // A disabled tile swaps its fill (§83), never only its ink.
             // No fill, picked or not (prd §1267): an inert tile is dimmed

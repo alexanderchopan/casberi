@@ -139,7 +139,7 @@ struct WalletCalendar: View {
                     .dsText(.fact15)
                     .monospacedDigit()
                     .lineLimit(1)
-                    .foregroundStyle(isToday ? Color.white : (isPast ? DS.textTertiary : DS.textSecondary))
+                    .foregroundStyle(isToday ? DS.onPickInk : (isPast ? DS.textTertiary : DS.textSecondary))
                     .frame(minWidth: isToday ? Self.faceSize : nil, minHeight: isToday ? Self.faceSize : nil)
                     .background {
                         if isToday { Circle().fill(DS.pickInk) }

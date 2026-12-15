@@ -31,11 +31,11 @@ struct WatchFace: View {
             if let symbol {
                 Image(systemName: symbol)
                     .font(.system(size: size * 0.5, weight: .semibold))
-                    .foregroundStyle(onWhite ? Color.black : Color.white)
+                    .foregroundStyle(onWhite ? Color.black : DS.onPickInk)
             } else if url == nil || dead {
                 Text(verbatim: String(lettered.prefix(2)).uppercased())
                     .font(.system(size: size * 0.38, weight: .bold))
-                    .foregroundStyle(onWhite ? Color.black : Color.white)
+                    .foregroundStyle(onWhite ? Color.black : DS.onPickInk)
             }
             if symbol == nil, !dead, let url {
                 RemoteThumb(urlString: url, size: onWhite ? size * 0.72 : size,

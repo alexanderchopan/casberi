@@ -48,7 +48,7 @@ struct MoveCostRow: View {
 struct MoveCostList<Rows: View>: View {
     var name: String = String(localized: "Cost")
     var value: String?
-    var ink: Color = DS.pickInk
+    var ink: Color = DS.moveInk
     let close: () -> Void
     @ViewBuilder let rows: () -> Rows
 

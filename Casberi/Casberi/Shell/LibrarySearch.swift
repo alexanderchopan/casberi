@@ -425,6 +425,9 @@ struct LibrarySearch: View {
     @State private var suggestions: [SearchToken] = []
     /// What an empty search offers to try (item 5), read with the kinds.
     @State private var tries: [SearchToken] = []
+    /// Your apps with the most this week, an empty search's first offer.
+    @State private var yourApps: [String] = []
+    @State private var yourAppSource: [String: String] = [:]
     /// The searches you made, newest first (item 5), read with the kinds.
     @State private var recentSearches: [String] = []
     /// The top page's counted facts, by its id (item 7).
@@ -923,11 +926,14 @@ struct LibrarySearch: View {
         var counts: [String: Int] = [:]
         for thing in thingCorpus.live where thing.capturedAt >= week {
             let app = BridgeCatalog.seatName(forSource: thing.source)
-            if connected.contains(app) { counts[app, default: 0] += 1 }
+            if connected.contains(app) {
+                counts[app, default: 0] += 1
+                yourAppSource[app] = thing.source
+            }
         }
-        if let app = counts.max(by: { ($0.value, $1.key) < ($1.value, $0.key) })?.key {
-            out.append(Self.appToken(app))
-        }
+        // Your apps as their icons (2026-12-15): three small chips were the
+        // whole of an empty search.
+        yourApps = counts.sorted { ($1.value, $0.key) < ($0.value, $1.key) }.map(\.key)
         out += ["yesterday", "last week"].compactMap(Self.spanToken)
         return out
     }
@@ -1110,7 +1116,12 @@ struct LibrarySearch: View {
                             take(token)
                         }
                     } label: {
-                        Chip(text: token.label, glyph: token.glyph)
+                        Text(verbatim: token.label)
+                            .dsText(.heading17)
+                            .foregroundStyle(DS.textPrimary)
+                            .padding(.horizontal, DS.Space.s3)
+                            .padding(.vertical, DS.Space.s3)
+                            .background(DSBubble.lifted, in: DSBubble.reply())
                             // Under Reduce Motion it fades where it goes (prd §1589).
                             .modifier(TokenFlight(id: token.id, space: tokenSpace,
                                                   isSource: !tokens.contains(token), flies: !reduceMotion))
@@ -1130,6 +1141,12 @@ struct LibrarySearch: View {
     /// then what you could, each a token.
     @ViewBuilder
     private var searchHome: some View {
+        if !yourApps.isEmpty {
+            SourcesQuickRow(title: String(localized: "Your apps"), apps: yourApps, adds: false, named: true,
+                            needs: { _ in false }, settings: { _ in nil }) { pick(yourAppSource[$0] ?? $0) }
+                .padding(.top, DS.Space.s3)
+                .padding(.bottom, DS.Space.s4)
+        }
         if !recentSearches.isEmpty {
             HStack {
                 Text("Recent searches").dsText(.label12).foregroundStyle(DS.textSecondary)

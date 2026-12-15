@@ -20,6 +20,12 @@ extension FeedScreen {
         section == .spending || section == .activity
     }
 
+    /// Holdings with nothing read yet and a read on its way.
+    var walletHoldingsWaits: Bool {
+        selectedSeat == nil && walletScopeIsEmpty(.holdings)
+            && (holdingsReads > 0 || FigureFlight.shared.justLanded)
+    }
+
     /// Whether this page's head hugs what it holds. Linked's is type alone,
     /// and so is an app's page opened from it (user, 2026-12-07: a map of
     /// one tile "makes no sense for the individual pages").
@@ -37,7 +43,8 @@ extension FeedScreen {
             // what would fill it takes the height it is offered.
             || section == .watchedToken
             || (section == .watchlist && !walletScopeIsEmpty(.watchlist))
-            || (section == .holdings && selectedSeat == nil && !walletScopeIsEmpty(.holdings))
+            || (section == .holdings && selectedSeat == nil
+                && (walletHoldingsWaits || !walletScopeIsEmpty(.holdings)))
     }
 
     /// Linked has accounts to total: every app's, or the picked app's.
@@ -172,6 +179,13 @@ extension FeedScreen {
             if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
         // **THE EMPTY STATE IS IN THE SLOT (prd §611).** A tile onto a page
         // with nothing draws what would fill it, empty.
+        case .holdings where walletHoldingsWaits:
+            // **WAITING IS THE PAGE IT BECOMES (owner, 2026-12-15).** The same
+            // bubble at the same size, saying what Home said; a grey map stood
+            // here at a margin of its own, then everything moved.
+            DSOpeningWaiting(caption: walletHoldingsCaption, words: WalletScopeEmptyFigure.readingWords)
+                .frame(height: DSRoomChassis.visualSlot + DS.Space.s4, alignment: .top)
+                .dsOpeningEdge()
         case _ where walletScopeIsEmpty(section):
             WalletScopeEmptyFigure(section: section, reading: holdingsReads > 0)
         // **HOLDINGS' BOX IS THE BALANCE AND ITS LINE (prd §1807, user: "i
@@ -751,8 +765,13 @@ extension FeedScreen {
 
     var walletSkeletonRowsSection: some View {
         Section {
+            // In the bubble its rows will stand in (2026-12-15), never grey
+            // bars loose on the page.
             DSSkeletonRows()
-                .walletStackRow()
+                .padding(.horizontal, DS.Space.s4)
+                .padding(.vertical, DS.Space.s3)
+                .background(DSBubble.quiet, in: DSBubble.list())
+                .walletOpeningRow()
         }
     }
 
@@ -1085,7 +1104,9 @@ extension FeedScreen {
         let oldest = walletLive.exposure.oldestWorthReviewing
         let acts: [DSReplyActs.Act] =
             (oldest.map { grant in
-                [.init(String(localized: "Review the oldest grant"), quiet: true) { walletOpenGrant(grant) }]
+                [.init(String(localized: "Review the oldest grant"),
+                       // Second to the other act; alone, it is the act.
+                       quiet: revocable.count > 1) { walletOpenGrant(grant) }]
             } ?? [])
             + (revocable.count > 1
                ? [.init(walletRevoking?.word ?? String(localized: "Revoke all \(revocable.count)"),
@@ -1959,6 +1980,7 @@ extension FeedScreen {
                         EmptyView()
                     }
                     }
+                    .modifier(UnderWaySettles(id: row.id, moving: label == Self.underWayGroup))
                 }
                 if let folded = dust[label] {
                     walletDustRow(label: label, count: folded.count, usd: folded.usd)
@@ -2777,8 +2799,8 @@ extension FeedScreen {
             if told {
                 // A thread's row (Under way): the mark is the speaker, the
                 // name over its state line in one bubble that hugs them
-                // (`DSThreadBubble`), only the state word amber; the money
-                // stands in the amount column, outside, as the days' rows do.
+                // (`DSThreadBubble`), only the state word amber, its money
+                // inside with it: one thing under way, not two (2026-12-15).
                 HStack(alignment: .center, spacing: DS.Space.s2) {
                     // Its mark inside, the bubble at Home's edge (2026-12-14).
                     HStack(alignment: .center, spacing: DS.Space.s3) {
@@ -2795,10 +2817,6 @@ extension FeedScreen {
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
-                    }
-                    .modifier(DSThreadBubble())
-                    .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
-                    Spacer(minLength: DS.Space.s2)
                     if !trailing.isEmpty {
                         Text(trailing)
                             .dsText(.price17)
@@ -2808,7 +2826,12 @@ extension FeedScreen {
                             .monospacedDigit()
                             .lineLimit(1)
                             .layoutPriority(2)
+                            .padding(.leading, DS.Space.s2)
                     }
+                    }
+                    .modifier(DSThreadBubble())
+                    .padding(.leading, HomeSlipPaper.margin - DSRoomChassis.rowInset)
+                    Spacer(minLength: 0)
                 }
                 .frame(minHeight: DSFeed.headHeight)
                 .contentShape(Rectangle())
@@ -3319,6 +3342,37 @@ private struct UnderWayThread: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// **WHAT LANDED SETTLES INTO ITS DAY (2026-12-15).** A move that stood in
+/// Under way's bubble keeps it for a beat where its day's row now is, then
+/// the bubble lets go and the row is the ledger's. Reduce Motion: the row.
+private struct UnderWaySettles: ViewModifier {
+    let id: String
+    let moving: Bool
+    @MainActor static var seen: Set<String> = []
+    @State private var held = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .background {
+                if held {
+                    DSBubble.list().fill(SectionPanel.fill)
+                        .padding(.horizontal, HomeSlipPaper.margin - DSRoomChassis.rowInset)
+                        .transition(.opacity.combined(with: .scale(scale: 0.97)))
+                }
+            }
+            .onAppear {
+                if moving { Self.seen.insert(id) }
+                else if Self.seen.remove(id) != nil, !reduceMotion { held = true }
+            }
+            .task(id: held) {
+                guard held else { return }
+                try? await Task.sleep(for: .seconds(0.9))
+                withAnimation(.easeInOut(duration: 0.6)) { held = false }
+            }
     }
 }
 

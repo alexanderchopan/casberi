@@ -230,6 +230,7 @@ final class SpendingReading {
         #endif
         if next != page { page = next }
         let months = Spending.months((charges + tracked).filter { holds($0.app, $0.wallet) },
+                                     fees: fees.filter { holds(SpendingReading.walletSource, $0.wallet) },
                                      now: real, calendar: calendar)
         if months != self.months { self.months = months }
         var cameIn: Double = 0

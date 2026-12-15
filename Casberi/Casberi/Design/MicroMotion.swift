@@ -250,7 +250,7 @@ struct LandFlash: ViewModifier {
     let trigger: Int
     /// The glow's hue — a jump lands in the neutral tint; a shelf COMPLETING
     /// lands in its own category color, so the payoff wears the set's identity.
-    var tint: Color = DS.pickInk
+    var tint: Color = DS.newInk
     @State private var on = false
     @State private var clear: Task<Void, Never>?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -281,7 +281,7 @@ extension View {
     /// One glow behind this view each time `trigger` bumps — a jump's arrival,
     /// so a scroll-to doesn't land in silence. `tint` colors the glow (a shelf
     /// completing glows in its own category color).
-    func landFlash(_ trigger: Int, tint: Color = DS.pickInk) -> some View {
+    func landFlash(_ trigger: Int, tint: Color = DS.newInk) -> some View {
         modifier(LandFlash(trigger: trigger, tint: tint))
     }
 }
@@ -425,7 +425,7 @@ extension View {
 /// carried by the row, and this is the flourish that preference exists to drop.
 private struct ArrivalWash: ViewModifier {
     let on: Bool
-    var hue: Color = DS.pickInk
+    var hue: Color = DS.newInk
     @State private var washed = false
     @State private var lit = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -450,7 +450,7 @@ private struct ArrivalWash: ViewModifier {
 
 extension View {
     /// One tint pass over a row that has just arrived, then nothing.
-    func arrivalWash(_ on: Bool, hue: Color = DS.pickInk) -> some View {
+    func arrivalWash(_ on: Bool, hue: Color = DS.newInk) -> some View {
         modifier(ArrivalWash(on: on, hue: hue))
     }
 }

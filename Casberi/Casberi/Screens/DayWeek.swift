@@ -56,7 +56,7 @@ struct DayWeek: View {
                         .dsText(.body17)
                         .fontWeight(day == today ? .semibold : .regular)
                         .monospacedDigit()
-                        .foregroundStyle(day == today ? Color.white : (day < today ? DS.textTertiary : DS.textPrimary))
+                        .foregroundStyle(day == today ? DS.onPickInk : (day < today ? DS.textTertiary : DS.textPrimary))
                         .frame(width: Self.daySize, height: Self.daySize)
                         .background { if day == today { Circle().fill(DS.pickInk) } }
                     HStack(spacing: 2) {

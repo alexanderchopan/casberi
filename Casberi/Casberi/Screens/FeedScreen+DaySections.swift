@@ -788,7 +788,8 @@ extension FeedScreen {
                              top: CGFloat = DS.Space.s2,
                              bottom: CGFloat = DSRoomChassis.leadGap,
                              // The Feed's box names itself (prd §1734).
-                             label: String? = nil) -> some View {
+                             label: String? = nil,
+                             hugs: Bool = false) -> some View {
         // The cover is the box (prd §1403): the pane's where there is one.
         if roomBoxPlace != .listWithoutBox {
         Button {
@@ -799,7 +800,8 @@ extension FeedScreen {
                             && chrome.walkSelected == thing.id.uuidString,
                          // A quiet head's sentence, under the cover (prd §760).
                          note: heads?.quietHead?.quietLine,
-                         label: label)
+                         label: label,
+                         hugs: hugs)
                 .modifier(rowEntrance(0))
                 // A new newest thing lands rather than cuts (prd §1379).
                 .coverLanding(thing.id, in: source)

@@ -178,7 +178,7 @@ struct PlaceTabBar: View {
     /// **A PINK GLYPH ON THE BAR'S GLASS (user, 2026-11-09, of the canvas
     /// "Move button: white or glass with pink": "lets make move glass w/
     /// pink"; amends prd §1735 item 2's solid ink disc).** Its glyph wears the
-    /// verb's pink (`DS.pickInk`), always, with no word under it.
+    /// verb's pink (`DS.moveInk`), always, with no word under it.
     /// A hold raised Receive, so the release that follows opens nothing.
     @State private var held = false
 
@@ -205,7 +205,7 @@ struct PlaceTabBar: View {
                 if chrome.moveMenu {
                     Image(systemName: "xmark")
                         .dsGlyph(.body, weight: .bold)
-                        .foregroundStyle(DS.pickInk)
+                        .foregroundStyle(DS.moveInk)
                 } else {
                     MoveMark(size: size, taps: taps[.move] ?? 0)
                 }
@@ -255,7 +255,7 @@ struct MoveMark: View {
         } else {
             Image(systemName: PlaceTab.move.glyph)
                 .dsGlyph(.body, weight: .semibold)
-                .foregroundStyle(DS.pickInk)
+                .foregroundStyle(DS.moveInk)
                 .symbolEffect(.bounce, value: taps)
         }
     }

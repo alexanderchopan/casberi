@@ -27,6 +27,8 @@ struct WatchlistCompareChart<Head: View>: View {
     /// Each id's window as percents, and which ids and range they were read for.
     @State private var series: [String: [Double]] = [:]
     @State private var readFor: String?
+    /// The point under a finger, by the leading line's own samples.
+    @State private var scrub: Int?
 
     private static var memoryKey: String { "watch.range.compare" }
     private static var labelColumn: CGFloat { 92 }
@@ -59,11 +61,31 @@ struct WatchlistCompareChart<Head: View>: View {
         let lines = lines
         VStack(alignment: .leading, spacing: DSBubble.gap) {
             DSOpening(wide: !lines.isEmpty || readFor == nil) {
-                head()
+                // **THE OPENING ANSWERS THE FINGER (owner, 2026-12-15):** a
+                // drag on the lines turns the head to that moment.
+                if let scrub, let line = leading(lines), line.values.indices.dropLast().contains(scrub) {
+                    scrubbed(line, at: scrub)
+                } else {
+                    head()
+                }
                 if !lines.isEmpty {
                     let domain = Self.domain(lines)
                     HStack(alignment: .top, spacing: DS.Space.s2) {
                         plot(lines, domain: domain)
+                            // The dot stays on its line under the finger.
+                            .animation(nil, value: scrub)
+                            .chartOverlay { proxy in
+                                GeometryReader { geo in
+                                    if let line = leading(lines), let anchor = proxy.plotFrame, line.values.count > 1 {
+                                        ChartScrubSurface(plot: geo[anchor], count: line.values.count, cursorIndex: scrub) { at in
+                                            withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : .snappy(duration: 0.15)) {
+                                                scrub = at
+                                            }
+                                        }
+                                        .environment(\.chartTicks, ticks(line))
+                                    }
+                                }
+                            }
                             // Room for a lone line's end dot at the bubble's edge.
                             .padding(.trailing, lines.count > 1 ? 0 : DS.Space.s1)
                         // A lone line goes unnamed: the head over it and the row
@@ -85,6 +107,30 @@ struct WatchlistCompareChart<Head: View>: View {
     }
 
     /// The windows as the chips every page picks from.
+    private func leading(_ lines: [Line]) -> Line? { lines.first { $0.hue == DS.textPrimary } ?? lines.first }
+
+    /// When a point of a line was: the window runs back from now.
+    private func moment(_ line: Line, _ i: Int) -> Date {
+        let span = Double(range.ohlcv.limit) * range.step
+        return Date.now.addingTimeInterval(-span * (1 - Double(i) / Double(max(line.values.count - 1, 1))))
+    }
+
+    private func ticks(_ line: Line) -> [Int] {
+        // Within a day every point ticks; over days, once a day.
+        range == .hour || range == .day ? [] : line.values.indices.map { Int(moment(line, $0).timeIntervalSince1970 / 86_400) }
+    }
+
+    private func scrubbed(_ line: Line, at i: Int) -> some View {
+        let change = WatchlistRules.change(line.values[i])
+        let short = range == .hour || range == .day
+        func say(_ date: Date) -> String {
+            short ? date.formatted(date: .omitted, time: .shortened) : date.formatted(.dateTime.month(.abbreviated).day())
+        }
+        return DSTypedHead(caption: "\(line.token.symbol) · \(say(moment(line, i)))", figure: change.words,
+                           ink: change.tone == .up ? DS.confirmInk : change.tone == .down ? DS.destructiveInk : DS.textPrimary,
+                           line: tokens.count > 1 ? String(localized: "Since \(say(moment(line, 0)))") : nil)
+    }
+
     private var rangeChips: some View {
         DSRangeChips(ranges: TokenRange.allCases, range: range, label: { $0.label }, bubbles: true) { r in
             range = r
@@ -113,6 +159,12 @@ struct WatchlistCompareChart<Head: View>: View {
                         .interpolationMethod(.monotone)
                         .foregroundStyle(line.hue)
                         .lineStyle(StrokeStyle(lineWidth: line.hue == DS.textPrimary ? 2.6 : 2, lineCap: .round, lineJoin: .round))
+                }
+                if let scrub, line.hue == DS.textPrimary, line.values.indices.contains(scrub) {
+                    let x = Double(scrub) / Double(max(line.values.count - 1, 1))
+                    RuleMark(x: .value("t", x)).foregroundStyle(DS.textTertiary).lineStyle(StrokeStyle(lineWidth: 2))
+                    PointMark(x: .value("t", x), y: .value("percent", line.values[scrub]))
+                        .foregroundStyle(line.hue).symbolSize(60)
                 }
                 PointMark(x: .value("t", 1.0), y: .value("percent", line.last))
                     .foregroundStyle(line.hue)

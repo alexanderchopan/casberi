@@ -163,16 +163,18 @@ extension FeedScreen {
             walletCard(String(localized: "By month"), glyph: WalletSection.spending.glyph, bubbled: false) {
                 // The chart height every page's figure uses, plus the
                 // month names; a bar opens its month (2026-12-07).
-                StatementMonthBars(months: months) { month in
+                StatementMonthBars(months: months, mask: mask) { month in
                     withAnimation(DS.Motion.standard) { SpendingReading.shared.show(month: month.start) }
                 }
-                    .frame(height: DSRoomChassis.figureHeight + 20)
+                    .frame(height: StatementMonthBars.height)
                     .padding(.top, DS.Space.s3)
                     .padding(.bottom, DS.Space.s2)
                     .walletListRow()
-                // Each past month is a door to its own statement (the board's
-                // chevrons): the page reads that month whole, back returns.
-                ForEach(months.dropLast().reversed(), id: \.start) { month in
+                // **THE BARS ARE THE LIST (owner, 2026-12-15):** each wears
+                // its sum and opens its month, so the rows that said both
+                // again are gone. They stand at accessibility sizes only,
+                // where a sum cannot fit over a bar.
+                ForEach(typeSize.isAccessibilitySize ? months.dropLast().reversed() : [], id: \.start) { month in
                     AccountLine(label: month.start.formatted(.dateTime.month(.wide)),
                                 value: mask ?? Self.statementMoney(month.usd), ink: DS.textPrimary,
                                 end: .opens,
@@ -533,8 +535,12 @@ extension FeedScreen {
 /// figures.
 struct StatementMonthBars: View {
     let months: [Spending.Month]
-    /// A past month's bar opens it, as its row under the chart does.
+    /// A past month's bar opens it.
+    /// Hide balances: the bars stand, their sums do not.
+    var mask: String? = nil
     var onOpen: (Spending.Month) -> Void = { _ in }
+    @Environment(\.dynamicTypeSize) private var typeSize
+    static let height: CGFloat = DSRoomChassis.figureHeight + 84
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -546,6 +552,13 @@ struct StatementMonthBars: View {
                     GeometryReader { geo in
                         VStack(spacing: 0) {
                             Spacer(minLength: 0)
+                            if mask == nil, !typeSize.isAccessibilitySize {
+                                Text(verbatim: FeedScreen.statementMoney(month.usd))
+                                    .dsText(.fact15).monospacedDigit()
+                                    .foregroundStyle(last ? DS.textPrimary : DS.textSecondary)
+                                    .lineLimit(1).minimumScaleFactor(0.6)
+                                    .frame(height: Self.sum)
+                            }
                             // **POUR INK, THIS MONTH A STEP BRIGHTER (design
                             // pass D12, owner 2026-12-10):** a white bar
                             // outshouted the statement's figure.
@@ -555,11 +568,9 @@ struct StatementMonthBars: View {
                                 // black, this month a step brighter, never
                                 // white (D12).
                                 .fill(last ? DS.textSecondary : DS.textTertiary.opacity(0.55))
-                                .frame(height: Self.height(month.usd, of: top, in: geo.size.height))
+                                .frame(height: Self.height(month.usd, of: top, in: geo.size.height - Self.sum))
                         }
                     }
-                    // This month is the only bar with no row under the
-                    // chart, and it is not over: it says so.
                     // Its month, in white: the slip over the chart says
                     // "so far", and "So far" under "Earlier" read as a
                     // contradiction (the 2026-12-08 walk).
@@ -579,14 +590,18 @@ struct StatementMonthBars: View {
                         } label: { column }
                         .buttonStyle(PressSpring())
                         .accessibilityLabel(Text(verbatim: month.start.formatted(.dateTime.month(.wide))))
+                        .accessibilityValue(Text(verbatim: mask ?? FeedScreen.statementMoney(month.usd)))
                     }
                 }
                 .chartArrival(index: i, reduceMotion: reduceMotion)
             }
         }
-        .accessibilityElement()
+        .accessibilityElement(children: .contain)
         .accessibilityLabel(Text("Spent each month"))
     }
+
+    /// The sum's own line over its bar.
+    private static let sum: CGFloat = 24
 
     /// A month that spent anything stands clear of the floor (polish sweep,
     /// 2026-12-07: $33 beside $1,196 drew as the empty floor's 4pt).

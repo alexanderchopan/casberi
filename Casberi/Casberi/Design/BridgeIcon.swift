@@ -223,7 +223,7 @@ struct BridgeIcon: View {
                 .overlay(
                     Image(systemName: symbol)
                         .font(.system(size: size * 0.54, weight: .semibold))
-                        .foregroundStyle(DS.brand)
+                        .foregroundStyle(DS.textSecondary)
                 )
         } else {
             let brand = BridgeGlyph.color(for: name)

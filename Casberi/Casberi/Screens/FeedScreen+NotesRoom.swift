@@ -73,6 +73,48 @@ extension FeedScreen {
         }
     }
 
+    /// **NOTES OPENS AS THE OTHER PAGES DO (2026-12-15).** Your newest note,
+    /// then what you can do as replies on the right, then the chips that
+    /// narrow the list, as Home's do. Record was the New tile's hold, which
+    /// nobody could see; now it says so.
+    @ViewBuilder
+    private func notesOpening(cover: Thing?, empty: Bool) -> some View {
+        if let cover {
+            Section { ledeListRow(cover, bottom: DS.Space.s1, hugs: true) }
+        } else if empty {
+            Section {
+                Text(emptyLine)
+                    .dsText(.body17)
+                    .foregroundStyle(DS.textSecondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .feedRowBackground()
+                    .listRowSeparator(.hidden)
+                    .listRowInsets(EdgeInsets(top: DS.Space.s2, leading: DSRoomChassis.leadInset,
+                                              bottom: DS.Space.s4, trailing: DSRoomChassis.leadInset))
+            }
+        }
+        Section {
+            DSReplyActs(acts: [
+                .init(String(localized: "Record"), id: "record") { chrome.newNoteByVoice() },
+                .init(String(localized: "New note"), id: "new") { chrome.newNote += 1 },
+            ], line: true)
+            .walletRepliesRow()
+            HStack(spacing: DS.Space.s1) {
+                ForEach(NotesScope.allCases.filter { !$0.isVerb }) { scope in
+                    DSBubbleChip(words: scope.label, on: chrome.notesScope == scope, tight: true) {
+                        pickNotesScope(scope)
+                    }
+                    .fixedSize()
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
+            .listRowInsets(EdgeInsets(top: DS.Space.s4, leading: HomeSlipPaper.margin,
+                                      bottom: DS.Space.s3, trailing: HomeSlipPaper.margin))
+        }
+    }
+
     /// Notes' tiles beside the rail (iPad, Mac): one strip under You's tiles.
     /// On the phone they ride the floating bar (`dsScopeDock` on the list)
     /// and nothing stands here, so You's tiles are the only tiles under the
@@ -111,13 +153,12 @@ extension FeedScreen {
         // Notes is off You's tiles (prd §1207 item 9) and its own tiles left
         // the bar (prd §1209a): on the phone they stand under the box, as
         // every page's do; beside the rail, the strip below.
-        standaloneLead(cover: cover,
-                       tiles: DSScopeDock<NotesScope>.atBottom(roomSizeClass)
-                           ? DSScopeTiles(sections: NotesScope.allCases, active: chrome.notesScope,
-                                          verbs: [.new], hold: notesHold) { pickNotesScope($0) }
-                           : nil,
-                       listEmpty: visible.isEmpty,
-                       emptyWords: Text(emptyLine))
+        if DSScopeDock<NotesScope>.atBottom(roomSizeClass) {
+            notesOpening(cover: cover, empty: visible.isEmpty)
+        } else {
+            standaloneLead(cover: cover, tiles: DSScopeTiles<NotesScope>?.none,
+                           listEmpty: visible.isEmpty, emptyWords: Text(emptyLine))
+        }
         notesInlineTiles
         if folderList {
             noteFolderRows(visible)

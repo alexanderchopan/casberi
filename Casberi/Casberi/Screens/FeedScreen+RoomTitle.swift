@@ -246,6 +246,8 @@ extension FeedScreen {
         if walletBacksToActivity {
             return {
                 DSHaptic.selection()
+                // The page's figure goes home with it (`FigureFlight`).
+                FigureFlight.shared.goHome()
                 withAnimation(DS.Motion.standard) { chrome.walletGoBack() }
             }
         }

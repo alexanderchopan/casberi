@@ -148,7 +148,7 @@ private extension View {
             if adds {
                 Image(systemName: "plus")
                     .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.onPickInk)
                     .frame(width: 20, height: 20)
                     .background(DS.brandInk, in: Circle())
                     .offset(x: 6, y: -6)
@@ -348,6 +348,10 @@ struct SourcesCategoryRow: View {
     static let shown = 3
 
     private var fact: (text: String, needsYou: Bool) { SourcesLibrary.fact(folder) }
+    private var marks: [String] {
+        title == nil && !folder.needs.isEmpty ? Array(folder.needs.prefix(1))
+            : Array((folder.faces ?? folder.apps).prefix(Self.shown))
+    }
 
     var body: some View {
         Button {
@@ -364,8 +368,11 @@ struct SourcesCategoryRow: View {
                     .minimumScaleFactor(0.75)
                     .layoutPriority(1)
                 Spacer(minLength: 0)
+                // **THE NAME KEEPS ITS LETTERS (2026-12-15).** "Photos needs
+                // you" beside three icons left "N" of Notes and "M" of Media.
+                // Where one app asks, its icon alone stands by the words.
                 HStack(spacing: DS.Space.s1 + 2) {
-                    ForEach(Array((folder.faces ?? folder.apps).prefix(Self.shown)), id: \.self) { name in
+                    ForEach(marks, id: \.self) { name in
                         BridgeIcon(name: name, size: Self.mark)
                             .sourcesState(yours: has(name), needsYou: needs(name), size: 8, ring: DS.page)
                     }

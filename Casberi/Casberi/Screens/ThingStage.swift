@@ -117,11 +117,11 @@ struct VerbDial: View {
     /// what are we trying to get people to track"): Save a person, Watch a
     /// wallet, Track a charge that repeats. Drawn only where it fits in four.
     var keep: Keep? = nil
-    /// Centred under a centred head (prd §1396): the money sheet's.
-    var centered: Bool = false
-    /// **A POST'S ACTS ARE YOUR REPLIES (owner, 2026-12-15):** the same acts
-    /// in the same cap as Move's menu sets its own, each in its whole words.
-    var replies: Bool = false
+    /// **A SHEET'S ACTS ARE YOUR REPLIES (owner, 2026-12-15):** the thing,
+    /// then what you can do, as Move's menu sets its own, then what stands
+    /// around it. A thing you read (an article, a mail, a note, a chat) is
+    /// too long for that: its replies take one line under its head.
+    var line = false
     struct Keep {
         let label: String
         let glyph: String
@@ -167,15 +167,9 @@ struct VerbDial: View {
                     .onAppear { publishToPane(tiles) }
                     .onChange(of: tiles.map(\.id) + tiles.map(\.glyph)) { _, _ in publishToPane(tiles) }
                     .onDisappear { chrome.clearPaneVerbs(owner: thing.id.uuidString) }
-            } else if replies {
-                DSReplyActs(acts: replyActs, largest: 3, pair: true)
-                    .padding(.horizontal, HomeSlipPaper.margin)
             } else {
-                DSScopeTiles(sections: tiles, active: SheetTile.none, verbs: Set(tiles), bare: true, centered: centered) { pick($0) }
-                    // In the rows' column, as a room's tiles stand: the discs were
-                    // centred and needed no inset; a grid does.
-                    .padding(.horizontal, DSRoomChassis.inset)
-                    .frame(maxWidth: .infinity)
+                DSReplyActs(acts: replyActs, largest: 3, pair: true, line: line)
+                    .padding(.horizontal, HomeSlipPaper.margin)
             }
         }
             // The system share sheet rises, a system picker (prd §1238, §1370).

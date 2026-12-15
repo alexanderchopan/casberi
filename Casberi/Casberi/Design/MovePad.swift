@@ -168,7 +168,7 @@ struct MovePadSide: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
                         .dsText(.fact15)
-                        .foregroundStyle(tone == .open ? DS.pickInk : DS.textSecondary)
+                        .foregroundStyle(tone == .open ? DS.moveInk : DS.textSecondary)
                         .lineLimit(1)
                     // **ONE RUNG, OPEN OR SHUT (Fable's Move review,
                     // 2026-12-09, item 13):** a side still to choose is
@@ -263,7 +263,7 @@ struct MovePadFieldRow<Field: View>: View {
                 } label: {
                     Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
                         .dsText(.fact15)
-                        .foregroundStyle(DS.pickInk)
+                        .foregroundStyle(DS.moveInk)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .contentShape(Rectangle())
@@ -391,7 +391,7 @@ struct MovePadAmount: View {
                             .overlay {
                                 Image(systemName: "arrow.up.arrow.down")
                                     .dsGlyph(.body, weight: .semibold)
-                                    .foregroundStyle(DS.pickInk)
+                                    .foregroundStyle(DS.moveInk)
                             }
                             .frame(width: MovePad.leadColumn, height: DS.Hit.min, alignment: .leading)
                             .contentShape(Rectangle())
@@ -418,7 +418,7 @@ struct MovePadAmount: View {
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Amount")
                         .dsText(.fact15)
-                        .foregroundStyle(typing ? DS.pickInk : DS.textSecondary)
+                        .foregroundStyle(typing ? DS.moveInk : DS.textSecondary)
                         .lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
                         Group {
@@ -436,7 +436,7 @@ struct MovePadAmount: View {
                         .minimumScaleFactor(0.5)
                         .layoutPriority(1)
                         if typing {
-                            MoveCaret(ink: warn ? DS.attentionInk : DS.pickInk, width: 2, height: 24)
+                            MoveCaret(ink: warn ? DS.attentionInk : DS.moveInk, width: 2, height: 24)
                                 .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 3 }
                                 .padding(.leading, 2)
                         }

@@ -67,7 +67,8 @@ holds Buttons is the stated ceiling — none exists in the tree today.
      audit found `DS.brandInk` (pink) lighting the tab pick, the tiles and
      the header pluses while `DS.tint` (the theme blue) lit the pick in
      Library's counts box, Markets' "Following", the Day strip's today disc
-     and the "See all" / "More from" doors. The rule: pink (`DS.pickInk`) is
+     and the "See all" / "More from" doors. The rule: `DS.pickInk` (your colour,
+     grey by default since 2026-12-15) is
      STATE and VERB, a door is grey with its chevron, and `DS.tint` is for
      the theme's charts and links inside running text only. So a
      `cond ? DS.tint : …` ternary ANYWHERE in the app is a pick drawn in the

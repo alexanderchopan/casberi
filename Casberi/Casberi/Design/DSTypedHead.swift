@@ -18,6 +18,9 @@ struct DSTypedHead: View {
     var ink: Color = DS.textPrimary
     var line: String? = nil
 
+    /// The opening's figure, the far end of a trip from Home (`FigureFlight`).
+    static let place = "opening"
+
     @Environment(\.dsInOpening) private var inOpening
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -33,6 +36,7 @@ struct DSTypedHead: View {
                 .contentTransition(reduceMotion ? .identity : .numericText())
                 .animation(reduceMotion ? nil : ChartEntrance.roll, value: figure)
                 .lineLimit(1).minimumScaleFactor(0.6)
+                .figurePlace(Self.place, figure: inOpening ? figure : nil, ink: ink)
             if let line {
                 Text(verbatim: line)
                     .dsText(.fact15).foregroundStyle(DS.textSecondary)

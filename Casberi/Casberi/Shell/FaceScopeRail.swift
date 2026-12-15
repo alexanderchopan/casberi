@@ -917,8 +917,8 @@ struct SocialFacesTray: View {
                             DSPushRowLabel(
                                 title: Text(verbatim: account.title),
                                 subtitle: Text(verbatim: account.subtitle),
-                                tint: scope.map { SocialScopeRail.matches($0, account.key) } == true
-                                    ? DS.pickInk : DS.textPrimary,
+                                tint: scope.map { SocialScopeRail.matches($0, account.key) } ?? true
+                                    ? DS.textPrimary : DS.textSecondary,
                                 opens: false) {
                                 RailFace(face: .avatar(url: account.avatarURL,
                                                        source: faceSources[account.key] ?? source),

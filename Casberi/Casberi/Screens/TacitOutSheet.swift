@@ -225,9 +225,9 @@ struct TacitOutSheet: View {
             withAnimation(DS.Motion.standard) { open = .amount }
         } label: {
             HStack(spacing: DS.Space.s2) {
-                Text(verbatim: name).dsText(.body17).foregroundStyle(picked ? DS.pickInk : DS.textPrimary)
+                Text(verbatim: name).dsText(.body17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
-                if picked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.pickInk) }
+                if picked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.moveInk) }
             }
             .frame(minHeight: MoveDeck.rowHeight)
             .contentShape(Rectangle())
@@ -348,7 +348,7 @@ struct TacitOutSheet: View {
                         saving = payTo
                     } label: {
                         HStack(spacing: DS.Space.s2) {
-                            Text("Save \(AddressTail.short(payTo))").dsText(.heading17).foregroundStyle(DS.pickInk)
+                            Text("Save \(AddressTail.short(payTo))").dsText(.heading17).foregroundStyle(DS.moveInk)
                             Spacer(minLength: DS.Space.s2)
                         }
                         .frame(minHeight: DSFeed.headHeight)

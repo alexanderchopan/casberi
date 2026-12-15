@@ -342,6 +342,10 @@ extension FeedScreen {
             let pictured = HomeMessage.pictured(rows)
             let ids = rows.map(\.id)
             let own = mine ? Set(ids) : yours
+            // **ALL NEW IS SAID ONCE (2026-12-15):** the count beside the name
+            // says it, and a dot on every row says nothing more. Dots stand
+            // where some are new and some are not.
+            let allNew = !alone && rows.count > 1 && ids.allSatisfy { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }
             let runs = Self.sides(shown.map { $0.live?.id ?? UUID() }, yours: own)
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
                 // Picked with a chip, the white chip is its name.
@@ -358,7 +362,7 @@ extension FeedScreen {
                     if let thing = item.live {
                         activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens,
                                        order: base + n, run: runs.indices.contains(n) ? runs[n] : .init(),
-                                       pictured: thing.id == pictured, trailing: own.contains(thing.id), large: large)
+                                       pictured: thing.id == pictured, trailing: own.contains(thing.id), large: large, dots: !allNew)
                     }
                 }
             }
@@ -399,7 +403,7 @@ extension FeedScreen {
     func activityAppRow(_ thing: Thing, from section: String, fades: Bool = true,
                         opens: (() -> Void)? = nil, order: Int = 0,
                         run: DSThreadRun = .init(), pictured: Bool = false,
-                        trailing: Bool = false, large: Bool = false) -> some View {
+                        trailing: Bool = false, large: Bool = false, dots: Bool = true) -> some View {
         // **NEW IS A DOT, SEEN STAYS READABLE (owner, 2026-12-14, over
         // 2026-12-11's semibold words):** a dot after a new row's name
         // (`DSNewDot`); a seen row keeps full ink and wears nothing. At
@@ -430,13 +434,12 @@ extension FeedScreen {
         // name beside its app's icon ("Photos" under the Photos mark).
         let wordless = thing.kind == .screenshot ? String(localized: "Screenshot") : app
         let picture = pictured && bubbled ? HomeMessage.picture(thing) : nil
-        // Over the words for a person, a sale, a move and a picture; every
-        // other app's name opens its words (`DSThreadName`); what is yours
-        // names nobody.
+        // The name stands over the words on every row said to you; what is
+        // yours names nobody.
         let named = !words.isEmpty || move != nil || thing.kind == .screenshot
         let stacked = person != nil || sale != nil || move != nil || picture != nil || ChatFace.isPersonChat(thing)
-        let opening = named && !stacked && !trailing && bubbled ? DSThreadName(name: app, new: new) : nil
-        return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? (move == nil ? wordless : "") : words))
+        let opening = named && !stacked && !trailing && bubbled ? DSThreadName(name: app, new: new && dots) : nil
+        return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? (move == nil ? wordless : "") : bubbled ? words.seamBound : words))
                             .fontWeight(new && !bubbled ? .semibold : nil),
                          fact: acted?.figure.map { Text(verbatim: $0) },
                          // Money that came in says so in the received green,
@@ -498,7 +501,7 @@ extension FeedScreen {
         .environment(\.dsThreadName, opening)
         .environment(\.dsThreadFigure, move?.figure ?? sale?.figure)
         .environment(\.dsThreadWordless, move != nil && words.isEmpty)
-        .environment(\.dsThreadNew, new && opening == nil)
+        .environment(\.dsThreadNew, new && dots && opening == nil)
         .environment(\.dsThreadPicture, picture)
         .environment(\.dsThreadRun, run)
         // **HOME'S BUBBLES LAND (canvas "Home threads polish", 2026-12-12):**
@@ -1134,7 +1137,7 @@ extension FeedScreen {
                                 adds: sectionAdds(category), open: door) {
             if fresh > 0 {
                 HStack(spacing: DS.Space.s1) {
-                    Circle().fill(DS.pickInk).frame(width: 7, height: 7)
+                    Circle().fill(DS.newInk).frame(width: 7, height: 7)
                     Text("\(fresh) new")
                         .dsText(.subhead12)
                         .foregroundStyle(DS.textSecondary)
@@ -2049,6 +2052,7 @@ struct SheetCard<Content: View>: View {
     @ViewBuilder let content: Content
 
     var body: some View {
+        // On the title's column: every caller stands it at the sheet's inset.
         VStack(alignment: .leading, spacing: 0) {
             // ONE QUIET WORD (prd §1396, user: "super clean and tidy and
             // minimal and like apple would do"): the group's name at the
@@ -2070,13 +2074,13 @@ struct SheetCard<Content: View>: View {
                         .lineLimit(1)
                 }
             }
-            .padding(.horizontal, DS.Space.s4)
+            .padding(.horizontal, DSRoomChassis.leadInset - DSRoomChassis.inset)
             .padding(.top, DS.Space.s2)
             .padding(.bottom, DS.Space.s1)
             VStack(alignment: .leading, spacing: 0) {
                 content
             }
-            .padding(.horizontal, DS.Space.s4)
+            .padding(.horizontal, DSRoomChassis.leadInset - DSRoomChassis.inset)
             .padding(.bottom, DS.Space.s2)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

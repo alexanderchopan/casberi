@@ -292,10 +292,11 @@ PY2
 # EVERY COVER HOLDS THE BOX (prd §904, reversing §772's give-way and §775). The
 # frame's floor and ceiling are the same box, and nothing on the card or at its
 # mount can lower the floor: no `fillsLead`, no `holdsLead`, no `fillsTheBox`.
-grep -q 'minHeight: box,' "$TMP/lede.nocomment" && grep -q 'maxHeight: box,' "$TMP/lede.nocomment" \
+# (2026-12-15) Notes' newest alone hugs its words: an opening, not a cover.
+grep -q 'minHeight: hugs ? nil : box,' "$TMP/lede.nocomment" && grep -q 'maxHeight: hugs ? nil : box,' "$TMP/lede.nocomment" \
   || { echo "✗ the cover's frame no longer pins minHeight and maxHeight to the one box —"; \
        echo "  a lead in one room would stand shorter than the same lead in another (prd §904)"; exit 1; }
-grep -qE 'minHeight: [^b]' "$TMP/lede.nocomment" \
+grep -vE 'minHeight: hugs \? nil : box,' "$TMP/lede.nocomment" | grep -qE 'minHeight: [^b]' \
   && { echo "✗ the cover's minHeight is decided by something other than the box (prd §904)"; exit 1; }
 grep -qE 'fillsLead|holdsLead|fillsTheBox|shortFit' "$TMP/lede.nocomment" "$TMP/feed.nocomment" \
   && { echo "✗ a switch that lets a cover shrink is back (prd §904 deleted fillsLead,"; \

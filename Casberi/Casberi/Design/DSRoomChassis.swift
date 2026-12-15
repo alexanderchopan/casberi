@@ -522,7 +522,9 @@ struct DSRoomSlot<Figure: View>: View {
         .frame(minHeight: DSRoomChassis.visualSlot + extra,
                maxHeight: DSRoomChassis.visualSlot + extra,
                alignment: .top)
-        .clipped()
+        // Held to its height, not its width: an opening's bubble stands out
+        // past the column (`dsOpeningEdge`) and was cut square.
+        .mask { Rectangle().padding(.horizontal, -DSRoomChassis.rowInset) }
     }
 
     @ViewBuilder

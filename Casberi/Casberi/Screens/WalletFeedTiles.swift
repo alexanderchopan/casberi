@@ -234,6 +234,8 @@ struct WalletBalanceHeadline: View {
     /// place the crown says how long a history the line draws. nil draws no
     /// window.
     var window: String? = nil
+    /// When each point of the line was read, so a drag can name its day.
+    var dates: [Date] = []
     var drawsChart: Bool = true
     /// Whether the FIGURE and its move line draw.
     ///
@@ -447,8 +449,16 @@ struct WalletBalanceHeadline: View {
                                // crown number to that sample. The sheet
                                // chart's own scrub, at the headline's dose.
                                cursorIndex: scrubIndex,
-                               onScrub: { scrubIndex = $0 })
+                               onScrub: { at in
+                                   // It settles back; under a finger it keeps up.
+                                   withAnimation(reduceMotion ? nil : at == nil ? DS.Motion.standard : .snappy(duration: 0.15)) {
+                                       scrubIndex = at
+                                   }
+                               })
+                               // The dot stays on its line under the finger.
+                               .animation(nil, value: scrubIndex)
                 }
+                .environment(\.chartTicks, dates.map { Int($0.timeIntervalSince1970 / 86_400) })
                 .frame(minHeight: 0, maxHeight: fillsSlot ? .infinity : chartHeight)
                 .layoutPriority(-1)
                     .mask(alignment: .leading) {
@@ -584,8 +594,11 @@ struct WalletBalanceHeadline: View {
                         .contentTransition(reduceMotion ? .identity
                                            : .numericText(value: displayed ?? 0))
                         .lineLimit(1).minimumScaleFactor(0.6)
+                        // At large type the line gives way, never the figure.
+                        .fixedSize(horizontal: false, vertical: true)
                         // HOLD TO PEEK (prd §501) — nothing at all unless
                         // balances are hidden; see `HoldToPeek`.
+                        .figurePlace(DSTypedHead.place, figure: inOpening ? (total ?? chart?.price).map(format) : nil)
                         .holdToPeek()
                     // DIRECTION AS A SENTENCE, not a pill (2026-08-16, the
                     // Apple redraw). Apple Card and Stocks both state the move
@@ -732,7 +745,12 @@ struct WalletBalanceHeadline: View {
                 .dsText(.body17)
                 .foregroundStyle(ink)
                 .monospacedDigit()
-            if let window {
+            // A finger on the line dates what it points at.
+            if let day = end.flatMap({ dates.indices.contains($0) ? dates[$0] : nil }) {
+                Text(verbatim: "· " + day.formatted(.dateTime.month(.abbreviated).day()))
+                    .dsText(.body17)
+                    .foregroundStyle(DS.textSecondary)
+            } else if let window {
                 Text(verbatim: "· \(window)")
                     .dsText(.body17)
                     .foregroundStyle(DS.textTertiary)
@@ -789,6 +807,12 @@ struct WalletBalanceHeadline: View {
             return
         }
         Self.lastShown = total ?? chart?.price
+        // It came here whole from Home (`FigureFlight`): it does not roll.
+        if FigureFlight.shared.justLanded {
+            rollLanded = true
+            withAnimation(DS.Motion.standard) { pillShown = true }
+            return
+        }
         let anchor = chart?.closes.first
         guard !reduceMotion, let anchor, let now = total ?? chart?.price,
               anchor > 0, abs(now - anchor) / anchor > 0.001

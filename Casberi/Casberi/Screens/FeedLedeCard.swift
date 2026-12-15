@@ -62,6 +62,10 @@ struct FeedLedeCard: View {
     /// so the one thing standing over the tiles is named. Nil in a room,
     /// whose name already says whose newest thing this is.
     var label: String? = nil
+    /// Notes' newest (2026-12-15): as tall as its words, up to the box. Its
+    /// chips stand right under it, and a short note left a third of the
+    /// screen empty over them.
+    var hugs = false
     /// **EVERY COVER HOLDS THE BOX (prd §904).** There is no flag here for a
     /// cover to shrink by. §772 let a thin `.words` cover give way to its
     /// words, §775 made every All cover do so and §815 held the kind-tile
@@ -171,6 +175,7 @@ struct FeedLedeCard: View {
         // nil on its own, which is why the old shrink path could not run the
         // ladder and drew one capped spelling instead.
         let extra = Extra(stateWord: stateWord, prose: prose)
+        LeadFitBox(height: box, hugs: hugs) {
         ViewThatFits(in: .vertical) {
             cover(face, receipt: receipt, rungs: rungs, fit: Self.fits[0], extra: extra)
             cover(face, receipt: receipt, rungs: rungs, fit: Self.fits[1], extra: extra)
@@ -186,6 +191,7 @@ struct FeedLedeCard: View {
             cover(face, receipt: receipt, rungs: rungs, fit: Self.fits[11], extra: extra)
             cover(face, receipt: receipt, rungs: rungs, fit: Self.fits[12], extra: extra)
         }
+        }
         // Every room's lead is one height (prd §760), and since §766 the cover
         // draws it the way a head does: `dsRoomHeadBlock` — the inset, the air
         // and the well — around a box `2 × s4` shorter than the lead. It was
@@ -198,8 +204,8 @@ struct FeedLedeCard: View {
         // What the ladder cannot fill stays air, on purpose: the user weighed
         // the air against covers of three heights and chose one height.
         .frame(maxWidth: .infinity,
-               minHeight: box,
-               maxHeight: box,
+               minHeight: hugs ? nil : box,
+               maxHeight: hugs ? nil : box,
                alignment: .topLeading)
         .clipped()
         .dsRoomHeadBlock()
@@ -248,7 +254,8 @@ struct FeedLedeCard: View {
                 // where the mock put it: the picture leads, the title names
                 // it, the source says where it is from. Every other face keeps
                 // the eyebrow first (§766: one y for the statement).
-                if face != .pictureAspect { eyebrow(castFace: face == .cast) }
+                // Notes' own newest note names nobody: the page is Notes.
+                if face != .pictureAspect, !(hugs && Pinboard.isNote(thing)) { eyebrow(castFace: face == .cast) }
                 Group {
                     switch face {
                     case .picture:         titleBlock(underArt: true, fit: fit)
@@ -287,7 +294,7 @@ struct FeedLedeCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s2)
                 }
-                Spacer(minLength: 0)
+                if !hugs { Spacer(minLength: 0) }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
@@ -1231,5 +1238,22 @@ struct FeedLedeCard: View {
         case .tags(let tags):
             DSLeadTags(tags: tags)
         }
+    }
+}
+
+/// Proposes the lead's box to the ladder, so `ViewThatFits` has a height to
+/// fit in, and takes what the chosen spelling needs where the cover `hugs`.
+private struct LeadFitBox: Layout {
+    let height: CGFloat
+    let hugs: Bool
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let size = subviews.first?.sizeThatFits(.init(width: proposal.width, height: height)) ?? .zero
+        return CGSize(width: proposal.width ?? size.width, height: hugs ? min(size.height, height) : height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        subviews.first?.place(at: bounds.origin, anchor: .topLeading,
+                              proposal: .init(width: bounds.width, height: height))
     }
 }

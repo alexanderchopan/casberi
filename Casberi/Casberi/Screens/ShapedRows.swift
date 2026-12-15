@@ -834,7 +834,8 @@ struct BandRow: View {
                   leadIsPicture: isPicture(leader),
                   face: personFace,
                   trailingBesideLine: artTrails,
-                  yourWords: !imageOnly && Pinboard.isNote(thing)) {
+                  yourWords: !imageOnly && Pinboard.isNote(thing),
+                  appLine: thing.kind == .voice) {
             leaderView
                 .overlay(alignment: .bottomTrailing) {
                     if thing.isFlagged {

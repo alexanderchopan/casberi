@@ -25,6 +25,32 @@ struct DSOpening<Content: View>: View {
     }
 }
 
+/// An opening whose figure is still being read: its caption, the figure you
+/// tapped to get here (`FigureFlight.carried`) or a bar its height, and what
+/// it waits on. The bubble is the size the page's will be.
+struct DSOpeningWaiting: View {
+    let caption: String
+    let words: String
+    @State private var figure = FigureFlight.shared.carried
+
+    var body: some View {
+        DSOpening(wide: true) {
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+                if let figure {
+                    DSTypedHead(caption: caption, figure: figure)
+                } else {
+                    Text(verbatim: caption).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                        .fill(DSSkeleton.shape).frame(width: 148, height: 40)
+                }
+                Text(verbatim: words).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+}
+
 /// **WHAT YOU CAN DO IS ON YOUR SIDE (owner, 2026-12-15).** A page's or a
 /// sheet's verbs as replies, trailing, as Move's menu sets its own: the last
 /// is the likeliest and the largest, nearest the thumb, and each one above it
@@ -64,35 +90,64 @@ struct DSReplyActs: View {
         (.heading28, DS.Space.s6, 18, HomeSlipPaper.corner),
     ]
 
+    /// In one line at the smallest rung, over something you read; two lines
+    /// where the words do not fit, the last two always together.
+    var line = false
+
     var body: some View {
-        VStack(alignment: .trailing, spacing: DS.Space.s2) {
-            ForEach(Array(acts.enumerated()), id: \.element.id) { i, act in
-                let up = acts.count - 1 - i
-                let step = pair && up == 1 ? 0 : up
-                let rung = Self.rungs[act.quiet ? 0 : max(0, min(largest, Self.rungs.count - 1) - step)]
-                Button {
-                    DSHaptic.selection()
-                    act.act()
-                } label: {
-                    Text(verbatim: act.word)
-                        .dsText(rung.text)
-                        .foregroundStyle(act.quiet || act.waits ? DS.textSecondary : DS.textPrimary)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.7)
-                        .contentTransition(.opacity)
-                        .padding(.horizontal, rung.h)
-                        .padding(.vertical, rung.v)
-                        .background(DSBubble.lifted, in: DSBubble.reply(rung.r))
-                        .contentShape(Rectangle())
+        Group {
+            if line {
+                ViewThatFits(in: .horizontal) {
+                    row(acts)
+                    VStack(alignment: .trailing, spacing: DS.Space.s2) {
+                        if acts.count > 2 { row(Array(acts.dropLast(2))) }
+                        row(Array(acts.suffix(2)))
+                    }
+                    VStack(alignment: .trailing, spacing: DS.Space.s2) {
+                        ForEach(acts) { bubble($0, rung: 0, up: 0) }
+                    }
                 }
-                .buttonStyle(PressSpring())
-                .disabled(act.waits)
-                .bubbleArrives(1 + up, from: DSBubble.dealt)
+            } else {
+                VStack(alignment: .trailing, spacing: DS.Space.s2) {
+                    ForEach(Array(acts.enumerated()), id: \.element.id) { i, act in
+                        let up = acts.count - 1 - i
+                        let step = pair && up == 1 ? 0 : up
+                        bubble(act, rung: act.quiet ? 0 : max(0, min(largest, Self.rungs.count - 1) - step), up: up)
+                    }
+                }
             }
         }
         .environment(\.dsThreadTrailing, true)
         .frame(maxWidth: .infinity, alignment: .trailing)
         .accessibilityElement(children: .contain)
+    }
+
+    private func row(_ acts: [Act]) -> some View {
+        HStack(spacing: DS.Space.s2) {
+            ForEach(acts) { bubble($0, rung: 0, up: 0).fixedSize() }
+        }
+    }
+
+    private func bubble(_ act: Act, rung i: Int, up: Int) -> some View {
+        let rung = Self.rungs[i]
+        return Button {
+            DSHaptic.selection()
+            act.act()
+        } label: {
+            Text(verbatim: act.word)
+                .dsText(rung.text)
+                .foregroundStyle(act.quiet || act.waits ? DS.textSecondary : DS.textPrimary)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .contentTransition(.opacity)
+                .padding(.horizontal, rung.h)
+                .padding(.vertical, rung.v)
+                .background(DSBubble.lifted, in: DSBubble.reply(rung.r))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(PressSpring())
+        .disabled(act.waits)
+        .bubbleArrives(1 + up, from: DSBubble.dealt)
     }
 }
 

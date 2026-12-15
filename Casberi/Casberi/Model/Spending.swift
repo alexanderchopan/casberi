@@ -380,7 +380,12 @@ enum Spending {
         var usd: Double
     }
 
-    static func months(_ charges: [Charge], now: Date, count: Int = 6,
+    ///
+    /// **A MONTH IS ITS STATEMENT'S FIGURE (2026-12-15):** place by place, a
+    /// place a refund left under zero taking nothing off the others, plus the
+    /// fees, exactly as `read` and the Statement add up. The bars say their
+    /// sums now, and December read $1,179 under a figure of $1,240.
+    static func months(_ charges: [Charge], fees: [Fee] = [], now: Date, count: Int = 6,
                        calendar: Calendar = .current) -> [Month] {
         let end = endOfDay(now, calendar)
         guard count > 0, let current = calendar.dateInterval(of: .month, for: end) else { return [] }
@@ -388,12 +393,20 @@ enum Spending {
             calendar.date(byAdding: .month, value: -$0, to: current.start)
         }
         guard let first = starts.first else { return [] }
+        var byPlace = [[String: Double]](repeating: [:], count: starts.count)
         var sums = [Double](repeating: 0, count: starts.count)
         var seen = [Bool](repeating: false, count: starts.count)
         for charge in charges where charge.at >= first && charge.at <= end {
             guard let i = starts.lastIndex(where: { $0 <= charge.at }) else { continue }
-            sums[i] += charge.usd
+            byPlace[i][charge.place.lowercased(), default: 0] += charge.usd
             seen[i] = true
+        }
+        for i in starts.indices {
+            for usd in byPlace[i].values where usd >= 0.005 { sums[i] += usd }
+        }
+        for fee in fees where fee.at >= first && fee.at <= end {
+            guard let i = starts.lastIndex(where: { $0 <= fee.at }), seen[i] else { continue }
+            sums[i] += fee.usd
         }
         guard let lead = seen.firstIndex(of: true) else { return [] }
         return (lead..<starts.count).map { Month(start: starts[$0], usd: max(0, sums[$0])) }

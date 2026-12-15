@@ -274,7 +274,10 @@ extension FeedScreen {
                 // (`OwnSendPending`): on your whole Wallet only.
                 let sending = homeSendNote
                 let checking = sending.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
-                Button { homeOpen(.holdings) } label: {
+                Button {
+                    FigureFlight.shared.leave("home.balance", words: WalletValue.exactMoney(checking ?? homeBalanceUSD(shown)))
+                    homeOpen(.holdings)
+                } label: {
                     // Whole dollars, as the rows under it (prd §1930):
                     // "$3,151", never "$3K", so the sides add up to it.
                     // Money that arrived drops into it (`HomeArrivalBalance`).
@@ -755,6 +758,7 @@ extension FeedScreen {
     private func homeSide(_ side: HomeSide, note: String?) -> some View {
         Button {
             DSHaptic.selection()
+            FigureFlight.shared.leave("home." + side.name, words: side.figure)
             if let lens = side.lens {
                 homeOpen(.holdings)
                 if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
@@ -772,6 +776,7 @@ extension FeedScreen {
                 Text(verbatim: side.figure).dsText(.heading20).monospacedDigit()
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.6)
+                    .figurePlace("home." + side.name, figure: side.figure)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .dsTapTarget()
@@ -833,10 +838,12 @@ extension FeedScreen {
     }
 
     /// One of the places: a white name, dots, a grey figure, the chevron.
-    private func homeActivityLine(_ name: String, figure: Text?, circled: String? = nil, action: @escaping () -> Void) -> some View {
+    private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?, circled: String? = nil,
+                                  action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             ActivitySeen.shared.leavingForPage()
+            if let flies { FigureFlight.shared.leave("home." + name, words: flies.words) }
             action()
         } label: {
             // One line while it fits, as the balance's lines; at
@@ -854,6 +861,7 @@ extension FeedScreen {
                             // the stacked branch below, for the largest sizes,
                             // stays still.
                             .homeFigureCircle(circled)
+                            .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textSecondary)
                     }
                     homePlaceChevron
                 }
@@ -1143,6 +1151,7 @@ extension FeedScreen {
         let quotes = WatchlistPrices.shared.quotes
         let item = Self.homeWatchItems(tokens, quotes).first
         homeActivityLine(WalletSection.watchlist.label,
+                         flies: item.flatMap { item in item.change.map { ($0, "\(item.name) \($0)") } },
                          figure: item.map { item in
                              item.change.map { Text(verbatim: "\(item.name) ") + Text(verbatim: $0).foregroundStyle(item.ink) }
                                  ?? Text(verbatim: item.name)
@@ -1160,6 +1169,9 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let spent = !(reading.page.places.isEmpty && reading.page.subscriptions.isEmpty)
         homeActivityLine(WalletSection.spending.label,
+                         flies: spent && mask == nil
+                             ? (Self.statementMoney(Self.statementSpent(reading.page)),
+                                Self.statementSpentWords(reading.page, window: reading.window, mask: nil)) : nil,
                          figure: spent ? Text(verbatim: Self.statementSpentWords(reading.page, window: reading.window, mask: mask)) : nil) {
             homeOpen(.spending)
         }
@@ -1554,6 +1566,7 @@ struct HomeArrivalBalance<Trailing: View>: View {
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.45)
+                        .figurePlace("home.balance", figure: mask == nil ? WalletValue.exactMoney(figure) : nil, ink: DS.balanceInk)
                         // A new print: the old figure leaves upward as this
                         // one comes, only when money changed.
                         .id("\(prints)|\(sendAt?.timeIntervalSince1970 ?? 0)")

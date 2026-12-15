@@ -200,7 +200,7 @@ struct MoveFactRow: View {
                     act.run()
                     DSHaptic.snap()
                 } label: {
-                    Text(verbatim: act.word).dsText(.heading17).foregroundStyle(DS.pickInk)
+                    Text(verbatim: act.word).dsText(.heading17).foregroundStyle(DS.moveInk)
                         .frame(minHeight: DS.Hit.min)
                         .contentShape(Rectangle())
                 }
@@ -290,7 +290,7 @@ struct MoveRowMark: View {
 /// §1781): the sentence's word used to, and takes no touch now.
 struct MoveListBack: View {
     let name: String
-    var ink: Color = DS.pickInk
+    var ink: Color = DS.moveInk
     let act: () -> Void
 
     var body: some View {
@@ -363,7 +363,7 @@ extension View {
 
 /// The mark on a menu's current pick (prd §1804): it draws itself in.
 struct MoveMenuCheck: View {
-    var ink: Color = DS.pickInk
+    var ink: Color = DS.moveInk
 
     var body: some View {
         Image(systemName: "checkmark")

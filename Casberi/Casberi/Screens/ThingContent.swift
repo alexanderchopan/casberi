@@ -2032,8 +2032,7 @@ private struct TimedTranscript: View {
 
     private func ink(_ i: Int) -> Color {
         guard playing, let current else { return DS.textSecondary }
-        if i < current { return DS.textPrimary }
-        return i == current ? DS.pickInk : DS.textSecondary
+        return i == current ? DS.textPrimary : DS.textSecondary
     }
 }
 

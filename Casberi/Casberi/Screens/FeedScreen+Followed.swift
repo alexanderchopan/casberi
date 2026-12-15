@@ -91,7 +91,10 @@ extension FeedScreen {
             // ink. A quiet row is its name alone: its section says "Quiet"
             // and the head says since when (Fable's pass, 2026-12-09).
             DSFeedRow(name: slot.name,
-                      line: news.map { Text(verbatim: $0).foregroundStyle(DS.textPrimary) },
+                      line: news.map { Text(verbatim: $0.tailBound).foregroundStyle(DS.textPrimary) },
+                      // News is why you follow: it may take two lines, where
+                      // "Settled $246.31 of card spendi…" was cut mid-word.
+                      lineLines: 2,
                       trailingBesideLine: true) {
                 WalletFace(address: address, size: DS.Face.row, circular: true)
             } trailing: {
@@ -187,8 +190,8 @@ extension FeedScreen {
             let moved = Self.walletMoves(all).filter { $0.capturedAt > seen }.count
             // Its head leads the page as its first row: no box (prd §1969).
             Section {
-                walletFollowedFigure(address, seen: seen, moved: moved)
-                    .walletListRow()
+                DSOpening { walletFollowedFigure(address, seen: seen, moved: moved) }
+                    .walletOpeningRow()
             }
             walletFollowedActivity(all, since: seen, nextEventID: nextEventID)
             walletFollowedHoldings

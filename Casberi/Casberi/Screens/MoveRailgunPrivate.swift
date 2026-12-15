@@ -1365,7 +1365,7 @@ struct MoveRailgunSentence<Head: View>: View {
                     } label: {
                         HStack(spacing: DS.Space.s2) {
                             Text("Save \(AddressTail.short(address))").dsText(.heading17)
-                                .foregroundStyle(DS.pickInk)
+                                .foregroundStyle(DS.moveInk)
                             Spacer(minLength: DS.Space.s2)
                         }
                         .frame(minHeight: DSFeed.headHeight)
@@ -1582,7 +1582,7 @@ struct MoveRailgunSentence<Head: View>: View {
             .dsText(.body17)
             .multilineTextAlignment(.trailing)
             .foregroundStyle(DS.textPrimary)
-            .tint(DS.pickInk)
+            .tint(DS.moveInk)
             .submitLabel(.done)
             .onChange(of: move.note) { _, now in
                 if now.count > 140 { move.note = String(now.prefix(140)); return }
@@ -1910,7 +1910,7 @@ struct MoveRailgunSentence<Head: View>: View {
             .padding(.vertical, DS.Space.s1)
             .onSubmit { takeNext(typedNext) }
             .onChange(of: typedNext) { nextRefused = false }
-        MovePasteRow(ink: DS.pickInk) { takeNext(UIPasteboard.general.string ?? "") }
+        MovePasteRow(ink: DS.moveInk) { takeNext(UIPasteboard.general.string ?? "") }
     }
 
     /// Typed and submitted, or pasted, and not a 0zk.

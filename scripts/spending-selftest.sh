@@ -284,6 +284,13 @@ do {
     check(ms.map(\.usd) == [10, 0, 20, 5], "months from the first charge, oldest first, this one last (\(ms.map(\.usd)))")
     check(ms.first?.start == d(2026, 9, 1).addingTimeInterval(-12 * 3600), "a month starts on its first day")
     check(Spending.months([], now: n, calendar: g).isEmpty, "no charges, no months")
+    // A bar is its Statement's figure: a refund past zero takes nothing off
+    // the other places, and the fees count.
+    let back = cs + [Spending.Charge(place: "R", usd: -61, at: d(2026, 12, 2))]
+    let gas = [Spending.Fee(tx: "0x1", network: "Base", usd: 2, at: d(2026, 12, 3))]
+    let whole = Spending.read(back, now: n, calendar: g, fees: gas)
+    check(Spending.months(back, fees: gas, now: n, calendar: g).last?.usd == whole.total + whole.feesTotal,
+          "this month's bar is the Statement's figure")
     let moves = [receipt("in", 40, at: 1),
                  receipt("swap", 30, at: 2), send("swap", 30, at: 2),
                  receipt("own", 15, at: 3, from: savings),

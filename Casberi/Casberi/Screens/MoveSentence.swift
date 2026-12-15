@@ -2200,7 +2200,7 @@ struct MoveSentence: View, Equatable {
                     // "Send", "Sending" while it goes, then the receipt's
                     // "Sent", the last two in the pick's pink.
                     verbWord((stage == nil ? title(verb) : going(verb)) + (verbStops ? "." : ""),
-                             ink: stage == nil ? MoveSentence.settledInk : DS.pickInk)
+                             ink: stage == nil ? MoveSentence.settledInk : DS.moveInk)
                         .contentTransition(.interpolate)
                 }
                 if let receipt {
@@ -2294,7 +2294,7 @@ struct MoveSentence: View, Equatable {
         if buy != nil {
             MoveClause(glue: String(localized: "for")) { buyWord }
         } else if swapGap == .buy {
-            MoveClause(glue: String(localized: "for")) { word(String(localized: "a token."), ink: DS.pickInk) }
+            MoveClause(glue: String(localized: "for")) { word(String(localized: "a token."), ink: DS.moveInk) }
         }
         if networkPicked, buy != nil { MoveClause(glue: String(localized: "on")) { destinationWord } }
         if whenSpoken { whenClause }
@@ -2324,7 +2324,7 @@ struct MoveSentence: View, Equatable {
             // Nothing of the line is picked yet and the token is the gap.
             if group.hasCurrent, lines.isEmpty, sendGap == .with {
                 MoveClause(glue: g == 0 ? lead : String(localized: "and")) {
-                    word(String(localized: "a token"), ink: DS.pickInk)
+                    word(String(localized: "a token"), ink: DS.moveInk)
                 }
             }
             // **PUBLIC IS SAID (prd §1904 item 8, user: "the word public is
@@ -2346,14 +2346,14 @@ struct MoveSentence: View, Equatable {
             } else if sendGap == .to {
                 MoveClause(glue: String(localized: "to")) {
                     // An address, never "someone": it may not be a person (prd §1889).
-                    word(String(localized: "an address") + (networkPicked ? "" : "."), ink: DS.pickInk)
+                    word(String(localized: "an address") + (networkPicked ? "" : "."), ink: DS.moveInk)
                 }
             }
         }
         if networkPicked {
             MoveClause(glue: String(localized: "on")) { networkWord }
         } else if sendGap == .network {
-            MoveClause(glue: String(localized: "on")) { word(String(localized: "a network."), ink: DS.pickInk) }
+            MoveClause(glue: String(localized: "on")) { word(String(localized: "a network."), ink: DS.moveInk) }
         }
     }
 
@@ -3146,7 +3146,7 @@ struct MoveSentence: View, Equatable {
         ForEach(Array(r.lines.enumerated()), id: \.offset) { n, line in
             MovePhrase(line.text, glue: n == 0 ? r.past : line.glue,
                        // The past tense wears the pick's pink (prd §1754).
-                       glueInk: n == 0 ? DS.pickInk : line.starts ? DS.textSecondary : MoveSentence.glueInk, ink: DS.textPrimary,
+                       glueInk: n == 0 ? DS.moveInk : line.starts ? DS.textSecondary : MoveSentence.glueInk, ink: DS.textPrimary,
                        breaks: line.starts)
                 .transition(.opacity.combined(with: .offset(y: 8)))
         }
@@ -3157,7 +3157,7 @@ struct MoveSentence: View, Equatable {
     /// `heading34` since prd §1679 (was `heading52`): the verbs, the sentence,
     /// its choices and the foot are one size, a screen's name in the app.
     /// **THREE INKS (prd §1731):** a word you have settled is white, the
-    /// one being asked is `DS.pickInk`, and what is still to come — an
+    /// one being asked is `DS.moveInk`, and what is still to come — an
     /// empty blank, a small word — is grey. Nothing dims: the open word is
     /// the only pink one, so it needs no help standing out (retires
     /// §1616's step-back).
@@ -3267,7 +3267,7 @@ struct MoveSentence: View, Equatable {
     /// so a sentence can never hold a choice that has no row.
     private func blank(_ text: String, ink: Color, _ which: Blank, lit: Blank? = nil, empty: Bool = false, label: Text) -> some View {
         let lit = lit ?? which
-        return word(text, ink: open == lit ? DS.pickInk : ink)
+        return word(text, ink: open == lit ? DS.moveInk : ink)
             // `empty` is said by the caller: two tertiary inks made apart do
             // not compare equal, and the To row read "address" for it.
             .preference(key: MoveSentenceBlanksKey.self,
@@ -3433,7 +3433,7 @@ struct MoveSentence: View, Equatable {
         if sellShown, with != nil, sendGap == .amount || swapGap == .amount {
             // The amount is the gap: "an amount of USDC" (prd §1805).
             MoveClause(glue: glue, glueInk: leads ? DS.textSecondary : MoveSentence.glueInk) {
-                word(String(localized: "an amount"), ink: DS.pickInk)
+                word(String(localized: "an amount"), ink: DS.moveInk)
                     .background { amountBlank(dollars: inDollars) }
             }
             .layoutValue(key: FlowBreak.self, value: leads)
@@ -3929,7 +3929,7 @@ struct MoveSentence: View, Equatable {
             .monospacedDigit()
             .multilineTextAlignment(.leading)
             .foregroundStyle(DS.textPrimary)
-            .tint(DS.pickInk)
+            .tint(DS.moveInk)
             .fixedSize()
             .disabled(stage != nil)
             .accessibilityLabel(Text(amountInDollars ? "Amount in dollars" : "Amount"))
@@ -4466,7 +4466,7 @@ struct MoveSentence: View, Equatable {
         // tokens by card needs no amount here (the seller's page asks), so
         // its Amount row waits in grey under "Continue with Stripe".
         let optional: (LedgerRow) -> Bool = { verb == .deposit && $0.opens == .amount }
-        if let next = sorted.firstIndex(where: { $0.value == pick && !optional($0) }) { sorted[next].valueInk = DS.pickInk }
+        if let next = sorted.firstIndex(where: { $0.value == pick && !optional($0) }) { sorted[next].valueInk = DS.moveInk }
         return sorted
     }
 
@@ -4868,7 +4868,7 @@ struct MoveSentence: View, Equatable {
         HStack(alignment: .center, spacing: 0) {
             Text("And")
                 .dsText(.heading24)
-                .foregroundStyle(DS.pickInk)
+                .foregroundStyle(DS.moveInk)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: DS.Space.s2)
             Button {
@@ -5030,7 +5030,7 @@ struct MoveSentence: View, Equatable {
         Button { pasteLink() } label: {
             Text("Paste link")
                 .dsText(.body17)
-                .foregroundStyle(DS.pickInk)
+                .foregroundStyle(DS.moveInk)
                 .frame(minHeight: MoveDeck.rowHeight, alignment: .leading)
         }
         .buttonStyle(RowPress())
@@ -5451,7 +5451,7 @@ struct MoveSentence: View, Equatable {
                             DSHaptic.snap()
                         } label: {
                             Text("Max \(Op.spoken(left(with), decimals: with.token.decimals)) \(with.token.symbol)")
-                                .dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                                .dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
                         }
                         .buttonStyle(RowPress())
                         .disabled(stage != nil)
@@ -6341,7 +6341,7 @@ struct MoveSentence: View, Equatable {
                     // Feed section's does. The grey disc was the one plate
                     // under a glyph in the app.
                     Image(systemName: symbol).dsGlyph(.title, weight: .semibold)
-                        .foregroundStyle(DS.brandInk)
+                        .foregroundStyle(DS.moveInk)
                         .frame(width: Self.listMark, height: Self.listMark)
                         .accessibilityHidden(true)
                 } else if let symbol {
@@ -6359,7 +6359,7 @@ struct MoveSentence: View, Equatable {
                 // The name and its line on one line where they fit (a tail,
                 // a network); a long line, a private place's rule, under it.
                 let name = Text(verbatim: title).dsText(home ? .heading17 : rung)
-                    .foregroundStyle(picked ? DS.pickInk : titleInk)
+                    .foregroundStyle(picked ? DS.moveInk : titleInk)
                 let subInk = subInk ?? DS.textSecondary
                 // **ONE SHAPE PER ROW (prd §2019, the polish pass: Household
                 // Safe wrapped its line and Bitrefill kept it beside, so one
@@ -7805,16 +7805,16 @@ struct MoveSentence: View, Equatable {
     private var priceField: some View {
         MoveRungReader { rung in
             HStack(alignment: .firstTextBaseline, spacing: 0) {
-                if !priceInPercent { Text(verbatim: "$").dsText(rung).foregroundStyle(DS.pickInk) }
+                if !priceInPercent { Text(verbatim: "$").dsText(rung).foregroundStyle(DS.moveInk) }
                 TextField(text: $priceText, prompt: Text(verbatim: "0").foregroundStyle(DS.textTertiary)) { Text(verbatim: "0") }
                     // A percent may fall: the minus is on the punctuation keys.
                     .keyboardType(priceInPercent ? .numbersAndPunctuation : .decimalPad)
                     .focused($textFocus, equals: .price)
                     .dsText(rung)
                     .monospacedDigit()
-                    .foregroundStyle(DS.pickInk)
+                    .foregroundStyle(DS.moveInk)
                     .fixedSize()
-                if priceInPercent { Text(verbatim: "%").dsText(rung).foregroundStyle(DS.pickInk) }
+                if priceInPercent { Text(verbatim: "%").dsText(rung).foregroundStyle(DS.moveInk) }
                 Text(verbatim: ".").dsText(rung).foregroundStyle(DS.textPrimary)
             }
         }
@@ -7890,7 +7890,7 @@ struct MoveSentence: View, Equatable {
             // One line, two words in it that act: the pink figure and Until.
             Text(limitLineText)
                 .dsText(.body17)
-                .tint(DS.pickInk)
+                .tint(DS.moveInk)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
                 .environment(\.openURL, OpenURLAction { url in
@@ -7923,7 +7923,7 @@ struct MoveSentence: View, Equatable {
         func act(_ s: String, _ host: String) -> AttributedString {
             var a = AttributedString(s)
             a.link = URL(string: "casberi-move://" + host)
-            a.foregroundColor = DS.pickInk
+            a.foregroundColor = DS.moveInk
             return a
         }
         var line = AttributedString()
@@ -9157,7 +9157,7 @@ struct MoveSentence: View, Equatable {
                     nameDraft = ""
                     naming = address
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Name \(AddressTail.short(address))"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("person.crop.circle.badge.plus")) }
+                    MoveReceiptRow(title: String(localized: "Name \(AddressTail.short(address))"), ink: DS.moveInk) { MoveFactMark(lead: .symbol("person.crop.circle.badge.plus")) }
                 }
                 .buttonStyle(RowPress())
                 .transition(.opacity)
@@ -9173,7 +9173,7 @@ struct MoveSentence: View, Equatable {
                     DSHaptic.success()
                     say(String(localized: "Saved \(name)"))
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Save \(tag)"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("person.crop.circle.badge.plus")) }
+                    MoveReceiptRow(title: String(localized: "Save \(tag)"), ink: DS.moveInk) { MoveFactMark(lead: .symbol("person.crop.circle.badge.plus")) }
                 }
                 .buttonStyle(RowPress())
                 .transition(.opacity)
@@ -9183,7 +9183,7 @@ struct MoveSentence: View, Equatable {
                     withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil }
                     takeAgain(a)
                 } label: {
-                    MoveReceiptRow(title: String(localized: "Send again"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("arrow.clockwise")) }
+                    MoveReceiptRow(title: String(localized: "Send again"), ink: DS.moveInk) { MoveFactMark(lead: .symbol("arrow.clockwise")) }
                 }
                 .buttonStyle(RowPress())
             }
@@ -9192,7 +9192,7 @@ struct MoveSentence: View, Equatable {
                     TacitAfterSwap.opening = tac
                     withAnimation(DS.Motion.standard) { receipt = nil; orderShown = nil; tacitOpen = true }
                 } label: {
-                    MoveReceiptRow(title: TacitAfterSwap.verb, ink: DS.pickInk) { MoveFactMark(lead: .brand("Tacit")) }
+                    MoveReceiptRow(title: TacitAfterSwap.verb, ink: DS.moveInk) { MoveFactMark(lead: .brand("Tacit")) }
                 }
                 .buttonStyle(RowPress())
             }
@@ -9202,7 +9202,7 @@ struct MoveSentence: View, Equatable {
                 chrome.moveTray = false
                 chrome.openWalletActivity()
             } label: {
-                MoveReceiptRow(title: String(localized: "See in your activity"), ink: DS.pickInk) { MoveFactMark(lead: .symbol("list.bullet")) }
+                MoveReceiptRow(title: String(localized: "See in your activity"), ink: DS.moveInk) { MoveFactMark(lead: .symbol("list.bullet")) }
             }
             .buttonStyle(RowPress())
         }
@@ -9314,7 +9314,7 @@ struct MoveSentence: View, Equatable {
                                     .dsGlyph(.caption, weight: .semibold)
                                     .accessibilityHidden(true)
                             }
-                            .foregroundStyle(DS.pickInk)
+                            .foregroundStyle(DS.moveInk)
                             .frame(minHeight: DS.Hit.min, alignment: .leading)
                             .contentShape(Rectangle())
                         }
@@ -10024,7 +10024,7 @@ struct MoveSentence: View, Equatable {
             // The act waits while a list is open (prd §1932): the choice
             // being made is the page's, and the act is the step after it.
             MoveHoldWord(word: holdWords,
-                         ink: warned ? (leadWarning?.red == true ? DS.destructiveInk : DS.attentionInk) : DS.pickInk,
+                         ink: warned ? (leadWarning?.red == true ? DS.destructiveInk : DS.attentionInk) : DS.moveInk,
                          enabled: footOn && deckOpen == nil) {
                 focus = nil
                 sign()
@@ -10060,7 +10060,7 @@ struct MoveSentence: View, Equatable {
     /// pink card).** The foot's one word at its trailing edge, in its ink (the
     /// pick's, Aztec's, or white for Done); grey when it cannot act. Every
     /// sentence Move mounts draws its foot through it.
-    static func actCard(_ word: String, on: Bool, fill: Color = DS.pickInk, ink: Color = .white, faceID: Bool = false,
+    static func actCard(_ word: String, on: Bool, fill: Color = DS.moveInk, ink: Color = .white, faceID: Bool = false,
                         figure: String? = nil, done: Bool = false) -> some View {
         let wordInk: Color = !on ? DS.textTertiary : (fill == DS.fillStrong ? DS.textPrimary : fill)
         return HStack(spacing: DS.Space.s2) {
@@ -10086,7 +10086,7 @@ struct MoveSentence: View, Equatable {
         .contentShape(Rectangle())
     }
 
-    private func actCard(_ word: String, on: Bool, fill: Color = DS.pickInk, faceID: Bool = false, figure: String? = nil) -> some View {
+    private func actCard(_ word: String, on: Bool, fill: Color = DS.moveInk, faceID: Bool = false, figure: String? = nil) -> some View {
         Self.actCard(word, on: on, fill: fill, faceID: faceID, figure: figure)
     }
 

@@ -134,7 +134,7 @@ guard "the reception block is drawn by the sheet" \
 # THE POST LEADS (prd §1636): its counts and likers stand under the words, the
 # foot above keeps only how it got here — the two halves or neither.
 guard "a post's counts and likers stand under its words" \
-  'SocialReceptionCard\(reception: landing\)' "$VIEW"
+  'SocialReceptionCard\(reception: landing, inline: true\)' "$VIEW"
 # A notice draws the post it is about AS a post, never as grey context.
 guard "a notice draws its post whole" \
   'SocialQuoteCard\(card: quote, source: thing\.source, full: true\)' "$VIEW"

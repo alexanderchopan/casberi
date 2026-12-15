@@ -677,14 +677,13 @@ struct ThingSheetView: View {
                     if moneyReceipt.form == .record {
                         // A flagged transfer keeps nothing up (prd §1377): no Save
                         // or Follow for whoever sent it, no copy of its link.
+                        moneyFactRows(moneyReceipt)
                         VerbDial(thing: thing, verbs: moneyFlag == nil ? walletVerbs : flaggedVerbs,
                                  onVerb: runVerb, onName: nil,
-                                 keep: moneyFlag == nil ? moneyKeep : nil,
-                                 centered: moneyHeadCentred(moneyReceipt))
+                                 keep: moneyFlag == nil ? moneyKeep : nil)
                             .padding(.top, DSRoomChassis.leadGap)
                             .settleIn(delay: 0.08)
                         dialResult
-                        moneyFactRows(moneyReceipt)
                         // The poisoning flag rides EVERY wallet stage, and a record
                         // still in the machine can be watched from the lock screen
                         // (prd §369 amendment) — both under the tiles now.
@@ -814,10 +813,6 @@ struct ThingSheetView: View {
                         }
                             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                             .settleIn(delay: 0.06)
-                        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, centered: true)
-                            .padding(.top, DSRoomChassis.leadGap)
-                            .settleIn(delay: 0.08)
-                        dialResult
                         PurchaseStageView(thing: thing, reading: purchaseReading,
                                           recurrence: purchaseRecurrence, headDrawn: true)
                             .dsRoomBox()
@@ -827,6 +822,10 @@ struct ThingSheetView: View {
                         BitrefillCodeRows(thing: thing)
                             .padding(.top, DS.Space.s4)
                             .settleIn(delay: 0.12)
+                        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
+                            .padding(.top, DSRoomChassis.leadGap)
+                            .settleIn(delay: 0.08)
+                        dialResult
                     } else {
                         PurchaseStageView(thing: thing, reading: purchaseReading,
                                           recurrence: purchaseRecurrence, headDrawn: false)
@@ -862,10 +861,6 @@ struct ThingSheetView: View {
                     }
                         .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                         .settleIn(delay: 0.06)
-                    VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, centered: false)
-                        .padding(.top, DSRoomChassis.leadGap)
-                        .settleIn(delay: 0.08)
-                    dialResult
                     WorkStageView(thing: thing, reading: workReading,
                                   detail: WorkStage.statusDetail(
                                     workRow, clause: workReading.statusWord),
@@ -877,6 +872,10 @@ struct ThingSheetView: View {
                         .padding(.top, DS.Space.s6)
                         .settleIn(delay: 0.1)
                         .task(id: thing.id) { readIncidentResolved() }
+                    VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
+                        .padding(.top, DSRoomChassis.leadGap)
+                        .settleIn(delay: 0.08)
+                    dialResult
                 } else if let agentConversation {
                     agentFrame(agentConversation)
                 } else if drawsFramedCheck {
@@ -942,12 +941,6 @@ struct ThingSheetView: View {
                     }
                         .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                         .settleIn(delay: 0.06)
-                    // HEAD, TILES, THEN THE THING (prd §1740): the tiles stand
-                    // under the head on every sheet; the hours came between.
-                    VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, centered: false)
-                        .padding(.top, DSRoomChassis.leadGap)
-                        .settleIn(delay: 0.07)
-                    dialResult
                     EventDaySlice(start: start, end: thing.endAt,
                                   allDay: thing.factList.contains { $0.action == .allDay },
                                   blocks: dayBlocks)
@@ -961,6 +954,11 @@ struct ThingSheetView: View {
                     if rows.hasRows {
                         rows.padding(.top, DSRoomChassis.leadGap)
                     }
+                    // THE THING, THEN YOUR REPLIES (2026-12-15).
+                    VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
+                        .padding(.top, DSRoomChassis.leadGap)
+                        .settleIn(delay: 0.07)
+                    dialResult
                 } else if momentHead {
                     // THE ROOM'S FRAME (prd §1179, §1190): the title is the
                     // room's; the box is where it is from, the clock and what
@@ -982,12 +980,6 @@ struct ThingSheetView: View {
                     }
                         .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
                         .settleIn(delay: 0.06)
-                    // HEAD, TILES, THEN THE THING (prd §1740).
-                    VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                             centered: isWalletMoment)
-                        .padding(.top, DSRoomChassis.leadGap)
-                        .settleIn(delay: 0.07)
-                    dialResult
                     if let start = momentStart {
                         MomentSheetBlock(start: start, end: thing.endAt,
                                          overdue: (thing.kind == .reminder || isWalletMoment)
@@ -1009,6 +1001,10 @@ struct ThingSheetView: View {
                             rows.padding(.top, DSRoomChassis.leadGap)
                         }
                     }
+                    VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
+                        .padding(.top, DSRoomChassis.leadGap)
+                        .settleIn(delay: 0.07)
+                    dialResult
                 } else if postHead {
                     postFrame
                 } else if mediaHead {
@@ -1074,6 +1070,8 @@ struct ThingSheetView: View {
                 if contentShown && !mediaHead && !postHead && !noticeFramed {
                     sheetContent(articleHead: articleHead, mailHead: mailHead, chartHead: chartHead)
                         .environment(\.linkInBox, plainHead)
+                        // A work item's words stand on its title's column.
+                        .padding(.horizontal, workReading == nil ? 0 : WorkStageView.hang)
                         .padding(.top, DS.Space.s3)
                         .settleIn(delay: 0.12)
                 }
@@ -1195,7 +1193,7 @@ struct ThingSheetView: View {
                     // already plain grey, so the dial changes their shape,
                     // not their weight.
                     VerbDial(thing: thing, verbs: sheetVerbs,
-                             onVerb: runVerb, onName: nil, keep: sheetKeep, centered: false)
+                             onVerb: runVerb, onName: nil, keep: sheetKeep)
                         .padding(.top, DS.Space.s6)
                         .settleIn(delay: 0.2)
                     dialResult
@@ -2145,13 +2143,13 @@ struct ThingSheetView: View {
             BridgeIcon(name: thing.source, size: DS.Face.sheet, circular: true)
         }
             .padding(.top, DS.Space.s6)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, centered: true)
-            .padding(.top, DSRoomChassis.leadGap)
-        dialResult
         ReviewNewsBox(label: label, urgent: urgent,
                       meta: FeedScreen.dayWord(thing.capturedAt), headline: headline)
             .padding(.horizontal, DSRoomChassis.inset)
             .padding(.top, DS.Space.s6)
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil)
+            .padding(.top, DSRoomChassis.leadGap)
+        dialResult
         detail()
             .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.top, DS.Space.s6)
@@ -2503,18 +2501,8 @@ struct ThingSheetView: View {
     /// band's Share disc, alone at its leading edge, raising the share tray
     /// with the card as the dial's Share did.
     private var shareFootBand: some View {
-        HStack(spacing: DS.Space.s3) {
-            Button {
-                DSHaptic.tap()
-                paneNoteSharing = true
-            } label: {
-                bandDisc("square.and.arrow.up")
-            }
-            .buttonStyle(PressSpring())
-            .accessibilityLabel(Text("Share"))
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, DS.Space.s4)
+        DSReplyActs(acts: [.init(String(localized: "Share"), id: "share") { paneNoteSharing = true }], largest: 3)
+        .padding(.horizontal, HomeSlipPaper.margin)
         .padding(.top, DS.Space.s3)
         .padding(.bottom, DS.Space.s4)
         .background(DSGroundFill(edges: .bottom))
@@ -2589,15 +2577,10 @@ struct ThingSheetView: View {
                      ?? String(localized: "Removed from folder"))
     }
 
-    /// The dial, under a note's head (prd §893), centred under the centred
-    /// head as every other frame's is (prd §1397, §1737): packed to the
-    /// left under a centred head it stood on an edge of its own.
+    /// The replies under a note's head, in one line: its words come after.
     @ViewBuilder private var noteDial: some View {
         VerbDial(thing: thing, verbs: sheetVerbs,
-                 onVerb: runVerb, onName: nil, keep: sheetKeep,
-                 // Centred only under the one head that still is: a note of
-                 // yours, a voice note, a locked one (prd §1740).
-                 centered: pagedNote || thing.kind == .voice || NoteLock.isLocked(thing))
+                 onVerb: runVerb, onName: nil, keep: sheetKeep, line: true)
             .padding(.top, DS.Space.s6)
         dialResult
     }
@@ -4037,7 +4020,7 @@ struct ThingSheetView: View {
             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
             .settleIn(delay: 0.06)
         VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                 keep: sheetKeep, centered: false)
+                 keep: sheetKeep)
             .padding(.top, DS.Space.s6)
             .settleIn(delay: 0.08)
         dialResult
@@ -4063,7 +4046,7 @@ struct ThingSheetView: View {
             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
             .settleIn(delay: 0.06)
         VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                 keep: continueKeep(reading), centered: false)
+                 keep: continueKeep(reading), line: true)
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.08)
         dialResult
@@ -4121,11 +4104,6 @@ struct ThingSheetView: View {
         }
             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
             .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: plainVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep,
-                 centered: false)
-            .padding(.top, DSRoomChassis.leadGap)
-            .settleIn(delay: 0.08)
-        dialResult
         ThingSheetBox(thing: thing, headed: true)
             .padding(.horizontal, DSRoomChassis.leadInset)
             .padding(.top, DS.Space.s6)
@@ -4134,6 +4112,10 @@ struct ThingSheetView: View {
                 guard FileFirstPage.applies(thing) else { return }
                 _ = await FileFirstPage.readAndKeep(thing)
             }
+        VerbDial(thing: thing, verbs: plainVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep)
+            .padding(.top, DSRoomChassis.leadGap)
+            .settleIn(delay: 0.08)
+        dialResult
     }
 
     /// A NOTICE IN THE ONE FRAME (prd §1386, the 2026-10-17 design audit:
@@ -4164,8 +4146,7 @@ struct ThingSheetView: View {
         SocialPostContent(thing: thing, parts: [.pictures])
             .padding(.top, DS.Space.s3)
             .settleIn(delay: 0.1)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep,
-                 centered: false)
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep)
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.12)
         dialResult
@@ -4192,15 +4173,6 @@ struct ThingSheetView: View {
                 .settleIn(delay: 0.1)
             }
         }
-    }
-
-    /// **THE VERBS STAND UNDER THE HEAD'S ALIGNMENT (user, 2026-12-07:
-    /// "what is our rule for the pink action buttons some are centered some
-    /// are left justified").** A receipt's head is at the left, so its verbs
-    /// are; only `MoneySheetHead`, centred, centres them. One answer, read
-    /// by the dial, so no sheet picks for itself.
-    private func moneyHeadCentred(_ r: MoneyReceipt) -> Bool {
-        moneyFlag == nil && moneyMoveReceipt(r) == nil && moneyPlainReceipt(r) == nil
     }
 
     // MARK: - A move's receipt (prd §2022)
@@ -4460,8 +4432,7 @@ struct ThingSheetView: View {
 
     @ViewBuilder
     private func chartTiles(keep: VerbDial.Keep?) -> some View {
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: keep ?? sheetKeep,
-                 centered: true)
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: keep ?? sheetKeep)
         dialResult
     }
 
@@ -4548,8 +4519,7 @@ struct ThingSheetView: View {
                 .padding(.horizontal, HomeSlipPaper.margin)
         }
         .padding(.top, thing.parent != nil ? DSBubble.gap : (onBack == nil ? DS.Space.s6 : DS.Space.s4))
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep,
-                 centered: false, replies: true)
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep)
             .padding(.top, DS.Space.s4)
             .settleIn(delay: 0.14)
         dialResult
@@ -4588,8 +4558,7 @@ struct ThingSheetView: View {
         }
             .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
             .settleIn(delay: 0.06)
-        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                 centered: false)
+        VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, line: true)
             .padding(.top, DSRoomChassis.leadGap)
             .settleIn(delay: 0.08)
         dialResult
@@ -4632,8 +4601,7 @@ struct ThingSheetView: View {
                 .onAppear { shareAtFoot = true }
                 .onDisappear { shareAtFoot = false }
         } else {
-            VerbDial(thing: thing, verbs: verbs, onVerb: runVerb, onName: nil, keep: keep,
-                     centered: false)
+            VerbDial(thing: thing, verbs: verbs, onVerb: runVerb, onName: nil, keep: keep, line: true)
                 .padding(.top, DSRoomChassis.leadGap)
                 .settleIn(delay: 0.08)
         }
@@ -4673,7 +4641,7 @@ struct ThingSheetView: View {
         .dsTooltip(String(localized: "Opens the photo full screen"))
         .settleIn(delay: 0.1)
         VerbDial(thing: thing, verbs: sheetVerbs,
-                 onVerb: runVerb, onName: nil, centered: false)
+                 onVerb: runVerb, onName: nil)
             .padding(.top, DS.Space.s6)
             .settleIn(delay: 0.12)
         dialResult
@@ -4689,7 +4657,7 @@ struct ThingSheetView: View {
             .padding(.top, [.video, .vertical].contains(MediaSheetLead.kind(of: thing)) ? 0 : (onBack == nil ? DS.Space.s2 : 0))
             .settleIn(delay: 0.06)
         VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil,
-                 keep: mediaKeep, centered: false)
+                 keep: mediaKeep)
             .padding(.top, DS.Space.s6)
             .settleIn(delay: 0.08)
             .task(id: thing.id) { readMediaMore() }
@@ -5111,10 +5079,11 @@ struct ThingSheetView: View {
         }
     }
 
-    /// The outcome under the dial — centered, where the discs are.
+    /// The outcome under your replies, on their side.
     private var dialResult: some View {
         verbOutcome
-            .frame(maxWidth: .infinity)
+            .padding(.horizontal, HomeSlipPaper.margin)
+            .frame(maxWidth: .infinity, alignment: .trailing)
             .padding(.top, DS.Space.s2)
     }
 

@@ -41,10 +41,11 @@ final class ThemeStore {
     /// pink": "the rest of our app is very calm … i think the gray is more
     /// cohesive").** Send and Swap take the grey Earn and Buy wear, so size
     /// alone says which two matter; the colour on screen is the apps' own,
-    /// never Casberi's. Pink stays on the glyphs (§1252: white words, pink
-    /// glyphs), and the full pink is one tap away below.
+    /// never Casberi's. Its glyphs and verbs are the page's own ink since
+    /// 2026-12-15 (owner, the critique's item 2): pink is Move and what is
+    /// new, nothing else. The full pink is one tap away below.
     static let picks: [Pick] = [
-        Pick(name: "Gray", dark: "#fb3a53", light: "#e0193a", darkMore: "#ff5c70", lightMore: "#b80d28",
+        Pick(name: "Gray", dark: "#ffffff", light: "#000000", darkMore: "#ffffff", lightMore: "#000000",
              fillDark: "#2c2c2e", fillLight: "#dedee3", onDark: "#ffffff", onLight: "#000000"),
         Pick(name: "Pink", dark: "#fb3a53", light: "#e0193a", darkMore: "#ff5c70", lightMore: "#b80d28",
              fillDark: "#FA2D48", fillLight: "#FA2D48", onDark: "#ffffff", onLight: "#ffffff"),

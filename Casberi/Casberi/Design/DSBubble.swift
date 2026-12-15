@@ -383,7 +383,7 @@ extension EnvironmentValues {
     /// where the bubble holds its mark (`dsThreadInside`). Nil where the
     /// words already name it (Reconnect's app, Account).
     @Entry var dsThreadSpeaker: String? = nil
-    /// The name a compact bubble's words open with (`DSThreadName`).
+    /// Who a bubble is from, or what it asks (`DSThreadName`).
     @Entry var dsThreadName: DSThreadName? = nil
     /// The figure says it all: no line of words under it.
     @Entry var dsThreadWordless = false
@@ -403,21 +403,37 @@ extension EnvironmentValues {
     @Entry var dsThreadPicture: DSThreadPicture? = nil
 }
 
-/// **ONE LINE, NOT TWO (owner, 2026-12-14, canvas "Home").** An app's name
-/// on a line of its own made every bubble two lines tall. The name opens the
-/// words instead, grey, then the dot when it is new: "Vercel Ship the new
-/// pricing page". An ask opens with what it asks, in the attention ink. A
-/// person's words, a sale and a picture keep the name over them.
+/// **ONE SHAPE, THE NAME OVER THE WORDS (owner, 2026-12-15, the critique's
+/// item 5; over 2026-12-14's name that opened the words).** A person's row
+/// had its name above and an app's had it inline, so the titles down one
+/// list never lined up, and the inline name pushed most titles onto a second
+/// line anyway. Every bubble now says who in a small line and what under it;
+/// an ask says what it asks there, in the attention ink.
 struct DSThreadName: Equatable {
     let name: String
     var asks = false
     var new = false
+}
 
-    func lead(_ words: Text) -> Text {
-        let opens = Text(verbatim: name).foregroundStyle(asks ? DS.attentionInk : DS.textSecondary)
-        let dot = new ? Text(verbatim: " ") + Text(Image(systemName: "circle.fill"))
-            .font(DSTextStyle.label12.scaledFont).foregroundStyle(DS.brand) : Text(verbatim: "")
-        return opens + dot + Text(verbatim: "  ") + words
+extension String {
+    /// The clause after the last dot kept whole: "1 more move" moves to the
+    /// next line together, never "1" alone at the end of this one.
+    var tailBound: String {
+        guard let dot = range(of: " · ", options: .backwards) else { return self }
+        return self[..<dot.lowerBound] + "\u{00A0}· " + self[dot.upperBound...].replacingOccurrences(of: " ", with: "\u{00A0}")
+    }
+
+    /// **A SEPARATOR NEVER OPENS A LINE (2026-12-15).** A dot or a dash is
+    /// held to the word before it, and a title's only one to the word after
+    /// as well, so a wrap never strands it. Two held both ways would make the
+    /// whole title one unbreakable run.
+    var seamBound: String {
+        var out = self
+        for mark in ["·", "—"] {
+            let once = components(separatedBy: " \(mark) ").count == 2
+            out = out.replacingOccurrences(of: " \(mark) ", with: "\u{00A0}\(mark)" + (once ? "\u{00A0}" : " "))
+        }
+        return out
     }
 }
 
@@ -493,9 +509,10 @@ struct DSNewDot: View {
 struct DSThreadSpeaking<Mark: View, Words: View>: View {
     @ViewBuilder var mark: Mark
     @ViewBuilder var words: Words
-    @Environment(\.dsThreadSpeaker) private var speaker
+    @Environment(\.dsThreadSpeaker) private var said
+    @Environment(\.dsThreadName) private var opening
     @Environment(\.dsThreadFigure) private var figure
-    @Environment(\.dsThreadNew) private var new
+    @Environment(\.dsThreadNew) private var fresh
     @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.dsThreadPicture) private var picture
     @Environment(\.dsThreadAsks) private var asks
@@ -504,6 +521,8 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
     static var mark: CGFloat { 36 }
 
     var body: some View {
+        let speaker = opening?.name ?? said
+        let new = fresh || opening?.new == true
         let named = speaker.map { !$0.isEmpty } ?? false
         HStack(alignment: named ? .top : .center, spacing: DS.Space.s2) {
             // The mark at a notification's size: every lead is drawn at the
@@ -514,7 +533,7 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                     HStack(spacing: DS.Space.s1) {
                         Text(verbatim: speaker)
                             .dsText(.label12)
-                            .foregroundStyle(DS.textSecondary)
+                            .foregroundStyle(opening?.asks == true ? DS.attentionInk : DS.textSecondary)
                             .lineLimit(1)
                         if new { DSNewDot() }
                     }

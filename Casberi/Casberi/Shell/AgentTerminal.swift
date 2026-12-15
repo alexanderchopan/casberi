@@ -158,7 +158,7 @@ struct AgentDestinationKeys: View {
                 // "this is the live one" in the app's own voice, and the two
                 // never compete for the same meaning: the ring says WHO, the
                 // verb says WHAT HAPPENS NEXT.
-                Circle().fill(chosen ? AnyShapeStyle(DS.pickInk)
+                Circle().fill(chosen ? AnyShapeStyle(DS.fillStrong)
                                      : AnyShapeStyle(DS.fillFaint))
                 mark()
             }

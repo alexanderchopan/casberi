@@ -621,7 +621,7 @@ struct NoteCaptureSheet: View {
     private func barGlyph(_ name: String, lit: Bool = false, live: Bool) -> some View {
         Image(systemName: name)
             .dsGlyph(.title, weight: .regular)
-            .foregroundStyle(!live ? DS.textTertiary : lit ? DS.pickInk : DS.textPrimary)
+            .foregroundStyle(!live ? DS.textTertiary : lit ? DS.textPrimary : DS.textSecondary)
             .frame(width: 48, height: AgentDestinationKeys.side)
             .contentShape(Rectangle())
             .animation(DS.Motion.standard, value: lit)

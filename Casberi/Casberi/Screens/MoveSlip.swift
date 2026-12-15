@@ -228,7 +228,7 @@ private struct MoveSlipLine: View {
             }
             if line.tone == .failed {
                 // A verb is a word (prd §746): the slip is the button.
-                Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.pickInk)
+                Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
                     .padding(.leading, 14 + DS.Space.s2)
             }
         }
@@ -245,7 +245,7 @@ private struct MoveSlipLine: View {
                 .foregroundStyle(DS.confirmInk)
                 .transition(.scale(scale: 0.4).combined(with: .opacity))
         case .now, .waiting:
-            Circle().fill(DS.pickInk).frame(width: 8, height: 8)
+            Circle().fill(DS.moveInk).frame(width: 8, height: 8)
                 .phaseAnimator([1.0, 0.35]) { dot, phase in
                     dot.opacity(reduceMotion ? 1 : phase)
                 } animation: { _ in .easeInOut(duration: 0.7) }
@@ -260,7 +260,7 @@ private struct MoveSlipLine: View {
         switch line.tone {
         case .done: DS.textSecondary
         case .now: DS.textPrimary
-        case .waiting: DS.pickInk
+        case .waiting: DS.moveInk
         case .failed: DS.attentionInk
         }
     }

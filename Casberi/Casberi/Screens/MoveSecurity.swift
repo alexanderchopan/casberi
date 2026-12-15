@@ -500,14 +500,14 @@ struct MoveSecurity: View {
                         HStack(spacing: DS.Space.s3) {
                             Text("To the next $\(step)")
                                 .dsText(.heading24)
-                                .foregroundStyle(picked == step ? DS.pickInk : DS.textPrimary)
+                                .foregroundStyle(picked == step ? DS.moveInk : DS.textPrimary)
                             Spacer(minLength: DS.Space.s2)
                             Text(verbatim: Self.saves(step))
                                 .dsText(.body17)
                                 .foregroundStyle(picked == step ? DS.textPrimary : DS.textSecondary)
                             Image(systemName: "checkmark")
                                 .dsGlyph(.caption, weight: .semibold)
-                                .foregroundStyle(DS.pickInk)
+                                .foregroundStyle(DS.moveInk)
                                 .opacity(picked == step ? 1 : 0)
                                 .accessibilityHidden(true)
                         }
@@ -931,7 +931,7 @@ struct MoveSecurity: View {
                     } label: {
                         Text(finished ? String(localized: "Done") : on ? String(localized: "Turn on") : String(localized: "Turn off"))
                             .dsText(.heading28)
-                            .foregroundStyle(coSignerWalking ? DS.textTertiary : DS.pickInk)
+                            .foregroundStyle(coSignerWalking ? DS.textTertiary : DS.moveInk)
                             .frame(minHeight: 44)
                     }
                     .buttonStyle(RowPress())
@@ -946,7 +946,7 @@ struct MoveSecurity: View {
     private func coSignerStepWord(_ s: Standing, on: Bool) -> (String, Color) {
         switch coSignerSteps[s.id] {
         case .next: return (String(localized: "Next"), DS.textTertiary)
-        case .waiting(let word): return (word, DS.pickInk)
+        case .waiting(let word): return (word, DS.moveInk)
         case .done: return (on ? String(localized: "Required") : String(localized: "Face ID alone"), DS.confirmInk)
         case .failed(let why): return (why, DS.attentionInk)
         case nil:
@@ -1121,7 +1121,7 @@ struct MoveSecurity: View {
                 Button { addOutside() } label: {
                     Text("Add as a key")
                         .dsText(.heading17)
-                        .foregroundStyle(outsideCandidate == nil || working != nil ? DS.textTertiary : DS.pickInk)
+                        .foregroundStyle(outsideCandidate == nil || working != nil ? DS.textTertiary : DS.moveInk)
                         .frame(minHeight: 44)
                 }
                 .buttonStyle(RowPress())

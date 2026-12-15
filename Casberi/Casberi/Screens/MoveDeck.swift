@@ -391,7 +391,7 @@ extension View {
 /// column, its words where every row's words start, in the pick's ink (an
 /// Aztec page's own).
 struct MovePasteRow: View {
-    var ink: Color = DS.pickInk
+    var ink: Color = DS.moveInk
     let action: () -> Void
     @Environment(\.dsInBubble) private var bubbled
 
@@ -622,7 +622,7 @@ struct MoveStageTrack: View {
                 .background {
                     switch s.state {
                     case .done: RoundedRectangle(cornerRadius: MoveDeckSteps.segmentRadius, style: .continuous).fill(DS.fillStrong)
-                    case .now: RoundedRectangle(cornerRadius: MoveDeckSteps.segmentRadius, style: .continuous).fill(DS.pickInk)
+                    case .now: RoundedRectangle(cornerRadius: MoveDeckSteps.segmentRadius, style: .continuous).fill(DS.moveInk)
                     case .next: Color.clear
                     }
                 }
@@ -702,7 +702,7 @@ struct MoveDeckRowLabel<Lead: View>: View {
             lead()
                 .frame(width: MoveDeck.lead, height: MoveDeck.lead)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: name).dsText(.heading17).foregroundStyle(picked ? DS.pickInk : nameInk)
+                Text(verbatim: name).dsText(.heading17).foregroundStyle(picked ? DS.moveInk : nameInk)
                     .lineLimit(1)
                 if let sub {
                     Text(verbatim: sub).dsText(.body17).foregroundStyle(subInk)
@@ -857,7 +857,7 @@ struct MoveKeypad: View {
 /// and it empties; full, it acts. VoiceOver acts at once.
 struct MoveHoldWord: View {
     let word: String
-    var ink: Color = DS.pickInk
+    var ink: Color = DS.moveInk
     var enabled = true
     var hint: Text = Text("Hold to confirm")
     let action: () -> Void
@@ -969,7 +969,7 @@ struct MoveHoldWord: View {
 /// choose, or the stage the act is in.
 struct MoveFootWord: View {
     let word: String
-    var ink: Color = DS.pickInk
+    var ink: Color = DS.moveInk
     var glyph: String?
     /// A step still to choose: drawn as the act's pill, empty (below).
     var asks = false
@@ -997,7 +997,7 @@ struct MoveFootWord: View {
                     .contentTransition(.interpolate)
                     .padding(.horizontal, DS.Space.s4)
                     .frame(maxWidth: .infinity, minHeight: MoveDeck.holdHeight)
-                    .background { DSHoldWell(fill: 0, ink: DS.pickInk) }
+                    .background { DSHoldWell(fill: 0, ink: DS.moveInk) }
                     .contentShape(Rectangle())
             }
             .buttonStyle(PressSpring())
@@ -1197,7 +1197,7 @@ struct MoveDeckTile<Face: View>: View {
                     .padding(3)
                     // Behind the face, so a network badge stands over the
                     // ring (user, 2026-11-19: "redline should go under badge").
-                    .background(Circle().strokeBorder(DS.pickInk, lineWidth: 2).opacity(picked ? 1 : 0))
+                    .background(Circle().strokeBorder(DS.moveInk, lineWidth: 2).opacity(picked ? 1 : 0))
                     .accessibilityHidden(true)
                 // **ONE CAPTION SIZE UNDER EVERY FACE (prd §1916):** 15, the
                 // size at which "Coinbase" fits its column, so no name is
@@ -1207,7 +1207,7 @@ struct MoveDeckTile<Face: View>: View {
                 let oneWord = !title.contains(" ")
                 Text(verbatim: title)
                     .dsText(.fact15)
-                    .foregroundStyle(picked ? DS.pickInk : titleInk)
+                    .foregroundStyle(picked ? DS.moveInk : titleInk)
                     .lineLimit(oneWord ? 1 : 2)
                     .minimumScaleFactor(oneWord ? 0.75 : 1)
                     .multilineTextAlignment(.center)
@@ -1265,7 +1265,7 @@ struct MoveTokenChoice: Identifiable {
     var dim = false
     /// **A DOOR, NOT A DEAD ROW (prd §2000):** where there is nothing to
     /// move, the trailing word says the way in ("Swap for it") and the row
-    /// is that door. A verb, so it wears `DS.pickInk`, never the money
+    /// is that door. A verb, so it wears `DS.moveInk`, never the money
     /// column's grey (design pass D26, owner, 2026-12-10).
     var door: String? = nil
     /// False for a row whose token already stands in a chip above (what you
@@ -1541,7 +1541,7 @@ struct MoveTokenGrid: View {
         return TokenRowLabel(symbol: c.symbol, line: line,
                              lineInk: !figure && !sub.isEmpty ? c.subInk ?? DS.textSecondary : DS.textSecondary,
                              figure: figure ? sub : c.door,
-                             figureInk: !figure && c.door != nil ? DS.pickInk : c.subInk ?? DS.textPrimary,
+                             figureInk: !figure && c.door != nil ? DS.moveInk : c.subInk ?? DS.textPrimary,
                              picked: c.picked, grid: true, badge: c.place != nil ? c.badge : nil,
                              flightKey: flies ? MoveFlight.key(symbol: c.symbol, network: c.network) : nil)
     }
@@ -1563,7 +1563,7 @@ struct MoveDeckGrid<Content: View>: View {
 /// The keys' caret in the sentence (prd §1904 item 3): the pick's ink, the
 /// figure's height, blinking unless Reduce Motion is on.
 struct MoveCaret: View {
-    var ink: Color = DS.pickInk
+    var ink: Color = DS.moveInk
     /// The sentence's, or the field's smaller one (prd §1989).
     var width: CGFloat = 3
     var height: CGFloat = 34
@@ -1605,7 +1605,7 @@ struct MoveHoldFill: ViewModifier {
         content
             .overlay(alignment: .topLeading) {
                 content
-                    .colorMultiply(DS.pickInk)
+                    .colorMultiply(DS.moveInk)
                     .mask(alignment: .leading) {
                         GeometryReader { geo in Rectangle().frame(width: geo.size.width * fill) }
                     }

@@ -113,37 +113,37 @@ extension BandRow {
             case .agentAsk(let question):
                 threadLine(Text(verbatim: question))
             case let .session(title, _, state):
-                threadLine(Text(verbatim: title))
+                threadLine(Text(verbatim: title.seamBound))
                 if let state, groupedSource != nil { statusWord(state) }
             case let .post(name, _, words):
-                threadLine(Text(verbatim: name).fontWeight(.semibold) + Text(verbatim: " " + words))
+                threadLine(Text(verbatim: name).fontWeight(.semibold) + Text(verbatim: " " + words.seamBound))
             case let .mail(who, what), let .byline(who, what):
-                threadLine(Text(verbatim: who).fontWeight(.semibold) + Text(verbatim: " " + what))
+                threadLine(Text(verbatim: who).fontWeight(.semibold) + Text(verbatim: " " + what.seamBound))
             case let .code(title, _, state):
-                threadLine(Text(verbatim: Self.saidOnce(title, state?.word)))
+                threadLine(Text(verbatim: Self.saidOnce(title, state?.word).seamBound))
                 if let state, threadName?.asks != true { statusWord(state) }
             case let .file(name, _, _):
                 threadLine(Text(verbatim: name))
                     .truncationMode(.middle)
             case let .status(title, status):
-                threadLine(Text(verbatim: Self.saidOnce(title, status.word)))
+                threadLine(Text(verbatim: Self.saidOnce(title, status.word).seamBound))
                 if threadName?.asks != true { statusWord(status) }
             case let .event(title, _, _, _, _, cancelled):
-                threadLine(Text(verbatim: title))
+                threadLine(Text(verbatim: title.seamBound))
                     .foregroundStyle(cancelled ? DS.textTertiary : DS.textPrimary)
                     .strikethrough(cancelled, color: DS.textTertiary)
             case let .review(title, _, _):
-                threadLine(Text(verbatim: title))
+                threadLine(Text(verbatim: title.seamBound))
             case let .figure(title, _, figure, style):
                 // An ask whose title is only its state says it once.
-                threadLine(Text(verbatim: threadName?.asks == true && threadName?.name == title ? "" : title))
+                threadLine(Text(verbatim: threadName?.asks == true && threadName?.name == title ? "" : title.seamBound))
                 figureText(figure, style: style)
             }
         }
     }
 
     private func threadLine(_ text: Text) -> some View {
-        (threadName.map { $0.lead(text) } ?? text)
+        text
             .dsText(.body17)
             .lineLimit(DSThreadBubble.lines)
             .fixedSize(horizontal: false, vertical: true)

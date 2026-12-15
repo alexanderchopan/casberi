@@ -134,7 +134,7 @@ struct StepRing: View {
         if i < current { return DS.textPrimary }
         guard i == current else { return DS.textTertiary.opacity(0.45) }
         if run.ok == false { return DS.attention }
-        return run.waitingOnYou != nil ? DS.pickInk : DS.textPrimary
+        return run.waitingOnYou != nil ? DS.moveInk : DS.textPrimary
     }
 }
 
@@ -169,7 +169,7 @@ struct StepCardLabel: View {
                         .lineLimit(1)
                     Text(verbatim: line)
                         .dsText(.fact15)
-                        .foregroundStyle(failed ? DS.attentionInk : waiting != nil ? DS.pickInk : DS.textSecondary)
+                        .foregroundStyle(failed ? DS.attentionInk : waiting != nil ? DS.moveInk : DS.textSecondary)
                         // Never cut off with "…": a step shrinks first (the
                         // review of 2026-11-27), a reason wraps to say it all.
                         .lineLimit(failed ? nil : 1).minimumScaleFactor(failed ? 1 : 0.75)
@@ -179,7 +179,7 @@ struct StepCardLabel: View {
                         // Under the reason, never beside it: a column of its
                         // own squeezed the reason to a word a line and cut it
                         // at four (2026-11-30).
-                        Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.pickInk)
+                        Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
                             .padding(.top, DS.Space.s1)
                     }
                 }

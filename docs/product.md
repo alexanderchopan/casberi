@@ -336,8 +336,8 @@ Pages behind Home, each with a way back by swiping right.
   than by now in November") and what came in to your wallets; Places,
   Subscriptions charged and Fees (only when there are some) answer it on
   your side, each a door to its page (2026-12-15, the torn slip until then).
-  Spent is never green (green is money in or up). Under it, Earlier: up to six months as bars (this month's
-  says "So far"; a past month's bar opens it) and as rows; a month opens as its own Statement,
+  Spent is never green (green is money in or up). Under it, By month: up to six months as bars, each
+  with its sum, and a past month's bar opens it (2026-12-15; rows only at accessibility sizes); a month opens as its own Statement,
   and back returns to this month (2026-12-07). The total names its month,
   "Spent in December", and nothing stands over it (2026-12-09). Places
   (2026-12-10, the canvas's option C, over the spending line and the
@@ -375,7 +375,7 @@ Pages behind Home, each with a way back by swiping right.
   total". A calendar day with two or more stacks their faces, no count. No
   category map (2026-12-07, user: it "isn't supposed to be there"; deleted
   with its model). Every add row on the Wallet's pages (Watch a token, Follow an
-  account, Track a subscription) is one look: a pink + and pink words.
+  account, Track a subscription) is one look: your reply, trailing (2026-12-15).
 - **Risks:** permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that
@@ -615,7 +615,7 @@ Olla, Nymis) and the apps Send cashes out to (Venmo, Cash App, Revolut, Zelle,
 PayPal). Each list is data on the Wallet offer, and `catalog-sync.sh` pins it.
 
 ### Notes
-A folder in Apps. Your own notes: All · Folders · Voice · New. A note is one page you
+A folder in Apps. Your own notes: All · Folders · Voice, with Record and New note as replies under the newest. A note is one page you
 read and write in place; a voice note is its player over its words. Checklists,
 a sketch, a lock. Typed text in the composer never saves; notes are the one
 place you write.

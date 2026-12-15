@@ -524,7 +524,7 @@ struct MoveChipLabel: View {
             if caret {
                 // A caret at the chip's own size: Move's blinks at the
                 // sentence's and pushed the figure out of its chip.
-                Capsule().fill(tone == .warn ? DS.attentionInk : DS.pickInk).frame(width: 2, height: 18)
+                Capsule().fill(tone == .warn ? DS.attentionInk : DS.moveInk).frame(width: 2, height: 18)
                     .accessibilityHidden(true)
             }
             if let face {
@@ -555,7 +555,7 @@ struct MoveChipLabel: View {
         switch tone {
         case .answered, .done: DS.textPrimary
         case .empty: DS.textSecondary
-        case .open: DS.pickInk
+        case .open: DS.moveInk
         case .warn: DS.attentionInk
         case .aztec, .aztecOpen: DS.textPrimary
         }
@@ -667,7 +667,7 @@ struct MoveField: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.5)
                         .layoutPriority(1)
-                    MoveCaret(ink: tone == .warn ? DS.attentionInk : DS.pickInk, width: 2, height: 24)
+                    MoveCaret(ink: tone == .warn ? DS.attentionInk : DS.moveInk, width: 2, height: 24)
                         .alignmentGuide(.firstTextBaseline) { d in d[.bottom] - 5 }
                         .padding(.leading, 2)
                     if let unit = parts.unit {
@@ -818,7 +818,7 @@ struct MoveQuickKeys: View {
     let keys: [Key]
     var disabled = false
     /// The lit key's ink: the pick's, or Aztec's own (prd §1779).
-    var onInk: Color = DS.pickInk
+    var onInk: Color = DS.moveInk
 
     var body: some View {
         HStack(spacing: MoveReceipt.gap) {

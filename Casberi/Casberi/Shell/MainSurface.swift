@@ -3445,6 +3445,8 @@ struct MainSurface: View {
             // bumps chrome.refreshPulse — the berry rain falls over the
             // content and the avatar door spins (below). Decorative only;
             // hit-testing is off inside TileRain.
+            // The figure you tapped, on its way to the page it opened.
+            .overlay { FigureFlightLayer() }
             .overlay { TileRain(trigger: chrome.refreshPulse,
                                  roster: chrome.refreshRoster) }
             // Library's tab is a pull (`ShellChrome.libraryPull`): the

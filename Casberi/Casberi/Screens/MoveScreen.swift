@@ -420,7 +420,7 @@ struct MoveScreen: View, Equatable {
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                             MoveWord(String(localized: "Your account"))
                             if let recoverable {
-                                MoveWord(YourAccount.short(recoverable.address), ink: DS.pickInk)
+                                MoveWord(YourAccount.short(recoverable.address), ink: DS.moveInk)
                             }
                         }
                     }
@@ -530,7 +530,7 @@ struct MoveScreen: View, Equatable {
                      ? (recoverable == nil ? String(localized: "Creating…") : String(localized: "Setting up…"))
                      : (recoverable == nil ? String(localized: "Create") : ThisDevice.use))
                     .dsText(.heading34)
-                    .foregroundStyle(creating || choosing ? DS.textTertiary : DS.pickInk)
+                    .foregroundStyle(creating || choosing ? DS.textTertiary : DS.moveInk)
                     // One line, as every foot verb is.
                     .lineLimit(1)
                     .minimumScaleFactor(0.75)

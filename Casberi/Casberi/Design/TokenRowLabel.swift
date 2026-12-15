@@ -40,7 +40,7 @@ struct TokenRowLabel: View {
                 .moveListLead()
                 .accessibilityHidden(true)
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text(verbatim: symbol).dsText(.heading17).foregroundStyle(picked ? DS.pickInk : DS.textPrimary)
+                Text(verbatim: symbol).dsText(.heading17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
                 if let line, !line.isEmpty {
                     Text(verbatim: line).dsText(.body17).foregroundStyle(lineInk)
                 }
@@ -66,7 +66,7 @@ struct TokenRowLabel: View {
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: symbol).dsText(.body17).foregroundStyle(picked ? DS.pickInk : DS.textPrimary).lineLimit(1)
+                Text(verbatim: symbol).dsText(.body17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary).lineLimit(1)
                 if let line, !line.isEmpty {
                     Text(verbatim: line).dsText(.subhead12).foregroundStyle(lineInk).lineLimit(1)
                 }

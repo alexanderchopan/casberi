@@ -307,6 +307,27 @@ enum DS {
     /// own name so the pick can turn in one line. `ds-template-audit.py` check
     /// E holds `Screens/` to it.
     static var pickInk: Color { brandInk }
+    /// What stands on a `pickInk` fill: the page under a white one.
+    static var onPickInk: Color {
+        ["Gray", "Ink"].contains(ThemeStore.shared.pick.name) ? inkGround : .white
+    }
+    /// **PINK IS MOVE AND WHAT IS NEW (owner, 2026-12-15).** Everywhere else
+    /// a mark or a verb is the page's ink under Gray, the default. Move's own
+    /// marks, words and cursor take this: pink, or the colour you picked.
+    static var moveInk: Color {
+        guard ThemeStore.shared.pick.name == "Gray" else { return brandInk }
+        if vividBackground { return textPrimary }
+        let pink = ThemeStore.picks[1]
+        return Color.adaptive(dark: moreContrast ? pink.darkMore : pink.dark,
+                              light: moreContrast ? pink.lightMore : pink.light)
+    }
+    /// The dot on what is new.
+    static var newInk: Color { moveInk }
+    /// A switch that is on: a grey its white knob reads on, or your colour.
+    static var toggleTint: Color {
+        ["Gray", "Ink"].contains(ThemeStore.shared.pick.name)
+            ? Color.adaptive(dark: "#8e8e93", light: "#3a3a3c") : pickInk
+    }
     /// **AZTEC IS A DIFFERENT WORLD, AND LOOKS IT (prd §1779; user,
     /// 2026-11-13: "when doing anything aztec it shoudl be clear it's a
     /// different world", then "yes it's own color").** Where a screen is

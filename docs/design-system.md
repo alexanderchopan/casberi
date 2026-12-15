@@ -56,7 +56,8 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | Kind | Use | Meaning |
 |---|---|---|
 | Ink | `DS.textPrimary` · `textSecondary` · `textTertiary` | words, by importance |
-| | `DS.pickInk` (pink) | the picked state and verbs |
+| | `DS.pickInk` (your colour; Gray by default, white on black) | the picked state and verbs; words on it take `DS.onPickInk` |
+| | `DS.moveInk` · `DS.newInk` (pink) | Move, and what is new: the two things pink says |
 | | `DS.brandInk` | a glyph's colour; words stay white (`DS.headInk`) |
 | | `DS.tint` (theme blue) | charts and in-text links only |
 | | `DS.attentionInk` · `confirmInk` · `destructiveInk` | a status **word**; a glyph or fill keeps the hue (`attention`, `confirm`, `destructive`) |
@@ -205,7 +206,9 @@ the app tells you; everywhere else shares their corner and a larger voice.
 - **D1, your colour:** Settings › App › Colour picks the pick's hue (Gray,
   Pink, Violet, Blue, Teal, Ink; `ThemeStore.pick`). `brandInk`/`pickInk` and
   Move's main acts (`DS.pickFill`) follow it; the mark stays pink. Gray is the
-  default (2026-12-10, calm): Send and Swap in Earn's grey, glyphs still pink. Green, amber and
+  default (2026-12-10, calm), and since 2026-12-15 grey means grey: picks and glyphs are
+  white on black, black on white. **Pink says two things, Move and new**
+  (`DS.moveInk`, `DS.newInk`), and the Reconnect reply. Green, amber and
   red are not on offer, because they already mean money in, a warning, a loss.
 - **One corner:** `DS.Radius.widget` is 22, the bubbles' own, so Receive's
   cards, Account's plates and every tile turn as the bubbles do.
@@ -306,9 +309,11 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
 - **A section's name is large and leads** (`heading24`, over "names are
   centred"), how many are new in grey beside it. Needs you is one, with its
   count: every app that asks, a row each, no cap.
-- **One line, not two.** An app's name opens its words in grey
-  (`DSThreadName`: "Vercel  Ship the new pricing page"); an ask opens with
-  what it asks in amber. A person, a sale and a picture keep the name over.
+- **One row shape (2026-12-15, over "one line, not two").** Who, small and
+  grey, then the words below (`DSThreadName`), for every app, person, sale
+  and picture; an ask's small line is what it asks, in amber. Two shapes side
+  by side read as two kinds of thing. A separator never opens or ends a line
+  alone (`String.seamBound`).
 - **The categories are filter chips** (`DSBubbleChip`, Send's and Swap's),
   between the money and the feed, over the circles ("i never tapped the
   circles to be honest"). Nothing lit at rest; a tap shows that category alone
@@ -324,7 +329,8 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   newest; a person is named before their app ("Uma · Slack"). A picture that
   cannot be had takes no room.
 - **New is a dot; read is nothing.** A thing you have not seen has one brand
-  dot after its name; it goes when you open the thing or leave Home. No ring
+  dot after its name; it goes when you open the thing or leave Home. A
+  section that is all new draws none, its count says so (2026-12-15). No ring
   (the circles are gone), no check on what you have read.
 - **The chevrons stay** on the balance and the five places (owner: "folks need
   to know it is tappable and leads somewhere different").
@@ -370,6 +376,30 @@ one Move's menu already speaks:
   Watchlist's is white for the token its head names, grey for the rest.
 - **A post is one told bubble** (who, words, pictures, its counts in one
   grey line), what it answers on your side over it when the words are yours.
+
+**The rest of the app answers the same way (2026-12-15, owner, on the
+critique's fourteen: "do all").**
+- **Every sheet is the thing, then your replies, then what stands around
+  it.** Share and Open in are last and large. A thing you read keeps its
+  replies in one line under its head (`DSReplyActs(line: true)`). A sheet's
+  words, facts and state share the title's column, nothing in the gutter.
+- **The figure you tap makes the trip (`FigureFlight`).** It leaves its row
+  on Home, grows and lands in the page's opening; going back by the title it
+  shrinks home. Only where both ends say the same figure; never under Reduce
+  Motion, at accessibility sizes or with balances hidden, and a swipe has its
+  own motion.
+- **Drag a chart and the opening answers:** Holdings' and the Watchlist's
+  figure, change and day turn to the point under the finger, a tick a day,
+  and settle back when you let go.
+- **Waiting is the page it becomes:** its bubble from the first frame, the
+  figure you tapped standing in it (`DSOpeningWaiting`); rows wait in the
+  bubble they will fill. Never grey bars loose on the page.
+- **Statement's bars are its list:** each month's sum stands on its bar and
+  the bar is the door; the months are rows at accessibility sizes only.
+- **What is under way is one told bubble,** its amount inside, and it settles
+  into its day when it lands.
+- **Notes opens as the rest do:** the newest note, Record and New note as your
+  replies, All · Folders · Voice as chips.
 
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks

@@ -471,6 +471,7 @@ extension FeedScreen {
                             // The window as words (prd §920) — the same pass
                             // `RoomHomeCrown` makes.
                             window: drawsChart ? active.windowWord(since: windowed.first?.at) : nil,
+                            dates: opens ? windowed.map(\.at) : [],
                             drawsChart: drawsChart,
                             drawsReading: drawsChart,
                             // **DERIVED, not 96 (prd §588).** §483 set this

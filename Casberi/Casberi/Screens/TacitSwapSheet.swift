@@ -126,9 +126,9 @@ struct TacitSwapSheet: View {
                     HStack(spacing: DS.Space.s2) {
                         Text(quote?.checked == true ? String(localized: "I accept giving up \(cost)%")
                                                     : String(localized: "I accept a price no one checked"))
-                            .dsText(.body17).foregroundStyle(ticked ? DS.pickInk : DS.textPrimary)
+                            .dsText(.body17).foregroundStyle(ticked ? DS.moveInk : DS.textPrimary)
                         Spacer(minLength: DS.Space.s2)
-                        if ticked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.pickInk) }
+                        if ticked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.moveInk) }
                     }
                     .frame(minHeight: MoveDeck.rowHeight)
                     .contentShape(Rectangle())

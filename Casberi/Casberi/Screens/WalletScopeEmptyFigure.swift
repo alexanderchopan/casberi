@@ -59,7 +59,7 @@ struct WalletScopeEmptyFigure: View {
                     .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            .padding(.horizontal, padded ? WalletCardStyle.pad : 0)
+            .modifier(WaitingBubble(on: padded))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: words))
         } else if let words = section.emptyBody {
@@ -71,3 +71,15 @@ struct WalletScopeEmptyFigure: View {
     }
 }
 
+/// A page's opening while it reads: the bubble stands from the first frame
+/// and its words land in it (owner, 2026-12-15).
+private struct WaitingBubble: ViewModifier {
+    let on: Bool
+    func body(content: Content) -> some View {
+        if on {
+            DSOpening(wide: true) { content }.dsOpeningEdge()
+        } else {
+            content
+        }
+    }
+}

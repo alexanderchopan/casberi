@@ -298,7 +298,7 @@ struct MoveExportKey: View {
     private func tile(_ glyph: String, _ word: String, _ act: @escaping () -> Void) -> some View {
         Button(action: act) {
             VStack(spacing: DS.Space.s1) {
-                Image(systemName: glyph).dsGlyph(.title).foregroundStyle(DS.pickInk)
+                Image(systemName: glyph).dsGlyph(.title).foregroundStyle(DS.moveInk)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 36, height: 36)
                 Text(verbatim: word).dsText(.subhead12).foregroundStyle(DS.textPrimary)
@@ -363,7 +363,7 @@ struct MoveExportKey: View {
         Button(action: act) {
             Text(verbatim: word)
                 .dsText(.heading34)
-                .foregroundStyle(enabled ? DS.pickInk : DS.textTertiary)
+                .foregroundStyle(enabled ? DS.moveInk : DS.textTertiary)
                 .lineLimit(1).minimumScaleFactor(0.75)
                 .frame(minHeight: 48, alignment: .trailing)
         }

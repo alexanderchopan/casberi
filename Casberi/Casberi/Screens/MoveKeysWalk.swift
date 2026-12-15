@@ -145,7 +145,7 @@ struct MoveKeysWalk: View {
             MoveFlow {
                 MoveWord(String(localized: "Your wallets,"))
                 MoveWord(String(localized: "your apps,"))
-                MoveWord(String(localized: "privately."), ink: DS.pickInk)
+                MoveWord(String(localized: "privately."), ink: DS.moveInk)
             }
             small(String(localized: "A wallet with private and public accounts, and a feed of what is new in your apps."))
         case .recovery:
@@ -154,7 +154,7 @@ struct MoveKeysWalk: View {
                 // on a row look weird"): each page's words break as phrases.
                 MoveWord(String(localized: "Your key,"))
                 MoveWord(String(localized: "backed up"))
-                MoveClause(glue: String(localized: "in")) { MoveWord(String(localized: "iCloud."), ink: DS.pickInk) }
+                MoveClause(glue: String(localized: "in")) { MoveWord(String(localized: "iCloud."), ink: DS.moveInk) }
             }
             // "Device", not "iPhone": the key opens it on an iPad or a Mac on
             // the same Apple Account too. No "sign in": there is no Casberi
@@ -165,7 +165,7 @@ struct MoveKeysWalk: View {
                 MoveWord(String(localized: "A co-signer"))
                 // Everything, not sends alone (prd §2027, user: "its not 'for
                 // sends' its for all things. so say transactions").
-                MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.pickInk) }
+                MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.moveInk) }
             }
             // **RECOMMENDED, AND WHY (prd §1741a, user: "it really makes
             // aztec easier to use. how can we somehow say its good to turn
@@ -181,7 +181,7 @@ struct MoveKeysWalk: View {
             // One switch, never an amount (prd §1570): required or not.
             MoveFlow {
                 MoveWord(String(localized: "Require your co-signer"))
-                MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.pickInk) }
+                MoveClause(glue: String(localized: "for every")) { MoveWord(String(localized: "transaction."), ink: DS.moveInk) }
             }
             small(String(localized: "Activates on your first move. You can turn it off later in Account. Getting your account back needs it too."))
         case .roundUps:
@@ -194,7 +194,7 @@ struct MoveKeysWalk: View {
             MoveFlow {
                 MoveWord(String(localized: "Round up,"))
                 MoveWord(String(localized: "earn on it,"))
-                MoveWord(String(localized: "privately."), ink: DS.pickInk)
+                MoveWord(String(localized: "privately."), ink: DS.moveInk)
             }
             // One control under the headline, then one paragraph in one size
             // that follows the pick (prd §1741a, user, of the pick beside the
@@ -225,7 +225,7 @@ struct MoveKeysWalk: View {
             // address is Home's and Receive's.
             MoveFlow {
                 MoveWord(String(localized: "Your account"))
-                MoveWord(String(localized: "is ready."), ink: DS.pickInk)
+                MoveWord(String(localized: "is ready."), ink: DS.moveInk)
             }
             // Plain commas, so each side is one line (user: "if we got rid
             // of 'and' before railgun would it fit on the second line").

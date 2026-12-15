@@ -41,7 +41,7 @@ struct PrivateStepsPreview: View {
                             Spacer()
                             Text(verbatim: run.isRunning ? String(localized: "Sending…") : run.ok == true ? String(localized: "Done") : String(localized: "Try again"))
                                 .dsText(.heading34)
-                                .foregroundStyle(run.isRunning ? DS.textTertiary : DS.pickInk)
+                                .foregroundStyle(run.isRunning ? DS.textTertiary : DS.moveInk)
                         }
                         .padding(.bottom, DS.Space.s6)
                     }
