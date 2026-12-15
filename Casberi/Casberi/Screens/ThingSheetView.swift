@@ -4358,7 +4358,8 @@ struct ThingSheetView: View {
         let name = card.map { shopNamed ? shop : MoneySheetHead.cardLabel($0) }
             ?? MoneySheetHead.nameWithoutFigure(MoneySheetHead.title(r), amount: r.amount)
         var lines: [MoneyMoveReceipt.Line] = []
-        let gain = r.amount?.tone == .gain
+        // A row with no figure still says its way: "Received", never "Paid".
+        let gain = r.amount.map { $0.tone == .gain } ?? (thing.transferDirection == "received")
         let bill = MoneyReceipt.isBill(source: thing.source)
         if let amount = r.amount {
             // Signed as its row signs it: money out a minus, money in a plus;

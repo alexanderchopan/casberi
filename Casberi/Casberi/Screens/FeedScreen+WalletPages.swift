@@ -1232,6 +1232,7 @@ extension FeedScreen {
                 || WalletCards.isSpend(thing)
             let words = named ? nil : WalletRowWords.read(thing.title)
             let stayed = paired.contains(thing.id) || (words?.stayed == true && words?.spent != true)
+                || AppleWalletBridge.isCardPayment(thing)
             return .init(at: thing.capturedAt, usd: walletRowUSD(thing), received: received, stayed: stayed)
         }
     }

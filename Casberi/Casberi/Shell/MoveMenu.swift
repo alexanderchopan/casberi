@@ -250,13 +250,15 @@ struct MoveMenuTier {
 
 /// The thread's first message: your balance as Home states it, top left,
 /// where the eye starts. Home's own figure, rung-for-rung smaller, in the
-/// balance's ink, so it reads as Home's and not a second total.
+/// balance's ink, so it reads as Home's and not a second total. Linked
+/// banks and exchanges are left out: Casberi reads them and moves nothing
+/// there, so the words over the figure would be false.
 struct MoveMenuBalance: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var landed = false
 
     var body: some View {
-        if !BalancePrivacy.shared.hidden, let home = MoveMenuFigures.shared.home, let total = home.total {
+        if !BalancePrivacy.shared.hidden, let home = MoveMenuFigures.shared.home, let total = Self.movable(home) {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text("Ready to move")
                     .dsText(.fact15).foregroundStyle(DS.textSecondary)
@@ -279,6 +281,12 @@ struct MoveMenuBalance: View {
             .onAppear { landed = true }
             .transition(.opacity)
         }
+    }
+
+    /// Public and private together; nothing said where neither is known.
+    static func movable(_ home: WidgetWalletHome) -> Double? {
+        let sides = [home.publicUSD, home.privateUSD].compactMap { $0 }
+        return sides.isEmpty ? nil : sides.reduce(0, +)
     }
 
     /// "$1,256 public · $4,028 private", each side only as Home heads it.

@@ -465,6 +465,9 @@ struct MoneyReceipt: Equatable {
         if isBill(source: f.source) { return bill(f) }
         switch f.source {
         case "Apple Wallet" where f.tags.contains("Price rise"): return priceRise(f)
+        // A card paid off, or money into the account: no shop, so never
+        // "Spent at".
+        case "Apple Wallet" where f.tags.contains("Payment") || f.tags.contains("Deposit"): return bank(f)
         case "Apple Wallet":                 return card(f, hue: .neutral)
         case "ether.fi", "Privacy.com", "MetaMask Card", "Plasma One":
             return card(f, hue: .card)

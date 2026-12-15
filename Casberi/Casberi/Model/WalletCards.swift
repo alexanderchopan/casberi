@@ -22,6 +22,7 @@ enum WalletCards {
             return CardSpendSeat.isSpend(thing, seat: thing.source)
         case AppleWalletBridge.sourceName:
             return thing.kind == .transaction && thing.tags.contains("Card")
+                && !AppleWalletBridge.isCardPayment(thing)
         case privacySource:
             return thing.kind == .transaction
                 && (thing.sourceRef?.hasPrefix("privacy:txn:") ?? false)

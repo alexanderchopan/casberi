@@ -165,6 +165,8 @@ enum SubscriptionsSource {
     static func payer(of thing: Thing) -> String? {
         switch thing.source {
         case AppleWalletBridge.sourceName:
+            // A card paid off and a deposit are no shop's charge.
+            guard !AppleWalletBridge.isMoved(thing) else { return nil }
             let account = thing.authorHandle?
                 .split(separator: ",").first
                 .map { $0.trimmingCharacters(in: .whitespaces) }

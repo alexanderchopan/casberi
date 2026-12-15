@@ -39,6 +39,41 @@ struct WalletCardsTests {
                                               tags: ["Card", "Refund"])))
     }
 
+    /// Paying a card off is your own money moved: no spend, no refund, and
+    /// nothing in or out of Transactions.
+    @Test func aCardPaidOffIsNeitherSpentNorIn() {
+        let paid = Self.row(source: AppleWalletBridge.sourceName, ref: "applewallet:txn:1",
+                            tags: ["Card", "Payment"], amount: 612)
+        paid.transferDirection = "received"
+        paid.transferCounterparty = "ACH Deposit"
+        #expect(!WalletCards.isSpend(paid))
+        #expect(SubscriptionsSource.payer(of: paid) == nil)
+        #expect(SpendingSource.charges(from: [paid]).isEmpty)
+        #expect(WalletActivityMoney.flow(FeedScreen.walletActivityEntries([paid])) == .init())
+    }
+
+    /// Checking to Apple Card is one move, so the bank's leg is not money out.
+    @Test func aBankTransferToTheAppleCardPairs() {
+        let paid = Self.row(source: AppleWalletBridge.sourceName, ref: "applewallet:txn:1",
+                            tags: ["Card", "Payment"], amount: 612)
+        paid.transferDirection = "received"; paid.transferAmount = "$612.00"; paid.authorHandle = "Apple Card"
+        let left = Self.row(source: SimpleFINShape.source, ref: "simplefin:txn:a:1", amount: 612, daysAgo: 2)
+        left.transferDirection = "sent"; left.transferAmount = "$612.00"; left.authorHandle = "Checking"
+        #expect(FeedScreen.walletOwnPairs([paid, left]).count == 1)
+        #expect(WalletActivityMoney.flow(FeedScreen.walletActivityEntries([paid, left])).outUSD == 0)
+    }
+
+    @Test func aCreditIsARefundOnlyWhenAShopGaveItBack() {
+        typealias F = AppleWalletBridge.Flow
+        #expect(F.read(credit: false, isCard: true, shop: true, type: .unsaid) == .spent)
+        #expect(F.read(credit: true, isCard: true, shop: true, type: .unsaid) == .refund)
+        #expect(F.read(credit: true, isCard: true, shop: false, type: .refund) == .refund)
+        #expect(F.read(credit: true, isCard: true, shop: false, type: .unsaid) == .cardPayment)
+        #expect(F.read(credit: true, isCard: true, shop: true, type: .moved) == .cardPayment)
+        #expect(F.read(credit: true, isCard: false, shop: true, type: .moved) == .deposit)
+        #expect(AppleWalletBridge.tags(isCard: true, flow: .cardPayment, isSettled: true) == ["Card", "Payment"])
+    }
+
     /// A statement due date is a reminder in that room, and belongs in
     /// Coming up, not in what the cards spent.
     @Test func anAppleWalletDueIsNotASpend() {

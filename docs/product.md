@@ -425,7 +425,13 @@ Pages behind Home, each with a way back by swiping right.
   the rest ("21 more since Nov 30"; "Activity" when nothing is new), its
   three biggest holdings, and Send to it and its address last.
   A row names its first move and counts the rest ("1 more move").
-- **Watchlist:** tokens you watch, with their price and day's move. With two
+- **A card paid off is your own money moved (2026-12-14):** an Apple Card
+  payment, or a bank transfer to a card you linked, is never money in, money
+  out, a refund or spending; with both ends read it is one row ("Checking →
+  Apple Card"). A paycheck or interest into an Apple Wallet account is
+  Received, never Refunded.
+- **Watchlist:** tokens you watch, with their price and day's move. "You hold" is
+  Holdings' figure for the token, private money included. With two
   or more, each row draws a small line over the box's window (1D, 1W…), in
   the ink of its move over that window; a token with no window draws none,
   and one token alone draws no line under its box's own (2026-12-07). The

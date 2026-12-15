@@ -3641,6 +3641,9 @@ enum DemoSeedAll {
             ("Received · Northwind Payroll · $3,200.00", "Northwind Payroll", 3_200, ["Deposit"], "received",
              "Chase · Total Checking", 4),
             ("Chase Card Payment · $612.00", "Chase Card Payment", 612, [], "sent", "Chase · Total Checking", 5),
+            // The card's own end of it, as the bank posts both: one move.
+            ("Received · Payment Thank You · $612.00", "Payment Thank You", 612, ["Deposit"], "received",
+             "Chase · Sapphire", 5),
         ]
         out += bank.enumerated().map { i, x in
             row(.transaction, x.0, source: "SimpleFIN", ref: "simplefin:txn:demo:\(i)",

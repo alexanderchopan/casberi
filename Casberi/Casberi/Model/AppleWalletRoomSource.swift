@@ -62,6 +62,8 @@ enum AppleWalletRoomSource {
             // KIND says why, and stops a future row that gains an amount from
             // silently entering the leaderboard as a merchant.
             guard thing.kind == .transaction else { continue }
+            // A card paid off and a deposit are nobody's shop.
+            guard !AppleWalletBridge.isMoved(thing) else { continue }
             guard let amount = thing.priceValue,
                   let currency = thing.priceCurrency,
                   let merchant = thing.transferCounterparty else { continue }

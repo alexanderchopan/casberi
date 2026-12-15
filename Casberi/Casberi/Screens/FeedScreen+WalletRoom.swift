@@ -1533,10 +1533,13 @@ extension FeedScreen {
             guard let direction = thing.transferDirection,
                   direction == "sent" || direction == "received" else { return nil }
             let bank = thing.source == SimpleFINShape.source
+            // A payment reaching an Apple Card, or a deposit to an account
+            // there, is the other end of a transfer off your bank.
+            let moved = AppleWalletBridge.isMoved(thing)
             return .init(id: thing.id, sent: direction == "sent",
                          address: thing.walletAddress, counterparty: thing.counterpartyAddress,
                          amount: thing.transferAmount, link: thing.externalLink, at: thing.capturedAt,
-                         account: bank ? thing.authorHandle.flatMap { $0.isEmpty ? nil : $0 } : nil,
+                         account: bank || moved ? thing.authorHandle.flatMap { $0.isEmpty ? nil : $0 } : nil,
                          shop: bank && SimpleFINShape.isShopCharge(tags: thing.tags))
         }
         return WalletOwnMoves.pairs(legs)
@@ -2131,27 +2134,29 @@ extension FeedScreen {
             let tokenMove = !symbol.isEmpty && !WalletCards.isSpend(thing)
             let usd = Self.walletRowUSD(thing)
             let sign = received ? "+" : "−"
-            let dollars = usd.flatMap(Self.walletSteadyDollars).map { sign + $0 }
+            // A card paid off is your own money moved: unsigned, grey.
+            let paidOff = AppleWalletBridge.isCardPayment(thing)
+            let dollars = usd.flatMap(Self.walletSteadyDollars).map { paidOff ? $0 : sign + $0 }
             let privately = thing.title.contains(" privately")
             let act: WalletRowFold.Act = privately ? (received ? .receivedPrivately : .sentPrivately)
                 : (received ? .received : .sent)
             let name = Self.walletMoveName(thing, acted: acted)
-            let said = acted?.clause ?? (received ? String(localized: "Received") : String(localized: "Sent"))
+            let said = paidOff ? String(localized: "Card payment") : acted?.clause ?? (received ? String(localized: "Received") : String(localized: "Sent"))
             let key = thing.counterpartyAddress?.lowercased()
                 ?? thing.transferCounterparty.flatMap { $0.isEmpty ? nil : $0.lowercased() }
             let peer = thing.sourceRef?.hasPrefix(WalletPeerSends.refPrefix) == true
             return WalletSteady(name: name, said: said,
                                 dollars: dollars,
                                 quantity: tokenMove ? masked(split.amount, symbol) : nil,
-                                sign: sign,
-                                ink: received && !thing.hasSecurityFlag("symbol") ? .into : .out,
+                                sign: paidOff ? "" : sign,
+                                ink: paidOff ? .even : received && !thing.hasSecurityFlag("symbol") ? .into : .out,
                                 noPrice: usd == nil,
                                 lead: .move,
                                 spoken: [name, said, dollars ?? "", raw].filter { !$0.isEmpty }.joined(separator: ", "),
                                 facts: facts(act, key: key, usd: dollars == nil ? nil : usd,
                                              amount: tokenMove ? split.amount : nil,
                                              symbol: symbol.isEmpty ? nil : symbol,
-                                             stands: !tokenMove || peer || acted?.waits == true),
+                                             stands: paidOff || !tokenMove || peer || acted?.waits == true),
                                 transfer: true)
         }
         // Told only in its title: a swap, an approval, a mint, a private receive.
@@ -2673,7 +2678,7 @@ extension FeedScreen {
                 .compactMap { $0 }.joined(separator: " · "))
         // Money that stayed yours (into a private place, a move) is unsigned
         // and grey (prd §2025): it did not leave you.
-        let stays = acted?.stayed == true && acted?.spent != true
+        let stays = (acted?.stayed == true && acted?.spent != true) || AppleWalletBridge.isCardPayment(thing)
         // A title that carries the figure keeps it (prd §1386): "Put 0.3000
         // ETH into Privacy Pools" beside "−0.3000 ETH" said it twice and
         // truncated the title to do so. The column stays for dollars.

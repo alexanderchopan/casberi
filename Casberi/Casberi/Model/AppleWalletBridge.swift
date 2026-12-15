@@ -296,6 +296,8 @@ enum AppleWalletBridge {
 
     // MARK: - Refresh
 
+    private static let flowsReadKey = "appleWallet.flowsRead.v1"
+
     /// One pass. Returns the number of rows landed, or nil when the read
     /// couldn't run at all — the two are different and the screen says so.
     @MainActor
@@ -331,7 +333,10 @@ enum AppleWalletBridge {
         // merely a fixed number of days. Only the first sight reaches all the
         // way back to `backfillDays`.
         let firstSight = Date().addingTimeInterval(-Double(backfillDays) * 86_400)
-        let since = cursor.map { c in
+        // Once, the whole first window again: rows landed before `Flow` called
+        // every credit a refund, and only a re-read can say which were not.
+        let flowsRead = UserDefaults.standard.bool(forKey: flowsReadKey)
+        let since = !flowsRead ? firstSight : cursor.map { c in
             min(c.addingTimeInterval(-Double(healbackDays) * 86_400),
                 pendingFloor(context: context))
         } ?? firstSight
@@ -342,6 +347,7 @@ enum AppleWalletBridge {
         guard let txns = try? await FinanceStore.shared.transactions(query: query) else { return nil }
 
         let landed = land(txns, accountNames: names, cardAccounts: cards, context: context)
+        if !flowsRead { UserDefaults.standard.set(true, forKey: flowsReadKey) }
         landDueRows(context: context)
         try? context.save()
         // After the save, so the pass reads a corpus including what just
@@ -461,11 +467,13 @@ enum AppleWalletBridge {
             let currency = txn.transactionAmount.currencyCode
             let raw = merchantLabel(txn)
             let merchant = AppleWalletRoom.normalizeMerchant(raw)
-            let isRefund = txn.creditDebitIndicator == .credit
             let settled = txn.status == .booked
             let isCard = cardAccounts.contains(txn.accountID)
+            let flow = Flow.read(credit: txn.creditDebitIndicator == .credit, isCard: isCard,
+                                 shop: !(txn.merchantName ?? "").trimmingCharacters(in: .whitespaces).isEmpty,
+                                 type: flowType(txn.transactionType))
             let title = rowTitle(merchant: merchant, amount: amount, currency: currency,
-                                 isRefund: isRefund, isSettled: settled)
+                                 flow: flow, isSettled: settled)
 
             if let row = byRef[ref] {
                 // Heal: a pending row that posted, or an amount that moved.
@@ -478,7 +486,7 @@ enum AppleWalletBridge {
                     row.priceCurrency = currency
                     row.transferCounterparty = merchant
                     row.transferAmount = AppleWalletRoom.money(amount, currency)
-                    row.tags = tags(isCard: isCard, isRefund: isRefund, isSettled: settled)
+                    row.tags = tags(isCard: isCard, flow: flow, isSettled: settled)
                     row.capturedAt = txn.postedDate ?? txn.transactionDate
                     row.summary = statementLine(txn)
                 }
@@ -491,11 +499,11 @@ enum AppleWalletBridge {
                               capturedAt: txn.postedDate ?? txn.transactionDate,
                               sourceRef: ref)
             thing.transferCounterparty = merchant
-            thing.transferDirection = isRefund ? "received" : "sent"
+            thing.transferDirection = flow == .spent ? "sent" : "received"
             thing.transferAmount = AppleWalletRoom.money(amount, currency)
             thing.priceValue = amount
             thing.priceCurrency = currency
-            thing.tags = tags(isCard: isCard, isRefund: isRefund, isSettled: settled)
+            thing.tags = tags(isCard: isCard, flow: flow, isSettled: settled)
             // The account, plus the descriptor AS THE BANK WROTE IT when
             // normalization changed it. `enrichedText` is retrieval-only by the
             // 2026-07-15 ruling, so neither is ever displayed — but both are
@@ -539,6 +547,17 @@ enum AppleWalletBridge {
         return IngestSupport.titleLine(line)
     }
 
+    /// FinanceKit's type, down to the three answers `Flow` asks for.
+    @available(iOS 17.4, *)
+    private static func flowType(_ type: TransactionType) -> Flow.Kind {
+        switch type {
+        case .refund: .refund
+        case .billPayment, .check, .deposit, .directDeposit, .directDebit, .dividend, .interest,
+             .standingOrder, .transfer, .loan: .moved
+        default: .unsaid
+        }
+    }
+
     /// The merchant, or the transaction's own description when Apple has no
     /// merchant for it (transfers, interest, payments). Never an MCC.
     @available(iOS 17.4, *)
@@ -553,6 +572,39 @@ enum AppleWalletBridge {
 
     // MARK: - Shaping (pure — compiled by the harness)
 
+    /// **A CREDIT IS NOT ALWAYS A REFUND (2026-12-14).** Every credit landed
+    /// as "Refunded": paying off an Apple Card read as money in AND came off
+    /// the month's spending, and a paycheck into a bank account read as a
+    /// shop giving money back. A credit is a refund when Apple says so or
+    /// names the shop; otherwise it paid the card off (your own money, moved)
+    /// or it is money that reached the account.
+    enum Flow: Equatable {
+        case spent, refund, cardPayment, deposit
+
+        /// What the transaction's type says, when it says anything.
+        enum Kind { case refund, moved, unsaid }
+
+        static func read(credit: Bool, isCard: Bool, shop: Bool, type: Kind) -> Flow {
+            guard credit else { return .spent }
+            if type == .refund || (shop && type == .unsaid) { return .refund }
+            return isCard ? .cardPayment : .deposit
+        }
+    }
+
+    /// A card paid off: your own money moved, never in, out or spent.
+    static func isCardPayment(source: String, ref: String?, tags: [String]) -> Bool {
+        source == sourceName && ref?.hasPrefix("applewallet:txn:") == true && tags.contains("Payment")
+    }
+
+    static func isCardPayment(_ thing: Thing) -> Bool {
+        isCardPayment(source: thing.source, ref: thing.sourceRef, tags: thing.tags)
+    }
+
+    /// Not a shop's charge or refund: a card paid off, or a deposit.
+    static func isMoved(_ thing: Thing) -> Bool {
+        isCardPayment(thing) || (thing.source == sourceName && thing.tags.contains("Deposit"))
+    }
+
     /// The row's title. The MERCHANT LEADS, and any abnormal state leads the
     /// merchant.
     ///
@@ -562,9 +614,10 @@ enum AppleWalletBridge {
     /// `CursorBridge`'s "Failed ·" lead and `PagerDutyBridge`'s "Resolved
     /// after".
     static func rowTitle(merchant: String, amount: Double, currency: String,
-                         isRefund: Bool, isSettled: Bool) -> String {
+                         flow: Flow, isSettled: Bool) -> String {
         let money = AppleWalletRoom.money(abs(amount), currency)
-        if isRefund { return String(localized: "Refunded · \(merchant) · \(money)") }
+        if flow == .deposit { return String(localized: "Received · \(merchant) · \(money)") }
+        if flow == .refund { return String(localized: "Refunded · \(merchant) · \(money)") }
         if !isSettled { return String(localized: "Pending · \(merchant) · \(money)") }
         return "\(merchant) · \(money)"
     }
@@ -588,9 +641,14 @@ enum AppleWalletBridge {
     /// Both words are in `HomeComposition.mechanicalTags`, which is what keeps
     /// a stamped state label out of the Themes treemap as though it were a
     /// subject.
-    static func tags(isCard: Bool, isRefund: Bool, isSettled: Bool) -> [String] {
+    static func tags(isCard: Bool, flow: Flow, isSettled: Bool) -> [String] {
         var out = [isCard ? "Card" : "Bank"]
-        if isRefund { out.append("Refund") }
+        switch flow {
+        case .spent: break
+        case .refund: out.append("Refund")
+        case .cardPayment: out.append("Payment")
+        case .deposit: out.append("Deposit")
+        }
         if !isSettled { out.append("Pending") }
         return out
     }

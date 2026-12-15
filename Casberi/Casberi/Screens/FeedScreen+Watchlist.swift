@@ -10,8 +10,18 @@ extension FeedScreen {
     /// What your own account holds, by symbol, in dollars: the line a
     /// watched token you hold wears. Your Casberi account only (§1526: only
     /// it is yours), never a wallet you follow.
+    /// The figure is Holdings' own for the token, private places and what is
+    /// lent included: the same ETH read $417 here and $3,266 there.
     var walletHeldSymbols: [String: Double] {
         var out: [String: Double] = [:]
+        if walletOnAll {
+            let tokens = portfolioShown?.tokensOnly(appsApart: true).positions ?? []
+            for asset in HoldingsAssets.fold(walletAssetEntries(tokens: tokens, lent: walletLentStanding,
+                                                                mask: nil).entries) where asset.usd > 0 {
+                out[asset.symbol.uppercased()] = asset.usd
+            }
+            return out
+        }
         for position in portfolio?.positions ?? [] {
             let mine = position.holders.filter { YourAccountDemo.isYours($0.address) }.reduce(0) { $0 + $1.usd }
             if mine > 0 { out[position.symbol.uppercased(), default: 0] += mine }

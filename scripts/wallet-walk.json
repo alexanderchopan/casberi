@@ -1,0 +1,393 @@
+[
+ {
+  "id": "home",
+  "launch": [
+   "demo"
+  ],
+  "scrolls": 2,
+  "cap": 30,
+  "skip": [
+   "Exit demo"
+  ]
+ },
+ {
+  "id": "holdings",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "holdings"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "activity",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "activity"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ],
+  "cap": 26,
+  "scrolls": 4
+ },
+ {
+  "id": "spending",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "spending"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "subscriptions",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "subscriptions"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "places",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "places"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "fees",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "fees"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "roundUps",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "roundUps"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "watchlist",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "watchlist"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "following",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "following"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "yourAccount",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "yourAccount"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "needsYou",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "needsYou"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "permissions",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "permissions"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "threats",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "threats"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "positions",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "positions"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "apps",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "apps"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "nfts",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "nfts"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "recoveryKey",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "recoveryKey"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "nodes",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "nodes"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "holdings-private",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "holdings",
+   "-holdingsLens",
+   "private"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "holdings-public",
+  "launch": [
+   "demo",
+   "-openRoom",
+   "Wallet",
+   "-openSection",
+   "holdings",
+   "-holdingsLens",
+   "public"
+  ],
+  "wait": 8,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "move-buy",
+  "launch": [
+   "demo"
+  ],
+  "path": [
+   "Move",
+   "Buy"
+  ],
+  "scrolls": 3,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "move-earn",
+  "launch": [
+   "demo"
+  ],
+  "path": [
+   "Move",
+   "Earn"
+  ],
+  "scrolls": 3,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "move-send",
+  "launch": [
+   "demo"
+  ],
+  "path": [
+   "Move",
+   "Send"
+  ],
+  "scrolls": 3,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "move-swap",
+  "launch": [
+   "demo"
+  ],
+  "path": [
+   "Move",
+   "Swap"
+  ],
+  "scrolls": 3,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ },
+ {
+  "id": "move-menu",
+  "launch": [
+   "demo"
+  ],
+  "path": [
+   "Move"
+  ],
+  "scrolls": 1,
+  "skip": [
+   "Exit demo",
+   "Move"
+  ]
+ }
+]

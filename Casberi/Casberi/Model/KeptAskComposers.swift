@@ -1404,6 +1404,7 @@ enum KeptAskComposers {
         return things.filter {
             $0.kind == .transaction && Corpus.cardSpendSources.contains($0.source)
                 && !$0.tags.contains("Pending") && !Corpus.isImportReceipt($0)
+                && !AppleWalletBridge.isMoved($0)
                 && $0.capturedAt >= window && $0.priceValue != nil && $0.priceCurrency != nil
         }
     }

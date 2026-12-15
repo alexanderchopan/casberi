@@ -163,7 +163,8 @@ edged; Account's accounts wear their Receive mark (`AccountCopyRow(mark:)`);
 the Move menu's blur carries no colour.
 
 **The Move menu is a thread (2026-12-10):** your balance is a grey bubble top
-left, Home's own figure in the balance's ink; the verbs are replies bottom
+left, your public and private money in the balance's ink (never a linked bank
+or exchange: Casberi moves nothing there); the verbs are replies bottom
 right, A–Z, graded by use: Buy small and Earn larger, both grey and leaning,
 then a wider gap, then Send and Swap square in your colour (`DS.pickFill`):
 grey by default, the grey Earn wears, so size alone says which two matter.

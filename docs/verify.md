@@ -1179,3 +1179,14 @@ Owner: "is there a way for you to test all sheets and trays to make sure they op
 **The check**, static, no build: over `FILES` (the Wallet's seventeen row files) plus `Design/DSPushRow.swift` and `Screens/WalletFeedTiles.swift`, comments stripped. `--self-test` copies the files aside and applies eight mutations, one or two per check, each on a line the clean tree holds; a mutation whose anchor is missing is reported DEAD, never counted as caught (the `dead-mutations` lesson).
 
 **What it deliberately does not check:** a sheet row's horizontal edges (the Tokens tray keeps the tray's); whether a row is drawn through a template at all (§744's `feed-row-skeleton-audit.py`); rows in a Wallet file not on `FILES` — a new file is added by hand, and the header says so.
+
+## Wallet walk (`scripts/wallet-walk.sh [page …]`, by hand, 2026-12-14)
+
+Presses every button on every wallet page of the demo and logs what each did
+(`scripts/wallet-walk.json` lists the pages, `CasberiUITests/WalletWalkTests.swift`
+presses). `walk.tsv` says `changed`, `NOTHING`, `CRASHED`, `LEFT-APP`, `GONE`,
+`LOST-PAGE` or `NO-WAY-BACK`, with a screenshot per press. A tab already picked
+reads `NOTHING`, which is right. `WALK_NOBUILD=1` reuses the last build and
+`WALK_DEVICE=<udid>` picks the simulator; drive nothing else on it meanwhile.
+Not in the pass: a page takes 2 to 12 minutes. It finds dead controls, never a
+wrong figure: read the screenshots for those.
