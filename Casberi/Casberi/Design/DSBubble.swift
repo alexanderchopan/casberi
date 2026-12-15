@@ -18,7 +18,8 @@ enum DSBubble {
     /// gray … makes it more easy to scan, and gives the vibe of bubbles and
     /// no bubbles").** The feed's own bubbles, a list's grey in dark: still a
     /// bubble, quiet enough that the words lead. What asks something of you
-    /// and the balance keep `quiet`, so they stand out from the news.
+    /// keeps `quiet`, so it stands out from the news; Home's money took this
+    /// one later that day (`HomeSlipPaper.fill`).
     static let news = Color.adaptive(dark: "#121214", light: "#ebebf0")
     /// The open field, and a grey reply: the Move button's own grey.
     static let lifted = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")

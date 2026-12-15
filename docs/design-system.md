@@ -360,8 +360,8 @@ native": "i like all your changes").** Every row stays in a bubble. Declined
 the same day: one width for all ("like a list of notifications"), and people in
 bubbles with apps bare ("it looks like it is unintentional").
 - **What apps say is a step darker** (`DSBubble.news`, `#121214` in dark), the
-  lists' own grey: still bubbles, and the words lead. The balance and what
-  needs you keep `quiet`, your own words `lifted`.
+  lists' own grey: still bubbles, and the words lead. What needs you keeps
+  `quiet`, your own words `lifted` (the balance took the feed's later that day).
 - **Say what happened** (`HomeMessage.news`, `happenings`): a thing you watch
   gives way to its app's news, and alone it says its state ("Linea is at Stage
   0", "signed_up · 52 today" only when read today). A chat is who and the last
@@ -378,6 +378,23 @@ bubbles with apps bare ("it looks like it is unintentional").
   Gone at the top, and while a category is picked.
 - **An agent still working types:** a Claude Code session Claude says is
   running, heard from within the hour, is told on the left with three dots.
+
+**Home's money leads with its numbers (2026-12-15, owner, canvas "Home
+balance", 5d: "lets do it").** The shapes stay; three things changed.
+- **Both bubbles take the feed's grey** (`DSBubble.news`). Light grey
+  (`lifted`) on Home is what you press, the chips and Move, and your own words;
+  `quiet` is what needs you. Amends "the balance keeps `quiet`" and the places'
+  `lifted` reply.
+- **The balance is `price76`**, shrinking whole when longer. Its chevron stays.
+- **Transactions leads the places:** its name small and grey, its figure
+  `price40` in white with the day beside it, then the others as lines. The
+  marker loop goes round that figure. With no money moved in a week it is a
+  line like the rest.
+
+Declined the same day: a torn or printed receipt, a cathode tube, a
+magazine-cover balance over two lines, and the places as pills (they read as
+the filter chips) or as a grid (most people have no Linked or Following, and it
+leaves a hole).
 
 **One edge, and what stands in a bubble (2026-12-14).** Every bubble on every
 Wallet page stands at Home's margin (`HomeSlipPaper.margin`), so its words

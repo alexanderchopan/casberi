@@ -11,6 +11,9 @@ import SwiftUI
 struct HomeFigureCircle: ViewModifier {
     /// The figure's words; a change in them is the news.
     let words: String?
+    /// How far over and under the figure the loop runs. A large figure's own
+    /// line has that air already, and its name stands right above it.
+    var air: CGFloat = DS.Space.s2
 
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var drawn: CGFloat = 0
@@ -26,7 +29,7 @@ struct HomeFigureCircle: ViewModifier {
                 .trim(from: 0, to: drawn)
                 .stroke(HomeMarkerPath.ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
                 .padding(.horizontal, -DS.Space.s3)
-                .padding(.vertical, -DS.Space.s2)
+                .padding(.vertical, -air)
                 .opacity(shown)
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -75,8 +78,8 @@ struct HomeFigureCircle: ViewModifier {
 
 extension View {
     /// Circle this figure once, when its words change (`HomeFigureCircle`).
-    func homeFigureCircle(_ words: String?) -> some View {
-        modifier(HomeFigureCircle(words: words))
+    func homeFigureCircle(_ words: String?, air: CGFloat = DS.Space.s2) -> some View {
+        modifier(HomeFigureCircle(words: words, air: air))
     }
 }
 

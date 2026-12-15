@@ -12,6 +12,9 @@ struct HomeSlipPaper: View {
     enum Part { case head, line, foot }
     let part: Part
 
+    /// The feed's own grey (owner, 2026-12-15: "the bubbles aren't as dark as
+    /// they are in the feed"); what asks for you alone keeps the lighter one.
+    static let fill = DSBubble.news
     /// The space under the card, before the five places.
     static let gap: CGFloat = DS.Space.s2
     /// How far a shape runs past its row so the clip takes its other end.
@@ -41,12 +44,12 @@ struct HomeSlipPaper: View {
         switch part {
         case .head:
             UnevenRoundedRectangle(topLeadingRadius: Self.corner, topTrailingRadius: Self.corner, style: .continuous)
-                .fill(DS.receiptPaper)
+                .fill(Self.fill)
                 .padding(.bottom, -Self.over)
                 .clipped()
                 .padding(.top, DS.Space.s2)
         case .line:
-            Rectangle().fill(DS.receiptPaper)
+            Rectangle().fill(Self.fill)
         case .foot:
             // Never torn (owner, 2026-12-14: "no torn marks"): a told
             // bubble's foot, its point at the leading corner.
@@ -54,7 +57,7 @@ struct HomeSlipPaper: View {
             // again as high, above this short row, and the line over it
             // left a step in the edge.
             UnevenRoundedRectangle(bottomLeadingRadius: Self.corner / 4, bottomTrailingRadius: Self.corner, style: .circular)
-                .fill(DS.receiptPaper)
+                .fill(Self.fill)
                 .padding(.top, -Self.over)
                 .clipped()
                 .padding(.bottom, Self.gap)

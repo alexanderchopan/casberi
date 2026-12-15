@@ -352,7 +352,7 @@ extension FeedScreen {
                 // balance's stamp stands, so nothing moves when it lands.
                 let words = WalletScopeEmptyFigure.readingWords
                 HStack(spacing: DS.Space.s2) {
-                    Text(verbatim: "$00,000").dsText(.price52).monospacedDigit().lineLimit(1).hidden()
+                    Text(verbatim: "$00,000").dsText(.price76).monospacedDigit().lineLimit(1).hidden()
                         .overlay(alignment: .leading) { HomeHeadShape.bar(width: 150, height: 30) }
                     Spacer(minLength: DS.Space.s2)
                     Text(verbatim: words)
@@ -384,7 +384,7 @@ extension FeedScreen {
         return Button { homeOpen(.holdings) } label: {
             HStack(spacing: DS.Space.s2) {
                 Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
-                    .dsText(.price52)
+                    .dsText(.price76)
                     .monospacedDigit()
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
@@ -811,7 +811,7 @@ extension FeedScreen {
     func homeActivityRows(_ visible: [Thing]) -> some View {
         // One row, the five in one column, each its own button.
         VStack(spacing: 0) {
-            homeTransactionsLine(visible)
+            homeTransactionsLead(visible)
             homeStatementLine
             if RoundUps.setting.on { homeRoundUpsLine }
             homeWatchLine
@@ -823,7 +823,9 @@ extension FeedScreen {
         // a chat", I: "we could put the five places into a 'reply' chat
         // bubble").** Turned down earlier that day, when nothing else on the
         // page had two sides; now the feed's sections take turns too.
-        .background(DSBubble.lifted, in: DSBubble.reply(HomeSlipPaper.corner))
+        // The feed's own grey (2026-12-15): the light grey is a chip's and
+        // Move's, what you press; this is read.
+        .background(DSBubble.news, in: DSBubble.reply(HomeSlipPaper.corner))
         .environment(\.dsThreadTrailing, false)
         .bubbleArrives(1, from: DSBubble.dealt)
         .environment(\.dsThreadTrailing, true)
@@ -838,7 +840,7 @@ extension FeedScreen {
     }
 
     /// One of the places: a white name, dots, a grey figure, the chevron.
-    private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?, circled: String? = nil,
+    private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?,
                                   action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
@@ -857,10 +859,6 @@ extension FeedScreen {
                     if let figure {
                         figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
                             .lineLimit(1).fixedSize()
-                            // Circled once when it changes (`HomeFigureCircle`);
-                            // the stacked branch below, for the largest sizes,
-                            // stays still.
-                            .homeFigureCircle(circled)
                             .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textSecondary)
                     }
                     homePlaceChevron
@@ -1193,18 +1191,46 @@ extension FeedScreen {
     /// move's words stood here, and with no apps the feed under the head
     /// lists those same moves, so the line said one of them twice. A day
     /// with no money names the last day that had some.
-    func homeTransactionsLine(_ visible: [Thing]) -> some View {
-        let words = Self.homeDayNetWords(Self.walletMoves(activityMoneyRows(visible)))
-        return homeActivityLine(WalletSection.activity.label,
-                                figure: words.map { Text(verbatim: $0) }, circled: words) {
-            chrome.openWalletActivity(fromActivity: Self.homeWalletName)
+    ///
+    /// **IT LEADS ITS BUBBLE (owner, 2026-12-15, canvas "Home balance", 5d:
+    /// "lets do it").** Its figure is the one thing in the bubble that is
+    /// news, so it stands large under the name; the other places keep their
+    /// lines. A week with no money has no figure, and it is a line too.
+    @ViewBuilder
+    func homeTransactionsLead(_ visible: [Thing]) -> some View {
+        let open = { chrome.openWalletActivity(fromActivity: Self.homeWalletName) }
+        if let net = Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))) {
+            Button {
+                DSHaptic.selection()
+                ActivitySeen.shared.leavingForPage()
+                open()
+            } label: {
+                VStack(alignment: .leading, spacing: 0) {
+                    HStack(spacing: DS.Space.s1) {
+                        Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
+                        homePlaceChevron
+                    }
+                    .foregroundStyle(DS.textSecondary)
+                    HomeLeadFigure(words: net.words, money: net.money)
+                        .homeFigureCircle(net.words, air: 0)
+                }
+                .padding(.vertical, DS.Space.s2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .accessibilityElement(children: .ignore)
+            .accessibilityAddTraits(.isButton)
+            .accessibilityLabel(Text(verbatim: "\(WalletSection.activity.label), \(net.words)"))
+        } else {
+            homeActivityLine(WalletSection.activity.label, figure: nil, action: open)
         }
     }
 
     /// "−$477 today", else the newest day in the last week that came to
     /// something, "+$1,200 Friday"; nil when none did. Whole dollars, as
     /// every figure on Home; masked under Hide balances.
-    static func homeDayNetWords(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> String? {
+    static func homeDayNet(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> (words: String, money: String)? {
         let today = calendar.startOfDay(for: now)
         guard let floor = calendar.date(byAdding: .day, value: -6, to: today) else { return nil }
         // Through the end of today, as Transactions' head cuts it: a bill
@@ -1219,8 +1245,8 @@ extension FeedScreen {
             guard let net = WalletActivityMoney.dayNet(days[day] ?? []), abs(net) >= 0.5 else { continue }
             let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask
                 : (net > 0 ? "+" : "−") + WalletValue.exactMoney(abs(net))
-            return day == today ? String(localized: "\(money) today")
-                : "\(money) \(day.formatted(.dateTime.weekday(.wide)))"
+            return (day == today ? String(localized: "\(money) today")
+                : "\(money) \(day.formatted(.dateTime.weekday(.wide)))", money)
         }
         return nil
     }
@@ -1562,8 +1588,11 @@ struct HomeArrivalBalance<Trailing: View>: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(spacing: DS.Space.s2) {
                 ZStack(alignment: .leading) {
+                    // Holds the line: a long figure steps down, and the
+                    // bubble stays as tall as while it was reading.
+                    Text(verbatim: "$").dsText(.price76).lineLimit(1).hidden()
                     Text(verbatim: mask ?? WalletValue.exactMoney(figure))
-                        .dsText(.price52)
+                        .dsText(.price76)
                         .monospacedDigit()
                         .foregroundStyle(DS.balanceInk)
                         .contentTransition(.numericText())
@@ -1670,6 +1699,45 @@ struct HomeArrivalBalance<Trailing: View>: View {
         try? await Task.sleep(for: .seconds(2))
         withAnimation(.easeOut(duration: 0.5)) { plus = nil }
         arrival = nil
+    }
+}
+
+/// Money large with the rest of its sentence beside it, in the order the
+/// language says them ("−$143 today", "今日 −$143"). At the largest sizes the
+/// words stand under the money, never cut.
+private struct HomeLeadFigure: View {
+    let words: String
+    let money: String
+
+    var body: some View {
+        let at = words.range(of: money)
+        let before = at.map { words[..<$0.lowerBound].trimmingCharacters(in: .whitespaces) } ?? ""
+        let after = at.map { words[$0.upperBound...].trimmingCharacters(in: .whitespaces) } ?? ""
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                small(before)
+                large.fixedSize()
+                small(after)
+            }
+            VStack(alignment: .leading, spacing: 0) {
+                small(before)
+                large.minimumScaleFactor(0.45)
+                small(after)
+            }
+        }
+    }
+
+    private var large: some View {
+        Text(verbatim: money).dsText(.price40).monospacedDigit()
+            .foregroundStyle(DS.textPrimary).lineLimit(1)
+    }
+
+    @ViewBuilder
+    private func small(_ part: String) -> some View {
+        if !part.isEmpty {
+            Text(verbatim: part).dsText(.body17).fontWeight(.medium)
+                .foregroundStyle(DS.textSecondary).lineLimit(1)
+        }
     }
 }
 

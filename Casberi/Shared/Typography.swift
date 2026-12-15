@@ -253,8 +253,10 @@ extension DSTextStyle {
     /// room having its own flattens nothing while a second on the SAME surface
     /// is the real defect.
     static let price64 = DSTextStyle(size: 64, weight: .heavy, tracking: 0, lineHeight: 64, relative: .largeTitle)
-    /// Home's balance on the phone (prd §1857, was `price84` under §1851):
-    /// the page's first line, sized as a title so the feed starts high.
+    /// Home's balance on the phone (2026-12-15, was `price52`): the one large
+    /// thing on Home, as wide as its bubble; a longer figure steps down whole.
+    static let price76 = DSTextStyle(size: 76, weight: .heavy, tracking: 0, lineHeight: 76, relative: .largeTitle)
+    /// Move's main verbs.
     static let price52 = DSTextStyle(size: 52, weight: .heavy, tracking: 0, lineHeight: 56, relative: .largeTitle)
 
     // ============================================================== 40 · HEAD
