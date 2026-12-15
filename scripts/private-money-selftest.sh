@@ -1379,7 +1379,7 @@ use "$FRESHM" 'if !(await allowanceCovers(pool, owner: entry.address, amount: mo
 # 4: ETH and USDC apart.
 use "$FRESHM" 'switch FreshAddress.lookOrder(eth: balance, usdc: usdc, usdcPool: usdcPool != nil) {' "a fresh address's USDC still decides for its ETH (finding 4)"
 # 7: a private target counts on Ethereum whatever is available, and rides only where it can move.
-awk '/static func move\(account: String, adding: String = "0"\) async throws -> Move \{/,/^    }$/' "Casberi/Casberi/Model/RoundUpsPot+Chain.swift" | grep -q 'PrivateMove.available && PrivateOnEthereum.owner != nil' \
+awk '/static func move\(account: String, adding: String = "0", leaving: String = "0"\) async throws -> Move \{/,/^    }$/' "Casberi/Casberi/Model/RoundUpsPot+Chain.swift" | grep -q 'PrivateMove.available && PrivateOnEthereum.owner != nil' \
     || { echo "✗ Round-ups moves where private money is not available (finding 7, prd §1690)"; exit 1; }
 echo "  ok   the review's fixes in use: kept before sent, followed past two minutes, reserved, the gas paid once, ETH apart from USDC, never public"
 # Add money is deleted (prd §2017): Move is the way in. The draft that
