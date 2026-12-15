@@ -659,7 +659,8 @@ struct MoveSentence: View, Equatable {
     /// "+$0.40 to Round-ups · $6.60 of $10", the change waiting for the next
     /// send when it could not go with this one, and a move into your private
     /// balance. nil when there is nothing to say.
-    static func roundUpWords(_ step: RoundUpsPot.Step, setAside: Bool, pot: String, target: String, moved: String?) -> String? {
+    static func roundUpWords(_ step: RoundUpsPot.Step, setAside: Bool, pot: String, target: String, moved: String?,
+                             stayed: String? = nil) -> String? {
         var parts: [String] = []
         if step.change != "0" {
             let change = money(RoundUpsPot.dollars(step.change))
@@ -670,6 +671,8 @@ struct MoveSentence: View, Equatable {
         }
         if let moved {
             parts.append(String(localized: "\(money(RoundUpsPot.dollars(moved))) of Round-ups moved to Privacy Pools"))
+        } else if let stayed {
+            parts.append(String(localized: "Round-ups did not move: \(stayed)"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -10367,6 +10370,15 @@ struct MoveSentence: View, Equatable {
         let roundUp = roundUpStep
         let carries = roundUpCarries
         let moveTarget = RoundUpsPot.shownTarget
+        // The dollars this takes from the account itself, beside which
+        // Round-ups' move finds Across's fee.
+        let dollar = Op.dollar(on: net)
+        let dollarsLeaving = batch.reduce("0") { sum, item in
+            switch item {
+            case .send(let p): p.token == dollar ? Op.sum(sum, p.amount) : sum
+            case .swap(let s): s.sell == dollar ? Op.sum(sum, s.amount) : sum
+            }
+        }
         // What leaves for somebody else, with the fee: Home's figure drops
         // by it as the send lands (`OwnSendPending`). A send to an address
         // of yours stays in the balance and is not counted.
@@ -10460,15 +10472,19 @@ struct MoveSentence: View, Equatable {
                 var ride: RoundUpsPot.Calls = []
                 var setAside = false
                 var move: RoundUpsPot.Move?
+                // A move that was said and did not happen says why.
+                var stayed: String?
                 if let roundUp {
                     if roundUp.moves, net.chainId == RoundUpsPot.home {
                         do {
-                            let m = try await RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0")
+                            let m = try await RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0",
+                                                               leaving: dollarsLeaving)
                             move = m
                             ride += m.calls
                             // The change went with it: nothing is left to set aside.
                             setAside = roundUp.joins
                         } catch {
+                            stayed = RoundUpsPot.why(error)
                             NSLog("roundUps| move waits | %@", String(describing: error))
                         }
                     }
@@ -10523,6 +10539,7 @@ struct MoveSentence: View, Equatable {
                         // Where Round-ups came from (the Round-ups page): this
                         // send's change, or a fresh list once it moved.
                         if made != nil { RoundUpsLedger.clear() }
+                        if move != nil, made == nil { stayed = String(localized: "it did not pass its check on Base") }
                         if made == nil || !roundUp.joins {
                             RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
                                                to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
@@ -10559,9 +10576,11 @@ struct MoveSentence: View, Equatable {
                                                       chainId: RoundUpsPot.home, account: account, context: context)
                             }
                         } catch {
+                            stayed = RoundUpsPot.why(error)
                             NSLog("roundUps| move waits | %@", String(describing: error))
                         }
                     }
+                    if moved != nil { RoundUpsPot.stayed = nil } else if let stayed { RoundUpsPot.stayed = stayed }
                 }
                 let sent = done.sent
                 stage = nil
@@ -10604,7 +10623,7 @@ struct MoveSentence: View, Equatable {
                 if sweeping { made = Self.swept(made, count: batch.count) }
                 // What Round-ups did, said on the receipt it rode (prd §1586, §1690).
                 if case .landed = sent.outcome, let roundUp,
-                   let said = Self.roundUpWords(roundUp, setAside: rodeAside, pot: RoundUpsPot.pot, target: moveTarget, moved: moved) {
+                   let said = Self.roundUpWords(roundUp, setAside: rodeAside, pot: RoundUpsPot.pot, target: moveTarget, moved: moved, stayed: stayed) {
                     made.detail = [made.detail, said].filter { !$0.isEmpty }.joined(separator: " · ")
                 }
                 // A first send to an address with no name offers one (prd §1586).

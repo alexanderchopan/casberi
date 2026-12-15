@@ -351,13 +351,22 @@ extension FeedScreen {
                 // wait, and the words say what it waits on, where the dated
                 // balance's stamp stands, so nothing moves when it lands.
                 let words = WalletScopeEmptyFigure.readingWords
+                // Laid out as the balance will be, at the digits it last had.
                 HStack(spacing: DS.Space.s2) {
-                    Text(verbatim: "$00,000").dsText(.price76).monospacedDigit().lineLimit(1).hidden()
-                        .overlay(alignment: .leading) { HomeHeadShape.bar(width: 150, height: 30) }
-                    Spacer(minLength: DS.Space.s2)
-                    Text(verbatim: words)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                        .lineLimit(2).multilineTextAlignment(.trailing)
+                    Text(verbatim: HomeHeadShape.figure).dsText(.price104).monospacedDigit()
+                        .lineLimit(1).minimumScaleFactor(0.35)
+                    Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
+                    Spacer(minLength: 0)
+                }
+                .hidden()
+                .overlay {
+                    HStack(spacing: DS.Space.s2) {
+                        HomeHeadShape.bar(width: 150, height: 30)
+                        Spacer(minLength: DS.Space.s2)
+                        Text(verbatim: words)
+                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                            .lineLimit(2).multilineTextAlignment(.trailing)
+                    }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .accessibilityElement(children: .ignore)
@@ -384,11 +393,11 @@ extension FeedScreen {
         return Button { homeOpen(.holdings) } label: {
             HStack(spacing: DS.Space.s2) {
                 Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
-                    .dsText(.price76)
+                    .dsText(.price104)
                     .monospacedDigit()
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
-                    .minimumScaleFactor(0.45)
+                    .minimumScaleFactor(0.35)
                 Image(systemName: "chevron.right")
                     .dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(DS.textSecondary)
@@ -1559,6 +1568,16 @@ enum HomeHeadShape {
         guard count != lines || UserDefaults.standard.data(forKey: key) == nil else { return }
         DefaultsWrite.set(Data([UInt8(min(max(count, 0), 3))]), forKey: key)
     }
+    private static let figureKey = "home.headFigure.v1"
+    /// The balance's shape, every digit a 0: how tall its line will stand.
+    static var figure: String {
+        UserDefaults.standard.data(forKey: figureKey).flatMap { String(data: $0, encoding: .utf8) } ?? "$000"
+    }
+    static func remember(figure: String) {
+        let shape = String(figure.map { $0.isNumber ? "0" : $0 })
+        guard shape != self.figure else { return }
+        DefaultsWrite.set(Data(shape.utf8), forKey: figureKey)
+    }
     static func bar(width: CGFloat, height: CGFloat) -> some View {
         RoundedRectangle(cornerRadius: height / 2, style: .continuous)
             .fill(DSSkeleton.shape)
@@ -1588,16 +1607,13 @@ struct HomeArrivalBalance<Trailing: View>: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(spacing: DS.Space.s2) {
                 ZStack(alignment: .leading) {
-                    // Holds the line: a long figure steps down, and the
-                    // bubble stays as tall as while it was reading.
-                    Text(verbatim: "$").dsText(.price76).lineLimit(1).hidden()
                     Text(verbatim: mask ?? WalletValue.exactMoney(figure))
-                        .dsText(.price76)
+                        .dsText(.price104)
                         .monospacedDigit()
                         .foregroundStyle(DS.balanceInk)
                         .contentTransition(.numericText())
                         .lineLimit(1)
-                        .minimumScaleFactor(0.45)
+                        .minimumScaleFactor(0.35)
                         .figurePlace("home.balance", figure: mask == nil ? WalletValue.exactMoney(figure) : nil, ink: DS.balanceInk)
                         // A new print: the old figure leaves upward as this
                         // one comes, only when money changed.
@@ -1654,6 +1670,7 @@ struct HomeArrivalBalance<Trailing: View>: View {
             if MoneyArrivalSource.queued != nil { held = was }
         }
         .task(id: Int(balanceUSD)) {
+            if mask == nil { HomeHeadShape.remember(figure: WalletValue.exactMoney(balanceUSD)) }
             guard arrival == nil, mask == nil, balanceUSD > 0 else { return }
             MoneyArrivalSource.queueIfNeeded(context)
             guard let a = MoneyArrivalSource.queued else { return }

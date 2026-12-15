@@ -193,6 +193,31 @@ enum RoundUpsPot {
         return (digits(p), false)
     }
 
+    /// **THE FEE COMES OUT OF WHAT MOVES WHEN NOTHING ELSE CAN PAY IT
+    /// (2026-12-15: a move was promised, and $12 stayed on Base).** Across's
+    /// fee is paid on top of the budget, from the account's spendable USDC;
+    /// a send that took the last of it left the move unpaid for. Here the
+    /// budget gives up that fee and a tenth of it more, for the second
+    /// quote; nil when that would be under 0xBow's smallest deposit.
+    static func feeInside(total: String, spends: String, least: String?) -> String? {
+        guard let t = Decimal(string: total), let s = Decimal(string: spends), s > t,
+              let floor = least.flatMap({ Decimal(string: $0) }) else { return nil }
+        let less = t - (s - t) * 11 / 10
+        return less > 0 && less >= floor ? digits(less) : nil
+    }
+
+    private static let stayedKey = "yourAccount.roundUps.stayed"
+
+    /// Why the last move that was due did not happen, in words, until one
+    /// does: the receipt and the Round-ups page say it, never only the log.
+    static var stayed: String? {
+        get { UserDefaults.standard.string(forKey: stayedKey) }
+        set {
+            if let newValue { UserDefaults.standard.set(newValue, forKey: stayedKey) }
+            else { UserDefaults.standard.removeObject(forKey: stayedKey) }
+        }
+    }
+
     // MARK: - Words
 
     /// "$6.20": an amount in the dollar's units, as Round-ups says it.

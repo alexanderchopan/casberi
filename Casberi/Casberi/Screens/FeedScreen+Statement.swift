@@ -469,7 +469,8 @@ extension FeedScreen {
             .chartArrival(index: 0, reduceMotion: reduceMotion)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: Self.spendingRoundUpWaiting(waiting, mask: mask)))
-            Text(verbatim: String(localized: "Set aside on Aave, earning. At \(RoundUpsPot.targetWords) it moves into your private balance."))
+            Text(verbatim: RoundUpsPot.stayed.map { String(localized: "Round-ups did not move: \($0). It tries again with your next transaction.") }
+                ?? String(localized: "Set aside on Aave, earning. At \(RoundUpsPot.targetWords) it moves into your private balance."))
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

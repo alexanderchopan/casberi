@@ -61,6 +61,10 @@ let set = P.after(s1, pot: "5000000", setAside: true, moved: nil)
 check(set == (pot: "5700000", owed: "0"), "a set-aside does not join Round-ups and clear what was owed")
 let missed = P.after(s1, pot: "5000000", setAside: false, moved: nil)
 check(missed == (pot: "5000000", owed: "700000"), "a carry that did not go is not owed to the next send")
+// The fee out of what moves, never under 0xBow's smallest deposit.
+check(P.feeInside(total: "12000000", spends: "12400000", least: "10050000") == "11560000", "the fee is not taken out of the move")
+check(P.feeInside(total: "10060000", spends: "10460000", least: "10050000") == nil, "a move under the pool's minimum is written")
+check(P.feeInside(total: "12000000", spends: "12400000", least: nil) == nil, "a fee is taken with the minimum unread")
 let moved = P.after(P.step(change: "400000", owed: "0", pot: "10200000", moveAt: "10000000", joins: false), pot: "10200000", setAside: true, moved: "10200000")
 check(moved.pot == "400000", "a move does not leave just this send's change")
 check(P.after(s1, pot: "100", setAside: false, moved: "900").pot == "0", "Round-ups goes below zero")
@@ -133,8 +137,10 @@ grep -qF 'RoundUpsPot.setAside(roundUp.carry, on: net, account: account)' "$S" \
   || { echo "✗ a send no longer sets its change aside (prd §1690)"; exit 1; }
 grep -qF 'RoundUps.change(sent, step: RoundUps.setting.step)' "$S" \
   || { echo "✗ the \$1 or \$5 picked is not the step a send rounds up to"; exit 1; }
-grep -qF 'RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0")' "$S" \
+grep -qF 'RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$S" \
   || { echo "✗ the send that reaches \$10 leaves its change out of the move"; exit 1; }
+[ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$S")" = 2 ] && grep -qF 'moved: moved, stayed: stayed)' "$S" \
+  || { echo "✗ a Round-ups move that did not happen says nothing"; exit 1; }
 grep -qF 'try await RoundUpsPot.moveAlone(account: account,' "$S" \
   || { echo "✗ a send on Ethereum or Robinhood no longer moves Round-ups"; exit 1; }
 grep -qF 'YourAccountKey.$ahead.withValue(unlock?.again())' "$S" \

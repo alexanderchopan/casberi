@@ -102,8 +102,9 @@ extension RoundUpsPot {
     /// The move, written for Base. Round-ups is first held to what is there
     /// (`healed`); anything unread or refused throws, and nothing moves.
     /// `adding` is this send's carry, paid from the account's own dollars
-    /// beside what Aave gives back.
-    static func move(account: String, adding: String = "0") async throws -> Move {
+    /// beside what Aave gives back; `leaving` is what the send itself takes
+    /// of those dollars.
+    static func move(account: String, adding: String = "0", leaving: String = "0") async throws -> Move {
         let open = await MainActor.run { PrivateMove.available && PrivateOnEthereum.owner != nil }
         guard open, let m = market, let base = homeNetwork else { throw PrivateOnEthereum.Failure.noPool }
         guard let held = await aBalance(account) else {
@@ -115,8 +116,23 @@ extension RoundUpsPot {
         guard let w = withdrawal(pot: kept, aBalance: held),
               let out = AaveLend.takeBack(w.amount, all: w.all, in: m, account: account),
               AaveLend.checked(out, in: m, account: account) else { throw PrivateOnEthereum.Failure.noPool }
-        let ride = try await PrivateBridge.ride(budget: sum(w.amount, adding), from: base, account: account)
+        let total = sum(w.amount, adding)
+        var ride = try await PrivateBridge.ride(budget: total, from: base, account: account)
+        if let spends = ride.spends, let spare = await Chain.balance(base, YourAccountOp.dollar(on: base), of: account),
+           RoundUps.dollarShort(spends: spends, leaving: leaving, held: sum(spare, w.amount)) != nil {
+            let least = await MainActor.run { PrivateMoneyStore.shared.roundUpsMinimum }
+            guard let less = feeInside(total: total, spends: spends, least: least) else {
+                throw Chain.Failure(message: String(localized: "There was no USDC left on Base for Across's fee"))
+            }
+            NSLog("roundUps| fee inside | %@ of %@", less, total)
+            ride = try await PrivateBridge.ride(budget: less, from: base, account: account)
+        }
         return Move(calls: out.map { ($0.to, $0.data, $0.value) } + ride.calls, ride: ride, moved: sum(kept, adding))
+    }
+
+    /// Why a move threw, in words.
+    @MainActor static func why(_ error: Error) -> String {
+        (error as? Chain.Failure)?.message ?? PrivateMove.words(error, network: .ethereum)
     }
 
     /// The move as its own operation on Base, after a send on another

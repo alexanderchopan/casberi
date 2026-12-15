@@ -254,8 +254,9 @@ extension DSTextStyle {
     /// is the real defect.
     static let price64 = DSTextStyle(size: 64, weight: .heavy, tracking: 0, lineHeight: 64, relative: .largeTitle)
     /// Home's balance on the phone (2026-12-15, was `price52`): the one large
-    /// thing on Home, as wide as its bubble; a longer figure steps down whole.
-    static let price76 = DSTextStyle(size: 76, weight: .heavy, tracking: 0, lineHeight: 76, relative: .largeTitle)
+    /// thing on Home. It fills its bubble whatever it has of digits: a short
+    /// figure stands at this size, a longer one steps down whole.
+    static let price104 = DSTextStyle(size: 104, weight: .heavy, tracking: 0, lineHeight: 104, relative: .largeTitle)
     /// Move's main verbs.
     static let price52 = DSTextStyle(size: 52, weight: .heavy, tracking: 0, lineHeight: 56, relative: .largeTitle)
 

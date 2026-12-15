@@ -385,7 +385,9 @@ balance", 5d: "lets do it").** The shapes stay; three things changed.
   (`lifted`) on Home is what you press, the chips and Move, and your own words;
   `quiet` is what needs you. Amends "the balance keeps `quiet`" and the places'
   `lifted` reply.
-- **The balance is `price76`**, shrinking whole when longer. Its chevron stays.
+- **The balance fills its bubble:** `price104`, stepping down whole as its
+  digits grow, in a bubble 16pt short of the column (`moneyShort`) where a
+  message stops 42 short. Its chevron stays.
 - **Transactions leads the places:** its name small and grey, its figure
   `price40` in white with the day beside it, then the others as lines. The
   marker loop goes round that figure. With no money moved in a week it is a

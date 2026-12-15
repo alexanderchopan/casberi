@@ -29,14 +29,17 @@ struct HomeSlipPaper: View {
     /// The places' bubble stops as far short of the other edge.
     static let short: CGFloat = DS.Space.s8 + DS.Space.s2
     /// Where a line on the paper ends.
-    static var lineTrailing: CGFloat { DSRoomChassis.rowInset + short }
+    static var lineTrailing: CGFloat { DSRoomChassis.rowInset + moneyShort }
+    /// The balance's bubble runs wider than a message, for a larger figure
+    /// (owner, 2026-12-15: "you can make the balance bigger no?").
+    static let moneyShort: CGFloat = DS.Space.s4
     /// The bubble's corner, a step rounder than the feed's for its size.
     static let corner: CGFloat = 28
 
     var body: some View {
         paper
             .padding(.leading, Self.margin)
-            .padding(.trailing, Self.margin + Self.short)
+            .padding(.trailing, Self.margin + Self.moneyShort)
     }
 
     @ViewBuilder
