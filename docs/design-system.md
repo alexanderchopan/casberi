@@ -216,7 +216,7 @@ the app tells you; everywhere else shares their corner and a larger voice.
 **One bubble per section (2026-12-10, owner: "home w/o bubbles doesn't
 necessarily look cohesive"; canvas "Home: plate or bubbles", B).** The
 section's name stands on the page over its bubble, never in it, on every page
-as on Home (2026-12-15). Amends prd
+as on Home (2026-12-15); a list its page names has no name and still its bubble. Amends prd
 §1382's bare panels and §782's no plates. Every Feed and Home section, every
 Wallet card stands on one `SectionPanel` bubble (a Transactions day does not, see below)
 (`SectionPanel.bubbled`, `#1c1c1e`, `DSBubble.radius`), rows bare inside, an
@@ -423,7 +423,7 @@ titles in `DSBubble.quiet`. A ledger row is one line unless its line says a stat
 words' own clause or a non-dollar quantity, never an account name alone.
 Places draws its sizes once, over the list (`PlacesHead`): Most money is
 the names on the ramp's rungs (17 to 40) by the square root of their
-dollars, baselines shared; Most transactions is a 10pt dot a transaction;
+dollars, baselines shared; Most transactions is a list in one bubble, each with its count (no dots);
 a tap focuses the head and dims the rest to 28%. History's rows (each
 charge) are plain `DSFeedRow`s, and a place that is only an address takes its book name and
 `WalletFace` (`PlaceFace`). Subscriptions keeps its five weeks of calendar

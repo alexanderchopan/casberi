@@ -341,11 +341,10 @@ Pages behind Home, each with a way back by swiping right.
   sets every place's name on the type ramp at the size of what it cost,
   largest first, flowing like a sentence on shared baselines, its whole
   dollars beside it in grey, a place under a twentieth grey. Most
-  transactions draws the four places paid most often, one dot a
-  transaction, the first white. A tap on a place turns the head to it ("At Uber this
+  transactions lists the four places paid most often, each with its count,
+  in one bubble (no dots, 2026-12-15). A tap on a place turns the head to it ("At Uber this
   month", its dollars, "1 transaction · 2% of places") and dims the rest;
-  a second tap gives the month back. The names rise in largest first and
-  the dots land one by one. Under Hide balances Most money is not drawn.
+  a second tap gives the month back. The names rise in largest first. Under Hide balances Most money is not drawn.
   History (owner: "most money, most transactions, and then history of
   transactions") is every charge at a place, newest first, its day and
   what paid it; a row opens that place's charges in a tray. Counts say

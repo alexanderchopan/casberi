@@ -2003,7 +2003,7 @@ struct SectionPanelGroup<Header: View, Rows: View>: View {
                         .listRowBackground(Color.clear)
                         .listRowSeparator(.hidden)
                         .accessibilityHidden(true)
-                } else if tight && panelFilled {
+                } else if tight && panelFilled && Header.self != EmptyView.self {
                     // Two bubbles never touch (owner, 2026-12-10: "these need
                     // spacing between sections").
                     Color.clear

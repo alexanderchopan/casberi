@@ -9,14 +9,13 @@ import SwiftUI
 ///   dollars beside it in grey. A place under a twentieth of the window is
 ///   grey. Type IS the chart, as the money is the Wallet's voice everywhere.
 /// - **Most transactions (owner: "it's not most visits, its most
-///   transactions"):** the four places paid most often, one dot per
-///   transaction, the
-///   first white and the rest quieter.
+///   transactions"):** the four places paid most often, each with
+///   its count, in one bubble.
 ///
 /// A tap on a name or a transactions row turns the head into that place ("At
 /// Whole Foods this month", its dollars, its transactions and share); the others
 /// dim, and a second tap gives the month back. The names rise in, largest
-/// first, and the dots land one by one (`ChartEntrance`), once.
+/// first (`ChartEntrance`), once.
 ///
 /// Under Hide balances the head is masked and Most money is not drawn: a
 /// name's size would tell its dollars. A count is not money, so it stays.
@@ -45,7 +44,7 @@ struct PlacesHead: View {
                 section(String(localized: "Most money")) { moneyWords }
             }
             if places.count >= Self.minimumPlaces {
-                section(String(localized: "Most transactions")) { transactionDots }
+                section(String(localized: "Most transactions")) { transactionList }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -160,25 +159,24 @@ struct PlacesHead: View {
             .prefix(Self.transactionRows))
     }
 
-    private var transactionDots: some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
-            ForEach(Array(frequent.enumerated()), id: \.element.name) { row, place in
+    /// **NO DOTS (owner, 2026-12-15: "it shows dots for how many … b/c it
+    /// says to the right how many they have").** Three dots over "3
+    /// transactions" was one fact twice. A list, so it stands in a bubble;
+    /// Most money is words set as a picture and stays on the page.
+    private var transactionList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(frequent, id: \.name) { place in
                 Button { toggle(place.name) } label: {
                     HStack(spacing: DS.Space.s3) {
                         PlaceFace(place: place)
-                        VStack(alignment: .leading, spacing: DS.Space.s2) {
-                            HStack(alignment: .firstTextBaseline) {
-                                Text(verbatim: place.name)
-                                    .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
-                                Spacer(minLength: DS.Space.s2)
-                                Text(verbatim: FeedScreen.statementTransactions(place.count))
-                                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                            }
-                            TransactionDots(count: place.count, lead: row == 0, row: row,
-                                      entered: entered, reduceMotion: reduceMotion)
-                        }
+                        Text(verbatim: place.name)
+                            .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                        Spacer(minLength: DS.Space.s2)
+                        Text(verbatim: FeedScreen.statementTransactions(place.count))
+                            .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
                     }
-                    .padding(.vertical, DS.Space.s1)
+                    // Linked's one-line rows' height: one list, one rhythm.
+                    .frame(minHeight: DSFeed.headHeight + 2 * FeedScreen.rowAir)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
@@ -188,40 +186,10 @@ struct PlacesHead: View {
                 .accessibilityAddTraits(focus == place.name ? [.isButton, .isSelected] : .isButton)
             }
         }
-    }
-}
-
-/// One dot per transaction, landing one by one. Past what the line holds the dots
-/// close up rather than stop, so every transaction is still a dot.
-private struct TransactionDots: View {
-    let count: Int
-    let lead: Bool
-    let row: Int
-    let entered: Bool
-    let reduceMotion: Bool
-
-    static let dot: CGFloat = 10
-    static let pitch: CGFloat = 15
-
-    var body: some View {
-        GeometryReader { geo in
-            let pitch = count > 1 ? min(Self.pitch, (geo.size.width - Self.dot) / CGFloat(count - 1)) : Self.pitch
-            ZStack(alignment: .leading) {
-                ForEach(0..<count, id: \.self) { k in
-                    Circle()
-                        .fill(lead ? DS.textPrimary : DS.textPrimary.opacity(0.42))
-                        .frame(width: Self.dot, height: Self.dot)
-                        .scaleEffect(entered ? 1 : 0.2)
-                        .opacity(entered ? 1 : 0)
-                        .offset(x: CGFloat(k) * pitch)
-                        .animation(reduceMotion ? nil
-                                   : ChartEntrance.land(after: ChartEntrance.lead + 0.5 + Double(row) * 0.12 + Double(k) * 0.035),
-                                   value: entered)
-                }
-            }
-        }
-        .frame(height: Self.dot)
-        .accessibilityHidden(true)
+        .padding(.horizontal, DSRoomChassis.rowInset - HomeSlipPaper.margin)
+        .padding(.vertical, DS.Space.s3)
+        .background(DSBubble.quiet, in: DSBubble.told(HomeSlipPaper.corner))
+        .dsOpeningEdge()
     }
 }
 

@@ -210,7 +210,9 @@ extension FeedScreen {
         // accounts it is in, and where the most of it sits. No map: the
         // list under it is the same accounts, biggest first.
         case .apps where linkedHeadIsType:
-            walletLinkedFigure
+            // Its list takes no name, so the head's own foot goes too: the
+            // one gap under every opening.
+            walletLinkedFigure.padding(.bottom, -(DS.Space.s2 + 1))
         // Holdings' pages keep Holdings' box: the treemap says which tile
         // you are in (prd §1480).
         case .holdings, .positions, .apps:
@@ -3263,9 +3265,17 @@ extension FeedScreen {
                                 mark: String? = nil, bubbled: Bool = true,
                                 @ViewBuilder rows: () -> Rows) -> some View {
         if walletPageNames(name) {
-            Section { rows() }
-                .id(anchor ?? name)
-                .environment(\.feedSectionPanelFilled, SectionPanel.bubbled)
+            // Nameless, never bubbleless (owner, 2026-12-15): Linked's list
+            // stood bare over "Not in your total" in its bubble.
+            SectionPanelGroup(anchor: anchor ?? name) {
+                EmptyView()
+            } rows: {
+                Section { rows() }
+            }
+            .environment(\.feedSectionPanelFilled, bubbled && SectionPanel.bubbled)
+            .environment(\.feedSectionTold, true)
+            // The opening over it already says what it is: one small gap.
+            .environment(\.feedSectionClose, true)
         } else {
             SectionPanelGroup(anchor: anchor) {
                 SectionPanelName(name: name, glyph: glyph, mark: mark)
