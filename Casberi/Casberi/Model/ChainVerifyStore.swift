@@ -37,7 +37,57 @@ enum ChainVerifyStore {
         guard available, !YourAccountDemo.isOn,
               let paramsJSON = try? JSONSerialization.data(withJSONObject: params),
               let text = String(data: paramsJSON, encoding: .utf8) else { return nil }
-        return await ChainVerifySession.shared.read(method, text)
+        return await withinWait { await ChainVerifySession.shared.read(method, text) }
+    }
+
+    /// `ask`'s answer, or nil once `ChainVerify.readWait` has passed: Helios'
+    /// request cannot be taken back, so it runs on and only its wait ends.
+    static func withinWait(_ wait: TimeInterval = ChainVerify.readWait, pace: Pace = shared,
+                           _ ask: @escaping @Sendable () async -> Any?) async -> Any? {
+        guard !ChainVerify.isSlow(since: pace.slowSince, now: Date()) else { return nil }
+        let began = Date()
+        let first = First()
+        return await withCheckedContinuation { (c: CheckedContinuation<Any?, Never>) in
+            first.waits(c)
+            Task {
+                let value = await ask()
+                if !first.ends(value), value != nil, Date().timeIntervalSince(began) < TimeInterval(ChainVerify.syncWait) {
+                    // Late, but the sync it waited on is done: ask it again.
+                    pace.slowSince = nil
+                }
+            }
+            Task {
+                try? await Task.sleep(for: .seconds(wait))
+                guard first.ends(nil) else { return }
+                pace.slowSince = Date()
+                NSLog("chainVerify| no proof in %.0fs, the node answers", wait)
+                ChainVerifyModel.publish(.notVerified(ChainVerify.reason(ChainVerify.tookTooLong)))
+            }
+        }
+    }
+
+    /// When a proof last ran out of time.
+    final class Pace: @unchecked Sendable {
+        private let lock = NSLock()
+        private var at: Date?
+        var slowSince: Date? {
+            get { lock.withLock { at } }
+            set { lock.withLock { at = newValue } }
+        }
+    }
+    static let shared = Pace()
+
+    /// One continuation, resumed by whichever ends first.
+    private final class First: @unchecked Sendable {
+        private let lock = NSLock()
+        private var waiting: CheckedContinuation<Any?, Never>?
+        func waits(_ c: CheckedContinuation<Any?, Never>) { lock.withLock { waiting = c } }
+        /// False when the other had already ended it.
+        func ends(_ value: Any?) -> Bool {
+            let c = lock.withLock { let c = waiting; waiting = nil; return c }
+            c?.resume(returning: value)
+            return c != nil
+        }
     }
 
     // MARK: - The checkpoint

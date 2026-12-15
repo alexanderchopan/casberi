@@ -81,6 +81,13 @@ extension YourAccountTokens {
     /// send never lands here after it.
     @MainActor private static var warm: [String: (at: Date, held: [Held])] = [:]
     @MainActor private static var generation = 0
+    /// Your own last move, going out or settling. Ethereum's balances are
+    /// proven at Helios' head, a block or more behind, so a read soon after
+    /// one can be the balance from before it: Move reads again once
+    /// `settles` has passed (2026-12-15).
+    @MainActor static var movedAt: Date?
+    static let settles: TimeInterval = 30
+    @MainActor static var unsettled: Bool { movedAt.map { Date().timeIntervalSince($0) < settles } ?? false }
 
     nonisolated private static func sharedKey(_ account: String, _ net: Op.Network) -> String {
         "\(net.chainId)|\(account.lowercased())"
@@ -157,7 +164,7 @@ extension YourAccountTokens {
     /// `warm`.
     static func forgetShared() async {
         await Shared.shared.forget()
-        await MainActor.run { generation += 1; warm = [:] }
+        await MainActor.run { generation += 1; warm = [:]; movedAt = .now }
     }
 
     /// `read`, joined to a warm-up's read under way or taken from one under

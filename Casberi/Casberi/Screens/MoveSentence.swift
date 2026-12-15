@@ -2059,6 +2059,11 @@ struct MoveSentence: View, Equatable {
                 if !YourAccountDemo.isDemo(account) { Task { [account, network] in await Chain.readAhead(account, on: network) } }
             }
         }
+        // A move landing behind this page changes what it can spend: what
+        // a swap just bought is there to pick (2026-12-15).
+        .onChange(of: PrivateSendSteps.shared.away?.ok) { _, ok in
+            if ok == true, stage == nil, !heldBy.isEmpty { Task { await readHoldings(); await readSettled() } }
+        }
         // Tor connecting late reads what failed again, unasked (prd §1549).
         .onChange(of: TorStatus.shared.state) { _, now in
             if case .ready = now, !unread.isEmpty { Task { await readHoldings() } }
@@ -2115,6 +2120,7 @@ struct MoveSentence: View, Equatable {
             readRecentTo()
             Task { await readClipboard() }
             await readHoldings(shared: true)
+            if Tokens.unsettled { Task { await readSettled() } }
             if with == nil, let id = draftWithID {
                 with = heldBy[network.chainId]?.first { $0.id == id }
             }
@@ -7535,7 +7541,9 @@ struct MoveSentence: View, Equatable {
     /// Where you hold the most first; the test network last.
     private var networksByWorth: [Op.Network] {
         func worth(_ n: Op.Network) -> Double { (heldBy[n.chainId] ?? []).compactMap(\.usd).reduce(0, +) }
-        let usable = reach.map { r in Op.networks.filter { r.contains($0) } } ?? Op.networks
+        // One holding a token is listed whatever the reach read said: a read
+        // that failed hid Ethereum and its USDC (user, 2026-12-15).
+        let usable = reach.map { r in Op.networks.filter { r.contains($0) || !(heldBy[$0.chainId] ?? []).isEmpty } } ?? Op.networks
         return usable.enumerated()
             .sorted { ($0.element.isTest ? 1 : 0, -worth($0.element), $0.offset) < ($1.element.isTest ? 1 : 0, -worth($1.element), $1.offset) }
             .map(\.element)
@@ -10305,6 +10313,36 @@ struct MoveSentence: View, Equatable {
         }
     }
 
+    /// What the slip says is moving, read off what is being signed. The
+    /// page's own draft is empty while it signs, so every slip said only
+    /// "Swap" or "Send" (2026-12-15).
+    static func stepSubject(_ batch: [Chain.Item], sweeping: Bool, on net: Op.Network) -> StepSubject {
+        func unique(_ words: [String]) -> String {
+            var seen = Set<String>()
+            return words.filter { seen.insert($0).inserted }.formatted(.list(type: .and))
+        }
+        var sold: [String] = [], bought: [String] = [], paid: [String] = [], to: [String] = []
+        for item in batch {
+            switch item {
+            case .send(let p):
+                paid.append(figure(p.amount, decimals: p.token.decimals) + " " + p.token.symbol)
+                to.append(p.toName ?? YourAccount.short(p.to))
+            case .swap(let s):
+                sold.append(s.sell.symbol)
+                bought.append(s.buy.symbol)
+            }
+        }
+        var subject = StepSubject(name: String(localized: "Sweep"), network: networkMark(net), networkName: net.name)
+        if sweeping { return subject }
+        if !sold.isEmpty {
+            subject.name = unique(sold) + " → " + unique(bought)
+        } else {
+            subject.name = unique(to)
+            subject.amount = "−" + paid.formatted(.list(type: .and))
+        }
+        return subject
+    }
+
     private func sign() {
         guard stage == nil else { return }
         // A price places a CoW order (prd §1673); Now swaps (prd §1683).
@@ -10350,6 +10388,7 @@ struct MoveSentence: View, Equatable {
         // The sentence as held, for the capsule's failure to open again: read
         // now, while this view stands.
         let heldDraft = keptDraft
+        let awaySubject = Self.stepSubject(batch, sweeping: sweeping, on: net)
         let awayWords: (running: String, done: String) = sweeping
             ? (String(localized: "Sweeping on \(net.name)"), String(localized: "Swept on \(net.name)"))
             : swaps ? (String(localized: "Swapping on \(net.name)"), String(localized: "Swapped on \(net.name)"))
@@ -10377,7 +10416,7 @@ struct MoveSentence: View, Equatable {
         // their sheet over wherever you are by then, once the tray is down
         // (`AwayMark.settled`).
         let goAway: @MainActor () -> Void = {
-            guard away.began, !away.went, steps.sendAway(from: .move, landed: awayWords.done) else { return }
+            guard away.began, !away.went, steps.sendAway(from: .move, landed: awayWords.done, subject: awaySubject) else { return }
             away.went = true
             away.wentAt = Date()
             chrome.moveTray = false
@@ -11143,6 +11182,14 @@ struct MoveSentence: View, Equatable {
         // the older reading, dated, no longer "reading now".
         olderReading = false
         reach = await YourAccountReach.usable(account)
+    }
+
+    /// Once more after your own move has settled, for what Ethereum's
+    /// checked reading did not show yet (`Tokens.settles`).
+    private func readSettled() async {
+        try? await Task.sleep(for: .seconds(Tokens.settles))
+        guard !Task.isCancelled, stage == nil, receipt == nil else { return }
+        await readHoldings()
     }
 
     /// A whole reading, written. Only what changed: each write redraws the

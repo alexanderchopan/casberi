@@ -387,7 +387,7 @@ enum YourAccountTokens {
         // (`knownToken`); only one it has never met waits for Uniswap's list
         // or the chain, and is read in a second call after.
         var unknown: [String] = []
-        for r in reading.prefix(30) {
+        for r in reading.sorted(by: { $0.usd > $1.usd }).prefix(30) {
             guard let contract = r.contract, ENS.isHexAddress(contract),
                   !candidates.contains(where: { $0.contract?.lowercased() == contract.lowercased() }),
                   !unknown.contains(where: { $0.lowercased() == contract.lowercased() }) else { continue }
@@ -420,11 +420,22 @@ enum YourAccountTokens {
             }
             later += unread.indices.compactMap { strangers[$0] }
         }
-        var (found, answered) = await firstRead
+        var (found, missed) = await firstRead
+        var answered = missed.count < candidates.count
         if !later.isEmpty {
             let more = await balances(account, later, on: net)
             found += more.held
-            answered = answered || more.answered
+            missed += more.missed
+            answered = answered || more.missed.count < later.count
+        }
+        // **ONE TOKEN THAT DIDN'T ANSWER IS NOT ONE YOU DON'T HOLD (user,
+        // 2026-12-15: $100 of USDC in Holdings, no Ethereum in Swap).** Read
+        // token by token, a busy node answered for some and not others: the
+        // rest were dropped, the read still counted, and what it found was
+        // kept over the last whole one. Each stands on its last reading.
+        if answered, !missed.isEmpty {
+            found += standIns(missed, wallet: reading.map { ($0.symbol, $0.contract, $0.usd, $0.amount) },
+                              last: lastRead(account, on: net))
         }
         if WalletPerf.logs {
             NSLog("[Casberi] walletPerf| moveHeld %@ ms=%.0f known=%d later=%d", net.name,
@@ -456,6 +467,24 @@ enum YourAccountTokens {
         return out
     }
 
+    /// What stands for `missed`, the tokens no node answered for while it
+    /// answered for others: the last reading a node gave, else the Wallet's.
+    /// One neither holds is left out. A send reads its own balance.
+    static func standIns(_ missed: [Op.Token],
+                         wallet: [(symbol: String, contract: String?, usd: Double, amount: Double?)],
+                         last: [Held]) -> [Held] {
+        missed.compactMap { token in
+            if let h = last.first(where: { $0.id == (token.contract?.lowercased() ?? token.symbol) }) { return h }
+            let row = wallet.first { r in
+                token.contract.map { r.contract?.lowercased() == $0.lowercased() }
+                    ?? (r.contract == nil && r.symbol.uppercased() == token.symbol.uppercased())
+            }
+            guard let row, let amount = row.amount, amount > 0,
+                  let units = YourAccountAcross.units(amount, decimals: token.decimals), units != "0" else { return nil }
+            return Held(token: token, units: units, price: row.usd > 0 ? row.usd / amount : nil)
+        }
+    }
+
     // MARK: - The last reading a node answered, kept
 
     private struct KeptHeld: Codable { let symbol: String; let decimals: Int; let contract: String?; let units: String; let price: Double? }
@@ -483,9 +512,9 @@ enum YourAccountTokens {
     /// Tor each, all on one circuit, which a node answers with 429s in a
     /// burst (prd §1597); Multicall3 asks for all of them at once, ETH through
     /// its `getEthBalance`. A network the pools are not read on, or a call
-    /// that fails, is read token by token as before. `answered` is false
-    /// only when no node answered at all.
-    private static func balances(_ account: String, _ tokens: [Op.Token], on net: Op.Network) async -> (held: [Held], answered: Bool) {
+    /// that fails, is read token by token as before. `missed` is every token
+    /// no node answered for, which is never the same as holding none.
+    private static func balances(_ account: String, _ tokens: [Op.Token], on net: Op.Network) async -> (held: [Held], missed: [Op.Token]) {
         if YourAccountSwap.book(net.chainId) != nil, !tokens.isEmpty {
             let owner = YourAccount.w(account)
             let calls = tokens.map { token -> (to: String, data: [UInt8]) in
@@ -493,29 +522,27 @@ enum YourAccountTokens {
                     ?? (YourAccountSwap.multicall3, YourAccount.sel("getEthBalance(address)") + owner)
             }
             if let answers = try? await YourAccountChain.aggregate(net, calls) {
-                let held = zip(tokens, answers).compactMap { token, answer -> Held? in
+                var held: [Held] = [], missed: [Op.Token] = []
+                for (token, answer) in zip(tokens, answers) {
                     guard answer.ok, answer.data.count >= 32,
-                          let units = Op.decimal(hexQuantity: SafeABI.hex(Array(answer.data.prefix(32)))), units != "0" else { return nil }
-                    return Held(token: token, units: units, price: nil)
+                          let units = Op.decimal(hexQuantity: SafeABI.hex(Array(answer.data.prefix(32)))) else { missed.append(token); continue }
+                    if units != "0" { held.append(Held(token: token, units: units, price: nil)) }
                 }
-                return (held, true)
+                return (held, missed)
             }
         }
         var found: [Held] = []
-        var answered = false
-        await withTaskGroup(of: (answered: Bool, held: Held?).self) { group in
+        var missed: [Op.Token] = []
+        await withTaskGroup(of: (token: Op.Token, units: String?).self) { group in
             for token in tokens {
-                group.addTask {
-                    guard let units = await YourAccountChain.balance(net, token, of: account) else { return (false, nil) }
-                    return (true, units == "0" ? nil : Held(token: token, units: units, price: nil))
-                }
+                group.addTask { (token, await YourAccountChain.balance(net, token, of: account)) }
             }
             for await r in group {
-                answered = answered || r.answered
-                if let h = r.held { found.append(h) }
+                guard let units = r.units else { missed.append(r.token); continue }
+                if units != "0" { found.append(Held(token: r.token, units: units, price: nil)) }
             }
         }
-        return (found, answered)
+        return (found, missed)
     }
 
     #if DEBUG

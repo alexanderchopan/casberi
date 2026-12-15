@@ -62,6 +62,14 @@ check(!C.shouldTry(lastFailure: now.addingTimeInterval(-60), now: now), "a read 
 check(C.shouldTry(lastFailure: now.addingTimeInterval(-121), now: now), "the cool-off never ends")
 check(C.shouldTry(lastFailure: now.addingTimeInterval(60), now: now), "a clock set back stopped verifying for good")
 
+// A proof that takes too long.
+check(!C.isSlow(since: nil, now: now), "a first read skipped the proof")
+check(C.isSlow(since: now.addingTimeInterval(-30), now: now), "each read in a row waits out a slow proof")
+check(!C.isSlow(since: now.addingTimeInterval(-61), now: now), "one slow proof stopped verifying for good")
+check(!C.isSlow(since: now.addingTimeInterval(60), now: now), "a clock set back skipped the proof")
+check(C.readWait >= 5 && C.readWait <= 10, "a read waits too long for its proof, or not long enough to get one")
+check(C.reason(C.tookTooLong) == "The beacon chain did not answer in time", "a slow proof is not said")
+
 // Helios's answers.
 check((C.value("\"0x10\"") as? String) == "0x10", "a quantity answer was lost")
 check(C.value("null") == nil && C.value("") == nil, "a null answer read as a value")
@@ -128,6 +136,9 @@ grep -q 'if ChainVerify.isRefusal(raw) || raw == "stopped" || raw == Self.supers
 grep -q 'return "socks5h://' "$TOR" || { echo "✗ the proxy resolves names outside Tor (socks5, not socks5h)"; exit 1; }
 grep -q '"ethereum-beacon-api.publicnode.com"' "$REACH" || { echo "✗ the beacon host is not declared in NetworkReach"; exit 1; }
 
+grep -q 'return await withinWait { await ChainVerifySession.shared.read(method, text) }' "$STORE" \
+  || { echo "✗ a read waits on its proof with no time limit: a swap sits on Checking"; exit 1; }
+
 # --- the mutation pass ------------------------------------------------------
 mutate() {
   local name="$1" from="$2" to="$3"
@@ -154,6 +165,8 @@ mutate "the checkpoint lives 14 days" 'checkpointLife: TimeInterval = 13 * 86_40
 mutate "a checkpoint from the future is used" 'age >= 0 && age < checkpointLife' 'age < checkpointLife'
 mutate "the zero root is a root" '&& digits.contains { $0 != "0" }' ''
 mutate "the cool-off never ends" '>= coolOff || now < lastFailure' '>= .infinity || now < lastFailure'
+mutate "one slow proof ends verification" 'return age >= 0 && age < slowFor' 'return age >= 0'
+mutate "a read waits a minute for its proof" 'readWait: TimeInterval = 8' 'readWait: TimeInterval = 60'
 mutate "any beacon chain is mainnet's" 'guard root == mainnetGenesisRoot else { return .wrongChain(0) }' ''
 mutate "a revert is not told apart" 'raw.lowercased().contains("revert")' 'raw.isEmpty'
 mutate "an unchecked read is green" 'return (String(localized: "Not verified"), why, false)' 'return (String(localized: "Not verified"), why, true)'

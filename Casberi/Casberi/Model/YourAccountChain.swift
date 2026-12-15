@@ -97,21 +97,54 @@ enum YourAccountChain {
             if let result, !(result is NSNull) { return result }
             throw error.map { Failure(message: $0) } ?? .noAnswer(String(localized: "Your node for \(net.name) did not answer"))
         }
-        var last = "\(net.name) did not answer"
         // A node's read is small: 20s over Tor, then a fresh circuit. The
         // bundler keeps the long wait, since pricing an operation is not.
-        for url in net.rpcs {
-            let (result, error, refused) = await post(url, method, params, wait: 20)
-            if let result, !(result is NSNull) { return result }
-            if let error { last = error }
-            // **A BUSY NODE IS NOT A REFUSAL (prd §1597).** A call the node
-            // itself refused (a revert) would be refused by the next the same
-            // way; a 429 is the node's load, not the call: `mainnet.base.org`
-            // answered 20 of 60 balance reads in a burst over one circuit
-            // with a 429, and every one the next node was never asked.
-            if refused, method == "eth_call" { break }
-        }
-        throw Failure(message: last)
+        return try await firstNode(net, method, params)
+    }
+
+    /// How long a node has before the next is asked beside it: a read is
+    /// 1–3s over Tor, and a stalled one held 40s before the second node
+    /// was tried at all (user, 2026-12-15).
+    static let nextNodeAfter: TimeInterval = 6
+
+    /// The first of `net`'s nodes to answer. The next one joins as soon as
+    /// one fails, or after `nextNodeAfter` with no word.
+    private static func firstNode(_ net: Network, _ method: String, _ params: [Any]) async throws -> Any {
+        struct Asked: @unchecked Sendable { let params: [Any] }
+        struct Said: @unchecked Sendable { let result: Any?; let error: String?; let refused: Bool }
+        let asked = Asked(params: params)
+        return try await withThrowingTaskGroup(of: Said?.self) { group in
+            defer { group.cancelAll() }
+            var last = "\(net.name) did not answer"
+            var next = 0, waiting = 0
+            func ask() {
+                guard next < net.rpcs.count else { return }
+                let url = net.rpcs[next]
+                next += 1
+                waiting += 1
+                group.addTask {
+                    let (result, error, refused) = await post(url, method, asked.params, wait: 20)
+                    return Said(result: result, error: error, refused: refused)
+                }
+                guard next < net.rpcs.count else { return }
+                group.addTask { try? await Task.sleep(for: .seconds(nextNodeAfter)); return nil }
+            }
+            ask()
+            while waiting > 0, let word = try await group.next() {
+                guard let said = word else { ask(); continue }
+                waiting -= 1
+                if let result = said.result, !(result is NSNull) { return Said(result: result, error: nil, refused: false) }
+                if let error = said.error { last = error }
+                // **A BUSY NODE IS NOT A REFUSAL (prd §1597).** A call the node
+                // itself refused (a revert) would be refused by the next the same
+                // way; a 429 is the node's load, not the call: `mainnet.base.org`
+                // answered 20 of 60 balance reads in a burst over one circuit
+                // with a 429, and every one the next node was never asked.
+                if said.refused, method == "eth_call" { break }
+                ask()
+            }
+            throw Failure(message: last)
+        }.result!
     }
 
     /// A network's bundlers in the order asked: its own list, then on

@@ -27,7 +27,19 @@ enum YourAccountReach {
         // The demo's account is on every network, read off no node (§1475).
         if YourAccountDemo.isDemo(account) { return live }
         if YourAccountKey.holdsOrigin { return live }
-        return await everyNetwork { (try? await YourAccountChain.isDeployed($0, account)) == true }
+        return await everyNetwork { await isOpen($0, account) }
+    }
+
+    /// **NO ANSWER IS NOT "NOT THERE" (user, 2026-12-15: Ethereum missing
+    /// from Swap with $100 on it).** One read that failed took the whole
+    /// network off Move. An account once on a network never leaves it, so
+    /// a yes is kept, and only the first one is ever asked for.
+    private static func isOpen(_ net: Op.Network, _ account: String) async -> Bool {
+        let key = "yourAccount.open.\(net.chainId).\(account.lowercased())"
+        if UserDefaults.standard.data(forKey: key) != nil { return true }
+        guard (try? await YourAccountChain.isDeployed(net, account)) == true else { return false }
+        DefaultsWrite.set(Data([1]), forKey: key)
+        return true
     }
 
     /// The networks `holds` is true of, asked at once (prd §1601), in order.

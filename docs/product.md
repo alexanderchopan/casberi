@@ -253,6 +253,10 @@ Make private and Bridge live inside those pages.
   change included, and the count starts again at 0; from another network the
   change is still crossing, so the next transaction moves it. A Buy carries
   nothing: its change goes with the next one (2026-12-14).
+- **What you hold is what Send and Swap offer (2026-12-15).** A token or a
+  network that did not answer stands on its last reading; only an answer of
+  zero takes one away. A check against Ethereum holds a read for 8 seconds at
+  most, then the node answers and the Nodes page says Not verified.
 - After Face ID the sheet closes; a capsule says the step under way and a toast
   the end. A failure reopens the page.
 

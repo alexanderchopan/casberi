@@ -595,6 +595,10 @@ words take `DS.attentionInk`; one with an action holds five seconds.
 keeps its own line, the stamp lands where the last step stood, it holds four
 seconds, a pull down puts it away, and no tiles rain over it. With Home in
 front it stays only 1.2 seconds past the stamp: Home's slip takes the result.
+On Transactions there is no slip (2026-12-15): Under way's row is the move, and
+only a failure comes back as one. Its last line stands just over the home
+indicator, no empty line under it, and its head is the pair or the amount,
+never "Swap" or "Send".
 
 **Motion marks an event, once (2026-12-07).** Money in, a goal reached, a
 month changing, a price moving, something read. Never a page opening for the

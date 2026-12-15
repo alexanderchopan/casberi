@@ -181,6 +181,8 @@ final class PrivateSendSteps {
     private(set) var awayFrom: Source?
     /// What the toast says once it lands (prd §1806).
     private(set) var awayLanded: String?
+    /// What is moving, when the sheet that closed said so itself.
+    private(set) var awaySubject: StepSubject?
 
     /// The caller starts the clock at its tap, before a cold engine has said anything.
     func begin(_ kind: Kind, plan: Plan, swap: Bool = false, quiet: Bool = false) {
@@ -213,12 +215,13 @@ final class PrivateSendSteps {
     /// Move's running send leaves its sheet. One at a time: false while
     /// another is still going behind its own.
     @discardableResult
-    func sendAway(from source: Source, landed: String) -> Bool {
+    func sendAway(from source: Source, landed: String, subject: StepSubject? = nil) -> Bool {
         guard let current = run, current.kind == .move, current.isRunning else { return false }
         guard away?.isRunning != true else { return false }
         away = current
         awayFrom = source
         awayLanded = landed
+        awaySubject = subject
         run = nil
         return true
     }
@@ -288,6 +291,7 @@ final class PrivateSendSteps {
         away = nil
         awayFrom = nil
         awayLanded = nil
+        awaySubject = nil
     }
 
     /// One `engineStep` message from Aztec's engine, for the plan of the
@@ -393,6 +397,21 @@ final class PrivateSendSteps {
             current.ok = false; current.reason = reason; run = current
         }
     }
+}
+
+/// Who a send behind its sheet is to, how much, and whose mark it wears
+/// (prd §2026): the card is the Activity row the send is about to become.
+struct StepSubject: Equatable {
+    /// The other side, or the pair when the money stays yours.
+    var name: String
+    /// The money, signed as Activity signs it; nil where none is known.
+    var amount: String? = nil
+    /// An app's or a place's mark, by its catalogue name (a squircle).
+    var brand: String? = nil
+    /// A network's bundled mark (a circle).
+    var network: String? = nil
+    /// That network, by name.
+    var networkName: String? = nil
 }
 
 /// **THIS DEVICE, BY NAME (prd §1700x).** "Proving on this iPhone" is wrong on

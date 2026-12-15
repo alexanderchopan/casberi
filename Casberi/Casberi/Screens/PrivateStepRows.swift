@@ -77,19 +77,6 @@ struct PrivateStepRows: View {
     }
 }
 
-/// Who a send behind its sheet is to, how much, and whose mark it wears
-/// (prd §2026): the card is the Activity row the send is about to become.
-struct StepSubject: Equatable {
-    /// The other side, or the pair when the money stays yours.
-    var name: String
-    /// The money, signed as Activity signs it; nil where none is known.
-    var amount: String? = nil
-    /// An app's or a place's mark, by its catalogue name (a squircle).
-    var brand: String? = nil
-    /// A network's bundled mark (a circle).
-    var network: String? = nil
-}
-
 /// **THE RING IS THE PROGRESS (prd §2026).** One arc per step around the
 /// destination's mark: a step done is drawn, the one under way breathes, one
 /// to come is faint. Landed, every arc is the confirm green; failed, the
@@ -223,6 +210,8 @@ struct MoveStepCapsule: View {
     /// stamps, tears and leaves at once, and Home's own slip takes the result
     /// (2026-12-12).
     var overHome = false
+    /// No page is pushed over the shell's own.
+    var onShell = false
     @State private var steps = PrivateSendSteps.shared
     @State private var railgunSync = RailgunSync.shared
     @Environment(ShellChrome.self) private var chrome
@@ -256,8 +245,11 @@ struct MoveStepCapsule: View {
     /// Clear of the tab bar (62 pt and its gap). On the phone the bar is
     /// Move alone (prd §1809), so the slip stands in Move's own row, at the
     /// left, clear of the button (prd §2026), its paper running on past the
-    /// screen's edge it prints from.
-    static var overBand: CGFloat { PhoneHome.isOn ? 13 : 84 }
+    /// screen's edge it prints from. There it is measured from the screen's
+    /// own edge, just over the home indicator: measured from the safe area,
+    /// an empty line stood under its last one (user, 2026-12-15: "like some
+    /// large tab").
+    static var overBand: CGFloat { PhoneHome.isOn ? 14 : 84 }
     /// The Move button's column on the phone: its disc and the gap before it.
     static let moveColumn: CGFloat = 86
     /// What the stamped slip feeds up, so its last line clears the edge.
@@ -265,7 +257,7 @@ struct MoveStepCapsule: View {
 
     var body: some View {
         ZStack {
-            if let run = steps.away {
+            if let run = steps.away, !rowSaysIt(run) {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
                     slip(run, now: context.date)
                 }
@@ -276,7 +268,7 @@ struct MoveStepCapsule: View {
                 .transition(.move(edge: .bottom))
             }
         }
-        .animation(DS.Motion.standard, value: steps.away != nil)
+        .animation(DS.Motion.standard, value: steps.away.map { !rowSaysIt($0) } ?? false)
         // **LANDED (prd §2026, amending §1806's toast):** the stamp, the
         // hold, the tear. Under Move's sheet the slip is covered, so the
         // toast still says it there.
@@ -316,6 +308,17 @@ struct MoveStepCapsule: View {
         }
     }
 
+    /// **ONE PLACE SAYS IT (user, 2026-12-15: "we have two toast like things
+    /// for swapping").** On Transactions the move is already a row: its step
+    /// and seconds in Under way, then its day's row once it lands, so no slip
+    /// stands over the list. A failure leaves the row and comes back here,
+    /// for its tap to try again.
+    private func rowSaysIt(_ run: PrivateSendSteps.Run) -> Bool {
+        guard PhoneHome.isOn, onShell, chrome.walletStanding,
+              chrome.walletSection == .activity, chrome.walletScope == nil else { return false }
+        return run.isRunning || run.ok == true
+    }
+
     /// The stamp, the tear off its roll, a rest, the fall, then the run goes.
     private func land(_ started: Date) {
         Task { @MainActor in
@@ -345,7 +348,7 @@ struct MoveStepCapsule: View {
     }
 
     @ViewBuilder private func slip(_ run: PrivateSendSteps.Run, now: Date) -> some View {
-        let head = marked(Self.head(from: steps.awayFrom, subject: subject, swap: run.swap, network: Self.networkName(chrome)))
+        let head = marked(Self.head(from: steps.awayFrom, subject: subject, swap: run.swap, network: subject.networkName ?? Self.networkName(chrome)))
         let stamp = stamped == run.started ? head.stamp : nil
         let isTorn = torn == run.started
         let isDropped = dropped == run.started
@@ -596,6 +599,7 @@ struct MoveStepCapsule: View {
         #if DEBUG
         if let sample = Self.sample { return sample }
         #endif
+        if let said = steps.awaySubject { return said }
         switch steps.awayFrom {
         case .move:
             guard let d = chrome.moveDraft else { return nil }

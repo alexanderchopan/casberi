@@ -173,7 +173,7 @@ grep -q 'let aztecMove = (aztec == .send ? AztecMove.kept : nil) ?? AztecMove()'
   || { echo "✗ Move opened on Aztec no longer shows the send behind its sheet (prd §1777)"; exit 1; }
 grep -q 'MoveStepCapsule(' Casberi/Casberi/Shell/RootShell.swift \
   || { echo "✗ the shell no longer draws a send behind its sheet (prd §1777)"; exit 1; }
-grep -q 'if let run = steps.away {' $ROWS_SWIFT \
+grep -q 'if let run = steps.away, !rowSaysIt(run) {' $ROWS_SWIFT \
   || { echo "✗ the shell's card ticks with nothing to draw, or draws the sheet's own run (prd §1777)"; exit 1; }
 # Landed, the card says it in place, holds, then goes (prd §2026); under
 # Move's sheet, where the card is covered, the toast still says it (§1806).

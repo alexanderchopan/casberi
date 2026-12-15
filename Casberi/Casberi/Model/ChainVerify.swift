@@ -97,6 +97,24 @@ enum ChainVerify {
     /// than each waiting out another `syncWait`.
     static let coolOff: TimeInterval = 120
 
+    /// **A READ WAITS THIS LONG FOR ITS PROOF, THEN THE NODE ANSWERS (user,
+    /// 2026-12-15: a swap sat on Checking for 58 seconds, then "couldn't
+    /// reach Ethereum").** Only the first sync was bounded: a proof over a
+    /// slow circuit (~34 s measured on the phone, 2026-12-10) held each read
+    /// for as long as it took, and a swap makes several in a row. It is then
+    /// a read that could not be proven, as after any failure, and the Nodes
+    /// page says so.
+    static let readWait: TimeInterval = 8
+    /// After one ran out, reads go straight to the node for this long, or
+    /// until a proof comes back within `syncWait`.
+    static let slowFor: TimeInterval = 60
+
+    static func isSlow(since: Date?, now: Date) -> Bool {
+        guard let since else { return false }
+        let age = now.timeIntervalSince(since)
+        return age >= 0 && age < slowFor
+    }
+
     /// Whether a read should ask Helios now, given the last failure.
     static func shouldTry(lastFailure: Date?, now: Date) -> Bool {
         guard let lastFailure else { return true }
@@ -179,10 +197,13 @@ enum ChainVerify {
         raw.lowercased().contains("revert")
     }
 
+    static let tookTooLong = "took too long"
+
     /// A failure's reason, in a few words: Helios's own text is a chain of
     /// Rust errors, never shown whole.
     static func reason(_ raw: String) -> String {
         let t = raw.lowercased()
+        if t == tookTooLong { return String(localized: "The beacon chain did not answer in time") }
         if t.contains("did not sync") || t.contains("out of sync") { return String(localized: "The beacon chain did not answer in time") }
         if t.contains("checkpoint") { return String(localized: "The checkpoint was refused") }
         if t.contains("proof") || t.contains("invalid") || t.contains("mismatch") { return String(localized: "The node's answer did not prove") }
