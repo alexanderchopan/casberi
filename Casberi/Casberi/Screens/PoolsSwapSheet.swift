@@ -91,11 +91,13 @@ struct PoolsSwapSheet: View {
 
     private var steps: [MoveDeckStep] {
         [
-            MoveDeckStep(id: "token", word: String(localized: "From"), answered: true, value: "\(from) · Privacy Pools",
-                         mark: MoveRowMark(token: from, network: MoveSentence.networkMark(chainId: 1))) { close() },
+            MoveDeckStep(id: "token", word: String(localized: "From"), answered: true, // Both sides are inside Privacy Pools, its mark the badge, as
+                         // Railgun's swap (2026-12-15): never "From · Ethereum".
+                         value: from,
+                         mark: MoveRowMark(token: from, network: MoveReceiptSteps.placeMarks["Privacy Pools"])) { close() },
             MoveDeckStep(id: "buy", word: String(localized: "To"), on: open == .to, answered: to != nil,
-                         value: to.map { "\($0) · Privacy Pools" },
-                         mark: to.map { MoveRowMark(token: $0, network: MoveSentence.networkMark(chainId: 1)) }) { toggle(.to) },
+                         value: to,
+                         mark: to.map { MoveRowMark(token: $0, network: MoveReceiptSteps.placeMarks["Privacy Pools"]) }) { toggle(.to) },
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount, answered: !amount.isEmpty,
                          value: inDollars ? (dollars.isEmpty ? "" : "$\(dollars)") : (amount.isEmpty ? "" : "\(amount) \(from)"),
                          accessory: price == nil ? nil : AnyView(MoveUnitFlip(symbol: from, dollars: inDollars, tokens: amount, price: price) { on in

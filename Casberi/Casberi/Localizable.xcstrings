@@ -49176,34 +49176,6 @@
         }
       }
     },
-    "A Railgun broadcaster sends it" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Lo envía un broadcaster de Railgun"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgunのブロードキャスターが送金"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Railgun 브로드캐스터가 보냄"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "由 Railgun 广播者发送"
-          }
-        }
-      }
-    },
     "A Safe signature, a delegate, a token approval, or a transfer made to fool you." : {
       "localizations" : {
         "es" : {
@@ -301047,6 +301019,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "几分钟后就绪"
+          }
+        }
+      }
+    },
+    "Broadcaster's fee" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Comisión del emisor"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ブロードキャスターの手数料"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "브로드캐스터 수수료"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "广播者费用"
           }
         }
       }

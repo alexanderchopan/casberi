@@ -241,9 +241,7 @@ enum RailgunPocket {
         if let feesWei {
             calls += try await feeCalls(wei: feesWei)
         }
-        let sent = try await YourAccountChain.privateCalls(calls, on: accountNetwork,
-                                                           reason: String(localized: "Move to private"), stage: stage)
-        let hash = landed(sent)
+        let hash = try await carried(calls, reason: String(localized: "Move to private"), stage: stage)
         NSLog("railgunPocket| shielded | %@ | %@ of %@%@", hash ?? "not yet seen", amount, token,
               feesWei.map { " | with \($0) wei for fees" } ?? "")
         if feesWei != nil { RailgunHoldings.shared.movedIn(token: weth) }
@@ -278,10 +276,8 @@ enum RailgunPocket {
         guard u.tx.to.lowercased() == proxy, u.type != 4, u.delegate == nil, u.to.lowercased() == to.lowercased() else {
             throw Failure.notRailgun
         }
-        let sent = try await YourAccountChain.privateCalls([(to: u.tx.to, data: u.tx.data, value: PrivateMoney.decimal(hex: u.tx.value))],
-                                                           on: accountNetwork,
-                                                           reason: String(localized: "Send from Railgun"), stage: stage)
-        let hash = landed(sent)
+        let hash = try await carried([(to: u.tx.to, data: u.tx.data, value: PrivateMoney.decimal(hex: u.tx.value))],
+                                     reason: String(localized: "Send from Railgun"), stage: stage)
         NSLog("railgunPocket| unshielded | %@ | %@ of %@ to %@ | proof %d ms", hash ?? "not yet seen", amount, token, YourAccount.short(to), u.proofMs)
         return hash
     }
@@ -323,9 +319,8 @@ enum RailgunPocket {
         }
         guard let tx = prepared.tx, tx.to.lowercased() == proxy, let recipients = prepared.recipients, !recipients.isEmpty,
               recipients.allSatisfy({ $0.to.lowercased() == account }) else { throw Failure.notRailgun }
-        let sent = try await YourAccountChain.privateCalls([(to: tx.to, data: tx.data, value: PrivateMoney.decimal(hex: tx.value))],
-                                                           on: accountNetwork, reason: String(localized: "Take it back"), stage: stage)
-        let hash = landed(sent)
+        let hash = try await carried([(to: tx.to, data: tx.data, value: PrivateMoney.decimal(hex: tx.value))],
+                                     reason: String(localized: "Take it back"), stage: stage)
         NSLog("railgunPocket| taken back | %@ | shield %@ | proof %d ms", hash ?? "not yet seen", txid, prepared.proofMs ?? 0)
         return hash
     }
@@ -546,9 +541,7 @@ enum RailgunPocket {
                         stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
         try await open(reason: nil)
         let calls = try await feeCalls(wei: wei)
-        let sent = try await YourAccountChain.privateCalls(calls, on: accountNetwork,
-                                                           reason: String(localized: "Move to private"), stage: stage)
-        let hash = landed(sent)
+        let hash = try await carried(calls, reason: String(localized: "Move to private"), stage: stage)
         NSLog("railgunPocket| fees added | %@ | %@ wei", hash ?? "not yet seen", wei)
         return hash
     }
@@ -815,10 +808,30 @@ enum RailgunPocket {
         try await open(reason: nil).address
     }
 
-    private static func landed(_ sent: YourAccountChain.Sent) -> String? {
+    /// Your account's own move to or from Railgun: its transaction, or nil
+    /// while it was taken and not seen in time. **THAT ONE IS FOLLOWED
+    /// (2026-12-15), as a public send is:** `PublicPending` asks until the
+    /// chain answers and says which. Move said "Back in your account" of one
+    /// nobody had seen, and nothing looked again. The fee alone is yours to
+    /// lose, so Home drops by nothing.
+    private static func carried(_ calls: [(to: String, data: String, value: String)], reason: String,
+                                stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
+        let followed = YourAccountChain.Followed()
+        let sent = try await YourAccountChain.$following.withValue(followed) {
+            try await YourAccountChain.privateCalls(calls, on: accountNetwork, reason: reason, stage: stage)
+        }
         switch sent.outcome {
-        case .landed(let tx, _): tx
-        case .pending, .dryRun: nil
+        case .landed(let tx, _): return tx ?? "landed"
+        case .dryRun: return nil
+        case .pending:
+            if let id = followed.id, let account = YourAccountKey.address {
+                let steps = PrivateSendSteps.shared
+                PublicPending.shared.add(.init(id: id, chainId: accountNetwork.chainId, account: account,
+                                               nonceKey: SafeABI.hex(followed.nonceKey), nonce: followed.nonce, at: Date(),
+                                               swap: false, usd: 0, feeOnly: true, before: nil,
+                                               started: steps.away?.started ?? steps.run?.started))
+            }
+            return nil
         }
     }
 }

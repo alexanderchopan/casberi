@@ -506,6 +506,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Every Aztec transaction is padded to shared counts with Aztec's default
   expiry; a deposit waiting to be claimed asks iOS for time while Casberi is
   shut.
+- A Railgun move Ethereum took and has not shown is said as that ("Sent, not
+  yet seen") and followed until the chain answers, as a public send is
+  (2026-12-15), never called done.
 - Nothing moving in or out of Aztec is lost when Casberi closes mid-move
   (2026-12-15): what a claim needs is kept before the money is sent, and a
   move whose receipt was never read is found again on Ethereum.

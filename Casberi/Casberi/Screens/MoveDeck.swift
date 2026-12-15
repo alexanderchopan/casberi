@@ -186,9 +186,10 @@ struct MoveReceiptSteps: View {
     /// Send's pad draws a face on its side (`chipFace(side:)`): what you
     /// chose stands as large as the marks around it (design pass D16).
     static func face(_ address: String?) -> AnyView? {
-        // An Aztec account is twice as long, and a person all the same
+        // An Aztec account is twice as long, a Railgun one starts 0zk, and each is a person all the same
         // (walked 2026-12-15: it drew the "+" of a side still to choose).
-        guard let address, ENS.isHexAddress(address) || AztecAddressText.isAztec(address) else { return nil }
+        guard let address, ENS.isHexAddress(address) || AztecAddressText.isAztec(address)
+                || address.hasPrefix("0zk") else { return nil }
         return AnyView(WalletFace(address: address, size: sideFace, circular: true).accessibilityHidden(true))
     }
 

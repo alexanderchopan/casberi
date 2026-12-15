@@ -687,7 +687,7 @@ final class RailgunMove {
                                                            figure: String(localized: "about \(Self.usd(gas))"))])
             }
             guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
-            return PrivateCost(usd: feeUSD, parts: [.init(words: String(localized: "A Railgun broadcaster sends it"), figure: feeWords)])
+            return PrivateCost(usd: feeUSD, parts: [.init(words: String(localized: "Broadcaster's fee"), figure: feeWords)])
         }
         guard let picked, let h = holding, let price = h.price, let bps = feeBps,
               let units = Decimal(string: picked.units) else { return nil }
@@ -716,7 +716,7 @@ final class RailgunMove {
         case .takeBack where toSomeoneElse:
             guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
             usd += feeUSD
-            parts.append(.init(words: String(localized: "A Railgun broadcaster sends it"), figure: feeWords))
+            parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: feeWords))
         case .takeBack:
             guard let gas = gasUSD(RailgunPocket.unshieldGas) else { return nil }
             usd += gas
@@ -734,7 +734,7 @@ final class RailgunMove {
             } else {
                 guard let feeWords, let feeUSD = broadcasterFeeUSD else { return nil }
                 usd += feeUSD
-                parts.append(.init(words: String(localized: "A Railgun broadcaster sends it"), figure: feeWords))
+                parts.append(.init(words: String(localized: "Broadcaster's fee"), figure: feeWords))
             }
         }
         return PrivateCost(usd: usd, parts: parts)
@@ -797,9 +797,10 @@ final class RailgunMove {
             unlockedFirst = false
             PrivateSendSteps.shared.begin(.move, plan: .signed(.ethereum))
             stage = .working(String(localized: "Sending…"))
-            _ = try await RailgunPocket.addFees(wei: NSDecimalNumber(decimal: whole).stringValue) { [weak self] s in
+            let added = try await RailgunPocket.addFees(wei: NSDecimalNumber(decimal: whole).stringValue) { [weak self] s in
                 await self?.say(s)
             }
+            if added == nil { notSeen(); return }
             PrivateSendSteps.shared.finish()
             feesAdded = true
             stage = .done(String(localized: "Private in about an hour. Then send again."))
@@ -852,6 +853,7 @@ final class RailgunMove {
     /// Moves it: in through your account's shield, or back to your account.
     func run() async {
         feesAdded = false
+        unseen = false
         guard let picked, amountOK, !DemoMode.isActive else { return }
         guard mode == .deposit || !anotherIsGoing else { stage = .failed(String(localized: "A send is still on its way")); return }
         let steps = PrivateSendSteps.shared
@@ -864,9 +866,10 @@ final class RailgunMove {
                 steps.begin(.move, plan: .signed(.ethereum))
                 stage = .working(String(localized: "Sending…"))
                 let fees = feesAlong.map { NSDecimalNumber(decimal: $0).stringValue }
-                _ = try await RailgunPocket.shield(token: picked.contract, amount: picked.units, feesWei: fees) { [weak self] s in
+                let shielded = try await RailgunPocket.shield(token: picked.contract, amount: picked.units, feesWei: fees) { [weak self] s in
                     await self?.say(s)
                 }
+                if shielded == nil { notSeen(); return }
                 if Self.kept === self, steps.away != nil { steps.finishAway(); Self.kept = nil } else { steps.finish() }
                 stage = .done(String(localized: "Private in about an hour."))
             case .takeBack where toPrivate && viaFresh:
@@ -923,7 +926,7 @@ final class RailgunMove {
             case .takeBack:
                 guard let account = YourAccountKey.address else { stage = .failed(String(localized: "No account on this iPhone")); return }
                 stage = .working(String(localized: "Confirm with Face ID"))
-                _ = try await RailgunPocket.send(token: picked.contract, amount: picked.units, to: account,
+                let back = try await RailgunPocket.send(token: picked.contract, amount: picked.units, to: account,
                                                  // **BEHIND THE SHEET TOO (2026-11-27, user: "can't we
                                                  // still fix it so the sheet doesn't have to be open?",
                                                  // amends §1806 item 3):** your account signs with
@@ -931,6 +934,7 @@ final class RailgunMove {
                                                  unlocked: { [weak self] in self?.started(Self.takeBackPlan, away: true) }) { [weak self] s in
                     await self?.say(s)
                 }
+                if back == nil { notSeen(); return }
                 if Self.kept === self, steps.away != nil { steps.finishAway() } else { steps.finish() }
                 stage = .done(String(localized: "Back in your account."))
             }
@@ -967,6 +971,17 @@ final class RailgunMove {
         } catch FreshSigner.Failure.reverted {
             throw RailgunPocket.Failure.failedOnChain
         }
+    }
+
+    /// Ethereum took it and has not shown it yet: said as that, never as
+    /// done; `PublicPending` follows it from here (2026-12-15).
+    private(set) var unseen = false
+    private func notSeen() {
+        unseen = true
+        PrivateSendSteps.shared.unseen(String(localized: "Not seen yet · checking"), from: .railgun)
+        stage = .done("")
+        if Self.kept === self { Self.kept = nil }
+        RailgunHoldings.shared.afterMove()
     }
 
     /// The send came back good: behind its sheet, or in it.
@@ -1440,6 +1455,7 @@ struct MoveRailgunSentence<Head: View>: View {
     /// item 3).
     private var finishHeadline: String {
         let what = [move.amount, move.holding?.symbol ?? ""].filter { !$0.isEmpty }.joined(separator: " ")
+        if move.unseen { return String(localized: "Sent, not yet seen") }
         if move.feesAdded { return String(localized: "ETH for fees is on its way to Railgun") }
         switch move.mode {
         case .deposit: return PrivateFinish.headline(what, to: .yours("Railgun"), onItsWay: true)
@@ -1458,7 +1474,8 @@ struct MoveRailgunSentence<Head: View>: View {
 
     /// Under it, grey: what is left (a deposit's hour), else how long it took.
     private func finishNote(_ words: String) -> String? {
-        move.mode == .deposit || move.feesAdded ? words : PrivateFinish.took(stepsRun?.total)
+        if move.unseen { return nil }
+        return move.mode == .deposit || move.feesAdded ? words : PrivateFinish.took(stepsRun?.total)
     }
 
     /// Where no price makes a dollar cost: Railgun's percentage and who
@@ -1793,7 +1810,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") : String(localized: "Your public account")
             if move.pays.isEmpty {
                 out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: to,
-                                        face: move.toPrivate ? nil : move.recipient ?? YourAccountDemo.shownAddress) {
+                                        face: move.recipient ?? YourAccountDemo.shownAddress) {
                     leave(.pickRecipient)
                 })
             } else {
@@ -1802,23 +1819,28 @@ struct MoveRailgunSentence<Head: View>: View {
                 for pay in move.pays {
                     out.append(MoveDeckStep(id: "pay-\(pay.id.uuidString)", word: String(localized: "To"), answered: true,
                                             value: "\(Self.said(pay.recipient)) · \(MoveSentence.grouped(pay.amount)) \(symbol)",
-                                            remove: { withAnimation(DS.Motion.standard) { move.removePay(pay.id) } }) {})
+                                            remove: { withAnimation(DS.Motion.standard) { move.removePay(pay.id) } },
+                                            face: pay.recipient) {})
                 }
                 out.append(MoveDeckStep(id: "to", word: String(localized: "And"), on: open == .recipient,
-                                        answered: move.recipient != nil, value: move.recipient.map(Self.said)) { toggle(.recipient) })
+                                        answered: move.recipient != nil, value: move.recipient.map(Self.said),
+                                        face: move.recipient) { toggle(.recipient) })
             }
         case .swap:
             break
         }
-        let held = move.holding.map { MoveRowMark(token: $0.symbol, network: MoveSentence.networkMark(chainId: 1)) }
+        // A swap is made inside Railgun, both sides: the place's mark is each
+        // one's badge, never "From · Ethereum" (walked 2026-12-15).
+        let inside = MoveReceiptSteps.placeMarks["Railgun"]
+        let held = move.holding.map { MoveRowMark(token: $0.symbol, network: move.mode == .swap ? inside : MoveSentence.networkMark(chainId: 1)) }
         // A swap's two sides are From and To, as public Swap's (prd §2073).
         out.append(MoveDeckStep(id: "token", word: move.mode == .swap ? String(localized: "From") : String(localized: "Token"),
                                 on: open == .token, answered: move.holding != nil,
-                                value: move.holding.map { "\($0.symbol) · Ethereum" }, mark: held) { toggle(.token) })
+                                value: move.holding.map { move.mode == .swap ? $0.symbol : "\($0.symbol) · Ethereum" }, mark: held) { toggle(.token) })
         if move.mode == .swap {
             out.append(MoveDeckStep(id: "buy", word: String(localized: "To"), on: open == .buy, answered: move.buy != nil,
-                                    value: move.buy.map { "\($0.symbol) · Railgun" },
-                                    mark: move.buy.map { MoveRowMark(token: $0.symbol) }) { toggle(.buy) })
+                                    value: move.buy.map(\.symbol),
+                                    mark: move.buy.map { MoveRowMark(token: $0.symbol, network: inside) }) { toggle(.buy) })
         }
         out.append(MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount,
                                 answered: !move.amount.isEmpty,

@@ -844,8 +844,12 @@ extension FeedScreen {
             for txid in txids {
                 do {
                     let hash = try await RailgunPocket.takeBack(txid: txid, stage: { _ in })
-                    DSHaptic.success()
-                    chrome.flash(String(localized: "Back in your account"), tone: .success)
+                    if hash == nil {
+                        chrome.flash(String(localized: "Sent, not yet seen"))
+                    } else {
+                        DSHaptic.success()
+                        chrome.flash(String(localized: "Back in your account"), tone: .success)
+                    }
                     NSLog("railgunTakeBack| %@ | %@", txid, hash ?? "not yet seen")
                 } catch {
                     chrome.flash(RailgunMove.words(error))
