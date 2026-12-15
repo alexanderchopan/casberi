@@ -74,6 +74,7 @@ struct DSPushRowLabel<Leading: View>: View {
     private var threadWords: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             title
+                .lineSpacing(DSThreadBubble.leading)
                 .dsText(.body17)
                 .foregroundStyle(tint)
                 .lineLimit(DSThreadBubble.lines)

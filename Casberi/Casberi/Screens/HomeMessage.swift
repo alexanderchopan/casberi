@@ -87,6 +87,130 @@ enum HomeMessage {
         return name.hasSuffix(".bsky.social") ? String(name.dropLast(".bsky.social".count)) : name
     }
 
+    // MARK: - What happened (owner, 2026-12-15, canvas "Home feed, more native")
+
+    /// A thing you watch, which stands until you stop: a chain, a wallet app,
+    /// a metric. Its row was dated when you added it, so it hid the app's own
+    /// news and said only a name ("Linea").
+    private static let watched = [L2beatIdentity.chainPrefix, WalletbeatIdentity.walletPrefix, PostHogWatch.metricPrefix]
+    static func isWatch(_ ref: String?) -> Bool {
+        guard let ref else { return false }
+        return watched.contains { ref.hasPrefix($0) }
+    }
+
+    /// **WHAT HAPPENED COMES BEFORE WHAT YOU WATCH:** an app with any news
+    /// gives up its watch rows, which stand only where they are all it has.
+    static func happenings(_ things: [Thing]) -> [Thing] {
+        guard things.contains(where: { isWatch($0.sourceRef) }) else { return things }
+        let told = Set(things.filter { !isWatch($0.sourceRef) }.map(\.source))
+        return things.filter { !isWatch($0.sourceRef) || !told.contains($0.source) }
+    }
+
+    /// A row's words where its title is a name or a stored shape rather than
+    /// a sentence, from what the row itself holds and nothing guessed. Nil
+    /// keeps the title.
+    @MainActor static func news(_ thing: Thing) -> String? {
+        let ref = thing.sourceRef ?? ""
+        if ref.hasPrefix(L2beatIdentity.chainPrefix) {
+            return stage(thing.title, tags: thing.tags) ?? watchedLine(thing)
+        }
+        if ref.hasPrefix(WalletbeatIdentity.walletPrefix) { return watchedLine(thing) }
+        if let event = PostHogWatch.event(from: thing) {
+            let reading = PostHogState.get(event)
+            return count(event, series: reading.series, read: reading.fetchedAt)
+        }
+        if thing.source == "npm" || thing.source == "PyPI" { return released(thing.title, tags: thing.tags) }
+        if ref.hasPrefix("aws:") { return aws(thing.title, ref: ref, tags: thing.tags) }
+        return nil
+    }
+
+    /// "Linea is at Stage 0", off the stage its tags carry.
+    static func stage(_ name: String, tags: [String]) -> String? {
+        guard let stage = tags.first(where: { $0.hasPrefix("Stage ") }) else { return nil }
+        return String(localized: "\(name) is at \(stage)")
+    }
+
+    /// A watched wallet app or chain with its rater's own sentence.
+    private static func watchedLine(_ thing: Thing) -> String? {
+        guard let line = thing.summary?.trimmingCharacters(in: .whitespacesAndNewlines), !line.isEmpty else { return nil }
+        return "\(thing.title): \(line)"
+    }
+
+    /// "signed_up · 52 today": only a count read today, and only where the
+    /// event fired. Nil otherwise: yesterday's number is not today's.
+    static func count(_ event: String, series: [Int], read: Date?, now: Date = .now,
+                      calendar: Calendar = .current) -> String? {
+        guard let read, calendar.isDate(read, inSameDayAs: now), let n = series.last, n > 0 else { return nil }
+        return "\(event) · " + String(localized: "\(n) today")
+    }
+
+    /// "quill-sync 1.2.0 released", where the title is a name and a version.
+    static func released(_ title: String, tags: [String]) -> String? {
+        guard tags.contains("Release"), !tags.contains("Deprecated"), FeedLook.release(title) != nil else { return nil }
+        return String(localized: "\(title) released")
+    }
+
+    /// An alarm's state and a deploy's outcome as sentences, off the ref and
+    /// the tag Amazon's own constants are kept in.
+    static func aws(_ title: String, ref: String, tags: [String]) -> String? {
+        let name = TitleSeam.split(title).name
+        if ref.hasPrefix("aws:alarm:") {
+            return ref.contains(":ALARM:") ? String(localized: "\(name) alarm went off")
+                : String(localized: "\(name) alarm cleared")
+        }
+        if ref.hasPrefix("aws:pipeline:"), tags.contains("Failed") { return String(localized: "\(name) failed") }
+        return nil
+    }
+
+    /// The words under an ask that already said what happened: "Payment
+    /// failed" over "Grace Hopper — Subscription payment failed" is "Grace
+    /// Hopper".
+    static func under(_ ask: String, _ title: String) -> String {
+        let once = FeedLook.saidOnce(title, ask)
+        let parts = TitleSeam.split(once)
+        guard !ask.isEmpty, let line = parts.line, line.localizedCaseInsensitiveContains(ask) else { return once }
+        return parts.name
+    }
+
+    /// **A PLAN SAYS WHEN (owner, 2026-12-15).** The one time on Home: a row
+    /// for something still to come says when beside its app's name, "Calendar
+    /// · 10:00", "Todoist · Friday". News carries none; its section is new or
+    /// it is not.
+    static func when(_ thing: Thing, now: Date = .now) -> String? {
+        let event = thing.kind == .event
+        let allDay = event && thing.factList.contains { $0.action == .allDay }
+        return when(thing.dueAt ?? thing.capturedAt, event: event, allDay: allDay, now: now)
+    }
+
+    /// A due date kept as noon or midnight is a day with no hour
+    /// (`TokenBridges.allDayDate`, EventKit's date-only reminder), so it is
+    /// never drawn as a time nobody set.
+    static func when(_ date: Date, event: Bool, allDay: Bool, now: Date, calendar: Calendar = .current) -> String? {
+        let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: now),
+                                           to: calendar.startOfDay(for: date)).day ?? 0
+        guard days >= 0 else { return nil }
+        let clock = calendar.dateComponents([.hour, .minute], from: date)
+        let dateOnly = allDay || (!event && clock.minute == 0 && (clock.hour == 0 || clock.hour == 12))
+        let time = date.formatted(date: .omitted, time: .shortened)
+        switch days {
+        case 0: return dateOnly ? String(localized: "Today") : time
+        case 1: return dateOnly ? String(localized: "Tomorrow") : String(localized: "Tomorrow \(time)")
+        default:
+            let day = days < 7 ? date.formatted(.dateTime.weekday(.wide)) : date.formatted(.dateTime.month(.abbreviated).day())
+            return dateOnly ? day : String(localized: "\(day), \(time)")
+        }
+    }
+
+    /// **AN AGENT STILL AT IT TYPES (owner, 2026-12-15).** Only what Claude
+    /// says is running, and only while that reading is fresh: a session last
+    /// heard from an hour ago may have stopped since.
+    static func isWorking(ref: String?, tags: [String], moved: Date, now: Date = .now) -> Bool {
+        FeedLook.isCloudSession(ref) && tags.contains("Running") && now.timeIntervalSince(moved) < 3600
+    }
+    @MainActor static func isWorking(_ thing: Thing) -> Bool {
+        isWorking(ref: thing.sourceRef, tags: thing.tags, moved: thing.capturedAt)
+    }
+
     /// The picture a thing is, when it has one: a video's still, a game's
     /// art, a post's or a story's own picture. Never a logo, a face or a
     /// stream that ended (`BandRow.artRidesBesideIdentity`).

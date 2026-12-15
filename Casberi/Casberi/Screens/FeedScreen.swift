@@ -717,6 +717,13 @@ struct FeedScreen: View {
         var sectionTops: [String: CGFloat] = [:]
         /// Each Feed section's count today, for the pill's menu (§1208l).
         var sectionCounts: [String: Int] = [:]
+        /// Home's sections as its pill reads them (`HomeSections`): what each
+        /// has new, the asks over them, the categories drawn, and where each
+        /// name stands on screen.
+        var sectionNews: [String: Int] = [:]
+        var homeAsks = 0
+        var homeDrawn: [String] = []
+        var homeTops: [String: CGFloat] = [:]
         /// The cover (prd §389c) — picked from `days` and lifted out of
         /// `groups`, so it is stored as an id and resolved against the first
         /// day at render (never held as a `Thing` across renders: this class
@@ -1695,6 +1702,8 @@ struct FeedScreen: View {
         .overlay(alignment: .top) { feedSectionPill(proxy) }
         // The title rides the bar once it scrolls away (prd §2070).
         .bandTitleHooks(self, proxy)
+        // Home has no title to ride; it says which section you are in.
+        .homeSectionHooks(self)
         // Markets' and Notes' tiles left the floating bar (prd §1209a): the
         // band is face · bar · Wallet on every page (§1278), Notes' tiles stand under its
         // box as every page's do, and Markets' Watchlist and Alerts stand in

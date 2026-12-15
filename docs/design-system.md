@@ -355,6 +355,30 @@ a time over the balance, the feed sorted by time, your own moves as bubbles on
 the right with Move as a message field (Transactions says them already), and
 sides by whose item it is (everything connected is yours).
 
+**Home reads like Messages (2026-12-15, owner, canvas "Home feed, more
+native": "i like all your changes").** Every row stays in a bubble. Declined
+the same day: one width for all ("like a list of notifications"), and people in
+bubbles with apps bare ("it looks like it is unintentional").
+- **What apps say is a step darker** (`DSBubble.news`, `#121214` in dark), the
+  lists' own grey: still bubbles, and the words lead. The balance and what
+  needs you keep `quiet`, your own words `lifted`.
+- **Say what happened** (`HomeMessage.news`, `happenings`): a thing you watch
+  gives way to its app's news, and alone it says its state ("Linea is at Stage
+  0", "signed_up · 52 today" only when read today). A chat is who and the last
+  message. Never a fact the row does not hold.
+- **Plans say when**, beside the app's name: "Calendar · 10:00", "Todoist ·
+  Friday". A due date with no hour never shows one. News still has no time.
+- **One large picture a section;** every other pictured thing said to you has a
+  54pt one at its bubble's trailing edge (`dsThreadThumb`).
+- **Two lines in a bubble stand at 22pt,** not the ramp's 25
+  (`DSThreadBubble.leading`).
+- **A section pill** (`HomeSectionPill`): below the first section's name the
+  bar's leading end says which section you are in, on the glass and in the
+  place a page's title takes there. A tap lists them with what is new, and goes.
+  Gone at the top, and while a category is picked.
+- **An agent still working types:** a Claude Code session Claude says is
+  running, heard from within the hour, is told on the left with three dots.
+
 **One edge, and what stands in a bubble (2026-12-14).** Every bubble on every
 Wallet page stands at Home's margin (`HomeSlipPaper.margin`), so its words
 stand in the page's column under the figure. What you hold or watch is in a

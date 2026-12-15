@@ -120,13 +120,13 @@ extension BandRow {
             case let .mail(who, what), let .byline(who, what):
                 threadLine(Text(verbatim: who).fontWeight(.semibold) + Text(verbatim: " " + what.seamBound))
             case let .code(title, _, state):
-                threadLine(Text(verbatim: Self.saidOnce(title, state?.word).seamBound))
+                threadLine(Text(verbatim: underAsk(title, state?.word).seamBound))
                 if let state, threadName?.asks != true { statusWord(state) }
             case let .file(name, _, _):
                 threadLine(Text(verbatim: name))
                     .truncationMode(.middle)
             case let .status(title, status):
-                threadLine(Text(verbatim: Self.saidOnce(title, status.word).seamBound))
+                threadLine(Text(verbatim: underAsk(title, status.word).seamBound))
                 if threadName?.asks != true { statusWord(status) }
             case let .event(title, _, _, _, _, cancelled):
                 threadLine(Text(verbatim: title.seamBound))
@@ -142,8 +142,17 @@ extension BandRow {
         }
     }
 
+    /// A title under a name that already says what it asks gives up the
+    /// clause that repeats it; anywhere else, only the state's own word.
+    private func underAsk(_ title: String, _ word: String?) -> String {
+        let once = Self.saidOnce(title, word)
+        guard let threadName, threadName.asks else { return once }
+        return HomeMessage.under(threadName.name, once)
+    }
+
     private func threadLine(_ text: Text) -> some View {
         text
+            .lineSpacing(DSThreadBubble.leading)
             .dsText(.body17)
             .lineLimit(DSThreadBubble.lines)
             .fixedSize(horizontal: false, vertical: true)

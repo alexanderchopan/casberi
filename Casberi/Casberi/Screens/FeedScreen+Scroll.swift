@@ -169,6 +169,7 @@ extension FeedScreen {
         } : []
         // Picked with a chip, that category alone (`homeChips`).
         let picked = homeHeadShown ? homePicked(drawn) : nil
+        let _ = { memo.homeDrawn = drawn }()
         if quietActivity, homeHeadShown, !categories.isEmpty, drawn.isEmpty {
             Text("Nothing new in your apps")
                 .dsText(.body17).foregroundStyle(DS.textSecondary)
@@ -342,12 +343,16 @@ extension FeedScreen {
             let shown = keyed(rows)
             let pictured = HomeMessage.pictured(rows)
             let ids = rows.map(\.id)
-            let own = mine ? Set(ids) : yours
+            // An agent still working is telling you, so it stands on the
+            // left with its dots; once it stops, what you asked is yours.
+            let working = Set(rows.filter { HomeMessage.isWorking($0) }.map(\.id))
+            let own = (mine ? Set(ids) : yours).subtracting(working)
             // **ALL NEW IS SAID ONCE (2026-12-15):** the count beside the name
             // says it, and a dot on every row says nothing more. Dots stand
             // where some are new and some are not.
             // Yours count for neither.
             let told = ids.filter { !own.contains($0) }
+            let _ = { memo.sectionNews[name] = told.filter { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }.count }()
             let allNew = !alone && told.count > 1 && told.allSatisfy { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }
             let runs = Self.sides(shown.map { $0.live?.id ?? UUID() }, yours: own)
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
@@ -357,6 +362,9 @@ extension FeedScreen {
                 } else {
                     ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [],
                                  air: underChips ? ActivityWord.underChips : ActivityWord.sectionAir)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
+                            noteHomeSection(name, y)
+                        }
                 }
             } rows: {
                 if let asking {
@@ -366,7 +374,8 @@ extension FeedScreen {
                     if let thing = item.live {
                         activityAppRow(thing, from: name, fades: fades && !keeps.contains(thing.id), opens: rowOpens,
                                        order: base + n, run: runs.indices.contains(n) ? runs[n] : .init(),
-                                       pictured: thing.id == pictured, trailing: own.contains(thing.id), large: large, dots: !allNew)
+                                       pictured: thing.id == pictured, trailing: own.contains(thing.id), large: large, dots: !allNew,
+                                       plan: keeps.contains(thing.id), working: working.contains(thing.id))
                     }
                 }
             }
@@ -378,6 +387,7 @@ extension FeedScreen {
             .environment(\.dsThread, true)
             // The app's mark and name inside each bubble (`DSThreadSpeaking`).
             .environment(\.dsThreadInside, true)
+            .environment(\.dsThreadFill, DSBubble.news)
             .environment(\.dsTitleOnly, true)
             // A picked category's bubbles land in turn, as the page's did.
             .transformEnvironment(\.bubblesOpened) { if alone, let homePickedAt { $0 = homePickedAt } }
@@ -407,7 +417,8 @@ extension FeedScreen {
     func activityAppRow(_ thing: Thing, from section: String, fades: Bool = true,
                         opens: (() -> Void)? = nil, order: Int = 0,
                         run: DSThreadRun = .init(), pictured: Bool = false,
-                        trailing: Bool = false, large: Bool = false, dots: Bool = true) -> some View {
+                        trailing: Bool = false, large: Bool = false, dots: Bool = true,
+                        plan: Bool = false, working: Bool = false) -> some View {
         // **NEW IS A DOT, SEEN STAYS READABLE (owner, 2026-12-14, over
         // 2026-12-11's semibold words):** a dot after a new row's name
         // (`DSNewDot`); a seen row keeps full ink and wears nothing. At
@@ -418,16 +429,23 @@ extension FeedScreen {
         let new = fades && !trailing && ActivitySeen.shared.isNew(thing.id)
         let title = thing.title.trimmingCharacters(in: .whitespacesAndNewlines)
         let app = Self.activityAppName(thing.source)
+        // Something still to come says when beside its app (`HomeMessage.when`).
+        let when = plan ? HomeMessage.when(thing) : nil
+        let place = when.map { "\(app) · \($0)" } ?? app
         // What this message is (`HomeMessage`): a sale's amount, a person's
         // words. At accessibility sizes the row has no bubble to say either
         // in, so it keeps its whole title; with amounts hidden, the same.
         let bubbled = !typeSize.isAccessibilitySize
         let sale = bubbled && !BalancePrivacy.shared.withheld
             ? HomeMessage.sale(title: title, tags: thing.tags, priced: thing.priceValue != nil) : nil
-        let person = bubbled ? HomeMessage.person(thing) : nil
+        // A chat says who it is with and the last thing said, never "Chat
+        // with sam".
+        let chatted = bubbled && ChatFace.isPersonChat(thing) ? ChatFace.lastLine(thing) : nil
+        let person = !bubbled ? nil : chatted != nil ? ChatFace.name(thing) : HomeMessage.person(thing)
         // The wallet-only Home's three moves, at a sale's size.
         let move = large && bubbled && !BalancePrivacy.shared.withheld ? HomeMessage.move(title) : nil
-        let words = move?.words ?? sale?.words ?? HomeMessage.words(title, saidBy: person)
+        let said = chatted ?? (bubbled ? working ? String(localized: "Working on \(title)") : HomeMessage.news(thing) : nil)
+        let words = move?.words ?? sale?.words ?? said ?? HomeMessage.words(title, saidBy: person)
         // **AN OWN ACT READS AS IN ITS ROOM (prd §1987, user, of Home's
         // "Received 5.214713 USDC privately o…" under the old wallet mark:
         // "it should have new glyph and no verb right?"):** the act's glyph
@@ -439,12 +457,16 @@ extension FeedScreen {
         // A screenshot with no words yet says what it is, never its app's
         // name beside its app's icon ("Photos" under the Photos mark).
         let wordless = thing.kind == .screenshot ? String(localized: "Screenshot") : app
-        let picture = pictured && bubbled ? HomeMessage.picture(thing) : nil
+        // One large picture a section, its newest; every other pictured thing
+        // said to you carries it small at the bubble's edge.
+        let art = bubbled && (pictured || !trailing) ? HomeMessage.picture(thing) : nil
+        let picture = pictured ? art : nil
+        let thumb = pictured ? nil : art
         // The name stands over the words on every row said to you; what is
         // yours names nobody.
         let named = !words.isEmpty || move != nil || thing.kind == .screenshot
         let stacked = person != nil || sale != nil || move != nil || picture != nil || ChatFace.isPersonChat(thing)
-        let opening = named && !stacked && !trailing && bubbled ? DSThreadName(name: app, new: new && dots) : nil
+        let opening = named && !stacked && !trailing && bubbled ? DSThreadName(name: place, new: new && dots) : nil
         return DSPushRow(title: Text(verbatim: acted?.name ?? (words.isEmpty ? (move == nil ? wordless : "") : bubbled ? words.seamBound : words))
                             .fontWeight(new && !bubbled ? .semibold : nil),
                          fact: acted?.figure.map { Text(verbatim: $0) },
@@ -499,16 +521,19 @@ extension FeedScreen {
             }
             .accessibilityHidden(true)
         }
-        .accessibilityLabel(Text(verbatim: title.isEmpty ? app : "\(app), \(title)"))
+        .accessibilityLabel(Text(verbatim: [person.flatMap { chatted == nil ? nil : $0 }, place, said ?? title]
+            .compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: ", ")))
         .accessibilityValue(new ? Text("New") : Text(verbatim: ""))
         // The app's name over its words in the bubble; a row whose words ARE
         // the app's name says it once.
-        .environment(\.dsThreadSpeaker, named && stacked ? move?.name ?? HomeMessage.speaker(person, app: app) : nil)
+        .environment(\.dsThreadSpeaker, named && stacked ? move?.name ?? HomeMessage.speaker(person, app: place) : nil)
         .environment(\.dsThreadName, opening)
         .environment(\.dsThreadFigure, move?.figure ?? sale?.figure)
         .environment(\.dsThreadWordless, move != nil && words.isEmpty)
         .environment(\.dsThreadNew, new && dots && opening == nil)
         .environment(\.dsThreadPicture, picture)
+        .environment(\.dsThreadThumb, thumb)
+        .environment(\.dsThreadTyping, working)
         .environment(\.dsThreadRun, run)
         // **HOME'S BUBBLES LAND (canvas "Home threads polish", 2026-12-12):**
         // in its first moments each rises and settles in turn on the folder
@@ -657,7 +682,7 @@ extension FeedScreen {
     /// fixed for the visit, so nothing moves while you look), newest first
     /// within each half.
     static func homePerApp(_ things: [Thing]) -> [Thing] {
-        let newest = newestPerApp(things)
+        let newest = newestPerApp(HomeMessage.happenings(things))
         return newest.filter { !ActivitySeen.shared.isHidden($0.id) }
             + newest.filter { ActivitySeen.shared.isHidden($0.id) }
     }
@@ -717,6 +742,8 @@ extension FeedScreen {
         let broken = homeHeadShown ? bridges.attention : []
         let shownBroken = broken
         let shownWaiting = waiting
+        let asksDrawn = (wants != nil ? 1 : 0) + needs + risks + shownBroken.count + shownWaiting.count
+        let _ = { memo.homeAsks = asksDrawn }()
         // Who can be answered, in the order the rows stand: a reply under a
         // bubble ends its run (`DSThreadRun`).
         let replies: [Bool] = (wants != nil ? [pending && !arrived] : []) + (showsNeeds ? [false] : [])
@@ -731,9 +758,12 @@ extension FeedScreen {
                 // "4 more" is the section's count, on its head (D1).
                 // Every ask, the Wallet's behind its one row counted too.
                 ActivityWord(name: WalletSection.needsYou.label, open: nil,
-                             more: homeHeadShown ? "\((wants != nil ? 1 : 0) + needs + risks + shownBroken.count + shownWaiting.count)"
+                             more: homeHeadShown ? "\(asksDrawn)"
                                 : showsNeeds && first != nil && needs > 1 ? String(localized: "\(needs - 1) more") : nil,
                              air: ActivityWord.underDoors)
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
+                        noteHomeSection(WalletSection.needsYou.label, y)
+                    }
             } rows: {
                 if let wants {
                     activityAskRow(glyph: WalletSection.yourAccount.glyph,
@@ -854,7 +884,11 @@ extension FeedScreen {
         case "mention": return String(localized: "Mentioned you")
         default: break
         }
-        return WorkStage.outcome(WorkStage.Row(thing))?.0 ?? activityAppName(thing.source)
+        if let outcome = WorkStage.outcome(WorkStage.Row(thing)) { return outcome.0 }
+        // An alarm and a failed deploy carry their state after the seam.
+        let app = activityAppName(thing.source)
+        guard thing.source == "AWS", let state = TitleSeam.split(thing.title).line else { return app }
+        return "\(app) · \(state)"
     }
 
     /// Each waiting row's place in its run. Built by hand: a row deleted under

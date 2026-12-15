@@ -230,7 +230,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     private var shownName: String {
         guard thread else { return name }
         guard let opening, opening.asks else { return name.seamBound }
-        return (name == opening.name ? "" : FeedLook.saidOnce(name, opening.name)).seamBound
+        return (name == opening.name ? "" : HomeMessage.under(opening.name, name)).seamBound
     }
 
     /// ONE LINE, always (prd §902 — user: "don't wrap them"). A title that
@@ -243,6 +243,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                             fallback: groupedSource, circular: true)
             }
             Text(verbatim: shownName)
+                .lineSpacing(thread ? DSThreadBubble.leading : 0)
                 .dsText(.body17)
                 .environment(\.dsYourWords, yourWords)
                 .fontWeight(emphasized ? .medium : .regular)

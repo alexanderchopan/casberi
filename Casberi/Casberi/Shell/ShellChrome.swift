@@ -318,6 +318,8 @@ final class ShellChrome {
     /// user: "i like B a lot").** Set by the page in front whose title row
     /// has left the top edge; drawn to Move's left (`BandTitleView`).
     var bandTitle: BandTitle?
+    /// Home's sections while you are down among them (`HomeSectionPill`).
+    var homeSections: HomeSections?
     /// The bar's title's last name pressed: the page returns to its top.
     var bandTitleTop = 0
 

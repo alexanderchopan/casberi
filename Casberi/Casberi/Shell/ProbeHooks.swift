@@ -4057,6 +4057,16 @@ enum ProbeHooks {
                     ("threshold", "eth_call", [["to": safe, "data": "0xe75235b8"], "latest"]),
                     ("owners", "eth_call", [["to": safe, "data": "0xa0e67e2b"], "latest"]),
                     ("threshold again", "eth_call", [["to": safe, "data": "0xe75235b8"], "latest"]),
+                    // Holdings' own read: ten tokens' balances in one call, the
+                    // most proofs any read here needs.
+                    ("balances", "eth_call", [["to": YourAccountSwap.multicall3, "data": SafeABI.hex(YourAccountSwap.aggregate3(
+                        ["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", "0xdAC17F958D2ee523a2206206994597C13D831ec7",
+                         "0x6B175474E89094C44Da98b954EedeAC495271d0F", "0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+                         "0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599", "0x514910771AF9Ca656af840dff83E8264EcF986CA",
+                         "0x1f9840a85d5aF5bf1D1762F925BDADdC4201F984", "0x7Fc66500c84A76Ad7e9c93437bFc5Ac33E2DDaE9",
+                         "0x7f39C581F595B53c5cb19bD0b3f8dA6c935E2Ca0", "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf"].map {
+                            (to: $0, data: YourAccount.sel("balanceOf(address)") + YourAccount.w(safe))
+                        }))], "latest"]),
                 ]
                 var proven = 0
                 for (name, method, params) in reads {
@@ -6617,7 +6627,7 @@ enum ProbeHooks {
         // `-claudeCodeCloudSample YES` — land four cloud sessions, one in each
         // state, through the real ingest, so the session rows can be seen on
         // a simulator with no claude.ai sign-in (logs `claudeCodeCloudSample|`).
-        Hook(key: "claudeCodeCloudSample") { _, context in
+        Hook(key: "claudeCodeCloudSample") { value, context in
             Task { @MainActor in
                 let now = Date.now
                 func at(_ hours: Double) -> String {
@@ -6642,6 +6652,9 @@ enum ProbeHooks {
                     raw("cse_sample4", "Tidy the settings code", running: false, category: "completed",
                         detail: "Merged to main; nothing left", started: 80, moved: 72),
                 ].compactMap(ClaudeCodeCloud.session)
+                    // `running`: the one still working, alone, as Home's
+                    // Agents draws it (an ask moves the app to Needs you).
+                    .filter { value != "running" || $0.state == .running }
                 let added = ClaudeCodeCloudIngest.land(sessions, context: context)
                 NSLog("claudeCodeCloudSample| added=%d | %@", added,
                       sessions.map(\.state.rawValue).joined(separator: ","))

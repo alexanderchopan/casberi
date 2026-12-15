@@ -14,6 +14,12 @@ enum DSBubble {
     /// Light mode a step darker than iOS's grouped grey: on the white page
     /// `#f2f2f7` all but vanished (2026-12-10).
     static let quiet = Color.adaptive(dark: "#1c1c1e", light: "#ebebf0")
+    /// **WHAT YOUR APPS SAY IS A STEP DARKER (owner, 2026-12-15: "the darker
+    /// gray … makes it more easy to scan, and gives the vibe of bubbles and
+    /// no bubbles").** The feed's own bubbles, a list's grey in dark: still a
+    /// bubble, quiet enough that the words lead. What asks something of you
+    /// and the balance keep `quiet`, so they stand out from the news.
+    static let news = Color.adaptive(dark: "#121214", light: "#ebebf0")
     /// The open field, and a grey reply: the Move button's own grey.
     static let lifted = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")
     /// A field's and a list's corner.
@@ -112,6 +118,10 @@ struct DSThreadPicture: Equatable {
     var perishable = false
     /// A pictured bubble's width: short of the page on the narrowest phone.
     static let width: CGFloat = 264
+    /// A small one's side (`dsThreadThumb`) and its corner, the bubble's 20
+    /// less the padding around it.
+    static let thumb: CGFloat = 54
+    static let thumbRadius: CGFloat = 12
 }
 
 extension ContainerValues {
@@ -336,6 +346,12 @@ struct DSThreadBubble: ViewModifier {
     /// ~60pt, so one line cut most titles mid-thought. Three would let one
     /// bubble grow into a wall. Ledgers keep one line (§902).
     static let lines = 2
+    /// **A WRAPPED LINE STANDS AT 22 (owner, 2026-12-15, canvas "Home feed,
+    /// more native").** The ramp's `body17` opens its lines to 25 for reading;
+    /// in a bubble two lines that far apart read as two things. 22 is a
+    /// message's own leading. Set on the words before `dsText`, whose own
+    /// spacing would win from outside.
+    static let leading: CGFloat = 1.2
     /// Where the speaker's mark stands inside the bubble (`DSThreadSpeaking`),
     /// it sits this far from the bubble's edge, as Send's field marks do.
     static let markPad: CGFloat = DS.Space.s2
@@ -346,6 +362,7 @@ struct DSThreadBubble: ViewModifier {
     @Environment(\.dsThreadInside) private var inside
     @Environment(\.dsThreadRun) private var run
     @Environment(\.dsThreadPicture) private var picture
+    @Environment(\.dsThreadThumb) private var thumb
     @Environment(\.dsThreadTrailing) private var trailing
     func body(content: Content) -> some View {
         let shape = trailing ? DSBubble.reply(Self.radius, run: run) : DSBubble.told(Self.radius, run: run)
@@ -354,7 +371,7 @@ struct DSThreadBubble: ViewModifier {
             if let picture { DSThreadPictureView(picture: picture) }
             content
                 .padding(.leading, trailing ? Self.padH : markSide)
-                .padding(.trailing, trailing ? markSide : Self.padH)
+                .padding(.trailing, trailing || thumb != nil ? markSide : Self.padH)
                 .padding(.vertical, Self.padV)
         }
             .frame(width: picture == nil ? nil : DSThreadPicture.width, alignment: .leading)
@@ -401,6 +418,11 @@ extension EnvironmentValues {
     @Entry var dsThreadNew = false
     /// The picture this bubble is (`HomeMessage.picture`).
     @Entry var dsThreadPicture: DSThreadPicture? = nil
+    /// A small picture at the bubble's trailing edge, for every pictured
+    /// thing but its section's newest, which is drawn large.
+    @Entry var dsThreadThumb: DSThreadPicture? = nil
+    /// Whoever speaks is still at it: three dots after its words.
+    @Entry var dsThreadTyping = false
 }
 
 /// **ONE SHAPE, THE NAME OVER THE WORDS (owner, 2026-12-15, the critique's
@@ -441,10 +463,13 @@ extension String {
 /// its mark and words, as any other, never a grey slab with a glyph on it.
 private struct DSThreadPictureView: View {
     let picture: DSThreadPicture
+    /// The small square at a bubble's trailing edge.
+    var small = false
     @State private var image: UIImage?
     @State private var failed = false
 
-    private var height: CGFloat { (DSThreadPicture.width / picture.aspect).rounded() }
+    private var width: CGFloat { small ? DSThreadPicture.thumb : DSThreadPicture.width }
+    private var height: CGFloat { small ? width : (width / picture.aspect).rounded() }
 
     var body: some View {
         if !failed {
@@ -455,15 +480,16 @@ private struct DSThreadPictureView: View {
                         .transition(.opacity)
                 }
             }
-            .frame(width: DSThreadPicture.width, height: height)
-            .clipped()
+            .frame(width: width, height: height)
+            .clipShape(RoundedRectangle(cornerRadius: small ? DSThreadPicture.thumbRadius : 0, style: .continuous))
             .accessibilityHidden(true)
             .task(id: picture.url) { await load() }
         }
     }
 
     private func load() async {
-        let side = DSThreadPicture.width * 3
+        // A wide still fills the small square by its height.
+        let side = (small ? DSThreadPicture.thumb * max(picture.aspect, 1) : DSThreadPicture.width) * 3
         if !picture.perishable, let hit = RemoteImageLoader.cachedImage(urlString: picture.url, targetSide: side) {
             image = hit
             return
@@ -517,14 +543,27 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
     @Environment(\.dsThreadPicture) private var picture
     @Environment(\.dsThreadAsks) private var asks
     @Environment(\.dsThreadWordless) private var wordless
+    @Environment(\.dsThreadThumb) private var thumb
+    @Environment(\.dsThreadTyping) private var typing
     /// The mark inside a bubble (owner, 2026-12-14: larger in the feed, "ok").
     static var mark: CGFloat { 36 }
 
     var body: some View {
+        if let thumb {
+            HStack(spacing: DS.Space.s3) {
+                spoken
+                DSThreadPictureView(picture: thumb, small: true)
+            }
+        } else {
+            spoken
+        }
+    }
+
+    private var spoken: some View {
         let speaker = opening?.name ?? said
         let new = fresh || opening?.new == true
         let named = speaker.map { !$0.isEmpty } ?? false
-        HStack(alignment: named ? .top : .center, spacing: DS.Space.s2) {
+        return HStack(alignment: named ? .top : .center, spacing: DS.Space.s2) {
             // The mark at a notification's size: every lead is drawn at the
             // row's 30, so it is scaled, never rebuilt per caller.
             if !trailing { face }
@@ -551,6 +590,13 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                     HStack(spacing: DS.Space.s2) {
                         words
                         if new, !named { DSNewDot() }
+                        if typing {
+                            TypingDots()
+                                .frame(width: 3 * 8 + 2 * 6, height: 8)
+                                .scaleEffect(0.7)
+                                .frame(width: 26, height: 6)
+                                .accessibilityHidden(true)
+                        }
                     }
                 }
             }

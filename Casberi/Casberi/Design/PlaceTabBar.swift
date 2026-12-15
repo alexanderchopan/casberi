@@ -155,6 +155,9 @@ struct PlaceTabBar: View {
             if let title = chrome.bandTitle, !chrome.moveMenu {
                 BandTitleView(title: title, height: size)
                     .transition(.opacity)
+            } else if let sections = chrome.homeSections, !chrome.moveMenu {
+                HomeSectionPill(sections: sections, height: size) { chrome.feedJump = $0 }
+                    .transition(.opacity)
             }
             Spacer(minLength: 0)
             // **MOVE ALONE (prd §1814, retiring §1812's Home seat; user: "now
