@@ -269,6 +269,21 @@ thread about 60pt, so one line cut most titles mid-thought
 Ledgers keep one line (§902). The bubble's row ends in a margin, never a
 `Spacer`, which wrapped titles that fit.
 
+**Home's bubble is a notification (2026-12-14, owner, canvas "Home feed
+improvements", C: "putting the icon inside the chat bubble ... makes it
+read more like a notification and actually is an easier way to read
+it").** On Home the speaker stands inside its bubble, as Send's fields hold
+their mark: the app's mark at the bubble's leading edge, its name in grey
+`label12` over the words, the words still two lines at most
+(`DSThreadSpeaking`, `dsThreadInside`, `dsThreadSpeaker`). The mark is 36pt, the bubble's padding around it even (`DSThreadBubble.markPad`). Each bubble opens
+on its own colour and name, so the thread no longer reads as one grey
+column beside a column of marks. A row whose words already name the app
+(Reconnect's app, Account) draws no name. Risks and Transactions keep the
+mark beside the bubble. Declined the same day: older rows as a row of
+icons, news as a list with only Needs you in bubbles (bubbles stay, for
+cohesion with Move), and a time on every bubble (Home shows each app's
+newest, so it says little).
+
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks
 three full-width bubbles. Its own main list runs on the page
@@ -389,12 +404,42 @@ Home's money.
 Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
 2026-12-11), Places, Fees, Round-ups, Watchlist, Following, Linked.
 
-**Home's slip (2026-12-12).** The phone's balance and every line under it
-stand on one slip in `DS.receiptPaper`, torn above the category icons
-(`HomeSlip`). Accounts, Risks and Apps stay above it. It is the one paper
-whose lines do not all add up: Transactions to Following are doors. No stamp
-and no "checked": it speaks only when a reading is behind, in the status
-line at its foot. A first run has no slip.
+**Home's slip (2026-12-12).** The phone's balance and the lines that add
+up to it (Private, Public, Linked) stand on one slip in `DS.receiptPaper`
+(`HomeSlip`). Accounts, Risks and Apps stay above it. No stamp and no
+"checked": it speaks only when a reading is behind, in the status line at
+its foot. A first run has no slip.
+
+**Home's five places are an index (2026-12-14, owner, canvas "Home as a
+collage", 1: "lets ship 1 … but make the values gray").** Transactions,
+Statement, Round-ups, Watchlist and Following stand under the slip's tear on
+the page, above the category icons: a `body17` medium name, dots in
+`DS.textTertiary` to the figure (`HomeLeader`, dots, never a line), the
+figure grey, the chevron. One line while it fits; at the largest sizes the
+figure goes under its name. Declined the same day, each built or drawn: the
+places on cards in a wallet (every colourway "unpolished"), a collage of
+objects (a till receipt, a calendar page, a punch card, a ticker tape, a
+photo strip; seen on the simulator, "too cute and doesn't really help"),
+tear-off tabs, rows led by small objects (they compete with the category
+icons), the index in a dotted ticket outline, the balance as a bubble with
+the places as its reply, and two slips. The balance as a bubble with the
+index under it (3c) was the close second.
+
+**No tear, no loop (2026-12-14, owner: "people will laugh if we ship this
+version. lets do as you say, no torn marks and no sharpie").** The slip is a
+card with four rounded corners, and the index stands bare under it. Tried and
+pulled the same hour: a grey hand-drawn marker loop round the places, in
+white, grey and chalk, and a clean line on the sides and foot. Do not bring
+back a drawn mark or a torn edge on Home.
+
+**The marker loop is a moment, not a fixture (2026-12-14, owner: "literally
+around the transactions line when there is a new transaction and the amount
+changes", in the same release).** `HomeFigureCircle`: when Transactions'
+figure on Home differs from the last one you were shown, a grey loop
+(systemGray2, 2.5pt, a fixed wander) draws itself round it in 0.7s, holds,
+and fades; under Reduce Motion it fades in whole. At rest nothing is drawn,
+so the rule above stands. It is the only drawn mark in the app, and only on
+that figure; a masked figure is never circled.
 
 **It prints when money changes, never on open (2026-12-12).** Money in, and
 your own send once its slip has torn off, bring the new figure up in one

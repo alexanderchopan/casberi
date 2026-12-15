@@ -40,6 +40,7 @@ struct DSPushRowLabel<Leading: View>: View {
     /// as every row beside it is (§1818).
     @Environment(\.dsTitleOnly) private var titleOnly
     @Environment(\.dsThread) private var thread
+    @Environment(\.dsThreadInside) private var inside
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -47,17 +48,16 @@ struct DSPushRowLabel<Leading: View>: View {
             // A thread's row (`DSThreadBubble`): the mark is the speaker,
             // the words and their fact stand in a bubble that hugs them.
             HStack(alignment: .bottom, spacing: DS.Space.s2) {
-                leading()
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    title
-                        .dsText(.body17)
-                        .foregroundStyle(tint)
-                        .lineLimit(DSThreadBubble.lines)
-                        .fixedSize(horizontal: false, vertical: true)
-                    DSPushRowTrail(fact: fact, factTone: factTone, busy: busy, opens: opens)
-                        .fixedSize()
+                if inside {
+                    // Home: the mark inside, its app's name over the words
+                    // (`DSThreadSpeaking`).
+                    DSThreadSpeaking { leading() } words: { threadWords }
+                        .modifier(DSThreadBubble())
+                } else {
+                    leading()
+                    threadWords
+                        .modifier(DSThreadBubble())
                 }
-                .modifier(DSThreadBubble())
             }
             // A margin, not a `Spacer`: a spacer took a share of the row and
             // wrapped a title that fit (`DSThreadBubble.lines`).
@@ -66,6 +66,19 @@ struct DSPushRowLabel<Leading: View>: View {
             .contentShape(Rectangle())
         } else {
             plain
+        }
+    }
+
+    /// A thread bubble's words and their fact.
+    private var threadWords: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            title
+                .dsText(.body17)
+                .foregroundStyle(tint)
+                .lineLimit(DSThreadBubble.lines)
+                .fixedSize(horizontal: false, vertical: true)
+            DSPushRowTrail(fact: fact, factTone: factTone, busy: busy, opens: opens)
+                .fixedSize()
         }
     }
 

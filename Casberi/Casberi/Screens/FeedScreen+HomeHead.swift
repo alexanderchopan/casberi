@@ -101,14 +101,13 @@ extension FeedScreen {
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
             if !homeBare {
-                homeActivityRows(visible)
                 // The lines stand clear of the feed's panel (prd §1868), and
                 // that air carries the head's status line.
                 // The slip's foot: a reading that is behind says so here
                 // (user, 2026-12-12: "i don't know about positives"), then
-                // the paper is torn off above the feed.
+                // the card's rounded foot.
                 // A stack, so a live balance's empty line still has its row:
-                // without one there is no tear.
+                // without one the card has no foot.
                 VStack(spacing: DS.Space.s1) {
                     if let sending = homeSendLine {
                         homeSendText(sending)
@@ -125,6 +124,12 @@ extension FeedScreen {
                     .homeSlipRow(.foot)
                     .listRowSeparator(.hidden)
                     .accessibilityHidden(homeSendLine == nil)
+                // **THE FIVE PLACES LEFT THE SLIP (owner, 2026-12-14, canvas
+                // "Home as a collage", 1: "lets ship 1 … but make the values
+                // gray").** The slip holds what adds up; the places that do
+                // not stand under the card on the page, an index: a name,
+                // dots, the grey figure.
+                homeActivityRows(visible)
             }
             // What is new stands on its panel from here down (prd §1858).
             if !homeBare {
@@ -760,50 +765,86 @@ extension FeedScreen {
 
     /// **THE FIVE DOORS ARE THE SIDES' LINES (2026-12-07, over 2026-12-06's
     /// "Activity" group; user: "should they each be the size of the title
-    /// and don't have 'activity'").** No name over them and no gap: each is
-    /// a heavy name at the sides' size and pitch, and what tells it from a
-    /// balance is its figure, grey and a rung down. The order is what your
+    /// and don't have 'activity'").** No name over them; the 2026-12-14 note
+    /// below replaced how each one draws. The order is what your
     /// money did, then what you watch: Transactions, Statement, Round-ups
     /// while they are on, Watchlist, Following while you follow a wallet.
+    ///
+    /// **OFF THE SLIP, AN INDEX (owner, 2026-12-14).** They stand under the
+    /// card on the page, a `body17` name, dots (`HomeLeader`), the
+    /// figure grey: the slip keeps what adds up, and the index reads apart
+    /// from it at a glance.
     @ViewBuilder
     func homeActivityRows(_ visible: [Thing]) -> some View {
-        homeTransactionsLine(visible)
-            // A finished move lands Home here (`chrome.feedJump`), where
-            // Transactions names it.
-            .id(Self.scrollAnchor(Self.homeWalletName))
-        homeStatementLine
-        if RoundUps.setting.on { homeRoundUpsLine }
-        homeWatchLine
-        homeFollowingLine
+        // One row, the five in one column, each its own button.
+        VStack(spacing: 0) {
+            homeTransactionsLine(visible)
+            homeStatementLine
+            if RoundUps.setting.on { homeRoundUpsLine }
+            homeWatchLine
+            homeFollowingLine
+        }
+        .padding(.top, DS.Space.s2)
+        .padding(.bottom, DS.Space.s4)
+        // A finished move lands Home here (`chrome.feedJump`), where
+        // Transactions names it.
+        .id(Self.scrollAnchor(Self.homeWalletName))
+        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
     }
 
-    /// One of the doors: a heavy white name, a grey figure, the chevron.
-    private func homeActivityLine(_ name: String, figure: Text?, action: @escaping () -> Void) -> some View {
+    /// One of the places: a white name, dots, a grey figure, the chevron.
+    private func homeActivityLine(_ name: String, figure: Text?, circled: String? = nil, action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             ActivitySeen.shared.leavingForPage()
             action()
         } label: {
-            DSLineOrStack {
-                Text(verbatim: name).dsText(.heading20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-            } figure: {
+            // One line while it fits, the dots taking what is left; at
+            // the largest sizes the figure goes under its name (§1553:
+            // nothing on Home is cut).
+            ViewThatFits(in: .horizontal) {
                 HStack(spacing: DS.Space.s2) {
+                    Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                        .lineLimit(1).fixedSize()
+                    HomeLeader()
                     if let figure {
                         figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                            .lineLimit(1).fixedSize()
+                            // Circled once when it changes (`HomeFigureCircle`);
+                            // the stacked branch below, for the largest sizes,
+                            // stays still.
+                            .homeFigureCircle(circled)
                     }
-                    Image(systemName: "chevron.right")
-                        .dsGlyph(.tick, weight: .bold)
-                        .foregroundStyle(DS.textSecondary)
-                        .accessibilityHidden(true)
+                    homePlaceChevron
                 }
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
+                    Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: DS.Space.s2) {
+                        if let figure {
+                            figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        homePlaceChevron
+                    }
+                }
+                .padding(.vertical, DS.Space.s1)
+                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
             }
             .modifier(HomeSideLinePitch())
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
-        .homeSlipRow()
-        .listRowSeparator(.hidden)
+    }
+
+    private var homePlaceChevron: some View {
+        Image(systemName: "chevron.right")
+            .dsGlyph(.tick, weight: .bold)
+            .foregroundStyle(DS.textSecondary)
+            .accessibilityHidden(true)
     }
 
     /// One place on Home: a network or a private place, with all it holds.
@@ -1103,8 +1144,9 @@ extension FeedScreen {
     /// lists those same moves, so the line said one of them twice. A day
     /// with no money names the last day that had some.
     func homeTransactionsLine(_ visible: [Thing]) -> some View {
-        homeActivityLine(WalletSection.activity.label,
-                         figure: Self.homeDayNetWords(Self.walletMoves(activityMoneyRows(visible))).map { Text(verbatim: $0) }) {
+        let words = Self.homeDayNetWords(Self.walletMoves(activityMoneyRows(visible)))
+        return homeActivityLine(WalletSection.activity.label,
+                                figure: words.map { Text(verbatim: $0) }, circled: words) {
             chrome.openWalletActivity(fromActivity: Self.homeWalletName)
         }
     }

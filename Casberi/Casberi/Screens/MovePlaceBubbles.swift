@@ -3,7 +3,9 @@ import SwiftUI
 /// **SEND'S FROM FILTERS IN BUBBLES (2026-12-12, user: "dude that is so
 /// cool"; "definitely want the second row").** Private or Public first, then
 /// that side's places over the list. A bubble narrows the list, and only a row
-/// picks. The same bubble again brings everything back. Send's From alone.
+/// picks. The same bubble again brings everything back. Send's and Swap's
+/// From (2026-12-14, user: "a user is picking what from their existing
+/// holdings to swap out of same like in send").
 struct MovePlaceBubbles: View {
     let places: [MoveTokenPlace]
     @State private var side: String?

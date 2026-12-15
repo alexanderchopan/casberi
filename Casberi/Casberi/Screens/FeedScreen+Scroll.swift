@@ -348,6 +348,8 @@ extension FeedScreen {
             // bubble (`DSThreadBubble`).
             .environment(\.feedSectionPanelFilled, false)
             .environment(\.dsThread, true)
+            // The app's mark and name inside each bubble (`DSThreadSpeaking`).
+            .environment(\.dsThreadInside, true)
             .environment(\.dsTitleOnly, true)
         }
     }
@@ -445,6 +447,9 @@ extension FeedScreen {
             .accessibilityHidden(true)
         }
         .accessibilityLabel(Text(verbatim: words.isEmpty ? app : "\(app), \(words)"))
+        // The app's name over its words in the bubble; a row whose words ARE
+        // the app's name says it once.
+        .environment(\.dsThreadSpeaker, words.isEmpty && thing.kind != .screenshot ? nil : app)
         // **HOME'S BUBBLES LAND (canvas "Home threads polish", 2026-12-12):**
         // in its first moments each rises and settles in turn on the folder
         // spring, as Move's pages do (`DSBubbleClock` on the list); a row met
@@ -705,6 +710,8 @@ extension FeedScreen {
                                    word: first == nil ? "\(needs)" : "") {
                         chrome.openWalletPage(.needsYou, fromActivity: WalletSection.needsYou.label)
                     }
+                    // The Wallet speaks its first ask; "Wallet" alone names itself.
+                    .environment(\.dsThreadSpeaker, first == nil ? nil : String(localized: "Wallet"))
                 }
                 if risks > 0 {
                     activityAskRow(glyph: WalletSection.threats.glyph,
@@ -729,6 +736,7 @@ extension FeedScreen {
             // A): each ask its own told bubble, no panel under them.
             .environment(\.feedSectionPanelFilled, false)
             .environment(\.dsThread, true)
+            .environment(\.dsThreadInside, true)
             .environment(\.dsTitleOnly, true)
             // The thread's first speaker lands first (`bubbleArrives`).
             .bubbleArrives(0)
@@ -2107,6 +2115,7 @@ struct ActivityWord: View {
     /// In a thread the name is who is speaking: a small label over the
     /// bubbles, at their leading edge (canvas "Home: bubbles, not cards", A).
     @Environment(\.dsThread) private var thread
+    @Environment(\.dsThreadInside) private var threadInside
 
     var body: some View {
         Group {
@@ -2169,7 +2178,10 @@ struct ActivityWord: View {
                     .fixedSize()
             }
         }
-            .padding(.leading, DSRoomChassis.rowInset + (thread ? DS.Mark.row + DS.Space.s2 : 0))
+            // Over the bubbles' column; where the mark stands inside them,
+            // over the marks (`DSThreadSpeaking`).
+            .padding(.leading, DSRoomChassis.rowInset
+                     + (thread ? (threadInside ? DSThreadBubble.markPad : DS.Mark.row + DS.Space.s2) : 0))
             // The count ends where the rows' facts end (D1).
             .padding(.trailing, more?.isEmpty == false || (thread && time != nil)
                      ? DSRoomChassis.rowInset : DS.Space.s4)

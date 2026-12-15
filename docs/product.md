@@ -116,8 +116,15 @@ One scroll and the only root.
 - **A last reading says its age (2026-12-08):** a balance not read just now
   shows "as of 5m ago" under it. After your own send or swap lands, the
   balance is read again at 30 seconds and 150 seconds.
-- **On a slip (2026-12-12):** the balance and the lines under it, the five
-  doors included, are printed on one receipt slip, torn off above the feed.
+- **On a slip (2026-12-12):** the balance and the lines that add up to it
+  are printed on one receipt slip, a rounded card above the five places
+  (no torn edge since 2026-12-14).
+- **The five places are an index (2026-12-14):** Transactions, Statement,
+  Round-ups, Watchlist and Following stand under the slip on the page, each a
+  name, dots and its grey figure, each a door. They do not add up, so they
+  left the paper; scanning them is reading down one column.
+  When Transactions' figure changes, a grey marker loop circles it once and
+  fades, so a new transaction is noticed without a badge.
 - **Your money first:** the balance (a door to Holdings), the day's change,
   then Private, Public and Linked as one bold line each (Private first, in
   every list: Home, Holdings, Receive, Move, Account, the widget). Public and Private
@@ -137,8 +144,9 @@ One scroll and the only root.
   category's name is a word, not a door (categories have no page on the phone),
   and the circles above jump to its section. Life holds the day's calendars and
   to-dos, your notes and Life's apps, as one section. No You section closes
-  Home (2026-12-09): a thing with no category is not news. An app's row is its icon
-  and its newest thing, and opens the app's page. Each app's newest thing
+  Home (2026-12-09): a thing with no category is not news. An app's row is one bubble
+  holding its icon, its name and its newest thing, as a notification does
+  (2026-12-14), and opens the app's page. Each app's newest thing
   always stands, so Home reads as notifications and never empties
   (2026-12-11, over 2026-12-08's "seen rows leave"). What is new (not on
   screen when you last left Home, not opened since) leads its section in
@@ -176,9 +184,9 @@ Make private and Bridge live inside those pages.
   name, with no app. The link is Copy and Share, never printed; a waiting
   link stands in Holdings › Private (amber after a week) with Take it back,
   home to your public account; a claim is told. Private by default: From's list leads with Private's places,
-  each in its own bubble with what it holds (2026-12-12). On Send, bubbles
-  over the list filter it: Private or Public, then that side's places; only a
-  row picks. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
+  each in its own bubble with what it holds (2026-12-12). On Send and Swap
+  (2026-12-14), bubbles over the From list filter it: Private or Public, then
+  that side's places; only a row picks. No amount is ever filled in for you, nothing is picked for you (2026-12-07: a
   pre-picked private send opened filled in, and the tokens were never
   seen). To lists your private places and your public account, each with
   its balance; your public account takes private money back. Yours lead, then the wallets you follow,

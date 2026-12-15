@@ -60,9 +60,16 @@ extension BandRow {
             // A thread's row (Home, `dsThread`): the lead outside, one line
             // in a told bubble that hugs it, as `DSFeedRow`'s thread branch.
             HStack(alignment: .bottom, spacing: DS.Space.s2) {
-                if groupedSource == nil { lookLead(look) }
-                threadBody(look)
-                    .modifier(DSThreadBubble())
+                if threadInside, groupedSource == nil {
+                    // Home: the mark inside, its app's name over the words
+                    // (`DSThreadSpeaking`).
+                    DSThreadSpeaking { lookLead(look) } words: { threadBody(look) }
+                        .modifier(DSThreadBubble())
+                } else {
+                    if groupedSource == nil { lookLead(look) }
+                    threadBody(look)
+                        .modifier(DSThreadBubble())
+                }
             }
             // A margin, not a `Spacer`: a spacer took a share of the row and
             // wrapped a title that fit (`DSThreadBubble.lines`).

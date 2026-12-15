@@ -107,6 +107,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// A thread whose bubbles carry their line under the words (Risks'
     /// "What you rely on"); Home's stay titles alone.
     @Environment(\.dsThreadLine) private var threadLine
+    @Environment(\.dsThreadInside) private var inside
 
     /// The line this row draws, nil on the Feed (prd §1497).
     private var shownLine: Text? { titleOnly ? nil : line }
@@ -117,21 +118,19 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
             // that hugs them (`DSThreadBubble`). Under an app's own icon
             // (`dsGroupedSource`) that icon is the speaker already.
             HStack(alignment: .bottom, spacing: DS.Space.s2) {
-                if groupedSource == nil {
-                    lead
-                        .frame(width: Self.leadSize, height: Self.leadSize)
-                }
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        title
-                        trailing
+                if inside, groupedSource == nil {
+                    // Home: the mark inside, its app's name over the words
+                    // (`DSThreadSpeaking`).
+                    DSThreadSpeaking { lead } words: { threadWords }
+                        .modifier(DSThreadBubble())
+                } else {
+                    if groupedSource == nil {
+                        lead
+                            .frame(width: Self.leadSize, height: Self.leadSize)
                     }
-                    if threadLine, let line = shownLine {
-                        styledLine(line, lines: DSThreadBubble.lines)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
+                    threadWords
+                        .modifier(DSThreadBubble())
                 }
-                .modifier(DSThreadBubble())
             }
             // A margin, not a `Spacer`: a spacer took a share of the row and
             // wrapped a title that fit (`DSThreadBubble.lines`).
@@ -139,6 +138,20 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
             .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             plain
+        }
+    }
+
+    /// A thread bubble's words, their fact, and the line where it is kept.
+    private var threadWords: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                title
+                trailing
+            }
+            if threadLine, let line = shownLine {
+                styledLine(line, lines: DSThreadBubble.lines)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 

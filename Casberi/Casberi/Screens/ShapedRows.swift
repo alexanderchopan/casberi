@@ -615,6 +615,8 @@ struct BandRow: View {
     /// lead outside and one line inside `DSThreadBubble`, as `DSFeedRow`
     /// does, or a GitHub ask in Needs you stood bare among bubbles.
     @Environment(\.dsThread) var thread
+    /// Home: the lead stands inside the bubble (`DSThreadSpeaking`).
+    @Environment(\.dsThreadInside) var threadInside
     /// Transactions' quiet ledger (`FeedScreen.walletLedgerWeight`): an
     /// amount regular, money in semibold.
     @Environment(\.walletLedgerAmounts) var ledgerAmounts

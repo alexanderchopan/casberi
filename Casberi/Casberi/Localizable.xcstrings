@@ -1,6 +1,54 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Next charge in %lld days" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Próximo cargo en %lld días" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "次の請求は%lld日後" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "다음 결제 %lld일 후" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "%lld 天后下次扣款" } }
+      }
+    },
+    "Next charge today" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Próximo cargo hoy" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "次の請求は今日" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "다음 결제 오늘" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "今天下次扣款" } }
+      }
+    },
+    "Next charge tomorrow" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Próximo cargo mañana" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "次の請求は明日" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "다음 결제 내일" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "明天下次扣款" } }
+      }
+    },
+    "Renews in %lld days" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Se renueva en %lld días" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "%lld日後に更新" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "%lld일 후 갱신" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "%lld 天后续订" } }
+      }
+    },
+    "Renews today" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Se renueva hoy" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "今日更新" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "오늘 갱신" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "今天续订" } }
+      }
+    },
+    "Renews tomorrow" : {
+      "localizations" : {
+        "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Se renueva mañana" } },
+        "ja" : { "stringUnit" : { "state" : "needs_review", "value" : "明日更新" } },
+        "ko" : { "stringUnit" : { "state" : "needs_review", "value" : "내일 갱신" } },
+        "zh-Hans" : { "stringUnit" : { "state" : "needs_review", "value" : "明天续订" } }
+      }
+    },
     "Casberi doesn't make Tacit accounts. Make one on Tacit's site with a wallet, make that wallet your co-signer, and Casberi opens your Tacit account with it. Casberi never stores its key: the account closes when Casberi does." : {
       "localizations" : {
         "es" : { "stringUnit" : { "state" : "needs_review", "value" : "Casberi no crea cuentas de Tacit. Crea una en el sitio de Tacit con una billetera, haz de esa billetera tu cofirmante y Casberi abrirá tu cuenta de Tacit con ella. Casberi nunca guarda su clave: la cuenta se cierra cuando cierras Casberi." } },

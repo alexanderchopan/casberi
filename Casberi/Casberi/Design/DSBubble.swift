@@ -257,13 +257,18 @@ struct DSThreadBubble: ViewModifier {
     /// ~60pt, so one line cut most titles mid-thought. Three would let one
     /// bubble grow into a wall. Ledgers keep one line (§902).
     static let lines = 2
+    /// Where the speaker's mark stands inside the bubble (`DSThreadSpeaking`),
+    /// it sits this far from the bubble's edge, as Send's field marks do.
+    static let markPad: CGFloat = DS.Space.s2
     /// The bubble's grey (`dsThreadFill`): Home's `DSBubble.quiet`; Risks
     /// takes its panels' own grey, so its bubbles and the Privacy and
     /// Ratings panels over them are one tone (owner, 2026-12-10).
     @Environment(\.dsThreadFill) private var fill
+    @Environment(\.dsThreadInside) private var inside
     func body(content: Content) -> some View {
         content
-            .padding(.horizontal, Self.padH)
+            .padding(.leading, inside ? Self.markPad : Self.padH)
+            .padding(.trailing, Self.padH)
             .padding(.vertical, Self.padV)
             .background(fill, in: DSBubble.told(Self.radius))
             // The words take the line before the air beside them does: with
@@ -281,6 +286,53 @@ extension EnvironmentValues {
     @Entry var dsThreadLine = false
     /// A thread bubble's grey (`DSThreadBubble`).
     @Entry var dsThreadFill: Color = DSBubble.quiet
+    /// The speaker's mark stands INSIDE its bubble, its name over the words,
+    /// as Send's fields draw a mark and a label over their value (Home,
+    /// `DSThreadSpeaking`).
+    @Entry var dsThreadInside = false
+    /// Who speaks in this row's bubble: its app's name, drawn over the words
+    /// where the bubble holds its mark (`dsThreadInside`). Nil where the
+    /// words already name it (Reconnect's app, Account).
+    @Entry var dsThreadSpeaker: String? = nil
+}
+
+/// **HOME'S BUBBLE IS A NOTIFICATION (owner, 2026-12-14, canvas "Home feed
+/// improvements", C: "putting the icon inside the chat bubble ... makes it
+/// read more like a notification and actually is an easier way to read
+/// it").** Home's bubbles stood in one grey column beside a column of marks
+/// and read as a wall. The speaker now stands inside its bubble, as Send's
+/// fields hold their mark: the app's mark at the leading edge, its name small
+/// and grey over the words, the words still up to two lines. Each bubble
+/// opens on its own colour and its own name. Outside `dsThreadInside` the
+/// mark stands beside the bubble, as before.
+struct DSThreadSpeaking<Mark: View, Words: View>: View {
+    @ViewBuilder var mark: Mark
+    @ViewBuilder var words: Words
+    @Environment(\.dsThreadSpeaker) private var speaker
+    /// The mark inside a bubble (owner, 2026-12-14: larger in the feed, "ok").
+    static var mark: CGFloat { 36 }
+
+    var body: some View {
+        let named = speaker.map { !$0.isEmpty } ?? false
+        HStack(alignment: named ? .top : .center, spacing: DS.Space.s2) {
+            // The mark at a notification's size: every lead is drawn at the
+            // row's 30, so it is scaled, never rebuilt per caller.
+            mark
+                .frame(width: DS.Mark.row, height: DS.Mark.row)
+                .scaleEffect(Self.mark / DS.Mark.row)
+                .frame(width: Self.mark, height: Self.mark)
+            VStack(alignment: .leading, spacing: 0) {
+                if named, let speaker {
+                    Text(verbatim: speaker)
+                        .dsText(.label12)
+                        .foregroundStyle(DS.textSecondary)
+                        .lineLimit(1)
+                }
+                words
+            }
+            .layoutPriority(1)
+        }
+    }
 }
 
 /// **A THREAD TELLS TIME AS MESSAGES DOES (canvas "Home threads polish",

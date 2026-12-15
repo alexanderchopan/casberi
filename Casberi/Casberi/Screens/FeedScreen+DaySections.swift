@@ -1178,6 +1178,9 @@ extension FeedScreen {
                         } else {
                             shapedListRow(thing, index: i, nextEventID: nextEventID,
                                           position: positions[i], replies: replies, air: sectionAir(thing, inFeed: inFeed))
+                                // Who speaks, where Home's bubble holds its
+                                // mark (`DSThreadSpeaking`); unread elsewhere.
+                                .environment(\.dsThreadSpeaker, Self.activityAppName(thing.source))
                         }
                     }
                 }

@@ -6737,7 +6737,9 @@ struct MoveSentence: View, Equatable {
                 listRow(String(localized: "Sweep small tokens"), symbol: "wind", bareSymbol: true, home: true) { pickVerb(.sweep) }
                     .padding(.bottom, DS.Space.s2)
             }
-            if verb == .send, q.isEmpty {
+            // Swap picks what it sells from what you hold, as Send picks
+            // what it sends: the same bubbles over the same list (2026-12-14).
+            if verb == .send || verb == .swap, q.isEmpty {
                 MovePlaceBubbles(places: places)
             } else {
                 MoveTokenGrid(places: places, folds: true, allOpen: !q.isEmpty)
