@@ -31,12 +31,24 @@ check(P.moveAt(poolMinimum: "10050000") == "10050000", "the move ignores 0xBow's
 check(P.moveAt(poolMinimum: "2000000") == "10000000", "Round-ups moves under $10")
 check(P.moveAt(poolMinimum: nil) == nil, "Round-ups moves on a guessed minimum")
 
-// One send: the move is decided by what is ALREADY in Round-ups.
-let s1 = P.step(change: "400000", owed: "300000", pot: "9900000", moveAt: "10000000")
+// One send off Base: the move is decided by what is ALREADY in Round-ups.
+let s1 = P.step(change: "400000", owed: "300000", pot: "9900000", moveAt: "10000000", joins: false)
 check(s1.carry == "700000", "the change does not carry what was owed")
 check(!s1.moves, "a move counts change not yet set aside (it is not in Aave to withdraw)")
-check(P.step(change: "400000", owed: "0", pot: "10000000", moveAt: "10000000").moves, "a full Round-ups does not move")
-check(!P.step(change: "400000", owed: "0", pot: "10000000", moveAt: nil).moves, "Round-ups moves with the minimum unread")
+check(P.step(change: "400000", owed: "0", pot: "10000000", moveAt: "10000000", joins: false).moves, "a full Round-ups does not move")
+check(!P.step(change: "400000", owed: "0", pot: "10000000", moveAt: nil, joins: true).moves, "Round-ups moves with the minimum unread")
+
+// On Base the send that reaches $10 moves it, its own change included, and the count starts again at 0.
+let cross = P.step(change: "400000", owed: "300000", pot: "9900000", moveAt: "10000000", joins: true)
+check(cross.moves && cross.moving("9900000") == "10600000", "the send that reaches $10 does not move it with its change")
+check(P.after(cross, pot: "9900000", setAside: true, moved: cross.moving("9900000")) == (pot: "0", owed: "0"), "a joined move does not start again at 0")
+check(P.after(cross, pot: "9900000", setAside: false, moved: nil) == (pot: "9900000", owed: "700000"), "a dropped move loses the change")
+check(!P.step(change: "400000", owed: "0", pot: "9500000", moveAt: "10000000", joins: true).moves, "Round-ups moves under $10 with its change")
+check(!P.step(change: "400000", owed: "10000000", pot: "0", moveAt: "10000000", joins: true).moves, "a move with nothing in Aave to withdraw")
+check(s1.moving("10000000") == "10000000", "change still crossing is said to move")
+
+// The step picked is the step rounded to.
+check(RoundUps.change("3400000", step: 1) == "600000" && RoundUps.change("3400000", step: 5) == "1600000", "$1 and $5 round up the same")
 
 // Across's floor: anything on Base, at least $0.51 from elsewhere.
 check(P.carries("10000", from: 8453), "Base cannot set aside a cent")
@@ -48,7 +60,7 @@ let set = P.after(s1, pot: "5000000", setAside: true, moved: nil)
 check(set == (pot: "5700000", owed: "0"), "a set-aside does not join Round-ups and clear what was owed")
 let missed = P.after(s1, pot: "5000000", setAside: false, moved: nil)
 check(missed == (pot: "5000000", owed: "700000"), "a carry that did not go is not owed to the next send")
-let moved = P.after(P.step(change: "400000", owed: "0", pot: "10200000", moveAt: "10000000"), pot: "10200000", setAside: true, moved: "10200000")
+let moved = P.after(P.step(change: "400000", owed: "0", pot: "10200000", moveAt: "10000000", joins: false), pot: "10200000", setAside: true, moved: "10200000")
 check(moved.pot == "400000", "a move does not leave just this send's change")
 check(P.after(s1, pot: "100", setAside: false, moved: "900").pot == "0", "Round-ups goes below zero")
 
@@ -118,6 +130,10 @@ xcrun swiftc -Onone -o "$TMP/run" "$M/RoundUpsPot.swift" "$M/RoundUpsPot+Across.
 S="Casberi/Casberi/Screens/MoveSentence.swift"
 grep -qF 'RoundUpsPot.setAside(roundUp.carry, on: net, account: account)' "$S" \
   || { echo "✗ a send no longer sets its change aside (prd §1690)"; exit 1; }
+grep -qF 'RoundUps.change(sent, step: RoundUps.setting.step)' "$S" \
+  || { echo "✗ the \$1 or \$5 picked is not the step a send rounds up to"; exit 1; }
+grep -qF 'RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0")' "$S" \
+  || { echo "✗ the send that reaches \$10 leaves its change out of the move"; exit 1; }
 grep -qF 'try await RoundUpsPot.moveAlone(account: account,' "$S" \
   || { echo "✗ a send on Ethereum or Robinhood no longer moves Round-ups"; exit 1; }
 grep -qF 'YourAccountKey.$ahead.withValue(unlock?.again())' "$S" \

@@ -7,8 +7,8 @@ import Foundation
 /// balance. Now every send sets its change aside as it goes, into ONE place:
 /// Round-ups, USDC lent on Aave on Base by your own account, where it earns
 /// and cannot be spent by a send. Once Round-ups holds `moveAt` (about $10,
-/// never under 0xBow's smallest deposit), the next send moves it into your
-/// private balance.
+/// never under 0xBow's smallest deposit), it moves into your private balance:
+/// on Base with the send whose change reaches it, else with the next send.
 ///
 /// - **One place, every network.** A send on Base supplies its change to
 ///   Aave there in the same transaction (`AaveLend.lend`). A send on
@@ -92,8 +92,13 @@ enum RoundUpsPot {
         let change: String
         /// What it sets aside: the change and what was owed.
         let carry: String
-        /// Round-ups already holds enough: this send moves it.
+        /// Round-ups holds enough, with `carry` where it joins: this send moves it.
         let moves: Bool
+        /// The carry moves with it: a send on Base that can spend the dollar.
+        var joins = false
+
+        /// What a move takes out of a pot of `pot`.
+        func moving(_ pot: String) -> String { joins ? RoundUpsPot.sum(pot, carry) : pot }
     }
 
     /// When Round-ups moves: $10, or 0xBow's smallest deposit when that is
@@ -107,12 +112,17 @@ enum RoundUpsPot {
     /// The figure Round-ups is counted toward, for words: `moveAt`, else $10.
     static func shownMoveAt(poolMinimum: String?) -> String { moveAt(poolMinimum: poolMinimum) ?? moveFloor }
 
-    /// One send's step. The move is decided by what is ALREADY set aside, so
-    /// what it moves is in Aave when it is withdrawn.
-    static func step(change: String, owed: String, pot: String, moveAt: String?) -> Step {
+    /// One send's step. **THE SEND THAT REACHES $10 MOVES IT (2026-12-14):**
+    /// where the carry `joins` (on Base, by a transaction that spends the
+    /// dollar) it counts toward the move and goes straight into it, never
+    /// through Aave. Elsewhere it is still crossing to Base, so the move is
+    /// decided by what is ALREADY set aside. Nothing set aside, nothing moves.
+    static func step(change: String, owed: String, pot: String, moveAt: String?, joins: Bool) -> Step {
         let carry = sum(change, owed)
-        let moves = moveAt.map { at in (Decimal(string: pot) ?? 0) >= (Decimal(string: at) ?? .greatestFiniteMagnitude) } ?? false
-        return Step(change: change, carry: carry, moves: moves)
+        let held = Decimal(string: pot) ?? 0
+        let reach = joins ? held + (Decimal(string: carry) ?? 0) : held
+        let moves = held > 0 && (moveAt.map { reach >= (Decimal(string: $0) ?? .greatestFiniteMagnitude) } ?? false)
+        return Step(change: change, carry: carry, moves: moves, joins: joins)
     }
 
     /// Whether `carry` can be set aside from `chainId` with this send: any

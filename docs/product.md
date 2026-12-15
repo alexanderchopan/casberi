@@ -242,8 +242,12 @@ Make private and Bridge live inside those pages.
   Tacit's own app does (2026-12-10): each merge is a pay to yourself, its
   fee is in the Fee line before the hold, and Max is the most that can go
   after those fees, not the whole balance.
-- **Round-ups:** every buy, send and swap rounds up; the change is saved, earns,
-  and moves into your private balance.
+- **Round-ups:** every buy, send and swap rounds up to the next $1 or $5, as
+  picked; the change is saved, earns, and moves into your private balance at
+  about $10. On Base the send or USDC swap that reaches it moves it, its own
+  change included, and the count starts again at 0; from another network the
+  change is still crossing, so the next transaction moves it. A Buy carries
+  nothing: its change goes with the next one (2026-12-14).
 - After Face ID the sheet closes; a capsule says the step under way and a toast
   the end. A failure reopens the page.
 

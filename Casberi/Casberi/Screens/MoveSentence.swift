@@ -654,7 +654,8 @@ struct MoveSentence: View, Equatable {
         var parts: [String] = []
         if step.change != "0" {
             let change = money(RoundUpsPot.dollars(step.change))
-            parts.append(setAside
+            // Moved with it, nothing is left to count toward the next move.
+            parts.append(setAside && pot == "0" ? String(localized: "+\(change) to Round-ups") : setAside
                 ? String(localized: "+\(change) to Round-ups · \(money(RoundUpsPot.dollars(pot))) of \(RoundUpsPot.figure(target))")
                 : String(localized: "\(change) rounded up, to Round-ups with your next send"))
         }
@@ -1483,8 +1484,11 @@ struct MoveSentence: View, Equatable {
             return nil
         }
         guard sent != "0" else { return nil }
-        return RoundUpsPot.step(change: RoundUps.change(sent, step: 1), owed: RoundUpsPot.owed, pot: RoundUpsPot.shown,
-                                moveAt: RoundUpsPot.moveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum))
+        // A Buy carries no call of ours, so it never moves Round-ups.
+        let act = roundUpAct
+        return RoundUpsPot.step(change: RoundUps.change(sent, step: RoundUps.setting.step), owed: RoundUpsPot.owed, pot: RoundUpsPot.shown,
+                                moveAt: act == .buy ? nil : RoundUpsPot.moveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum),
+                                joins: network.chainId == RoundUpsPot.home && RoundUps.carriesBuy(act))
     }
 
     /// Whether this act's operation can carry the change into Round-ups.
@@ -1596,7 +1600,7 @@ struct MoveSentence: View, Equatable {
         guard let step = roundUpStep else { return [] }
         let target = RoundUpsPot.targetWords
         if step.moves {
-            return [String(localized: "Moves \(Self.money(RoundUpsPot.dollars(RoundUpsPot.shown))) of Round-ups to Privacy Pools")]
+            return [String(localized: "Moves \(Self.money(RoundUpsPot.dollars(step.moving(RoundUpsPot.shown)))) of Round-ups to Privacy Pools")]
         }
         let after = roundUpCarries ? RoundUpsPot.sum(RoundUpsPot.shown, step.carry) : RoundUpsPot.shown
         return [String(localized: "Round-ups \(Self.money(RoundUpsPot.dollars(after))) of \(target)")]
@@ -10373,7 +10377,8 @@ struct MoveSentence: View, Equatable {
                 if let r = roundUp, PrivateMoneyStore.shared.roundUpsMinimum == nil {
                     await PrivateMoneyStore.shared.readYield(including: .ethereum)
                     roundUp = RoundUpsPot.step(change: r.change, owed: RoundUpsPot.owed, pot: RoundUpsPot.shown,
-                                               moveAt: RoundUpsPot.moveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum))
+                                               moveAt: RoundUpsPot.moveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum),
+                                               joins: r.joins)
                 }
                 // **ROUND-UPS RIDE THIS OPERATION (prd §1690).** On Base, a
                 // move that is due (Aave's withdrawal, then the Across deposit
@@ -10388,14 +10393,16 @@ struct MoveSentence: View, Equatable {
                 if let roundUp {
                     if roundUp.moves, net.chainId == RoundUpsPot.home {
                         do {
-                            let m = try await RoundUpsPot.move(account: account)
+                            let m = try await RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0")
                             move = m
                             ride += m.calls
+                            // The change went with it: nothing is left to set aside.
+                            setAside = roundUp.joins
                         } catch {
                             NSLog("roundUps| move waits | %@", String(describing: error))
                         }
                     }
-                    if carries, let calls = await RoundUpsPot.setAside(roundUp.carry, on: net, account: account) {
+                    if carries, !setAside, let calls = await RoundUpsPot.setAside(roundUp.carry, on: net, account: account) {
                         ride += calls
                         setAside = true
                     }
@@ -10446,8 +10453,10 @@ struct MoveSentence: View, Equatable {
                         // Where Round-ups came from (the Round-ups page): this
                         // send's change, or a fresh list once it moved.
                         if made != nil { RoundUpsLedger.clear() }
-                        RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
-                                           to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
+                        if made == nil || !roundUp.joins {
+                            RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
+                                               to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
+                        }
                         if rodeAside, net.chainId != RoundUpsPot.home { RoundUpsPot.carriedAt = Date() }
                         if let made {
                             moved = made.moved

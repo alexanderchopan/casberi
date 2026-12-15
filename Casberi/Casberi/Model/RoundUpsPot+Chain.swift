@@ -101,7 +101,9 @@ extension RoundUpsPot {
 
     /// The move, written for Base. Round-ups is first held to what is there
     /// (`healed`); anything unread or refused throws, and nothing moves.
-    static func move(account: String) async throws -> Move {
+    /// `adding` is this send's carry, paid from the account's own dollars
+    /// beside what Aave gives back.
+    static func move(account: String, adding: String = "0") async throws -> Move {
         let open = await MainActor.run { PrivateMove.available && PrivateOnEthereum.owner != nil }
         guard open, let m = market, let base = homeNetwork else { throw PrivateOnEthereum.Failure.noPool }
         guard let held = await aBalance(account) else {
@@ -113,8 +115,8 @@ extension RoundUpsPot {
         guard let w = withdrawal(pot: kept, aBalance: held),
               let out = AaveLend.takeBack(w.amount, all: w.all, in: m, account: account),
               AaveLend.checked(out, in: m, account: account) else { throw PrivateOnEthereum.Failure.noPool }
-        let ride = try await PrivateBridge.ride(budget: w.amount, from: base, account: account)
-        return Move(calls: out.map { ($0.to, $0.data, $0.value) } + ride.calls, ride: ride, moved: kept)
+        let ride = try await PrivateBridge.ride(budget: sum(w.amount, adding), from: base, account: account)
+        return Move(calls: out.map { ($0.to, $0.data, $0.value) } + ride.calls, ride: ride, moved: sum(kept, adding))
     }
 
     /// The move as its own operation on Base, after a send on another
