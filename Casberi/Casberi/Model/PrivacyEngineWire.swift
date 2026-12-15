@@ -18,6 +18,7 @@ enum PrivacyEngineWire {
         case discover, check, prepareTransfer, prepareWithdraw, bench, labelHash, relay
         case prepareRagequit, prepareYieldDeposit, prepareBridgedYieldDeposit
         case verifyHoldings, release
+        case quoteSwap, prepareSwap
     }
 
     struct Failure: Error, Equatable, Decodable {
@@ -98,6 +99,18 @@ enum PrivacyEngineWire {
         var upTo: Bool? = nil
         /// Max's fallback: the largest note alone, one per send.
         var oneNote: Bool? = nil
+    }
+
+    /// A swap inside the pool (2026-12-14): `from` and `to` are tokens, the
+    /// amount 0x-hex base units of `from`, the relayer's fee inside it.
+    /// `atLeast` is the least of `to` the person was shown: under it the
+    /// engine stops, with nothing sent.
+    struct Swap: Encodable, Equatable {
+        let from: String
+        let to: String
+        let amount: String
+        var upTo: Bool? = nil
+        var atLeast: String? = nil
     }
 
     /// Into a yield pool (prd §1563): the most of the token the deposit may
@@ -278,6 +291,34 @@ enum PrivacyEngineWire {
         var fee: SpendFee? = nil
     }
 
+    /// What a swap would leave you with now, hex base units of each token;
+    /// the fee alone is in shares of the token sold.
+    struct SwapQuote: Decodable, Equatable {
+        let shares: String
+        let feeShares: String
+        /// What reaches the exchange: the amount less the relayer's fee.
+        let sold: String
+        /// What the new private note is worth.
+        let gets: String
+        /// What LI.FI expected the whole of `sold` to buy.
+        let marketGets: String
+        let ms: Int
+    }
+
+    /// A swap, its deposit proved and the relayer's terms signed: the note it
+    /// makes, kept once the relayer takes it.
+    struct PreparedSwap: Decodable, Equatable {
+        let handle: String
+        let sold: String
+        let gets: String
+        let commitment: String
+        let label: String
+        let labelHash: String
+        let share: String
+        let noteShares: String
+        let ms: Int
+    }
+
     struct SpendFee: Decodable, Equatable {
         var feeAmount: String? = nil
         var amountSent: String? = nil
@@ -439,6 +480,11 @@ struct PrivacyNetwork: Codable, Equatable {
     /// 0xBow's yield pools here (prd §1563): what is private earns on Aave.
     /// Empty on Sepolia, which has none.
     var yield: [YieldPool] = []
+    /// 0xBow's contract that swaps one private balance for another
+    /// (2026-12-14). The one exchange it allows is LI.FI. Nil where none is.
+    var relaySwaps: String? = nil
+    /// Where a swap's price and route come from.
+    static let swapHost = "https://li.quest"
 
     /// One yield pool: the share token the pool holds (ppETH, ppUSDC), the
     /// token you hold (WETH, USDC), the router that wraps on the way in and
@@ -532,7 +578,9 @@ struct PrivacyNetwork: Codable, Equatable {
                       underlying: "0xdAC17F958D2ee523a2206206994597C13D831ec7", underlyingDecimals: 6,
                       router: "0x13a0b86bac3e0C29bd64fED7BCD2EE84f371f41C",
                       zap: "0xDC3D922df81FC7B7f58229431ED91acB0482f3A5"),
-        ])
+        ],
+        // From the production relayer's details, read 2026-12-14.
+        relaySwaps: "0xd0395c08DD8eA7671a7A65bDca8E473e8E8260a8")
 
     /// The node old logs come from (prd §1554): PublicNode answers "pruned
     /// history unavailable" for the keystore's first blocks, and every other
@@ -613,7 +661,8 @@ struct PrivacyNetwork: Codable, Equatable {
 
     /// The hosts this network's engine reaches, for the door above.
     var hosts: [String] {
-        ([rpcUrl, aspUrl, relayerUrl] + (logsUrl.map { [$0] } ?? []) + (standbyRpcUrl.map { [$0] } ?? []))
+        ([rpcUrl, aspUrl, relayerUrl] + (logsUrl.map { [$0] } ?? []) + (standbyRpcUrl.map { [$0] } ?? [])
+            + (relaySwaps == nil ? [] : [Self.swapHost]))
             .compactMap { URL(string: $0)?.host?.lowercased() }
     }
 }

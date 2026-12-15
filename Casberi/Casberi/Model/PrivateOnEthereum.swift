@@ -226,8 +226,8 @@ enum PrivateOnEthereum {
     /// relayer, not you, sent it). Reverted: the notes go back to the engine,
     /// the Activity row goes, and the send says so in its sheet, the capsule
     /// and, while you are away, a notification.
-    private static func settle(account: String, to: String, tx: String,
-                               reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool = false) {
+    private static func settle(account: String, to: String?, tx: String,
+                               reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool = false, swap: Bool = false) {
         Task { @MainActor in
             var mined = false
             for wait in [30, 150] {
@@ -237,11 +237,11 @@ enum PrivateOnEthereum {
                 mined = outcome == true
                 NSLog("privateEthereum| settle | after %d s | %@", wait, outcome.map { $0 ? "mined" : "REVERTED" } ?? "not mined yet")
                 if outcome == false {
-                    await unsend(tx: tx, reverted: reverted, announce: announce)
+                    await unsend(tx: tx, reverted: reverted, announce: announce, swap: swap)
                     return
                 }
                 await PrivateWatch.findNotes(of: account, on: network)
-                await WalletIngest.invalidateHoldings(addresses: [to])
+                if let to { await WalletIngest.invalidateHoldings(addresses: [to]) }
             }
         }
     }
@@ -251,15 +251,15 @@ enum PrivateOnEthereum {
     }
 
     /// A relayed send Ethereum reverted: undo what saying Sent did.
-    private static func unsend(tx: String, reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool) async {
-        let words = revertedWords
+    private static func unsend(tx: String, reverted: (@MainActor (_ tx: String, _ words: String) -> Void)?, announce: Bool, swap: Bool = false) async {
+        let words = swap ? String(localized: "The swap didn't go through on Ethereum. Nothing was spent: try again.") : revertedWords
         let back = try? await PrivacyEngine.shared.release(tx: tx)
         NSLog("privateEthereum| reverted | %@ | %d notes back", tx, back?.released ?? -1)
         if let context = SharedStore.live?.mainContext {
             // A failed delete waits for the next pass, never a silent `try?` (item 7).
             PrivateActivity.drop(ref: PrivateMoney.activityPrefix + tx.lowercased(), in: context)
         }
-        PrivateSendSteps.shared.reverted(words, from: .privacyPools)
+        PrivateSendSteps.shared.reverted(words, from: swap ? .poolsSwap : .privacyPools)
         reverted?(tx, words)
         if announce {
             await Notifications.outcome(.moveFailed, id: "pools:" + tx, place: "Privacy Pools", body: words, mark: "Privacy Pools")
@@ -399,6 +399,83 @@ enum PrivateOnEthereum {
             warm = nil
             return relayed.tx
         }
+    }
+
+    // MARK: - A swap inside the pool (2026-12-14)
+
+    /// What a swap would leave you with now: your approved notes priced by
+    /// 0xBow's relayer and LI.FI, nothing proved. Opens the account to read
+    /// (no Face ID) where nothing has since `prewarm`.
+    static func quoteSwap(_ swap: PrivacyEngineWire.Swap) async throws -> PrivacyEngineWire.SwapQuote {
+        guard let account = PrivateRootKey.currentID else { throw Failure.noRoot }
+        return try await PrivacyEngine.exclusive {
+            try Task.checkCancellation()
+            let engine = PrivacyEngine.shared
+            if warm?.id != account || !engine.running {
+                _ = try await open(account, reason: nil)
+                PrivateMoneyStore.shared.reconcile(try await engine.discover(), root: account, network: network)
+                warm = (account, .now)
+            }
+            return try await engine.quoteSwap(swap)
+        }
+    }
+
+    /// Swaps `swap.amount` of one approved private balance for another, in
+    /// one transaction of 0xBow's relayer: the notes out, LI.FI, and a new
+    /// note in. Face ID first; nothing leaves under `swap.atLeast`. The new
+    /// note is a new deposit, so it waits for 0xBow's approval: kept as
+    /// waiting here, followed as every deposit's is (`PrivateWatch`).
+    static func swap(_ swap: PrivacyEngineWire.Swap, to pool: PrivacyNetwork.YieldPool,
+                     reverted: (@MainActor (_ tx: String, _ words: String) -> Void)? = nil,
+                     step: (@Sendable (SendStep) async -> Void)? = nil) async throws -> (tx: String, made: PrivacyEngineWire.PreparedSwap) {
+        guard network.relaySwaps != nil, swap.atLeast != nil else { throw Failure.noPool }
+        guard let account = PrivateRootKey.currentID else { throw Failure.noRoot }
+        let (tx, made) = try await PrivacyEngine.exclusive {
+            await step?(.opening)
+            let engine = PrivacyEngine.shared
+            let reason = String(localized: "Swap in Privacy Pools")
+            if let w = warm, w.id == account, Date().timeIntervalSince(w.at) < warmFor, engine.running {
+                try await PrivateRootKey.unlock(reason: reason)
+                await step?(.preparing)
+            } else {
+                try await open(account, reason: reason)
+                await step?(.preparing)
+                PrivateMoneyStore.shared.reconcile(try await engine.discover(), root: account, network: network)
+            }
+            var tries = 0
+            while true {
+                tries += 1
+                await step?(.proving)
+                let made = try await engine.prepareSwap(swap)
+                guard made.share.lowercased() == pool.share.lowercased() else { throw Failure.noPool }
+                do {
+                    await step?(.sending)
+                    let relayed = try await engine.relay(handle: made.handle)
+                    NSLog("privateEthereum| swap relayed | %@", relayed.tx)
+                    PrivateMoneyStore.shared.add(PrivateMoney.Note(
+                        commitment: made.commitment, label: made.label, labelHash: made.labelHash, symbol: pool.symbol,
+                        amount: PrivateMoney.decimal(hex: made.noteShares), decimals: pool.shareDecimals, chainId: network.chainId,
+                        tx: relayed.tx, at: Date(), status: .waiting, root: account, share: pool.share))
+                    await step?(.relayed(relayed.tx))
+                    if let after = try? await engine.discover() { PrivateMoneyStore.shared.reconcile(after, root: account, network: network) }
+                    warm = nil
+                    return (relayed.tx, made)
+                } catch let f as PrivacyEngineWire.Failure where PrivateMove.staleFee(f) && tries < 3 {
+                    NSLog("privateEthereum| swap fee stale (%@) | again", f.name)
+                } catch let f as PrivacyEngineWire.Failure where PrivateMove.staleRoot(f) && tries < 2 {
+                    NSLog("privateEthereum| swap root moved | again")
+                    try await Task.sleep(for: .seconds(20))
+                } catch let f as PrivacyEngineWire.Failure where PrivateMove.throttled(f) && tries < 4 {
+                    try await Task.sleep(for: .seconds(15 * tries))
+                }
+            }
+        }
+        settle(account: account, to: nil, tx: tx, reverted: { tx, words in
+            // Nothing was made: the note it would have left goes too.
+            PrivateMoneyStore.shared.remove(commitment: made.commitment)
+            reverted?(tx, words)
+        }, announce: true, swap: true)
+        return (tx, made)
     }
 
     // MARK: - Balance to balance (prd §1567)

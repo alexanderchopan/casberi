@@ -277,6 +277,10 @@ final class ShellChrome {
     /// Move raised onto a Railgun token (prd §1721): a Holdings row takes it
     /// back to your account. Cleared when the tray leaves.
     var moveRailgun: RailgunMove.Opening?
+    /// Move raised onto a swap inside Privacy Pools, by the token it sells
+    /// (2026-12-14): Holdings' private row, or a failed one's capsule.
+    /// Cleared when the tray leaves.
+    var movePoolsSwap: String?
     /// Move raised onto Tacit's Send: Holdings' private TAC row's page
     /// (back to public, or to another Tacit account). Cleared when the tray leaves.
     var moveTacitOut = false

@@ -623,6 +623,8 @@ check(P.activityParts("5 USDC to Aztec") == P.ActivityParts(kind: .movedIn, figu
 check(P.activityParts("Received 5.21 USDC privately on Aztec") == P.ActivityParts(kind: .received, figure: "5.21 USDC", network: "Aztec"), "paid on Aztec")
 check(P.activityParts("0.002 ETH round-ups to private") == P.ActivityParts(kind: .roundUps, figure: "0.002 ETH"), "round-ups")
 check(P.activityParts("0.01 ETH back to ...a3f1") == P.ActivityParts(kind: .back, figure: "0.01 ETH", party: "...a3f1"), "taken back")
+check(P.swapTitle(paid: "200 USDC", got: "0.0519 ETH") == "200 USDC for 0.0519 ETH in Privacy Pools", "a swap's Activity row, with no verb")
+check(P.activityParts("200 USDC for 0.0519 ETH in Privacy Pools") == P.ActivityParts(kind: .swapped, figure: "200 USDC", party: "0.0519 ETH"), "a swap inside the pool: what was paid and what came back")
 check(P.activityParts("Swapped 1 ETH → 3,000 USDC") == nil && P.activityParts("") == nil, "a shape this file never writes is not read")
 check(P.activityNetwork(content: "https://aztecscan.xyz/tx-effects/0xab") == "Aztec"
       && P.activityNetwork(content: "https://sepolia.etherscan.io/tx/0x1") == "Sepolia"

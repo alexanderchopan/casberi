@@ -503,7 +503,7 @@ enum NetworkReach {
         // (`PrivacyEngineWire.allows`), through the funnel.
         Endpoint(service: "Privacy Pools engine",
                  reach: .whenConnected(bridge: "Wallet"),
-                 purpose: "Reads Privacy Pools v2 on Ethereum for your private balance: the pool's notes and keystore, and Aave's rate on what is private, from MEV Blocker's public node; which deposits 0xBow has approved, from its review service; and its relayer's fees, which it then hands a private send to post. Then checks what it read against Ethereum itself, through the Ethereum Foundation's Kohaku provider: Colibri's prover proves the pool knows the trees your balance was rebuilt from, and two checkpoint services give the chain's starting point; the questions name only those trees, never a note. In a test build, the same on the Sepolia testnet (old logs from Tenderly's node, the one that keeps them all). Carries your account's address and your notes' public commitments, never a key or a note's secret.",
+                 purpose: "Reads Privacy Pools v2 on Ethereum for your private balance: the pool's notes and keystore, and Aave's rate on what is private, from MEV Blocker's public node; which deposits 0xBow has approved, from its review service; and its relayer's fees, which it then hands a private send or swap to post. A private swap is priced and routed by LI.FI, which is told the two tokens and the amount, never your account or a note. Then checks what it read against Ethereum itself, through the Ethereum Foundation's Kohaku provider: Colibri's prover proves the pool knows the trees your balance was rebuilt from, and two checkpoint services give the chain's starting point; the questions name only those trees, never a note. In a test build, the same on the Sepolia testnet (old logs from Tenderly's node, the one that keeps them all). Carries your account's address and your notes' public commitments, never a key or a note's secret.",
                  hosts: ["rpc.mevblocker.io", "api-v2.0xbow.io",
                          // The standby when MEV Blocker does not answer (2026-12-02).
                          "ethereum.publicnode.com",
@@ -511,6 +511,9 @@ enum NetworkReach {
                          "ethereum-sepolia-rpc.publicnode.com", "api-dev.0xbow.io",
                          "relayer-v2-staging-149184580131.us-east1.run.app",
                          "sepolia.gateway.tenderly.co",
+                         // LI.FI, a private swap's price (2026-12-14): through
+                         // Tor only, as the relay itself.
+                         "li.quest",
                          // Kohaku's verified provider, Colibri's hosts (prd §1569a).
                          "mainnet.colibri-proof.tech", "mainnet1.colibri-proof.tech",
                          "sync-mainnet.beaconcha.in", "mainnet.checkpoint.sigp.io",

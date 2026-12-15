@@ -536,6 +536,12 @@ enum PrivateMoney {
         return String(localized: "\(figure) to \(recipient) on \(network)")
     }
 
+    /// A swap inside Privacy Pools (2026-12-14), with no verb:
+    /// "200 USDC for 0.0519 ETH in Privacy Pools".
+    static func swapTitle(paid: String, got: String) -> String {
+        String(localized: "\(paid) for \(got) in Privacy Pools")
+    }
+
     /// A payment in on Aztec (prd §1961): known only as the balance rising.
     static func receivedTitle(figure: String) -> String {
         String(localized: "Received \(figure) privately on Aztec")
@@ -553,7 +559,7 @@ enum PrivateMoney {
     /// writes: each template is the writer's own string, filled with marks
     /// that stand for the parts, so a translated title reads as well as an
     /// English one. Anything else is nil, and the sheet draws the title.
-    enum ActivityKind: Equatable { case sent, movedIn, received, roundUps, back }
+    enum ActivityKind: Equatable { case sent, movedIn, received, roundUps, back, swapped }
 
     struct ActivityParts: Equatable {
         let kind: ActivityKind
@@ -564,6 +570,10 @@ enum PrivateMoney {
 
     static func activityParts(_ title: String) -> ActivityParts? {
         let f = "\u{F8F0}", p = "\u{F8F1}", n = "\u{F8F2}"
+        // First: a swap names two amounts, and `party` is what came back.
+        if let m = read(title, swapTitle(paid: f, got: p)), let fig = m[f], let got = m[p] {
+            return ActivityParts(kind: .swapped, figure: fig, party: got)
+        }
         if let m = read(title, activityTitle(figure: f, to: p, on: n)), let fig = m[f], let to = m[p],
            let net = m[n], rowNetworks.contains(net) {
             return ActivityParts(kind: .sent, figure: fig, party: to, network: net)

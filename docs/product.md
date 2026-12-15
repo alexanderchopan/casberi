@@ -474,6 +474,16 @@ signed by this phone's key with a recovery key and an optional co-signer.
   0xBow's yield pools; USDT on Ethereum only (2026-12-06). For those three,
   Send offers Privacy Pools beside Railgun and you pick. Sends to Base or
   Robinhood and zk.money tags stay ETH and USDC.
+- Privacy Pools swaps inside the pool (2026-12-14): private ETH, USDC or USDT
+  for another of the three, from Swap's From list or the token's page. 0xBow's
+  relayer does it in one transaction and your account never appears. The
+  price is LI.FI's, the one exchange 0xBow's swap contract allows; it is asked
+  through Tor only and told the two tokens and the amount. The page says what
+  you get, the least you can get (0.5% under; below it nothing is swapped),
+  the relayer's fee and what LI.FI and the price keep against DeFiLlama's,
+  and that the swapped money waits for 0xBow's approval again, as any new
+  deposit. What the exchange does not use goes to the relayer, so the engine
+  asks for little more than the swap needs (0.3%, 0.1% between dollars).
 - A Railgun send to 0zk addresses pays up to three people in one proof
   (2026-12-11), as Aztec's Add another does: each kept payment stands as
   its own To in Send's well, with its ×, and "You have" counts what is

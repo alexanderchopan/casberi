@@ -473,6 +473,13 @@ struct MoveStepCapsule: View {
             if let d = chrome.moveDraft { chrome.moveAsk = d.verb == .send ? "send" : "swap" }
             chrome.moveTray = true
             if let why { chrome.flash(why, tone: .failure, seconds: 6) }
+        } else if steps.awayFrom == .poolsSwap {
+            // Its page again on the token it sold, the reason said once more.
+            let why = run.reason
+            withAnimation(DS.Motion.standard) { steps.clearAway() }
+            chrome.movePoolsSwap = PoolsSwap.shared.from
+            chrome.moveTray = true
+            if let why { chrome.flash(why, tone: .failure, seconds: 6) }
         } else if steps.awayFrom == .privacyPools {
             // Privacy Pools keeps no sentence: its Send again, the
             // reason said once more (the review of 2026-11-27).
@@ -518,6 +525,8 @@ struct MoveStepCapsule: View {
             return SlipHead(title: place, stamp: swap ? String(localized: "Swapped") : String(localized: "Done"))
         case .privacyPools:
             return SlipHead(title: subject.name, stamp: String(localized: "Sent"))
+        case .poolsSwap:
+            return SlipHead(title: subject.name, line: String(localized: "Privately in Privacy Pools"), stamp: String(localized: "Swapped"))
         case .tacitIn:
             return SlipHead(title: subject.name, stamp: String(localized: "Private"))
         case .tacitSwap:
@@ -605,6 +614,8 @@ struct MoveStepCapsule: View {
             return StepSubject(name: Self.named(RailgunMove.kept?.recipient) ?? "Railgun", brand: "Railgun")
         case .privacyPools:
             return StepSubject(name: "Privacy Pools", brand: "Privacy Pools")
+        case .poolsSwap:
+            return StepSubject(name: PoolsSwap.shared.pair, brand: "Privacy Pools")
         case .tacitIn, .tacitOut, .tacitFarm:
             return StepSubject(name: "Tacit", brand: "Tacit")
         case .tacitSwap:

@@ -37,6 +37,8 @@ struct WalletHolding: Identifiable, Equatable {
         case privateSend
         case railgunSend(contract: String?)
         case railgunSwap(contract: String?)
+        /// One private balance for another, in Privacy Pools (2026-12-14).
+        case poolsSwap(symbol: String)
         case aztecSend
         case tacitSend
         /// Withdraw from a Tacit farm (prd §2006), by its pool's LP-share id.
@@ -50,7 +52,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw")
             case .lendDeposit: String(localized: "Deposit")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send")
-            case .railgunSwap: String(localized: "Swap")
+            case .railgunSwap, .poolsSwap: String(localized: "Swap")
             }
         }
 
@@ -59,7 +61,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw \(symbol)")
             case .lendDeposit: String(localized: "Deposit \(symbol)")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send \(symbol)")
-            case .railgunSwap: String(localized: "Swap \(symbol)")
+            case .railgunSwap, .poolsSwap: String(localized: "Swap \(symbol)")
             }
         }
 
@@ -69,7 +71,7 @@ struct WalletHolding: Identifiable, Equatable {
             case .lendWithdraw, .tacitFarmWithdraw: "arrow.down"
             case .lendDeposit: "plus"
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: "arrow.up.right"
-            case .railgunSwap: "arrow.left.arrow.right"
+            case .railgunSwap, .poolsSwap: "arrow.left.arrow.right"
             }
         }
     }
@@ -130,6 +132,10 @@ extension FeedScreen {
         case .railgunSwap(let contract):
             DSHaptic.selection()
             chrome.moveRailgun = .init(contract: contract, takeBack: false, swap: true)
+            chrome.moveTray = true
+        case .poolsSwap(let symbol):
+            DSHaptic.selection()
+            chrome.movePoolsSwap = symbol
             chrome.moveTray = true
         case .aztecSend:
             DSHaptic.selection()

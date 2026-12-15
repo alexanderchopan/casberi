@@ -81,7 +81,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveTacitFarm = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)
@@ -129,6 +129,15 @@ struct MoveTrayPresenter: ViewModifier {
             try? await Task.sleep(for: .seconds(1))
             NSLog("[Casberi] tacitFarmOpen: %@", lp)
             chrome.moveTacitFarm = lp
+            chrome.moveTray = true
+        }
+        // `-poolsSwapOpen ETH` raises the swap inside Privacy Pools
+        // (2026-12-14); `-poolsSwapDraft "USDC:0.1"` fills To and Amount.
+        .task {
+            guard let from = UserDefaults.standard.string(forKey: "poolsSwapOpen"), PoolsSwap.offers(from) else { return }
+            try? await Task.sleep(for: .seconds(1))
+            NSLog("[Casberi] poolsSwapOpen: %@", from)
+            chrome.movePoolsSwap = from
             chrome.moveTray = true
         }
         // `-ollaOpen lend|back` raises Earn on Olla's AZTEC, Deposit or
@@ -342,7 +351,7 @@ struct MoveScreen: View, Equatable {
                 MoveSentence(account: address, inTray: inTray, arrival: arrival, opening: opening,
                              asked: MoveSentence.asked(chrome.moveAsk), privately: chrome.movePrivately,
                              lending: chrome.moveLend, aztecPrivately: chrome.moveAztec,
-                             railgunPrivately: chrome.moveRailgun, tacitOut: chrome.moveTacitOut, tacitIn: chrome.moveTacitIn, tacitFarm: chrome.moveTacitFarm)
+                             railgunPrivately: chrome.moveRailgun, tacitOut: chrome.moveTacitOut, tacitIn: chrome.moveTacitIn, tacitFarm: chrome.moveTacitFarm, poolsSwap: chrome.movePoolsSwap)
                     // This page redrawing (the ask cleared, a flag put
                     // away) never redraws the sentence: what it was opened
                     // with only seeds its state (`MoveSentence.==`).

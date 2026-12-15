@@ -48,7 +48,7 @@ struct MoveSentence: View, Equatable {
     init(account: String, inTray: Bool = false, arrival: Arrival? = nil, opening: Verb? = nil,
          asked: Verb? = nil, privately: PrivateMove.Mode? = nil, lending: LendMove.Mode? = nil,
          aztecPrivately: AztecMove.Mode? = nil, railgunPrivately: RailgunMove.Opening? = nil,
-         tacitOut: Bool = false, tacitIn: Bool = false, tacitFarm: String? = nil) {
+         tacitOut: Bool = false, tacitIn: Bool = false, tacitFarm: String? = nil, poolsSwap: String? = nil) {
         self.account = account
         self.inTray = inTray
         self.arrival = arrival
@@ -64,7 +64,11 @@ struct MoveSentence: View, Equatable {
         let opensTacitIn = tacitIn && mode == nil && aztec == nil && railgun == nil && !lends && !opensTacit
         // A farm row in Holdings, or its capsule, opens Withdraw on it (prd §2006).
         let opensFarm = tacitFarm != nil && mode == nil && aztec == nil && railgun == nil && !lends && !opensTacit && !opensTacitIn
-        _verb = State(initialValue: railgun?.swap == true ? .swap : mode != nil || aztec != nil || railgun != nil || opensTacit || opensTacitIn ? .send : lends || opensFarm ? .lend : opening ?? asked ?? (arrival == nil ? .swap : .receive))
+        // A private row's Swap in Holdings, or its capsule (2026-12-14).
+        let opensPools = poolsSwap != nil && PoolsSwap.offers(poolsSwap ?? "") && mode == nil && aztec == nil && railgun == nil
+            && !lends && !opensTacit && !opensTacitIn && !opensFarm
+        _poolsSwapFrom = State(initialValue: opensPools ? poolsSwap : nil)
+        _verb = State(initialValue: railgun?.swap == true || opensPools ? .swap : mode != nil || aztec != nil || railgun != nil || opensTacit || opensTacitIn ? .send : lends || opensFarm ? .lend : opening ?? asked ?? (arrival == nil ? .swap : .receive))
         // **THE MENU'S VERB IS THE FIRST FRAME (user, 2026-12-01: "when i tap
         // send in move, it pulls up swap for a second and or its jittery").**
         // The sentence was born on Swap and turned to the asked verb in
@@ -103,7 +107,7 @@ struct MoveSentence: View, Equatable {
         }
         _railgunMove = State(initialValue: railgunMove)
         _railgunOpen = State(initialValue: railgun != nil)
-        picksUpDraft = mode == nil && aztec == nil && railgun == nil && opening == nil && arrival == nil && !lends && !opensTacit && !opensTacitIn && !opensFarm
+        picksUpDraft = mode == nil && aztec == nil && railgun == nil && opening == nil && arrival == nil && !lends && !opensTacit && !opensTacitIn && !opensFarm && !opensPools
     }
 
     /// **LEND (prd §1674): a verb.** Picked, `MoveLendSentence` draws under
@@ -159,6 +163,8 @@ struct MoveSentence: View, Equatable {
     @State private var tacitFarm: String?
     /// Swap's private choice picked (TAC, USD, BTC): its page is up.
     @State private var tacitSwapTo: String?
+    /// The Privacy Pools token a swap inside the pool sells (2026-12-14).
+    @State private var poolsSwapFrom: String?
     /// A Tacit address typed in To (prd §1982): the private send's recipient.
     @State private var tacitPayTo: String?
     /// Someone else's Ethereum address Tacit's page pays (2026-12-14); set
@@ -1717,6 +1723,16 @@ struct MoveSentence: View, Equatable {
                                have: ethOnEthereum)
                     .transition(.opacity)
             }
+            if let from = poolsSwapFrom, privateMode == nil, open != .verb {
+                PoolsSwapSheet(from: from, leave: { withAnimation(DS.Motion.standard) { poolsSwapFrom = nil } },
+                               header: kindsShown ? AnyView(MoveDeckKinds(title: pageTitle(verb), kinds: verbKinds.sorted { kindWord($0).localizedStandardCompare(kindWord($1)) == .orderedAscending }.map { v in
+                                   MoveKindTitle.Kind(id: kindWord(v), word: kindWord(v), on: v == verb) {
+                                       withAnimation(DS.Motion.standard) { poolsSwapFrom = nil }
+                                       pickVerb(v)
+                                   }
+                               }, disabled: PoolsSwap.shared.busy)) : nil)
+                    .transition(.opacity)
+            }
             if tacitOpen, privateMode == nil, open != .verb {
                 TacitShieldSheet(leave: { withAnimation(DS.Motion.standard) { tacitOpen = false; tacitFromEarn = false } },
                                  header: tacitFromEarn ? earnKinds(.lend) : nil)
@@ -1759,6 +1775,7 @@ struct MoveSentence: View, Equatable {
         .animation(DS.Motion.standard, value: tacitOutOpen)
         .animation(DS.Motion.standard, value: tacitFarm)
         .animation(DS.Motion.standard, value: tacitSwapTo)
+        .animation(DS.Motion.standard, value: poolsSwapFrom)
         .animation(DS.Motion.standard, value: verb)
     }
 
@@ -3684,7 +3701,7 @@ struct MoveSentence: View, Equatable {
         if v != verb, focus != nil { focus = nil }
         withAnimation(DS.Motion.standard) {
             open = nil
-            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || peerPick != nil else { return }
+            guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil else { return }
             privateMode = nil
             peerPick = nil
             railgunOpen = false
@@ -3692,6 +3709,7 @@ struct MoveSentence: View, Equatable {
             tacitOutOpen = false
             tacitFarm = nil
             tacitSwapTo = nil
+            poolsSwapFrom = nil
             tacitFromEarn = false
             aztecMode = nil
             verb = v
@@ -4316,7 +4334,7 @@ struct MoveSentence: View, Equatable {
     /// Another sentence is mounted over this page (Lend, a private send,
     /// Receive privately): this one is hidden and takes no touch.
     private var coveredByAnother: Bool {
-        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || peerPick != nil || verb == .lend) && open != .verb
+        (privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil || verb == .lend) && open != .verb
     }
 
     /// Whether this row's menu is up; closed by a tap outside it, the list
@@ -4623,7 +4641,7 @@ struct MoveSentence: View, Equatable {
         guard verb == .send || verb == .swap || verb == .buy || verb == .deposit, open == nil, focus == nil, receipt == nil, stage == nil else { return }
         // Never from under a sentence Move has mounted over this one (a
         // private send, Receive privately, Lend): its menu rose over theirs.
-        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, peerPick == nil, chrome.moveLend == nil else { return }
+        guard privateMode == nil, aztecMode == nil, !railgunOpen, !tacitOpen, !tacitOutOpen, tacitFarm == nil, tacitSwapTo == nil, poolsSwapFrom == nil, peerPick == nil, chrome.moveLend == nil else { return }
         let pick = Self.unpicked
         guard let next = choiceRowList.first(where: { $0.value == pick })?.opens else { return }
         // **NEVER THE PAGE YOU JUST LEFT (2026-12-08):** the rows are the
@@ -6882,13 +6900,21 @@ struct MoveSentence: View, Equatable {
     /// Your private tokens Swap can sell (prd §1875): what Railgun holds,
     /// spendable now, biggest first, filtered as the list is.
     private func privateSwapRows(_ q: String) -> [(key: String, symbol: String, network: String, amount: String, usd: Double?, act: () -> Void)] {
-        guard RailgunPocket.available else { return [] }
+        var out: [(key: String, symbol: String, network: String, amount: String, usd: Double?, act: () -> Void)] = []
+        // What 0xBow has approved in Privacy Pools (2026-12-14): it swaps
+        // inside the pool, and never comes out.
+        for h in PoolsSwap.held {
+            out.append(("pools|" + h.symbol, h.symbol, "Ethereum", h.figure, h.usd, { [self] in
+                pick { poolsSwapFrom = h.symbol }
+            }))
+        }
+        guard RailgunPocket.available else { return out.filter { q.isEmpty || $0.symbol.lowercased().hasPrefix(q) } }
         let railgun = RailgunHoldings.shared
-        return railgun.spendableShown.map { h in
+        out += railgun.spendableShown.map { h in
             ("railgun|" + h.id, h.symbol, "Ethereum", RailgunHoldings.figure(h.spendable, decimals: h.decimals),
              railgun.usd(h, units: h.spendable), { [self] in goRailgun(.swap, contract: h.contract) })
         }
-        .filter { q.isEmpty || $0.symbol.lowercased().hasPrefix(q) }
+        return out.filter { q.isEmpty || $0.symbol.lowercased().hasPrefix(q) }
         .sorted { ($0.usd ?? -1) > ($1.usd ?? -1) }
     }
 

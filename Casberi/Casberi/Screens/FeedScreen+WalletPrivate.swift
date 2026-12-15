@@ -771,7 +771,9 @@ extension FeedScreen {
                                     usd: mask == nil ? PrivateMoney.rowUSD(row, prices: prices) : nil,
                                     amount: PrivateMoney.figure(row.amount, decimals: row.decimals, symbol: row.symbol),
                                     line: row.kind == .held && !store.mismatched ? store.heldLine(row) : state ?? waits,
-                                    verbs: [.privateSend])
+                                    // A test network has no swap of its own (2026-12-14).
+                                    verbs: row.kind == .held && PoolsSwap.offers(row.symbol, chainId: row.chainId)
+                                        ? [.privateSend, .poolsSwap(symbol: row.symbol)] : [.privateSend])
         return (holding, waits, {
             if row.kind == .waiting {
                 let item = OnItsWay.waitingApproval(id: row.id, title: PrivateMoney.figure(row.amount, decimals: row.decimals, symbol: row.symbol),

@@ -4235,7 +4235,16 @@ struct ThingSheetView: View {
             let mine = PrivateMoney.activityPlace(content: thing.content)
             var lines: [MoneyMoveReceipt.Line] = []
             let title: String
+            if p.kind == .swapped, let got = p.party {
+                // What you got leads, as every swap's receipt (prd §2056).
+                common(network: net)
+                return MoneyMoveReceipt(title: String(localized: "Swapped privately"), when: when, status: status, worth: worth,
+                                        lines: [MoneyMoveReceipt.placeLine(String(localized: "In"), mine),
+                                                MoneyMoveReceipt.amountLine(String(localized: "Paid"), p.figure),
+                                                MoneyMoveReceipt.leadLine(String(localized: "Got"), got)], facts: facts)
+            }
             switch p.kind {
+            case .swapped: title = thing.title
             case .sent:
                 title = String(localized: "Sent privately")
                 lines.append(MoneyMoveReceipt.placeLine(String(localized: "From"), mine))

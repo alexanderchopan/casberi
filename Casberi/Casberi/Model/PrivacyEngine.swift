@@ -244,6 +244,17 @@ final class PrivacyEngine: NSObject {
                        as: Wire.PreparedSpend.self)
     }
 
+    /// What a swap inside the pool would leave you with now (2026-12-14).
+    func quoteSwap(_ swap: Wire.Swap) async throws -> Wire.SwapQuote {
+        try await call(.quoteSwap, swap, as: Wire.SwapQuote.self)
+    }
+
+    /// The swap, priced again and its deposit proved; `relay` proves the
+    /// spend and sends it.
+    func prepareSwap(_ swap: Wire.Swap) async throws -> Wire.PreparedSwap {
+        try await call(.prepareSwap, swap, as: Wire.PreparedSwap.self)
+    }
+
     /// Hands a prepared spend to the relayer, which posts it and pays its
     /// gas (prd §1554); the handle is spent either way.
     func relay(handle: String) async throws -> Wire.Relayed {

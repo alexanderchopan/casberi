@@ -18,6 +18,7 @@ import './net.js';
 import {
   AddressSchema, HTTPClient, KeystoreManager, NoteManager, NoteStatus, PoolSessionBuilder, PoseidonHashService,
   ProofService, RelayerInteractor, ViemRPCInteractor, prepareYieldSwapDeposit, MAX_INPUTS,
+  LiFiSwapQuoteProvider, toYieldSwapDepositTarget,
 } from '@0xbow/privacy-pools-v2-sdk';
 import { keysFromSeed } from './keys.js';
 import { syntheticInputs } from './synthetic.js';
@@ -138,7 +139,8 @@ async function session(route, acct = account) {
     chainId: n.chainId,
     rpcUrl: n.rpcUrl,
     ownerAddress: acct.owner,
-    deployment: { poolAddress: n.pool, entrypointAddress: n.entrypoint, keystoreAddress: n.keystore, aspRegistryAddress: n.aspRegistry },
+    deployment: { poolAddress: n.pool, entrypointAddress: n.entrypoint, keystoreAddress: n.keystore, aspRegistryAddress: n.aspRegistry,
+      ...(n.relaySwaps ? { relaySwapsAddress: n.relaySwaps } : {}) },
     deploymentBlock: hex(n.fromBlock),
     aspUrl: n.aspUrl,
     relayers: [{ name: 'relayer', url: n.relayerUrl, address: n.relayerAddress, processorAddress, chainId: n.chainId, chainType: 'evm', status: 'active' }],
@@ -155,6 +157,13 @@ async function session(route, acct = account) {
   // and unwraps on the way out; ppETH's takes and pays native ETH.
   const yields = yieldDeployments(n);
   if (yields.length) builder.withYieldDeployments(yields);
+  // A swap inside the pool (2026-12-14): its price and route are LI.FI's,
+  // the one exchange 0xBow's swap contract allows.
+  if (route === 'withdraw' && n.relaySwaps) {
+    const lifi = swapQuotes(log, n.yield.filter((y) => !y.native).map((y) => y.underlying.toLowerCase()));
+    acct.swapQuotes = lifi;
+    builder.withSwapQuoteProvider(lifi).withSwapAndDepositQuoteProvider(lifi);
+  }
   acct.sessions[route] = await builder.create();
   return acct.sessions[route];
 }
@@ -305,6 +314,92 @@ async function prepareYieldWithdraw({ tokenId, amount, recipient, upTo = false, 
     proofs,
   };
 }
+
+// **A SWAP INSIDE THE POOL (2026-12-14).** One private token becomes another
+// without coming out: 0xBow's relayer withdraws the notes, swaps through
+// LI.FI and deposits what came back as a new note of this account's, in one
+// transaction. Both sides are yield pools: the note spent and the note made
+// hold shares, and `amount` and every figure here are in the tokens.
+function swapPools(from, to) {
+  const a = yieldPool(from), b = yieldPool(to);
+  if (!account.network.relaySwaps) throw Object.assign(new Error('this network has no swaps'), { name: 'NoSwaps' });
+  if (!a || !b || a.share.toLowerCase() === b.share.toLowerCase()) throw Object.assign(new Error(`no private swap from ${from} to ${to}`), { name: 'NoYieldPool' });
+  return { a, b };
+}
+
+// The shares a swap of `amount` releases, never over the notes it can spend
+// (one proof spends MAX_INPUTS); `upTo` releases all of those.
+async function swapShares(s, pool, amount, upTo) {
+  const ranked = [...activeNotes(pool.share)].sort((x, y) => (BigInt(y.value) > BigInt(x.value) ? 1 : -1)).slice(0, MAX_INPUTS);
+  const have = ranked.reduce((t, n) => t + BigInt(n.value), 0n);
+  const want = upTo ? have : await s.yieldFor(pool.share).deposit.sharesForUnderlying(BigInt(amount));
+  if (!have || want > have) throw Object.assign(new Error('the private balance does not cover this amount'), { name: 'InsufficientPrivateBalance' });
+  return want;
+}
+
+// **WHAT IS LEFT OVER GOES TO THE RELAYER, SO LITTLE MAY BE (2026-12-14).**
+// The new note's size is fixed before the swap runs, so the swap is padded to
+// be sure of it, and what the padding did not use is the relayer's. The SDK
+// asks LI.FI for 0.6% more than the deposit, LI.FI adds its slippage (0.5%)
+// on that, and the SDK sizes the note a flat 1% under: measured on mainnet's
+// state, $4 of a $200 swap. Here LI.FI is asked for the deposit itself, its
+// slippage the only padding, and the note is sized to what that needs, less
+// `SWAP_HEADROOM` for the price moving before the next quote. A price that
+// moves past it sends nothing.
+const SWAP_SLIPPAGE = 0.003;
+const SWAP_SLIPPAGE_DOLLARS = 0.001;
+const SWAP_HEADROOM = 10n; // of 10,000
+// `composeExecutorSwapThenCall`'s own padding, taken back off its ask.
+const SDK_FLOOR = 9940n;
+
+// LI.FI for one session: keyless, about 200 questions in two hours from one
+// address, so nothing is asked twice. `exact` is the last exact-output
+// answer: what `out` of the token bought takes of the token sold.
+function swapQuotes(log, dollars) {
+  const lifi = new LiFiSwapQuoteProvider({}, { logger: log });
+  const slippage = (p) => ([p.fromToken, p.toToken].every((t) => dollars.includes(String(t).toLowerCase())) ? SWAP_SLIPPAGE_DOLLARS : SWAP_SLIPPAGE);
+  const quotes = {
+    exact: null,
+    async getSwapQuote(p) {
+      if (p.amountType !== 'to') return lifi.getSwapQuote({ ...p, slippage: slippage(p) });
+      const out = (BigInt(p.amount) * SDK_FLOOR) / 10000n;
+      const q = await lifi.getSwapQuote({ ...p, amount: (out + out / 5000n + 1n).toString(), slippage: slippage(p) });
+      quotes.exact = { out, needs: BigInt(q.fromAmount) };
+      return q;
+    },
+    // LI.FI answers this one through its own executor, which the SDK then
+    // replaces with its own call: refused here, so it composes at once.
+    async getSwapAndDepositQuote() { throw Object.assign(new Error('composed here'), { name: 'SwapQuoteFailed' }); },
+    getSwapStatus: (p) => lifi.getSwapStatus(p),
+  };
+  return quotes;
+}
+
+async function estimateSwap({ from, to, amount, upTo = false }) {
+  const { a, b } = swapPools(from, to);
+  const s = await session('withdraw');
+  const shares = await swapShares(s, a, amount, upTo);
+  const ask = { relayerInfo: swapRelayer(), amount: hex(shares), tokenId: a.share, outputToken: b.share };
+  const quotes = account.swapQuotes;
+  quotes.exact = null;
+  const estimate = await s.estimateReshieldAmount(ask);
+  const target = toYieldSwapDepositTarget(s.yieldFor(b.share));
+  const first = BigInt(estimate.totalDepositCost), net = BigInt(estimate.netSwapAmount), most = BigInt(estimate.estimatedOutput);
+  // The size the SDK settled on, grown to what is there to spend; never
+  // smaller than it, never over what LI.FI expects the whole to buy.
+  const { out, needs } = quotes.exact ?? { out: 0n, needs: 0n };
+  const fitted = needs > 0n ? (out * net * (10000n - SWAP_HEADROOM)) / (needs * 10000n) : first;
+  const gets = fitted < first ? first : fitted > most ? most : fitted;
+  return { s, a, b, shares, ask, estimate, target, gets };
+}
+
+function swapRelayer() {
+  return { ...relayerInfo('withdraw'), processorAddress: account.network.relaySwaps };
+}
+
+const swapFigures = (e) => ({ shares: hex(e.shares), feeShares: hex(BigInt(e.estimate.feeAmount)), sold: hex(BigInt(e.estimate.netSwapAmount)),
+  // What the new note is worth: the deposit's whole budget, its vetting fee in it.
+  gets: hex(e.gets), marketGets: hex(BigInt(e.estimate.estimatedOutput)) });
 
 // ---------------------------------------------------------------- the methods
 const methods = {
@@ -514,6 +609,51 @@ const methods = {
     return { handle: keep({ kind: 'withdraw', result: r }), fee: option ? JSON.parse(JSON.stringify(option.selectedQuote?.quote ?? null, (_, v) => (typeof v === 'bigint' ? hex(v) : v))) : null, ms: Math.round(now() - t), proofs };
   },
 
+  // What a swap would leave you with now; nothing is proved and no note is
+  // named. LI.FI is told the tokens and the amount.
+  async quoteSwap(params) {
+    const t = now();
+    const e = await estimateSwap(params);
+    return { ...swapFigures(e), ms: Math.round(now() - t) };
+  },
+
+  // Priced again, the new note's deposit proved, LI.FI's route built around
+  // it and the relayer's terms signed. `atLeast` is the least the person was
+  // shown: a price that fell under it stops here, with nothing sent.
+  async prepareSwap({ from, to, amount, upTo = false, atLeast }) {
+    proofs = [];
+    const t = now();
+    const e = await estimateSwap({ from, to, amount, upTo });
+    const moved = (gets) => Object.assign(new Error(`the price moved: ${gets}, at least ${atLeast}`), { name: 'PriceMoved' });
+    let depositResult, quote;
+    for (let tries = 1; ; tries++) {
+      if (atLeast == null || e.gets < BigInt(atLeast)) throw moved(e.gets);
+      depositResult = await e.target.prepareSwapDeposit(e.gets);
+      try {
+        quote = await e.s.prepareReshieldQuote({ ...e.ask, depositResult, totalDepositCost: hex(e.gets) });
+        break;
+      } catch (error) {
+        // The route now needs more than there is: a little smaller, twice.
+        if (tries > 2 || !/needs \d+ input but only|no longer fits|exceeds the net/i.test(String(error?.message))) throw error;
+        e.gets = (e.gets * 9970n) / 10000n;
+      }
+    }
+    const note = depositResult.pendingNote;
+    return {
+      handle: keep({ kind: 'swap', quote, ask: e.ask, inputs: inputsFor(e.a.share, e.shares) }),
+      ...swapFigures(e),
+      // Left over by LI.FI's rounding: it goes to the relayer, said so.
+      dust: hex(BigInt(quote.dustAmount)),
+      commitment: note.commitment,
+      label: hex(note.label),
+      labelHash: await labelHashOf(note.label),
+      share: e.b.share,
+      noteShares: hex(note.value),
+      ms: Math.round(now() - t),
+      proofs,
+    };
+  },
+
   // Take it back (prd §1561): the ragequit, a public exit of one whole note
   // to the address that owns the account (the circuit fixes the recipient).
   // It needs no approval from 0xBow, so it is the way back for a deposit
@@ -553,7 +693,7 @@ const methods = {
   // tap cannot post one proof twice. Returns the transaction's hash.
   async relay({ handle }) {
     const p = prepared.get(handle);
-    if (!p || !['withdraw', 'transfer', 'yieldWithdraw'].includes(p.kind)) throw Object.assign(new Error('nothing prepared under that handle'), { name: 'NoPrepared' });
+    if (!p || !['withdraw', 'transfer', 'yieldWithdraw', 'swap'].includes(p.kind)) throw Object.assign(new Error('nothing prepared under that handle'), { name: 'NoPrepared' });
     prepared.delete(handle);
     const t = now();
     // Through the account the handle was prepared under, never whichever
@@ -562,6 +702,21 @@ const methods = {
       const tx = await p.acct.relayer.relayWithdrawal(p.relayer, p.result.relayParams);
       for (const c of p.inputs ?? []) relayedHere.add(String(c));
       relayedBy.set(String(tx).toLowerCase(), (p.inputs ?? []).map(String));
+      return { tx, ms: Math.round(now() - t) };
+    }
+    if (p.kind === 'swap') {
+      // Proves the spend, then hands it over; answered as soon as the relayer
+      // takes it, the receipt being the app's to wait for.
+      const s = await session('withdraw', p.acct);
+      const q = p.quote;
+      const tx = await new Promise((resolve, reject) => {
+        s.relayReshield({ inputCommitments: p.inputs, amount: q.netAmount, tokenId: p.ask.tokenId, outputToken: p.ask.outputToken,
+          swapCalldata: q.swapCalldata, selectedQuote: q.selectedQuote, dustRecipient: q.dustRecipient, swapTarget: q.swapTarget,
+          approvalAddress: q.approvalAddress, depositNote: q.depositNote, executorCall: q.executorCall, onBroadcast: resolve })
+          .then((r) => resolve(r.txHash), reject);
+      });
+      for (const c of p.inputs) relayedHere.add(String(c));
+      relayedBy.set(String(tx).toLowerCase(), p.inputs.map(String));
       return { tx, ms: Math.round(now() - t) };
     }
     const s = await session(p.kind, p.acct);

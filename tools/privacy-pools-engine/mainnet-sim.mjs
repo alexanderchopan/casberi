@@ -46,7 +46,7 @@ const args = process.argv.slice(2);
 const mutateAt = args.indexOf('--mutate');
 const MUTATION = mutateAt >= 0 ? args[mutateAt + 1] : null;
 const wanted = args.filter((a, i) => !a.startsWith('--') && (mutateAt < 0 || i !== mutateAt + 1));
-const SCENARIOS = wanted.length ? wanted : ['eth', 'usdc', 'usdt', 'ragequit', 'withdraw', 'maxnotes', 'fresh', 'transfer', 'usdcsend', 'usdtsend', 'freshusdc', 'roundups'];
+const SCENARIOS = wanted.length ? wanted : ['eth', 'usdc', 'usdt', 'ragequit', 'withdraw', 'maxnotes', 'fresh', 'transfer', 'usdcsend', 'usdtsend', 'freshusdc', 'roundups', 'swap'];
 
 // ------------------------------------------------------------- the network
 // Read 2026-10-26 from 0xBow's production relayer (/v1/details/evm/1), its
@@ -62,6 +62,7 @@ export const ETHEREUM = {
   transferProcessor: '0x9e2f1B234953F46c6091636290E9035618EA3C07',
   withdrawProcessor: '0x01a8Fa4dbb60187aD8d3c3d08E7Fb8C14198A461',
   entrypoint: '0xca1e072236D231130059eeA6Bfceb7F4e9a1F0C3',
+  relaySwaps: '0xd0395c08DD8eA7671a7A65bDca8E473e8E8260a8',
   pool: '0x0Eb42804BF897662aF851370eaeAdcDBEC1b97ed',
   keystore: '0x6E463391c79b7e1A88eF26E0B023f9A6C9938a71',
   aspRegistry: '0x259C0BEa1d783c202509BD3b2688d23b8AEf58B0',
@@ -276,7 +277,7 @@ async function engineNetText({ url, method, headers, body }) {
   }
   if (u.hostname === new URL(ETHEREUM.relayerUrl).hostname && u.pathname.startsWith('/v1/relay')) {
     // NEVER to the relayer: it would post. Kept, and simulated below.
-    relayCaptured.push({ ...JSON.parse(body), kind: u.pathname.endsWith('/transfer') ? 'transfer' : 'withdrawal' });
+    relayCaptured.push({ ...JSON.parse(body), kind: u.pathname.endsWith('/transfer') ? 'transfer' : u.pathname.endsWith('/relay-swap') ? 'swap' : 'withdrawal' });
     return { status: 200, headers: { 'content-type': 'application/json' }, body: JSON.stringify({ txHash: FAKE_HASH }) };
   }
   if (u.hostname === 'api-v2.0xbow.io') {
@@ -574,6 +575,7 @@ function proofArg(sent) {
   };
 }
 const routerAbi = parseAbi(['function withdrawToUnderlying((uint256[2] pA, uint256[2][2] pB, uint256[2] pC, uint256[][] pubSignals) proof, (address processor, bytes data) transactParams, (bytes32 hint, bytes data)[] noteData, uint256 minUnderlyingOut) payable returns (uint256, uint256)']);
+const swapAbi = parseAbi(['function executeUnwrapped((uint256[2] pA, uint256[2][2] pB, uint256[2] pC, uint256[][] pubSignals) proof, (address processor, bytes data) transactParams, (bytes32 hint, bytes data)[] noteData, address zap) payable']);
 const vaultAbi = parseAbi(['function transact((uint256[2] pA, uint256[2][2] pB, uint256[2] pC, uint256[][] pubSignals) proof, (address processor, bytes data) transactParams, (bytes32 hint, bytes data)[] noteData)']);
 
 // The router's withdrawal the relayer would post for a captured body.
@@ -862,6 +864,66 @@ for (const name of SCENARIOS) {
       if (left !== 'NoteTooSmall') throw new Error(`with every note handed over, Max answered ${left ?? 'a send'}, not NoteTooSmall`);
       say('  every note handed over: Max answers NoteTooSmall');
       out.maxnotes = { notes: values.map(String), sends: checks, after: left };
+    }
+
+    if (name === 'swap') {
+      // ONE PRIVATE TOKEN INTO ANOTHER, INSIDE THE POOL (2026-12-14): the note
+      // is withdrawn by RelaySwaps, swapped through LI.FI and deposited as a
+      // new note of the same account, in the one call the relayer posts. The
+      // relayer's signed terms and LI.FI's route are theirs, today's.
+      out.swap = {};
+      for (const [label, from, to, budget] of [['USDC to ETH', USDC, ETH, 400n * 10n ** 6n], ['ETH to USDC', ETH, USDC, 2n * 10n ** 17n], ['USDC to USDT', USDC, USDT, 400n * 10n ** 6n]]) {
+        aspExtra.labelHashes = []; aspExtra.root = null;
+        await newFork([A], { usdc: 500n * 10n ** 6n });
+        const reg = await openAndRegister();
+        const { d } = await yieldDeposit(from, budget, reg, `the ${label} deposit`);
+        await approveStandIn([d.labelHash]);
+        await engine('discover');
+        const half = budget / 2n;
+        const q = await engine('quoteSwap', { from, to, amount: toHex(half) });
+        say(`  ${label}: quoted in ${q.ms} ms; sells ${BigInt(q.sold)}, gets ${BigInt(q.gets)} (LI.FI's own estimate ${BigInt(q.marketGets)})`);
+        const refused = await engine('prepareSwap', { from, to, amount: toHex(half), atLeast: toHex(MUTATION === 'swapfloor' ? 0n : BigInt(q.gets) * 2n) }).then(() => null, (e) => e.engine?.name);
+        if (refused !== 'PriceMoved') throw new Error(`a price under the floor answered ${refused ?? 'a swap'}, not PriceMoved`);
+        const p = await engine('prepareSwap', { from, to, amount: toHex(half), atLeast: toHex(BigInt(q.gets) * 98n / 100n) });
+        const before = relayCaptured.length;
+        const sentTx = await engine('relay', { handle: p.handle });
+        const sent = relayCaptured.at(-1);
+        if (relayCaptured.length !== before + 1 || sent.kind !== 'swap') throw new Error('the swap was not handed over');
+        const pool = ETHEREUM.yield.find((y) => y.underlying === from || (y.native && from === ETH));
+        const args = [proofArg(sent), { processor: ETHEREUM.relaySwaps, data: sent.signedSwapCommitment.data }, sent.noteData.map((n) => ({ hint: n.hint, data: n.data })),
+          MUTATION === 'swapzap' ? ETHEREUM.yield.find((y) => y !== pool).zap : pool.zap];
+        const data = encodeFunctionData({ abi: swapAbi, functionName: 'executeUnwrapped', args });
+        // Who else is paid, to the last unit: the relayer's signer and fee
+        // account, in every token here, before and after.
+        const FEE_TO = '0xfdece433a742f4c1b7020ad1731ffe24a47d9a2a';
+        const purse = async () => {
+          const o = {};
+          for (const [who, at] of [['signer', ETHEREUM.relayerAddress], ['fees', FEE_TO], ['relaySwaps', ETHEREUM.relaySwaps]]) {
+            o[`${who} ETH`] = await ethOf(at);
+            for (const [n, t] of [['USDC', USDC], ['USDT', USDT], ['WETH', ETHEREUM.yield[0].underlying]]) o[`${who} ${n}`] = await read(t, 'balanceOf', [at]);
+          }
+          return o;
+        };
+        const before0 = await purse();
+        const block = await fork.commit(`${label}: RelaySwaps.executeUnwrapped, as the relayer posts it`, [{ from: ETHEREUM.relayerAddress, to: ETHEREUM.relaySwaps, data, note: label }]);
+        const after0 = await purse();
+        const paid = Object.fromEntries(Object.keys(after0).filter((k) => after0[k] !== before0[k]).map((k) => [k, (after0[k] - before0[k]).toString()]));
+        say(`  ${label}: paid to others ${JSON.stringify(paid)}`);
+        // Found as a new phone finds it: from the seed and the chain alone.
+        // (This page has read to the fork's pretended tip already.)
+        await engine('close');
+        await engine('open', { seed, revocableKeyIndex: '0x0', owner: account, network: ETHEREUM });
+        const found = await engine('discover');
+        const made = found.notes.find((n) => BigInt(n.commitment) === BigInt(p.commitment));
+        if (!made || BigInt(made.value) !== BigInt(p.noteShares)) throw new Error(`${label}: the new note is not found`);
+        if (made.tokenId.toLowerCase() !== p.share.toLowerCase()) throw new Error(`${label}: the new note holds ${made.tokenId}`);
+        // What is left of the spent note is still yours, and the spent one is spent.
+        const left = found.notes.filter((n) => n.status === 'ACTIVE').reduce((t, n) => t + BigInt(n.value), 0n);
+        if (left !== BigInt(d.shares) - BigInt(p.shares)) throw new Error(`${label}: ${left} shares left, wanted ${BigInt(d.shares) - BigInt(p.shares)}`);
+        const gas = Number(BigInt(block.calls[0].gasUsed));
+        out.swap[label] = { sold: BigInt(p.sold).toString(), gets: BigInt(p.gets).toString(), lifi: BigInt(p.marketGets).toString(), dust: BigInt(p.dust).toString(), feeShares: BigInt(p.feeShares).toString(), gas, prepareMs: p.ms, relayMs: sentTx.ms };
+        say(`  ${label}: LANDS, gas ${gas}; the new note is found; ${JSON.stringify(out.swap[label])}`);
+      }
     }
 
     if (name === 'fresh') {

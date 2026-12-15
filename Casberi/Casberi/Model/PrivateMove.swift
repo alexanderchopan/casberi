@@ -1149,6 +1149,7 @@ final class PrivateMove {
         }
         if let failure = error as? PrivacyEngineWire.Failure {
             NSLog("privateMove| engine | %@ | %@", failure.name, failure.message)
+            if let said = PoolsSwap.words(failure) { return said }
             // **EVERY REFUSAL IN WORDS (2026-11-28):** 0xBow's relayer's
             // answers sorted as 0xBow's own site sorts them (`RelayerRefusal`).
             if failure.name.hasPrefix("Relayer") || failure.name == "FeeCommitmentExpired",

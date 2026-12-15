@@ -217,7 +217,7 @@ check((try? W.decode(W.Registered.self, from: "not json")) == nil, "a reply that
 let openJSON = (try? W.encode(W.Open(seed: "0x" + String(repeating: "ab", count: 32), revocableKeyIndex: "0x0", owner: "0x01", network: .sepolia))) ?? ""
 check(openJSON.contains(#""chainId":11155111"#) && openJSON.contains(#""withdrawProcessor":"0x7430cc030d7eb8C83E76cD983996982C8C054204""#),
       "open carries the network the page checks")
-check(Set(W.Method.allCases.map(\.rawValue)) == ["info", "open", "close", "isRegistered", "prepareRegister", "prepareDeposit", "discover", "check", "prepareTransfer", "prepareWithdraw", "bench", "labelHash", "relay", "prepareRagequit", "prepareYieldDeposit", "prepareBridgedYieldDeposit", "verifyHoldings", "release"],
+check(Set(W.Method.allCases.map(\.rawValue)) == ["info", "open", "close", "isRegistered", "prepareRegister", "prepareDeposit", "discover", "check", "prepareTransfer", "prepareWithdraw", "bench", "labelHash", "relay", "prepareRagequit", "prepareYieldDeposit", "prepareBridgedYieldDeposit", "verifyHoldings", "release", "quoteSwap", "prepareSwap"],
       "the methods are the page's")
 // A relayed send's receipt (0xBow website-v2 #125): reverted is false, never nil.
 check(W.relayOutcome(receipt: ["status": "0x1"]) == true, "a mined send went")
@@ -327,6 +327,12 @@ check(PrivacyArtifacts.urls(for: pin).allSatisfy { $0.absoluteString.hasSuffix("
 let engine = NetworkReach.endpoint(forService: "Privacy Pools engine")
 let circuits = NetworkReach.endpoint(forService: "Privacy Pools circuits")
 check(engine?.throughTor == true, "the engine's reads go through Tor")
+// A swap inside the pool (2026-12-14): Ethereum only, the engine told where,
+// LI.FI's host named only there, the least it may return always sent.
+check(PrivacyNetwork.ethereum.relaySwaps == "0xd0395c08DD8eA7671a7A65bDca8E473e8E8260a8" && PrivacyNetwork.sepolia.relaySwaps == nil, "0xBow's swap contract, Ethereum's alone")
+check(PrivacyNetwork.ethereum.hosts.contains("li.quest") && !PrivacyNetwork.sepolia.hosts.contains("li.quest"), "LI.FI is asked only where a swap is")
+check((try? W.encode(PrivacyNetwork.ethereum))?.contains("relaySwaps") == true, "open tells the page the swap contract")
+check((try? W.encode(W.Swap(from: "0xa", to: "0xb", amount: "0x1", atLeast: "0x2"))) == #"{"amount":"0x1","atLeast":"0x2","from":"0xa","to":"0xb"}"#, "a swap carries its floor")
 for host in PrivacyNetwork.sepolia.hosts + PrivacyNetwork.ethereum.hosts {
     check(engine.map { W.allows(URL(string: "https://\(host)/")!, declared: $0.hosts) } == true, "\(host) is declared for the engine")
 }

@@ -369,6 +369,8 @@ Verbatim. CLAUDE.md keeps a one-line index for each, pointing here.
 
 ## The Privacy Pools engine (prd §1540, built 2026-10-26)
 
+**The swap inside Privacy Pools (2026-12-14).** `Model/PoolsSwap.swift`, `Screens/PoolsSwapSheet.swift`, the engine's `quoteSwap` and `prepareSwap` (then `relay`, kind `swap`). `node mainnet-sim.mjs swap` runs USDC to ETH, ETH to USDC and USDC to USDT against a fork with live LI.FI quotes and finds each new note as a new phone would. LI.FI allows about 200 questions in two hours from one address, so the run cannot be repeated freely; a quote asks it two or three times. The SDK's own sizing left $4 of a $200 swap with the relayer; ours asks LI.FI for the deposit itself (`swapQuotes`). Hooks: `-poolsSwapOpen ETH`, `-poolsSwapDraft "USDC:0.1"`.
+
 `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget` drives `Model/PrivacyEngine.swift` on Sepolia and NSLogs `privacyEngine| <step> | <ms> | <detail>` (`Shell/PrivacyEngineProbe.swift`). `keys` makes the seed (`PrivacyPoolsKey`) if there is none; `deposit` prepares the keystore registration and a 0.001 ETH deposit WITH its proof and writes the transaction to the app's `tmp/privacy-deposit.json`, so a Mac can `eth_estimateGas` it; `bench` proves deposit, transact_1x1, 1x2 and 2x2 on Sepolia's real keys with synthetic inputs (`-privacyEngineSingleThread YES` for no workers); `spend` needs an approved note. `-privacyEngineOwner <0x…>` names the keystore owner (default a fixed empty address). Nothing is sent.
 
 - The engine is `Resources/privacy-engine.js`, built by `tools/privacy-pools-engine` (`npm ci && node build.mjs`; `--check` proves the committed file is the build). A JS change is a rebuild of that file AND of the app.
