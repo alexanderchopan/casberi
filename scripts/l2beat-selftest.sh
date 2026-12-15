@@ -564,9 +564,11 @@ print("")
 print("Parsing the summary")
 
 let payload = """
-{"projects": {
-  "optimism": {"id":"optimism","slug":"op-mainnet","name":"OP Mainnet","type":"layer2",
-    "hostChain":"Ethereum","category":"Optimistic Rollup","stage":"Stage 1",
+[
+  {"id":"sp1","slug":"sp1","name":"A prover","type":"Other","isArchived":false},
+  {"id":"dead","slug":"dead","name":"An archived chain","layer":"layer2","isArchived":true},
+  {"id":"optimism","slug":"op-mainnet","name":"OP Mainnet","layer":"layer2",
+    "hostChain":"Ethereum","type":"Optimistic Rollup","stage":"Stage 1",
     "isUnderReview":false,"isArchived":false,
     "risks":[
       {"name":"Proposer Failure","value":"Self propose","sentiment":"good","description":"p"},
@@ -575,11 +577,14 @@ let payload = """
       {"name":"Teleportation","value":"Bad","sentiment":"bad","description":"t"},
       {"name":"Sequencer Failure","value":"","sentiment":"good","description":"s"}
     ]},
-  "tiny": {"type":"layer3","isUnderReview":true,"stage":"Not applicable"}
-}}
+  {"id":"tiny","layer":"layer3","isUnderReview":true,"stage":"Not applicable"}
+]
 """
 let parsed = L2beatSummaryParse.projects(from: Data(payload.utf8))
 check("both projects parse", parsed.count == 2)
+check("a project with no layer is not a chain", !parsed.contains { $0.id == "sp1" })
+check("an archived chain is left out", !parsed.contains { $0.id == "dead" })
+check("the rollup's kind is its category", parsed.first { $0.id == "optimism" }?.category == "Optimistic Rollup")
 let op = parsed.first { $0.id == "optimism" }
 check("the repo id and the public slug are kept apart",
       op?.id == "optimism" && op?.slug == "op-mainnet")
@@ -600,7 +605,7 @@ check("not-applicable parses to its own case", tiny?.stage == .notApplicable)
 check("a project with no readable risks still lands", tiny?.risks.isEmpty == true)
 check("the parse sorts by name so two reads agree",
       parsed.map(\.name) == ["OP Mainnet", "tiny"])
-check("a payload with no projects key yields nothing",
+check("a payload that is not a list yields nothing",
       L2beatSummaryParse.projects(from: Data("{}".utf8)).isEmpty)
 check("junk yields nothing rather than crashing",
       L2beatSummaryParse.projects(from: Data("not json".utf8)).isEmpty)

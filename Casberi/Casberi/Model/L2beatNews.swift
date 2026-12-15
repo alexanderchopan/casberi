@@ -3,7 +3,7 @@ import Foundation
 // L2BEAT's milestones, parsed from their config repo (prd §428).
 //
 // WHY WE PARSE TYPESCRIPT, the §419 answer one product over: L2BEAT publishes machine-
-// readable JSON for RISK (`/api/scaling/summary`) and nothing at all for the timeline. Their
+// readable JSON for RISK (`api.ethbeat.org/v1/projects`) and nothing at all for the timeline. Their
 // project pages render it, but measured 2026-08-21 one of those pages is 4.5MB — a scrape
 // per chain is not a read this app can make. The source of truth is the `milestones:` array
 // in `packages/config/src/projects/<id>/<id>.ts`, a flat object literal with no computed

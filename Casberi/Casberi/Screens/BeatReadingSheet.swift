@@ -39,6 +39,10 @@ struct BeatReadingSheet: View {
                     .multilineTextAlignment(.center)
                 Text(verbatim: String(localized: "Read from \(kind.source) \(reading.scannedAt.formatted(.dateTime.month(.abbreviated).day().hour().minute()))"))
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
+                if let asOf = reading.networksAsOf {
+                    Text("Networks as of \(asOf.formatted(.dateTime.month(.abbreviated).day()))")
+                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                }
             }
             .frame(maxWidth: .infinity)
             .padding(.top, DS.Space.s4)

@@ -429,30 +429,28 @@ fi
 
 hr
 # ---------------------------------------------------------------------------
-# L2BEAT (prd §428) — the one bridge here whose read has NO CONTRACT behind it.
-#
-# `l2beat.com/api/*` is their SITE's own data endpoint, undocumented and
-# unversioned; their documented API (`api.l2beat.com`) answers 401 without a
-# key. Three single fields carry the whole room, and a rename to any of them
-# empties it SILENTLY — a room with no chains and a room whose parse stopped
+# ETHBEAT (prd §428) — its documented, keyless API since 2026-12-15, when the
+# site's own `/api/scaling/*` began to answer 410. Three single fields carry the
+# whole room, and a rename to any of them empties it SILENTLY — a room with no chains and a room whose parse stopped
 # matching render identically. Nothing else in this tree can see that.
 # ---------------------------------------------------------------------------
-print -P "%F{244}ETHBEAT — the undocumented site endpoint the room rests on%f"
-L2B=$(curl -s --max-time 30 "https://ethbeat.org/api/scaling/summary" 2>/dev/null)
+print -P "%F{244}ETHBEAT — the keyless API the room rests on%f"
+L2B=$(curl -s --max-time 30 "https://api.ethbeat.org/v1/projects?isArchived=false" 2>/dev/null)
 if [[ -z "$L2B" ]]; then
-  fail "ETHBEAT — the summary endpoint is unreachable"
+  fail "ETHBEAT — the projects endpoint is unreachable"
 else
-  # 1. The envelope. No `projects` key and the directory reads as empty.
+  # 1. The list, read as the app reads it: entries with a layer. None and the
+  #    directory reads as empty.
   n=$(print -r -- "$L2B" | python3 -c '
 import json,sys
 try: d=json.load(sys.stdin)
 except Exception: print(-1); raise SystemExit
-p=d.get("projects")
-print(len(p) if isinstance(p,dict) else -1)' 2>/dev/null)
+p=[v for v in d if v.get("layer") in ("layer2","layer3")] if isinstance(d,list) else []
+print(len(p) or -1)' 2>/dev/null)
   if [[ "$n" == "-1" || -z "$n" ]]; then
-    fail "ETHBEAT — no \`projects\` map in the summary; the site API's shape changed"
+    fail "ETHBEAT — no project with a \`layer\` in the list; the API's shape changed"
   elif (( n < 50 )); then
-    warn "ETHBEAT — only $n projects (105 measured 2026-08-21); the walk may be truncating"
+    warn "ETHBEAT — only $n projects (87 measured 2026-12-15); the walk may be truncating"
   else
     pass "ETHBEAT — $n projects in one keyless request"
   fi
@@ -460,11 +458,11 @@ print(len(p) if isinstance(p,dict) else -1)' 2>/dev/null)
   # 3. The five axes and their sentiment, which is the whole strip.
   shape=$(print -r -- "$L2B" | python3 -c '
 import json,sys,collections
-d=json.load(sys.stdin); p=d.get("projects") or {}
-staged=sum(1 for v in p.values() if v.get("stage"))
-five=sum(1 for v in p.values() if len(v.get("risks") or [])==5)
-axes={r["name"] for v in p.values() for r in (v.get("risks") or [])}
-sent={r.get("sentiment") for v in p.values() for r in (v.get("risks") or [])}
+d=json.load(sys.stdin); p=[v for v in d if v.get("layer") in ("layer2","layer3")]
+staged=sum(1 for v in p if v.get("stage"))
+five=sum(1 for v in p if len(v.get("risks") or [])==5)
+axes={r["name"] for v in p for r in (v.get("risks") or [])}
+sent={r.get("sentiment") for v in p for r in (v.get("risks") or [])}
 want={"Sequencer Failure","State Validation","Data Availability","Exit Window","Proposer Failure"}
 print(staged, five, int(want <= axes), "|".join(sorted(s for s in sent if s not in ("good","warning","bad","neutral"))))' 2>/dev/null)
   staged=${shape%% *}; rest=${shape#* }; five=${rest%% *}; rest2=${rest#* }

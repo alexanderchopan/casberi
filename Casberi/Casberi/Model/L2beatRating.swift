@@ -397,15 +397,14 @@ enum L2beatLead: Sendable, Equatable {
 
 /// One place names the hosts, so a screen, the ingest and the reach registry cannot drift.
 enum L2beatHost {
-	/// L2BEAT's own site, which serves the risk data keylessly.
-	///
-	/// MEASURED 2026-08-21, and stated plainly because it is the one real weakness in this
-	/// bridge: this is the SITE's own data endpoint, undocumented and unversioned. L2BEAT's
-	/// documented API lives on `api.l2beat.com` and answers 401 without a key. So the shape
-	/// here has no contract behind it, which is why `scripts/live-integrations.sh` asserts
-	/// the three fields the whole room rests on — `projects`, `stage` and `risks[].sentiment`
-	/// — every night. A rename empties the room silently otherwise.
+	/// ETHBEAT's own site: the pages a row opens, and the Privacy page the scan reads.
 	static let site = "ethbeat.org"
+	/// ETHBEAT's documented API, keyless (OpenAPI at `/openapi`). It replaced the site's
+	/// undocumented `/api/scaling/*`, which answers 410 since 2026-12-15.
+	/// `scripts/live-integrations.sh` still asserts the fields the room rests on —
+	/// `layer`, `stage` and `risks[].sentiment` — every night: a rename empties the room
+	/// silently otherwise.
+	static let api = "api.ethbeat.org"
 	/// Their config repo, for the milestones. Their default branch is `main`.
 	static let rawContent = "raw.githubusercontent.com"
 	static let repo = "l2beat/l2beat"
@@ -414,10 +413,10 @@ enum L2beatHost {
 	/// Every project, with its stage and all five risks, in ONE request.
 	///
 	/// Walletbeat needed one ~342KB document per wallet, which is why §419 had to bundle a
-	/// counts-only snapshot and fetch a full card per wallet opened. This is 290KB for all
-	/// 105 with nothing left out, so there is no per-project read at all.
+	/// counts-only snapshot and fetch a full card per wallet opened. This is 177KB for every
+	/// project (2026-12-15), so there is no per-project read at all.
 	static var summaryURL: URL? {
-		URL(string: "https://\(site)/api/scaling/summary")
+		URL(string: "https://\(api)/v1/projects?isArchived=false")
 	}
 
 	/// One project's config file, which is where the milestones live. Keyed on `id`, the
@@ -430,7 +429,11 @@ enum L2beatHost {
 // MARK: - Parsing L2BEAT's published assessments
 
 enum L2beatSummaryParse {
-	/// Read the whole scaling summary.
+	/// Read every active layer 2 and layer 3 from `/v1/projects`.
+	///
+	/// The list carries everything ETHBEAT tracks, bridges and provers included, so an
+	/// entry with no `layer` this app knows is not a chain and is skipped, as is an
+	/// archived one. `type` is the rollup's kind ("Optimistic Rollup"), never its layer.
 	///
 	/// Every field degrades: a project missing a name keeps its id, an unknown sentiment
 	/// reads `unknown`, an unrecognised axis is DROPPED rather than guessed into a slot.
@@ -449,17 +452,16 @@ enum L2beatSummaryParse {
 	/// `Data` shape anyway. The `Data` overload above stays for the harness and for anyone
 	/// holding bytes.
 	static func projects(fromObject root: Any) -> [L2beatProject] {
-		guard
-			let root = root as? [String: Any],
-			let table = root["projects"] as? [String: Any]
-		else { return [] }
+		guard let list = root as? [Any] else { return [] }
 
 		var out: [L2beatProject] = []
-		for (key, raw) in table {
-			guard let block = raw as? [String: Any] else { continue }
-			let id = (block["id"] as? String) ?? key
+		for raw in list {
+			guard let block = raw as? [String: Any],
+				let id = block["id"] as? String,
+				let layer = L2beatLayer(rawValue: (block["layer"] as? String) ?? ""),
+				(block["isArchived"] as? Bool) != true
+			else { continue }
 			let slug = (block["slug"] as? String) ?? id
-			let layer = L2beatLayer(rawValue: (block["type"] as? String) ?? "") ?? .layer2
 			out.append(
 				L2beatProject(
 					id: id,
@@ -467,7 +469,7 @@ enum L2beatSummaryParse {
 					name: (block["name"] as? String) ?? id,
 					layer: layer,
 					hostChain: block["hostChain"] as? String,
-					category: block["category"] as? String,
+					category: block["type"] as? String,
 					stage: L2beatStage.read(block["stage"] as? String),
 					underReview: (block["isUnderReview"] as? Bool) ?? false,
 					archived: (block["isArchived"] as? Bool) ?? false,
@@ -475,8 +477,8 @@ enum L2beatSummaryParse {
 				)
 			)
 		}
-		// Sorted by name so two reads of the same payload produce the same order — a
-		// dictionary has none, and a directory that reshuffles between opens reads as broken.
+		// Sorted by name so two reads produce the same order — ETHBEAT promises none, and
+		// a directory that reshuffles between opens reads as broken.
 		out.sort { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
 		return out
 	}

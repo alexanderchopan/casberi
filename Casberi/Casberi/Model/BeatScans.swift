@@ -132,16 +132,24 @@ final class BeatScans {
                 failed.insert(.ethbeat)
                 return
             }
-            // A chain read that failed stands on the last one the bridge kept.
+            // A chain read that failed stands on the last one the bridge kept,
+            // else the bundle, and the reading says how old that is.
             var chains = L2beatState.projects()
+            let asOf: Date? = chainList.isEmpty
+                ? (chains.isEmpty ? nil : L2beatState.summaryReadAt) ?? Self.bundledOn : nil
             for chain in chainList { chains[chain.id] = chain }
             if chains.isEmpty {
                 for chain in L2beatDirectory.projects { chains[chain.id] = chain }
             }
             keep(BeatScan.ethbeatReading(networks: networks, privatePlaces: privatePlaces,
-                                         chains: chains, privacy: privacy, at: .now))
+                                         chains: chains, privacy: privacy, chainsAsOf: asOf, at: .now))
             DSHaptic.success()
         }
+    }
+
+    /// The day the bundled directory was generated.
+    private static var bundledOn: Date? {
+        try? Date(L2beatDirectory.generated, strategy: .iso8601.year().month().day())
     }
 
     private static func privacyPage() async -> [EthbeatPrivacyProject] {

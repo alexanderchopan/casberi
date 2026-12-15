@@ -51,7 +51,7 @@ extension FeedScreen {
             } trailing: {
                 switch state {
                 case .done(let reading), .failed(.some(let reading)):
-                    Text(verbatim: FeedScreen.dayWord(reading.scannedAt))
+                    Text(verbatim: FeedScreen.dayWord(reading.oldest))
                         .dsText(.label12).foregroundStyle(DS.textSecondary)
                 case .scanning:
                     DSSpinner()

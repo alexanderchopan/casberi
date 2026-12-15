@@ -71,6 +71,7 @@ check(reading.places.contains { $0.name == "Tempo" && $0.tone == .unrated && $0.
       "a network ETHBEAT does not rate says so")
 check(reading.places.contains { $0.id == "privacy-pools-v2" && $0.tone == .unrated },
       "a private place missing from the page is unrated, never fine")
+check(reading.networksAsOf == nil && reading.oldest == reading.scannedAt, "a fresh scan carries no older date")
 check(reading.rowLine == "2 of 5 flagged", "the row counts flagged places (got \(reading.rowLine))")
 
 // A Stage 1 rollup with a red risk is a caveat, not flagged; a chain with no stage takes its worst risk.
@@ -83,6 +84,15 @@ check(base.findings.count == 1, "its red risk is still a finding")
 let unstaged = L2beatProject(id: "robinhood", slug: "robinhood", name: "Robinhood Chain", layer: .layer2, hostChain: nil,
                              category: nil, stage: .notApplicable, underReview: false, archived: false, risks: [bad])
 check(BeatScan.place(unstaged, name: "Robinhood", role: "Public").tone == .flagged, "no stage: the worst risk grades it")
+
+// Network ratings this scan could not read keep the day they were read (#645).
+func stale(_ networks: [(id: String, name: String)]) -> BeatScan.Reading {
+    BeatScan.ethbeatReading(networks: networks, privatePlaces: [], chains: ["base": stage1], privacy: privacy,
+                            chainsAsOf: Date(timeIntervalSince1970: 100), at: Date(timeIntervalSince1970: 900))
+}
+check(stale([(id: "base-mainnet", name: "Base")]).networksAsOf == Date(timeIntervalSince1970: 100), "kept network ratings say their day")
+check(stale([(id: "base-mainnet", name: "Base")]).oldest == Date(timeIntervalSince1970: 100), "the row says the older day")
+check(stale([(id: "eth-mainnet", name: "Ethereum")]).networksAsOf == nil, "no rated network, no older date")
 
 // Walletbeat: Casberi unpublished, another wallet unreadable.
 let wb = BeatScan.walletbeatReading(

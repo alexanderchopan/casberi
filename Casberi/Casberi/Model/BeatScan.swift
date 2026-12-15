@@ -92,6 +92,12 @@ enum BeatScan {
         /// When the scan before was read, so the sheet says "Since Dec 3";
         /// nil on a first scan and on readings kept before 2026-12-12.
         var since: Date? = nil
+        /// When ETHBEAT's network ratings were read, where this scan could not
+        /// read them and stands on the last ones kept; nil when it read them.
+        var networksAsOf: Date? = nil
+
+        /// The oldest thing in the reading, which is the day its row says.
+        var oldest: Date { min(scannedAt, networksAsOf ?? scannedAt) }
 
         var flagged: Int { places.filter { $0.tone == .flagged }.count }
         var caveats: Int { places.filter { $0.tone == .caveat }.count }
@@ -364,7 +370,8 @@ extension BeatScan {
     static func ethbeatPlaceID(network id: String) -> String { ethbeatNetworkIDs[id] ?? id }
 
     /// Casberi's networks as ETHBEAT names them; nil is not on ETHBEAT
-    /// (measured 2026-12-06 against `/api/scaling/summary`).
+    /// (measured 2026-12-06 against ETHBEAT's summary; every id
+    /// still answers on `/v1/projects`, 2026-12-15).
     static let ethbeatNetworkIDs: [String: String] = [
         "base-mainnet": "base",
         "arb-mainnet": "arbitrum",
@@ -391,6 +398,7 @@ extension BeatScan {
         privatePlaces: [(id: String, name: String)],
         chains: [String: L2beatProject],
         privacy: [EthbeatPrivacyProject],
+        chainsAsOf: Date? = nil,
         at now: Date
     ) -> Reading {
         let byID = Dictionary(privacy.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
@@ -414,7 +422,10 @@ extension BeatScan {
                 places.append(unratedNetwork(id: network.id, name: network.name, base: network.id == "eth-mainnet"))
             }
         }
-        return Reading(kind: .ethbeat, scannedAt: now, places: sorted(places))
+        // An older date is said only where one of those ratings is in the reading.
+        let usesChains = places.contains { chains[$0.id] != nil }
+        return Reading(kind: .ethbeat, scannedAt: now, places: sorted(places),
+                       networksAsOf: usesChains ? chainsAsOf : nil)
     }
 
     // MARK: Walletbeat

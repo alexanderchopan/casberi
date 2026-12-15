@@ -11,7 +11,7 @@ import Foundation
 
 enum L2beatDirectory {
 	/// The day this snapshot was taken from ethbeat.org.
-	static let generated = "2026-12-12"
+	static let generated = "2026-12-15"
 
 	/// L2BEAT's risk sentences, stored once and indexed.
 	///
@@ -211,7 +211,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -364,7 +364,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -415,7 +415,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Optimium",
 			stage: .stage0,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -432,7 +432,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -534,7 +534,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -670,7 +670,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -806,7 +806,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Optimistic Rollup",
 			stage: .stage1,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1027,7 +1027,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1061,7 +1061,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1095,7 +1095,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Optimistic Rollup",
 			stage: .stage1,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1112,7 +1112,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1180,7 +1180,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1299,7 +1299,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1333,7 +1333,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1350,7 +1350,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1384,7 +1384,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1503,7 +1503,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Optimistic Rollup",
 			stage: .stage1,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1537,7 +1537,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: false,
+			underReview: true,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1588,7 +1588,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),
@@ -1639,7 +1639,7 @@ enum L2beatDirectory {
 			hostChain: "Ethereum",
 			category: "Other",
 			stage: .notApplicable,
-			underReview: true,
+			underReview: false,
 			archived: false,
 			risks: [
 				L2beatRisk(axis: .sequencerFailure, value: "Self sequence", sentiment: .good, explanation: note(8), second: nil),

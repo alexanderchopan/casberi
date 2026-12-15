@@ -42,7 +42,8 @@ REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_PATH = os.path.join(REPO_ROOT, "Casberi", "Casberi", "Model", "L2beatDirectory.swift")
 
 SITE = "ethbeat.org"  # L2BEAT renamed itself ETHBEAT, 2026-11-04 (prd §1699)
-SUMMARY_URL = f"https://{SITE}/api/scaling/summary"
+# Their documented, keyless API. The site's own `/api/scaling/*` answers 410 since 2026-12-15.
+SUMMARY_URL = f"https://api.{SITE}/v1/projects?isArchived=false"
 RAW = "https://raw.githubusercontent.com/l2beat/l2beat/main"
 CONFIG_PATH = "packages/config/src/projects/{pid}/{pid}.ts"
 
@@ -167,7 +168,13 @@ def distill_risks(raw) -> list[dict]:
     return [by_axis[case] for _, case in AXES if case in by_axis]
 
 
-def distill(key: str, block: dict) -> dict:
+def is_chain(block) -> bool:
+    """An active layer 2 or layer 3. The list also carries bridges, provers and the archived."""
+    return (isinstance(block, dict) and bool(block.get("id"))
+            and block.get("layer") in ("layer2", "layer3") and not block.get("isArchived"))
+
+
+def distill(block: dict) -> dict:
     """One project, reduced to what a row and a card draw.
 
     BOTH IDENTIFIERS ARE KEPT AND BOTH ARE LOAD-BEARING. `id` is the project's own directory
@@ -178,14 +185,14 @@ def distill(key: str, block: dict) -> dict:
     loses them SILENTLY: a chain with no milestone file reads exactly like a chain with no
     milestones.
     """
-    pid = block.get("id") or key
+    pid = block["id"]
     return {
         "id": pid,
         "slug": block.get("slug") or pid,
         "name": block.get("name") or pid,
-        "layer": block.get("type") if block.get("type") in ("layer2", "layer3") else "layer2",
+        "layer": block.get("layer"),
         "hostChain": block.get("hostChain"),
-        "category": block.get("category"),
+        "category": block.get("type"),
         "stage": block.get("stage"),
         "underReview": bool(block.get("isUnderReview")),
         "archived": bool(block.get("isArchived")),
@@ -323,13 +330,12 @@ def milestone_slug(title: str) -> str:
 def gather() -> dict:
     print(f"summary  {SUMMARY_URL}", file=sys.stderr)
     doc = json.loads(fetch(SUMMARY_URL))
-    table = doc.get("projects")
-    if not isinstance(table, dict) or not table:
-        # The one shape assertion that cannot be recovered from: no projects key means the
-        # site API moved, and writing an empty directory would report to every reader that
-        # L2BEAT rates nothing.
-        raise SystemExit("no `projects` in the summary — the site API's shape changed")
-    projects = [distill(k, v) for k, v in table.items() if isinstance(v, dict)]
+    projects = [distill(b) for b in doc if is_chain(b)] if isinstance(doc, list) else []
+    if not projects:
+        # The one shape assertion that cannot be recovered from: no chains means the API
+        # moved, and writing an empty directory would report to every reader that L2BEAT
+        # rates nothing.
+        raise SystemExit("no chains in /v1/projects — ETHBEAT's API changed shape")
     projects.sort(key=lambda p: p["name"].lower())
     print(f"         {len(projects)} projects", file=sys.stderr)
 
@@ -621,18 +627,22 @@ def self_test() -> int:
               {"name": "Exit Window", "value": "b", "sentiment": "good", "description": ""}])) == 1)
 
     # ---- Projects -------------------------------------------------------------------
-    op = distill("optimism", {"id": "optimism", "slug": "op-mainnet", "name": "OP Mainnet",
-                              "type": "layer2", "stage": "Stage 1", "isUnderReview": False,
-                              "hostChain": "Ethereum", "category": "Optimistic Rollup",
+    op = distill({"id": "optimism", "slug": "op-mainnet", "name": "OP Mainnet",
+                              "layer": "layer2", "stage": "Stage 1", "isUnderReview": False,
+                              "hostChain": "Ethereum", "type": "Optimistic Rollup",
                               "risks": raw})
     check("keeps the repo id", op["id"] == "optimism")
     check("keeps the public slug apart from it", op["slug"] == "op-mainnet")
     check("keeps the stage verbatim", op["stage"] == "Stage 1")
-    l3 = distill("x", {"type": "layer3", "name": "X"})
+    check("the rollup's kind is its category", op["category"] == "Optimistic Rollup")
+    l3 = distill({"id": "x", "layer": "layer3", "name": "X"})
     check("an L3 keeps its layer", l3["layer"] == "layer3")
-    check("an unknown type falls back to layer2",
-          distill("y", {"type": "layer9"})["layer"] == "layer2")
-    check("a missing name falls back to the id", distill("z", {})["name"] == "z")
+    check("a chain is kept", is_chain({"id": "x", "layer": "layer2", "isArchived": False}))
+    check("a project with no layer is not a chain", not is_chain({"id": "x", "type": "Other"}))
+    check("an archived chain is left out",
+          not is_chain({"id": "x", "layer": "layer2", "isArchived": True}))
+    check("a missing name falls back to the id",
+          distill({"id": "z", "layer": "layer2"})["name"] == "z")
 
     # ---- Milestones -----------------------------------------------------------------
     config = """

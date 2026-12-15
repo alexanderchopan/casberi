@@ -467,13 +467,13 @@ enum NetworkReach {
         // at a path derived from its own id, so the walk is plain file reads
         // rather than an API call with a rate limit.
         //
-        // NOTE `l2beat.com` is their SITE's own data endpoint, not the
-        // documented API: measured 2026-08-21, `api.l2beat.com` answers 401
-        // without a key. Disclosed as what it is.
+        // `api.ethbeat.org` is their documented, keyless API (2026-12-15; the
+        // site's own `/api/scaling/*` answers 410). The site itself is read
+        // for the Privacy page only, by the scan.
         Endpoint(service: "ETHBEAT",
                  reach: .whenConnected(bridge: "ETHBEAT"),
                  purpose: "Reads ETHBEAT's public risk assessment of every chain they cover, and the incidents they have recorded. Carries nothing about you — not even which chains you follow, since one request returns them all; there is no account and no key.",
-                 hosts: ["ethbeat.org", "raw.githubusercontent.com"]),
+                 hosts: ["api.ethbeat.org", "ethbeat.org", "raw.githubusercontent.com"]),
         // CardPointers (prd §420). ONE host, and it covers the sign-in too —
         // the device flow reads as "plain REST outside MCP", which invites the
         // assumption it lives on their marketing domain; measured 2026-08-20,
@@ -876,7 +876,7 @@ enum NetworkReach {
         Endpoint(service: "ETHBEAT scan",
                  reach: .always,
                  purpose: "When you tap Scan on Where your money sits in Wallet › Risks: reads ETHBEAT's public ratings of every chain and privacy project it covers, two pages that list them all, then picks out the ones you use on this phone. Nothing about you is sent.",
-                 hosts: ["ethbeat.org"]),
+                 hosts: ["api.ethbeat.org", "ethbeat.org"]),
         // SimpleFIN (2026-11-02, prd §1663) — the claim host is whatever the
         // pasted Setup Token names and the read host whatever the claim hands
         // back, so the FAMILY is declared, AWS's way; `SimpleFINShape.
