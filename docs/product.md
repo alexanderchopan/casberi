@@ -213,7 +213,8 @@ Make private and Bridge live inside those pages.
   beside Copy, and its lines (2026-12-07). No QR code: it is a phone, an
   address is copied. A line that says nothing is not drawn ("Earns ·
   Nothing" went); Privacy Pools' Gas line only shows when no private ETH
-  can top the address up. A tap opens a private card and a tap shuts it.
+  can top the address up. A tap opens a private card and a tap shuts it;
+  Public, always open, copies its address wherever it is tapped.
   Tacit's three addresses stand under one Tacit head, a line and a Copy
   each, and the head carries none (2026-12-14). Under them, Request (2026-12-08): an
   amount and Share, which shares Tacit's own pay link

@@ -332,7 +332,8 @@ better"; "the public Safe one should be taller"):** it opens and deals on
 card rises its last 24pt as it lands, the WHOLE card dips under the finger
 (never its words inside a still card), an opened card comes into view in step
 with its own growth (`ReceiveDeckScroll`), a tap on an open card shuts it
-(only Copy copies; Public never shuts),
+(only Copy copies), and Public, which never shuts, is one Copy: a tap anywhere
+on it dips the card and says Copied, with no hint over the deck,
 and Public is at least a credit card's height (`cardShaped`, 216pt). Every head carries its tail and Copy, shut too, but Tacit's. Earn's Withdraw opens as Deposit does: From reads "Choose"
 over the places you have money in (`positionRows`), never straight to the
 keys.

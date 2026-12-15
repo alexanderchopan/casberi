@@ -2943,9 +2943,13 @@ struct MoveSentence: View, Equatable {
         }
     }
 
+    /// The card says Copied, and its On line the networks (§1486), so no hint
+    /// pushes the deck down under the finger (owner, 2026-12-14).
     private func copyPublic() {
-        copy()
-        if !YourAccountDemo.isDemo(account) { markCopied("public") }
+        if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }
+        DSPasteboard.copy(receiveAddress)
+        DSHaptic.tap()
+        markCopied("public")
     }
 
     /// Every 10 s while Receive shows: money that landed brings its card to

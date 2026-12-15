@@ -99,6 +99,26 @@ struct ReceiveCard<Content: View>: View {
     /// (owner, 2026-12-14). Public takes no `front` and never shuts.
     private var shuts: Bool { front != nil && open }
 
+    /// **WHAT A TAP DOES (owner, 2026-12-14, of Public: "what should happen
+    /// when you do if anything").** A card that opens, opens and shuts, and
+    /// only its Copy copies. Public is always open and has one address, so
+    /// the whole card is its Copy: it dips and says Copied. With no address
+    /// to give, nothing happens and nothing dips.
+    private var acts: Bool { front != nil || copy != nil }
+
+    private func act() {
+        if front == nil { copy?() } else { toggle() }
+    }
+
+    /// A tap on the lines has no press of its own to report.
+    private func dip() {
+        pressed = true
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(120))
+            pressed = false
+        }
+    }
+
     private func toggle() {
         // Under Reduce Motion the deck takes its new shape at once:
         // no travel (spec item 7).
@@ -111,9 +131,7 @@ struct ReceiveCard<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                // Public never shuts, so its head copies; any other opens
-                // and shuts, and only its Copy copies.
-                if front == nil { copy?() } else { toggle() }
+                act()
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     head
@@ -166,22 +184,28 @@ struct ReceiveCard<Content: View>: View {
         .background {
             RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(fill)
         }
-        .scaleEffect(pressed && front != nil ? 0.97 : 1)
+        .scaleEffect(pressed && acts ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
         .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
-        // An open card's lines shut it too; a Copy or a field on them keeps
-        // its own tap.
-        .gesture(TapGesture().onEnded { toggle() }, including: shuts ? .all : .subviews)
+        // An open card's lines shut it too, and Public's copy; a Copy or a
+        // field on them keeps its own tap.
+        .gesture(TapGesture().onEnded { dip(); act() }, including: open && acts ? .all : .subviews)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(front != nil && open ? .isSelected : [])
         .contextMenu { if address != nil || copy != nil { menu } }
         .environment(\.colorScheme, light ? .light : .dark)
         .environment(\.receiveOnCard, true)
+        // As drawn, before its overlap; its foot is where the next card lies
+        // over it.
+        .onGeometryChange(for: CGRect.self) { geo in
+            var frame = geo.frame(in: .named(ReceiveFollow.space))
+            if covered { frame.size.height -= overlap }
+            return frame
+        } action: { follow?.moved(id, to: $0) }
         .padding(.top, first || !dealt ? 0 : -overlap)
         // Dealt, a card rises the last of the way into place as it lands.
         .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
         .opacity(dealt ? 1 : 0)
-        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReceiveFollow.space)) } action: { follow?.moved(id, to: $0) }
         .onAppear {
             guard let deal, !dealt else { return }
             withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
@@ -353,8 +377,10 @@ struct ReceiveDeckScroll<Content: View>: View {
         }
         .scrollPosition($position)
         .onScrollGeometryChange(for: [CGFloat].self) { geo in
-            [geo.contentOffset.y + geo.contentInsets.top,
-             geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom]
+            // `containerSize` is already net of the insets (measured
+            // 2026-12-14: a 713pt view, 190 inset, reads 523): taking them
+            // off again scrolled the page 240pt too far.
+            [geo.contentOffset.y + geo.contentInsets.top, geo.containerSize.height]
         } action: { _, now in
             follow.offset = now[0]
             follow.visible = now[1]
