@@ -21,7 +21,11 @@ anyway, so only a non-standard key (a hook, an odd fee or spacing) is listed.
 
 Measuring, per network:
   1. GeckoTerminal's busiest Uniswap v4 pools (dev-time only; the app never
-     asks it), kept when they hold at least --min-usd.
+     asks it), kept when they hold at least --min-usd and are MIN_AGE_DAYS old.
+     Until 2026-12-15 age was not asked, and six pools of counterfeit PONS,
+     CASHCAT and AI were pinned: copies of real tokens at a new address every
+     few days, $5M to $40M shown as held, emptied within days. A real pool
+     waits two weeks; a counterfeit does not live that long.
   2. Each pool's key read off the PoolManager's own `Initialize` log, found by
      its pool id (topic 1), near the block GeckoTerminal says it was created.
   3. The key hashed back to the pool id, and the pool quoted for a small amount
@@ -46,6 +50,7 @@ NETS = {
                       quoter="0x8dc178efb8111bb0973dd9d722ebeff267c98f94", window=10_000_000,
                       swift="robinhoodV4Pools"),
 }
+MIN_AGE_DAYS = 14
 STANDARD = {(100, 1), (500, 10), (3000, 60), (10000, 200)}
 ZERO = "0x" + "0" * 40
 # Each network's WETH: Swap's v4 venue reads it as ETH (`Venue.wethIsETH`),
@@ -131,6 +136,15 @@ def missing(net, measured, pinned):
     return [(k, name, usd) for k, name, usd in measured if classify(net, k) == "pin" and k not in pinned]
 
 
+def too_new(created, now):
+    """Whether a pool is under MIN_AGE_DAYS old; one with no readable date is."""
+    try:
+        made = datetime.fromisoformat(created.replace("Z", "+00:00"))
+        return (now - made).total_seconds() < MIN_AGE_DAYS * 86_400
+    except (AttributeError, TypeError, ValueError):
+        return True
+
+
 # ── Network ──────────────────────────────────────────────────────────────────
 def get(url, body=None):
     for _ in range(6):
@@ -211,6 +225,8 @@ def measure(net, min_usd, pages, say):
             at = p["attributes"]; pid = at["address"]; usd = float(at.get("reserve_in_usd") or 0)
             if usd < min_usd or pid in seen: continue
             seen.add(pid)
+            if too_new(at.get("pool_created_at"), datetime.now(timezone.utc)):
+                say(f"// · {at['name']} (${usd:,.0f}): under {MIN_AGE_DAYS} days old, not pinned yet"); continue
             try:
                 k = key_of(net, pid, at["pool_created_at"])
             except RuntimeError as e:
@@ -265,6 +281,11 @@ def self_test():
     line = swift_line(aztec, "AZTEC / ETH", 1.2e7)
     check(parse_pinned("    static let ethereumV4Pools = v4Standard + [\n        " + line + "\n    ]")["eth"] == {aztec},
           "a printed line does not parse back to its key")
+    now = datetime(2026, 12, 15, 18, 0, tzinfo=timezone.utc)
+    check(too_new("2026-12-15T04:52:10Z", now) and too_new("2026-12-01T18:00:01Z", now),
+          "a pool under two weeks old is pinned (counterfeit AI / USDG, 2026-12-15)")
+    check(not too_new("2026-12-01T18:00:00Z", now) and not too_new("2026-09-08T13:29:28Z", now), "a pool two weeks old is never pinned")
+    check(too_new(None, now) and too_new("soon", now), "a pool with no readable date is pinned")
     try:
         real = parse_pinned(open(SWIFT).read())
     except OSError:

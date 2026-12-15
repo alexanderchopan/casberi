@@ -381,11 +381,14 @@ enum YourAccountSwap {
     ]
 
     static let robinhoodV4Pools = v4Standard + [
-        // PONS moved to a new token again (0xc746…, measured 2026-12-10);
-        // its zero-fee pool with USDG takes the old one's place, so every
-        // later step keeps its index.
-        V4Pool(fee: 0, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0xc74671ed890124ca88478ac9f0f17c42de7e2e32"]),  // PONS / USDG, $39,851,527
+        // Never pin a pool days old. The zero-fee PONS, CASHCAT and AI pools
+        // pinned here until 2026-12-15 were counterfeit tokens under real
+        // names, a new address every few days, each pool emptied within days;
+        // the script now skips any pool under two weeks old. PONS's own token
+        // is 0x39db…. A step is a saved pool's key: never move one to a slot
+        // its own pair has used.
+        V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0x08e52564bad99e05a694b4809f397edca417a080",
+               pair: ["0x39dbed3a2bd333467115de45665cc57f813c4571", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // PONS / USDG, $634,351
         V4Pool(fee: 8388608, tickSpacing: 1, hooks: "0x987e330f00b79864a07fe81dfac344d0078abcc0",
                pair: [native, "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // ETH / USDG
         V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0x06a889870c8f83640d6816319f72e2aa579b6080",
@@ -414,29 +417,16 @@ enum YourAccountSwap {
                pair: [native, "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // ETH / USDG 0.046%
         V4Pool(fee: 250, tickSpacing: 3,
                pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x2e0847e8910a9732eb3fb1bb4b70a580adad4fe3"]),  // GOOGL / SPY 0.025%
-        // HPHONE / ETH stopped quoting (2026-12-03 on); CASHCAT / USDG
-        // takes its place (measured 2026-12-10).
-        V4Pool(fee: 0, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x9c611ab7ce9ad4993854f18d1bc670dc6a436109"]),  // CASHCAT / USDG, $15,245,457
+        V4Pool(fee: 500, tickSpacing: 5,
+               pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x12f190a9f9d7d37a250758b26824b97ce941bf54"]),  // AMZN / SPY 0.05%, $545,403
         V4Pool(fee: 8388608, tickSpacing: 10, hooks: "0xa0e8fbff13e24af2b5e61a72800e08a161bde080",
                pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // SPY / USDG
         // Anthropic / USDG stopped quoting too; META / SPY takes its place.
         V4Pool(fee: 350, tickSpacing: 4,
                pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0xc0d6457c16cc70d6790dd43521c899c87ce02f35"]),  // META / SPY 0.035%, $619,024
-        V4Pool(fee: 500, tickSpacing: 5,
-               pair: ["0x117cc2133c37b721f49de2a7a74833232b3b4c0c", "0x12f190a9f9d7d37a250758b26824b97ce941bf54"]),  // AMZN / SPY 0.05%, $545,403
-        V4Pool(fee: 8388608, tickSpacing: 60, hooks: "0x08e52564bad99e05a694b4809f397edca417a080",
-               pair: ["0x39dbed3a2bd333467115de45665cc57f813c4571", "0x5fc5360d0400a0fd4f2af552add042d716f1d168"]),  // PONS / USDG, $634,351
-        // BABA / USDG stood last and stopped quoting (2026-12-01): dropped,
-        // no step after it to move. Measured 2026-12-10, added at the end:
-        V4Pool(fee: 0, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x77115855107f1daa2587afccd3cc547b85b4709b"]),  // AI / USDG, $5,661,938
-        V4Pool(fee: 0, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x9eb0526711af74261c0c6fb93369a7fc299ee510"]),  // CASHCAT / USDG, $16,638,876
-        V4Pool(fee: 0, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x74388fcaf6f82db26107b57f37c6e5c1d752cdb6"]),  // PONS / USDG, $43,746,505
-        V4Pool(fee: 0, tickSpacing: 1,
-               pair: ["0x5fc5360d0400a0fd4f2af552add042d716f1d168", "0x664be172f09592fe0800989abda828dedcf1179d"]),  // AI / USDG, $5,276,708
+        // Its hook keeps about 3% each way, inside the quote (2026-12-15).
+        V4Pool(fee: 0, tickSpacing: 60, hooks: "0xb17f8f2028325be1ec3e2157e215c4107eae9fec",
+               pair: [native, "0x5cdb7aff68bf216cc4cfbf42771c54312cf6eea1"]),  // YIELD / ETH, $1,362,464
     ]
 
     static let books: [Book] = [base, ethereum, robinhood]
