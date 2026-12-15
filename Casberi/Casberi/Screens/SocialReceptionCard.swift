@@ -30,10 +30,16 @@ import SwiftUI
 /// so corollary 5 has nothing to guard here.
 struct SocialReceptionCard: View {
     let reception: SocialReception
+    /// The counts as one grey line, "26 likes · 1 repost", at the foot of
+    /// the post's bubble: how it landed, never louder than what it says.
+    var inline = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
-            if !reception.readings.isEmpty {
+            if inline, !reception.readings.isEmpty {
+                Text(verbatim: reception.readings.map { "\($0.text) \($0.noun)" }.joined(separator: " · "))
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary).monospacedDigit()
+            } else if !reception.readings.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s6) {
                     ForEach(reception.readings, id: \.noun) { reading in
                         VStack(alignment: .leading, spacing: 1) {
@@ -150,3 +156,27 @@ struct ReplyingToCard: View {
     }
 }
 
+
+/// Your own post over the one that answers it: a reply on your side, the
+/// words alone, as Home draws yours. A tap walks into it.
+struct YourWordsReply: View {
+    let words: String
+    let onOpen: () -> Void
+
+    var body: some View {
+        Button(action: onOpen) {
+            Text(verbatim: words.trimmingCharacters(in: .whitespacesAndNewlines))
+                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .lineLimit(3)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, DS.Space.s4)
+                .padding(.vertical, DS.Space.s3)
+                .background(DSBubble.lifted, in: DSBubble.reply(DSBubble.radius))
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .frame(maxWidth: .infinity, alignment: .trailing)
+        .accessibilityLabel(Text("You said: \(words)"))
+        .accessibilityHint(Text("Opens the post."))
+    }
+}

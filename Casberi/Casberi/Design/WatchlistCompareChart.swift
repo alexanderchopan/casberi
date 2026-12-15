@@ -13,90 +13,83 @@ import SwiftUI
 ///
 /// Nothing it cannot read: a token with no window is left out, and with none
 /// at all the box keeps its count.
-struct WatchlistCompareChart: View {
+struct WatchlistCompareChart<Head: View>: View {
     /// The tokens the box draws, in the list's order: their places pick the hues.
     let tokens: [WatchedToken]
-    /// The count and caption the box falls back to with no line to draw.
-    let count: Int
-    let caption: String
+    /// The token the head names: its line is the white one, the rest grey.
+    let lead: String?
     let onOpen: (WatchedToken) -> Void
+    /// The page's figure, over the lines in the one bubble (`DSOpening`).
+    @ViewBuilder let head: () -> Head
 
-    @Environment(\.colorScheme) private var scheme
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var range: TokenRange = TokenChartStyle.rememberedRange(key: Self.memoryKey)
     /// Each id's window as percents, and which ids and range they were read for.
     @State private var series: [String: [Double]] = [:]
     @State private var readFor: String?
 
-    private static let memoryKey = "watch.range.compare"
-    private static let labelColumn: CGFloat = 92
+    private static var memoryKey: String { "watch.range.compare" }
+    private static var labelColumn: CGFloat { 92 }
+    /// The lines' height in the bubble.
+    private static var plotHeight: CGFloat { 112 }
 
     private var readKey: String { range.rawValue + "|" + tokens.map(\.id).joined(separator: ",") }
 
     private struct Line: Identifiable {
         let token: WatchedToken
         let values: [Double]
+        /// White for the one the head names, grey for the rest (owner,
+        /// 2026-12-15: one plain line everywhere); each is named at its end.
         let hue: Color
+        let name: Color
         var id: String { token.id }
         var last: Double { values.last ?? 0 }
     }
 
     private var lines: [Line] {
-        tokens.enumerated().compactMap { i, t in
+        tokens.compactMap { t in
             guard let values = series[t.id], !values.isEmpty else { return nil }
-            let base = Color(hex: WatchlistRules.lineHues[i % WatchlistRules.lineHues.count])
-            return Line(token: t, values: values, hue: scheme == .light ? base.mix(with: .black, by: 0.35) : base)
+            let leads = tokens.count == 1 || t.id == (lead ?? tokens.first?.id)
+            return Line(token: t, values: values, hue: leads ? DS.textPrimary : DS.textTertiary,
+                        name: leads ? DS.textPrimary : DS.textSecondary)
         }
     }
 
     var body: some View {
         let lines = lines
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
-            if lines.isEmpty {
-                if readFor == nil {
-                    DSSpinner().frame(maxWidth: .infinity, maxHeight: .infinity)
-                } else {
-                    DSFigureReading(number: "\(count)", caption: caption)
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-                }
-            } else {
-                let domain = Self.domain(lines)
-                HStack(alignment: .top, spacing: DS.Space.s2) {
-                    plot(lines, domain: domain)
-                        // Room for a lone line's end dot at the box's edge.
-                        .padding(.trailing, lines.count > 1 ? 0 : DS.Space.s1)
-                    // A lone line is named beside the windows: the head over
-                    // the box already says its change (2026-12-07).
-                    if lines.count > 1 {
-                        labels(lines, domain: domain)
-                            .frame(width: Self.labelColumn)
+        VStack(alignment: .leading, spacing: DSBubble.gap) {
+            DSOpening(wide: !lines.isEmpty || readFor == nil) {
+                head()
+                if !lines.isEmpty {
+                    let domain = Self.domain(lines)
+                    HStack(alignment: .top, spacing: DS.Space.s2) {
+                        plot(lines, domain: domain)
+                            // Room for a lone line's end dot at the bubble's edge.
+                            .padding(.trailing, lines.count > 1 ? 0 : DS.Space.s1)
+                        // A lone line goes unnamed: the head over it and the row
+                        // under it both name the token (user, 2026-12-09).
+                        if lines.count > 1 {
+                            labels(lines, domain: domain)
+                                .frame(width: Self.labelColumn)
+                        }
                     }
+                    .frame(height: Self.plotHeight)
+                } else if readFor == nil {
+                    DSSpinner().frame(maxWidth: .infinity).frame(height: Self.plotHeight)
                 }
-                .frame(maxHeight: .infinity)
             }
-            // The window trails, as on every Wallet page (prd §1731).
-            // A lone line goes unnamed: the head over the box and the row
-            // under it both name the token (user, 2026-12-09).
-            HStack(spacing: 0) {
-                Spacer(minLength: 0)
-                rangeChips
-            }
+            rangeChips
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .dsOpeningEdge()
         .task(id: readKey) { await read() }
     }
 
-    /// The windows through the one template (prd §1863): words at the
-    /// reading size, the pick in the primary ink, as the Wallet's Week ·
-    /// Month and Yours · Following · All read. It was a hand-rolled copy of a
-    /// token chart's small capsules.
+    /// The windows as the chips every page picks from.
     private var rangeChips: some View {
-        DSRangeChips(ranges: TokenRange.allCases, range: range, label: { $0.label },
-                     slim: true, reads: true) { r in
+        DSRangeChips(ranges: TokenRange.allCases, range: range, label: { $0.label }, bubbles: true) { r in
             range = r
             TokenChartStyle.remember(r, key: Self.memoryKey)
         }
-        .fixedSize(horizontal: true, vertical: false)
     }
 
     /// The scale every line shares: zero always in it, a little air past the
@@ -119,7 +112,7 @@ struct WatchlistCompareChart: View {
                              series: .value("token", line.id))
                         .interpolationMethod(.monotone)
                         .foregroundStyle(line.hue)
-                        .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round, lineJoin: .round))
+                        .lineStyle(StrokeStyle(lineWidth: line.hue == DS.textPrimary ? 2.6 : 2, lineCap: .round, lineJoin: .round))
                 }
                 PointMark(x: .value("t", 1.0), y: .value("percent", line.last))
                     .foregroundStyle(line.hue)
@@ -153,7 +146,7 @@ struct WatchlistCompareChart: View {
                     onOpen(line.token)
                 } label: {
                     HStack(spacing: 4) {
-                        Text(verbatim: line.token.symbol).foregroundStyle(line.hue)
+                        Text(verbatim: line.token.symbol).foregroundStyle(line.name)
                             .lineLimit(1).minimumScaleFactor(0.7)
                         Text(verbatim: change.words)
                             .foregroundStyle(change.tone == .up ? DS.confirmInk

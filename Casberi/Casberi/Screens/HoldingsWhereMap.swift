@@ -2,8 +2,9 @@ import SwiftUI
 
 /// **WHERE IT SITS, DRAWN (2026-12-11, `Model/HoldingsWhere.swift`).** Two
 /// treemaps, Private over Public, each side as tall as its share of the
-/// money and each block as big as what that network holds. Private's blocks
-/// are the pick's hue, deepest for the biggest; Public's are the words' ink.
+/// money and each block as big as what that network holds. Both sides are one
+/// grey, lighter for the biggest (owner, 2026-12-15: the pink and white blocks
+/// were "jarring"): the size says how much, the side's name says which.
 /// A block's words are its network and its dollars, only where they fit.
 /// No axis, no range: the line at the top of the page is the one about time.
 /// A press on a side opens Holdings on that side's view, the list by place.
@@ -87,8 +88,7 @@ struct HoldingsWhereMap: View {
                 ZStack(alignment: .topLeading) {
                     ForEach(Array(tiles.enumerated()), id: \.element.id) { rank, tile in
                         let block = blocks.first { $0.name == tile.id }
-                        cell(name: tile.id, usd: block?.usd ?? 0, rect: tile.rect,
-                             rank: rank, isPrivate: isPrivate)
+                        cell(name: tile.id, usd: block?.usd ?? 0, rect: tile.rect, rank: rank)
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: height, maxHeight: height, alignment: .topLeading)
@@ -103,20 +103,19 @@ struct HoldingsWhereMap: View {
         }
     }
 
-    /// The biggest block is solid; the rest step down, so a side reads as
-    /// one hue in a few strengths and never as a legend to decode.
-    private static let strengths: [Double] = [1, 0.7, 0.52, 0.38, 0.28]
+    /// The bubbles' greys and a step or two over them: the biggest block
+    /// stands out most, the small ones sink toward the page.
+    private static let greys: [Color] = [
+        .adaptive(dark: "#48484c", light: "#c8c8cf"),
+        .adaptive(dark: "#39393c", light: "#d4d4da"),
+        DSBubble.lifted,
+        .adaptive(dark: "#242426", light: "#e5e5ea"),
+    ]
 
-    private static func fill(rank: Int, isPrivate: Bool) -> Color {
-        (isPrivate ? DS.brandInk : DS.textPrimary).opacity(strengths[min(rank, strengths.count - 1)])
-    }
-
-    private func cell(name: String, usd: Double, rect: CGRect, rank: Int, isPrivate: Bool) -> some View {
-        let fill = Self.fill(rank: rank, isPrivate: isPrivate)
-        // On a strong fill the page's own colour reads; on a faint one, the
-        // words' ink does (both pass 4.5:1 in either theme).
-        let solid = isPrivate ? rank == 0 : rank <= 1
-        let ink = solid ? DS.surfaceSheet : DS.textPrimary
+    private func cell(name: String, usd: Double, rect: CGRect, rank: Int) -> some View {
+        let fill = Self.greys[min(rank, Self.greys.count - 1)]
+        // The words' ink reads on every grey, in either theme.
+        let ink = DS.textPrimary
         let roomy = Self.roomy(rect)
         let fits = Self.fits(rect)
         return RoundedRectangle(cornerRadius: Self.radius, style: .continuous)

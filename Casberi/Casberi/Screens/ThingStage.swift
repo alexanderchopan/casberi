@@ -119,9 +119,14 @@ struct VerbDial: View {
     var keep: Keep? = nil
     /// Centred under a centred head (prd §1396): the money sheet's.
     var centered: Bool = false
+    /// **A POST'S ACTS ARE YOUR REPLIES (owner, 2026-12-15):** the same acts
+    /// in the same cap as Move's menu sets its own, each in its whole words.
+    var replies: Bool = false
     struct Keep {
         let label: String
         let glyph: String
+        /// Its words in full, where there is room for them: "Follow uma".
+        var whole: String? = nil
         let act: () -> Void
     }
 
@@ -162,6 +167,9 @@ struct VerbDial: View {
                     .onAppear { publishToPane(tiles) }
                     .onChange(of: tiles.map(\.id) + tiles.map(\.glyph)) { _, _ in publishToPane(tiles) }
                     .onDisappear { chrome.clearPaneVerbs(owner: thing.id.uuidString) }
+            } else if replies {
+                DSReplyActs(acts: replyActs, largest: 3, pair: true)
+                    .padding(.horizontal, HomeSlipPaper.margin)
             } else {
                 DSScopeTiles(sections: tiles, active: SheetTile.none, verbs: Set(tiles), bare: true, centered: centered) { pick($0) }
                     // In the rows' column, as a room's tiles stand: the discs were
@@ -211,6 +219,25 @@ struct VerbDial: View {
         if let keep { out.append(SheetTile(id: "keep", label: keep.label, glyph: keep.glyph)) }
         out.append(SheetTile(id: "share", label: "Share", glyph: "square.and.arrow.up"))
         return out
+    }
+
+    /// **SHARE AND OPEN ARE THE TWO BIG ONES (owner, 2026-12-15: "share and
+    /// open in are most important of the four").** The rest stand small over
+    /// them, the keep first and quiet.
+    private var replyActs: [DSReplyActs.Act] {
+        // A hand-off says where it goes: "Open in Bluesky", never "Bluesky".
+        func words(_ verb: Verb) -> String {
+            guard case .openURL = verb.action, verb.label == BridgeCatalog.seatName(forSource: thing.source) else { return verb.label }
+            return String(localized: "Open in \(verb.label)")
+        }
+        func act(_ verb: Verb) -> DSReplyActs.Act {
+            .init(copied == verb.id ? String(localized: "Copied") : words(verb), id: "verb:" + verb.id) { press(verb) }
+        }
+        let open = shown.first { if case .openURL = $0.action { return true }; return false }
+        return (keep.map { keep in [.init(keep.whole ?? keep.label, id: "keep", quiet: true, act: keep.act)] } ?? [])
+            + shown.filter { $0.id != open?.id }.reversed().map(act)
+            + [.init(String(localized: "Share"), id: "share") { sharing = true }]
+            + (open.map { [act($0)] } ?? [])
     }
 
     /// The pane's row (prd §1404): the thing's first act is its own.

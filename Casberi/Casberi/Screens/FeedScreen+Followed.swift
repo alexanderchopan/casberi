@@ -27,13 +27,12 @@ extension FeedScreen {
             // limit (§170) under it, where the footnote under the verb was.
             Section {
                 walletFollowingHead(fresh: fresh, all: ordered)
-                    .walletListRow()
+                    .walletOpeningRow()
             }
         }
         if fresh.isEmpty || quiet.isEmpty {
             walletCard(WalletSection.following.label, glyph: WalletSection.following.glyph) {
                 ForEach(ordered) { slot in walletFollowedRow(slot) }
-                walletFollowAdd
             }
         } else {
             walletCard(String(localized: "New"), glyph: WalletSection.following.glyph) {
@@ -41,24 +40,15 @@ extension FeedScreen {
             }
             walletCard(String(localized: "Quiet"), glyph: WalletSection.following.glyph) {
                 ForEach(quiet) { slot in walletFollowedRow(slot) }
-                // The verb ends the list, as every add row on the Wallet's
-                // pages (the Watchlist's, Linked's).
-                walletFollowAdd
             }
         }
+        walletFollowAdd
     }
 
-    /// Follow an account: the page's verb, last in its list.
+    /// Follow an account: your reply under the list (`DSReplyActs`).
     @ViewBuilder
     var walletFollowAdd: some View {
-        DSPushRow(title: Text("Follow an account"), tint: DS.pickInk, opens: false) {
-            DSHaptic.selection()
-            feedSheet = .walletFollow
-        } leading: {
-            // The verb's +, as every add row on the Wallet's pages.
-            walletDoorLead(ScopeTileGlyph.new)
-        }
-        .walletListRow()
+        walletReplies([.init(String(localized: "Follow an account")) { feedSheet = .walletFollow }])
         // The read and the rename ride the verb, the one row always drawn.
         .task { FollowedNews.shared.refresh(modelContext) }
         .alert(String(localized: "Name this account"),
@@ -77,9 +67,9 @@ extension FeedScreen {
     /// moved the figure says so, never "0 new".
     func walletFollowingHead(fresh: [DSAccountSlot], all: [DSAccountSlot]) -> some View {
         let since = (fresh.isEmpty ? all : fresh).map { FollowedNews.seenAt($0.id) }.min() ?? .now
-        return DSTypedHead(caption: FollowedSince.sinceHead(since, now: .now),
+        return DSOpening { DSTypedHead(caption: FollowedSince.sinceHead(since, now: .now),
                            figure: fresh.isEmpty ? String(localized: "Nothing new")
-                                                 : String(localized: "\(fresh.count) new"))
+                                                 : String(localized: "\(fresh.count) new")) }
     }
 
     /// One wallet you follow: the news since you looked on its line, and

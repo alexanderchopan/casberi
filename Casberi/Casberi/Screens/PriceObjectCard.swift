@@ -168,6 +168,12 @@ extension EnvironmentValues {
         get { self[PriceHeadDrawnKey.self] }
         set { self[PriceHeadDrawnKey.self] = newValue }
     }
+    /// `TokenChartView` as a Wallet page's opening bubble.
+    var priceOpens: Bool {
+        get { self[PriceOpensKey.self] }
+        set { self[PriceOpensKey.self] = newValue }
+    }
+
     var priceBoxed: Bool {
         get { self[PriceBoxedKey.self] }
         set { self[PriceBoxedKey.self] = newValue }
@@ -177,3 +183,5 @@ extension EnvironmentValues {
         set { self[PriceBoxTilesKey.self] = newValue }
     }
 }
+
+private struct PriceOpensKey: EnvironmentKey { static let defaultValue = false }

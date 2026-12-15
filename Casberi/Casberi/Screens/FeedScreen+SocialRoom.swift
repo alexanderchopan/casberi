@@ -5,7 +5,10 @@ import SwiftUI
 extension FeedScreen {
     /// Your own handles on the networks that read your inbound half: the
     /// accounts you marked as yours (§804), lower-cased, no `@`.
-    var socialMyHandles: Set<String> {
+    var socialMyHandles: Set<String> { Self.socialMyHandles }
+
+    /// The handles you marked yours, for a post's sheet too.
+    static var socialMyHandles: Set<String> {
         var out = Set<String>()
         for a in BlueskyStore.shared.accounts where a.mine { out.insert(SocialToYou.normalized(a.handle)) }
         return out

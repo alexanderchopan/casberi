@@ -280,8 +280,7 @@ Pages behind Home, each with a way back by swiping right.
   started 2026-12-07) is one coin, the oldest, and one row under Earlier.
 - **The 2026-12-07 batch:** Places, Fees and Subscriptions lead with a typed
   head (caption, figure, one line) and no chart; Fees with no sends says so
-  and draws its empty list; Subscriptions' verb ends its list. Going to
-  another month on Statement tears the sheet off. Round-ups stamps "Saved"
+  and draws its empty list; Subscriptions' verb ends its list. Round-ups stamps "Saved"
   the first time its page opens after it moved into your private balance. A
   Watchlist price that moves while you look turns only its changed digits.
   A followed wallet you have read glides from New to Quiet. Money that
@@ -332,18 +331,15 @@ Pages behind Home, each with a way back by swiping right.
   Wallet · Savings") in whole dollars. Accounts an app reports that the
   balance leaves out stand under "Not in your total". A row opens its
   app's page: its figure in whole dollars and its accounts, no map.
-- **Statement (2026-12-06, was Spending):** the month as a statement. A
-  straight torn slip: places and Subscriptions, what they add up to as
-  Spent, then Fees and what came in to your wallets, each shown only when
-  there is something; every line with a page is a door. The slip prints
-  cents on every line, its Subscriptions line is "Subscriptions charged" (the
-  page's head is a month's worth), and the comparison is one phrase on
-  every page: "$X more than by now in November", a grey line on the slip
-  under Spent. Spent is the slip's total: semibold, its figure in the
-  doors' column, never green (green is money in or up). Under it, Earlier: up to six months as bars (this month's
+- **Statement (2026-12-06, was Spending):** the month as a statement. It
+  opens on Spent, whole dollars, in one bubble with the comparison ("$X more
+  than by now in November") and what came in to your wallets; Places,
+  Subscriptions charged and Fees (only when there are some) answer it on
+  your side, each a door to its page (2026-12-15, the torn slip until then).
+  Spent is never green (green is money in or up). Under it, Earlier: up to six months as bars (this month's
   says "So far"; a past month's bar opens it) and as rows; a month opens as its own Statement,
   and back returns to this month (2026-12-07). The total names its month,
-  "Spent in December", and nothing stands over the slip (2026-12-09). Places
+  "Spent in December", and nothing stands over it (2026-12-09). Places
   (2026-12-10, the canvas's option C, over the spending line and the
   per-row bars): the typed head, then two charts as sections. Most money
   sets every place's name on the type ramp at the size of what it cost,
@@ -571,7 +567,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   refused for want of ETH on a network offers "Get ETH on <network>": a
   swap from another network that can pay its own fee, already filled in. A day on Transactions says how many of its
   rows had no price; Home's "as of" line says when a read is out. Move's
-  menu stands over Home, blurred and darkened: you see where you are, and the verbs are all there is to read. Bitrefill refuses every Tor exit, so
+  menu stands on the page's own colour, Home out of sight: the balance and the verbs are all there is to read. Bitrefill refuses every Tor exit, so
   a gift card order goes direct and its receipt says "Bitrefill, not through
   Tor".
 

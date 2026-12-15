@@ -39,7 +39,8 @@ struct PlacesHead: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s8) {
-            head
+            DSOpening { head }
+                .dsOpeningEdge()
             if mask == nil, places.count >= Self.minimumPlaces {
                 section(String(localized: "Most money")) { moneyWords }
             }

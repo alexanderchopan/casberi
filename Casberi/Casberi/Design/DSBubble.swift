@@ -142,19 +142,24 @@ private struct BubbleArrives: ViewModifier {
     /// picked category's are dealt, growing out of the corner they point
     /// from as the Move menu's verbs do (owner, 2026-12-14).
     var from: CGFloat = 0.97
+    /// A page's opening lands once an opening: its row is rebuilt when the
+    /// figure reads, and would come in again each time (2026-12-15).
+    var once = false
+    @MainActor private static var landedFor: Date?
     @Environment(\.bubblesOpened) private var opened
     @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var landed = false
 
     func body(content: Content) -> some View {
-        let fresh = !still && !landed && opened.map { Date().timeIntervalSince($0) < DSBubble.landWindow } ?? false
+        let fresh = !still && !landed && !(once && opened != nil && Self.landedFor == opened) && opened.map { Date().timeIntervalSince($0) < DSBubble.landWindow } ?? false
         content
             .opacity(fresh ? 0 : 1)
             .offset(y: fresh ? DS.Space.s3 : 0)
             .scaleEffect(fresh ? from : 1, anchor: trailing ? .bottomTrailing : .bottomLeading)
             .onAppear {
                 guard !landed else { return }
+                if once { Self.landedFor = opened }
                 withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
             }
     }
@@ -182,8 +187,8 @@ private struct BubbleAnswers<T: Equatable>: ViewModifier {
 
 extension View {
     /// Land in turn with the page's other bubbles (`DSBubbleClock`).
-    func bubbleArrives(_ order: Int, from: CGFloat = 0.97) -> some View {
-        modifier(BubbleArrives(order: order, from: from))
+    func bubbleArrives(_ order: Int, from: CGFloat = 0.97, once: Bool = false) -> some View {
+        modifier(BubbleArrives(order: order, from: from, once: once))
     }
     /// Press once and settle when `trigger` changes.
     func bubbleAnswers<T: Equatable>(_ trigger: T) -> some View { modifier(BubbleAnswers(trigger: trigger)) }

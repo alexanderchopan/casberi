@@ -13,7 +13,7 @@ struct WalletSubscriptionsFigure: View {
 
     var body: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
+        DSOpening(wide: true, spacing: DS.Space.s1) {
             // **THE HEAD EVERY WALLET PAGE HAS (2026-12-07):** it was a 24pt
             // sentence over a 12pt line. What the figure is, the figure,
             // then what Statement's "Subscriptions charged" line counts, so
@@ -27,7 +27,7 @@ struct WalletSubscriptionsFigure: View {
             // The head hugs what it holds now (`walletHeadHugs`).
             .padding(.top, DS.Space.s3)
         }
-        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .dsOpeningEdge()
         .accessibilityElement(children: .combine)
     }
 

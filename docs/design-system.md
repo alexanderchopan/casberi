@@ -160,7 +160,7 @@ in a money column is a verb in `DS.pickInk`, and a count goes on the line;
 Earn's head is `DSTypedHead`; every shut Receive card shows its tail where its
 address is known (Tacit's none: its three stand on its lines), and a pale card stands a shade darker on a light page, never
 edged; Account's accounts wear their Receive mark (`AccountCopyRow(mark:)`);
-the Move menu's blur carries no colour.
+the Move menu stands on the page's own colour, no blur (2026-12-15).
 
 **The Move menu is a thread (2026-12-10):** your balance is a grey bubble top
 left, your public and private money in the balance's ink (never a linked bank
@@ -344,16 +344,42 @@ runs by date is on the page (Transactions' days, Statement's months,
 Round-ups, Places' History). Holdings' All, Private and Public are chips, and
 on a side its places are chips too: they filter, the list always shows.
 
+**The left tells, the right is what you can do (2026-12-15, owner, canvas
+"Casberi, pushed further": "Yes, build both").** Two halves of one rule, the
+one Move's menu already speaks:
+- **Every Wallet page opens with its answer in one told bubble**
+  (`DSOpening`, at `dsOpeningEdge()`): a small grey label, the figure, one
+  fact, the chart. It hugs its words; a chart makes it wide. Retires
+  Statement's torn slip and its tear, and Transactions' head on the page.
+  Holdings' label is "You have", Private or Public, its line the longest
+  window it has (no Week · Month there: the chips under it are the one
+  choice). A line on any view keeps one height, so a pick never moves the
+  list (§2048). Permissions opens on what apps can spend, "Apps can spend",
+  and who has no limit in amber.
+- **What you can do is on your side** (`DSReplyActs`): grey replies,
+  trailing, the likeliest last and largest, as Move's. Permissions' Review
+  and Revoke all (a row keeps its own Revoke word), Watch a token, Follow an
+  account, Track a subscription, a watched token's Swap and Stop watching, and a post's acts, where
+  Share and Open in are the two big ones at the foot, as Send and Swap. Statement's
+  Places, Subscriptions and Fees answer its figure in one reply bubble, as
+  Home's five places answer the balance.
+- **One filter:** a page's windows are `DSBubbleChip`s under its opening
+  (`DSRangeChips(bubbles: true)`), never inside it.
+- **One line:** a Wallet page's chart is one plain line in the words' ink,
+  no wash, a dot at its end; what it is compared with is grey. The
+  Watchlist's is white for the token its head names, grey for the rest.
+- **A post is one told bubble** (who, words, pictures, its counts in one
+  grey line), what it answers on your side over it when the words are yours.
+
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks
 three full-width bubbles. Its own main list runs on the page
-(`walletCard(bubbled: false)`): Permissions' Approvals. Risks' What you
+(`walletCard(bubbled: false)`). Risks' What you
 rely on is a thread (2026-12-10, owner: "a total eyesore … I want it to be
 a joy"): a small grey label, then each risk its own told bubble, the warning
 outside as the speaker, its name over its amber reason inside
 (`dsThreadLine`), in the panels' grey (`dsThreadFill`). Home's bubbles stay
-titles in `DSBubble.quiet`. Transactions' pace line and Week · Month stand
-on its slip; a ledger row is one line unless its line says a state, the
+titles in `DSBubble.quiet`. A ledger row is one line unless its line says a state, the
 words' own clause or a non-dollar quantity, never an account name alone.
 Places draws its sizes once, over the list (`PlacesHead`): Most money is
 the names on the ramp's rungs (17 to 40) by the square root of their
@@ -460,13 +486,13 @@ does; a row under a section that already names its state (Refuse Tor) says
 only its exception.
 
 **Paper (2026-12-07).** Paper is something you are handed: a receipt for one
-move, a statement for a period, a notice at the foot. It records what
+move, a notice at the foot. It records what
 happened. Charts, comparisons and breakdowns are drawn on the page. One piece
 of paper a screen, and only where its lines add up (2026-12-11). On paper:
-Statement's slip, a transaction's sheet, the slip a move prints, the toast, and
+a transaction's sheet, the slip a move prints, the toast, and
 Home's money.
 Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
-2026-12-11), Places, Fees, Round-ups, Watchlist, Following, Linked.
+2026-12-11), Statement (its slip until 2026-12-15), Places, Fees, Round-ups, Watchlist, Following, Linked.
 
 **Home's slip (2026-12-12).** The phone's balance and the lines that add
 up to it (Private, Public, Linked) stand on one slip in `DS.receiptPaper`
@@ -530,10 +556,11 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
 | A room's head and its geometry | `DSRoomChassis` |
 | Marks by size | `DSCirclePack` |
 | Holdings by value | `HoldingsTreemap` (grey tiles, a stronger grey when pressed; the day is its corner arrow, never the fill, 2026-12-14); words by count `UnitTreemap` |
-| Your money by side and network (Holdings › All) | `HoldingsWhereMap`, its sums `HoldingsWhere` |
+| Your money by side and network (Holdings › All) | `HoldingsWhereMap`, its sums `HoldingsWhere`; both sides in greys, never pink or white blocks |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |
-| A statement (Statement's slip) | `MoveReceiptPaper(tilts: false)` holding `AccountLine`s; a line that cannot open `MoveReceiptPaperLine` |
+| A Wallet page's head | `DSOpening` around `DSTypedHead`, its windows `DSRangeChips(bubbles: true)` under it |
+| What you can do on a page or a post | `DSReplyActs` (`walletReplies` on a Wallet page) |
 | The iPad | the phone's shell scaled by `PadPhoneColumn`; sheets `padSheet()` |
 | Home on the Mac (not shipped) | `DSHomeCard`, `DSHomeDoor` |
 
@@ -584,13 +611,8 @@ draw through `DSStepRow`/`DSStepMark`.
 2. **Type ramp (§2083):** six headings; `heading52`, `heading44` and `stat24`
    are deleted.
 3. **Plates:** two exceptions, Account's lines and Receive's cards (2026-12-09); `MoneyPlateRows` is deleted.
-   Receipt paper is not a plate: Move's receipts and slips, and Statement's
-   slip (2026-12-06, straight, no tilt, no stamp: a page's statement, not a
-   receipt just printed), and Transactions' head (2026-12-07,
-   `WalletActivityFigure`: In and Out, the line against last window, and
-   `WalletPaceLines`, this window solid over the last one dotted, the
-   dotted one ending in a ring with its name beside it, "November" or
-   "Last week", never loose over the chart, 2026-12-11).
+   Receipt paper is not a plate: Move's receipts and slips. A Wallet page's
+   opening bubble is not one either (`DSOpening`, 2026-12-15).
    **One piece of paper a screen (2026-12-07):** paper is the page's
    document, the record of your money, never its list. Transactions' days
    are off the paper (`DaySlip` is deleted); Linked's head is type alone,

@@ -58,13 +58,13 @@ struct WalletApprovalExposureCard: View {
     /// Opens a grant's own prepare card (live allowance, revoke calldata, fee
     /// quote, Revoke.cash door). Reads and previews only — prd §112.
     /// **REVOKE IN THE APP (prd §1437).** The grants your own account can take
-    /// back here, by thing; `revoke` takes one, `revokeAll` every one. While
+    /// back here, by thing; `revoke` takes one;
+    /// every one at once is a reply under the list (`walletApprovalReplies`). While
     /// one runs, `revoking` names the grants in flight and the stage's word
     /// they wear; every other Revoke waits.
     var revocable: Set<UUID> = []
     var revoking: (ids: Set<UUID>, word: String)? = nil
     var revoke: ((WalletApprovalExposure.Grant) -> Void)? = nil
-    var revokeAll: (() -> Void)? = nil
     var onOpen: (WalletApprovalExposure.Grant) -> Void
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -97,14 +97,6 @@ struct WalletApprovalExposureCard: View {
                                           : Text(verbatim: String(localized: "See all \(all.count)")),
                               opens: !open, action: more)
                 }
-
-                if revocable.count > 1, let revokeAll {
-                    revokeAllRow(revokeAll)
-                }
-                if let target = exposure.oldestWorthReviewing {
-                    reviewButton(target)
-                }
-
             }
         }
     }
@@ -173,33 +165,6 @@ struct WalletApprovalExposureCard: View {
         .accessibilityLabel(Text("Revoke \(grant.spender)'s access"))
     }
 
-    /// Every grant the account can take back, in one transaction a network
-    /// — a verb is a row (prd §746).
-    private func revokeAllRow(_ act: @escaping () -> Void) -> some View {
-        Button {
-            DSHaptic.selection()
-            act()
-        } label: {
-            HStack(spacing: DS.Space.s3) {
-                ZStack {
-                    Image(systemName: "xmark.shield")
-                        .dsGlyph(.body, weight: .semibold)
-                        .foregroundStyle(DS.brandInk)
-                        .accessibilityHidden(true)
-                }
-                .frame(width: DS.Face.list, height: DS.Face.list)
-                Text(verbatim: revoking.map(\.word) ?? String(localized: "Revoke all \(revocable.count)"))
-                    .dsText(.body17)
-                    .foregroundStyle(revoking == nil ? DS.textSecondary : DS.textTertiary)
-                Spacer(minLength: 0)
-            }
-            .walletRowPitch()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .disabled(revoking != nil)
-    }
-
     /// "No limit · USDC", "Capped · USDT", "All Field Notes", "#4021 · Field Notes".
     private func line(_ grant: WalletApprovalExposure.Grant) -> Text {
         if let number = grant.tokenNumber {
@@ -217,32 +182,6 @@ struct WalletApprovalExposureCard: View {
         return Text(String(localized: "Capped · \(grant.symbol)")).foregroundStyle(DS.textTertiary)
     }
 
-    /// The oldest grant worth a look, as a row — a verb is a row (prd §746),
-    /// never an inverted slab.
-    private func reviewButton(_ target: WalletApprovalExposure.Grant) -> some View {
-        Button {
-            DSHaptic.selection()
-            onOpen(target)
-        } label: {
-            HStack(spacing: DS.Space.s3) {
-                ZStack {
-                    // Bare and pink (prd §1272).
-                    Image(systemName: "clock")
-                        .dsGlyph(.body, weight: .semibold)
-                        .foregroundStyle(DS.brandInk)
-                        .accessibilityHidden(true)
-                }
-                .frame(width: DS.Face.list, height: DS.Face.list)
-                Text(String(localized: "Review the oldest grant"))
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textSecondary)
-                Spacer(minLength: 0)
-            }
-            .walletRowPitch()
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-    }
 }
 
 enum WalletApprovalAge {

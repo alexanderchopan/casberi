@@ -522,7 +522,7 @@ guard FeedScreen.swift "walletComingUpDays(upcoming)" \
 # Statement's lines are groups' sums through Hide balances, never one
 # purchase (prd §1246, §1480). Since Statement (2026-12-06) Fees is a line
 # of the slip and Round-ups Home's own line, never part of Spent.
-guard FeedScreen.swift 'AccountLine(label: WalletSection.fees.label, value: mask ?? Self.statementMoney(page.feesTotal)' \
+guard FeedScreen.swift 'statementPlace(WalletSection.fees.label, figure: mask ?? Self.statementMoney(page.feesTotal)' \
   "Statement's Fees line no longer leads with its sum, through Hide balances (prd §1480)"
 guard FeedScreen.swift "spendingRoundUpWaiting(waiting, mask: mask)" \
   "Home's Round-ups line no longer says what waits, through Hide balances (prd §1690)"
@@ -624,7 +624,7 @@ deny DSSectionSwitcher.swift "WalletSection" \
 # The door, its page's title and its card take the one name (#609): a door
 # named Places must not open a page titled The rest.
 # Since Statement (2026-12-06) the places door is the slip's first line.
-grep -q 'AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
+grep -q 'statementPlace(WalletSection.placesLabel(alone: page.subscriptions.isEmpty)' \
   Casberi/Casberi/Screens/FeedScreen+Statement.swift \
   || fail "drift: Statement's places line no longer takes its name from what stands beside it (#609)"
 # Since 2026-12-10 the page's list is History, every charge at a place, not

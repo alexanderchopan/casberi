@@ -71,6 +71,21 @@ extension View {
             .listRowSeparator(.hidden)
     }
 
+    /// A page's opening bubble where it is the list's first row: at the
+    /// height the box's own stands, no row's air over it.
+    func walletOpeningRow() -> some View {
+        self.dsOpeningEdge()
+            .padding(.bottom, DS.Space.s1)
+            .walletStackRow()
+    }
+
+    /// A page's replies as their own row: the bubbles' edge, air over them.
+    func walletRepliesRow() -> some View {
+        self.dsOpeningEdge()
+            .padding(.vertical, DSBubble.gap)
+            .walletListRow()
+    }
+
     /// A hand-drawn row's height inside a stack (prd §1482): the feed row's
     /// head, then the list's air above and below. Applied INSIDE a `Button`'s
     /// label, so the air is part of the hit.
@@ -118,6 +133,9 @@ struct WalletRowPitch: ViewModifier {
 /// samples exist (`TokenChart.from` guards it), so a freshly-watched wallet
 /// shows no headline rather than a flat line.
 struct WalletBalanceHeadline: View {
+    /// In a page's opening bubble it takes its words' width and speaks in
+    /// the head's rungs (`DSOpening`, `DSTypedHead`).
+    @Environment(\.dsInOpening) private var inOpening
     /// The live total from the holdings read — the most current number the app
     /// knows, and the ONLY one on a first run (2026-07-21, prd §155). The line
     /// below is sampled at most every four hours, so before this the crown
@@ -420,7 +438,9 @@ struct WalletBalanceHeadline: View {
                                // total said twice rather than a decoration.
                                // A white wash at the green's 0.22 read as a
                                // grey plate under the line (prd §1731).
-                               lineWidth: 2.6, fillOpacity: 0.1,
+                               // One plain line on every Wallet page
+                               // (owner, 2026-12-15): the wash is gone.
+                               lineWidth: 2.6, fillOpacity: 0,
                                endpointDot: true, fillsToLow: true,
                                // Scrub (2026-08-03, §297): a press-then-drag —
                                // or a resting cursor on the Mac — rolls the
@@ -496,8 +516,8 @@ struct WalletBalanceHeadline: View {
     /// Type.
     private var captionText: Text {
         let name = Text(caption)
-            .font(DSTextStyle.label12.scaledFont)
-            .foregroundStyle(captionAddress == nil ? DS.textTertiary : DS.textSecondary)
+            .font((inOpening ? DSTextStyle.fact15 : .label12).scaledFont)
+            .foregroundStyle(captionAddress == nil && !inOpening ? DS.textTertiary : DS.textSecondary)
         guard let captionDetail else { return name }
         return name + Text(verbatim: " · \(captionDetail)")
             .font(DSTextStyle.label12.scaledFont)
@@ -608,7 +628,7 @@ struct WalletBalanceHeadline: View {
                             .lineLimit(1)
                     }
                 }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: inOpening ? nil : .infinity, alignment: .leading)
             // THE RAIN, WHERE THE MONEY LANDED (prd §501). Nothing new is
             // drawn: this is the shower a pull-to-refresh already deals.
             //

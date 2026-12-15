@@ -1827,6 +1827,13 @@ struct ThingSheetView: View {
         ReplyingToCard(parent: parent, source: thing.source) { walkingTo = parent }
     }
 
+    /// The post it answers is one of yours: a handle you marked yours.
+    private func parentIsYours(_ parent: SocialCard) -> Bool {
+        !parent.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            // The demo's own handle is "you"; a real one is a domain.
+            && (FeedScreen.socialMyHandles.contains(SocialToYou.normalized(parent.handle)) || parent.handle == "you")
+    }
+
     // MARK: - Eyebrow (source icon · kind · age)
 
     private var eyebrow: some View {
@@ -3250,7 +3257,8 @@ struct ThingSheetView: View {
            !SocialPeople.isWatched(handle: handle, source: thing.source) {
             let profile = SocialProfile(source: thing.source, handle: handle, displayName: nil,
                                         bio: nil, avatarURL: thing.authorAvatarURL)
-            return VerbDial.Keep(label: String(localized: "Follow"), glyph: ScopeTileGlyph.watch) {
+            return VerbDial.Keep(label: String(localized: "Follow"), glyph: ScopeTileGlyph.watch,
+                                 whole: String(localized: "Follow \(PostSheetBox.title(thing))")) {
                 guard SocialPeople.watch(profile) else {
                     chrome.flash(String(localized: "Already following @\(profile.shortHandle)."))
                     return
@@ -4471,14 +4479,26 @@ struct ThingSheetView: View {
         // What a reply answers stands over the person who answered it (prd
         // §1651): the conversation reads top to bottom.
         if let parent = thing.parent {
-            replyingToRow(parent)
-                .padding(.horizontal, DSRoomChassis.leadInset)
-                .padding(.top, onBack == nil ? DS.Space.s6 : DS.Space.s4)
+            Group {
+                if parentIsYours(parent) {
+                    // Your own words, on your side, as Home sets them.
+                    YourWordsReply(words: parent.text) { walkingTo = parent }
+                        .padding(.trailing, HomeSlipPaper.margin)
+                        .padding(.leading, HomeSlipPaper.short)
+                } else {
+                    replyingToRow(parent)
+                        .padding(.horizontal, DSRoomChassis.leadInset)
+                }
+            }
+            .padding(.top, onBack == nil ? DS.Space.s8 : DS.Space.s4)
         }
+        // **THE POST IS ONE BUBBLE, SAID TO YOU (owner, 2026-12-15):** who,
+        // the words, the pictures and how it landed. Its insides keep the
+        // rows' column; the bubble reaches the bubbles' edge past them.
+        VStack(alignment: .leading, spacing: 0) {
         PostSheetHead(thing: thing, name: PostSheetBox.title(thing),
                       onFace: facesAreDoors ? openAuthorProfile : nil)
-            .padding(.top, thing.parent != nil ? DS.Space.s4 : (onBack == nil ? DS.Space.s6 : DS.Space.s4))
-            .settleIn(delay: 0.06)
+                        .settleIn(delay: 0.06)
         // Whose post a channel's forward repeats, over its words (prd §1637).
         if let forwarded = TelegramPost.forwardedFrom(thing) {
             TelegramForwardLine(name: forwarded)
@@ -4499,9 +4519,12 @@ struct ThingSheetView: View {
                 .padding(.top, DS.Space.s4)
                 .settleIn(delay: 0.08)
         }
-        SocialPostContent(thing: thing, parts: [.pictures, .quote])
-            .padding(.top, DS.Space.s4)
-            .settleIn(delay: 0.1)
+        // With neither, its empty stack left a gap over the counts.
+        if thing.quote != nil || thing.previewImageURL != nil || !thing.imageURLs.isEmpty || thing.previewImageData != nil {
+            SocialPostContent(thing: thing, parts: [.pictures, .quote])
+                .padding(.top, DS.Space.s4)
+                .settleIn(delay: 0.1)
+        }
         // A channel post's views, as the page worded them (prd §1637).
         if let views = TelegramPost.views(thing) {
             TelegramViewsLine(views: views)
@@ -4512,14 +4535,22 @@ struct ThingSheetView: View {
         // How it landed, under the post (prd §1636): the counts with their
         // nouns and who liked it. The foot keeps how it got here.
         if let landing = reception?.landing, !landing.isEmpty {
-            SocialReceptionCard(reception: landing)
+            SocialReceptionCard(reception: landing, inline: true)
                 .padding(.horizontal, DSRoomChassis.leadInset)
                 .padding(.top, DS.Space.s3)
                 .settleIn(delay: 0.12)
         }
+        }
+        .padding(.vertical, DS.Space.s4)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background {
+            DSBubble.told(HomeSlipPaper.corner).fill(DSBubble.quiet)
+                .padding(.horizontal, HomeSlipPaper.margin)
+        }
+        .padding(.top, thing.parent != nil ? DSBubble.gap : (onBack == nil ? DS.Space.s6 : DS.Space.s4))
         VerbDial(thing: thing, verbs: sheetVerbs, onVerb: runVerb, onName: nil, keep: sheetKeep,
-                 centered: false)
-            .padding(.top, DSRoomChassis.leadGap)
+                 centered: false, replies: true)
+            .padding(.top, DS.Space.s4)
             .settleIn(delay: 0.14)
         dialResult
         SocialPostContent(thing: thing, parts: [.thread])

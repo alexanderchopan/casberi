@@ -233,10 +233,6 @@ enum WatchlistRules {
         Array(tokens.prefix(chartCap))
     }
 
-    /// One hue per charted line, by its place in the five, never green or
-    /// red (those say up and down here); `ProjectHue`'s, readable on the page.
-    static let lineHues = ["#60a5fa", "#facc15", "#c084fc", "#2dd4bf", "#fb923c"]
-
     /// Closes as the percent each is from the first; empty when there is no
     /// line to draw (under two closes, or a first close that is not a price).
     static func percentSeries(_ closes: [Double]) -> [Double] {

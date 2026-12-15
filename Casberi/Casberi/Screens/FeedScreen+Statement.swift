@@ -36,56 +36,92 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let spent = Self.statementSpent(page)
         let words = Self.statementWords(page, window: reading.window, mask: mask)
-        VStack(alignment: .leading, spacing: DS.Space.s4) {
-            MoveReceiptPaper(tilts: false) {
-                VStack(spacing: 0) {
-                    AccountLine(label: WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
-                                value: mask ?? Self.statementMoney(page.rest), ink: DS.textPrimary,
-                                end: page.places.isEmpty ? .states : .opens,
-                                action: page.places.isEmpty ? nil : { chrome.walletSection = .places })
-                    // What charged in the window, not a month's worth: the
-                    // Subscriptions page's head is that (polish sweep, 2026-12-07).
-                    AccountLine(label: Self.statementSubscriptionsLabel,
-                                value: mask ?? Self.statementMoney(page.recurring), ink: DS.textPrimary,
-                                end: .opens, action: { chrome.walletSection = .subscriptions })
-                    // Fees and Came in only when there is something (product.md).
-                    if page.feesTotal > 0 || !page.fees.isEmpty {
-                    AccountLine(label: WalletSection.fees.label, value: mask ?? Self.statementMoney(page.feesTotal), ink: DS.textPrimary,
-                                end: page.fees.isEmpty ? .states : .opens,
-                                action: page.fees.isEmpty ? nil : { chrome.walletSection = .fees })
-                    }
-                    // The total: semibold, as a receipt sets it, and in the
-                    // doors' column (user, 2026-12-07: "isn't indented on the
-                    // right the same"). Never green: green is money that came
-                    // in or went up, and this went out.
-                    // The month rides the total's own label, "Spent in
-                    // December": no eyebrow over the slip and no "so far"
-                    // (user, 2026-12-09).
-                    AccountLine(label: words.month.map { String(localized: "Spent in \($0)") } ?? String(localized: "Spent"),
-                                value: mask ?? Self.statementMoney(spent), ink: DS.textPrimary,
-                                strong: true, aligns: true)
-                    if let against = words.against {
-                        MoveReceiptPaperLine(name: against, ink: DS.textSecondary)
-                    }
-                    if reading.cameIn > 0 {
-                        AccountLine(label: String(localized: "Came in"),
-                                    value: mask ?? Self.statementMoney(reading.cameIn),
-                                    ink: DS.textSecondary, labelInk: DS.textSecondary, aligns: true)
-                    }
+        // **THE FIGURE, THEN WHAT MAKES IT (owner, 2026-12-15, retiring the
+        // slip):** Spent said to you, and the pages it adds up from answering
+        // on your side, as Home's five places answer the balance.
+        VStack(alignment: .leading, spacing: DSBubble.gap) {
+            DSOpening {
+                DSTypedHead(caption: words.month.map { String(localized: "Spent in \($0)") } ?? String(localized: "Spent"),
+                            figure: mask ?? Self.statementMoney(spent), line: words.against)
+                if reading.cameIn > 0 {
+                    Text(verbatim: String(localized: "Came in") + " " + (mask ?? Self.statementMoney(reading.cameIn)))
+                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary)
                 }
             }
-            // **A MONTH TEARS OFF (delight pass, 2026-12-07):** going to
-            // another month, this sheet lifts off and falls away and that
-            // month's feeds up from the edge under it.
-            // The slip at the bubbles' edge, its words in the page's column.
-            .padding(.horizontal, HomeSlipPaper.margin - DSRoomChassis.rowInset)
-            .id(reading.month)
-            .transition(reduceMotion ? .opacity : .asymmetric(
-                insertion: .move(edge: .bottom).combined(with: .opacity),
-                removal: .modifier(active: StatementTear(away: true), identity: StatementTear(away: false))))
+            VStack(spacing: 0) {
+                statementPlace(WalletSection.placesLabel(alone: page.subscriptions.isEmpty),
+                               figure: mask ?? Self.statementMoney(page.rest),
+                               opens: page.places.isEmpty ? nil : .places)
+                // What charged in the window, not a month's worth: the
+                // Subscriptions page's head is that (polish sweep, 2026-12-07).
+                statementPlace(Self.statementSubscriptionsLabel,
+                               figure: mask ?? Self.statementMoney(page.recurring), opens: .subscriptions)
+                // Fees only when there are some (product.md).
+                if page.feesTotal > 0 || !page.fees.isEmpty {
+                    statementPlace(WalletSection.fees.label, figure: mask ?? Self.statementMoney(page.feesTotal),
+                                   opens: page.fees.isEmpty ? nil : .fees)
+                }
+            }
+            .padding(.horizontal, DS.Space.s4)
+            .padding(.vertical, DS.Space.s2)
+            .background(DSBubble.lifted, in: DSBubble.reply(HomeSlipPaper.corner))
+            .bubbleArrives(1, from: DSBubble.dealt)
+            .environment(\.dsThreadTrailing, true)
+            .padding(.leading, HomeSlipPaper.short)
         }
+        .dsOpeningEdge()
+        .id(reading.month)
+        .transition(.opacity)
         .frame(maxWidth: .infinity, alignment: .topLeading)
         .accessibilityElement(children: .contain)
+    }
+
+    /// One line of Statement's reply: a page and what it came to, its figure
+    /// grey as Home's places set theirs. With nothing in it, it opens nothing.
+    @ViewBuilder
+    private func statementPlace(_ name: String, figure: String, opens: WalletSection?) -> some View {
+        let line = ViewThatFits(in: .horizontal) {
+            HStack(spacing: DS.Space.s2) {
+                statementPlaceName(name).fixedSize()
+                Spacer(minLength: DS.Space.s2)
+                statementPlaceFigure(figure, opens: opens != nil)
+            }
+            // The largest sizes: the figure under its name, nothing cut.
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+                statementPlaceName(name)
+                statementPlaceFigure(figure, opens: opens != nil)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minHeight: DSFeed.headHeight)
+        .contentShape(Rectangle())
+        if let opens {
+            Button {
+                DSHaptic.selection()
+                chrome.walletSection = opens
+            } label: { line }
+            .buttonStyle(RowPress())
+        } else {
+            line.accessibilityElement(children: .combine)
+        }
+    }
+
+    private func statementPlaceName(_ name: String) -> some View {
+        Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+            .lineLimit(1).minimumScaleFactor(0.7)
+    }
+
+    private func statementPlaceFigure(_ figure: String, opens: Bool) -> some View {
+        HStack(spacing: DS.Space.s2) {
+            Text(verbatim: figure).dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                .lineLimit(1).fixedSize()
+            if opens {
+                Image(systemName: "chevron.right")
+                    .dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary)
+                    .accessibilityHidden(true)
+            }
+        }
     }
 
     /// A past month's name over the slip ("All of November"), and the
@@ -105,7 +141,9 @@ extension FeedScreen {
     /// The slip's money: cents on every line, as a receipt prints them
     /// (polish sweep, 2026-12-07: "$1,144" stood over "$51.97").
     static func statementMoney(_ usd: Double) -> String {
-        usd.formatted(.currency(code: "USD").precision(.fractionLength(2)))
+        // Whole dollars, as Home says them (2026-12-15); cents only where
+        // they are most of the figure.
+        usd.formatted(.currency(code: "USD").precision(.fractionLength(abs(usd) < 10 ? 2 : 0)))
     }
 
     /// Subscriptions on the slip is what charged in the window; the page's
@@ -216,7 +254,9 @@ extension FeedScreen {
         // **MOCKUP A (user, 2026-12-07: "for fees lets do A"):** what the
         // window is, the figure, its sends, then the comparison on its own
         // line, green when fees came down; the window trails (prd §1731).
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
+        let charted = page.feesRunning.contains(where: { $0.running.count > 1 }) && page.feesTotal > 0
+        VStack(alignment: .leading, spacing: DSBubble.gap) {
+        DSOpening(wide: charted, spacing: DS.Space.s1) {
             DSTypedHead(caption: Self.feesWindowName(reading.window, month: reading.month, now: now),
                         figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"),
                         line: Self.feesWords(page, window: reading.window, now: now, mask: mask))
@@ -230,29 +270,25 @@ extension FeedScreen {
             // **STACKED BY NETWORK (user, 2026-12-07: "for fees, i like the
             // stacked"):** the window's fees as they added up, a band a
             // network, each band ending in its network's mark.
-            if page.feesRunning.contains(where: { $0.running.count > 1 }), page.feesTotal > 0 {
+            if charted {
                 FeesLinesChart(bands: page.feesRunning)
                     .frame(height: FeesLinesChart.height)
                     .padding(.top, DS.Space.s3)
                     .chartArrival(index: 0, reduceMotion: reduceMotion)
                     .accessibilityHidden(true)
             }
+        }
             // A month with no sends has no week to pick either: the chips go
             // (Fable's pass, 2026-12-09). On Week they stay, the way back.
             if reading.month == nil,
                !(reading.read && page.fees.isEmpty && reading.window == .month) {
-                // At the left edge, as every text switch (design pass D8).
-                HStack {
-                    DSRangeChips(ranges: Spending.Window.allCases, range: reading.window,
-                                 label: WalletSpendingFigure.label, slim: true, reads: true) { picked in
-                        withAnimation(DS.Motion.standard) { SpendingReading.shared.pick(picked) }
-                    }
-                    .fixedSize(horizontal: true, vertical: false)
-                    Spacer(minLength: 0)
+                DSRangeChips(ranges: Spending.Window.allCases, range: reading.window,
+                             label: WalletSpendingFigure.label, bubbles: true) { picked in
+                    SpendingReading.shared.pick(picked)
                 }
-                .padding(.top, DS.Space.s2)
             }
         }
+        .dsOpeningEdge()
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
@@ -451,7 +487,7 @@ extension FeedScreen {
         let progress = min(1, max(0, waiting / target))
         // The figure leads, as on every Wallet page; the ring became a bar
         // under it, so the list starts on the first screen (2026-12-07).
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
+        DSOpening(wide: true) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 RoundUpsSavedFigure(waiting: waiting, mask: mask)
                 // **THE HEAP (user, 2026-12-07: "it's more fun"):** every
@@ -487,8 +523,7 @@ extension FeedScreen {
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.vertical, DS.Space.s2)
+        .dsOpeningEdge()
     }
 }
 
@@ -583,18 +618,6 @@ struct StatementPlaceTray: View {
     }
 }
 
-/// A statement's sheet torn off its roll: it lifts, turns and is gone.
-struct StatementTear: ViewModifier {
-    let away: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .rotationEffect(.degrees(away ? -9 : 0), anchor: .bottomLeading)
-            .offset(x: away ? -40 : 0, y: away ? -260 : 0)
-            .opacity(away ? 0 : 1)
-    }
-}
-
 /// **REACHING THE GOAL IS STAMPED (delight pass, 2026-12-07).** The first
 /// time the page is opened after Round-ups moved into your private balance,
 /// the figure is what moved, "Saved" lands beside it in green, and after a
@@ -606,10 +629,13 @@ struct RoundUpsSavedFigure: View {
 
     var body: some View {
         let show = RoundUpsSavedShow.shared
-        HStack(alignment: .center, spacing: DS.Space.s3) {
+        HStack(alignment: .bottom, spacing: DS.Space.s3) {
+            VStack(alignment: .leading, spacing: DS.Space.s1) {
+            Text("Set aside").dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
             Text(verbatim: mask ?? AppleWalletRoom.money(show.saved ?? waiting, "USD"))
                 .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
                 .contentTransition(reduceMotion ? .identity : .numericText(value: show.saved ?? waiting))
+            }
             Spacer(minLength: 0)
             if show.stamped {
                 MoveReceiptStamp(word: String(localized: "Saved"), ink: DS.confirmInk)

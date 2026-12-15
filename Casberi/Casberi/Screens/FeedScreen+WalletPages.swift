@@ -1008,12 +1008,13 @@ extension FeedScreen {
         let apps = one ? [] : homeApps
         let total = one ? walletHolderGroups.apps.reduce(0) { $0 + $1.usd } : homeAppsUSD
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        return DSTypedHead(
+        return DSOpening { DSTypedHead(
             caption: one ? nil : (apps.count == 1 ? String(localized: "In 1 linked account")
                                                   : String(localized: "In \(apps.count) linked accounts")),
             // No line under it: the rows say where the money is (user,
             // 2026-12-09).
-            figure: mask ?? WalletValue.exactMoney(total.rounded()))
+            figure: mask ?? WalletValue.exactMoney(total.rounded())) }
+            .dsOpeningEdge()
     }
 
     /// A linked account's name says whose it is (2026-12-07): an app's
@@ -1127,8 +1128,18 @@ extension FeedScreen {
             if JustRevoked.today(scope: chrome.walletScope).isEmpty { walletSkeletonRowsSection }
             else { walletRevokedTodaySection }
         }
-        walletActingSection
-        walletApprovalsSection
+        // Its own page opens on what apps can spend, with what you can do
+        // about it under that (owner, 2026-12-15); on Risks the rows lead.
+        if standsEmpty {
+            walletPermissionsOpening
+            walletApprovalReplies
+            walletApprovalsSection
+            walletActingSection
+        } else {
+            walletActingSection
+            walletApprovalsSection
+            walletApprovalReplies
+        }
         // The co-signer's own approvals, one door to the record (prd §1861).
         walletCoSignerSection
         walletAztecGrantsSection

@@ -395,14 +395,15 @@ grep -q 'walletActingSection' "$FEED" \
 # Since prd §1809 the lists are one builder, `walletPermissionRows`, drawn by
 # the Permissions page and by Risks, which holds Permissions on the whole
 # Wallet: the order is read where it is written once.
-order=$(strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 10 'func walletPermissionRows(' \
-        | grep -A 1 'walletActingSection' | head -2)
+# Since 2026-12-15 the page opens on what apps can spend, what you can do
+# about it, the approvals it counts, then who acts for you; Risks keeps the
+# acting list first.
+order=$(strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 18 'func walletPermissionRows(' \
+        | grep -oE 'wallet(PermissionsOpening|ApprovalReplies|ApprovalsSection|ActingSection)' | tr '\n' ' ')
 grep -q 'walletPermissionRows(standsEmpty: false)' "$FEED_BARE" \
   || fail "Risks no longer draws Permissions' rows (prd §1809)"
-print -r -- "$order" | sed -n '1p' | grep -q 'walletActingSection' \
-  || fail "the acting list no longer leads the Permissions page (prd §1480)"
-print -r -- "$order" | sed -n '2p' | grep -q 'walletApprovalsSection' \
-  || fail "the approvals list no longer follows it on the Permissions page"
+[[ "$order" == "walletPermissionsOpening walletApprovalReplies walletApprovalsSection walletActingSection walletActingSection walletApprovalsSection walletApprovalReplies "* ]] \
+  || fail "Permissions no longer opens, offers its replies, then lists approvals and who acts; or Risks' own order changed (got: $order)"
 strip "$FEED" | sed '/^[[:space:]]*$/d' | grep -A 8 'func walletNeedsYouPage(' | grep -q 'walletSignaturesSection' \
   || fail "signatures waiting on you no longer lead Needs you (prd §947, §1480)"
 

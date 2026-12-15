@@ -81,19 +81,15 @@ extension FeedScreen {
         // The list is named, and its verb ends it (2026-12-07, the canvas):
         // "Watch a token" led, over the tokens, and no word said what the
         // rows were.
-        walletCard(String(localized: "Tokens"), glyph: ScopeTileGlyph.watch) {
-            ForEach(tokens) { token in
-                watchlistRow(token, held: held)
+        if !tokens.isEmpty {
+            walletCard(String(localized: "Tokens"), glyph: ScopeTileGlyph.watch) {
+                ForEach(tokens) { token in
+                    watchlistRow(token, held: held)
+                }
             }
-            DSPushRow(title: Text("Watch a token"), tint: DS.pickInk, opens: false) {
-                DSHaptic.selection()
-                feedSheet = .watchToken
-            } leading: {
-                walletDoorLead(ScopeTileGlyph.new)
-            }
-            .walletListRow()
-            .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
         }
+        walletReplies([.init(String(localized: "Watch a token")) { feedSheet = .watchToken }])
+            .task(id: tokens.map(\.id)) { await WatchlistPrices.shared.refreshIfStale(tokens) }
     }
 
     // MARK: - One token
@@ -120,15 +116,8 @@ extension FeedScreen {
                 .walletListRow()
             }
             Section {
-                WatchedTokenVerbs(token: token) {
-                    DSPushRow(title: Text("Stop watching"), tint: DS.pickInk, opens: false) {
-                        DSHaptic.selection()
-                        stopWatching(token)
-                    } leading: {
-                        walletDoorLead("minus")
-                    }
-                    .walletListRow()
-                }
+                WatchedTokenVerbs(token: token) { stopWatching(token) }
+                    .walletRepliesRow()
             }
         } else {
             walletSkeletonRowsSection
@@ -152,24 +141,26 @@ extension FeedScreen {
                 WalletScopeEmptyFigure(section: .watchedToken)
             }
             .environment(\.priceBoxed, true)
+            .environment(\.priceOpens, true)
             .id(token.id)
         } else {
             let tokens = Watchlist.shared.tokens
             if tokens.isEmpty {
-                DSFigureReading(number: "0", caption: watchlistCaption(0))
+                DSOpening { DSFigureReading(number: "0", caption: watchlistCaption(0)).fixedSize() }
+                    .dsOpeningEdge()
             } else {
                 // **THE HEAD IS TYPE, THE CHART UNDER IT (2026-12-07, the
                 // canvas):** the token that moved most today and by how
                 // much, the figure Home's door shows, then every line. The
                 // chart stood alone, its one fact a 12pt label at a line's end.
-                VStack(alignment: .leading, spacing: DS.Space.s3) {
-                    watchlistHead(tokens)
-                    WatchlistCompareChart(tokens: WatchlistRules.charted(tokens), count: tokens.count,
-                                          caption: watchlistCaption(tokens.count)) { token in
+                WatchlistCompareChart(
+                    tokens: WatchlistRules.charted(tokens),
+                    lead: WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.quotes)
+                        .flatMap { mover in tokens.first { $0.symbol == mover.symbol }?.id },
+                    onOpen: { token in
                         chrome.watchedTokenID = token.id
                         chrome.walletSection = .watchedToken
-                    }
-                }
+                    }) { watchlistHead(tokens) }
             }
         }
     }
@@ -325,32 +316,22 @@ private struct WatchlistSpark: View {
 /// or a contract on a network Move does not reach, has no row. The read
 /// rides Stop watching, the row that is always drawn: a `.task` on an
 /// empty view inside a `List` never runs.
-private struct WatchedTokenVerbs<Stop: View>: View {
+private struct WatchedTokenVerbs: View {
     let token: WatchedToken
-    @ViewBuilder let stop: () -> Stop
+    let stop: () -> Void
     @Environment(ShellChrome.self) private var chrome
     @State private var draft: MoveSentence.Draft?
 
     var body: some View {
-            if let draft {
-                DSPushRow(title: Text("Swap for \(token.symbol)"), tint: DS.pickInk, opens: false) {
-                    DSHaptic.selection()
+        DSReplyActs(acts: [.init(String(localized: "Stop watching"), quiet: true, act: stop)]
+            + (draft.map { draft in
+                [.init(String(localized: "Swap for \(token.symbol)")) {
                     chrome.moveDraft = MoveSentence.Draft(
                         verb: draft.verb, network: draft.network, networkPicked: true, amount: "", inDollars: true,
                         withID: nil, buy: draft.buy, buyOn: nil, to: "", at: Date(), opens: draft.opens)
                     chrome.moveTray = true
-                } leading: {
-                    ZStack {
-                        Color.clear.frame(width: DS.Face.row, height: DS.Face.row)
-                        Image(systemName: "arrow.left.arrow.right")
-                            .accessibilityHidden(true)
-                            .dsGlyph(.body, weight: .semibold)
-                            .foregroundStyle(DS.brandInk)
-                    }
-                }
-                .walletListRow()
-            }
-            stop()
+                }]
+            } ?? []))
                 .task(id: token.id) {
                     draft = await MoveSentence.watchedDraft(id: token.id, symbol: token.symbol)
                     #if DEBUG

@@ -18,6 +18,8 @@ struct DSTypedHead: View {
     var ink: Color = DS.textPrimary
     var line: String? = nil
 
+    @Environment(\.dsInOpening) private var inOpening
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -34,10 +36,12 @@ struct DSTypedHead: View {
             if let line {
                 Text(verbatim: line)
                     .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                    .lineLimit(1).minimumScaleFactor(0.8)
+                    // Large text takes a second line before it is cut.
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
             }
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // In a page's opening the bubble hugs these words (`DSOpening`).
+        .frame(maxWidth: inOpening ? nil : .infinity, alignment: .leading)
         .accessibilityElement(children: .combine)
     }
 }

@@ -103,8 +103,10 @@ struct WalletActivityFigure: View {
         // receipt); two figures and a pace line add up to nothing. Fees,
         // Places, Round-ups and Watchlist draw their chart on the page, and
         // with nothing on paper the head is one bare block, never a second
-        // object loose beside a slip.
-        VStack(alignment: .leading, spacing: DS.Space.s3) {
+        // object loose beside a slip. One bubble since 2026-12-15, the
+        // figures and the line in it, its windows under it (`DSOpening`).
+        VStack(alignment: .leading, spacing: DSBubble.gap) {
+        DSOpening(wide: true) {
             HStack(alignment: .top, spacing: DS.Space.s6) {
                 // "In", never "In this month": Week · Month under the
                 // figures names the window already (user, 2026-12-07).
@@ -138,6 +140,7 @@ struct WalletActivityFigure: View {
                     .frame(height: WalletPaceLines.height)
                     .accessibilityHidden(true)
             }
+        }
             HStack(spacing: DS.Space.s4) {
                 // Yours · Everything leads the foot (prd §1526).
                 WalletWhoseSwitch()
@@ -146,13 +149,13 @@ struct WalletActivityFigure: View {
                 // Week · Month stands where Holdings' lens does.
                 DSRangeChips(ranges: Spending.Window.allCases, range: window,
                              label: { $0 == .week ? String(localized: "Week") : String(localized: "Month") },
-                             slim: true, reads: true) { picked in
-                    withAnimation(DS.Motion.standard) { windowRaw = picked.rawValue }
+                             bubbles: true) { picked in
+                    windowRaw = picked.rawValue
                 }
-                .fixedSize(horizontal: true, vertical: false)
                 Spacer(minLength: 0)
             }
         }
+        .dsOpeningEdge()
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
@@ -270,13 +273,15 @@ struct WalletPaceLines: View {
                     if let beforeName {
                         // Over the ring, or under it when the ring is at the
                         // top or today's line ends where the name would sit.
-                        let above = end.y - 16, below = end.y + 16
+                        // Never on the dotted line itself (2026-12-15).
                         let today = now.indices.last.map { point($0, now[$0]) }
+                        let trail = before.indices.map { point($0, before[$0]) }.filter { $0.x > end.x - 72 && $0.x < end.x }
                         let crowded: (CGFloat) -> Bool = { y in
-                            guard let today else { return false }
-                            return today.x > end.x - 96 && abs(today.y - y) < 18
+                            if let today, today.x > end.x - 96, abs(today.y - y) < 18 { return true }
+                            return trail.contains { abs($0.y - y) < 12 }
                         }
-                        let y = (above < 8 || crowded(above)) && !crowded(below) ? below : above
+                        let y = [end.y - 16, end.y + 16, end.y + 30, end.y + 44]
+                            .first { $0 >= 8 && !crowded($0) } ?? max(8, end.y - 16)
                         Text(verbatim: beforeName)
                             .dsText(.label12)
                             .foregroundStyle(DS.textSecondary)

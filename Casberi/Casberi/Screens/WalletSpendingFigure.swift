@@ -81,8 +81,7 @@ struct WalletSpendingFigure: View {
                 // follows it at the left edge (design pass D8, 2026-12-10).
                 WalletWhoseSwitch()
                 DSRangeChips(ranges: Spending.Window.allCases, range: window,
-                             label: Self.label, slim: true, reads: true, onPick: onPick)
-                    .fixedSize(horizontal: true, vertical: false)
+                             label: Self.label, bubbles: true, onPick: onPick)
                 Spacer(minLength: 0)
             }
             .padding(.top, DS.Space.s2)

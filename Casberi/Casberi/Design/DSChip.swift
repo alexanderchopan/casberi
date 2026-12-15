@@ -96,37 +96,26 @@ struct DSRangeChips<Option: Hashable>: View {
     /// wants its bars to reach the floor and a row of pills would take the
     /// box's bottom fifth.
     var slim = false
-    /// **THE WINDOW AS TILES (prd §1174, user: "i'd like to make all thing
-    /// sheets use this button format").** You's tiles' anatomy — the sheet
-    /// corner, a raised fill, the pick in tint with white ink — one even row
-    /// spanning the figure, words in place of glyphs. A thing sheet's chart.
-    var tiles = false
     /// A tap on the lit word still picks it (prd §1536): the Wallet's
     /// Following stays lit with one followed wallet open, and tapping it
     /// goes back to all of them.
     var repicks = false
-    /// The slim words at the reading size (prd §1818): the Wallet's Yours ·
-    /// Following · All stands under Public · Private, which is `body17`, and
-    /// read as a caption beside it.
-    var reads = false
+    /// **THE WINDOW AS BUBBLES (owner, 2026-12-15: one filter everywhere):**
+    /// the chips Send, Swap, Home and Holdings pick from (`DSBubbleChip`),
+    /// leading, under the opening bubble they change.
+    var bubbles = false
 
     init(ranges: [Option], range: Option, label: @escaping (Option) -> String,
-         slim: Bool = false, tiles: Bool = false, repicks: Bool = false,
-         reads: Bool = false,
+         slim: Bool = false, bubbles: Bool = false, repicks: Bool = false,
          onPick: @escaping (Option) -> Void) {
-        self.reads = reads
         self.ranges = ranges
         self.range = range
         self.label = label
         self.slim = slim
-        self.tiles = tiles
+        self.bubbles = bubbles
         self.repicks = repicks
         self.onPick = onPick
     }
-
-    /// A tile's height: a room tile's 52 (`DSScopeTiles`), so every tile in
-    /// the app is one size (user: "same size", prd §1178).
-    private static var tileHeight: CGFloat { 52 }
 
     /// The crown budgets this strip at `DSRoomChassis.crownRangeChips` (42),
     /// so a 44pt floor would push its line out through the slot's clip. 32 is
@@ -135,33 +124,16 @@ struct DSRangeChips<Option: Hashable>: View {
     private static var hit: CGFloat { 32 }
 
     var body: some View {
-        if ranges.count > 1, tiles {
-            HStack(spacing: DS.Space.s2) {
+        if ranges.count > 1, bubbles {
+            FlowLayout(spacing: DS.Space.s2) {
                 ForEach(ranges, id: \.self) { r in
-                    let on = r == range
-                    Button {
-                        guard !on || repicks else { return }
-                        DSHaptic.tap()
+                    DSBubbleChip(words: label(r), on: r == range) {
+                        guard r != range || repicks else { return }
                         onPick(r)
-                    } label: {
-                        // WORDS, NO BACKING (prd §1324, user, of the token
-                        // pages: "buttons with backing … we don't do that
-                        // anymore"): the pick in the head ink, the rest grey,
-                        // as the Feed header's choices read (§1251), spread
-                        // across the figure as the tiles were.
-                        Text(label(r))
-                            .dsText(.heading17)
-                            .lineLimit(1)
-                            .foregroundStyle(on ? DS.headInk : DS.textTertiary)
-                            .frame(maxWidth: .infinity, minHeight: Self.tileHeight)
-                            .animation(DS.Motion.standard, value: on)
-                            .contentShape(Rectangle())
                     }
-                    .buttonStyle(RowPress())
-                    .accessibilityAddTraits(on ? .isSelected : [])
                 }
             }
-            .frame(maxWidth: .infinity)
+            .accessibilityElement(children: .contain)
         } else if ranges.count > 1, slim {
             HStack(spacing: DS.Space.s4) {
                 ForEach(ranges, id: \.self) { r in
@@ -171,7 +143,7 @@ struct DSRangeChips<Option: Hashable>: View {
                         onPick(r)
                     } label: {
                         Text(label(r))
-                            .dsText(reads ? .body17 : .subhead12)
+                            .dsText(.subhead12)
                             .fontWeight(r == range ? .semibold : .regular)
                             .foregroundStyle(r == range ? DS.textPrimary : DS.textTertiary)
                             // The pick crossfades (prd §966); the weight snaps,

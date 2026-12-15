@@ -725,6 +725,9 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     @Environment(\.priceHeadDrawn) private var headDrawn
     /// Drawn in the room's box (prd §1188).
     @Environment(\.priceBoxed) private var boxed
+    /// A Wallet page's own head: the price and its line in the opening
+    /// bubble, the windows as chips under it (`DSOpening`).
+    @Environment(\.priceOpens) private var opens
     /// The UserDefaults key the chosen range persists under.
     let memoryKey: String
     /// One range's curve — nil means this range can't be answered.
@@ -813,7 +816,8 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
         return chart.change
     }
     private var accent: Color {
-        TokenChartStyle.accent(change: displayChange, scheme: scheme)
+        // One plain line on every Wallet page (2026-12-15); the pill says which way.
+        opens ? DS.textPrimary : TokenChartStyle.accent(change: displayChange, scheme: scheme)
     }
 
     var body: some View {
@@ -998,7 +1002,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                 Spacer(minLength: 0)
             }
         } else {
-            DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label }, tiles: true) { r in
+            DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label }, bubbles: true) { r in
                 scrubIndex = nil
                 range = r
                 TokenChartStyle.remember(r, key: memoryKey)
@@ -1040,7 +1044,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     /// Watchlist's box and the Wallet's Week · Month read.
     private var rangeChips: some View {
         DSRangeChips(ranges: Array(R.allCases), range: range, label: { $0.label },
-                     slim: true, reads: true) { r in
+                     bubbles: true) { r in
             // A drawn line BENDS into the next range (prd §1199): the
             // marks are keyed by position, so Charts carries each
             // point to its new place on the glide.
@@ -1050,7 +1054,6 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
             }
             TokenChartStyle.remember(r, key: memoryKey)
         }
-        .fixedSize(horizontal: true, vertical: false)
     }
 
     /// The line's height inside the room's box: the figure above, the windows
@@ -1059,8 +1062,28 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
 
     /// The price in the room's box (prd §1188): the figure and its move on
     /// one line, the line, then the windows as the room's chips.
-    private func boxedLayout(_ chart: TokenChart) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.s2) {
+    @ViewBuilder private func boxedLayout(_ chart: TokenChart) -> some View {
+        if opens {
+            VStack(alignment: .leading, spacing: DSBubble.gap) {
+                DSOpening(wide: true) {
+                    boxedPrice
+                    boxedPlot(chart)
+                }
+                chipsOrCoarseLabel(chart)
+            }
+            .dsOpeningEdge()
+        } else {
+            VStack(alignment: .leading, spacing: DS.Space.s2) {
+                boxedPrice
+                boxedPlot(chart)
+                Spacer(minLength: 0)
+                chipsOrCoarseLabel(chart)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        }
+    }
+
+    private var boxedPrice: some View {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 Text(TokenChartStyle.priceText(displayPrice))
                     .dsText(.price40)
@@ -1076,14 +1099,13 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
             }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(spokenPrice))
+    }
+
+    private func boxedPlot(_ chart: TokenChart) -> some View {
             plot(chart)
                 .opacity(awaitingRange ? 0.35 : 1)
                 .allowsHitTesting(!awaitingRange)
                 .animation(reduceMotion ? nil : DS.Motion.standard, value: awaitingRange)
-            Spacer(minLength: 0)
-            chipsOrCoarseLabel(chart)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
     }
 
     private func plot(_ chart: TokenChart) -> some View {
@@ -1096,7 +1118,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
         // the read is no longer recent, so nothing is lost but the claim.
         let fresh = TokenChartStyle.isFresh(chart.fetchedAt)
         return TokenChartPlot(chart: chart, accent: accent,
-                              height: boxed ? Self.boxedPlotHeight : 140,
+                              height: opens ? 112 : boxed ? Self.boxedPlotHeight : 140,
                               pulses: fresh, endpointDot: !fresh,
                               // The fill falls to the series' low, never to
                               // zero (prd §1471): to zero it pinned every

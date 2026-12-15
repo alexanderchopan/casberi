@@ -176,7 +176,6 @@ check(R.tickerKey(" $musegod ") == "MUSEGOD" && R.tickerKey("MuseGod") == R.tick
 let six = (1...6).map { WatchedToken(id: "coingecko:t\($0)", symbol: "T\($0)", name: "T\($0)") }
 check(R.charted(six).map(\.id) == six.prefix(5).map(\.id), "the box draws the first five, in the list's order")
 check(R.charted(Array(six.prefix(2))).count == 2, "two watched draw two")
-check(R.lineHues.count == R.chartCap && Set(R.lineHues).count == R.chartCap, "one hue for each line the box draws")
 check(zip(R.percentSeries([100, 102, 99]), [0.0, 2, -1]).allSatisfy { abs($0 - $1) < 1e-9 }, "each close as the percent from the first")
 check(R.percentSeries([5]).isEmpty && R.percentSeries([0, 1]).isEmpty, "one close, or no first price, is no line")
 let spread = R.labelCenters([10, 12, 13, 90], gap: 16, lo: 8, hi: 100)

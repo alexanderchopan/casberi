@@ -93,28 +93,22 @@ extension FeedScreen {
                 walletSubscriptionButton(item, soon: soonest.map { day in
                     item.next.map { Calendar.current.isDate($0, inSameDayAs: day) } ?? false } ?? false)
             }
-            if left.isEmpty { walletSubscriptionTrack }
         }
         if !left.isEmpty {
             walletCard(String(localized: "Not in the monthly total"), glyph: WalletSection.subscriptions.glyph,
                        bubbled: false) {
                 ForEach(left) { item in walletSubscriptionButton(item) }
-                walletSubscriptionTrack
             }
         }
+        walletSubscriptionTrack
     }
 
     /// **THE VERB ENDS THE LIST (2026-12-07):** as Watch a token and Follow
-    /// an account do. It led, over the subscriptions it adds to. A pink +
-    /// and pink words; it stands with none tracked, since it is how the
+    /// an account do. It led, over the subscriptions it adds to. Your
+    /// reply since 2026-12-15 (`DSReplyActs`); it stands with none tracked, since it is how the
     /// first one gets here.
     private var walletSubscriptionTrack: some View {
-        DSPushRow(title: Text(SubscriptionWords.track), tint: DS.pickInk, opens: false) {
-            feedSheet = .subscriptionAdd
-        } leading: {
-            walletDoorLead(ScopeTileGlyph.new)
-        }
-        .walletListRow()
+        walletReplies([.init(SubscriptionWords.track) { feedSheet = .subscriptionAdd }])
     }
 
     /// The next day anything charges, from today on: its rows say how far

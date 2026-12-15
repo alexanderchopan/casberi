@@ -105,34 +105,16 @@ struct MoveMenuVerbsLayer: View {
 /// down, as it would a sheet (the nightly's sheet sweep pulled and the menu
 /// stood; nothing scrolls under it, so the drag is free).
 ///
-/// **THE GROUND IS WHOLE (user, 2026-12-08: "why not make this all black
-/// since you said it competes w/ the eye"; retiring prd §2071's fade and the
-/// 0.78 trace of the page).** A ghost of Home's figures stood over the verbs
-/// and was the one thing on screen competing with them. The page's own
-/// colour now covers everything: the verbs are all there is to read, and
-/// the button under them is the way back.
-///
-/// **HOME STAYS BEHIND, OUT OF FOCUS (user, 2026-12-09, over four drawings:
-/// "do A"; amending the whole ground above).** On solid black four words
-/// floated low on an empty screen and nothing said where you were. The page
-/// is back under them, blurred until no figure reads and darkened most of
-/// the way: a place behind the menu, never a second thing to read, which is
-/// what the unblurred trace was.
+/// **THE GROUND IS THE PAGE'S OWN COLOUR (owner, 2026-12-15, over the two
+/// side by side: "ok re black move screen"; retiring the blurred Home of
+/// 2026-12-09).** Home came through the blur as soft grey blobs, the one
+/// uneven thing on a flat black app. The balance in the first bubble and the
+/// button under the verbs now say where you are.
 struct MoveMenuDim: View {
     @Environment(ShellChrome.self) private var chrome
 
-    /// How much of the page's own colour covers the blurred Home.
-    static let cover = 0.4
-
     var body: some View {
-        DSBlurScrim()
-            // **NO COLOUR THROUGH THE BLUR (design pass D14, owner,
-            // 2026-12-10):** Home's green balance and the Life tile's red
-            // carried through as soft blobs, close to the no-auras rule. A
-            // grey in `.saturation` keeps the blurred page's light and
-            // takes its hue, so the place behind reads, its colours not.
-            .overlay(Rectangle().fill(Color.gray).blendMode(.saturation))
-            .overlay(DS.page.opacity(Self.cover))
+        DS.page
             .ignoresSafeArea()
             .contentShape(Rectangle())
             .onTapGesture { MoveMenu.close(chrome) }

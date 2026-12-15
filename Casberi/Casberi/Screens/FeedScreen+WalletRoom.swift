@@ -32,6 +32,12 @@ extension FeedScreen {
             || section == .roundUps
             // Account's face and name, at the left (design pass D35).
             || section == .yourAccount
+            // A page's opening bubble sets its own height (2026-12-15).
+            // Empty or still reading, the box keeps its size: the drawing of
+            // what would fill it takes the height it is offered.
+            || section == .watchedToken
+            || (section == .watchlist && !walletScopeIsEmpty(.watchlist))
+            || (section == .holdings && selectedSeat == nil && !walletScopeIsEmpty(.holdings))
     }
 
     /// Linked has accounts to total: every app's, or the picked app's.
@@ -173,7 +179,15 @@ extension FeedScreen {
         // Holdings takes the figure Home gave up: the number, its 7d · 30d ·
         // Followed line and the switch at its foot.
         case .holdings where selectedSeat == nil:
-            walletTilesSection(visible, figure: walletHoldingsFigure, drawsChart: true)
+            // The figure, its move and its line in the page's one bubble
+            // (`DSOpening`). With a line on any view every view keeps one
+            // height (§2048), so a pick never moves the list; with none, the
+            // bubble hugs its number.
+            DSOpening(wide: !walletHoldingsLineless) {
+                walletTilesSection(visible, figure: walletHoldingsFigure, drawsChart: true, hugs: walletHoldingsLineless)
+                    .frame(height: walletHoldingsLineless ? nil : DSRoomChassis.visualSlot - DS.Space.s4)
+            }
+            .dsOpeningEdge()
         // **LINKED'S HEAD IS TYPE (2026-12-07, user: "fix the linked page so
         // it matches home", then "build both").** It kept Holdings' box, the
         // whole public map and its total ("$35K"), over a list Home totals
@@ -1022,6 +1036,64 @@ extension FeedScreen {
         }
     }
 
+    private func walletOpenGrant(_ grant: WalletApprovalExposure.Grant) {
+        guard let thing = walletLive.activeApprovals.first(where: { $0.isLive && $0.id == grant.thingID })
+        else {
+            // A row whose thing a foreground heal tombstoned between the read
+            // and the tap: said, never silence.
+            chrome.flash(String(localized: "That grant is no longer here."), tone: .failure)
+            return
+        }
+        feedSheet = .thing(thing, walk: .none)
+    }
+
+    /// Permissions opens on what apps can spend of yours: the priced grants'
+    /// sum, and who has no limit in the amber the rows say it in. Nothing
+    /// priced says how many apps instead, never $0.
+    @ViewBuilder
+    var walletPermissionsOpening: some View {
+        let exposure = walletLive.exposure
+        if !exposure.isEmpty {
+            let open = exposure.all.filter { $0.unlimited || $0.forAll }
+            let spenders = Set(exposure.all.map(\.spender)).count
+            Section {
+                DSOpening(spacing: DS.Space.s1) {
+                    if exposure.total >= 1 {
+                        DSTypedHead(caption: String(localized: "Apps can spend"),
+                                    figure: WalletValue.exactMoney(exposure.total.rounded()))
+                    } else {
+                        DSTypedHead(caption: String(localized: "Apps with access"), figure: spenders.formatted())
+                    }
+                    if let first = open.first {
+                        let names = Set(open.map(\.spender)).count
+                        Text(verbatim: names == 1 ? String(localized: "\(first.spender) has no limit")
+                                                  : String(localized: "\(names) have no limit"))
+                            .dsText(.fact15).foregroundStyle(DS.attentionInk)
+                            .lineLimit(1).minimumScaleFactor(0.8)
+                    }
+                }
+                .walletOpeningRow()
+            }
+        }
+    }
+
+    /// Taking access back, as your replies: the oldest grant to look at, then
+    /// every one your own account can revoke, in one transaction a network.
+    @ViewBuilder
+    var walletApprovalReplies: some View {
+        let revocable = Set(walletRevocable.keys)
+        let oldest = walletLive.exposure.oldestWorthReviewing
+        let acts: [DSReplyActs.Act] =
+            (oldest.map { grant in
+                [.init(String(localized: "Review the oldest grant"), quiet: true) { walletOpenGrant(grant) }]
+            } ?? [])
+            + (revocable.count > 1
+               ? [.init(walletRevoking?.word ?? String(localized: "Revoke all \(revocable.count)"),
+                        id: "revoke-all", waits: walletRevoking != nil) { walletRevoke(Array(revocable)) }]
+               : [])
+        if !acts.isEmpty { walletReplies(acts) }
+    }
+
     /// Approvals — what someone else can still move (2026-08-03, prd §292).
     ///
     /// Security's third group (prd §1107): it says who else can reach your
@@ -1039,28 +1111,14 @@ extension FeedScreen {
         let exposure = walletLive.exposure
         let revocable = Set(walletRevocable.keys)
         if !exposure.isEmpty {
-            walletCard(String(localized: "Approvals"), glyph: WalletWarning.Kind.approval.glyph, anchor: SecurityAnchor.approvals.id,
-                       bubbled: false) {
+            walletCard(String(localized: "Approvals"), glyph: WalletWarning.Kind.approval.glyph,
+                       anchor: SecurityAnchor.approvals.id) {
                 WalletApprovalExposureCard(exposure: exposure,
                                            cap: Self.walletHomeCap, open: walletSecurityOpen(.approvals),
                                            more: { walletSecurityToggle(.approvals) },
                                            revocable: revocable, revoking: walletRevoking,
                                            revoke: { walletRevoke([$0.thingID]) },
-                                           revokeAll: { walletRevoke(Array(revocable)) }) { grant in
-                    guard let thing = walletLive.activeApprovals
-                        .first(where: { $0.isLive && $0.id == grant.thingID })
-                    else {
-                        // A row whose thing a foreground heal tombstoned
-                        // between the read and the tap. It used to return in
-                        // silence, which is indistinguishable from the door
-                        // being broken — and this list already had one
-                        // affordance problem (see the card's chevron note).
-                        chrome.flash(String(localized: "That grant is no longer here."),
-                                     tone: .failure)
-                        return
-                    }
-                    feedSheet = .thing(thing, walk: .none)
-                }
+                                           onOpen: walletOpenGrant)
                 .modifier(rowEntrance(2))
                 .walletStackRow()
             }
@@ -3200,6 +3258,11 @@ extension FeedScreen {
             // the trailing one is your own reply's (Move).
             .environment(\.feedSectionTold, true)
         }
+    }
+
+    /// What you can do on this page, as your replies (`DSReplyActs`).
+    func walletReplies(_ acts: [DSReplyActs.Act]) -> some View {
+        Section { DSReplyActs(acts: acts).walletRepliesRow() }
     }
 
     /// Whether `name` is the title of the Wallet page on screen — a page a

@@ -212,6 +212,12 @@ extension FeedScreen {
         selectedSeat == nil && !walletScopeIsEmpty(.holdings) && !walletHoldingsAnyLine
     }
 
+    /// What Holdings' number is, over it: the side the chips pick.
+    var walletHoldingsCaption: String {
+        guard walletHoldingsFigure != nil else { return String(localized: "You have") }
+        return HoldingsFold.shared.lens == .all ? String(localized: "You have") : HoldingsFold.shared.lens.label
+    }
+
     /// Whether any of Holdings' views has a line to draw.
     var walletHoldingsAnyLine: Bool {
         if TokenChart.from(samples: walletBoxSamples) != nil { return true }
@@ -281,7 +287,9 @@ extension FeedScreen {
                                     // line. In every other scope the line steps
                                     // aside for that scope's own figure, so the
                                     // room never stacks two large drawings.
-                                    drawsChart: Bool = true) -> some View {
+                                    drawsChart: Bool = true,
+                                    // In a bubble that takes its words' width.
+                                    hugs: Bool = false) -> some View {
         // Scoped to the selected wallet's own value line, else the combined
         // portfolio line (prd §128). Both start honest — nil until two aligned
         // samples exist (TokenChart.from guards ≥2) — but the NUMBER no longer
@@ -403,12 +411,16 @@ extension FeedScreen {
                         // above rebuilds; it lived on `FeedScreen` and the box,
                         // keyed on its total (§1403), never saw it change.
                         WalletWindowed<WalletBalanceHeadline>(samples: samples) { w in
-                        let ranges = w.offered
-                        let active = w.active
-                        let windowed = w.samples
+                        // Holdings' opening draws its longest window and no
+                        // chips (owner, 2026-12-15): All · Private · Public
+                        // under it is the page's one choice.
+                        let opens = drawsChart
+                        let ranges = opens ? [] : w.offered
+                        let active = opens ? (w.offered.last ?? w.active) : w.active
+                        let windowed = opens ? active.clip(samples) : w.samples
                         WalletBalanceHeadline(
                             total: total,
-                            chart: chart == nil ? nil : w.chart,
+                            chart: chart == nil ? nil : opens ? TokenChart.from(samples: windowed) : w.chart,
                             // ALWAYS "accounts", never "wallets" (user ruling,
                             // prd §483, 2026-08-26). This forked on whether any
                             // holder was an EXCHANGE — "accounts" when one was,
@@ -433,7 +445,8 @@ extension FeedScreen {
                             // which has no rail at all (`WalletScopeRail.shows`
                             // wants > 1) and so has nothing else naming it.
                             caption: scoped?.name ?? selectedSeat?.name
-                                ?? (hasBreakdown || walletOnFollowing ? "" : String(localized: "Balance")),
+                                ?? (opens && !walletOnFollowing ? walletHoldingsCaption
+                                    : hasBreakdown || walletOnFollowing ? "" : String(localized: "Balance")),
                             captionAddress: selectedWallet,
                             captionDetail: scoped?.detail,
                             // An empty caption must take NO height, or dropping
@@ -479,7 +492,7 @@ extension FeedScreen {
                             // own gate for drawing them, not a second guess at
                             // it.
                             chartHeight: DSRoomChassis.crownChart(chips: ranges.count > 1 || WalletWhoseSwitch.shows(chrome)),
-                            fillsSlot: true,
+                            fillsSlot: !hugs,
                             ranges: ranges,
                             range: active,
                             onPickRange: w.pick,
@@ -515,7 +528,7 @@ extension FeedScreen {
                     // number is" question is now answered by the rail's lit
                     // face rather than by a row of figures.
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
+                .frame(maxWidth: hugs ? nil : .infinity, alignment: .leading)
                 // NO HORIZONTAL PADDING (2026-08-22). It carried s4, which put
                 // the hero's figure 36pt from the screen edge — the line every
                 // CARD's text sits on, because a card adds its own s4 inside

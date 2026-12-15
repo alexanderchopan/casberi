@@ -44,7 +44,7 @@ struct WalletWhoseSwitch: View {
         let offered = Self.offered
         if offered.count > 1 {
             let lit = WalletWhose.lit(scope: chrome.walletScope, yours: Self.yours, same: WalletWatch.sameAddress)
-            DSRangeChips(ranges: offered, range: lit, label: \.label, slim: true, repicks: true, reads: true) { picked in
+            DSRangeChips(ranges: offered, range: lit, label: \.label, bubbles: true, repicks: true) { picked in
                 Self.pick(picked, chrome)
             }
             .fixedSize(horizontal: true, vertical: false)
