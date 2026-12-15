@@ -20,7 +20,13 @@ import SwiftData
 /// A process iOS only resumed keeps its running tor and usually gets
 /// through.
 ///
-/// iOS decides if and when it runs (never on the Simulator);
+/// **A LONGER PASS WHILE A DEPOSIT WAITS (2026-12-14).** Cold Tor rarely
+/// connects inside a refresh's `torShare`, so an approval was mostly told at
+/// the next open. A `BGProcessingTask` (`longTaskID`) asks iOS for minutes
+/// instead, online, not tied to power, and runs the same pass with
+/// `longBudget`. iOS still picks the moment, often while the phone is idle.
+///
+/// iOS decides if and when either runs (never on the Simulator);
 /// `-backgroundRefreshProbe YES` runs the same body in the foreground with
 /// the same budget and logs `privateWatch|` lines.
 enum PrivateWatchTask {
@@ -29,6 +35,9 @@ enum PrivateWatchTask {
     static let budget: TimeInterval = 25
     /// How much of the budget Tor may take to connect.
     static let torShare = 0.6
+    static let longTaskID = "com.casberi.app.privatewatchlong"
+    /// `torShare` of it is 108 s: past the slowest cold start measured (97 s).
+    static let longBudget: TimeInterval = 180
 
     /// Registered once at launch (CasberiApp.init), before launch finishes.
     static func register() {
@@ -36,7 +45,13 @@ enum PrivateWatchTask {
             guard let refresh = task as? BGAppRefreshTask else {
                 task.setTaskCompleted(success: false); return
             }
-            handle(refresh)
+            handle(refresh, budget: budget, why: "background")
+        }
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: longTaskID, using: nil) { task in
+            guard let processing = task as? BGProcessingTask else {
+                task.setTaskCompleted(success: false); return
+            }
+            handle(processing, budget: longBudget, why: "background, long")
         }
     }
 
@@ -44,21 +59,28 @@ enum PrivateWatchTask {
     /// private could change: a fresh address, or a deposit waiting.
     @MainActor
     static func schedule() {
-        guard PrivateMove.available, !DemoMode.isActive,
-              !FreshReceive.shared.entries.isEmpty || PrivateMoney.anyWaiting(PrivateMoneyStore.shared.notes)
+        guard PrivateMove.available, !DemoMode.isActive else { return }
+        if PrivateMoney.anyWaiting(PrivateMoneyStore.shared.notes) {
+            let long = BGProcessingTaskRequest(identifier: longTaskID)
+            long.requiresNetworkConnectivity = true
+            long.requiresExternalPower = false
+            long.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
+            try? BGTaskScheduler.shared.submit(long)
+        }
+        guard !FreshReceive.shared.entries.isEmpty || PrivateMoney.anyWaiting(PrivateMoneyStore.shared.notes)
                 || !PrivatePending.shared.ops.isEmpty || !YourAccountOrders.open.isEmpty else { return }
         let request = BGAppRefreshTaskRequest(identifier: taskID)
         request.earliestBeginDate = Date(timeIntervalSinceNow: 15 * 60)
         try? BGTaskScheduler.shared.submit(request)
     }
 
-    private static func handle(_ task: BGAppRefreshTask) {
+    private static func handle(_ task: BGTask, budget: TimeInterval, why: String) {
         Task { @MainActor in schedule() }
         let done = Once()
         let work = Task { @MainActor in
             var ok = true
             if let context = SharedStore.live?.mainContext {
-                ok = await PrivateWatch.run(context: context, budget: budget, why: "background")
+                ok = await PrivateWatch.run(context: context, budget: budget, why: why)
             }
             await WalletBackgroundRefresh.runNotifySweep()
             done.run { task.setTaskCompleted(success: ok && !Task.isCancelled) }
@@ -139,7 +161,7 @@ enum PrivateWatch {
         // in a 25 s background pass it waits for a later one or the foreground.
         if left() > 15, !Task.isCancelled { await fresh.restore() }
         let before = Dictionary(fresh.entries.map { ($0.id, $0.state) }, uniquingKeysWith: { a, _ in a })
-        if left() > 5, !Task.isCancelled { await fresh.check(context: context, force: why != "background") }
+        if left() > 5, !Task.isCancelled { await fresh.check(context: context, force: !why.hasPrefix("background")) }
         announceArrivals(before: before, after: fresh.entries)
         NSLog("privateWatch| done | %@ | %.1f s of %.0f | %d notes | %d fresh addresses", why,
               Date().timeIntervalSince(started), budget, store.notes.count, fresh.entries.count)

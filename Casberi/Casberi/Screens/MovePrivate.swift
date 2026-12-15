@@ -1039,7 +1039,7 @@ struct MovePrivateSentence<Head: View>: View {
     }
 
     /// **HOW HIDDEN, WHERE YOU SEND (prd §1738; was a section on the Privacy
-    /// Pools pick, §1614).** The deposits this money sits among, or "Wait a
+    /// Pools pick, §1614).** The depositing addresses this money sits among, or "Wait a
     /// day" while its newest deposit is under a day old and a send from it is
     /// easy to tie back. It advises and never blocks. Nothing where 0xBow
     /// publishes no count (off Ethereum) and nothing was just deposited.
@@ -1057,7 +1057,7 @@ struct MovePrivateSentence<Head: View>: View {
             hiddenPreview = true
             NSLog("[Casberi] moveHidden: preview %@", raw)
             if let count = Int(raw) {
-                return HiddenWords(text: String(localized: "Hidden among \(count.formatted()) deposits"), soon: false)
+                return HiddenWords(text: String(localized: "Hidden among \(count.formatted()) addresses"), soon: false)
             }
             return HiddenWords(text: String(localized: "Wait a day"), soon: true)
         }
@@ -1075,7 +1075,7 @@ struct MovePrivateSentence<Head: View>: View {
             PrivacyPoolsCrowd.crowd(symbol: move.symbol, chainId: chain, share: $0.share,
                                     plain: $0.share == nil, counts: counts)
         }).min() else { return nil }
-        return HiddenWords(text: String(localized: "Hidden among \(crowd.formatted()) deposits"), soon: false)
+        return HiddenWords(text: String(localized: "Hidden among \(crowd.formatted()) addresses"), soon: false)
     }
 
     private func hiddenLine(_ hidden: HiddenWords) -> some View {

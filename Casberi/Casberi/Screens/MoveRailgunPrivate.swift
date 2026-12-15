@@ -113,10 +113,8 @@ final class RailgunMove {
     #if DEBUG
     /// `-railgunExitSample YES` (DEBUG, demo only): a shield of 25 of the
     /// picked token three hours ago, so the take-back's exit-match line shows
-    /// (`ExitMatch`), and the new-address row with a sample address no key
-    /// holds. The demo sends nothing (`run()`).
+    /// (`ExitMatch`). The demo sends nothing (`run()`).
     static var exitSample: Bool { DemoMode.isActive && UserDefaults.standard.bool(forKey: "railgunExitSample") }
-    static let sampleFresh = "0x5f3a9c1e7b2d4086a1c3e5f7092b4d6e8f0a1c3e"
     static var sampleShields: [ExitMatch.Deposit] {
         exitSample ? [ExitMatch.Deposit(amount: 25, at: .now.addingTimeInterval(-3 * 3600))] : []
     }
@@ -151,7 +149,6 @@ final class RailgunMove {
     /// address lands as sent to it, never "privately" (prd §1988 item 3).
     private var landed: String {
         if mode == .swap { return String(localized: "Swapped privately") }
-        if exitsFresh { return String(localized: "In a new address of yours") }
         if !toPrivate, toSomeoneElse, let recipient { return String(localized: "Sent to \(AddressTail.short(recipient))") }
         return Self.landedWords
     }
@@ -162,7 +159,6 @@ final class RailgunMove {
     /// hidden): sent to its tail. To your own account: back in it.
     var sentWords: String {
         if toPrivate { return String(localized: "Sent privately.") }
-        if exitsFresh { return String(localized: "In a new address of yours.") }
         if toSomeoneElse, let recipient { return String(localized: "Sent to \(AddressTail.short(recipient)).") }
         return String(localized: "Back in your account.")
     }
@@ -202,53 +198,6 @@ final class RailgunMove {
         if toPrivate { return true }
         guard let recipient, PrivateMoney.isAddress(recipient) else { return false }
         return recipient.lowercased() != YourAccountKey.address?.lowercased()
-    }
-
-    /// **OUT TO A NEW ADDRESS OF YOURS (`FreshExit`, switched off in
-    /// Release).** Asked for in the deck, a fresh address is picked and the
-    /// take-back becomes a send to it: a broadcaster (or a fresh sender paid
-    /// from your private ETH) carries it, so neither your account nor the
-    /// new address is on the transaction as its sender.
-    private(set) var wantsFresh = false
-    private(set) var freshExit: FreshExit.Picked?
-    /// The exit pays the new address picked, and nothing else.
-    var exitsFresh: Bool {
-        wantsFresh && mode == .takeBack && freshExit.map { FreshExitPick.paysPicked(to: recipient ?? "", picked: $0.address) } == true
-    }
-
-    func setFresh(_ on: Bool) {
-        guard mode == .takeBack, !acting, !toPrivate || on == false else { return }
-        wantsFresh = on && FreshExit.enabled
-        freshExit = nil
-        recipient = nil
-        if stage == .quoting || stage == .needsFees { stage = .ready }
-        amountChanged()
-    }
-
-    /// A new address no exit has used, its key signing, read once asked
-    /// for and again after any failure (a booked one is never used twice).
-    private func pickFresh() async {
-        guard wantsFresh, mode == .takeBack else { return }
-        #if DEBUG
-        if Self.exitSample {
-            freshExit = .init(index: 0, address: Self.sampleFresh, root: "")
-            recipient = Self.sampleFresh
-            stage = .ready
-            amountChanged()
-            return
-        }
-        #endif
-        stage = .quoting
-        do {
-            let picked = try await FreshExit.pick(tokens: [holding?.contract].compactMap { $0 })
-            guard wantsFresh else { return }
-            freshExit = picked
-            recipient = picked.address
-            stage = .ready
-            amountChanged()
-        } catch {
-            stage = .failed(FreshExit.words(error))
-        }
     }
 
     /// To someone's private balance on Railgun (prd §1877): the send stays
@@ -364,14 +313,6 @@ final class RailgunMove {
         case .quoting, .needsFees, .failed: stage = .ready
         case .ready: break
         default: return
-        }
-        // A new address asked for and not picked (or booked by a try that
-        // failed): picked first, then priced as a send to it.
-        if wantsFresh, mode == .takeBack, freshExit == nil || FreshExit.isExit(freshExit?.address ?? "") {
-            freshExit = nil
-            recipient = nil
-            quoteTask = Task { [weak self] in await self?.pickFresh() }
-            return
         }
         // A swap is priced once what it buys is picked, as a send to
         // someone else is once typing pauses.
@@ -914,17 +855,6 @@ final class RailgunMove {
         guard let picked, amountOK, !DemoMode.isActive else { return }
         guard mode == .deposit || !anotherIsGoing else { stage = .failed(String(localized: "A send is still on its way")); return }
         let steps = PrivateSendSteps.shared
-        // **A NEW ADDRESS ASKED FOR IS THE ONLY PLACE IT GOES:** never your
-        // account in its place (`FreshExitPick.destination`).
-        let freshTokens = [picked.contract]
-        if mode == .takeBack, wantsFresh {
-            let verdict = freshExit.map { FreshExitPick.Verdict.use(index: $0.index, address: $0.address) }
-            guard exitsFresh, case .fresh = FreshExitPick.destination(enabled: FreshExit.enabled, wantsFresh: true,
-                                                                      account: YourAccountKey.address, fresh: verdict) else {
-                stage = .failed(FreshExit.words(FreshExit.Failure.changed))
-                return
-            }
-        }
         // Last send's rows go; this send's start with it.
         steps.forget(.move)
         unlockedFirst = false
@@ -957,9 +887,6 @@ final class RailgunMove {
                 finishSteps()
                 stage = .done(String(localized: "Sent privately."))
             case .takeBack where toSomeoneElse && viaFresh:
-                if exitsFresh, let fresh = freshExit {
-                    try await FreshExit.commit(fresh, to: recipient ?? "", place: "Railgun", tokens: freshTokens)
-                }
                 stage = .working(String(localized: "Confirm with Face ID"))
                 let hash = try await RailgunPocket.sendFromFresh(token: picked.contract, amount: picked.units, to: recipient ?? "",
                                                           unlocked: { [weak self] in self?.started(Self.sendFreshPlan, away: true) }) { _ in }
@@ -970,9 +897,6 @@ final class RailgunMove {
                 stage = .done(sentWords)
             case .takeBack where toSomeoneElse:
                 guard let q = quote else { return }
-                if exitsFresh, let fresh = freshExit {
-                    try await FreshExit.commit(fresh, to: recipient ?? "", place: "Railgun", tokens: freshTokens)
-                }
                 stage = .working(String(localized: "Confirm with Face ID"))
                 let hash = try await RailgunPocket.send(q, unlocked: { [weak self] in self?.started(.send(.ethereum), away: true) })
                 quote = nil
@@ -1019,13 +943,6 @@ final class RailgunMove {
             if Self.kept === self, steps.away != nil { steps.failAway(Self.words(error), complete: true) } else { steps.fail(Self.words(error), complete: true) }
             stage = .failed(Self.words(error))
             if Self.kept === self { DSHaptic.failure() }
-            // A new address booked by this try is never used again: "Try
-            // again" picks another (`amountChanged`), never priced to this one.
-            if wantsFresh, let fresh = freshExit, FreshExit.isExit(fresh.address) {
-                freshExit = nil
-                recipient = nil
-                quote = nil
-            }
             // A broadcaster that turned it down sent nothing, and the engine
             // passes it over now: priced again at once, the next way and its
             // cost are on the sheet, so the next tap is the one that goes
@@ -1158,8 +1075,6 @@ final class RailgunMove {
     /// cause logged whatever the words.
     static func words(_ error: Error) -> String {
         NSLog("railgunMove| failed | %@", String(describing: error))
-        // A new address that could not be used: nothing was sent (`FreshExit`).
-        if error is FreshExit.Failure { return FreshExit.words(error) }
         // The broadcaster may already have it: never "nothing was sent".
         if (error as? RailgunEngineWire.Failure)?.name == "BroadcastUnconfirmed" {
             return String(localized: "The broadcaster did not confirm. Check Activity before sending again.")
@@ -1379,12 +1294,10 @@ struct MoveRailgunSentence<Head: View>: View {
                 MoveWordsClause(glue: String(localized: "to"),
                                 words: !move.pays.isEmpty ? String(localized: "\(move.pays.count + (move.recipient == nil ? 0 : 1)) people's private balances.")
                                     : move.toPrivate ? String(localized: "\(YourAccount.short(move.recipient ?? ""))'s private balance.")
-                                    : move.wantsFresh ? String(localized: "a new address of yours.")
                                     : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") + "." : String(localized: "your account."),
                                 ink: DS.textPrimary,
                                 action: {
                                     guard picking else { return }
-                                    if move.wantsFresh { move.setFresh(false) }
                                     leave(.pickRecipient)
                                 },
                                 hint: Text("Picks the address"))
@@ -1532,7 +1445,6 @@ struct MoveRailgunSentence<Head: View>: View {
         case .deposit: return PrivateFinish.headline(what, to: .yours("Railgun"), onItsWay: true)
         case .swap: return String(localized: "\(what) swapped privately")
         case .takeBack:
-            if move.exitsFresh { return PrivateFinish.headline(what, to: .yours(String(localized: "a new address of yours"))) }
             // Several people: the whole, and how many (2026-12-11).
             if !move.pays.isEmpty, let h = move.holding {
                 let all = move.paysUnits + (move.units.flatMap { Decimal(string: $0) } ?? 0)
@@ -1878,12 +1790,10 @@ struct MoveRailgunSentence<Head: View>: View {
             // The name keeps the address's tail, to check by (prd §1965a, as §1964b).
             let to = move.toPrivate ? (AddressBook.shared.name(for: move.recipient ?? "").map { "\($0) · \(AddressTail.short(move.recipient ?? ""))" }
                                         ?? YourAccount.short(move.recipient ?? ""))
-                : move.wantsFresh ? String(localized: "New address")
                 : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") : String(localized: "Your public account")
             if move.pays.isEmpty {
                 out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: to,
-                                        face: move.toPrivate || move.wantsFresh ? nil : move.recipient ?? YourAccountDemo.shownAddress) {
-                    if move.wantsFresh { move.setFresh(false) }
+                                        face: move.toPrivate ? nil : move.recipient ?? YourAccountDemo.shownAddress) {
                     leave(.pickRecipient)
                 })
             } else {
@@ -1896,13 +1806,6 @@ struct MoveRailgunSentence<Head: View>: View {
                 }
                 out.append(MoveDeckStep(id: "to", word: String(localized: "And"), on: open == .recipient,
                                         answered: move.recipient != nil, value: move.recipient.map(Self.said)) { toggle(.recipient) })
-            }
-            // **A NEW ADDRESS OF YOURS (`FreshExit`):** only where the switch
-            // is on, and only for money coming back to you.
-            if FreshExit.enabled, !DemoMode.isActive || RailgunMove.exitSample, move.wantsFresh || !move.toSomeoneElse {
-                out.append(MoveDeckStep(id: "fresh", word: String(localized: "Address"), answered: true,
-                                        value: move.wantsFresh ? String(localized: "New, not linked to your deposit")
-                                            : String(localized: "Your account")) { move.setFresh(!move.wantsFresh) })
             }
         case .swap:
             break

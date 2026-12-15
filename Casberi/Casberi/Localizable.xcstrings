@@ -791,34 +791,6 @@
         }
       }
     },
-    "A new address isn't switched on. Nothing was sent." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La dirección nueva no está activada. No se envió nada."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しいアドレスはオンになっていません。何も送信されていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 주소가 켜져 있지 않습니다. 아무것도 보내지 않았습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新地址未开启。没有发送任何内容。"
-          }
-        }
-      }
-    },
     "Blue" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1077,90 +1049,6 @@
         }
       }
     },
-    "a new address of yours" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "una dirección nueva tuya"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたの新しいアドレス"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 새 주소"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的新地址"
-          }
-        }
-      }
-    },
-    "a new address of yours." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "una dirección nueva tuya."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたの新しいアドレス。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 새 주소."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的新地址。"
-          }
-        }
-      }
-    },
-    "A new address, not linked to your deposit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Una dirección nueva, sin vínculo con tu depósito"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "入金とひも付かない新しいアドレス"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "입금과 연결되지 않는 새 주소"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "一个不与你的存入关联的新地址"
-          }
-        }
-      }
-    },
     "A wallet with private and public accounts, and a feed of what is new in your apps." : {
       "localizations" : {
         "es" : {
@@ -1381,34 +1269,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已用 Ethereum 核验"
-          }
-        }
-      }
-    },
-    "Checking a new address…" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Comprobando una dirección nueva…"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しいアドレスを確認中…"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 주소 확인 중…"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "正在核实新地址…"
           }
         }
       }
@@ -1635,62 +1495,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在 1 个已关联账户中"
-          }
-        }
-      }
-    },
-    "In a new address of yours" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En una dirección nueva tuya"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたの新しいアドレスに"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 새 주소로"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已到你的新地址"
-          }
-        }
-      }
-    },
-    "In a new address of yours." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "En una dirección nueva tuya."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたの新しいアドレスに。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 새 주소로."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "已到你的新地址。"
           }
         }
       }
@@ -2542,90 +2346,6 @@
         }
       }
     },
-    "New address · %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Dirección nueva · %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しいアドレス · %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 주소 · %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新地址 · %@"
-          }
-        }
-      }
-    },
-    "New, not linked to your deposit" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Nueva, sin vínculo con tu depósito"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新規、入金とひも付かない"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 주소, 입금과 연결되지 않음"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新地址，不与你的存入关联"
-          }
-        }
-      }
-    },
-    "No new address could be checked. Nothing was sent." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "No se pudo comprobar ninguna dirección nueva. No se envió nada."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しいアドレスを確認できませんでした。何も送信されていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 주소를 확인하지 못했습니다. 아무것도 보내지 않았습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "无法核实新地址。没有发送任何内容。"
-          }
-        }
-      }
-    },
     "Not Ethereum's beacon chain" : {
       "localizations" : {
         "es" : {
@@ -3018,34 +2738,6 @@
         }
       }
     },
-    "Tacit owes it to your new address and pays it out itself. Nothing more to do" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit lo debe a tu dirección nueva y lo paga por su cuenta. No hay nada más que hacer"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit が新しいアドレスへの支払いを負っており、自ら支払います。これ以上の操作は不要です"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit이 새 주소에 지급할 몫을 직접 지급합니다. 더 할 일은 없습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tacit 欠你新地址这笔款，会自行支付。无需其他操作"
-          }
-        }
-      }
-    },
     "Tacit's servers read your private TAC" : {
       "localizations" : {
         "es" : {
@@ -3126,34 +2818,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "检查点被拒绝"
-          }
-        }
-      }
-    },
-    "The new address changed before it was used. Nothing was sent. Try again." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La dirección nueva cambió antes de usarse. No se envió nada. Inténtalo de nuevo."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新しいアドレスは使う前に変わりました。何も送信されていません。もう一度お試しください。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "새 주소가 사용 전에 바뀌었습니다. 아무것도 보내지 않았습니다. 다시 시도하세요."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "新地址在使用前已变化。没有发送任何内容。请重试。"
           }
         }
       }
@@ -114780,30 +114444,30 @@
         }
       }
     },
-    "Hidden among %@ deposits" : {
+    "Hidden among %@ addresses" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Oculto entre %@ depósitos"
+            "value" : "Oculto entre %@ direcciones"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@ 件の入金の中に隠れています"
+            "value" : "%@ 件のアドレスの中に隠れています"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%@건의 입금 사이에 숨겨짐"
+            "value" : "주소 %@개 사이에 숨겨짐"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "隐藏在 %@ 笔存款之中"
+            "value" : "隐藏在 %@ 个地址之中"
           }
         }
       }
@@ -206262,6 +205926,34 @@
         }
       }
     },
+    "Still waiting on Tacit's chain. Tacit pays them itself once it lands" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aún en espera de la cadena de Tacit. Tacit les paga cuando llegue"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacitのチェーンを待っています。届きしだいTacitが相手に支払います"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 체인을 기다리는 중입니다. 도착하면 Tacit이 직접 지급합니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "仍在等待 Tacit 链。到账后 Tacit 会直接付给对方"
+          }
+        }
+      }
+    },
     "Still waiting on Tacit's chain. Collect it later from here" : {
       "localizations" : {
         "es" : {
@@ -248446,34 +248138,6 @@
         }
       }
     },
-    "You watch five wallets already, so a new address wouldn't count on Home. Nothing was sent." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ya sigues cinco carteras, así que una dirección nueva no contaría en Inicio. No se envió nada."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "すでに5つのウォレットを見ているため、新しいアドレスはホームに数えられません。何も送信されていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이미 지갑 다섯 개를 보고 있어 새 주소가 홈에 집계되지 않습니다. 아무것도 보내지 않았습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你已关注五个钱包，新地址不会计入首页。没有发送任何内容。"
-          }
-        }
-      }
-    },
     "You watch this" : {
       "localizations" : {
         "es" : {
@@ -268749,6 +268413,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "到对方的公开账户"
+          }
+        }
+      }
+    },
+    "a few minutes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "unos minutos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "数分"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "몇 분"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "几分钟"
           }
         }
       }

@@ -13,6 +13,11 @@ struct TacitOutSheet: View {
     var payTo: String? = nil
     /// The .wei name `payTo` was found by (prd §2031).
     var payName: String? = nil
+    /// Someone else's Ethereum address, paid in the open from your private
+    /// TAC (2026-12-14): the send names them, never you.
+    var elseTo: String? = nil
+    /// The name `elseTo` was found by.
+    var elseName: String? = nil
     /// The amount Again fills in (prd §1983).
     var startAmount: String? = nil
     /// Opened from Earn: Earn · Deposit · Withdraw in the title's place (prd §2005).
@@ -22,20 +27,19 @@ struct TacitOutSheet: View {
     @State private var inDollars = false
     @State private var dollars = ""
     @State private var toCoSigner = false
-    /// **A NEW ADDRESS OF YOURS (`FreshExit`, switched off in Release):**
-    /// asked for in To, then picked (never used, its key signing).
-    @State private var toFresh = false
-    @State private var fresh: FreshExit.Picked?
-    @State private var freshFailed: String?
     /// The Tacit address being named after a send (prd §1983).
     @State private var saving: String?
     @State private var savingName = ""
 
     private var coSigner: String? { YourAccountFacts.coSigners.first }
     private var yourAccount: String? { YourAccountKey.address }
-    private var to: String? { toFresh ? fresh?.address : toCoSigner ? coSigner : yourAccount }
-    /// The new address is offered only with the switch on, out of the demo.
-    private var offersFresh: Bool { FreshExit.enabled && !DemoMode.isActive && payTo == nil }
+    private var to: String? { elseTo ?? (toCoSigner ? coSigner : yourAccount) }
+    /// Who a send to someone else goes to: their name, else the tail.
+    private var elseWho: String? {
+        paying.map { AddressBook.shared.name(for: $0) ?? ($0 == elseTo ? elseName : nil) ?? AddressTail.short($0) }
+    }
+    /// A send under way keeps who it pays, however the page was opened again.
+    private var paying: String? { sending ? out.elseTo : elseTo }
     private var held: Double { account.reading?.privateTAC ?? 0 }
     /// What can go: held, and no more than the quote's most once read.
     private var most: Double {
@@ -130,11 +134,11 @@ struct TacitOutSheet: View {
             amount = fits
         }
         .task(id: to) {
-            // A new address is read by nothing before it is used.
-            if let to, !toFresh { await out.readOwed(to) }
+            // What is owed to someone else is never yours to claim.
+            if let to, elseTo == nil { await out.readOwed(to) }
         }
         // The rate Withdraw says (prd §2005), read once an hour.
-        .task { if payTo == nil { await TacitAccount.shared.readChainYield() } }
+        .task { if payTo == nil, elseTo == nil { await TacitAccount.shared.readChainYield() } }
         // In Move's tray the send goes behind it (prd §2003).
         .onAppear {
             out.sheetUp = true
@@ -172,11 +176,15 @@ struct TacitOutSheet: View {
             // A saved name keeps its tail, to check by (as Railgun's §1965a).
             let name = (AddressBook.shared.name(for: payTo) ?? payName).map { "\($0) · \(AddressTail.short(payTo))" } ?? AddressTail.short(payTo)
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: name, face: payTo) { leave() })
+        } else if let paying {
+            // A name keeps its tail, to check by.
+            let tail = AddressTail.short(paying)
+            let who = elseWho.flatMap { $0 == tail ? nil : "\($0) · \(tail)" } ?? tail
+            out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: who, face: paying) { leave() })
         } else {
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
-                                    value: toFresh ? (fresh == nil ? String(localized: "Checking a new address…") : String(localized: "New address"))
-                                        : toCoSigner ? String(localized: "Co-signer") : String(localized: "Your public account"),
-                                    face: toCoSigner || toFresh ? nil : YourAccountDemo.shownAddress) { toggle(.to) })
+                                    value: toCoSigner ? String(localized: "Co-signer") : String(localized: "Your public account"),
+                                    face: toCoSigner ? nil : YourAccountDemo.shownAddress) { toggle(.to) })
         }
         out.append(MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true,
                                 value: payTo == nil ? "TAC · Ethereum" : "TAC · Tacit chain", mark: mark, fixed: true) {})
@@ -205,12 +213,9 @@ struct TacitOutSheet: View {
     /// Where back to public lands: your Casberi account or your co-signer.
     @ViewBuilder private var toChoices: some View {
         // Named as Move names it everywhere (prd §1986 item 3).
-        toRow(String(localized: "Your public account"), picked: !toCoSigner && !toFresh) { pick(false) }
+        toRow(String(localized: "Your public account"), picked: !toCoSigner) { pick(false) }
         if coSigner != nil {
-            toRow(String(localized: "Co-signer"), picked: toCoSigner && !toFresh) { pick(true) }
-        }
-        if offersFresh {
-            toRow(String(localized: "A new address, not linked to your deposit"), picked: toFresh) { pickFresh() }
+            toRow(String(localized: "Co-signer"), picked: toCoSigner) { pick(true) }
         }
     }
 
@@ -255,20 +260,19 @@ struct TacitOutSheet: View {
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             // A fee not yet quoted is left out, never drawn as a dash.
-            MoveDeckFacts(title: String(localized: "This send"), facts: (feeWords.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
-                MoveDeckFacts.Fact(name: String(localized: "Arrives"),
-                                   value: payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),
-            ] + (payTo == nil ? earnFacts : []))
+            // To someone else it ends in the open, said as Privacy Pools' send says it.
+            MoveDeckFacts(title: String(localized: "This send"), facts: (elseTo == nil ? [] : [
+                MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: String(localized: "in their public account"), lead: .none),
+            ]) + (feeWords.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
+                MoveDeckFacts.Fact(name: elseTo == nil ? String(localized: "Arrives") : String(localized: "Takes"),
+                                   value: elseTo != nil ? String(localized: "a few minutes") : payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),
+            ] + (payTo == nil && elseTo == nil ? earnFacts : []))
             // **HOW HIDDEN, WHERE YOU SEND (prd §1983, as Privacy Pools'
             // §1738):** the notes on the Tacit chain at the last reading, the
             // crowd this send's note is one of. It advises, never blocks.
             if let notes = account.reading?.chainNotes {
                 Text("Hidden among \(notes.formatted()) notes on the Tacit chain")
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let freshFailed {
-                Text(verbatim: freshFailed).dsText(.body17).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if case .failed(let why) = out.step {
@@ -282,25 +286,6 @@ struct TacitOutSheet: View {
     private func pick(_ coSignerPicked: Bool) {
         DSHaptic.selection()
         toCoSigner = coSignerPicked
-        toFresh = false
-        fresh = nil
-        freshFailed = nil
-    }
-
-    /// A new address no exit has used; again after a try that booked one.
-    private func pickFresh() {
-        DSHaptic.selection()
-        toFresh = true
-        fresh = nil
-        freshFailed = nil
-        Task { @MainActor in
-            do {
-                let picked = try await FreshExit.pick(tokens: [TacitPocket.tacToken])
-                if toFresh { fresh = picked }
-            } catch {
-                if toFresh { freshFailed = FreshExit.words(error) }
-            }
-        }
     }
 
     /// Back to public, in dollars as every Earn page says its fee (user,
@@ -319,8 +304,7 @@ struct TacitOutSheet: View {
 
     /// "1.5 TAC to your public account", the sentence over the steps.
     private var sentenceWords: String {
-        let place = payTo.map { AddressTail.short($0) } ?? (out.freshTo != nil ? String(localized: "a new address of yours")
-            : toCoSigner ? String(localized: "Co-signer") : String(localized: "your public account"))
+        let place = payTo.map { AddressTail.short($0) } ?? elseWho ?? (toCoSigner ? String(localized: "Co-signer") : String(localized: "your public account"))
         return String(localized: "\(TacitAccountRows.amount(Double(out.units) / 1e8)) TAC to \(place)")
     }
 
@@ -375,9 +359,9 @@ struct TacitOutSheet: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.top, DS.Space.s6)
-        } else if case .done = out.step, let paid = out.paidTAC, out.freshTo != nil {
-            PrivateFinishLines(headline: PrivateFinish.headline("\(TacitAccountRows.amount(paid)) TAC",
-                                                                to: .yours(String(localized: "a new address of yours"))))
+        } else if case .done = out.step, let paid = out.paidTAC, let who = elseWho {
+            PrivateFinishLines(headline: PrivateFinish.headline("\(TacitAccountRows.amount(paid)) TAC", to: .theirPublic(who),
+                                                                onItsWay: out.paidPending))
                 .onAppear { chrome.rain(sources: ["Wallet"]) }
                 .padding(.top, DS.Space.s6)
         } else if case .done = out.step, let paid = out.paidTAC {
@@ -415,20 +399,20 @@ struct TacitOutSheet: View {
                 MoveHoldWord(word: DemoMode.isActive ? String(localized: "Not in the demo") : String(localized: "Hold to send"),
                              enabled: canSend) {
                     guard let to else { return }
-                    let exit = toFresh ? fresh : nil
-                    Task { await out.send(to: to, fresh: exit) }
+                    Task { await out.send(to: to) }
                 }
             case .done:
                 MoveFootWord(word: String(localized: "Done")) { out.finish(); leave() }
             case .failed:
                 // After a withdrawal was handed, never a second one from here:
                 // Collect, which reads what is owed again.
-                if payTo == nil, out.freshTo == nil, out.owedWei > 0 || out.handed {
+                if out.elseTo != nil, out.handed {
+                    // Tacit has it and pays them: nothing to claim, and never a second send from here.
+                    MoveFootWord(word: String(localized: "Done")) { out.finish(); leave() }
+                } else if payTo == nil, elseTo == nil, out.owedWei > 0 || out.handed {
                     MoveFootWord(word: String(localized: "Claim")) { Task { await out.collectOwed() } }
                 } else {
                     MoveFootWord(word: String(localized: "Try again")) {
-                        // A new address a try booked is never used twice.
-                        if toFresh, let fresh, FreshExit.isExit(fresh.address) { pickFresh() }
                         out.reset()
                         if let tac { Task { await out.quote(tac: tac) } }
                     }
@@ -446,7 +430,7 @@ struct TacitOutSheet: View {
             case .collecting:
                 MoveFootWord(word: String(localized: "Arriving"), ink: DS.textSecondary)
             default:
-                if payTo == nil, out.owedWei > 0, !(to.map(FreshExit.isExit) ?? false) {
+                if payTo == nil, elseTo == nil, out.owedWei > 0 {
                     // Owed from an earlier try: collected before anything new.
                     MoveFootWord(word: String(localized: "Claim")) { Task { await out.collectOwed() } }
                 } else {
@@ -458,7 +442,7 @@ struct TacitOutSheet: View {
 
     private var canSend: Bool {
         // Open or not: the account opens at the hold (prd §2013).
-        guard !DemoMode.isActive, to != nil, yourAccount != nil, coSigner != nil, !toFresh || offersFresh, let tac, tac > 0, tac <= most,
+        guard !DemoMode.isActive, to != nil, yourAccount != nil, coSigner != nil, let tac, tac > 0, tac <= most,
               out.quote != nil else { return false }
         return true
     }
@@ -468,7 +452,6 @@ struct TacitOutSheet: View {
     private var whyNot: String? {
         guard !DemoMode.isActive, !canSend else { return nil }
         if yourAccount == nil || coSigner == nil { return String(localized: "Needs your account and co-signer") }
-        if toFresh && (!offersFresh || fresh == nil) { return String(localized: "Checking a new address…") }
         guard let tac, tac > 0 else { return String(localized: "Type an amount") }
         if tac > most { return String(localized: "More than you have") }
         if out.quote == nil { return String(localized: "Reading the fee…") }

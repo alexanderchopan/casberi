@@ -12,6 +12,8 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { gzipSync } from 'node:zlib';
 import { build } from 'esbuild';
+// Throws the build away if a known seed no longer gives its recorded keys.
+import './keys-check.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const out = join(here, '../../Casberi/Casberi/Resources/privacy-engine.js');

@@ -26,6 +26,7 @@ node build.mjs --check
 | File | What it is |
 | --- | --- |
 | `src/engine.js` | The engine: the only code here that is Casberi's own. |
+| `src/keys.js`, `keys-check.mjs` | A seed into the account's keys, and the recorded keys a build must still give. |
 | `src/net.js` | The engine's one network door. |
 | `src/shims.js`, `src/pino.js` | Node modules stubbed out for the browser build. |
 | `pins.mjs` | Writes the SHA-256 of every circuit file the engine may run. The app refuses any byte that does not hash to its pin. |

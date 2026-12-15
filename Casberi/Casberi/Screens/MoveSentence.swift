@@ -161,6 +161,9 @@ struct MoveSentence: View, Equatable {
     @State private var tacitSwapTo: String?
     /// A Tacit address typed in To (prd §1982): the private send's recipient.
     @State private var tacitPayTo: String?
+    /// Someone else's Ethereum address Tacit's page pays (2026-12-14); set
+    /// where From picks Tacit, nil at every other door to the page.
+    @State private var tacitElse: Recipient?
     /// .wei names whose owner published a Tacit address on them (prd §2031),
     /// by lowercased name: kept by name, so an old answer never stands for a
     /// different name in the field.
@@ -1627,7 +1630,7 @@ struct MoveSentence: View, Equatable {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) {
                         tacitFromEarn = true
-                        if mode == .lend { tacitOpen = true } else { tacitPayTo = nil; tacitOutOpen = true }
+                        if mode == .lend { tacitOpen = true } else { tacitPayTo = nil; tacitElse = nil; tacitOutOpen = true }
                     }
                 }, farm: { lpAsset in
                     // Withdraw from a Tacit farm (prd §2006), Earn's title over it.
@@ -1675,9 +1678,10 @@ struct MoveSentence: View, Equatable {
                 .transition(.opacity)
             }
             if tacitOutOpen, privateMode == nil, open != .verb {
-                TacitOutSheet(leave: { withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitPayTo = nil; tacitAgainAmount = nil; tacitFromEarn = false } },
-                              payTo: tacitPayTo, payName: tacitName(tacitPayTo), startAmount: tacitAgainAmount,
-                              header: tacitFromEarn && tacitPayTo == nil ? earnKinds(.takeBack) : nil)
+                TacitOutSheet(leave: { withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitPayTo = nil; tacitElse = nil; tacitAgainAmount = nil; tacitFromEarn = false } },
+                              payTo: tacitPayTo, payName: tacitName(tacitPayTo), elseTo: tacitElse?.address, elseName: tacitElse?.name,
+                              startAmount: tacitAgainAmount,
+                              header: tacitFromEarn && tacitPayTo == nil && tacitElse == nil ? earnKinds(.takeBack) : nil)
                     .transition(.opacity)
             }
             if let lpAsset = tacitFarm, privateMode == nil, open != .verb {
@@ -3797,7 +3801,7 @@ struct MoveSentence: View, Equatable {
                 withAnimation(DS.Motion.standard) { tacitOutOpen = false; tacitFarm = nil; tacitPayTo = nil; tacitOpen = true }
             },
             MoveKindTitle.Kind(id: "takeBack", word: String(localized: "Withdraw"), on: on == .takeBack) {
-                withAnimation(DS.Motion.standard) { tacitOpen = false; tacitPayTo = nil; tacitOutOpen = true }
+                withAnimation(DS.Motion.standard) { tacitOpen = false; tacitPayTo = nil; tacitElse = nil; tacitOutOpen = true }
             },
         ], disabled: PrivateSendSteps.shared.run?.isRunning == true))
     }
@@ -4710,17 +4714,23 @@ struct MoveSentence: View, Equatable {
         let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
         return resolved?.address ?? (RailgunSwap.isPrivateAddress(typed) ? typed : nil)
     }
-    /// **TACIT ONLY GOES BACK TO YOU, OR TO ANOTHER TACIT ACCOUNT (prd §1988):**
-    /// with someone else's Ethereum address in To, From Tacit would quietly
-    /// send to your own public account instead, so it isn't offered.
+    /// **TACIT PAYS ANY ETHEREUM ADDRESS, OR ANOTHER TACIT ACCOUNT
+    /// (2026-12-14, over prd §1988's "only back to you"):** To's address
+    /// rides to Tacit's page (`tacitElse`), so it never quietly comes back.
     private var sendsFromTacit: Bool {
         guard verb == .send, YourAccountKey.address != nil || DemoMode.isActive, TacitAccount.shared.connected, !toIsTag else { return false }
         let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
         if typedTacit != nil || typed.isEmpty { return true }
-        // Anything else must be you: a name not yet read, a 0zk or an Aztec
-        // address would quietly go back to your own account (prd §1988).
-        guard let someone = resolved?.address ?? (PrivateMoney.isAddress(typed) ? typed : nil) else { return false }
-        return PrivateMove.isYours(someone)
+        // Only an address already read: a name not yet read, a 0zk or an
+        // Aztec address would quietly go back to your own account (prd §1988).
+        return resolved.map { PrivateMoney.isAddress($0.address) } ?? false
+    }
+    /// Who Tacit's page pays in the open: To's address when it is not yours
+    /// and names no Tacit account.
+    private var tacitOutsider: Recipient? {
+        guard typedTacit == nil, let someone = resolved, PrivateMoney.isAddress(someone.address),
+              !PrivateMove.isYours(someone.address) else { return nil }
+        return someone
     }
     /// The Tacit address To names: one typed, or a .wei name's published one
     /// (prd §2031).
@@ -6771,8 +6781,7 @@ struct MoveSentence: View, Equatable {
     /// Your private TAC on the Tacit chain, a From on Send only, while the
     /// last reading holds some (prd §1977).
     private var tacitFromChoices: [MoveTokenChoice] {
-        // Only while Tacit can pay To (prd §1988): you, or a Tacit address;
-        // someone's Ethereum address would quietly come back to you.
+        // Only while Tacit can pay To (prd §1988): an address read, or a Tacit one.
         guard verb == .send, YourAccountKey.address != nil || DemoMode.isActive, sendsFromTacit,
               let tac = TacitAccount.shared.reading?.privateTAC, tac > 0 else { return [] }
         let q = search.trimmingCharacters(in: .whitespaces).lowercased()
@@ -6782,7 +6791,7 @@ struct MoveSentence: View, Equatable {
                                 sub: usd.map { Self.money($0, whole: true) } ?? "\(TacitAccountRows.amount(tac)) TAC",
                                 line: TacitAccountRows.amount(tac)) {
             DSHaptic.selection()
-            withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = typedTacit; tacitOutOpen = true }
+            withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = typedTacit; tacitElse = tacitOutsider; tacitOutOpen = true }
         }]
     }
 
@@ -7136,6 +7145,7 @@ struct MoveSentence: View, Equatable {
                     withAnimation(DS.Motion.standard) {
                         open = nil
                         tacitPayTo = a.to
+                        tacitElse = nil
                         tacitAgainAmount = TacitShieldSheet.maxText(a.tac)
                         tacitOutOpen = true
                     }
@@ -7148,7 +7158,7 @@ struct MoveSentence: View, Equatable {
                 toRow(AddressBook.shared.name(for: address) ?? tacitName(address) ?? String(localized: "Their Tacit account"),
                       sub: "Tacit · " + AddressTail.short(address), image: "brand-tacit") {
                     DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = address; tacitOutOpen = true }
+                    withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = address; tacitElse = nil; tacitOutOpen = true }
                 }
             }
             // An Aztec address typed: a private send from Aztec (prd §1700f item 14).
@@ -7330,7 +7340,7 @@ struct MoveSentence: View, Equatable {
             ForEach(tacitShown, id: \.address) { e in
                 toRow(e.name, sub: "Tacit · " + AddressTail.short(e.address), image: "brand-tacit") {
                     DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = e.address; tacitOutOpen = true }
+                    withAnimation(DS.Motion.standard) { open = nil; tacitPayTo = e.address; tacitElse = nil; tacitOutOpen = true }
                 }
             }
             ForEach(railgunShown, id: \.address) { e in

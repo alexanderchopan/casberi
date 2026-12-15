@@ -454,9 +454,12 @@ signed by this phone's key with a recovery key and an optional co-signer.
   networks, Private with its places) and one optional "Add a co-signer" row
   (2026-12-07). No backup key is asked for; recovery trusts Apple.
 - Private money through Privacy Pools, Railgun and Aztec; Tacit inside Aztec.
-- Taking money back out of Railgun or Tacit can go to a new address of
-  yours (2026-12-10), never used before, its key in Export keys; Move
-  warns when an exit's amount or timing matches a deposit.
+- Money leaves Railgun or Tacit to your account, or to any address or name
+  you type (2026-12-14). Tacit pays the address itself; your account never
+  claims for someone else, which would tie the two together. The "new
+  address of yours" choice (2026-12-10) is gone: it made one address per
+  exit that Move could not spend from; one already made keeps its key in
+  Export keys. Move warns when an exit's amount or timing matches a deposit.
 - Money moved into Railgun says what Railgun's screening says of it
   (2026-12-11): waiting rows count to the shield's block plus Railgun's own
   wait, change from a move of yours waiting on its proof says "Being

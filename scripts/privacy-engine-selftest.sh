@@ -181,6 +181,18 @@ use "$ENGJS" "createdAtBlock: n.createdAtBlock == null ? null : hex(n.createdAtB
 use "$WATCH" 'found.notes.filter { $0.status.uppercased() == "ACTIVE" }' "the check counts notes the balance does not"
 use "$BUNDLE" "notesUnplaced" "the shipped bundle still compares bare commitments — rebuild"
 use "$BUNDLE" "body64" "the shipped bundle's door reads a text body the app no longer sends — rebuild"
+# **THE KEYS NEVER MOVE WITH THE SDK (2026-12-14).** Its app identifier is a
+# placeholder; another value opens another, empty account over your money.
+KEYSJS="tools/privacy-pools-engine/src/keys.js"
+use "$KEYSJS" "export const APP_ID = 'TODO-privacy-pools-v2';" "the account's keys are derived from another identifier: every account opens empty"
+use "$KEYSJS" "encode(APP_ID)" "the keys no longer use the identifier written here"
+use "$ENGJS" "return keysFromSeed(bytesFromHex(seedHex), revocableKeyIndex);" "the engine derives keys around keys.js"
+! grep -rnE 'import[^;]*APP_IDENTIFIER' tools/privacy-pools-engine/src >/dev/null || { echo "✗ the engine reads the identifier from the SDK again"; exit 1; }
+use "tools/privacy-pools-engine/build.mjs" "import './keys-check.mjs';" "a build no longer checks a known seed's keys"
+use "$BUNDLE" "TODO-privacy-pools-v2" "the shipped bundle derives keys from another identifier"
+if [[ -d tools/privacy-pools-engine/node_modules ]] && command -v node >/dev/null; then
+    node tools/privacy-pools-engine/keys-check.mjs >/dev/null || { echo "✗ a known seed no longer gives its keys"; exit 1; }
+fi
 echo "  ok   the door is asked before the funnel, pins are checked before a file is kept, the page reaches no host, two networks behind one switch"
 
 TMP=$(mktemp -d /tmp/privacy-engine-selftest.XXXXXX)

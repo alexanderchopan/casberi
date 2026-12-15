@@ -108,6 +108,35 @@ awk '/guard isReady\(TorStatus.shared.state\) else \{/,/^            \}$/' "$WAT
 use "$WATCH" 'await WalletBackgroundRefresh.runNotifySweep()' "the background watch tells through something other than the Wallet's one pass"
 ! grep -q 'UNUserNotificationCenter\|Notifications.submit' "$WATCH" || { echo "✗ the private watch notifies on its own"; exit 1; }
 use "Casberi/Casberi/Info.plist" '<string>com.casberi.app.privatewatch</string>' "the watch's identifier is not permitted in Info.plist"
+use "Casberi/Casberi/Info.plist" '<string>com.casberi.app.privatewatchlong</string>' "the long watch's identifier is not permitted, so registering it is a crash at launch"
+use "$WATCH" 'if PrivateMoney.anyWaiting(PrivateMoneyStore.shared.notes) {' "the long watch is asked for with nothing waiting"
+awk '/static let longBudget: TimeInterval = /{b=$6} /static let torShare = /{t=$5} END{exit (b*t>97)?0:1}' "$WATCH" || { echo "✗ the long watch gives Tor less than its slowest measured start"; exit 1; }
+# How many it hides among: the field 0xBow answers, and never an old count.
+CROWD="Casberi/Casberi/Model/PrivacyPoolsCrowd.swift"
+crowd_run() {
+  local d=$(mktemp -d /tmp/pp-crowd.XXXXXX)
+  { echo 'import Foundation'; echo 'enum C {'
+    grep -E 'static let keepsFor|static func isFresh' "$1"
+    awk '/static func parse\(/,/^    }$/' "$1"; echo '}'
+    cat <<'SWIFT'
+let body = #"{"assets":[{"asset":"0xAA","chainId":"1","uniqueDepositors":175,"totalDepositsCount":366},{"asset":"0xBB","chainId":"1","totalDepositsCount":9},{"asset":"0xCC","chainId":"11155111","uniqueDepositors":4}]}"#
+let read = C.parse(try? JSONSerialization.jsonObject(with: Data(body.utf8)))
+let now = Date(timeIntervalSince1970: 1_800_000_000)
+let ok = read == ["0xaa": 175] && C.parse(nil).isEmpty && C.isFresh(read: now.addingTimeInterval(-6 * 86400), now: now) && !C.isFresh(read: now.addingTimeInterval(-8 * 86400), now: now)
+exit(ok ? 0 : 1)
+SWIFT
+  } > "$d/main.swift"
+  swiftc -Onone "$d/main.swift" -o "$d/run" 2>/dev/null && "$d/run"; local r=$?
+  rm -rf "$d"; return $r
+}
+crowd_run "$CROWD" || { echo "✗ the crowd is read from the wrong field, or said after a week"; exit 1; }
+for m in 's/uniqueDepositors"\] as/totalDepositsCount"] as/' 's/keepsFor: TimeInterval = 7/keepsFor: TimeInterval = 70/'; do
+  perl -0pe "$m" "$CROWD" > /tmp/pp-crowd-mut.$$; cmp -s "$CROWD" /tmp/pp-crowd-mut.$$ && { echo "✗ mutation did not apply: $m"; exit 1; }
+  crowd_run /tmp/pp-crowd-mut.$$ && { echo "✗ SURVIVED  $m"; exit 1; }
+done
+rm -f /tmp/pp-crowd-mut.$$
+use "$CROWD" 'isFresh(read: read, now: now) else { return [:] }' "a count over a week old is still said"
+echo "  ok   the crowd: unique depositors on Ethereum, dropped after a week, 2 mutations; a longer watch while a deposit waits"
 use "Casberi/Casberi/CasberiApp.swift" 'PrivateWatchTask.register()' "the watch is not registered at launch"
 use "Casberi/Casberi/Shell/RootShell.swift" 'PrivateWatchTask.schedule()' "the watch is never scheduled"
 use "Casberi/Casberi/Shell/ProbeHooks.swift" 'Hook(key: "backgroundRefreshProbe")' "the watch has no probe"

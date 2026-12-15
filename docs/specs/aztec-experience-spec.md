@@ -82,8 +82,8 @@ The skill's exit Rules (§11.4): pay out to a fresh Ethereum address per exit; p
 the relayer without linking it to the user; say "arrived" only once the consuming
 Ethereum block is finalized; always give an exit a way out when no relayer acts.
 Casberi's Finish withdraws from your Safe, which links the exit to your account.
-Proposed: Finish to a fresh address of yours (`FreshExit` already does this for
-Railgun and Tacit), by a relayer read from Aztec (Oxide's design) once one is
+Proposed: Finish to an address you type (Railgun and Tacit pay any address; the
+"new address of yours" choice was removed 2026-12-14), by a relayer read from Aztec (Oxide's design) once one is
 available for Shield's portal, with Finish-from-the-Safe kept as the way out. Also:
 show the exit's wait from the epoch it landed in (§18.10: up to about 77 min to
 proven, 13–19 min more to finalized) rather than "about an hour".

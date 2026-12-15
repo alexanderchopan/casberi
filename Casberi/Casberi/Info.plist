@@ -16,6 +16,7 @@
 	<array>
 		<string>com.casberi.app.walletsample</string>
 		<string>com.casberi.app.privatewatch</string>
+		<string>com.casberi.app.privatewatchlong</string>
 		<string>com.casberi.app.railgunsync</string>
 		<string>com.casberi.app.aztecclaim</string>
 	</array>

@@ -2534,7 +2534,6 @@ harness "Exit-match self-test" "exit match self-test" "scripts/exit-match-selfte
 # A private exit to a new address of yours (ETHBEAT's exit unlinkability),
 # switched off in Release: never a used or unsignable address, never the
 # account in its place.
-harness "Fresh-exit self-test" "fresh exit self-test" "scripts/fresh-exit-selftest.sh" "the fresh-exit self-test failed — run scripts/fresh-exit-selftest.sh"
 # Transactions folds a stranger's cents (user, 2026-12-09): never a send, a
 # marked lookalike, an unpriced arrival, a friend's, or money that stayed yours.
 harness "Wallet-dust self-test" "wallet dust self-test" "scripts/wallet-dust-selftest.sh" "the wallet-dust self-test failed — run scripts/wallet-dust-selftest.sh"

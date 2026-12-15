@@ -16,9 +16,10 @@
 // back to Swift, which has your account send it with Face ID.
 import './net.js';
 import {
-  AddressSchema, CryptoService, HTTPClient, KeystoreManager, NoteManager, NoteStatus, PoolSessionBuilder, PoseidonHashService,
-  ProofService, RelayerInteractor, ViemRPCInteractor, APP_IDENTIFIER, prepareYieldSwapDeposit, MAX_INPUTS,
+  AddressSchema, HTTPClient, KeystoreManager, NoteManager, NoteStatus, PoolSessionBuilder, PoseidonHashService,
+  ProofService, RelayerInteractor, ViemRPCInteractor, prepareYieldSwapDeposit, MAX_INPUTS,
 } from '@0xbow/privacy-pools-v2-sdk';
+import { keysFromSeed } from './keys.js';
 import { syntheticInputs } from './synthetic.js';
 import { checkTrees, verifyHoldings } from './verified.js';
 import * as snarkjs from 'snarkjs';
@@ -122,19 +123,7 @@ function keep(value) {
 }
 
 function deriveKeys(seedHex, revocableKeyIndex) {
-  const seed = bytesFromHex(seedHex);
-  if (seed.length !== 32) throw new Error('seed must be 32 bytes');
-  const crypto = new CryptoService();
-  // The SDK's own two-stage tree, entered at its root secret: a random
-  // 32-byte seed made on the phone stands where the EIP-712 signature's
-  // HKDF output stands for a wallet (a Safe cannot make that signature).
-  const appSecret = crypto.deriveAppSecret(seed, enc.encode(APP_IDENTIFIER));
-  try {
-    return crypto.deriveKeys(appSecret, BigInt(revocableKeyIndex));
-  } finally {
-    appSecret.fill(0);
-    seed.fill(0);
-  }
+  return keysFromSeed(bytesFromHex(seedHex), revocableKeyIndex);
 }
 
 async function session(route, acct = account) {

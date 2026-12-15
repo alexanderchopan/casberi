@@ -1,33 +1,40 @@
 import Foundation
 
-/// **HOW MANY DEPOSITS YOUR PRIVATE MONEY HIDES AMONG (prd §1614).** 0xBow's
-/// v2 ASP publishes `acceptedDepositsCount` per asset at
-/// `api-v2.0xbow.io/1/public/assets-stats` (measured 2026-10-29: ETH 14,
-/// ppETH 170, ppUSDC 117, ppUSDT 56, chain 1 only). Only approved deposits
-/// sit in the tree a withdrawal proves against, so that count is the crowd.
-/// v1's `pools-stats` counts v1 pools, a different crowd, and is never used
+/// **HOW MANY ADDRESSES YOUR PRIVATE MONEY HIDES AMONG (prd §1614).** 0xBow's
+/// v2 ASP publishes counts per asset at
+/// `api-v2.0xbow.io/1/public/assets-stats`, chain 1 only. `uniqueDepositors`
+/// is read since 2026-12-14 (ETH 15, ppETH 469, ppUSDC 175, ppUSDT 70):
+/// `acceptedDepositsCount`, read before, is no longer answered, and
+/// `totalDepositsCount` counts one address again for every deposit it made,
+/// so it overstates the crowd. v1's `pools-stats` counts v1 pools, a different crowd, and is never used
 /// for v2 money.
 ///
 /// Read at most once a day into `UserDefaults` (no `Thing` property, so no
-/// CloudKit deploy); no reading is "say nothing", never a guessed number.
+/// CloudKit deploy); no reading, or one over a week old, is "say nothing",
+/// never a guessed number.
 enum PrivacyPoolsCrowd {
     static let url = "https://api-v2.0xbow.io/1/public/assets-stats"
-    private static let countsKey = "privacypools.crowd.v2"
-    private static let readKey = "privacypools.crowd.v2.read"
+    private static let countsKey = "privacypools.crowd.v3"
+    private static let readKey = "privacypools.crowd.v3.read"
     static let refreshInterval: TimeInterval = 24 * 60 * 60
+    /// A count older than this is no longer said.
+    static let keepsFor: TimeInterval = 7 * 24 * 60 * 60
 
     /// Each asset's crowd, by lowercased asset address, Ethereum only. The
-    /// demo reaches no host: it draws the counts measured 2026-10-29.
-    static func counts() -> [String: Int] {
+    /// demo reaches no host: it draws the counts measured 2026-12-14.
+    static func counts(now: Date = .now) -> [String: Int] {
         if DemoMode.isActive { return demoCounts }
+        guard let read = UserDefaults.standard.object(forKey: readKey) as? Date, isFresh(read: read, now: now) else { return [:] }
         return (UserDefaults.standard.dictionary(forKey: countsKey) as? [String: Int]) ?? [:]
     }
 
+    static func isFresh(read: Date, now: Date) -> Bool { now.timeIntervalSince(read) < keepsFor }
+
     static let demoCounts: [String: Int] = [
-        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 14,
-        "0x66051920d25af4e3596a8a46309f4d045f9d83b7": 170,
-        "0xc246afb23482ff9596e9cee5f1f678efe0eb1ad6": 117,
-        "0xa4cf419558ef36cc6ffb666195684dc963910426": 56,
+        "0xeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee": 15,
+        "0x66051920d25af4e3596a8a46309f4d045f9d83b7": 469,
+        "0xc246afb23482ff9596e9cee5f1f678efe0eb1ad6": 175,
+        "0xa4cf419558ef36cc6ffb666195684dc963910426": 70,
     ]
 
     /// `assets-stats`'s body into counts: chain 1, an asset and a count, or
@@ -38,7 +45,7 @@ enum PrivacyPoolsCrowd {
         for a in assets {
             guard (a["chainId"] as? String) == "1" || (a["chainId"] as? Int) == 1,
                   let asset = (a["asset"] as? String)?.lowercased(),
-                  let count = a["acceptedDepositsCount"] as? Int else { continue }
+                  let count = a["uniqueDepositors"] as? Int else { continue }
             out[asset] = count
         }
         return out

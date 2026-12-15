@@ -4,8 +4,8 @@ import Observation
 /// BACK TO PUBLIC (prd §1977; user, 2026-11-25: "lets do that", of Tacit's
 /// pieces in Move, then "do you want to continue or wait for me?").
 ///
-/// Private TAC on the Tacit chain goes back to an Ethereum address you own,
-/// in Tacit's own two steps (`TacitBlocks`):
+/// Private TAC on the Tacit chain goes out to an Ethereum address, yours or
+/// one you type (2026-12-14), in Tacit's own two steps (`TacitBlocks`):
 ///
 /// 1. **Out of the Tacit chain.** Tacit's code proves the withdrawal on this
 ///    phone with the Tacit key and hands it to the leader. No wallet signs:
@@ -19,6 +19,11 @@ import Observation
 ///
 /// TAC owed and not paid stays owed; the sheet offers Claim whenever the
 /// contract owes the address, so a closed sheet loses nothing.
+///
+/// **SOMEONE ELSE'S IS NEVER CLAIMED FROM YOUR ACCOUNT.** The claim would put
+/// your account and their address on one transaction, which is what the
+/// private send hides. Tacit's leader pays it, and until it has the send
+/// says it is on its way; anyone, them included, may call `withdraw`.
 @MainActor
 @Observable
 final class TacitOut {
@@ -70,7 +75,7 @@ final class TacitOut {
             steps.begin(.move, plan: plan, quiet: true)
             guard onAway != nil || !sheetUp else { return }
             let landed = payTo != nil ? String(localized: "Sent from Tacit")
-                : freshTo != nil ? String(localized: "In a new address of yours") : String(localized: "Back in your account")
+                : elseTo != nil ? String(localized: "Sent from Tacit") : String(localized: "Back in your account")
             if steps.sendAway(from: .tacitOut, landed: landed), sheetUp { onAway?() }
         }
         switch step {
@@ -110,11 +115,9 @@ final class TacitOut {
     /// collect: the note is theirs once a block takes it.
     var payTo: String?
 
-    /// **OUT TO A NEW ADDRESS OF YOURS (`FreshExit`, switched off in
-    /// Release).** The address this send pays when it is one: Tacit's leader
-    /// pays it out at its own cost, and your account never claims for it
-    /// (a claim from your account would put the two on one transaction).
-    private(set) var freshTo: String?
+    /// The Ethereum address this send pays when it is not yours (neither your
+    /// account nor your co-signer); your account never claims for it.
+    private(set) var elseTo: String?
 
     /// **AGAIN (prd §1983, as Send's §1904 item 5):** the last private send,
     /// kept on this phone; Send's To leads with it.
@@ -182,20 +185,13 @@ final class TacitOut {
         return TacitPermit.number(word)
     }
 
-    /// Proves, hands, waits for the block, then collects to `to`.
-    func send(to: String, fresh: FreshExit.Picked? = nil) async {
+    /// Proves, hands, waits for the block, then collects to `to`, or for
+    /// someone else's address waits for Tacit to pay it.
+    func send(to: String) async {
         guard case .ready = step, units > 0 else { return }
-        freshTo = nil
-        // A new address asked for is the only place it goes
-        // (`FreshExitPick.destination`): never your account in its place.
-        if let fresh {
-            guard payTo == nil, case .fresh(_, let address) = FreshExitPick.destination(
-                enabled: FreshExit.enabled, wantsFresh: true, account: YourAccountKey.address,
-                fresh: .use(index: fresh.index, address: fresh.address)), FreshExitPick.paysPicked(to: to, picked: address) else {
-                step = .failed(FreshExit.words(FreshExit.Failure.changed))
-                return
-            }
-        }
+        elseTo = payTo == nil && !PrivateMove.isYours(to) ? to : nil
+        if elseTo != nil, !PrivateMoney.isAddress(to) { step = .failed(Stop.badAddress.words); return }
+        handed = false
         TacitAccount.shared.ownMoveStarted()
         sending = true
         defer {
@@ -223,14 +219,6 @@ final class TacitOut {
                 }
                 opened = true
             }
-            // Read again, booked and watched (Home counts it) before
-            // anything is proved: nothing goes to an address that fails.
-            if let fresh {
-                try await FreshExit.commit(fresh, to: to, place: "Tacit", tokens: [TacitPocket.tacToken])
-                freshTo = to
-            } else {
-                freshTo = nil
-            }
             step = .proving
             provingSince = .now
             do {
@@ -240,7 +228,8 @@ final class TacitOut {
                 provingSince = nil
                 throw error
             }
-            owedTo = to
+            // Only what is owed to you is ever offered as Claim.
+            if elseTo == nil { owedTo = to }
             let before = payTo == nil ? await TacitPocket.publicTAC(of: to) : nil
             step = .handing
             let ticket = try await TacitEngine.shared.outHand()
@@ -263,7 +252,7 @@ final class TacitOut {
             }
             step = .collecting
             if await paidOut(to: to, before: before) { await finishOut(tac: Double(units) / 1e8) }
-            else if freshTo != nil { throw Stop.leaderOwes }
+            else if elseTo != nil { waitOnLeader(to: to) }
             else { try await collect(to: to) }
         } catch is CancellationError {
             // **A SIGNATURE NOT GIVEN SAYS SO (user, 2026-12-10: "'hold to
@@ -273,8 +262,6 @@ final class TacitOut {
         } catch let stop as Stop {
             step = .failed(stop.words)
             notifyFailed(stop.words)
-        } catch let refused as FreshExit.Failure {
-            step = .failed(FreshExit.words(refused))
         } catch {
             step = .failed(TacitAccount.actWords(error))
             notifyFailed(TacitAccount.actWords(error))
@@ -344,7 +331,26 @@ final class TacitOut {
             if let before, let now = await TacitPocket.publicTAC(of: to), now - before >= tac * 0.999 { return true }
             try? await Task.sleep(for: .seconds(6))
         }
-        return (owed ?? 0) <= 0
+        // A node that never answered is not a payout (2026-12-14).
+        return owed.map { $0 <= 0 } ?? false
+    }
+
+    /// Landed on Tacit's chain and not yet paid to someone else's address:
+    /// on its way, and watched until Tacit pays it. Never claimed from here.
+    private func waitOnLeader(to: String) {
+        paidTAC = Double(units) / 1e8
+        paidPending = true
+        handed = false
+        step = .done
+        watchPayout(to: to)
+    }
+
+    /// Told while you are away: yours is public again, theirs was sent.
+    private func notifyLanded(_ tac: Double) async {
+        await Notifications.outcome(elseTo == nil ? .readyToUse : .moveSent, id: "tacit:out:\(Int(Date().timeIntervalSince1970))",
+                                    place: TacitAccount.name,
+                                    body: elseTo == nil ? String(localized: "\(TacitAccountRows.amount(tac)) TAC is public again")
+                                        : String(localized: "Sent on Ethereum"), mark: TacitAccount.name)
     }
 
     /// Back in your account: said, and the balances read again.
@@ -353,10 +359,9 @@ final class TacitOut {
         paidPending = false
         owedWei = 0
         handed = false
-        paidAt = .now
+        if elseTo == nil { paidAt = .now }
         step = .done
-        await Notifications.outcome(.readyToUse, id: "tacit:out:\(Int(Date().timeIntervalSince1970))", place: TacitAccount.name,
-                                    body: String(localized: "\(TacitAccountRows.amount(tac)) TAC is public again"), mark: TacitAccount.name)
+        await notifyLanded(tac)
         await TacitAccount.shared.readPublic()
         if let coSigner = YourAccountFacts.coSigners.first, let chain = await TacitPocket.chain(coSigner: coSigner) {
             TacitAccount.shared.applyChain(chain, coSigner: coSigner)
@@ -365,9 +370,10 @@ final class TacitOut {
 
     /// Pays out what the contract owes `to`, from your Casberi account.
     func collect(to: String) async throws {
-        // Never from your account to a new address of yours: Tacit's
-        // leader pays it out, and the claim would link the two.
-        guard !FreshExit.isExit(to) else { throw Stop.leaderOwes }
+        // Never from your account for someone else's address: the claim
+        // would put the two on one transaction.
+        guard PrivateMove.isYours(to) else { throw Stop.badAddress }
+        elseTo = nil
         // Read again here, never trusted from before: a read that failed
         // after the block must not leave "Try again" (a second withdrawal)
         // where Collect belongs.
@@ -415,11 +421,7 @@ final class TacitOut {
                 guard let self, self.paidPending else { return }
                 guard let wei = await Self.owed(to), wei <= 0 else { continue }
                 self.paidPending = false
-                if let paid {
-                    await Notifications.outcome(.readyToUse, id: "tacit:out:\(Int(Date().timeIntervalSince1970))", place: TacitAccount.name,
-                                                body: String(localized: "\(TacitAccountRows.amount(paid)) TAC is public again"),
-                                                mark: TacitAccount.name)
-                }
+                if let paid { await self.notifyLanded(paid) }
                 await TacitAccount.shared.readPublic()
                 return
             }
@@ -441,9 +443,10 @@ final class TacitOut {
             try await Task.sleep(for: .seconds(5))
             guard let s = try? await TacitEngine.shared.shieldStatus(id: id) else { continue }
             if s.ok, s.status == "landed" { return }
-            if s.status == "refused" { throw Stop.refused }
+            // Not taken, so nothing is owed: Try again, never Claim.
+            if s.status == "refused" { handed = false; throw Stop.refused }
         }
-        throw Stop.slow
+        throw elseTo == nil ? Stop.slow : Stop.slowElse
     }
 
     /// Tacit has it, and it is not yet where it goes: Holdings says so.
@@ -467,12 +470,14 @@ final class TacitOut {
         step = .idle
         quote = nil
         units = 0
+        if elseTo != nil { handed = false }
     }
 
     func reset() {
         // **NEVER UNDER A SEND (prd §2044):** opening the page again while
         // the account opened set the amount to nothing, and the send died.
         if inFlight || step == .done { return }
+        if elseTo != nil { handed = false }
         step = .idle
         quote = nil
         units = 0
@@ -495,8 +500,8 @@ final class TacitOut {
 
     enum Stop: Error {
         case refused, slow, nothingOwed, badAddress, tooLong, notOpen, moreThanCanGo
-        /// Owed to a new address of yours, for Tacit's leader to pay out.
-        case leaderOwes
+        /// `slow` for someone else's address: there is nothing for you to claim.
+        case slowElse
 
         var words: String {
             switch self {
@@ -507,7 +512,7 @@ final class TacitOut {
             case .tooLong: return String(localized: "Tacit took too long. Your TAC stays private. Try again")
             case .notOpen: return String(localized: "Your Tacit account didn't open. Try again")
             case .moreThanCanGo: return String(localized: "More than can go now. Your TAC stays private")
-            case .leaderOwes: return String(localized: "Tacit owes it to your new address and pays it out itself. Nothing more to do")
+            case .slowElse: return String(localized: "Still waiting on Tacit's chain. Tacit pays them itself once it lands")
             }
         }
     }
