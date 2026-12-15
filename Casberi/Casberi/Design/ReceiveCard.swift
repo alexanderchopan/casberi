@@ -75,6 +75,8 @@ struct ReceiveCard<Content: View>: View {
     @Environment(\.colorScheme) private var pageScheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    /// The page that keeps an opening card in view, when one holds the deck.
+    @Environment(\.receiveFollow) private var follow
     /// Dealt: the card lies at its overlap. False for the deal's first frame.
     @State private var dealt: Bool
     /// A finger is on the card: the WHOLE card dips, its colour with its words.
@@ -93,20 +95,31 @@ struct ReceiveCard<Content: View>: View {
     }
 
     private var open: Bool { front.map { $0.wrappedValue == id } ?? true }
+    /// A card that opens also shuts: a tap on it, its lines included
+    /// (owner, 2026-12-14). Public takes no `front` and never shuts.
+    private var shuts: Bool { front != nil && open }
+
+    private func toggle() {
+        // Under Reduce Motion the deck takes its new shape at once:
+        // no travel (spec item 7).
+        withAnimation(reduceMotion ? nil : ReceiveDeck.open) { front?.wrappedValue = open ? "" : id }
+        DSHaptic.selection()
+    }
+
     private var fill: Color { pageScheme == .light ? (lightPageTint ?? tint) : tint }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
-                if open { copy?(); return }
-                // Under Reduce Motion the deck takes its new shape at once:
-                // no travel (spec item 7).
-                withAnimation(reduceMotion ? nil : ReceiveDeck.open) { front?.wrappedValue = id }
-                DSHaptic.selection()
+                // Public never shuts, so its head copies; any other opens
+                // and shuts, and only its Copy copies.
+                if front == nil { copy?() } else { toggle() }
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     head
-                    ReceiveReveal(shown: open ? 0 : 1) { rule }
+                    ReceiveReveal(shown: open ? 0 : 1) {
+                        rule.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow?.rules[id] = $0 }
+                    }
                 }
                 .contentShape(Rectangle())
             }
@@ -117,16 +130,17 @@ struct ReceiveCard<Content: View>: View {
             // card, colour and all, takes the dip below.
             .buttonStyle(ReceiveCardPress(pressed: $pressed))
             .dsHover()
-            .accessibilityLabel(open ? (copy != nil ? Text("Copy the \(name) address") : spoken(nil)) : spoken(news?.words ?? line))
-            .accessibilityHint(open ? Text(verbatim: "") : Text("Shows its lines"))
+            .accessibilityLabel(front == nil && copy != nil ? Text("Copy the \(name) address")
+                                : spoken(open ? nil : news?.words ?? line))
+            .accessibilityHint(shuts ? Text("Hides its lines") : open ? Text(verbatim: "") : Text("Shows its lines"))
             // Copy stands over the head, outside the card's own press, so a
             // copy never opens the card and an open never copies.
             .overlay(alignment: .topTrailing) {
                 if copy != nil {
                     copyButton
                         .frame(height: ReceivePlace<EmptyView>.headHeight)
-                        // The open head already copies, and says so.
-                        .accessibilityHidden(open)
+                        // Public's head already copies, and says so.
+                        .accessibilityHidden(front == nil)
                 }
             }
             ReceiveReveal(shown: open ? 1 : 0) {
@@ -139,6 +153,7 @@ struct ReceiveCard<Content: View>: View {
                             .transition(.opacity)
                     }
                 }
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow?.lines[id] = $0 }
             }
         }
         .padding(.horizontal, DS.Space.s4)
@@ -151,9 +166,12 @@ struct ReceiveCard<Content: View>: View {
         .background {
             RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(fill)
         }
-        .scaleEffect(pressed && !open ? 0.97 : 1)
+        .scaleEffect(pressed && front != nil ? 0.97 : 1)
         .animation(DS.Motion.press, value: pressed)
         .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        // An open card's lines shut it too; a Copy or a field on them keeps
+        // its own tap.
+        .gesture(TapGesture().onEnded { toggle() }, including: shuts ? .all : .subviews)
         .accessibilityElement(children: .contain)
         .accessibilityAddTraits(front != nil && open ? .isSelected : [])
         .contextMenu { if address != nil || copy != nil { menu } }
@@ -163,7 +181,7 @@ struct ReceiveCard<Content: View>: View {
         // Dealt, a card rises the last of the way into place as it lands.
         .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
         .opacity(dealt ? 1 : 0)
-        .id("receiveCard." + id)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ReceiveFollow.space)) } action: { follow?.moved(id, to: $0) }
         .onAppear {
             guard let deal, !dealt else { return }
             withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
@@ -291,6 +309,11 @@ struct ReceiveTitleCard: View {
                 RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(ReceiveCardTint.title)
             }
             .environment(\.colorScheme, .dark)
+            // Its own taps stop here: the open card it lies over runs on
+            // beneath it, and would have shut.
+            .contentShape(Rectangle())
+            .onTapGesture {}
+            .accessibilityRemoveTraits(.isButton)
             .padding(.top, first || !dealt ? 0 : -overlap)
             .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
             .opacity(dealt ? 1 : 0)
@@ -303,6 +326,114 @@ struct ReceiveTitleCard: View {
     }
 }
 
+/// **THE PAGE MOVES WITH THE CARD, ONCE (owner, 2026-12-14: "the way the
+/// cards move isn't quite great").** The page used to scroll 200 ms after a
+/// tap, a second motion on its own curve, to a height the card had not
+/// reached. Where a card will end is known before it moves (its lines are
+/// laid out at full height while shut), so the page travels in step with the
+/// card's own growth and only as far as the open card needs.
+struct ReceiveDeckScroll<Content: View>: View {
+    /// The open private card, nil or "" for none.
+    let front: String?
+    private let content: Content
+    @State private var position = ScrollPosition()
+    @State private var follow = ReceiveFollow()
+
+    init(front: String?, @ViewBuilder content: () -> Content) {
+        self.front = front
+        self.content = content()
+    }
+
+    var body: some View {
+        ScrollView {
+            content
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .coordinateSpace(.named(ReceiveFollow.space))
+                .environment(\.receiveFollow, follow)
+        }
+        .scrollPosition($position)
+        .onScrollGeometryChange(for: [CGFloat].self) { geo in
+            [geo.contentOffset.y + geo.contentInsets.top,
+             geo.containerSize.height - geo.contentInsets.top - geo.contentInsets.bottom]
+        } action: { _, now in
+            follow.offset = now[0]
+            follow.visible = now[1]
+        }
+        // A finger on the page takes it.
+        .onScrollPhaseChange { _, phase in
+            if phase == .interacting || phase == .tracking { follow.stop() }
+        }
+        .onChange(of: front) { old, now in follow.open(now ?? "", shutting: old ?? "") }
+        .onAppear { follow.scroll = { position.scrollTo(y: $0) } }
+    }
+}
+
+/// Where the deck's cards are, and the one trip the page is making. Plain
+/// storage: a card reporting its frame redraws nothing.
+@MainActor
+final class ReceiveFollow {
+    nonisolated static let space = "receiveDeck"
+
+    var offset: CGFloat = 0
+    var visible: CGFloat = 0
+    var scroll: ((CGFloat) -> Void)?
+    /// Each card's rule and lines at full height, open or shut.
+    var rules: [String: CGFloat] = [:]
+    var lines: [String: CGFloat] = [:]
+    private var frames: [String: CGRect] = [:]
+    private var trip: (id: String, from: CGFloat, to: CGFloat, height: CGFloat, grows: CGFloat)?
+
+    /// Where the page stood before a card opened, for its shutting.
+    private var home: CGFloat?
+
+    /// A finger took the page: no trip, and no way back.
+    func stop() { trip = nil; home = nil }
+
+    func open(_ id: String, shutting old: String) {
+        trip = nil
+        if id.isEmpty {
+            // Shut: the page goes back the way it came.
+            defer { home = nil }
+            guard let home, let card = frames[old], growth(old) > 0, abs(home - offset) > 0.5 else { return }
+            trip = (old, offset, home, card.height, -growth(old))
+            return
+        }
+        guard let card = frames[id], visible > 0 else { return }
+        let grows = growth(id)
+        guard grows > 0 else { return }
+        // A card above that shuts as this one opens brings it up.
+        let above = frames[old].map { $0.minY < card.minY } ?? false
+        let top = card.minY - (above ? growth(old) : 0)
+        let foot = top + card.height + grows
+        // Its foot in view, and never at its head's cost.
+        let to = max(0, min(max(offset, foot - visible), top))
+        if home == nil { home = offset }
+        guard abs(to - offset) > 0.5 else { return }
+        trip = (id, offset, to, card.height, grows)
+    }
+
+    func moved(_ id: String, to frame: CGRect) {
+        frames[id] = frame
+        guard let trip, trip.id == id else { return }
+        let part = max(0, min(1, (frame.height - trip.height) / trip.grows))
+        scroll?(trip.from + (trip.to - trip.from) * part)
+        if part >= 0.999 { self.trip = nil }
+    }
+
+    private func growth(_ id: String) -> CGFloat { (lines[id] ?? 0) - (rules[id] ?? 0) }
+}
+
+private struct ReceiveFollowKey: EnvironmentKey {
+    static let defaultValue: ReceiveFollow? = nil
+}
+
+extension EnvironmentValues {
+    var receiveFollow: ReceiveFollow? {
+        get { self[ReceiveFollowKey.self] }
+        set { self[ReceiveFollowKey.self] = newValue }
+    }
+}
+
 enum ReceiveDeck {
     /// Twice the corner's radius and 4pt: at one radius the card above still
     /// curved inside the next one's top corner (measured on the iPhone 17,
@@ -311,9 +442,11 @@ enum ReceiveDeck {
     /// **HOW A CARD MOVES (owner, 2026-12-11: "on the receive cards the
     /// movement could be better").** `glide` (0.28 s, no give) snapped a card
     /// open like a list row; a card in a wallet has weight, so it opens and
-    /// deals on a slower spring with a little settle. Not an indicator, so
-    /// §667's no-bounce rule does not apply.
-    static let open = Animation.spring(duration: 0.42, bounce: 0.14)
+    /// deals on a slower spring. **NO BOUNCE ALL THE SAME
+    /// (owner, 2026-12-14: "the way the cards move isn't quite great"):** a
+    /// reveal stops at its lines' full height, so a spring that overshoots
+    /// hit that stop at speed and the deck halted dead. This one arrives.
+    static let open = Animation.smooth(duration: 0.42)
     /// How far below its place a dealt card starts: it rises the last of the way.
     static let dealRise: CGFloat = 24
     /// A credit card's proportion (85.6 × 54 mm) at the phone's deck width.

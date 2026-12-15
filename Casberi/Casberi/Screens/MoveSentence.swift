@@ -2872,15 +2872,14 @@ struct MoveSentence: View, Equatable {
                     markCopied(item.place.rawValue)
                 }
                 // What it takes, as every other card's rule (spec item 12).
-                // Its tail and its head's Copy are its first line's, Tacit
-                // chain's (D29).
+                // **NO ADDRESS IN ITS HEAD (owner, 2026-12-14: "we don't
+                // need it in the title line"):** it has three, each a line
+                // with its own Copy; the head's was the first one's again.
                 ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
-                            line: "TAC, ETH", tail: lines.first.map { AddressTail.short($0.address) },
+                            line: "TAC, ETH",
                             tint: ReceiveCardTint.tacit,
                             front: shared, first: false, position: at("tacit"),
-                            arrival: landed("tacit"),
-                            copy: lines.first.map { head in { copyTacit(head) } },
-                            copied: lines.first.map { copiedPlace == $0.id } ?? false, deal: deal("tacit")) {
+                            arrival: landed("tacit"), deal: deal("tacit")) {
                     ReceiveTacitPlace(addresses: lines, copiedPlace: copiedPlace, copy: copyTacit)
                 }
             }
@@ -9439,28 +9438,12 @@ struct MoveSentence: View, Equatable {
                 if let hint {
                     hintText(hint).transition(.opacity)
                 }
-                ScrollViewReader { reader in
-                    ScrollView {
-                        receiveAddresses
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
+                // An opened card comes into view in step with its own growth
+                // (`ReceiveDeckScroll`).
+                ReceiveDeckScroll(front: receiveFront) { receiveAddresses }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollIndicators(.hidden)
                     .contentMargins(.bottom, MoveDeck.listClearance, for: .scrollContent)
-                    // **AN OPENED CARD COMES INTO VIEW (owner, 2026-12-11:
-                    // "the movement could be better"):** Tacit opened at the
-                    // foot grew its lines under the fold. Once it has opened,
-                    // the page brings the whole card up, as little as it must.
-                    .onChange(of: receiveFront) { _, now in
-                        guard let now, !now.isEmpty else { return }
-                        Task { @MainActor in
-                            try? await Task.sleep(for: .milliseconds(200))
-                            withAnimation(reduceMotion ? nil : ReceiveDeck.open) {
-                                reader.scrollTo("receiveCard." + now, anchor: nil)
-                            }
-                        }
-                    }
-                }
             }
             .transition(.opacity)
         } else if deckReady {

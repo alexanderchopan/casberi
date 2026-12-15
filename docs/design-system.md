@@ -158,7 +158,7 @@ multiplies onto `fillLine`; Home draws no category strip for one category.
 title, its kinds a `heading17` switch under it (`MoveDeckKinds`); a door word
 in a money column is a verb in `DS.pickInk`, and a count goes on the line;
 Earn's head is `DSTypedHead`; every shut Receive card shows its tail where its
-address is known, and a pale card stands a shade darker on a light page, never
+address is known (Tacit's none: its three stand on its lines), and a pale card stands a shade darker on a light page, never
 edged; Account's accounts wear their Receive mark (`AccountCopyRow(mark:)`);
 the Move menu's blur carries no colour.
 
@@ -327,10 +327,13 @@ one view open or shut, its lines revealed in place (`ReceiveReveal`), so
 opening one grows it and everything under it slides as one, at once under
 Reduce Motion. **A card has weight (2026-12-11, owner: "the movement could be
 better"; "the public Safe one should be taller"):** it opens and deals on
-`ReceiveDeck.open` (0.42 s, a little settle, never `glide`'s snap), a dealt
+`ReceiveDeck.open` (0.42 s, never `glide`'s snap, and no bounce since
+2026-12-14: a reveal stops at its full height, so an overshoot halts dead), a dealt
 card rises its last 24pt as it lands, the WHOLE card dips under the finger
-(never its words inside a still card), an opened card is scrolled into view,
-and Public is at least a credit card's height (`cardShaped`, 216pt). Every head carries its tail and Copy, shut too. Earn's Withdraw opens as Deposit does: From reads "Choose"
+(never its words inside a still card), an opened card comes into view in step
+with its own growth (`ReceiveDeckScroll`), a tap on an open card shuts it
+(only Copy copies; Public never shuts),
+and Public is at least a credit card's height (`cardShaped`, 216pt). Every head carries its tail and Copy, shut too, but Tacit's. Earn's Withdraw opens as Deposit does: From reads "Choose"
 over the places you have money in (`positionRows`), never straight to the
 keys.
 
