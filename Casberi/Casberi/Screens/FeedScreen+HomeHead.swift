@@ -53,7 +53,8 @@ extension FeedScreen {
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
                 .listRowInsets(.init(top: homeBare ? DS.Space.s2 : DS.Space.s4, leading: DSRoomChassis.rowInset - DS.Space.s3,
-                                     bottom: Self.homeGroupGap, trailing: DSRoomChassis.rowInset - DS.Space.s3))
+                                     bottom: Self.homeGroupGap,
+                                     trailing: (homeBare ? DSRoomChassis.rowInset : HomeSlipPaper.lineTrailing) - DS.Space.s3))
                 // The head of the slip; a first run has no lines to print.
                 .modifier(HomeCardGround(bare: homeBare))
                 .listRowSeparator(.hidden)
@@ -118,8 +119,13 @@ extension FeedScreen {
                     .clipped()
                     .animation(.spring(duration: 0.42, bounce: 0.1), value: homeSendLine?.at)
                     .frame(maxWidth: .infinity)
-                    .frame(minHeight: DS.Space.s3)
-                    .padding(.bottom, MoveReceiptTornEdge.depth + HomeSlipPaper.gap)
+                    .padding(.bottom, DS.Space.s2)
+                    // At least the corner's own height, or the line above
+                    // ends in a step where the curve was cut.
+                    .frame(minHeight: HomeSlipPaper.corner, alignment: .top)
+                    .padding(.bottom, HomeSlipPaper.gap)
+                    .padding(.leading, DSRoomChassis.rowInset)
+                    .padding(.trailing, HomeSlipPaper.lineTrailing)
                     .listRowInsets(EdgeInsets())
                     .homeSlipRow(.foot)
                     .listRowSeparator(.hidden)
@@ -127,8 +133,8 @@ extension FeedScreen {
                 // **THE FIVE PLACES LEFT THE SLIP (owner, 2026-12-14, canvas
                 // "Home as a collage", 1: "lets ship 1 … but make the values
                 // gray").** The slip holds what adds up; the places that do
-                // not stand under the card on the page, an index: a name,
-                // dots, the grey figure.
+                // not stand under it in their own bubble, on the other side:
+                // a name, the grey figure, the chevron.
                 homeActivityRows(visible)
             }
             // What is new stands on its panel from here down (prd §1858).
@@ -215,7 +221,7 @@ extension FeedScreen {
             HomeHeadShape.bar(width: 64, height: 14)
         }
         .modifier(HomeSideLinePitch())
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
+        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: HomeSlipPaper.lineTrailing))
         .homeSlipRow()
         .listRowSeparator(.hidden)
         .accessibilityHidden(true)
@@ -287,7 +293,13 @@ extension FeedScreen {
                         } else if let day {
                             // The pill says what it measures (prd §1862); the
                             // whose word beside it is Holdings' alone.
-                            DSDayPill(words: String(localized: "\(day.words) today"), ink: day.ink)
+                            // Grey (owner, 2026-12-14, canvas "Home as a
+                            // chat", E): the balance is the one green thing
+                            // on Home (`DS.balanceInk`); the sign says which way.
+                            Text("\(day) today")
+                                .dsText(.body17).fontWeight(.medium).monospacedDigit()
+                                .foregroundStyle(DS.textSecondary).lineLimit(1)
+                                .contentTransition(.numericText())
                         }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -533,12 +545,10 @@ extension FeedScreen {
                                             hidden: figures.hidden, asOf: .now))
     }
 
-    /// The day on its pill: the move alone ("+0.9%"), in the day's ink; a
-    /// day that rounds to zero says so in grey (§83).
-    static func homeDay(_ change: Double?) -> (words: String, ink: Color)? {
-        guard let change else { return nil }
-        let day = WatchlistRules.change(change * 100)
-        return (day.words, day.tone == .up ? DS.confirmInk : day.tone == .down ? DS.destructiveInk : DS.textSecondary)
+    /// The day under the balance: the move alone ("+0.9%"), its sign saying
+    /// which way; a day that rounds to zero has none (§83).
+    static func homeDay(_ change: Double?) -> String? {
+        change.map { WatchlistRules.change($0 * 100).words }
     }
 
     /// The day pill reads the map's five biggest and the rest as Other, as
@@ -748,7 +758,7 @@ extension FeedScreen {
         }
         .buttonStyle(RowPress())
         .accessibilityLabel(Text(verbatim: ([name, figure] + (note.map { [$0] } ?? [])).joined(separator: ", ")))
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
+        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: HomeSlipPaper.lineTrailing))
         .homeSlipRow()
         .listRowSeparator(.hidden)
     }
@@ -770,10 +780,9 @@ extension FeedScreen {
     /// money did, then what you watch: Transactions, Statement, Round-ups
     /// while they are on, Watchlist, Following while you follow a wallet.
     ///
-    /// **OFF THE SLIP, AN INDEX (owner, 2026-12-14).** They stand under the
-    /// card on the page, a `body17` name, dots (`HomeLeader`), the
-    /// figure grey: the slip keeps what adds up, and the index reads apart
-    /// from it at a glance.
+    /// **OFF THE SLIP (owner, 2026-12-14).** A `body17` name, the figure
+    /// grey: the slip keeps what adds up, and the places read apart from it
+    /// at a glance, in a bubble of their own.
     @ViewBuilder
     func homeActivityRows(_ visible: [Thing]) -> some View {
         // One row, the five in one column, each its own button.
@@ -784,12 +793,19 @@ extension FeedScreen {
             homeWatchLine
             homeFollowingLine
         }
-        .padding(.top, DS.Space.s2)
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.vertical, DS.Space.s2)
+        // **THE PLACES ANSWER THE BALANCE (owner, 2026-12-14, canvas "Home as
+        // a chat", I: "we could put the five places into a 'reply' chat
+        // bubble").** Turned down earlier that day, when nothing else on the
+        // page had two sides; now the feed's sections take turns too.
+        .background(DSBubble.lifted, in: DSBubble.reply(HomeSlipPaper.corner))
         .padding(.bottom, DS.Space.s4)
         // A finished move lands Home here (`chrome.feedJump`), where
         // Transactions names it.
         .id(Self.scrollAnchor(Self.homeWalletName))
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: DSRoomChassis.rowInset))
+        .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin + HomeSlipPaper.short,
+                             bottom: 0, trailing: HomeSlipPaper.margin))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
     }
@@ -801,14 +817,14 @@ extension FeedScreen {
             ActivitySeen.shared.leavingForPage()
             action()
         } label: {
-            // One line while it fits, the dots taking what is left; at
+            // One line while it fits, as the balance's lines; at
             // the largest sizes the figure goes under its name (§1553:
             // nothing on Home is cut).
             ViewThatFits(in: .horizontal) {
                 HStack(spacing: DS.Space.s2) {
                     Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
                         .lineLimit(1).fixedSize()
-                    HomeLeader()
+                    Spacer(minLength: DS.Space.s2)
                     if let figure {
                         figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
                             .lineLimit(1).fixedSize()
@@ -1360,16 +1376,21 @@ extension FeedScreen {
         if Self.homeCirclesDrawn(names) {
             let byCategory = feedSectionRows(visible, hiding: [])
             let asked = activityAskSourcesDrawn(visible)
+            let mine = socialMyHandles
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(alignment: .top, spacing: DS.Space.s2) {
                     ForEach(names, id: \.self) { name in
+                        let section = homeCircleRows(name, byCategory, asked: asked, mine: mine)
                         Button {
                             DSHaptic.selection()
+                            // Tapped is reached: a last section too short to
+                            // rise to the top puts its ring out too.
+                            ActivitySeen.shared.reach(section.fresh)
                             chrome.feedJump = name
                         } label: {
-                            if let app = homeCircleApp(name, byCategory, asked: asked),
+                            if let app = section.app,
                                       BridgeIcon.hasMark(app) {
-                                DSHomeCircle(name: name) {
+                                DSHomeCircle(name: name, ids: section.fresh) {
                                     // A pale mark keeps its edge on the light
                                     // panel (design pass D5, owner 2026-12-10).
                                     if colorScheme == .light && HomeCirclePale.isPale(app) {
@@ -1383,7 +1404,7 @@ extension FeedScreen {
                                     }
                                 }
                             } else {
-                                DSHomeCircle(name: name) { DSHomeCircleGlyph(glyph: CategoryFold.glyph(for: name)) }
+                                DSHomeCircle(name: name, ids: section.fresh) { DSHomeCircleGlyph(glyph: CategoryFold.glyph(for: name)) }
                             }
                         }
                         .buttonStyle(PressSpring())
@@ -1399,14 +1420,19 @@ extension FeedScreen {
     }
 
     /// The app whose row leads a category's section this visit: the mark
-    /// its circle wears. Read as the section itself reads its rows.
-    func homeCircleApp(_ category: String, _ byCategory: [String: [Thing]], asked: Set<String>) -> String? {
+    /// its circle wears, and the things that can light its ring. Read as the
+    /// section itself reads its rows: a ring over something the section never
+    /// draws could never go out.
+    func homeCircleRows(_ category: String, _ byCategory: [String: [Thing]], asked: Set<String>,
+                        mine: Set<String>) -> (app: String?, fresh: [UUID]) {
         if category == RoomAccounts.lifeRoom {
             let life = lifeActivityRows(byCategory, asked: asked)
-            return (life.coming + life.newest).first?.source
+            // What is coming is never new, as its rows never are (`keeps`).
+            return ((life.coming + life.newest).first?.source, life.newest.map(\.id))
         }
-        return Self.homePerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) })
-            .first?.source
+        let rows = objectFolded(Self.homePerApp((byCategory[category] ?? []).live
+            .filter { !asked.contains($0.source) && !Self.yourOwnPost($0, mine) }))
+        return (rows.first?.source, rows.map(\.id))
     }
 
     /// The circles drawn for the page's sections: every section standing on
@@ -1553,16 +1579,19 @@ struct HomeArrivalBalance<Trailing: View>: View {
                     .dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
-                Spacer(minLength: DS.Space.s2)
-                if let plus {
-                    Text(verbatim: plus)
-                        .dsText(.heading20)
-                        .monospacedDigit()
-                        .foregroundStyle(DS.confirmInk)
-                        .transition(.opacity.combined(with: .offset(y: 6)))
-                } else {
-                    trailing()
-                }
+                Spacer(minLength: 0)
+            }
+            // Under the figure, where a message's second line stands: the
+            // bubble stops short of the page's edge (`HomeSlipPaper.short`).
+            if let plus {
+                Text(verbatim: plus)
+                    .dsText(.body17)
+                    .fontWeight(.medium)
+                    .monospacedDigit()
+                    .foregroundStyle(DS.confirmInk)
+                    .transition(.opacity.combined(with: .offset(y: 6)))
+            } else {
+                trailing()
             }
             if let first = firstLine {
                 HStack(spacing: DS.Space.s2) {

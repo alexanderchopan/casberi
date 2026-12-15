@@ -18,17 +18,29 @@ struct HomeSlipPaper: View {
     private static let over: CGFloat = DS.Space.s8
 
     /// The paper stands a margin outside the rows' column, so no word moves.
+    /// The feed's bubbles share this edge (`DSThreadRun`).
     static var margin: CGFloat { DSRoomChassis.rowInset - DS.Space.s4 }
+    /// **THE BALANCE IS THE FIRST MESSAGE (owner, 2026-12-14, canvas "Home as
+    /// a chat", E).** A bubble never spans the thread, so the paper stops
+    /// this far short of where the rows end, and its words with it.
+    /// The places' bubble stops as far short of the other edge.
+    static let short: CGFloat = DS.Space.s8 + DS.Space.s2
+    /// Where a line on the paper ends.
+    static var lineTrailing: CGFloat { DSRoomChassis.rowInset + short }
+    /// The bubble's corner, a step rounder than the feed's for its size.
+    static let corner: CGFloat = 28
 
     var body: some View {
-        paper.padding(.horizontal, Self.margin)
+        paper
+            .padding(.leading, Self.margin)
+            .padding(.trailing, Self.margin + Self.short)
     }
 
     @ViewBuilder
     private var paper: some View {
         switch part {
         case .head:
-            MoveSlipEdge(torn: false)
+            UnevenRoundedRectangle(topLeadingRadius: Self.corner, topTrailingRadius: Self.corner, style: .continuous)
                 .fill(DS.receiptPaper)
                 .padding(.bottom, -Self.over)
                 .clipped()
@@ -36,11 +48,13 @@ struct HomeSlipPaper: View {
         case .line:
             Rectangle().fill(DS.receiptPaper)
         case .foot:
-            // Rounded, never torn (owner, 2026-12-14: "no torn marks"):
-            // the head's shoulders turned over, the same corner.
-            MoveSlipEdge(torn: false)
+            // Never torn (owner, 2026-12-14: "no torn marks"): a told
+            // bubble's foot, its point at the leading corner.
+            // Circular, never continuous: a continuous corner starts half
+            // again as high, above this short row, and the line over it
+            // left a step in the edge.
+            UnevenRoundedRectangle(bottomLeadingRadius: Self.corner / 4, bottomTrailingRadius: Self.corner, style: .circular)
                 .fill(DS.receiptPaper)
-                .rotationEffect(.degrees(180))
                 .padding(.top, -Self.over)
                 .clipped()
                 .padding(.bottom, Self.gap)
@@ -54,29 +68,3 @@ extension View {
         listRowBackground(HomeSlipPaper(part: part))
     }
 }
-
-/// The dots from one of Home's five places to its figure, as an index runs
-/// a title to its page (owner, 2026-12-14). Never a line: dots in the
-/// tertiary ink, carrying the eye across, a quiet part of the row.
-struct HomeLeader: View {
-    var body: some View {
-        HomeLeaderPath()
-            .stroke(DS.textTertiary, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0, 7]))
-            .frame(height: 2)
-            // Room for a few dots at least, or the row stacks instead.
-            .frame(minWidth: DS.Space.s6, maxWidth: .infinity)
-            // On the words' baseline, as printed leaders sit.
-            .offset(y: 5)
-            .accessibilityHidden(true)
-    }
-}
-
-private struct HomeLeaderPath: Shape {
-    func path(in rect: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: rect.minX + 1, y: rect.midY))
-        p.addLine(to: CGPoint(x: rect.maxX - 1, y: rect.midY))
-        return p
-    }
-}
-

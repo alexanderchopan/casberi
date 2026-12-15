@@ -181,6 +181,9 @@ struct FeedScreen: View {
     /// Compact is the phone, where a room's scope control stands IN the room
     /// (prd §959); regular keeps it on the shell's rail.
     @Environment(\.horizontalSizeClass) var roomSizeClass
+    /// At accessibility sizes Home's rows are plain, so a bubble's figure and
+    /// person go back into its words (`activityAppRow`).
+    @Environment(\.dynamicTypeSize) var typeSize
 
     init(source: String, isActive: Bool, nearActive: Bool = true,
          rowBudget: Int? = nil, inSheet: Bool = false, pinnedWalletSection: WalletSection? = nil) {

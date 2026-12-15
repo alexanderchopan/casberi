@@ -430,16 +430,6 @@ extension FeedScreen {
                 if homeHeadShown { homeHeadSection(visible, jumps: jumps, panel: false) }
                 // A new person's start leads the panel (prd §1858).
                 if starts, quietActivity, homeHeadShown { activityStartSection }
-                // The thread's head says when its newest came, once
-                // (canvas "Home threads polish", 2026-12-12).
-                if quietActivity, homeHeadShown, !starts, let newest = homeThreadNewest(visible) {
-                    ThreadStamp(date: newest)
-                        .padding(.top, DS.Space.s4)
-                        .feedRowBackground()
-                        .listRowInsets(EdgeInsets())
-                        .listRowSeparator(.hidden)
-                        .bubbleArrives(0)
-                }
                 Group {
                     if !starts || homeHeadShown { activityNeedsSection(visible) }
                     // No Money on the Mac, which carries no wallet (prd §1893).
@@ -1073,7 +1063,10 @@ extension FeedScreen {
                             places: [UUID: String] = [:],
                             // Under a category's heading on the Feed (prd §1734):
                             // the day is a quiet label and a row takes `rowAir`.
-                            inFeed: Bool = false) -> some View {
+                            inFeed: Bool = false,
+                            // Home's asks as bubbles: where each stands in
+                            // its run (`DSThreadRun`).
+                            threadRuns: [UUID: DSThreadRun] = [:]) -> some View {
         // LIVE ONLY, before anything reads a stored property (build 150 crash,
         // 2026-07-25 — pull-to-refresh, symbolicated to `countLabel` inside
         // this section's own header). `rows` is a DERIVED array (the day
@@ -1177,7 +1170,8 @@ extension FeedScreen {
                                 .environment(\.dsGroupedSource, thing.source)
                         } else {
                             shapedListRow(thing, index: i, nextEventID: nextEventID,
-                                          position: positions[i], replies: replies, air: sectionAir(thing, inFeed: inFeed))
+                                          position: positions[i], replies: replies, air: sectionAir(thing, inFeed: inFeed),
+                                          threadRun: threadRuns[thing.id])
                                 // Who speaks, where Home's bubble holds its
                                 // mark (`DSThreadSpeaking`); unread elsewhere.
                                 .environment(\.dsThreadSpeaker, Self.activityAppName(thing.source))

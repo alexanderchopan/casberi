@@ -41,6 +41,7 @@ struct DSPushRowLabel<Leading: View>: View {
     @Environment(\.dsTitleOnly) private var titleOnly
     @Environment(\.dsThread) private var thread
     @Environment(\.dsThreadInside) private var inside
+    @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -61,8 +62,8 @@ struct DSPushRowLabel<Leading: View>: View {
             }
             // A margin, not a `Spacer`: a spacer took a share of the row and
             // wrapped a title that fit (`DSThreadBubble.lines`).
-            .padding(.trailing, DS.Space.s6)
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(trailing ? .leading : .trailing, DS.Space.s6)
+            .frame(maxWidth: .infinity, alignment: trailing ? .trailing : .leading)
             .contentShape(Rectangle())
         } else {
             plain

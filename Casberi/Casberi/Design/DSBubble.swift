@@ -42,10 +42,63 @@ enum DSBubble {
         UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r / 4,
                                bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
     }
+    /// What you are told, in a run of bubbles from the same side.
+    static func told(_ r: CGFloat, run: DSThreadRun) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: run.opens ? r : DSThreadRun.joined,
+                               bottomLeadingRadius: run.ends ? r / 4 : DSThreadRun.joined,
+                               bottomTrailingRadius: r, topTrailingRadius: r, style: .continuous)
+    }
+    /// The same run said from the other side: its mirror.
+    static func reply(_ r: CGFloat, run: DSThreadRun) -> UnevenRoundedRectangle {
+        UnevenRoundedRectangle(topLeadingRadius: r, bottomLeadingRadius: r,
+                               bottomTrailingRadius: run.ends ? r / 4 : DSThreadRun.joined,
+                               topTrailingRadius: run.opens ? r : DSThreadRun.joined, style: .continuous)
+    }
     /// A list: round all the way.
     static func list(_ r: CGFloat = radius) -> RoundedRectangle {
         RoundedRectangle(cornerRadius: r, style: .continuous)
     }
+}
+
+/// **BUBBLES FROM ONE SIDE STAND AS A RUN (owner, 2026-12-14, canvas "Home
+/// as a chat", E).** Every bubble on Home had the same point and the same
+/// gap, so a section read as a column of cards. In a chat the messages one
+/// side sends in a row stand close, their shared corners tucked in, and the
+/// last one alone has the point.
+struct DSThreadRun: Equatable {
+    /// The first of its run: its top corner is round.
+    var opens = true
+    /// The last of its run: it wears the point.
+    var ends = true
+
+    /// The corner where two bubbles of a run meet.
+    static let joined: CGFloat = 12
+    /// Half the gap between two of a run: each side of a row gives this much.
+    static let tight: CGFloat = 2
+
+    /// A run of `count`, none of them answered.
+    static func at(_ n: Int, of count: Int) -> DSThreadRun {
+        DSThreadRun(opens: n == 0, ends: n == count - 1)
+    }
+
+    /// Where each bubble stands, given which of them you can answer: your
+    /// reply stands under its bubble, so the run ends there and the next
+    /// bubble begins another.
+    static func runs(answered: [Bool]) -> [DSThreadRun] {
+        answered.indices.map { n in
+            DSThreadRun(opens: n == 0 || answered[n - 1], ends: n == answered.count - 1 || answered[n])
+        }
+    }
+}
+
+/// A picture a bubble is (`HomeMessage.picture`): it fills the bubble's top,
+/// the mark, name and words under it.
+struct DSThreadPicture: Equatable {
+    let url: String
+    let aspect: CGFloat
+    var perishable = false
+    /// A pictured bubble's width: short of the page on the narrowest phone.
+    static let width: CGFloat = 264
 }
 
 extension ContainerValues {
@@ -73,6 +126,7 @@ struct DSBubbleClock: ViewModifier {
 private struct BubbleArrives: ViewModifier {
     let order: Int
     @Environment(\.bubblesOpened) private var opened
+    @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var landed = false
 
@@ -81,7 +135,7 @@ private struct BubbleArrives: ViewModifier {
         content
             .opacity(fresh ? 0 : 1)
             .offset(y: fresh ? DS.Space.s3 : 0)
-            .scaleEffect(fresh ? 0.97 : 1, anchor: .bottomLeading)
+            .scaleEffect(fresh ? 0.97 : 1, anchor: trailing ? .bottomTrailing : .bottomLeading)
             .onAppear {
                 guard !landed else { return }
                 withAnimation(DS.Motion.folder.delay(Double(min(order, 8)) * DSBubble.landStep)) { landed = true }
@@ -202,12 +256,13 @@ struct DSBubbleStack<Content: View>: View {
 /// and SwiftUI motion stutters exactly then (`TileRain`'s rule). Reduce
 /// Motion holds them still.
 struct DSTypingBubble: View {
+    @Environment(\.dsThreadTrailing) private var trailing
     var body: some View {
         TypingDots()
             .frame(width: 3 * 8 + 2 * 6, height: 8)
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s3 + 2)
-            .background(DSBubble.told().fill(DSBubble.quiet))
+            .background(trailing ? DSBubble.lifted : DSBubble.quiet, in: trailing ? DSBubble.reply() : DSBubble.told())
             .accessibilityElement()
             .accessibilityLabel(Text("Reading"))
     }
@@ -265,12 +320,22 @@ struct DSThreadBubble: ViewModifier {
     /// Ratings panels over them are one tone (owner, 2026-12-10).
     @Environment(\.dsThreadFill) private var fill
     @Environment(\.dsThreadInside) private var inside
+    @Environment(\.dsThreadRun) private var run
+    @Environment(\.dsThreadPicture) private var picture
+    @Environment(\.dsThreadTrailing) private var trailing
     func body(content: Content) -> some View {
-        content
-            .padding(.leading, inside ? Self.markPad : Self.padH)
-            .padding(.trailing, Self.padH)
-            .padding(.vertical, Self.padV)
-            .background(fill, in: DSBubble.told(Self.radius))
+        let shape = trailing ? DSBubble.reply(Self.radius, run: run) : DSBubble.told(Self.radius, run: run)
+        let markSide = inside ? Self.markPad : Self.padH
+        VStack(alignment: .leading, spacing: 0) {
+            if let picture { DSThreadPictureView(picture: picture) }
+            content
+                .padding(.leading, trailing ? Self.padH : markSide)
+                .padding(.trailing, trailing ? markSide : Self.padH)
+                .padding(.vertical, Self.padV)
+        }
+            .frame(width: picture == nil ? nil : DSThreadPicture.width, alignment: .leading)
+            .background(trailing ? DSBubble.lifted : fill)
+            .clipShape(shape)
             // The words take the line before the air beside them does: with
             // a `Spacer` sharing the row, a title wrapped at half the width.
             .layoutPriority(1)
@@ -294,6 +359,78 @@ extension EnvironmentValues {
     /// where the bubble holds its mark (`dsThreadInside`). Nil where the
     /// words already name it (Reconnect's app, Account).
     @Entry var dsThreadSpeaker: String? = nil
+    /// This bubble stands on the trailing side, its mark at that edge, a step
+    /// lighter: Home's sections take turns (`FeedScreen.trailingSections`).
+    @Entry var dsThreadTrailing = false
+    /// Where this bubble stands among the ones its side says in a row.
+    @Entry var dsThreadRun = DSThreadRun()
+    /// A sale's amount, drawn large between the name and the words
+    /// (`HomeMessage.sale`).
+    @Entry var dsThreadFigure: String? = nil
+    /// The thing has not been seen: a dot after its name (`DSNewDot`).
+    @Entry var dsThreadNew = false
+    /// The picture this bubble is (`HomeMessage.picture`).
+    @Entry var dsThreadPicture: DSThreadPicture? = nil
+}
+
+/// A bubble's picture. One that cannot be had takes no room: the bubble is
+/// its mark and words, as any other, never a grey slab with a glyph on it.
+private struct DSThreadPictureView: View {
+    let picture: DSThreadPicture
+    @State private var image: UIImage?
+    @State private var failed = false
+
+    private var height: CGFloat { (DSThreadPicture.width / picture.aspect).rounded() }
+
+    var body: some View {
+        if !failed {
+            ZStack {
+                DS.fillFaint
+                if let image {
+                    Image(uiImage: image).resizable().scaledToFill()
+                        .transition(.opacity)
+                }
+            }
+            .frame(width: DSThreadPicture.width, height: height)
+            .clipped()
+            .accessibilityHidden(true)
+            .task(id: picture.url) { await load() }
+        }
+    }
+
+    private func load() async {
+        let side = DSThreadPicture.width * 3
+        if !picture.perishable, let hit = RemoteImageLoader.cachedImage(urlString: picture.url, targetSide: side) {
+            image = hit
+            return
+        }
+        switch await RemoteImageLoader.load(urlString: picture.url, targetSide: side, cached: !picture.perishable) {
+        case .image(let art, let fresh):
+            if fresh { withAnimation(DS.Motion.standard) { image = art } } else { image = art }
+        case .transientFailure, .dead:
+            guard !Task.isCancelled else { return }
+            failed = true
+        }
+    }
+}
+
+/// **NEW IS A DOT, AND NOTHING MARKS WHAT YOU HAVE READ (owner, 2026-12-14,
+/// canvas "New and read on Home").** One small brand dot after the name of a
+/// thing you have not seen, over 2026-12-11's semibold words, which could not
+/// be told beside a sale's large figure. No check on a read one: everything
+/// here is said to you, and a check is the other person's receipt. It would
+/// also mark nearly every row.
+struct DSNewDot: View {
+    var body: some View {
+        Circle()
+            .fill(DS.brand)
+            .frame(width: Self.size, height: Self.size)
+            .accessibilityHidden(true)
+    }
+
+    /// Under the name's own height: several stand down a section at once
+    /// after a day away, and at 10pt they outweighed the words.
+    static let size: CGFloat = 7
 }
 
 /// **HOME'S BUBBLE IS A NOTIFICATION (owner, 2026-12-14, canvas "Home feed
@@ -309,6 +446,10 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
     @ViewBuilder var mark: Mark
     @ViewBuilder var words: Words
     @Environment(\.dsThreadSpeaker) private var speaker
+    @Environment(\.dsThreadFigure) private var figure
+    @Environment(\.dsThreadNew) private var new
+    @Environment(\.dsThreadTrailing) private var trailing
+    @Environment(\.dsThreadPicture) private var picture
     /// The mark inside a bubble (owner, 2026-12-14: larger in the feed, "ok").
     static var mark: CGFloat { 36 }
 
@@ -317,73 +458,54 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
         HStack(alignment: named ? .top : .center, spacing: DS.Space.s2) {
             // The mark at a notification's size: every lead is drawn at the
             // row's 30, so it is scaled, never rebuilt per caller.
-            mark
-                .frame(width: DS.Mark.row, height: DS.Mark.row)
-                .scaleEffect(Self.mark / DS.Mark.row)
-                .frame(width: Self.mark, height: Self.mark)
+            if !trailing { face }
             VStack(alignment: .leading, spacing: 0) {
                 if named, let speaker {
-                    Text(verbatim: speaker)
-                        .dsText(.label12)
-                        .foregroundStyle(DS.textSecondary)
+                    HStack(spacing: DS.Space.s1) {
+                        Text(verbatim: speaker)
+                            .dsText(.label12)
+                            .foregroundStyle(DS.textSecondary)
+                            .lineLimit(1)
+                        if new { DSNewDot() }
+                    }
+                }
+                if let figure {
+                    Text(verbatim: figure)
+                        .dsText(.heading28)
+                        .monospacedDigit()
+                        .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                 }
-                words
+                // A row that says only its app's name takes the dot there.
+                HStack(spacing: DS.Space.s2) {
+                    words
+                    if new, !named { DSNewDot() }
+                }
             }
             .layoutPriority(1)
+            if trailing {
+                // Under a picture the bubble is wider than its words, and
+                // the mark keeps the edge.
+                if picture != nil { Spacer(minLength: 0) }
+                face
+            }
         }
     }
-}
 
-/// **A THREAD TELLS TIME AS MESSAGES DOES (canvas "Home threads polish",
-/// 2026-12-12).** A thread's head says when its newest came, once, centred
-/// ("Today 9:41"); each speaker's label carries its own newest at the
-/// trailing edge, shorter ("9:41", "Yesterday", "Tue", "Dec 3"). Rows still
-/// carry no age (§902): the time is the section's, said once.
-enum ThreadTime {
-    /// A label's time: today's clock, "Yesterday", a weekday this week, else the date.
-    static func short(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> String {
-        if calendar.isDate(date, inSameDayAs: now) {
-            return date.formatted(date: .omitted, time: .shortened)
-        }
-        if calendar.isDateInYesterday(date) { return String(localized: "Yesterday") }
-        if let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
-                                              to: calendar.startOfDay(for: now)).day, days < 7 {
-            return date.formatted(.dateTime.weekday(.abbreviated))
-        }
-        return date.formatted(.dateTime.month(.abbreviated).day())
-    }
-
-    /// The head's stamp, its day and its clock apart, so the day can stand heavier.
-    static func stamp(_ date: Date, now: Date = .now, calendar: Calendar = .current) -> (day: String, time: String) {
-        let time = date.formatted(date: .omitted, time: .shortened)
-        if calendar.isDate(date, inSameDayAs: now) { return (String(localized: "Today"), time) }
-        if calendar.isDateInYesterday(date) { return (String(localized: "Yesterday"), time) }
-        if let days = calendar.dateComponents([.day], from: calendar.startOfDay(for: date),
-                                              to: calendar.startOfDay(for: now)).day, days < 7 {
-            return (date.formatted(.dateTime.weekday(.wide)), time)
-        }
-        return (date.formatted(.dateTime.month(.abbreviated).day()), time)
-    }
-}
-
-/// The thread's head: when its newest came, centred, small and grey.
-struct ThreadStamp: View {
-    let date: Date
-    var body: some View {
-        let stamp = ThreadTime.stamp(date)
-        (Text(verbatim: stamp.day).fontWeight(.semibold) + Text(verbatim: " " + stamp.time))
-            .dsText(.subhead12)
-            .foregroundStyle(DS.textSecondary)
-            .frame(maxWidth: .infinity)
-            .accessibilityAddTraits(.isHeader)
+    private var face: some View {
+        mark
+            .frame(width: DS.Mark.row, height: DS.Mark.row)
+            .scaleEffect(Self.mark / DS.Mark.row)
+            .frame(width: Self.mark, height: Self.mark)
     }
 }
 
 /// **AN ASK IS ANSWERED BY A REPLY (canvas "Home threads polish",
 /// 2026-12-12).** Where a row on Home asks you to do one thing ("Reconnect",
 /// "Finish setup"), the verb stands under it at the trailing edge as your
-/// reply: Move's reply shape, your colour, at the thumb. It does what a tap
+/// reply: Move's reply shape, at the thumb. Pink, the page's one pink bubble
+/// (2026-12-14): a section can stand on this side too, in the grey your
+/// colour may be, so the ask to tap has to look like one. It does what a tap
 /// on the row does, so VoiceOver hears it once, as the row's value.
 struct DSReplyBubble: View {
     let word: String
@@ -393,11 +515,11 @@ struct DSReplyBubble: View {
             Text(verbatim: word)
                 .dsText(.body17)
                 .fontWeight(.semibold)
-                .foregroundStyle(DS.onPickFill)
+                .foregroundStyle(.white)
                 .lineLimit(1)
                 .padding(.horizontal, DSThreadBubble.padH + 2)
                 .padding(.vertical, DSThreadBubble.padV)
-                .background(DS.pickFill, in: DSBubble.reply(DSThreadBubble.radius))
+                .background(DS.brand, in: DSBubble.reply(DSThreadBubble.radius))
                 .contentShape(DSBubble.reply(DSThreadBubble.radius))
         }
         .buttonStyle(PressSpring())

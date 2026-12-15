@@ -299,7 +299,9 @@ extension FeedScreen {
                                place: String? = nil,
                                // The air either side (prd §1661): the Feed's
                                // 16pt gap, the Wallet's `rowAir`.
-                               air: CGFloat = FeedScreen.thingAir) -> some View {
+                               air: CGFloat = FeedScreen.thingAir,
+                               // A bubble on Home: where it stands in its run.
+                               threadRun: DSThreadRun? = nil) -> some View {
         // AnyView: same metadata-depth insurance as GenRender (crash fix).
         // A Button since 2026-08-04 (the microanimation pass), not an
         // `onTapGesture`: the tap gesture gave no touch-down feedback, so a
@@ -387,7 +389,8 @@ extension FeedScreen {
             // ONE GAP, HOME INCLUDED (§1496, retiring §1157's `groupAir`):
             // every Feed page spaces its rows alike, the 24pt section names
             // separating the groups; the Wallet passes `rowAir`, its 52pt.
-            .listRowInsets(.init(top: standsAlone(thing) ? DS.Space.s2 : air,
+            .environment(\.dsThreadRun, threadRun ?? .init())
+            .listRowInsets(threadRun.map(threadInsets) ?? .init(top: standsAlone(thing) ? DS.Space.s2 : air,
                                  leading: DSRoomChassis.rowInset,
                                  bottom: standsAlone(thing) ? DS.Space.s2 : air,
                                  trailing: DSRoomChassis.rowInset))

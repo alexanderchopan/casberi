@@ -149,8 +149,9 @@ One scroll and the only root.
   (2026-12-14), and opens the app's page. Each app's newest thing
   always stands, so Home reads as notifications and never empties
   (2026-12-11, over 2026-12-08's "seen rows leave"). What is new (not on
-  screen when you last left Home, not opened since) leads its section in
-  semibold; a seen row keeps full ink. Nothing moves while you are looking.
+  screen when you last left Home, not opened since) leads its section
+  with a dot after its name, and its category's circle wears a ring until you
+  reach that section (2026-12-14); a seen row wears nothing. Nothing moves while you are looking.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new. A card's offer is not an ask: it stays
   on its card, never in Needs you; a price rise is said once, as its two

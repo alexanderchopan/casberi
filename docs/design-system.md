@@ -231,11 +231,12 @@ a small grey label over its bubbles (amber for Needs you). The category
 icons stay under the balance. Wallet pages keep their panels: a named set is
 a bubble, time and a page's own list run on the ground.
 
-**New is weight, never grey (2026-12-11, owner: "ones that have been seen
+**New is never grey (2026-12-11, owner: "ones that have been seen
 are sort of grayed out which makes them hard to read"; "should the most
 recent of each item stay on the feed, i kinda think so").** On Home a seen
-row keeps full ink; a new row's words are semibold and it leads its section
-(`ActivitySeen.isNew`, `homePerApp`). No unread dots. The thread is Home's
+row keeps full ink; a new row wears a dot and leads its section
+(`ActivitySeen.isNew`, `homePerApp`; a dot since 2026-12-14, "Home is a
+chat", was semibold words). The thread is Home's
 alone: app pages stay lists, so Home reads as notifications.
 
 **Every Wallet bubble is said to you (2026-12-10, owner: "the bubbles on the
@@ -248,10 +249,8 @@ a step brighter, never white.
 
 **Home's thread, polished (2026-12-12, owner: "how do we enhance the
 threads on home"; canvas "Home threads polish"; press-to-lift declined: "it
-opens the page when you tap").** The thread tells time as Messages does: a
-centred grey stamp once at its head, its newest ("Today 9:41",
-`ThreadStamp`), and each label its own newest at the trailing edge ("9:41",
-"Yesterday", "Tue", `ThreadTime.short`); rows still carry no age (§902). An
+opens the page when you tap").** (Its times, a stamp at the thread's head and
+one on each label, left on 2026-12-14.) Rows carry no age (§902). An
 ask that is one verb (Reconnect, Finish setup) is answered by a reply bubble
 under it, Move's reply shape in your colour, doing what the row does
 (`ThreadAsk`, `DSReplyBubble`); a state or a count stays the row's amber
@@ -284,6 +283,51 @@ mark beside the bubble. Declined the same day: older rows as a row of
 icons, news as a list with only Needs you in bubbles (bubbles stay, for
 cohesion with Move), and a time on every bubble (Home shows each app's
 newest, so it says little).
+
+**Home is a chat (2026-12-14, owner: "everything left aligned make it seem
+not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better").** Nine rules:
+- **The balance is the first message.** Its paper is a told bubble with the
+  point at its foot, stopping `HomeSlipPaper.short` from where the rows end.
+  The day's move stands under the figure in grey: the balance is the one
+  green thing on Home. Amends the slip's four round corners.
+- **Runs.** A section's bubbles stand 4pt apart, shared corners tucked to 12,
+  the point on the last alone (`DSThreadRun`). All share the balance's edge.
+- **The sections take turns.** Every other section stands on the trailing
+  side: marks at that edge, the point mirrored, the bubble a step lighter
+  (`DSBubble.lifted`). Whole sections, never every other bubble, so each reads
+  straight down and an app never changes sides because something landed above
+  it (`trailingSections`, over the sections on the page).
+- **The five places answer the balance:** one reply bubble on the trailing
+  side, a name, the grey figure, the chevron, no dots. It was turned down on
+  the same day, when nothing else on the page had two sides.
+- **A reply is pink.** Reconnect and Finish setup stand under the bubble that
+  asks, the page's one pink bubble (`DSReplyBubble`), and end its run: grey,
+  they would read as one more message on that side.
+- **Names are centred,** small and grey (amber for Needs you, its count after
+  it), with no times. The stamp at the head of the thread is gone.
+- **A message looks like what it is (`HomeMessage`).** A sale is its amount at
+  `heading28` over who paid (money in only: never a refund or a dispute); a
+  post, a story or a video with a picture is the picture, one a section, its
+  newest; a person is named before their app ("Uma · Slack"). A picture that
+  cannot be had takes no room.
+- **New is a dot, then a ring; read is nothing (canvas "New and read on
+  Home", 4).** A thing you have not seen has one 7pt brand dot after its name
+  (`DSNewDot`), over the semibold words and the older "no unread dots". Its
+  category's circle wears a brand ring (`HomeCircleRing`), over prd §1850's
+  "no rings": the newest thing always stands, so a ring means unseen, never
+  "something is here". The ring goes out when you reach the section, by a tap
+  or a scroll; the dot when you open the thing or leave Home. Declined: checks
+  on what you have read (everything here is said to you, and nearly every row
+  would carry one).
+- **The chevrons stay** on the balance and the five places (owner: "folks need
+  to know it is tappable and leads somewhere different").
+
+Marks stay inside the bubble: a group chat puts faces outside because few
+people speak often, and on Home nearly every bubble is another app. The
+category icons never stand above the balance ("no matter what"). Declined:
+a time over the balance, the feed sorted by time, your own moves as bubbles on
+the right with Move as a message field (Transactions says them already), and
+sides by whose item it is (everything connected is yours).
 
 **No walls (2026-12-10, owner: "we don't want cards or pages to look like a
 wall. the mix of bubbles and no bubbles is good").** A page never stacks
@@ -339,7 +383,7 @@ over the places you have money in (`positionRows`), never straight to the
 keys.
 
 **Refining the bubbles (2026-12-10, canvas "Bubbles: refine and delight";
-owner: "do not do unread dots, you can do the rest").**
+owner: "do not do unread dots, you can do the rest"; dots since 2026-12-14).**
 - **One grey:** bubbles never alternate greys; the shape and what is inside
   say the difference.
 - **Told corner:** a bubble that speaks to you (Needs you) keeps a received
@@ -389,7 +433,7 @@ owner: "do not do unread dots, you can do the rest").**
   Motion); a list that read and is empty keeps its skeleton rows (§769).
 - **A day's net:** a Transactions day that came out ahead says so in
   `confirmInk`; out stays grey.
-- **Declined:** unread dots (prd §1735 stands); an arrival "pop" (the row
+- **Declined:** unread dots (until 2026-12-14); an arrival "pop" (the row
   already lands with its lead cycle, one motion per moment).
 
 **Notes and sheets, the same day's calls (2026-12-10):** a verb tile's word
@@ -413,26 +457,25 @@ Not on paper: Transactions' head (In, Out, the comparison and its line, off the 
 up to it (Private, Public, Linked) stand on one slip in `DS.receiptPaper`
 (`HomeSlip`). Accounts, Risks and Apps stay above it. No stamp and no
 "checked": it speaks only when a reading is behind, in the status line at
-its foot. A first run has no slip.
+its foot. A first run has no slip. Since 2026-12-14 it is a pointed bubble
+("Home is a chat").
 
 **Home's five places are an index (2026-12-14, owner, canvas "Home as a
 collage", 1: "lets ship 1 … but make the values gray").** Transactions,
-Statement, Round-ups, Watchlist and Following stand under the slip's tear on
-the page, above the category icons: a `body17` medium name, dots in
-`DS.textTertiary` to the figure (`HomeLeader`, dots, never a line), the
-figure grey, the chevron. One line while it fits; at the largest sizes the
+Statement, Round-ups, Watchlist and Following stand under the balance, above
+the category icons: a `body17` medium name, the figure grey, the chevron.
+Later that day they moved into a reply bubble and the dots went ("Home is a
+chat"). One line while it fits; at the largest sizes the
 figure goes under its name. Declined the same day, each built or drawn: the
 places on cards in a wallet (every colourway "unpolished"), a collage of
 objects (a till receipt, a calendar page, a punch card, a ticker tape, a
 photo strip; seen on the simulator, "too cute and doesn't really help"),
 tear-off tabs, rows led by small objects (they compete with the category
-icons), the index in a dotted ticket outline, the balance as a bubble with
-the places as its reply, and two slips. The balance as a bubble with the
-index under it (3c) was the close second.
+icons), the index in a dotted ticket outline, and two slips.
 
 **No tear, no loop (2026-12-14, owner: "people will laugh if we ship this
 version. lets do as you say, no torn marks and no sharpie").** The slip is a
-card with four rounded corners, and the index stands bare under it. Tried and
+card with rounded corners. Tried and
 pulled the same hour: a grey hand-drawn marker loop round the places, in
 white, grey and chalk, and a clean line on the sides and foot. Do not bring
 back a drawn mark or a torn edge on Home.
