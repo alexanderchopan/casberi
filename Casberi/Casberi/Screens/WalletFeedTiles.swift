@@ -112,7 +112,9 @@ struct WalletRowPitch: ViewModifier {
         // 72pt against the 54 of Transactions and Fees. It is room the row
         // grows INTO now: a name alone and a name over its line end at the
         // same pitch.
-        let extra = larger ? 2 * (FeedScreen.rowAirLarger - FeedScreen.rowAir) : 0
+        // A two-line feed row's own height (owner, 2026-12-15): Positions and
+        // Permissions stood 60 against the 52 of Fees and Subscriptions.
+        let extra: CGFloat = larger ? 12 : 0
         content.frame(minHeight: DSFeed.headHeight + extra)
             .padding(.vertical, FeedScreen.rowAir)
     }

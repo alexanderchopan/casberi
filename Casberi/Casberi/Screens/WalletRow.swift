@@ -108,6 +108,10 @@ struct WalletRow<Trailing: View>: View {
     var body: some View {
         HStack(alignment: titleWraps ? .top : .center, spacing: DS.Space.s3) {
             markView
+            // The figure stands on the name's line, as `DSFeedRow`'s does
+            // (owner, 2026-12-15): centred on the row, it sat between the
+            // name and its line on Positions alone.
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
                     .dsText(.body17).foregroundStyle(DS.textPrimary)
@@ -125,6 +129,7 @@ struct WalletRow<Trailing: View>: View {
             }
             Spacer(minLength: DS.Space.s2)
             trailing
+            }
         }
         .walletRowPitch()
         .contentShape(Rectangle())

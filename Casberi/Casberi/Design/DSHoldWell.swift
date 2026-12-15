@@ -8,15 +8,12 @@ import UIKit
 /// you hold and says "Keep holding"; let go early and it empties.
 ///
 /// **TWO TAPS, FOR A HAND THAT CANNOT HOLD.** With Switch Control or
-/// VoiceOver running, or the switch in Account › App on, the first tap
-/// fills it ("Tap again to …") and a second within four seconds acts.
+/// VoiceOver running the first tap fills it ("Tap again to …") and a second within four seconds acts.
 enum DSHold {
-    /// Account › App's switch, for anyone who would rather tap twice.
-    static let twoTapsKey = "move.twoTaps"
-
+    /// Only where a hold does not work. Account's "Hold | Tap twice" switch
+    /// went (owner, 2026-12-15: "it's too nerdy").
     static var twoTaps: Bool {
         UIAccessibility.isSwitchControlRunning || UIAccessibility.isVoiceOverRunning
-            || UserDefaults.standard.bool(forKey: twoTapsKey)
     }
 
     /// How long the armed well waits for its second tap.
@@ -54,20 +51,5 @@ struct DSHoldWell: View {
             .clipShape(shape)
         }
         .accessibilityHidden(true)
-    }
-}
-
-/// Account › App's line for the hold: "Hold" or "Tap twice". With Switch
-/// Control or VoiceOver running it is two taps whatever this says, and the
-/// line says so.
-struct DSHoldModeLine: View {
-    @AppStorage(DSHold.twoTapsKey) private var twoTaps = false
-
-    var body: some View {
-        let forced = UIAccessibility.isSwitchControlRunning || UIAccessibility.isVoiceOverRunning
-        AccountLine(label: String(localized: "Confirm a move"), value: nil) {
-            AccountSwitch(words: (String(localized: "Hold"), String(localized: "Tap twice")),
-                          second: twoTaps || forced, disabled: forced) { twoTaps = $0 }
-        }
     }
 }

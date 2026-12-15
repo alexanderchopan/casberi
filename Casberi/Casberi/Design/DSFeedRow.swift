@@ -149,7 +149,9 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     private var threadWords: some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                title
+                // An ask already said by the name over it ("Dispute opened")
+                // leaves the fact alone, at the words' edge.
+                if !shownName.isEmpty { title }
                 trailing
             }
             if threadLine, let line = shownLine {

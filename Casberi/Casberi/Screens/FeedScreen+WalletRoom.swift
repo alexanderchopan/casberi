@@ -137,7 +137,10 @@ extension FeedScreen {
         // 2026-12-07): Places its total and line, Fees its total and
         // words, Round-ups its ring.
         case .places, .fees, .roundUps:
+            // The head's own foot goes: a named list follows, and its air is
+            // the one section gap (Round-ups' month carries less of its own).
             walletSpendingFigure(page: section)
+                .padding(.bottom, section == .roundUps ? DS.Space.s4 - DS.Space.s6 : -DS.Space.s6)
         // **SUBSCRIPTIONS, AND ONLY THEM (prd §1111).** The calendar shows
         // each renewal on its day and the statement what they cost a month;
         // what waits on you and the dated rows moved to Home. It starts the
@@ -1126,7 +1129,7 @@ extension FeedScreen {
                ? [.init(walletRevoking?.word ?? String(localized: "Revoke all \(revocable.count)"),
                         id: "revoke-all", waits: walletRevoking != nil) { walletRevoke(Array(revocable)) }]
                : [])
-        if !acts.isEmpty { walletReplies(acts) }
+        if !acts.isEmpty { walletReplies(acts, named: true) }
     }
 
     /// Approvals — what someone else can still move (2026-08-03, prd §292).
@@ -3339,8 +3342,13 @@ extension FeedScreen {
     }
 
     /// What you can do on this page, as your replies (`DSReplyActs`).
-    func walletReplies(_ acts: [DSReplyActs.Act]) -> some View {
-        Section { DSReplyActs(acts: acts).walletRepliesRow() }
+    /// `named`: a named list follows, whose own air is the section gap.
+    func walletReplies(_ acts: [DSReplyActs.Act], named: Bool = false) -> some View {
+        Section {
+            DSReplyActs(acts: acts)
+                .padding(.bottom, named ? -(DSBubble.gap + Self.rowAir) : 0)
+                .walletRepliesRow()
+        }
     }
 
     /// Whether `name` is the title of the Wallet page on screen — a page a

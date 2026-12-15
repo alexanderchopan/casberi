@@ -188,7 +188,7 @@ struct PlacesHead: View {
         }
         .padding(.horizontal, DSRoomChassis.rowInset - HomeSlipPaper.margin)
         .padding(.vertical, DS.Space.s3)
-        .background(SectionPanel.fill, in: DSBubble.told(HomeSlipPaper.corner))
+        .background(SectionPanel.fill, in: DSBubble.told())
         .dsOpeningEdge()
     }
 }

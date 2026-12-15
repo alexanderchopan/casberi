@@ -92,6 +92,12 @@ stays("Rate · $1.2k")                                     // a suffix is not a 
 stays("Price · $$40")                                     // two symbols
 stays("Mixed · $40 €")                                    // one each side
 
+// A balance in whole units.
+for (from, to) in [("$3,481.22", "$3,481"), ("$999.60", "$1,000"), ("€12.49", "€12"), ("−$1,200.50", "−$1,201"),
+                   ("$900", "$900"), ("$0.42", "$0.42"), ("₿1.25", "₿1.25"), ("4,20 €", "4,20 €"), ("$••••", "$••••")] {
+    check(MoneyClause.whole(from) == to, "a balance of \(from) reads \(to)")
+}
+
 
 if failures > 0 { print("✗ \(failures) money-clause case(s) failed"); exit(1) }
 SWIFT

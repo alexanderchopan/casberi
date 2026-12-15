@@ -1604,7 +1604,7 @@
         }
       }
     },
-    "Colour" : {
+    "Color" : {
       "extractionState" : "manual",
       "localizations" : {
         "es" : {
@@ -296139,34 +296139,6 @@
         }
       }
     },
-    "Confirm a move" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirmar un movimiento"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "送金の確定"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "이동 확인"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "确认操作"
-          }
-        }
-      }
-    },
     "Hold" : {
       "localizations" : {
         "es" : {
@@ -296191,34 +296163,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按住"
-          }
-        }
-      }
-    },
-    "Tap twice" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Dos toques"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "2回タップ"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "두 번 탭"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "点两次"
           }
         }
       }

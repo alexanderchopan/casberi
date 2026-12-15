@@ -285,7 +285,7 @@ struct SettingsRows: View {
                         withAnimation(DS.Motion.standard) { ThemeStore.shared.isLight.toggle() }
                     }),
             // Your colour (D1, 2026-12-10): the pick's hue, five on offer.
-            RowSpec(title: "Colour",
+            RowSpec(title: "Color",
                     value: ThemeStore.pickWord(ThemeStore.shared.pick),
                     badge: ("paintpalette.fill", DS.pickInk),
                     action: { open(.colour) { colourOpen = true } }),

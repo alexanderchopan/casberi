@@ -799,6 +799,7 @@ extension FeedScreen {
         case .permissions:
             walletPermissionRows(standsEmpty: true)
         case .threats:
+            walletRisksOpening
             // What gives your addresses away, by Nymis (prd §1701).
             let privacy = walletPrivacySlots
             walletPrivacySection(privacy)

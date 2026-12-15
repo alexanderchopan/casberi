@@ -137,7 +137,7 @@ enum DemoSeedAll {
         // shape that sent the user to this pass: a sentence about seven people
         // over a lead that drew one of them and 176pt of black.
         ("New post notifications for mia and 6 others",
-         "mia", "New colour study up. Twelve greens, one winner.", "mia", 2, 11),
+         "mia", "New color study up. Twelve greens, one winner.", "mia", 2, 11),
     ]
 
     /// The digest row's ref, FOUND rather than remembered.
@@ -1571,7 +1571,7 @@ enum DemoSeedAll {
             // screenshot had one to lift.
             ("Lisbon — Alfama walking route · \(demoLongDay(9)) 18:40", ["Lisbon", "Maps"], 5, 9),
             ("Shakshuka for four", ["Recipes"], 8, 8),
-            ("Figma — colour ramp", ["Figma"], 12, 14),
+            ("Figma — color ramp", ["Figma"], 12, 14),
             ("Half-marathon plan — week 6", ["Running"], 19, 21),
             ("Lisbon — tram 28 timetable", ["Lisbon", "Maps"], 26, 10),
             ("Pace chart — last four runs", ["Running"], 40, 16),
@@ -3939,7 +3939,7 @@ enum DemoSeedAll {
             // is the object, the board its qualifier (prd §915).
             ("Order the tiles — Kitchen", 2), ("Confirm the joiner — Kitchen", 5),
             ("Book the Lisbon flat — Trip", 9),
-            ("Pick the grout colour — Kitchen", 1), ("Pack for Lisbon — Trip", 12),
+            ("Pick the grout color — Kitchen", 1), ("Pack for Lisbon — Trip", 12),
         ]
         out += trello.enumerated().map { i, c in
             row(.reminder, c.0, source: "Trello", ref: "demo:trello:\(i)", days: c.1, hour: 9,

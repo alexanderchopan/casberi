@@ -371,7 +371,7 @@ Pages behind Home, each with a way back by swiping right.
   category map (2026-12-07, user: it "isn't supposed to be there"; deleted
   with its model). Every add row on the Wallet's pages (Watch a token, Follow an
   account, Track a subscription) is one look: your reply, trailing (2026-12-15).
-- **Risks:** permissions (approvals, including one NFT's, and delegations) and threats (address
+- **Risks:** opens on how many you have not seen, the number on Home's door, and where they are (2026-12-15). Permissions (approvals, including one NFT's, and delegations) and threats (address
   poisoning, fake tokens, fake transfers). Opening a received transfer checks
   its sender again against the addresses you know today, so a lookalike that
   landed before you first paid the real one is flagged before Copy. Three scans, each run only on a
@@ -554,7 +554,7 @@ signed by this phone's key with a recovery key and an optional co-signer.
   in your own browser, without Tor, is yours to choose. In Move a
   balance Helios could not prove says "not checked against Ethereum". A pasted address that imitates one you know shows both in full under To,
   the differing characters marked, with "Send to …49a2 instead". Ready, the slip stands on the foot, its torn edge just over the act. Every act that moves money is a
-  well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver, or "Tap twice" in Account › App, it is
+  well that fills as it is held ("Keep holding"); with Switch Control or VoiceOver it is
   two taps ("Tap again to send"). A move that failed says whether money moved: "Nothing was sent" until a
   network had it, and after that "It may have gone through: check Transactions before trying again". A node or bundler that did not answer adds the one step: "Try again in a minute". A public send a bundler took and the chain has not shown says "Not seen yet · checking" on its slip, never the stamp; it is kept and followed at every wallet pass, and told landed or failed while you are away, as a move that fails while you are away now is (2026-12-10). A Holdings row whose check against
   Ethereum could not run says "Not checked against Ethereum", in grey. Balances on Base and Robinhood come from Zerion and Alchemy, said nowhere (2026-12-10, out of Risks: a wrong figure cannot spend what is not there); only a failed Ethereum proof is said inline. Home drops by your own send as it lands, with "After your send of $20 · checking" until the read shows it; the read wins. Robinhood asks Alchemy's bundler when Pimlico's does not answer. No profit or cost basis per token (ruled out 2026-12-09: it may make errors). Privacy Pools' review says how long it

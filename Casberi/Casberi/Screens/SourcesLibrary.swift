@@ -93,6 +93,8 @@ struct SourcesLibrary: View {
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s1)
             .background(SectionPanel.fill, in: DSBubble.list())
+            // Out to the Wallet's lists' edge, the words in the page's column.
+            .dsOpeningEdge()
         }
     }
 
@@ -402,7 +404,7 @@ struct SourcesCategoryRow: View {
                     }
                 }
                 Image(systemName: "chevron.right")
-                    .dsGlyph(.caption, weight: .semibold)
+                    .dsGlyph(.tick, weight: .bold)
                     .foregroundStyle(DS.textSecondary)
                     .accessibilityHidden(true)
             }

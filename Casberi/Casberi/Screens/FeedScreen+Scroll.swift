@@ -178,6 +178,7 @@ extension FeedScreen {
         }
         ForEach((picked.map { [$0] } ?? categories).map(Self.sectionID), id: \.self) { id in
             let category = String(id.dropFirst(Self.sectionPrefix.count))
+            let underChips = category == drawn.first && Self.homeChipsDrawn(Self.homeChipNames(drawn))
             // Live again inside the closure: `List` may run it after a heal
             // deleted a row the body's own filter saw alive.
             // ONE ROW PER APP (prd §1807, user: "if someone is following
@@ -207,7 +208,7 @@ extension FeedScreen {
                 if category == RoomAccounts.lifeRoom {
                     let life = lifeActivityRows(byCategory, asked: needs)
                     activitySection(category, life.coming + life.newest, nextEventID: nextEventID, open: nil,
-                                    keeps: Set(life.coming.map(\.id)), yours: Set(life.newest.map(\.id)), alone: picked != nil)
+                                    keeps: Set(life.coming.map(\.id)), yours: Set(life.newest.map(\.id)), alone: picked != nil, underChips: underChips)
                 } else {
         // **SEEN ROWS LEAVE (user, 2026-12-08, over 2026-12-05's "every
         // category stays"):** a row on screen when you last left Home is
@@ -220,7 +221,7 @@ extension FeedScreen {
                                     : objectFolded(Self.homePerApp(rows.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) })),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection,
-                                mine: category == RoomAccounts.agentsRoom, alone: picked != nil)
+                                mine: category == RoomAccounts.agentsRoom, alone: picked != nil, underChips: underChips)
                 }
             } else if category == RoomAccounts.lifeRoom {
                 lifeFeedSection(rows, nextEventID: nextEventID)
@@ -326,7 +327,7 @@ extension FeedScreen {
                          open: (() -> Void)?, fades: Bool = true, keeps: Set<UUID> = [],
                          keepsWord: Bool = false, mine: Bool = false,
                          yours: Set<UUID> = [], alone: Bool = false, large: Bool = false,
-                         rowOpens: (() -> Void)? = nil) -> some View {
+                         rowOpens: (() -> Void)? = nil, underChips: Bool = false) -> some View {
         let _ = { memo.sectionCounts[name] = rows.count }()
         // A category with nothing new leaves Activity; a word that opens a
         // page (the Wallet's, Notes') stays, alone (prd §1831).
@@ -354,7 +355,8 @@ extension FeedScreen {
                 if alone {
                     Color.clear.frame(height: DS.Space.s3).accessibilityHidden(true)
                 } else {
-                    ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [])
+                    ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [],
+                                 air: underChips ? ActivityWord.underChips : ActivityWord.sectionAir)
                 }
             } rows: {
                 if let asking {
@@ -730,7 +732,8 @@ extension FeedScreen {
                 // Every ask, the Wallet's behind its one row counted too.
                 ActivityWord(name: WalletSection.needsYou.label, open: nil,
                              more: homeHeadShown ? "\((wants != nil ? 1 : 0) + needs + risks + shownBroken.count + shownWaiting.count)"
-                                : showsNeeds && first != nil && needs > 1 ? String(localized: "\(needs - 1) more") : nil)
+                                : showsNeeds && first != nil && needs > 1 ? String(localized: "\(needs - 1) more") : nil,
+                             air: ActivityWord.underDoors)
             } rows: {
                 if let wants {
                     activityAskRow(glyph: WalletSection.yourAccount.glyph,
@@ -1007,7 +1010,7 @@ extension FeedScreen {
                 ActivitySeen.shared.leavingForPage()
                 // Under Activity, and back to it (prd §1827, §1840).
                 chrome.openWalletActivity(fromActivity: back)
-            })
+            }, air: DS.Space.s6)
         } rows: {
             // **NOTHING YET SAYS WHAT TO DO (prd §2027, user, of "Your
             // account · No moves yet": "we just have add money there").**
@@ -2205,6 +2208,16 @@ struct ActivityWord: View {
     var more: String? = nil
     /// The section's rows that could be new: how many are, beside the name.
     var news: [UUID] = []
+    /// The air over the name on Home.
+    var air: CGFloat = Self.sectionAir
+    /// **48pt BETWEEN HOME'S SECTIONS (owner, 2026-12-15: "yes, do 48pt").**
+    /// A section there is a run of loose bubbles, so the 36 it had read as
+    /// part of the run above; with the bubbles' own air this draws 48.
+    static let sectionAir: CGFloat = DS.Space.s6 + 12
+    /// Needs you, under the doors, whose row carries 21 of its own: 48 too.
+    static let underDoors: CGFloat = DS.Space.s6 - 9
+    /// The first section under the filter chips, which belong to it: 30.
+    static let underChips: CGFloat = DS.Space.s6
     @Environment(\.feedSectionClose) private var close
     /// In a thread the name is who is speaking: a small label over the
     /// bubbles, at their leading edge (canvas "Home: bubbles, not cards", A).
@@ -2261,7 +2274,7 @@ struct ActivityWord: View {
         .lineLimit(1)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, DSRoomChassis.rowInset)
-        .padding(.top, DS.Space.s6)
+        .padding(.top, air)
         .padding(.bottom, DS.Space.s1)
         .contentShape(Rectangle())
     }

@@ -203,7 +203,7 @@ the app tells you; everywhere else shares their corner and a larger voice.
   headings and figures are unchanged, and the paper keeps its own sizes.
 - **C2, told on Home** (superseded the same day, below): each ask in Needs
   you stood in its own `lifted` told bubble on the plate.
-- **D1, your colour:** Settings › App › Colour picks the pick's hue (Gray,
+- **D1, your colour:** Settings › App › Color picks the pick's hue (Gray,
   Pink, Violet, Blue, Teal, Ink; `ThemeStore.pick`). `brandInk`/`pickInk` and
   Move's main acts (`DS.pickFill`) follow it; the mark stays pink. Gray is the
   default (2026-12-10, calm), and since 2026-12-15 grey means grey: picks and glyphs are
@@ -227,7 +227,11 @@ replies `#2c2c2e` (`DSBubble.lifted`), what is said and a page's answer
 answer: Positions on what you put in and what you borrowed, two facts and
 never a net worth; NFTs on its count over the pieces. A borrow near its line
 is amber on Holdings and on its row, and its row says "Borrowed". A list's
-money is `price17`, every digit, never "$5K". Home has no plate under its feed. Needs you is
+money is `price17`, every digit, never "$5K", and stands on the name's line,
+never centred on the row (2026-12-15). A two-line row is 52pt on every page. A balance is whole dollars
+(`MoneyClause.whole`); cents are a payment's or a charge's. One section gap under an opening too:
+a page whose first list is named takes the head's own foot away. Apps' lists and Account's plates reach
+the same edge, their words in the page's column, and every door's chevron is `tick`, bold. Home has no plate under its feed. Needs you is
 ONE bubble in the same grey, never one per ask and never a lighter grey.
 Wallet pages' rows take `rowAirLarger`. Earn's Deposit and Withdraw stand
 under its title as Buy's kinds do. The launch screen and the app's window are
@@ -301,6 +305,7 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   point at its foot, stopping `HomeSlipPaper.short` from where the rows end.
   The day's move stands under the figure in grey: the balance is the one
   green thing on Home. Amends the slip's four round corners.
+- **Sections stand 48pt apart (2026-12-15), and Needs you under the doors; the first under the filter chips 30.**
 - **Runs.** A section's bubbles stand 4pt apart, shared corners tucked to 12,
   the point on the last alone (`DSThreadRun`). All share the balance's edge.
 - **Your own words stand on your side** (later the same day, over "the

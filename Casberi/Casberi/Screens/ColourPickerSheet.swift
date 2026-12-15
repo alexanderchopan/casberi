@@ -9,7 +9,7 @@ struct ColourPickerSheet: View {
     @Bindable private var theme = ThemeStore.shared
 
     var body: some View {
-        DSTray(title: "Colour", height: 590) {
+        DSTray(title: "Color", height: 590) {
             VStack(spacing: DS.Space.s2) {
                 ForEach(ThemeStore.picks) { pick in
                     row(pick)

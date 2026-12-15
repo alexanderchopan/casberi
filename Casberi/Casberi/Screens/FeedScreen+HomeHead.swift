@@ -1392,9 +1392,12 @@ extension FeedScreen {
     /// The risks found and not yet seen: Home's ask (prd §1843), the count
     /// Home's Risks card wore.
     var homeRisksUnseen: Int {
-        guard homeHeadShown else { return 0 }
-        return walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count
-            + knownRisksUnseen
+        homeHeadShown ? risksUnseen : 0
+    }
+
+    /// The Risks page opens on the number Home's door wears.
+    var risksUnseen: Int {
+        walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count + knownRisksUnseen
     }
 
     /// **THE CATEGORIES ARE FILTER CHIPS (owner, 2026-12-14, canvas "Home":

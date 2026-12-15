@@ -867,11 +867,10 @@ struct MoveHoldWord: View {
     @State private var pressing = false
     /// Two taps: the first armed it, and when.
     @State private var armedAt: Date?
-    @AppStorage(DSHold.twoTapsKey) private var twoTapsChosen = false
 
     /// Round 3 (2026-12-08): the hold is a well across the foot
     /// (`DSHoldWell`), filling as it is held; two taps where a hold is hard.
-    private var twoTaps: Bool { twoTapsChosen || DSHold.twoTaps }
+    private var twoTaps: Bool { DSHold.twoTaps }
 
     private var shown: String {
         if armedAt != nil { return DSHold.tapAgain(word) }

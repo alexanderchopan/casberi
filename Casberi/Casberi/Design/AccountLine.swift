@@ -132,8 +132,8 @@ struct AccountLine<Trailing: View>: View {
 
     static var chevron: some View {
         Image(systemName: "chevron.right")
-            .dsGlyph(.subhead, weight: .semibold)
-            .foregroundStyle(DS.textTertiary)
+            .dsGlyph(.tick, weight: .bold)
+            .foregroundStyle(DS.textSecondary)
             .accessibilityHidden(true)
     }
 
@@ -145,8 +145,8 @@ struct AccountLine<Trailing: View>: View {
             Self.chevron
         case .leaves:
             Image(systemName: "arrow.up.right")
-                .dsGlyph(.caption, weight: .semibold)
-                .foregroundStyle(DS.textTertiary)
+                .dsGlyph(.tick, weight: .bold)
+                .foregroundStyle(DS.textSecondary)
                 .accessibilityHidden(true)
         case .acts(let word, let busy):
             Text(verbatim: word)
@@ -195,7 +195,8 @@ struct AccountPlate<Content: View>: View {
     var glyph: String = ""
     @ViewBuilder let content: () -> Content
 
-    static var bleed: CGFloat { DS.Space.s3 }
+    /// To the Wallet's bubbles' edge (`HomeSlipPaper.margin`).
+    static var bleed: CGFloat { DSRoomChassis.rowInset - HomeSlipPaper.margin }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {

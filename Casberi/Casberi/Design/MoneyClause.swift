@@ -34,6 +34,26 @@ enum MoneyClause {
         return (head, tail)
     }
 
+    /// A balance in whole units: "$3,481.22" is "$3,481" (2026-12-15: a page
+    /// whose total has no cents listed one that had). Only a figure ending in
+    /// two decimals is touched, never Bitcoin, and never one under 1, which
+    /// would read as nothing.
+    static func whole(_ amount: String) -> String {
+        guard isFigure(amount), !amount.contains("₿") else { return amount }
+        let parts = amount.split(separator: ".", omittingEmptySubsequences: false)
+        guard parts.count == 2, parts[1].count == 2, let cents = Int(parts[1]) else { return amount }
+        let head = parts[0].filter { $0.isASCII && $0.isNumber }
+        guard let units = Int(head), units >= 1, let first = parts[0].firstIndex(where: { $0.isASCII && $0.isNumber })
+        else { return amount }
+        let rounded = String(units + (cents >= 50 ? 1 : 0))
+        var grouped = ""
+        for (i, digit) in rounded.reversed().enumerated() {
+            if i > 0, i % 3 == 0, head.count < 4 || parts[0].contains(",") { grouped.append(",") }
+            grouped.append(digit)
+        }
+        return String(parts[0][..<first]) + String(grouped.reversed())
+    }
+
     private static let symbols: Set<Character> = ["$", "€", "£", "¥", "₩", "₹", "₿"]
     private static let separators: Set<Character> = [",", ".", " ", "\u{00A0}", "\u{202F}"]
 

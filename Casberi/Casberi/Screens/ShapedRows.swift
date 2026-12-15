@@ -802,9 +802,12 @@ struct BandRow: View {
         // $84.20"): money out, signed as every spend is (prd §2025). A
         // balance is not a spend (2026-12-11, Linked's "Not in your total"
         // drew Acorns' Invest as −$3,481.22): a state row stays unsigned.
+        // In whole dollars, as every balance is; cents are a payment's.
         let titleFigure: String? = titleMoney.map { $0.amount }.map { amount in
-            moneyColumn && !MoneyReceipt.isState(source: thing.source, ref: thing.sourceRef)
-                && !(amount.hasPrefix("−") || amount.hasPrefix("-") || amount.hasPrefix("+"))
+            if moneyColumn, MoneyReceipt.isState(source: thing.source, ref: thing.sourceRef) {
+                return MoneyClause.whole(amount)
+            }
+            return moneyColumn && !(amount.hasPrefix("−") || amount.hasPrefix("-") || amount.hasPrefix("+"))
                 ? "−" + amount : amount
         }
         // ONE ANATOMY (prd §744). The title leads; the line says who and

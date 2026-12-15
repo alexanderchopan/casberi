@@ -117,6 +117,8 @@ struct WalletApprovalExposureCard: View {
         } label: {
             HStack(spacing: DS.Space.s3) {
                 AssetMark(name: grant.spender, size: DS.Face.list)
+                // On the name's line, as every list's figure (`WalletRow`).
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(grant.spender)
                         .dsText(.body17)
@@ -135,6 +137,7 @@ struct WalletApprovalExposureCard: View {
                 }
                 if revocable.contains(grant.thingID), let revoke {
                     revokeWord(grant, revoke)
+                }
                 }
             }
             .walletRowPitch()
@@ -157,7 +160,10 @@ struct WalletApprovalExposureCard: View {
                 .foregroundStyle(revoking == nil ? DS.pickInk : DS.textTertiary)
                 .lineLimit(1)
                 .fixedSize()
-                .frame(minHeight: 44)
+                // A finger's height to press, the word's own to lay out.
+                .padding(.vertical, DS.Space.s3)
+                .contentShape(Rectangle())
+                .padding(.vertical, -DS.Space.s3)
         }
         .buttonStyle(RowPress())
         .disabled(revoking != nil)
