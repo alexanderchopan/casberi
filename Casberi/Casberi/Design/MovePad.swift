@@ -499,7 +499,10 @@ struct MovePadAmount: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .contentTransition(.numericText())
                     .animation(DS.Motion.standard, value: note.text)
-                    .padding(.leading, MovePad.inset)
+                    // In the figure's own column, never at the card's edge
+                    // (walked 2026-12-15: Privacy Pools' "in your account").
+                    .padding(.leading, MovePad.inset + MovePad.plateOutset
+                             + (flip != nil || lead != nil || leadDollars || leadBlank ? MovePad.leadColumn + DS.Space.s3 : 0))
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -551,7 +551,9 @@ struct MovePrivateSentence<Head: View>: View {
                                     face: move.tag == nil && move.link == nil ? move.recipient : nil) { toggle(.recipient) })
             if move.canGoAway {
                 out.append(MoveDeckStep(id: "network", word: String(localized: "Network"), on: open == .network,
-                                        answered: true, value: Self.networkName(move.destination)) { toggle(.network) })
+                                        answered: true, value: Self.networkName(move.destination),
+                                        // Its mark, never the "+" of one still to choose (walked 2026-12-15).
+                                        mark: MoveSentence.networkMark(chainId: move.destination).map { MoveRowMark(network: $0) }) { toggle(.network) })
             }
         } else {
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true,
@@ -1027,6 +1029,10 @@ struct MovePrivateSentence<Head: View>: View {
                 // The word names what is missing (prd §1805).
                 // Grey, as public Send's ask is: pink is the act's.
                 MoveFootWord(word: String(localized: "Choose an address"), asks: true) { toggle(.recipient) }
+            } else if move.amount.isEmpty, move.finishing == nil {
+                // As Aztec's, Railgun's and public Send's: never a grey Hold
+                // to send that says nothing (2026-12-15).
+                MoveFootWord(word: String(localized: "Choose an amount"), asks: true) { toggle(.amount) }
             } else {
                 MoveHoldWord(word: String(localized: "Hold to send"), enabled: ready) {
                     open = nil
