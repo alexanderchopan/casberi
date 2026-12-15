@@ -223,7 +223,9 @@ Wallet card stands on one `SectionPanel` bubble (a Transactions day does not, se
 s3 gap between two bubbles. **Three greys, one order (2026-12-15): your
 replies `#2c2c2e` (`DSBubble.lifted`), what is said and a page's answer
 `#1c1c1e` (`DSBubble.quiet`, `SectionPanel.said`), a list `#121214`
-(`SectionPanel.fill`; white in light).** Every Wallet page opens on its own
+(`SectionPanel.fill`; white in light).** No bubble or
+card is lighter than `#2c2c2e`. Where it sits takes the darker two, Private
+`#1c1c1e` and Public `#121214`. Every Wallet page opens on its own
 answer: Positions on what you put in and what you borrowed, two facts and
 never a net worth; NFTs on its count over the pieces. A borrow near its line
 is amber on Holdings and on its row, and its row says "Borrowed". A list's

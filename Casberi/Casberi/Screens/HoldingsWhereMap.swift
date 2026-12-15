@@ -100,8 +100,12 @@ struct HoldingsWhereMap: View {
             style: .continuous)
     }
 
-    private static let privateGrey = Color.adaptive(dark: "#3a3a3e", light: "#d2d2d8")
-    private static let publicGrey = Color.adaptive(dark: "#242427", light: "#e6e6eb")
+    /// **THE PAGE'S OWN TWO GREYS IN DARK (owner, 2026-12-15: "its too
+    /// bright"; canvas "Casberi: darker grays", A).** Private is the balance
+    /// card's (`DSBubble.quiet`), Public the list's (`SectionPanel.fill`): at
+    /// `#3a3a3e` the map was the one block in the app that light.
+    private static let privateGrey = Color.adaptive(dark: "#1c1c1e", light: "#d2d2d8")
+    private static let publicGrey = Color.adaptive(dark: "#121214", light: "#e6e6eb")
 
     private func cell(_ tile: HoldingsWhere.Tile, isPrivate: Bool, shape: UnevenRoundedRectangle) -> some View {
         let one = tile.blocks.count == 1 ? tile.blocks.first : nil
