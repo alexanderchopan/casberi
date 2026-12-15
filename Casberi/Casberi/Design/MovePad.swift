@@ -46,13 +46,13 @@ enum MovePad {
 }
 
 /// **EVERY SIDE IS A BUBBLE (owner, 2026-12-10, B1; retiring 2026-12-06's
-/// "lets do bare").** Shut, it is the quiet grey; open, the lifted one, its
-/// word in the pick's ink.
+/// "lets do bare").** Shut, it is the page's darkest grey; open, a step up
+/// (2026-12-15), its word in the pick's ink.
 struct MovePadPlate: View {
     let on: Bool
     var body: some View {
         DSBubble.told()
-            .fill(on ? DSBubble.lifted : DSBubble.quiet)
+            .fill(on ? DSBubble.step : DSBubble.news)
             .padding(.vertical, MovePad.plateInset)
     }
 }

@@ -70,7 +70,7 @@ extension FeedScreen {
                 page.feesTotal > 0 || !page.fees.isEmpty
                     ? statementDoor(WalletSection.fees.label, mask ?? Self.statementMoney(page.feesTotal),
                                     page.fees.isEmpty ? nil : .fees) : nil,
-            ].compactMap { $0 })
+            ].compactMap { $0 }, fill: DSBubble.step)
         }
         .dsOpeningEdge()
         .id(reading.month)

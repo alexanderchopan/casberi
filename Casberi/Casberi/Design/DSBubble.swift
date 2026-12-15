@@ -21,6 +21,12 @@ enum DSBubble {
     /// keeps `quiet`, so it stands out from the news; Home's money took this
     /// one later that day (`HomeSlipPaper.fill`).
     static let news = Color.adaptive(dark: "#121214", light: "#ebebf0")
+    /// **A PAGE STARTS AT THE DARKEST GREY (owner, 2026-12-15, canvas
+    /// "Casberi: darker grays": "i like the second row too the darker one").**
+    /// A page's opening, Move's fields and its lists take `news`, as Home's
+    /// money does; this is the one step up, for the field you are in and
+    /// Statement's doors. Light keeps `lifted`'s own.
+    static let step = Color.adaptive(dark: "#1c1c1e", light: "#dedee3")
     /// The open field, and a grey reply: the Move button's own grey.
     static let lifted = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")
     /// A field's and a list's corner.
@@ -248,7 +254,7 @@ struct DSBubbleStack<Content: View>: View {
                             .padding(.horizontal, DSBubble.outset)
                             .padding(.vertical, DS.Space.s2)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(DSBubble.quiet, in: pointed ? AnyShape(DSBubble.told()) : AnyShape(DSBubble.list()))
+                            .background(DSBubble.news, in: pointed ? AnyShape(DSBubble.told()) : AnyShape(DSBubble.list()))
                             // One container per bubble: VoiceOver's
                             // containers rotor walks section to section.
                             .accessibilityElement(children: .contain)

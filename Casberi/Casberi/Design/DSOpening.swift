@@ -18,7 +18,7 @@ struct DSOpening<Content: View>: View {
             .environment(\.dsInOpening, true)
             .frame(maxWidth: wide ? .infinity : nil, alignment: .leading)
             .padding(DS.Space.s4)
-            .background(DSBubble.quiet, in: DSBubble.told(HomeSlipPaper.corner))
+            .background(DSBubble.news, in: DSBubble.told(HomeSlipPaper.corner))
             .bubbleArrives(0, from: DSBubble.dealt, once: true)
             .frame(maxWidth: .infinity, alignment: .leading)
             .accessibilityElement(children: .contain)
@@ -168,6 +168,8 @@ struct DSReplyDoors: View {
     }
 
     let doors: [Door]
+    /// `step` where the page has no other grey this light (Statement).
+    var fill: Color = DSBubble.lifted
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
@@ -186,7 +188,7 @@ struct DSReplyDoors: View {
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s2)
-        .background(DSBubble.lifted, in: DSBubble.reply(HomeSlipPaper.corner))
+        .background(fill, in: DSBubble.reply(HomeSlipPaper.corner))
         .bubbleArrives(1, from: DSBubble.dealt)
         .environment(\.dsThreadTrailing, true)
         .padding(.leading, HomeSlipPaper.short)
