@@ -17,7 +17,7 @@ import { connectGate } from './connect-gate.js';
 import { BrowserEmbeddedWallet } from '@aztec-labs/wallets/embedded';
 import { Fr, GrumpkinScalar } from '@aztec-labs/aztec.js/fields';
 import { WalletSchema } from '@aztec-labs/aztec.js/wallet';
-import { Contract, BatchCall } from '@aztec-labs/aztec.js/contracts';
+import { Contract, BatchCall, NO_WAIT } from '@aztec-labs/aztec.js/contracts';
 import { AztecAddress } from '@aztec-labs/aztec.js/addresses';
 import { getCanonicalFeeJuice } from '@aztec-labs/protocol-contracts/fee-juice/lazy';
 import { computeSecretHash } from '@aztec-labs/aztec.js/crypto';
@@ -29,6 +29,7 @@ import shieldBridgeJSON from '../shield/bridge.json';
 import shieldProxyJSON from '../shield/proxy.json';
 import { EthAddress } from '@aztec-labs/aztec.js/addresses';
 import { TxHash } from '@aztec-labs/aztec.js/tx';
+import { waitForTx } from '@aztec-labs/aztec.js/node';
 import { computeL2ToL1MessageHash } from '@aztec-labs/stdlib/hash';
 import { sha256ToField } from '@aztec-labs/foundation/crypto/sha256';
 import { jsonStringify } from '@aztec-labs/foundation/json-rpc';
@@ -340,7 +341,10 @@ function takeWarm(key) {
   return w.picked;
 }
 
-function sendOwn(wallet, interaction, gasJSON, ownHolds, payments = 1, key = null) {
+// `onSent`, when given, is told the transaction the moment Aztec's node has
+// taken it, before its block is awaited: what can only be claimed with it is
+// kept then (2026-12-15), since iOS may end this page during the wait.
+function sendOwn(wallet, interaction, gasJSON, ownHolds, payments = 1, key = null, onSent = null) {
   const me = AztecAddress.fromStringUnsafe(accountAddress);
   const wait = { waitForStatus: 'proposed', timeout: 1800 };
   sendingOwn++;
@@ -350,13 +354,22 @@ function sendOwn(wallet, interaction, gasJSON, ownHolds, payments = 1, key = nul
       if (key) await warmJoin(key);
       return (key && takeWarm(key)) || feeFor(wallet, interaction, gasJSON, payments);
     },
-    send: async options => (await interaction.send({ from: me, ...(options ?? {}), wait })).receipt,
+    send: async options => {
+      if (!onSent) return (await interaction.send({ from: me, ...(options ?? {}), wait })).receipt;
+      const { txHash } = await interaction.send({ from: me, ...(options ?? {}), wait: NO_WAIT });
+      onSent(txHash.toString());
+      return waitForTx(wallet.aztecNode, txHash, { ...wait, initialDelay: 1 });
+    },
     reached: sendsReached,
     ownHolds,
     log,
   }));
   return run.finally(() => { sendingOwn--; });
 }
+
+// Asked before a send pays from the account's own gas: holding none, it is
+// told so and nothing is proved (a top-up Aztec has not carried pays nothing).
+const holdsGas = wallet => async () => (await ownFeeJuice(wallet)) > 0n;
 
 // What the account holds of its own Fee Juice; nothing when it cannot be read.
 async function ownFeeJuice(wallet) {
@@ -635,7 +648,7 @@ const own = {
     const me = AztecAddress.fromStringUnsafe(accountAddress);
     const token = await Contract.at(AztecAddress.fromStringUnsafe(asset.token), shieldToken, wallet);
     const send = token.methods.transfer_private_to_private(me, AztecAddress.fromStringUnsafe(to), BigInt(units), 0n);
-    const { receipt, paid, gasNonce } = await sendOwn(wallet, send, gasJSON, undefined, 1, warmKey(symbol, [{ to, units }], gasJSON));
+    const { receipt, paid, gasNonce } = await sendOwn(wallet, send, gasJSON, holdsGas(wallet), 1, warmKey(symbol, [{ to, units }], gasJSON));
     log('sentPrivately', { tx: receipt.txHash.toString(), status: receipt.status, paid });
     return { tx: receipt.txHash.toString(), status: String(receipt.status), paid, gasNonce };
   },
@@ -694,7 +707,7 @@ const own = {
     const sends = pays.map(p => token.methods.transfer_private_to_private(me, AztecAddress.fromStringUnsafe(p.to), BigInt(p.units), 0n));
     const interaction = sends.length === 1 ? sends[0] : new BatchCall(wallet, sends);
     const key = warmKey(symbol, pays, gasJSON);
-    const { receipt, paid, gasNonce } = await sendOwn(wallet, interaction, gasJSON, undefined, pays.length, key);
+    const { receipt, paid, gasNonce } = await sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key);
     log('sentPrivatelyMany', { tx: receipt.txHash.toString(), status: receipt.status, paid, pays: pays.length });
     return { tx: receipt.txHash.toString(), status: String(receipt.status), paid, gasNonce };
   },
@@ -724,7 +737,6 @@ const own = {
       { nonce: 0n, signature: Array(64).fill(0) },
       { max_amount: BigInt(p.maxAmount), nonce: BigInt(p.nonce), deadline: BigInt(p.deadline), signature: p.signature },
     ).with({ authWitnesses: [witness] });
-    const { receipt, paid, gasNonce } = await sendOwn(wallet, exit, gasJSON);
     const info = await wallet.aztecNode.getNodeInfo();
     // The message the portal will consume: sha256 of withdraw(address,uint256,address)'s
     // selector, the recipient, the amount and caller_on_l1 (zero).
@@ -733,9 +745,17 @@ const own = {
       l2Sender: AztecAddress.fromStringUnsafe(asset.bridge), l1Recipient: EthAddress.fromString(asset.portal), content,
       rollupVersion: new Fr(BigInt(info.rollupVersion)), chainId: new Fr(BigInt(info.l1ChainId)),
     });
+    const outbox = info.l1ContractAddresses?.outboxAddress?.toString() ?? null;
+    const { receipt, paid, gasNonce } = await sendOwn(wallet, exit, gasJSON, holdsGas(wallet), 1, null,
+      tx => native('engineExitSent', { tx, message: message.toString(), outbox, symbol, units, recipient }));
     log('shieldExited', { tx: receipt.txHash.toString(), status: receipt.status, paid });
     return { tx: receipt.txHash.toString(), block: String(receipt.blockNumber ?? ''), message: message.toString(),
-             outbox: info.l1ContractAddresses?.outboxAddress?.toString() ?? null, paid, gasNonce };
+             outbox, paid, gasNonce };
+  },
+  // Whether Aztec dropped a transaction it took, or undid it: nothing in it stands.
+  async txGone(txHash) {
+    const receipt = await (await getWallet()).aztecNode.getTxReceipt(TxHash.fromString(txHash));
+    return { gone: receipt.isDropped() || (receipt.isMined() && receipt.hasExecutionReverted()) };
   },
   // Once the epoch holding the exit is proven on Ethereum: where its message
   // sits in the outbox, for the portal's withdraw. Null until then.

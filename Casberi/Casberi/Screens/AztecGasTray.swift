@@ -9,18 +9,23 @@ struct AztecGasTray: View {
     @Environment(\.dismiss) private var dismiss
     @State private var adding = false
     @State private var failed: String?
+    /// AZTEC's dollar price, read as the tray opens; unread, the cost is AZTEC alone.
+    @State private var price: Double?
 
     var body: some View {
         let store = AztecAccountStore.shared
         let juice = store.shown.holdings.first { $0.kind == .feeJuice }
+        // Holdings' own figure: what Aztec has carried for the next send to
+        // mint counts (prd §1886); the tray said 0 beside a row saying 30.
+        let held = (juice?.gasUnits ?? 0) + (DemoMode.isActive ? 0 : AztecGas.carried(store.snapshot.gas ?? []))
         // The Holdings row's own standing (`gasStanding`): gas held is never
         // "None" (walked 2026-11-21: 2.5 drawn beside an amber "None").
         let state = adding ? AztecGas.Standing.arriving
-            : FeedScreen.gasStanding(juice.map { NSDecimalNumber(decimal: $0.gasUnits).stringValue })
-        DSTray(title: String(localized: "Private gas on Aztec"), height: 360) {
+            : FeedScreen.gasStanding(NSDecimalNumber(decimal: held).stringValue)
+        DSTray(title: String(localized: "Gas on Aztec"), height: 360) {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    Text(verbatim: juice.map { FeedScreen.aztecFigure($0, units: NSDecimalNumber(decimal: $0.gasUnits).stringValue) } ?? "0")
+                    Text(verbatim: FeedScreen.gasFigure(held))
                         .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
                     Text(verbatim: "AZTEC").dsText(.body17).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
@@ -29,7 +34,8 @@ struct AztecGasTray: View {
                             .foregroundStyle(word.attention ? DS.attentionInk : DS.textSecondary)
                     }
                 }
-                Text("30 AZTEC from your account pays for it, about $0.45.")
+                Text(verbatim: price.map { String(localized: "30 AZTEC, about \((30 * $0).formatted(.currency(code: "USD").precision(.fractionLength(2)))), plus Ethereum gas") }
+                     ?? String(localized: "30 AZTEC, plus Ethereum gas"))
                     .dsText(.body17).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DSSlabButton(title: String(localized: "Add private gas"), systemImage: "fuelpump", busy: adding,
@@ -39,6 +45,10 @@ struct AztecGasTray: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
+        }
+        .task {
+            price = DemoMode.isActive ? 0.0124
+                : await DefiLlamaPrices.prices(for: [("eth-mainnet", AztecGas.token)]).values.first?.price
         }
     }
 

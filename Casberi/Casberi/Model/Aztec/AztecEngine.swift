@@ -168,7 +168,7 @@ final class AztecEngine: NSObject {
     /// posts its app door's (`engineConnect`, `engineApprove`, …) only when
     /// an app reaches it, which none can now; it posts through optional
     /// chaining, so a name nobody listens for is dropped, never thrown.
-    static let messages = ["engineReady", "engineLog", "engineNeedsRoot", "engineReply", "engineStep"]
+    static let messages = ["engineReady", "engineLog", "engineNeedsRoot", "engineReply", "engineStep", "engineExitSent"]
 
     // MARK: - A store that stopped answering
 
@@ -289,6 +289,8 @@ final class AztecEngine: NSObject {
                 ?? (body["detail"]).flatMap { try? JSONSerialization.data(withJSONObject: $0, options: [.fragmentsAllowed]) }
                     .map { String(decoding: $0, as: UTF8.self) } ?? ""
             NSLog("aztecEngine| %@ | %@", event, String(detail.prefix(600)))
+        case "engineExitSent":
+            ShieldBridge.exitSent(body)
         case "engineStep":
             // A send's steps, for the screen that started it (prd §1700w).
             PrivateSendSteps.shared.received(body, plan: .send(.aztec))

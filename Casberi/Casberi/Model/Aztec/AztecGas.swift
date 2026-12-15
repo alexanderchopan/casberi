@@ -51,6 +51,13 @@ enum AztecGas {
         let calls: [(to: String, data: String, value: String)]
         /// `"private"` or `"own"`, the engine's word for where it goes.
         let kind: String
+        /// The claim secret's hash: what its event on Ethereum is found by.
+        let secretHash: String
+
+        /// Written down before it is sent (`AztecUnderway`).
+        @MainActor func writeDown() {
+            AztecAccountStore.shared.addUnderway(.init(nonce: nonce, secretHash: secretHash, symbol: nil, units: units, gasKind: kind, at: .now))
+        }
     }
 
     /// The two calls that send `units` AZTEC to Aztec as your account's gas:
@@ -62,7 +69,7 @@ enum AztecGas {
         guard let amount = SafeABI.word(uint256: units) else { throw Failure(message: String(localized: "This amount could not be written")) }
         let place = try await place()
         return Plan(nonce: place.nonce, units: units, calls: calls(to: place.to, amount: hex(amount), secretHash: place.secretHash),
-                    kind: place.kind)
+                    kind: place.kind, secretHash: place.secretHash)
     }
 
     /// Where a new gas deposit goes, asked of the engine: a fresh nonce, the
@@ -129,7 +136,7 @@ enum AztecGas {
         }
         calls += checked.calls.map { (to: $0.to, data: "0x" + hex($0.data), value: $0.value) }
         calls += self.calls(to: place.to, amount: hex(amount), secretHash: place.secretHash)
-        return Plan(nonce: place.nonce, units: quote.minimumBuy, calls: calls, kind: place.kind)
+        return Plan(nonce: place.nonce, units: quote.minimumBuy, calls: calls, kind: place.kind, secretHash: place.secretHash)
     }
 
     /// Keeps a planned deposit that landed in `transaction`, from its receipt.
@@ -159,7 +166,26 @@ enum AztecGas {
     @MainActor
     static var needed: Bool {
         let (gas, inside, own) = standing
-        return needed(gas: gas, inside: inside, own: own)
+        return !sentUnread && needed(gas: gas, inside: inside, own: own)
+    }
+
+    /// **GAS ON ITS WAY PAYS FOR NOTHING YET (2026-12-15).** A top-up that
+    /// Aztec has not carried stopped `needed`, so Send offered its hold with
+    /// no gas to pay by: the send failed after its checks, and one going out
+    /// to Ethereum had used some of Shield's $100 a day by then. Send waits.
+    @MainActor
+    static var coming: Bool {
+        let (gas, inside, own) = standing
+        return coming(gas: gas, inside: inside, own: own) || (sentUnread && inside + carried(gas) < enoughPrivate && own < enough)
+    }
+    static func coming(gas: [AztecAccountStore.GasDeposit], inside: Decimal, own: Decimal) -> Bool {
+        gas.contains { !$0.claimed && $0.ready != true } && inside + carried(gas) < enoughPrivate && own < enough
+    }
+
+    /// A top-up Ethereum took whose receipt is still being looked for.
+    @MainActor
+    private static var sentUnread: Bool {
+        (AztecAccountStore.shared.snapshot.underway ?? []).contains { $0.symbol == nil && $0.transaction != nil }
     }
     static func needed(gas: [AztecAccountStore.GasDeposit], inside: Decimal, own: Decimal) -> Bool {
         if gas.contains(where: { !$0.claimed }) { return false }
@@ -192,7 +218,7 @@ enum AztecGas {
     @MainActor
     static var state: Standing {
         let (gas, inside, own) = standing
-        return state(waiting: gas.contains { !$0.claimed && $0.ready != true },
+        return state(waiting: sentUnread || gas.contains { !$0.claimed && $0.ready != true },
                      inside: inside + carried(gas), own: own)
     }
 
@@ -261,11 +287,13 @@ enum AztecGas {
     /// Sends a planned top-up from your Safe and keeps it.
     @MainActor
     static func send(_ planned: Plan, stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> AztecAccountStore.GasDeposit {
+        planned.writeDown()
         let sent = try await YourAccountChain.privateCalls(
             planned.calls, on: YourAccountOp.ethereum, reason: String(localized: "Move AZTEC to your Aztec account for gas"), stage: stage)
         guard case .landed(let transaction?, _) = sent.outcome else {
             throw Failure(message: String(localized: "Sent; Aztec will see it once Ethereum shows it"))
         }
+        AztecAccountStore.shared.underwaySent(planned.nonce, transaction: transaction)
         guard let receipt = try? await YourAccountChain.rpc(YourAccountOp.ethereum, "eth_getTransactionReceipt", [transaction]) as? [String: Any],
               let kept = record(planned, transaction: transaction, receipt: receipt) else {
             throw Failure(message: String(localized: "Sent, but its message to Aztec could not be read yet"))

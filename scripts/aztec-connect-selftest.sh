@@ -229,8 +229,8 @@ grep -q "    reached: sendsReached," $MAIN \
   || { echo "✗ Casberi's five sends (a claim, a private send, pay many, an exit, an authorization's take-back) no longer all pay through sendOwn"; exit 1; }
 (( $(grep -c "sendOwn(wallet, " $MAIN) == 7 )) \
   || { echo "✗ sendOwn has a caller the pass does not know (its own line, the five sends, an app's authorization)"; exit 1; }
-(( $(grep -c "\.send({ from: me" $MAIN) == 2 )) \
-  || { echo "✗ a send in main.js goes around sendOwn (two are allowed: sendOwn's own, and the legacy gas claim)"; exit 1; }
+(( $(grep -c "\.send({ from: me" $MAIN) == 3 )) \
+  || { echo "✗ a send in main.js goes around sendOwn (three are allowed: sendOwn's own two, waited on at once or once told its transaction, and the legacy gas claim)"; exit 1; }
 (cd $ENGINE && node test/private-fees.test.mjs) || { echo "✗ the private gas checks failed"; exit 1; }
 fees_mutant() { # name, perl expression, [address: also derive the contract's address]
   # Only a mutant of the pinned address needs the address derived. That

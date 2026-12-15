@@ -198,11 +198,15 @@ extension ShieldBridge {
         if let ethNeeded { calls.append((to: coSigner, data: "0x", value: ethNeeded)) }
         if !calls.isEmpty {
             said(String(localized: "Confirm with Face ID"))
+            gas?.writeDown()
             let sent = try await YourAccountChain.appCalls(calls, on: net,
                 reason: String(localized: "Move \(asset.symbol) to your co-signer for Aztec"),
                 signer: { SignerRequestSheet.coSigner(owner: $0, chainId: net.chainId) }) { _ in }
             guard case .landed = sent.outcome else {
                 throw Failure(message: String(localized: "On its way to your co-signer. Try again once it lands."))
+            }
+            if let gas, case .landed(let tx?, _) = sent.outcome {
+                AztecAccountStore.shared.underwaySent(gas.nonce, transaction: tx)
             }
             if let gas, case .landed(let tx?, _) = sent.outcome,
                let receipt = try? await YourAccountChain.rpc(net, "eth_getTransactionReceipt", [tx]) as? [String: Any] {
@@ -216,8 +220,12 @@ extension ShieldBridge {
             _ = try await mined(tx)
         }
         said(String(localized: "Deposit in your co-signer's wallet"))
+        // Written down before it is sent: what lands is found and claimed
+        // whatever happens to this screen (`AztecUnderway`).
+        AztecAccountStore.shared.addUnderway(.init(nonce: nonce, secretHash: secretHash, symbol: asset.symbol, units: units, at: .now))
         let tx = try await coSend(["from": coSigner, "to": asset.portal, "data": deposit, "value": "0x0"], signer: coSigner,
                                   title: String(localized: "Your co-signer moves \(asset.symbol) into Aztec"))
+        AztecAccountStore.shared.underwaySent(nonce, transaction: tx)
         let receipt = try await mined(tx)
         guard let message = message(in: receipt, portal: asset.portal) else {
             throw Failure(message: String(localized: "Sent, but its message to Aztec could not be read yet"))
@@ -276,11 +284,15 @@ extension ShieldBridge {
         if let ethNeeded { calls.append((to: key, data: "0x", value: ethNeeded)) }
         if !calls.isEmpty {
             said(String(localized: "Confirm with Face ID"))
+            gas?.writeDown()
             let sent = try await YourAccountChain.appCalls(calls, on: net,
                 reason: String(localized: "Move \(wraps ? "ETH" : asset.symbol) into Aztec"),
                 signer: { SignerRequestSheet.coSigner(owner: $0, chainId: net.chainId) }) { _ in }
             guard case .landed = sent.outcome else {
                 throw Failure(message: String(localized: "On its way to your Shield key. Try again once it lands."))
+            }
+            if let gas, case .landed(let tx?, _) = sent.outcome {
+                AztecAccountStore.shared.underwaySent(gas.nonce, transaction: tx)
             }
             if let gas, case .landed(let tx?, _) = sent.outcome,
                let receipt = try? await YourAccountChain.rpc(net, "eth_getTransactionReceipt", [tx]) as? [String: Any] {
@@ -293,7 +305,10 @@ extension ShieldBridge {
                 _ = try await mined(try await ShieldKey.send(to: asset.ethToken, data: approve, gas: ShieldKey.approveGas, account: account))
             }
             said(String(localized: "Moving it into Aztec…"))
+            // Written down before it is sent, as the co-signer's is.
+            AztecAccountStore.shared.addUnderway(.init(nonce: nonce, secretHash: secretHash, symbol: asset.symbol, units: units, at: .now))
             let tx = try await ShieldKey.send(to: asset.portal, data: deposit, gas: ShieldKey.depositGas, account: account)
+            AztecAccountStore.shared.underwaySent(nonce, transaction: tx)
             let receipt = try await mined(tx)
             guard let message = message(in: receipt, portal: asset.portal) else {
                 throw Failure(message: String(localized: "Sent, but its message to Aztec could not be read yet"))
@@ -514,6 +529,9 @@ extension ShieldBridge {
         try await AztecCoSign.approve(String(localized: "Send \(PrivateMoney.figure(units, decimals: asset.decimals, symbol: asset.symbol)) from Aztec to \(recipient)"))
         // Every ask is answered: the caller may let its sheet go (2026-11-27).
         await unlocked()
+        // Kept the moment Aztec takes it (`exitSent`), not when the answer
+        // comes back: Casberi may be closed while the block is awaited.
+        exitUnlinked = unlinked
         guard let out = try await AztecEngine.shared.call("shieldExit", [asset.symbol, units, recipient, text, AztecGas.unminted]) as? [String: Any],
               let transaction = out["tx"] as? String, let message = out["message"] as? String else {
             throw Failure(message: String(localized: "Aztec did not take this move"))
@@ -527,6 +545,21 @@ extension ShieldBridge {
         AztecAccountStore.shared.addExit(exit)
         await AztecAccountStore.shared.refresh()
         return exit
+    }
+
+    /// Whether the exit now being sent is claimed unlinked, for `exitSent`.
+    @MainActor private static var exitUnlinked = false
+
+    /// **AZTEC TOOK THE EXIT (2026-12-15).** The tokens are burnt from here
+    /// on and only this record can claim them on Ethereum, so it is kept
+    /// now. The engine's page can be ended by iOS while the block is awaited.
+    @MainActor
+    static func exitSent(_ body: [String: Any]) {
+        guard let tx = body["tx"] as? String, let message = body["message"] as? String, let symbol = body["symbol"] as? String,
+              let units = body["units"] as? String, let recipient = body["recipient"] as? String else { return }
+        AztecAccountStore.shared.addExit(.init(symbol: symbol, amountUnits: units, recipient: recipient, transaction: tx, message: message,
+                                               outbox: body["outbox"] as? String, withdrawal: nil, at: .now, unlinked: exitUnlinked, unseen: true))
+        NSLog("shieldBridge| exit kept | %@", tx)
     }
 
     /// Your co-signer, when Shield takes a send out by it; its score when not.
@@ -565,7 +598,16 @@ extension ShieldBridge {
     static func state(of exit: AztecAccountStore.ShieldExit) async -> ExitState {
         guard let w = try? await AztecEngine.shared.call("exitWitness", [exit.transaction, exit.message]) as? [String: Any],
               let epoch = w["epoch"] as? String, let checkpoints = w["checkpoints"] as? String,
-              let leaf = w["leaf"] as? String, let path = w["path"] as? [String] else { return .waiting }
+              let leaf = w["leaf"] as? String, let path = w["path"] as? [String] else {
+            // Taken by Aztec and in no block half an hour on: if Aztec says
+            // it was dropped or undone, nothing left the account.
+            if exit.unseen == true, Date().timeIntervalSince(exit.at) > 1800,
+               let gone = try? await AztecEngine.shared.call("txGone", [exit.transaction]) as? [String: Any], gone["gone"] as? Bool == true {
+                NSLog("shieldBridge| exit dropped by Aztec | %@", exit.transaction)
+                AztecAccountStore.shared.dropExit(exit.transaction)
+            }
+            return .waiting
+        }
         if let outbox = exit.outbox {
             // Proven on Ethereum yet? (Aztec's node can know the witness first.)
             guard let e = word(decimal: epoch), let n = word(decimal: checkpoints),

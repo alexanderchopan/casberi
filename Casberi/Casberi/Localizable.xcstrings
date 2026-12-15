@@ -48418,34 +48418,6 @@
         }
       }
     },
-    "30 AZTEC from your account pays for it, about $0.45." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "30 AZTEC de tu cuenta lo pagan, unos 0,45 $."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "アカウントの30 AZTECで支払います（約$0.45）。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "계정의 30 AZTEC로 지불합니다(약 $0.45)."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "由你账户的 30 AZTEC 支付，约 $0.45。"
-          }
-        }
-      }
-    },
     "30 AZTEC, about $0.45" : {
       "localizations" : {
         "es" : {
@@ -48470,34 +48442,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "30 AZTEC，约 $0.45"
-          }
-        }
-      }
-    },
-    "30 AZTEC, about %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "30 AZTEC, unos %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "30 AZTEC（約%@）"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "30 AZTEC, 약 %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "30 AZTEC，约 %@"
           }
         }
       }
@@ -170505,90 +170449,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "私密 Gas"
-          }
-        }
-      }
-    },
-    "Private gas on Aztec" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gas privado en Aztec"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztecのプライベートガス"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztec의 비공개 가스"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aztec 上的私密 Gas"
-          }
-        }
-      }
-    },
-    "Private gas, bought with your %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gas privado, comprado con tu %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@で購入したプライベートガス"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@(으)로 구매한 비공개 가스"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "用你的 %@ 购买的私密 Gas"
-          }
-        }
-      }
-    },
-    "Private gas, for your account there" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Gas privado, para tu cuenta allí"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "そこのアカウント用のプライベートガス"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "그곳 계정용 비공개 가스"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "私密 Gas，供你在那里的账户使用"
           }
         }
       }
@@ -301103,6 +300963,90 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "待查看的风险"
+          }
+        }
+      }
+    },
+    "30 AZTEC, about %@, plus Ethereum gas" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC, unos %@, más el gas de Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC、約%@、Ethereumのガス代は別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC, 약 %@, Ethereum 가스비 별도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC，约 %@，另加以太坊 Gas"
+          }
+        }
+      }
+    },
+    "30 AZTEC, plus Ethereum gas" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC, más el gas de Ethereum"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC、Ethereumのガス代は別"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC, Ethereum 가스비 별도"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "30 AZTEC，另加以太坊 Gas"
+          }
+        }
+      }
+    },
+    "Ready in a few minutes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Listo en unos minutos"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数分で準備できます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "몇 분 안에 준비돼요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "几分钟后就绪"
           }
         }
       }

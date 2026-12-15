@@ -116,6 +116,10 @@ final class AztecAccountStore {
         /// (2026-12-11, item 51): set when it was sent, so the claim never
         /// falls back to your account after Send said it would not.
         var unlinked: Bool? = nil
+        /// Aztec took it and no block was seen to hold it yet (2026-12-15):
+        /// kept from that moment, since a closed app would otherwise lose
+        /// what its claim needs. The only exit that may be let go.
+        var unseen: Bool? = nil
         var id: String { transaction }
         var withdrawn: Bool { withdrawal != nil }
     }
@@ -129,6 +133,9 @@ final class AztecAccountStore {
         var gas: [GasDeposit]?
         var shield: [ShieldDeposit]?
         var exits: [ShieldExit]?
+        /// Moves in written down before they were sent and not yet found on
+        /// Ethereum (`AztecUnderway`).
+        var underway: [AztecUnderway]?
     }
 
     private(set) var snapshot: Snapshot
@@ -272,6 +279,8 @@ final class AztecAccountStore {
     }
 
     func addGas(_ deposit: GasDeposit) {
+        snapshot.underway?.removeAll { $0.nonce == deposit.nonce }
+        guard snapshot.gas?.contains(where: { $0.nonce == deposit.nonce }) != true else { save(); return }
         snapshot.gas = (snapshot.gas ?? []) + [deposit]
         snapshot.used = true
         save()
@@ -280,11 +289,36 @@ final class AztecAccountStore {
     }
 
     func addShield(_ deposit: ShieldDeposit) {
+        snapshot.underway?.removeAll { $0.nonce == deposit.nonce }
+        guard snapshot.shield?.contains(where: { $0.nonce == deposit.nonce }) != true else { save(); return }
         snapshot.shield = (snapshot.shield ?? []) + [deposit]
         snapshot.used = true
         save()
         // Claimed the moment Aztec carries it, not at the next 30 s ask (prd §2023).
         AztecArrivals.follow()
+    }
+
+    /// Kept before anything is sent: without its number what lands could
+    /// never be claimed (`AztecUnderway`).
+    func addUnderway(_ move: AztecUnderway) {
+        snapshot.underway = (snapshot.underway ?? []).filter { $0.nonce != move.nonce } + [move]
+        snapshot.used = true
+        save()
+    }
+    /// Its transaction, once there is one: the quick way to find it.
+    func underwaySent(_ nonce: UInt64, transaction: String) {
+        guard let i = snapshot.underway?.firstIndex(where: { $0.nonce == nonce }) else { return }
+        snapshot.underway?[i].transaction = transaction
+        save()
+    }
+    func underwayRead(_ nonce: UInt64, to block: UInt64) {
+        guard let i = snapshot.underway?.firstIndex(where: { $0.nonce == nonce }) else { return }
+        snapshot.underway?[i].readTo = block
+        save()
+    }
+    func dropUnderway(_ nonce: UInt64) {
+        snapshot.underway?.removeAll { $0.nonce == nonce }
+        save()
     }
 
     // MARK: - Paid on Aztec (prd §1961)
@@ -391,8 +425,15 @@ final class AztecAccountStore {
         return NSDecimalNumber(decimal: units / pow(10, Self.decimals(symbol))).doubleValue * price
     }
 
+    /// Kept when Aztec takes it, then again once a block holds it: one exit.
     func addExit(_ exit: ShieldExit) {
-        snapshot.exits = (snapshot.exits ?? []) + [exit]
+        snapshot.exits = (snapshot.exits ?? []).filter { $0.transaction != exit.transaction } + [exit]
+        save()
+    }
+
+    /// Aztec dropped it, so nothing left the account. Never one a block held.
+    func dropExit(_ transaction: String) {
+        snapshot.exits?.removeAll { $0.transaction == transaction && $0.unseen == true }
         save()
     }
 

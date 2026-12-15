@@ -506,6 +506,11 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Every Aztec transaction is padded to shared counts with Aztec's default
   expiry; a deposit waiting to be claimed asks iOS for time while Casberi is
   shut.
+- Nothing moving in or out of Aztec is lost when Casberi closes mid-move
+  (2026-12-15): what a claim needs is kept before the money is sent, and a
+  move whose receipt was never read is found again on Ethereum.
+- Send from Aztec waits for gas that is on its way ("Ready in a few
+  minutes"), and adding gas is never shown as a sent payment (2026-12-15).
 - A payment out of Aztec to an Ethereum address is claimed unlinked
   (2026-12-11, item 51): releasing it shows where it goes and who paid the
   fee, so a one-time address pays the fee, its gas your private ETH, and what

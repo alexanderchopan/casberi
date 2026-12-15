@@ -46,6 +46,9 @@ struct AztecPrivateGasTests {
         #expect(!AztecGas.needed(gas: [], inside: ten, own: 0), "ten inside the contract is enough: its sends are measured")
         #expect(AztecGas.needed(gas: [], inside: ten - 1, own: fifteen - 1))
         #expect(!AztecGas.needed(gas: [deposit(3, kind: "private")], inside: 0, own: 0), "a deposit on its way is gas on its way")
+        #expect(AztecGas.coming(gas: [deposit(3, kind: "private")], inside: 0, own: 0), "and pays for nothing until Aztec has it")
+        #expect(!AztecGas.coming(gas: [deposit(3, kind: "private")], inside: ten, own: 0), "a send waits for no second top-up")
+        #expect(!AztecGas.coming(gas: [], inside: 0, own: 0))
         #expect(AztecGas.needed(gas: [deposit(3, kind: "private", claimed: true)], inside: 0, own: 0))
         let both = AztecAccountStore.Holding(kind: .feeJuice, address: "0x03", name: "Fee Juice", decimals: 18,
                                              privateUnits: "12000000000000000000", publicUnits: "5000000000000000000")
@@ -112,7 +115,7 @@ struct AztecPrivateGasTests {
         let cost = try #require(m.cost)
         // Shield $0.125 + 750K gas × 0.4 gwei × $3,000 = $0.90 + the sale $0.387
         #expect(abs(cost.usd - (0.125 + 0.9 + 0.387)) < 0.01)
-        #expect(cost.parts.last?.words == "Private gas, bought with your USDC", "prd §1905: gas the private fee contract pays is said Private gas")
+        #expect(cost.parts.last?.words == "Private gas", "prd §1905: gas the private fee contract pays is said Private gas")
         #expect(cost.parts.contains { $0.figure == "30 AZTEC" } == false)
     }
 

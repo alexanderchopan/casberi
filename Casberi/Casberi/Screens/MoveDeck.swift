@@ -186,7 +186,9 @@ struct MoveReceiptSteps: View {
     /// Send's pad draws a face on its side (`chipFace(side:)`): what you
     /// chose stands as large as the marks around it (design pass D16).
     static func face(_ address: String?) -> AnyView? {
-        guard let address, ENS.isHexAddress(address) else { return nil }
+        // An Aztec account is twice as long, and a person all the same
+        // (walked 2026-12-15: it drew the "+" of a side still to choose).
+        guard let address, ENS.isHexAddress(address) || AztecAddressText.isAztec(address) else { return nil }
         return AnyView(WalletFace(address: address, size: sideFace, circular: true).accessibilityHidden(true))
     }
 
@@ -485,6 +487,8 @@ struct MoveDeckStatus<Sentence: View, Content: View>: View {
     let linesStand: Bool
     @ViewBuilder let sentence: () -> Sentence
     @ViewBuilder let content: () -> Content
+    @Environment(\.moveWordsColumn) private var column
+    @Environment(\.movePaper) private var paper
 
     var body: some View {
         MoveDeckScroll(spacing: DS.Space.s3) {
@@ -495,7 +499,9 @@ struct MoveDeckStatus<Sentence: View, Content: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
-            content()
+            // With no side above to line up under, a fact's words stand by
+            // its mark (walked 2026-12-15: a wide empty column).
+            content().environment(\.moveWordsColumn, linesStand || paper ? column : MoveReceipt.listColumn)
         }
     }
 }

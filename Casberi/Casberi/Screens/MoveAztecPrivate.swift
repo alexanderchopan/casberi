@@ -35,6 +35,8 @@ final class AztecMove {
         case nothingPrivate
         /// Your Aztec account has no gas for a send of its own.
         case needsGas
+        /// Gas was added and Aztec has not carried it yet: minutes.
+        case gasComing
         case ready
         case working(String)
         case done(String)
@@ -301,12 +303,12 @@ final class AztecMove {
                 // Bought with a little of what you move (prd §1700aa).
                 guard let sale = gasSale, let along = dollars(sale, symbol: symbol) else { return nil }
                 usd += along
-                parts.append(.init(words: String(localized: "Private gas, bought with your \(symbol)"),
+                parts.append(.init(words: String(localized: "Private gas"),
                                    figure: PrivateMoney.figure(sale, decimals: decimals, symbol: symbol)))
             } else if bringsGas {
                 guard let along = dollars(AztecGas.rideAlong, symbol: "AZTEC") else { return nil }
                 usd += along
-                parts.append(.init(words: String(localized: "Private gas, for your account there"), figure: "30 AZTEC"))
+                parts.append(.init(words: String(localized: "Private gas"), figure: "30 AZTEC"))
             }
         case .send where toEthereum:
             guard shieldCut(), let gas = aztecGas(Self.exitMana) else { return nil }
@@ -576,6 +578,16 @@ final class AztecMove {
             // The steps' row counts a co-signer's asks (prd §1918); made up.
             if mode == .deposit { keyOption = "0x0000000000000000000000000000000000005e1d"; keyLeft = 100; maxUSD = 100 }
             #if DEBUG
+            // `-aztecGasSample needed|coming|rides|buys`: a send with no gas,
+            // or its gas on its way; a move-in bringing gas you hold, or
+            // buying it with what you move (2026-12-15).
+            switch (mode, UserDefaults.standard.string(forKey: "aztecGasSample")) {
+            case (.send, "needed"): stage = .needsGas; return
+            case (.send, "coming"): stage = .gasComing; return
+            case (.deposit, "rides"): bringsGas = true; safeHeld = ["AZTEC": AztecGas.rideAlong]
+            case (.deposit, "buys"): bringsGas = true; safeHeld = [:]
+            default: break
+            }
             // `-aztecPaysSample YES`: two payments kept and a third on the
             // line, made-up Aztec accounts (prd §1952).
             if mode == .send, UserDefaults.standard.bool(forKey: "aztecPaysSample"), pays.isEmpty {
@@ -699,13 +711,14 @@ final class AztecMove {
                 }
             }
             fill()
-            if !holdings.isEmpty, !AztecGas.needed { keepPick(); stage = .ready }
+            if !holdings.isEmpty, !AztecGas.needed, !AztecGas.coming { keepPick(); stage = .ready }
             if AztecProver.isAvailable { await store.refresh() }
             guard stage == .reading || stage == .ready else { return }
             fill()
             if holdings.isEmpty { stage = .nothingPrivate; return }
-            if AztecGas.needed { stage = .needsGas; return }
             keepPick()
+            if AztecGas.needed { stage = .needsGas; return }
+            if AztecGas.coming { stage = .gasComing; return }
             stage = .ready
         }
     }
@@ -994,6 +1007,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         // to its proof (2026-11-28, faster sends).
         .task(id: move.warmPlan) { await move.warm() }
         .task(id: move.claimRead) { await move.readClaim() }
+        // The gas this send was waiting for is there.
+        .onChange(of: AztecGas.coming) { _, coming in
+            if !coming, move.stage == .gasComing { Task { await move.read() } }
+        }
         .onAppear { if AztecMove.kept === move { PrivateSendSteps.shared.bringBack() } }
         // Another token types in its own unit first.
         .onChange(of: move.symbol) { _, _ in inDollars = false; dollars = "" }
@@ -1067,7 +1084,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
     /// what Shield takes, and who carries it.
     private var facts: [MoveDeckFacts.Fact] {
         switch move.stage {
-        case .ready, .shieldNo(_, _, false), .needsGas: break
+        case .ready: break
         default: return []
         }
         var out: [MoveDeckFacts.Fact] = []
@@ -1167,7 +1184,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         // **WHAT IS MISSING IS A ROW, NOT THE SENTENCE (prd §1803).** The
         // sentence keeps saying the move; an amber row under the rows says
         // what it waits on, and the button is the fix.
-        case .shieldNo, .needsGas:
+        case .shieldNo, .needsGas, .gasComing:
             head()
             if move.mode == .deposit {
                 MovePhrase("Aztec.", glue: String(localized: "to"), ink: DS.aztecInk)
@@ -1274,9 +1291,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             MoveDeckFacts(facts: [
                 .init(name: String(localized: "Gas"), value: String(localized: "Needed first"), ink: DS.attentionInk, lead: .status("exclamationmark.circle.fill", DS.attention)),
                 .init(name: String(localized: "Cost"), value: move.prices["AZTEC"].map {
-                    String(localized: "30 AZTEC, about \((30 * $0).formatted(.currency(code: "USD").precision(.fractionLength(2))))")
-                } ?? String(localized: "30 AZTEC"), lead: .token("AZTEC")),
+                    String(localized: "30 AZTEC, about \((30 * $0).formatted(.currency(code: "USD").precision(.fractionLength(2)))), plus Ethereum gas")
+                } ?? String(localized: "30 AZTEC, plus Ethereum gas"), lead: .token("AZTEC")),
             ])
+        case .gasComing:
+            MoveDeckFacts(facts: [.init(name: String(localized: "Gas"), value: String(localized: "On its way"), lead: .token("AZTEC"))])
         case .failed(let words):
             // A failure the rows carry is said once, on its step.
             VStack(alignment: .leading, spacing: DS.Space.s1) {
@@ -1613,7 +1632,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             for pay in move.pays {
                 out.append(MoveDeckStep(id: "pay-\(pay.id.uuidString)", word: String(localized: "To"), answered: true,
                                         value: "\(AddressTail.short(pay.recipient)) · \(pay.amount) \(move.symbol)",
-                                        remove: { withAnimation(DS.Motion.standard) { move.removePay(pay.id) } }) {})
+                                        remove: { withAnimation(DS.Motion.standard) { move.removePay(pay.id) } },
+                                        face: pay.recipient) {})
             }
             // A saved account is called by its name (prd §1964).
             out.append(MoveDeckStep(id: "to", word: move.pays.isEmpty ? String(localized: "To") : String(localized: "And"),
@@ -1697,7 +1717,10 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             MoveHoldWord(word: String(localized: "Hold to add gas"), ink: DS.aztecInk, enabled: !DemoMode.isActive) {
                 Task {
                     move.stage = .working(String(localized: "Confirm with Face ID"))
-                    do { _ = try await AztecGas.topUp { _ in }; move.stage = .done("") }
+                    // Gas is not the send: the sentence waits for it and
+                    // then offers its hold (it said "Sent privately" here
+                    // with nothing sent, 2026-12-15).
+                    do { _ = try await AztecGas.topUp { _ in }; await move.read() }
                     catch { move.stage = .failed(AztecEngine.words(error)) }
                 }
             }
@@ -1710,6 +1733,8 @@ struct MoveAztecPrivateSentence<Head: View>: View {
         case .working:
             MoveFootWord(word: footVerb, ink: DS.textSecondary,
                          glyph: footVerb == String(localized: "Confirm with Face ID") ? "faceid" : nil)
+        case .gasComing:
+            MoveFootWord(word: String(localized: "Ready in a few minutes"), ink: DS.textSecondary)
         case .reading, .nothingPrivate:
             EmptyView()
         case _ where blocked != nil:

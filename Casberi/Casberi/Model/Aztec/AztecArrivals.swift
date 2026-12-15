@@ -24,14 +24,20 @@ enum AztecArrivals {
     static var waiting: Bool {
         let s = AztecAccountStore.shared.snapshot
         return (s.gas ?? []).contains { !$0.claimed } || (s.shield ?? []).contains { !$0.claimed }
+            || (s.underway ?? []).contains { Date().timeIntervalSince($0.at) < AztecUnderway.fresh }
     }
+
+    /// Moves written down and not found yet, however old.
+    private static var hasUnderway: Bool { !(AztecAccountStore.shared.snapshot.underway ?? []).isEmpty }
 
     /// Claims what Aztec has carried, gas first (a claim pays from gas).
     /// Only where there is a prover, never in the demo.
     static func settle() async {
-        guard AztecProver.isAvailable, !DemoMode.isActive, waiting, !settling else { return }
+        guard AztecProver.isAvailable, !DemoMode.isActive, waiting || hasUnderway, !settling else { return }
         settling = true
         defer { settling = false }
+        // A move whose receipt was never read is found first (`AztecUnderway`).
+        await AztecUnderway.find()
         await AztecGas.settle()
         await ShieldBridge.settle()
     }

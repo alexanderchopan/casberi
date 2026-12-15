@@ -70,7 +70,7 @@ grep -q "proxyClass: '0x18fa95a66c31125278bf4d07166e30fff3ad7e12b232710bf7e376f3
 GAS="Casberi/Casberi/Model/Aztec/AztecGas.swift"
 # Carried private gas is not on its way (prd §1886): it waits in the fee
 # contract for the next send, which may be days, and counts as gas.
-grep -q 'return state(waiting: gas.contains { !$0.claimed && $0.ready != true },' "$GAS" \
+grep -q 'return state(waiting: sentUnread || gas.contains { !$0.claimed && $0.ready != true },' "$GAS" \
   && grep -q 'inside: inside + carried(gas), own: own)' "$GAS" \
   && grep -q 'where !deposit.claimed && deposit.isPrivate && deposit.ready != true {' "$GAS" \
   && grep -q 'AztecAccountStore.shared.markGasReady(deposit.nonce)' "$GAS" \
@@ -149,7 +149,7 @@ grep -q 'if case .overDailyCap = problem { HumanPassportDoor { passport = true }
 # §1963: Receive says Aztec's real wait; pay many declares gas for its
 # payments; a send out ready to finish is said.
 grep -q 'Fact(label: ready, value: String(localized: "In about 20 seconds"))' Casberi/Casberi/Model/ReceiveWords.swift \
-  && grep -q 'sendOwn(wallet, interaction, gasJSON, undefined, pays.length, key)' "$ENGJS" \
+  && grep -q 'sendOwn(wallet, interaction, gasJSON, holdsGas(wallet), pays.length, key)' "$ENGJS" \
   && grep -q 'const limits = Gas.from(limitsFor(payments));' "$ENGJS" \
   && grep -q 'await AztecArrivals.tellReadyExits()' "$STORE" \
   && grep -q 'guard case .ready = await ShieldBridge.state(of: exit) else { continue }' Casberi/Casberi/Model/Aztec/AztecArrivals.swift \
@@ -182,7 +182,7 @@ HOLD="Casberi/Casberi/Screens/FeedScreen+WalletAztec.swift"
 CALLERS=$(grep -rlE 'await (ShieldBridge|AztecGas)\.settle\(\)' Casberi/Casberi --include='*.swift' | sort | tr '\n' ' ')
 [[ "$CALLERS" == "$ARRIVE " ]] \
   || { echo "✗ a claim is asked outside AztecArrivals.settle(), where two askers prove it twice: $CALLERS"; exit 1; }
-grep -q 'guard AztecProver.isAvailable, !DemoMode.isActive, waiting, !settling else { return }' "$ARRIVE" \
+grep -q 'guard AztecProver.isAvailable, !DemoMode.isActive, waiting || hasUnderway, !settling else { return }' "$ARRIVE" \
   && awk '/static func settle\(\) async/{s=1} s&&/settling = true/{a=NR} s&&/defer \{ settling = false \}/{b=NR} s&&/await AztecGas.settle\(\)/{g=NR} s&&/await ShieldBridge.settle\(\)/{c=NR} END{exit !(a && b && g && c && a<b && b<g && g<c)}' "$ARRIVE" \
   || { echo "✗ a claim pass is no longer one at a time, gas first, or runs in the demo or with no prover"; exit 1; }
 awk '/func warm\(\)/,/^    }/' "$STORE" | grep -q 'await AztecArrivals.settle()' \
@@ -199,6 +199,26 @@ grep -q 'return DemoMode.isActive ? \[\] : (snapshot.shield ?? \[\]).filter { !$
   || { echo "✗ a deposit on its way is drawn in the demo, or after it was claimed"; exit 1; }
 awk '/var arriving: \[ShieldDeposit\]/,/^    }/' "$STORE" | awk '/#if DEBUG/{d=1} /#endif/{d=0} /aztecArrivingSample"\)/{if(!d) bad=1; seen=1} END{exit !(seen && !bad)}' \
   || { echo "✗ the sample deposit (-aztecArrivingSample) can draw in a shipped build"; exit 1; }
+
+# ── Nothing is lost when Casberi closes mid-move (2026-12-15) ────────────
+# A deposit's claim number is drawn at random and an exit can only be claimed
+# with its transaction: each is kept BEFORE the wait that may never answer.
+UNDER="Casberi/Casberi/Model/Aztec/AztecUnderway.swift"
+awk '/static func depositFromCoSigner/{s=1} /static func depositFromKey/{s=0} s&&/addUnderway\(/{a=NR} s&&/"to": asset.portal, "data": deposit/{b=NR} END{exit !(a && b && a<b)}' "$APP" \
+  && awk '/static func depositFromKey/{s=1} s&&/addUnderway\(/{a=NR} s&&/ShieldKey.send\(to: asset.portal, data: deposit/{b=NR} END{exit !(a && b && a<b)}' "$APP" \
+  && (( $(grep -A1 'gas?.writeDown()' "$APP" | grep -c 'YourAccountChain.appCalls(calls') == 2 )) \
+  && awk '/static func send\(_ planned: Plan/{s=1} s&&/planned.writeDown\(\)/{a=NR} s&&/privateCalls\(/{if(!b)b=NR} END{exit !(a && b && a<b)}' "$GAS" \
+  || { echo "✗ a move into Aztec is sent before its claim number is kept: closed at the wrong moment, the money can never be claimed"; exit 1; }
+grep -q 'await AztecUnderway.find()' "$ARRIVE" && grep -q 'ShieldBridge.exitSent(body)' Casberi/Casberi/Model/Aztec/AztecEngine.swift \
+  && grep -q "tx => native('engineExitSent'" "$ENGJS" \
+  && awk '/wait: NO_WAIT/{a=NR} /onSent\(txHash.toString\(\)\)/{b=NR} /return waitForTx\(/{c=NR} END{exit !(a && b && c && a<b && b<c)}' "$ENGJS" \
+  || { echo "✗ a payment out of Aztec is kept only once its block is seen, or a lost move in is never looked for"; exit 1; }
+
+# Gas added from Send is not the send, and gas on its way pays nothing yet.
+! grep -q 'topUp { _ in }; move.stage = .done' "$MOVE" && grep -q 'if AztecGas.coming { stage = .gasComing; return }' "$MOVE" \
+  && grep -q '!AztecGas.needed, !AztecGas.coming { keepPick(); stage = .ready }' "$MOVE" \
+  && (( $(grep -c 'gasJSON, holdsGas(wallet)' "$ENGJS") == 3 )) \
+  || { echo "✗ adding gas reads as a sent payment, or Send offers its hold before the gas has arrived"; exit 1; }
 
 # ── The wire, run ──────────────────────────────────────────────────────
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT

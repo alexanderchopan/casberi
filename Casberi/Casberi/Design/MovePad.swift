@@ -115,6 +115,7 @@ struct MovePadSide: View {
     var remove: (() -> Void)? = nil
     let action: () -> Void
     @Environment(\.dynamicTypeSize) private var typeSize
+    @Environment(\.movePaper) private var paper
 
     /// **THE NETWORK ON THE LABEL (user, 2026-12-09, of Fable's review:
     /// "i like the label"):** a token's network is a word beside From or
@@ -123,6 +124,13 @@ struct MovePadSide: View {
     private var placeName: String? {
         guard let mark, mark.token != nil, let n = mark.network else { return nil }
         return MoveSentence.networkName(mark: n)
+    }
+
+    /// The label names the network, so the answer does not say it again
+    /// ("From · Ethereum" over "USDC · Ethereum", walked 2026-12-15).
+    private var answer: String {
+        guard let placeName, text.hasSuffix(" · \(placeName)") else { return text }
+        return String(text.dropLast(placeName.count + 3))
     }
 
     var body: some View {
@@ -140,6 +148,8 @@ struct MovePadSide: View {
                 }
                 .buttonStyle(PressSpring())
                 .disabled(disabled)
+                // On the paper it keeps the lines' inset, off its edge.
+                .padding(.trailing, paper ? DS.Space.s3 : 0)
                 .accessibilityLabel(Text("Remove"))
             }
         }
@@ -174,7 +184,7 @@ struct MovePadSide: View {
                     // 2026-12-09, item 13):** a side still to choose is
                     // quiet by its ink, never by its size, so opening the
                     // row never makes its word jump.
-                    Text(verbatim: text)
+                    Text(verbatim: answer)
                         .dsText(.heading24)
                         .foregroundStyle(tone == .empty ? DS.textTertiary : ink)
                         .lineLimit(1)
