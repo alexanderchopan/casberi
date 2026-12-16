@@ -67,7 +67,7 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | Space | `DS.Space.s1` 4 · `s2` · `s3` · `s4` · `s6` 24 · `s8` 32 | the Mac's middle three differ; read the token |
 | Radius | `DS.Radius.card` 10 · `control` 12 · `sheet` 16 · `widget` 20 · `pill` | |
 | Size | `DS.Face.badge` 20 · `row` 30 · `seat` 46 · `profile` 76; `DS.Hit.min` 44 | a row is a 30pt lead in a 32pt head (`DSFeed.headHeight`); 46 is a page head's lead and a face |
-| Motion | `DS.Motion.standard` (almost everything) · `glide` (an indicator that names a position) · `press` · `folder` · `turn` | never a literal curve |
+| Motion | `DS.Motion.standard` (almost everything) · `glide` (an indicator that names a position) · `press` · `folder` · `turn` · `slip` (paper feeding a line) · `stamp` · `fade` (a highlight letting go) | never a literal curve: one that repeats a token's numbers fails `design-motion-audit.py` |
 | Press | `RowPress` (a row or a word) · `PressSpring` (a disc, chip, face, tile) | never `.plain` |
 
 **The type ramp.** Six headings (§2083), the price sizes apart, and the body:
@@ -184,7 +184,7 @@ only: Home, Activity and the rooms keep their bare rows.
 **B1's polish (2026-12-10):** a section's name starts on its marks' edge
 (`DSBubble.markEdge`); a row that draws nothing never makes a bubble
 (`bubbleHidden`); Paste and Swap's slip keep the bubbles' column; light
-mode's resting grey is `#ebebf0`. The foot's act is a reply bubble, round but
+mode's resting grey is `#ebebf0` (`DSBubble.field`; its sheet is white). The foot's act is a reply bubble, round but
 the thumb's corner, as the menu's Send and Swap are. A page's bubbles land
 in turn on the folder spring in its first 0.7s (`DSBubbleClock`,
 `bubbleArrives`), a field that takes an answer presses once
@@ -228,6 +228,9 @@ replies `#2c2c2e` (`DSBubble.lifted`), what is said and a page's answer
 fields and its lists are `#121214` (`DSBubble.news`), as Home's money is; the
 field you are in and Statement's doors are one step up, `#1c1c1e`
 (`DSBubble.step`). A slip stays `#1c1c1e`, or its torn edge is lost on black.
+**Light has the same steps (2026-12-15):** on the page's `#f2f2f7` an
+opening and a list are white, what is said to you `#e3e3e8`, a reply
+`#dedee3`. At `#ebebf0` the openings and Home's news could not be seen.
 No bubble or card is lighter than `#2c2c2e`. Where it sits takes the darker two, Private
 `#1c1c1e` and Public `#121214`. Every Wallet page opens on its own
 answer: Positions on what you put in and what you borrowed, two facts and
@@ -434,6 +437,21 @@ one Move's menu already speaks:
   Home's five places answer the balance, and so do Holdings' Linked,
   Positions and NFTs (`DSReplyDoors`, the one template).
 - **One gap under every opening** (`DSBubble.gap`), whatever stands there.
+- **Two figures side by side are one size** (2026-12-15): In and Out step
+  down the ramp together, then stack. Neither shrinks alone.
+- **An app's page answers as the Wallet's do** (2026-12-15): To you, Coming
+  up and Following in one reply bubble (`pageDoors`), Share this week as a
+  reply. No bare rows over bubbles.
+- **A view waiting on its line starts one** (2026-12-15): dots across the box
+  and one solid dot at now, never a hole between two views that have theirs.
+- **Nothing to count is the figure** (2026-12-15): "No sends yet" over an
+  empty Fees, no "$0.00" and no grey rows (§769's shapes are for a list that
+  is coming).
+- **An ask's money is in the words' ink** (2026-12-15); the small line over
+  it is amber. The Wallet's ask says the one that waits, never "4 more in
+  Wallet": the row opens them all.
+- **The bar's title keeps the page's name** (2026-12-15): a path too long
+  for it drops its first names, and the last is cut only when it stands alone.
 - **One filter:** a page's windows are `DSBubbleChip`s under its opening
   (`DSRangeChips(bubbles: true)`), never inside it.
 - **One line:** a Wallet page's chart is one plain line in the words' ink,
@@ -497,7 +515,9 @@ of the date, and what the monthly total leaves out is a plain named group
 (2026-12-14, retiring 12-11's next-renewal card: two cards with bare rows
 between them read as broken). The line under the figure never repeats it. Accounts' one tall plate is a heading and a door on the page,
 then a short bubble each for Private, Public, Safes and Following
-(`AccountBubble`). The grey stays `#1c1c1e` (four tones compared on screen:
+(`AccountBubble`). The plates are the lists' grey and the bubbles' corner since 2026-12-15
+(`SectionPanel.fill`, `DSBubble.told()`), as Apps' are: two pages of lists
+side by side had two greys and two corners. It was `#1c1c1e` (four tones compared on screen:
 darker lost the bubble's edge, lighter read heavier). A row with its own
 look (`BandRow.lookRow`, GitHub's) draws as a thread bubble on Home too.
 

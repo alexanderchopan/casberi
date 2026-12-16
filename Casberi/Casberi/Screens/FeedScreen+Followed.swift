@@ -35,7 +35,8 @@ extension FeedScreen {
                 ForEach(ordered) { slot in walletFollowedRow(slot) }
             }
         } else {
-            walletCard(String(localized: "New"), glyph: WalletSection.following.glyph) {
+            // The head over it says "2 new", so this list takes no name.
+            walletCard(WalletSection.following.label, glyph: WalletSection.following.glyph) {
                 ForEach(fresh) { slot in walletFollowedRow(slot) }
             }
             walletCard(String(localized: "Quiet"), glyph: WalletSection.following.glyph) {
@@ -94,8 +95,7 @@ extension FeedScreen {
                       line: news.map { Text(verbatim: $0.tailBound).foregroundStyle(DS.textPrimary) },
                       // News is why you follow: it may take two lines, where
                       // "Settled $246.31 of card spendi…" was cut mid-word.
-                      lineLines: 2,
-                      trailingBesideLine: true) {
+                      lineLines: 2) {
                 WalletFace(address: address, size: DS.Face.row, circular: true)
             } trailing: {
                 if let figure {

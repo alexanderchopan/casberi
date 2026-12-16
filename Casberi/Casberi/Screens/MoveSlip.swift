@@ -141,7 +141,7 @@ struct MoveSlip: View {
             }
         }
         // Each line feeds the paper up in one smooth pull, a tick as it comes.
-        .animation(reduceMotion ? nil : .spring(duration: 0.42, bounce: 0.1), value: (lines.first?.id ?? 0) + (stamp == nil ? 0 : 1000))
+        .animation(reduceMotion ? nil : DS.Motion.slip, value: (lines.first?.id ?? 0) + (stamp == nil ? 0 : 1000))
         .sensoryFeedback(.selection, trigger: lines.first?.id)
         // **VOICEOVER HEARS EACH STEP AND THE LANDING (spec 2026-12-10 item
         // 34):** the slip is never focused, so each new line and the stamp

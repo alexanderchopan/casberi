@@ -783,14 +783,16 @@ extension FeedScreen {
                 if showsNeeds {
                     let app = leading.map { Self.activityAppName($0.source) } ?? ""
                     activityAskRow(glyph: ScopeTileGlyph.wallets, app: leading?.source,
-                                   name: sum != nil ? (needs > 1 ? String(localized: "\(needs - 1) more in Wallet") : "") : first ?? String(localized: "Wallet"),
-                                   word: first == nil ? "\(needs)" : sum == nil && needs > 1 && homeHeadShown ? String(localized: "+ \(needs - 1) more") : "",
+                                   // The one that waits, never "4 more in Wallet"
+                                   // (owner, 2026-12-15): the row opens them all.
+                                   name: sum != nil ? "" : first ?? String(localized: "Wallet"),
+                                   word: first == nil ? "\(needs)" : "",
                                    run: runs[afterAccount]) {
                         chrome.openWalletPage(.needsYou, fromActivity: WalletSection.needsYou.label)
                     }
                     .environment(\.dsThreadSpeaker, sum.map { $0.words.isEmpty ? app : "\(app) · \($0.words)" })
                     .environment(\.dsThreadFigure, sum?.figure)
-                    .environment(\.dsThreadWordless, sum != nil && needs < 2)
+                    .environment(\.dsThreadWordless, sum != nil)
                     .environment(\.dsThreadAsks, true)
                     .environment(\.dsThreadName, sum == nil && first != nil ? DSThreadName(name: app, asks: true) : nil)
                 }
@@ -1461,7 +1463,7 @@ extension FeedScreen {
             try? await Task.sleep(for: .milliseconds(250))
             withAnimation(DS.Motion.standard) { landedSection = category }
             try? await Task.sleep(for: .milliseconds(900))
-            withAnimation(.easeOut(duration: 0.6)) { landedSection = nil }
+            withAnimation(DS.Motion.fade) { landedSection = nil }
         }
     }
 }
@@ -1544,8 +1546,7 @@ struct SectionPanel: View {
     /// one order: your replies `DSBubble.lifted`, the page's answer
     /// `DSBubble.quiet`, the list under it this one.
     static let fill = Color.adaptive(dark: "#121214", light: "#ffffff")
-    /// Something said on a page of lists (a risk, a move under way), and
-    /// Account's plates, whose edge a darker grey lost.
+    /// Something said on a page of lists (a risk, a move under way).
     static let said = Color.adaptive(dark: "#1c1c1e", light: "#ffffff")
 
     /// **ONE BUBBLE PER SECTION (owner, 2026-12-10: "home w/o bubbles doesn't

@@ -120,7 +120,7 @@ struct LibrarySearch: View {
         searchControl()
             .padding(.horizontal, DS.Space.s3)
             .frame(minHeight: DS.Hit.min)
-            .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+            .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DSBubble.radius, style: .continuous))
             // The lists' edge under it.
             .dsOpeningEdge()
             .padding(.bottom, active ? DS.Space.s2 : 0)

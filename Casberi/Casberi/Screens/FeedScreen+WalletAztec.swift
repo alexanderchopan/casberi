@@ -254,9 +254,11 @@ extension FeedScreen {
             }
             .frame(width: DSRoomChassis.headGlyph)
             .accessibilityHidden(true)
-            walletLedgerWords(title, fact: line)
-            Spacer(minLength: DS.Space.s2)
-            if let figure { walletRowFigure(figure, tone: tone) }
+            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                walletLedgerWords(title, fact: line)
+                Spacer(minLength: DS.Space.s2)
+                if let figure { walletRowFigure(figure, tone: tone) }
+            }
         }
         .frame(minHeight: WalletCardStyle.ledgerHead)
         .accessibilityElement(children: .ignore)

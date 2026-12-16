@@ -320,7 +320,7 @@ Pages behind Home, each with a way back by swiping right.
   out of Peer's escrow (2026-12-08). The head is
   on the page, as Fees' is (2026-12-11; a straight slip from 2026-12-07):
   In and Out side by side in whole dollars, the comparison under them
-  ("$58 less out than by now in November", green when less went out; back
+  ("$58 less out than this time in November", green when less went out; back
   2026-12-11 after 2026-12-09 took it out), then money out so far
   drawn solid over the last window's, dotted, drawing itself once a day;
   Week · Month trails under it. The days are plain rows
@@ -339,7 +339,7 @@ Pages behind Home, each with a way back by swiping right.
   app's page: its figure in whole dollars and its accounts, no map.
 - **Statement (2026-12-06, was Spending):** the month as a statement. It
   opens on Spent, whole dollars, in one bubble with the comparison ("$X more
-  than by now in November") and what came in to your wallets; Places,
+  than this time in November") and what came in to your wallets; Places,
   Subscriptions charged and Fees (only when there are some) answer it on
   your side, each a door to its page (2026-12-15, the torn slip until then).
   Spent is never green (green is money in or up). The same bubble
@@ -365,9 +365,8 @@ Pages behind Home, each with a way back by swiping right.
   network with its share: "Fees in December" over the figure, its sends
   and what one cost, the comparison on its own line (green when fees came
   down), Week · Month trailing, then By network, each with its mark
-  (2026-12-07, the canvas's mockup A). A month with no sends draws the
-  figure, "No sends yet this month" and By network's empty rows: no Week ·
-  Month and no footnote (2026-12-09). Round-ups is not on it and never part of Spent:
+  (2026-12-07, the canvas's mockup A). A month with no sends is one bubble,
+  "No sends yet", with no Week · Month and no list (2026-12-15). Round-ups is not on it and never part of Spent:
   its page leads with what it waits for as the figure, a bar to the move
   under it with "to go" at its end (2026-12-07, was a ring: the list now
   starts on the first screen), and where it came from, no section name, the
@@ -539,8 +538,8 @@ signed by this phone's key with a recovery key and an optional co-signer.
   Tor (open, amber), See your IP, Through Tor and Your apps (one row an app),
   the last three folded to a name and a count. A row is one line: its name,
   and what it learns in grey. A tap opens what it does, its route, its hosts
-  and its week; an app's row opens its page. No request map, no figures: a
-  count of rows is not a count of services.
+  and its week; an app's row opens its page. No request map. Its one figure is
+  how many can see your IP, the two sections that do added up (2026-12-15).
 - **Backup and Export are two things (2026-12-08).** Backup is Apple's:
   iCloud Keychain brings every account back inside Casberi. Export is a key
   the person takes and holds, which works without Casberi or Apple. Export

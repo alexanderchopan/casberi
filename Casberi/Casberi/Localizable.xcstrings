@@ -12939,12 +12939,12 @@
         }
       }
     },
-    "%@ less out than by now %@" : {
+    "%@ less out than this time %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ less out than by now %2$@"
+            "value" : "%1$@ less out than this time %2$@"
           }
         },
         "es" : {
@@ -13001,12 +13001,12 @@
         }
       }
     },
-    "%@ less than by now %@" : {
+    "%@ less than this time %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ less than by now %2$@"
+            "value" : "%1$@ less than this time %2$@"
           }
         },
         "es" : {
@@ -13299,12 +13299,12 @@
         }
       }
     },
-    "%@ more out than by now %@" : {
+    "%@ more out than this time %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ more out than by now %2$@"
+            "value" : "%1$@ more out than this time %2$@"
           }
         },
         "es" : {
@@ -13361,12 +13361,12 @@
         }
       }
     },
-    "%@ more than by now %@" : {
+    "%@ more than this time %@" : {
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "new",
-            "value" : "%1$@ more than by now %2$@"
+            "value" : "%1$@ more than this time %2$@"
           }
         },
         "es" : {
@@ -219319,7 +219319,7 @@
         }
       }
     },
-    "The same out as by now %@" : {
+    "The same out as this time %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -264666,7 +264666,7 @@
         }
       }
     },
-    "by now %@" : {
+    "this time %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -264694,7 +264694,7 @@
         }
       }
     },
-    "by now in %@" : {
+    "this time in %@" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
@@ -293339,30 +293339,30 @@
         }
       }
     },
-    "Set aside on Aave, earning. At %@ it moves into your private balance." : {
+    "Earning on Aave. At %@ it moves into your private balance." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Apartado en Aave, generando intereses. Al llegar a %@ pasa a tu saldo privado."
+            "value" : "Genera intereses en Aave. Al llegar a %@ pasa a tu saldo privado."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aaveに取り置かれ、利息を得ています。%@に達するとプライベート残高に移ります。"
+            "value" : "Aaveで利息を得ています。%@に達するとプライベート残高に移ります。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Aave에 따로 모아 이자를 받고 있습니다. %@에 도달하면 비공개 잔액으로 옮겨집니다."
+            "value" : "Aave에서 이자를 받고 있습니다. %@에 도달하면 비공개 잔액으로 옮겨집니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "存放在 Aave 中赚取收益。达到 %@ 后会转入你的私密余额。"
+            "value" : "正在 Aave 中赚取收益。达到 %@ 后会转入你的私密余额。"
           }
         }
       }
@@ -298099,58 +298099,86 @@
         }
       }
     },
-    "Casberi has no server. Most wallet reads go through Tor; the ones that can't are listed first." : {
+    "Casberi has no server. Most wallet reads go through Tor." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi no tiene servidor. La mayoría de las lecturas de la billetera pasan por Tor; las que no pueden aparecen primero."
+            "state" : "needs_review",
+            "value" : "Casberi no tiene servidor. La mayoría de las lecturas de la billetera pasan por Tor."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi にサーバーはありません。ウォレットの読み取りのほとんどは Tor を経由し、経由できないものを先に並べています。"
+            "state" : "needs_review",
+            "value" : "Casberi にサーバーはありません。ウォレットの読み取りのほとんどは Tor を経由します。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi에는 서버가 없습니다. 대부분의 지갑 조회는 Tor를 거치며, 그럴 수 없는 것을 먼저 보여 줍니다."
+            "state" : "needs_review",
+            "value" : "Casberi에는 서버가 없습니다. 대부분의 지갑 조회는 Tor를 거칩니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi 没有服务器。大多数钱包读取经由 Tor；无法经由 Tor 的排在最前。"
+            "state" : "needs_review",
+            "value" : "Casberi 没有服务器。大多数钱包读取经由 Tor。"
           }
         }
       }
     },
-    "Casberi has no server. Tor isn't on this Mac yet, so every request goes straight to its service." : {
+    "Casberi has no server. Tor isn't on this Mac yet." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi no tiene servidor. Tor aún no está en este Mac, así que cada solicitud va directa a su servicio."
+            "state" : "needs_review",
+            "value" : "Casberi no tiene servidor. Tor aún no está en este Mac."
           }
         },
         "ja" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi にサーバーはありません。この Mac にはまだ Tor がないため、すべてのリクエストはサービスに直接送られます。"
+            "state" : "needs_review",
+            "value" : "Casberi にサーバーはありません。この Mac にはまだ Tor がありません。"
           }
         },
         "ko" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi에는 서버가 없습니다. 이 Mac에는 아직 Tor가 없어 모든 요청이 서비스로 바로 갑니다."
+            "state" : "needs_review",
+            "value" : "Casberi에는 서버가 없습니다. 이 Mac에는 아직 Tor가 없습니다."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "Casberi 没有服务器。这台 Mac 上还没有 Tor，所以每个请求都直接发往其服务。"
+            "state" : "needs_review",
+            "value" : "Casberi 没有服务器。这台 Mac 上还没有 Tor。"
+          }
+        }
+      }
+    },
+    "Can see your IP" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pueden ver tu IP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "あなたのIPを見られるサービス"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "내 IP를 볼 수 있는 서비스"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "可以看到你的 IP"
           }
         }
       }
@@ -300457,30 +300485,30 @@
         }
       }
     },
-    "%lld more in Wallet" : {
+    "No sends yet" : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "%lld más en Wallet"
+            "value" : "Aún no hay envíos"
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "ウォレットにあと%lld件"
+            "value" : "まだ送金がありません"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "지갑에 %lld개 더"
+            "value" : "아직 보낸 내역이 없습니다"
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "钱包中还有 %lld 项"
+            "value" : "尚无转出"
           }
         }
       }

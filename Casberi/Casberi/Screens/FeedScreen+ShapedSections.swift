@@ -818,7 +818,8 @@ extension FeedScreen {
         let source = card ?? self.source
         if let label = RoomShareCard.doorLabel(source: source), !visible.isEmpty {
             Section {
-                DSDoorRow(icon: "square.and.arrow.up", label: LocalizedStringKey(label)) {
+                // A verb, so it answers on your side (`DSReplyActs`).
+                DSReplyActs(acts: [.init(String(localized: String.LocalizationValue(label))) {
                     // The ROOM's rows, read on the tap: most rooms lift their
                     // newest thing out of the day groups to draw it as the
                     // cover, so the groups this door stands in are missing
@@ -826,11 +827,8 @@ extension FeedScreen {
                     let rows = self.visible.filter(\.isLive)
                         .map { RoomShareCard.Input.Row(at: $0.capturedAt, title: $0.title) }
                     roomShare = RoomShareCard.Input(source: source, rows: rows)
-                }
-                .feedRowBackground()
-                .listRowSeparator(.hidden)
-                .listRowInsets(EdgeInsets(top: 0, leading: DSRoomChassis.inset,
-                                          bottom: DSRoomChassis.leadGap, trailing: DSRoomChassis.inset))
+                }], largest: 0)
+                .walletRepliesRow()
             }
         }
     }

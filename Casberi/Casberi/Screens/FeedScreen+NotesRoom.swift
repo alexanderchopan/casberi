@@ -99,9 +99,9 @@ extension FeedScreen {
                 .init(String(localized: "New note"), id: "new") { chrome.newNote += 1 },
             ], line: true)
             .walletRepliesRow()
-            HStack(spacing: DS.Space.s1) {
+            FlowLayout(spacing: DS.Space.s2) {
                 ForEach(NotesScope.allCases.filter { !$0.isVerb }) { scope in
-                    DSBubbleChip(words: scope.label, on: chrome.notesScope == scope, tight: true) {
+                    DSBubbleChip(words: scope.label, on: chrome.notesScope == scope) {
                         pickNotesScope(scope)
                     }
                     .fixedSize()

@@ -139,12 +139,25 @@ struct NetworkReachScreen: View {
             Section {
                 // A pushed PAGE's title, at a page's top inset (design pass
                 // D43): it was set as a sheet's, under a reserved bar.
-                DSRoomTitleRow(title: String(localized: "Who sees what"))
-                    .dsRoomTitleListRow()
-                Text(lede)
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .reachRow()
+                // Its path says where back goes, as every pushed page's does.
+                Group {
+                    if route.sheet == nil, SettingsHome.bandSearches {
+                        DSRoomTitleRow(title: String(localized: "Data"), pick: String(localized: "Who sees what"),
+                                       onTitle: { route.goBack() })
+                    } else {
+                        DSRoomTitleRow(title: String(localized: "Who sees what"))
+                    }
+                }
+                .dsRoomTitleListRow()
+                // The page's answer in its opening, as every page's.
+                DSOpening(spacing: DS.Space.s1) {
+                    DSTypedHead(caption: String(localized: "Can see your IP"), figure: seeing.formatted())
+                    Text(lede)
+                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .dsOpeningEdge()
+                .reachRow()
             }
 
             // The finding first: a host with no service has no group to hide in.
@@ -255,10 +268,17 @@ struct NetworkReachScreen: View {
 
     /// Never "your reads go through Tor": some hosts refuse it, and the Mac
     /// has no Tor yet.
+    /// What can see where you are: the sections under it that do, summed, so
+    /// the figure is theirs added up.
+    private var seeing: Int {
+        members(.ip).count + ReachExposure.direct().count
+            + (TorRoute.available ? 0 : members(.tor).count)
+    }
+
     private var lede: String {
         TorRoute.available
-            ? String(localized: "Casberi has no server. Most wallet reads go through Tor; the ones that can't are listed first.")
-            : String(localized: "Casberi has no server. Tor isn't on this Mac yet, so every request goes straight to its service.")
+            ? String(localized: "Casberi has no server. Most wallet reads go through Tor.")
+            : String(localized: "Casberi has no server. Tor isn't on this Mac yet.")
     }
 
     private func title(_ group: ReachExposure.Group) -> String {

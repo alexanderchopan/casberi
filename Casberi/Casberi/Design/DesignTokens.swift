@@ -1080,6 +1080,12 @@ enum DS {
         /// for a frame. Reach for it for anything that turns over.
         static let turnDuration: Double = 0.6
         static let turn = Animation.easeInOut(duration: turnDuration)
+        /// Paper feeding up a line (`MoveSlip`, Home's figure as money lands).
+        static let slip = Animation.spring(duration: 0.42, bounce: 0.1)
+        /// A stamp or a tick coming down on it.
+        static let stamp = Animation.spring(duration: 0.3, bounce: 0.4)
+        /// A highlight letting go, once it has been seen.
+        static let fade = Animation.easeOut(duration: 0.5)
         // `tear` WAS HERE and is deleted (prd §583, 2026-09-03). It was the
         // spring the receipt's teeth cut in on when a record settled while
         // somebody was looking at it; §583 removed the paper, so there is no

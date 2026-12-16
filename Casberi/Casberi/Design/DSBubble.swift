@@ -11,16 +11,22 @@ import SwiftUI
 /// for Move alone:** Home, Activity and every room keep their bare rows.
 enum DSBubble {
     /// A bubble you are told, or one at rest: a step up from the page.
-    /// Light mode a step darker than iOS's grouped grey: on the white page
-    /// `#f2f2f7` all but vanished (2026-12-10).
-    static let quiet = Color.adaptive(dark: "#1c1c1e", light: "#ebebf0")
+    /// Light is a real step under the page's `#f2f2f7`: at `#ebebf0` the two
+    /// were 1.06 apart and the bubble could not be seen (2026-12-15).
+    static let quiet = Color.adaptive(dark: "#1c1c1e", light: "#e3e3e8")
     /// **WHAT YOUR APPS SAY IS A STEP DARKER (owner, 2026-12-15: "the darker
     /// gray … makes it more easy to scan, and gives the vibe of bubbles and
     /// no bubbles").** The feed's own bubbles, a list's grey in dark: still a
     /// bubble, quiet enough that the words lead. What asks something of you
     /// keeps `quiet`, so it stands out from the news; Home's money took this
     /// one later that day (`HomeSlipPaper.fill`).
-    static let news = Color.adaptive(dark: "#121214", light: "#ebebf0")
+    /// **WHITE IN LIGHT (2026-12-15),** as every list is (`SectionPanel.fill`):
+    /// `#ebebf0` vanished on the grouped page, and an opening and the list
+    /// under it are one paper in either theme.
+    static let news = Color.adaptive(dark: "#121214", light: "#ffffff")
+    /// Move's shut fields and lists: `news` in dark, and in light a grey,
+    /// because Move's sheet is white itself.
+    static let field = Color.adaptive(dark: "#121214", light: "#ebebf0")
     /// **A PAGE STARTS AT THE DARKEST GREY (owner, 2026-12-15, canvas
     /// "Casberi: darker grays": "i like the second row too the darker one").**
     /// A page's opening, Move's fields and its lists take `news`, as Home's
@@ -254,7 +260,7 @@ struct DSBubbleStack<Content: View>: View {
                             .padding(.horizontal, DSBubble.outset)
                             .padding(.vertical, DS.Space.s2)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                            .background(DSBubble.news, in: pointed ? AnyShape(DSBubble.told()) : AnyShape(DSBubble.list()))
+                            .background(DSBubble.field, in: pointed ? AnyShape(DSBubble.told()) : AnyShape(DSBubble.list()))
                             // One container per bubble: VoiceOver's
                             // containers rotor walks section to section.
                             .accessibilityElement(children: .contain)
@@ -411,7 +417,7 @@ extension EnvironmentValues {
     @Entry var dsThreadName: DSThreadName? = nil
     /// The figure says it all: no line of words under it.
     @Entry var dsThreadWordless = false
-    /// The figure is an ask's: drawn in the attention ink.
+    /// The figure is an ask's: the line over it takes the attention ink.
     @Entry var dsThreadAsks = false
     /// This bubble stands on the trailing side, its mark at that edge, a step
     /// lighter: what you wrote or asked yourself (`FeedScreen.yours`).
@@ -579,7 +585,7 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                     HStack(spacing: DS.Space.s1) {
                         Text(verbatim: speaker)
                             .dsText(.label12)
-                            .foregroundStyle(opening?.asks == true ? DS.attentionInk : DS.textSecondary)
+                            .foregroundStyle(opening?.asks == true || (asks && figure != nil) ? DS.attentionInk : DS.textSecondary)
                             .lineLimit(1)
                         if new { DSNewDot() }
                     }
@@ -588,7 +594,9 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                     Text(verbatim: figure)
                         .dsText(.heading28)
                         .monospacedDigit()
-                        .foregroundStyle(asks ? DS.attentionInk : DS.textPrimary)
+                        // Money is money: the amber is on the small line that says
+                        // what it asks, as every other ask's is (2026-12-15).
+                        .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }

@@ -729,9 +729,11 @@ extension FeedScreen {
                 mark()
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                walletLedgerWords(name, fact: line, factInk: lineInk)
-                Spacer(minLength: DS.Space.s2)
-                if let figure { walletRowFigure(figure) }
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords(name, fact: line, factInk: lineInk)
+                    Spacer(minLength: DS.Space.s2)
+                    if let figure { walletRowFigure(figure) }
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
@@ -1152,17 +1154,9 @@ extension FeedScreen {
             // The skeleton stands only until the first read (it stood
             // forever over a window with no sends).
             if reading.page.fees.isEmpty && !reading.read { walletTypingSection }
-            // **NO SENDS DRAWS WHAT WOULD FILL IT (prd §769; 2026-12-07):**
-            // the page was a zero over nothing. The list's name and its rows
-            // as shapes; the figure's line ("No sends yet") says the rest, so
-            // no footnote (Fable's pass, 2026-12-09).
-            if reading.page.fees.isEmpty && reading.read {
-                walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
-                    DSSkeletonRows()
-                        .walletStackRow()
-                        .accessibilityHidden(true)
-                }
-            }
+            // **NO SENDS IS ONE BUBBLE (2026-12-15, over §769 here):** "No
+            // sends yet" is the figure. Grey rows under a list's name read as
+            // a page still loading, and no list is coming this month.
             if !reading.page.fees.isEmpty {
                 walletCard(String(localized: "By network"), glyph: WalletSection.fees.glyph) {
                     ForEach(reading.page.fees, id: \.name) { network in

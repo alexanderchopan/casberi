@@ -325,7 +325,7 @@ struct MoveStepCapsule: View {
             // The last step's line prints first.
             try? await Task.sleep(for: .milliseconds(450))
             guard steps.away?.started == started else { return }
-            withAnimation(reduceMotion ? .linear(duration: 0.2) : .spring(duration: 0.3, bounce: 0.4)) { stamped = started }
+            withAnimation(reduceMotion ? .linear(duration: 0.2) : DS.Motion.stamp) { stamped = started }
             try? await Task.sleep(for: .milliseconds(120))
             DSHaptic.lift()
             NSLog("moveStepCapsule| stamped")

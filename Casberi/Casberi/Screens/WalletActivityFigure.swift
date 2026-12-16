@@ -107,19 +107,16 @@ struct WalletActivityFigure: View {
         // figures and the line in it, its windows under it (`DSOpening`).
         VStack(alignment: .leading, spacing: DSBubble.gap) {
         DSOpening(wide: true) {
-            HStack(alignment: .top, spacing: DS.Space.s6) {
-                // "In", never "In this month": Week · Month under the
-                // figures names the window already (user, 2026-12-07).
-                figure(String(localized: "In"),
-                       mask ?? (reading.flow.inUSD >= 0.5 ? "+" : "") + WalletValue.exactMoney(reading.flow.inUSD.rounded()),
-                       value: reading.flow.inUSD,
-                       tone: reading.flow.inUSD >= 0.5 ? DS.confirmInk : DS.textPrimary)
-                // Out takes "−" as In takes "+" (design pass D9,
-                // owner 2026-12-10): one sign rule for both.
-                figure(String(localized: "Out"),
-                       mask ?? (reading.flow.outUSD >= 0.5 ? "−" : "") + WalletValue.exactMoney(reading.flow.outUSD.rounded()),
-                       value: reading.flow.outUSD, tone: DS.textPrimary)
-                Spacer(minLength: 0)
+            // **THE TWO ARE ONE SIZE (2026-12-15).** Each shrank on its own,
+            // so a long In stood smaller than a short Out beside it. The pair
+            // steps down together, then stacks; neither is ever cut.
+            ViewThatFits(in: .horizontal) {
+                flowPair(reading, mask: mask, style: .price40)
+                flowPair(reading, mask: mask, style: .price28)
+                VStack(alignment: .leading, spacing: DS.Space.s2) {
+                    flowIn(reading, mask: mask, style: .price28)
+                    flowOut(reading, mask: mask, style: .price28)
+                }
             }
             // **THE COMPARISON IS A LINE AGAIN (owner, 2026-12-11, retiring
             // 2026-12-09's "the caption went"):** off the paper the head is
@@ -176,15 +173,41 @@ struct WalletActivityFigure: View {
         return (now.map { $0 / top }, before.map { $0 / top })
     }
 
+    private func flowPair(_ reading: Reading, mask: String?, style: DSTextStyle) -> some View {
+        HStack(alignment: .top, spacing: DS.Space.s6) {
+            flowIn(reading, mask: mask, style: style)
+            flowOut(reading, mask: mask, style: style)
+        }
+        .fixedSize(horizontal: true, vertical: false)
+    }
+
+    /// "In", never "In this month": Week · Month under the figures names the
+    /// window already (user, 2026-12-07).
+    private func flowIn(_ reading: Reading, mask: String?, style: DSTextStyle) -> some View {
+        figure(String(localized: "In"),
+               mask ?? (reading.flow.inUSD >= 0.5 ? "+" : "") + WalletValue.exactMoney(reading.flow.inUSD.rounded()),
+               value: reading.flow.inUSD,
+               tone: reading.flow.inUSD >= 0.5 ? DS.confirmInk : DS.textPrimary, style: style)
+    }
+
+    /// Out takes "−" as In takes "+" (design pass D9, owner 2026-12-10): one
+    /// sign rule for both.
+    private func flowOut(_ reading: Reading, mask: String?, style: DSTextStyle) -> some View {
+        figure(String(localized: "Out"),
+               mask ?? (reading.flow.outUSD >= 0.5 ? "−" : "") + WalletValue.exactMoney(reading.flow.outUSD.rounded()),
+               value: reading.flow.outUSD, tone: DS.textPrimary, style: style)
+    }
+
     /// A caption over a figure, at the Wallet pages' head: "In" over
     /// "+$270.43", as Places and Fees set theirs.
-    private func figure(_ caption: String, _ words: String, value: Double, tone: Color) -> some View {
+    private func figure(_ caption: String, _ words: String, value: Double, tone: Color,
+                        style: DSTextStyle) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(verbatim: caption)
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
             Text(verbatim: words)
-                .dsText(.price40).foregroundStyle(tone)
+                .dsText(style).foregroundStyle(tone)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -200,7 +223,7 @@ struct WalletActivityFigure: View {
         return n == 1 ? String(localized: "1 transaction") : String(localized: "\(n) transactions")
     }
 
-    /// "$58 less out than by now in November", under the paper; the count while
+    /// "$58 less out than this time in November", under the paper; the count while
     /// there is nothing to compare.
     private func compareLine(_ reading: Reading) -> String {
         let count = countLine(reading)
@@ -210,20 +233,20 @@ struct WalletActivityFigure: View {
             : String(localized: "in \(FeedScreen.spendingLastWindow(.month))")
         // Whole dollars: a comparison is a size, not a receipt.
         let diff = (reading.flow.outUSD - earlier).rounded()
-        // **IT SAYS WHAT IT COUNTS (2026-12-08 walk: "$786 more than by now
+        // **IT SAYS WHAT IT COUNTS (2026-12-08 walk: "$786 more than this time
         // in November" here, "$1,147 more" on Statement):** this is money
         // out, every move of it; Statement's is spending, under "Spent".
-        if diff == 0 { return String(localized: "The same out as by now \(last)") }
+        if diff == 0 { return String(localized: "The same out as this time \(last)") }
         let size = WalletValue.exactMoney(abs(diff))
-        return diff > 0 ? String(localized: "\(size) more out than by now \(last)")
-                        : String(localized: "\(size) less out than by now \(last)")
+        return diff > 0 ? String(localized: "\(size) more out than this time \(last)")
+                        : String(localized: "\(size) less out than this time \(last)")
     }
 }
 
 /// **THE PACE, DRAWN (2026-12-07).** Money out so far in this window, a white
 /// line ending at today, over the last window's whole run, grey and dotted.
 /// Both start at the box's foot and share one scale, so where the white line
-/// stands over the dotted one is the "$994 more than by now" the head says.
+/// stands over the dotted one is the "$994 more than this time" the head says.
 struct WalletPaceLines: View {
     /// Running totals as shares of the taller line's end, a value a day.
     let now: [Double]
@@ -318,7 +341,7 @@ struct WalletPaceLines: View {
             withAnimation(.easeOut(duration: ChartEntrance.wipe).delay(ChartEntrance.lead)) { drawn = 1 }
             Task { @MainActor in
                 try? await Task.sleep(for: .seconds(ChartEntrance.wipe + ChartEntrance.lead))
-                withAnimation(.spring(duration: 0.3, bounce: 0.4)) { landed = true }
+                withAnimation(DS.Motion.stamp) { landed = true }
                 DSHaptic.selection()
             }
         }

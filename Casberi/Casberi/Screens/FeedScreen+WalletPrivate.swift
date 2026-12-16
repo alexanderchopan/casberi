@@ -240,9 +240,11 @@ extension FeedScreen {
                     .foregroundStyle(DS.attention)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                walletLedgerWords(symbol, fact: state, factInk: DS.attentionInk)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(figure, tone: DS.textSecondary)
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords(symbol, fact: state, factInk: DS.attentionInk)
+                    Spacer(minLength: DS.Space.s2)
+                    walletRowFigure(figure, tone: DS.textSecondary)
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
@@ -486,9 +488,11 @@ extension FeedScreen {
                     walletRowMark("ETH", waiting: true)
                         .frame(width: DSRoomChassis.headGlyph)
                         .accessibilityHidden(true)
-                    walletLedgerWords("ETH", fact: line, factInk: nudges ? DS.attentionInk : DS.textSecondary)
-                    Spacer(minLength: DS.Space.s2)
-                    if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
+                    HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                        walletLedgerWords("ETH", fact: line, factInk: nudges ? DS.attentionInk : DS.textSecondary)
+                        Spacer(minLength: DS.Space.s2)
+                        if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
+                    }
                 }
                 .frame(minHeight: WalletCardStyle.ledgerHead)
                 .contentShape(Rectangle())
@@ -511,9 +515,11 @@ extension FeedScreen {
                 walletRowMark("TAC", waiting: true)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                walletLedgerWords("TAC", fact: line)
-                Spacer(minLength: DS.Space.s2)
-                if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords("TAC", fact: line)
+                    Spacer(minLength: DS.Space.s2)
+                    if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
@@ -538,9 +544,11 @@ extension FeedScreen {
             AssetMark(name: symbol, size: DS.Mark.row)
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-            walletLedgerWords(symbol, fact: fact)
-            Spacer(minLength: DS.Space.s2)
-            if let shown { walletRowFigure(shown, tone: figure == nil ? DS.textSecondary : DS.textPrimary) }
+            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                walletLedgerWords(symbol, fact: fact)
+                Spacer(minLength: DS.Space.s2)
+                if let shown { walletRowFigure(shown, tone: figure == nil ? DS.textSecondary : DS.textPrimary) }
+            }
         }
         .frame(minHeight: WalletCardStyle.ledgerHead)
         if let holding {
@@ -579,9 +587,11 @@ extension FeedScreen {
                 }
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-                walletLedgerWords(h.symbol, fact: line, factInk: refused ? DS.destructiveInk : DS.textSecondary)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(figure, tone: pending ? DS.textSecondary : DS.textPrimary)
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords(h.symbol, fact: line, factInk: refused ? DS.destructiveInk : DS.textSecondary)
+                    Spacer(minLength: DS.Space.s2)
+                    walletRowFigure(figure, tone: pending ? DS.textSecondary : DS.textPrimary)
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
@@ -766,9 +776,11 @@ extension FeedScreen {
                 }
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-                walletLedgerWords(row.title, fact: state, factInk: stateInk)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(figure, tone: row.kind == .held ? DS.textPrimary : DS.textSecondary)
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords(row.title, fact: state, factInk: stateInk)
+                    Spacer(minLength: DS.Space.s2)
+                    walletRowFigure(figure, tone: row.kind == .held ? DS.textPrimary : DS.textSecondary)
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
@@ -1029,7 +1041,8 @@ extension FeedScreen {
 /// then one short fact after it in grey, on one line. The name never gives
 /// way; a fact that does not fit beside it stands under it. Stepped in under
 /// its place the fact always stands under the name (2026-12-14): beside it,
-/// "1.5% on Aave" ran into the dollars.
+/// "1.5% on Aave" ran into the dollars. A row sets its money on the name's
+/// baseline (2026-12-15), never centred between the two lines.
 struct WalletLedgerWords: View {
     let name: String
     let fact: String?

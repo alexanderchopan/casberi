@@ -71,7 +71,7 @@ struct HomeFigureCircle: ViewModifier {
             }
             try? await Task.sleep(for: .seconds(2.2))
             guard mine == run else { return }
-            withAnimation(.easeOut(duration: 0.6)) { shown = 0 }
+            withAnimation(DS.Motion.fade) { shown = 0 }
         }
     }
 }

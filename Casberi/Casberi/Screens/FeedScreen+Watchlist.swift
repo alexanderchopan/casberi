@@ -364,7 +364,7 @@ private struct WatchlistPriceFigure: View {
                 flash = now > was ? DS.confirmInk : DS.destructiveInk
                 Task { @MainActor in
                     try? await Task.sleep(for: .seconds(1))
-                    withAnimation(.easeOut(duration: 0.5)) { flash = nil }
+                    withAnimation(DS.Motion.fade) { flash = nil }
                 }
             }
     }

@@ -474,6 +474,7 @@ extension FeedScreen {
                             window: drawsChart ? active.windowWord(since: windowed.first?.at) : nil,
                             dates: opens ? windowed.map(\.at) : [],
                             drawsChart: drawsChart,
+                            startsLine: figure != nil && chart == nil && walletHoldingsAnyLine,
                             drawsReading: drawsChart,
                             // **DERIVED, not 96 (prd §588).** §483 set this
                             // to 96 to buy a third transaction row; §588 buys

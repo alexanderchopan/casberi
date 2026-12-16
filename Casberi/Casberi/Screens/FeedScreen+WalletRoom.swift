@@ -2800,6 +2800,15 @@ extension FeedScreen {
         } label: {
             let mark = walletMoveMark(thing, acted: acted, peerLine: peerLine)
             if told {
+                let large = typeSize.isAccessibilitySize
+                let lines: Int? = large ? nil : DSThreadBubble.lines
+                let toldFigure = Text(trailing)
+                    .dsText(.price17)
+                    .foregroundStyle(stays ? DS.textSecondary
+                                     : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
+                                     : DS.textPrimary)
+                    .monospacedDigit()
+                    .lineLimit(1)
                 // A thread's row (Under way): the mark is the speaker, the
                 // name over its state line in one bubble that hugs them
                 // (`DSThreadBubble`), only the state word amber, its money
@@ -2811,23 +2820,20 @@ extension FeedScreen {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(who)
                                 .dsText(.body17).foregroundStyle(DS.textPrimary)
-                                .lineLimit(DSThreadBubble.lines)
+                                .lineLimit(lines)
                                 .fixedSize(horizontal: false, vertical: true)
                             if !line.isEmpty {
                                 Self.walletStateLine(line, waiting: true)
                                     .dsText(.fact15)
-                                    .lineLimit(DSThreadBubble.lines)
+                                    .lineLimit(lines)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
+                            // At the largest sizes the money stands under
+                            // the words: beside them "€141 arrives" was cut.
+                            if large, !trailing.isEmpty { toldFigure }
                         }
-                    if !trailing.isEmpty {
-                        Text(trailing)
-                            .dsText(.price17)
-                            .foregroundStyle(stays ? DS.textSecondary
-                                             : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
-                                             : DS.textPrimary)
-                            .monospacedDigit()
-                            .lineLimit(1)
+                    if !large, !trailing.isEmpty {
+                        toldFigure
                             .layoutPriority(2)
                             .padding(.leading, DS.Space.s2)
                     }

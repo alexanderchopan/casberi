@@ -243,6 +243,40 @@ def audit_text(src: str, label: str):
     return out
 
 
+# --- Curves the ramp already names (2026-12-15) -----------------------------
+#
+# `DS.Motion` names the app's curves, and the same spring was still written out
+# by hand in nine files (the slip's, the stamp's, a highlight's fade), so a
+# change to one left the others behind. A curve spelled with a token's exact
+# numbers is that token. `turn` is left out: its 0.6s ease is a plain length
+# other drawings use for something that does not turn over.
+
+TOKENS = ROOT / "Casberi/Casberi/Design/DesignTokens.swift"
+UNNAMED_OK = {"turn"}
+
+
+def motion_tokens(src: str) -> dict:
+    src = strip_comments(src)
+    start = src.index("enum Motion")
+    body = block_at(src, src.index("{", start) + 1)
+    numbers = dict(re.findall(r"static let (\w+): Double = ([\d.]+)", body))
+    out = {}
+    for name, curve in re.findall(r"static let (\w+) = Animation(\.\w+\([^)]*\))", body):
+        for k, v in numbers.items():
+            curve = re.sub(r"duration: %s\b" % k, "duration: " + v, curve)
+        if name not in UNNAMED_OK:
+            out[re.sub(r"\s+", "", curve)] = name
+    return out
+
+
+def curves_by_hand(src: str, tokens: dict):
+    src = strip_comments(src)
+    for m in re.finditer(r"\.(?:spring|easeOut|easeInOut|easeIn)\([^()]*\)", src):
+        name = tokens.get(re.sub(r"\s+", "", m.group(0)))
+        if name:
+            yield src[: m.start()].count("\n") + 1, name
+
+
 # --- Self-test --------------------------------------------------------------
 
 CLEAN_GUARDED = """
@@ -382,6 +416,18 @@ def self_test() -> bool:
         else:
             print("  ✗ %s (expected %d finding(s), got %d)" % (name, expected, found))
             ok = False
+    tokens = motion_tokens("""enum Motion { static let duration: Double = 0.25
+        static let standard = Animation.spring(duration: duration, bounce: 0.15)
+        static let slip = Animation.spring(duration: 0.42, bounce: 0.1) }""")
+    for name, src, expected in [
+        ("a token's curve written by hand is caught", "withAnimation(.spring(duration: 0.42, bounce: 0.1)) {}", 1),
+        ("one naming its length is caught", "x.animation(.spring(duration: 0.25, bounce: 0.15), value: y)", 1),
+        ("the token itself passes", "withAnimation(DS.Motion.slip) {}", 0),
+        ("another curve passes", "withAnimation(.spring(duration: 0.4, bounce: 0.1)) {}", 0),
+    ]:
+        good = len(list(curves_by_hand(src, tokens))) == expected
+        print("  %s %s" % ("✓" if good else "✗", name))
+        ok = ok and good
     return ok
 
 
@@ -391,9 +437,16 @@ def main() -> int:
         return 1
 
     findings = []
+    tokens = motion_tokens(TOKENS.read_text())
+    if not tokens:
+        print("\ndesign-motion-audit: ✗ read no curves out of DS.Motion")
+        return 1
     for root in SOURCES:
         for path in sorted((ROOT / root).rglob("*.swift")):
             rel = path.relative_to(ROOT)
+            if path != TOKENS:
+                for line, name in curves_by_hand(path.read_text(), tokens):
+                    findings.append((str(rel), line, path.stem, "a curve DS.Motion.%s already names" % name))
             for line, name, why in audit_text(path.read_text(), path.name):
                 findings.append((str(rel), line, name, why))
 

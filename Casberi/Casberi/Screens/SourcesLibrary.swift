@@ -92,7 +92,7 @@ struct SourcesLibrary: View {
             }
             .padding(.horizontal, DS.Space.s4)
             .padding(.vertical, DS.Space.s1)
-            .background(SectionPanel.fill, in: DSBubble.list())
+            .background(SectionPanel.fill, in: DSBubble.told())
             // Out to the Wallet's lists' edge, the words in the page's column.
             .dsOpeningEdge()
         }

@@ -97,9 +97,31 @@ struct BandTitleView: View {
     let height: CGFloat
 
     var body: some View {
-        HStack(alignment: .firstTextBaseline, spacing: 0) {
-            ForEach(Array(title.parts.enumerated()), id: \.offset) { i, part in
-                let last = i == title.parts.count - 1
+        // **THE PAGE'S OWN NAME IS THE LAST TO GO (2026-12-15).** At a large
+        // text size "Home · Accou…" kept the way back and cut where you are.
+        // A path too long for the bar drops its first names, each a swipe
+        // right away; the last name is cut only when it stands alone.
+        ViewThatFits(in: .horizontal) {
+            path(title.parts).fixedSize()
+            path(title.parts.suffix(2)).fixedSize()
+            path(title.parts.suffix(1))
+        }
+        .dsText(DSRoomTitleRow.rung)
+        // ON MOVE'S GLASS, at Move's height (§2070): the rows pass under the
+        // band, and bare words over them read as one more row. Glass is the
+        // floating layer's, and this is on it.
+        .padding(.horizontal, DS.Space.s4)
+        .frame(height: height)
+        .dsGlass(cornerRadius: height / 2, tint: PlaceTabBar.lens)
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func path(_ names: some Collection<BandTitle.Part>) -> some View {
+        let parts = Array(names)
+        return HStack(alignment: .firstTextBaseline, spacing: 0) {
+            ForEach(Array(parts.enumerated()), id: \.offset) { i, part in
+                let last = i == parts.count - 1
                 if i > 0 {
                     Text(verbatim: " · ").foregroundStyle(DS.textTertiary).fixedSize()
                 }
@@ -122,15 +144,6 @@ struct BandTitleView: View {
                 }
             }
         }
-        .dsText(DSRoomTitleRow.rung)
-        // ON MOVE'S GLASS, at Move's height (§2070): the rows pass under the
-        // band, and bare words over them read as one more row. Glass is the
-        // floating layer's, and this is on it.
-        .padding(.horizontal, DS.Space.s4)
-        .frame(height: height)
-        .dsGlass(cornerRadius: height / 2, tint: PlaceTabBar.lens)
-        .accessibilityElement(children: .contain)
-        .accessibilityAddTraits(.isHeader)
     }
 
     /// The names before the last are the way back and are never cut.

@@ -203,9 +203,11 @@ extension FeedScreen {
             AssetMark(name: "USDC", size: DS.Mark.row)
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
-            walletLedgerWords("USDC", fact: state)
-            Spacer(minLength: DS.Space.s2)
-            walletRowFigure(figure, tone: DS.textPrimary)
+            HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                walletLedgerWords("USDC", fact: state)
+                Spacer(minLength: DS.Space.s2)
+                walletRowFigure(figure, tone: DS.textPrimary)
+            }
         }
         .frame(minHeight: WalletCardStyle.ledgerHead)
         .contentShape(Rectangle())
@@ -225,9 +227,11 @@ extension FeedScreen {
                 AssetMark(name: "AZTEC", size: DS.Mark.row)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                walletLedgerWords("AZTEC", fact: word, factInk: ready ? DS.attentionInk : DS.textSecondary)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(figure ?? FeedScreen.heldWords(units, decimals: 18), tone: usd == nil ? DS.textSecondary : DS.textPrimary)
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords("AZTEC", fact: word, factInk: ready ? DS.attentionInk : DS.textSecondary)
+                    Spacer(minLength: DS.Space.s2)
+                    walletRowFigure(figure ?? FeedScreen.heldWords(units, decimals: 18), tone: usd == nil ? DS.textSecondary : DS.textPrimary)
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
@@ -285,9 +289,11 @@ extension FeedScreen {
                 AssetMark(name: m.symbol, size: DS.Mark.row)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                walletLedgerWords(title, fact: line)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(figure)
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords(title, fact: line)
+                    Spacer(minLength: DS.Space.s2)
+                    walletRowFigure(figure)
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())
@@ -312,9 +318,11 @@ extension FeedScreen {
                 AssetMark(name: m.symbol, size: DS.Mark.row)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
-                walletLedgerWords(title, fact: line)
-                Spacer(minLength: DS.Space.s2)
-                walletRowFigure(figure)
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords(title, fact: line)
+                    Spacer(minLength: DS.Space.s2)
+                    walletRowFigure(figure)
+                }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)
             .contentShape(Rectangle())

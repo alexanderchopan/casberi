@@ -117,7 +117,7 @@ extension FeedScreen {
                     homeStatusLine
                 }
                     .clipped()
-                    .animation(.spring(duration: 0.42, bounce: 0.1), value: homeSendLine?.at)
+                    .animation(DS.Motion.slip, value: homeSendLine?.at)
                     .frame(maxWidth: .infinity)
                     .padding(.bottom, DS.Space.s2)
                     // At least the corner's own height, or the line above
@@ -1624,7 +1624,7 @@ struct HomeArrivalBalance<Trailing: View>: View {
                 .padding(.vertical, DS.Space.s1)
                 .clipped()
                 .padding(.vertical, -DS.Space.s1)
-                .animation(.spring(duration: 0.42, bounce: 0.1), value: sendAt)
+                .animation(DS.Motion.slip, value: sendAt)
                 // The one door to Holdings wears its chevron again
                 // (prd §1858, §1815): no "Holdings" word stands on
                 // Home to say so for it.
@@ -1707,14 +1707,14 @@ struct HomeArrivalBalance<Trailing: View>: View {
         guard !Task.isCancelled else { return }
         AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(a.usd)) arrived")).post()
         DSHaptic.selection()
-        withAnimation(.spring(duration: 0.42, bounce: 0.1)) {
+        withAnimation(DS.Motion.slip) {
             held = nil
             prints += 1
             plus = MoneyArrival.plus(a.usd)
             if a.first { firstLine = a }
         }
         try? await Task.sleep(for: .seconds(2))
-        withAnimation(.easeOut(duration: 0.5)) { plus = nil }
+        withAnimation(DS.Motion.fade) { plus = nil }
         arrival = nil
     }
 }
@@ -1749,6 +1749,9 @@ private struct HomeLeadFigure: View {
     private var large: some View {
         Text(verbatim: money).dsText(.price40).fontWeight(.semibold).monospacedDigit()
             .foregroundStyle(DS.textPrimary).lineLimit(1)
+            // The sign's ink starts 4pt inside its own advance, so "−$477"
+            // stood right of the name over it (2026-12-15).
+            .padding(.leading, words.hasPrefix(money) && "−+".contains(money.prefix(1)) ? -DS.Space.s1 : 0)
     }
 
     @ViewBuilder

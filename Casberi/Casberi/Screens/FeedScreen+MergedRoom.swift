@@ -244,13 +244,12 @@ extension FeedScreen {
                 }
             }
             if chrome.workScope == .all, !doors.isEmpty {
-                Section {
-                    ForEach(doors) { scope in
-                        pageDoorRow(scope.label, count: scope == .comingUp ? waiting : watched) {
-                            withAnimation(DS.Motion.standard) { chrome.workScope = scope }
-                        }
+                pageDoors(doors.map { scope in
+                    let count = scope == .comingUp ? waiting : watched
+                    return .init(name: scope.label, figure: count > 0 ? "\(count)" : nil) {
+                        withAnimation(DS.Motion.standard) { chrome.workScope = scope }
                     }
-                }
+                })
             }
         } else if Self.sectionCapNow == nil {
         Section {

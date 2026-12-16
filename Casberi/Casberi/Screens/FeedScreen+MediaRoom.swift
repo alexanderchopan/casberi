@@ -71,13 +71,11 @@ extension FeedScreen {
                 scope != .all && (selectedSeat == nil || (scope == .subscriptions && pageAppFollows))
             }
             if chrome.mediaScope == .all, !doors.isEmpty {
-                Section {
-                    ForEach(doors) { scope in
-                        pageDoorRow(scope.label) {
-                            withAnimation(DS.Motion.standard) { chrome.mediaScope = scope }
-                        }
+                pageDoors(doors.map { scope in
+                    .init(name: scope.label) {
+                        withAnimation(DS.Motion.standard) { chrome.mediaScope = scope }
                     }
-                }
+                })
             }
         } else if Self.sectionCapNow == nil {
         Section {

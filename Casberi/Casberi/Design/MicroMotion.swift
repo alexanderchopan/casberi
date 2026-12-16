@@ -271,7 +271,7 @@ struct LandFlash: ViewModifier {
                 clear = Task { @MainActor in
                     try? await Task.sleep(for: .milliseconds(450))
                     guard !Task.isCancelled else { return }
-                    withAnimation(.easeOut(duration: 0.5)) { on = false }
+                    withAnimation(DS.Motion.fade) { on = false }
                 }
             }
     }

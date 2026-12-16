@@ -206,7 +206,7 @@ struct AccountPlate<Content: View>: View {
         .padding(.horizontal, Self.bleed)
         .padding(.top, DS.Space.s1)
         .padding(.bottom, DS.Space.s3)
-        .background(SectionPanel.said, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .background(SectionPanel.fill, in: DSBubble.told())
         .padding(.horizontal, -Self.bleed)
     }
 }
@@ -227,7 +227,7 @@ struct AccountBubble<Content: View>: View {
         .padding(.horizontal, AccountPlate<EmptyView>.bleed)
         .padding(.top, DS.Space.s1)
         .padding(.bottom, DS.Space.s3)
-        .background(SectionPanel.said, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .background(SectionPanel.fill, in: DSBubble.told())
         .padding(.horizontal, -AccountPlate<EmptyView>.bleed)
     }
 }

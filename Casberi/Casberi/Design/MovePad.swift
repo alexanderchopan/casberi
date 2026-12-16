@@ -56,7 +56,7 @@ struct MovePadPlate: View {
         DSBubble.told()
             // On Ready's slip a shut field is the slip's own grey: bare, never
             // a dark box on lighter paper (2026-12-15).
-            .fill(on ? DSBubble.step : paper ? Color.clear : DSBubble.news)
+            .fill(on ? DSBubble.step : paper ? Color.clear : DSBubble.field)
             .padding(.vertical, MovePad.plateInset)
     }
 }

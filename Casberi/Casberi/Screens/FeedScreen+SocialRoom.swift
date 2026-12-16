@@ -83,16 +83,12 @@ extension FeedScreen {
             let toYouCount = live.count { SocialToYou.isToYou(Self.toYouRow($0), myHandles: mine) }
             let hasToYou = selectedSeat == nil || toYouCount > 0
             if chrome.socialScope == .all, hasToYou || pageAppFollows {
-                Section {
-                    if hasToYou {
-                        pageDoorRow(SocialScope.toYou.label, count: toYouCount) {
-                            withAnimation(DS.Motion.standard) { chrome.socialScope = .toYou }
-                        }
-                    }
-                    if pageAppFollows {
-                        pageDoorRow(SocialScope.follow.label) { feedSheet = .socialFollow }
-                    }
-                }
+                pageDoors([
+                    hasToYou ? .init(name: SocialScope.toYou.label, figure: toYouCount > 0 ? "\(toYouCount)" : nil) {
+                        withAnimation(DS.Motion.standard) { chrome.socialScope = .toYou }
+                    } : nil,
+                    pageAppFollows ? .init(name: SocialScope.follow.label) { feedSheet = .socialFollow } : nil,
+                ].compactMap { $0 })
             }
         } else if Self.sectionCapNow == nil {
         Section {

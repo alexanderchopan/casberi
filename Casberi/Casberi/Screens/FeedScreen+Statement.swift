@@ -86,7 +86,7 @@ extension FeedScreen {
     }
 
     /// A past month's name over the slip ("All of November"), and the
-    /// comparison Spent's line carries ("$280 less than by now in
+    /// comparison Spent's line carries ("$280 less than this time in
     /// November"); under Hide balances no comparison.
     static func statementWords(_ reading: Spending.Reading, window: Spending.Window,
                                now: Date = .now, mask: String?) -> (month: String?, against: String?) {
@@ -204,11 +204,14 @@ extension FeedScreen {
         // window is, the figure, its sends, then the comparison on its own
         // line, green when fees came down; the window trails (prd §1731).
         let charted = page.feesRunning.contains(where: { $0.running.count > 1 }) && page.feesTotal > 0
+        let noSends = reading.read && page.fees.isEmpty
         VStack(alignment: .leading, spacing: DSBubble.gap) {
         DSOpening(wide: charted, spacing: DS.Space.s1) {
             DSTypedHead(caption: Self.feesWindowName(reading.window, month: reading.month, now: now),
-                        figure: mask ?? AppleWalletRoom.money(page.feesTotal, "USD"),
-                        line: Self.feesWords(page, window: reading.window, now: now, mask: mask))
+                        // Nothing sent is the answer, never "$0.00".
+                        figure: noSends ? String(localized: "No sends yet")
+                            : mask ?? AppleWalletRoom.money(page.feesTotal, "USD"),
+                        line: noSends ? nil : Self.feesWords(page, window: reading.window, now: now, mask: mask))
             if mask == nil, let earlier = page.earlierFees, earlier > 0 {
                 Text(verbatim: Self.spendingAgainst(page.feesTotal, earlier: earlier, window: reading.window,
                                                     now: now, point: false))
@@ -475,7 +478,7 @@ extension FeedScreen {
             let owes = mask == nil && owed >= 0.01
                 ? " " + String(localized: "\(AppleWalletRoom.money(owed, "USD")) more is set aside with your next send.") : ""
             Text(verbatim: (RoundUpsPot.stayed.map { String(localized: "Round-ups did not move. \($0). It tries again with your next transaction.") }
-                ?? String(localized: "Set aside on Aave, earning. At \(RoundUpsPot.targetWords) it moves into your private balance.")) + owes)
+                ?? String(localized: "Earning on Aave. At \(RoundUpsPot.targetWords) it moves into your private balance.")) + owes)
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -642,12 +645,12 @@ final class RoundUpsSavedShow {
         saved = moved
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(900))
-            withAnimation(reduceMotion ? .linear(duration: 0.2) : .spring(duration: 0.3, bounce: 0.4)) { stamped = true }
+            withAnimation(reduceMotion ? .linear(duration: 0.2) : DS.Motion.stamp) { stamped = true }
             DSHaptic.lift()
             try? await Task.sleep(for: .seconds(2.5))
             withAnimation(reduceMotion ? nil : ChartEntrance.roll) { saved = nil }
             try? await Task.sleep(for: .seconds(1.5))
-            withAnimation(.easeOut(duration: 0.5)) { stamped = false }
+            withAnimation(DS.Motion.fade) { stamped = false }
             playing = false
         }
     }

@@ -273,7 +273,7 @@ extension FeedScreen {
             try? await Task.sleep(for: .milliseconds(250))
             withAnimation(DS.Motion.standard) { landedSection = name }
             try? await Task.sleep(for: .milliseconds(900))
-            withAnimation(.easeOut(duration: 0.6)) { landedSection = nil }
+            withAnimation(DS.Motion.fade) { landedSection = nil }
         }
     }
 
@@ -366,10 +366,10 @@ extension FeedScreen {
     static func spendingAgainst(_ now_: Double, earlier: Double, window: Spending.Window,
                                 now: Date = .now, point: Bool) -> String {
         let last = spendingLastWindow(window, now: now)
-        // "By now", the one phrase Statement, Places and Transactions all
+        // "This time", the one phrase Statement, Places and Transactions all
         // say it in (polish sweep, 2026-12-07: three wordings, one wrapping).
-        let name = point && window == .month ? String(localized: "by now in \(last)")
-                 : point ? String(localized: "by now \(last)") : last
+        let name = point && window == .month ? String(localized: "this time in \(last)")
+                 : point ? String(localized: "this time \(last)") : last
         let diff = now_ - earlier
         if abs(diff) < 1 || abs(diff) <= max(now_, earlier) * spendingSameShare {
             return String(localized: "about the same as \(name)")
