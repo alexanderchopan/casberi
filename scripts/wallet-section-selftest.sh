@@ -593,7 +593,10 @@ ok = all(i >= 0 for i in order) and order == sorted(order)
 order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src
-ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land() }" in open(d + "/FeedScreen+HomeChips.swift").read()
+chips = " ".join(open(d + "/FeedScreen+HomeChips.swift").read().split())
+ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land()" in chips
+# A chip changes the rows in place: its one scroll is under the veil, still.
+ok = ok and chips.count("scrollTo(") == 1 and "withTransaction(instant) { proxy.scrollTo(" in chips
 head = open(d + "/FeedScreen+HomeHead.swift").read()
 order = [head.find(k) for k in ("homeMoneyCard\n", "homeHoldingRows()", "homeActivityRows(visible)")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
