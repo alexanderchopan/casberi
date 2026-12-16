@@ -1384,6 +1384,7 @@ struct HomeArrivalBalance<Trailing: View>: View {
                         .hidden()
                         .overlay(alignment: .leading) {
                             Self.sized(mask ?? WalletValue.exactMoney(scrubbed?.usd ?? side ?? figure))
+                                .monospacedDigit()
                                 .foregroundStyle(DS.balanceInk)
                                 .contentTransition(.numericText())
                         }
