@@ -1412,8 +1412,9 @@ struct HomeArrivalBalance<Trailing: View>: View {
                     .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
             } else if mask == nil, let words = HomeBalanceLine.words(line) {
                 stamped {
+                    // Two lines at the largest text, or the day is cut.
                     Text(verbatim: words)
-                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
+                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
                 }
             } else if side != nil || stamp == nil {
                 stamped(trailing)
