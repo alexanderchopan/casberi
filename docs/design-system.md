@@ -354,8 +354,10 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   instead of jump"; `homeChips`).** All, lit at rest with the whole feed under
   it, then the categories with something in them, one line (`DSBubbleChip`
   `small`; it scrolls sideways where they do not fit). A pick shows that
-  category alone, its heading gone because the white chip is its name, and
-  brings the chips to the top; All, or the pick again, brings the rest back.
+  category alone, its heading gone because the white chip is its name; All, or
+  the pick again, brings the rest back. The rows change in place: the old ones
+  fade out, the new ones fade in, and neither the chips nor the page moves
+  (`HomeChipsSwap`; owner, 2026-12-16: "it jerks around a bit not smoothly").
   Scrolled past, they stay under the clock (`HomePinnedChips`), picked or not.
   They retired the section pill, so the bar is Move alone.
 - **Bubbles are dealt.** In the page's first moments

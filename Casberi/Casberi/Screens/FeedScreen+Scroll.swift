@@ -389,8 +389,6 @@ extension FeedScreen {
             .environment(\.dsThreadFill, DSBubble.news)
             .environment(\.dsThreadInk, DS.newsInk)
             .environment(\.dsTitleOnly, true)
-            // A picked category's bubbles land in turn, as the page's did.
-            .transformEnvironment(\.bubblesOpened) { if alone, let homePickedAt { $0 = homePickedAt } }
         }
     }
 
@@ -1380,6 +1378,7 @@ extension FeedScreen {
         chrome.feedJump = nil
         // A jump goes to the whole page, never into a narrowed one.
         homeCategory = nil
+        HomeChipsPlace.shared.settle()
         // The page's top: a page left for Home lands there (`topJump`).
         if category == Self.topJump {
             Task { @MainActor in

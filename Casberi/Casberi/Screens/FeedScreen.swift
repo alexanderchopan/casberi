@@ -1685,6 +1685,7 @@ struct FeedScreen: View {
         // The title rides the bar once it scrolls away (prd §2070).
         .bandTitleHooks(self, proxy)
         // Home has no title to ride: its chips hold the top instead.
+        .overlay { homeChipsVeil }
         .overlay(alignment: .top) { homePinnedChips }
         .homeChipHooks(self, proxy)
         // Markets' and Notes' tiles left the floating bar (prd §1209a): the
@@ -2241,10 +2242,8 @@ struct FeedScreen: View {
     @State var sectionCaps: [String: Int] = [:]
     /// The Feed section you are in, for the pill above the scroll (§1208d).
     @State var feedSection: String?
-    /// The category Home's chips narrowed the feed to, nil for all of it, and
-    /// when a chip was last pressed (its bubbles land from then).
+    /// The category Home's chips narrowed the feed to, nil for all of it.
     @State var homeCategory: String?
-    @State var homePickedAt: Date?
     /// The section a tile's jump just landed on, brightened once (§1208l).
     @State var landedSection: String?
     /// How far the next section's name has pushed the pinned header up,
