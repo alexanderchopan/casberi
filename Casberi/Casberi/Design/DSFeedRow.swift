@@ -111,6 +111,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// "What you rely on"); Home's stay titles alone.
     @Environment(\.dsThreadLine) private var threadLine
     @Environment(\.dsThreadInside) private var inside
+    @Environment(\.dsThreadInk) private var wordsInk
     @Environment(\.dsThreadName) private var opening
 
     /// The line this row draws, nil on the Feed (prd §1497).
@@ -247,7 +248,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                 .dsText(.body17)
                 .environment(\.dsYourWords, yourWords)
                 .fontWeight(emphasized ? .medium : .regular)
-                .foregroundStyle(done ? DS.textTertiary : DS.textPrimary)
+                .foregroundStyle(done ? DS.textTertiary : thread ? wordsInk : DS.textPrimary)
                 .strikethrough(done, color: DS.textTertiary)
                 .lineLimit(thread ? DSThreadBubble.lines : 1)
                 .fixedSize(horizontal: false, vertical: thread)

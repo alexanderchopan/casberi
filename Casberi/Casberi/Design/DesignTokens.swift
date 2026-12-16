@@ -161,6 +161,16 @@ enum DS {
             : Color.adaptive(dark: "#ebebf58c", light: "#3c3c43c9")         //  5.4:1 / 5.1:1
     }
 
+    /// **WHAT APPS SAY ON HOME (2026-12-15, owner, over four real screens:
+    /// "it's a bit jarring and competes w/ the stuff in the balance area").**
+    /// The feed's words were regular weight in the money's own white and read
+    /// as bold beside it. A step under primary, well over secondary, which is
+    /// the app's name over them. What needs you keeps `textPrimary`.
+    static var newsInk: Color {
+        moreContrast || vividBackground ? textPrimary
+            : Color.adaptive(dark: "#ebebf5cc", light: "#3a3a3c")
+    }
+
     // MARK: - Fills
 
     /// ONE NOTCH LIGHTER IN DARK since prd §915 (was `#ffffff0a`, 4%): at 4%

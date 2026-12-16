@@ -145,10 +145,14 @@ struct MoveMenuDim: View {
 /// read the empty screen, not the verbs. A thread has the grammar the screen
 /// needed: what you are told stands top left, where the eye starts, and what
 /// you can say stands bottom right, at the thumb. So your balance is the
-/// message, and the verbs are your replies: Buy and Earn small and askew,
-/// offhand, then a breath, then Send and Swap square in your colour (gray
-/// by default, so size alone marks them), the two you use most, nearest the
-/// button.
+/// message, and the verbs are your replies: Buy and Earn, then a breath, then
+/// Send and Swap larger in your colour (gray by default, so size alone marks
+/// them), the two you use most, nearest the button.
+///
+/// **STRAIGHT, TWO SIZES, ONE EDGE (owner, 2026-12-15, over four real
+/// screens: "too cute and doesn't match the rest of the app vibe … more
+/// mature"; retiring the 10th's lean).** Nothing else in the app leans. Buy
+/// and Earn are one size in one ink, and all four end on the button's edge.
 ///
 /// **A WRITTEN EXCEPTION to "two pills, no more" and "no plates" (prd §746,
 /// §782; owner: "i think we can make an exception … look what we did with
@@ -175,12 +179,9 @@ struct MoveMenuVerbs: View {
                         .contentShape(DSBubble.reply(tier.radius))
                 }
                 .buttonStyle(PressSpring())
-                // A reply lands leaning further than it rests, and settles.
-                .rotationEffect(.degrees(landed || reduceMotion ? tier.tilt : tier.tilt * 3), anchor: .bottomTrailing)
                 .offset(y: landed || reduceMotion ? 0 : 22)
                 .opacity(landed ? 1 : 0)
                 .animation(reduceMotion ? DS.Motion.standard : DS.Motion.folder.delay(0.08 + Double(i) * 0.06), value: landed)
-                .padding(.trailing, tier.inset)
                 .padding(.bottom, i + 1 < verbs.count ? tier.gap(to: MoveMenuTier(verbs[i + 1])) : 0)
             }
         }
@@ -192,8 +193,8 @@ struct MoveMenuVerbs: View {
     }
 }
 
-/// How a reply is drawn: the two you use most are large, in your colour, Earn is
-/// between, Buy the smallest. The order stays A–Z (§1547); the size says
+/// How a reply is drawn: the two you use most are large, in your colour, the
+/// other two smaller. The order stays A–Z (§1547); the size says
 /// what matters.
 struct MoveMenuTier {
     let rung: DSTextStyle
@@ -202,31 +203,22 @@ struct MoveMenuTier {
     let radius: CGFloat
     let fill: Color
     let ink: Color
-    /// Degrees a reply rests at: the offhand ones lean, the main ones stand.
-    let tilt: Double
-    /// How far in from the trailing edge it stands.
-    let inset: CGFloat
     let main: Bool
 
     init(_ verb: MoveMenu.Verb) {
         switch verb {
-        case .buy:
-            (rung, height, pad, radius) = (.heading24, 54, 20, 24)
-            (fill, ink, tilt, inset, main) = (DSBubble.lifted, DS.textSecondary, -5, 52, false)
-        case .earn:
+        case .buy, .earn:
             (rung, height, pad, radius) = (.heading34, 72, 26, 30)
-            (fill, ink, tilt, inset, main) = (DSBubble.lifted, DS.textPrimary, 2.5, 14, false)
+            (fill, ink, main) = (DSBubble.lifted, DS.textPrimary, false)
         case .send, .swap, .receive:
             (rung, height, pad, radius) = (.price52, 104, 36, 36)
-            (fill, ink, tilt, inset, main) = (DS.pickFill, DS.onPickFill, 0, 0, true)
+            (fill, ink, main) = (DS.pickFill, DS.onPickFill, true)
         }
     }
 
-    /// A thread's spacing: the main pair close, the offhand pair looser
-    /// (their lean eats the gap), and a breath between the two pairs.
+    /// A thread's spacing: each pair close, a breath between the two.
     func gap(to next: MoveMenuTier) -> CGFloat {
-        if main && next.main { return 18 }
-        return main == next.main ? 28 : 38
+        main == next.main ? DS.Space.s3 : DS.Space.s6
     }
 }
 

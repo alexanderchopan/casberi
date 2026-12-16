@@ -409,6 +409,12 @@ extension EnvironmentValues {
     /// as Send's fields draw a mark and a label over their value (Home,
     /// `DSThreadSpeaking`).
     @Entry var dsThreadInside = false
+    /// A thread's words: Home's feed takes `DS.newsInk`, so white on Home is
+    /// your money and what needs you.
+    @Entry var dsThreadInk: Color = DS.textPrimary
+    /// The figure at `heading28`: Home with only a wallet, whose three
+    /// transactions are the page. In a feed it is the words' own size.
+    @Entry var dsThreadFigureLarge = false
     /// Who speaks in this row's bubble: its app's name, drawn over the words
     /// where the bubble holds its mark (`dsThreadInside`). Nil where the
     /// words already name it (Reconnect's app, Account).
@@ -424,7 +430,7 @@ extension EnvironmentValues {
     @Entry var dsThreadTrailing = false
     /// Where this bubble stands among the ones its side says in a row.
     @Entry var dsThreadRun = DSThreadRun()
-    /// A sale's amount, drawn large between the name and the words
+    /// A sale's amount, between the name and the words
     /// (`HomeMessage.sale`).
     @Entry var dsThreadFigure: String? = nil
     /// The thing has not been seen: a dot after its name (`DSNewDot`).
@@ -558,6 +564,8 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
     @Environment(\.dsThreadWordless) private var wordless
     @Environment(\.dsThreadThumb) private var thumb
     @Environment(\.dsThreadTyping) private var typing
+    @Environment(\.dsThreadInk) private var wordsInk
+    @Environment(\.dsThreadFigureLarge) private var largeFigure
     /// The mark inside a bubble (owner, 2026-12-14: larger in the feed, "ok").
     static var mark: CGFloat { 36 }
 
@@ -592,11 +600,12 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                 }
                 if let figure {
                     Text(verbatim: figure)
-                        .dsText(.heading28)
+                        // One heavy number on Home, the balance (2026-12-15).
+                        .dsText(largeFigure ? .heading28 : .body17)
                         .monospacedDigit()
                         // Money is money: the amber is on the small line that says
                         // what it asks, as every other ask's is (2026-12-15).
-                        .foregroundStyle(DS.textPrimary)
+                        .foregroundStyle(largeFigure ? DS.textPrimary : wordsInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                 }

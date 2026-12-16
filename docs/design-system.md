@@ -166,9 +166,10 @@ the Move menu stands on the page's own colour, no blur (2026-12-15).
 **The Move menu is a thread (2026-12-10):** your balance is a grey bubble top
 left, your public and private money in the balance's ink (never a linked bank
 or exchange: Casberi moves nothing there); the verbs are replies bottom
-right, A–Z, graded by use: Buy small and Earn larger, both grey and leaning,
-then a wider gap, then Send and Swap square in your colour (`DS.pickFill`):
-grey by default, the grey Earn wears, so size alone says which two matter.
+right, A–Z, graded by use: Buy and Earn one size, then a wider gap, then Send
+and Swap larger in your colour (`DS.pickFill`): grey by default, the grey Earn
+wears, so size alone says which two matter. All four stand straight on the
+button's edge (2026-12-15: the lean was "too cute"); do not tilt a bubble.
 These bubbles are the one written exception to "two pills only" and "no
 plates", on the floating layer and in this menu alone (`MoveMenuTier`,
 `DSBubble`).
@@ -256,10 +257,17 @@ a small grey label over its bubbles (amber for Needs you). The category
 icons stay under the balance. Wallet pages keep their panels: a named set is
 a bubble, time and a page's own list run on the ground.
 
+**White on Home is your money and what needs you (2026-12-15, owner, over four
+real screens: "it's a bit jarring and competes w/ the stuff in the balance
+area").** What apps say is in `DS.newsInk`, a step under white, seen or not;
+nothing in the feed is bold, amounts and names included. Declined beside it:
+`textSecondary` (the app's name is that grey, and a row reads as read) and
+smaller words.
+
 **New is never grey (2026-12-11, owner: "ones that have been seen
 are sort of grayed out which makes them hard to read"; "should the most
 recent of each item stay on the feed, i kinda think so").** On Home a seen
-row keeps full ink; a new row wears a dot and leads its section
+row keeps the feed's ink; a new row wears a dot and leads its section
 (`ActivitySeen.isNew`, `homePerApp`; a dot since 2026-12-14, "Home is a
 chat", was semibold words). The thread is Home's
 alone: app pages stay lists, so Home reads as notifications.
@@ -346,7 +354,8 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
 - **With only a wallet Home is one screen:** the money, then Latest, three
   transactions at a sale's size (`HomeMessage.move`).
 - **A message looks like what it is (`HomeMessage`).** A sale is its amount at
-  `heading28` over who paid (money in only: never a refund or a dispute); a
+  the words' own size over who paid (money in only: never a refund or a dispute;
+  `heading28` only with no feed, 2026-12-15); a
   post, a story or a video with a picture is the picture, one a section, its
   newest; a person is named before their app ("Uma · Slack"). A picture that
   cannot be had takes no room.

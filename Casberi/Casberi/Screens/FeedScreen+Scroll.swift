@@ -388,6 +388,7 @@ extension FeedScreen {
             // The app's mark and name inside each bubble (`DSThreadSpeaking`).
             .environment(\.dsThreadInside, true)
             .environment(\.dsThreadFill, DSBubble.news)
+            .environment(\.dsThreadInk, DS.newsInk)
             .environment(\.dsTitleOnly, true)
             // A picked category's bubbles land in turn, as the page's did.
             .transformEnvironment(\.bubblesOpened) { if alone, let homePickedAt { $0 = homePickedAt } }
@@ -473,7 +474,7 @@ extension FeedScreen {
                          // Money that came in says so in the received green,
                          // as its Transactions row does (canvas "Home threads
                          // polish"); a move or a spend stays in the words' ink.
-                         factTone: acted?.received == true ? DS.confirmInk : DS.textPrimary,
+                         factTone: acted?.received == true ? DS.confirmInk : bubbled ? DS.newsInk : DS.textPrimary,
                          tint: DS.textPrimary,
                          action: {
                              ActivitySeen.shared.mark(thing.id)
@@ -529,6 +530,7 @@ extension FeedScreen {
         .environment(\.dsThreadSpeaker, named && stacked ? move?.name ?? HomeMessage.speaker(person, app: place) : nil)
         .environment(\.dsThreadName, opening)
         .environment(\.dsThreadFigure, move?.figure ?? sale?.figure)
+        .environment(\.dsThreadFigureLarge, large)
         .environment(\.dsThreadWordless, move != nil && words.isEmpty)
         .environment(\.dsThreadNew, new && dots && opening == nil)
         .environment(\.dsThreadPicture, picture)
@@ -706,7 +708,7 @@ extension FeedScreen {
         // Under Needs you a row does not say it needs you (§1378, §1862).
         let leading = asks.first(where: \.isLive)
         let first = leading.map { NeedsYouWords.name($0.title) }
-        // Money waiting on you says how much, large: "£200 → €235".
+        // Money waiting on you says how much: "£200 → €235".
         let sum = homeHeadShown && !typeSize.isAccessibilitySize && !BalancePrivacy.shared.withheld
             ? first.flatMap(HomeMessage.ask) : nil
         let yours = wallet ? YourAccountDemo.shownAddress : nil

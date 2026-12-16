@@ -116,9 +116,9 @@ extension BandRow {
                 threadLine(Text(verbatim: title.seamBound))
                 if let state, groupedSource != nil { statusWord(state) }
             case let .post(name, _, words):
-                threadLine(Text(verbatim: name).fontWeight(.semibold) + Text(verbatim: " " + words.seamBound))
+                threadLine(Text(verbatim: name + ": " + words.seamBound))
             case let .mail(who, what), let .byline(who, what):
-                threadLine(Text(verbatim: who).fontWeight(.semibold) + Text(verbatim: " " + what.seamBound))
+                threadLine(Text(verbatim: who + ": " + what.seamBound))
             case let .code(title, _, state):
                 threadLine(Text(verbatim: underAsk(title, state?.word).seamBound))
                 if let state, threadName?.asks != true { statusWord(state) }

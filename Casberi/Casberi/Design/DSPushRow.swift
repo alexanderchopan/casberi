@@ -41,6 +41,7 @@ struct DSPushRowLabel<Leading: View>: View {
     @Environment(\.dsTitleOnly) private var titleOnly
     @Environment(\.dsThread) private var thread
     @Environment(\.dsThreadInside) private var inside
+    @Environment(\.dsThreadInk) private var wordsInk
     @Environment(\.dsThreadTrailing) private var trailing
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -76,7 +77,7 @@ struct DSPushRowLabel<Leading: View>: View {
             title
                 .lineSpacing(DSThreadBubble.leading)
                 .dsText(.body17)
-                .foregroundStyle(tint)
+                .foregroundStyle(tint == DS.textPrimary ? wordsInk : tint)
                 .lineLimit(DSThreadBubble.lines)
                 .fixedSize(horizontal: false, vertical: true)
             DSPushRowTrail(fact: fact, factTone: factTone, busy: busy, opens: opens)
