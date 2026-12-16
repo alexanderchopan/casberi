@@ -1285,6 +1285,12 @@ extension FeedScreen {
     var homeRoundUpsLine: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let waiting = SpendingReading.shared.page.roundUpsWaiting
+        // **IT WENT PRIVATE, AND THE ROW SAYS SO (user, 2026-12-15: "i do
+        // think it is confusing").** A move emptied the count, and "$0.00 of
+        // $10" read as money gone. Until you open Round-ups, or the next
+        // change lands, it says what moved; the marker circles it once.
+        let saved = SpendingReading.shared.roundUpsSaved
+            .map { mask == nil ? String(localized: "\(AppleWalletRoom.money($0, "USD")) now private") : String(localized: "Now private") }
         return homeActivityLine(WalletSection.roundUps.label,
                                 figure: Text(verbatim: saved ?? Self.spendingRoundUpWaiting(waiting, mask: mask)),
                                 circled: .some(mask == nil ? saved : nil)) {
@@ -1295,12 +1301,6 @@ extension FeedScreen {
     /// The one token the row names: the day's biggest mover, else the first
     /// on the list (unread, it says its name alone).
     static func homeWatchItems(_ tokens: [WatchedToken], _ quotes: [String: WatchlistRules.Quote]) -> [DSHomeFactRow.Item] {
-        // **IT WENT PRIVATE, AND THE ROW SAYS SO (user, 2026-12-15: "i do
-        // think it is confusing").** A move emptied the count, and "$0.00 of
-        // $10" read as money gone. Until you open Round-ups, or the next
-        // change lands, it says what moved; the marker circles it once.
-        let saved = SpendingReading.shared.roundUpsSaved
-            .map { mask == nil ? String(localized: "\(AppleWalletRoom.money($0, "USD")) now private") : String(localized: "Now private") }
         if let mover = WatchlistRules.biggestMover(tokens, quotes: quotes) {
             return [DSHomeFactRow.Item(id: mover.symbol, name: mover.symbol, change: mover.change.words,
                                        // Grey on Home (2026-12-09, user): green there is
