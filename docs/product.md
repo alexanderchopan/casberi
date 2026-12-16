@@ -461,12 +461,12 @@ signed by this phone's key with a recovery key and an optional co-signer.
   address of yours" choice (2026-12-10) is gone: it made one address per
   exit that Move could not spend from; one already made keeps its key in
   Export keys. Move warns when an exit's amount or timing matches a deposit.
-- Money moved into Railgun says what Railgun's screening says of it
-  (2026-12-11): waiting rows count to the shield's block plus Railgun's own
-  wait, change from a move of yours waiting on its proof says "Being
 - Railgun never pays your own one-time Receive address (2026-12-15): what
   reaches it goes into Privacy Pools, which does not take Railgun's money.
   Send leaves Railgun out of From for it, and the send itself refuses.
+- Money moved into Railgun says what Railgun's screening says of it
+  (2026-12-11): waiting rows count to the shield's block plus Railgun's own
+  wait, change from a move of yours waiting on its proof says "Being
   checked" with no clock, and a shield the screening refused says "Not
   approved" in red. Both a waiting and a refused shield offer Take it back,
   which returns it whole to your account (Railgun's unshield-to-origin: your
