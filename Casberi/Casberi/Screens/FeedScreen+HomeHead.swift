@@ -265,14 +265,21 @@ extension FeedScreen {
                 // it opened is that card. Money that arrived drops into it
                 // (`HomeArrivalBalance`).
                 let balance = checking ?? homeBalanceUSD(shown)
-                HomeArrivalBalance(balanceUSD: balance, mask: mask, sendAt: sending?.at,
-                                   line: HomeBalanceLine.points(walletBalanceSamples, now: balance)) {
+                let side = homeSideUSD
+                let lens: HoldingsLens = side == nil ? .all : HoldingsFold.shared.lens
+                HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
+                                   line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance)) {
                     // **THE STAMP IS THE HEAD'S STATUS LINE NOW** (canvas
                     // "Bubbles: refine and delight", 1): a dated balance
                     // says when under the money (`homeStatusLine`), and
                     // nothing claims "today" beside it. Grey: the balance is
                     // the one green thing on Home.
-                    if homeStatus == nil, let day {
+                    if let side {
+                        // A side with no record yet says its part of the whole.
+                        Text("of \(WalletValue.exactMoney(max(balance, side)))")
+                            .dsText(.fact15).monospacedDigit()
+                            .foregroundStyle(DS.textSecondary).lineLimit(1)
+                    } else if homeStatus == nil, let day {
                         Text("\(day) today")
                             .dsText(.fact15).monospacedDigit()
                             .foregroundStyle(DS.textSecondary).lineLimit(1)
@@ -477,13 +484,27 @@ extension FeedScreen {
         guard let figures, figures.asOf == .distantFuture, walletShowsPrivatePlaces,
               homePrivatePlaces.allSatisfy({ $0.usd != nil }) else { return }
         let (pub, priv) = homeSides
-        wallet.offerBalance(pub + priv + homeAppsUSD)
+        wallet.offerBalance([.all: pub + priv + homeAppsUSD, .privately: priv, .publicly: pub])
     }
 
-    /// The line under the balance: your whole money's own record; one
-    /// wallet's or a followed one's where that is what Home shows.
-    var walletBalanceSamples: [WalletStore.ValueSample] {
-        walletHoldingsLensOn && walletOnAll ? wallet.balanceSamples() : walletBoxSamples
+    /// The line under the balance: your money's own record, whole or the side
+    /// picked under it; one wallet's or a followed one's where that is what
+    /// Home shows.
+    func walletBalanceSamples(_ lens: HoldingsLens) -> [WalletStore.ValueSample] {
+        walletHoldingsLensOn && walletOnAll ? wallet.balanceSamples(lens) { walletBoxSamples } : walletBoxSamples
+    }
+
+    /// **THE BALANCE IS WHAT IS PICKED UNDER IT (owner, 2026-12-16: "should
+    /// the balance line change if user taps private or public or all?").**
+    /// Private or Public's own sum; nil on All, whose figure is the balance.
+    var homeSideUSD: Double? {
+        guard walletHoldingsLensOn else { return nil }
+        let sides = homeSides
+        switch HoldingsFold.shared.lens {
+        case .all: return nil
+        case .privately: return sides.privateUSD
+        case .publicly: return sides.publicUSD
+        }
     }
 
     /// Home's figures for the Wallet tile (prd §1881): the balance, the day,
@@ -662,21 +683,17 @@ extension FeedScreen {
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, DS.Space.s2)
         .padding(.bottom, DS.Space.s2)
-        // **THE PLACES ANSWER THE BALANCE (owner, 2026-12-14, canvas "Home as
-        // a chat", I: "we could put the five places into a 'reply' chat
-        // bubble").** Turned down earlier that day, when nothing else on the
-        // page had two sides; now the feed's sections take turns too.
-        // The feed's own grey (2026-12-15): the light grey is a chip's and
-        // Move's, what you press; this is read.
-        .background(DSBubble.news, in: DSBubble.reply(HomeSlipPaper.corner))
-        .environment(\.dsThreadTrailing, false)
+        // **FULL WIDTH, AS YOUR MONEY'S OTHER CARDS (owner, 2026-12-16: "the
+        // balance card is full width, so is the holdings card, but the
+        // transactions card is not"):** full-width cards are yours, bubbles
+        // are the feed.
+        .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
         .bubbleArrives(1, from: DSBubble.dealt)
-        .environment(\.dsThreadTrailing, true)
-        .padding(.bottom, DS.Space.s1)
         // A finished move lands Home here (`chrome.feedJump`), where
         // Transactions names it.
         .id(Self.scrollAnchor(Self.homeWalletName))
-        .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin + HomeSlipPaper.short,
+        .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
+                             // The panel's cap under it carries the cards' gap.
                              bottom: 0, trailing: HomeSlipPaper.margin))
         .listRowBackground(Color.clear)
         .listRowSeparator(.hidden)
@@ -1333,6 +1350,9 @@ enum HomeHeadShape {
 
 struct HomeArrivalBalance<Trailing: View>: View {
     let balanceUSD: Double
+    /// Private's or Public's sum while that is picked, in the balance's place.
+    var side: Double? = nil
+    var lens: HoldingsLens = .all
     let mask: String?
     /// The send being checked, when one stands: a new one prints.
     var sendAt: Date? = nil
@@ -1357,13 +1377,16 @@ struct HomeArrivalBalance<Trailing: View>: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(spacing: DS.Space.s2) {
                 ZStack(alignment: .leading) {
-                    Text(verbatim: mask ?? WalletValue.exactMoney(scrubbed?.usd ?? figure))
-                        .dsText(.price104)
-                        .monospacedDigit()
-                        .foregroundStyle(DS.balanceInk)
-                        .contentTransition(.numericText())
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.35)
+                    // The whole balance sets the size, so a side or a day
+                    // under the finger is drawn at it and nothing under the
+                    // figure moves.
+                    Self.sized(mask ?? WalletValue.exactMoney(figure))
+                        .hidden()
+                        .overlay(alignment: .leading) {
+                            Self.sized(mask ?? WalletValue.exactMoney(scrubbed?.usd ?? side ?? figure))
+                                .foregroundStyle(DS.balanceInk)
+                                .contentTransition(.numericText())
+                        }
                         // A new print: the old figure leaves upward as this
                         // one comes, only when money changed.
                         .id("\(prints)|\(sendAt?.timeIntervalSince1970 ?? 0)")
@@ -1398,7 +1421,14 @@ struct HomeArrivalBalance<Trailing: View>: View {
                 trailing()
             }
             if line.count > 1 {
+                // Each side's own line: one fades as the next comes, never a
+                // morph between two records.
                 HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil)
+                    .id(lens)
+                    .transition(.homeHoldingRows)
+            } else if side != nil {
+                // Its room, so a pick moves nothing under the balance.
+                HomeBalanceLine.room
             }
             if let first = firstLine {
                 HStack(spacing: DS.Space.s2) {
@@ -1418,6 +1448,7 @@ struct HomeArrivalBalance<Trailing: View>: View {
         // swallows it: the one on screen plays it.
         // Money landing while Home is in front: the figure that was on
         // screen holds until the show rolls it.
+        .onChange(of: lens) { _, _ in scrub = nil }
         .onChange(of: balanceUSD) { was, _ in
             guard arrival == nil, mask == nil, MoneyArrivalSource.queued == nil else { return }
             MoneyArrivalSource.queueIfNeeded(context)
@@ -1431,6 +1462,10 @@ struct HomeArrivalBalance<Trailing: View>: View {
             await play(a)
             if !Task.isCancelled { MoneyArrivalSource.queued = nil }
         }
+    }
+
+    private static func sized(_ words: String) -> some View {
+        Text(verbatim: words).dsText(.price104).monospacedDigit().lineLimit(1).minimumScaleFactor(0.35)
     }
 
     private var scrubbed: WalletStore.ValueSample? { scrub.flatMap { line.indices.contains($0) ? line[$0] : nil } }

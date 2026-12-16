@@ -160,9 +160,9 @@ One scroll and the only root.
 - **Needs you:** what waits on you (a Safe signature, a stuck transfer, a price
   rise, a broken app) leads the new. A card's offer is not an ask: it stays
   on its card, never in Needs you; a price rise is said once, as its two
-  prices ("Notion went up", "$10.00 to $12.00") (2026-12-09). On Home it is every
-  app that asks, one row each (2026-12-14): your account's ask, the Wallet's,
-  then what your apps ask, newest first; such an app has no second row in its
+  prices ("Notion went up", "$10.00 to $12.00") (2026-12-09). On Home it is a
+  card under Transactions, a row an ask (2026-12-16): your account's, the
+  Wallet's, a loan near its line, then what your apps ask, newest first; such an app has no second row in its
   category.
 - With no apps connected, Home is one screen: the money, then Latest, the
   three newest transactions, large (2026-12-14).

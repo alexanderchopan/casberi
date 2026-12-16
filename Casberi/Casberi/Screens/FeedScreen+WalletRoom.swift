@@ -1365,9 +1365,12 @@ extension FeedScreen {
     var walletLendingFalls: [String: String] { walletLendingWorst.compactMapValues(WalletRiskScale.shortFall) }
 
     /// The borrow nearest its line, as Holdings says it: "Morpho can fall 24%".
-    var walletNearestFall: String? {
+    var walletNearestFall: String? { walletNearestLoan.map { "\($0.name) \($0.fall)" } }
+
+    /// Whose it is and how far it can go: "Morpho", "can fall 24%".
+    var walletNearestLoan: (name: String, fall: String)? {
         walletLendingWorst.min { $0.value.headroom < $1.value.headroom }
-            .flatMap { name, entry in WalletRiskScale.shortFall(entry).map { "\(name) \($0)" } }
+            .flatMap { name, entry in WalletRiskScale.shortFall(entry).map { (name, $0) } }
     }
 
     /// Whether a borrow is near enough its line to warn, by the margin its

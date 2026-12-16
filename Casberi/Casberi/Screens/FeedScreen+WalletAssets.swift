@@ -28,15 +28,18 @@ extension FeedScreen {
         var out: [Entry] = []
         var opens: [String: () -> Void] = [:]
         var inPrivate = false
+        var placeID = ""
         func add(_ entry: Entry, opens open: (() -> Void)? = nil) {
             var entry = entry
             entry.key = String(out.count)
             entry.privately = inPrivate
+            entry.placeID = placeID
             out.append(entry)
             if let open { opens[entry.key] = open }
         }
         for group in walletPublicNetworks(tokens: tokens, lent: lent, cap: nil) {
             let network = group.place.name.isEmpty ? String(localized: "Other") : group.place.name
+            placeID = group.place.id
             for (row, usd) in zip(group.rows, group.usds) {
                 switch row {
                 case .held(let p, let on, _, let amount):
@@ -72,6 +75,7 @@ extension FeedScreen {
         }
         guard walletShowsPrivatePlaces else { return (out, opens) }
         inPrivate = true
+        placeID = Self.homePoolsPlace
         let pools = PrivateMoneyStore.shared
         for row in pools.rows {
             // Its row's own fact: what it earns, or the state it is in.
@@ -95,6 +99,7 @@ extension FeedScreen {
                 opens: { DSHaptic.selection(); MoveMenu.pick(.receive, chrome) })
         }
         for place in homePrivatePlaces {
+            placeID = place.id
             switch place.id {
             case Self.homeRailgunPlace:
                 let railgun = RailgunHoldings.shared

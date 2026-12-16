@@ -2580,7 +2580,7 @@ enum ProbeHooks {
                 WalletStore.ValueSample(at: newest.addingTimeInterval(Double(i - (values.count - 1)) * 4 * 3600), usd: usd)
             }
             if let data = try? JSONEncoder().encode(samples) {
-                ScratchDefaults.standard.set(data, forKey: WalletStore.historyKey(WalletStore.balanceKey))
+                ScratchDefaults.standard.set(data, forKey: WalletStore.historyKey(WalletStore.sideKey(.all)))
             }
             NSLog("seedBalanceHistory: %d samples", samples.count)
         },

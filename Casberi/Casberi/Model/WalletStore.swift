@@ -154,9 +154,11 @@ final class WalletStore {
             // ended, so the record ends (and re-watching starts honest, at
             // zero history, not a resurrected line with a hole in it).
             let kept = Set(addresses.map { $0.address.lowercased() })
-            // With the last wallet goes the balance's line (prd §2048).
+            // With the last wallet go the balance's lines (prd §2048).
             if kept.isEmpty, !oldValue.isEmpty {
-                ScratchDefaults.standard.removeObject(forKey: Self.historyKey(Self.balanceKey))
+                for side in HoldingsLens.allCases {
+                    ScratchDefaults.standard.removeObject(forKey: Self.historyKey(Self.sideKey(side)))
+                }
             }
             for old in oldValue where !kept.contains(old.address.lowercased()) {
                 ScratchDefaults.standard.removeObject(forKey: Self.historyKey(old.address))
@@ -752,53 +754,62 @@ final class WalletStore {
         }
     }
 
-    // MARK: - The balance's own line (prd §2048)
+    // MARK: - The balance's own lines (prd §2048)
 
-    /// **HOME'S BALANCE, RECORDED.** A wallet's history is what its chain
-    /// read priced, so the combined line never held private or linked money.
-    /// This one is the figure Home prints, kept forward only, through a
-    /// wallet line's own throttle and thinning. The key is never an address,
-    /// so no watch, unwatch or combined read meets it.
-    static let balanceKey = "side.all"
+    /// **HOME'S BALANCE, RECORDED, AND ITS TWO SIDES (2026-12-16: the line
+    /// follows All, Private and Public).** A wallet's history is what its
+    /// chain read priced, so the combined line never held private or linked
+    /// money. These are the figures Home prints, kept forward only, through a
+    /// wallet line's own throttle and thinning. A key is never an address, so
+    /// no watch, unwatch or combined read meets it.
+    static func sideKey(_ side: HoldingsLens) -> String { "side." + side.rawValue }
 
-    func balanceSamples() -> [ValueSample] {
-        if DemoMode.isActive { return demoBalanceSamples() }
-        return valueSamples(forAddress: Self.balanceKey)
+    /// What Home printed for one side.
+    typealias Sides = [HoldingsLens: Double]
+
+    func balanceSamples(_ side: HoldingsLens = .all, wallets: () -> [ValueSample] = { [] }) -> [ValueSample] {
+        if DemoMode.isActive { return demoBalanceSamples(side) }
+        let kept = valueSamples(forAddress: Self.sideKey(side))
+        guard side == .publicly else { return kept }
+        // Public is older than its own record: the wallets' line is its
+        // history while the two say the same money.
+        let line = wallets()
+        guard let end = line.last?.usd, let now = offeredSides[side] ?? kept.last?.usd, now > 0,
+              abs(end - now) / now < 0.05 else { return kept }
+        return line
     }
 
-    /// Home's last figure on the demo, held in memory only: the demo's
-    /// defaults are the person's own, so nothing of it is recorded.
-    private var demoBalance: Double?
+    /// Home's last figures, held in memory only: on the demo the defaults are
+    /// the person's own, so nothing of them is recorded.
+    private var offeredSides: Sides = [:]
 
-    /// The demo's line takes the shape of its wallets' line, scaled to end
-    /// on Home's figure (user, 2026-12-05: "there is no balance line").
-    private func demoBalanceSamples() -> [ValueSample] {
+    /// The demo's lines take the shape of its wallets' line, scaled to end
+    /// on Home's figures (user, 2026-12-05: "there is no balance line").
+    private func demoBalanceSamples(_ side: HoldingsLens) -> [ValueSample] {
         let line = combinedValueSamples()
-        guard let end = demoBalance, end > 0, let last = line.last?.usd, last > 0 else { return [] }
+        guard let end = offeredSides[side], end > 0, let last = line.last?.usd, last > 0 else { return [] }
         return line.map { ValueSample(at: $0.at, usd: $0.usd * end / last) }
     }
 
-    /// How long Home's figure must stand before it is a reading. A launch
+    /// How long Home's figures must stand before they are a reading. A launch
     /// prints public money first and each private place as its own read
     /// lands; a sample taken between them would draw a dip that never was.
     static let balanceSettle: Duration = .seconds(30)
 
-    /// Home's figure, offered as it changes: the last one standing after
-    /// `balanceSettle` is recorded, an earlier offer is dropped. Never the
+    /// Home's figures, offered as they change: the last ones standing after
+    /// `balanceSettle` are recorded, an earlier offer is dropped. Never the
     /// demo's, whose defaults are the person's own; and never one a locked
     /// phone held past its time, an old figure under a new date.
     @MainActor
-    func offerBalance(_ usd: Double) {
+    func offerBalance(_ sides: Sides) {
         balanceOffer?.cancel()
-        guard !DemoMode.isActive else {
-            if demoBalance != usd { demoBalance = usd }
-            return
-        }
+        if offeredSides != sides { offeredSides = sides }
+        guard !DemoMode.isActive else { return }
         let offered = Date.now
         balanceOffer = Task { @MainActor [weak self] in
             try? await Task.sleep(for: Self.balanceSettle)
             guard !Task.isCancelled, !DemoMode.isActive, Date.now.timeIntervalSince(offered) < 90 else { return }
-            self?.recordSample(address: Self.balanceKey, totalUSD: usd)
+            for (side, usd) in sides { self?.recordSample(address: Self.sideKey(side), totalUSD: usd) }
         }
     }
 

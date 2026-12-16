@@ -1,7 +1,7 @@
 import Foundation
 
 /// **WHAT YOU HOLD, THREE WAYS (2026-12-16, over prd §2046's page).** All is
-/// every token once, then what your apps hold; Private and Public are their
+/// every token once, after what your apps hold; Private and Public are their
 /// places. Home's card opens on All.
 enum HoldingsLens: String, CaseIterable, Identifiable {
     case all, privately = "private", publicly = "public"
@@ -43,6 +43,8 @@ enum HoldingsAssets {
         /// Which row it is among all that were listed, so All opens what the
         /// row opens under its place (prd §2048). Set by who lists them.
         var key = ""
+        /// The place's own id, whose mark it wears ("base-mainnet").
+        var placeID = ""
         var id: String { [symbol, place, fact ?? ""].joined(separator: "|") }
     }
 
@@ -124,8 +126,8 @@ enum HoldingsAssets {
         return at
     }
 
-    /// **HOME'S CARD, SHUT (2026-12-16).** Five rows: your biggest tokens,
-    /// "7 more", then Linked; a fourth token where nothing is linked. A list
+    /// **HOME'S CARD, SHUT (2026-12-16).** Five rows: Linked, your biggest
+    /// tokens, then "7 more"; a fourth token where nothing is linked. A list
     /// that fits draws whole, and "More" stands only for what waits behind
     /// it (`extras`). `lines` is how many rows that comes to.
     static func shut(_ count: Int, linked: Bool, extras: Bool) -> (shown: Int, lines: Int) {

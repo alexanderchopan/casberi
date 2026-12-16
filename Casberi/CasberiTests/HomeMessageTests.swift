@@ -149,21 +149,4 @@ struct HomeMessageTests {
         // A photo tagged Running is a run, not an agent.
         #expect(!HomeMessage.isWorking(ref: nil, tags: ["Running"], moved: now, now: now))
     }
-
-    /// Home's pill: the section you are in, through scrolls and jumps.
-    @Test func thePillKnowsTheSection() {
-        let names = ["Needs you", "Build", "Media", "Life"]
-        var tops = HomeSections.noting("Needs you", at: 700, in: [:], names: names)
-        #expect(HomeSections.current(names, tops: tops, line: 360) == nil)
-        tops = HomeSections.noting("Needs you", at: 100, in: tops, names: names)
-        #expect(HomeSections.current(names, tops: tops, line: 360) == "Needs you")
-        // A jump to Life passes Build and Media without either reporting.
-        tops = HomeSections.noting("Life", at: 380, in: tops, names: names)
-        #expect(HomeSections.current(names, tops: tops, line: 360) == "Media")
-        tops = HomeSections.noting("Life", at: 120, in: tops, names: names)
-        #expect(HomeSections.current(names, tops: tops, line: 360) == "Life")
-        // And back up: what Life last said no longer counts.
-        tops = HomeSections.noting("Build", at: 150, in: tops, names: names)
-        #expect(HomeSections.current(names, tops: tops, line: 360) == "Build")
-    }
 }

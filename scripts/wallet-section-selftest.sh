@@ -577,10 +577,10 @@ guard FeedScreen.swift ".union(visible.filter { SubscriptionsSource.isBill(\$0) 
   "Home's stream lists a repeating bill again — it belongs to Subscriptions (prd §1105)"
 
 # **WHAT YOU HOLD IS ON HOME, WITH NO SECOND PAGE (owner, 2026-12-16).** All is
-# the tokens, the small fold, "N more", then Linked, then the rest; a place
-# opens where it stands; the card is shut when you come back; and it stands
+# Linked, then the tokens, the small fold, "N more", then the rest; a place or
+# a token opens where it stands; the card is shut when you come back; and it stands
 # between the balance and the places, as money that adds up.
-python3 - Casberi/Casberi/Screens <<'PY' || fail "drift: Home's holdings card is not its tokens, then Linked, then Positions, NFTs and the goal, or it stands open (2026-12-16)"
+python3 - Casberi/Casberi/Screens <<'PY' || fail "drift: Home's holdings card is not Linked, then its tokens, then Positions, NFTs and the goal, or it stands open (2026-12-16)"
 import re, sys
 d = sys.argv[1]
 src = open(d + "/FeedScreen+HomeHoldings.swift").read()
@@ -588,12 +588,12 @@ def body(name):
     m = re.search(r"func " + name + r"\(.*?\n    }\n", src, re.S)
     return m.group(0) if m else ""
 rows, extras = body("homeAllRows"), body("homeHoldingExtras")
-order = [rows.find(k) for k in ("homeTokenRow(asset", "under $10", " more\")", "HomeLinkedLine(", "ForEach(extras)", "\"Less\"")]
+order = [rows.find(k) for k in ("HomeLinkedLine(", "homeTokenRow(asset", "under $10", " more\")", "ForEach(extras)", "\"Less\"")]
 ok = all(i >= 0 for i in order) and order == sorted(order)
 order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
-ok = ok and "openPlace = openPlace == id ? nil : id" in src and "chrome.walletScope =" not in src
-ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land() }" in open(d + "/FeedScreen+HomeSections.swift").read()
+ok = ok and "openPlace = openPlace == id ? nil : id" in src and "openToken = openToken == id ? nil : id" in src and "chrome.walletScope =" not in src
+ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land() }" in open(d + "/FeedScreen+HomeChips.swift").read()
 head = open(d + "/FeedScreen+HomeHead.swift").read()
 order = [head.find(k) for k in ("homeMoneyCard\n", "homeHoldingRows()", "homeActivityRows(visible)")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)

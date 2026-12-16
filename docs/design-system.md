@@ -335,24 +335,29 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   in Life, trailing, a step lighter (`DSBubble.lifted`), no app's name. All
   else leads. The side means something, so it needs no counting
   (`FeedScreen.sides`).
-- **The five places answer the balance:** one reply bubble on the trailing
-  side, a name, the grey figure, the chevron, no dots. It was turned down on
-  the same day, when nothing else on the page had two sides.
+- **Full-width cards are yours, bubbles are the feed (2026-12-16, over "the
+  five places answer the balance").** The balance, what you hold, Transactions
+  and Needs you share both edges, one grey, one corner.
 - **A reply is pink.** Reconnect and Finish setup stand under the bubble that
   asks, the page's one pink bubble (`DSReplyBubble`), and end its run: grey,
-  they would read as one more message on that side.
+  they would read as one more message on that side. (Not on the phone's Home
+  since 2026-12-16: Needs you is a card there, its rows open.)
 - **A section's name is large and leads** (`heading24`, over "names are
-  centred"), how many are new in grey beside it. Needs you is one, with its
-  count: every app that asks, a row each, no cap.
+  centred"), how many are new in grey beside it. Needs you is a card above them.
 - **One row shape (2026-12-15, over "one line, not two").** Who, small and
   grey, then the words below (`DSThreadName`), for every app, person, sale
   and picture; an ask's small line is what it asks, in amber. Two shapes side
   by side read as two kinds of thing. A separator never opens or ends a line
   alone (`String.seamBound`).
-- **No category chips over the feed (2026-12-16, retiring 2026-12-14's row;
-  owner: "is there redundancy with the glass pill and the chips").** They named
-  the headings right under them and read as a second All · Private · Public.
-  The headings say where things are and the section pill takes you there.
+- **Chips filter the feed (2026-12-16, owner: "i'm not sure the glass pill
+  really works, and think the chips may be better … maybe it should filter
+  instead of jump"; `homeChips`).** All, lit at rest with the whole feed under
+  it, then the categories with something in them, one line (`DSBubbleChip`
+  `small`; it scrolls sideways where they do not fit). A pick shows that
+  category alone, its heading gone because the white chip is its name, and
+  brings the chips to the top; All, or the pick again, brings the rest back.
+  Scrolled past, they stay under the clock (`HomePinnedChips`), picked or not.
+  They retired the section pill, so the bar is Move alone.
 - **Bubbles are dealt.** In the page's first moments
   each grows out of its corner in turn, as Move's verbs do
   (`bubbleArrives(_:from:)`); never on a scroll, still under Reduce Motion.
@@ -395,10 +400,6 @@ bubbles with apps bare ("it looks like it is unintentional").
   54pt one at its bubble's trailing edge (`dsThreadThumb`).
 - **Two lines in a bubble stand at 22pt,** not the ramp's 25
   (`DSThreadBubble.leading`).
-- **A section pill** (`HomeSectionPill`): below the first section's name the
-  bar's leading end says which section you are in, on the glass and in the
-  place a page's title takes there. A tap lists them with what is new, and goes.
-  Gone at the top. Nothing else on Home lists the sections (2026-12-16).
 - **An agent still working types:** a Claude Code session Claude says is
   running, heard from within the hour, is told on the left with three dots.
 
@@ -647,7 +648,7 @@ Home's money.
 Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
 2026-12-11), Statement (its slip until 2026-12-15), Places, Fees, Round-ups, Watchlist, Following, Linked.
 
-**Home is three cards (2026-12-16, owner: "these are just superb!"; "i don't
+**Home is three cards, and Needs you when something waits (2026-12-16, owner: "these are just superb!"; "i don't
 think we want to put holdings on home and then also on a second page, that just
 means we failed at it on home").** Balance, what you hold, Transactions, with
 Needs you starting under them on one screen. Accounts, Risks and Apps stay above.
@@ -662,16 +663,28 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   once a launch. No chart anywhere else on Home.
 - **Whatever opens says so, after its name** (owner, same day: "do you think it
   is clear these are tappable"). A chevron stands beside the word, right for a
-  page, down for what opens here (it turns as it opens); tokens open sheets as
-  any row does and wear none. Every amount ends on one edge: a chevron never
+  page, down for what opens here, a place or a token (it turns as it opens). A
+  token opens on the places it sits in; the rows inside open sheets. Every amount ends on one edge: a chevron never
   stands after a figure.
-- **Shared edges.** The balance ends where the holdings do, and Transactions'
-  words start in the token names' column.
+- **Shared edges.** All four cards are full width, words at one left pad.
+- **The balance follows the pick (owner, same day: "should the balance line
+  change if user taps priate or public or all?").** Private and Public roll the
+  figure to their side with its own "since" words and line, at the size the
+  whole balance sets, so nothing under it moves; the lit chip drops its amount
+  and the others wear theirs. Back on All when you leave Home.
+- **Linked leads All:** it is most people's largest line, its four apps' marks
+  two by two in the mark column, the one chevron right.
 - **The places stand side by side** (owner, same day: "make the transactions
   card like the balance one eg the items horizontal", then "need to be bigger somehow"): a `fact15` grey name
   and its chevron over a `price20` figure, the size of the holdings' amounts, three on one line, four as two pairs
   (`HomeAbreast`); none is "$0".
-- **Needs you counts only past one.** One thing waiting is the row itself.
+- **Needs you is a card of yours, under Transactions (owner, same day: "in a
+  way its odd that needs you looks like feed but isnt part of the feed";
+  `homeNeedsCard`).** A small amber label, then a row an ask: the app's mark, a
+  `heading20` medium title saying what waits ("Wise is holding £200"), a grey
+  line saying whose or what ends it. Past four, three and "N more", opening in
+  place. A loan near its line is one. What stands there stands nowhere in the
+  feed; with nothing waiting there is no card.
 - The balance card speaks at its foot only when a reading is behind.
 Declined the same day: a map of the money on Home, one card for balance and
 holdings, "Tokens" for the first chip, sizes by worth, and percentages, small

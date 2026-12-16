@@ -12,8 +12,11 @@ struct DSBubbleChip: View {
     /// What the pick comes to, grey after its word (Home's Private, Public).
     var figure: String? = nil
     let on: Bool
-    /// Closer sides, where a whole row of them stands on one line (Home).
+    /// Closer sides, where a whole row of them stands on one line.
     var tight = false
+    /// A step smaller too, so All and the five categories fit one line
+    /// (Home's feed).
+    var small = false
     let act: () -> Void
 
     var body: some View {
@@ -23,7 +26,7 @@ struct DSBubbleChip: View {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 if let mark { DSPlaceMark(mark: mark) }
-                Text(verbatim: words).dsText(.heading17)
+                Text(verbatim: words).dsText(small ? .fact15 : .heading17)
                     .foregroundStyle(on ? DS.page : DS.textPrimary)
                     .lineLimit(1)
                 if let figure {
@@ -33,7 +36,7 @@ struct DSBubbleChip: View {
                         .contentTransition(.numericText())
                 }
             }
-            .padding(.horizontal, tight ? DS.Space.s3 : DS.Space.s4)
+            .padding(.horizontal, small ? DS.Space.s2 + 2 : tight ? DS.Space.s3 : DS.Space.s4)
             // 46 either way, a mark's row or a word's.
             .padding(.vertical, mark == nil ? DS.Space.s3 : DS.Space.s2)
             .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.reply())

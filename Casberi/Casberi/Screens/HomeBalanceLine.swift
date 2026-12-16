@@ -38,6 +38,11 @@ struct HomeBalanceLine: View {
         return range == .month ? String(localized: "\(signed) in 30 days") : String(localized: "\(signed) in 7 days")
     }
 
+    /// The line's height with no line in it.
+    static var room: some View {
+        HomeBalanceLineRoom()
+    }
+
     var body: some View {
         if let chart = TokenChart.from(samples: points) {
             TokenChartPlot(chart: chart, accent: DS.textPrimary, height: height, pulses: false,
@@ -66,4 +71,9 @@ struct HomeBalanceLine: View {
                 .accessibilityHidden(true)
         }
     }
+}
+
+private struct HomeBalanceLineRoom: View {
+    @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 34
+    var body: some View { Color.clear.frame(height: height).accessibilityHidden(true) }
 }

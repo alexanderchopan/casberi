@@ -578,7 +578,7 @@ extension FeedScreen {
     /// **ONE HOLDING, ONE LINE (prd §2046):** its mark, its name, one short
     /// grey fact, its figure.
     func walletPreviewRow<Mark: View>(_ name: String, line: String? = nil, lineInk: Color = DS.textSecondary,
-                                      figure: String?, act: @escaping () -> Void,
+                                      figure: String?, figureTone: Color = DS.textPrimary, act: @escaping () -> Void,
                                       @ViewBuilder mark: () -> Mark) -> some View {
         Button {
             DSHaptic.selection()
@@ -591,7 +591,7 @@ extension FeedScreen {
                 HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
                     walletLedgerWords(name, fact: line, factInk: lineInk)
                     Spacer(minLength: DS.Space.s2)
-                    if let figure { walletRowFigure(figure) }
+                    if let figure { walletRowFigure(figure, tone: figureTone) }
                 }
             }
             .frame(minHeight: WalletCardStyle.ledgerHead)

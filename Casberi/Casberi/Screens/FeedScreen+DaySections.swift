@@ -1063,10 +1063,7 @@ extension FeedScreen {
                             places: [UUID: String] = [:],
                             // Under a category's heading on the Feed (prd §1734):
                             // the day is a quiet label and a row takes `rowAir`.
-                            inFeed: Bool = false,
-                            // Home's asks as bubbles: where each stands in
-                            // its run (`DSThreadRun`).
-                            threadRuns: [UUID: DSThreadRun] = [:]) -> some View {
+                            inFeed: Bool = false) -> some View {
         // LIVE ONLY, before anything reads a stored property (build 150 crash,
         // 2026-07-25 — pull-to-refresh, symbolicated to `countLabel` inside
         // this section's own header). `rows` is a DERIVED array (the day
@@ -1170,14 +1167,11 @@ extension FeedScreen {
                                 .environment(\.dsGroupedSource, thing.source)
                         } else {
                             shapedListRow(thing, index: i, nextEventID: nextEventID,
-                                          position: positions[i], replies: replies, air: sectionAir(thing, inFeed: inFeed),
-                                          threadRun: threadRuns[thing.id])
+                                          position: positions[i], replies: replies, air: sectionAir(thing, inFeed: inFeed))
                                 // Who speaks, where Home's bubble holds its
                                 // mark (`DSThreadSpeaking`); unread elsewhere.
-                                .environment(\.dsThreadSpeaker, threadRuns.isEmpty ? Self.activityAppName(thing.source) : nil)
-                                // On Home an ask opens with what it asks.
-                                .environment(\.dsThreadName, threadRuns.isEmpty ? nil : DSThreadName(name: Self.askName(thing), asks: true))
-                                .bubbleArrives(2 + (threadRuns[thing.id]?.order ?? 0), from: threadRuns.isEmpty ? 1 : DSBubble.dealt)
+                                .environment(\.dsThreadSpeaker, Self.activityAppName(thing.source))
+                                .bubbleArrives(2, from: 1)
                         }
                     }
                 }
