@@ -139,6 +139,12 @@ struct ReceivePoolsPlace: View {
             .filter { entry in
                 switch entry.state {
                 case .waiting: return false
+                // Dust is not an arrival: "0 USDC arrived, too little to
+                // move" (owner, 2026-12-16). Holdings' own floor.
+                case .tooLittle(let amount), .failed(let amount), .needsGas(let amount):
+                    // Unless money paid there on Base or Robinhood has its own word.
+                    return book.homeMoving[entry.id] != nil || book.homeNeedsGas[entry.id] != nil
+                        || !FreshAddress.isDust(amount, symbol: entry.token)
                 case .moved(_, let tx):
                     return PrivateMoneyStore.shared.notes.first(where: { $0.tx == tx })?.status != .approved
                 default: return true
