@@ -142,12 +142,16 @@ struct MoveKeysWalk: View {
             // your apps, privately").** The cover lifts into this page. It
             // names no protocol: a new person has no account yet, and the
             // last page and Home say where Public and Private live.
+            // It says what Casberi IS (2026-12-16): the cover has just said
+            // "Keep it moving privately.", and the two together are the
+            // narrative's second sentence. One string, split at its own
+            // break, so a language that puts the feed first can.
+            let said = String(localized: "A wallet\nwith a feed.").components(separatedBy: "\n")
             MoveFlow {
-                MoveWord(String(localized: "Your wallets,"))
-                MoveWord(String(localized: "your apps,"))
-                MoveWord(String(localized: "privately."), ink: DS.moveInk)
+                MoveWord(said[0])
+                if said.count > 1 { MoveWord(said[1], ink: DS.moveInk) }
             }
-            small(String(localized: "A wallet with private and public accounts, and a feed of what is new in your apps."))
+            small(String(localized: "Private and public accounts, and what is new in your apps."))
         case .recovery:
             MoveFlow {
                 // No line of one word (prd §2027, user: "these single words

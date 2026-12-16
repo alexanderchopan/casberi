@@ -2001,30 +2001,58 @@
         }
       }
     },
-    "A wallet with private and public accounts, and a feed of what is new in your apps." : {
+    "A wallet\nwith a feed." : {
       "localizations" : {
         "es" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "Una cartera con cuentas privadas y públicas, y un feed de lo nuevo en tus apps."
+            "value" : "Un wallet\ncon un feed."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "非公開と公開のアカウントを持つウォレットと、アプリの新着をまとめたフィード。"
+            "value" : "フィードのある\nウォレット。"
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "비공개 및 공개 계정이 있는 지갑, 그리고 내 앱의 새 소식 피드."
+            "value" : "피드가 있는\n지갑."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "needs_review",
-            "value" : "一个拥有私密与公开账户的钱包，以及你的应用里的最新动态。"
+            "value" : "带动态的\n钱包。"
+          }
+        }
+      }
+    },
+    "Private and public accounts, and what is new in your apps." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Cuentas privadas y públicas, y lo nuevo en tus apps."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開と公開のアカウント、そしてアプリの新着。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 및 공개 계정, 그리고 내 앱의 새 소식."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "私密与公开账户，以及你的应用里的最新动态。"
           }
         }
       }
@@ -259154,34 +259182,6 @@
         }
       }
     },
-    "Your wallets," : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tus carteras,"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的钱包，"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたのウォレット、"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 지갑,"
-          }
-        }
-      }
-    },
     "Your week, by the hour" : {
       "localizations" : {
         "es" : {
@@ -286305,34 +286305,6 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "你的代理"
-          }
-        }
-      }
-    },
-    "your apps," : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "tus apps,"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "你的应用，"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "あなたのアプリ、"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "내 앱,"
           }
         }
       }
