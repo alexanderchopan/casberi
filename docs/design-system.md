@@ -376,7 +376,7 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   dot after its name; it goes when you open the thing or leave Home. A
   section that is all new draws none, its count says so (2026-12-15). No ring
   (the circles are gone), no check on what you have read.
-- No chevrons on Home ("Home is three cards").
+- One chevron on Home, by Transactions ("Home is three cards").
 
 Marks stay inside the bubble: a group chat puts faces outside because few
 people speak often, and on Home nearly every bubble is another app. The
@@ -665,11 +665,15 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   before the next comes, and a place opens downward, nothing above it moving.
 - **The balance's line** is one plain white 34pt line ending in a dot, drawn
   once a launch. No chart anywhere else on Home.
-- **No chevrons (owner, 2026-12-16: "why have any chevrons then", "take all
+- **One chevron, by the word Transactions (owner, 2026-12-16: "someone won't
+  realize that … transactions is tappable and where history is").** The card
+  shows a day, and nothing else says every move is behind it. Small and grey
+  after the name, as a section's "see all", never at the card's edge; the
+  places under it stand as its contents.
+- **No other chevrons (owner, 2026-12-16: "why have any chevrons then", "take all
   chevrons off"; retires the same day's "whatever opens says so").** Everything
   on Home opens, so nothing says it: the doors, the tokens and places, "N more",
-  Transactions and its places are words and figures. Marking some would say the
-  rest do not open. One exception is a state: an OPEN token or place wears a
+  Transactions' places are words and figures. One exception is a state: an OPEN token or place wears a
   chevron up after its name, the way to shut it. No blue words in their place;
   a press answers the hand. A token opens on the places it sits in; the rows
   inside open sheets. Every amount ends on one edge.

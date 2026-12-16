@@ -689,10 +689,10 @@ extension FeedScreen {
     /// 2026-12-16: "take all chevrons off").
     /// `short` is what it says abreast, under its name; `of`, the grey words
     /// after it that say what it counts ("Dec", "of $10"), as Transactions
-    /// says "today".
+    /// says "today". `history` is Transactions', with no figure to lead.
     private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?,
                                   short: Text? = nil, of: String? = nil,
-                                  circled: String?? = nil, action: @escaping () -> Void) -> some View {
+                                  circled: String?? = nil, history: Bool = false, action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             ActivitySeen.shared.leavingForPage()
@@ -701,9 +701,12 @@ extension FeedScreen {
         } label: {
             HomeAbreastSwitch {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
-                        // A long figure gives way, never a name.
-                        .minimumScaleFactor(0.8)
+                    HStack(spacing: DS.Space.s1) {
+                        Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                            // A long figure gives way, never a name.
+                            .minimumScaleFactor(0.8)
+                        if history { homeHistoryChevron }
+                    }
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
                         // The size of every amount on the card over it (owner,
                         // 2026-12-16: "need to be bigger somehow").
@@ -732,6 +735,7 @@ extension FeedScreen {
                 HStack(spacing: DS.Space.s2) {
                     Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
                         .lineLimit(1).fixedSize()
+                    if history { homeHistoryChevron }
                     Spacer(minLength: DS.Space.s2)
                     if let figure {
                         figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
@@ -1080,8 +1084,11 @@ extension FeedScreen {
                 open()
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
-                        .foregroundStyle(DS.textSecondary)
+                    HStack(spacing: DS.Space.s1) {
+                        Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
+                            .foregroundStyle(DS.textSecondary)
+                        homeHistoryChevron
+                    }
                     HomeDayFaces(faces: net.faces) {
                         HomeLeadFigure(words: net.words, money: net.money)
                             .homeFigureCircle(net.words, air: 0)
@@ -1096,8 +1103,18 @@ extension FeedScreen {
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, net.words] + net.faces.map(\.name)).joined(separator: ", ")))
         } else {
-            homeActivityLine(WalletSection.activity.label, figure: nil, action: open)
+            homeActivityLine(WalletSection.activity.label, figure: nil, history: true, action: open)
         }
+    }
+
+    /// Home's one chevron (owner, 2026-12-16): the card shows a day, and
+    /// nothing else said every move is behind it. It stands by the name, as
+    /// a section's "see all" does, never at the card's edge.
+    private var homeHistoryChevron: some View {
+        Image(systemName: "chevron.right")
+            .dsGlyph(.tick, weight: .bold)
+            .foregroundStyle(DS.textSecondary)
+            .accessibilityHidden(true)
     }
 
     /// "−$477 today", else the newest day in the last week that came to
