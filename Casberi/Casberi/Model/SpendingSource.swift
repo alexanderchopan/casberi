@@ -198,6 +198,15 @@ final class SpendingReading {
         readPage(now: now, calendar: calendar)
     }
 
+    /// What Round-ups holds changed (a send, a Buy, a read of Aave): the
+    /// figure follows now, not at the next pull, with no fetch.
+    func rereadRoundUps(now: Date = .now, calendar: Calendar = .current) {
+        let holds = RoundUpsPot.dollars(RoundUpsPot.shown)
+        guard holds != roundUpsWaiting else { return }
+        roundUpsWaiting = holds
+        readPage(now: now, calendar: calendar)
+    }
+
     private func readPage(now real: Date, calendar: Calendar) {
         let now = Self.clock(month: month, now: real, calendar: calendar)
         let keys = recurringKeys

@@ -69,6 +69,14 @@ let moved = P.after(P.step(change: "400000", owed: "0", pot: "10200000", moveAt:
 check(moved.pot == "400000", "a move does not leave just this send's change")
 check(P.after(s1, pot: "100", setAside: false, moved: "900").pot == "0", "Round-ups goes below zero")
 
+// The list after a move: the newest sends whose change stayed, nothing once all of it went.
+check(P.kept([0.4, 0.9, 0.6], leaving: 0.4) == 1, "a send still crossing is dropped from the list by the move after it")
+check(P.kept([0.4, 0.9], leaving: 0) == 0, "a move leaves its own sends on the list")
+// Off, nothing is Round-ups': all of it reads as lent, so Withdraw offers it.
+check(P.split(aBalance: "156200000", pot: P.counted(pot: "6200000", on: false)) == (roundUps: "0", lent: "156200000"),
+      "Round-ups turned off is stuck on Aave")
+check(P.counted(pot: "6200000", on: true) == "6200000", "Round-ups turned on counts nothing")
+
 // Held to the chain: Round-ups is never lent, never more than is there.
 check(P.split(aBalance: "156200000", pot: "6200000") == (roundUps: "6200000", lent: "150000000"), "Round-ups is counted as lent")
 check(P.split(aBalance: "3000000", pot: "6200000") == (roundUps: "3000000", lent: "0"), "Round-ups claims more than Aave holds")
@@ -147,4 +155,15 @@ grep -qF 'YourAccountKey.$ahead.withValue(unlock?.again())' "$S" \
   || { echo "✗ the move after a send asks for its own Face ID"; exit 1; }
 grep -qF 'all: all && !(RoundUpsPot.market == m && roundUps != "0")' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Take back all can withdraw Round-ups"; exit 1; }
+grep -qF 'crossing: rodeAside ? roundUp.carry : "0",' "$S" \
+  || { echo "✗ a move after a send takes the change still crossing out of what you lent"; exit 1; }
+grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Model/LendMove.swift" \
+  || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
+# Round-ups draws in a month with nothing spent: its branch comes first.
+python3 - "Casberi/Casberi/Screens/FeedScreen+Spending.swift" <<'PY' || { echo "✗ a month with nothing spent hides Round-ups"; exit 1; }
+import sys
+s = open(sys.argv[1]).read()
+a, b = s.find("if page == .roundUps {"), s.find("reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {")
+sys.exit(0 if 0 <= a < b else 1)
+PY
 echo "✓ Round-ups: set aside as you go, held to the chain, moved at \$10 (prd §1690)"

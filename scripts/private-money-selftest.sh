@@ -296,7 +296,7 @@ use "$SENT" 'return s.quote.wrap == nil ? soldDollars(s) : nil' "a swap's round-
 use "$SENT" 'return RoundUps.carriesBuy(roundUpAct) && RoundUpsPot.carries(step.carry, from: network.chainId)' "a swap of ETH or a Buy carries change it cannot pay, or change under Across's minimum is carried (prd §1690)"
 use "$SENT" 'let after = RoundUpsPot.after(roundUp, pot: RoundUpsPot.pot, setAside: rodeAside, moved: made?.moved)' "a send whose set-aside did not ride empties what was owed (prd §1690)"
 use "$SENT" 'RoundUpsPot.owed = after.owed' "a send whose set-aside did not ride forgets the change (prd §1690)"
-use "$SENT" 'if let roundUp { RoundUpsPot.owed = roundUp.carry }' "a paid Buy's change is not owed to the next send (prd §1690)"
+use "$SENT" 'RoundUpsPot.owed = roundUp.carry' "a paid Buy's change is not owed to the next send (prd §1690)"
 use "$SENT" 'if rounds, roundUpStep?.moves == true, let words = roundUpPrint.first {' "the ledger says nothing when a move carries Round-ups to your private balance (prd §1690, §1754)"
 use "$SENT" 'if let change { rows.append(LedgerRow(id: "rounds", name: String(localized: "Round-ups"), value: Self.money(change))) }' "the ledger dropped this move's change to Round-ups (prd §1452, §1754)"
 echo "  ok   round-ups to private: offered where a pool is (Ethereum; Sepolia in DEBUG), moved together on a deposit you confirmed"
@@ -1379,7 +1379,7 @@ use "$FRESHM" 'if !(await allowanceCovers(pool, owner: entry.address, amount: mo
 # 4: ETH and USDC apart.
 use "$FRESHM" 'switch FreshAddress.lookOrder(eth: balance, usdc: usdc, usdcPool: usdcPool != nil) {' "a fresh address's USDC still decides for its ETH (finding 4)"
 # 7: a private target counts on Ethereum whatever is available, and rides only where it can move.
-awk '/static func move\(account: String, adding: String = "0", leaving: String = "0"\) async throws -> Move \{/,/^    }$/' "Casberi/Casberi/Model/RoundUpsPot+Chain.swift" | grep -q 'PrivateMove.available && PrivateOnEthereum.owner != nil' \
+awk '/static func move\(account: String, adding: String = "0", leaving: String = "0", crossing: String = "0"\) async throws -> Move \{/,/^    }$/' "Casberi/Casberi/Model/RoundUpsPot+Chain.swift" | grep -q 'PrivateMove.available && PrivateOnEthereum.owner != nil' \
     || { echo "✗ Round-ups moves where private money is not available (finding 7, prd §1690)"; exit 1; }
 echo "  ok   the review's fixes in use: kept before sent, followed past two minutes, reserved, the gas paid once, ETH apart from USDC, never public"
 # Add money is deleted (prd §2017): Move is the way in. The draft that

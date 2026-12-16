@@ -322,7 +322,7 @@ extension FeedScreen {
     var walletRoundUpsFrom: some View {
         let entries = RoundUpsLedger.shown
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let earlier = Self.roundUpsEarlier(waiting: SpendingReading.shared.page.roundUpsWaiting, entries: entries)
+        let earlier = Self.roundUpsEarlier(waiting: SpendingReading.shared.page.roundUpsWaiting + RoundUpsPot.dollars(RoundUpsPot.shownOwed), entries: entries)
         if !entries.isEmpty || earlier != nil {
             // **A MONTH A HEADING, THE DAY IN THE ROW (best-wallet spec 35,
             // user 2026-12-09):** a round-up is one send's change, so most
@@ -434,6 +434,9 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let target = max(1, RoundUpsPot.dollars(RoundUpsPot.shownTarget))
         let waiting = page.roundUpsWaiting
+        // Counted and not set aside yet (a Buy's change, or too little to
+        // cross networks): listed below, so the sentence says where it is.
+        let owed = RoundUpsPot.dollars(RoundUpsPot.shownOwed)
         let progress = min(1, max(0, waiting / target))
         // The figure leads, as on every Wallet page; the ring became a bar
         // under it, so the list starts on the first screen (2026-12-07).
@@ -444,7 +447,7 @@ extension FeedScreen {
                 // send's change since Round-ups last moved, a coin as big
                 // as its cents, dropped in a pile.
                 // Change from before the list is one coin, the oldest.
-                let earlier = Self.roundUpsEarlier(waiting: waiting, entries: RoundUpsLedger.shown)
+                let earlier = Self.roundUpsEarlier(waiting: waiting + owed, entries: RoundUpsLedger.shown)
                 let changes = RoundUpsLedger.shown.prefix(CoinHeap.most - (earlier == nil ? 0 : 1)).map(\.change)
                     + (earlier.map { [$0] } ?? [])
                 if !changes.isEmpty {
@@ -469,8 +472,10 @@ extension FeedScreen {
             .chartArrival(index: 0, reduceMotion: reduceMotion)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: Self.spendingRoundUpWaiting(waiting, mask: mask)))
-            Text(verbatim: RoundUpsPot.stayed.map { String(localized: "Round-ups did not move: \($0). It tries again with your next transaction.") }
-                ?? String(localized: "Set aside on Aave, earning. At \(RoundUpsPot.targetWords) it moves into your private balance."))
+            let owes = mask == nil && owed >= 0.01
+                ? " " + String(localized: "\(AppleWalletRoom.money(owed, "USD")) more is set aside with your next send.") : ""
+            Text(verbatim: (RoundUpsPot.stayed.map { String(localized: "Round-ups did not move. \($0). It tries again with your next transaction.") }
+                ?? String(localized: "Set aside on Aave, earning. At \(RoundUpsPot.targetWords) it moves into your private balance.")) + owes)
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

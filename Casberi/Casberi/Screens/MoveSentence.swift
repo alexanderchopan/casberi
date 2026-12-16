@@ -666,13 +666,13 @@ struct MoveSentence: View, Equatable {
             let change = money(RoundUpsPot.dollars(step.change))
             // Moved with it, nothing is left to count toward the next move.
             parts.append(setAside && pot == "0" ? String(localized: "+\(change) to Round-ups") : setAside
-                ? String(localized: "+\(change) to Round-ups · \(money(RoundUpsPot.dollars(pot))) of \(RoundUpsPot.figure(target))")
+                ? String(localized: "+\(change) to Round-ups · \(money(RoundUpsPot.dollars(pot))) of \(target)")
                 : String(localized: "\(change) rounded up, to Round-ups with your next send"))
         }
         if let moved {
             parts.append(String(localized: "\(money(RoundUpsPot.dollars(moved))) of Round-ups moved to Privacy Pools"))
         } else if let stayed {
-            parts.append(String(localized: "Round-ups did not move: \(stayed)"))
+            parts.append(String(localized: "Round-ups did not move. \(stayed)"))
         }
         return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
@@ -10371,7 +10371,7 @@ struct MoveSentence: View, Equatable {
         let net = network
         let roundUp = roundUpStep
         let carries = roundUpCarries
-        let moveTarget = RoundUpsPot.shownTarget
+        let moveTarget = RoundUpsPot.targetWords
         // The dollars this takes from the account itself, beside which
         // Round-ups' move finds Across's fee.
         let dollar = Op.dollar(on: net)
@@ -10539,12 +10539,12 @@ struct MoveSentence: View, Equatable {
                         RoundUpsPot.pot = after.pot
                         RoundUpsPot.owed = after.owed
                         // Where Round-ups came from (the Round-ups page): this
-                        // send's change, or a fresh list once it moved.
-                        if made != nil { RoundUpsLedger.clear() }
-                        if move != nil, made == nil { stayed = String(localized: "it did not pass its check on Base") }
-                        if made == nil || !roundUp.joins {
-                            RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
-                                               to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
+                        // send's change, less what a move took with it.
+                        if move != nil, made == nil { stayed = String(localized: "It did not pass its check on Base") }
+                        RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
+                                           to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
+                        if made != nil {
+                            RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(after.pot, after.owed)))
                         }
                         if rodeAside, net.chainId != RoundUpsPot.home { RoundUpsPot.carriedAt = Date() }
                         if let made {
@@ -10567,13 +10567,16 @@ struct MoveSentence: View, Equatable {
                             // The tap's Face ID signs it too: one more hand on it (prd §1690).
                             let alone = try await YourAccountKey.$ahead.withValue(unlock?.again()) {
                                 try await RoundUpsPot.moveAlone(account: account,
+                                                                crossing: rodeAside ? roundUp.carry : "0",
                                                                 reason: String(localized: "Move Round-ups to Privacy Pools"))
                             }
                             if case .dryRun = alone.sent.outcome {} else {
                                 RoundUpsPot.pot = RoundUpsPot.after(RoundUpsPot.Step(change: "0", carry: "0", moves: true),
                                                                     pot: RoundUpsPot.pot, setAside: false, moved: alone.move.moved).pot
-                                RoundUpsLedger.clear()
+                                RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)))
                                 moved = alone.move.moved
+                                // The page stamps this one Saved too.
+                                RoundUpsPot.savedUnseen = alone.move.moved
                                 Self.keepRoundUpsMove(alone.move, outcome: alone.sent.outcome, followed: alone.followed,
                                                       chainId: RoundUpsPot.home, account: account, context: context)
                             }
@@ -10583,6 +10586,7 @@ struct MoveSentence: View, Equatable {
                         }
                     }
                     if moved != nil { RoundUpsPot.stayed = nil } else if let stayed { RoundUpsPot.stayed = stayed }
+                    SpendingReading.shared.rereadRoundUps()
                 }
                 let sent = done.sent
                 stage = nil
@@ -11018,10 +11022,15 @@ struct MoveSentence: View, Equatable {
     }
 
     /// What Face ID says: the whole sentence, the least a swap returns.
-    /// A single send's recipient and amount, for Round-ups' row; nil for
-    /// anything else.
+    /// A single send's recipient, or a swap's token, and the amount, for
+    /// Round-ups' row; nil for a batch.
     private func roundUpsTo(_ batch: [Chain.Item]) -> (to: String?, amount: String?) {
-        guard batch.count == 1, case .send(let p)? = batch.first else { return (nil, nil) }
+        guard batch.count == 1 else { return (nil, nil) }
+        // The pair, as Activity names a swap: the whole sentence was cut mid-word.
+        if case .swap(let x)? = batch.first {
+            return ("\(x.sell.symbol) → \(x.buy.symbol)", "\(Op.spoken(x.amount, decimals: x.sell.decimals)) \(x.sell.symbol)")
+        }
+        guard case .send(let p)? = batch.first else { return (nil, nil) }
         return (p.toName ?? YourAccount.short(p.to),
                 "\(Op.spoken(p.amount, decimals: p.token.decimals)) \(p.token.symbol)")
     }
@@ -12121,7 +12130,11 @@ struct MoveSentence: View, Equatable {
                 delivering = true
                 // Paid: its change is counted, bought by a later send (prd §1561).
                 // A Buy carries no call of ours: its change is owed to the next send (prd §1690).
-                if let roundUp { RoundUpsPot.owed = roundUp.carry }
+                if let roundUp {
+                    RoundUpsPot.owed = roundUp.carry
+                    RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
+                                       to: BitrefillBuy.shortName(product.name), amount: spoken + " USDC")
+                }
                 chrome.refreshRooms()
                 let standing = await BitrefillX402.awaitDelivery(invoiceID: invoice.id, account: account)
                 let landed = BitrefillX402.land(invoice: invoice, product: product, value: value, delivered: standing?.delivered == true,

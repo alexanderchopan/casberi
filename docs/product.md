@@ -256,6 +256,9 @@ Make private and Bridge live inside those pages.
   Across's fee comes out of what moves when the account has no USDC to spare
   for it. A move that was due and did not happen says why, on the receipt and
   on the Round-ups page, and tries again with the next one (2026-12-15).
+  The page draws in a month with nothing spent, and says what is counted but
+  not set aside yet. Turned off, what is set aside reads as lent, so Earn's
+  Withdraw offers it; on again, it is Round-ups (2026-12-15).
 - **What you hold is what Send and Swap offer (2026-12-15).** A token or a
   network that did not answer stands on its last reading; only an answer of
   zero takes one away. A check against Ethereum holds a read for 8 seconds at

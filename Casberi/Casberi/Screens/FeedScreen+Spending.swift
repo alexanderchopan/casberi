@@ -20,7 +20,11 @@ extension FeedScreen {
     func walletSpendingFigure(page: WalletSection?) -> some View {
         let reading = SpendingReading.shared
         Group {
-            if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
+            // Round-ups is money kept, not spent: a month with nothing spent
+            // still draws it (2026-12-15: $3.40 set aside read "Nothing spent").
+            if page == .roundUps {
+                walletRoundUpsFigure
+            } else if reading.page.places.isEmpty && reading.page.subscriptions.isEmpty {
                 if !reading.read {
                     // Reading draws as Holdings' does (prd §1587).
                     WalletScopeEmptyFigure(section: .spending, reading: true)
@@ -44,8 +48,6 @@ extension FeedScreen {
                 walletPlacesFigure
             } else if page == .fees {
                 walletFeesFigure
-            } else if page == .roundUps {
-                walletRoundUpsFigure
             } else {
                 WalletSpendingFigure(reading: reading.page, window: reading.window) { picked in
                     withAnimation(DS.Motion.standard) { SpendingReading.shared.pick(picked) }

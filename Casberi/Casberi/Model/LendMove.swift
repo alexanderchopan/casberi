@@ -530,10 +530,12 @@ final class LendMove {
             if let l = r.lent {
                 if let pot = RoundUpsPot.market, r.key == Self.key(pot) {
                     // Held to the chain: a pot larger than what is there is cut to it.
-                    let parts = RoundUpsPot.split(aBalance: l, pot: RoundUpsPot.pot)
+                    let on = RoundUps.setting.on
+                    let parts = RoundUpsPot.split(aBalance: l, pot: RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on))
                     // Never while change carried from another network may still be on its way.
-                    if parts.roundUps != RoundUpsPot.pot, RoundUpsPot.mayHeal(carriedAt: RoundUpsPot.carriedAt) {
+                    if on, parts.roundUps != RoundUpsPot.pot, RoundUpsPot.mayHeal(carriedAt: RoundUpsPot.carriedAt) {
                         RoundUpsPot.pot = parts.roundUps
+                        SpendingReading.shared.rereadRoundUps()
                     }
                     roundUps = parts.roundUps
                     lent[r.key] = parts.lent

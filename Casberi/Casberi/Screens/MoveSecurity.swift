@@ -399,7 +399,12 @@ struct MoveSecurity: View {
 
     private func saveRoundUps(_ change: (inout RoundUps.Setting) -> Void) {
         withAnimation(DS.Motion.standard) { change(&roundUps) }
+        let was = RoundUps.setting.on
         RoundUps.setting = roundUps
+        // Off, what is set aside reads as lent, so Withdraw offers it.
+        if was != roundUps.on, !YourAccountDemo.isDemo(account) {
+            Task { await LendMove.holdings.read(account: account) }
+        }
     }
 
     /// **ROUND-UPS IN A TRAY (user, 2026-10-27: "same for roundups").** One
@@ -421,6 +426,13 @@ struct MoveSecurity: View {
                                                      set: { picked in saveRoundUps { $0 = picked } }))
                         .padding(.top, DS.Space.s2)
                         .transition(.opacity)
+                }
+                // Off with money in it: where it is, and the way out.
+                if !roundUps.on, DustSweep.isPositive(RoundUpsPot.shown) {
+                    Text("\(BalancePrivacy.shared.value(RoundUpsPot.figure(RoundUpsPot.shown))) is still in Aave on Base. Withdraw it in Earn.")
+                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.top, DS.Space.s4)
                 }
                 // **WHERE THE CHANGE GOES, IN ORDER (user, 2026-11-22:
                 // "nobody's gonna know that from all of this"; then "write

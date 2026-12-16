@@ -29,90 +29,6 @@
         }
       }
     },
-    "Round-ups did not move: %@" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Redondeos no se movió: %@"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数は移りませんでした: %@"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기가 옮겨지지 않았습니다: %@"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "零钱未转出：%@"
-          }
-        }
-      }
-    },
-    "Round-ups did not move: %@. It tries again with your next transaction." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Redondeos no se movió: %@. Lo intenta de nuevo con tu próxima transacción."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "端数は移りませんでした: %@。次の取引でもう一度試します。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "잔돈 모으기가 옮겨지지 않았습니다: %@. 다음 거래 때 다시 시도합니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "零钱未转出：%@。下次交易时会重试。"
-          }
-        }
-      }
-    },
-    "it did not pass its check on Base" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "no pasó su comprobación en Base"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base での確認を通りませんでした"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Base에서 확인을 통과하지 못했습니다"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "未通过 Base 上的检查"
-          }
-        }
-      }
-    },
     "%@ alarm cleared" : {
       "localizations" : {
         "es" : {
@@ -477,34 +393,6 @@
         }
       }
     },
-    "Privacy Pools doesn't take money from Railgun. Nothing was sent." : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy Pools no acepta dinero de Railgun. No se envió nada."
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy PoolsはRailgunからのお金を受け付けません。何も送信されていません。"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy Pools는 Railgun에서 온 돈을 받지 않습니다. 아무것도 전송되지 않았습니다."
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Privacy Pools 不接受来自 Railgun 的资金。未发送任何内容。"
-          }
-        }
-      }
-    },
     "Next charge tomorrow" : {
       "localizations" : {
         "es" : {
@@ -585,6 +473,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "0xBow 批准后"
+          }
+        }
+      }
+    },
+    "Privacy Pools doesn't take money from Railgun. Nothing was sent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools no acepta dinero de Railgun. No se envió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy PoolsはRailgunからのお金を受け付けません。何も送信されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools는 Railgun에서 온 돈을 받지 않습니다. 아무것도 전송되지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools 不接受来自 Railgun 的资金。未发送任何内容。"
           }
         }
       }
@@ -301075,6 +300991,146 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "广播者费用"
+          }
+        }
+      }
+    },
+    "Round-ups did not move. %@" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondeos no se movió. %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数は移りませんでした。%@"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기가 옮겨지지 않았습니다. %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱未转出。%@"
+          }
+        }
+      }
+    },
+    "Round-ups did not move. %@. It tries again with your next transaction." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Redondeos no se movió. %@. Lo intenta de nuevo con tu próxima transacción."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "端数は移りませんでした。%@。次の取引でもう一度試します。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "잔돈 모으기가 옮겨지지 않았습니다. %@. 다음 거래 때 다시 시도합니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "零钱未转出。%@。下次交易时会重试。"
+          }
+        }
+      }
+    },
+    "It did not pass its check on Base" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "No pasó su comprobación en Base"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base での確認を通りませんでした"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Base에서 확인을 통과하지 못했습니다"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "未通过 Base 上的检查"
+          }
+        }
+      }
+    },
+    "%@ more is set aside with your next send." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ más se aparta con tu próximo envío."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "さらに%@は次の送金で取り置かれます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@은(는) 다음 송금 때 따로 모입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "另有 %@ 会在你下次发送时存入。"
+          }
+        }
+      }
+    },
+    "%@ is still in Aave on Base. Withdraw it in Earn." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ sigue en Aave, en Base. Retíralo en Ganar."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@はまだBaseのAaveにあります。「稼ぐ」から引き出せます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@은(는) 아직 Base의 Aave에 있습니다. 수익에서 출금하세요."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 仍在 Base 上的 Aave 中。可在\"赚取\"中取回。"
           }
         }
       }

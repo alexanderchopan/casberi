@@ -14,6 +14,9 @@ extension RoundUpsPot {
     /// Round-ups as drawn: the demo's, or this phone's.
     static var shown: String { YourAccountDemo.isOn ? demoPot : pot }
 
+    /// Change counted and not set aside yet, as drawn.
+    static var shownOwed: String { YourAccountDemo.isOn ? "0" : owed }
+
     /// The figure Round-ups counts toward now, for words.
     @MainActor static var shownTarget: String { shownMoveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum) }
 
@@ -104,7 +107,9 @@ extension RoundUpsPot {
     /// `adding` is this send's carry, paid from the account's own dollars
     /// beside what Aave gives back; `leaving` is what the send itself takes
     /// of those dollars.
-    static func move(account: String, adding: String = "0", leaving: String = "0") async throws -> Move {
+    /// `crossing` is change that just left another network: in the pot, not
+    /// on Base yet, so it is never taken out of what you lent there.
+    static func move(account: String, adding: String = "0", leaving: String = "0", crossing: String = "0") async throws -> Move {
         let open = await MainActor.run { PrivateMove.available && PrivateOnEthereum.owner != nil }
         guard open, let m = market, let base = homeNetwork else { throw PrivateOnEthereum.Failure.noPool }
         guard let held = await aBalance(account) else {
@@ -112,7 +117,7 @@ extension RoundUpsPot {
         }
         // What is there now moves; a carry still on its way across stays in
         // the pot after the move (`after`), and arrives into Round-ups.
-        let kept = healed(pot: pot, aBalance: held)
+        let kept = healed(pot: YourAccountOp.difference(pot, crossing), aBalance: held)
         guard let w = withdrawal(pot: kept, aBalance: held),
               let out = AaveLend.takeBack(w.amount, all: w.all, in: m, account: account),
               AaveLend.checked(out, in: m, account: account) else { throw PrivateOnEthereum.Failure.noPool }
@@ -131,15 +136,18 @@ extension RoundUpsPot {
     }
 
     /// Why a move threw, in words.
+    /// No full stop: the lines it stands in end their own sentences.
     @MainActor static func why(_ error: Error) -> String {
-        (error as? Chain.Failure)?.message ?? PrivateMove.words(error, network: .ethereum)
+        var words = (error as? Chain.Failure)?.message ?? PrivateMove.words(error, network: .ethereum)
+        while words.hasSuffix(".") { words.removeLast() }
+        return words
     }
 
     /// The move as its own operation on Base, after a send on another
     /// network, under that send's Face ID (the caller sets §1687's
     /// `YourAccountKey.ahead` to the tap's `FaceIDAhead.again()`).
     /// Simulated first; refused, it throws and Round-ups stays.
-    static func moveAlone(account: String, reason: String) async throws -> (sent: Chain.Sent, move: Move, followed: Chain.Followed) {
+    static func moveAlone(account: String, crossing: String, reason: String) async throws -> (sent: Chain.Sent, move: Move, followed: Chain.Followed) {
         guard let base = homeNetwork else { throw PrivateOnEthereum.Failure.noPool }
         // **A CO-SIGNER REQUIRED ON BASE SIGNS THERE TOO.** This operation is
         // this phone's alone, so where every send needs the co-signer it is
@@ -150,7 +158,7 @@ extension RoundUpsPot {
         if ((try? await Chain.knownThreshold(base, account)) ?? 1) >= 2 {
             throw Chain.Failure(message: String(localized: "Round-ups moves with your next send on Base"))
         }
-        let mv = try await move(account: account)
+        let mv = try await move(account: account, crossing: crossing)
         let followed = Chain.Followed()
         let sent = try await Chain.$following.withValue(followed) {
             try await Chain.privateCalls(mv.calls, on: base, reason: reason, stage: { _ in })

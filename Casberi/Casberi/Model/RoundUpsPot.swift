@@ -142,6 +142,18 @@ enum RoundUpsPot {
         return (digits(max(p, 0)), setAside ? "0" : step.carry)
     }
 
+    /// How many of the newest `changes` are still set aside or owed after a
+    /// move that left `leaving` dollars: the rest went with it.
+    static func kept(_ changes: [Double], leaving: Double) -> Int {
+        var sum = 0.0, n = 0
+        for c in changes {
+            guard sum + c <= leaving + 0.005 else { break }
+            sum += c
+            n += 1
+        }
+        return n
+    }
+
     // MARK: - Held to the chain
 
     private static let carriedKey = "yourAccount.roundUps.carriedAt"
@@ -178,6 +190,12 @@ enum RoundUpsPot {
         let r = min(a, p)
         return (digits(r), digits(a - r))
     }
+
+    /// **OFF, WHAT IS SET ASIDE IS YOURS TO WITHDRAW (2026-12-15).** No send
+    /// moves it then, and Earn left it out of what it offers back, so it was
+    /// stuck on Aave. Off, it reads as lent; the pot itself is kept, so on
+    /// again it is Round-ups, held to what is still there.
+    static func counted(pot: String, on: Bool) -> String { on ? pot : "0" }
 
     /// The pot held to what is there: never more than the account's aUSDC on
     /// Base (a set-aside that was refunded, a move counted twice).

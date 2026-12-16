@@ -19,7 +19,8 @@ enum RoundUpsLedger {
         var change: Double
         /// A single send's recipient and amount ("ana.eth", "24.10 USDC"),
         /// so the row names who you paid and says what under it (user,
-        /// 2026-12-09). Nil for a swap, a batch, and entries kept before.
+        /// 2026-12-09); a swap's token, a Buy's shop. Nil for a batch, and
+        /// entries kept before.
         var to: String? = nil
         var amount: String? = nil
 
@@ -77,8 +78,11 @@ enum RoundUpsLedger {
         save(next)
     }
 
-    /// Round-ups moved into your private balance: the ring starts again.
-    static func clear() { save([]) }
+    /// Round-ups moved into your private balance: the list keeps only the
+    /// sends whose change did not go with it, still `leaving` dollars.
+    static func moved(leaving: Double) {
+        save(Array(entries.prefix(RoundUpsPot.kept(entries.map(\.change), leaving: leaving))))
+    }
 
     private static func save(_ next: [Entry]) {
         cache = next
