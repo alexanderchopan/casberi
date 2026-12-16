@@ -18,12 +18,49 @@ appInfo reads `One app for your things`; the subtitle rides the app, so it chang
 The iOS description's opening line below carries the same line; the Mac description's opening is owed the same edit
 when it is next rewritten.
 
+## iOS 4.0.4 — "a wallet with a feed", APPLIED 2026-12-16 (user's words, the medium and short narratives)
+
+Description written to 4.0.4 (WAITING_FOR_REVIEW, which does take a description) and read
+back; it opens on the medium narrative. The same pass dropped the map, the Activity page
+and "Also on Mac". The promotional text below is on live 4.0.3 only and 4.0.4's is EMPTY
+on purpose: the store draws it straight above the description, so the two would open on
+the same line. Don't `apply` promotionalText to a version whose description is this one.
+
+### Promotional text (110, 4.0.3 only)
+
+Your life is scattered across apps and wallets.
+Casberi is a wallet with a feed, to keep it moving, privately.
+
+### iOS description (957)
+
+Your life is scattered across apps and wallets.
+Apps have what you need to know. Wallets have what you need to use.
+Casberi is a wallet with a feed.
+The feed brings you what you need to get things done.
+The wallet gives you the right account for every move.
+Keep it Moving, Privately.
+
+Home shows what you have: your balance, every token you hold, public and private, and your transactions.
+
+Below that is what's new: what needs you, and the newest thing from each app you've connected.
+
+Move is what you want to do: send, swap, buy and receive, written as one sentence.
+
+Private by design
+• Your account is made on your phone, with keys and recovery you control.
+• Keep a private balance beside your public one.
+• Wallet reads can go through Tor.
+• No analytics and no ads. The app lists every service it reaches.
+
+Your apps in one place
+• Connect the apps you use and see the newest from each, grouped by kind.
+• Track what you pay for and when it renews.
+
 ## iOS 4.0 — promotional text APPLIED 2026-12-11 (user's words, the 12-08 short description)
 
 Written to live iOS 4.0 (READY_FOR_SALE) and read back. It is the first
 `### Promotional text` in this file, so `drafts()` takes it from here.
-Still owed with the next version: the 4.0 description says "a map of what
-you hold" (Home has no map) and "Also on Mac" (the Mac is not shipped).
+The map and "Also on Mac" lines it owed went with 4.0.4 (above).
 
 ### Promotional text (139)
 
