@@ -356,8 +356,9 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   `small`; it scrolls sideways where they do not fit). A pick shows that
   category alone, its heading gone because the white chip is its name; Feed, or
   the pick again, brings the rest back. The rows change in place: the old ones
-  fade out, the new ones fade in, and neither the chips nor the page moves
-  (`HomeChipsSwap`; owner, 2026-12-16: "it jerks around a bit not smoothly").
+  stand until the new ones are built, then fade off them, never through a blank
+  page, and neither the chips nor the page moves (`HomeChipsSwap`; owner,
+  2026-12-16: "it jerks around a bit not smoothly", "the screen bounces around").
   Scrolled past, they stay under the clock (`HomePinnedChips`), picked or not.
   They retired the section pill, so the bar is Move alone. The first is "Feed",
   never "All": your money's chips lead with All (owner, 2026-12-16).
@@ -659,8 +660,8 @@ means we failed at it on home").** Balance, what you hold, Transactions, with
 Needs you starting under them. Accounts, Risks and Apps stay above.
 - **More air between two things than inside one (owner, same day: "i want more
   space between elements on the screen so it doesn't feel jammed").** Cards stand
-  20pt apart (`HomeSlipPaper.gap`), the holdings' chips 14pt over the card they
-  change (`near`), and a card's words 18pt from its top as from its side (`pad`).
+  20pt apart (`HomeSlipPaper.gap`), the holdings' chips 12pt from the balance and
+  from the card, since a pick changes both (`near`), and a card's words 18pt from its top as from its side (`pad`).
   Every gap was 10pt. The three cards still stand whole on one 402×874 screen
   with four places; Needs you and the feed start under it ("it's just reality
   that the app feeds have to be below the fold"). Judge it on a real phone's

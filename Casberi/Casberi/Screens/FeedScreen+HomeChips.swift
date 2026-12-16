@@ -71,11 +71,13 @@ extension FeedScreen {
         if homeHeadShown { HomeChipsVeil() }
     }
 
-    /// Under a picked category, the air that lets its chips reach the top:
-    /// none where its rows already fill the screen.
+    /// Under the rows, the air that lets the chips reach the top: none where
+    /// the rows already fill the screen, and none until a chip is pressed.
+    /// Under the whole feed too: without it, Feed pressed over a short one
+    /// had nowhere to stand and the page dropped.
     @ViewBuilder
-    func homeChipsRoom(_ picked: String?) -> some View {
-        if picked != nil {
+    func homeChipsRoom(_ names: [String]) -> some View {
+        if homeHeadShown, names.count > 1 {
             HomeChipsRoom(window: Self.windowSize.height, top: Self.pinLine)
                 .listRowInsets(EdgeInsets())
                 .listRowBackground(Color.clear)
@@ -102,9 +104,11 @@ extension View {
 
 /// **A PICK CHANGES THE ROWS AND MOVES NOTHING (owner, 2026-12-16: "it jerks
 /// around a bit not smoothly").** The rows went at once, then the page
-/// scrolled, then scrolled again to settle, under bubbles still landing. Now
-/// the old rows fade into the page, the list changes while nothing shows, and
-/// the new ones fade up. The chips never leave the finger, so the next one is
+/// scrolled, then scrolled again to settle, under bubbles still landing. Then
+/// the rows faded to the bare page first, and on every tap the screen blinked
+/// black while the list was built (same day: "the screen bounces around").
+/// Now a picture of the old rows stands still over the list until the new
+/// ones are in their place, and fades off them. The chips never leave the finger, so the next one is
 /// a tap away; where they are held at the top, the rows start under them.
 private struct HomeChipsSwap: ViewModifier {
     let screen: FeedScreen
@@ -119,23 +123,25 @@ private struct HomeChipsSwap: ViewModifier {
         guard let going = place.going else { return }
         // Another page kept beside Home answers nothing.
         guard screen.isActive, screen.homeHeadShown else { return }
-        place.veilTop = max(0, place.pinned ? FeedScreen.pinLine : place.y) + place.height
-        withAnimation(.easeOut(duration: 0.09)) { place.veiled = true }
-        // A chip pressed meanwhile takes over, the rows still veiled.
-        guard (try? await Task.sleep(for: .milliseconds(95))) != nil else { return }
+        place.cover()
         let held = place.pinned
+        // The chip lights before the list is built, which holds every frame.
+        // One pressed meanwhile takes over, the picture still up.
+        guard (try? await Task.sleep(for: .milliseconds(120))) != nil else { return }
         var instant = Transaction()
         instant.disablesAnimations = true
-        // A new list's length is not known yet: all the room there is, until
-        // its foot reports.
-        withTransaction(instant) { place.span = 0; screen.homeCategory = going.name }
-        for _ in 0..<(held ? 2 : 1) {
-            guard (try? await Task.sleep(for: .milliseconds(20))) != nil else { return }
-            if held { withTransaction(instant) { proxy.scrollTo(FeedScreen.homeChipsAnchor, anchor: .top) } }
-        }
+        withTransaction(instant) { place.remeasure(); screen.homeCategory = going.name }
         guard (try? await Task.sleep(for: .milliseconds(20))) != nil else { return }
-        withAnimation(.easeOut(duration: 0.2)) { place.veiled = false }
+        // Held at the top, the rows start under the chips: asked until they do.
+        var tries = 0
+        while held, tries < 8 {
+            withTransaction(instant) { proxy.scrollTo(FeedScreen.homeChipsAnchor, anchor: .top) }
+            guard (try? await Task.sleep(for: .milliseconds(20))) != nil else { return }
+            tries += 1
+            if tries > 1, abs(place.y - FeedScreen.pinLine) < 1 { break }
+        }
         place.going = nil
+        place.uncover()
     }
 }
 
@@ -194,15 +200,20 @@ final class HomeChipsPlace {
         let name: String?
     }
     var going: Going?
-    /// The rows are faded into the page while they change.
-    var veiled = false
-    /// The chips' foot when they were pressed, where the veil starts.
-    var veilTop: CGFloat = 0
+    /// The old rows, pictured over the list while it changes.
+    private(set) var picture: UIView?
+    /// The picture is up; it fades off once the new rows stand.
+    private(set) var veiled = false
+    /// The chips' foot when they were pressed, where the picture starts.
+    private(set) var veilTop: CGFloat = 0
+    /// A chip was pressed on this visit, so the room under the rows stands.
+    private(set) var pressed = false
     /// How far a picked category's rows run under the chips' top.
-    var span: CGFloat = 0
+    private(set) var span: CGFloat = 0
     @ObservationIgnored private(set) var y: CGFloat = .infinity
     @ObservationIgnored private(set) var height: CGFloat = 0
     @ObservationIgnored private(set) var foot: CGFloat = 0
+    @ObservationIgnored private var reading = false
 
     func stands(at y: CGFloat, height: CGFloat) {
         self.y = y
@@ -213,7 +224,35 @@ final class HomeChipsPlace {
     }
 
     /// No pick under way, and nothing over the rows.
-    func settle() { going = nil; veiled = false }
+    func settle() { going = nil; veiled = false; picture = nil; pressed = false }
+
+    /// The screen as it stands, over the rows alone. A second chip pressed
+    /// before the first one's rows are in keeps the first picture.
+    func cover() {
+        pressed = true
+        guard !veiled else { return }
+        veilTop = max(0, pinned ? FeedScreen.pinLine : y) + height
+        let window = UIApplication.shared.connectedScenes
+            .compactMap { ($0 as? UIWindowScene)?.keyWindow }.first
+        var instant = Transaction()
+        instant.disablesAnimations = true
+        withTransaction(instant) {
+            picture = window?.snapshotView(afterScreenUpdates: false)
+            veiled = true
+        }
+    }
+
+    func uncover() {
+        withAnimation(.easeOut(duration: 0.2)) { veiled = false } completion: {
+            if !self.veiled { self.picture = nil }
+        }
+        // The held copy stayed put while its row moved under it.
+        if y.isFinite { note(pinned: y < FeedScreen.pinLine + 1) }
+    }
+
+    /// A new list's length is not known: all the room there is, until its
+    /// own foot reports. The old one's foot took the room away mid-change.
+    func remeasure() { foot = 0; span = 0 }
 
     func ends(at y: CGFloat) { foot = y; read() }
 
@@ -221,28 +260,65 @@ final class HomeChipsPlace {
     func left() {
         if y < FeedScreen.windowSize.height / 3 { note(pinned: true) }
         y = .infinity
+        read()
     }
 
+    /// The chips and the foot report one after the other for one move of the
+    /// page. Read between the two, the span was off by that move, the room
+    /// changed, and that moved the page again: it shook as it landed. So both
+    /// are in before it is read.
     private func read() {
-        guard y.isFinite else { return }
-        let now = max(0, foot - y)
+        guard !reading else { return }
+        reading = true
+        DispatchQueue.main.async { [self] in
+            reading = false
+            measure()
+        }
+    }
+
+    private func measure() {
+        // Recycled off the top, the rows run past a screen and need no room.
+        guard y.isFinite || (pinned && !veiled) else { return }
+        let now = y.isFinite ? max(0, foot - y) : FeedScreen.windowSize.height
         if abs(span - now) >= 1 { span = now }
     }
 
-    private func note(pinned now: Bool) { if pinned != now { pinned = now } }
+    private func note(pinned now: Bool) {
+        // While the rows change under the picture the chips stay where the
+        // finger found them: their row moves, and its copy blinked away.
+        guard !veiled, pinned != now else { return }
+        pinned = now
+    }
 }
 
-/// The page's own ground over the rows under the chips, while they change.
+/// The old rows over the new ones, under the chips, while they change.
 private struct HomeChipsVeil: View {
     var body: some View {
         let place = HomeChipsPlace.shared
-        DS.page
-            .padding(.top, place.veilTop)
+        ZStack {
+            if let picture = place.picture {
+                HomeChipsPicture(view: picture)
+                    .mask { Rectangle().padding(.top, place.veilTop) }
+                    .id(ObjectIdentifier(picture))
+                    .transition(.identity)
+            }
+        }
             .opacity(place.veiled ? 1 : 0)
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .accessibilityHidden(true)
     }
+}
+
+private struct HomeChipsPicture: UIViewRepresentable {
+    let view: UIView
+    func makeUIView(context: Context) -> UIView {
+        let host = UIView()
+        host.isUserInteractionEnabled = false
+        host.addSubview(view)
+        return host
+    }
+    func updateUIView(_ host: UIView, context: Context) {}
 }
 
 private struct HomePinnedChips: View {
@@ -284,7 +360,7 @@ private struct HomeChipsRoom: View {
         Color.clear
             .frame(height: 1)
             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { place.ends(at: $0) }
-            .padding(.bottom, max(0, window - top - place.span - DSDock.seatClearance))
+            .padding(.bottom, !place.pressed ? 0 : max(0, window - top - place.span - DSDock.seatClearance))
             .accessibilityHidden(true)
     }
 }

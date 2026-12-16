@@ -231,7 +231,7 @@ extension FeedScreen {
                 scrollSection(category, objectFolded(Self.newestPerApp(rows)), nextEventID: nextEventID)
             }
         }
-        homeChipsRoom(picked)
+        homeChipsRoom(drawn)
     }
 
     /// **ONE LIFE BESIDE A PANE TOO (2026-12-05).** The iPad's and the Mac's

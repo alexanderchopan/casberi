@@ -12,6 +12,8 @@ struct HomeSlipPaper: View {
     /// `whole` is a card with nothing to say at its foot.
     enum Part { case head, line, foot, whole }
     let part: Part
+    /// The space under it before the next thing.
+    var air: CGFloat = HomeSlipPaper.gap
 
     /// The feed's own grey (owner, 2026-12-15: "the bubbles aren't as dark as
     /// they are in the feed"); what asks for you alone keeps the lighter one.
@@ -23,8 +25,10 @@ struct HomeSlipPaper: View {
     /// between cards: as wide as still leaves the balance, what you hold
     /// and Transactions whole on one screen ("needs to fit on one screen").
     static let gap: CGFloat = 20
-    /// Between the chips and the card they change: they belong to it.
-    static let near: CGFloat = DS.Space.s3
+    /// Over and under the holdings' chips alike: a pick changes the balance
+    /// above them and the card below, so they stand between the two (owner,
+    /// 2026-12-16; 20 over and 14 under read as the card's alone).
+    static let near: CGFloat = 12
     /// A card's own air over and under its words, the same to the eye as
     /// the air beside them (`DS.Space.s4`).
     static let pad: CGFloat = DS.Space.s4
@@ -67,7 +71,7 @@ struct HomeSlipPaper: View {
             UnevenRoundedRectangle(topLeadingRadius: Self.corner, bottomLeadingRadius: Self.corner / 4,
                                    bottomTrailingRadius: Self.corner, topTrailingRadius: Self.corner, style: .continuous)
                 .fill(Self.fill)
-                .padding(.bottom, Self.gap)
+                .padding(.bottom, air)
         case .line:
             Rectangle().fill(Self.fill)
         case .foot:
@@ -80,14 +84,14 @@ struct HomeSlipPaper: View {
                 .fill(Self.fill)
                 .padding(.top, -Self.over)
                 .clipped()
-                .padding(.bottom, Self.gap)
+                .padding(.bottom, air)
         }
     }
 }
 
 extension View {
     /// A head row on Home's slip.
-    func homeSlipRow(_ part: HomeSlipPaper.Part = .line) -> some View {
-        listRowBackground(HomeSlipPaper(part: part))
+    func homeSlipRow(_ part: HomeSlipPaper.Part = .line, air: CGFloat = HomeSlipPaper.gap) -> some View {
+        listRowBackground(HomeSlipPaper(part: part, air: air))
     }
 }

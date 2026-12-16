@@ -37,6 +37,8 @@ extension FeedScreen {
     func homeHeadSection(_ visible: [Thing], panel: Bool) -> some View {
         // Nothing to say at the card's foot: the card is one row, whole.
         let quietFoot = homeSendLine == nil
+        // The chips stand as close over the card as under it.
+        let air = walletHoldingsLensOn && homePlated ? HomeSlipPaper.near : HomeSlipPaper.gap
         Section {
             // **THE PLACES STAND WHERE A PAGE'S TITLE DOES (2026-12-07, user:
             // "i think home looks cleaner now").** Account, Risks and Apps
@@ -56,10 +58,10 @@ extension FeedScreen {
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
                 .listRowInsets(.init(top: homeBare ? DS.Space.s2 : DS.Space.s4 - DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
-                                     bottom: homeBare ? DS.Space.s2 : quietFoot ? HomeSlipPaper.gap + DS.Space.s4 : Self.homeGroupGap,
+                                     bottom: homeBare ? DS.Space.s2 : quietFoot ? air + DS.Space.s4 : Self.homeGroupGap,
                                      trailing: (homeBare ? DSRoomChassis.rowInset : HomeSlipPaper.lineTrailing) - DS.Space.s3))
                 // The head of the slip; a first run has no lines to print.
-                .modifier(HomeCardGround(bare: homeBare, whole: quietFoot))
+                .modifier(HomeCardGround(bare: homeBare, whole: quietFoot, air: air))
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
                 // §1561): the launch's scope, the recovery check, the ASP.
@@ -116,11 +118,11 @@ extension FeedScreen {
                     // At least the corner's own height, or the line above
                     // ends in a step where the curve was cut.
                     .frame(minHeight: HomeSlipPaper.corner, alignment: .top)
-                    .padding(.bottom, HomeSlipPaper.gap)
+                    .padding(.bottom, air)
                     .padding(.leading, DSRoomChassis.rowInset)
                     .padding(.trailing, HomeSlipPaper.lineTrailing)
                     .listRowInsets(EdgeInsets())
-                    .homeSlipRow(.foot)
+                    .homeSlipRow(.foot, air: air)
                     .listRowSeparator(.hidden)
                 }
                 // **WHAT YOU HOLD IS ON HOME (2026-12-16), second, between
@@ -1622,9 +1624,10 @@ private struct HomeLeadFigure: View {
 private struct HomeCardGround: ViewModifier {
     let bare: Bool
     var whole = false
+    var air: CGFloat = HomeSlipPaper.gap
     @ViewBuilder
     func body(content: Content) -> some View {
-        if bare { content.feedRowBackground() } else { content.homeSlipRow(whole ? .whole : .head) }
+        if bare { content.feedRowBackground() } else { content.homeSlipRow(whole ? .whole : .head, air: air) }
     }
 }
 
