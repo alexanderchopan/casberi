@@ -715,6 +715,18 @@ final class ShellChrome {
         walletSection = .followedWallet
     }
 
+    /// The same page from outside the Wallet (the Follow tray, Apps' search).
+    /// **NEVER THE WALLET'S HOME PICKED TO IT (2026-12-16, seen on the
+    /// owner's phone):** they landed there, and the phone drew the six-card
+    /// Home the feed's page replaced. Your own account is Home.
+    func landOnAccount(_ address: String) {
+        guard WalletHere.isOn else { return }
+        if MainActor.assumeIsolated({ YourAccountDemo.isYours(address) }) { openWallet(); return }
+        walletScope = address
+        landWallet(on: .followedWallet)
+        sourceRequest = CategoryFold.walletRoom
+    }
+
     /// Which scopes the wallet room currently HAS something for, published by
     /// that room and read by the shell-mounted switcher (prd §483).
     ///

@@ -57,8 +57,7 @@ struct WalletFollowSheet: View {
             // Only from the Wallet's own tray: Settings opens it too, and a
             // follow there is not a trip out of Settings.
             guard landsOnClose, let landOn, let chrome else { return }
-            chrome.openWallet()
-            chrome.walletScope = landOn
+            chrome.landOnAccount(landOn)
         }
         .task(id: trimmed) { await resolve() }
         // A sheet on Catalyst does not inherit the presenter's environment

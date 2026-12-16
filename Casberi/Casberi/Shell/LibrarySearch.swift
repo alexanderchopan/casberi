@@ -763,8 +763,7 @@ struct LibrarySearch: View {
             return [Hit(id: "addr:" + entry.address, group: CategoryFold.walletRoom,
                         name: entry.label.isEmpty ? short : entry.label, given: .exact,
                         line: entry.label.isEmpty ? nil : short, mark: .face(.wallet(entry.address))) {
-                chrome.walletScope = entry.address
-                chrome.landWallet(on: .home)
+                chrome.landOnAccount(entry.address)
                 pick(CategoryFold.walletRoom)
             }]
         }
@@ -1410,9 +1409,7 @@ struct LibrarySearch: View {
                            face: .wallet(addr.address),
                            lit: scope?.caseInsensitiveCompare(addr.address) == .orderedSame,
                            address: addr.address) {
-                    chrome.walletScope = addr.address
-                    // On Home, as the Wallet tab lands (prd §1589).
-                    chrome.landWallet(on: .home)
+                    chrome.landOnAccount(addr.address)
                     pick(CategoryFold.walletRoom)
                 }
             }

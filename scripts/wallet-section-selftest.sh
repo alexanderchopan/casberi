@@ -743,6 +743,11 @@ guard FeedScreen.swift "ForEach(ordered) { slot in walletFollowedRow(slot) }" \
   "the Following page no longer lists the accounts you follow (prd §1410, §1480, §1969)"
 guard FeedScreen.swift "chrome.openFollowedWallet(address)" \
   "a followed wallet's row no longer opens its page (prd §1969)"
+# A follow landed on the Wallet's Home picked to the account, which the phone
+# draws as the rail's six cards (2026-12-16).
+grep -q 'chrome.landOnAccount(landOn)' Casberi/Casberi/Screens/WalletFollowSheet.swift \
+  && grep -q 'if followedPickOnHome { chrome.landWallet(on: .followedWallet)' Casberi/Casberi/Shell/MainSurface.swift \
+  || fail "drift: a followed account lands on the Wallet's old Home again, not its own page"
 guard FeedScreen+WalletHome.swift "glyph: ScopeTileGlyph.wallets) { feedSheet = .walletFollow }" \
   "the Accounts header's + no longer raises Follow an account (prd §1410, §1090)"
 guard FeedScreen+WalletHome.swift "route.present(.apps)" \

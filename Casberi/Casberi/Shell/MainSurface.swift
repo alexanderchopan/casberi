@@ -1339,7 +1339,8 @@ struct MainSurface: View {
 
     /// The Wallet's Home standing where the phone's Home is the feed's page
     /// (prd §1843): Yours, Following and All are Home's own choices; an app
-    /// or one account picked is a page of its own and stays.
+    /// picked is a page of its own and stays, and one account's is
+    /// `followedPickOnHome`.
     private var walletHomeIsFeed: Bool {
         guard !isRegular, PhoneHome.isOn, filter.source == CategoryFold.walletRoom,
               (chrome.walletSection ?? .home) == .home else { return false }
@@ -1349,7 +1350,18 @@ struct MainSurface: View {
         return WalletWhoseSwitch.yours.map { WalletWatch.sameAddress(scope, $0) } ?? false
     }
 
+    /// One account picked on the Wallet's Home, which the phone does not
+    /// have: its own page stands instead, whatever door picked it
+    /// (2026-12-16: the rail's six cards drew on a phone after a follow).
+    private var followedPickOnHome: Bool {
+        guard !walletHomeIsFeed, !isRegular, PhoneHome.isOn, filter.source == CategoryFold.walletRoom,
+              (chrome.walletSection ?? .home) == .home,
+              let scope = chrome.walletScope else { return false }
+        return !RoomAccounts.isSeat(scope)
+    }
+
     private func homeIsFeedRedirect() {
+        if followedPickOnHome { chrome.landWallet(on: .followedWallet); return }
         guard walletHomeIsFeed else { return }
         withAnimation(DS.Motion.standard) { filter.source = "All" }
     }
@@ -2104,6 +2116,7 @@ struct MainSurface: View {
                 filter.source = "All"
                 return
             }
+            if followedPickOnHome { chrome.landWallet(on: .followedWallet) }
             // The Mac carries no wallet (prd §1893): every door, link, key
             // or launch that names a wallet place lands on Activity.
             if !WalletHere.isOn, WalletHere.isWalletSource(source) {
