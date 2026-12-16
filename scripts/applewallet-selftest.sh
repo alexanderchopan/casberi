@@ -732,8 +732,10 @@ do {
     // announcing a months-old cancellation as today's news.
     check("a silence is stamped at the date it missed, not now",
           AppleWalletRoom.silenceOccurredAt(s) < now)
+    // To the second: within a day of it, the real clock passed on
+    // 2026-12-16 and 17, when the fixed clock's answer was today.
     check("…which is one cadence after the last charge",
-          abs(AppleWalletRoom.silenceOccurredAt(s).timeIntervalSince(day(29))) < 86_400)
+          abs(AppleWalletRoom.silenceOccurredAt(s).timeIntervalSince(day(29))) < 1)
     // A silence row is the ONE thing this bridge lands that can become FALSE:
     // a subscription that paused and resumed leaves the corpus asserting it
     // stopped. The reconcile pass reads the last-charge date back out of the
