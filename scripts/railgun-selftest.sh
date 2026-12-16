@@ -171,6 +171,11 @@ if [[ "$count" != "1" ]] || ! printf '%s' "$calls" | grep -qE 'to: account[,)]';
 else
   echo "  ✓ your account sends from Railgun only to your account"
 fi
+# 2026-12-15: never from Railgun into Privacy Pools, by the list or by a send.
+use "Casberi/Casberi/Screens/MoveSentence.swift" 'if RailgunPocket.feedsPrivacyPools(resolved?.address ?? typed) { return false }' "Send offers no Railgun for your own Privacy Pools address"
+[[ $(grep -c 'guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }' "$POCKET") == 3 ]] \
+  && echo "  ✓ every Railgun send refuses your own Privacy Pools address" \
+  || { echo "  ✗ a Railgun send can pay your own Privacy Pools address"; fail=1; }
 # §1723: the broadcaster's send asks for you and signs nothing with your account.
 body=$(awk '/static func send\(_ q: RailgunEngineWire.Quote/{on=1} on{print} on && /^    }$/{exit}' "$POCKET")
 if [[ -z "$body" ]] || printf '%s' "$body" | grep -q 'YourAccountChain' || ! printf '%s' "$body" | grep -q 'PrivateRootKey.unlock'; then

@@ -1132,6 +1132,7 @@ final class RailgunMove {
         case .noPrivateGas?: String(localized: "No broadcaster can send it, and your private ETH can't pay its gas. Nothing was sent.")
         case .gasOnItsWay?: String(localized: "Its gas is on its way from your private ETH. Try again in a minute.")
         case .ownAddress?: String(localized: "That's your own Railgun address")
+        case .toPrivacyPools?: String(localized: "Privacy Pools doesn't take money from Railgun. Nothing was sent.")
         case .notYourShield?: String(localized: "It came in from an account that isn't on this iPhone. Nothing was sent.")
         case .notReturnable?: String(localized: "Railgun has approved it since. It's private now.")
         default: String(localized: "Railgun did not answer. Nothing was sent.")

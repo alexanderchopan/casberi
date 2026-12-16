@@ -61,6 +61,9 @@ enum RailgunPocket {
         case gasOnItsWay
         /// A private send to this wallet's own 0zk address (prd §1988 item 6).
         case ownAddress
+        /// A send to one of your own one-time Receive addresses, which
+        /// deposits into Privacy Pools; 0xBow refuses Railgun's money.
+        case toPrivacyPools
         /// Take it back: the shield's tokens came from an account that is
         /// not this phone's, so it cannot prove they were yours.
         case notYourShield
@@ -81,6 +84,17 @@ enum RailgunPocket {
     /// until an open has read them.
     static var shieldFeeBps: Int?
     static var unshieldFeeBps: Int?
+
+    /// **NEVER INTO PRIVACY POOLS (2026-12-15, user: "it should just not be
+    /// possible").** Your own one-time Receive addresses move what they are
+    /// paid into Privacy Pools by themselves, and 0xBow does not take
+    /// Railgun's money: the refused deposit could only come back to your
+    /// public account, in the open. Send leaves Railgun out for them, and
+    /// every way out of Railgun asks here again.
+    static func feedsPrivacyPools(_ address: String) -> Bool {
+        let a = address.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        return FreshReceive.shared.entries.contains { $0.address.lowercased() == a }
+    }
 
     // MARK: - Opening
 
@@ -265,6 +279,7 @@ enum RailgunPocket {
     /// clock after Face ID (prd §1728, §1700x).
     static func send(token: String, amount: String, to: String, unlocked: @MainActor () -> Void = {},
                      stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void) async throws -> String? {
+        guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }
         guard PrivateMoney.isAddress(to), let hexAmount = PrivateMoney.hex(amount) else { throw Failure.notWritten }
         try await open(reason: String(localized: "Send from Railgun"))
         unlocked()
@@ -333,6 +348,7 @@ enum RailgunPocket {
     /// picked (`RailgunRouting.feeToken`) and the fee quoted. Reads only:
     /// nothing is proved or sent, and no Face ID is asked.
     static func quote(token: String, amount: String, to: String) async throws -> RailgunEngineWire.Quote {
+        guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }
         guard PrivateMoney.isAddress(to), let hexAmount = PrivateMoney.hex(amount),
               let wanted = Decimal(string: amount), wanted > 0 else { throw Failure.notWritten }
         try await open(reason: nil)
@@ -486,6 +502,7 @@ enum RailgunPocket {
     /// it there and goes on. A new sender after each send.
     static func sendFromFresh(token: String, amount: String, to: String, unlocked: @MainActor () -> Void = {},
                               stage: @escaping @MainActor (String) -> Void) async throws -> String {
+        guard !feedsPrivacyPools(to) else { throw Failure.toPrivacyPools }
         guard YourAccountKey.address != nil else { throw Failure.noAccount }
         guard PrivateMoney.isAddress(to), let hexAmount = PrivateMoney.hex(amount) else { throw Failure.notWritten }
         guard let (need, network) = await senderGasCost(), let ethPool = network.yieldPool(for: PrivateMove.eth) else {

@@ -477,6 +477,34 @@
         }
       }
     },
+    "Privacy Pools doesn't take money from Railgun. Nothing was sent." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools no acepta dinero de Railgun. No se envió nada."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy PoolsはRailgunからのお金を受け付けません。何も送信されていません。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools는 Railgun에서 온 돈을 받지 않습니다. 아무것도 전송되지 않았습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Privacy Pools 不接受来自 Railgun 的资金。未发送任何内容。"
+          }
+        }
+      }
+    },
     "Next charge tomorrow" : {
       "localizations" : {
         "es" : {

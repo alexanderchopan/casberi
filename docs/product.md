@@ -464,6 +464,9 @@ signed by this phone's key with a recovery key and an optional co-signer.
 - Money moved into Railgun says what Railgun's screening says of it
   (2026-12-11): waiting rows count to the shield's block plus Railgun's own
   wait, change from a move of yours waiting on its proof says "Being
+- Railgun never pays your own one-time Receive address (2026-12-15): what
+  reaches it goes into Privacy Pools, which does not take Railgun's money.
+  Send leaves Railgun out of From for it, and the send itself refuses.
   checked" with no clock, and a shield the screening refused says "Not
   approved" in red. Both a waiting and a refused shield offer Take it back,
   which returns it whole to your account (Railgun's unshield-to-origin: your

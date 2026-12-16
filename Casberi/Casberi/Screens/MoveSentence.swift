@@ -4742,6 +4742,8 @@ struct MoveSentence: View, Equatable {
         // address, or an Ethereum address read; never an Aztec or Tacit
         // address, nor a name not yet read, which would go back to you.
         let typed = to.trimmingCharacters(in: .whitespacesAndNewlines)
+        // Nor your own one-time Receive address, which feeds Privacy Pools.
+        if RailgunPocket.feedsPrivacyPools(resolved?.address ?? typed) { return false }
         return typed.isEmpty || RailgunSwap.isPrivateAddress(typed) || resolved != nil
     }
     /// Who a From row pays: the Ethereum address read, or a typed 0zk one.
