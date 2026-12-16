@@ -402,6 +402,17 @@ balance", 5d: "lets do it").** The shapes stay; three things changed.
   number; grey read as switched off), with the day beside it, then the others as lines. The
   marker loop goes round that figure. With no money moved in a week it is a
   line like the rest.
+- **Who the day's money was with stands across from it (2026-12-15, owner:
+  "yes, three logos").** `HomeDayFaces`: the newest three places and people in
+  that figure, `DS.Face.row`, as Transactions draws them, logos before letters.
+  None when no one has a picture, while balances are hidden, or where the
+  figure needs the room (it keeps two, then none: one of several would read as
+  the whole sum's).
+
+Drawn and declined the same day, do not bring back: a chart on either card
+(the balance's line or month, days of spending as bars: beside "today" they
+read as one day), a thumbtack, a perforated board, the two bubbles stacked
+(they are a message and its reply), and a lighter or lit balance card.
 
 Declined the same day: a torn or printed receipt, a cathode tube, a
 magazine-cover balance over two lines, and the places as pills (they read as

@@ -1221,8 +1221,10 @@ extension FeedScreen {
                         homePlaceChevron
                     }
                     .foregroundStyle(DS.textSecondary)
-                    HomeLeadFigure(words: net.words, money: net.money)
-                        .homeFigureCircle(net.words, air: 0)
+                    HomeDayFaces(faces: net.faces) {
+                        HomeLeadFigure(words: net.words, money: net.money)
+                            .homeFigureCircle(net.words, air: 0)
+                    }
                 }
                 .padding(.vertical, DS.Space.s2)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -1231,7 +1233,7 @@ extension FeedScreen {
             .buttonStyle(RowPress())
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text(verbatim: "\(WalletSection.activity.label), \(net.words)"))
+            .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, net.words] + net.faces.map(\.name)).joined(separator: ", ")))
         } else {
             homeActivityLine(WalletSection.activity.label, figure: nil, action: open)
         }
@@ -1240,23 +1242,30 @@ extension FeedScreen {
     /// "−$477 today", else the newest day in the last week that came to
     /// something, "+$1,200 Friday"; nil when none did. Whole dollars, as
     /// every figure on Home; masked under Hide balances.
-    static func homeDayNet(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> (words: String, money: String)? {
+    static func homeDayNet(_ moves: [Thing], now: Date = .now, calendar: Calendar = .current) -> (words: String, money: String, faces: [HomeDayFace])? {
         let today = calendar.startOfDay(for: now)
         guard let floor = calendar.date(byAdding: .day, value: -6, to: today) else { return nil }
         // Through the end of today, as Transactions' head cuts it: a bill
         // or a transfer dated ahead is not money that moved, and its day
         // sorted first ("−$554 Wednesday" for a Wednesday still to come).
         let cut = Spending.endOfDay(now, calendar)
-        let entries = walletActivityEntries(moves.filter {
+        let week = moves.filter {
             $0.capturedAt >= floor && $0.capturedAt <= cut && !SubscriptionsSource.isBill($0)
-        })
+        }
+        let entries = walletActivityEntries(week)
         let days = Dictionary(grouping: entries) { calendar.startOfDay(for: $0.at) }
         for day in days.keys.sorted(by: >) {
             guard let net = WalletActivityMoney.dayNet(days[day] ?? []), abs(net) >= 0.5 else { continue }
             let money = BalancePrivacy.shared.withheld ? BalancePrivacy.mask
                 : (net > 0 ? "+" : "−") + WalletValue.exactMoney(abs(net))
+            // Who it was with, only the moves the figure adds; none while
+            // balances are hidden.
+            let faces = BalancePrivacy.shared.withheld ? [] : HomeDayFace.pick(zip(week, entries)
+                .filter { calendar.startOfDay(for: $0.1.at) == day && WalletActivityMoney.signed($0.1) != nil }
+                .sorted { $0.1.at > $1.1.at }
+                .compactMap { homeDayFace($0.0) })
             return (day == today ? String(localized: "\(money) today")
-                : "\(money) \(day.formatted(.dateTime.weekday(.wide)))", money)
+                : "\(money) \(day.formatted(.dateTime.weekday(.wide)))", money, faces)
         }
         return nil
     }
