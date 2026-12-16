@@ -12,7 +12,7 @@ import Foundation
 
 enum WalletbeatDirectory {
 	/// The day this snapshot was taken from walletbeat.eth.limo.
-	static let generated = "2026-12-12"
+	static let generated = "2026-12-16"
 
 	static let wallets: [WalletbeatEntry] = [
 		WalletbeatEntry(
@@ -291,7 +291,7 @@ enum WalletbeatDirectory {
 			hardware: false,
 			variants: ["mobile", "browser"],
 			stage: "Stage 0",
-			updated: "2026-10-08",
+			updated: "2026-12-09",
 			counts: [.security: WalletbeatCounts(pass: 1, partial: 2, fail: 5, unrated: 0, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 1, fail: 4, unrated: 0, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 2, partial: 0, fail: 3, unrated: 0, exempt: 0), .transparency: WalletbeatCounts(pass: 1, partial: 2, fail: 2, unrated: 0, exempt: 0), .ecosystem: WalletbeatCounts(pass: 1, partial: 3, fail: 2, unrated: 0, exempt: 0)]
 		),
 		WalletbeatEntry(
@@ -310,7 +310,7 @@ enum WalletbeatDirectory {
 			variants: ["mobile", "browser"],
 			stage: "UNRATED",
 			updated: "2026-12-09",
-			counts: [.security: WalletbeatCounts(pass: 1, partial: 0, fail: 2, unrated: 5, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 2, partial: 0, fail: 2, unrated: 1, exempt: 0), .transparency: WalletbeatCounts(pass: 2, partial: 0, fail: 1, unrated: 2, exempt: 0), .ecosystem: WalletbeatCounts(pass: 2, partial: 1, fail: 1, unrated: 1, exempt: 0)]
+			counts: [.security: WalletbeatCounts(pass: 1, partial: 0, fail: 2, unrated: 5, exempt: 0), .privacy: WalletbeatCounts(pass: 0, partial: 0, fail: 1, unrated: 4, exempt: 0), .selfSovereignty: WalletbeatCounts(pass: 2, partial: 0, fail: 2, unrated: 1, exempt: 0), .transparency: WalletbeatCounts(pass: 3, partial: 0, fail: 1, unrated: 1, exempt: 0), .ecosystem: WalletbeatCounts(pass: 2, partial: 1, fail: 1, unrated: 1, exempt: 0)]
 		),
 		WalletbeatEntry(
 			id: "trezor",
