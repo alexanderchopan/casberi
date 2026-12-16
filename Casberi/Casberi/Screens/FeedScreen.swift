@@ -937,7 +937,6 @@ struct FeedScreen: View {
     @MainActor static var watchTokenProbed = false
     @MainActor static var subscriptionsProbed = false
     @MainActor static var delegationSheetProbed = false
-    @MainActor static var holdingPageProbed = false
     @MainActor static var followingProbed = false
     #endif
     /// What the Wallet last read you hold, for Markets' "You hold" line.
@@ -1505,15 +1504,6 @@ struct FeedScreen: View {
                 #endif
             }
             .onChange(of: chrome.feedJump) { _, _ in settleFeedJump(proxy) }
-            // A chip picked: the chips slide to the top, its category under
-            // them. Taken off, the page grows back where it stands.
-            .onChange(of: homeCategory) { _, picked in
-                guard picked != nil, isActive else { return }
-                Task { @MainActor in
-                    try? await Task.sleep(for: .milliseconds(60))
-                    withAnimation(DS.Motion.standard) { proxy.scrollTo(Self.homeChipsAnchor, anchor: .top) }
-                }
-            }
             // Day's rows and Notes' rows, read by the Feed itself (prd
             // §1343, §1347). The Wallet's asks are the shell's, for its tab's
             // dot (prd §1489).
@@ -1664,7 +1654,6 @@ struct FeedScreen: View {
         // floating title no longer covers the section's first row (user:
         // "3 yes fix", of the Wallet's Subscriptions and Track a subscription).
         .safeAreaPadding(.top, inSheet || roomBoxPlace == .paneBox ? 0 : DSDemoMark.screenClearance)
-        .overlay(alignment: .top) { homePinnedChips(rows) }
         .listStyle(.plain)
         // The List adds nothing between Sections (prd §1386): a panel is
         // three of them, and the gap is `DSRoomChassis.sectionGap`, once.
@@ -2127,7 +2116,7 @@ struct FeedScreen: View {
                 if let figures { MoveMenuFigures.shared.home = figures }
                 publishHomeWidget(figures)
                 // All's and Private's lines are these figures too (prd §2048).
-                offerHomeSides(figures)
+                offerHomeBalance(figures)
             }
         })
     }
@@ -2260,10 +2249,6 @@ struct FeedScreen: View {
     @State var feedSection: String?
     /// The section a tile's jump just landed on, brightened once (§1208l).
     @State var landedSection: String?
-    /// The category Home's chips narrowed the feed to, and when it was
-    /// picked (its bubbles land from then).
-    @State var homeCategory: String?
-    @State var homePickedAt: Date?
     /// How far the next section's name has pushed the pinned header up,
     /// read by the header alone so a push redraws one row, not the Feed.
     @State var pinPush = PinnedHeaderPush()

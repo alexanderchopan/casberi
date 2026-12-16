@@ -206,7 +206,7 @@ extension FeedScreen {
             .filter { $0.usd > 0 }.sorted { $0.usd > $1.usd }
         let total = positions.reduce(0) { $0 + $1.usd }
         if !positions.isEmpty {
-            walletCard(WalletSection.holdings.label, glyph: WalletSection.holdings.glyph) {
+            walletCard(String(localized: "Holdings"), glyph: "chart.pie") {
                 ForEach(positions.prefix(3)) { position in
                     WalletTokenRowLabel(position: position, total: total, move: nil)
                         .walletListRow()
@@ -215,7 +215,7 @@ extension FeedScreen {
                     let rest = positions.count - 3
                     DSMoreRow(title: Text(verbatim: rest == 1 ? String(localized: "1 more token")
                                                               : String(localized: "\(rest) more tokens"))) {
-                        withAnimation(DS.Motion.standard) { chrome.walletSection = .holdings }
+                        feedSheet = .walletTokens
                     }
                     .walletListRow()
                 }

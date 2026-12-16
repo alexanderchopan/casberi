@@ -143,8 +143,9 @@ grep -q '.onChange(of: homeWidgetFigures, initial: true)' "$TMP/feedscreen.nc" \
 # arriving into the same figure (2026-12-06): that call is the printed total.
 # While your own send is being checked (`OwnSendPending`, 2026-12-09) Home
 # prints the read less the send, for 150 s at most; the tile keeps the read.
-grep -q 'HomeArrivalBalance(balanceUSD: checking ?? homeBalanceUSD(shown)' "$TMP/homehead.nc" \
-  && grep -q 'WalletValue.exactMoney(figure)' "$TMP/homehead.nc" \
+grep -q 'let balance = checking ?? homeBalanceUSD(shown)' "$TMP/homehead.nc" \
+  && grep -q 'HomeArrivalBalance(balanceUSD: balance,' "$TMP/homehead.nc" \
+  && grep -q 'WalletValue.exactMoney(scrubbed?.usd ?? figure)' "$TMP/homehead.nc" \
   && grep -q 'total: homeBalanceUSD(shown),' "$TMP/homehead.nc" \
   || { print -u2 "✗ the Wallet tile's total is no longer the balance Home prints (prd §1881)"; exit 1; }
 grep -qE 'combinedValueSamples|WidgetWalletLine' "$TMP/publish.nc" \

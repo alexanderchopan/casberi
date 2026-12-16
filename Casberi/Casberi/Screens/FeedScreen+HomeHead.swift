@@ -35,6 +35,8 @@ extension FeedScreen {
     /// The head's rows, first on the page.
     @ViewBuilder
     func homeHeadSection(_ visible: [Thing], panel: Bool) -> some View {
+        // Nothing to say at the card's foot: the card is one row, whole.
+        let quietFoot = homeSendLine == nil && homeStatus == nil
         Section {
             // **THE PLACES STAND WHERE A PAGE'S TITLE DOES (2026-12-07, user:
             // "i think home looks cleaner now").** Account, Risks and Apps
@@ -53,10 +55,10 @@ extension FeedScreen {
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
                 .listRowInsets(.init(top: homeBare ? DS.Space.s2 : DS.Space.s4, leading: DSRoomChassis.rowInset - DS.Space.s3,
-                                     bottom: Self.homeGroupGap,
+                                     bottom: homeBare ? DS.Space.s2 : quietFoot ? HomeSlipPaper.gap + DS.Space.s4 : Self.homeGroupGap,
                                      trailing: (homeBare ? DSRoomChassis.rowInset : HomeSlipPaper.lineTrailing) - DS.Space.s3))
                 // The head of the slip; a first run has no lines to print.
-                .modifier(HomeCardGround(bare: homeBare))
+                .modifier(HomeCardGround(bare: homeBare, whole: quietFoot))
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
                 // §1561): the launch's scope, the recovery check, the ASP.
@@ -90,13 +92,6 @@ extension FeedScreen {
             // line and no chips under it.
             // Apps is a chip here once its panel has left the page's foot
             // (prd §1848), so it stands even before the account does.
-            // **PUBLIC, THEN PRIVATE, AS HOLDINGS HAS THEM (prd §1858).**
-            if homePlated && !homeBare { homeHoldingRows() }
-            // While the first read is out the lines hold their places, so
-            // nothing under them moves when the figures land.
-            else if homeReadingHead && !homeBare {
-                homeSidePlaceholder
-            }
             // **ACTIVITY IS THE HEAD'S THIRD GROUP (2026-12-06, user: "it
             // still needs its own section so it's clear its different than
             // private").** Its doors left the feed's panel: the panel is
@@ -107,8 +102,7 @@ extension FeedScreen {
                 // The slip's foot: a reading that is behind says so here
                 // (user, 2026-12-12: "i don't know about positives"), then
                 // the card's rounded foot.
-                // A stack, so a live balance's empty line still has its row:
-                // without one the card has no foot.
+                if !quietFoot {
                 VStack(spacing: DS.Space.s1) {
                     if let sending = homeSendLine {
                         homeSendText(sending)
@@ -130,6 +124,16 @@ extension FeedScreen {
                     .homeSlipRow(.foot)
                     .listRowSeparator(.hidden)
                     .accessibilityHidden(homeSendLine == nil)
+                }
+                // **WHAT YOU HOLD IS ON HOME (2026-12-16), second, between
+                // the balance it adds up to and the places that do not.**
+                if homePlated {
+                    homeHoldingRows()
+                } else if homeReadingHead {
+                    // The card holds its place while the first read is out,
+                    // so nothing under it moves when the figures land.
+                    homeHoldingsPlaceholder
+                }
                 // **THE FIVE PLACES LEFT THE SLIP (owner, 2026-12-14, canvas
                 // "Home as a collage", 1: "lets ship 1 … but make the values
                 // gray").** The slip holds what adds up; the places that do
@@ -188,6 +192,8 @@ extension FeedScreen {
             // own line height is the gap.
             homeMoneyStack
                 .padding(.horizontal, DS.Space.s3)
+                // The figure's own air at its card's top, as at its foot.
+                .padding(.top, homeBare ? 0 : DS.Space.s1 + 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
             homeMoneyStack
@@ -210,26 +216,6 @@ extension FeedScreen {
     var homeReadingHead: Bool {
         !homePlated && holdingsReads > 0 && !walletAccountSlots.allSatisfy(\.id.isEmpty)
             && !(walletOnlyYourEmptyAccount || homeNewHere)
-    }
-
-    /// The sides' places while the read is out, as many as stood last time.
-    private var homeSidePlaceholder: some View {
-        HStack(alignment: .top, spacing: DS.Space.s3) {
-            ForEach(0..<max(1, HomeHeadShape.lines), id: \.self) { _ in
-                VStack(alignment: .leading, spacing: DS.Space.s2) {
-                    HomeHeadShape.bar(width: 44, height: 10)
-                    HomeHeadShape.bar(width: 64, height: 16)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-        // As tall as a side's two lines, so the money landing moves nothing.
-        .dsTapTarget()
-        .modifier(HomeSideLinePitch())
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: HomeSlipPaper.lineTrailing))
-        .homeSlipRow()
-        .listRowSeparator(.hidden)
-        .accessibilityHidden(true)
     }
 
     /// The Wallet holds your account alone, made on this install.
@@ -274,54 +260,32 @@ extension FeedScreen {
                 // (`OwnSendPending`): on your whole Wallet only.
                 let sending = homeSendNote
                 let checking = sending.flatMap { OwnSendPending.shown(read: homeBalanceUSD(shown), note: $0, now: .now) }
-                Button {
-                    FigureFlight.shared.leave("home.balance", words: WalletValue.exactMoney(checking ?? homeBalanceUSD(shown)))
-                    homeOpen(.holdings)
-                } label: {
-                    // Whole dollars, as the rows under it (prd §1930):
-                    // "$3,151", never "$3K", so the sides add up to it.
-                    // Money that arrived drops into it (`HomeArrivalBalance`).
-                    HomeArrivalBalance(balanceUSD: checking ?? homeBalanceUSD(shown), mask: mask,
-                                       sendAt: sending?.at) {
-                        // The day beside the balance; a last reading says
-                        // when it was read (§825, §1593).
-                        // The Wallet tile's own phrase (`WalletFeedTiles`).
-                        // It was read off `WalletIngest.subline` and tested
-                        // for a prefix that line never has ("$3.2K · as of
-                        // 5m ago"), so from 2026-11-16 to 2026-12-08 an old
-                        // balance stood here as a live one.
-                        // A private place on an old reading dates it too,
-                        // the oldest of them (spec 2026-12-10 item 5).
-                        // **THE STAMP IS THE HEAD'S STATUS LINE NOW** (canvas
-                        // "Bubbles: refine and delight", 1): a dated balance
-                        // says when under the money (`homeStatusLine`), and
-                        // nothing claims "today" beside it.
-                        if homeStatus != nil {
-                            EmptyView()
-                        } else if let day {
-                            // The pill says what it measures (prd §1862); the
-                            // whose word beside it is Holdings' alone.
-                            // Grey (owner, 2026-12-14, canvas "Home as a
-                            // chat", E): the balance is the one green thing
-                            // on Home (`DS.balanceInk`); the sign says which way.
-                            Text("\(day) today")
-                                .dsText(.body17).fontWeight(.medium).monospacedDigit()
-                                .foregroundStyle(DS.textSecondary).lineLimit(1)
-                                .contentTransition(.numericText())
-                        }
+                // Whole dollars (prd §1930): "$3,151", never "$3K", so the
+                // card under it adds up to it. Not a door (2026-12-16): what
+                // it opened is that card. Money that arrived drops into it
+                // (`HomeArrivalBalance`).
+                let balance = checking ?? homeBalanceUSD(shown)
+                HomeArrivalBalance(balanceUSD: balance, mask: mask, sendAt: sending?.at,
+                                   line: HomeBalanceLine.points(walletBalanceSamples, now: balance)) {
+                    // **THE STAMP IS THE HEAD'S STATUS LINE NOW** (canvas
+                    // "Bubbles: refine and delight", 1): a dated balance
+                    // says when under the money (`homeStatusLine`), and
+                    // nothing claims "today" beside it. Grey: the balance is
+                    // the one green thing on Home.
+                    if homeStatus == nil, let day {
+                        Text("\(day) today")
+                            .dsText(.fact15).monospacedDigit()
+                            .foregroundStyle(DS.textSecondary).lineLimit(1)
+                            .contentTransition(.numericText())
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .contentShape(Rectangle())
                 }
-                .buttonStyle(RowPress())
-                .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+                .frame(maxWidth: .infinity, alignment: .leading)
                 homeUncountedLine
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
                 // where Ethereum could not prove a balance; Home drew the
                 // total as if all of it were. Amber where it disagreed, grey
                 // where the check could not run; Holdings names the rows.
-                // Each a door to Holdings, as the balance is (spec 2026-12-10
-                // item 39): the rows it speaks of are there.
+                // Each opens the card under it, where those rows are.
                 let check = HoldingsCheckStore.shared
                 if shown.positions.contains(where: { check.mismatched($0) }) {
                     homeBalanceNote(Text("Some of it doesn't match Ethereum"), ink: DS.attentionInk)
@@ -355,7 +319,6 @@ extension FeedScreen {
                 HStack(spacing: DS.Space.s2) {
                     Text(verbatim: HomeHeadShape.figure).dsText(.price104).monospacedDigit()
                         .lineLimit(1).minimumScaleFactor(0.35)
-                    Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
                     Spacer(minLength: 0)
                 }
                 .hidden()
@@ -385,30 +348,17 @@ extension FeedScreen {
         }
     }
 
-    /// The balance at zero, a door to Holdings: private money counts (a new
-    /// account can be paid privately first); no day beside it, since
-    /// nothing has moved (§83).
+    /// The balance at zero: private money counts (a new account can be paid
+    /// privately first); no day beside it, since nothing has moved (§83).
     func homeZeroBalance(mask: String?) -> some View {
         let hidden = walletShowsPrivatePlaces ? homePrivatePlaces.reduce(0) { $0 + ($1.usd ?? 0) } : 0
-        return Button { homeOpen(.holdings) } label: {
-            HStack(spacing: DS.Space.s2) {
-                Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
-                    .dsText(.price104)
-                    .monospacedDigit()
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.35)
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
-                Spacer(minLength: DS.Space.s2)
-            }
+        return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
+            .dsText(.price104)
+            .monospacedDigit()
+            .foregroundStyle(DS.textPrimary)
+            .lineLimit(1)
+            .minimumScaleFactor(0.35)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
     }
 
     /// Nothing to read and no money: the head stands on the page at $0
@@ -485,20 +435,25 @@ extension FeedScreen {
     var homeUncountedLine: some View {
         let names = homeShownPrivatePlaces.filter { $0.usd == nil }.map(\.name)
         if !names.isEmpty {
-            homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: DS.textSecondary)
+            homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: DS.textSecondary, opens: .privately)
         }
     }
 
-    /// A line under the balance about it: a door to Holdings, as the
-    /// balance is, its words never cut (spec 2026-12-10 items 39, 40).
-    func homeBalanceNote(_ words: Text, ink: Color) -> some View {
-        Button { homeOpen(.holdings) } label: {
+    /// A line under the balance about it: it opens the card under it where
+    /// the rows it speaks of are, its words never cut.
+    func homeBalanceNote(_ words: Text, ink: Color, opens lens: HoldingsLens = .all) -> some View {
+        Button {
+            DSHaptic.selection()
+            withAnimation(DS.Motion.standard) {
+                if lens == .all { HoldingsFold.shared.openAll() } else { HoldingsFold.shared.pick(lens) }
+            }
+        } label: {
             words.dsText(.subhead12).foregroundStyle(ink).lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
-        .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
+        .accessibilityHint(Text("Shows them"))
     }
 
     /// The day's move of what Home shows, as a fraction: its five biggest
@@ -512,20 +467,23 @@ extension FeedScreen {
         })
     }
 
-    /// **ALL'S AND PRIVATE'S LINES ARE HOME'S FIGURES (prd §2048).** Offered
-    /// where the Wallet tile's are, so the scope is the same: your money,
-    /// never a followed wallet's or an app's. A live reading only (a dated
-    /// one would be an old figure under a new time), only while private
-    /// places are shown (without them All is Public, whose line the wallets
-    /// already keep), and only when every private place is priced: an
-    /// unpriced one sums as nothing and would draw a dip. Hide balances does
-    /// not stop it; the line is kept, never shown.
-    func offerHomeSides(_ figures: WidgetWalletHome?) {
+    /// **THE BALANCE'S LINE IS HOME'S FIGURE (prd §2048).** Offered where the
+    /// Wallet tile's are, so the scope is the same: your money, never a
+    /// followed wallet's or an app's. A live reading only (a dated one would
+    /// be an old figure under a new time), and only when every private place
+    /// is priced: an unpriced one sums as nothing and would draw a dip. Hide
+    /// balances does not stop it; the line is kept, never shown.
+    func offerHomeBalance(_ figures: WidgetWalletHome?) {
         guard let figures, figures.asOf == .distantFuture, walletShowsPrivatePlaces,
               homePrivatePlaces.allSatisfy({ $0.usd != nil }) else { return }
         let (pub, priv) = homeSides
-        // All's line is the balance's: apps' money rides the public side.
-        wallet.offerSides(publicUSD: pub + homeAppsUSD, privateUSD: priv)
+        wallet.offerBalance(pub + priv + homeAppsUSD)
+    }
+
+    /// The line under the balance: your whole money's own record; one
+    /// wallet's or a followed one's where that is what Home shows.
+    var walletBalanceSamples: [WalletStore.ValueSample] {
+        walletHoldingsLensOn && walletOnAll ? wallet.balanceSamples() : walletBoxSamples
     }
 
     /// Home's figures for the Wallet tile (prd §1881): the balance, the day,
@@ -661,143 +619,8 @@ extension FeedScreen {
     /// reaches the foot of the screen under a three-token head.
     static let homeFeedlessMoves = 3
 
-    /// **PUBLIC BY NETWORK, PRIVATE BY PLACE (prd §1929, amending §1858's
-    /// two tokens a side; user, 2026-11-20: "maybe we don't show largest
-    /// holding and we just show per network", "for them don't have
-    /// subtext").** Under the balance: each side's name and total, then one
-    /// row per place with everything there, so the rows add up to the side
-    /// and the sides to the balance. Public: each network holding something
-    /// (what no network names is "Other"). Private: Privacy Pools, Railgun
-    /// and Aztec wherever you can have them, $0 in grey when empty. No line
-    /// under a row: the tokens are Holdings', behind the balance.
-    @ViewBuilder
-    func homeHoldingRows() -> some View {
-        let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        // Holdings' Public, never the balance less Private (prd §1862).
-        let open = walletPublicUSD
-        // A new account's networks stand at $0, A–Z (prd §2027).
-        let networks = open < 0.01
-            ? (homeZero ? YourAccountOp.networks.filter { !$0.isTest }.map(\.name).sorted().map { HomePlace(id: $0, name: $0, usd: 0) } : [])
-            : homePublicPlaces()
-        // Public is its networks' sum, as Private is its places' (prd §1930).
-        let publicUSD = networks.reduce(0) { $0 + ($1.usd ?? 0) }
-        let places = walletShowsPrivatePlaces ? homePrivatePlaces : []
-        // **THE ROWS ADD UP (prd §1929):** every figure here is whole dollars
-        // ("$1,250", never "$1K"), so the sums can be checked by eye. Private
-        // is its places' sum, the
-        // money Holdings counts (what is still being checked included), never
-        // capped at the balance.
-        let hidden = places.reduce(0) { $0 + ($1.usd ?? 0) }
-        // **ONE LINE A SIDE (2026-12-06, user: "we could get away with one
-        // line for public and one for private"):** the networks and places
-        // are Holdings', one tap away on that side's own view, so the feed
-        // reaches the first screen. Each line is a door, at the size of the
-        // Activity group's name under it.
-        // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-        // The place on the oldest reading past its interval says when (spec
-        // 2026-12-10 item 5); the balance's stamp folds it in.
-        let stale = places.compactMap { place in place.stale().map { (place.name, $0) } }.min { $0.1 < $1.1 }
-        // The balance's third part (user, 2026-12-05): what apps hold for
-        // you, each app its sum, so the sections still add up to it.
-        let apps = homeApps
-        let sides = (places.isEmpty ? [] : [HomeSide(name: String(localized: "Private"), figure: mask ?? WalletValue.exactMoney(hidden), lens: .privately)])
-            + (networks.isEmpty ? [] : [HomeSide(name: String(localized: "Public"), figure: mask ?? WalletValue.exactMoney(publicUSD), lens: .publicly)])
-            + (apps.isEmpty ? [] : [HomeSide(name: WalletSection.apps.label, figure: mask ?? WalletValue.exactMoney(homeAppsUSD), lens: nil)])
-        if !sides.isEmpty {
-            homeSidesRow(sides, note: stale.map { String(localized: "\($0.0) · as of \(AccountPageShape.ago($0.1))") })
-                // Home reads the private places' prices itself, as Holdings
-                // does: a place whose price never came drew $0 (prd §1929).
-                .task(id: places.isEmpty) {
-                    guard !places.isEmpty else { return }
-                    await PrivateMoneyStore.shared.readPrices()
-                    await RailgunHoldings.shared.refresh()
-                    _ = await AztecAccountStore.shared.walletHolding()
-                }
-                // What Aave holds for you is Public's too (prd §1929): read
-                // here, as Holdings does, so Home's figure counts it.
-                .task(id: networks.isEmpty) {
-                    guard !networks.isEmpty, AaveLend.on, let account = YourAccountDemo.shownAddress else { return }
-                    await LendMove.holdings.read(account: account)
-                }
-        }
-        // How many lines stood, for the next launch's placeholder.
-        let lines = sides.count
-        Color.clear.frame(height: 0)
-            .listRowInsets(EdgeInsets())
-            .homeSlipRow()
-            .listRowSeparator(.hidden)
-            .accessibilityHidden(true)
-            .task(id: lines) { HomeHeadShape.remember(lines) }
-    }
-
-    /// One part of the balance: what you have in private, in public, linked.
-    struct HomeSide: Identifiable {
-        let name: String
-        let figure: String
-        /// Holdings on this view; nil is Linked, which opens its own list.
-        let lens: HoldingsLens?
-        var id: String { name }
-    }
-
-    /// **THE SIDES STAND BESIDE EACH OTHER (owner, 2026-12-14, canvas "Home"),
-    /// over three lines since 2026-12-06.** Most people have two, so three
-    /// stacked lines spent the card's height on a list of two. Each is a
-    /// small grey name over its figure, and a door to Holdings on that
-    /// view; Linked opens its own list. At the accessibility sizes they
-    /// stack, a line each.
-    private func homeSidesRow(_ sides: [HomeSide], note: String?) -> some View {
-        VStack(alignment: .leading, spacing: DS.Space.s1) {
-            if typeSize.isAccessibilitySize {
-                ForEach(sides) { side in homeSide(side, note: note) }
-            } else {
-                HStack(alignment: .top, spacing: DS.Space.s3) {
-                    ForEach(sides) { side in homeSide(side, note: note) }
-                }
-            }
-            if let note {
-                Text(verbatim: note).dsText(.subhead12).foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
-            }
-        }
-        .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset, bottom: 0, trailing: HomeSlipPaper.lineTrailing))
-        .homeSlipRow()
-        .listRowSeparator(.hidden)
-    }
-
-    private func homeSide(_ side: HomeSide, note: String?) -> some View {
-        Button {
-            DSHaptic.selection()
-            FigureFlight.shared.leave("home." + side.name, words: side.figure)
-            if let lens = side.lens {
-                homeOpen(.holdings)
-                if walletHoldingsLensOn { HoldingsFold.shared.pick(lens) }
-            } else {
-                homeOpen(.apps)
-            }
-        } label: {
-            VStack(alignment: .leading, spacing: 0) {
-                HStack(spacing: DS.Space.s1) {
-                    Text(verbatim: side.name).dsText(.fact15).lineLimit(1)
-                    homePlaceChevron
-                }
-                .foregroundStyle(DS.textSecondary)
-                // Money is never cut: a long figure steps down whole.
-                Text(verbatim: side.figure).dsText(.heading20).monospacedDigit()
-                    .foregroundStyle(DS.textPrimary)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                    .figurePlace("home." + side.name, figure: side.figure)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .dsTapTarget()
-        }
-        .buttonStyle(RowPress())
-        .accessibilityElement(children: .ignore)
-        .accessibilityAddTraits(.isButton)
-        .accessibilityLabel(Text(verbatim: ([side.name, side.figure] + (side.lens == .privately ? [note].compactMap { $0 } : [])).joined(separator: ", ")))
-    }
-
-    /// The gap between the balance and the lines under it.
-    static let homeGroupGap: CGFloat = DS.Space.s3
+    /// The air under the balance's line, over the card's foot.
+    static let homeGroupGap: CGFloat = DS.Space.s1
     /// **EIGHT LINES, ONE PITCH (2026-12-07, user: "single space", "i don't
     /// want extra space between accounts and activity either").** Public,
     /// Private, Linked and the five doors under them stand flush at this
@@ -821,13 +644,24 @@ extension FeedScreen {
         // One row, the five in one column, each its own button.
         VStack(spacing: 0) {
             homeTransactionsLead(visible)
-            homeStatementLine
-            if RoundUps.setting.on { homeRoundUpsLine }
-            homeWatchLine
-            homeFollowingLine
+            // **SIDE BY SIDE (owner, 2026-12-16: "make the transactions card
+            // like the balance one eg the items horizontal"), then larger
+            // ("need to be bigger somehow"):** three on one line, four as
+            // two pairs, so each is read and pressed at a row's size. Large
+            // text keeps the lines: nothing on Home is cut.
+            let abreast = typeSize <= .xLarge
+            let layout = abreast ? AnyLayout(HomeAbreast()) : AnyLayout(VStackLayout(spacing: 0))
+            layout {
+                homeStatementLine
+                if RoundUps.setting.on { homeRoundUpsLine }
+                homeWatchLine
+                homeFollowingLine
+            }
+            .environment(\.homeAbreast, abreast)
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.vertical, DS.Space.s2)
+        .padding(.top, DS.Space.s2)
+        .padding(.bottom, DS.Space.s2)
         // **THE PLACES ANSWER THE BALANCE (owner, 2026-12-14, canvas "Home as
         // a chat", I: "we could put the five places into a 'reply' chat
         // bubble").** Turned down earlier that day, when nothing else on the
@@ -838,7 +672,7 @@ extension FeedScreen {
         .environment(\.dsThreadTrailing, false)
         .bubbleArrives(1, from: DSBubble.dealt)
         .environment(\.dsThreadTrailing, true)
-        .padding(.bottom, DS.Space.s4)
+        .padding(.bottom, DS.Space.s1)
         // A finished move lands Home here (`chrome.feedJump`), where
         // Transactions names it.
         .id(Self.scrollAnchor(Self.homeWalletName))
@@ -849,7 +683,9 @@ extension FeedScreen {
     }
 
     /// One of the places: a white name, dots, a grey figure, the chevron.
+    /// `short` is what it says abreast, under its name.
     private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?,
+                                  short: Text? = nil,
                                   circled: String?? = nil, action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
@@ -857,6 +693,24 @@ extension FeedScreen {
             if let flies { FigureFlight.shared.leave("home." + name, words: flies.words) }
             action()
         } label: {
+            HomeAbreastSwitch {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        // A long figure gives way, never a name.
+                        .minimumScaleFactor(0.8)
+                    (short ?? figure ?? Text(verbatim: " "))
+                        .dsText(.body17).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
+                        .minimumScaleFactor(0.7)
+                        .contentTransition(.numericText())
+                        .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
+                        .modifier(HomeSavedCircle(words: circled))
+                }
+                .lineLimit(1)
+                .frame(minHeight: 50)
+                .contentShape(Rectangle())
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(figure.map { Text(verbatim: name + ", ") + $0 } ?? Text(verbatim: name))
+            } lines: {
             // One line while it fits, as the balance's lines; at
             // the largest sizes the figure goes under its name (§1553:
             // nothing on Home is cut).
@@ -890,6 +744,7 @@ extension FeedScreen {
             }
             .modifier(HomeSideLinePitch())
             .contentShape(Rectangle())
+            }
         }
         .buttonStyle(RowPress())
     }
@@ -1163,7 +1018,9 @@ extension FeedScreen {
                          figure: item.map { item in
                              item.change.map { Text(verbatim: "\(item.name) ") + Text(verbatim: $0).foregroundStyle(item.ink) }
                                  ?? Text(verbatim: item.name)
-                         } ?? Text("Watch a token").foregroundStyle(DS.pickInk)) {
+                         } ?? Text("Watch a token").foregroundStyle(DS.pickInk),
+                         short: item.map { item in Text(verbatim: [item.name, item.change].compactMap { $0 }.joined(separator: " ")) }
+                             ?? Text("Add").foregroundStyle(DS.pickInk)) {
             if tokens.isEmpty { feedSheet = .watchToken } else { homeOpen(.watchlist) }
         }
         .task(id: tokens.map(\.id)) { await walletWatchlistRefresh(tokens) }
@@ -1180,7 +1037,9 @@ extension FeedScreen {
                          flies: spent && mask == nil
                              ? (Self.statementMoney(Self.statementSpent(reading.page)),
                                 Self.statementSpentWords(reading.page, window: reading.window, mask: nil)) : nil,
-                         figure: spent ? Text(verbatim: Self.statementSpentWords(reading.page, window: reading.window, mask: mask)) : nil) {
+                         figure: spent ? Text(verbatim: Self.statementSpentWords(reading.page, window: reading.window, mask: mask)) : nil,
+                         short: mask.map { Text(verbatim: $0) }
+                             ?? (reading.read || spent ? Text(verbatim: Self.homeSmallMoney(Self.statementSpent(reading.page))) : nil)) {
             homeOpen(.spending)
         }
         // Whose money Home shows, as the page reads it (prd §1524), then
@@ -1226,7 +1085,7 @@ extension FeedScreen {
                             .homeFigureCircle(net.words, air: 0)
                     }
                 }
-                .padding(.vertical, DS.Space.s2)
+                .padding(.top, DS.Space.s1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
@@ -1302,9 +1161,16 @@ extension FeedScreen {
             .map { mask == nil ? String(localized: "\(AppleWalletRoom.money($0, "USD")) now private") : String(localized: "Now private") }
         return homeActivityLine(WalletSection.roundUps.label,
                                 figure: Text(verbatim: saved ?? Self.spendingRoundUpWaiting(waiting, mask: mask)),
+                                short: Text(verbatim: saved != nil ? String(localized: "Now private")
+                                            : mask ?? Self.homeSmallMoney(waiting)),
                                 circled: .some(mask == nil ? saved : nil)) {
             homeOpen(.roundUps)
         }
+    }
+
+    /// A place's figure on Home: none is "$0", as a token's is.
+    static func homeSmallMoney(_ usd: Double) -> String {
+        abs(usd) < 0.005 ? "$0" : statementMoney(usd)
     }
 
     /// The one token the row names: the day's biggest mover, else the first
@@ -1396,37 +1262,6 @@ extension FeedScreen {
 
     // MARK: - The jumps
 
-    /// The sections standing on the page this visit, in their order: Needs
-    /// you when anything waits, the Wallet, each category with something
-    /// new, then Apps. One read of what the sections themselves draw.
-    func homeJumpNames(_ visible: [Thing], panel: Bool) -> [String] {
-        var names: [String] = []
-        let money = activityMoneyRows(visible)
-        let needs = activityNeedThings(visible)
-        let yours = YourAccountDemo.shownAddress
-        let pending = yours.map { chrome.walkClosed >= 0 && YourAccountFirstOpen.setupPending($0) } ?? false
-        let wants = YourAccountArrived.shown ? "" : money.isEmpty ? nil : pending ? "" : (yours != nil ? yourAccountNeeds : nil)
-        // Risks are never Home's ask (prd §1857, user: "risk is subjective
-        // user can go there if they want to look"): its door says the count.
-        if walletNeedsCount(upcoming: walletUpcoming(money)) > 0 || wants != nil || !needs.isEmpty {
-            names.append(WalletSection.needsYou.label)
-        }
-        // The first run draws no Wallet section to jump to (prd §1847).
-        // (a bank's rows still draw one, and keep the jump).
-        if !(homeBare && Self.walletMoves(money).isEmpty) { names.append(Self.homeWalletName) }
-        let byCategory = feedSectionRows(visible, hiding: [])
-        let asked = activityAskSourcesDrawn(visible)
-        for category in activityCategories {
-            let life = category == RoomAccounts.lifeRoom ? lifeActivityRows(byCategory, asked: asked) : nil
-            let drawn = life.map { !$0.coming.isEmpty || !$0.newest.isEmpty }
-                ?? !Self.homePerApp((byCategory[category] ?? []).live.filter { !asked.contains($0.source) }).isEmpty
-            if drawn { names.append(category) }
-        }
-        // Apps is a jump only while its panel is on the page (prd §1848).
-        if panel { names.append(PlaceTab.library.label) }
-        return names
-    }
-
     /// The Wallet's moves on Home, as their section says it: Activity
     /// (prd §1857, was "Wallet" under §1812). The rail's Activity page keeps
     /// "Wallet", where Activity is the page itself.
@@ -1451,119 +1286,6 @@ extension FeedScreen {
     var risksUnseen: Int {
         walletLive.flagged.live.filter { !ThreatsSeen.shared.contains($0.id) }.count + knownRisksUnseen
     }
-
-    /// **THE CATEGORIES ARE FILTER CHIPS (owner, 2026-12-14, canvas "Home":
-    /// "one thing i LOVE about the send and swap menu are those filter
-    /// chips"; over §1850's circles, "i never tapped the circles to be
-    /// honest").** Send's own bubbles (`DSBubbleChip`), between the money and
-    /// the feed, nothing lit at rest: the whole feed stands. A tap shows that
-    /// category alone with the chips at the top; the white one again brings
-    /// everything back.
-    @ViewBuilder
-    func homeChips(_ jumps: [String]) -> some View {
-        let names = Self.homeChipNames(jumps)
-        if Self.homeChipsDrawn(names) {
-            HomeChipRow(names: names, picked: homePicked(names), pick: homePick)
-                .padding(.top, DS.Space.s6)
-                .bubbleArrives(5)
-                .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
-                    HomeChipsPlace.shared.foot = y
-                }
-                .onDisappear { HomeChipsPlace.shared.foot = -1 }
-                .id(Self.homeChipsAnchor)
-                .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: 0, trailing: HomeSlipPaper.margin))
-                .feedRowBackground()
-                .listRowSeparator(.hidden)
-        }
-    }
-
-    static let homeChipsAnchor = "home.chips"
-
-    /// The category Home is narrowed to, nil for the whole feed. A pick whose
-    /// category has left the page narrows nothing.
-    func homePicked(_ names: [String]) -> String? {
-        guard Self.homeChipsDrawn(names), let homeCategory, names.contains(homeCategory) else { return nil }
-        return homeCategory
-    }
-
-    private func homePick(_ name: String) {
-        homeCategory = homeCategory == name ? nil : name
-        homePickedAt = homeCategory == nil ? nil : .now
-    }
-
-    /// The chips again, held at the top once their row has scrolled past it
-    /// while a category is picked, so the way back is always in reach.
-    @ViewBuilder
-    func homePinnedChips(_ rows: [Thing]) -> some View {
-        if homeHeadShown, homeCategory != nil {
-            let names = Self.homeChipNames(homeJumpNames(rows, panel: false))
-            if let picked = homePicked(names) {
-                HomePinnedChips(names: names, picked: picked, top: Self.pinLine, pick: homePick)
-            }
-        }
-    }
-
-    /// The feed's categories among the page's sections: Needs you and the
-    /// Wallet stand over the chips and are never filtered.
-    static func homeChipNames(_ jumps: [String]) -> [String] {
-        jumps.filter {
-            $0 != PlaceTab.library.label && $0 != WalletSection.needsYou.label && $0 != homeWalletName
-        }
-    }
-
-    /// One category is the whole feed: nothing to narrow, so no chips.
-    static func homeChipsDrawn(_ names: [String]) -> Bool { names.count > 1 }
-}
-
-/// Home's chips on one line where they fit, else wrapped.
-struct HomeChipRow: View {
-    let names: [String]
-    let picked: String?
-    let pick: (String) -> Void
-
-    var body: some View {
-        ViewThatFits(in: .horizontal) {
-            HStack(spacing: DS.Space.s1) { chips }
-            FlowLayout(spacing: DS.Space.s2) { chips }
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(Text("Show one category"))
-    }
-
-    private var chips: some View {
-        ForEach(names, id: \.self) { name in
-            DSBubbleChip(words: name, on: picked == name, tight: true) { pick(name) }
-                .fixedSize()
-        }
-    }
-}
-
-/// Where the chip row's foot stands on screen, read by the pinned copy alone
-/// so a scroll never redraws the page.
-@MainActor @Observable
-final class HomeChipsPlace {
-    static let shared = HomeChipsPlace()
-    var foot: CGFloat = .infinity
-}
-
-private struct HomePinnedChips: View {
-    let names: [String]
-    let picked: String
-    let top: CGFloat
-    let pick: (String) -> Void
-
-    var body: some View {
-        // Shown once the row itself is under the status bar.
-        if HomeChipsPlace.shared.foot < top + DS.Space.s8 {
-            HomeChipRow(names: names, picked: picked, pick: pick)
-                .padding(.horizontal, HomeSlipPaper.margin)
-                .padding(.top, top + DS.Space.s2)
-                .padding(.bottom, DS.Space.s2)
-                .background(DS.page)
-                .ignoresSafeArea(edges: .top)
-        }
-    }
 }
 
 /// **MONEY CHANGING PRINTS ON HOME'S SLIP (2026-12-12, over 2026-12-06's
@@ -1572,18 +1294,18 @@ private struct HomePinnedChips: View {
 /// beside it in green for two seconds, and the first money an account gets
 /// leaves a line saying who sent it. No other slip prints for it, and
 /// opening the app moves nothing. Reduce Motion: a fade.
-/// The head's shape, kept for the next launch's placeholder: how many side
-/// lines (Private, Public, Linked) stood under the balance.
+/// The head's shape, kept for the next launch's placeholder: how many rows
+/// the holdings card stood at.
 enum HomeHeadShape {
-    static let key = "home.headLines.v1"
-    /// Two until a head has been drawn here: Private and Public.
+    static let key = "home.holdingRows.v1"
+    private static let most = 8
     static var lines: Int {
         let kept = UserDefaults.standard.data(forKey: key)?.first.map(Int.init)
-        return min(max(kept ?? 2, 0), 3)
+        return min(max(kept ?? HoldingsAssets.shutRows, 1), most)
     }
     static func remember(_ count: Int) {
         guard count != lines || UserDefaults.standard.data(forKey: key) == nil else { return }
-        DefaultsWrite.set(Data([UInt8(min(max(count, 0), 3))]), forKey: key)
+        DefaultsWrite.set(Data([UInt8(min(max(count, 1), most))]), forKey: key)
     }
     private static let figureKey = "home.headFigure.v1"
     /// The balance's shape, every digit a 0: how tall its line will stand.
@@ -1607,7 +1329,11 @@ struct HomeArrivalBalance<Trailing: View>: View {
     let mask: String?
     /// The send being checked, when one stands: a new one prints.
     var sendAt: Date? = nil
+    /// The balance over its window, oldest first; none draws no line.
+    var line: [WalletStore.ValueSample] = []
     @ViewBuilder let trailing: () -> Trailing
+    /// The point under a finger on the line.
+    @State private var scrub: Int?
 
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -1624,14 +1350,13 @@ struct HomeArrivalBalance<Trailing: View>: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(spacing: DS.Space.s2) {
                 ZStack(alignment: .leading) {
-                    Text(verbatim: mask ?? WalletValue.exactMoney(figure))
+                    Text(verbatim: mask ?? WalletValue.exactMoney(scrubbed?.usd ?? figure))
                         .dsText(.price104)
                         .monospacedDigit()
                         .foregroundStyle(DS.balanceInk)
                         .contentTransition(.numericText())
                         .lineLimit(1)
                         .minimumScaleFactor(0.35)
-                        .figurePlace("home.balance", figure: mask == nil ? WalletValue.exactMoney(figure) : nil, ink: DS.balanceInk)
                         // A new print: the old figure leaves upward as this
                         // one comes, only when money changed.
                         .id("\(prints)|\(sendAt?.timeIntervalSince1970 ?? 0)")
@@ -1640,15 +1365,10 @@ struct HomeArrivalBalance<Trailing: View>: View {
                 // Padded round the clip, or the dollar sign loses its ends.
                 .padding(.vertical, DS.Space.s1)
                 .clipped()
-                .padding(.vertical, -DS.Space.s1)
+                // The figure's line height is taller than its digits: the air
+                // it leaves is taken back, so the line under it belongs to it.
+                .padding(.vertical, -DS.Space.s3)
                 .animation(DS.Motion.slip, value: sendAt)
-                // The one door to Holdings wears its chevron again
-                // (prd §1858, §1815): no "Holdings" word stands on
-                // Home to say so for it.
-                Image(systemName: "chevron.right")
-                    .dsGlyph(.tick, weight: .bold)
-                    .foregroundStyle(DS.textSecondary)
-                    .accessibilityHidden(true)
                 Spacer(minLength: 0)
             }
             // Under the figure, where a message's second line stands: the
@@ -1660,8 +1380,18 @@ struct HomeArrivalBalance<Trailing: View>: View {
                     .monospacedDigit()
                     .foregroundStyle(DS.confirmInk)
                     .transition(.opacity.combined(with: .offset(y: 6)))
+            } else if let scrubbed {
+                // The day under the finger, in the change's own place.
+                Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
+                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+            } else if mask == nil, let words = HomeBalanceLine.words(line) {
+                Text(verbatim: words)
+                    .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
             } else {
                 trailing()
+            }
+            if line.count > 1 {
+                HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil)
             }
             if let first = firstLine {
                 HStack(spacing: DS.Space.s2) {
@@ -1695,6 +1425,8 @@ struct HomeArrivalBalance<Trailing: View>: View {
             if !Task.isCancelled { MoneyArrivalSource.queued = nil }
         }
     }
+
+    private var scrubbed: WalletStore.ValueSample? { scrub.flatMap { line.indices.contains($0) ? line[$0] : nil } }
 
     /// What the balance draws: before a queued arrival prints, the figure as
     /// it stood, so it never jumps first.
@@ -1783,9 +1515,10 @@ private struct HomeLeadFigure: View {
 /// The card's ground: the slip's head, or the page on a first run.
 private struct HomeCardGround: ViewModifier {
     let bare: Bool
+    var whole = false
     @ViewBuilder
     func body(content: Content) -> some View {
-        if bare { content.feedRowBackground() } else { content.homeSlipRow(.head) }
+        if bare { content.feedRowBackground() } else { content.homeSlipRow(whole ? .whole : .head) }
     }
 }
 
@@ -1796,4 +1529,70 @@ private struct HomeCardGround: ViewModifier {
 private struct HomeSideLinePitch: ViewModifier {
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = FeedScreen.homeSideLinePitch
     func body(content: Content) -> some View { content.frame(minHeight: pitch) }
+}
+
+extension EnvironmentValues {
+    /// Home's places stand side by side, not one under another.
+    @Entry var homeAbreast = false
+}
+
+/// One of Home's places, drawn for the way they stand.
+private struct HomeAbreastSwitch<Column: View, Lines: View>: View {
+    @Environment(\.homeAbreast) private var abreast
+    @ViewBuilder let column: Column
+    @ViewBuilder let lines: Lines
+    init(@ViewBuilder column: () -> Column, @ViewBuilder lines: () -> Lines) {
+        self.column = column()
+        self.lines = lines()
+    }
+    var body: some View { if abreast { column } else { lines } }
+}
+
+/// Up to three on one line at their own widths, the air shared between them;
+/// four as two pairs, the second column starting half way across.
+private struct HomeAbreast: Layout {
+    private static let least: CGFloat = DS.Space.s2
+    private static let rowGap: CGFloat = DS.Space.s1
+
+    private func widths(_ subviews: Subviews, in width: CGFloat) -> [CGFloat] {
+        if subviews.count > 3 {
+            return Array(repeating: (width - Self.least) / 2, count: subviews.count)
+        }
+        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
+        let room = width - Self.least * CGFloat(max(0, subviews.count - 1))
+        let sum = ideal.reduce(0, +)
+        guard sum > room, sum > 0 else { return ideal }
+        return ideal.map { $0 * room / sum }
+    }
+
+    private func rowHeight(_ subviews: Subviews, _ wide: [CGFloat]) -> CGFloat {
+        zip(subviews, wide).map { $0.sizeThatFits(.init(width: $1, height: nil)).height }.max() ?? 0
+    }
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 300, height: 44)).width
+        let wide = widths(subviews, in: width)
+        let rows = subviews.count > 3 ? (subviews.count + 1) / 2 : 1
+        let height = rowHeight(subviews, wide) * CGFloat(rows) + Self.rowGap * CGFloat(rows - 1)
+        return CGSize(width: width, height: height)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let wide = widths(subviews, in: bounds.width)
+        if subviews.count > 3 {
+            let tall = rowHeight(subviews, wide)
+            for (n, view) in subviews.enumerated() {
+                view.place(at: CGPoint(x: n % 2 == 0 ? bounds.minX : bounds.maxX - wide[n],
+                                       y: bounds.minY + CGFloat(n / 2) * (tall + Self.rowGap)),
+                           proposal: .init(width: wide[n], height: tall))
+            }
+            return
+        }
+        let air = subviews.count > 1 ? (bounds.width - wide.reduce(0, +)) / CGFloat(subviews.count - 1) : 0
+        var x = bounds.minX
+        for (view, width) in zip(subviews, wide) {
+            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: .init(width: width, height: bounds.height))
+            x += width + air
+        }
+    }
 }

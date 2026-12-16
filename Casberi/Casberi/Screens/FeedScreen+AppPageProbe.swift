@@ -38,8 +38,8 @@ extension FeedScreen {
             tile = shown.rawValue
             // An app's page reports what it holds on every tile: an exchange
             // lands no rows, so its holdings are its content (the sweep's rule).
-            if shown == .holdings || selectedSeat != nil {
-                held = walletScopeIsEmpty(.holdings) && walletSeatHeld(visible).isEmpty
+            if selectedSeat != nil {
+                held = walletNothingHeld && walletSeatHeld(visible).isEmpty
                     && walletSeatOwnHeld(visible).isEmpty ? "empty" : "full"
             }
         }

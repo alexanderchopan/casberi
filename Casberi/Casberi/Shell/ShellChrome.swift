@@ -462,9 +462,6 @@ final class ShellChrome {
         room == CategoryFold.walletRoom ? walletScope : mergedScope[room]
     }
 
-    /// Holdings on Private, as a scroll request (`walletScrollRequest`).
-    static let privateAnchor = "wallet.holdings.private"
-
     /// A door that named a folded app lands in its merged room, scoped to it.
     /// An app with no pick (prd §1738) lands on the Wallet section that
     /// already holds its money, on All.
@@ -473,15 +470,8 @@ final class ShellChrome {
         case .pick: break
         case .privateHoldings:
             walletScope = nil
-            landWallet(on: .holdings)
-            walletScrollRequest = Self.privateAnchor
-            // The page's switch takes the request as it appears; where there
-            // is none (a followed wallet, an app's pick), it lapses rather
-            // than turn some later visit.
-            Task { @MainActor [weak self] in
-                try? await Task.sleep(for: .seconds(2))
-                if self?.walletScrollRequest == Self.privateAnchor { self?.walletScrollRequest = nil }
-            }
+            landWallet(on: .home)
+            MainActor.assumeIsolated { HoldingsFold.shared.show(.privately) }
             return
         case .yourAccount:
             walletScope = nil
@@ -629,7 +619,6 @@ final class ShellChrome {
     /// hit, Move, a link, a hook): a new trail, whatever room is on screen.
     func landWallet(on section: WalletSection) {
         MainActor.assumeIsolated { SpendingReading.shared.show(month: nil) }
-        if section == .holdings { MainActor.assumeIsolated { HoldingsFold.shared.land() } }
         walletTraceOff = true
         walletSection = section
         walletTraceOff = false
@@ -1395,6 +1384,13 @@ final class ShellChrome {
         sourceRequest = CategoryFold.walletRoom
     }
 
+    /// What you hold, from any door: Home, its card on the view, and the
+    /// place open, asked for (2026-12-16: there is no Holdings page).
+    func openHoldings(_ lens: HoldingsLens = .all, place: String? = nil) {
+        openWallet()
+        MainActor.assumeIsolated { HoldingsFold.shared.show(lens, place: place) }
+    }
+
     /// The Wallet's Activity, from a finished move's receipt (prd §1805).
     func openWalletActivity() {
         guard WalletHere.isOn else { return }
@@ -1485,6 +1481,8 @@ final class ShellChrome {
     /// card under §1436): the recovery and Signer nudges land on its keys.
     /// The section's card reads `walletScrollRequest` as it appears.
     var walletScrollRequest: String?
+    /// A held token a door named (Apps' search): Home raises its sheet.
+    var tokenPending: String?
     /// Settings' card on the Account page, as a scroll request.
     static let settingsAnchor = "account.settings"
 

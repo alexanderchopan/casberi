@@ -116,33 +116,39 @@ One scroll and the only root.
 - **A last reading says its age (2026-12-08):** a balance not read just now
   shows "as of 5m ago" under it. After your own send or swap lands, the
   balance is read again at 30 seconds and 150 seconds.
-- **On a slip (2026-12-12):** the balance and the lines that add up to it
-  are printed on one receipt slip, a rounded card above the five places
-  (no torn edge since 2026-12-14).
-- **The five places are an index (2026-12-14):** Transactions, Statement,
-  Round-ups, Watchlist and Following stand under the slip on the page, each a
-  name, dots and its grey figure, each a door. They do not add up, so they
-  left the paper; scanning them is reading down one column.
+- **The balance is a card (2026-12-16):** the figure, what it moved ("+$3,793
+  since Dec 13"), and its line. Drag the line and the balance says what you had
+  that day. It is not a door.
+- **What you hold is on Home (2026-12-16; there is no Holdings page):** three
+  chips under the balance, All, Private and Public, the last two with what they
+  come to, and one card.
+  - All: your three biggest tokens, "7 more", then Linked, which opens its own
+    page. Nothing linked: a fourth token. The rows add up to the balance.
+  - Private and Public: their places (Tacit, Privacy Pools, Railgun, Aztec;
+    Base, Robinhood, Ethereum). A place opens where it stands, its tokens under
+    it; opening another closes the first.
+  - One rule: a group opens in place, a token opens its sheet. "7 more" opens
+    every token of $10 or more, then "3 under $10", Linked, Positions, NFTs,
+    Savings goal, and Less. All pressed again shuts it. The card is always shut
+    when you come back.
+  - A token that moved 5% or more today says so on its row; a warning inside a
+    shut card shows its amber word on "7 more". No percentages, small charts or
+    sorting. The balance stays your whole balance whatever is picked.
+- **Transactions and its four places (2026-12-16):** one card: what today came
+  to, then Statement, Round-ups, Watchlist and Following side by side, a grey
+  name over its figure, each a door (stacked lines at large text). They do not
+  add up to the balance, so they are never on its card.
   When Transactions' figure changes, a grey marker loop circles it once and
   fades, so a new transaction is noticed without a badge.
-- **Your money first:** the balance (a door to Holdings), the day's change,
-  then Private, Public and Linked as one bold line each (Private first, in
-  every list: Home, Holdings, Receive, Move, Account, the widget). Public and Private
-  open Holdings on their own view; Linked opens its own list. The balance is
-  every dollar you have, once: your wallets, your private money and what apps
-  (exchanges, cash, Privy's apps) hold for you; the three lines add up to it.
-- **Five doors, flush under them (2026-12-07, over 2026-12-06's "Activity"
-  group):** no name over them and no gap, each a bold name at the three
-  lines' size with a grey figure: Transactions (what today came to, "−$477
-  today"; a day with no money names the last that had some), Statement
-  ("$1,176 in December"), Round-ups (only while they are on), Watchlist (the
-  biggest move) and Following (only while you follow someone: what those
-  accounts hold together, never added to the balance). Transactions says the
+- **Your money first:** Private before Public, in every list (Home, Receive,
+  Move, Account, the widget). The balance is every dollar you have, once: your
+  wallets, your private money and what apps (exchanges, cash, Privy's apps)
+  hold for you. Transactions says the
   day's total, not the newest move, because with no apps the feed under the
   head lists the newest moves.
 - **Then what is new:** each app's newest thing, of any day, grouped by category; a
   category's name is a word, not a door (categories have no page on the phone),
-  and chips above the feed show one category alone. Life holds the day's calendars and
+  and the section pill takes you to any of them. Life holds the day's calendars and
   to-dos, your notes and Life's apps, as one section. No You section closes
   Home (2026-12-09): a thing with no category is not news. An app's row is one bubble
   holding its icon, its name and its newest thing, as a notification does
@@ -185,7 +191,7 @@ Make private and Bridge live inside those pages.
   address whose key is only in the link, on Ethereum (first) or Base, at
   least $5; they claim it on casberi.app/claim, to an address or an ENS
   name, with no app. The link is Copy and Share, never printed; a waiting
-  link stands in Holdings › Private (amber after a week) with Take it back,
+  link stands under Private on Home (amber after a week) with Take it back,
   home to your public account; a claim is told. Private by default: From's list leads with Private's places,
   each in its own bubble with what it holds (2026-12-12). On Send and Swap
   (2026-12-14), bubbles over the From list filter it: Private or Public, then
@@ -228,7 +234,7 @@ Make private and Bridge live inside those pages.
   Deposit and Withdraw always open on the list of places (2026-12-08):
   nothing is picked for you, Tacit included, however much it holds; To
   reads Choose and the foot "Choose a place" until you pick, as Swap's To.
-  Tacit's farms stand under Private in Earn's lists, as Holdings counts
+  Tacit's farms stand under Private in Earn's lists, as Home counts
   them.
   A Tacit farm with ETH on one side is joined from Deposit (2026-12-08),
   Tacit's own zap: Tacit's relay proves your share while nothing has left,
@@ -276,7 +282,7 @@ Make private and Bridge live inside those pages.
 Pages behind Home, each with a way back by swiping right.
 - **Size is the amount (2026-12-07, the "bolder" canvas):** on Transactions
   a row that is a twentieth or more of its month's money, in and out
-  together, has its dollars on Holdings' rungs (20, 28, the one
+  together, has its dollars on larger rungs (20, 28, the one
   half-or-more row 34); only the figure grows, the name stays the list's
   size on one line; a month of under five money rows sizes
   nothing. Money that stayed yours (a swap, a move between your accounts,
@@ -301,20 +307,10 @@ Pages behind Home, each with a way back by swiping right.
   Watchlist price that moves while you look turns only its changed digits.
   A followed wallet you have read glides from New to Quiet. Money that
   arrives prints on Home's balance, on the slip it already stands on.
-- **Holdings:** one list, All · Private · Public; tokens, positions, NFTs. All's
-  figure is Home's balance, Linked included. A token's page totals what its
-  All row totals, by Networks and Private; exchanges stay on the Linked line.
-  Money lent on Aave is a row of its token ("USDC" over "5.1% on Aave"),
-  never an Aave row, Aave's last reading included (2026-12-08).
-  **Where it sits (2026-12-11, compact since 2026-12-15):** All's tokens end
-  with one picture about a bubble tall: Private beside Public, each side as
-  wide as its share and split into its places, each block's area what it
-  holds. Private's places are the ones its chips name (Tacit, Privacy Pools,
-  Railgun, Aztec), Public's are the networks. A block carries its mark, and
-  its name and dollars where they fit; places too small for a mark share one
-  block. A press opens that place. The sums are Home's, dollar for dollar.
-  Linked stays out of it: it answers under it, with Positions and NFTs, in
-  one reply bubble. Nothing draws with one block in all.
+- **What a token totals:** its sheet totals what its row on Home totals, by
+  Networks and Private; exchanges stay on the Linked line. Money lent on Aave
+  is a row of its token ("USDC" over "5.1% on Aave"), never an Aave row,
+  Aave's last reading included (2026-12-08).
 - **Transactions (2026-12-07, was Activity: the page takes its door's
   word):** every move, by day, named as it happened; a Wise transfer says
   its state and what arrives ("Sending · €141.00 arrives"). A card's offer is not
@@ -337,7 +333,7 @@ Pages behind Home, each with a way back by swiping right.
   "ETH trades"). A private move's receipt names the place with its mark
   ("From Privacy Pools", "From Aztec"), never "Private" (2026-12-08).
 - **Linked (2026-12-07):** the accounts your apps hold, behind Home's
-  Linked line and Holdings › All's last row. The head is type: "In 10
+  Linked line. The head is type: "In 10
   linked accounts" over Home's Linked figure, nothing under it
   (2026-12-09: the rows say where it is); no map. Each row names its app ("Apple
   Wallet · Savings") in whole dollars. Accounts an app reports that the
@@ -442,7 +438,7 @@ Pages behind Home, each with a way back by swiping right.
   Apple Card"). A paycheck or interest into an Apple Wallet account is
   Received, never Refunded.
 - **Watchlist:** tokens you watch, with their price and day's move. "You hold" is
-  Holdings' figure for the token, private money included. With two
+  Home's figure for the token, private money included. With two
   or more, each row draws a small line over the box's window (1D, 1W…), in
   the ink of its move over that window; a token with no window draws none,
   and one token alone draws no line under its box's own (2026-12-07). The

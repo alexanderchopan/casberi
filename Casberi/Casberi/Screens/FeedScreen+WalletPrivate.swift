@@ -6,40 +6,6 @@ import SwiftUI
 /// a row opens its holding's page.
 extension FeedScreen {
 
-    @ViewBuilder
-    var walletPrivateRows: some View {
-        let store = PrivateMoneyStore.shared
-        let rows = store.rows
-        // **BY PLACE (prd §1973 item 7):** each place Home lists, in Home's
-        // order, under a header that is Home's line word for word and dollar
-        // for dollar; its rows under it, never merged with another place's.
-        let places = walletShowsPrivatePlaces ? homePrivatePlaces : []
-        // Yours and All only (prd §1590): private money is your Casberi
-        // account's, never a followed wallet's or an app's pick. Privacy
-        // Pools has no pick (prd §1738): its tile lands here.
-        if walletShowsPrivatePlaces, !places.isEmpty || !rows.isEmpty {
-            let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-            walletRestoringRow
-            // Empty, a place is its name at $0 (§769: what would fill it,
-            // empty); Move is the way in (prd §2017).
-            // Each place its own bubble, as Send's From (2026-12-14).
-            ForEach(Self.holdingsShown(places, id: \.id)) { place in
-                let empty = walletPrivatePlaceEmpty(place, rows: rows)
-                walletPlaceHead(place, mask: mask, alone: empty)
-                if !empty {
-                    walletPrivateGroupRows(place, rows: rows, mask: mask).walletBubble(.nested)
-                    WalletBubbleEnd()
-                }
-            }
-            // Privacy Pools' notes in a build that cannot move to private
-            // still stand, under no name.
-            if !places.contains(where: { $0.id == Self.homePoolsPlace }) {
-                walletPrivateGroupRows(HomePlace(id: Self.homePoolsPlace, name: "Privacy Pools", usd: nil),
-                                rows: rows, mask: mask)
-            }
-        }
-    }
-
     /// One line while a new phone rebuilds it (prd §1567): never a spinner
     /// page, gone when done.
     @ViewBuilder
@@ -128,52 +94,6 @@ extension FeedScreen {
         default:
             EmptyView()
         }
-    }
-
-    /// **A PLACE, AS SEND'S FROM DRAWS IT (owner, 2026-12-14, over §2055's
-    /// names sized by share):** its mark, its name, the network it is on in
-    /// grey, and its total, grey (prd §2048, user: "i thik the place totals
-    /// in gray is good"): its tokens under it carry the white figures. Words,
-    /// never a door (prd §2017), and nothing folds. It opens the place's
-    /// bubble; `alone`, it is the whole of it.
-    func walletPlaceHead(_ place: HomePlace, mask: String?, alone: Bool = false) -> some View {
-        let figure = place.usd.map { $0 < 0.01 ? "$0" : mask ?? WalletValue.exactMoney($0) } ?? ""
-        let word = Self.placeWord(place.id)
-        return HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-            Group {
-                if let mark = Self.placeMark(place.id) {
-                    DSPlaceMark(mark: mark)
-                } else {
-                    AssetMark(name: place.name, size: DS.Mark.row)
-                }
-            }
-            .accessibilityHidden(true)
-            // One line, as From draws it: the name gives way, never the
-            // money. Only the largest text sizes stack.
-            let large = typeSize.isAccessibilitySize
-            // One `Text`, so a tight line steps down whole: two beside each
-            // other cut the name first ("Privacy… Ethereum").
-            let name = (Text(verbatim: place.name).foregroundStyle(DS.textPrimary)
-                + Text(verbatim: word.map { "  " + $0 } ?? "").fontWeight(.regular).foregroundStyle(DS.textSecondary))
-                .dsText(.heading17)
-            if large {
-                VStack(alignment: .leading, spacing: 0) {
-                    name
-                    walletRowFigure(figure, tone: DS.textSecondary)
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-            } else {
-                name.lineLimit(1).minimumScaleFactor(0.8)
-                Spacer(minLength: 0)
-                walletRowFigure(figure, tone: DS.textSecondary)
-            }
-        }
-        .frame(minHeight: WalletCardStyle.ledgerHead + DS.Space.s2)
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: [place.name, word, figure].compactMap { $0 }.joined(separator: ". ")))
-        .accessibilityAddTraits(.isHeader)
-        .walletListRow()
-        .walletBubble(alone ? .lone : .head)
     }
 
     /// Private money is yours alone: Yours and All, never a followed wallet
@@ -689,53 +609,6 @@ extension FeedScreen {
         WalletIngest.holdingsDoc(shown.foldingPrivate(walletPrivateByToken), appsApart: walletOnAll)
     }
 
-    /// **PUBLIC AND PRIVATE, UNDER HOME'S BALANCE (prd §1807).** The balance
-    /// said as its two halves, each a figure; the line opens Holdings, where
-    /// both are listed. Yours and All only, as the Private section stands
-    /// (§1590), and nothing while there is no balance to split.
-    @ViewBuilder
-    var walletPublicPrivateLine: some View {
-        if selectedSeat == nil, !walletOnFollowing,
-           selectedWallet.map(YourAccountDemo.isYours) ?? true,
-           let total = portfolioShown?.totalUSD, total > 0 {
-            let hidden = min(total, walletPrivateUSD)
-            let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-            Button {
-                DSHaptic.selection()
-                HoldingsFold.shared.land()
-                chrome.walletSection = .holdings
-            } label: {
-                HStack(spacing: DS.Space.s4) {
-                    // Private first, as every list (2026-12-08).
-                    walletHalf(String(localized: "Private"), mask ?? WalletValue.money(hidden))
-                    walletHalf(String(localized: "Public"), mask ?? WalletValue.money(total - hidden))
-                    Spacer(minLength: 0)
-                }
-                .contentShape(Rectangle())
-            }
-            .buttonStyle(RowPress())
-            .accessibilityElement(children: .combine)
-        }
-    }
-
-    /// The line as the box's slot under its number; nil when it draws
-    /// nothing, so the box leaves no gap for it.
-    var walletPublicPrivateSlot: AnyView? {
-        guard selectedSeat == nil, !walletOnFollowing,
-              selectedWallet.map(YourAccountDemo.isYours) ?? true,
-              let total = portfolioShown?.totalUSD, total > 0 else { return nil }
-        return AnyView(walletPublicPrivateLine)
-    }
-
-    /// One half of the balance: its word in the secondary ink, its figure.
-    private func walletHalf(_ word: String, _ figure: String) -> some View {
-        HStack(spacing: DS.Space.s2) {
-            Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
-            Text(verbatim: figure).dsText(.body17).monospacedDigit().foregroundStyle(DS.textPrimary)
-        }
-        .lineLimit(1)
-    }
-
     /// Opens Send privately (prd §1554): to your private balance from the
     /// header, from it (the switch on) from a row.
     func walletOpenPrivate(_ mode: PrivateMove.Mode) {
@@ -1049,12 +922,12 @@ struct WalletLedgerWords: View {
     var factInk: Color = DS.textSecondary
     var nameInk: Color = DS.textPrimary
     var style: DSTextStyle = .body17
-    @Environment(\.walletBubble) private var bubble
+    @Environment(\.walletNested) private var nested
     @Environment(\.dynamicTypeSize) private var typeSize
 
     var body: some View {
         if let fact, !fact.isEmpty {
-            if bubble == .nested {
+            if nested {
                 stacked(fact, whole: fact.count <= 28 && !typeSize.isAccessibilitySize)
             } else {
                 // One line where both fit; at a large text size the fact goes

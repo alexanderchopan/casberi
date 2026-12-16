@@ -218,15 +218,15 @@ use "Casberi/Casberi/Model/WalletIngest.swift" 'let privateParts = privatelyOn ?
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if let privateAsOf { portfolio.asOf = min(portfolio.asOf ?? privateAsOf, privateAsOf) }' "a private place standing on its last reading is not dated (§825)"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if await LendMove.within(seconds: LendMove.totalWait, Task { _ = await reading.value }) {' "the private places hold the total past its five seconds again"
 use "Casberi/Casberi/Model/WalletIngest.swift" 'if address == nil || !privately.isEmpty || !lent.isEmpty, groups.count' "Yours with private money draws one wallet's map and drops the Private block (prd §1590)"
-use "$HOLD" 'if selectedSeat == nil, !walletOnFollowing,' "the Private section shows under Following or an app's pick (prd §1590; Privacy Pools has no pick, §1738)"
-grep -A3 'guard chrome.walletScrollRequest == ShellChrome.privateAnchor' Casberi/Casberi/Screens/FeedScreen+WalletAssets.swift | grep -q 'fold.pick(.privately)' || { echo "✗ Privacy Pools' and Railgun's tiles do not land on Private (prd §1738, §2046)"; exit 1; }
-use "$HOLD" 'walletPlaceHead(place, mask: mask' "Privacy Pools' and Railgun's tiles have no place in Holdings (prd §1738)"
+use "Casberi/Casberi/Screens/FeedScreen+HomeHoldings.swift" 'let privately = lensOn ? homePrivatePlaces : []' "the Private section shows under Following or an app's pick (prd §1590; Privacy Pools has no pick, §1738)"
+use "Casberi/Casberi/Shell/ShellChrome.swift" 'MainActor.assumeIsolated { HoldingsFold.shared.show(.privately) }' "Privacy Pools' and Railgun's tiles do not land on Home's Private (prd §1738)"
+use "Casberi/Casberi/Screens/FeedScreen+HomeHoldings.swift" 'walletPrivateGroupRows(place, rows: PrivateMoneyStore.shared.rows, mask: mask)' "a private place on Home opens on nothing (prd §1738)"
 use "Casberi/Casberi/Model/RoomAccounts.swift" 'holder: nil, group: trades, mark: "Privacy Pools", landing: .privateHoldings),' "Privacy Pools is a Wallet pick again (prd §1738)"
 use "Casberi/Casberi/Model/RoomAccounts.swift" 'holder: nil, group: trades, mark: "Railgun", landing: .privateHoldings),' "Railgun is a Wallet pick again (prd §1738)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletTiles.swift" 'guard let seat = RoomAccounts.seat(chrome.roomScope(source), in: source), seat.picks,' "a stored scope or a hook picks an app that has no pick (prd §1738)"
 # On the deck it stands in the receipt, ready (prd §1927).
 use "Casberi/Casberi/Screens/MovePrivate.swift" 'if let hidden { hiddenLine(hidden) }' "a private send no longer says how hidden it is (prd §1738)"
-use "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" 'let tokens = portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? []' "the Tokens rows count private, lent or an app's money twice (prd §1696)"
+use "Casberi/Casberi/Screens/FeedScreen+HomeHoldings.swift" 'let tokens = portfolioShown?.tokensOnly(appsApart: walletOnAll).positions ?? []' "the Tokens rows count private, lent or an app's money twice (prd §1696)"
 # Aztec's private block too (prd §1973 item 9: it stood in Public as well).
 use "Casberi/Casberi/Model/WalletPortfolio.swift" 'holder != Self.privateHolderID && holder != Self.aztecHolderID && holder != Self.lentHolderID' "Tokens keeps a holder another section counts (prd §1696, §1973)"
 use "Casberi/Casberi/Screens/FeedScreen+Sheets.swift" 'let portfolio = whole.hiding(walletHidden).tokensOnly(appsApart: walletOnAll)' "the Tokens sheet counts private, lent or an app's money twice (prd §1696)"
@@ -244,7 +244,6 @@ use "Casberi/Casberi/Model/WalletIngest.swift" 'portfolio.sectionCells(appsApart
 use "Casberi/Casberi/Model/WalletIngest.swift" 'return (read: (doc: holdingsDoc(portfolio, appsApart: combined), portfolio: portfolio), failed: false, readAt:' "All's box keeps an app's money in its tokens' tiles (prd §1698)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" 'if let symbol, WalletPortfolio.appCell(symbol) != nil {' "an app's tile opens a token sheet, or nothing (prd §1698)"
 use "Casberi/Casberi/Screens/FeedScreen+WalletRoom.swift" '} else if symbol == WalletPortfolio.lentSymbol {' "Lent's tile opens a token sheet named Lent (prd §1698)"
-use "Casberi/Casberi/Screens/FeedScreen+WalletPages.swift" 'if lens == .privately { walletPrivateRows }' "Private money draws outside its own view of Holdings (prd §2046)"
 use "Casberi/Casberi/Design/HoldingsTreemap.swift" 'if tile.id == PrivateMoney.walletSymbol {' "the box's Private block lost its eye"
 # Needs you and Take it back (prd §1561): the rows stand on Needs you's page
 # and in its count, the act is a word in a push row behind a dialog, the

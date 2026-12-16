@@ -9,7 +9,8 @@ import SwiftUI
 /// door, its pitch and the scroll's anchor. Nothing on it says the balance
 /// is fine: a line at its foot speaks only when a reading is behind.
 struct HomeSlipPaper: View {
-    enum Part { case head, line, foot }
+    /// `whole` is a card with nothing to say at its foot.
+    enum Part { case head, line, foot, whole }
     let part: Part
 
     /// The feed's own grey (owner, 2026-12-15: "the bubbles aren't as dark as
@@ -51,6 +52,12 @@ struct HomeSlipPaper: View {
                 .padding(.bottom, -Self.over)
                 .clipped()
                 .padding(.top, DS.Space.s2)
+        case .whole:
+            UnevenRoundedRectangle(topLeadingRadius: Self.corner, bottomLeadingRadius: Self.corner / 4,
+                                   bottomTrailingRadius: Self.corner, topTrailingRadius: Self.corner, style: .continuous)
+                .fill(Self.fill)
+                .padding(.top, DS.Space.s2)
+                .padding(.bottom, Self.gap)
         case .line:
             Rectangle().fill(Self.fill)
         case .foot:

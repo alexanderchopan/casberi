@@ -636,8 +636,10 @@ struct LibrarySearch: View {
                 aliases: TraySearch.aliases(forSymbol: p.symbol), tier: .money,
                 line: p.holders.prefix(2).map(\.label).joined(separator: " · "),
                 trailing: .money(WalletValue.money(p.usd)), mark: .asset(p.symbol)) {
+                // Home, with the token's own sheet up.
                 chrome.walletScope = nil
-                chrome.landWallet(on: .holdings)
+                chrome.landWallet(on: .home)
+                chrome.tokenPending = p.symbol
                 pick(CategoryFold.walletRoom)
             }
         }

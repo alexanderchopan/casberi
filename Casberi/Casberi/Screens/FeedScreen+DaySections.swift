@@ -426,7 +426,6 @@ extension FeedScreen {
                 // home").** Someone who never builds a feed keeps a quiet
                 // wallet; Apps is the door at the head, and "Set up your feed"
                 // closes for good (user: "can it be dismissable?").
-                let jumps = homeHeadShown ? homeJumpNames(visible, panel: false) : []
                 if homeHeadShown { homeHeadSection(visible, panel: false) }
                 // A new person's start leads the panel (prd §1858).
                 if starts, quietActivity, homeHeadShown { activityStartSection }
@@ -437,8 +436,6 @@ extension FeedScreen {
                 }
                 .environment(\.feedSectionClose, homeHeadShown)
                 if starts, quietActivity, !homeHeadShown { activityStartSection }
-                // Under the money and what needs you, over the feed they filter.
-                if homeHeadShown { homeChips(jumps) }
             }
             feedScrollSections(visible,
                                hiding: drawsLead ? Set(homeCover.flatMap { $0.isLive ? [$0.id] : nil } ?? []) : [],

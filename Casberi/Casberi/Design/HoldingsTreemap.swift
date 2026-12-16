@@ -150,15 +150,9 @@ extension EnvironmentValues {
     /// §1090). Empty everywhere but the Wallet's Holdings box, where a fresh
     /// read turns the grey blocks into the day's heat map.
     @Entry var holdingsDayMoves: [String: Double] = [:]
-    /// A line the box draws between its number and its map: Home's Public
-    /// and Private (prd §1815, user: "under the balance to put public and
-    /// private"). Nil everywhere else.
-    @Entry var holdingsUnderReading: AnyView? = nil
     /// True on the Wallet's SimpleFIN pick (prd §1702): a currency tile is
     /// that bank's cash and wears the bank's mark (`PickBankMark`).
     @Entry var holdingsPickIsBank: Bool = false
-    /// Home's balance opens Holdings (prd §1838); nil everywhere else.
-    @Entry var holdingsOpenTotal: (() -> Void)? = nil
 }
 
 struct HoldingsTreemap: View {
@@ -187,11 +181,6 @@ struct HoldingsTreemap: View {
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.holdingsDayMoves) private var dayMoves
     @Environment(\.holdingsPickIsBank) private var pickIsBank
-    @Environment(\.holdingsUnderReading) private var underReading
-    /// **THE BALANCE IS HOLDINGS' DOOR (prd §1838).** Set on Home: the
-    /// resting balance and the line under it open Holdings, a chevron after
-    /// the figure. A pressed tile's reading is that tile's, never a door.
-    @Environment(\.holdingsOpenTotal) private var onOpenTotal
 
     static let gap: CGFloat = 4
     static let minSide: CGFloat = 44
@@ -200,21 +189,7 @@ struct HoldingsTreemap: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
-            if let onOpenTotal, lit == nil {
-                Button { DSHaptic.selection(); onOpenTotal() } label: {
-                    VStack(alignment: .leading, spacing: DS.Space.s3) {
-                        reading
-                        if let underReading { underReading }
-                    }
-                    .contentShape(Rectangle())
-                }
-                .buttonStyle(RowPress())
-                .accessibilityHint(Text("Opens \(WalletSection.holdings.label)"))
-            } else {
-                reading
-                // What the balance splits into, under it (prd §1815).
-                if let underReading { underReading }
-            }
+            reading
             GeometryReader { geo in
                 let tiles = HoldingsTreemapLayout.layout(
                     holdings.map { (id: $0.id, share: sum > 0 ? $0.usd / sum : 0) },
@@ -250,9 +225,9 @@ struct HoldingsTreemap: View {
             // and red means down (§936); a balance is neither, so the colour
             // goes on the line that says which way the day went, and only
             // when it went one way.
-            DSFigureReading(number: total, caption: today, captionInk: todayInk, opens: onOpenTotal != nil)
+            DSFigureReading(number: total, caption: today, captionInk: todayInk)
         } else {
-            DSFigureReading(number: total, caption: caption, opens: onOpenTotal != nil)
+            DSFigureReading(number: total, caption: caption)
         }
     }
 

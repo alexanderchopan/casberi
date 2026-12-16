@@ -167,8 +167,6 @@ extension FeedScreen {
             if category == RoomAccounts.dayRoom { return !Self.nextPerApp(dayFeedRows.live).isEmpty }
             return !Self.homePerApp((byCategory[category] ?? []).live.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) }).isEmpty
         } : []
-        // Picked with a chip, that category alone (`homeChips`).
-        let picked = homeHeadShown ? homePicked(drawn) : nil
         let _ = { memo.homeDrawn = drawn }()
         if quietActivity, homeHeadShown, !categories.isEmpty, drawn.isEmpty {
             Text("Nothing new in your apps")
@@ -177,9 +175,8 @@ extension FeedScreen {
                 .walletRowPitch()
                 .walletListRow()
         }
-        ForEach((picked.map { [$0] } ?? categories).map(Self.sectionID), id: \.self) { id in
+        ForEach(categories.map(Self.sectionID), id: \.self) { id in
             let category = String(id.dropFirst(Self.sectionPrefix.count))
-            let underChips = category == drawn.first && Self.homeChipsDrawn(Self.homeChipNames(drawn))
             // Live again inside the closure: `List` may run it after a heal
             // deleted a row the body's own filter saw alive.
             // ONE ROW PER APP (prd §1807, user: "if someone is following
@@ -209,7 +206,7 @@ extension FeedScreen {
                 if category == RoomAccounts.lifeRoom {
                     let life = lifeActivityRows(byCategory, asked: needs)
                     activitySection(category, life.coming + life.newest, nextEventID: nextEventID, open: nil,
-                                    keeps: Set(life.coming.map(\.id)), yours: Set(life.newest.map(\.id)), alone: picked != nil, underChips: underChips)
+                                    keeps: Set(life.coming.map(\.id)), yours: Set(life.newest.map(\.id)))
                 } else {
         // **SEEN ROWS LEAVE (user, 2026-12-08, over 2026-12-05's "every
         // category stays"):** a row on screen when you last left Home is
@@ -222,7 +219,7 @@ extension FeedScreen {
                                     : objectFolded(Self.homePerApp(rows.filter { !needs.contains($0.source) && !Self.yourOwnPost($0, mine) })),
                                 nextEventID: nextEventID, open: open,
                                 fades: !isDay, keepsWord: category == HomeScope.notesSection,
-                                mine: category == RoomAccounts.agentsRoom, alone: picked != nil, underChips: underChips)
+                                mine: category == RoomAccounts.agentsRoom)
                 }
             } else if category == RoomAccounts.lifeRoom {
                 lifeFeedSection(rows, nextEventID: nextEventID)
@@ -327,8 +324,8 @@ extension FeedScreen {
     func activitySection(_ name: String, _ rows: [Thing], nextEventID: UUID?,
                          open: (() -> Void)?, fades: Bool = true, keeps: Set<UUID> = [],
                          keepsWord: Bool = false, mine: Bool = false,
-                         yours: Set<UUID> = [], alone: Bool = false, large: Bool = false,
-                         rowOpens: (() -> Void)? = nil, underChips: Bool = false) -> some View {
+                         yours: Set<UUID> = [], large: Bool = false,
+                         rowOpens: (() -> Void)? = nil) -> some View {
         let _ = { memo.sectionCounts[name] = rows.count }()
         // A category with nothing new leaves Activity; a word that opens a
         // page (the Wallet's, Notes') stays, alone (prd §1831).
@@ -338,7 +335,7 @@ extension FeedScreen {
             // same day's peek-then-grow).** A section is one row an app, so
             // it is never long enough to hide.
             // A section lands after the ones above it (`bubbleArrives`).
-            let base = alone ? 0 : 2 + (activityCategories.firstIndex(of: name) ?? 0)
+            let base = 2 + (activityCategories.firstIndex(of: name) ?? 0)
             let asking = SweepAsking.shared.asking(rows.map(\.source))
             let shown = keyed(rows)
             let pictured = HomeMessage.pictured(rows)
@@ -353,19 +350,13 @@ extension FeedScreen {
             // Yours count for neither.
             let told = ids.filter { !own.contains($0) }
             let _ = { memo.sectionNews[name] = told.filter { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }.count }()
-            let allNew = !alone && told.count > 1 && told.allSatisfy { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }
+            let allNew = told.count > 1 && told.allSatisfy { ActivitySeen.shared.isNew($0) && !keeps.contains($0) }
             let runs = Self.sides(shown.map { $0.live?.id ?? UUID() }, yours: own)
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
-                // Picked with a chip, the white chip is its name.
-                if alone {
-                    Color.clear.frame(height: DS.Space.s3).accessibilityHidden(true)
-                } else {
-                    ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [],
-                                 air: underChips ? ActivityWord.underChips : ActivityWord.sectionAir)
-                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
-                            noteHomeSection(name, y)
-                        }
-                }
+                ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [])
+                    .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
+                        noteHomeSection(name, y)
+                    }
             } rows: {
                 if let asking {
                     activityTypingRow(asking, newest: rows.first?.id, trailing: mine)
@@ -390,8 +381,6 @@ extension FeedScreen {
             .environment(\.dsThreadFill, DSBubble.news)
             .environment(\.dsThreadInk, DS.newsInk)
             .environment(\.dsTitleOnly, true)
-            // A picked category's bubbles land in turn, as the page's did.
-            .transformEnvironment(\.bubblesOpened) { if alone, let homePickedAt { $0 = homePickedAt } }
         }
     }
 
@@ -692,6 +681,15 @@ extension FeedScreen {
     /// One row per app is drawn; this is room for the asks among them.
     static let walletFeedFetchLimit = 200
 
+    /// `-homeOneAsk YES`: one thing waits, as most people have it.
+    private static var homeOneAsk: Bool {
+        #if DEBUG
+        UserDefaults.standard.bool(forKey: "homeOneAsk")
+        #else
+        false
+        #endif
+    }
+
     /// **NEEDS YOU LEADS ACTIVITY (prd §1807).** It left Home with the
     /// doors: what your account still wants, and what waits on you in the
     /// Wallet, each a row onto its page. Nothing waiting, no section.
@@ -701,7 +699,7 @@ extension FeedScreen {
         let wallet = WalletHere.isOn
         let money = wallet ? activityMoneyRows(visible) : []
         let asks = wallet ? walletUpcoming(money) : []
-        let needs = wallet ? walletNeedsCount(upcoming: asks) : 0
+        let needs = wallet ? min(walletNeedsCount(upcoming: asks), Self.homeOneAsk ? 1 : .max) : 0
         // **THE ROW NAMES WHAT WAITS (prd §1809).** It read "Money · 13"
         // directly over the Money section, two Moneys in a row; it is the
         // first thing waiting now, and how many more.
@@ -741,9 +739,9 @@ extension FeedScreen {
         // only sign on the phone was a ring on a door Home does not show;
         // it stands here, before what your apps ask.
         // Phone Home only: elsewhere `reconnectSection` names them.
-        let broken = homeHeadShown ? bridges.attention : []
+        let broken = homeHeadShown && !Self.homeOneAsk ? bridges.attention : []
+        let shownWaiting = Self.homeOneAsk ? [] : waiting
         let shownBroken = broken
-        let shownWaiting = waiting
         let asksDrawn = (wants != nil ? 1 : 0) + needs + risks + shownBroken.count + shownWaiting.count
         let _ = { memo.homeAsks = asksDrawn }()
         // Who can be answered, in the order the rows stand: a reply under a
@@ -760,7 +758,9 @@ extension FeedScreen {
                 // "4 more" is the section's count, on its head (D1).
                 // Every ask, the Wallet's behind its one row counted too.
                 ActivityWord(name: WalletSection.needsYou.label, open: nil,
-                             more: homeHeadShown ? "\(asksDrawn)"
+                             // One thing waiting is the row itself; a count says
+                             // how many only once there are more.
+                             more: homeHeadShown ? (asksDrawn > 1 ? "\(asksDrawn)" : nil)
                                 : showsNeeds && first != nil && needs > 1 ? String(localized: "\(needs - 1) more") : nil,
                              air: ActivityWord.underDoors)
                     .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: { y in
@@ -1426,8 +1426,6 @@ extension FeedScreen {
         NSLog("[Casberi] feedJump: %@", category)
         #endif
         chrome.feedJump = nil
-        // A jump goes to the whole page, never into a narrowed one.
-        homeCategory = nil
         // The page's top: a page left for Home lands there (`topJump`).
         if category == Self.topJump {
             Task { @MainActor in
@@ -2253,8 +2251,6 @@ struct ActivityWord: View {
     static let sectionAir: CGFloat = DS.Space.s6 + 12
     /// Needs you, under the doors, whose row carries 21 of its own: 48 too.
     static let underDoors: CGFloat = DS.Space.s6 - 9
-    /// The first section under the filter chips, which belong to it: 30.
-    static let underChips: CGFloat = DS.Space.s6
     @Environment(\.feedSectionClose) private var close
     /// In a thread the name is who is speaking: a small label over the
     /// bubbles, at their leading edge (canvas "Home: bubbles, not cards", A).

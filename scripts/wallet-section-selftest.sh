@@ -55,11 +55,11 @@ func check(_ ok: Bool, _ what: String) {
 
 // ORDER is a ruling, not an accident of declaration.
 // **ONE TILE, SO NONE (prd §1807).** Home is the Wallet's only place: the map,
-// then six cards. Holdings, Activity and Spending are pages reached from
+// then six cards. Activity and Spending are pages reached from
 // Home's cards and from Activity's Wallet, each with Home behind its title.
 check(WalletSection.order == [.home],
-      "Home is the Wallet's one place; Holdings, Activity and Spending are pages (prd §1807)")
-let homePages: [WalletSection] = [.holdings, .activity, .spending]
+      "Home is the Wallet's one place; Activity and Spending are pages (prd §1807)")
+let homePages: [WalletSection] = [.activity, .spending]
 for s in homePages {
     check(!s.isTile && s.parent == .home, "\(s.rawValue) is a page that goes back to Home (prd §1807)")
 }
@@ -67,7 +67,8 @@ for s in homePages {
 // account, Permissions and Threats, each a page off Home — and Markets is
 // deleted (§1529). A remembered "security" or "markets" must resolve to Home,
 // never to a page that claims to be it.
-for gone in ["security", "comingUp", "risk", "watch", "cards", "accounts", "markets"] {
+// Holdings went the same way (2026-12-16): what you hold is on Home.
+for gone in ["holdings", "security", "comingUp", "risk", "watch", "cards", "accounts", "markets"] {
     check(WalletSection(rawValue: gone) == nil, "\(gone) is not a scope (prd §1107, §1480)")
 }
 check(WalletSection.order.count == 1, "the wallet draws no tile row: one place is a label, not a control (prd §1807, §83)")
@@ -90,7 +91,7 @@ check(Set(WalletSection.order).union(homePages).union(doors) == Set(WalletSectio
 check(WalletSection.homeDoors == [.yourAccount, .following, .needsYou, .permissions, .threats],
       "Home's doors are Your account, Following, Needs you, Permissions, Threats (prd §1480, §1498)")
 check(WalletSection.holdingsDoors == [.apps, .positions, .nfts],
-      "Holdings' pages are Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
+      "what you hold leads to Apps, Positions, NFTs; the wallets you follow are Home's Following (2026-12-09)")
 check(WalletSection.spendingDoors == [.subscriptions, .places, .fees, .roundUps],
       "Spending's doors are Subscriptions, Places, Fees, Round-ups (prd §1480, §1523)")
 // The Statement names them Places, beside Subscriptions or alone (the
@@ -103,7 +104,7 @@ check(WalletSection.yourAccountDoors == [.recoveryKey, .nodes],
 // A page goes back to the page it opened from (prd §1480 item 9).
 for s in WalletSection.order { check(s.parent == nil && s.isTile, "\(s.rawValue) is a tile with no parent") }
 for s in WalletSection.homeDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
-for s in WalletSection.holdingsDoors { check(s.parent == .holdings, "\(s.rawValue) goes back to Holdings") }
+for s in WalletSection.holdingsDoors { check(s.parent == .home, "\(s.rawValue) goes back to Home") }
 for s in WalletSection.spendingDoors { check(s.parent == .spending, "\(s.rawValue) goes back to Spending") }
 for s in WalletSection.yourAccountDoors { check(s.parent == .yourAccount, "\(s.rawValue) goes back to Your account") }
 check(WalletSection.watchlist.parent == .home, "the watchlist goes back to Home (prd §1632)")
@@ -115,7 +116,7 @@ check(WalletSection.order.first == .home, "home leads")
 
 check(WalletSection.home.isAlwaysPresent, "home is always present")
 check(!WalletSection.home.isConditional, "home is not conditional")
-check(!WalletSection.holdings.isConditional, "holdings is not conditional")
+check(!WalletSection.home.isConditional, "home is not conditional")
 for s in [WalletSection.subscriptions, .activity, .spending, .permissions, .threats] {
     check(s.isConditional, "\(s.rawValue) is conditional")
 }
@@ -150,13 +151,13 @@ for s in WalletSection.order {
 // RESOLVE falls back to Home, never to "the first present scope".
 check(WalletSection.resolve(nil, present: all) == .home, "nothing remembered resolves to home")
 check(WalletSection.resolve(.spending, present: WalletSection.pages(tiles: all)) == .spending, "a page resolves to itself (prd §1807)")
-check(WalletSection.resolve(.spending, present: [.home, .holdings]) == .home,
+check(WalletSection.resolve(.spending, present: [.home, .activity]) == .home,
       "an absent scope resolves to home")
-check(WalletSection.resolve(.holdings, present: [.holdings, .spending]) == .holdings,
+check(WalletSection.resolve(.activity, present: [.activity, .spending]) == .activity,
       "a present scope resolves to itself even without home")
 // The pair that tells "falls back to home" from "falls back to the first
 // present scope" — without it, both implementations pass every case above.
-check(WalletSection.resolve(.spending, present: [.holdings, .home]) == .home,
+check(WalletSection.resolve(.spending, present: [.activity, .home]) == .home,
       "an absent scope resolves to home, not to the first present scope")
 // A page has no tile, but its door opens it: a door that resolves against
 // the tiles alone draws Home under its title.
@@ -168,10 +169,9 @@ for door in doors {
 
 check(!WalletSection.shows(present: [.home]), "one scope draws no strip")
 check(!WalletSection.shows(present: []), "no scopes draw no strip")
-check(WalletSection.shows(present: [.home, .holdings]), "two scopes draw a strip")
+check(WalletSection.shows(present: [.home, .activity]), "two scopes draw a strip")
 
 check(WalletSection.home.label == "Home", "home reads Home")
-check(WalletSection.holdings.label == "Holdings", "holdings reads Holdings")
 for s in WalletSection.allCases {
     check(s.label.split(separator: " ").count <= 2, "\(s.rawValue)'s label fits one tile line — the grid must not wrap")
     check(s.label.count <= 13, "\(s.rawValue)'s label is short enough for a tile")
@@ -214,12 +214,12 @@ mutate() {
   echo "  ok   catches  $why"
 }
 
-mutate "the tile row comes back: Holdings is a tile again beside Home (prd §1807)" \
-  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .holdings]/'
+mutate "the tile row comes back: Activity is a tile again beside Home (prd §1807)" \
+  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .activity]/'
 mutate "the four tiles come back (prd §1807)" \
-  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .holdings, .activity, .spending]/'
+  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.home, .needsYou, .activity, .spending]/'
 mutate "home no longer leads" \
-  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.holdings]/'
+  's/static let order: \[WalletSection\] = \[\.home\]/static let order: [WalletSection] = [.activity]/'
 mutate "resolve falls back to the first present scope instead of home" \
   's/guard let wanted, present\.contains\(wanted\) else \{ return \.home \}/guard let wanted, present.contains(wanted) else { return present.first ?? .home }/'
 mutate "the retired Security tile comes back as a scope (prd §1480)" \
@@ -232,8 +232,6 @@ mutate "shows() lets a single scope draw a control" \
 # the row to one.
 mutate "an empty page left with nothing to say — the dead control this ruling depends on avoiding" \
   's/An address made to look like yours, a fake token or a fake transfer\./ /'
-mutate "a Holdings page goes back to Home instead of Holdings (prd §1480 item 9)" \
-  's/if Self\.holdingsDoors\.contains\(self\) \{ return \.holdings \}/if Self.holdingsDoors.contains(self) { return .home }/'
 mutate "a door dropped from Home's row, its page unreachable (prd §1480)" \
   's/\.permissions, \.threats\]/.permissions]/'
 mutate "what you follow is named Accounts again, beside Holdings' Accounts (prd §1480)" \
@@ -470,13 +468,12 @@ deny FeedScreen.swift "reservesBox" \
   "a Home crown drops the fixed box again — the height every other room's lead copies (§760)"
 guard DSRoomChassis.swift "minHeight: DSRoomChassis.visualSlot" \
   "DSRoomSlot no longer pins its floor to visualSlot — the Home crown shrinks below every other room's lead (§760)"
-# §2028: the slots that may hug are Holdings' with no line yet and NFTs', whose
-# box is the switch alone (§2048); every other page's figure keeps the fixed
-# box, so the call names those two conditions and no other. Since 2026-12-07
+# The slot that may hug is NFTs', whose box is the switch alone (§2048); every
+# other page's figure keeps the fixed box, so the call names it and no other. Since 2026-12-07
 # Statement and its pages hug too (`statementHugs`): the slip is its own
 # height, teeth and all, and the slot clipped its last 10pt; Transactions'
 # slip and Linked's typed head hug with it (`walletHeadHugs`).
-perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: \(scope == \.holdings && walletHoldingsLineless\) \|\| scope == \.nfts\s*\|\| walletHeadHugs\(scope\)\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
+perl -0ne 'exit(/DSRoomSlot\(headline: nil, reservesHeadline: false,\s*hugs: scope == \.nfts\s*\|\| walletHeadHugs\(scope\)\) \{/ ? 0 : 1)' "$work/FeedScreen.swift.bare" \
   || fail "drift: the wallet's OFF-Home figure lost the fixed slot — a drawing sized for the whole box is clipped along its bottom (§757/§495)"
 
 # EVERY empty-state gate must be the section's OWN render gate, spelled the same
@@ -489,9 +486,9 @@ guard FeedScreen.swift "WalletSection.present()" \
   "the strip is deriving its scopes from evidence again — five chips vanish on the wallet that most needs to learn what they are (§611)"
 deny  FeedScreen.swift "WalletSection.present(holdings:" \
   "present() is being handed evidence again — the gate §611 removed"
-guard FeedScreen.swift "case .holdings, .positions, .apps, .nfts:" \
-  "Holdings' pages no longer share Holdings' empty gate — a page and its tile could disagree (prd §1480)"
-guard FeedScreen.swift "return blockStream.els.isEmpty" \
+guard FeedScreen.swift "case .positions, .apps, .nfts:" \
+  "the holdings pages no longer share one empty gate — a page and its tile could disagree (prd §1480)"
+guard FeedScreen.swift "var walletNothingHeld: Bool { blockStream.els.isEmpty }" \
   "holdings' empty gate no longer reads the treemap's own doc — figure and empty state drift, and the slot shows both or neither"
 # Permissions and Threats count off the checkup's own reads (prd §1480).
 # The counts are white since prd §1737, so the guard reads the figure itself.
@@ -514,7 +511,7 @@ guard FeedScreen.swift "chrome.walletSections = \[\]" \
   "the room no longer CLEARS its scopes — the toggle would draw over the next room"
 guard FeedScreen.swift "walletLive.warnings" \
   "the dot no longer rides warnings — presence-lighting is the §83 overclaim that retired 'Needs attention'"
-guard FeedScreen.swift "case .holdings:" \
+guard FeedScreen.swift "case .apps:" \
   "the wallet block no longer switches on the scope"
 # What is ahead is Needs you's since prd §1480: its page and Home's count read
 # the same groups, so the door and the page cannot disagree.
@@ -579,36 +576,30 @@ guard FeedScreen.swift "!SubscriptionsSource.isBill(\$0, now: now)" \
 guard FeedScreen.swift ".union(visible.filter { SubscriptionsSource.isBill(\$0) }" \
   "Home's stream lists a repeating bill again — it belongs to Subscriptions (prd §1105)"
 
-python3 - "$work/FeedScreen+WalletPages.swift.bare" <<'PY' || fail "drift: Holdings is not its tokens, then Accounts, Positions and NFTs (prd §1503, §2046)"
+# **WHAT YOU HOLD IS ON HOME, WITH NO SECOND PAGE (owner, 2026-12-16).** All is
+# the tokens, the small fold, "N more", then Linked, then the rest; a place
+# opens where it stands; the card is shut when you come back; and it stands
+# between the balance and the places, as money that adds up.
+python3 - Casberi/Casberi/Screens <<'PY' || fail "drift: Home's holdings card is not its tokens, then Linked, then Positions, NFTs and the goal, or it stands open (2026-12-16)"
 import re, sys
-src = open(sys.argv[1]).read()
-m = re.search(r"func walletHoldingsDoors\(.*?\n    }\n", src, re.S)
-body = m.group(0) if m else ""
-# The tokens, then one line each for the rest (prd §2046), in one reply
-# bubble (2026-12-15): its lines' order, and the bubble after the tokens.
-order = [body.find(k) for k in ("walletHoldingsDoor(.apps", "walletHoldingsDoor(.positions",
-                                "walletHoldingsDoor(.nfts", "walletAssetRows(", "holdingsWhereRow", "DSReplyDoors(doors:")]
-# Whose money it is says money, never a count (user: "i don't care that i
-# have 90 apps. i care about the total of tokens in those apps").
-if '.count)")' in body:
-    sys.exit(1)
-sys.exit(0 if all(i >= 0 for i in order) and order == sorted(order) else 1)
+d = sys.argv[1]
+src = open(d + "/FeedScreen+HomeHoldings.swift").read()
+def body(name):
+    m = re.search(r"func " + name + r"\(.*?\n    }\n", src, re.S)
+    return m.group(0) if m else ""
+rows, extras = body("homeAllRows"), body("homeHoldingExtras")
+order = [rows.find(k) for k in ("homeTokenRow(asset", "under $10", " more\")", "HomeLinkedLine(", "ForEach(extras)", "\"Less\"")]
+ok = all(i >= 0 for i in order) and order == sorted(order)
+order = [extras.find(k) for k in ("WalletSection.positions.label", "WalletSection.nfts.label", "Savings goal")]
+ok = ok and all(i >= 0 for i in order) and order == sorted(order)
+ok = ok and "openPlace = openPlace == id ? nil : id" in src and "chrome.walletScope =" not in src
+ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land() }" in open(d + "/FeedScreen+HomeSections.swift").read()
+head = open(d + "/FeedScreen+HomeHead.swift").read()
+order = [head.find(k) for k in ("homeMoneyCard\n", "homeHoldingRows()", "homeActivityRows(visible)")]
+ok = ok and all(i >= 0 for i in order) and order == sorted(order)
+sys.exit(0 if ok else 1)
 PY
-# **NO WHOSE ROWS ON HOLDINGS (prd §1536, user: "i think yours following all
-# switch is most sensible").** You and Following were rows that picked an
-# account, the box's switch under other words; Apps stands on All only, the
-# one word an app's money belongs to.
-python3 - "$work/FeedScreen+WalletPages.swift.bare" <<'PY' || fail "drift: Holdings picks an account again — the switch is the one whose-control (prd §1536)"
-import re, sys
-src = open(sys.argv[1]).read()
-m = re.search(r"func walletHoldingsDoors\(.*?\n    }\n", src, re.S)
-body = m.group(0) if m else ""
-bad = "walletDoor(.yourAccount" in body \
-    or "chrome.walletScope =" in body or "All tokens" in body
-sys.exit(0 if not bad and "let showsAccounts = walletOnAll && hasApps" in body else 1)
-PY
-# Tokens is a door on Holdings since prd §1480, opening every token in its
-# sheet; Holdings itself never lists them, or Positions sink under forty rows.
+# A long list is bounded (`homeTokenCap`), past which the searchable sheet.
 deny FeedScreen.swift "ForEach(portfolio.positions)" \
   "Holdings lists every token again — on a wallet of forty, Positions are forty rows down (prd §1107)"
 

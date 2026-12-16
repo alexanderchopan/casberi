@@ -210,10 +210,9 @@ src = open(sys.argv[1]).read()
 page = re.search(r'case \.nfts:\n(.*?)case \.places:', src, re.S)
 if not page or "walletNFTListSection" not in page.group(1) or "walletNFTDoorSection" not in page.group(1):
     sys.exit("  ✗ the NFTs page does not draw the shelf's door and the NFT rows (prd §1480)")
-# The door is one line with a chevron under All (prd §2046 item 5), drawn by
-# `walletHoldingsDoor`; before that it was `walletDoor(.nfts)`.
-if "walletHoldingsDoor(.nfts" not in src:
-    sys.exit("  ✗ Holdings lost its NFTs door (prd §1480, §2046)")
+# The door is a line of Home's open holdings card (2026-12-16).
+if "{ homeOpen(.nfts) }" not in src:
+    sys.exit("  ✗ Home's holdings card lost its NFTs door (prd §1480)")
 # §2048 reversed §1480's box here: with no collection picked the page read as
 # a map of your TOKENS over "Choose collections". The page draws no Holdings
 # box; its list starts at the top.

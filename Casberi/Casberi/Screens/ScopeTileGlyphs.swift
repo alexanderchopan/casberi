@@ -213,7 +213,6 @@ extension WalletSection: DSTileScope {
         switch self {
         case .home:            return ScopeTileGlyph.home
         case .activity:        return ScopeTileGlyph.activity
-        case .holdings:        return ScopeTileGlyph.holdings
         // The cart Home's Spending list wore (prd §1201), the tile's (§1468).
         case .spending:        return ScopeTileGlyph.spending
         case .yourAccount:     return ScopeTileGlyph.yourAccount

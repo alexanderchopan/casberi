@@ -35,8 +35,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     case home
     /// Every transaction by day, pending first (prd §1480 item 3).
     case activity
-    /// What the money is (prd §1480 item 4).
-    case holdings
     /// A reading of Activity: subscriptions, places, fees (prd §1468, §1480).
     case spending
 
@@ -95,7 +93,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// its tile, §1498).
     static let homeDoors: [WalletSection] = [.yourAccount, .following, .needsYou,
                                              .permissions, .threats]
-    /// Holdings' doors (prd §1480 item 4, §1503): whose, then what.
+    /// The pages Home's holdings card leads to: each goes back to Home.
     static let holdingsDoors: [WalletSection] = [.apps, .positions, .nfts]
     /// Spending's doors (prd §1480 item 5; Round-ups, §1523).
     static let spendingDoors: [WalletSection] = [.subscriptions, .places, .fees, .roundUps]
@@ -106,7 +104,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// tile.
     var parent: WalletSection? {
         if Self.order.contains(self) { return nil }
-        if Self.holdingsDoors.contains(self) { return .holdings }
         if Self.spendingDoors.contains(self) { return .spending }
         if Self.yourAccountDoors.contains(self) { return .yourAccount }
         if self == .watchedToken { return .watchlist }
@@ -119,7 +116,7 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
     /// Which scopes can be EMPTY: each must carry an `emptyBody`.
     var isConditional: Bool {
         switch self {
-        case .home, .holdings: return false
+        case .home: return false
         default: return true
         }
     }
@@ -146,7 +143,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             #else
             return String(localized: "Transactions")
             #endif
-        case .holdings:        return String(localized: "Holdings")
         // A statement of the month (2026-12-06, was Spending).
         case .spending:        return String(localized: "Statement")
         // Plural (user, 2026-11-23: "on home it says Account w/ a chevron,
@@ -193,7 +189,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .home:            return String(localized: "The balance, and what needs you")
         case .activity:        return String(localized: "Every transaction, by day")
-        case .holdings:        return String(localized: "What your money is")
         case .spending:        return String(localized: "What left your accounts, by place")
         case .yourAccount:     return String(localized: "Your account's keys, limit and round-ups")
         case .following:       return String(localized: "The accounts and apps you follow")
@@ -228,7 +223,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .home:            return String(localized: "No balance yet")
         case .activity:        return String(localized: "Nothing yet")
-        case .holdings:        return String(localized: "Nothing held")
         case .spending:        return String(localized: "Nothing spent")
         case .yourAccount:     return String(localized: "No account yet")
         case .following:       return String(localized: "Nothing followed")
@@ -259,8 +253,6 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             return String(localized: "What these accounts are worth, and the line it traces.")
         case .activity:
             return String(localized: "Every send, receipt, swap and charge, by day.")
-        case .holdings:
-            return String(localized: "Tokens sized by worth, then money lent, pooled or held as a perp. Dust below the floor is left out.")
         case .spending:
             // What counts, and what is left out (§1201).
             return String(localized: "What your cards and wallets paid to places this week or month, against the last one; a move of your own or a swap never counts.")

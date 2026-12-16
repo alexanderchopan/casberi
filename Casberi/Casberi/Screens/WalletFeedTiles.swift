@@ -1,5 +1,11 @@
 import SwiftUI
 
+extension EnvironmentValues {
+    /// This Wallet row stands inside a place open on Home's holdings card,
+    /// under its name: its fact goes on a second line.
+    @Entry var walletNested = false
+}
+
 /// The Wallet feed's head tiles (2026-07-20, the surface split): the reads
 /// that used to be scattered across the manage screen and each wallet's detail
 /// page, gathered where you actually look at them.
@@ -60,7 +66,9 @@ extension View {
     /// separator. The row inside is a template (`DSPushRow`, `DSFeedRow`,
     /// `DSMoreRow`, `DSToggleRow`) and already holds the 44pt head.
     func walletListRow() -> some View {
-        modifier(WalletListRowShape())
+        listRowInsets(WalletCardStyle.rowInsets)
+            .feedRowBackground()
+            .listRowSeparator(.hidden)
     }
 
     /// A Wallet list row holding a stack of rows that each wear
@@ -246,9 +254,6 @@ struct WalletBalanceHeadline: View {
     /// When each point of the line was read, so a drag can name its day.
     var dates: [Date] = []
     var drawsChart: Bool = true
-    /// No line yet, and the box keeps a line's room: one is begun
-    /// (`startLine`).
-    var startsLine: Bool = false
     /// Whether the FIGURE and its move line draw.
     ///
     /// False in the wallet room's non-Home scopes (prd §483, user: *"on
@@ -508,8 +513,6 @@ struct WalletBalanceHeadline: View {
                     }
                     .padding(.top, whose && ranges.count < 2 ? DS.Space.s2 : 0)
                 }
-            } else if startsLine, drawsChart {
-                startLine
             } else if whose {
                 // **THE SWITCH NEVER WAITS ON THE LINE (prd §1591, user: "i
                 // follow then it won't show my Yours balance").** A scope with
@@ -522,28 +525,6 @@ struct WalletBalanceHeadline: View {
             }
         }
         .frame(maxHeight: fillsSlot ? .infinity : nil, alignment: .topLeading)
-    }
-
-    /// **A LINE THAT STARTS TODAY (2026-12-15).** Between two views with a
-    /// line each, the one still waiting on its second reading was a hole.
-    /// Dots where the line will run and one solid dot at now: nothing
-    /// claims the days before it were read (§83).
-    private var startLine: some View {
-        GeometryReader { geo in
-            let y = geo.size.height / 2
-            ZStack {
-                Path { path in
-                    path.move(to: CGPoint(x: 1, y: y))
-                    path.addLine(to: CGPoint(x: max(1, geo.size.width - 12), y: y))
-                }
-                .stroke(DS.textTertiary, style: StrokeStyle(lineWidth: 2, lineCap: .round, dash: [0, 6]))
-                Circle().fill(DS.textPrimary).frame(width: 8, height: 8)
-                    .position(x: geo.size.width - 4, y: y)
-            }
-        }
-        .frame(minHeight: 0, maxHeight: fillsSlot ? .infinity : chartHeight)
-        .layoutPriority(-1)
-        .accessibilityHidden(true)
     }
 
     /// The reading itself — caption, total, delta, and why it moved. Rendered

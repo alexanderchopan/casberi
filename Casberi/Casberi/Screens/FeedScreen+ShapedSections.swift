@@ -465,6 +465,7 @@ extension FeedScreen {
                     // Following lit (prd §1536): the wallets you follow lead
                     // Home, each a tap to open, and Follow an account.
                     if walletOnFollowing { walletFollowingPage }
+                    walletSeatItemRows(all)
                     // Home is the balance and its doors (prd §1480). The
                     // three places' rows (prd §1785) and On its way (prd
                     // §1787) are gone from it: Holdings lists both.
@@ -487,18 +488,6 @@ extension FeedScreen {
                 // Spending and Subscriptions are one page (2026-12-05).
                 case .spending:
                     walletSpendingPage
-                // **WHOSE, THEN WHAT (prd §1480 item 4, §1503):** You,
-                // Following, Apps, each its total, then Tokens, Positions,
-                // NFTs — the lists behind them each on its page.
-                case .holdings:
-                    let apps = walletAppRows(all)
-                    let accounts = walletAccountRows(all)
-                    if portfolio?.isEmpty ?? true, !hasLendingCard, walletLive.uniswap.isEmpty,
-                       walletLive.hyperliquid.positions.isEmpty, apps.isEmpty, accounts.isEmpty,
-                       walletSeatOwnHeld(all).isEmpty {
-                        walletSkeletonRowsSection
-                    }
-                    walletHoldingsDoors(all: all)
                 }
             })
         default:

@@ -10,8 +10,8 @@ import UIKit
 @Observable
 final class WalletStore {
     static let shared = WalletStore()
-    /// The offer `offerSides` is holding (prd §2048).
-    @ObservationIgnored private var sidesOffer: Task<Void, Never>?
+    /// The offer `offerBalance` is holding (prd §2048).
+    @ObservationIgnored private var balanceOffer: Task<Void, Never>?
     private static let key = "wallet.addresses"
 
     struct WatchedAddress: Codable, Identifiable, Equatable {
@@ -154,11 +154,9 @@ final class WalletStore {
             // ended, so the record ends (and re-watching starts honest, at
             // zero history, not a resurrected line with a hole in it).
             let kept = Set(addresses.map { $0.address.lowercased() })
-            // With the last wallet go All's and Private's lines (prd §2048).
+            // With the last wallet goes the balance's line (prd §2048).
             if kept.isEmpty, !oldValue.isEmpty {
-                for side in Side.allCases {
-                    ScratchDefaults.standard.removeObject(forKey: Self.historyKey(Self.sideAddress(side)))
-                }
+                ScratchDefaults.standard.removeObject(forKey: Self.historyKey(Self.balanceKey))
             }
             for old in oldValue where !kept.contains(old.address.lowercased()) {
                 ScratchDefaults.standard.removeObject(forKey: Self.historyKey(old.address))
@@ -754,72 +752,53 @@ final class WalletStore {
         }
     }
 
-    // MARK: - All and Private, recorded apart (prd §2048)
+    // MARK: - The balance's own line (prd §2048)
 
-    /// **THREE LINES (prd §2048, user, 2026-12-03: "ok lets do three
-    /// charts").** A wallet's history is what its chain read priced, so the
-    /// combined line was Public's alone: private money was never in it, and
-    /// under All it understated from the day private money arrived. All and
-    /// Private are recorded from the figures Home prints, forward only,
-    /// through a wallet line's own throttle and thinning. Public keeps the
-    /// wallets' line, which is its history.
-    enum Side: String, CaseIterable { case all, privately = "private" }
+    /// **HOME'S BALANCE, RECORDED.** A wallet's history is what its chain
+    /// read priced, so the combined line never held private or linked money.
+    /// This one is the figure Home prints, kept forward only, through a
+    /// wallet line's own throttle and thinning. The key is never an address,
+    /// so no watch, unwatch or combined read meets it.
+    static let balanceKey = "side.all"
 
-    /// The key a side's line is kept under: never an address, so no watch,
-    /// unwatch or combined read meets it.
-    static func sideAddress(_ side: Side) -> String { "side." + side.rawValue }
-
-    func sideSamples(_ side: Side) -> [ValueSample] {
-        if DemoMode.isActive { return demoSideSamples(side) }
-        return valueSamples(forAddress: Self.sideAddress(side))
+    func balanceSamples() -> [ValueSample] {
+        if DemoMode.isActive { return demoBalanceSamples() }
+        return valueSamples(forAddress: Self.balanceKey)
     }
 
-    /// Home's last figures on the demo, held in memory only: the demo's
+    /// Home's last figure on the demo, held in memory only: the demo's
     /// defaults are the person's own, so nothing of it is recorded.
-    private var demoSides: (publicUSD: Double, privateUSD: Double)?
+    private var demoBalance: Double?
 
-    /// **The demo draws All and Private too (user, 2026-12-05: "there is no
-    /// balance line").** Nothing is recorded on the demo, so its two lines
-    /// take the shape of its wallets' line, scaled to end on Home's figures.
-    private func demoSideSamples(_ side: Side) -> [ValueSample] {
-        guard let sides = demoSides else { return [] }
+    /// The demo's line takes the shape of its wallets' line, scaled to end
+    /// on Home's figure (user, 2026-12-05: "there is no balance line").
+    private func demoBalanceSamples() -> [ValueSample] {
         let line = combinedValueSamples()
-        guard let last = line.last?.usd, last > 0 else { return [] }
-        let end = side == .all ? sides.publicUSD + sides.privateUSD : sides.privateUSD
-        guard end > 0 else { return [] }
-        let scale = end / last
-        return line.map { ValueSample(at: $0.at, usd: $0.usd * scale) }
+        guard let end = demoBalance, end > 0, let last = line.last?.usd, last > 0 else { return [] }
+        return line.map { ValueSample(at: $0.at, usd: $0.usd * end / last) }
     }
 
-    @MainActor
-    func recordSides(publicUSD: Double, privateUSD: Double) {
-        recordSample(address: Self.sideAddress(.all), totalUSD: publicUSD + privateUSD)
-        recordSample(address: Self.sideAddress(.privately), totalUSD: privateUSD)
-    }
-
-    /// How long Home's figures must stand before they are a reading. A launch
+    /// How long Home's figure must stand before it is a reading. A launch
     /// prints public money first and each private place as its own read
     /// lands; a sample taken between them would draw a dip that never was.
-    static let sidesSettle: Duration = .seconds(30)
+    static let balanceSettle: Duration = .seconds(30)
 
-    /// Home's figures, offered as they change: the last ones standing after
-    /// `sidesSettle` are recorded, an earlier offer is dropped. Never the
+    /// Home's figure, offered as it changes: the last one standing after
+    /// `balanceSettle` is recorded, an earlier offer is dropped. Never the
     /// demo's, whose defaults are the person's own; and never one a locked
     /// phone held past its time, an old figure under a new date.
     @MainActor
-    func offerSides(publicUSD: Double, privateUSD: Double) {
-        sidesOffer?.cancel()
+    func offerBalance(_ usd: Double) {
+        balanceOffer?.cancel()
         guard !DemoMode.isActive else {
-            if demoSides?.publicUSD != publicUSD || demoSides?.privateUSD != privateUSD {
-                demoSides = (publicUSD, privateUSD)
-            }
+            if demoBalance != usd { demoBalance = usd }
             return
         }
         let offered = Date.now
-        sidesOffer = Task { @MainActor [weak self] in
-            try? await Task.sleep(for: Self.sidesSettle)
+        balanceOffer = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: Self.balanceSettle)
             guard !Task.isCancelled, !DemoMode.isActive, Date.now.timeIntervalSince(offered) < 90 else { return }
-            self?.recordSides(publicUSD: publicUSD, privateUSD: privateUSD)
+            self?.recordSample(address: Self.balanceKey, totalUSD: usd)
         }
     }
 

@@ -81,7 +81,7 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | `heading20` | a day |
 | `heading17` | a switcher, a sheet's title |
 | `sentence32` | Move's sentence (words, regular weight) |
-| `price17` · `price20` · `price28` · `price40` · `price52` · `price64` | money, by size; Holdings' size-is-worth figures take 20 and 28 (§2055), bold so a bigger row never weighs less; Transactions sizes a row by its share on the same rungs, the half-or-more row at `heading34` for both name and figure |
+| `price17` · `price20` · `price28` · `price40` · `price52` · `price64` | money, by size; Transactions sizes a row by its share on 20 and 28, bold so a bigger row never weighs less, the half-or-more row at `heading34` for both name and figure |
 | `body17` · `reading17` · `reading22` | a row's title, body text, reading |
 | `fact15` · `tile15` | a fact, a tile's word |
 | `subhead12` · `label12` | a row's second line, small labels |
@@ -148,8 +148,7 @@ through at half under its edge is the system's, not a defect (measured
 
 Two pills only: `Chip` (a choice) and `DSStamp` (a fact).
 
-**The design pass's calls (2026-12-10):** every text switch (Holdings' lens,
-Transactions' and Fees' Week · Month) stands at the left edge; a section's
+**The design pass's calls (2026-12-10):** every text switch (Transactions' and Fees' Week · Month) stands at the left edge; a section's
 count ("4 more") stands on its head, never its first row; In takes "+" and
 Out "−"; Statement's month bars are pour ink, this month a step brighter
 (`fillStrong`); on a light ground a near-white app mark
@@ -242,7 +241,7 @@ No bubble or card is lighter than `#2c2c2e`. Where it sits takes the darker two,
 `#1c1c1e` and Public `#121214`. Every Wallet page opens on its own
 answer: Positions on what you put in and what you borrowed, two facts and
 never a net worth; NFTs on its count over the pieces. A borrow near its line
-is amber on Holdings and on its row, and its row says "Borrowed". A list's
+is amber on Home and on its row, and its row says "Borrowed". A list's
 money is `price17`, every digit, never "$5K", and stands on the name's line,
 never centred on the row (2026-12-15). A two-line row is 52pt on every page. A balance is whole dollars
 (`MoneyClause.whole`); cents are a payment's or a charge's. One section gap under an opening too:
@@ -328,7 +327,7 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   point at its foot, stopping `HomeSlipPaper.short` from where the rows end.
   The day's move stands under the figure in grey: the balance is the one
   green thing on Home. Amends the slip's four round corners.
-- **Sections stand 48pt apart (2026-12-15), and Needs you under the doors; the first under the filter chips 30.**
+- **Sections stand 48pt apart (2026-12-15), and Needs you under the doors.**
 - **Runs.** A section's bubbles stand 4pt apart, shared corners tucked to 12,
   the point on the last alone (`DSThreadRun`). All share the balance's edge.
 - **Your own words stand on your side** (later the same day, over "the
@@ -350,12 +349,12 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   and picture; an ask's small line is what it asks, in amber. Two shapes side
   by side read as two kinds of thing. A separator never opens or ends a line
   alone (`String.seamBound`).
-- **The categories are filter chips** (`DSBubbleChip`, Send's and Swap's),
-  between the money and the feed, over the circles ("i never tapped the
-  circles to be honest"). Nothing lit at rest; a tap shows that category alone
-  and the chips stay at the top; the lit one again brings all back.
-- **Bubbles are dealt.** In the page's first moments, and when a chip is
-  picked, each grows out of its corner in turn, as Move's verbs do
+- **No category chips over the feed (2026-12-16, retiring 2026-12-14's row;
+  owner: "is there redundancy with the glass pill and the chips").** They named
+  the headings right under them and read as a second All · Private · Public.
+  The headings say where things are and the section pill takes you there.
+- **Bubbles are dealt.** In the page's first moments
+  each grows out of its corner in turn, as Move's verbs do
   (`bubbleArrives(_:from:)`); never on a scroll, still under Reduce Motion.
 - **With only a wallet Home is one screen:** the money, then Latest, three
   transactions at a sale's size (`HomeMessage.move`).
@@ -399,7 +398,7 @@ bubbles with apps bare ("it looks like it is unintentional").
 - **A section pill** (`HomeSectionPill`): below the first section's name the
   bar's leading end says which section you are in, on the glass and in the
   place a page's title takes there. A tap lists them with what is new, and goes.
-  Gone at the top, and while a category is picked.
+  Gone at the top. Nothing else on Home lists the sections (2026-12-16).
 - **An agent still working types:** a Claude Code session Claude says is
   running, heard from within the hour, is told on the left with three dots.
 
@@ -437,10 +436,9 @@ leaves a hole).
 **One edge, and what stands in a bubble (2026-12-14).** Every bubble on every
 Wallet page stands at Home's margin (`HomeSlipPaper.margin`), so its words
 stand in the page's column under the figure. What you hold or watch is in a
-bubble (Holdings' places, each its own as Send's From; Watchlist; Fees); what
+bubble (Home's holdings; Watchlist; Fees); what
 runs by date is on the page (Transactions' days, Statement's months,
-Round-ups, Places' History). Holdings' All, Private and Public are chips, and
-on a side its places are chips too: they filter, the list always shows.
+Round-ups, Places' History).
 
 **The left tells, the right is what you can do (2026-12-15, owner, canvas
 "Casberi, pushed further": "Yes, build both").** Two halves of one rule, the
@@ -449,10 +447,7 @@ one Move's menu already speaks:
   (`DSOpening`, at `dsOpeningEdge()`): a small grey label, the figure, one
   fact, the chart. It hugs its words; a chart makes it wide. Retires
   Statement's torn slip and its tear, and Transactions' head on the page.
-  Holdings' label is "You have", Private or Public, its line the longest
-  window it has (no Week · Month there: the chips under it are the one
-  choice). A line on any view keeps one height, so a pick never moves the
-  list (§2048). Permissions opens on what apps can spend, "Apps can spend",
+  Permissions opens on what apps can spend, "Apps can spend",
   and who has no limit in amber.
 - **What you can do is on your side** (`DSReplyActs`): grey replies,
   trailing, the likeliest last and largest, as Move's. Permissions' Review
@@ -460,8 +455,7 @@ one Move's menu already speaks:
   account, Track a subscription, a watched token's Swap and Stop watching, and a post's acts, where
   Share and Open in are the two big ones at the foot, as Send and Swap. Statement's
   Places, Subscriptions and Fees answer its figure in one reply bubble, as
-  Home's five places answer the balance, and so do Holdings' Linked,
-  Positions and NFTs (`DSReplyDoors`, the one template).
+  Home's places answer the balance (`DSReplyDoors`, the one template).
 - **One gap under every opening** (`DSBubble.gap`), whatever stands there.
 - **Two figures side by side are one size** (2026-12-15): In and Out step
   down the ramp together, then stack. Neither shrinks alone.
@@ -486,7 +480,7 @@ one Move's menu already speaks:
 - **A post is one told bubble** (who, words, pictures, its counts in one
   grey line), what it answers on your side over it when the words are yours.
 
-- **Your balance is green wherever it opens a page** (Home, Holdings), so it
+- **Your balance is green wherever it opens a page**, so it
   keeps its colour on the trip; the change under it is grey.
 - **What you wrote is never new:** no dot on a trailing bubble, and it counts
   in no section's "N new".
@@ -504,7 +498,7 @@ critique's fourteen: "do all").**
   shrinks home. Only where both ends say the same figure; never under Reduce
   Motion, at accessibility sizes or with balances hidden, and a swipe has its
   own motion.
-- **Drag a chart and the opening answers:** Holdings' and the Watchlist's
+- **Drag a chart and the opening answers:** Home's balance and the Watchlist's
   figure, change and day turn to the point under the finger, a tick a day,
   and settle back when you let go.
 - **Waiting is the page it becomes:** its bubble from the first frame, the
@@ -653,14 +647,30 @@ Home's money.
 Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
 2026-12-11), Statement (its slip until 2026-12-15), Places, Fees, Round-ups, Watchlist, Following, Linked.
 
-**Home's slip (2026-12-12).** The phone's balance and the lines that add
-up to it (Private, Public, Linked) stand on one slip in `DS.receiptPaper`
-(`HomeSlip`). Accounts, Risks and Apps stay above it. No stamp and no
-"checked": it speaks only when a reading is behind, in the status line at
-its foot. A first run has no slip. Since 2026-12-14 it is a pointed bubble
-("Home is a chat").
+**Home is three cards (2026-12-16, owner: "these are just superb!"; "i don't
+think we want to put holdings on home and then also on a second page, that just
+means we failed at it on home").** Balance, what you hold, Transactions, with
+Needs you starting under them on one screen. Accounts, Risks and Apps stay above.
+- **One even size.** Every token and place is a 30pt mark, a `body17`-and-up
+  medium name and its amount at one pitch (40pt); order says which is bigger,
+  never type size (retires §2055's size-is-worth here).
+- **One height.** All, Private and Public draw the same card height: a shorter
+  list takes the room in its own rows (`HoldingsAssets.placePitch`), so a pick
+  moves nothing under it. The card stays and its rows change: one list goes
+  before the next comes, and a place opens downward, nothing above it moving.
+- **The balance's line** is one plain white 34pt line ending in a dot, drawn
+  once a launch. No chart anywhere else on Home.
+- **The places stand side by side** (owner, same day: "make the transactions
+  card like the balance one eg the items horizontal", then "need to be bigger somehow"): a `fact15` grey name
+  over a `body17` figure, three on one line, four as two pairs
+  (`HomeAbreast`); none is "$0".
+- **Needs you counts only past one.** One thing waiting is the row itself.
+- The balance card speaks at its foot only when a reading is behind.
+Declined the same day: a map of the money on Home, one card for balance and
+holdings, "Tokens" for the first chip, sizes by worth, and percentages, small
+charts or sorting on the rows.
 
-**Home's five places are an index (2026-12-14, owner, canvas "Home as a
+**Home's five places were an index (2026-12-14 to 2026-12-16, owner, canvas "Home as a
 collage", 1: "lets ship 1 … but make the values gray").** Transactions,
 Statement, Round-ups, Watchlist and Following stand under the balance, above
 the category icons: a `body17` medium name, the figure grey, the chevron.
@@ -725,7 +735,7 @@ lookup page (Places, Fees, Linked, Subscriptions) has none.
 | A room's head and its geometry | `DSRoomChassis` |
 | Marks by size | `DSCirclePack` |
 | Holdings by value | `HoldingsTreemap` (grey tiles, a stronger grey when pressed; the day is its corner arrow, never the fill, 2026-12-14); words by count `UnitTreemap` |
-| Your money by side and place (Holdings › All) | `HoldingsWhereMap`, its sums `HoldingsWhere`; 150pt, after the tokens, Private beside Public, area is the money, two greys (Private the lighter), never pink or white blocks |
+| What you hold, on Home | `homeHoldingRows` (`HomeHoldingsCard`, `HomeHoldingLine`), its rules `HoldingsAssets`; the balance's line is `HomeBalanceLine` |
 | A page's own pages, or any list of doors under an opening | `DSReplyDoors`: one reply bubble, name, grey figure, chevron |
 | A price over time | `TokenChartView` |
 | A Move page | `MoveReceipt`; amounts and sides `MovePad` |
@@ -1046,7 +1056,7 @@ draw through `DSStepRow`/`DSStepMark`.
    label ("From · Base"), never a square on its mark. Amount's lead is the
    switch between dollars and the token where the figure has both; the other
    unit stays at the row's end as a fact. A Move list's row is 48pt
-   (`MoveDeck.listPitch`); Home and Holdings keep 40. Declined: token-first
+   (`MoveDeck.listPitch`); Home keeps 37. Declined: token-first
    lists (the place sets the rules, and private stays first), Sweep moved to
    the end of Swap's list (you choose to sweep before you choose a token),
    payment apps as rows (the tiles stay).

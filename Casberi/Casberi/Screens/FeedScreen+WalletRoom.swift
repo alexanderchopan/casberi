@@ -20,12 +20,6 @@ extension FeedScreen {
         section == .spending || section == .activity
     }
 
-    /// Holdings with nothing read yet and a read on its way.
-    var walletHoldingsWaits: Bool {
-        selectedSeat == nil && walletScopeIsEmpty(.holdings)
-            && (holdingsReads > 0 || FigureFlight.shared.justLanded)
-    }
-
     /// Whether this page's head hugs what it holds. Linked's is type alone,
     /// and so is an app's page opened from it (user, 2026-12-07: a map of
     /// one tile "makes no sense for the individual pages").
@@ -44,8 +38,6 @@ extension FeedScreen {
             || section == .watchedToken
             || (section == .positions && walletPositionCount > 0)
             || (section == .watchlist && !walletScopeIsEmpty(.watchlist))
-            || (section == .holdings && selectedSeat == nil
-                && (walletHoldingsWaits || !walletScopeIsEmpty(.holdings)))
     }
 
     /// Linked has accounts to total: every app's, or the picked app's.
@@ -162,19 +154,6 @@ extension FeedScreen {
         // Spending reading's own start and its empty states.
         case .spending:
             walletSpendingFigure(page: .spending)
-        // **AN APP'S OWN MONEY IS ITS HOLDINGS (prd §1618 item 2).** An app
-        // picked whose money the portfolio does not carry (Acorns' accounts,
-        // Splits' team accounts, Privy's apps) maps what it read, never
-        // "Nothing held" over it.
-        case .holdings where selectedSeat != nil && walletScopeIsEmpty(.holdings)
-                             && !(walletSeatHeld(visible) + walletSeatOwnHeld(visible)).isEmpty:
-            if walletSeatHeld(visible).isEmpty {
-                // What only the app itself reads (prd §1702): 0xBow's
-                // private tokens, Plasma One's card.
-                walletSeatHeldMap(walletSeatOwnHeld(visible), apps: false, noun: walletSeatOwnNoun)
-            } else {
-                walletSeatHeldMap(walletSeatHeld(visible), apps: !walletAppRows(visible).isEmpty)
-            }
         // **NFTS DRAW NO MAP OF YOUR TOKENS (prd §2048, user, 2026-12-03:
         // "when i click nfts i am taken to a treemap of my tokens").** The
         // page kept Holdings' box from when it was a tile (§1480): with no
@@ -191,30 +170,8 @@ extension FeedScreen {
             }
         // **THE EMPTY STATE IS IN THE SLOT (prd §611).** A tile onto a page
         // with nothing draws what would fill it, empty.
-        case .holdings where walletHoldingsWaits:
-            // **WAITING IS THE PAGE IT BECOMES (owner, 2026-12-15).** The same
-            // bubble at the same size, saying what Home said; a grey map stood
-            // here at a margin of its own, then everything moved.
-            DSOpeningWaiting(caption: walletHoldingsCaption, words: WalletScopeEmptyFigure.readingWords,
-                             ink: walletOnFollowing ? DS.textPrimary : DS.balanceInk)
-                .frame(height: DSRoomChassis.visualSlot + DS.Space.s4, alignment: .top)
-                .dsOpeningEdge()
         case _ where walletScopeIsEmpty(section):
             WalletScopeEmptyFigure(section: section, reading: holdingsReads > 0)
-        // **HOLDINGS' BOX IS THE BALANCE AND ITS LINE (prd §1807, user: "i
-        // guess balance line goes on holdings").** The map leads Home now, so
-        // Holdings takes the figure Home gave up: the number, its 7d · 30d ·
-        // Followed line and the switch at its foot.
-        case .holdings where selectedSeat == nil:
-            // The figure, its move and its line in the page's one bubble
-            // (`DSOpening`). With a line on any view every view keeps one
-            // height (§2048), so a pick never moves the list; with none, the
-            // bubble hugs its number.
-            DSOpening(wide: !walletHoldingsLineless) {
-                walletTilesSection(visible, figure: walletHoldingsFigure, drawsChart: true, hugs: walletHoldingsLineless)
-                    .frame(height: walletHoldingsLineless ? nil : DSRoomChassis.visualSlot - DS.Space.s4)
-            }
-            .dsOpeningEdge()
         // **LINKED'S HEAD IS TYPE (2026-12-07, user: "fix the linked page so
         // it matches home", then "build both").** It kept Holdings' box, the
         // whole public map and its total ("$35K"), over a list Home totals
@@ -229,7 +186,7 @@ extension FeedScreen {
         // Holdings' map: "$35K" of Chase and Coinbase over two loans.
         case .positions where walletPositionCount > 0:
             walletPositionsFigure.padding(.bottom, -(DS.Space.s2 + 1))
-        case .holdings, .positions, .apps:
+        case .positions, .apps:
             // The map takes what the switch leaves (prd §1526): its
             // GeometryReader shrinks, the box keeps its size.
             VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -270,7 +227,7 @@ extension FeedScreen {
     /// shares it with the Public · Private line and the switch. The whole
     /// Wallet with something held; an app picked, or an empty wallet, keeps
     /// the standard box.
-    var walletHomeExtra: CGFloat { selectedSeat == nil && !walletScopeIsEmpty(.holdings) ? 56 : 0 }
+    var walletHomeExtra: CGFloat { selectedSeat == nil && !walletNothingHeld ? 56 : 0 }
 
     @ViewBuilder
     func walletScopeChromeSection(_ active: WalletSection,
@@ -288,10 +245,7 @@ extension FeedScreen {
         // but the pane's box is quiet, and its balance landed (logged) while
         // the crown kept drawing "No balance yet" (measured 2026-10-18).
         let _ = portfolioShown?.totalUSD
-        // Holdings' figure is its switch's (prd §2046), and the row is keyed on
-        // it below, so a pick redraws the box.
-        let boxUSD = (active == .holdings ? walletHoldingsFigure : nil) ?? portfolioShown?.totalUSD ?? 0
-        let boxLens = active == .holdings ? HoldingsFold.shared.lens.rawValue : ""
+        let boxUSD = portfolioShown?.totalUSD ?? 0
         // THE WINDOW IS NOT READ HERE (prd §1716). The 2026-11-06 fix read
         // `balanceRange` on this line so the 7d · 30d · Followed pick would
         // reach the box, and it did not: this body ran and the row, keyed on
@@ -331,8 +285,7 @@ extension FeedScreen {
                     // NFTs' list is the page (prd §2048): no box, and where
                     // the switch shows it alone, hugged below.
                     || (active == .nfts && !WalletWhoseSwitch.shows(chrome) && walletNFTCount == nil),
-                // Holdings with no line yet is its number alone (prd §2028).
-                hugsLead: (active == .holdings && walletHoldingsLineless) || active == .nfts
+                hugsLead: active == .nfts
                     // Statement and its pages hug what they hold: the slip
                     // whole, teeth and all (the canvas, 2026-12-07).
                     || walletHeadHugs(active),
@@ -366,7 +319,7 @@ extension FeedScreen {
                             // Safe, Privacy Pools and Railgun are no pick
                             // (prd §1738): the Wallet already shows them.
                             if let seat = selectedSeat, seatKeepsLine(seat),
-                               !walletScopeIsEmpty(.holdings) {
+                               !walletNothingHeld {
                                 // An app that keeps its own line (Privy, prd
                                 // §1194, user: "the landing needs to be balance
                                 // sparkline. today it repeats the holdings")
@@ -374,7 +327,7 @@ extension FeedScreen {
                                 // its line. Holdings stays Holdings' own.
                                 walletTilesSection(visible, streamTotal: streamTotal,
                                                    drawsChart: true)
-                            } else if selectedSeat != nil, !walletScopeIsEmpty(.holdings) {
+                            } else if selectedSeat != nil, !walletNothingHeld {
                                 // An app with money (an exchange, prd §1067;
                                 // a Safe, §1069, user: "Safe should still show
                                 // balance on home shouldn't it?") leads with
@@ -411,19 +364,13 @@ extension FeedScreen {
                                     .contentShape(Rectangle())
                                     .onTapGesture { openThing(newest) }
                                     .dsTapCard()
-                            } else if selectedSeat == nil, !walletScopeIsEmpty(.holdings) {
+                            } else if selectedSeat == nil, !walletNothingHeld {
                                 // **HOME LEADS WITH THE MAP (prd §1807, user:
                                 // "i think we need the treemap no matter
                                 // what!").** The balance and what it is made
-                                // of, the figure Holdings draws; the switch
-                                // takes its foot as it does there (§1526).
+                                // of; the switch takes its foot (§1526).
                                 VStack(alignment: .leading, spacing: DS.Space.s2) {
-                                    // Public and Private stand under the
-                                    // balance they split, over the map (§1815).
                                     holdingsBlockSection
-                                        .environment(\.holdingsUnderReading, walletPublicPrivateSlot)
-                                        // The balance is Holdings' door (§1838).
-                                        .environment(\.holdingsOpenTotal, { HoldingsFold.shared.land(); chrome.walletSection = .holdings })
                                     if WalletWhoseSwitch.shows(chrome) { WalletWhoseSwitch() }
                                 }
                             } else {
@@ -437,7 +384,7 @@ extension FeedScreen {
                     // `reservesHeadline: false` (prd §495): Wallet's figures
                     // name themselves inside their own drawing.
                     DSRoomSlot(headline: nil, reservesHeadline: false,
-                               hugs: (scope == .holdings && walletHoldingsLineless) || scope == .nfts
+                               hugs: scope == .nfts
                                    // The slip whole, teeth and all: the slot
                                    // clipped its last 10pt (2026-12-07).
                                    || walletHeadHugs(scope)) {
@@ -467,7 +414,7 @@ extension FeedScreen {
             // clipped it under Fees (2026-12-07, measured). And on the
             // reading's shape, because the slip measured while the reading
             // was still empty kept that height once it landed.
-            .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(boxUSD)" + boxLens
+            .id((roomBoxPlace == .paneBox ? "paneBalance:" : "walletChrome:") + "\(boxUSD)"
                 + (walletHeadHugs(active) ? active.rawValue + Self.statementShape : ""))
             .listRowSeparator(.hidden)
             .task { walletFollowProbe() }
@@ -716,6 +663,9 @@ extension FeedScreen {
     /// `permissions` is NOT `exposure.isEmpty` (prd §490): the scope draws for
     /// a wallet with no token grant at all but a Safe module or a 7702 delegate
     /// acting on it, so it reads the section's own holders.
+    /// No wallet in scope holds anything priced.
+    var walletNothingHeld: Bool { blockStream.els.isEmpty }
+
     func walletScopeIsEmpty(_ section: WalletSection) -> Bool {
         switch section {
         // Subscriptions and Spending are decided by their own reading, in
@@ -725,16 +675,16 @@ extension FeedScreen {
              .activity, .yourAccount, .following, .needsYou, .permissions, .threats, .recoveryKey, .nodes,
              .watchlist, .watchedToken, .followedWallet:
             return false
-        case .holdings, .positions, .apps, .nfts:
-            return blockStream.els.isEmpty
+        case .positions, .apps, .nfts:
+            return walletNothingHeld
         }
     }
 
 
     /// **THE SCOPES AN APP PICK CANNOT FILL (prd §1078, §1107).** Security is
     /// an address's reading, and an app pick clears it (§1067), so it is inert
-    /// for every app. Holdings and Subscriptions are inert only when this app
-    /// has nothing there: an exchange holds money, a card pays a subscription.
+    /// for every app. Subscriptions are inert only when this app has
+    /// none: a card pays a subscription.
     /// Home never is. On All, nothing is inert: an empty
     /// scope there explains itself (§611).
     func walletInertSections(visible: [Thing], upcoming: [Thing]) -> Set<WalletSection> {
@@ -749,12 +699,6 @@ extension FeedScreen {
                                        .permissions, .threats, .yourAccount, .recoveryKey, .nodes]
         if case .app(let sources) = walletSpendingScope, sources.isEmpty {
             out.formUnion([.spending, .places])
-        }
-        // Privy's apps are Holdings' too (§1124), with money or without, and
-        // so is an account an app read (§1341): every state stands there.
-        if walletScopeIsEmpty(.holdings), walletSeatOwnHeld(visible).isEmpty,
-           !visible.live.contains(where: { MoneyReceipt.isState(source: $0.source, ref: $0.sourceRef) }) {
-            out.insert(.holdings)
         }
         if SubscriptionsReading.shared.items(in: walletSubscriptionSources).isEmpty {
             out.insert(.subscriptions)
@@ -1267,6 +1211,24 @@ extension FeedScreen {
         case EtherFiCash.source:          return SeatHoldingsStore.items(.etherFi)
         case RocketMoneyLive.source:      return SeatHoldingsStore.items(.rocketMoney)
         default:                         return []
+        }
+    }
+
+    /// The app's own holdings as rows on its page, which lists them since
+    /// Holdings left (2026-12-16): a landed thing opens, the rest open the
+    /// app's settings. Never in the total.
+    @ViewBuilder
+    func walletSeatItemRows(_ things: [Thing]) -> some View {
+        if let seat = selectedSeat {
+            let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
+            ForEach(walletSeatItems(things), id: \.name) { item in
+                walletPreviewRow(item.name, figure: item.usd > 0 ? (mask ?? WalletValue.money(item.usd)) : item.figure,
+                                 act: {
+                                     if let ref = item.ref { openBySourceRef(ref, in: things) } else { openAppPage(seat.name) }
+                                 }) {
+                    BridgeIcon(name: seat.mark, size: DS.Mark.row)
+                }
+            }
         }
     }
 
@@ -3080,10 +3042,6 @@ extension FeedScreen {
                                 walletOpenLend(.lend)
                             } else if symbol == PrivateMoney.walletSymbol {
                                 walletOpenPrivate(.deposit)
-                            } else if symbol == AztecAccountStore.walletSymbol {
-                                // Aztec's tile opens Holdings, where its rows are.
-                                DSHaptic.selection()
-                                chrome.walletSection = .holdings
                             } else if let symbol,
                                let position = portfolioUnhidden?.positions.first(where: { $0.symbol == symbol }) {
                                 walletOpenToken(position)

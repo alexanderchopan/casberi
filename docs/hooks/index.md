@@ -43,7 +43,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-contactJoin "<address>:<name>"` — join an address to a contact; logs whether it wears the card's photo → prd §1967
 - `-tagSave "<tag>[:<name>]"|clear` `-tagPaid "<address>:<tag>"` `-contactsQuery "<words>"` — zk.money tags as people → docs/hooks/wallet.md · prd §1767
 - **Move's screen (prd §1852, amended 2026-12-15): Receive's cards (`Screens/ReceivePlaces.swift`) behind one black Move card with Buy, Earn, Send, Swap (`Shell/MoveMenu.swift`), Earn only while Aave lending is on; no hold on the button; Buy and Swap pick their kind on their page**
-- **Home's head is type (prd §1851): `price84` balance, one row of facts, Holdings a row, Watchlist in the Wallet section; no map**
+- **Home is three cards (2026-12-16): the balance and its line, what you hold (All · Private · Public, opened in place), Transactions over its four places side by side; there is no Holdings page → docs/design-system.md "Home is three cards"**
 - `-ollaSample YES|waiting|ready` `-ollaOpen lend|back` — Olla in Earn on the demo: AZTEC held and staked, a request waiting or ready, and Earn raised on Olla's Deposit or Withdraw → prd §1970
 - `-moveWhenDraft open|now|<price>|<n>%` — with `-moveSwapDraft`, answer Swap's "when" (limit orders on CoW) → prd §1673
 - **Move is ONE size, always (prd §1501, retiring §1479's fit): every Move sentence and the create flow at `MoveSentence.rung` (`sentence32`); a clause wider than a line wraps inside itself (`MoveClauseLayout`, `FlowLayout(fitsWide:)`), a word wider shrinks; verbs `heading24`, Add and the foot's acts `heading34` (§1616); "Robinhood", never "Robinhood Chain"** → prd §1501 · §1479
@@ -216,7 +216,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - Morpho (2026-07-21, prd §157) — the second lending protocol the Wallet seat reads, riding watched → docs/hooks/wallet.md · prd §157
 - Hyperliquid (2026-07-30) — perp positions, spot, and staked HYPE for the Wallet seat, riding → docs/hooks/wallet.md
 - Aerodrome (2026-07-30) — veAERO locks (Base) for the Wallet seat, riding watched wallets (no → docs/hooks/wallet.md
-- `-seedWalletHistory` `-seedSideHistory` — a synthetic balance line for a watched wallet, or for Holdings' All and Private → docs/hooks/wallet.md
+- `-seedWalletHistory` `-seedBalanceHistory` — a synthetic balance line for a watched wallet, or for Home's balance → docs/hooks/wallet.md
 - `-compositionProbe` — the balance card's "In protocols" strip (prd §240, 2026-07-31, Model/WalletComposition.swift), headless: what's → docs/hooks/wallet.md · prd §240
 - `-addressBook "<Name>:<address>[,…]"|clear` — seed the address book headlessly (prd §169); `-addressBookProbe YES` reports every entry's kind, which are watched, and the cap → docs/hooks/wallet.md
 - `-watchCapProbe <address>` — attempt one more watch, NSLog the outcome (prd §170); one add per launch.
@@ -242,7 +242,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-privyProbe YES` `-privyForget YES` — Privy, a sign-in seat on Privy Home (Wallet group) → docs/hooks/bridges.md · prd §803c
 - `-rocketLoginProbe YES` — open Rocket Money's sign-in headlessly (with `-deeplink casberi://account -connectTap "Rocket Money"`) and NSLog what the page drew; the site walls anything 450px wide or narrower, so the view pins a 520px desktop viewport → docs/hooks/bridges.md · prd §781
 - **Apple Intelligence is a seat (prd §833): Apple's model on Private Cloud Compute answers the composer, one tap in the Agents catalogue, no key.** → docs/hooks/system.md · prd §833
-- `-holdingsLens all|private|public` — with `-openRoom Wallet -openSection holdings`, land Holdings on a view (`HoldingsAssets`); alone it does nothing → prd §2046
+- `-holdingsLens all|private|public` `-holdingsOpen YES|<place id>` — Home's holdings card on a view, and its list or one place (`tacit`, `pools`, `railgun`, `aztec`, a network's id) open, no tap (`HoldingsFold`)
 - `-swapOffMarketSample <fraction>` — the demo's swaps pay that far under the market price (0.064: 6.4%), the estimate lowered to match, so `SwapPriceCheck`'s warning shows (`YourAccountDemo.quote`)
 - `-feesSample YES` — Fees' stacked chart over three sample networks
 - `-txCryptoSample YES` — a crypto day set on Transactions through the ingest's own row builders (mints, Aztec receives, swaps with a bare leg and an approval, repeated sends, a stranger's zero), landed once and deduped by ref; reinstall to remove (`WalletIngest.txCryptoSample`; NSLogs `txCryptoSample|`) → steady rows, `wallet-row-fold-selftest.sh`
@@ -260,6 +260,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-privacyEngineProbe load|keys|deposit|discover|bench|spend|all|forget` — Privacy Pools v2 engine, Sepolia only (`privacyEngine|`); `discover` also checks the balance against Ethereum through Kohaku's provider (`privacyEngine| check`) → docs/hooks/wallet.md · prd §1540 · §1569a
 - `-moveToPrivate YES` `-movePrivateSend YES` `-privateMoneySample YES|mainnet|clear` — Send, privately (Sepolia, DEBUG): Holdings' Private section; `-moveHiddenPreview soon|<n>`: How hidden, in the foot (§1738) → docs/hooks/wallet.md · prd §1554
 - `-privateCoverSample go|back|stay` — with `-openMove YES -moveToPrivate YES`, walk the amount's scramble (review, proof, proven, every 11s) with nothing sent (NSLogs `privateCover:`)
+- `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it
 - `-homeFeedless YES` — Home as someone with only a wallet has it: no feed, its three latest transactions large (`homeFeedless`)
 - `-figureCircleSample YES` — circle Home's Transactions figure 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`)

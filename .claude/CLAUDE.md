@@ -161,8 +161,8 @@ deliberately does not check are in `docs/verify.md`.
 - **Fees is Spending's third row (prd §1476): Zerion's fee on the sent leg as a rowless `.fee` fact, one per transaction, by network, apart from the total; "Fees · from <day>" while a window holds an unstamped send (`spending-selftest.sh`)** → prd §1476
 - **Swap to another network is Across's: the phone writes the deposit, ETH via its handler, one Activity row (`WalletAcross`, `across-swap-selftest.sh`, `-acrossSample`)** → docs/hooks/wallet.md · prd §1555
 - **Swap asks Uniswap v4 on all three networks: standard keys for every pair, measured keys for their own (`scripts/uniswap-v4-pools.py`; `--check` nightly in `live-integrations.sh`, `--self-test` in verify); a swap moving the price ≥1% says "Moves the price N%" in the foot (`-swapImpactSample 0.064` on the demo)** → prd §1678 · §1680 · §1682
-- **Wallet pages (prd §1480, under §1807): Holdings, Transactions (`.activity`, was Activity, the money's stream) and Statement (`.spending`, was Spending) are pages behind Home, every list behind a door; `-openSection home|activity|holdings|spending`** → prd §1480 · §1808
-- **Holdings is one list: All (each token once) · Private · Public (places and their tokens); the figure is Home's (`-holdingsLens`)** → prd §2046
+- **Wallet pages (prd §1480, under §1807): Transactions (`.activity`, was Activity, the money's stream) and Statement (`.spending`, was Spending) are pages behind Home; `-openSection home|activity|spending`** → prd §1480 · §1808
+- **What you hold is on Home, with no page of its own (2026-12-16): All (each token once, then Linked) · Private · Public (places, opened in place); a group opens in place, a token opens its sheet (`FeedScreen+HomeHoldings.swift`, `-holdingsLens`, `-holdingsOpen`)** → docs/design-system.md
 - **Receive is one page (prd §1946): every place its name, Copy and the same lines (`ReceivePlace`, `ReceiveWords.facts`), no ⓘ, no Privacy Pools or Aztec page; Privacy Pools carries its Status lines (`ReceivePoolsPlace`)** → prd §1946 · §1719
 - **Railgun: sends to you only, a broadcaster to anyone else; swaps inside via the classic relay adapter (§1875), 0zk sends (§1877), its TXID tree repaired before proofs (§1887)** → docs/hooks/wallet.md · prd §1721 · §1728
 - **Wallet accounts: Overview leads with Accounts and its count, the list under it, its + and the Feed's one menu (Follow an account, Connect an app)** → prd §1410
@@ -256,7 +256,7 @@ deliberately does not check are in `docs/verify.md`.
 - **No plates under ANY spelling (prd §782, user: "these plates"), one exception: Account is lines on plates, Your accounts, Security, Saving and App (§1937, Money deleted by §1947).** `dsInkFill` is the floating layer's only. → docs/hooks/design.md · prd §782 · §1937 · §1947
 - **A room head draws NO PLATE (prd §758, supersedes §745's "one surface" and §757's "the head keeps its card").** `dsRoomHeadCard()` is `dsRoomHeadBlock()` and applies no `dsWidgetSurface`. → docs/hooks/design.md · prd §758
 - **The wallet family's rows stand on NOTHING (prd §757).** → docs/hooks/design.md · prd §757
-- **The Wallet takes every room's anatomy: box · tiles · account menu · list (prd §1039, amends §750); the Wallet's tiles are §1480's Home · Activity · Holdings · Spending, doors on Home.** Verbs are rows (§1107, §1108) → prd §1480 · §1039 · §750
+- **The Wallet takes every room's anatomy: box · tiles · account menu · list (prd §1039, amends §750); the Wallet's tiles are §1480's Home · Activity · Spending, doors on Home.** Verbs are rows (§1107, §1108) → prd §1480 · §1039 · §750
 - **The room's faces ride the dock folder's capsule, after the venues, and draw no words (prd §753).** → docs/hooks/design.md · prd §753
 - **That capsule always LEADS with the room you are standing in (prd §754).** Shut, the folder draws one seat. → docs/hooks/design.md · prd §754
 - **Every room's lead is `DSRoomChassis.leadHeight`, the wallet head's card, and nothing in it is air it could honestly fill (prd §760).** → docs/hooks/design.md · prd §760
@@ -306,7 +306,8 @@ deliberately does not check are in `docs/verify.md`.
 ## Mac (Catalyst)
 
 - **The pane is the room's second column (prd §1742): Wallet activity under the box (`walletPaneActivity`), a 620pt measure (`PadLayout.paneMeasure`), an 11pt floor (`macFloor`), the start box in the list on a first run; `-firstRunPreview YES`**
-- **Every shell ruling names its Mac half before it ships (RULE, prd §1402).** The rail is the tab bar — Home · Activity · Apps (`.library` in code, §1807), Move wearing your face once you pick one (`Shell/PlaceRail.swift`, `MoveMark`); ⌘1–⌘4 open them, ⌘F focuses Apps' field (§1715); never a sidebar (§875).
+- **The Mac is retired (user, 2026-12-16): no Mac half to design, verify or ship; what follows is how the code that remains works.**
+- **The shell's Mac half (prd §1402).** The rail is the tab bar — Home · Activity · Apps (`.library` in code, §1807), Move wearing your face once you pick one (`Shell/PlaceRail.swift`, `MoveMark`); ⌘1–⌘4 open them, ⌘F focuses Apps' field (§1715); never a sidebar (§875).
 
 ## Website (casberi.app)
 

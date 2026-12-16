@@ -9,6 +9,8 @@ import SwiftUI
 struct DSBubbleChip: View {
     let words: String
     var mark: String? = nil
+    /// What the pick comes to, grey after its word (Home's Private, Public).
+    var figure: String? = nil
     let on: Bool
     /// Closer sides, where a whole row of them stands on one line (Home).
     var tight = false
@@ -24,6 +26,12 @@ struct DSBubbleChip: View {
                 Text(verbatim: words).dsText(.heading17)
                     .foregroundStyle(on ? DS.page : DS.textPrimary)
                     .lineLimit(1)
+                if let figure {
+                    Text(verbatim: figure).dsText(.body17).monospacedDigit()
+                        .foregroundStyle(on ? DS.page.opacity(0.65) : DS.textSecondary)
+                        .lineLimit(1)
+                        .contentTransition(.numericText())
+                }
             }
             .padding(.horizontal, tight ? DS.Space.s3 : DS.Space.s4)
             // 46 either way, a mark's row or a word's.

@@ -1,9 +1,8 @@
 import Foundation
 
-/// **HOLDINGS IS ONE LIST (prd §2046, user, 2026-12-03: "i really like the one
-/// list"; "if you click private you should see by place and same w/
-/// public").** All is every token once; Private and Public are their places,
-/// each with its tokens. The page opens on All.
+/// **WHAT YOU HOLD, THREE WAYS (2026-12-16, over prd §2046's page).** All is
+/// every token once, then what your apps hold; Private and Public are their
+/// places. Home's card opens on All.
 enum HoldingsLens: String, CaseIterable, Identifiable {
     case all, privately = "private", publicly = "public"
     var id: String { rawValue }
@@ -86,23 +85,6 @@ enum HoldingsAssets {
         }
     }
 
-    /// **SIZE IS WORTH (prd §2055, user, 2026-12-04: "the size is worth is
-    /// interesting", then "Build both").** A row's type is as big as its
-    /// share of the view it stands in: half or more is the one big row, a
-    /// tenth the next rung, a twentieth the one under it, the rest the
-    /// list's own size. A token on All, a place on Private or Public.
-    enum Rung: Int, Comparable {
-        case plain, medium, large, hero
-        static func < (a: Rung, b: Rung) -> Bool { a.rawValue < b.rawValue }
-    }
-
-    /// The rung `worth` earns of `total`. Nothing counted earns none.
-    static func rung(worth: Double, of total: Double) -> Rung {
-        guard total > 0 else { return .plain }
-        let share = worth / total
-        return share >= 0.5 ? .hero : share >= 0.1 ? .large : share >= 0.05 ? .medium : .plain
-    }
-
     /// How many places a row names before "+N".
     static let placesNamed = 2
 
@@ -140,5 +122,24 @@ enum HoldingsAssets {
         guard let at = usds.firstIndex(where: { $0 < smallUnder }) else { return nil }
         guard at >= 1, usds.count - at >= 2 else { return nil }
         return at
+    }
+
+    /// **HOME'S CARD, SHUT (2026-12-16).** Five rows: your biggest tokens,
+    /// "7 more", then Linked; a fourth token where nothing is linked. A list
+    /// that fits draws whole, and "More" stands only for what waits behind
+    /// it (`extras`). `lines` is how many rows that comes to.
+    static func shut(_ count: Int, linked: Bool, extras: Bool) -> (shown: Int, lines: Int) {
+        let room = shutRows - (linked ? 1 : 0)
+        let door = extras || count > room
+        let shown = min(count, door ? room - 1 : room)
+        return (shown, shown + (door ? 1 : 0) + (linked ? 1 : 0))
+    }
+    static let shutRows = 5
+
+    /// A place's height in a view of `count`: the card keeps one height, so a
+    /// shorter list takes the room in its own rows, up to a limit.
+    static func placePitch(_ count: Int, lines: Int, line: Double, tallest: Double) -> Double {
+        guard count > 0 else { return line }
+        return min(tallest, max(line, line * Double(lines) / Double(count)))
     }
 }

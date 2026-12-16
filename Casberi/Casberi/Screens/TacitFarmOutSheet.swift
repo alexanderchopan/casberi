@@ -166,7 +166,7 @@ struct TacitFarmOutSheet: View {
 
     /// **WHERE IT LANDED (prd §1990's one finish, with the coins under it):**
     /// the headline and how long it took, each coin that came back, and the
-    /// door to Holdings, where they now are.
+    /// door to Home, where they now are.
     @ViewBuilder private var finish: some View {
         if case .done = out.step {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -176,11 +176,11 @@ struct TacitFarmOutSheet: View {
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(paidCoins) { coin in coinRow(coin, about: false) }
                 }
-                DSPushRow(title: Text("See them in Holdings"), action: {
+                DSPushRow(title: Text("See them on Home"), action: {
                     DSHaptic.selection()
                     out.finish()
                     chrome.moveTray = false
-                    chrome.openWalletPage(.holdings, fromActivity: nil)
+                    chrome.openHoldings(.privately, place: FeedScreen.homeTacitPlace)
                 }) { EmptyView() }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

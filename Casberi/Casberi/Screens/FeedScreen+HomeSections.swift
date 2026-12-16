@@ -7,6 +7,11 @@ import SwiftUI
 // page's own title (`BandTitleView`). A tap lists them all and takes you
 // there. It bends "the bar is Move alone" as a page's title already does: it
 // is where you are, never a place to go to, and it leaves at the top.
+//
+// **THE PILL ALONE (owner, 2026-12-16: "is there redundancy with the glass
+// pill and the chips").** A row of filter chips named the same sections over
+// the feed (2026-12-14); it read as a second All, Private, Public and stood
+// on the headings it repeated, so it left.
 
 /// What the pill draws: the section you are in, and every one on the page.
 struct HomeSections: Equatable {
@@ -69,8 +74,7 @@ extension FeedScreen {
     }
 
     private var homeSectionsNow: HomeSections? {
-        // One category picked: the chips hold the top and say which.
-        guard homeHeadShown, isActive, !inSheet, homeCategory == nil else { return nil }
+        guard homeHeadShown, isActive, !inSheet else { return nil }
         let names = homeSectionNames
         guard names.count > 1,
               let current = HomeSections.current(names, tops: memo.homeTops, line: Self.homeSectionLine) else { return nil }
@@ -84,8 +88,11 @@ extension FeedScreen {
 extension View {
     func homeSectionHooks(_ screen: FeedScreen) -> some View {
         self
-            .onChange(of: screen.isActive) { _, _ in screen.publishHomeSections() }
-            .onChange(of: screen.homeCategory) { _, _ in screen.publishHomeSections() }
+            .onChange(of: screen.isActive) { _, active in
+                screen.publishHomeSections()
+                // The holdings card is always shut when you come back.
+                if !active, screen.homeHeadShown { HoldingsFold.shared.land() }
+            }
             .onDisappear {
                 if screen.chrome.homeSections?.owner == screen.bandTitleOwner { screen.chrome.homeSections = nil }
             }

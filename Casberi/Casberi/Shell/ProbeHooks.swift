@@ -2568,25 +2568,21 @@ enum ProbeHooks {
                 NSLog("Wallet probe: %@ new", n.map(String.init) ?? "FAILED")
             }
         },
-        // `-seedSideHistory "all:<usd,usd,…>;private:<usd,…>"` writes All's
-        // and Private's lines (prd §2048), which are otherwise recorded 4h
-        // apart from Home's live figures: 4h spacing, the newest 5 minutes
-        // back, as `-seedWalletHistory` does and for its reasons. Through
-        // `ScratchDefaults`, so it lands in the demo's store too.
-        Hook(key: "seedSideHistory") { spec, _ in
-            for part in spec.split(separator: ";") {
-                let pair = part.split(separator: ":", maxSplits: 1).map(String.init)
-                guard pair.count == 2, let side = WalletStore.Side(rawValue: pair[0]) else { continue }
-                let values = pair[1].split(separator: ",").compactMap { Double($0) }
-                let newest = Date.now.addingTimeInterval(-300)
-                let samples = values.enumerated().map { i, usd in
-                    WalletStore.ValueSample(at: newest.addingTimeInterval(Double(i - (values.count - 1)) * 4 * 3600), usd: usd)
-                }
-                if let data = try? JSONEncoder().encode(samples) {
-                    ScratchDefaults.standard.set(data, forKey: WalletStore.historyKey(WalletStore.sideAddress(side)))
-                }
-                NSLog("seedSideHistory: %d samples for %@", samples.count, side.rawValue)
+        // `-seedBalanceHistory "<usd,usd,…>"` writes Home's balance line (prd
+        // §2048), which is otherwise recorded 4h apart from the live figure:
+        // 4h spacing, the newest 5 minutes back, as `-seedWalletHistory`
+        // does and for its reasons. Through `ScratchDefaults`, so it lands
+        // in the demo's store too.
+        Hook(key: "seedBalanceHistory") { spec, _ in
+            let values = spec.split(separator: ",").compactMap { Double($0) }
+            let newest = Date.now.addingTimeInterval(-300)
+            let samples = values.enumerated().map { i, usd in
+                WalletStore.ValueSample(at: newest.addingTimeInterval(Double(i - (values.count - 1)) * 4 * 3600), usd: usd)
             }
+            if let data = try? JSONEncoder().encode(samples) {
+                ScratchDefaults.standard.set(data, forKey: WalletStore.historyKey(WalletStore.balanceKey))
+            }
+            NSLog("seedBalanceHistory: %d samples", samples.count)
         },
         // `-seedWalletHistory "<usd,usd,…>[|<watched address>]"` writes a
         // synthetic ValueSample line for a watched wallet (the first one, or

@@ -198,50 +198,6 @@ extension FeedScreen {
                 ?? wallet.combinedValueSamples(only: walletFollowingOnly ?? walletOwnOnly)
     }
 
-    /// Holdings' box with no line to draw yet: a new account's first hours
-    /// (two samples make a line). The box is then its number alone, and takes
-    /// that height (prd §2028).
-    /// **THREE LINES, ONE BOX (prd §2048, user, 2026-12-03: "it looks weird
-    /// tapping all public private and the screen jerking around", then "ok
-    /// lets do three charts").** Private and Public drew their number alone
-    /// (§2046) and the list jumped a chart's height at every tap. Each view
-    /// draws its own line now, and the box hugs only while NONE of the three
-    /// has one: a view still waiting on its second reading keeps the box's
-    /// height and says so under its number.
-    var walletHoldingsLineless: Bool {
-        selectedSeat == nil && !walletScopeIsEmpty(.holdings) && !walletHoldingsAnyLine
-    }
-
-    /// What Holdings' number is, over it: the side the chips pick.
-    var walletHoldingsCaption: String {
-        guard walletHoldingsFigure != nil else { return String(localized: "You have") }
-        return HoldingsFold.shared.lens == .all ? String(localized: "You have") : HoldingsFold.shared.lens.label
-    }
-
-    /// Whether any of Holdings' views has a line to draw.
-    var walletHoldingsAnyLine: Bool {
-        if TokenChart.from(samples: walletBoxSamples) != nil { return true }
-        guard walletHoldingsSided else { return false }
-        return TokenChart.from(samples: wallet.sideSamples(.all)) != nil
-            || TokenChart.from(samples: wallet.sideSamples(.privately)) != nil
-    }
-
-    /// Holdings draws All · Private · Public over your own money: the scope
-    /// the sides are recorded in (`offerHomeSides`).
-    var walletHoldingsSided: Bool { walletHoldingsLensOn && walletOnAll && selectedSeat == nil }
-
-    /// **EACH VIEW ITS OWN READINGS (prd §2048).** Public's is the wallets'
-    /// line, which never held private money; All's and Private's are
-    /// recorded from Home's figures. Off the switch, the box's own.
-    var walletHoldingsSamples: [WalletStore.ValueSample] {
-        guard walletHoldingsSided else { return walletBoxSamples }
-        switch HoldingsFold.shared.lens {
-        case .all: return wallet.sideSamples(.all)
-        case .privately: return wallet.sideSamples(.privately)
-        case .publicly: return walletBoxSamples
-        }
-    }
-
     /// The balance CARD, then Worth a look as a quiet line beneath it — the two
     /// questions a wallet screen answers at a glance ("what's it worth", "is it
     /// okay").
@@ -275,9 +231,6 @@ extension FeedScreen {
     func walletTilesSection(_ visible: [Thing],
                                     latest: [Thing] = [],
                                     streamTotal: Int = 0,
-                                    // Holdings' own number (prd §2046), whole
-                                    // dollars as Home says it.
-                                    figure: Double? = nil,
                                     // **THE SPARKLINE IS HOME'S VISUAL, not the
                                     // room's furniture (prd §483, user ruling:
                                     // "above the toggles is always a visual of
@@ -287,9 +240,7 @@ extension FeedScreen {
                                     // line. In every other scope the line steps
                                     // aside for that scope's own figure, so the
                                     // room never stacks two large drawings.
-                                    drawsChart: Bool = true,
-                                    // In a bubble that takes its words' width.
-                                    hugs: Bool = false) -> some View {
+                                    drawsChart: Bool = true) -> some View {
         // Scoped to the selected wallet's own value line, else the combined
         // portfolio line (prd §128). Both start honest — nil until two aligned
         // samples exist (TokenChart.from guards ≥2) — but the NUMBER no longer
@@ -299,25 +250,18 @@ extension FeedScreen {
         // line rather than the whole Wallet's under one app's name.
         // Privy records its shown total per read (prd §1194), so its pick
         // draws that line.
-        // Holdings' view draws its own readings (prd §2048).
-        let samples = figure != nil ? walletHoldingsSamples : walletBoxSamples
+        let samples = walletBoxSamples
         // Whether the record draws a LINE at all — the gates below ask only
         // that. The window over it is `WalletWindowed`'s, around the headline
         // (prd §1716): every offered window holds two samples or more, so the
         // whole record's line is nil exactly when the window's is.
         let chart = TokenChart.from(samples: samples)
-        // A view waiting on its second reading while another has its line:
-        // the box keeps its height (`walletHoldingsLineless`), and the words
-        // stand where the day's move will (prd §2048), only where that first
-        // reading is today's.
-        let lineStarting = figure != nil && chart == nil && walletHoldingsAnyLine
-            && samples.last.map { Calendar.current.isDateInToday($0.at) } ?? false
         // **TACIT COUNTS HERE AS ON HOME (user, 2026-11-27: "i have 90 public
         // and 83 private, but total shows only 112").** The portfolio's
         // private venue is Privacy Pools, Railgun and Aztec; your Tacit
         // account is read apart, so Home added it and this box did not.
         let tacitUSD = walletShowsPrivatePlaces ? walletTacitUSD : 0
-        let total = figure ?? portfolioShown.map { $0.totalUSD + tacitUSD }.flatMap { $0 > 0 ? $0 : nil }
+        let total = portfolioShown.map { $0.totalUSD + tacitUSD }.flatMap { $0 > 0 ? $0 : nil }
         // The addresses' readings say nothing about an app the menu picked.
         let warnings = selectedSeat == nil ? walletLive.warnings : []
         let chips = selectedSeat == nil ? walletFaceChipEntries : []
@@ -446,7 +390,7 @@ extension FeedScreen {
                             // which has no rail at all (`WalletScopeRail.shows`
                             // wants > 1) and so has nothing else naming it.
                             caption: scoped?.name ?? selectedSeat?.name
-                                ?? (opens && !walletOnFollowing ? walletHoldingsCaption
+                                ?? (opens && !walletOnFollowing ? String(localized: "You have")
                                     : hasBreakdown || walletOnFollowing ? "" : String(localized: "Balance")),
                             captionAddress: selectedWallet,
                             captionDetail: scoped?.detail,
@@ -467,14 +411,13 @@ extension FeedScreen {
                             // Two facts, two sentences (prd §828): a chain that
                             // did not answer, and one that answered and could
                             // not be priced. Both are out of the number.
-                            note: walletTotalNote ?? (lineStarting ? String(localized: "Charting from today") : nil),
-                            format: { figure == nil ? WalletValue.money($0) : WalletValue.exactMoney($0) },
+                            note: walletTotalNote,
+                            format: { WalletValue.money($0) },
                             // The window as words (prd §920) — the same pass
                             // `RoomHomeCrown` makes.
                             window: drawsChart ? active.windowWord(since: windowed.first?.at) : nil,
                             dates: opens ? windowed.map(\.at) : [],
                             drawsChart: drawsChart,
-                            startsLine: figure != nil && chart == nil && walletHoldingsAnyLine,
                             drawsReading: drawsChart,
                             // **DERIVED, not 96 (prd §588).** §483 set this
                             // to 96 to buy a third transaction row; §588 buys
@@ -495,7 +438,7 @@ extension FeedScreen {
                             // own gate for drawing them, not a second guess at
                             // it.
                             chartHeight: DSRoomChassis.crownChart(chips: ranges.count > 1 || WalletWhoseSwitch.shows(chrome)),
-                            fillsSlot: !hugs,
+                            fillsSlot: true,
                             ranges: ranges,
                             range: active,
                             onPickRange: w.pick,
@@ -531,7 +474,7 @@ extension FeedScreen {
                     // number is" question is now answered by the rail's lit
                     // face rather than by a row of figures.
                 }
-                .frame(maxWidth: hugs ? nil : .infinity, alignment: .leading)
+                .frame(maxWidth: .infinity, alignment: .leading)
                 // NO HORIZONTAL PADDING (2026-08-22). It carried s4, which put
                 // the hero's figure 36pt from the screen edge — the line every
                 // CARD's text sits on, because a card adds its own s4 inside
