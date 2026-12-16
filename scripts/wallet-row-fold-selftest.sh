@@ -121,10 +121,16 @@ p = F.plan([r("ap", .approved, key: "aerodrome", venue: "Aerodrome", party: "0xa
             r("sw", .swapped, key: "eth→usdc", venue: "Uniswap", party: "0xuni", minute: 2)])
 check(p.absorbed["ap"] == nil, "an approval to another venue is not the swap's")
 
-// Swaps of one pair on one venue fold.
+// A swap never folds (owner, 2026-12-15): two trades at two prices are two rows.
 p = F.plan([r("x1", .swapped, key: "eth→usdc", usd: 0.10, amount: "0.1000", symbol: "USDC", tx: "0x1"),
             r("x2", .swapped, key: "eth→usdc", usd: 0.01, amount: "0.0100", symbol: "USDC", tx: "0x2")])
-check(p.folds.count == 1 && p.folds[0].amount == "0.1100", "two ETH → USDC swaps fold, 0.1100 USDC")
+check(p.folds.isEmpty, "two ETH → USDC swaps are two rows")
+
+// A quantity loses the zeros that say nothing, never a digit that counts.
+check(F.tidy("1240.0000", dollar: true) == "1240" && F.tidy("0.1000", dollar: true) == "0.10"
+      && F.tidy("1.5000", dollar: false) == "1.5" && F.tidy("0.0042", dollar: true) == "0.0042"
+      && F.tidy("0.000498", dollar: false) == "0.000498" && F.tidy("12", dollar: false) == "12",
+      "a quantity is tidied without rounding")
 
 // Nothing that counts is hidden: the signed sum over what is drawn equals the
 // signed sum over every row, whatever folds and absorbs.
@@ -190,9 +196,11 @@ mutate() {  # $1 label, $2 file to mutate, $3 perl substitution
 mutate "fold across days" "$FOLD" 's/\[row\.day, row\.act\.rawValue/[row.act.rawValue/'
 mutate "absorb a leg with dollars" "$FOLD" 's/guard let tx = row\.tx, row\.usd == nil, isNothing\(row\.amount\),\s+/guard let tx = row.tx, /'
 mutate "fold a standing row" "$FOLD" 's/where plan\.absorbed\[row\.id\] == nil && !row\.stands && /where plan.absorbed[row.id] == nil && /'
+mutate "fold two swaps" "$FOLD" 's/ && row\.act != \.swapped \{/ {/'
+mutate "round a small dollar quantity" "$FOLD" 's/if dollar, places\.count == 1 \{ places \+= "0" \}/if dollar { places = places.prefix(2) }/'
 mutate "absorb any approval" "$FOLD" 's/guard let swap = next else \{ continue \}/guard let swap = next ?? swaps.first else { continue }/'
 mutate "fold a zero send as dust" "$DUST" 's/guard f\.received == true, /guard f.received != nil, /'
-echo "✓ wallet-row-fold-selftest: 5 mutations caught"
+echo "✓ wallet-row-fold-selftest: 7 mutations caught"
 
 grep -q 'WalletRowFold.plan(' "$ROOM" || { echo "✗ Transactions no longer asks WalletRowFold"; exit 1; }
 grep -q 'WalletRowFold.drawn(' "$ROOM" || { echo "✗ Transactions no longer draws the plan"; exit 1; }

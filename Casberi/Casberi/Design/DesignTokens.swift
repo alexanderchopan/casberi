@@ -743,6 +743,10 @@ enum DS {
         /// A list or picker you tap through — bigger than a feed row because
         /// choosing between people is the screen's whole job.
         static let list: CGFloat = row
+        /// A Transactions row's one round mark (owner, 2026-12-15): the page is
+        /// read by who and what, so the mark stands over a row's and under a
+        /// shelf's.
+        static let ledger: CGFloat = 40
         /// A horizontal face shelf, a profile head, a sheet's stage — every
         /// circle that stands on its own, at the face button's size (prd
         /// §1016a, user: "it would look cohesive when you are scrolling"). It

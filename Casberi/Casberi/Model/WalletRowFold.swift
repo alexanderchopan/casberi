@@ -16,8 +16,8 @@ import Foundation
 ///   approval with no swap stands. A leg with dollars of its own is never
 ///   absorbed: the day's net counts it, so the list shows it.
 /// - **Repeats fold.** Rows of one day with the same act, the same other
-///   side and the same token become one row ("accountless.eth / Sent · 3
-///   times", the sums on the right) that opens in place.
+///   side and the same token become one row ("accountless.eth / 3 sends",
+///   the sum on the right) that opens in place. A swap never folds.
 /// - **Nothing changes the day's figure.** The day's net is read over every
 ///   row the day holds, before any of this (`WalletActivityMoney`): folding
 ///   and absorbing only decide what is drawn, never what is counted.
@@ -128,15 +128,16 @@ enum WalletRowFold {
                 plan.venues[swap.id] = venue
             }
         }
-        // 3. Repeats fold: one day, one act, one other side, one token, one
-        //    venue, and priced alike (a sum of some prices is no price).
+        // 3. Repeats fold: one day, one act, one other side, one token, and
+        //    priced alike (a sum of some prices is no price). Never a swap:
+        //    two swaps are two trades at two prices, and "2 times" over their
+        //    sum is neither (owner, 2026-12-15).
         var order: [String] = []
         var groups: [String: [Facts]] = [:]
-        for row in rows where plan.absorbed[row.id] == nil && !row.stands && row.act != .other {
+        for row in rows where plan.absorbed[row.id] == nil && !row.stands && row.act != .other && row.act != .swapped {
             guard let who = row.key?.lowercased(), !who.isEmpty else { continue }
-            let venue = (plan.venues[row.id] ?? row.venue ?? "").lowercased()
             let key = [row.day, row.act.rawValue, who, (row.symbol ?? "").uppercased(),
-                       row.act == .swapped ? venue : "", row.usd == nil ? "unpriced" : "priced"]
+                       row.usd == nil ? "unpriced" : "priced"]
                 .joined(separator: "|")
             if groups[key] == nil { order.append(key) }
             groups[key, default: []].append(row)
@@ -175,6 +176,21 @@ enum WalletRowFold {
             }
         }
         return out
+    }
+
+    /// A quantity as a row says it: a dollar token to the cent ("0.1000" is
+    /// "0.10"), any other without the zeros that say nothing ("1.5000" is
+    /// "1.5"). No digit that counts is ever rounded off: a dollar token with
+    /// more than cents in it ("0.0042") keeps them.
+    static func tidy(_ amount: String, dollar: Bool) -> String {
+        guard let dot = amount.firstIndex(of: ".") else { return amount }
+        let whole = amount[..<dot]
+        var places = amount[amount.index(after: dot)...]
+        guard places.allSatisfy(\.isNumber) else { return amount }
+        while places.last == "0" { places.removeLast() }
+        if places.isEmpty { return String(whole) }
+        if dollar, places.count == 1 { places += "0" }
+        return "\(whole).\(places)"
     }
 
     /// A quantity that reads as nothing: none, or only zeros ("0.0000").

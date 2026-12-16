@@ -618,9 +618,6 @@ struct BandRow: View {
     /// Home: the lead stands inside the bubble (`DSThreadSpeaking`).
     @Environment(\.dsThreadInside) var threadInside
     @Environment(\.dsThreadName) var threadName
-    /// Transactions' quiet ledger (`FeedScreen.walletLedgerWeight`): an
-    /// amount regular, money in semibold.
-    @Environment(\.walletLedgerAmounts) var ledgerAmounts
     @Environment(\.dynamicTypeSize) var typeSize
 
     /// A lead that is a picture OF the thing, which under an app header rides
@@ -877,9 +874,8 @@ struct BandRow: View {
                     // unless the symbol is flagged a look-alike; everything
                     // else in the primary ink: what left you, a move between
                     // your own accounts (§1550), a card's spend (§1810).
-                    let inGreen = words?.received == true && !thing.hasSecurityFlag("symbol")
                     Text(figure)
-                        .dsText(.fact15).fontWeight(ledgerAmounts && !inGreen ? .regular : .semibold)
+                        .dsText(.fact15).fontWeight(.semibold)
                         .monospacedDigit()
                         // What stayed yours (a swap, a buy, a move) is grey
                         // and unsigned (prd §2025).
@@ -890,14 +886,14 @@ struct BandRow: View {
                 } else if let money = moneyAmount {
                     Text(money.text)
                         .dsText(.fact15)
-                        .fontWeight(ledgerAmounts && !(money.received && !thing.hasSecurityFlag("symbol")) ? .regular : .semibold)
+                        .fontWeight(.semibold)
                         .monospacedDigit()
                         .foregroundStyle(money.received && !thing.hasSecurityFlag("symbol")
                                          ? DS.confirmInk : DS.textPrimary)
                         .lineLimit(1)
                 } else if let figure = titleFigure {
                     Text(figure)
-                        .dsText(.fact15).fontWeight(ledgerAmounts ? .regular : .semibold)
+                        .dsText(.fact15).fontWeight(.semibold)
                         .monospacedDigit()
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)

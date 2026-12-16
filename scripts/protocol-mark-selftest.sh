@@ -121,8 +121,8 @@ guard "Activity's protocol row leads with the action glyph" "$ROOM" \
   'symbol: act\.symbol, tint: Color\(hex: act\.hex\),'
 # Steady rows (2026-12-10): on Transactions the line says what happened, so
 # a known place leads whole; everywhere else it rides the action glyph's corner.
-guard "on Transactions a known place leads whole, and only there (steady rows)" "$ROOM" \
-  '\} else if steady, let carrier, !thing\.isFlagged, !WalletCards\.isSpend\(thing\),'
+guard "on Transactions a known place leads whole (walletLedgerFace)" "$ROOM" \
+  'else if let place = ProtocolMark\.mark\(counterparty: thing\.transferCounterparty,'
 guard_absent "the protocol's mark never leads an app's squircle" "$ROOM" 'BridgeIcon\(name: carrier'
 guard "a swap's feed row asks the rule (it carries no direction)" "$BAND" \
   'return ProtocolMark\.mark\(counterparty: thing\.transferCounterparty'

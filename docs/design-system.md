@@ -544,28 +544,33 @@ owner: "do not do unread dots, you can do the rest"; dots since 2026-12-14).**
   a panel (Transactions pass, same day): a small grey label, then each move
   its own told bubble, name and money over the line with its amber state word,
   so no full-width grey stands under the slip's torn edge.
-- **Transactions is a quiet ledger (owner's pick, same day):** a day row's
-  amount is regular weight in the primary ink, and money in keeps its green
-  at semibold, so a day reads as a ledger, not a column of bold figures.
-  Transactions only (`walletLedgerWeight`, `walletLedgerAmounts`); Home's
-  Needs you and Coming up, the Mac pane and a followed wallet keep the rung's
-  bold. Under way's amount keeps it too.
-- **Steady rows (owner, same day, drawn over the real phone):** on
-  Transactions every money row is one shape: the 30pt mark, the name, a grey
-  line that says what happened (Sent, Received privately, Swapped on
-  Aerodrome, Minted, Approved), and on the right the dollars over the
-  token's quantity in grey, or the quantity over "No price". A swap is one
-  row: the pair, its received token's mark, the dollars of a dollar side
-  unsigned; a leg of its transaction with no money of its own leaves the
-  list, and an approval given for it becomes its "Swapped on <venue>" line
-  (one with no swap stands). A day's repeats fold: one act, one other side,
-  one token ("accountless.eth · Sent · 3 times", "3 NFTs · Minted"), the sums
-  on the right, opened in place by a tap like the small-transactions fold. A
-  known place is its own mark, never a corner on a generic tile. A
-  stranger's zero-quantity arrival joins the small transactions; a zero you
-  sent stands. Folding never moves a figure: the day's net is read over every
-  row first. Transactions only (`WalletRowFold`, `walletSteadyLayout`); Home,
-  the Mac pane and a followed wallet keep their rows.
+- **Transactions says it once (owner, 2026-12-15, canvas "Transactions
+  list", A; over "this is a hot mess"; replaces the quiet ledger and steady
+  rows of 2026-12-10):** a row is one 40pt round mark (`DS.Face.ledger`), a
+  name and its money, centred on the mark.
+  - **The mark is who or what**, always a circle: a shop's own mark or its
+    letter, a person's picture or initials, a place, a token. Never the bank
+    or card it was paid with, which the sheet says.
+  - **The grey line stands only where it adds a fact**: Pending, Private,
+    "3 sends", "on Aerodrome", Minted, Approved and what it opens. Never
+    Sent or Received (the sign says it), an account's name, a quantity beside
+    its dollars, or "No price": a row with no dollars shows its quantity.
+  - **A swap says both sides and never folds**: what went behind what came as
+    the mark, "+1,240 USDC" over "−0.5 ETH" on the right, in white, because
+    the money stayed yours. Two swaps are two trades at two prices.
+  - **A day's repeats still fold** when they are one act, one other side and
+    one token ("accountless.eth / 3 sends", "3 NFTs / Minted"), the sum on
+    the right, opened in place by a tap.
+  - Money in is green and semibold, money out white and medium. The day says
+    its name and its net alone; small transactions are one grey line of words.
+  - A leg of a swap with no money of its own leaves the list, and an approval
+    given for it becomes its "on <venue>" line (one with no swap stands). A
+    stranger's zero-quantity arrival joins the small transactions; a zero you
+    sent stands. Folding never moves a figure: the day's net is read over
+    every row first.
+  - Transactions only (`WalletRowFold`, `walletSteadyLayout`,
+    `walletSteadyRow`); Home, the Mac pane and a followed wallet keep their
+    rows, and Under way stays a thread.
 - **One pitch on Wallet pages:** the larger air is room a row grows into
   (`WalletRowPitch`), never padding around it, so a name alone and a name
   over its line end at the same pitch on every Wallet page.

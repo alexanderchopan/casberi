@@ -37082,6 +37082,34 @@
         }
       }
     },
+    "%lld private" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld privadas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開 %lld件"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 %lld건"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%lld 笔私密"
+          }
+        }
+      }
+    },
     "%lld sends" : {
       "localizations" : {
         "es" : {
@@ -72678,6 +72706,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "在 Peer 上用 %@ 购买了 %@"
+          }
+        }
+      }
+    },
+    "Bought with cash" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Comprado con efectivo"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "現金で購入"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "현금으로 구매"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "用现金购买"
           }
         }
       }
