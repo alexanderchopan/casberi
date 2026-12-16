@@ -695,9 +695,14 @@ extension FeedScreen {
         } label: {
             HomeAbreastSwitch {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
-                        // A long figure gives way, never a name.
-                        .minimumScaleFactor(0.8)
+                    // The chevron Transactions wears over them (owner,
+                    // 2026-12-16): without it they read as figures, not doors.
+                    HStack(spacing: DS.Space.s1) {
+                        Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                            // A long figure gives way, never a name.
+                            .minimumScaleFactor(0.8)
+                        homePlaceChevron
+                    }
                     (short ?? figure ?? Text(verbatim: " "))
                         .dsText(.body17).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
                         .minimumScaleFactor(0.7)

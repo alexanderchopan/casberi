@@ -228,7 +228,7 @@ extension FeedScreen {
             VStack(spacing: 0) {
                 ForEach(extras) { extra in
                     HomeHoldingLine(name: extra.name, figure: extra.figure, figureInk: extra.ink, tail: .right,
-                                    flush: true, act: extra.open)
+                                    act: extra.open)
                 }
             }
             .padding(.top, extras.isEmpty ? 0 : DS.Space.s2)
@@ -503,12 +503,15 @@ enum HomeHoldingPitch {
     static let line: CGFloat = 40
     /// How much taller a place's row may stand, in a view with fewer rows
     /// than the card is tall.
-    static let tallest = 1.4
+    /// Three fill five rows' height.
+    static let tallest = 5.0 / 3
 }
 
 /// **ONE ROW, ONE SIZE (owner, 2026-12-16, over the size-is-worth rows:
 /// "it kind of makes things busy").** A mark, a name, at most one short fact,
-/// a figure. A chevron says what the tap does: down opens here, right goes.
+/// a figure. A chevron after the name says what the tap does: down opens
+/// here, right goes. After the name, as Transactions and the doors wear
+/// theirs, so every amount on the card ends on one edge (2026-12-16).
 struct HomeHoldingLine<Mark: View>: View {
     enum Tail: String { case down = "chevron.down", up = "chevron.up", right = "chevron.right" }
 
@@ -519,8 +522,6 @@ struct HomeHoldingLine<Mark: View>: View {
     var figure: String? = nil
     var figureInk: Color = DS.textPrimary
     var tail: Tail? = nil
-    /// Starts at the marks' edge: the lines with none, after the tokens.
-    var flush = false
     /// Its height, in rows.
     var tall = 1.0
     /// What is said aloud and not drawn (the places a token sits in).
@@ -533,15 +534,16 @@ struct HomeHoldingLine<Mark: View>: View {
     static var gap: CGFloat { DS.Space.s4 }
 
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
-         figure: String? = nil, figureInk: Color = DS.textPrimary, tail: Tail? = nil, flush: Bool = false,
+         figure: String? = nil, figureInk: Color = DS.textPrimary, tail: Tail? = nil,
          pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
-        self.figure = figure; self.figureInk = figureInk; self.tail = tail; self.flush = flush
+        self.figure = figure; self.figureInk = figureInk; self.tail = tail
         self.tall = tall; self.spoken = spoken; self.state = state; self.act = act; self.mark = mark()
     }
 
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
+    @ScaledMetric(relativeTo: .title3) private var middle: CGFloat = 6
     @Environment(\.homeHoldingTall) private var roomy
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -567,38 +569,38 @@ struct HomeHoldingLine<Mark: View>: View {
 
     private var line: some View {
         HStack(spacing: Self.gap) {
-            if !flush {
-                // A grey line keeps the names' column and draws no mark.
-                mark.frame(width: DS.Mark.row, height: DS.Mark.row)
-            }
+            // A grey line keeps the names' column and draws no mark.
+            mark.frame(width: DS.Mark.row, height: DS.Mark.row)
             if typeSize.isAccessibilitySize {
                 // One line where it fits whole, else the money under the name.
                 ViewThatFits(in: .horizontal) {
                 if fact == nil {
                     HStack(spacing: DS.Space.s2) {
                         title.lineLimit(1).fixedSize()
+                        chevron
                         Spacer(minLength: DS.Space.s2)
                         money.lineLimit(1).fixedSize()
-                        chevron
                     }
                 }
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    title.fixedSize(horizontal: false, vertical: true)
+                    HStack(spacing: DS.Space.s2) { title.fixedSize(horizontal: false, vertical: true); chevron }
                     if fact != nil { said }
-                    HStack(spacing: DS.Space.s2) { money; chevron }
+                    money
                 }
                 .padding(.vertical, DS.Space.s1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                HStack(spacing: DS.Space.s2) {
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        title.lineLimit(1).layoutPriority(1)
-                        said.lineLimit(1).minimumScaleFactor(0.7)
-                        Spacer(minLength: 0)
-                        money.lineLimit(1).fixedSize().layoutPriority(2)
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    // The name's own baseline, its chevron at the letters' middle.
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                        title.lineLimit(1)
+                        chevron.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middle }
                     }
-                    chevron
+                    .layoutPriority(1)
+                    said.lineLimit(1).minimumScaleFactor(0.7)
+                    Spacer(minLength: 0)
+                    money.lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }
         }
@@ -628,16 +630,21 @@ struct HomeHoldingLine<Mark: View>: View {
         if let tail {
             Image(systemName: tail.rawValue).dsGlyph(.tick, weight: .bold)
                 .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
+        } else if let state {
+            // A place opens where it stands: its chevron turns with it.
+            Image(systemName: Tail.down.rawValue).dsGlyph(.tick, weight: .bold)
+                .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
+                .rotationEffect(.degrees(state ? 180 : 0))
         }
     }
 }
 
 extension HomeHoldingLine where Mark == Color {
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
-         figure: String? = nil, figureInk: Color = DS.textPrimary, tail: Tail? = nil, flush: Bool = false,
+         figure: String? = nil, figureInk: Color = DS.textPrimary, tail: Tail? = nil,
          act: (() -> Void)?) {
         self.init(name: name, nameInk: nameInk, fact: fact, factInk: factInk, figure: figure, figureInk: figureInk,
-                  tail: tail, flush: flush, act: act) { Color.clear }
+                  tail: tail, act: act) { Color.clear }
     }
 }
 
@@ -677,9 +684,13 @@ struct HomeLinkedLine: View {
 
     private func line(_ count: Int) -> some View {
         HStack(spacing: DS.Space.s2) {
-            Text(verbatim: WalletSection.apps.label).dsText(.heading20).fontWeight(.medium)
-                .foregroundStyle(DS.textPrimary).lineLimit(1).fixedSize()
-                .padding(.leading, typeSize.isAccessibilitySize ? 0 : DS.Mark.row + HomeHoldingLine<EmptyView>.gap)
+            HStack(spacing: DS.Space.s1) {
+                Text(verbatim: WalletSection.apps.label).dsText(.heading20).fontWeight(.medium)
+                    .foregroundStyle(DS.textPrimary).lineLimit(1).fixedSize()
+                Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
+                    .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
+            }
+            .padding(.leading, typeSize.isAccessibilitySize ? 0 : DS.Mark.row + HomeHoldingLine<EmptyView>.gap)
             Spacer(minLength: DS.Space.s2)
             HStack(spacing: DS.Space.s1) {
                 ForEach(marks.prefix(count), id: \.self) { BridgeIcon(name: $0, size: Self.mark) }
@@ -687,8 +698,6 @@ struct HomeLinkedLine: View {
             .accessibilityHidden(true)
             Text(verbatim: figure).dsText(.price20).fontWeight(.semibold).monospacedDigit()
                 .foregroundStyle(DS.textPrimary).lineLimit(1).fixedSize()
-            Image(systemName: "chevron.right").dsGlyph(.tick, weight: .bold)
-                .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
         }
     }
 }

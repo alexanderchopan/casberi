@@ -409,7 +409,7 @@ balance", 5d: "lets do it").** The shapes stay; three things changed.
   `quiet` is what needs you. Amends "the balance keeps `quiet`" and the places'
   `lifted` reply.
 - **The balance fills its bubble:** `price104`, stepping down whole as its
-  digits grow, in a bubble 16pt short of the column (`moneyShort`) where a
+  digits grow, in a bubble as wide as the holdings' (`moneyShort` is 0) where a
   message stops 42 short. Its chevron stays.
 - **Transactions leads the places:** its name small and grey, its figure
   `price40` in white, semibold (2026-12-15: the balance is Home's one heavy
@@ -660,9 +660,16 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   before the next comes, and a place opens downward, nothing above it moving.
 - **The balance's line** is one plain white 34pt line ending in a dot, drawn
   once a launch. No chart anywhere else on Home.
+- **Whatever opens says so, after its name** (owner, same day: "do you think it
+  is clear these are tappable"). A chevron stands beside the word, right for a
+  page, down for what opens here (it turns as it opens); tokens open sheets as
+  any row does and wear none. Every amount ends on one edge: a chevron never
+  stands after a figure.
+- **Shared edges.** The balance ends where the holdings do, and Transactions'
+  words start in the token names' column.
 - **The places stand side by side** (owner, same day: "make the transactions
   card like the balance one eg the items horizontal", then "need to be bigger somehow"): a `fact15` grey name
-  over a `body17` figure, three on one line, four as two pairs
+  and its chevron over a `body17` figure, three on one line, four as two pairs
   (`HomeAbreast`); none is "$0".
 - **Needs you counts only past one.** One thing waiting is the row itself.
 - The balance card speaks at its foot only when a reading is behind.

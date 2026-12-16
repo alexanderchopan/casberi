@@ -202,10 +202,15 @@ extension FeedScreen {
             withAnimation(DS.Motion.standard) { open() }
         } label: {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text("\(count) under $10")
-                    .dsText(.body17)
-                    .foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
+                HStack(spacing: DS.Space.s1) {
+                    Text("\(count) under $10")
+                        .dsText(.body17)
+                        .foregroundStyle(DS.textSecondary)
+                        .lineLimit(1)
+                    // It opens where it stands, as Home's "7 more" does.
+                    Image(systemName: "chevron.down").dsGlyph(.tick, weight: .bold)
+                        .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
+                }
                 Spacer(minLength: DS.Space.s2)
                 walletRowFigure(figure, tone: DS.textSecondary)
             }

@@ -28,12 +28,14 @@ struct HomeSlipPaper: View {
     /// a chat", E).** A bubble never spans the thread, so the paper stops
     /// this far short of where the rows end, and its words with it.
     /// The places' bubble stops as far short of the other edge.
-    static let short: CGFloat = DS.Space.s8 + DS.Space.s2
+    /// Its words then start in the holdings' names' column, over them.
+    static let short: CGFloat = DS.Mark.row + DS.Space.s4
     /// Where a line on the paper ends.
     static var lineTrailing: CGFloat { DSRoomChassis.rowInset + moneyShort }
-    /// The balance's bubble runs wider than a message, for a larger figure
-    /// (owner, 2026-12-15: "you can make the balance bigger no?").
-    static let moneyShort: CGFloat = DS.Space.s4
+    /// The balance ends where the holdings card under it does (2026-12-16):
+    /// 18pt short of it, the two edges read as a miss, not as a bubble. A
+    /// larger figure too (owner, 2026-12-15: "you can make the balance bigger no?").
+    static let moneyShort: CGFloat = 0
     /// The bubble's corner, a step rounder than the feed's for its size.
     static let corner: CGFloat = 28
 
