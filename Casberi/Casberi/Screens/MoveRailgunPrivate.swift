@@ -149,7 +149,7 @@ final class RailgunMove {
     /// address lands as sent to it, never "privately" (prd §1988 item 3).
     private var landed: String {
         if mode == .swap { return String(localized: "Swapped privately") }
-        if !toPrivate, toSomeoneElse, let recipient { return String(localized: "Sent to \(AddressTail.short(recipient))") }
+        if !toPrivate, toSomeoneElse, let recipient { return String(localized: "Sent to \(AddressBook.shared.name(for: recipient) ?? AddressTail.short(recipient))") }
         return Self.landedWords
     }
 
@@ -159,7 +159,7 @@ final class RailgunMove {
     /// hidden): sent to its tail. To your own account: back in it.
     var sentWords: String {
         if toPrivate { return String(localized: "Sent privately.") }
-        if toSomeoneElse, let recipient { return String(localized: "Sent to \(AddressTail.short(recipient)).") }
+        if toSomeoneElse, let recipient { return String(localized: "Sent to \(AddressBook.shared.name(for: recipient) ?? AddressTail.short(recipient)).") }
         return String(localized: "Back in your account.")
     }
     /// The broadcaster's terms for the picked amount.
@@ -1309,8 +1309,8 @@ struct MoveRailgunSentence<Head: View>: View {
                 // broadcaster sends it, §1721 item 3); a tap picks who.
                 MoveWordsClause(glue: String(localized: "to"),
                                 words: !move.pays.isEmpty ? String(localized: "\(move.pays.count + (move.recipient == nil ? 0 : 1)) people's private balances.")
-                                    : move.toPrivate ? String(localized: "\(YourAccount.short(move.recipient ?? ""))'s private balance.")
-                                    : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") + "." : String(localized: "your account."),
+                                    : move.toPrivate ? String(localized: "\(AddressBook.shared.name(for: move.recipient ?? "") ?? YourAccount.short(move.recipient ?? ""))'s private balance.")
+                                    : move.toSomeoneElse ? (AddressBook.shared.name(for: move.recipient ?? "") ?? YourAccount.short(move.recipient ?? "")) + "." : String(localized: "your account."),
                                 ink: DS.textPrimary,
                                 action: {
                                     guard picking else { return }
@@ -1806,9 +1806,8 @@ struct MoveRailgunSentence<Head: View>: View {
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Railgun", glyph: "lock.fill") { leave(.switchOff) })
             // A Railgun address you saved is said by its name (prd §1965).
             // The name keeps the address's tail, to check by (prd §1965a, as §1964b).
-            let to = move.toPrivate ? (AddressBook.shared.name(for: move.recipient ?? "").map { "\($0) · \(AddressTail.short(move.recipient ?? ""))" }
-                                        ?? YourAccount.short(move.recipient ?? ""))
-                : move.toSomeoneElse ? YourAccount.short(move.recipient ?? "") : String(localized: "Your public account")
+            // So is a public address you saved (2026-12-15): picking ana.eth read "...ba72".
+            let to = move.toPrivate || move.toSomeoneElse ? Self.said(move.recipient ?? "") : String(localized: "Your public account")
             if move.pays.isEmpty {
                 out.append(MoveDeckStep(id: "to", word: String(localized: "To"), answered: true, value: to,
                                         face: move.recipient ?? YourAccountDemo.shownAddress) {
@@ -1888,7 +1887,7 @@ struct MoveRailgunSentence<Head: View>: View {
         return out
     }
 
-    /// A Railgun address as a line says it: its name and tail, or its tail.
+    /// An address as a line says it: its name and tail, or its tail.
     private static func said(_ address: String) -> String {
         AddressBook.shared.name(for: address).map { "\($0) · \(AddressTail.short(address))" } ?? YourAccount.short(address)
     }

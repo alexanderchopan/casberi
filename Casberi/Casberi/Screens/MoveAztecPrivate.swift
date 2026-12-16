@@ -1631,7 +1631,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // The payments Add another kept, each with its × (prd §1952).
             for pay in move.pays {
                 out.append(MoveDeckStep(id: "pay-\(pay.id.uuidString)", word: String(localized: "To"), answered: true,
-                                        value: "\(AddressTail.short(pay.recipient)) · \(pay.amount) \(move.symbol)",
+                                        value: "\(AddressBook.shared.name(for: pay.recipient) ?? AddressTail.short(pay.recipient)) · \(pay.amount) \(move.symbol)",
                                         remove: { withAnimation(DS.Motion.standard) { move.removePay(pay.id) } },
                                         face: pay.recipient) {})
             }

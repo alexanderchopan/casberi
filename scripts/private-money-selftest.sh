@@ -195,7 +195,7 @@ use "$MSCREEN" 'chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveR
     || { echo "✗ On its way's steps sheet moves money: that is Move's alone (prd §1779)"; exit 1; }
 [[ ! -e Casberi/Casberi/Screens/MovePrivateSheet.swift ]] || { echo "✗ the standalone Move to private sheet is back"; exit 1; }
 use "$MPRIV" 'MoveWord(YourAccount.short(address), ink: DS.textPrimary)' "the address to fund is no longer drawn by its tail"
-use "$MPRIV" 'MoveWord(YourAccount.short(to), ink: MoveSentence.settledInk)' "the recipient is no longer drawn by its tail"
+use "$MPRIV" 'MoveWord(AddressBook.shared.name(for: to) ?? YourAccount.short(to), ink: MoveSentence.settledInk)' "the recipient is no longer drawn by its name, else its tail"
 ! grep -qE 'prefix\([0-9]+\)' "$MPRIV" || { echo "✗ the sentence draws an address's head"; exit 1; }
 use "Casberi/Casberi/Model/PrivateMove.swift" 'let relayed = try await engine.relay(handle: spend.handle)' "a private send no longer goes through the relayer"
 use "Casberi/Casberi/Model/PrivateMove.swift" 'PrivateMoneyStore.shared.maxSpend(chainId: network.chainId, symbol: "ETH", limit: Self.maxInputs)' "a private send's amounts are not what one send may spend (MAX_INPUTS notes, 2026-11-28)"

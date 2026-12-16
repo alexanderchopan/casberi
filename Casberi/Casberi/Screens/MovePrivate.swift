@@ -309,7 +309,7 @@ struct MovePrivateSentence<Head: View>: View {
                     } else if move.link != nil {
                         MoveWord(String(localized: "a link"), ink: MoveSentence.settledInk)
                     } else if let to = move.recipient {
-                        MoveWord(YourAccount.short(to), ink: MoveSentence.settledInk)
+                        MoveWord(AddressBook.shared.name(for: to) ?? YourAccount.short(to), ink: MoveSentence.settledInk)
                     } else {
                         MoveWord(String(localized: "address"), ink: open == .recipient ? DS.moveInk : DS.textTertiary)
                     }
@@ -545,7 +545,10 @@ struct MovePrivateSentence<Head: View>: View {
             out.append(MoveDeckStep(id: "from", word: String(localized: "From"), answered: true,
                                     value: "Privacy Pools", glyph: "lock.fill") { leave(.switchOff) })
             let to: String? = move.tag.map(ZkMoneyWire.display)
-                ?? (move.link != nil ? String(localized: "A link") : move.recipient.map(YourAccount.short))
+                ?? (move.link != nil ? String(localized: "A link") : move.recipient.map { to in
+                    // A saved name, with the tail to check by (as Railgun's, 2026-12-15).
+                    AddressBook.shared.name(for: to).map { "\($0) · \(AddressTail.short(to))" } ?? YourAccount.short(to)
+                })
             out.append(MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .recipient,
                                     answered: to != nil, value: to,
                                     face: move.tag == nil && move.link == nil ? move.recipient : nil) { toggle(.recipient) })
