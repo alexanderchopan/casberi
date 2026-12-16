@@ -158,14 +158,27 @@ enum RoundUpsPot {
 
     private static let carriedKey = "yourAccount.roundUps.carriedAt"
     private static let savedKey = "yourAccount.roundUps.savedUnseen"
+    private static let savedHomeKey = "yourAccount.roundUps.savedOnHome"
 
     /// What Round-ups last moved into your private balance, in the dollar's
     /// units, until the Round-ups page has shown it once (its "Saved" stamp).
     static var savedUnseen: String? {
         get { UserDefaults.standard.string(forKey: savedKey) }
         set {
-            if let newValue { UserDefaults.standard.set(digits(newValue), forKey: savedKey) }
-            else { UserDefaults.standard.removeObject(forKey: savedKey) }
+            if let newValue {
+                UserDefaults.standard.set(digits(newValue), forKey: savedKey)
+                savedOnHome = newValue
+            } else { UserDefaults.standard.removeObject(forKey: savedKey) }
+        }
+    }
+
+    /// The same amount, as Home's row says it ("$10.40 now private"): until
+    /// the Round-ups page is opened or the next change lands.
+    static var savedOnHome: String? {
+        get { UserDefaults.standard.string(forKey: savedHomeKey) }
+        set {
+            if let newValue { UserDefaults.standard.set(digits(newValue), forKey: savedHomeKey) }
+            else { UserDefaults.standard.removeObject(forKey: savedHomeKey) }
         }
     }
 

@@ -654,8 +654,14 @@ changes", in the same release).** `HomeFigureCircle`: when Transactions'
 figure on Home differs from the last one you were shown, a grey loop
 (systemGray2, 2.5pt, a fixed wander) draws itself round it in 0.7s, holds,
 and fades; under Reduce Motion it fades in whole. At rest nothing is drawn,
-so the rule above stands. It is the only drawn mark in the app, and only on
-that figure; a masked figure is never circled.
+so the rule above stands. It is the only drawn mark in the app, on two
+figures: that one, and Round-ups' the once its money turns private
+(2026-12-15, below); a masked figure is never circled.
+
+**Round-ups says it went private (2026-12-15, user: "i do think it is
+confusing").** A move emptied the row to "$0.00 of $10", which read as money
+gone. It says "$10.40 now private" instead, circled once by the marker, until
+you open Round-ups or the next change lands.
 
 **It prints when money changes, never on open (2026-12-12).** Money in, and
 your own send once its slip has torn off, bring the new figure up in one

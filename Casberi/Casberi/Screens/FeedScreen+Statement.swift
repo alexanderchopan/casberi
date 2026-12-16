@@ -641,6 +641,8 @@ final class RoundUpsSavedShow {
         #endif
         guard let moved, moved > 0 else { return }
         RoundUpsPot.savedUnseen = nil
+        RoundUpsPot.savedOnHome = nil
+        SpendingReading.shared.rereadRoundUps()
         playing = true
         NSLog("[Casberi] roundUpsSaved: %.2f", moved)
         saved = moved

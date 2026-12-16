@@ -198,9 +198,20 @@ final class SpendingReading {
         readPage(now: now, calendar: calendar)
     }
 
+    /// What Round-ups last moved into your private balance, while Home's row
+    /// says so (`RoundUpsPot.savedOnHome`).
+    private(set) var roundUpsSaved: Double? = {
+        #if DEBUG
+        if let usd = Double(UserDefaults.standard.string(forKey: "roundUpsSavedSample") ?? "") { return usd }
+        #endif
+        return RoundUpsPot.savedOnHome.map(RoundUpsPot.dollars)
+    }()
+
     /// What Round-ups holds changed (a send, a Buy, a read of Aave): the
     /// figure follows now, not at the next pull, with no fetch.
     func rereadRoundUps(now: Date = .now, calendar: Calendar = .current) {
+        let saved = RoundUpsPot.savedOnHome.map(RoundUpsPot.dollars)
+        if saved != roundUpsSaved { roundUpsSaved = saved }
         let holds = RoundUpsPot.dollars(RoundUpsPot.shown)
         guard holds != roundUpsWaiting else { return }
         roundUpsWaiting = holds

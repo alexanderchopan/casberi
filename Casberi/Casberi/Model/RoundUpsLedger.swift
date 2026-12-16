@@ -73,6 +73,8 @@ enum RoundUpsLedger {
     /// A send rounded up: keep what it set aside.
     static func add(words: String, change: Double, to: String? = nil, amount: String? = nil, at: Date = .now) {
         guard change.isFinite, change >= 0.005 else { return }
+        // New change counts again: Home's "now private" has been said.
+        RoundUpsPot.savedOnHome = nil
         var next = [Entry(at: at, words: words, change: change, to: to, amount: amount)] + entries
         if next.count > cap { next.removeLast(next.count - cap) }
         save(next)

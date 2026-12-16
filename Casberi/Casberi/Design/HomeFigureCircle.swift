@@ -14,6 +14,13 @@ struct HomeFigureCircle: ViewModifier {
     /// How far over and under the figure the loop runs. A large figure's own
     /// line has that air already, and its name stands right above it.
     var air: CGFloat = DS.Space.s2
+    /// How far past its sides: less beside a chevron.
+    var sides: CGFloat = DS.Space.s3
+    /// Where the last figure shown is kept; each figure circled has its own.
+    var seenKey = Self.seenKey
+    /// The words are news whenever they stand (Round-ups gone private), so
+    /// the first is circled too, and their leaving is forgotten.
+    var always = false
 
     @Environment(\.accessibilityReduceMotion) private var still
     @State private var drawn: CGFloat = 0
@@ -28,7 +35,7 @@ struct HomeFigureCircle: ViewModifier {
             HomeMarkerPath()
                 .trim(from: 0, to: drawn)
                 .stroke(HomeMarkerPath.ink, style: StrokeStyle(lineWidth: 2.5, lineCap: .round, lineJoin: .round))
-                .padding(.horizontal, -DS.Space.s3)
+                .padding(.horizontal, -sides)
                 .padding(.vertical, -air)
                 .opacity(shown)
                 .allowsHitTesting(false)
@@ -39,6 +46,7 @@ struct HomeFigureCircle: ViewModifier {
     }
 
     private func compare(_ now: String?) {
+        if now == nil, always { DefaultsWrite.remove(seenKey) }
         guard let now, !now.contains(BalancePrivacy.mask) else { return }
         #if DEBUG
         if UserDefaults.standard.bool(forKey: "figureCircleSample") {
@@ -47,10 +55,10 @@ struct HomeFigureCircle: ViewModifier {
             return
         }
         #endif
-        let seen = UserDefaults.standard.data(forKey: Self.seenKey).flatMap { String(data: $0, encoding: .utf8) }
-        DefaultsWrite.set(Data(now.utf8), forKey: Self.seenKey)
-        guard let seen, seen != now else { return }
-        NSLog("figureCircle: %@ → %@", seen, now)
+        let seen = UserDefaults.standard.data(forKey: seenKey).flatMap { String(data: $0, encoding: .utf8) }
+        DefaultsWrite.set(Data(now.utf8), forKey: seenKey)
+        guard seen != now, seen != nil || always else { return }
+        NSLog("figureCircle: %@ → %@", seen ?? "-", now)
         play(after: 0.6)
     }
 
@@ -80,6 +88,12 @@ extension View {
     /// Circle this figure once, when its words change (`HomeFigureCircle`).
     func homeFigureCircle(_ words: String?, air: CGFloat = DS.Space.s2) -> some View {
         modifier(HomeFigureCircle(words: words, air: air))
+    }
+
+    /// Round-ups' row on Home, the once its money turned private.
+    func homeSavedCircle(_ words: String?) -> some View {
+        modifier(HomeFigureCircle(words: words, air: DS.Space.s1, sides: DS.Space.s2,
+                                  seenKey: "home.savedCircle.seen", always: true))
     }
 }
 
@@ -149,5 +163,14 @@ struct HomeMarkerPath: Shape {
             z ^= z >> 31
             return lo + (hi - lo) * CGFloat(Double(z >> 11) / Double(1 << 53))
         }
+    }
+}
+
+/// The marker on the one row that asks for it; every other row as it was.
+struct HomeSavedCircle: ViewModifier {
+    let words: String??
+
+    func body(content: Content) -> some View {
+        if let words { content.homeSavedCircle(words) } else { content }
     }
 }

@@ -178,6 +178,10 @@ grep -qF 'crossing: rodeAside ? roundUp.carry : "0",' "$S" \
   || { echo "✗ a move after a send takes the change still crossing out of what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
+# Home says a move went private until the page is opened or the next change lands.
+grep -qF 'savedOnHome = newValue' "Casberi/Casberi/Model/RoundUpsPot.swift" && grep -qF 'RoundUpsPot.savedOnHome = nil' "Casberi/Casberi/Model/RoundUpsLedger.swift" \
+  && grep -qF 'RoundUpsPot.savedOnHome = nil' "Casberi/Casberi/Screens/FeedScreen+Statement.swift" \
+  || { echo "✗ Home's \"now private\" never comes, or never leaves"; exit 1; }
 # An account Privacy Pools does not know: crosses plain, then registered with its deposit.
 C="Casberi/Casberi/Model/RoundUpsPot+Chain.swift"; O="Casberi/Casberi/Model/RoundUpsFirstMove.swift"
 grep -qF 'if !known {' "$C" && grep -qF 'RoundUpsFirstMove.cross(total, account: account)' "$C" \
