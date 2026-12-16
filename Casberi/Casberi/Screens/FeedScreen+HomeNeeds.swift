@@ -42,7 +42,7 @@ extension FeedScreen {
                 if folds {
                     HomeHoldingLine(name: fold.asksOpen ? String(localized: "Less")
                                         : String(localized: "\(asks.count - Self.homeAsksShown) more"),
-                                    nameInk: DS.textSecondary, tail: fold.asksOpen ? .up : .down,
+                                    nameInk: DS.textSecondary, quiet: true,
                                     act: { withAnimation(DS.Motion.standard) { fold.toggleAsks() } })
                 }
             }

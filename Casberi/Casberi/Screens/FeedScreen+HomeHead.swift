@@ -138,7 +138,7 @@ extension FeedScreen {
                 // "Home as a collage", 1: "lets ship 1 … but make the values
                 // gray").** The slip holds what adds up; the places that do
                 // not stand under it in their own bubble, on the other side:
-                // a name, the grey figure, the chevron.
+                // a name and its figure.
                 homeActivityRows(visible)
             }
             // What is new stands on its panel from here down (prd §1858).
@@ -699,10 +699,13 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
-    /// One of the places: a white name, dots, a grey figure, the chevron.
-    /// `short` is what it says abreast, under its name.
+    /// One of the places: its name and its figure, no chevron (owner,
+    /// 2026-12-16: "take all chevrons off").
+    /// `short` is what it says abreast, under its name; `of`, the grey words
+    /// after it that say what it counts ("Dec", "of $10"), as Transactions
+    /// says "today".
     private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?,
-                                  short: Text? = nil,
+                                  short: Text? = nil, of: String? = nil,
                                   circled: String?? = nil, action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
@@ -712,22 +715,23 @@ extension FeedScreen {
         } label: {
             HomeAbreastSwitch {
                 VStack(alignment: .leading, spacing: 0) {
-                    // The chevron Transactions wears over them (owner,
-                    // 2026-12-16): without it they read as figures, not doors.
-                    HStack(spacing: DS.Space.s1) {
-                        Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
-                            // A long figure gives way, never a name.
-                            .minimumScaleFactor(0.8)
-                        homePlaceChevron
+                    Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        // A long figure gives way, never a name.
+                        .minimumScaleFactor(0.8)
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                        // The size of every amount on the card over it (owner,
+                        // 2026-12-16: "need to be bigger somehow").
+                        (short ?? figure ?? Text(verbatim: " "))
+                            .dsText(.price20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
+                            .minimumScaleFactor(0.7)
+                            .contentTransition(.numericText())
+                            .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
+                            .modifier(HomeSavedCircle(words: circled))
+                        if let of {
+                            Text(verbatim: of).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                .minimumScaleFactor(0.7)
+                        }
                     }
-                    // The size of every amount on the card over it (owner,
-                    // 2026-12-16: "need to be bigger somehow").
-                    (short ?? figure ?? Text(verbatim: " "))
-                        .dsText(.price20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
-                        .minimumScaleFactor(0.7)
-                        .contentTransition(.numericText())
-                        .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
-                        .modifier(HomeSavedCircle(words: circled))
                 }
                 .lineLimit(1)
                 .frame(minHeight: 50)
@@ -749,18 +753,13 @@ extension FeedScreen {
                             .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textSecondary)
                             .modifier(HomeSavedCircle(words: circled))
                     }
-                    homePlaceChevron
                 }
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
                     Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
-                    HStack(spacing: DS.Space.s2) {
-                        if let figure {
-                            figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
-                                .fixedSize(horizontal: false, vertical: true)
-                        }
-                        Spacer(minLength: 0)
-                        homePlaceChevron
+                    if let figure {
+                        figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 .padding(.vertical, DS.Space.s1)
@@ -771,13 +770,6 @@ extension FeedScreen {
             }
         }
         .buttonStyle(RowPress())
-    }
-
-    private var homePlaceChevron: some View {
-        Image(systemName: "chevron.right")
-            .dsGlyph(.tick, weight: .bold)
-            .foregroundStyle(DS.textSecondary)
-            .accessibilityHidden(true)
     }
 
     /// One place on Home: a network or a private place, with all it holds.
@@ -1057,13 +1049,16 @@ extension FeedScreen {
         let reading = SpendingReading.shared
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let spent = !(reading.page.places.isEmpty && reading.page.subscriptions.isEmpty)
+        // A past month left open names itself, never this one.
+        let at = SpendingReading.clock(month: reading.month, now: .now)
         homeActivityLine(WalletSection.spending.label,
                          flies: spent && mask == nil
                              ? (Self.statementMoney(Self.statementSpent(reading.page)),
-                                Self.statementSpentWords(reading.page, window: reading.window, mask: nil)) : nil,
-                         figure: spent ? Text(verbatim: Self.statementSpentWords(reading.page, window: reading.window, mask: mask)) : nil,
+                                Self.statementSpentWords(reading.page, window: reading.window, now: at, mask: nil)) : nil,
+                         figure: spent ? Text(verbatim: Self.statementSpentWords(reading.page, window: reading.window, now: at, mask: mask)) : nil,
                          short: mask.map { Text(verbatim: $0) }
-                             ?? (reading.read || spent ? Text(verbatim: Self.homeSmallMoney(Self.statementSpent(reading.page))) : nil)) {
+                             ?? (reading.read || spent ? Text(verbatim: Self.homeSmallMoney(Self.statementSpent(reading.page))) : nil),
+                         of: reading.read || spent ? Self.homeStatementWhen(reading.window, now: at) : nil) {
             homeOpen(.spending)
         }
         // Whose money Home shows, as the page reads it (prd §1524), then
@@ -1099,11 +1094,8 @@ extension FeedScreen {
                 open()
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
-                    HStack(spacing: DS.Space.s1) {
-                        Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
-                        homePlaceChevron
-                    }
-                    .foregroundStyle(DS.textSecondary)
+                    Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
+                        .foregroundStyle(DS.textSecondary)
                     HomeDayFaces(faces: net.faces) {
                         HomeLeadFigure(words: net.words, money: net.money)
                             .homeFigureCircle(net.words, air: 0)
@@ -1187,8 +1179,21 @@ extension FeedScreen {
                                 figure: Text(verbatim: saved ?? Self.spendingRoundUpWaiting(waiting, mask: mask)),
                                 short: Text(verbatim: saved != nil ? String(localized: "Now private")
                                             : mask ?? Self.homeSmallMoney(waiting)),
+                                // It fills toward its next move; past it, the
+                                // amount alone.
+                                of: saved == nil && mask == nil && waiting < RoundUpsPot.dollars(RoundUpsPot.shownTarget)
+                                    ? String(localized: "of \(RoundUpsPot.targetWords)") : nil,
                                 circled: .some(mask == nil ? saved : nil)) {
             homeOpen(.roundUps)
+        }
+    }
+
+    /// When Statement's figure was spent, after it: "Dec", "this week"
+    /// (owner, 2026-12-16: "is it clear that 1252$ is in Dec").
+    static func homeStatementWhen(_ window: Spending.Window, now: Date) -> String {
+        switch window {
+        case .month: now.formatted(.dateTime.month(.abbreviated))
+        case .week: String(localized: "this week")
         }
     }
 
@@ -1215,7 +1220,7 @@ extension FeedScreen {
 
     /// **HOME'S DOORS, ONE ROW OF WORDS (prd §1850, over §1849's round
     /// buttons):** Account (or the verb that makes or finishes it), Risks and
-    /// Apps, each a word and a chevron (`DSHomeDoor`) at the page title's
+    /// Apps, each a word (`DSHomeDoor`) at the page title's
     /// rung, leading the page. Risks takes the attention ink and a count
     /// while a finding is unseen. No address (2026-12-07, over §1868).
     ///
@@ -1224,8 +1229,8 @@ extension FeedScreen {
     @ViewBuilder
     func homeAccountLine(apps: Bool, bare: Bool) -> some View {
         ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: DS.Space.s6) { homeDoors(apps: apps, bare: bare) }
             HStack(alignment: .center, spacing: DS.Space.s4) { homeDoors(apps: apps, bare: bare) }
-            HStack(alignment: .center, spacing: DS.Space.s2) { homeDoors(apps: apps, bare: bare) }
             VStack(alignment: .leading, spacing: 0) { homeDoors(apps: apps, bare: bare) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)

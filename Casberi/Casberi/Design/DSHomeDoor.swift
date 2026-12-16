@@ -2,16 +2,16 @@ import SwiftUI
 
 /// **HOME'S DOORS ARE WORDS (prd §1850, user, of the bar of buttons: "the
 /// glass is probably totally all wrong bc those are actual pages someone
-/// goes to"; of this: "the chevrons are a great touch").** Account, Risks and
-/// Apps are places, so each is drawn as the balance over them already is: a
-/// word and a grey chevron (§1815, §1838). No disc, no bar, no glyph.
+/// goes to").** Account, Risks and Apps are places, each a word alone: the
+/// chevrons went with all of Home's (owner, 2026-12-16: "take all chevrons
+/// off"). No disc, no bar, no glyph.
 ///
 /// A door changes only to say something: Risks takes the attention ink and
 /// a count while a finding is unseen, and Account takes it while its setup
-/// waits (§1004: the word takes the ink, the chevron keeps the hue).
+/// waits (§1004).
 struct DSHomeDoor: View {
     enum Tone: Equatable {
-        /// Nothing to say: a white word, a grey chevron.
+        /// Nothing to say: the word alone.
         case rest
         /// Something waits on you behind this door.
         case attention
@@ -33,11 +33,6 @@ struct DSHomeDoor: View {
             if let count, count > 0 {
                 Text(verbatim: "\(count)").monospacedDigit()
             }
-            Image(systemName: "chevron.right")
-                .dsGlyph(.tick, weight: .bold)
-                .foregroundStyle(tone == .attention ? DS.attention : DS.textSecondary)
-                .padding(.leading, 2)
-                .accessibilityHidden(true)
         }
         .dsText(.body17)
         .fontWeight(title ? .medium : .bold)
@@ -47,7 +42,8 @@ struct DSHomeDoor: View {
         // text sizes the doors shrank by different amounts and then cut
         // ("Accou…"); the row wraps instead (`homeAccountLine`).
         .fixedSize()
-        .frame(minHeight: DS.Hit.min)
+        // A short word ("Apps") is still a whole target.
+        .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .leading)
         .contentShape(Rectangle())
         .animation(DS.Motion.standard, value: tone)
         .accessibilityElement(children: .ignore)

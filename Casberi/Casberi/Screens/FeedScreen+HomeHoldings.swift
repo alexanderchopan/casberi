@@ -77,9 +77,9 @@ final class HoldingsFold {
 /// put holdings on home and then also on a second page, that just means we
 /// failed at it on home").** Three chips and one card under the balance. All
 /// is what your apps hold (Linked), then your biggest tokens, so the rows add
-/// up to the balance; Private and Public are their places. One rule (owner,
-/// 2026-12-16): a chevron down opens here, a place or a token alike; a
-/// chevron right goes to a page. The rows inside open a sheet.
+/// up to the balance; Private and Public are their places. A place or a token
+/// opens here, Linked goes to its page, and the rows inside open a sheet;
+/// none wears a chevron at rest (owner, 2026-12-16: "take all chevrons off").
 extension FeedScreen {
     /// The lens is your own money's: never an app's pick nor a followed
     /// wallet's, which hold one kind of thing.
@@ -221,30 +221,30 @@ extension FeedScreen {
             if let small, !smallOpen {
                 let usd = assets[small...].reduce(0) { $0 + $1.usd }
                 HomeHoldingLine(name: String(localized: "\(assets.count - small) under $10"), nameInk: DS.textSecondary,
-                                figure: mask ?? WalletValue.exactMoney(usd), figureInk: DS.textSecondary, tail: .down,
+                                figure: mask ?? WalletValue.exactMoney(usd), figureInk: DS.textSecondary, quiet: true,
                                 act: { withAnimation(DS.Motion.standard) { fold.openSmallRows(HoldingsFold.allSmall) } })
             } else if assets.count > Self.homeTokenCap {
                 // Past what a page should draw, the searchable list.
                 HomeHoldingLine(name: String(localized: "See all \(assets.count) tokens"), nameInk: DS.textSecondary,
-                                tail: .right, act: { feedSheet = .walletTokens })
+                                quiet: true, act: { feedSheet = .walletTokens })
             }
         } else if !rest.isEmpty || !extras.isEmpty {
             let usd = rest.reduce(0) { $0 + $1.usd }
             HomeHoldingLine(name: rest.isEmpty ? String(localized: "More") : String(localized: "\(rest.count) more"),
                             nameInk: DS.textSecondary,
                             figure: rest.isEmpty ? nil : mask ?? WalletValue.exactMoney(usd),
-                            figureInk: DS.textSecondary, tail: .down,
+                            figureInk: DS.textSecondary, quiet: true,
                             act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } })
         }
         if fold.more {
             VStack(spacing: 0) {
                 ForEach(extras) { extra in
-                    HomeHoldingLine(name: extra.name, figure: extra.figure, figureInk: extra.ink, tail: .right,
+                    HomeHoldingLine(name: extra.name, figure: extra.figure, figureInk: extra.ink, quiet: true,
                                     act: extra.open)
                 }
             }
             .padding(.top, extras.isEmpty ? 0 : DS.Space.s2)
-            HomeHoldingLine(name: String(localized: "Less"), nameInk: DS.textSecondary, tail: .up,
+            HomeHoldingLine(name: String(localized: "Less"), nameInk: DS.textSecondary, quiet: true,
                             act: { withAnimation(DS.Motion.standard) { fold.toggleMore() } })
         }
     }
@@ -539,39 +539,36 @@ enum HomeHoldingPitch {
 
 /// **ONE ROW, ONE SIZE (owner, 2026-12-16, over the size-is-worth rows:
 /// "it kind of makes things busy").** A mark, a name, at most one short fact,
-/// a figure. A chevron after the name says what the tap does: down opens
-/// here, right goes. After the name, as Transactions and the doors wear
-/// theirs, so every amount on the card ends on one edge (2026-12-16).
+/// a figure. Every row opens, so none says so at rest (owner, 2026-12-16:
+/// "take all chevrons off"); an open one wears a chevron up after its name,
+/// the way to shut it, and every amount ends on one edge.
 struct HomeHoldingLine<Mark: View>: View {
-    enum Tail: String { case down = "chevron.down", up = "chevron.up", right = "chevron.right" }
-
     let name: String
     var nameInk: Color = DS.textPrimary
     var fact: String? = nil
     var factInk: Color = DS.textSecondary
     var figure: String? = nil
     var figureInk: Color = DS.textPrimary
-    var tail: Tail? = nil
+    /// A grey line of the card's own (more, less), a step under its rows.
+    var quiet = false
     /// Its height, in rows.
     var tall = 1.0
     /// What is said aloud and not drawn (the places a token sits in).
     var spoken: String? = nil
     /// Open or shut, for a row that opens in place.
     var state: Bool? = nil
-    /// It goes to a page, at a row's own size (Linked).
-    var goes = false
     let act: (() -> Void)?
     let mark: Mark
 
     static var gap: CGFloat { DS.Space.s4 }
 
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
-         figure: String? = nil, figureInk: Color = DS.textPrimary, tail: Tail? = nil,
-         pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, goes: Bool = false, act: (() -> Void)?,
+         figure: String? = nil, figureInk: Color = DS.textPrimary, quiet: Bool = false,
+         pitch tall: Double = 1, spoken: String? = nil, state: Bool? = nil, act: (() -> Void)?,
          @ViewBuilder mark: () -> Mark) {
         self.name = name; self.nameInk = nameInk; self.fact = fact; self.factInk = factInk
-        self.figure = figure; self.figureInk = figureInk; self.tail = tail
-        self.tall = tall; self.spoken = spoken; self.state = state; self.goes = goes; self.act = act; self.mark = mark()
+        self.figure = figure; self.figureInk = figureInk; self.quiet = quiet
+        self.tall = tall; self.spoken = spoken; self.state = state; self.act = act; self.mark = mark()
     }
 
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
@@ -582,7 +579,7 @@ struct HomeHoldingLine<Mark: View>: View {
     var body: some View {
         if let act {
             Button {
-                if tail != nil || state != nil { DSHaptic.selection() }
+                if quiet || state != nil { DSHaptic.selection() }
                 act()
             } label: { line }
                 .buttonStyle(RowPress())
@@ -638,7 +635,7 @@ struct HomeHoldingLine<Mark: View>: View {
         .contentShape(Rectangle())
     }
 
-    /// The name and its chevron, what stands beside them, and the money.
+    /// The name (and an open row's chevron), what stands beside it, and the money.
     private func headline<Beside: View>(@ViewBuilder _ beside: () -> Beside) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             // The name's own baseline, its chevron at the letters' middle.
@@ -655,7 +652,7 @@ struct HomeHoldingLine<Mark: View>: View {
 
     private var title: some View {
         // A grey line is a step quieter than what it stands under.
-        Text(verbatim: name).dsText(tail == nil ? .heading20 : .body17).fontWeight(.medium).foregroundStyle(nameInk)
+        Text(verbatim: name).dsText(quiet ? .body17 : .heading20).fontWeight(.medium).foregroundStyle(nameInk)
     }
 
     @ViewBuilder private var said: some View {
@@ -664,35 +661,28 @@ struct HomeHoldingLine<Mark: View>: View {
 
     @ViewBuilder private var money: some View {
         if let figure {
-            Text(verbatim: figure).dsText(tail == nil ? .price20 : .body17)
-                .fontWeight(tail == nil ? .semibold : .medium)
+            Text(verbatim: figure).dsText(quiet ? .body17 : .price20)
+                .fontWeight(quiet ? .medium : .semibold)
                 .monospacedDigit().foregroundStyle(figureInk)
                 .contentTransition(.numericText())
         }
     }
 
     @ViewBuilder private var chevron: some View {
-        if let tail {
-            Image(systemName: tail.rawValue).dsGlyph(.tick, weight: .bold)
+        if state == true {
+            Image(systemName: "chevron.up").dsGlyph(.tick, weight: .bold)
                 .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
-        } else if goes {
-            Image(systemName: Tail.right.rawValue).dsGlyph(.tick, weight: .bold)
-                .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
-        } else if let state {
-            // It opens where it stands: its chevron turns with it.
-            Image(systemName: Tail.down.rawValue).dsGlyph(.tick, weight: .bold)
-                .foregroundStyle(DS.textSecondary).accessibilityHidden(true)
-                .rotationEffect(.degrees(state ? 180 : 0))
+                .transition(.opacity)
         }
     }
 }
 
 extension HomeHoldingLine where Mark == Color {
     init(name: String, nameInk: Color = DS.textPrimary, fact: String? = nil, factInk: Color = DS.textSecondary,
-         figure: String? = nil, figureInk: Color = DS.textPrimary, tail: Tail? = nil,
+         figure: String? = nil, figureInk: Color = DS.textPrimary, quiet: Bool = false,
          act: (() -> Void)?) {
         self.init(name: name, nameInk: nameInk, fact: fact, factInk: factInk, figure: figure, figureInk: figureInk,
-                  tail: tail, act: act) { Color.clear }
+                  quiet: quiet, act: act) { Color.clear }
     }
 }
 
@@ -705,7 +695,7 @@ struct HomeLinkedLine: View {
     let act: () -> Void
 
     var body: some View {
-        HomeHoldingLine(name: WalletSection.apps.label, figure: figure, goes: true, act: act) {
+        HomeHoldingLine(name: WalletSection.apps.label, figure: figure, act: act) {
             HomeMarkCluster(marks: apps)
         }
     }

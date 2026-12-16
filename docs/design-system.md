@@ -375,8 +375,7 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   dot after its name; it goes when you open the thing or leave Home. A
   section that is all new draws none, its count says so (2026-12-15). No ring
   (the circles are gone), no check on what you have read.
-- **The chevrons stay** on the balance and the five places (owner: "folks need
-  to know it is tappable and leads somewhere different").
+- No chevrons on Home ("Home is three cards").
 
 Marks stay inside the bubble: a group chat puts faces outside because few
 people speak often, and on Home nearly every bubble is another app. The
@@ -663,11 +662,14 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   before the next comes, and a place opens downward, nothing above it moving.
 - **The balance's line** is one plain white 34pt line ending in a dot, drawn
   once a launch. No chart anywhere else on Home.
-- **Whatever opens says so, after its name** (owner, same day: "do you think it
-  is clear these are tappable"). A chevron stands beside the word, right for a
-  page, down for what opens here, a place or a token (it turns as it opens). A
-  token opens on the places it sits in; the rows inside open sheets. Every amount ends on one edge: a chevron never
-  stands after a figure.
+- **No chevrons (owner, 2026-12-16: "why have any chevrons then", "take all
+  chevrons off"; retires the same day's "whatever opens says so").** Everything
+  on Home opens, so nothing says it: the doors, the tokens and places, "N more",
+  Transactions and its places are words and figures. Marking some would say the
+  rest do not open. One exception is a state: an OPEN token or place wears a
+  chevron up after its name, the way to shut it. No blue words in their place;
+  a press answers the hand. A token opens on the places it sits in; the rows
+  inside open sheets. Every amount ends on one edge.
 - **Shared edges.** All four cards are full width, words at one left pad.
 - **The balance follows the pick (owner, same day: "should the balance line
   change if user taps priate or public or all?").** Private and Public roll the
@@ -675,11 +677,14 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   whole balance sets, so nothing under it moves; the lit chip drops its amount
   and the others wear theirs. Back on All when you leave Home.
 - **Linked leads All:** it is most people's largest line, its four apps' marks
-  two by two in the mark column, the one chevron right.
+  two by two in the mark column.
 - **The places stand side by side** (owner, same day: "make the transactions
   card like the balance one eg the items horizontal", then "need to be bigger somehow"): a `fact15` grey name
-  and its chevron over a `price20` figure, the size of the holdings' amounts, three on one line, four as two pairs
-  (`HomeAbreast`); none is "$0".
+  over a `price20` figure, the size of the holdings' amounts, three on one line, four as two pairs
+  (`HomeAbreast`); none is "$0". A figure says what it counts in small grey
+  words after it, as Transactions says "today": Statement "$1,252 Dec",
+  Round-ups "$6.20 of $10" (owner, same day: "is it clear that 1252$ is in
+  Dec"). Never "/Dec", which reads as a rate.
 - **Needs you is a card of yours, under Transactions (owner, same day: "in a
   way its odd that needs you looks like feed but isnt part of the feed";
   `homeNeedsCard`).** A small amber label, then a row an ask: the app's mark, a
@@ -695,7 +700,7 @@ charts or sorting on the rows.
 **Home's five places were an index (2026-12-14 to 2026-12-16, owner, canvas "Home as a
 collage", 1: "lets ship 1 … but make the values gray").** Transactions,
 Statement, Round-ups, Watchlist and Following stand under the balance, above
-the category icons: a `body17` medium name, the figure grey, the chevron.
+the category icons: a `body17` medium name, the figure grey.
 Later that day they moved into a reply bubble and the dots went ("Home is a
 chat"). One line while it fits; at the largest sizes the
 figure goes under its name. Declined the same day, each built or drawn: the
