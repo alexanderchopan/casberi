@@ -669,7 +669,7 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   words start in the token names' column.
 - **The places stand side by side** (owner, same day: "make the transactions
   card like the balance one eg the items horizontal", then "need to be bigger somehow"): a `fact15` grey name
-  and its chevron over a `body17` figure, three on one line, four as two pairs
+  and its chevron over a `price20` figure, the size of the holdings' amounts, three on one line, four as two pairs
   (`HomeAbreast`); none is "$0".
 - **Needs you counts only past one.** One thing waiting is the row itself.
 - The balance card speaks at its foot only when a reading is behind.

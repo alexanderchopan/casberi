@@ -703,8 +703,10 @@ extension FeedScreen {
                             .minimumScaleFactor(0.8)
                         homePlaceChevron
                     }
+                    // The size of every amount on the card over it (owner,
+                    // 2026-12-16: "need to be bigger somehow").
                     (short ?? figure ?? Text(verbatim: " "))
-                        .dsText(.body17).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
+                        .dsText(.price20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
                         .minimumScaleFactor(0.7)
                         .contentTransition(.numericText())
                         .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)

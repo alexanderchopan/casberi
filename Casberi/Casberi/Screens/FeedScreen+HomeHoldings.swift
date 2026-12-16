@@ -591,21 +591,34 @@ struct HomeHoldingLine<Mark: View>: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    // The name's own baseline, its chevron at the letters' middle.
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
-                        title.lineLimit(1)
-                        chevron.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middle }
+                // The fact beside the name while it fits whole, else under it:
+                // a warning never loses its number.
+                ViewThatFits(in: .horizontal) {
+                    headline { said.lineLimit(1).fixedSize() }
+                    VStack(alignment: .leading, spacing: 0) {
+                        headline { EmptyView() }
+                        said.lineLimit(1).minimumScaleFactor(0.7)
                     }
-                    .layoutPriority(1)
-                    said.lineLimit(1).minimumScaleFactor(0.7)
-                    Spacer(minLength: 0)
-                    money.lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }
         }
         .frame(minHeight: pitch * max(tall, roomy))
         .contentShape(Rectangle())
+    }
+
+    /// The name and its chevron, what stands beside them, and the money.
+    private func headline<Beside: View>(@ViewBuilder _ beside: () -> Beside) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+            // The name's own baseline, its chevron at the letters' middle.
+            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                title.lineLimit(1)
+                chevron.alignmentGuide(.firstTextBaseline) { $0[VerticalAlignment.center] + middle }
+            }
+            .layoutPriority(1)
+            beside()
+            Spacer(minLength: 0)
+            money.lineLimit(1).fixedSize().layoutPriority(2)
+        }
     }
 
     private var title: some View {
