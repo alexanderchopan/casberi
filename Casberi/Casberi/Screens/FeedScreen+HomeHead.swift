@@ -36,7 +36,7 @@ extension FeedScreen {
     @ViewBuilder
     func homeHeadSection(_ visible: [Thing], panel: Bool) -> some View {
         // Nothing to say at the card's foot: the card is one row, whole.
-        let quietFoot = homeSendLine == nil && homeStatus == nil
+        let quietFoot = homeSendLine == nil
         Section {
             // **THE PLACES STAND WHERE A PAGE'S TITLE DOES (2026-12-07, user:
             // "i think home looks cleaner now").** Account, Risks and Apps
@@ -98,21 +98,19 @@ extension FeedScreen {
             // what is new, the head is your money.
             if !homeBare {
                 // The lines stand clear of the feed's panel (prd §1868), and
-                // that air carries the head's status line.
-                // The slip's foot: a reading that is behind says so here
-                // (user, 2026-12-12: "i don't know about positives"), then
-                // the card's rounded foot.
+                // that air carries the send being checked, then the card's
+                // rounded foot. A reading that is behind says so beside the
+                // change (`HomeArrivalBalance.stamp`).
                 if !quietFoot {
-                VStack(spacing: DS.Space.s1) {
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
                     if let sending = homeSendLine {
                         homeSendText(sending)
                             .transition(reduceMotion ? .opacity : .push(from: .bottom))
                     }
-                    homeStatusLine
                 }
                     .clipped()
                     .animation(DS.Motion.slip, value: homeSendLine?.at)
-                    .frame(maxWidth: .infinity)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.bottom, DS.Space.s2)
                     // At least the corner's own height, or the line above
                     // ends in a step where the curve was cut.
@@ -123,7 +121,6 @@ extension FeedScreen {
                     .listRowInsets(EdgeInsets())
                     .homeSlipRow(.foot)
                     .listRowSeparator(.hidden)
-                    .accessibilityHidden(homeSendLine == nil)
                 }
                 // **WHAT YOU HOLD IS ON HOME (2026-12-16), second, between
                 // the balance it adds up to and the places that do not.**
@@ -160,7 +157,7 @@ extension FeedScreen {
             }
         }
         .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-        .lineLimit(2).multilineTextAlignment(.center)
+        .lineLimit(2)
     }
 
     // MARK: - The card
@@ -268,13 +265,13 @@ extension FeedScreen {
                 let side = homeSideUSD
                 let lens: HoldingsLens = side == nil ? .all : HoldingsFold.shared.lens
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
-                                   line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance)) {
-                    // **THE STAMP IS THE HEAD'S STATUS LINE NOW** (canvas
-                    // "Bubbles: refine and delight", 1): a dated balance
-                    // says when under the money (`homeStatusLine`), and
-                    // nothing claims "today" beside it. Grey: the balance is
-                    // the one green thing on Home.
-                    if let side {
+                                   line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
+                                   stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) }) {
+                    // A dated balance says when across from this (`stamp`),
+                    // and nothing claims "today" beside it. Grey: the balance
+                    // is the one green thing on Home. Hidden balances say no
+                    // whole under a side.
+                    if let side, mask == nil {
                         // A side with no record yet says its part of the whole.
                         Text("of \(WalletValue.exactMoney(max(balance, side)))")
                             .dsText(.fact15).monospacedDigit()
@@ -377,21 +374,29 @@ extension FeedScreen {
 
     /// **AND WHAT IS HAPPENING NOW (2026-12-08):** while a read is out the
     /// line says so, and names Tor while its circuit is still being built,
-    /// as Move does; an old figure never just sat there. Two lines at large
-    /// text, so the reason is never cut (spec 2026-12-10 item 40).
-    func homeStampLine(_ asOf: Date, readingNow: Bool) -> some View {
+    /// as Move does; an old figure never just sat there.
+    ///
+    /// **IT ENDS THE CHANGE'S OWN LINE (owner, 2026-12-16; retires the centred
+    /// line at the card's foot).** The change says where the balance's line
+    /// starts, "since Dec 3"; this says where it ends.
+    func homeStamp(_ asOf: Date, readingNow: Bool) -> Text {
         let ago = AccountPageShape.ago(asOf)
-        return (!readingNow ? Text("as of \(AccountPageShape.ago(asOf))")
-                : Self.homeTorStarting ? Text("as of \(ago) · connecting to Tor")
-                : Text("as of \(ago) · reading now"))
-            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
-            .lineLimit(2).multilineTextAlignment(.center)
+        return !readingNow ? Text("as of \(AccountPageShape.ago(asOf))")
+            : Self.homeTorStarting ? Text("as of \(ago) · connecting to Tor")
+            : Text("as of \(ago) · reading now")
     }
 
     /// When the balance was read, while it is not live, and whether a read
     /// is out: the stamp's facts (§825, §1593), nil for a live balance.
     var homeStatus: (asOf: Date, reading: Bool)? {
         guard let shown = portfolioShown, shown.totalUSD > 0 else { return nil }
+        #if DEBUG
+        // `-homeStampSample <hours>[|reading]`: a balance read that long ago.
+        if let spec = UserDefaults.standard.string(forKey: "homeStampSample"),
+           let hours = Double(spec.prefix { $0 != "|" }) {
+            return (.now.addingTimeInterval(-hours * 3_600), spec.hasSuffix("|reading"))
+        }
+        #endif
         let stale = homePrivateStale
         if let asOf = shown.asOf {
             let older = stale?.readAt.map { $0 < asOf } ?? false
@@ -400,21 +405,6 @@ extension FeedScreen {
         }
         if let stale, let asOf = stale.readAt { return (asOf, stale.reading) }
         return nil
-    }
-
-    /// **A STATUS LINE BETWEEN THE MONEY AND THE BUBBLES (owner, 2026-12-10,
-    /// canvas "Bubbles: refine and delight", 1).** A thread prints its time
-    /// between messages, centred and grey; Home prints when its balance was
-    /// read there, in the air that already stood above the feed, so nothing
-    /// moves when it comes or goes. It replaces the stamp that stood beside
-    /// the balance ("as of 1d ago" in Private's row). A live balance prints
-    /// nothing.
-    @ViewBuilder
-    var homeStatusLine: some View {
-        if let status = homeStatus {
-            homeStampLine(status.asOf, readingNow: status.reading)
-                .transition(.opacity)
-        }
     }
 
     /// Tor's circuit is still being built.
@@ -1363,6 +1353,8 @@ struct HomeArrivalBalance<Trailing: View>: View {
     var sendAt: Date? = nil
     /// The balance over its window, oldest first; none draws no line.
     var line: [WalletStore.ValueSample] = []
+    /// When it was read, while it is not live.
+    var stamp: Text? = nil
     @ViewBuilder let trailing: () -> Trailing
     /// The point under a finger on the line.
     @State private var scrub: Int?
@@ -1421,10 +1413,14 @@ struct HomeArrivalBalance<Trailing: View>: View {
                 Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
                     .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
             } else if mask == nil, let words = HomeBalanceLine.words(line) {
-                Text(verbatim: words)
-                    .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
+                stamped {
+                    Text(verbatim: words)
+                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(1)
+                }
+            } else if side != nil || stamp == nil {
+                stamped(trailing)
             } else {
-                trailing()
+                stampWords
             }
             if line.count > 1 {
                 // Each side's own line: one fades as the next comes, never a
@@ -1467,6 +1463,35 @@ struct HomeArrivalBalance<Trailing: View>: View {
             guard let a = MoneyArrivalSource.queued else { return }
             await play(a)
             if !Task.isCancelled { MoneyArrivalSource.queued = nil }
+        }
+    }
+
+    /// What it moved, and across from it when it was read; under it where the
+    /// two do not fit, so neither is ever cut.
+    @ViewBuilder
+    private func stamped<Words: View>(@ViewBuilder _ words: () -> Words) -> some View {
+        if stamp == nil {
+            words()
+        } else {
+            let words = words()
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    words.fixedSize()
+                    Spacer(minLength: 0)
+                    stampWords.fixedSize()
+                }
+                VStack(alignment: .leading, spacing: 0) {
+                    words
+                    stampWords
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var stampWords: some View {
+        if let stamp {
+            stamp.dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(2).transition(.opacity)
         }
     }
 

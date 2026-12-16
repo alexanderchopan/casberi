@@ -94,6 +94,14 @@ struct AssetMark: View {
                         .offset(x: size * 0.34, y: size * 0.34)
                 }
                 .frame(width: size, height: size, alignment: .topLeading)
+            } else if name.uppercased() == "WETH" {
+                // **WRAPPED IS ETH, WRAPPED (owner, 2026-12-16):** its own
+                // picture is ETH's again, so the two stood one over the other
+                // as one token twice. ETH's mark inside a grey disc.
+                Circle()
+                    .fill(DS.fillStrong)
+                    .frame(width: size, height: size)
+                    .overlay(AssetMark(name: "ETH", size: size * 0.64))
             } else if let ui = BrandMark.image(for: name) {
                 Image(uiImage: ui)
                     .resizable()

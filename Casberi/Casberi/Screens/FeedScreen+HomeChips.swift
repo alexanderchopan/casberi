@@ -2,7 +2,7 @@ import SwiftUI
 
 // **HOME'S FEED IS FILTERED IN PLACE (owner, 2026-12-16: "i'm not sure the
 // glass pill really works, and think the chips may be better … maybe it
-// should filter instead of jump").** All is lit and the whole feed scrolls; a
+// should filter instead of jump").** Feed is lit and the whole feed scrolls; a
 // category shows that one alone, under the chips. Once you scroll past them
 // they stay at the top, under the clock, so the way to another is always in
 // reach. The glass pill on the bar that named and listed the same sections
@@ -46,7 +46,7 @@ extension FeedScreen {
         return homeCategory
     }
 
-    /// A chip pressed: nil is All, and the lit one again is All too. The chip
+    /// A chip pressed: nil is Feed, and the lit one again is Feed too. The chip
     /// lights at once; the rows follow under `HomeChipsVeil`.
     func homePick(_ name: String?) {
         let place = HomeChipsPlace.shared
@@ -86,7 +86,7 @@ extension FeedScreen {
 
 extension View {
     /// A pick swaps the rows where the chips stand, and Home left behind
-    /// comes back whole: every chip on All, the holdings card shut.
+    /// comes back whole: the chips on Feed, the holdings card shut.
     func homeChipHooks(_ screen: FeedScreen, _ proxy: ScrollViewProxy) -> some View {
         self
             .modifier(HomeChipsSwap(screen: screen, proxy: proxy))
@@ -139,7 +139,9 @@ private struct HomeChipsSwap: ViewModifier {
     }
 }
 
-/// All and the categories on one line; where they do not fit, the line
+/// Feed and the categories on one line. Feed is the whole of it, named for
+/// what it is: "All" stood over your money too, and two rows led by the same
+/// white chip read as one control twice (owner, 2026-12-16). Where they do not fit, the line
 /// scrolls sideways, never onto a second one the feed would pay for.
 struct HomeChipRow: View {
     let names: [String]
@@ -167,7 +169,7 @@ struct HomeChipRow: View {
 
     private var chips: some View {
         HStack(spacing: DS.Space.s1) {
-            DSBubbleChip(words: String(localized: "All"), on: lit == nil, small: true) { pick(nil) }
+            DSBubbleChip(words: String(localized: "Feed"), on: lit == nil, small: true) { pick(nil) }
                 .fixedSize()
             ForEach(names, id: \.self) { name in
                 DSBubbleChip(words: name, on: lit == name, small: true) { pick(name) }

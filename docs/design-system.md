@@ -351,15 +351,16 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   alone (`String.seamBound`).
 - **Chips filter the feed (2026-12-16, owner: "i'm not sure the glass pill
   really works, and think the chips may be better … maybe it should filter
-  instead of jump"; `homeChips`).** All, lit at rest with the whole feed under
+  instead of jump"; `homeChips`).** Feed, lit at rest with the whole feed under
   it, then the categories with something in them, one line (`DSBubbleChip`
   `small`; it scrolls sideways where they do not fit). A pick shows that
-  category alone, its heading gone because the white chip is its name; All, or
+  category alone, its heading gone because the white chip is its name; Feed, or
   the pick again, brings the rest back. The rows change in place: the old ones
   fade out, the new ones fade in, and neither the chips nor the page moves
   (`HomeChipsSwap`; owner, 2026-12-16: "it jerks around a bit not smoothly").
   Scrolled past, they stay under the clock (`HomePinnedChips`), picked or not.
-  They retired the section pill, so the bar is Move alone.
+  They retired the section pill, so the bar is Move alone. The first is "Feed",
+  never "All": your money's chips lead with All (owner, 2026-12-16).
 - **Bubbles are dealt.** In the page's first moments
   each grows out of its corner in turn, as Move's verbs do
   (`bubbleArrives(_:from:)`); never on a scroll, still under Reduce Motion.
@@ -622,8 +623,10 @@ owner: "do not do unread dots, you can do the rest"; dots since 2026-12-14).**
 - **One pitch on Wallet pages:** the larger air is room a row grows into
   (`WalletRowPitch`), never padding around it, so a name alone and a name
   over its line end at the same pitch on every Wallet page.
-- **Status line:** Home's "as of …" stamp is a centred grey line at the foot
-  of Home's slip (`homeStatusLine`); a live balance prints none.
+- **Status line:** Home's "as of …" stamp ends the change's own line, across
+  from "since Dec 3", at the amounts' edge (owner, 2026-12-16, retiring the
+  centred line at the card's foot; `HomeArrivalBalance.stamp`). Nothing on
+  Home's cards is centred. A live balance prints none.
 - **Typing:** a Statement list on its first read is a told bubble with three
   breathing dots (`DSTypingBubble`, CoreAnimation, still under Reduce
   Motion); a list that read and is empty keeps its skeleton rows (§769).
@@ -692,7 +695,9 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   line saying whose or what ends it. Past four, three and "N more", opening in
   place. A loan near its line is one. What stands there stands nowhere in the
   feed; with nothing waiting there is no card.
-- The balance card speaks at its foot only when a reading is behind.
+- The balance card's foot speaks only while your own send is being checked.
+- **WETH is ETH's mark inside a grey disc** (`AssetMark`), everywhere, so it
+  never reads as ETH twice.
 Declined the same day: a map of the money on Home, one card for balance and
 holdings, "Tokens" for the first chip, sizes by worth, and percentages, small
 charts or sorting on the rows.
