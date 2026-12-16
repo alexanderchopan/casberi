@@ -53,12 +53,10 @@ struct HomeSlipPaper: View {
                 .fill(Self.fill)
                 .padding(.bottom, -Self.over)
                 .clipped()
-                .padding(.top, DS.Space.s2)
         case .whole:
             UnevenRoundedRectangle(topLeadingRadius: Self.corner, bottomLeadingRadius: Self.corner / 4,
                                    bottomTrailingRadius: Self.corner, topTrailingRadius: Self.corner, style: .continuous)
                 .fill(Self.fill)
-                .padding(.top, DS.Space.s2)
                 .padding(.bottom, Self.gap)
         case .line:
             Rectangle().fill(Self.fill)

@@ -1172,10 +1172,40 @@ private struct RowPressBody<Label: View>: View {
     @Environment(\.feedSectionPanel) private var inPanel
     @Environment(\.feedSectionPanelFilled) private var filled
     @Environment(\.rowPressReach) private var reach
+    @Environment(\.rowPressGlows) private var glows
+    @Environment(\.rowPressTrim) private var trim
+    /// Lit from the touch, and for a moment after a quick tap lifts.
+    @State private var lit = false
 
     var body: some View {
-        let pill = inPanel && filled
+        if glows { glow } else { row }
+    }
+
+    /// **HOME SAYS IT OPENS WHEN TOUCHED (2026-12-16).** With no chevrons the
+    /// press is the one sign, so what is pressed lights whole, the same for a
+    /// row, a figure and a word. A tap is over before a spring is seen: the
+    /// light comes at once and leaves slowly.
+    private var glow: some View {
         label
+            .background {
+                RoundedRectangle(cornerRadius: DS.Space.s4, style: .continuous)
+                    .fill(DSBubble.lifted)
+                    .padding(.horizontal, -DS.Space.s2)
+                    .padding(.bottom, trim)
+                    .opacity(lit ? 1 : 0)
+            }
+            .onChange(of: pressed) { _, down in
+                if down {
+                    withAnimation(.easeOut(duration: 0.06)) { lit = true }
+                } else {
+                    withAnimation(.easeOut(duration: 0.3).delay(0.1)) { lit = false }
+                }
+            }
+    }
+
+    private var row: some View {
+        let pill = inPanel && filled
+        return label
             .background {
                 if pill {
                     RoundedRectangle(cornerRadius: DSBubble.radius - DS.Space.s2, style: .continuous)
@@ -1196,4 +1226,9 @@ extension EnvironmentValues {
     /// How far a row's press pill reaches back past its button, over a lead
     /// drawn beside it.
     @Entry var rowPressReach: CGFloat = 0
+    /// A press lights the whole of what it is on (Home's cards and doors).
+    @Entry var rowPressGlows = false
+    /// How far the light stops short of the target's foot, where the words
+    /// stand high in it (Home's doors).
+    @Entry var rowPressTrim: CGFloat = 0
 }

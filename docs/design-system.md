@@ -673,6 +673,12 @@ Needs you starting under them on one screen. Accounts, Risks and Apps stay above
   chevron up after its name, the way to shut it. No blue words in their place;
   a press answers the hand. A token opens on the places it sits in; the rows
   inside open sheets. Every amount ends on one edge.
+- **The press says it opens (owner, 2026-12-16: "do all").** What is touched on
+  the cards and the doors lights whole in `DSBubble.lifted`, at once, and fades
+  slowly, so a quick tap is seen (`rowPressGlows`). One light for a row, a
+  figure and a word; nothing shrinks or dims.
+- **One chip size.** All · Private · Public and the feed's chips are both
+  `DSBubbleChip` `small`. The doors stand close under the clock.
 - **Shared edges.** All four cards are full width, words at one left pad.
 - **The balance follows the pick (owner, same day: "should the balance line
   change if user taps priate or public or all?").** Private and Public roll the

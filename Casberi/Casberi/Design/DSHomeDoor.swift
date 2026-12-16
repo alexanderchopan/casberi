@@ -42,8 +42,10 @@ struct DSHomeDoor: View {
         // text sizes the doors shrank by different amounts and then cut
         // ("Accou…"); the row wraps instead (`homeAccountLine`).
         .fixedSize()
-        // A short word ("Apps") is still a whole target.
-        .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .leading)
+        // A short word ("Apps") is still a whole target. The word stands high
+        // in it, so the page starts close under the clock (2026-12-16).
+        .padding(.top, DS.Space.s2)
+        .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .top)
         .contentShape(Rectangle())
         .animation(DS.Motion.standard, value: tone)
         .accessibilityElement(children: .ignore)

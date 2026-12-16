@@ -45,7 +45,7 @@ extension FeedScreen {
             // its copy left Home: Receive has them.
             if !homeBare || !panel {
                 homeAccountLine(apps: homePlated || !panel, bare: homeBare)
-                    .listRowInsets(.init(top: Self.homeLinesGap, leading: DSRoomChassis.rowInset,
+                    .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset,
                                          bottom: 0, trailing: DSRoomChassis.rowInset))
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
@@ -54,7 +54,7 @@ extension FeedScreen {
                 // The card's words stand in the rows' column (§763): its
                 // edge is the column less its own padding. The lines under
                 // it stand a group's gap below the balance.
-                .listRowInsets(.init(top: homeBare ? DS.Space.s2 : DS.Space.s4, leading: DSRoomChassis.rowInset - DS.Space.s3,
+                .listRowInsets(.init(top: homeBare ? DS.Space.s2 : DS.Space.s4 - DS.Space.s2, leading: DSRoomChassis.rowInset - DS.Space.s3,
                                      bottom: homeBare ? DS.Space.s2 : quietFoot ? HomeSlipPaper.gap + DS.Space.s4 : Self.homeGroupGap,
                                      trailing: (homeBare ? DSRoomChassis.rowInset : HomeSlipPaper.lineTrailing) - DS.Space.s3))
                 // The head of the slip; a first run has no lines to print.
@@ -146,6 +146,7 @@ extension FeedScreen {
                     .listRowSeparator(.hidden)
             }
         }
+        .environment(\.rowPressGlows, true)
     }
 
     private func homeSendText(_ sending: OwnSendPending.Note) -> some View {
@@ -565,11 +566,6 @@ extension FeedScreen {
         }
     }
 
-    /// **TWO GROUPS, NOT THREE STRIPS (prd §1850, over §1846).** The doors
-    /// stand right under the watchlist, the foot of the money over them;
-    /// the break is above the circles, which are the feed's. Needs you under
-    /// the circles takes `s6` (`ActivityWord`'s tight top).
-    static let homeLinesGap: CGFloat = DS.Space.s2
     /// A place's row on Home (prd §1930): tight, so the deck stands high.
     static let homePlacePitch: CGFloat = 26
     static let homeChipsGap: CGFloat = DS.Space.s8
@@ -1224,6 +1220,8 @@ extension FeedScreen {
             VStack(alignment: .leading, spacing: 0) { homeDoors(apps: apps, bare: bare) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+        // The light is centred on the word, clear of the card under it.
+        .environment(\.rowPressTrim, DS.Space.s2 - 2)
     }
 
     /// Account (or its verb), Risks and Apps: the doors alone, laid out by

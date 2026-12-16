@@ -52,6 +52,7 @@ extension FeedScreen {
             .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
             .clipShape(DSBubble.told(HomeSlipPaper.corner))
             .bubbleArrives(2, from: DSBubble.dealt)
+            .environment(\.rowPressGlows, true)
             .id(Self.scrollAnchor(WalletSection.needsYou.label))
             .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin, bottom: HomeSlipPaper.gap,
                                  trailing: HomeSlipPaper.margin))

@@ -12,10 +12,8 @@ struct DSBubbleChip: View {
     /// What the pick comes to, grey after its word (Home's Private, Public).
     var figure: String? = nil
     let on: Bool
-    /// Closer sides, where a whole row of them stands on one line.
-    var tight = false
-    /// A step smaller too, so All and the five categories fit one line
-    /// (Home's feed).
+    /// A step smaller, closer sides: Home's two rows, so Feed and the five
+    /// categories fit one line.
     var small = false
     let act: () -> Void
 
@@ -30,13 +28,13 @@ struct DSBubbleChip: View {
                     .foregroundStyle(on ? DS.page : DS.textPrimary)
                     .lineLimit(1)
                 if let figure {
-                    Text(verbatim: figure).dsText(.body17).monospacedDigit()
+                    Text(verbatim: figure).dsText(small ? .fact15 : .body17).monospacedDigit()
                         .foregroundStyle(on ? DS.page.opacity(0.65) : DS.textSecondary)
                         .lineLimit(1)
                         .contentTransition(.numericText())
                 }
             }
-            .padding(.horizontal, small ? DS.Space.s2 + 2 : tight ? DS.Space.s3 : DS.Space.s4)
+            .padding(.horizontal, small ? DS.Space.s2 + 2 : DS.Space.s4)
             // 46 either way, a mark's row or a word's.
             .padding(.vertical, mark == nil ? DS.Space.s3 : DS.Space.s2)
             .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.reply())

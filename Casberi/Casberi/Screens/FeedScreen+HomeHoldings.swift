@@ -124,6 +124,9 @@ extension FeedScreen {
                     // A short list takes the card's height in its own air.
                     .environment(\.homeHoldingTall, fold.more ? 1
                         : HoldingsAssets.placePitch(rows.lines, lines: lines, line: 1, tallest: HomeHoldingPitch.tallest))
+                    // "3 more" wears no mark, so the air under it read as
+                    // more than the air over the first: centred by eye.
+                    .offset(y: rows.shown < assets.count || !extras.isEmpty ? 3 : 0)
             case .privately:
                 homeRestoring
                 ForEach(privately) { place in
@@ -151,8 +154,9 @@ extension FeedScreen {
     // MARK: - The chips
 
     /// All, Private and Public with what each comes to, but the one picked:
-    /// its figure is the balance over it. They give up their air, then wrap, before a
-    /// figure is cut.
+    /// its figure is the balance over it. One size with the feed's chips
+    /// (2026-12-16): a step larger read as a miss. They wrap before a figure
+    /// is cut.
     private func homeHoldingChips(_ lens: HoldingsLens, mask: String?) -> some View {
         let fold = HoldingsFold.shared
         let sides = homeSides
@@ -165,13 +169,12 @@ extension FeedScreen {
             case .publicly: mask ?? WalletValue.exactMoney(sides.publicUSD)
             }
         }
-        let chip: (HoldingsLens, Bool) -> DSBubbleChip = { one, tight in
-            DSBubbleChip(words: one.label, figure: figure(one), on: lens == one, tight: tight) { fold.pick(one) }
+        let chip: (HoldingsLens) -> DSBubbleChip = { one in
+            DSBubbleChip(words: one.label, figure: figure(one), on: lens == one, small: true) { fold.pick(one) }
         }
         return ViewThatFits(in: .horizontal) {
-            HStack(spacing: DS.Space.s2) { ForEach(HoldingsLens.allCases) { chip($0, false) } }
-            HStack(spacing: DS.Space.s1) { ForEach(HoldingsLens.allCases) { chip($0, true) } }
-            FlowLayout(spacing: DS.Space.s2) { ForEach(HoldingsLens.allCases) { chip($0, false) } }
+            HStack(spacing: DS.Space.s1) { ForEach(HoldingsLens.allCases) { chip($0) } }
+            FlowLayout(spacing: DS.Space.s1) { ForEach(HoldingsLens.allCases) { chip($0) } }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .accessibilityElement(children: .contain)
