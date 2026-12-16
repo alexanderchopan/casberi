@@ -75,6 +75,7 @@ struct ReceiveCard<Content: View>: View {
     @Environment(\.colorScheme) private var pageScheme
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.receiveDealRise) private var dealRise
     /// The page that keeps an opening card in view, when one holds the deck.
     @Environment(\.receiveFollow) private var follow
     /// Dealt: the card lies at its overlap. False for the deal's first frame.
@@ -91,7 +92,7 @@ struct ReceiveCard<Content: View>: View {
         self.tint = tint; self.lightPageTint = lightPageTint; self.light = light; self.front = front
         self.first = first; self.covered = covered; self.position = position; self.news = news; self.arrival = arrival
         self.address = address; self.copy = copy; self.copied = copied; self.deal = deal; self.cardShaped = cardShaped; self.content = content
-        _dealt = State(initialValue: deal == nil || first)
+        _dealt = State(initialValue: deal == nil)
     }
 
     private var open: Bool { front.map { $0.wrappedValue == id } ?? true }
@@ -135,9 +136,6 @@ struct ReceiveCard<Content: View>: View {
             } label: {
                 VStack(alignment: .leading, spacing: 0) {
                     head
-                    ReceiveReveal(shown: open ? 0 : 1) {
-                        rule.onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow?.rules[id] = $0 }
-                    }
                 }
                 .contentShape(Rectangle())
             }
@@ -151,12 +149,12 @@ struct ReceiveCard<Content: View>: View {
             .accessibilityLabel(front == nil && copy != nil ? Text("Copy the \(name) address")
                                 : spoken(open ? nil : news?.words ?? line))
             .accessibilityHint(shuts ? Text("Hides its lines") : open ? Text(verbatim: "") : Text("Shows its lines"))
-            // Copy stands over the head, outside the card's own press, so a
-            // copy never opens the card and an open never copies.
+            // Copy stands over the head, outside the card's own press, so
+            // opening a card never copies. Copy opens it too.
             .overlay(alignment: .topTrailing) {
                 if copy != nil {
                     copyButton
-                        .frame(height: ReceivePlace<EmptyView>.headHeight)
+                        .frame(height: headHeight)
                         // Public's head already copies, and says so.
                         .accessibilityHidden(front == nil)
                 }
@@ -165,7 +163,10 @@ struct ReceiveCard<Content: View>: View {
                 VStack(alignment: .leading, spacing: 0) {
                     content()
                     if let arrival {
-                        ReceiveFactLine(label: String(localized: "Received"), value: arrival.words, ink: arrival.ink)
+                        ReceiveFactLine(label: String(localized: "Received"), value: arrival.words,
+                                        // The status green does not read on Safe's
+                                        // green: the card's own ink.
+                                        ink: arrival.ink == DS.textSecondary ? DS.textSecondary : DS.textPrimary)
                             .padding(.top, -DS.Space.s4)
                             .padding(.bottom, DS.Space.s4)
                             .transition(.opacity)
@@ -179,8 +180,7 @@ struct ReceiveCard<Content: View>: View {
             }
         }
         .padding(.horizontal, DS.Space.s4)
-        // **THE CARDS FILL THE SHEET (owner, 2026-12-10):** `s4` over the head.
-        .padding(.top, DS.Space.s4)
+        .padding(.top, DS.Space.s2)
         // Room for the next card to lie over this one's foot, only where
         // one does (design pass D27).
         .padding(.bottom, covered ? overlap : 0)
@@ -206,76 +206,87 @@ struct ReceiveCard<Content: View>: View {
             if covered { frame.size.height -= overlap }
             return frame
         } action: { follow?.moved(id, to: $0) }
-        .padding(.top, first || !dealt ? 0 : -overlap)
+        .padding(.top, first ? 0 : -overlap)
         // Dealt, a card rises the last of the way into place as it lands.
-        .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
-        .opacity(dealt ? 1 : 0)
+        .offset(y: dealt ? 0 : dealRise)
+        .opacity(dealt || dealRise > ReceiveDeck.dealRise ? 1 : 0)
         .onAppear {
             guard let deal, !dealt else { return }
             withAnimation(ReceiveDeck.open.delay(Double(deal) * 0.05)) { dealt = true }
         }
     }
 
-    /// Mark, name, tail and room for Copy: the same row open or shut, so the
-    /// name never moves when the card opens. The name gives way (it shrinks
-    /// to 0.75), never the tail or the verb.
+    /// The head is the whole shut card: a name beside its mark, with air, so five places stand over the balance on one screen.
+    @ScaledMetric(relativeTo: .body) private var headHeight: CGFloat = 40
+
+    /// Mark, name, what it takes, and room for Copy: the same row open or
+    /// shut, so nothing in it moves when the card opens. Where Copy has just
+    /// copied, the line leads with the address's end, to check it by.
     private var head: some View {
-        HStack(spacing: DS.Space.s2) {
+        HStack(spacing: DS.Space.s3) {
             ReceiveMark(image: mark, side: ReceiveMark.cardSide)
-            Text(verbatim: name)
-                .dsText(ReceivePlace<EmptyView>.nameRung)
-                .foregroundStyle(DS.textPrimary)
-                .lineLimit(1)
-                .minimumScaleFactor(0.75)
-                .layoutPriority(1)
-            Spacer(minLength: DS.Space.s2)
-            if let tail {
-                // What is on your clipboard, for as long as Copied says so.
-                Text(verbatim: tail)
-                    .dsText(.fact15).monospacedDigit()
-                    .foregroundStyle(copied ? DS.textPrimary : DS.textSecondary)
-                    .lineLimit(1)
-                    .fixedSize()
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: name)
+                    .dsText(ReceivePlace<EmptyView>.nameRung)
+                    .foregroundStyle(DS.textPrimary)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.75)
+                if !said.isEmpty {
+                    // At the largest sizes the line wraps rather than cutting (spec item 7).
+                    Text(verbatim: said)
+                        .dsText(.fact15).monospacedDigit()
+                        .foregroundStyle(!open && copy != nil ? news?.ink ?? DS.textSecondary : DS.textSecondary)
+                        .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                        .minimumScaleFactor(0.75)
+                        .transition(.opacity)
+                }
             }
+            Spacer(minLength: 0)
             if copy != nil { copyWord.hidden() }
         }
-        .frame(minHeight: ReceivePlace<EmptyView>.headHeight)
+        .frame(minHeight: headHeight)
+        .padding(.bottom, DS.Space.s2)
     }
 
-    /// A shut card's rule under its name, or its news.
-    private var rule: some View {
-        // At the largest sizes the rule wraps rather than cutting (spec item 7).
-        Text(verbatim: news?.words ?? line)
-            .dsText(.fact15)
-            .foregroundStyle(news?.ink ?? DS.textSecondary)
-            .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
-            .minimumScaleFactor(0.8)
-            .fixedSize(horizontal: false, vertical: true)
-            .contentTransition(.opacity)
-            .padding(.leading, ReceiveMark.cardSide + DS.Space.s2)
-            .padding(.top, DS.Space.s1)
-            .padding(.bottom, DS.Space.s4)
-            .frame(maxWidth: .infinity, alignment: .leading)
+    /// **A CARD AT REST IS ITS NAME (owner, 2026-12-15: "that's what opening
+    /// the card is for").** Its rule is said on the open card, and leads with
+    /// the address's end while Copied stands. News (money being checked)
+    /// shows on a shut one. VoiceOver always hears the rule (`spoken`).
+    private var said: String {
+        // Nothing to copy: the line is why.
+        guard open || copy == nil else { return news?.words ?? "" }
+        return [copied ? tail : nil, line].compactMap { $0 }.filter { !$0.isEmpty }.joined(separator: " · ")
     }
 
+    /// **COPY IS THE VERBS' OWN BUBBLE (owner, 2026-12-15).** The shape of
+    /// Buy, Earn, Send and Swap on the card in front, so the stack reads as
+    /// one set. It takes the card's own ink: no green reads on every colour.
     private var copyWord: some View {
         (copied ? Text("Copied") : Text("Copy"))
             .dsText(.body17)
             .fontWeight(.semibold)
-            .foregroundStyle(copied ? DS.confirmInk : DS.textPrimary)
+            .foregroundStyle(DS.textPrimary)
             .contentTransition(.opacity)
             .fixedSize()
+            .padding(.horizontal, DS.Space.s3)
+            .padding(.vertical, DS.Space.s1)
+            .frame(minHeight: 36)
+            .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply(16))
     }
 
     private var copyButton: some View {
-        Button { copy?() } label: {
+        // **COPY OPENS THE CARD (owner, 2026-12-15: "copy could open the
+        // cards").** What you need to know about an address is on the card as
+        // you copy it: who can pay it, where, and its end to check by.
+        Button {
+            copy?()
+            if front != nil, !open { toggle() }
+        } label: {
             copyWord
-                .padding(.leading, DS.Space.s2)
                 .frame(minHeight: DS.Hit.min)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(RowPress())
-        .padding(.vertical, -(DS.Hit.min - ReceivePlace<EmptyView>.headHeight) / 2)
+        .buttonStyle(PressSpring())
         .accessibilityLabel(Text("Copy the \(name) address"))
         // The inline "Copied" is said, not only drawn (spec 2026-12-10 item 41).
         .onChange(of: copied) { _, now in
@@ -303,6 +314,34 @@ struct ReceiveCard<Content: View>: View {
     }
 }
 
+/// A black card's head: its name, and what you have there in grey at the end.
+struct ReceiveTitleLine: View {
+    let title: String
+    var figure: Double? = nil
+
+    var body: some View {
+        HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
+            Text(verbatim: title)
+                .dsText(.heading24)
+                .foregroundStyle(DS.textPrimary)
+                .lineLimit(1)
+                // Never shrunk: measured mid-deal, Private drew a size
+                // under Public.
+                .fixedSize()
+            Spacer(minLength: 0)
+            if let figure {
+                Text(verbatim: WalletValue.exactMoney(figure))
+                    .dsText(.heading20).monospacedDigit()
+                    .foregroundStyle(DS.textSecondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+        }
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+}
+
 /// **A SECTION'S NAME IS A CARD (owner, 2026-12-10, "A · Titles are
 /// cards").** Private and Public stand in the deck as slim cards, under the
 /// same overlap as the places, so the page is one stack and nothing moves
@@ -310,28 +349,27 @@ struct ReceiveCard<Content: View>: View {
 /// to the coloured ones; the word in the section rung (`heading24`).
 struct ReceiveTitleCard: View {
     let title: String
+    /// What you have there, as Home heads it (owner, 2026-12-15). Nil where
+    /// nothing is read, or balances are hidden.
+    var figure: Double? = nil
     var first = false
     var deal: Int? = nil
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.receiveDealRise) private var dealRise
     @State private var dealt: Bool
 
-    init(_ title: String, first: Bool = false, deal: Int? = nil) {
-        self.title = title; self.first = first; self.deal = deal
-        _dealt = State(initialValue: deal == nil || first)
+    init(_ title: String, figure: Double? = nil, first: Bool = false, deal: Int? = nil) {
+        self.title = title; self.figure = figure; self.first = first; self.deal = deal
+        _dealt = State(initialValue: deal == nil)
     }
 
     var body: some View {
-        Text(verbatim: title)
-            .dsText(.heading24)
-            .foregroundStyle(DS.textPrimary)
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
-            .accessibilityAddTraits(.isHeader)
+        ReceiveTitleLine(title: title, figure: figure)
             .padding(.horizontal, DS.Space.s4)
-            .padding(.top, DS.Space.s4)
-            .padding(.bottom, DS.Space.s3 + overlap)
+            .padding(.top, DS.Space.s3)
+            .padding(.bottom, DS.Space.s2 + overlap)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
                 RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous).fill(ReceiveCardTint.title)
@@ -342,9 +380,9 @@ struct ReceiveTitleCard: View {
             .contentShape(Rectangle())
             .gesture(TapGesture())
             .accessibilityRemoveTraits(.isButton)
-            .padding(.top, first || !dealt ? 0 : -overlap)
-            .offset(y: dealt ? 0 : ReceiveDeck.dealRise)
-            .opacity(dealt ? 1 : 0)
+            .padding(.top, first ? 0 : -overlap)
+            .offset(y: dealt ? 0 : dealRise)
+            .opacity(dealt || dealRise > ReceiveDeck.dealRise ? 1 : 0)
             .onAppear {
                 guard let deal, !dealt else { return }
                 // Never dealt under Reduce Motion (spec item 11): it lies at its overlap.
@@ -363,12 +401,20 @@ struct ReceiveTitleCard: View {
 struct ReceiveDeckScroll<Content: View>: View {
     /// The open private card, nil or "" for none.
     let front: String?
+    /// The page's height: a deck shorter than it sits at the foot, on the
+    /// card in front of it, and grows upward (Move's screen). Nil: the page
+    /// starts at its top.
+    let seat: CGFloat?
+    /// A tap or a pull on the empty page above a seated deck.
+    let ground: (() -> Void)?
     private let content: Content
     @State private var position = ScrollPosition()
     @State private var follow = ReceiveFollow()
 
-    init(front: String?, @ViewBuilder content: () -> Content) {
+    init(front: String?, seat: CGFloat? = nil, ground: (() -> Void)? = nil, @ViewBuilder content: () -> Content) {
         self.front = front
+        self.seat = seat
+        self.ground = ground
         self.content = content()
     }
 
@@ -376,6 +422,15 @@ struct ReceiveDeckScroll<Content: View>: View {
         ScrollView {
             content
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { follow.height = $0 }
+                .frame(minHeight: seat, alignment: .bottom)
+                .background {
+                    if let ground {
+                        Color.clear.contentShape(Rectangle())
+                            .gesture(TapGesture().onEnded { ground() })
+                            .accessibilityHidden(true)
+                    }
+                }
                 .coordinateSpace(.named(ReceiveFollow.space))
                 .environment(\.receiveFollow, follow)
         }
@@ -394,6 +449,7 @@ struct ReceiveDeckScroll<Content: View>: View {
             if phase == .interacting || phase == .tracking { follow.stop() }
         }
         .onChange(of: front) { old, now in follow.open(now ?? "", shutting: old ?? "") }
+        .onChange(of: seat, initial: true) { _, now in follow.seated = now != nil }
         .onAppear { follow.scroll = { position.scrollTo(y: $0) } }
     }
 }
@@ -407,8 +463,10 @@ final class ReceiveFollow {
     var offset: CGFloat = 0
     var visible: CGFloat = 0
     var scroll: ((CGFloat) -> Void)?
-    /// Each card's rule and lines at full height, open or shut.
-    var rules: [String: CGFloat] = [:]
+    /// The deck's own height, and whether it sits at the page's foot.
+    var height: CGFloat = 0
+    var seated = false
+    /// Each card's lines at full height, open or shut.
     var lines: [String: CGFloat] = [:]
     private var frames: [String: CGRect] = [:]
     private var trip: (id: String, from: CGFloat, to: CGFloat, height: CGFloat, grows: CGFloat)?
@@ -433,7 +491,9 @@ final class ReceiveFollow {
         guard grows > 0 else { return }
         // A card above that shuts as this one opens brings it up.
         let above = frames[old].map { $0.minY < card.minY } ?? false
-        let top = card.minY - (above ? growth(old) : 0)
+        // A seated deck grows into the empty page above it first.
+        let lift = seated ? max(0, visible - height) - max(0, visible - height - grows + growth(old)) : 0
+        let top = card.minY - (above ? growth(old) : 0) - lift
         let foot = top + card.height + grows
         // Its foot in view, and never at its head's cost.
         let to = max(0, min(max(offset, foot - visible), top))
@@ -450,7 +510,7 @@ final class ReceiveFollow {
         if part >= 0.999 { self.trip = nil }
     }
 
-    private func growth(_ id: String) -> CGFloat { (lines[id] ?? 0) - (rules[id] ?? 0) }
+    private func growth(_ id: String) -> CGFloat { lines[id] ?? 0 }
 }
 
 private struct ReceiveFollowKey: EnvironmentKey {
@@ -479,6 +539,9 @@ enum ReceiveDeck {
     static let open = Animation.smooth(duration: 0.42)
     /// How far below its place a dealt card starts: it rises the last of the way.
     static let dealRise: CGFloat = 24
+    /// On Move's screen a card starts wholly under the balance and is drawn
+    /// up from behind it (owner, 2026-12-15), so its layout never changes.
+    static let dealFromBehind: CGFloat = 640
     /// A credit card's proportion (85.6 × 54 mm) at the phone's deck width.
     static let cardHeight: CGFloat = 216
 }
@@ -540,20 +603,26 @@ struct ReceiveCardNews: Equatable {
 /// A card's colour, from its place's own mark. Fixed in both themes: the
 /// card sets its words' theme itself (`light`).
 enum ReceiveCardTint {
-    static let aztec = Color(hex: "#2a1f47")
+    /// **EVERY PLACE IN ITS OWN BRAND'S COLOUR (owner, 2026-12-15: "those are
+    /// the actual colors").** Aztec's lime is its brand page's
+    /// (aztec.network/brand); it was a purple of nobody's. Tacit's orange and
+    /// Safe's green are their marks' own.
+    static let aztec = Color(hex: "#c8fa00")
     static let pools = Color(hex: "#f2f1ec")
     /// Privacy Pools on the light theme's page: `pools` stood within a step
     /// of the page's `#f2f2f7` and lost its edge (spec item 6). Grey words
     /// (`#3c3c43d6`) still read at about 5.6:1 on it.
     static let poolsOnLight = Color(hex: "#e6e3d8")
     static let railgun = Color(hex: "#2c2c2e")
-    /// Tacit's orange, deep enough that grey words still read on it.
-    static let tacit = Color(hex: "#4f2c0a")
-    static let account = Color(hex: "#12392a")
+    static let tacit = Color(hex: "#f7931a")
+    static let account = Color(hex: "#12ff80")
     /// Private's and Public's title cards: the quiet bubble's grey
     /// (`DSBubble.quiet`, `#1c1c1e`), a card on the black page and apart from
     /// Railgun's `#2c2c2e`. `SectionPanel.fill`'s `#111113` read as the page.
     static let title = Color(hex: "#1c1c1e")
+    /// The Move card stands in front, so it is a step lighter: Public's title
+    /// scrolled against it read as one slab with it (2026-12-15).
+    static let move = Color(hex: "#252528")
 }
 
 /// **THE DECK'S ONE MEMORY (spec 2026-12-10 item 11).** The card you last
@@ -563,6 +632,18 @@ enum ReceiveCardTint {
 enum ReceiveFront {
     /// The stack has been dealt this launch (spec item 11): it deals once.
     static var dealt = false
+}
+
+private struct ReceiveDealRiseKey: EnvironmentKey {
+    static let defaultValue: CGFloat = ReceiveDeck.dealRise
+}
+
+extension EnvironmentValues {
+    /// How far below its place a dealt card starts.
+    var receiveDealRise: CGFloat {
+        get { self[ReceiveDealRiseKey.self] }
+        set { self[ReceiveDealRiseKey.self] = newValue }
+    }
 }
 
 private struct ReceiveOnCardKey: EnvironmentKey {

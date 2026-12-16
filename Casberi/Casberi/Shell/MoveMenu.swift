@@ -1,17 +1,12 @@
 import SwiftUI
 
-/// **MOVE'S MENU RISES FROM ITS BUTTON (prd §1852, user: "it's a lot of
-/// verbs"; "have them on the right and above the fab").** On the phone the
-/// Move button no longer raises a sheet to ask what you want: Home dims and
-/// five verbs stand in a stack over the button, at the thumb, the button
-/// itself the way out. A verb picked raises Move's sheet on that verb; its
-/// back returns here.
-///
-/// **FOUR VERBS, AND RECEIVE IS THE HOLD (2026-12-08, amending prd §1852's
-/// five).** Buy holds gift cards (Spend was the same act, buying), Swap holds
-/// Sweep, and Lend reads Earn; each of the two picks its kind on its own
-/// page. Receive has nothing to fill in, so a hold on the button raises its
-/// page and the menu is the four verbs that ask you something.
+/// **MOVE IS ONE STACK OF CARDS (owner, 2026-12-15: "its definitely the way
+/// to go").** Every place you can be paid stands behind your balance, as the
+/// cards in a wallet do, under "Receive"; the card in front is "Move": what
+/// you can move, and Buy, Earn, Send and Swap. Receive was a hold on the
+/// button nobody could see; now it is on the screen, a tap from Copy. The
+/// button is the way out. A verb picked raises Move's sheet on that verb;
+/// its back returns here.
 enum MoveMenu {
     enum Verb: String, CaseIterable {
         case buy, earn, receive, send, swap
@@ -27,24 +22,9 @@ enum MoveMenu {
         }
     }
 
-    /// **THE HOLD IS SAID ONCE (user, 2026-12-12: "a slip could come up and
-    /// say that too").** A hold has no mark on the button, so the first time
-    /// the menu rises a slip says it, unless Receive has already been held.
-    private static let holdSaidKey = "move.holdHintSeen"
-
-    @MainActor static func sayHold(_ chrome: ShellChrome) {
-        guard !UserDefaults.standard.bool(forKey: holdSaidKey) else { return }
-        learnedHold()
-        chrome.flash(String(localized: "Hold Move to receive"), seconds: 4)
-    }
-
-    static func learnedHold() {
-        UserDefaults.standard.set(true, forKey: holdSaidKey)
-    }
-
     /// The verbs offered, A–Z in the reader's language (§1547's order).
     static var offered: [Verb] {
-        // Receive is the button's hold (2026-12-08), never a row here.
+        // Receive is the cards behind this one, never a verb here.
         Verb.allCases.filter { $0 != .receive && ($0 != .earn || AaveLend.on) }
             .sorted { $0.label.localizedStandardCompare($1.label) == .orderedAscending }
     }
@@ -55,50 +35,80 @@ enum MoveMenu {
     @MainActor static var rises: Bool { PhoneHome.isOn && YourAccountDemo.shownAddress != nil }
 
     @MainActor static func pick(_ verb: Verb, _ chrome: ShellChrome) {
+        // The cards stand until the page covers them: a second verb waits.
+        guard !chrome.moveTray else { return }
         DSHaptic.selection()
         chrome.moveAsk = verb.rawValue
         // A verb's page is whole (prd §1869): the sheet rises to its full
         // height at once, never short and then tall once the page mounts.
         chrome.moveTall = true
-        withAnimation(DS.Motion.standard) { chrome.moveMenu = false }
         chrome.moveTray = true
+        // **THE PAGE RISES OVER THE CARDS (2026-12-15).** Put away first, they
+        // cut to Home for half a second and the page rose over that.
+        Task { @MainActor in
+            try? await Task.sleep(for: .milliseconds(650))
+            chrome.moveMenu = false
+        }
     }
 
-    /// One target width for every verb: the widest word's, with air.
-    static let rowWidth: CGFloat = 200
-    /// One row's height, the verbs' and the ground's under them.
-    static let rowHeight: CGFloat = 56
     @MainActor static func close(_ chrome: ShellChrome) {
         withAnimation(DS.Motion.standard) { chrome.moveMenu = false }
     }
 }
 
-/// **THE MENU'S OWN VIEWS READ ITS FLAG (prd §2007; user, 2026-11-27: "when
-/// i press move sometimes there is a delay before the verbs show or a
-/// jitter").** `RootShell` read `chrome.moveMenu` in its own body, so every
-/// press of Move re-evaluated the root of the app, the feed under it
-/// included, in the frame the verbs were meant to rise in. These two read
-/// it instead: a press now invalidates the dim and the verbs, nothing else.
-struct MoveMenuDimLayer: View {
+/// **THE SCREEN READS ITS OWN FLAG (prd §2007; user, 2026-11-27: "when i
+/// press move sometimes there is a delay before the verbs show or a
+/// jitter").** Read in `RootShell`'s body, every press of Move re-evaluated
+/// the root of the app, the feed under it included. A press invalidates this
+/// layer and the button, nothing else.
+struct MoveMenuLayer: View {
     @Environment(ShellChrome.self) private var chrome
+    @State private var mounted = false
     var body: some View {
-        if chrome.moveMenu {
-            // The dim fills the screen; the thread's first message stands
-            // top left inside the safe area, where the eye starts.
-            ZStack(alignment: .topLeading) {
-                MoveMenuDim()
-                MoveMenuBalance()
-                    .padding(.leading, DSRoomChassis.rowInset - DS.Space.s2)
-                    .padding(.top, DS.Space.s6)
-                    .allowsHitTesting(false)
-            }
+        ZStack {
+            if mounted { MoveMenuScreen(gone: { mounted = false }) }
         }
+        .onChange(of: chrome.moveMenu, initial: true) { _, now in if now { mounted = true } }
     }
 }
 
-struct MoveMenuVerbsLayer: View {
+/// **THE CARDS COME UP AND GO DOWN (2026-12-15).** Left to a transition the
+/// screen cut to Home in one frame on ✕, and on a second open its cards
+/// faded through Home's figures, both legible. The page's colour goes first,
+/// then the stack rises the last of the way; leaving, it sinks and Home
+/// comes back. It unmounts itself once down. Under Reduce Motion it fades.
+private struct MoveMenuScreen: View {
     @Environment(ShellChrome.self) private var chrome
-    var body: some View { if chrome.moveMenu { MoveMenuVerbs() } }
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    let gone: () -> Void
+    @State private var ground = false
+    @State private var up = false
+
+    var body: some View {
+        ZStack {
+            MoveMenuDim().opacity(ground ? 1 : 0)
+            MoveMenuDeck()
+                // Faded as one picture, or each card shows through the next.
+                .compositingGroup()
+                .opacity(up ? 1 : 0)
+                .offset(y: up || reduceMotion ? 0 : 56)
+        }
+        .allowsHitTesting(chrome.moveMenu)
+        .accessibilityHidden(!chrome.moveMenu)
+        .onAppear { rise() }
+        .onChange(of: chrome.moveMenu) { _, now in
+            if now { rise(); return }
+            withAnimation(DS.Motion.glide.speed(1.6)) { up = false }
+            withAnimation(DS.Motion.glide.delay(0.12)) { ground = false } completion: {
+                if !chrome.moveMenu { gone() }
+            }
+        }
+    }
+
+    private func rise() {
+        withAnimation(DS.Motion.glide.speed(1.8)) { ground = true }
+        withAnimation(DS.Motion.glide.delay(0.07)) { up = true }
+    }
 }
 
 /// The menu's ground: a tap on it puts the menu away, and so does a pull
@@ -108,8 +118,8 @@ struct MoveMenuVerbsLayer: View {
 /// **THE GROUND IS THE PAGE'S OWN COLOUR (owner, 2026-12-15, over the two
 /// side by side: "ok re black move screen"; retiring the blurred Home of
 /// 2026-12-09).** Home came through the blur as soft grey blobs, the one
-/// uneven thing on a flat black app. The balance in the first bubble and the
-/// button under the verbs now say where you are.
+/// uneven thing on a flat black app. The cards and the button under them say
+/// where you are.
 struct MoveMenuDim: View {
     @Environment(ShellChrome.self) private var chrome
 
@@ -123,137 +133,139 @@ struct MoveMenuDim: View {
             })
             .accessibilityLabel(Text("Close"))
             .accessibilityAddTraits(.isButton)
-            .transition(.opacity)
     }
 }
 
-/// Home's figures as Home last drew them, for the menu's first bubble. Home
+/// Home's figures as Home last drew them, for the cards' figures. Home
 /// hands them over where it hands them to the Wallet tile, so the menu and
 /// Home never state two balances. It starts on what Home last published for
 /// the Wallet tile, so a Move pressed before Home has read still opens on the
 /// balance; it is never cleared by a Home with no figure (reading, or on one
 /// account), only replaced. Hidden balances carry no total: the menu then
-/// opens on the replies alone.
+/// opens on the verbs alone.
 @MainActor @Observable final class MoveMenuFigures {
     static let shared = MoveMenuFigures()
     var home: WidgetWalletHome? = WidgetWallet.published()
 }
 
-/// **THE MENU IS A THREAD (owner, 2026-12-10, over nine drawings: "E8A is
-/// good", "buy and earn need to be slightly askew", "ship it. i love it").**
-/// Four same-size words stood in a corner of a blurred screen and the eye
-/// read the empty screen, not the verbs. A thread has the grammar the screen
-/// needed: what you are told stands top left, where the eye starts, and what
-/// you can say stands bottom right, at the thumb. So your balance is the
-/// message, and the verbs are your replies: Buy and Earn, then a breath, then
-/// Send and Swap larger in your colour (gray by default, so size alone marks
-/// them), the two you use most, nearest the button.
+/// The stack: Receive's cards (`ReceivePlaces`) scrolling behind the card in
+/// front, which never moves. A stack shorter than the screen sits on it and
+/// opens upward; a taller one scrolls behind it.
+struct MoveMenuDeck: View {
+    @Environment(ShellChrome.self) private var chrome
+    @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
+    @State private var front: String?
+    @State private var reach: [YourAccountOp.Network]?
+
+    private var networks: [YourAccountOp.Network] {
+        if let reach, !YourAccountReach.isAll(reach) { return reach }
+        return YourAccountOp.networks.filter { !$0.isTest }
+    }
+
+    var body: some View {
+        if let account = YourAccountDemo.shownAddress {
+            GeometryReader { screen in
+            VStack(spacing: -max(scaledOverlap, ReceiveDeck.minOverlap)) {
+                GeometryReader { page in
+                    ReceiveDeckScroll(front: front, seat: page.size.height, ground: { MoveMenu.close(chrome) }) {
+                        VStack(alignment: .leading, spacing: DS.Space.s2) {
+                            Text("Receive")
+                                .dsText(.heading24)
+                                .foregroundStyle(DS.textPrimary)
+                                .accessibilityAddTraits(.isHeader)
+                                .padding(.horizontal, DS.Space.s4)
+                                .padding(.top, DS.Space.s2)
+                            ReceivePlaces(account: account, networks: networks, front: $front, behindMove: true, payGas: payGas)
+                        }
+                    }
+                    .scrollBounceBehavior(.basedOnSize)
+                    .scrollIndicators(.hidden)
+                }
+                // A short phone: lower verbs, so Safe is not lost behind them.
+                MoveMenuCard(verbHeight: screen.size.height < 640 ? 60 : 84)
+            }
+            }
+            .padding(.horizontal, DS.Space.s4)
+            // Clear of the button, whose size and seat are the dock's.
+            .padding(.bottom, DSDock.agentBottomInset(fold: chrome.fold) + DSDock.agentSize(fold: chrome.fold) + DS.Space.s3)
+            .task { reach = await YourAccountReach.usable(account) }
+        }
+    }
+
+    /// **PAY THE GAS (prd §1779).** Send, filled: a little ETH from your
+    /// account to the one-time address that is waiting, yours to confirm.
+    private func payGas(_ address: String, _ eth: String) {
+        chrome.moveDraft = MoveSentence.gasDraft(to: address, eth: eth)
+        MoveMenu.pick(.send, chrome)
+    }
+}
+
+/// **THE CARD IN FRONT (owner, 2026-12-15).** The same black card as Private
+/// and Public behind it, so black is yours and a colour is a place. Linked
+/// banks and exchanges are left out: Casberi reads them and moves nothing
+/// there.
 ///
-/// **STRAIGHT, TWO SIZES, ONE EDGE (owner, 2026-12-15, over four real
-/// screens: "too cute and doesn't match the rest of the app vibe … more
-/// mature"; retiring the 10th's lean).** Nothing else in the app leans. Buy
-/// and Earn are one size in one ink, and all four end on the button's edge.
+/// **THE BALANCE IS A FACT, NEVER THE AMOUNT (owner, 2026-12-15: "it makes
+/// it seem like you are going to do whatever verb for that amount … it's
+/// almost like it's a keypad entry").** Large and white between "Move" and
+/// the verbs it read as a sum already typed. It is small, grey and at the
+/// end of the line, as Private's and Public's are, and the verbs are the
+/// largest thing on the card.
 ///
 /// **A WRITTEN EXCEPTION to "two pills, no more" and "no plates" (prd §746,
 /// §782; owner: "i think we can make an exception … look what we did with
-/// the receive cards").** A reply is a bubble, on the floating layer only,
-/// and only here.
-struct MoveMenuVerbs: View {
+/// the receive cards").** The verbs and Copy are bubbles, here alone.
+struct MoveMenuCard: View {
     @Environment(ShellChrome.self) private var chrome
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var landed = false
+    /// Tall as a card in a hand, so the verbs lead the screen.
+    var verbHeight: CGFloat = 84
 
     var body: some View {
-        let verbs = MoveMenu.offered
-        VStack(alignment: .trailing, spacing: 0) {
-            ForEach(Array(verbs.enumerated()), id: \.element) { i, verb in
-                let tier = MoveMenuTier(verb)
+        VStack(alignment: .leading, spacing: 0) {
+            // The same head as Private and Public behind it: the two add up here.
+            ReceiveTitleLine(title: String(localized: "Move"),
+                             figure: BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home.flatMap(Self.movable))
+            ViewThatFits(in: .horizontal) {
+                verbs(Array(MoveMenu.offered.prefix(4)))
+                // The largest type: two rows of two.
+                VStack(spacing: DS.Space.s2) {
+                    verbs(Array(MoveMenu.offered.prefix(2)))
+                    verbs(Array(MoveMenu.offered.dropFirst(2)))
+                }
+            }
+            .padding(.top, DS.Space.s3)
+            // The bubbles reach nearer the card's edge than its words.
+            .padding(.horizontal, -DS.Space.s2)
+        }
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.top, DS.Space.s3)
+        .padding(.bottom, DS.Space.s2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(ReceiveCardTint.move, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .environment(\.colorScheme, .dark)
+        .contentShape(Rectangle())
+        // A pull down on it puts the screen away, as it would a sheet.
+        .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { drag in
+            if drag.translation.height > 60 { MoveMenu.close(chrome) }
+        })
+    }
+
+    private func verbs(_ row: [MoveMenu.Verb]) -> some View {
+        HStack(spacing: DS.Space.s2) {
+            ForEach(row, id: \.self) { verb in
                 Button { MoveMenu.pick(verb, chrome) } label: {
                     Text(verbatim: verb.label)
-                        .dsText(tier.rung)
-                        .foregroundStyle(tier.ink)
+                        .dsText(.heading24)
+                        .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
-                        .padding(.horizontal, tier.pad)
-                        .frame(minHeight: tier.height)
-                        .background(tier.fill, in: DSBubble.reply(tier.radius))
-                        .contentShape(DSBubble.reply(tier.radius))
+                        .fixedSize()
+                        .padding(.horizontal, DS.Space.s1)
+                        .frame(maxWidth: .infinity, minHeight: verbHeight)
+                        .background(DS.textPrimary.opacity(0.12), in: DSBubble.reply())
+                        .contentShape(DSBubble.reply())
                 }
                 .buttonStyle(PressSpring())
-                .offset(y: landed || reduceMotion ? 0 : 22)
-                .opacity(landed ? 1 : 0)
-                .animation(reduceMotion ? DS.Motion.standard : DS.Motion.folder.delay(0.08 + Double(i) * 0.06), value: landed)
-                .padding(.bottom, i + 1 < verbs.count ? tier.gap(to: MoveMenuTier(verbs[i + 1])) : 0)
             }
-        }
-        // The replies end on the Move button's trailing edge (design pass
-        // D15): the band's stack aligns both to one trailing line.
-        .padding(.bottom, DS.Space.s2)
-        .onAppear { landed = true }
-        .transition(.opacity)
-    }
-}
-
-/// How a reply is drawn: the two you use most are large, in your colour, the
-/// other two smaller. The order stays A–Z (§1547); the size says
-/// what matters.
-struct MoveMenuTier {
-    let rung: DSTextStyle
-    let height: CGFloat
-    let pad: CGFloat
-    let radius: CGFloat
-    let fill: Color
-    let ink: Color
-    let main: Bool
-
-    init(_ verb: MoveMenu.Verb) {
-        switch verb {
-        case .buy, .earn:
-            (rung, height, pad, radius) = (.heading34, 72, 26, 30)
-            (fill, ink, main) = (DSBubble.lifted, DS.textPrimary, false)
-        case .send, .swap, .receive:
-            (rung, height, pad, radius) = (.price52, 104, 36, 36)
-            (fill, ink, main) = (DS.pickFill, DS.onPickFill, true)
-        }
-    }
-
-    /// A thread's spacing: each pair close, a breath between the two.
-    func gap(to next: MoveMenuTier) -> CGFloat {
-        main == next.main ? DS.Space.s3 : DS.Space.s6
-    }
-}
-
-/// The thread's first message: your balance as Home states it, top left,
-/// where the eye starts. Home's own figure, rung-for-rung smaller, in the
-/// balance's ink, so it reads as Home's and not a second total. Linked
-/// banks and exchanges are left out: Casberi reads them and moves nothing
-/// there, so the words over the figure would be false.
-struct MoveMenuBalance: View {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var landed = false
-
-    var body: some View {
-        if !BalancePrivacy.shared.hidden, let home = MoveMenuFigures.shared.home, let total = Self.movable(home) {
-            VStack(alignment: .leading, spacing: DS.Space.s1) {
-                Text("Ready to move")
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                Text(verbatim: WalletValue.exactMoney(total))
-                    .dsText(.price40).monospacedDigit().foregroundStyle(DS.balanceInk)
-                    .lineLimit(1).minimumScaleFactor(0.6)
-                if let sides = Self.sides(home) {
-                    Text(verbatim: sides)
-                        .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
-                        .minimumScaleFactor(0.8)
-                }
-            }
-            .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s3)
-            .background(DSBubble.lifted, in: DSBubble.told(24))
-            .accessibilityElement(children: .combine)
-            .scaleEffect(landed || reduceMotion ? 1 : 0.7, anchor: .bottomLeading)
-            .opacity(landed ? 1 : 0)
-            .animation(reduceMotion ? DS.Motion.standard : DS.Motion.folder, value: landed)
-            .onAppear { landed = true }
-            .transition(.opacity)
         }
     }
 
@@ -261,13 +273,5 @@ struct MoveMenuBalance: View {
     static func movable(_ home: WidgetWalletHome) -> Double? {
         let sides = [home.publicUSD, home.privateUSD].compactMap { $0 }
         return sides.isEmpty ? nil : sides.reduce(0, +)
-    }
-
-    /// "$1,256 public · $4,028 private", each side only as Home heads it.
-    static func sides(_ home: WidgetWalletHome) -> String? {
-        var parts: [String] = []
-        if let pub = home.publicUSD { parts.append(String(localized: "\(WalletValue.exactMoney(pub)) public")) }
-        if let priv = home.privateUSD { parts.append(String(localized: "\(WalletValue.exactMoney(priv)) private")) }
-        return parts.isEmpty ? nil : parts.joined(separator: " · ")
     }
 }

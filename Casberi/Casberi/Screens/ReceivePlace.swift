@@ -16,10 +16,6 @@ struct ReceivePlace<Extra: View>: View {
     /// home screen"):** every line at Home's place row's 26pt, fact15, the
     /// word grey at the leading edge and its value at the trailing.
     static var lineHeight: CGFloat { FeedScreen.homePlacePitch }
-    /// A card's head: its name, tail and Copy. **A CARD'S HEAD HAS ROOM
-    /// (owner, 2026-12-10: "bottom part of the screen is empty"):** 36pt for
-    /// the name a rung up (`nameRung`), the touch still 44pt.
-    static var headHeight: CGFloat { 36 }
     /// A card's name: `heading20`, a rung over the lines' `heading17`
     /// (owner, 2026-12-10), under the deck's Private and Public.
     static var nameRung: DSTextStyle { .heading20 }
@@ -49,7 +45,7 @@ struct ReceiveMark: View {
     var side: CGFloat = Self.side
     static let side: CGFloat = 22
     /// On a Receive card, beside the name's larger rung (owner, 2026-12-10).
-    static let cardSide: CGFloat = 26
+    static let cardSide: CGFloat = 36
 
     var body: some View {
         Image(image)
@@ -379,7 +375,7 @@ struct ReceiveWithoutAccount: View {
                     .padding(.top, DS.Space.s2)
                 let facts = ReceiveWords.facts(.pools, networks: "", poolsNetworks: ReceivePools.networks, pools: .current)
                 ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                            line: facts.first?.value ?? "", tint: ReceiveCardTint.pools,
+                            line: ReceiveWords.line(.pools), tint: ReceiveCardTint.pools,
                             lightPageTint: ReceiveCardTint.poolsOnLight, light: true, first: false, covered: false,
                             copy: copy, copied: copied) {
                     ReceivePoolsPlace(facts: facts)
@@ -448,7 +444,7 @@ struct ReceiveTacitPlace: View {
                         (copiedPlace == item.id ? Text("Copied") : Text("Copy"))
                             .dsText(.body17)
                             .fontWeight(onCard ? .semibold : nil)
-                            .foregroundStyle(copiedPlace == item.id ? DS.confirmInk : onCard ? DS.textPrimary : DS.moveInk)
+                            .foregroundStyle(copiedPlace == item.id && !onCard ? DS.confirmInk : onCard ? DS.textPrimary : DS.moveInk)
                             .contentTransition(.opacity)
                     }
                     // Two lines fill the row's height, so three rows read

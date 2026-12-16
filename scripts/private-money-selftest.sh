@@ -316,7 +316,7 @@ FRESHV="Casberi/Casberi/Screens/ReceivePlace.swift"
 # No Private switch in Receive (prd §1719): your private balance is a place
 # in Receive's "on" list, and picking it opens the fresh address.
 ! grep -q 'MovePrivateSwitch' "$SENT" || { echo "✗ a Private switch came back to Move (prd §1719)"; exit 1; }
-use "$SENT" 'let poolsRow = PrivateMove.freshAvailable || DemoMode.isActive' "your private balance is no longer offered where Receive lands (prd §1946)"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'let poolsRow = PrivateMove.freshAvailable || DemoMode.isActive' "your private balance is no longer offered where Receive lands (prd §1946)"
 # The sentence names the place; the plate holds the whole address (prd §1928).
 # prd §1946: no Privacy Pools page and no Aztec receive page; Receive is every place.
 for gone in MoveFreshReceive MoveAztecReceive; do
@@ -324,7 +324,7 @@ for gone in MoveFreshReceive MoveAztecReceive; do
 done
 ! grep -q 'receiveInfo' "$SENT" || { echo "✗ Receive's ⓘ is back (prd §1946)"; exit 1; }
 use "$FRESHV" 'guard let entry = book.unusedCurrent() else {' "Privacy Pools' Copy no longer copies an address never used (prd §1946)"
-use "$SENT" ': try? await RailgunPocket.privateAddress()' "To Railgun no longer copies your 0zk address (prd §1877, §1929)"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" ': try? await RailgunPocket.privateAddress()' "To Railgun no longer copies your 0zk address (prd §1877, §1929)"
 ! grep -qE 'prefix\([0-9]+\)' "$FRESHV" || { echo "✗ the fresh sentence draws an address's head"; exit 1; }
 use "$FRESHM" 'return try await PrivacyEngine.shared.prepareDeposit(tokenId: PrivateMove.eth, value: value)' "a fresh move is no longer an ordinary deposit for your own account"
 ! grep -qi 'depositFor' "$FRESHM" || { echo "✗ a fresh move deposits for someone (depositFor)"; exit 1; }
@@ -1465,11 +1465,11 @@ use "$SENT" 'guard filled else { return nil }' "an untouched sentence is kept ag
 use "$SENT" 'if let d = chrome.moveDraft, Date().timeIntervalSince(d.at) < 5 * 60, !d.kept { return }' "a sentence Move kept hides the menu again (prd §1779)"
 # Receive asks where (prd §1929): each private place a row that copies.
 # prd §1946: Receive draws every place through ReceivePlace, in its order.
-use "$SENT" 'ReceivePoolsPlace(facts: receiveFacts(.pools), payGas:' "Receive lost Privacy Pools (prd §1779, §1946)"
-use "$SENT" 'ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",' "Receive lost Railgun (prd §1877, §1946)"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceivePoolsPlace(facts: facts(.pools), payGas:' "Receive lost Privacy Pools (prd §1779, §1946)"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",' "Receive lost Railgun (prd §1877, §1946)"
 # Grey like every place since 2026-12-05 (colour is a move or a warning,
 # never a place, prd §1973 item 3): no ink of its own.
-use "$SENT" 'ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",' "Receive's Aztec place is hidden again (prd §1779, §1946)"
+use "Casberi/Casberi/Screens/ReceivePlaces.swift" 'ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",' "Receive's Aztec place is hidden again (prd §1779, §1946)"
 use "Casberi/Casberi/Screens/ReceivePlace.swift" 'chrome.flash(String(localized: "Copied · new address each time"), tone: .success)' "copying Privacy Pools' address no longer says it is new each time (prd §1892, §1946)"
 use "$FRESHV" '} else if let payGas, waitsForGas(entry), !DemoMode.isActive {' "a token waiting for gas is a dead end again (prd §1779), or Pay the gas stands where no account can pay (prd §1823)"
 use "$FRESHV" 'case .failed: entry.symbol != nil && shortOfGas.contains(entry.id)' "a failed token move short of gas has no way on (prd §1823)"

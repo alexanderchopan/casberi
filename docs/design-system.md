@@ -163,16 +163,22 @@ address is known (Tacit's none: its three stand on its lines), and a pale card s
 edged; Account's accounts wear their Receive mark (`AccountCopyRow(mark:)`);
 the Move menu stands on the page's own colour, no blur (2026-12-15).
 
-**The Move menu is a thread (2026-12-10):** your balance is a grey bubble top
-left, your public and private money in the balance's ink (never a linked bank
-or exchange: Casberi moves nothing there); the verbs are replies bottom
-right, A–Z, graded by use: Buy and Earn one size, then a wider gap, then Send
-and Swap larger in your colour (`DS.pickFill`): grey by default, the grey Earn
-wears, so size alone says which two matter. All four stand straight on the
-button's edge (2026-12-15: the lean was "too cute"); do not tilt a bubble.
-These bubbles are the one written exception to "two pills only" and "no
-plates", on the floating layer and in this menu alone (`MoveMenuTier`,
-`DSBubble`).
+**Move is one stack of cards (2026-12-15, owner: "its definitely the way to
+go"; retires the thread of 2026-12-10).** Under the word Receive, every place
+you can be paid is a card in its brand's own color, Private first, then
+Public; in front stands the black Move card with Buy, Earn, Send and Swap, A–Z,
+one size and one grey. **Black is yours, a color is a place:** Private, Public
+and Move are the same black card with the same head, a name and what is there
+in grey at the end, so the first two add up to the third. **The balance is
+never large here** (owner, same day: between Move and the verbs it read like
+"a keypad entry"). Copy is the verbs' own bubble shape (`DSBubble.reply`) in
+the card's ink. The Move card never moves: the stack sits on it, a card opens
+upward, and a stack taller than the screen scrolls behind it. Once a launch the
+cards are drawn up from behind it, never under Reduce Motion. The screen rises
+after the page's colour and sinks on ✕, a verb's page rises over it, and the
+Move card is a step lighter (`#252528`) so it never merges with Public. These bubbles and
+cards are the written exception to "two pills only" and "no plates"
+(`MoveMenuDeck`, `MoveMenuCard`, `ReceivePlaces`).
 
 **Move's pages speak in bubbles too (2026-12-10, the canvas's B1):** From and
 To are each a bubble, as wide as what they say (one with a fact at its end
@@ -561,7 +567,13 @@ card rises its last 24pt as it lands, the WHOLE card dips under the finger
 with its own growth (`ReceiveDeckScroll`), a tap on an open card shuts it
 (only Copy copies), and Public, which never shuts, is one Copy: a tap anywhere
 on it dips the card and says Copied, with no hint over the deck,
-and Public is at least a credit card's height (`cardShaped`, 216pt). Every head carries its tail and Copy, shut too, but Tacit's. Earn's Withdraw opens as Deposit does: From reads "Choose"
+and Public is at least a credit card's height (`cardShaped`, 216pt). **A card at rest is
+its mark, its name and Copy (2026-12-15, owner: "that's what opening the card
+is for"):** who can pay it, or what it takes (`ReceiveWords.line`), is on the
+open card, and **Copy opens the card** (same day, "copy could open the
+cards"), its line led by the address's end while Copied stands. Tacit's Copy is its ETH address any wallet can pay;
+its other two are lines in the open card. On Move's screen Public opens and
+shuts like the rest, and its card is named Safe. Earn's Withdraw opens as Deposit does: From reads "Choose"
 over the places you have money in (`positionRows`), never straight to the
 keys.
 
@@ -989,7 +1001,8 @@ draw through `DSStepRow`/`DSStepMark`.
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each
-   place is a `ReceiveCard` in its own colour (`ReceiveCardTint`), the one
+   place is a `ReceiveCard` in its brand's own colour (`ReceiveCardTint`: Aztec's
+   lime is its brand page's, never the purple it wore until 2026-12-15), the one
    page where a colour names a place, because the place is what you choose
    there. The cards overlap as one stack: one open with every line, the
    others their name and rule (who can pay it, else what it takes), a tap

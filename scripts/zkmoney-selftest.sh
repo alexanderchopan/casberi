@@ -756,9 +756,9 @@ awk '/to: ZkMoneyWire.ensRegistry/{e=NR} /resolver = named/{n=NR} /to: resolver,
 # ("private first in all our lists", 2026-12-08), and none claims a zk.money
 # link — Casberi cannot tell a link that pays to Ethereum from one that only
 # signs you up.
-awk '/@ViewBuilder private var receiveAddresses: some View \{/,/^    }/' "$SEND" > "$TMP/from.txt"
+awk '/var body: some View \{/,/^    }/' Casberi/Casberi/Screens/ReceivePlaces.swift > "$TMP/from.txt"
 ! grep -q 'zk.money' "$TMP/from.txt" \
-  && awk '!p && /ReceiveWords.name\(.public\)/{p=NR} /ReceivePoolsPlace\(/{b=NR} END{exit !(p && b && b<p)}' "$TMP/from.txt" \
+  && awk '!p && /ReceiveCard\(id: "public"/{p=NR} /ReceivePoolsPlace\(/{b=NR} END{exit !(p && b && b<p)}' "$TMP/from.txt" \
   || { echo "✗ Public came back before the private places, or a zk.money claim came back without reading the link's voucher"; exit 1; }
 
 # Paying a tag from your private balance (prd §1874): the tag goes to the

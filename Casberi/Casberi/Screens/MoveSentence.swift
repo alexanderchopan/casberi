@@ -126,18 +126,9 @@ struct MoveSentence: View, Equatable {
     @State private var aztecMove: AztecMove
     @State private var privateMove = PrivateMove()
 
-    /// Which Receive place's Copy reads "Copied" just now (prd §1929).
-    @State private var copiedPlace: String?
     /// Receive's open private card (`ReceiveCard`); nil opens none. Public
     /// stands open always (owner, 2026-12-10).
     @State private var receiveFront: String?
-    /// Money that reached a card while Receive showed (spec item 5).
-    @State private var receiveLanded: ReceiveArrivals.Landed?
-    /// The first Receive of a launch deals its stack (spec item 11).
-    @State private var receiveDeal = !ReceiveFront.dealt
-    /// Railgun's 0zk address once read (demo, a warm engine, or a copy),
-    /// for its shut card's tail (design pass D29).
-    @State private var railgunAddress: String?
     /// Your private balance on Ethereum for any token but ETH and USDC:
     /// Railgun's sentence, in or back (prd §1713, §1721).
     @State private var railgunOpen = false
@@ -882,6 +873,15 @@ struct MoveSentence: View, Equatable {
     static func sendDraft(to address: String, on network: Op.Network? = nil) -> Draft {
         Draft(verb: .send, network: network ?? Op.base, networkPicked: network != nil, amount: "", inDollars: true,
               withID: nil, buy: nil, buyOn: nil, to: address, at: Date())
+    }
+
+    /// Send, filled with the ETH a one-time address is short of (prd §1779),
+    /// for Pay the gas on Move's screen.
+    static func gasDraft(to address: String, eth: String) -> Draft {
+        var draft = Draft(verb: .send, network: Op.ethereum, networkPicked: true, amount: eth, inDollars: false,
+                          withID: nil, buy: nil, buyOn: nil, to: address, at: Date())
+        draft.symbol = "ETH"
+        return draft
     }
 
     /// **SEND AGAIN (prd §1752).** A transfer your own account sent, on a
@@ -2807,230 +2807,6 @@ struct MoveSentence: View, Equatable {
 
     // MARK: - Receive's three addresses (prd §1803)
 
-    @ViewBuilder private var receiveAddresses: some View {
-        // **RECEIVE IS EVERY PLACE, ON ONE PAGE (prd §1946, amending §1929;
-        // user: "if we already have the receive page, why do we need another
-        // privacy pools page").** The private places, then Public; each its
-        // name, Copy, and the same labelled lines (`ReceiveWords.facts`), no
-        // ⓘ and no page of its own. Privacy Pools carries its Status lines.
-        VStack(alignment: .leading, spacing: 0) {
-            // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-            let aztec = AztecProver.isAvailable ? AztecAccountStore.shared.shown.address : nil
-            // The demo has no private balance on Ethereum, yet it shows the
-            // place it would have (user, 2026-11-21); its copy says the demo
-            // acts later.
-            let poolsRow = PrivateMove.freshAvailable || DemoMode.isActive
-            // Tacit's addresses, from its last reading (prd §1981).
-            let tacit = TacitAccount.shared.reading
-            let privateShown = poolsRow || RailgunPocket.available || aztec != nil || tacit != nil
-            // **A WALLET OF CARDS (user, 2026-12-09):** one PRIVATE card
-            // open at a time, none at rest; the rest show their name and
-            // rule (`ReceiveCard`). **PUBLIC STANDS OPEN (owner, 2026-12-10:
-            // "this public card for safe can't be some little sliver like
-            // that it is fine for it to start expanded b/c its the first in
-            // the list"):** it takes no `front`, so it never shuts, and the
-            // page at rest is the private heads over Public's lines.
-            let stack = [aztec != nil ? "aztec" : nil, poolsRow ? "pools" : nil,
-                         RailgunPocket.available ? "railgun" : nil, tacit != nil ? "tacit" : nil].compactMap { $0 }
-            let ids = stack + ["public"]
-            let shared = Binding<String>(get: { receiveFront.flatMap { stack.contains($0) ? $0 : nil } ?? "" },
-                                         set: { receiveFront = $0 })
-            let at: (String) -> (index: Int, count: Int)? = { id in
-                ids.firstIndex(of: id).map { (index: $0 + 1, count: ids.count) }
-            }
-            let landed: (String) -> ReceiveCardNews? = { id in receiveLanded?.place == id ? receiveLanded?.news : nil }
-            // **ONE DECK (owner, 2026-12-10, "A · Titles are cards"):**
-            // Private and Public are cards in it, so the page is one stack
-            // and opening a card moves everything under it as one.
-            let deck = (privateShown ? ["private"] : []) + stack + ["publicTitle", "public"]
-            // Dealt once a launch, never under Reduce Motion (spec item 11).
-            let dealing = receiveDeal && !reduceMotion
-            let deal: (String) -> Int? = { id in dealing ? deck.firstIndex(of: id) : nil }
-            if privateShown {
-                ReceiveTitleCard(String(localized: "Private"), first: true, deal: deal("private"))
-            }
-            // A–Z under Private, as every Move list (prd §1985).
-            if let aztec {
-                // Grey like every place (prd §1973 item 3, retiring §1779's
-                // ink here): "From: Another Aztec account only" says its rule.
-                ReceiveCard(id: "aztec", name: ReceiveWords.name(.aztec), mark: "brand-aztec",
-                            line: receiveCardLine(.aztec), tail: AddressTail.short(aztec),
-                            tint: ReceiveCardTint.aztec, front: shared, first: false,
-                            position: at("aztec"), arrival: landed("aztec"),
-                            address: DemoMode.isActive ? nil : aztec, copy: { copyAztec(aztec) },
-                            copied: copiedPlace == "aztec", deal: deal("aztec")) {
-                    ReceivePlace(facts: receiveFacts(.aztec))
-                }
-            }
-            if poolsRow {
-                // A one-time address; what arrives moves in by itself (prd §1560).
-                // A shut card says its newest Status (spec item 4). Its Copy
-                // makes or finds an address never used, open or shut.
-                ReceiveCard(id: "pools", name: ReceiveWords.name(.pools), mark: "brand-privacy-pools",
-                            line: receiveCardLine(.pools), tint: ReceiveCardTint.pools,
-                            lightPageTint: ReceiveCardTint.poolsOnLight, light: true,
-                            front: shared, first: false, position: at("pools"),
-                            news: ReceivePoolsPlace.news(FreshReceive.shared), arrival: landed("pools"),
-                            copy: { if ReceivePoolsPlace.copyNew(chrome) { markCopied("pools") } },
-                            copied: copiedPlace == "pools", deal: deal("pools")) {
-                    ReceivePoolsPlace(facts: receiveFacts(.pools), payGas: { address, eth in payGas(address, eth) })
-                }
-            }
-            if RailgunPocket.available {
-                // Your 0zk address, the same every time; only a Railgun
-                // balance pays it (prd §1877).
-                // **EVERY SHUT CARD SHOWS ITS TAIL (design pass D29, owner,
-                // 2026-12-10):** Railgun's once its address has been read,
-                // never an engine opened for it; its Copy reads it on the tap.
-                ReceiveCard(id: "railgun", name: ReceiveWords.name(.railgun), mark: "brand-railgun",
-                            line: receiveCardLine(.railgun), tail: railgunAddress.map { AddressTail.short($0) },
-                            tint: ReceiveCardTint.railgun,
-                            front: shared, first: false, position: at("railgun"),
-                            arrival: landed("railgun"), copy: copyRailgun, copied: copiedPlace == "railgun",
-                            deal: deal("railgun")) {
-                    ReceivePlace(facts: receiveFacts(.railgun))
-                }
-                .task {
-                    guard railgunAddress == nil else { return }
-                    if DemoMode.isActive { railgunAddress = ReceiveDemo.privateAddress }
-                    else if RailgunEngine.shared.isOpen { railgunAddress = try? await RailgunPocket.privateAddress() }
-                }
-            }
-            if let tacit {
-                // One place, a line an address (2026-12-07).
-                let lines: [ReceiveTacitPlace.Address] = [
-                    .init(place: .tacit, address: tacit.chainAddress ?? "", line: String(localized: "Tacit chain")),
-                    .init(place: .tacitETH, address: tacit.address, line: "Ethereum, Robinhood"),
-                    .init(place: .tacitDeposit, address: tacit.receive,
-                          line: tacit.receiveNetwork.flatMap { $0.isEmpty ? nil : String(localized: "\($0), in a few minutes") }
-                              ?? String(localized: "In a few minutes")),
-                ].filter { !$0.address.isEmpty }
-                let copyTacit: (ReceiveTacitPlace.Address) -> Void = { item in
-                    if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
-                    DSPasteboard.copy(item.address)
-                    DSHaptic.tap()
-                    markCopied(item.place.rawValue)
-                }
-                // What it takes, as every other card's rule (spec item 12).
-                // **NO ADDRESS IN ITS HEAD (owner, 2026-12-14: "we don't
-                // need it in the title line"):** it has three, each a line
-                // with its own Copy; the head's was the first one's again.
-                ReceiveCard(id: "tacit", name: "Tacit", mark: "brand-tacit",
-                            line: "TAC, ETH",
-                            tint: ReceiveCardTint.tacit,
-                            front: shared, first: false, position: at("tacit"),
-                            arrival: landed("tacit"), deal: deal("tacit")) {
-                    ReceiveTacitPlace(addresses: lines, copiedPlace: copiedPlace, copy: copyTacit)
-                }
-            }
-            ReceiveTitleCard(String(localized: "Public"), first: !privateShown, deal: deal("publicTitle"))
-            if receiveNetworks.isEmpty {
-                // Never an address the account cannot follow (§1442k).
-                let nowhere = String(localized: "Not on any network from this \(ThisDevice.name) yet")
-                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe", line: nowhere,
-                            tint: ReceiveCardTint.account, first: false, covered: false,
-                            position: at("public"), deal: deal("public"), cardShaped: true) {
-                    ReceivePlace(facts: [ReceiveWords.Fact(label: String(localized: "On"), value: nowhere)])
-                }
-            } else {
-                // Always open (it takes no `front`): its lines say where it is good.
-                ReceiveCard(id: "public", name: ReceiveWords.name(.public), mark: "brand-safe",
-                            line: Self.onlyOn(receiveNetworks.map(\.name)), tail: AddressTail.short(account),
-                            tint: ReceiveCardTint.account, first: false, covered: false, position: at("public"),
-                            arrival: landed("public"), address: YourAccountDemo.isDemo(account) ? nil : account,
-                            copy: copyPublic, copied: copiedPlace == "public", deal: deal("public"),
-                            cardShaped: true) {
-                    ReceivePlace(facts: receiveFacts(.public))
-                }
-            }
-        }
-        .onAppear {
-            // Dealt once a launch: from here the stack never moves by itself.
-            if receiveDeal { ReceiveFront.dealt = true }
-        }
-        // Privacy Pools' minimums, rates and fee for its lines, read once a
-        // minute at most (`PrivateMoneyStore.readYield`).
-        .task {
-            if PrivateMove.available, !DemoMode.isActive {
-                await PrivateMoneyStore.shared.readYield(including: .ethereum)
-            }
-        }
-        // Privacy Pools' one-time addresses are looked at while Receive
-        // shows, its card open or shut (spec item 3).
-        .task {
-            if PrivateMove.freshAvailable { await ReceivePoolsPlace.watch(context: context) }
-        }
-        // Money that lands while Receive shows brings its card up (spec item 5).
-        .task { await watchReceiveArrivals() }
-    }
-
-    private func copyAztec(_ aztec: String) {
-        if DemoMode.isActive { say(YourAccountDemo.actsLater); return }
-        DSPasteboard.copy(aztec)
-        DSHaptic.tap()
-        markCopied("aztec")
-    }
-
-    private func copyRailgun() {
-        Task { @MainActor in
-            let address = DemoMode.isActive ? ReceiveDemo.privateAddress
-                : try? await RailgunPocket.privateAddress()
-            guard let address else { say(String(localized: "Railgun did not answer")); return }
-            railgunAddress = address
-            DSPasteboard.copy(address)
-            DSHaptic.tap()
-            markCopied("railgun")
-        }
-    }
-
-    /// The card says Copied, and its On line the networks (§1486), so no hint
-    /// pushes the deck down under the finger (owner, 2026-12-14).
-    private func copyPublic() {
-        if YourAccountDemo.isDemo(account) { say(YourAccountDemo.actsLater); return }
-        DSPasteboard.copy(receiveAddress)
-        DSHaptic.tap()
-        markCopied("public")
-    }
-
-    /// Every 10 s while Receive shows: money that landed brings its card to
-    /// the front on `glide`, says "Received $120 · just now" in the confirm
-    /// ink with one success, and settles to grey 8 s later (spec item 5).
-    private func watchReceiveArrivals() async {
-        guard !DemoMode.isActive else { return }
-        var mark = ReceiveArrivals.mark(context, account: account)
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(10))
-            guard !Task.isCancelled else { return }
-            guard let landed = ReceiveArrivals.take(context, account: account, since: &mark) else { continue }
-            withAnimation(DS.Motion.glide) {
-                // Public stands open already: its money shuts no private card.
-                if landed.place != "public" { receiveFront = landed.place }
-                receiveLanded = landed
-            }
-            DSHaptic.success()
-            AccessibilityNotification.Announcement(String(localized: "Received \(landed.news.words)")).post()
-            Task {
-                try? await Task.sleep(for: .seconds(8))
-                if receiveLanded == landed {
-                    withAnimation(DS.Motion.standard) { receiveLanded?.settled = true }
-                }
-            }
-        }
-    }
-
-    /// What a shut card says under its name: who can pay it ("Another Aztec
-    /// account only"), else what it takes.
-    private func receiveCardLine(_ place: ReceiveWords.Place) -> String {
-        let facts = receiveFacts(place)
-        return (facts.first { $0.label == String(localized: "From") } ?? facts.first)?.value ?? ""
-    }
-
-    private func receiveFacts(_ place: ReceiveWords.Place) -> [ReceiveWords.Fact] {
-        ReceiveWords.facts(place, networks: receiveNetworkNames, poolsNetworks: ReceivePools.networks, pools: receivePools,
-                           tacitNetwork: TacitAccount.shared.reading?.receiveNetwork,
-                           poolsGasCovered: receivePoolsGasCovered)
-    }
-
     /// **PAY THE GAS (prd §1779).** Send's own sentence, filled: a little ETH
     /// from your account to the one-time address that is waiting, yours to
     /// confirm like any send.
@@ -3048,19 +2824,6 @@ struct MoveSentence: View, Equatable {
             await readNetwork()
             with = (heldBy[Op.ethereum.chainId] ?? []).first { $0.token.symbol.caseInsensitiveCompare("ETH") == .orderedSame }
         }
-    }
-
-    /// The public networks, A–Z as the row has always said them.
-    private var receiveNetworkNames: String { receiveNetworks.map(\.name).joined(separator: ", ") }
-
-    private var receivePools: ReceiveWords.Pools { .current }
-
-    /// Private ETH that can top a one-time address up for its gas
-    /// (`FreshReceive`): with some, the app pays it and Receive says nothing.
-    private var receivePoolsGasCovered: Bool {
-        guard !DemoMode.isActive else { return false }
-        let store = PrivateMoneyStore.shared
-        return [1, 8453, 4663].contains { (Decimal(string: store.spendable(chainId: $0)) ?? 0) >= Decimal(string: "0.001")! }
     }
 
     /// **A RECEIVE ROW'S WORDS (prd §1929):** its name, then each line (what
@@ -3083,21 +2846,6 @@ struct MoveSentence: View, Equatable {
         .padding(.vertical, DS.Space.s2)
         .frame(minHeight: receiveRow)
         .accessibilityElement(children: .combine)
-    }
-
-    /// A row's Copy marks itself for 1.2s (§867).
-    private func markCopied(_ place: String) {
-        withAnimation(DS.Motion.standard) { copiedPlace = place }
-        Task {
-            try? await Task.sleep(for: .milliseconds(1200))
-            if copiedPlace == place { withAnimation(DS.Motion.standard) { copiedPlace = nil } }
-        }
-    }
-
-    /// "Base, Ethereum, Robinhood only": where the public address is good,
-    /// in the order its marks stand (prd §1824).
-    static func onlyOn(_ names: [String]) -> String {
-        String(localized: "\(names.joined(separator: ", ")) only")
     }
 
     /// The ways in from outside, each a door with its chevron (prd §1824).
@@ -3926,8 +3674,8 @@ struct MoveSentence: View, Equatable {
         if verb == .sweep, stage == nil, receipt == nil { pickVerb(.swap); return }
         if inTray, MoveMenu.rises {
             chrome.moveTray = false
-            // Receive is the button's hold, not a row in the menu, so its
-            // way back is the page it rose over (2026-12-08).
+            // Receive's own page rises from a door on Home or Holdings, so
+            // its way back is the page it rose over (2026-12-08).
             guard verb != .receive else { return }
             withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
         } else {
@@ -9503,7 +9251,10 @@ struct MoveSentence: View, Equatable {
                 }
                 // An opened card comes into view in step with its own growth
                 // (`ReceiveDeckScroll`).
-                ReceiveDeckScroll(front: receiveFront) { receiveAddresses }
+                ReceiveDeckScroll(front: receiveFront) {
+                    ReceivePlaces(account: account, networks: receiveNetworks, front: $receiveFront,
+                                  payGas: { address, eth in payGas(address, eth) })
+                }
                     .scrollBounceBehavior(.basedOnSize)
                     .scrollIndicators(.hidden)
                     .contentMargins(.bottom, MoveDeck.listClearance, for: .scrollContent)

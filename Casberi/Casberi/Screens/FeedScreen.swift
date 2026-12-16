@@ -2120,7 +2120,7 @@ struct FeedScreen: View {
         // (prd §1881).
         .onChange(of: homeWidgetFigures, initial: true) { _, figures in
             if isActive || roomBoxPlace == .paneBox {
-                // Move's menu opens on this figure (`MoveMenuBalance`). Home
+                // Move's menu opens on this figure (`MoveMenuCard`). Home
                 // has none while it reads or stands on one account; the menu
                 // keeps the last it drew rather than open without it (owner,
                 // 2026-12-10: "the balance doesn't always pop up").

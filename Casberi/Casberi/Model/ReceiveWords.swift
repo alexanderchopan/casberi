@@ -122,6 +122,23 @@ enum ReceiveWords {
         }
     }
 
+    /// **WHAT A CARD SAYS UNDER ITS NAME (owner, 2026-12-15).** Who can pay it
+    /// where that is one kind of account, else what it takes: the line that
+    /// stops a payment sent to the wrong place.
+    static func line(_ place: Place, tacitNetwork: String? = nil) -> String {
+        switch place {
+        case .aztec: String(localized: "From Aztec only")
+        case .railgun: String(localized: "From Railgun only")
+        case .pools: "ETH, USDC, USDG"
+        case .tacitDeposit:
+            // Each network has its own address (prd §1988), so it is named.
+            if let tacitNetwork, !tacitNetwork.isEmpty { String(localized: "ETH on \(tacitNetwork), any wallet") }
+            else { String(localized: "ETH from any wallet") }
+        case .tacit, .tacitETH: "TAC, ETH"
+        case .public: String(localized: "Any token")
+        }
+    }
+
     /// `tacitNetwork` is the network Tacit's deposit address belongs to
     /// (`TacitAccount.Reading.receiveNetwork`): each network has its own, so
     /// the line names the one this address was read on (prd §1988). Nil (a

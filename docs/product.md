@@ -163,12 +163,12 @@ One scroll and the only root.
 - Empty, Home draws the start: set up your wallet, set up your feed.
 
 ### Move
-The one button on the bar. A tap raises a menu of four verbs and no others:
-**Buy, Earn, Send, Swap.** A hold raises **Receive**, which has nothing to
-fill in and so is not a row in the menu (2026-12-08); its way back is the page
-it rose over, and VoiceOver takes it as a named action on the button. The
-first time the menu rises, a slip says "Hold Move to receive", once
-(2026-12-12). On Receive each
+The one button on the bar. A tap raises one screen of cards: under
+**Receive**, every place you can be paid, each with Copy; in front, the
+**Move** card with four verbs and no others: **Buy, Earn, Send, Swap**
+(2026-12-15). Receive was a hold on the button until then, which nobody could
+see. The balance there is a small grey fact, never an amount that looks
+typed. iPad, the Mac and a few doors open Receive as a page. On Receive each
 place wears its mark before its name. Sweep,
 Make private and Bridge live inside those pages.
 - Each verb is a page: its sides (From, To, Token), an amount typed on a pad,

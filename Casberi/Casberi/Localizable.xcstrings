@@ -729,34 +729,6 @@
         }
       }
     },
-    "Hold Move to receive" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mantén pulsado Mover para recibir"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "「移動」を長押しすると受け取れます"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이동을 길게 눌러 받기"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "按住“转移”即可收款"
-          }
-        }
-      }
-    },
     "Make the TAC in your public account or your co-signer's wallet private, or swap ETH into private TAC, USD or BTC. Anyone can also pay you with your Tacit link, on Tacit's site, without Casberi." : {
       "localizations" : {
         "es" : {
@@ -95997,6 +95969,62 @@
         }
       }
     },
+    "ETH from any wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ETH desde cualquier monedero"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "どのウォレットからでもETH"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "모든 지갑에서 ETH"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "来自任意钱包的 ETH"
+          }
+        }
+      }
+    },
+    "ETH on %@, any wallet" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ETH en %@, cualquier monedero"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@のETH、どのウォレットからでも"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@의 ETH, 모든 지갑"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ 上的 ETH，任意钱包"
+          }
+        }
+      }
+    },
     "ETH or USDC, to an address" : {
       "localizations" : {
         "es" : {
@@ -178972,6 +179000,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "先收一笔"
+          }
+        }
+      }
+    },
+    "Receive, buy, earn, send or swap." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Recibe, compra, genera rendimiento, envía o intercambia."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "受け取り、購入、運用、送金、スワップ。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "받기, 구매, 수익, 보내기 또는 스왑."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "收款、购买、赚取、发送或兑换。"
           }
         }
       }
@@ -299361,34 +299417,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 %2$@ 中创建了标签 %1$@"
-          }
-        }
-      }
-    },
-    "Ready to move" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Listo para mover"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "動かせるお金"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "이동 가능"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "可移动"
           }
         }
       }
