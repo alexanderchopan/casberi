@@ -36,7 +36,8 @@ final class HomePanelPlace {
 enum HomePanelMetrics {
     static let radius: CGFloat = 30
     /// The air between the panel's edge and its first row.
-    static let cap: CGFloat = DS.Space.s2
+    /// On Home it is the cards' gap, between Transactions and what is under it.
+    static let cap: CGFloat = HomeSlipPaper.gap
     /// How far the grey runs before it is the page.
     static let fade: CGFloat = 520
     /// How much of `DS.fillFaint` the edge takes. A phone's screen shows

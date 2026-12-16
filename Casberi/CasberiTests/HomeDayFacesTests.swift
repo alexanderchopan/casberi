@@ -17,7 +17,8 @@ final class HomeDayFacesTests: XCTestCase {
         XCTAssertEqual(picked.map(\.name), ["A", "B", "C"])
     }
 
-    func testLettersAloneDrawNothing() {
-        XCTAssertTrue(HomeDayFace.pick([face("Corner shop", false), face("Gym", false)]).isEmpty)
+    func testLettersAloneStillStand() {
+        let picked = HomeDayFace.pick([face("Corner shop", false), face("Gym", false)])
+        XCTAssertEqual(picked.map(\.name), ["Corner shop", "Gym"])
     }
 }

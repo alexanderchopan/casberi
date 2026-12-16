@@ -46,7 +46,8 @@ extension FeedScreen {
             if !homeBare || !panel {
                 homeAccountLine(apps: homePlated || !panel, bare: homeBare)
                     .listRowInsets(.init(top: 0, leading: DSRoomChassis.rowInset,
-                                         bottom: 0, trailing: DSRoomChassis.rowInset))
+                                         // With the words' own air, the cards' gap.
+                                         bottom: homeBare ? 0 : DS.Space.s1, trailing: DSRoomChassis.rowInset))
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
             }
@@ -667,8 +668,9 @@ extension FeedScreen {
             .environment(\.homeAbreast, abreast)
         }
         .padding(.horizontal, DS.Space.s4)
-        .padding(.top, DS.Space.s2)
-        .padding(.bottom, DS.Space.s2)
+        // The places' lines have air of their own under them.
+        .padding(.top, HomeSlipPaper.pad)
+        .padding(.bottom, HomeSlipPaper.pad - DS.Space.s1)
         // **FULL WIDTH, AS YOUR MONEY'S OTHER CARDS (owner, 2026-12-16: "the
         // balance card is full width, so is the holdings card, but the
         // transactions card is not"):** full-width cards are yours, bubbles
@@ -700,7 +702,7 @@ extension FeedScreen {
             action()
         } label: {
             HomeAbreastSwitch {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: DS.Space.s1) {
                         Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
                             // A long figure gives way, never a name.
@@ -1083,7 +1085,7 @@ extension FeedScreen {
                 ActivitySeen.shared.leavingForPage()
                 open()
             } label: {
-                VStack(alignment: .leading, spacing: 0) {
+                VStack(alignment: .leading, spacing: DS.Space.s1) {
                     HStack(spacing: DS.Space.s1) {
                         Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
                             .foregroundStyle(DS.textSecondary)
@@ -1094,16 +1096,18 @@ extension FeedScreen {
                             .homeFigureCircle(net.words, air: 0)
                     }
                 }
-                .padding(.top, DS.Space.s1)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
             }
             .buttonStyle(RowPress())
+            // The day, then the places: two things, so a card's air between.
+            .padding(.bottom, HomeSlipPaper.pad)
             .accessibilityElement(children: .ignore)
             .accessibilityAddTraits(.isButton)
             .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, net.words] + net.faces.map(\.name)).joined(separator: ", ")))
         } else {
             homeActivityLine(WalletSection.activity.label, figure: nil, history: true, action: open)
+                .padding(.bottom, DS.Space.s2)
         }
     }
 
@@ -1442,11 +1446,12 @@ struct HomeArrivalBalance<Trailing: View>: View {
                 // Each side's own line: one fades as the next comes, never a
                 // morph between two records.
                 HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil)
+                    .padding(.top, DS.Space.s1)
                     .id(lens)
                     .transition(.homeHoldingRows)
             } else if side != nil {
                 // Its room, so a pick moves nothing under the balance.
-                HomeBalanceLine.room
+                HomeBalanceLine.room.padding(.top, DS.Space.s1)
             }
             if let first = firstLine {
                 HStack(spacing: DS.Space.s2) {
@@ -1641,7 +1646,7 @@ private struct HomeAbreastSwitch<Column: View, Lines: View>: View {
 /// four as two pairs, the second column starting half way across.
 private struct HomeAbreast: Layout {
     private static let least: CGFloat = DS.Space.s2
-    private static let rowGap: CGFloat = DS.Space.s1
+    private static let rowGap: CGFloat = DS.Space.s3
 
     private func widths(_ subviews: Subviews, in width: CGFloat) -> [CGFloat] {
         if subviews.count > 3 {

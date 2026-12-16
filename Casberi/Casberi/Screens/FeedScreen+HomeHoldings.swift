@@ -111,7 +111,7 @@ extension FeedScreen {
         if lensOn {
             homeHoldingChips(lens, mask: mask)
                 .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
-                                     bottom: DSBubble.gap - DS.Space.s1, trailing: HomeSlipPaper.margin))
+                                     bottom: HomeSlipPaper.near, trailing: HomeSlipPaper.margin))
                 .listRowBackground(Color.clear)
                 .listRowSeparator(.hidden)
                 .homeHoldingReads(self, lent: lent)
@@ -443,7 +443,7 @@ extension FeedScreen {
             }
         }
         // The chips' own height over it.
-        .padding(.top, walletHoldingsLensOn ? 46 + DSBubble.gap - DS.Space.s1 : 0)
+        .padding(.top, walletHoldingsLensOn ? 46 + HomeSlipPaper.near : 0)
         .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
                              bottom: HomeSlipPaper.gap, trailing: HomeSlipPaper.margin))
         .listRowBackground(Color.clear)
@@ -524,7 +524,9 @@ struct HomeHoldingsCard<Rows: View>: View {
             // and nothing above it moves.
             .frame(maxWidth: .infinity, minHeight: pitch * CGFloat(lines), maxHeight: .infinity, alignment: .top)
             .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
+            // A row's own air is part of it: the marks end as far from the
+            // card's edge as they start from its side.
+            .padding(.vertical, HomeSlipPaper.pad - (HomeHoldingPitch.line - DS.Mark.row) / 2)
             .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
             // Rows on their way out stay inside the card as it shortens.
             .clipShape(DSBubble.told(HomeSlipPaper.corner))

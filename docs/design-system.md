@@ -422,8 +422,9 @@ balance", 5d: "lets do it").** The shapes stay; three things changed.
 - **Who the day's money was with stands across from it (2026-12-15, owner:
   "yes, three logos").** `HomeDayFaces`: the newest three places and people in
   that figure, `DS.Face.row`, as Transactions draws them, logos before letters.
-  None when no one has a picture, while balances are hidden, or where the
-  figure needs the room (it keeps two, then none: one of several would read as
+  Someone with no picture wears the letter or initials Transactions draws
+  (2026-12-16: "with the three logos"; a day with no logo left a hole). None
+  while balances are hidden, or where the figure needs the room (it keeps two, then none: one of several would read as
   the whole sum's).
 
 Drawn and declined the same day, do not bring back: a chart on either card
@@ -655,7 +656,15 @@ Not on paper: Transactions' head (In, Out, the comparison and its line, off the 
 **Home is three cards, and Needs you when something waits (2026-12-16, owner: "these are just superb!"; "i don't
 think we want to put holdings on home and then also on a second page, that just
 means we failed at it on home").** Balance, what you hold, Transactions, with
-Needs you starting under them on one screen. Accounts, Risks and Apps stay above.
+Needs you starting under them. Accounts, Risks and Apps stay above.
+- **More air between two things than inside one (owner, same day: "i want more
+  space between elements on the screen so it doesn't feel jammed").** Cards stand
+  20pt apart (`HomeSlipPaper.gap`), the holdings' chips 14pt over the card they
+  change (`near`), and a card's words 18pt from its top as from its side (`pad`).
+  Every gap was 10pt. The three cards still stand whole on one 402×874 screen
+  with four places; Needs you and the feed start under it ("it's just reality
+  that the app feeds have to be below the fold"). Judge it on a real phone's
+  Home (three places, no Linked), not the demo's alone.
 - **One even size.** Every token and place is a 30pt mark, a `body17`-and-up
   medium name and its amount at one pitch (40pt); order says which is bigger,
   never type size (retires §2055's size-is-worth here).

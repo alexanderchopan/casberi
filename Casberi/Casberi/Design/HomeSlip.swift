@@ -16,8 +16,18 @@ struct HomeSlipPaper: View {
     /// The feed's own grey (owner, 2026-12-15: "the bubbles aren't as dark as
     /// they are in the feed"); what asks for you alone keeps the lighter one.
     static let fill = DSBubble.news
-    /// The space under the card, before the five places.
-    static let gap: CGFloat = DS.Space.s2
+    /// **THE AIR BETWEEN TWO THINGS IS MORE THAN THE AIR INSIDE ONE (owner,
+    /// 2026-12-16: "need more space between them on purpose so it looks like
+    /// we aren't trying to jam" it).** Every gap on Home was the same 10pt,
+    /// in a card and between two, so nothing stood apart. This is the space
+    /// between cards: as wide as still leaves the balance, what you hold
+    /// and Transactions whole on one screen ("needs to fit on one screen").
+    static let gap: CGFloat = 20
+    /// Between the chips and the card they change: they belong to it.
+    static let near: CGFloat = DS.Space.s3
+    /// A card's own air over and under its words, the same to the eye as
+    /// the air beside them (`DS.Space.s4`).
+    static let pad: CGFloat = DS.Space.s4
     /// How far a shape runs past its row so the clip takes its other end.
     private static let over: CGFloat = DS.Space.s8
 

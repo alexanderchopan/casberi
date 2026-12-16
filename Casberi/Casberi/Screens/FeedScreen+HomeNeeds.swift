@@ -34,7 +34,7 @@ extension FeedScreen {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: WalletSection.needsYou.label)
                     .dsText(.fact15).foregroundStyle(DS.attentionInk)
-                    .padding(.top, DS.Space.s1)
+                    .padding(.bottom, DS.Space.s1)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(shown) { ask in
                     homeAskRow(ask).transition(.opacity)
@@ -47,7 +47,9 @@ extension FeedScreen {
                 }
             }
             .padding(.horizontal, DS.Space.s4)
-            .padding(.vertical, DS.Space.s2)
+            .padding(.top, HomeSlipPaper.pad)
+            // Its last row has air of its own.
+            .padding(.bottom, HomeSlipPaper.pad - DS.Space.s2)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
             .clipShape(DSBubble.told(HomeSlipPaper.corner))
