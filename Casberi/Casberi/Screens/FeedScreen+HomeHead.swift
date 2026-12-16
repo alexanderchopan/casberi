@@ -1744,8 +1744,10 @@ private struct HomeLeadFigure: View {
         }
     }
 
+    /// Semibold, the weight of the places' figures: the balance is the one
+    /// heavy number on Home (owner, 2026-12-15).
     private var large: some View {
-        Text(verbatim: money).dsText(.price40).monospacedDigit()
+        Text(verbatim: money).dsText(.price40).fontWeight(.semibold).monospacedDigit()
             .foregroundStyle(DS.textPrimary).lineLimit(1)
     }
 

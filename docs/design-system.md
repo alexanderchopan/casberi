@@ -395,7 +395,8 @@ balance", 5d: "lets do it").** The shapes stay; three things changed.
   digits grow, in a bubble 16pt short of the column (`moneyShort`) where a
   message stops 42 short. Its chevron stays.
 - **Transactions leads the places:** its name small and grey, its figure
-  `price40` in white with the day beside it, then the others as lines. The
+  `price40` in white, semibold (2026-12-15: the balance is Home's one heavy
+  number; grey read as switched off), with the day beside it, then the others as lines. The
   marker loop goes round that figure. With no money moved in a week it is a
   line like the rest.
 
