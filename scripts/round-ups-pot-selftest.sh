@@ -131,9 +131,28 @@ check(calls[1].to == YourAccountAcross.spokes[1]! && dep.contains(String(format:
 check(dep.contains("000000000000000000000000" + YourAccountAcross.handler.dropFirst(2)), "the deposit's recipient is not the handler")
 check(P.calls(from: 8453, input: input, budget: "700000", fees: fees, message: [1], account: account) == nil,
       "Base carries its own change through Across")
+// The first move: enough for the pool after both fees, a whole dollar; not while Ethereum is dear.
+typealias F = RoundUpsFirst
+check(F.reserve(maxFeePerGas: 100_000_000, ethPrice: 2_000) == "880000", "Ethereum's fee is not priced in USDC with a tenth over")
+check(F.reserve(maxFeePerGas: 0, ethPrice: 2_000) == nil && F.reserve(maxFeePerGas: 1, ethPrice: .nan) == nil, "a price that did not read is priced")
+check(F.target(poolMinimum: "10060000", reserve: "880000") == "12000000" && F.target(poolMinimum: "10060000", reserve: "300000") == "11000000",
+      "the first move does not leave the pool its minimum after both fees")
+check(F.target(poolMinimum: "10060000", reserve: "3000000") == nil, "the first move goes while Ethereum's fee is dear")
+check(F.target(poolMinimum: nil, reserve: "1") == nil && F.target(poolMinimum: "10060000", reserve: nil) == nil, "the first move goes on a guess")
+let t0 = Date(timeIntervalSince1970: 1_800_000_000)
+var c = F.Crossing(account: account, input: "11020000", output: "11000000", at: t0)
+check(F.stand(c, held: "0", now: t0 + 60) == .coming && F.stand(c, held: "11000000", now: t0 + 60) == .ready, "an arrival is not seen, or is guessed")
+check(F.stand(c, held: "10999999", now: t0 + 7 * 3600) == .gaveBack, "a refund is waited for forever")
+c.arrived = true
+check(F.stand(c, held: "0", now: t0 + 7 * 3600) == .gone, "USDC spent on Ethereum is counted again as a refund")
+c.sent = t0
+check(c.inFlight(t0 + 60) && !c.inFlight(t0 + 1_000), "a finish on its way is offered twice, or a failed one never again")
+check(F.budget(c, held: "11000000", reserve: "300000", poolMinimum: "10060000") == "10700000", "the fee is not left beside the deposit")
+check(F.budget(c, held: "50000000", reserve: "300000", poolMinimum: "10060000") == "11000000", "the deposit takes more than Round-ups")
+check(F.budget(c, held: "11000000", reserve: "1000000", poolMinimum: "10060000") == nil, "a deposit under the pool's minimum is made")
 exit(bad == 0 ? 0 : 1)
 SWIFT
-xcrun swiftc -Onone -o "$TMP/run" "$M/RoundUpsPot.swift" "$M/RoundUpsPot+Across.swift" "$M/AaveLend.swift" "$M/OllaStake.swift" "$M/PrivateBridge.swift" \
+xcrun swiftc -Onone -o "$TMP/run" "$M/RoundUpsPot.swift" "$M/RoundUpsFirst.swift" "$M/RoundUpsPot+Across.swift" "$M/AaveLend.swift" "$M/OllaStake.swift" "$M/PrivateBridge.swift" \
   "$M/YourAccountAcross.swift" "Casberi/Shared/AddressTail.swift" "$M/YourAccountSwap.swift" "$M/YourAccount.swift" "$M/YourAccountOp.swift" \
   "$M/YourAccount7579.swift" "$M/SafeTransaction.swift" "$M/Keccak256.swift" "$M/ClearSign.swift" "$M/SafeWebAuthnSignature.swift" \
   "$M/SafeTypedData.swift" "$M/RoundUps.swift" "$TMP/stub.swift" "$TMP/main.swift" 2>"$TMP/err" \
@@ -147,7 +166,7 @@ grep -qF 'RoundUps.change(sent, step: RoundUps.setting.step)' "$S" \
   || { echo "✗ the \$1 or \$5 picked is not the step a send rounds up to"; exit 1; }
 grep -qF 'RoundUpsPot.move(account: account, adding: roundUp.joins ? roundUp.carry : "0",' "$S" \
   || { echo "✗ the send that reaches \$10 leaves its change out of the move"; exit 1; }
-[ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$S")" = 2 ] && grep -qF 'moved: moved, stayed: stayed)' "$S" \
+[ "$(grep -cF 'stayed = RoundUpsPot.why(error)' "$S")" = 2 ] && grep -qF 'moved: moved, crossed: crossed, stayed: stayed)' "$S" \
   || { echo "✗ a Round-ups move that did not happen says nothing"; exit 1; }
 grep -qF 'try await RoundUpsPot.moveAlone(account: account,' "$S" \
   || { echo "✗ a send on Ethereum or Robinhood no longer moves Round-ups"; exit 1; }
@@ -159,6 +178,13 @@ grep -qF 'crossing: rodeAside ? roundUp.carry : "0",' "$S" \
   || { echo "✗ a move after a send takes the change still crossing out of what you lent"; exit 1; }
 grep -qF 'RoundUpsPot.counted(pot: RoundUpsPot.pot, on: on)' "Casberi/Casberi/Model/LendMove.swift" \
   || { echo "✗ Round-ups turned off cannot be withdrawn"; exit 1; }
+# An account Privacy Pools does not know: crosses plain, then registered with its deposit.
+C="Casberi/Casberi/Model/RoundUpsPot+Chain.swift"; O="Casberi/Casberi/Model/RoundUpsFirstMove.swift"
+grep -qF 'if !known {' "$C" && grep -qF 'RoundUpsFirstMove.cross(total, account: account)' "$C" \
+  || { echo "✗ a new account's Round-ups cannot move"; exit 1; }
+grep -qF 'Across.checked(calls, leg: leg, account: account,' "$O" || { echo "✗ the first move's crossing is signed unchecked"; exit 1; }
+[ "$(grep -cF 'RoundUpsFirstMove.shared.began(' "$S")" = 2 ] || { echo "✗ a first move that left is not followed"; exit 1; }
+grep -qF 'spending: roundUps ? [' "Casberi/Casberi/Model/PrivateOnEthereum.swift" || { echo "✗ the first deposit spends the USDC its fee needs"; exit 1; }
 # Round-ups draws in a month with nothing spent: its branch comes first.
 python3 - "Casberi/Casberi/Screens/FeedScreen+Spending.swift" <<'PY' || { echo "✗ a month with nothing spent hides Round-ups"; exit 1; }
 import sys

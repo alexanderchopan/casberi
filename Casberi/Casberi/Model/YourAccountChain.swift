@@ -1661,7 +1661,10 @@ enum YourAccountChain {
     /// (`eth_simulateV1`, as `check` runs every send) and nothing is signed
     /// unless every call succeeds — a node that will not simulate signs
     /// nothing either. `value` is decimal wei.
+    /// `spending` is the tokens the calls take from the account, so a fee
+    /// paid in the same USDC is held to what is left beside them.
     static func privateCalls(_ list: [(to: String, data: String, value: String)], on net: Network, reason: String,
+                             spending: [YourAccountOp.Payment] = [],
                              coSigner: CoSigner? = nil,
                              stage: @escaping @Sendable (Stage) async -> Void) async throws -> Sent {
         guard let account = YourAccountKey.address else {
@@ -1694,7 +1697,7 @@ enum YourAccountChain {
             throw Failure(message: String(localized: "This send could not be written"))
         }
         let outcome = try await operate(net, account: account, deployed: deployed, calls: calls,
-                                        rotateTo: nextKey, payments: [], signer: device, coSigner: coSigner,
+                                        rotateTo: nextKey, payments: spending, signer: device, coSigner: coSigner,
                                         reason: reason, stage: stage)
         return Sent(outcome: await settle(outcome, net, account, next: next, x: nextKey.x), network: net)
     }
@@ -2278,7 +2281,7 @@ enum YourAccountChain {
         return (maxFee, tip)
     }
 
-    private static func gasPrice(on net: Network) async throws -> (maxFee: UInt64, tip: UInt64) {
+    static func gasPrice(on net: Network) async throws -> (maxFee: UInt64, tip: UInt64) {
         if let price = try? await bundler(net, "pimlico_getUserOperationGasPrice", []) as? [String: Any],
            let fast = price["fast"] as? [String: Any],
            let maxFee = (fast["maxFeePerGas"] as? String).flatMap({ UInt64($0.dropFirst(2), radix: 16) }),

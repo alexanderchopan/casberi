@@ -259,6 +259,12 @@ Make private and Bridge live inside those pages.
   The page draws in a month with nothing spent, and says what is counted but
   not set aside yet. Turned off, what is set aside reads as lent, so Earn's
   Withdraw offers it; on again, it is Round-ups (2026-12-15).
+  **A new account's first move has two halves (2026-12-15):** Privacy Pools
+  takes a bridged deposit only from an account it knows, so the first time
+  Round-ups crosses to your own account on Ethereum, and one Face ID there
+  ("Finish moving Round-ups", in Needs you) registers you and makes it
+  private. Its target is a whole dollar over $10, enough for both fees, and
+  it waits while Ethereum's fee is over 15% of it.
 - **What you hold is what Send and Swap offer (2026-12-15).** A token or a
   network that did not answer stands on its last reading; only an answer of
   zero takes one away. A check against Ethereum holds a read for 8 seconds at

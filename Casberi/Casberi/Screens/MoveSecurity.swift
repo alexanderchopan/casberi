@@ -428,8 +428,8 @@ struct MoveSecurity: View {
                         .transition(.opacity)
                 }
                 // Off with money in it: where it is, and the way out.
-                if !roundUps.on, DustSweep.isPositive(RoundUpsPot.shown) {
-                    Text("\(BalancePrivacy.shared.value(RoundUpsPot.figure(RoundUpsPot.shown))) is still in Aave on Base. Withdraw it in Earn.")
+                if !roundUps.on, DustSweep.isPositive(RoundUpsPot.shownPot) {
+                    Text("\(BalancePrivacy.shared.value(RoundUpsPot.figure(RoundUpsPot.shownPot))) is still in Aave on Base. Withdraw it in Earn.")
                         .dsText(.body17).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s4)

@@ -465,7 +465,7 @@ extension FeedScreen {
                     let showing = RoundUpsSavedShow.shared.saved != nil
                     ShareBar(fraction: showing ? 1 : progress, fill: DS.textPrimary, reduceMotion: reduceMotion)
                         .animation(reduceMotion ? nil : ChartEntrance.roll, value: showing)
-                    if mask == nil, !showing {
+                    if mask == nil, !showing, RoundUpsFirstMove.shared.crossing == nil {
                         Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
                             .dsText(.fact15).foregroundStyle(DS.textSecondary)
                             .monospacedDigit().lineLimit(1).fixedSize()
@@ -478,6 +478,7 @@ extension FeedScreen {
             let owes = mask == nil && owed >= 0.01
                 ? " " + String(localized: "\(AppleWalletRoom.money(owed, "USD")) more is set aside with your next send.") : ""
             Text(verbatim: (RoundUpsPot.stayed.map { String(localized: "Round-ups did not move. \($0). It tries again with your next transaction.") }
+                ?? RoundUpsFirstMove.shared.words
                 ?? String(localized: "Earning on Aave. At \(RoundUpsPot.targetWords) it moves into your private balance.")) + owes)
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)

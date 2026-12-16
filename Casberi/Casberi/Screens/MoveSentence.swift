@@ -660,7 +660,7 @@ struct MoveSentence: View, Equatable {
     /// send when it could not go with this one, and a move into your private
     /// balance. nil when there is nothing to say.
     static func roundUpWords(_ step: RoundUpsPot.Step, setAside: Bool, pot: String, target: String, moved: String?,
-                             stayed: String? = nil) -> String? {
+                             crossed: String? = nil, stayed: String? = nil) -> String? {
         var parts: [String] = []
         if step.change != "0" {
             let change = money(RoundUpsPot.dollars(step.change))
@@ -671,6 +671,8 @@ struct MoveSentence: View, Equatable {
         }
         if let moved {
             parts.append(String(localized: "\(money(RoundUpsPot.dollars(moved))) of Round-ups moved to Privacy Pools"))
+        } else if let crossed {
+            parts.append(String(localized: "\(money(RoundUpsPot.dollars(crossed))) of Round-ups is on its way. Finish it in Needs you"))
         } else if let stayed {
             parts.append(String(localized: "Round-ups did not move. \(stayed)"))
         }
@@ -1498,8 +1500,8 @@ struct MoveSentence: View, Equatable {
         guard sent != "0" else { return nil }
         // A Buy carries no call of ours, so it never moves Round-ups.
         let act = roundUpAct
-        return RoundUpsPot.step(change: RoundUps.change(sent, step: RoundUps.setting.step), owed: RoundUpsPot.owed, pot: RoundUpsPot.shown,
-                                moveAt: act == .buy ? nil : RoundUpsPot.moveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum),
+        return RoundUpsPot.step(change: RoundUps.change(sent, step: RoundUps.setting.step), owed: RoundUpsPot.owed, pot: RoundUpsPot.shownPot,
+                                moveAt: act == .buy ? nil : RoundUpsPot.moveAt(poolMinimum: RoundUpsFirstMove.minimum),
                                 joins: network.chainId == RoundUpsPot.home && RoundUps.carriesBuy(act))
     }
 
@@ -1612,7 +1614,7 @@ struct MoveSentence: View, Equatable {
         guard let step = roundUpStep else { return [] }
         let target = RoundUpsPot.targetWords
         if step.moves {
-            return [String(localized: "Moves \(Self.money(RoundUpsPot.dollars(step.moving(RoundUpsPot.shown)))) of Round-ups to Privacy Pools")]
+            return [String(localized: "Moves \(Self.money(RoundUpsPot.dollars(step.moving(RoundUpsPot.shownPot)))) of Round-ups to Privacy Pools")]
         }
         let after = roundUpCarries ? RoundUpsPot.sum(RoundUpsPot.shown, step.carry) : RoundUpsPot.shown
         return [String(localized: "Round-ups \(Self.money(RoundUpsPot.dollars(after))) of \(target)")]
@@ -10458,10 +10460,10 @@ struct MoveSentence: View, Equatable {
                 // The pool's minimum decides the move; unread this launch, it
                 // is read before the send is written (prd §1690).
                 var roundUp = roundUp
-                if let r = roundUp, PrivateMoneyStore.shared.roundUpsMinimum == nil {
+                if let r = roundUp, RoundUpsFirstMove.shared.crossing == nil, RoundUpsFirstMove.minimum == nil {
                     await PrivateMoneyStore.shared.readYield(including: .ethereum)
-                    roundUp = RoundUpsPot.step(change: r.change, owed: RoundUpsPot.owed, pot: RoundUpsPot.shown,
-                                               moveAt: RoundUpsPot.moveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum),
+                    roundUp = RoundUpsPot.step(change: r.change, owed: RoundUpsPot.owed, pot: RoundUpsPot.shownPot,
+                                               moveAt: RoundUpsPot.moveAt(poolMinimum: RoundUpsFirstMove.minimum),
                                                joins: r.joins)
                 }
                 // **ROUND-UPS RIDE THIS OPERATION (prd §1690).** On Base, a
@@ -10528,6 +10530,8 @@ struct MoveSentence: View, Equatable {
                 // note through `PrivatePending`); Round-ups is held to the
                 // chain at its next read (`RoundUpsPot.healed`).
                 var moved: String?
+                // A first move's first half: on its way to Ethereum, not private yet.
+                var crossed: String?
                 var rodeAside = false
                 if let roundUp {
                     let rode = done.rode && !ride.isEmpty
@@ -10543,13 +10547,18 @@ struct MoveSentence: View, Equatable {
                         if move != nil, made == nil { stayed = String(localized: "It did not pass its check on Base") }
                         RoundUpsLedger.add(words: reason, change: RoundUpsPot.dollars(roundUp.change),
                                            to: roundUpsTo(batch).to, amount: roundUpsTo(batch).amount)
-                        if made != nil {
+                        if let made, made.first == nil {
                             RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(after.pot, after.owed)))
                         }
                         if rodeAside, net.chainId != RoundUpsPot.home { RoundUpsPot.carriedAt = Date() }
                         if let made {
-                            moved = made.moved
-                            RoundUpsPot.savedUnseen = made.moved
+                            if let first = made.first {
+                                RoundUpsFirstMove.shared.began(first)
+                                crossed = made.moved
+                            } else {
+                                moved = made.moved
+                                RoundUpsPot.savedUnseen = made.moved
+                            }
                             // The pool's minimum, read again for the next move's threshold.
                             Task { await PrivateMoneyStore.shared.readYield(including: .ethereum) }
                             Self.keepRoundUpsMove(made, outcome: done.sent.outcome, followed: followed, chainId: net.chainId,
@@ -10573,10 +10582,15 @@ struct MoveSentence: View, Equatable {
                             if case .dryRun = alone.sent.outcome {} else {
                                 RoundUpsPot.pot = RoundUpsPot.after(RoundUpsPot.Step(change: "0", carry: "0", moves: true),
                                                                     pot: RoundUpsPot.pot, setAside: false, moved: alone.move.moved).pot
-                                RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)))
-                                moved = alone.move.moved
-                                // The page stamps this one Saved too.
-                                RoundUpsPot.savedUnseen = alone.move.moved
+                                if let first = alone.move.first {
+                                    RoundUpsFirstMove.shared.began(first)
+                                    crossed = alone.move.moved
+                                } else {
+                                    RoundUpsLedger.moved(leaving: RoundUpsPot.dollars(RoundUpsPot.sum(RoundUpsPot.pot, RoundUpsPot.owed)))
+                                    moved = alone.move.moved
+                                    // The page stamps this one Saved too.
+                                    RoundUpsPot.savedUnseen = alone.move.moved
+                                }
                                 Self.keepRoundUpsMove(alone.move, outcome: alone.sent.outcome, followed: alone.followed,
                                                       chainId: RoundUpsPot.home, account: account, context: context)
                             }
@@ -10585,7 +10599,7 @@ struct MoveSentence: View, Equatable {
                             NSLog("roundUps| move waits | %@", String(describing: error))
                         }
                     }
-                    if moved != nil { RoundUpsPot.stayed = nil } else if let stayed { RoundUpsPot.stayed = stayed }
+                    if moved != nil || crossed != nil { RoundUpsPot.stayed = nil } else if let stayed { RoundUpsPot.stayed = stayed }
                     SpendingReading.shared.rereadRoundUps()
                 }
                 let sent = done.sent
@@ -10629,7 +10643,7 @@ struct MoveSentence: View, Equatable {
                 if sweeping { made = Self.swept(made, count: batch.count) }
                 // What Round-ups did, said on the receipt it rode (prd §1586, §1690).
                 if case .landed = sent.outcome, let roundUp,
-                   let said = Self.roundUpWords(roundUp, setAside: rodeAside, pot: RoundUpsPot.pot, target: moveTarget, moved: moved, stayed: stayed) {
+                   let said = Self.roundUpWords(roundUp, setAside: rodeAside, pot: RoundUpsPot.pot, target: moveTarget, moved: moved, crossed: crossed, stayed: stayed) {
                     made.detail = [made.detail, said].filter { !$0.isEmpty }.joined(separator: " · ")
                 }
                 // A first send to an address with no name offers one (prd §1586).
@@ -10885,15 +10899,17 @@ struct MoveSentence: View, Equatable {
     @MainActor
     static func keepRoundUpsMove(_ move: RoundUpsPot.Move, outcome: Chain.Sent.Outcome, followed: Chain.Followed, chainId: Int,
                                  account: String, context: ModelContext?) {
+        // A first move has no note yet: its second half makes it.
+        guard let ride = move.ride else { return }
         switch outcome {
         case .landed(let tx, _):
-            landPrivateRoundUps(move.ride, tx: tx, context: context)
+            landPrivateRoundUps(ride, tx: tx, context: context)
         case .pending:
-            landPrivateRoundUps(move.ride, tx: nil, context: nil)
+            landPrivateRoundUps(ride, tx: nil, context: nil)
             guard let id = followed.id else { return }
             PrivatePending.shared.add(.init(id: id, chainId: chainId, account: account, nonceKey: SafeABI.hex(followed.nonceKey),
-                                            nonce: followed.nonce, at: Date(), commitment: move.ride.keep.commitment,
-                                            title: PrivateMoney.roundUpsTitle(figure: move.ride.figure),
+                                            nonce: followed.nonce, at: Date(), commitment: ride.keep.commitment,
+                                            title: PrivateMoney.roundUpsTitle(figure: ride.figure),
                                             reserved: nil, toPrivate: true))
         case .dryRun:
             break

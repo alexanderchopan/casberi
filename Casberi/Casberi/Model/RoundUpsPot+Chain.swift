@@ -11,14 +11,20 @@ extension RoundUpsPot {
     /// The demo's Round-ups (§1475): $6.20 of the $10, set aside.
     static let demoPot = "6200000"
 
-    /// Round-ups as drawn: the demo's, or this phone's.
-    static var shown: String { YourAccountDemo.isOn ? demoPot : pot }
+    /// Round-ups as drawn: the demo's, or this phone's, with a first move
+    /// still between Base and your private balance (`RoundUpsFirstMove`).
+    @MainActor static var shown: String {
+        YourAccountDemo.isOn ? demoPot : sum(pot, RoundUpsFirstMove.shared.crossing?.output ?? "0")
+    }
+
+    /// What is set aside on Aave, as drawn: a first move has left there.
+    static var shownPot: String { YourAccountDemo.isOn ? demoPot : pot }
 
     /// Change counted and not set aside yet, as drawn.
     static var shownOwed: String { YourAccountDemo.isOn ? "0" : owed }
 
     /// The figure Round-ups counts toward now, for words.
-    @MainActor static var shownTarget: String { shownMoveAt(poolMinimum: PrivateMoneyStore.shared.roundUpsMinimum) }
+    @MainActor static var shownTarget: String { shownMoveAt(poolMinimum: RoundUpsFirstMove.shownMinimum) }
 
     /// **The target as a round dollar (prd §1718, user: "i'd rather it say
     /// just $10. 10.06 is wonky").** The move happens at the pool's minimum
@@ -89,7 +95,10 @@ extension RoundUpsPot {
     /// deposit into the private pool on Ethereum, the note proved now.
     struct Move {
         let calls: Calls
-        let ride: PrivateOnEthereum.Ride
+        /// The deposit it makes; nil for an account's first move, which
+        /// crosses to Ethereum and is finished there (`RoundUpsFirstMove`).
+        let ride: PrivateOnEthereum.Ride?
+        var first: RoundUpsFirst.Crossing? = nil
         /// What leaves Round-ups' count.
         let moved: String
     }
@@ -122,6 +131,15 @@ extension RoundUpsPot {
               let out = AaveLend.takeBack(w.amount, all: w.all, in: m, account: account),
               AaveLend.checked(out, in: m, account: account) else { throw PrivateOnEthereum.Failure.noPool }
         let total = sum(w.amount, adding)
+        // An account Privacy Pools does not know yet crosses plain and is
+        // registered with its deposit. Unread is never "not registered".
+        guard let known = await RoundUpsFirstMove.shared.isRegistered(account) else {
+            throw Chain.Failure(message: String(localized: "\(YourAccountOp.ethereum.name) did not answer"))
+        }
+        if !known {
+            let half = try await RoundUpsFirstMove.cross(total, account: account)
+            return Move(calls: out.map { ($0.to, $0.data, $0.value) } + half.calls, ride: nil, first: half.crossing, moved: sum(kept, adding))
+        }
         var ride = try await PrivateBridge.ride(budget: total, from: base, account: account)
         if let spends = ride.spends, let spare = await Chain.balance(base, YourAccountOp.dollar(on: base), of: account),
            RoundUps.dollarShort(spends: spends, leaving: leaving, held: sum(spare, w.amount)) != nil {

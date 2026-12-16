@@ -214,6 +214,8 @@ final class PrivateMoneyStore {
             feeBps[r.key] = fee
             NSLog("privateMoney| yield | %@ | rate %@ | fee %d bps | %.4f%%", r.symbol, rates[r.key] ?? "-", fee, apy * 100)
         }
+        // What Round-ups' next move needs, an account's first included.
+        if network?.chainId == PrivacyNetwork.ethereum.chainId { await RoundUpsFirstMove.shared.read() }
     }
 
     private struct YieldRead: Sendable {

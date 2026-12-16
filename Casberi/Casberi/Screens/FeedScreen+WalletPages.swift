@@ -204,7 +204,9 @@ extension FeedScreen {
         let exits = walletShowsPrivate ? AztecAccountStore.shared.pendingExits.count : 0
         // A Tacit farm you are in stops paying (prd §2006).
         let farms = walletShowsPrivate ? TacitAccount.shared.farmAsks.count : 0
-        return rows + walletSignatureWarnings.count + nudges + cards + deposits + orders + exits + farms
+        // Round-ups' first move, to finish on Ethereum (2026-12-15).
+        let roundUps = walletShowsPrivate && RoundUpsFirstMove.shared.ready ? 1 : 0
+        return rows + walletSignatureWarnings.count + nudges + cards + deposits + orders + exits + farms + roundUps
     }
 
     /// **HOME, THE OVERVIEW (prd §1480 item 2).** Under the box and the
@@ -911,6 +913,8 @@ extension FeedScreen {
         if walletShowsPrivate { WalletOrderAsks() }
         if walletShowsPrivate { WalletAztecExitAsks() }
         if walletShowsPrivate { WalletFarmAsks() }
+        // Round-ups' first move, on Ethereum and waiting for Face ID.
+        if walletShowsPrivate { RoundUpsFinishAsk() }
         Section {
             if onAll && YourAccountArrived.shown { AccountArrivedNudge().listRow }
             if onAll && RecoveryKeyNudge.shown { RecoveryKeyNudge().listRow }
@@ -1170,6 +1174,8 @@ extension FeedScreen {
             // how it works (Account). The door to its buys in Transactions
             // went (owner, 2026-12-10): it sent you off the page to read
             // what the list above already names.
+            // Its first move, waiting for Face ID (2026-12-15).
+            RoundUpsFinishAsk()
             walletRoundUpsFrom
             Section {
                 statementDoor(String(localized: "Settings")) {

@@ -1356,7 +1356,7 @@ use "$FRESHM" 'if try await FreshSigner.landed(hash, on: network) {' "a fresh de
 use "$ETH" 'if case .pending = sent.outcome, let id = followed.id {' "a deposit not seen in two minutes is not followed (finding 2)"
 use "$ETH" 'tx: hash ?? "", at: Date(),' "a deposit that landed with no transaction named is not kept (finding 2)"
 use "$SENT" 'PrivatePending.shared.add(.init(id: id, chainId: chainId, account: account, nonceKey: SafeABI.hex(followed.nonceKey),' "a Round-ups move not seen in two minutes is not followed (findings 2, 3, prd §1690)"
-use "$SENT" 'landPrivateRoundUps(move.ride, tx: tx, context: context)' "a Round-ups move that landed with no transaction named drops its note (finding 2, prd §1690)"
+use "$SENT" 'landPrivateRoundUps(ride, tx: tx, context: context)' "a Round-ups move that landed with no transaction named drops its note (finding 2, prd §1690)"
 use "$CHAIN" 'if let followed = following {' "submit no longer names the operation it sent (findings 2, 3)"
 # 2: every root's notes on a cadence: Holdings, Needs you, the background pass.
 use "$HOLD" 'await PrivateWatch.findNotes(context: modelContext)' "Holdings no longer finds every root's notes on a cadence (finding 2)"

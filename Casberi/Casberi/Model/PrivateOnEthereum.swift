@@ -107,7 +107,9 @@ enum PrivateOnEthereum {
     /// until the bundler, the nonce or the pool says what became of it — and
     /// the discovery cadence (`PrivateWatch.findNotes`) finds any note that
     /// landed and was never kept.
-    static func deposit(token: String, budget: String, context: ModelContext?,
+    /// `roundUps`: Round-ups' first move (`RoundUpsFirstMove`), which says
+    /// so and leaves the fee its share of the same USDC.
+    static func deposit(token: String, budget: String, context: ModelContext?, roundUps: Bool = false,
                         stage: @escaping @Sendable (YourAccountChain.Stage) async -> Void,
                         proving: @escaping () -> Void = {}) async throws -> Deposited {
         guard let pool = network.yieldPool(for: token), let hex = PrivateMoney.hex(budget) else { throw Failure.noPool }
@@ -138,10 +140,14 @@ enum PrivateOnEthereum {
         all.append((d.tx.to, d.tx.data, PrivateMoney.decimal(hex: d.tx.value)))
         let followed = YourAccountChain.Followed()
         let sent = try await YourAccountChain.$following.withValue(followed) {
-            try await YourAccountChain.privateCalls(all, on: accountNetwork, reason: String(localized: "Move to private"), stage: stage)
+            try await YourAccountChain.privateCalls(all, on: accountNetwork,
+                                                      reason: roundUps ? String(localized: "Move Round-ups to Privacy Pools") : String(localized: "Move to private"),
+                                                      spending: roundUps ? [.init(network: accountNetwork, token: YourAccountOp.dollar(on: accountNetwork),
+                                                                                  amount: budget, to: pool.router, toName: nil)] : [],
+                                                      stage: stage)
         }
         let figure = PrivateMoney.figure(PrivateMoney.decimal(hex: d.underlyingNeeded), decimals: pool.underlyingDecimals, symbol: pool.symbol)
-        let title = PrivateMoney.activityTitle(figure: figure, to: nil)
+        let title = roundUps ? PrivateMoney.roundUpsTitle(figure: figure) : PrivateMoney.activityTitle(figure: figure, to: nil)
         let hash: String?
         switch sent.outcome {
         case .landed(let tx, _): hash = tx

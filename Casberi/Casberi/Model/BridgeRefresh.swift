@@ -468,6 +468,8 @@ enum BridgeRefresh {
                 // Your own account, when its key reached iCloud Keychain after
                 // this phone had made another (prd §2042).
                 await YourAccountArrived.check()
+                // Round-ups' first move, once it is on Ethereum.
+                await RoundUpsFirstMove.shared.check()
                 // The monthly recovery check's row (prd §1515).
                 await MainActor.run { RecoveryCheckState.shared.refresh() }
             }

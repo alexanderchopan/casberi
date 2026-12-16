@@ -3878,6 +3878,7 @@ enum ProbeHooks {
         // needed; `none` takes them away, `clear` takes EVERY note;
         // `-privacySenderForget YES` drops the DEBUG Sepolia sender's key
         // (prd §1554). Logs `privateMoney|`.
+        Hook(key: "roundUpsFirstSample") { raw, _ in RoundUpsFirstMove.shared.sample(raw) },
         Hook(key: "privateMoneySample") { raw, _ in PrivateMoneyStore.shared.sample(raw) },
         Hook(key: "privacySenderForget") { _, _ in
             PrivacyTestnetSender.forget()
