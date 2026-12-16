@@ -254,7 +254,6 @@ extension FeedScreen {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             if let shown = portfolioShown, shown.totalUSD > 0 {
-                let day = Self.homeDay(homeDayChange(shown))
                 // Your own send, taken off until the read shows it
                 // (`OwnSendPending`): on your whole Wallet only.
                 let sending = homeSendNote
@@ -268,23 +267,8 @@ extension FeedScreen {
                 let lens: HoldingsLens = side == nil ? .all : HoldingsFold.shared.lens
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
-                                   stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) }) {
-                    // A dated balance says when across from this (`stamp`),
-                    // and nothing claims "today" beside it. Grey: the balance
-                    // is the one green thing on Home. Hidden balances say no
-                    // whole under a side.
-                    if let side, mask == nil {
-                        // A side with no record yet says its part of the whole.
-                        Text("of \(WalletValue.exactMoney(max(balance, side)))")
-                            .dsText(.fact15).monospacedDigit()
-                            .foregroundStyle(DS.textSecondary).lineLimit(1)
-                    } else if homeStatus == nil, let day {
-                        Text("\(day) today")
-                            .dsText(.fact15).monospacedDigit()
-                            .foregroundStyle(DS.textSecondary).lineLimit(1)
-                            .contentTransition(.numericText())
-                    }
-                }
+                                   stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) },
+                                   change: homeChangeWords(shown, side: side, lens: lens, whole: balance, masked: mask != nil))
                 .frame(maxWidth: .infinity, alignment: .leading)
                 homeUncountedLine
                 // **PROVEN, ON HOME (spec item 11).** Move and Holdings said
@@ -379,8 +363,8 @@ extension FeedScreen {
     /// as Move does; an old figure never just sat there.
     ///
     /// **IT ENDS THE CHANGE'S OWN LINE (owner, 2026-12-16; retires the centred
-    /// line at the card's foot).** The change says where the balance's line
-    /// starts, "since Dec 3"; this says where it ends.
+    /// line at the card's foot).** The change says what the day did; this
+    /// says when the balance was read.
     func homeStamp(_ asOf: Date, readingNow: Bool) -> Text {
         let ago = AccountPageShape.ago(asOf)
         return !readingNow ? Text("as of \(AccountPageShape.ago(asOf))")
@@ -421,9 +405,12 @@ extension FeedScreen {
     /// The private places Home counts, while it shows them.
     var homeShownPrivatePlaces: [HomePlace] { walletShowsPrivatePlaces ? homePrivatePlaces : [] }
 
-    /// The private place on the oldest reading past its interval.
-    var homePrivateStale: HomePlace? {
-        homeShownPrivatePlaces.compactMap { place in place.stale().map { (place, $0) } }
+    /// The private place on the oldest reading past its interval, of those
+    /// that date the whole balance.
+    var homePrivateStale: HomePlace? { Self.datingBalance(homeShownPrivatePlaces) }
+
+    static func datingBalance(_ places: [HomePlace], now: Date = .now) -> HomePlace? {
+        places.filter(\.datesBalance).compactMap { place in place.stale(now: now).map { (place, $0) } }
             .min { $0.1 < $1.1 }?.0
     }
 
@@ -455,15 +442,40 @@ extension FeedScreen {
         .accessibilityHint(Text("Shows them"))
     }
 
-    /// The day's move of what Home shows, as a fraction: its five biggest
-    /// and the rest as Other, as the pill reads it. One rule for the pill
-    /// and the Wallet tile (prd §1881).
-    func homeDayChange(_ shown: WalletPortfolio) -> Double? {
-        let worth = shown.foldingPrivate(walletPrivateByToken).sectionWorth(appsApart: walletOnAll)
-        let moves = walletHoldingMoves
-        return HoldingMoves.dayChange(Self.homeDayCells(worth).map {
-            (usd: $0.value, move: $0.key == HoldingsTreemapLayout.otherID ? nil : moves[HoldingMoves.key($0.key)])
-        })
+    /// **WHAT THE BALANCE DID TODAY (owner, 2026-12-16: "i don't really
+    /// understand what the −$136 since dec 3 is for. it should just say plus
+    /// or minus like for the day percent change").** The dollars counted from
+    /// wherever the line's record began, and mixed what was sent with what
+    /// prices did. A side with no day yet says its part of the whole.
+    /// Nothing claims "today" beside a balance read over an hour ago.
+    private func homeChangeWords(_ shown: WalletPortfolio, side: Double?, lens: HoldingsLens,
+                                 whole: Double, masked: Bool) -> String? {
+        let current = homeStatus.map { Date.now.timeIntervalSince($0.asOf) < 3_600 } ?? true
+        if current, let day = Self.homeDay(homeDayChange(shown, lens: lens)) { return String(localized: "\(day) today") }
+        guard let side, !masked else { return nil }
+        return String(localized: "of \(WalletValue.exactMoney(max(whole, side)))")
+    }
+
+    /// The day's move of what Home shows, as a fraction, from the very tokens
+    /// All, Private and Public list, so Tacit's count too; what apps hold
+    /// counts as flat. One rule for Home and the Wallet tile (prd §1881).
+    func homeDayChange(_ shown: WalletPortfolio, lens: HoldingsLens = .all) -> Double? {
+        let tokens = shown.tokensOnly(appsApart: walletOnAll).positions
+        let entries = walletAssetEntries(tokens: tokens, lent: walletLentStanding, mask: nil).entries
+        var moves = walletHoldingMoves
+        // TAC held only in Tacit is on no wallet's read.
+        let tac = HoldingMoves.key("TAC")
+        if moves[tac] == nil { moves[tac] = TacitAccount.shared.tacMove }
+        return Self.homeDayChange(entries, apps: homeAppsUSD, lens: lens, moves: moves)
+    }
+
+    static func homeDayChange(_ entries: [HoldingsAssets.Entry], apps: Double, lens: HoldingsLens,
+                              moves: [String: Double]) -> Double? {
+        var held: [(usd: Double, move: Double?)] = entries
+            .filter { $0.counted && (lens == .all || $0.privately == (lens == .privately)) }
+            .map { (usd: $0.usd, move: moves[HoldingMoves.key($0.symbol)]) }
+        if lens == .all { held.append((usd: apps, move: nil)) }
+        return HoldingMoves.dayChange(held)
     }
 
     /// **THE BALANCE'S LINE IS HOME'S FIGURE (prd §2048).** Offered where the
@@ -537,15 +549,6 @@ extension FeedScreen {
     /// which way; a day that rounds to zero has none (§83).
     static func homeDay(_ change: Double?) -> String? {
         change.map { WatchlistRules.change($0 * 100).words }
-    }
-
-    /// The day pill reads the map's five biggest and the rest as Other, as
-    /// it did under the band (§1843).
-    static func homeDayCells(_ worth: [String: Double]) -> [(key: String, value: Double)] {
-        let sorted = worth.filter { $0.value > 0 }
-            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-        let rest = sorted.dropFirst(5).reduce(0) { $0 + $1.value }
-        return Array(sorted.prefix(5)) + (rest > 0 ? [(key: HoldingsTreemapLayout.otherID, value: rest)] : [])
     }
 
     /// Your account was made for you and its walk has not been taken.
@@ -782,6 +785,14 @@ extension FeedScreen {
         var readAt: Date? = nil
         /// How old its reading may be before Home dates it.
         var staleAfter: TimeInterval = .infinity
+        /// **A DATE A PULL CANNOT CLEAR STAYS ON ITS OWN ROW (owner,
+        /// 2026-12-16: "i just pulled to refresh … but then says 'as of 10h
+        /// ago'").** Tacit's amount is read only when your co-signer opens
+        /// it, so an hour later it dated the whole balance for the rest of
+        /// the day, hid the day's change and stopped the line's record.
+        /// Its row says when; past three days it leaves the total by name
+        /// (`homeUncountedLine`).
+        var datesBalance = true
         /// A read of it is under way now.
         var reading = false
 
@@ -955,6 +966,7 @@ extension FeedScreen {
             out[i].readAt = read.at
             out[i].staleAfter = read.after
             out[i].reading = read.reading
+            out[i].datesBalance = out[i].id != Self.homeTacitPlace
         }
         // By dollars, most first (prd §1973 item 6); one still waiting on a
         // price keeps its place after the priced ones, never moves by a guess.
@@ -1362,7 +1374,7 @@ enum HomeHeadShape {
     }
 }
 
-struct HomeArrivalBalance<Trailing: View>: View {
+struct HomeArrivalBalance: View {
     let balanceUSD: Double
     /// Private's or Public's sum while that is picked, in the balance's place.
     var side: Double? = nil
@@ -1374,7 +1386,8 @@ struct HomeArrivalBalance<Trailing: View>: View {
     var line: [WalletStore.ValueSample] = []
     /// When it was read, while it is not live.
     var stamp: Text? = nil
-    @ViewBuilder let trailing: () -> Trailing
+    /// What it did today; nil says nothing.
+    var change: String? = nil
     /// The point under a finger on the line.
     @State private var scrub: Int?
 
@@ -1431,14 +1444,13 @@ struct HomeArrivalBalance<Trailing: View>: View {
                 // The day under the finger, in the change's own place.
                 Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
                     .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
-            } else if mask == nil, let words = HomeBalanceLine.words(line) {
+            } else if let change {
                 stamped {
-                    // Two lines at the largest text, or the day is cut.
-                    Text(verbatim: words)
+                    // Grey: the balance is the one green thing on Home.
+                    Text(verbatim: change)
                         .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
+                        .contentTransition(.numericText())
                 }
-            } else if side != nil || stamp == nil {
-                stamped(trailing)
             } else {
                 stampWords
             }

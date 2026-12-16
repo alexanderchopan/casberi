@@ -625,7 +625,7 @@ owner: "do not do unread dots, you can do the rest"; dots since 2026-12-14).**
   (`WalletRowPitch`), never padding around it, so a name alone and a name
   over its line end at the same pitch on every Wallet page.
 - **Status line:** Home's "as of …" stamp ends the change's own line, across
-  from "since Dec 3", at the amounts' edge (owner, 2026-12-16, retiring the
+  from "−4.2% today", at the amounts' edge (owner, 2026-12-16, retiring the
   centred line at the card's foot; `HomeArrivalBalance.stamp`). Nothing on
   Home's cards is centred. A live balance prints none.
 - **Typing:** a Statement list on its first read is a told bubble with three
@@ -693,9 +693,17 @@ Needs you starting under them. Accounts, Risks and Apps stay above.
 - **One chip size.** All · Private · Public and the feed's chips are both
   `DSBubbleChip` `small`. The doors stand close under the clock.
 - **Shared edges.** All four cards are full width, words at one left pad.
+- **The balance's date is one a pull can clear (owner, 2026-12-16: "i just
+  pulled to refresh … but then says 'as of 10h ago'").** Tacit is read only when
+  your co-signer opens it, so its date stands on its own row under Private and
+  never on the balance; every place a pull reads still dates the whole.
+- **Under the balance, the day's percent and nothing else (owner, 2026-12-16:
+  "it should just say plus or minus like for the day percent change"; retires
+  "−$136 since Dec 3").** "−4.2% today", grey, over the same tokens the card
+  lists, Tacit's included; Private and Public say their own.
 - **The balance follows the pick (owner, same day: "should the balance line
   change if user taps priate or public or all?").** Private and Public roll the
-  figure to their side with its own "since" words and line, at the size the
+  figure to their side with its own day and line, at the size the
   whole balance sets, so nothing under it moves; the lit chip drops its amount
   and the others wear theirs. Back on All when you leave Home.
 - **Linked leads All:** it is most people's largest line, its four apps' marks

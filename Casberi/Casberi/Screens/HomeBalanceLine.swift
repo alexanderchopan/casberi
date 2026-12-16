@@ -1,8 +1,7 @@
 import SwiftUI
 
 /// **THE BALANCE'S LINE (2026-12-16).** One plain white line under the
-/// balance, ending in a dot at now, with what it moved beside no chart of its
-/// own: press and drag along it and the balance says what you had that day.
+/// balance, ending in a dot at now: press and drag along it and the balance says what you had that day.
 /// It was the Holdings page's; that page is gone.
 struct HomeBalanceLine: View {
     let points: [WalletStore.ValueSample]
@@ -21,21 +20,6 @@ struct HomeBalanceLine: View {
         let kept = range.clip(samples)
         guard let last = kept.last, abs(last.usd - now) >= 0.5 else { return kept }
         return kept + [.init(at: .now, usd: now)]
-    }
-
-    /// "+$3,793 since Dec 13", or "in 30 days" once the record is that old.
-    static func words(_ points: [WalletStore.ValueSample]) -> String? {
-        guard points.count > 1, let first = points.first, let last = points.last else { return nil }
-        let move = last.usd - first.usd
-        guard abs(move) >= 0.5 else { return nil }
-        let size = WalletValue.exactMoney(abs(move).rounded())
-        let signed = (move > 0 ? "+" : "\u{2212}") + size
-        let range: WalletRange = last.at.timeIntervalSince(first.at) > WalletRange.week.span + 86_400 ? .month : .week
-        if first.at > Date.now.addingTimeInterval(-range.span + 86_400) {
-            let day = first.at.formatted(.dateTime.month(.abbreviated).day())
-            return String(localized: "\(signed) since \(day)")
-        }
-        return range == .month ? String(localized: "\(signed) in 30 days") : String(localized: "\(signed) in 7 days")
     }
 
     /// The line's height with no line in it.
