@@ -3,7 +3,7 @@ import SwiftUI
 /// **NEEDS YOU IS YOURS, NOT THE FEED'S (owner, 2026-12-16: "in a way its odd
 /// that needs you looks like feed but isnt part of the feed").** On Home the
 /// full-width cards are yours and the bubbles are the feed, so what waits on
-/// you is a card, right under Transactions: a row an ask, what it is and what
+/// you is a card, right under the money card (2026-12-17, 2b): a row an ask, what it is and what
 /// ends it. What stands here stands nowhere in the feed, and with nothing
 /// waiting there is no card.
 struct HomeAsk: Identifiable {

@@ -388,7 +388,8 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   dot after its name; it goes when you open the thing or leave Home. A
   section that is all new draws none, its count says so (2026-12-15). No ring
   (the circles are gone), no check on what you have read.
-- No chevrons on Home ("Home is three cards").
+- No chevrons on Home ("Home is three cards"), but for the places at rest
+  under the money card (2b, 2026-12-17): a line there is a door and says so.
 
 Marks stay inside the bubble: a group chat puts faces outside because few
 people speak often, and on Home nearly every bubble is another app. The
@@ -740,6 +741,27 @@ amounts, and the declined "one card for balance and holdings".
   sliders as a filter for the list under them. The plus adds an app, and what
   you add lands in Linked. Declined: your face for Settings (Move wears it;
   one mark, one meaning) and Casberi's mark (Home is Casberi).
+- **A place with news is a bubble; one at rest is a line (2026-12-17, owner,
+  canvas "Home wallet, three redesigns", 2b: "the chevrons make it clear it is
+  tappable"; "i agree on size follow the news"; checked on a quiet, a normal
+  and a busy day, "Three days").** Under the money card, then any ask (Needs
+  you now stands directly under your money, `homeWidgetsSection`): the month's
+  statement centred, "December $1,262 ›", a line with its arrow
+  (`homeDoorLine`, `body20`, 44pt to press). Then two columns
+  (`HomeColumns`, the wide one 58%): Transactions leads the wide one, tall
+  with today's money (`price40`, 118pt) and slim with an earlier day's
+  (`price20`), the day's logos riding its top corner as a tapback does
+  (`homeTapback`, overlapping, ringed in the page's ground). "Rounded up
+  $6.20 ›" is a line under it. Following leads the narrow one, its faces on
+  its corner too; without Following the Watchlist takes that place, otherwise
+  it stands under Round-ups (`HomeWidgetShape.columns`). Risks ends the narrow
+  one: amber "N new" in a bubble while something is unseen, a rung larger from
+  five, and "Risks ›" at rest. The narrow column starts 24pt lower beside a
+  tall Transactions, so no two tops line up. Plus and gear stay in the card,
+  never tapbacks: a tapback says whom a bubble is about, those two are verbs.
+  Large text stacks it all in one column. Supersedes Transactions' square,
+  its logos at the foot, the widgets in pairs, the Watchlist across a whole
+  row and Statement and Round-ups as widgets.
 
 **Home is three cards, and Needs you when something waits (2026-12-16, owner: "these are just superb!"; "i don't
 think we want to put holdings on home and then also on a second page, that just

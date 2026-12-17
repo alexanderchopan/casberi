@@ -524,7 +524,7 @@ guard FeedScreen.swift 'statementDoor(WalletSection.fees.label, mask ?? Self.sta
   "Statement's Fees line no longer leads with its sum, through Hide balances (prd §1480)"
 guard FeedScreen.swift "let month = SpendingReading.shared.roundUpsMonth" \
   "Home's Round-ups line no longer says what this month rounded up"
-guard FeedScreen.swift ": mask ?? figure)," \
+guard FeedScreen.swift '"Now private") : mask ?? figure,' \
   "Home's Round-ups line no longer goes through Hide balances (prd §1690)"
 deny FeedScreen.swift "SpendingReading.shared.latest" \
   "a Spending door is one purchase again — the same row and figure as Activity's (prd §1246)"

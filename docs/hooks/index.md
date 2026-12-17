@@ -264,6 +264,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-homeStampSample <hours>[|reading]` — Home's balance read that long ago, so "as of 4h ago" stands across from the change
 - `-homeOneAsk YES` — Home's Needs you with one thing waiting, as most people have it
 - `-homeWidgetsSample "roundUps,spending,watchlist"` — Home with those widgets alone beside Transactions, to see how any number fills
+- `-homeJumpWidgets YES` — 4s after mount, scroll Home to its places (the money card's widgets), as a finished move lands there
 - `-homeFeedless YES` — Home as someone with only a wallet has it: no feed, its three latest transactions large (`homeFeedless`)
 - `-figureCircleSample YES` — circle Home's Transactions figure 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`)

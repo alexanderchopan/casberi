@@ -82,14 +82,20 @@ extension FeedScreen {
 /// figure a long one left no room for them.
 struct HomeDayFaces: View {
     let faces: [HomeDayFace]
+    /// On the bubble's corner (`homeTapback`): overlapping, each ringed.
+    var tapback = false
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        HStack(spacing: DS.Space.s1) {
+        HStack(spacing: tapback ? HomeWidgetShape.tapbackOverlap : DS.Space.s1) {
             ForEach(faces, id: \.name) {
-                face($0)
-                    // A white logo's disc is lost on a white card.
-                    .background(Circle().fill(scheme == .light ? DSBubble.quiet : .clear).padding(-1))
+                if tapback {
+                    face($0).clipShape(Circle()).homeTapbackRing()
+                } else {
+                    face($0)
+                        // A white logo's disc is lost on a white card.
+                        .background(Circle().fill(scheme == .light ? DSBubble.quiet : .clear).padding(-1))
+                }
             }
         }
         .accessibilityHidden(true)

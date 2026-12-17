@@ -23,16 +23,23 @@ final class HomeDayFacesTests: XCTestCase {
     }
 }
 
-/// How Home's places fill in round Transactions' square, with no hole.
+/// Which column each of Home's places stands in (2b, 2026-12-17).
 final class HomeWidgetShapeTests: XCTestCase {
-    func testAnOddPlaceTakesItsOwnRow() {
-        let rows = HomeWidgetShape.rows([1, 2, 3])
-        XCTAssertEqual(rows.beside, [1, 2])
-        XCTAssertEqual(rows.under, [[3]])
+    func testFollowingLeadsTheNarrowColumnAndTheWatchlistGoesWide() {
+        let c = HomeWidgetShape.columns([.roundUps, .spending, .threats, .following, .watchlist])
+        XCTAssertEqual(c.lead, [.activity, .roundUps, .watchlist])
+        XCTAssertEqual(c.side, [.following, .threats])
     }
 
-    func testFourStandAsPairsAndTwoLeaveNothingUnder() {
-        XCTAssertEqual(HomeWidgetShape.rows([1, 2, 3, 4]).under, [[3, 4]])
-        XCTAssertTrue(HomeWidgetShape.rows([1, 2]).under.isEmpty)
+    func testWithoutFollowingTheWatchlistTakesItsPlace() {
+        let c = HomeWidgetShape.columns([.spending, .threats, .watchlist])
+        XCTAssertEqual(c.lead, [.activity])
+        XCTAssertEqual(c.side, [.watchlist, .threats])
+    }
+
+    func testStatementIsNeverAColumn() {
+        let c = HomeWidgetShape.columns([.spending])
+        XCTAssertEqual(c.lead, [.activity])
+        XCTAssertTrue(c.side.isEmpty)
     }
 }
