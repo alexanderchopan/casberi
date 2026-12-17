@@ -21,7 +21,8 @@ enum TacitEngineWire {
         case shieldQuote, shieldProve, shieldHand, shieldOffer, shieldStatus, shieldAgain
         case outQuote, outProve, outHand, owed
         case payQuote, payProve, payCheck
-        case starfishRead, starfishTime
+        case starfishRead, starfishTime, starfishAddress
+        case starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -70,7 +71,41 @@ enum TacitEngineWire {
         let nodes: [String]
     }
 
+    /// A Starfish deposit of ETH from your account: `units` in 1e-8 of a
+    /// token, 0x-hex; `owner` pays and takes a refund.
+    struct StarfishDeposit: Encodable {
+        let root: String
+        let nodes: [String]
+        let owner: String
+        let units: String
+    }
+
+    /// The deposit's hash once your account sent it, or why it did not go.
+    struct StarfishSent: Encodable {
+        let hash: String?
+        let error: String?
+    }
+
     // MARK: - Answers
+
+    /// What the deposit buys and Tacit's fee for it, both 1e-8 of ETH, 0x-hex.
+    struct StarfishQuote: Decodable, Equatable {
+        let amount: String
+        let fee: String
+    }
+
+    /// The one transaction a deposit needs: wei, 0x-hex.
+    struct StarfishTx: Decodable, Equatable {
+        let to: String
+        let data: String
+        let value: String
+    }
+
+    /// The account's whole `tacit2:` address and its short form.
+    struct StarfishAddress: Decodable, Equatable {
+        let address: String
+        let short: String
+    }
 
     /// What a Starfish account holds, each asset in 1e-8 of a token.
     struct StarfishReading: Decodable, Equatable {

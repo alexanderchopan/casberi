@@ -43,6 +43,8 @@ struct WalletHolding: Identifiable, Equatable {
         case tacitSend
         /// Withdraw from a Tacit farm (prd §2006), by its pool's LP-share id.
         case tacitFarmWithdraw(lpAsset: String)
+        /// Add ETH to Starfish from your account (2026-12-16).
+        case starfishAdd
 
         var id: Self { self }
 
@@ -51,6 +53,7 @@ struct WalletHolding: Identifiable, Equatable {
             switch self {
             case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw")
             case .lendDeposit: String(localized: "Deposit")
+            case .starfishAdd: String(localized: "Add")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send")
             case .railgunSwap, .poolsSwap: String(localized: "Swap")
             }
@@ -60,6 +63,7 @@ struct WalletHolding: Identifiable, Equatable {
             switch self {
             case .lendWithdraw, .tacitFarmWithdraw: String(localized: "Withdraw \(symbol)")
             case .lendDeposit: String(localized: "Deposit \(symbol)")
+            case .starfishAdd: String(localized: "Add \(symbol)")
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: String(localized: "Send \(symbol)")
             case .railgunSwap, .poolsSwap: String(localized: "Swap \(symbol)")
             }
@@ -69,7 +73,7 @@ struct WalletHolding: Identifiable, Equatable {
         var icon: String {
             switch self {
             case .lendWithdraw, .tacitFarmWithdraw: "arrow.down"
-            case .lendDeposit: "plus"
+            case .lendDeposit, .starfishAdd: "plus"
             case .privateSend, .railgunSend, .aztecSend, .tacitSend: "arrow.up.right"
             case .railgunSwap, .poolsSwap: "arrow.left.arrow.right"
             }
@@ -148,6 +152,10 @@ extension FeedScreen {
         case .tacitFarmWithdraw(let lpAsset):
             DSHaptic.selection()
             chrome.moveTacitFarm = lpAsset
+            chrome.moveTray = true
+        case .starfishAdd:
+            DSHaptic.selection()
+            chrome.moveStarfish = true
             chrome.moveTray = true
         }
     }

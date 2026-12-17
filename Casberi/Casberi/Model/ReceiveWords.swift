@@ -26,7 +26,7 @@ import Foundation
 /// Privacy Pools' "15 minutes to a few hours" is the user's range.
 enum ReceiveWords {
     enum Place: String, Identifiable {
-        case `public`, pools, railgun, aztec, tacit, tacitETH, tacitDeposit
+        case `public`, pools, railgun, aztec, tacit, tacitETH, tacitDeposit, starfish
         var id: String { rawValue }
     }
 
@@ -119,6 +119,7 @@ enum ReceiveWords {
         case .tacit: String(localized: "TAC · from Tacit")
         case .tacitETH: String(localized: "ETH · from Tacit")
         case .tacitDeposit: String(localized: "ETH · from any wallet")
+        case .starfish: String(localized: "Starfish · from Starfish")
         }
     }
 
@@ -135,6 +136,7 @@ enum ReceiveWords {
             if let tacitNetwork, !tacitNetwork.isEmpty { String(localized: "ETH on \(tacitNetwork), any wallet") }
             else { String(localized: "ETH from any wallet") }
         case .tacit, .tacitETH: "TAC, ETH"
+        case .starfish: "ETH, TAC, DAI, wstETH"
         case .public: String(localized: "Any token")
         }
     }
@@ -194,6 +196,11 @@ enum ReceiveWords {
             }
             return lines + [
                     Fact(label: ready, value: String(localized: "In a few minutes"))]
+        // Your Starfish address: Tacit's second chain, Starfish to Starfish.
+        case .starfish:
+            return [Fact(label: takes, value: "ETH, TAC, DAI, wstETH"),
+                    Fact(label: from, value: String(localized: "Another Starfish account")),
+                    Fact(label: ready, value: String(localized: "In about 5 minutes"))]
         }
     }
 }

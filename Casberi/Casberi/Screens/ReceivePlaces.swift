@@ -117,6 +117,8 @@ struct ReceivePlaces: View {
                     .init(place: .tacitDeposit, address: tacit.receive,
                           line: tacit.receiveNetwork.flatMap { $0.isEmpty ? nil : String(localized: "\($0), in a few minutes") }
                               ?? String(localized: "In a few minutes")),
+                    // Starfish, Tacit's second chain, once it has been read.
+                    .init(place: .starfish, address: TacitStarfish.shared.reading?.address ?? "", line: "Starfish"),
                 ].filter { !$0.address.isEmpty }
                 // **ITS COPY IS THE ONE ANYONE CAN PAY (owner, 2026-12-15:
                 // "we should pick one of its addresses to show"; retiring the

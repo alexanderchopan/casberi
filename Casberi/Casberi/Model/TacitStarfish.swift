@@ -36,6 +36,8 @@ final class TacitStarfish {
         let coSigner: String
         let held: [Coin]
         let asOf: Date
+        /// Its whole `tacit2:` address, public: Receive's line.
+        var address: String? = nil
     }
 
     private(set) var phase: Phase = .idle
@@ -115,17 +117,10 @@ final class TacitStarfish {
         guard !DemoMode.isActive, !isBusy, !TacitAccount.shared.isBusy else { return }
         // Tor first, so a signature is never spent on a read that cannot
         // leave (`TacitAccount.open`).
-        if TorRoute.available, !TorClient.shared.isConnected {
-            phase = .connecting
-            let began = Date()
-            TorClient.shared.start()
-            while !TorClient.shared.isConnected, Date().timeIntervalSince(began) < 90 {
-                try? await Task.sleep(for: .milliseconds(500))
-            }
-            guard TorClient.shared.isConnected else {
-                phase = .failed(String(localized: "Tor could not connect"))
-                return
-            }
+        phase = .connecting
+        guard await Self.torReady() else {
+            phase = .failed(String(localized: "Tor could not connect"))
+            return
         }
         phase = .signing
         do {
@@ -142,7 +137,10 @@ final class TacitStarfish {
             guard held.count == read.held.count, !held.isEmpty else {
                 throw TacitEngineWire.Failure(name: "BadReply", message: "an amount could not be read")
             }
-            keep(Reading(coSigner: me, held: held.filter { $0.amount > 0 }, asOf: .now))
+            let address = try? await TacitEngine.shared.starfishAddress(root: root)
+            keep(Reading(coSigner: me, held: held.filter { $0.amount > 0 }, asOf: .now, address: address?.address ?? kept?.address))
+            // A read after the deposit's few minutes shows it, or says why not.
+            if let s = sent, Date.now.timeIntervalSince(s.at) > 4 * 60 { sent = nil }
             NSLog("tacitEngine| starfish | read in %d ms", read.ms)
             phase = .idle
             await TacitAccount.shared.readPriceIfStale()
@@ -157,7 +155,147 @@ final class TacitStarfish {
         if !TacitAccount.shared.isOpen, !TacitAccount.shared.isBusy { TacitEngine.shared.stop() }
     }
 
+    /// Tor connected, or no Tor on this phone: a minute and a half at most.
+    static func torReady() async -> Bool {
+        guard TorRoute.available, !TorClient.shared.isConnected else { return true }
+        let began = Date()
+        TorClient.shared.start()
+        while !TorClient.shared.isConnected, Date().timeIntervalSince(began) < 90 {
+            try? await Task.sleep(for: .milliseconds(500))
+        }
+        return TorClient.shared.isConnected
+    }
+
+    // MARK: - Add ETH (2026-12-16; user: "Add Deposit too")
+
+    /// Starfish's landing contract (beta), the one place a deposit may go.
+    static let landing = "0x000000000000001a8f86d612db457d7c0252a282"
+
+    enum Deposit: Equatable {
+        case idle
+        case signing
+        case quoting
+        /// What arrives and Tacit's fee, in ETH.
+        case quoted(arrives: Double, fee: Double)
+        case proving
+        case sending
+        case sent
+        case failed(String)
+    }
+
+    private(set) var deposit: Deposit = .idle
+    /// The ETH last sent, until a read shows it landed: Tacit's list says it
+    /// is on its way.
+    private(set) var sent: (eth: Double, at: Date)?
+    /// The root, in memory only while the page is up: zeroed by
+    /// `endDeposit`, never written anywhere.
+    @ObservationIgnored private var depositRoot: [UInt8] = []
+    @ObservationIgnored private var depositUnits: UInt64 = 0
+
+    var depositBusy: Bool {
+        switch deposit {
+        case .signing, .quoting, .proving, .sending: true
+        default: false
+        }
+    }
+
+    /// Your co-signer opens the account (once per page), then Tacit's wallet
+    /// reads it and states its fee. Nothing is proved or sent.
+    func quoteDeposit(eth: Double, coSigner: String) async {
+        guard !DemoMode.isActive, !depositBusy, let owner = YourAccountKey.address,
+              eth > 0, let units = UInt64(exactly: (eth * 1e8).rounded(.down)), units > 0 else { return }
+        await TacitEngine.shared.starfishDepositCancel()
+        do {
+            if depositRoot.isEmpty {
+                deposit = .signing
+                guard await Self.torReady() else { throw TacitEngineWire.Failure(name: "Tor", message: "Tor could not connect") }
+                depositRoot = try await TacitPocket.signInStarfish(coSigner: coSigner)
+            }
+            deposit = .quoting
+            let q = try await TacitEngine.shared.starfishDepositStart(root: depositRoot, owner: owner, units: units)
+            guard let amount = TacitEngineWire.tac(q.amount), let fee = TacitEngineWire.tac(q.fee),
+                  amount * pow(Decimal(10), 8) == Decimal(units) else {
+                throw TacitEngineWire.Failure(name: "BadReply", message: "the quote could not be read")
+            }
+            depositUnits = units
+            let feeETH = NSDecimalNumber(decimal: fee).doubleValue
+            deposit = .quoted(arrives: max(0, Double(units) / 1e8 - feeETH), fee: feeETH)
+        } catch is CancellationError {
+            deposit = .idle
+        } catch {
+            deposit = .failed(Self.depositWords(error))
+        }
+    }
+
+    /// Hold to send: Tacit's wallet proves the deposit and hands it to
+    /// Starfish's leader, then your account sends its one transaction, run
+    /// against Ethereum first and signed with Face ID. The transaction is
+    /// held to Starfish's landing contract and exactly the amount quoted.
+    func sendDeposit() async {
+        guard case .quoted = deposit, depositUnits > 0 else { return }
+        let units = depositUnits
+        deposit = .proving
+        var handed = false
+        do {
+            let tx = try await TacitEngine.shared.starfishDepositGo()
+            handed = true
+            let wei = Decimal(units) * pow(Decimal(10), 10)
+            guard tx.to.lowercased() == Self.landing, TacitEngineWire.eth(tx.value).map({ $0 * pow(Decimal(10), 18) }) == wei,
+                  tx.data.hasPrefix("0x"), tx.data.count > 10 else {
+                throw TacitEngineWire.Failure(name: "Unchecked", message: "the deposit is not the one quoted")
+            }
+            deposit = .sending
+            let result = try await YourAccountChain.privateCalls(
+                [(to: tx.to, data: tx.data, value: NSDecimalNumber(decimal: wei).stringValue)],
+                on: YourAccountOp.ethereum, reason: String(localized: "Add to Starfish"), stage: { _ in })
+            switch result.outcome {
+            case .dryRun:
+                throw TacitEngineWire.Failure(name: "Unchecked", message: "nothing was sent")
+            case .landed(let transaction, _):
+                await TacitEngine.shared.starfishDepositSent(hash: transaction ?? "sent", error: nil)
+            case .pending:
+                await TacitEngine.shared.starfishDepositSent(hash: "sent", error: nil)
+            }
+            sent = (Double(units) / 1e8, .now)
+            zeroRoot()
+            deposit = .sent
+        } catch {
+            if handed { await TacitEngine.shared.starfishDepositSent(hash: nil, error: String(describing: error)) }
+            else { await TacitEngine.shared.starfishDepositCancel() }
+            deposit = error is CancellationError ? .idle : .failed(Self.depositWords(error))
+        }
+    }
+
+    /// The page put away: the root goes, and a quote not sent is dropped.
+    func endDeposit() {
+        zeroRoot()
+        if depositBusy { return }
+        deposit = .idle
+        Task { await TacitEngine.shared.starfishDepositCancel() }
+    }
+
+    private func zeroRoot() {
+        for i in depositRoot.indices { depositRoot[i] = 0 }
+        depositRoot = []
+        depositUnits = 0
+    }
+
+    /// A deposit's failure in plain words, as Tacit's own.
+    static func depositWords(_ error: Error) -> String {
+        if let f = error as? TacitEngineWire.Failure {
+            switch f.name {
+            case "Tor": return String(localized: "Tor could not connect")
+            case "Unchecked": return String(localized: "This deposit could not be checked, so nothing was sent")
+            default: break
+            }
+            if f.message.contains("cap") { return String(localized: "Starfish is full for ETH right now") }
+            if f.message.contains("node fee") { return String(localized: "Add more than the fee") }
+        }
+        return TacitAccount.words(error)
+    }
+
     func forget() {
+        sent = nil
         kept = nil
         phase = .idle
         UserDefaults.standard.removeObject(forKey: Self.key)

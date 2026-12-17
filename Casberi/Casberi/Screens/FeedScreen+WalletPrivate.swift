@@ -295,7 +295,16 @@ extension FeedScreen {
                                 holding: walletStarfishHolding(coin, mask: mask))
             }
             if !DemoMode.isActive || TacitStarfish.shared.shows {
+                // A deposit sent: on its way until a read shows it.
+                if let sent = starfish.sent {
+                    walletTacitWaitingRow(OnItsWay.tacitIn(id: "starfish", title: "\(TacitAccountRows.amount(sent.eth)) ETH", usd: nil),
+                                          line: String(localized: "On its way to Starfish"), figure: nil)
+                }
                 walletStarfishReadRow(coSigner: reading.coSigner)
+                // Add ETH from your account, once Starfish has been read.
+                if starfish.reading != nil, YourAccountKey.address != nil || starfish.shows {
+                    walletStarfishAddRow()
+                }
             }
         }
     }
@@ -332,13 +341,35 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// A Starfish coin's page: what is held; nothing moves it here yet.
+    /// Add ETH to Starfish: a grey row, as Read Starfish's, into Move.
+    func walletStarfishAddRow() -> some View {
+        Button { walletDo(.starfishAdd) } label: {
+            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+                Image(systemName: "plus")
+                    .dsGlyph(.body, weight: .regular)
+                    .foregroundStyle(DS.textSecondary)
+                    .frame(width: DSRoomChassis.headGlyph)
+                    .accessibilityHidden(true)
+                walletLedgerWords(String(localized: "Add ETH to Starfish"), fact: String(localized: "From your account"), nameInk: DS.textSecondary)
+                Spacer(minLength: DS.Space.s2)
+            }
+            .frame(minHeight: WalletCardStyle.ledgerHead)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .dsHover()
+        .accessibilityElement(children: .combine)
+        .walletListRow()
+    }
+
+    /// A Starfish coin's page: what is held; ETH's has Add.
     func walletStarfishHolding(_ coin: TacitStarfish.Coin, mask: String?) -> WalletHolding {
         let usd = TacitStarfish.shared.usd(coin)
         let held = "\(TacitAccountRows.amount(coin.amount)) \(coin.symbol)"
         return WalletHolding(id: "tacit:starfish:" + coin.symbol, symbol: coin.symbol,
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
-                             usd: mask == nil ? usd : nil, amount: held, line: "Starfish · Tacit", verbs: [])
+                             usd: mask == nil ? usd : nil, amount: held, line: "Starfish · Tacit",
+                             verbs: coin.symbol == "ETH" && (YourAccountKey.address != nil || TacitStarfish.shared.shows) ? [.starfishAdd] : [])
     }
 
     /// "Earned 2.1 TAC": what the chain's fees added to your private TAC

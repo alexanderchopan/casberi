@@ -5,8 +5,10 @@
 // contract published on Ethereum before it takes it, so Tacit's server
 // cannot hide, invent or spend a note unseen.
 //
-// Read only: it is configured with no owner, no signer and no `sendTx`, so
-// it has nothing to deposit or withdraw with, and nothing here sends.
+// Reading is configured with no owner, no signer and no `sendTx`. A deposit
+// (below) is the one move: ETH from your Casberi account, whose transaction
+// this file never sends. It hands it to Casberi, which checks it, runs it
+// against Ethereum and asks for Face ID.
 import { configureV2Wallet, v2WalletFactory } from '../vendor/dapp/starfish/wallet/starfish-v2-wallet.js';
 import { V2_ASSETS } from '../vendor/dapp/starfish/wallet/starfish-v2.js';
 
@@ -42,7 +44,7 @@ function rpcAt(url) {
 // `nodes`: the Ethereum nodes to read. Two or more and Tacit's wallet wants
 // two of them to agree on the contract's settings and the pool's rate; one
 // is your own node, read alone.
-function configure(nodes) {
+function configure(nodes, extra = {}) {
   const all = nodes.map(rpcAt);
   const first = all[0];
   const call = (to, data) => [{ to, data }, 'latest'];
@@ -63,6 +65,9 @@ function configure(nodes) {
       }
       return (await Promise.all(asks)).flat();
     },
+    owner: undefined,
+    sendTx: undefined,
+    ...extra,
   });
 }
 
@@ -92,4 +97,67 @@ export async function starfishTime({ root, nodes }) {
   configure(nodes);
   const b = await wallets.forRoot(rootOf(root)).benchmark(2, 100000000n);
   return { proveMs: Math.round(b.elapsedMs), memory: Number(b.memoryBytes || 0), bytes: Number(b.payloadBytes || 0) };
+}
+
+// ── A deposit of ETH from your Casberi account (2026-12-16) ──────────────
+// Tacit's own `deposit`, stopped twice: at its fee, until you say go, and at
+// its Ethereum transaction, which Casberi sends. Between the two, Tacit's
+// wallet proves the deposit and hands the proof to Starfish's leader first,
+// so a transaction that goes out can never strand it. Only ETH: TAC and DAI
+// need a permit their owner signs, and your account is a Safe.
+let flow = null;
+const ETH = 1;
+
+const gate = () => { let open; const p = new Promise((r) => { open = r; }); return [p, open]; };
+const first = (p, run) => Promise.race([p, run.then(() => { throw new Error('the deposit ended before it was sent'); })]);
+
+export async function starfishDepositStart({ root, nodes, owner, units }) {
+  if (flow) flow.go(false);
+  if (!/^0x[0-9a-f]{40}$/i.test(String(owner || ''))) throw Object.assign(new Error('no account to pay from'), { name: 'BadAddress' });
+  const [quoted, quote] = gate(), [decided, go] = gate(), [handed, hand] = gate();
+  let sent;
+  const hash = new Promise((ok, no) => { sent = { ok, no }; });
+  configure(nodes, {
+    owner: String(owner).toLowerCase(),
+    // The transaction, handed to Casberi; its hash comes back once sent.
+    sendTx: async (tx) => { hand(tx); return hash; },
+  });
+  const wallet = wallets.forRoot(rootOf(root));
+  // Read first: the wallet skips a deposit number already landed.
+  await wallet.balances();
+  const run = wallet.deposit(ETH, BigInt(units), { confirm: async (info) => { quote(info); return decided; } });
+  run.catch(() => {});
+  flow = { go, handed, sent, run };
+  const info = await first(quoted, run);
+  return { amount: '0x' + BigInt(info.amount).toString(16), fee: '0x' + BigInt(info.fee).toString(16) };
+}
+
+// Go: proved, handed to the leader, and the transaction to send.
+export async function starfishDepositGo() {
+  if (!flow) throw new Error('no deposit is waiting');
+  flow.go(true);
+  const tx = await first(flow.handed, flow.run);
+  return { to: String(tx.to).toLowerCase(), data: String(tx.data), value: '0x' + BigInt(tx.value).toString(16) };
+}
+
+// Sent (its hash) or not (why): a deposit not sent is dropped at once.
+export async function starfishDepositSent({ hash, error }) {
+  const f = flow;
+  flow = null;
+  if (!f) return {};
+  if (hash) f.sent.ok(hash);
+  else f.sent.no(Object.assign(new Error(String(error || 'cancelled')), error ? {} : { code: 4001 }));
+  return {};
+}
+
+export async function starfishDepositCancel() {
+  if (flow) { flow.go(false); flow.sent.no(Object.assign(new Error('cancelled'), { code: 4001 })); flow = null; }
+  return {};
+}
+
+// What Starfish holds and the account's own address, for Receive.
+export async function starfishAddress({ root, nodes }) {
+  configure(nodes);
+  const wallet = wallets.forRoot(rootOf(root));
+  return { address: String(await wallet.address()), short: String(await wallet.shortAddress()) };
 }

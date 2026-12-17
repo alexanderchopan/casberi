@@ -356,6 +356,31 @@ final class TacitEngine: NSObject {
         try await call(.starfishRead, starfishAsk(root), as: Wire.StarfishReading.self)
     }
 
+    func starfishAddress(root: [UInt8]) async throws -> Wire.StarfishAddress {
+        try await call(.starfishAddress, starfishAsk(root), as: Wire.StarfishAddress.self)
+    }
+
+    /// A deposit, stopped at its fee: nothing is proved or handed yet.
+    func starfishDepositStart(root: [UInt8], owner: String, units: UInt64) async throws -> Wire.StarfishQuote {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishDepositStart, Wire.StarfishDeposit(root: ask.root, nodes: ask.nodes, owner: owner,
+                                                                           units: "0x" + String(units, radix: 16)),
+                              as: Wire.StarfishQuote.self)
+    }
+
+    /// Go: proved and handed to Starfish's leader; the transaction to send.
+    func starfishDepositGo() async throws -> Wire.StarfishTx {
+        try await call(.starfishDepositGo, Wire.Empty(), as: Wire.StarfishTx.self)
+    }
+
+    func starfishDepositSent(hash: String?, error: String?) async {
+        _ = try? await call(.starfishDepositSent, Wire.StarfishSent(hash: hash, error: error), as: Wire.Empty.self)
+    }
+
+    func starfishDepositCancel() async {
+        _ = try? await call(.starfishDepositCancel, Wire.Empty(), as: Wire.Empty.self)
+    }
+
     /// How long this phone takes to prove a Starfish spend; nothing is sent.
     func starfishTime(root: [UInt8]) async throws -> Wire.StarfishTime {
         try await call(.starfishTime, starfishAsk(root), as: Wire.StarfishTime.self)
