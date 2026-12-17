@@ -1153,11 +1153,16 @@ extension FeedScreen {
     }
 
     /// **ROUND-UPS LEFT THE STATEMENT (2026-12-06, user: "it's not really a
-    /// monthly statement"):** money you keep is not spending. What the pot
-    /// holds toward its next buy, "$6.20 of $10". Only while they are on.
+    /// monthly statement"):** money you keep is not spending. What you
+    /// rounded up this month, "$3.22 Dec", back to $0 on the 1st as Statement
+    /// is (owner, 2026-12-16). It says what happened, never what you have:
+    /// "$6.20 of $10" counted the app's steps, and a total of all time named
+    /// money long spent. Only while they are on.
     var homeRoundUpsLine: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let waiting = SpendingReading.shared.page.roundUpsWaiting
+        let month = SpendingReading.shared.roundUpsMonth
+        let figure = month < 0.005 ? "$0" : AppleWalletRoom.money(month, "USD")
+        let when = Date.now.formatted(.dateTime.month(.abbreviated))
         // **IT WENT PRIVATE, AND THE ROW SAYS SO (user, 2026-12-15: "i do
         // think it is confusing").** A move emptied the count, and "$0.00 of
         // $10" read as money gone. Until you open Round-ups, or the next
@@ -1165,13 +1170,10 @@ extension FeedScreen {
         let saved = SpendingReading.shared.roundUpsSaved
             .map { mask == nil ? String(localized: "\(AppleWalletRoom.money($0, "USD")) now private") : String(localized: "Now private") }
         return homeActivityLine(WalletSection.roundUps.label,
-                                figure: Text(verbatim: saved ?? Self.spendingRoundUpWaiting(waiting, mask: mask)),
+                                figure: Text(verbatim: saved ?? mask ?? String(localized: "\(figure) rounded up in \(when)")),
                                 short: Text(verbatim: saved != nil ? String(localized: "Now private")
-                                            : mask ?? Self.homeSmallMoney(waiting)),
-                                // It fills toward its next move; past it, the
-                                // amount alone.
-                                of: saved == nil && mask == nil && waiting < RoundUpsPot.dollars(RoundUpsPot.shownTarget)
-                                    ? String(localized: "of \(RoundUpsPot.targetWords)") : nil,
+                                            : mask ?? figure),
+                                of: saved == nil ? when : nil,
                                 circled: .some(mask == nil ? saved : nil)) {
             homeOpen(.roundUps)
         }

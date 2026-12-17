@@ -77,14 +77,13 @@ extension FeedScreen {
     @ViewBuilder
     var walletWatchlistPage: some View {
         let tokens = Watchlist.shared.tokens
-        let held = walletHeldSymbols
         // The list is named, and its verb ends it (2026-12-07, the canvas):
         // "Watch a token" led, over the tokens, and no word said what the
         // rows were.
         if !tokens.isEmpty {
             walletCard(String(localized: "Tokens"), glyph: ScopeTileGlyph.watch) {
                 ForEach(tokens) { token in
-                    watchlistRow(token, held: held)
+                    watchlistRow(token)
                 }
             }
         }
@@ -151,11 +150,12 @@ extension FeedScreen {
             } else {
                 // **THE HEAD IS TYPE, THE CHART UNDER IT (2026-12-07, the
                 // canvas):** the token that moved most today and by how
-                // much, the figure Home's door shows, then every line. The
+                // much over the window picked (the day, Home's own figure, as it
+                // opens), then every line. The
                 // chart stood alone, its one fact a 12pt label at a line's end.
                 WatchlistCompareChart(
                     tokens: WatchlistRules.charted(tokens),
-                    lead: WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.quotes)
+                    lead: WatchlistRules.biggestMover(tokens, quotes: WatchlistPrices.shared.windowQuotes)
                         .flatMap { mover in tokens.first { $0.symbol == mover.symbol }?.id },
                     onOpen: { token in
                         chrome.watchedTokenID = token.id
@@ -165,7 +165,17 @@ extension FeedScreen {
         }
     }
 
-    /// The mover and its day, or the count until a price answers. One token
+    /// "ETH today", "ETH in the past hour": the window the whole page says.
+    private func watchlistMover(_ symbol: String, _ window: TokenRange) -> String {
+        switch window {
+        case .hour:  String(localized: "\(symbol) in the past hour")
+        case .day:   String(localized: "\(symbol) today")
+        case .week:  String(localized: "\(symbol) in the past week")
+        case .month: String(localized: "\(symbol) in the past month")
+        }
+    }
+
+    /// The mover and its change, or the count until a price answers. One token
     /// says nothing under its figure: there is nothing to compare it with.
     @ViewBuilder
     private func watchlistHead(_ tokens: [WatchedToken]) -> some View {
@@ -174,9 +184,9 @@ extension FeedScreen {
             WatchlistRules.isStale(readAt: at, now: .now)
                 ? String(localized: "prices from \(at.formatted(date: .omitted, time: .shortened))") : nil
         }
-        if let mover = WatchlistRules.biggestMover(tokens, quotes: prices.quotes) {
+        if let mover = WatchlistRules.biggestMover(tokens, quotes: prices.windowQuotes) {
             let most = tokens.count > 1 ? String(localized: "Moved most of the \(tokens.count) tokens you watch") : nil
-            DSTypedHead(caption: String(localized: "\(mover.symbol) today"), figure: mover.change.words,
+            DSTypedHead(caption: watchlistMover(mover.symbol, prices.window), figure: mover.change.words,
                         ink: mover.change.tone == .up ? DS.confirmInk : DS.destructiveInk,
                         line: [most, stale].compactMap { $0 }.joined(separator: " · ").nilIfEmpty)
         } else {
@@ -196,43 +206,28 @@ extension FeedScreen {
 
     // MARK: - The row
 
-    /// The ticker, under it what you hold or where it lives, the price over
-    /// the day's change; a tap opens its page, the long press holds Move to
-    /// top and Stop watching.
-    func watchlistRow(_ token: WatchedToken, held: [String: Double]) -> some View {
-        let quote = WatchlistPrices.shared.quotes[token.id]
-        let line = held[token.symbol.uppercased()].map {
-            String(localized: "You hold \(WalletValue.payment($0))")
-        } ?? WatchlistRules.line(for: token)
+    /// **THE TICKER, ITS CHANGE, ITS PRICE (owner, 2026-12-16: "there is too
+    /// much going on").** What you hold stood beside the price's change and
+    /// read as your balance falling; it is on the token's page and on Home.
+    /// The small line went too: the box over the list draws it. A tap opens
+    /// the token, the long press holds Move to top and Stop watching.
+    func watchlistRow(_ token: WatchedToken) -> some View {
+        let quote = WatchlistPrices.shared.windowQuotes[token.id]
+        // A lone token's change is the box's figure already: the row says
+        // it once there are others to tell apart (user, 2026-12-09).
+        let change = Watchlist.shared.tokens.count > 1 ? quote?.change : nil
         return Button {
             DSHaptic.selection()
             chrome.watchedTokenID = token.id
             chrome.walletSection = .watchedToken
         } label: {
-            // The day's change rides the line, in its ink, so the row keeps
-            // the one 44pt head every Wallet row has (§1482).
-            // A lone token's change is the box's figure already: the row
-            // says it once there are others to tell apart (user, 2026-12-09).
             DSFeedRow(name: token.symbol,
-                      line: watchlistLine(line, change: Watchlist.shared.tokens.count > 1 ? quote?.change : nil)) {
+                      line: change.map { Text(verbatim: WatchlistRules.change($0).words).foregroundStyle(watchlistInk($0)) }
+                        ?? Text(verbatim: WatchlistRules.line(for: token))) {
                 AssetMark(name: token.symbol, size: DS.Face.row)
             } trailing: {
-                HStack(spacing: DS.Space.s3) {
-                    // The box's window as a small line, in its own
-                    // direction's ink (2026-12-07); none when it was not
-                    // read, and none for a lone token, whose line the box
-                    // above already draws.
-                    if Watchlist.shared.tokens.count > 1,
-                       let closes = WatchlistPrices.shared.sparks[token.id],
-                       let first = closes.first, let last = closes.last, first > 0 {
-                        WatchlistSpark(closes: closes, ink: watchlistInk((last - first) / first * 100))
-                    }
-                    // A price is never cut ("$64,000…"): the small line
-                    // beside it gives way, not the figure.
-                    WatchlistPriceFigure(price: quote?.price)
-                        .fixedSize()
-                        .layoutPriority(1)
-                }
+                WatchlistPriceFigure(price: quote?.price)
+                    .fixedSize()
             }
             .contentShape(Rectangle())
         }
@@ -250,15 +245,7 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// "Bitcoin · +0.3%": the change green or red, grey with no sign when it
-    /// rounds to zero (§83).
-    private func watchlistLine(_ words: String, change: Double?) -> Text {
-        guard let change else { return Text(verbatim: words) }
-        let c = WatchlistRules.change(change)
-        return Text(verbatim: words + " · ") + Text(verbatim: c.words).foregroundStyle(watchlistInk(change))
-    }
-
-    /// The day's change as an ink: green, red, or grey when it rounds to zero.
+    /// A change as an ink: green, red, or grey when it rounds to zero.
     private func watchlistInk(_ change: Double?) -> Color {
         guard let change else { return DS.textSecondary }
         let tone = WatchlistRules.change(change).tone
@@ -282,30 +269,6 @@ extension FeedScreen {
     /// (`watchlist-selftest.sh`).
     func walletWatchlistRefresh(_ tokens: [WatchedToken]) async {
         await WatchlistPrices.shared.refreshIfStale(tokens)
-    }
-}
-
-/// A watched token's day as a small line on its row, scaled to its own low
-/// and high. Decoration beside the change the line already states.
-private struct WatchlistSpark: View {
-    let closes: [Double]
-    let ink: Color
-
-    var body: some View {
-        Canvas { context, size in
-            guard closes.count > 1, let lo = closes.min(), let hi = closes.max() else { return }
-            let span = hi - lo
-            var path = Path()
-            for (i, v) in closes.enumerated() {
-                let x = size.width * CGFloat(i) / CGFloat(closes.count - 1)
-                let y = span > 0 ? size.height * (1 - CGFloat((v - lo) / span)) : size.height / 2
-                if i == 0 { path.move(to: CGPoint(x: x, y: y)) } else { path.addLine(to: CGPoint(x: x, y: y)) }
-            }
-            context.stroke(path, with: .color(ink),
-                           style: StrokeStyle(lineWidth: 1.5, lineCap: .round, lineJoin: .round))
-        }
-        .frame(width: 48, height: 18)
-        .accessibilityHidden(true)
     }
 }
 

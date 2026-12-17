@@ -1,10 +1,11 @@
 import Foundation
 
 /// **ROUND-UPS, WHERE IT CAME FROM (2026-12-07, the canvas's "Round-ups
-/// page (2)").** `RoundUpsPot.pot` is one number; this is what made it up:
-/// each send that rounded up, its words and the change it set aside, newest
-/// first, kept on this phone. A move into your private balance empties it,
-/// so the list is always what the ring holds now.
+/// page (2)").** Each send that rounded up, its words and the change it set
+/// aside, newest first, kept on this phone. A move into your private balance
+/// marks what went (`moved`) and keeps it listed: the month's count is what
+/// you rounded up, as Statement's is what you spent, so neither a move nor
+/// spending lowers it (owner, 2026-12-16).
 ///
 /// Persisted through `DefaultsWrite` (prd §721: no `UserDefaults` write on
 /// the main thread's lock); readers read the in-memory copy.
@@ -23,9 +24,21 @@ enum RoundUpsLedger {
         /// entries kept before.
         var to: String? = nil
         var amount: String? = nil
+        /// Its change has gone into your private balance; nil, still waiting.
+        var moved: Bool? = nil
 
-        /// The row's name: who you paid, else the sentence.
-        var name: String { to ?? words }
+        /// The row's name: who you paid or the pair you swapped, else the
+        /// sentence. An entry kept before `to` has only its sentence, so a
+        /// swap's pair is read out of it: "Swap 100.465123 TAC for at
+        /// lea…" ran off its row and never said what for (2026-12-16).
+        var name: String { to ?? RoundUpsLedger.pair(words) ?? words }
+    }
+
+    /// "TAC → USDC" from "Swap 100.465123 TAC for at least 12 USDC" or from
+    /// "Swap 5 USDC on Base for 4.9 USDG on Robinhood"; nil for any other.
+    nonisolated static func pair(_ words: String) -> String? {
+        guard let m = words.wholeMatch(of: #/Swap \S+ (\S+)(?: on .+)? for (?:at least )?\S+ (\S+)(?: on .+)?/#) else { return nil }
+        return "\(m.1) → \(m.2)"
     }
 
     static let key = "roundUps.ledger.v1"
@@ -61,6 +74,15 @@ enum RoundUpsLedger {
         ]
     }
 
+    /// The change still set aside or owed, newest first.
+    static var waiting: [Entry] { shown.filter { $0.moved != true } }
+
+    /// What you rounded up this calendar month. Back to nothing on the 1st,
+    /// as Statement's month is.
+    static func month(now: Date = .now, calendar: Calendar = .current) -> [Entry] {
+        shown.filter { calendar.isDate($0.at, equalTo: now, toGranularity: .month) }
+    }
+
     /// A demo send in Face ID's own words (`faceIDWords`).
     private static func send(_ amount: String, to who: String) -> (words: String, to: String, amount: String) {
         (String(localized: "Send \(amount) \("USDC") to \(who)"), who, "\(amount) USDC")
@@ -80,10 +102,16 @@ enum RoundUpsLedger {
         save(next)
     }
 
-    /// Round-ups moved into your private balance: the list keeps only the
-    /// sends whose change did not go with it, still `leaving` dollars.
+    /// Round-ups moved into your private balance: every send is marked but
+    /// those whose change did not go with it, still `leaving` dollars.
     static func moved(leaving: Double) {
-        save(Array(entries.prefix(RoundUpsPot.kept(entries.map(\.change), leaving: leaving))))
+        let open = entries.filter { $0.moved != true }
+        let stay = Set(open.prefix(RoundUpsPot.kept(open.map(\.change), leaving: leaving)).map(\.id))
+        save(entries.map { e in
+            var e = e
+            if !stay.contains(e.id) { e.moved = true }
+            return e
+        })
     }
 
     private static func save(_ next: [Entry]) {
@@ -93,5 +121,7 @@ enum RoundUpsLedger {
         } else if let data = try? JSONEncoder().encode(next) {
             DefaultsWrite.set(data, forKey: key)
         }
+        // Home's month and the page follow at once.
+        SpendingReading.shared.rereadRoundUps()
     }
 }

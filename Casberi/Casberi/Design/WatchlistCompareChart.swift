@@ -7,8 +7,8 @@ import SwiftUI
 /// (`WatchlistRules.charted`), each window drawn as the percent it is from
 /// where it began, one line each on one scale, so a line above another did
 /// better. No line marks zero (no hairlines) and no tint marks up or down
-/// (prd §1863). The column on the right names each line and its
-/// change; a tap opens that token. The windows sit under it as a token's own
+/// (prd §1863). The column on the right names each line, and its change is
+/// on its row below, said once (2026-12-16); a tap opens that token. The windows sit under it as a token's own
 /// boxed chart has them.
 ///
 /// Nothing it cannot read: a token with no window is left out, and with none
@@ -23,15 +23,16 @@ struct WatchlistCompareChart<Head: View>: View {
     @ViewBuilder let head: () -> Head
 
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var range: TokenRange = TokenChartStyle.rememberedRange(key: Self.memoryKey)
+    /// Today each time the page opens, so its figures are the ones Home's
+    /// widget just said; a window picked here is for this look.
+    @State private var range: TokenRange = .day
     /// Each id's window as percents, and which ids and range they were read for.
     @State private var series: [String: [Double]] = [:]
     @State private var readFor: String?
     /// The point under a finger, by the leading line's own samples.
     @State private var scrub: Int?
 
-    private static var memoryKey: String { "watch.range.compare" }
-    private static var labelColumn: CGFloat { 92 }
+    private static var labelColumn: CGFloat { 56 }
     /// The lines' height in the bubble.
     private static var plotHeight: CGFloat { 112 }
 
@@ -134,7 +135,6 @@ struct WatchlistCompareChart<Head: View>: View {
     private var rangeChips: some View {
         DSRangeChips(ranges: TokenRange.allCases, range: range, label: { $0.label }, bubbles: true) { r in
             range = r
-            TokenChartStyle.remember(r, key: Self.memoryKey)
         }
     }
 
@@ -182,31 +182,22 @@ struct WatchlistCompareChart<Head: View>: View {
             .joined(separator: ", ")))
     }
 
-    /// Each line's name and change beside where it ends, pushed apart where
+    /// Each line's name beside where it ends, pushed apart where
     /// two would touch (`WatchlistRules.labelCenters`).
     private func labels(_ lines: [Line], domain: ClosedRange<Double>) -> some View {
-        let quotes = WatchlistPrices.shared.quotes
-        return GeometryReader { geo in
+        GeometryReader { geo in
             let h = geo.size.height
             let span = domain.upperBound - domain.lowerBound
             let wanted = lines.map { (domain.upperBound - $0.last) / span * h }
             let centers = WatchlistRules.labelCenters(wanted, gap: 18, lo: 9, hi: max(h - 9, 9))
             ForEach(Array(lines.enumerated()), id: \.element.id) { i, line in
-                let change = WatchlistRules.change(Self.dayFigure(line, range: range, quotes: quotes))
                 Button {
                     DSHaptic.selection()
                     onOpen(line.token)
                 } label: {
-                    HStack(spacing: 4) {
-                        Text(verbatim: line.token.symbol).foregroundStyle(line.name)
-                            .lineLimit(1).minimumScaleFactor(0.7)
-                        Text(verbatim: change.words)
-                            .foregroundStyle(change.tone == .up ? DS.confirmInk
-                                             : change.tone == .down ? DS.destructiveInk : DS.textSecondary)
-                            .monospacedDigit()
-                            .fixedSize()
-                    }
-                    .dsText(.label12)
+                    Text(verbatim: line.token.symbol).foregroundStyle(line.name)
+                        .lineLimit(1).minimumScaleFactor(0.7)
+                        .dsText(.label12)
                     .frame(width: geo.size.width, alignment: .leading)
                     .contentShape(Rectangle())
                 }
@@ -214,15 +205,6 @@ struct WatchlistCompareChart<Head: View>: View {
                 .position(x: geo.size.width / 2, y: centers[i])
             }
         }
-    }
-
-    /// **ONE DAY, ONE FIGURE (prd §1863).** On 1D the label says the
-    /// quote's day, the figure the token's row and Home's watchlist row say;
-    /// the window's own start drew "+1.5%" over a row's "+2.1%". Every other
-    /// window is the line's own change.
-    private static func dayFigure(_ line: Line, range: TokenRange, quotes: [String: WatchlistRules.Quote]) -> Double {
-        guard range == .day, let day = quotes[line.token.id]?.change else { return line.last }
-        return day
     }
 
     private func read() async {
@@ -238,8 +220,8 @@ struct WatchlistCompareChart<Head: View>: View {
         guard !Task.isCancelled, key == readKey else { return }
         series = closes.mapValues(WatchlistRules.percentSeries).filter { !$0.value.isEmpty }
         readFor = key
-        // The rows' small lines draw this same window (2026-12-07).
-        await WatchlistPrices.shared.showSparks(closes, range: range,
-                                                ids: Watchlist.shared.tokens.map(\.id))
+        // The figure over the lines and every row turn to this window too.
+        await WatchlistPrices.shared.show(closes, range: range,
+                                          ids: Watchlist.shared.tokens.map(\.id))
     }
 }

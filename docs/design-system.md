@@ -478,6 +478,14 @@ one Move's menu already speaks:
 - **One line:** a Wallet page's chart is one plain line in the words' ink,
   no wash, a dot at its end; what it is compared with is grey. The
   Watchlist's is white for the token its head names, grey for the rest.
+- **The Watchlist says one window (owner, 2026-12-16: "these just don't add
+  up").** It opens on today, Home's own figure; 1H, 1W or 1M turns its figure,
+  lines and rows together. A row is ticker, change, price: no holding, no small
+  line, and the lines' labels are names alone, so each change is said once.
+- **A Round-ups row is who or what pair, the day, the change (owner,
+  2026-12-16: "you can't even see the whole sentence").** Never the order's
+  own sentence or its amount; a send whose change has gone private stays listed
+  under its month.
 - **A post is one told bubble** (who, words, pictures, its counts in one
   grey line), what it answers on your side over it when the words are yours.
 
@@ -724,7 +732,10 @@ Needs you starting under them. Accounts, Risks and Apps stay above.
   over a `price20` figure, the size of the holdings' amounts, three on one line, four as two pairs
   (`HomeAbreast`); none is "$0". A figure says what it counts in small grey
   words after it, as Transactions says "today": Statement "$1,252 Dec",
-  Round-ups "$6.20 of $10" (owner, same day: "is it clear that 1252$ is in
+  Round-ups "$3.22 Dec": what you rounded up this month, back to $0 on the
+  1st as Statement is, lowered by neither a move nor spending; what is set
+  aside and when it goes private is one line on its page, with no bar (owner,
+  same day: "is it clear that 1252$ is in
   Dec"). Never "/Dec", which reads as a rate.
 - **Needs you is a card of yours, under Transactions (owner, same day: "in a
   way its odd that needs you looks like feed but isnt part of the feed";

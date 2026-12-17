@@ -319,13 +319,14 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    /// **WHERE IT CAME FROM:** each send's change since Round-ups last moved,
-    /// newest first (`RoundUpsLedger`): its words, its day, the change.
+    /// **WHERE IT CAME FROM:** each send's change,
+    /// newest first (`RoundUpsLedger`): its words, its day, the change; what
+    /// has gone private stays listed.
     @ViewBuilder
     var walletRoundUpsFrom: some View {
         let entries = RoundUpsLedger.shown
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
-        let earlier = Self.roundUpsEarlier(waiting: SpendingReading.shared.page.roundUpsWaiting + RoundUpsPot.dollars(RoundUpsPot.shownOwed), entries: entries)
+        let earlier = Self.roundUpsEarlier(waiting: SpendingReading.shared.page.roundUpsWaiting + RoundUpsPot.dollars(RoundUpsPot.shownOwed), entries: RoundUpsLedger.waiting)
         if !entries.isEmpty || earlier != nil {
             // **A MONTH A HEADING, THE DAY IN THE ROW (best-wallet spec 35,
             // user 2026-12-09):** a round-up is one send's change, so most
@@ -348,7 +349,7 @@ extension FeedScreen {
                         .accessibilityElement(children: .combine)
                         .accessibilityAddTraits(.isHeader)
                         ForEach(group.entries) { entry in
-                            DSFeedRow(name: entry.name, line: Text(verbatim: [entry.amount, Self.statementDay(entry.at)].compactMap { $0 }.joined(separator: " · "))) {
+                            DSFeedRow(name: entry.name, line: Text(verbatim: Self.statementDay(entry.at))) {
                                 EmptyView()
                             } trailing: {
                                 walletRowFigure(mask ?? "+" + AppleWalletRoom.money(entry.change, "USD"))
@@ -429,7 +430,7 @@ extension FeedScreen {
             .walletListRow()
     }
 
-    // MARK: - Round-ups: the ring and one sentence; its doors under it
+    // MARK: - Round-ups: this month, its coins, one sentence
 
     @ViewBuilder
     var walletRoundUpsFigure: some View {
@@ -440,50 +441,42 @@ extension FeedScreen {
         // Counted and not set aside yet (a Buy's change, or too little to
         // cross networks): listed below, so the sentence says where it is.
         let owed = RoundUpsPot.dollars(RoundUpsPot.shownOwed)
-        let progress = min(1, max(0, waiting / target))
-        // The figure leads, as on every Wallet page; the ring became a bar
-        // under it, so the list starts on the first screen (2026-12-07).
+        let month = RoundUpsLedger.month()
+        let sum = SpendingReading.shared.roundUpsMonth
         DSOpening(wide: true) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                RoundUpsSavedFigure(waiting: waiting, mask: mask)
+                RoundUpsSavedFigure(month: sum, mask: mask)
                 // **THE HEAP (user, 2026-12-07: "it's more fun"):** every
-                // send's change since Round-ups last moved, a coin as big
-                // as its cents, dropped in a pile.
-                // Change from before the list is one coin, the oldest.
-                let earlier = Self.roundUpsEarlier(waiting: waiting + owed, entries: RoundUpsLedger.shown)
-                let changes = RoundUpsLedger.shown.prefix(CoinHeap.most - (earlier == nil ? 0 : 1)).map(\.change)
-                    + (earlier.map { [$0] } ?? [])
+                // send's change this month, a coin as big as its cents,
+                // dropped in a pile. No bar under it (owner, 2026-12-16):
+                // $10 is when it goes private, not a goal.
+                let changes = month.prefix(CoinHeap.most).map(\.change)
                 if !changes.isEmpty {
-                    RoundUpsHeap(changes: changes, labelled: mask == nil, reduceMotion: reduceMotion)
+                    RoundUpsHeap(changes: Array(changes), labelled: mask == nil, reduceMotion: reduceMotion)
                         .frame(height: RoundUpsHeap.height(changes.count))
-                }
-                // What is left to go stands at the bar's end, at the
-                // sentence's size, never a caption under it (2026-12-07).
-                HStack(spacing: DS.Space.s3) {
-                    // The app's one bar (Activity sweep, 2026-12-07).
-                    // While "Saved" stands the bar is the goal reached.
-                    let showing = RoundUpsSavedShow.shared.saved != nil
-                    ShareBar(fraction: showing ? 1 : progress, fill: DS.textPrimary, reduceMotion: reduceMotion)
-                        .animation(reduceMotion ? nil : ChartEntrance.roll, value: showing)
-                    if mask == nil, !showing, RoundUpsFirstMove.shared.crossing == nil {
-                        Text(verbatim: String(localized: "\(AppleWalletRoom.money(max(0, target - waiting), "USD")) to go"))
-                            .dsText(.fact15).foregroundStyle(DS.textSecondary)
-                            .monospacedDigit().lineLimit(1).fixedSize()
-                    }
                 }
             }
             .chartArrival(index: 0, reduceMotion: reduceMotion)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(verbatim: Self.spendingRoundUpWaiting(waiting, mask: mask)))
+            .accessibilityLabel(Text(verbatim: RoundUpsSavedFigure.caption + ", " + (mask ?? AppleWalletRoom.money(sum, "USD"))))
             let owes = mask == nil && owed >= 0.01
-                ? " " + String(localized: "\(AppleWalletRoom.money(owed, "USD")) more is set aside with your next send.") : ""
+                ? " " + String(localized: "\(AppleWalletRoom.money(owed, "USD")) more is waiting to join it.") : ""
             Text(verbatim: (RoundUpsPot.stayed.map { String(localized: "Round-ups did not move. \($0). It tries again with your next transaction.") }
                 ?? RoundUpsFirstMove.shared.words
-                ?? String(localized: "Earning on Aave. At \(RoundUpsPot.targetWords) it moves into your private balance.")) + owes)
+                ?? Self.roundUpsWaitingWords(waiting, target: target, mask: mask)) + owes)
                 .dsText(.fact15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .dsOpeningEdge()
+    }
+
+    /// What is set aside now and when it goes: "$6.20 is set aside, earning
+    /// on Aave. At $10 it moves into your private balance."
+    static func roundUpsWaitingWords(_ waiting: Double, target: Double, mask: String?) -> String {
+        let goes = waiting >= target ? String(localized: "It moves into your private balance with your next send.")
+            : String(localized: "At \(RoundUpsPot.targetWords) it moves into your private balance.")
+        guard waiting >= 0.005 else { return goes }
+        return String(localized: "\(mask ?? AppleWalletRoom.money(waiting, "USD")) is set aside, earning on Aave.") + " " + goes
     }
 }
 
@@ -592,20 +585,24 @@ struct StatementPlaceTray: View {
 /// **REACHING THE GOAL IS STAMPED (delight pass, 2026-12-07).** The first
 /// time the page is opened after Round-ups moved into your private balance,
 /// the figure is what moved, "Saved" lands beside it in green, and after a
-/// beat it rolls down to what is waiting now. Once per move.
+/// beat it rolls to what you rounded up this month. Once per move.
 struct RoundUpsSavedFigure: View {
-    let waiting: Double
+    /// This month's round-ups, in dollars.
+    let month: Double
     let mask: String?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    /// "Rounded up in December", as Statement says "Spent in December".
+    static var caption: String { String(localized: "Rounded up in \(Date.now.formatted(.dateTime.month(.wide)))") }
 
     var body: some View {
         let show = RoundUpsSavedShow.shared
         HStack(alignment: .bottom, spacing: DS.Space.s3) {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text("Set aside").dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
-            Text(verbatim: mask ?? AppleWalletRoom.money(show.saved ?? waiting, "USD"))
+            Text(verbatim: show.saved == nil ? Self.caption : String(localized: "Now private")).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+            Text(verbatim: mask ?? AppleWalletRoom.money(show.saved ?? month, "USD"))
                 .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
-                .contentTransition(reduceMotion ? .identity : .numericText(value: show.saved ?? waiting))
+                .contentTransition(reduceMotion ? .identity : .numericText(value: show.saved ?? month))
             }
             Spacer(minLength: 0)
             if show.stamped {

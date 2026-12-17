@@ -40,6 +40,8 @@ final class SpendingReading {
     /// transaction, and the change still waiting to buy.
     private var roundUps: [Spending.RoundUp] = []
     private var roundUpsWaiting: Double = 0
+    /// What you rounded up this month, in dollars (`RoundUpsLedger.month`).
+    private(set) var roundUpsMonth: Double = 0
     /// **A PLAN TRACKED BY HAND COUNTS ON ITS RENEWAL DAY (prd §1469):**
     /// one charge per renewal at its price, for an item only you added —
     /// nothing a card charged, which is already in `charges`. The tile's
@@ -124,6 +126,7 @@ final class SpendingReading {
         arrivals = Spending.walletArrivals(SpendingSource.walletMoves(things), own: followed)
         // What Round-ups holds now, set aside on Aave (prd §1690).
         roundUpsWaiting = RoundUpsPot.dollars(RoundUpsPot.shown)
+        readRoundUpsMonth(now: now, calendar: calendar)
         recurringKeys = Self.recurring()
         readPage(now: now, calendar: calendar)
         let roll = WalletCardRoll.compose(
@@ -212,10 +215,16 @@ final class SpendingReading {
     func rereadRoundUps(now: Date = .now, calendar: Calendar = .current) {
         let saved = RoundUpsPot.savedOnHome.map(RoundUpsPot.dollars)
         if saved != roundUpsSaved { roundUpsSaved = saved }
+        readRoundUpsMonth(now: now, calendar: calendar)
         let holds = RoundUpsPot.dollars(RoundUpsPot.shown)
         guard holds != roundUpsWaiting else { return }
         roundUpsWaiting = holds
         readPage(now: now, calendar: calendar)
+    }
+
+    private func readRoundUpsMonth(now: Date, calendar: Calendar) {
+        let sum = RoundUpsLedger.month(now: now, calendar: calendar).reduce(0) { $0 + $1.change }
+        if sum != roundUpsMonth { roundUpsMonth = sum }
     }
 
     private func readPage(now real: Date, calendar: Calendar) {
