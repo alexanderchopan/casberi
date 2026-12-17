@@ -170,8 +170,8 @@ guards() {
     || echo "DSFeedRow's lead is no longer centred in the head (prd §902)"
   # Two lines, never cut (owner, 2026-12-16: "we CANNOT have truncation"),
   # retiring §902's one line; a thread's bubble keeps `DSThreadBubble.lines`.
-  grep -qF -- '.lineLimit(thread ? DSThreadBubble.lines : 2)' <<< "$T" \
-    || echo "DSFeedRow's title is cut at one line again (2026-12-16: two lines)"
+  grep -qF -- '.lineLimit(thread ? DSThreadBubble.lines : 3)' <<< "$T" \
+    || echo "DSFeedRow's title is cut at one line again (2026-12-16: three lines)"
   grep -q -- 'lineTail' <<< "$T" \
     && echo "a line tail is back on DSFeedRow — a fold's count left in prd §902"
   grep -q -- 'DSFeed.more' <<< "$R" \
@@ -212,7 +212,7 @@ mutate() {  # label, file-var, perl expression
 mutate "the alarm's age back in the tint" rows \
   's/LiveTimeText\(date: thing\.capturedAt, color: DS\.destructiveInk\)/LiveTimeText(date: thing.capturedAt, color: DS.tint)/'
 mutate "the title cut at one line again" template \
-  's/\.lineLimit\(thread \? DSThreadBubble\.lines : 2\)/.lineLimit(thread ? DSThreadBubble.lines : 1)/'
+  's/\.lineLimit\(thread \? DSThreadBubble\.lines : 3\)/.lineLimit(thread ? DSThreadBubble.lines : 1)/'
 mutate "the head lost its floor (prd §902)" template \
   's/\.frame\(minHeight: groupedSource == nil \? Self\.headHeight : 0,/.frame(/'
 mutate "the lead back at the top of the head (prd §902)" template \

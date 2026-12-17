@@ -92,7 +92,8 @@ struct DSPushRowLabel<Leading: View>: View {
                 title
                     .dsText(.body20)
                     .foregroundStyle(tint)
-                    .lineLimit(titleOnly ? 1 : 2)
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let subtitle {
                     subtitle
                         .dsText(.subhead15)
@@ -155,8 +156,10 @@ struct DSPushRowTrail: View {
                 fact
                     .dsText(.subhead15)
                     .foregroundStyle(factTone)
-                    .lineLimit(1)
-                    .truncationMode(.middle)
+                    // Never cut (owner, 2026-12-16): a long fact wraps.
+                    .lineLimit(2)
+                    .multilineTextAlignment(.trailing)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if busy {
                 DSSpinner()

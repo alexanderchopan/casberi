@@ -2472,11 +2472,13 @@ extension FeedScreen {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: s.name)
                         .dsText(.body20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     if !s.line.isEmpty {
                         Text(verbatim: s.line)
                             .dsText(.label15).foregroundStyle(DS.textSecondary)
-                            .lineLimit(1)
+                            .lineLimit(2)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 Spacer(minLength: DS.Space.s2)

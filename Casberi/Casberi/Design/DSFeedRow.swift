@@ -234,8 +234,8 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
         return (name == opening.name ? "" : HomeMessage.under(opening.name, name)).seamBound
     }
 
-    /// **TWO LINES, NEVER CUT (owner, 2026-12-16: "we CANNOT have
-    /// truncation", then "wrap to two lines").** Rows went to 20pt, and
+    /// **THREE LINES, NEVER CUT (owner, 2026-12-16: "we CANNOT have
+    /// truncation", then "wrap to two lines"; a headline needed three).** Rows went to 20pt, and
     /// §902's one line ("don't wrap them") cut most titles; a title takes a
     /// second line when it needs one.
     private var title: some View {
@@ -251,7 +251,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                 .fontWeight(emphasized ? .medium : .regular)
                 .foregroundStyle(done ? DS.textTertiary : thread ? wordsInk : DS.textPrimary)
                 .strikethrough(done, color: DS.textTertiary)
-                .lineLimit(thread ? DSThreadBubble.lines : 2)
+                .lineLimit(thread ? DSThreadBubble.lines : 3)
                 .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
                 .animation(DS.Motion.standard.delay(Double(ripple % 8) * 0.045),

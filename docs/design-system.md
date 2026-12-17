@@ -99,7 +99,7 @@ Widgets keep their own `widget*` rungs: a tile sizes its text.
 
 | You need | Use | Notes |
 |---|---|---|
-| A thing in a list (feed item, app, person, account) | `DSFeedRow` | lead mark, a title of up to two lines, a fact trailing |
+| A thing in a list (feed item, app, person, account) | `DSFeedRow` | lead mark, a title of up to three lines, a fact trailing |
 | A row that takes you somewhere | `DSPushRow` (+ `DSChevron`) | |
 | A way out of a sheet, or a verb | `DSDoorRow` | a verb is a row, never a pill |
 | A value you can copy | `DSCopyRow` | |
@@ -310,9 +310,9 @@ Ledgers keep one line (§902). The bubble's row ends in a margin, never a
 `Spacer`, which wrapped titles that fit.
 
 **Nothing is cut (2026-12-16, owner: "we CANNOT have truncation").** At 20/15 a
-row's title and its grey line wrap instead of ending in "…": two lines in
-`DSFeedRow`, three in `BandRow`'s looks (a status or reference row, whose
-title shares its width with the state word), a picture's caption whole. A
+row's title and its grey line wrap instead of ending in "…": three lines in
+`DSFeedRow` and `BandRow`'s looks, a push row's title and fact two, a
+wallet row's name two, a picture's caption whole. A
 name beside a word moves the word under the name when both do not fit
 (`MoveDeck.placeRow`, `TokenRowLabel`). An excerpt of a body (a note, a
 chat) is a preview and still stops. `scripts/truncation-shots.swift` reads

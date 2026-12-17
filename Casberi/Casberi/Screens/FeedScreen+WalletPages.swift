@@ -75,10 +75,14 @@ extension FeedScreen {
                         .contentTransition(.numericText())
                         .animation(DS.Motion.standard, value: figure)
                 } else if let word {
+                    // Never cut (owner, 2026-12-16): a word wider than its
+                    // room wraps at the edge ("Rides your accounts").
                     Text(verbatim: word)
                         .dsText(.body20)
                         .foregroundStyle(wordTone)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .multilineTextAlignment(.trailing)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
                 if opens {
                     Image(systemName: "chevron.right")
