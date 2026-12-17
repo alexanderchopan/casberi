@@ -13,6 +13,7 @@ struct StarfishTakeOutSheet: View {
     @Bindable var starfish = TacitStarfish.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.moveBack) private var moveBack
+    @Environment(ShellChrome.self) private var chrome
     var leave: (() -> Void)? = nil
 
     @State private var amount = ""
@@ -26,6 +27,8 @@ struct StarfishTakeOutSheet: View {
     private var held: Double { starfish.reading?.held.first { $0.symbol == symbol }?.amount ?? 0 }
     private var price: Double? { starfish.usd(TacitStarfish.Coin(symbol: symbol, amount: 1)) }
     private var tooMuch: Bool { (typed ?? 0) > held }
+    /// What Max means: what you hold, as Tacit's take-back's keys say it.
+    private var most: Double { held }
 
     var body: some View {
         MoveReceiptDeck(title: String(localized: "Take out"), inTray: true, backDisabled: starfish.takeOutBusy,
@@ -39,6 +42,10 @@ struct StarfishTakeOutSheet: View {
             Group {
                 if open == .amount, !starfish.takeOutBusy {
                     MoveDeckKeys {
+                        MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
+                            let text = TacitShieldSheet.maxText(most * Double(p) / 100)
+                            return .share(p, on: most > 0 && amount == text) { inDollars = false; amount = text; withAnimation(DS.Motion.standard) { open = nil } }
+                        }, disabled: most <= 0)
                         MoveKeypad(text: inDollars ? Binding(get: { dollars }, set: {
                                        dollars = $0
                                        amount = MoveDollars.units(fromUSD: $0, price: price, places: 8)
@@ -51,10 +58,9 @@ struct StarfishTakeOutSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: open)
-        .onChange(of: amount) {
-            if case .quoted = starfish.takeOut { starfish.endTakeOut() }
-            if case .failed = starfish.takeOut { starfish.endTakeOut() }
-        }
+        // Opens whole, as every private send: its deck clips in the short sheet.
+        .onAppear { chrome.moveTall = true }
+        .onChange(of: amount) { starfish.dropQuotes() }
         .onDisappear { starfish.endTakeOut() }
     }
 
@@ -75,6 +81,7 @@ struct StarfishTakeOutSheet: View {
                                  if on { dollars = MoveDollars.usd(from: amount, price: price) }
                              }
                          }),
+                         fieldNote: MoveFieldNote.against(typed: amount, have: TacitShieldSheet.maxText(held), symbol: symbol),
                          warn: tooMuch) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
@@ -134,6 +141,17 @@ struct StarfishTakeOutSheet: View {
         case .sent:
             MoveFootWord(word: String(localized: "Done")) {
                 if let leave { leave() } else { dismiss() }
+            }
+        case .failed where starfish.takeOutFits != nil:
+            // Max took the fee's room: the most that goes with it, one tap.
+            let fits = starfish.takeOutFits ?? 0
+            MoveFootWord(word: String(localized: "Take out \(TacitStarfish.amountText(fits, symbol))")) {
+                guard let coSigner else { return }
+                amount = TacitShieldSheet.maxText(fits)
+                Task {
+                    try? await Task.sleep(for: .milliseconds(300))
+                    await starfish.quoteTakeOut(symbol: symbol, amount: fits, coSigner: coSigner)
+                }
             }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) {

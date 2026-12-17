@@ -424,7 +424,7 @@ struct TacitOutSheet: View {
                 // this", of these words long after the signature).
                 MoveFootWord(word: account.openingWord, ink: DS.textSecondary)
             case .proving:
-                MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)
+                MoveFootWord(word: TacitSpendStage.shared.words ?? String(localized: "Proving…"), ink: DS.textSecondary)
             case .handing, .landing:
                 MoveFootWord(word: String(localized: "Sending…"), ink: DS.textSecondary)
             case .collecting:

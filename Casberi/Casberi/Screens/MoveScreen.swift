@@ -111,6 +111,13 @@ struct MoveTrayPresenter: ViewModifier {
             else if UserDefaults.standard.string(forKey: "moveDepositDraft")?.isEmpty == false { chrome.moveAsk = "buy" }
             // `-openMoveVerb <verb>`: open on that verb's page (the sweep's Receive).
             else if let v = UserDefaults.standard.string(forKey: "openMoveVerb"), !v.isEmpty { chrome.moveAsk = v }
+            #if DEBUG
+            // `-starfishOpen add|ETH|TAC|DAI`: Add ETH to Starfish, or Take
+            // out of it, with `-tacitSample starfish` (nothing sent on the demo).
+            if let sf = UserDefaults.standard.string(forKey: "starfishOpen"), !sf.isEmpty {
+                if sf == "add" { chrome.moveStarfish = true } else { chrome.moveStarfishOut = sf }
+            }
+            #endif
             chrome.moveTray = true
         }
         // `-tacitAfterSwapSample <TAC>`: the offer a swap that bought TAC

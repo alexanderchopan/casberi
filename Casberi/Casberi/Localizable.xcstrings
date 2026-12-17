@@ -302792,6 +302792,62 @@
           }
         }
       }
+    },
+    "Reading your notes" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Leyendo tus notas"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノートを読み込み中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트를 읽는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取你的票据"
+          }
+        }
+      }
+    },
+    "Merging your notes, %@ of %@ · waits for a Tacit block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uniendo tus notas, %1$@ de %2$@ · espera un bloque de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ノートを統合中 %1$@/%2$@ · Tacitのブロック待ち"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "노트 합치는 중 %1$@/%2$@ · Tacit 블록 대기"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在合并你的票据 %1$@/%2$@ · 等待 Tacit 区块"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

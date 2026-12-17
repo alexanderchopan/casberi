@@ -12,6 +12,7 @@ struct StarfishDepositSheet: View {
     @Bindable var starfish = TacitStarfish.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.moveBack) private var moveBack
+    @Environment(ShellChrome.self) private var chrome
     var leave: (() -> Void)? = nil
 
     @State private var amount = ""
@@ -23,6 +24,10 @@ struct StarfishDepositSheet: View {
     private enum Open { case amount }
 
     private var coSigner: String? { YourAccountFacts.coSigners.first }
+    /// Your account's ETH on Ethereum, read when the page opens.
+    @State private var held: Double?
+    /// Max leaves a little ETH for the send's own gas.
+    private var most: Double { max(0, (held ?? 0) - 0.0005) }
     private var eth: Double? { Double(amount.replacingOccurrences(of: ",", with: ".")) }
 
     var body: some View {
@@ -37,6 +42,10 @@ struct StarfishDepositSheet: View {
             Group {
                 if open == .amount, !starfish.depositBusy {
                     MoveDeckKeys {
+                        MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
+                            let text = TacitShieldSheet.maxText(most * Double(p) / 100)
+                            return .share(p, on: most > 0 && amount == text) { inDollars = false; amount = text; withAnimation(DS.Motion.standard) { open = nil } }
+                        }, disabled: most <= 0)
                         MoveKeypad(text: inDollars ? Binding(get: { dollars }, set: {
                                        dollars = $0
                                        amount = MoveDollars.units(fromUSD: $0, price: price, places: 8)
@@ -49,12 +58,16 @@ struct StarfishDepositSheet: View {
             }
         }, word: { foot })
         .animation(DS.Motion.standard, value: open)
+        // Opens whole, as every private send: its deck clips in the short sheet.
+        .onAppear { chrome.moveTall = true }
         // A new amount drops the quote: it is asked again on Review.
-        .onChange(of: amount) {
-            if case .quoted = starfish.deposit { starfish.endDeposit() }
-            if case .failed = starfish.deposit { starfish.endDeposit() }
-        }
+        .onChange(of: amount) { starfish.dropQuotes() }
         .onDisappear { starfish.endDeposit() }
+        .task {
+            guard let me = YourAccountKey.address else { return }
+            let eth = await YourAccountTokens.held(me, on: YourAccountOp.ethereum).first { $0.token.contract == nil && $0.token.symbol == "ETH" }
+            held = eth.flatMap { Double($0.units) }.map { $0 / 1e18 } ?? 0
+        }
     }
 
     private var deckSteps: [MoveDeckStep] {
@@ -71,7 +84,8 @@ struct StarfishDepositSheet: View {
                                  inDollars = on
                                  if on { dollars = MoveDollars.usd(from: amount, price: price) }
                              }
-                         })) {
+                         }),
+                         fieldNote: MoveFieldNote.against(typed: amount, have: held.map { TacitShieldSheet.maxText($0) }, symbol: "ETH")) {
                 DSHaptic.selection()
                 withAnimation(DS.Motion.standard) { open = open == .amount ? nil : .amount }
             },

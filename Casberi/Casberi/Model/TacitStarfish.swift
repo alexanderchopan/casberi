@@ -267,6 +267,17 @@ final class TacitStarfish {
         }
     }
 
+    /// A new amount: the quote goes, the opened account stays (no second
+    /// signature for the same page).
+    func dropQuotes() {
+        if depositBusy || takeOutBusy { return }
+        if case .quoted = deposit { deposit = .idle }
+        if case .failed = deposit { deposit = .idle }
+        if case .quoted = takeOut { takeOut = .idle }
+        if case .failed = takeOut { takeOut = .idle }
+        Task { await TacitEngine.shared.starfishDepositCancel() }
+    }
+
     /// The page put away: the root goes, and a quote not sent is dropped.
     func endDeposit() {
         zeroRoot()
@@ -290,6 +301,8 @@ final class TacitStarfish {
     private(set) var takeOut: Deposit = .idle
     private(set) var leaving: (amount: Double, symbol: String, at: Date)?
     @ObservationIgnored private var takeRoot: [UInt8] = []
+    /// After a quote over what you hold with the fee: the most that fits.
+    private(set) var takeOutFits: Double?
 
     var takeOutBusy: Bool {
         switch takeOut {
@@ -319,7 +332,10 @@ final class TacitStarfish {
             // Tacit's fee leaves on top of the amount (measured 2026-12-16:
             // 0.01 ETH out quoted 0.00999 arriving and 0.00016 ETH fee).
             let held = reading?.held.first { $0.symbol == symbol }?.amount ?? 0
+            takeOutFits = nil
             guard Double(units) / 1e8 + feeAmount <= held + 1e-9 else {
+                let fits = (held - feeAmount * 1.05) * 1e8
+                takeOutFits = fits > 0 ? fits.rounded(.down) / 1e8 : nil
                 takeOut = .failed(String(localized: "Leave room for the \(Self.amountText(feeAmount, symbol)) fee"))
                 return
             }

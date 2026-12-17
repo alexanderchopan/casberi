@@ -221,11 +221,14 @@ final class TacitOut {
             }
             step = .proving
             provingSince = .now
+            TacitSpendStage.shared.begin()
             do {
                 try await proveBounded(to: to, opened: opened)
                 provingSince = nil
+                TacitSpendStage.shared.end()
             } catch {
                 provingSince = nil
+                TacitSpendStage.shared.end()
                 throw error
             }
             // Only what is owed to you is ever offered as Claim.

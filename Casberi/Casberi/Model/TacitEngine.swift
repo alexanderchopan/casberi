@@ -129,6 +129,7 @@ final class TacitEngine: NSObject {
         // times, never a key, note or address, and a TestFlight build's
         // log must say which stage a slow Make private waited on.
         TacitTiming.log.log("tacitEngine| page | \(line, privacy: .public)")
+        TacitSpendStage.shared.heard(line)
     }
 
     fileprivate func pageFailed(_ error: Error) {
@@ -455,6 +456,32 @@ extension TacitEngine: WKNavigationDelegate {
 }
 
 // MARK: - The page's log
+
+/// **WHERE A SPEND STANDS (user, 2026-12-16: 430 seconds of "Proving" while
+/// Tacit's chain made no block).** A take-back or a pay reads your notes,
+/// merges them (each merge waits for a Tacit block) and only then proves,
+/// which takes seconds. The engine says each stage (`say`); the foot draws it,
+/// so a stuck chain reads as the wait it is.
+@MainActor @Observable
+final class TacitSpendStage {
+    static let shared = TacitSpendStage()
+    private(set) var words: String?
+
+    func begin() { words = String(localized: "Reading your notes") }
+    func end() { words = nil }
+
+    fileprivate func heard(_ line: String) {
+        guard words != nil, line.hasPrefix("spend ") else { return }
+        if line.contains(" waits for the DeFi read") || line.contains(" begins: notes and tree") {
+            words = String(localized: "Reading your notes")
+        } else if let r = line.range(of: #"merge (\d+) of (\d+)"#, options: .regularExpression) {
+            let n = line[r].split(separator: " ")
+            words = String(localized: "Merging your notes, \(String(n[1])) of \(String(n[3])) · waits for a Tacit block")
+        } else if line.contains(" at ") && !line.contains(" merged ") {
+            words = String(localized: "Proving…")
+        }
+    }
+}
 
 private final class TacitEngineLog: NSObject, WKScriptMessageHandler {
     weak var engine: TacitEngine?
