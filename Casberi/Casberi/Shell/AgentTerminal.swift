@@ -280,7 +280,9 @@ struct AgentWideKey: View {
 
     private var ink: Color {
         switch tone {
-        case .tint:  return .white
+        // What stands on a `pickInk` fill (#646): white drew a blank key
+        // once the pick became the page's own ink (2026-12-15).
+        case .tint:  return DS.onPickInk
         case .ink:   return DS.textPrimary
         case .quiet: return DS.textTertiary
         }

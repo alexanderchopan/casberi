@@ -50,9 +50,10 @@ struct DSActVerb: View {
     /// (secondary) half of the identity stays `DevnetSendPanel`'s until a
     /// second surface needs a pair.
     var tint: Color = DS.pickInk
-    /// What stands on the fill: white on the pick's pink; Aztec's lime takes
-    /// black (prd §1779), which white cannot be read on.
-    var ink: Color = .white
+    /// What stands on the fill: `DS.onPickInk` on the pick (the page's ground,
+    /// since `pickInk` became the page's ink on 2026-12-15 and white on it
+    /// drew a blank tile, #647); Aztec's lime takes black (prd §1779).
+    var ink: Color = DS.onPickInk
     var busy = false
     var disabled = false
     /// Something to sit beside the disc in the tile's header band — today the
