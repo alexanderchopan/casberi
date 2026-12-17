@@ -1,0 +1,105 @@
+#!/bin/zsh
+[[ -n "${SELFTEST_LOCK_HELD:-}${CI:-}" || ! -x "${0%/*}/selftest-lock.sh" ]] || exec "${0%/*}/selftest-lock.sh" "$0" "$@"
+# Make private's thread (docs/specs/make-private-chat-spec.md): which private
+# places take a public Ethereum token, A–Z, and each one's answer to each
+# question. A place that answers nothing, a figure printed while unread, a
+# place listed for a token it refuses, or Receive's 20 seconds standing in for
+# Aztec's move in would all draw a confident wrong line, and no screen sweep
+# reads the words. It also asserts the USE: the thread asks this model, never
+# Receive's facts, and nothing in it says "best".
+set -euo pipefail
+cd "$(dirname "$0")/.."
+SRC="Casberi/Casberi/Model/PrivatePlaces.swift"
+CHAT="Casberi/Casberi/Screens/MakePrivateChat.swift"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+fail() { print -u2 "✗ $1"; exit 1; }
+
+cat > "$work/main.swift" <<'SWIFT'
+import Foundation
+var failures = 0
+func check(_ ok: Bool, _ what: String) { if !ok { print("  ✗ \(what)"); failures += 1 } }
+typealias P = PrivatePlaces
+let all = P.Open(aztec: true, pools: true, railgun: true, tacit: true)
+let none = P.Read()
+let read = P.Read(poolsRate: 0.0203, poolsVettingBps: 50, poolsLeast: "$11 or 0.005 ETH", tacitRate: 0.08)
+
+// Which places take what, A–Z.
+check(P.takes("USDC", open: all) == [.aztec, .pools, .railgun], "USDC: Aztec, Privacy Pools, Railgun")
+check(P.takes("ETH", open: all) == [.aztec, .pools, .railgun, .starfish], "ETH adds Starfish")
+check(P.takes("usdt", open: all) == [.pools, .railgun], "USDT, any case: Privacy Pools and Railgun")
+check(P.takes("LINK", open: all) == [.railgun], "LINK: Railgun alone")
+check(P.takes("TAC", open: all) == [.railgun, .starfish, .tacit], "TAC: Railgun, Starfish, Tacit")
+check(P.takes("ETH", open: P.Open(railgun: true)) == [.railgun], "a place not open here is not listed")
+check(P.takes("USDC", open: P.Open()).isEmpty, "nothing open, nothing listed")
+check(!P.takes("WETH", open: all).contains(.pools), "Privacy Pools refuses WETH")
+for s in ["ETH", "USDC", "USDT", "WETH", "TAC", "DAI", "LINK"] {
+    let places = P.takes(s, open: all)
+    check(places.map(\.name) == places.map(\.name).sorted(), "\(s): A–Z")
+}
+
+// Every place answers every question, read.
+for place in P.Place.allCases {
+    check(P.earns(place, symbol: "ETH", read: read) != nil, "\(place.name) says what it earns")
+    for q in P.Question.allCases {
+        check(P.answer(q, place, symbol: "ETH", read: read) != nil, "\(place.name) answers \(q.words)")
+    }
+}
+
+// Unread is nil, never a number.
+check(P.earns(.pools, symbol: "USDC", read: none) == nil, "an unread rate is not drawn")
+check(P.answer(.cost, .pools, symbol: "USDC", read: none) == nil, "an unread vetting fee is not drawn")
+check(P.answer(.limits, .pools, symbol: "USDC", read: none) == nil, "an unread minimum is not drawn")
+check(P.earns(.tacit, symbol: "TAC", read: none).map { !$0.contains("%") } ?? false, "Tacit unread names no figure")
+
+// The figures.
+check(P.earns(.pools, symbol: "USDC", read: read) == "2.0% in Aave", "Privacy Pools earns in Aave at the rate read")
+check(P.earns(.aztec, symbol: "USDC", read: read) == "Nothing", "Aztec earns nothing")
+check(P.answer(.cost, .pools, symbol: "USDC", read: read) == "0.5%", "the vetting fee as a percent")
+check(P.answer(.cost, .pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0)) == "Nothing to move in", "no vetting fee says so")
+check(P.answer(.soon, .aztec, symbol: "USDC", read: read) == "5 to 15 minutes", "Aztec's move in is Shield's, not a send's 20 seconds")
+check(P.answer(.limits, .pools, symbol: "ETH", read: read) == "At least $11 or 0.005 ETH", "the minimum as read")
+check(P.answer(.pays, .aztec, symbol: "USDC", read: read)?.contains("Ethereum") == true, "Aztec also pays Ethereum addresses")
+
+// The lead line.
+check(P.lead(nil, symbol: "USDC", count: 3) == "3 places take USDC. What each earns:", "the first answer's lead")
+check(P.lead(nil, symbol: "LINK", count: 1) == "One place takes LINK. What it earns:", "one place, said as one")
+
+// Nothing ranks.
+for place in P.Place.allCases {
+    for q in P.Question.allCases {
+        let a = (P.answer(q, place, symbol: "ETH", read: read) ?? "").lowercased()
+        check(!a.contains("best") && !a.contains("recommend"), "\(place.name) \(q.rawValue) ranks nothing")
+    }
+}
+
+if failures > 0 { print("\(failures) assertion(s) failed"); exit(1) }
+print("  ok   who takes what, A–Z; every answer; unread is never a number")
+SWIFT
+
+xcrun swiftc -O "$SRC" "$work/main.swift" -o "$work/t" 2>&1 | grep -v "^$" || true
+[[ -x "$work/t" ]] || fail "the shipped source did not compile"
+"$work/t" || fail "assertions failed against the shipped source"
+
+mutate() {
+  local why="$1" expr="$2"
+  cp "$SRC" "$work/m.swift"
+  perl -0pi -e "$expr" "$work/m.swift"
+  cmp -s "$SRC" "$work/m.swift" && fail "mutation matched nothing: $why"
+  xcrun swiftc -O "$work/m.swift" "$work/main.swift" -o "$work/m" >/dev/null 2>&1 || fail "mutation did not compile: $why"
+  if "$work/m" >/dev/null 2>&1; then fail "mutation SURVIVED — $why"; fi
+  print "  ok   catches  $why"
+}
+mutate "Privacy Pools takes WETH"           's/poolsTokens: Set<String> = \["ETH", "USDC", "USDT"\]/poolsTokens: Set<String> = ["ETH", "USDC", "USDT", "WETH"]/'
+mutate "a closed place is listed"           's/if open\.railgun \{ out\.append\(\.railgun\) \}/out.append(.railgun)/'
+mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "\\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "\\(percent(read.poolsRate ?? 0.02)) in Aave")/'
+mutate "Aztec moves in at a send's pace"    's/case \(\.soon, \.aztec\): return String\(localized: "5 to 15 minutes"\)/case (.soon, .aztec): return String(localized: "About 20 seconds")/'
+mutate "Starfish leads, not A–Z"            's/(        if open\.aztec, aztecTokens\.contains\(s\) \{ out\.append\(\.aztec\) \}\n)/        if open.tacit, starfishTokens.contains(s) { out.append(.starfish) }\n$1/'
+
+# The use: the thread asks this model and never Receive's facts.
+[[ -f "$CHAT" ]] || fail "the thread ($CHAT) is gone"
+grep -q 'PrivatePlaces\.takes(' "$CHAT" || fail "the thread does not ask which places take the token"
+grep -q 'PrivatePlaces\.answer(' "$CHAT" || fail "the thread does not ask the places' answers"
+grep -q 'ReceiveWords\.facts' "$CHAT" && fail "the thread reads Receive's facts, which describe being paid"
+grep -qi '"[^"]*\bbest\b' "$CHAT" && fail "the thread says best"
+print "  ok   the thread reads this model, never Receive's facts"

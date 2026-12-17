@@ -32,6 +32,9 @@ final class PrivateMoneyStore {
     /// Each yield pool's smallest deposit in its token, read live with the
     /// rate (prd §1567), by lower-cased share.
     private(set) var minimums: [String: String] = [:]
+    /// Each yield pool's vetting fee on a deposit, basis points, by lower-cased
+    /// share: what moving in costs, said by Make private's thread.
+    private(set) var vettingBps: [String: Int] = [:]
 
     /// Where round-ups on Ethereum move: ppUSDC's smallest deposit in USDC
     /// units, once read (prd §1567).
@@ -184,6 +187,13 @@ final class PrivateMoneyStore {
         return (Double(bps) / 100).formatted(.number.precision(.fractionLength(0...1)))
     }
 
+    /// The pool's vetting fee on a deposit of `symbol` on Ethereum, basis
+    /// points, or nil unread.
+    func vettingBps(symbol: String) -> Int? {
+        guard let pool = PrivacyNetwork.ethereum.yield.first(where: { $0.symbol == symbol }) else { return nil }
+        return vettingBps[pool.share.lowercased()]
+    }
+
     /// Reads every yield pool's exchange rate, fee and Aave's rate, on each
     /// network a note is on, at most once a minute: three calls a pool to the
     /// network's node, through the engine's door (Tor, a receipt each).
@@ -206,6 +216,7 @@ final class PrivateMoneyStore {
         for r in reads {
             if let rate = r.rate { rates[r.key] = rate }
             if let floor = r.floor { minimums[r.key] = floor }
+            if let vetting = r.vetting { vettingBps[r.key] = vetting }
             guard let apy = r.apy, let fee = r.fee else {
                 apys[r.key] = nil
                 continue
@@ -221,6 +232,7 @@ final class PrivateMoneyStore {
     private struct YieldRead: Sendable {
         let key: String, symbol: String
         let rate: String?, floor: String?, fee: Int?, apy: Double?
+        var vetting: Int? = nil
     }
 
     /// One yield pool's rate, smallest deposit, fee and rate of return: four
@@ -241,12 +253,13 @@ final class PrivateMoneyStore {
         // The pool's smallest deposit in the token, at this rate (prd §1567:
         // round-ups move once they reach it).
         var floor: String?
+        let vetting = config.flatMap(FreshAddress.assetConfig).flatMap { $0.enabled ? $0.vettingBPS : nil }
         if let rate, let c = config.flatMap(FreshAddress.assetConfig), c.enabled {
             floor = FreshAddress.minimumBudget(minimumShares: c.minimum, exchangeRate: rate, shareDecimals: pool.shareDecimals)
         }
         let fee = feeWord.flatMap { PrivateYield.word($0, 0) }.flatMap(Int.init)
         let apy = fee.flatMap { f in rayWord.flatMap(PrivateYield.liquidityRate).flatMap { PrivateYield.apy(liquidityRateRay: $0, feeBps: f) } }
-        return YieldRead(key: pool.share.lowercased(), symbol: pool.symbol, rate: rate, floor: floor, fee: fee, apy: apy)
+        return YieldRead(key: pool.share.lowercased(), symbol: pool.symbol, rate: rate, floor: floor, fee: fee, apy: apy, vetting: vetting)
     }
 
     /// One `eth_call` to the network's node through the engine's door.

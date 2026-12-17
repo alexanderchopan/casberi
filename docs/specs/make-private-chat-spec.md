@@ -1,0 +1,107 @@
+# Make something private, as a chat (spec, 2026-12-17, built)
+
+Built the same day: every Make private door opens the thread (the owner's "Yes, build it").
+
+## The job
+
+Someone holds USDC in public and wants it private. They do not think "Send",
+and they cannot tell the places apart. They should be able to say what they
+want, see how the places differ, and tap one.
+
+Move's cards and its four verbs do not change. The chat opens from the line
+already on the Move card, **Make something private**.
+
+## The thread
+
+1. **Casberi:** "What do you want to make private?"
+   Your public tokens, largest first: mark, name, network, dollars.
+2. **You:** USDC (your tap, as your bubble).
+3. **Casberi:** "Three places take USDC. What each earns:"
+   - Aztec: Nothing
+   - Privacy Pools: 2.0%, in Aave
+   - Railgun: Nothing
+4. Under it, questions you can ask, as reply bubbles:
+   **How soon? · What does it cost? · Any limits? · Who can I pay?**
+   A tap puts the question in the thread as yours, and Casberi answers with
+   the same places in the same order, one figure each. A question asked leaves
+   the row.
+5. Tap a place in any answer. Its page opens as it does today, with the token
+   filled in and the amount empty. Back returns to the thread.
+
+One question at a time is what makes this a comparison: the answers are one
+column of figures, not three paragraphs to hold in your head.
+
+**Rules.** Places are A to Z in every answer. Nothing is marked best, and
+nothing is picked. A figure not read yet is a typing bubble, then "Not read",
+never a guess. The places' rows never show what you already hold there.
+
+**One place only** (LINK, DAI): no comparison. "Railgun takes LINK. It costs
+0.25% and is private in about an hour." with one reply, **Use Railgun**.
+
+## The answers, for moving in
+
+| | Aztec | Privacy Pools | Railgun |
+|---|---|---|---|
+| Takes | ETH, USDC, WETH | ETH, USDC, USDT | Any Ethereum token |
+| Earns | Nothing | Aave's rate, live, after the pool's 20% fee | Nothing |
+| How soon | 5 to 15 minutes | 15 min to hours | About an hour |
+| Cost | 0.5% | 0xBow's vetting fee, read live | 0.25% |
+| Limits | $100 a day without a co-signer | A minimum, live (about $11 or 0.005 ETH) | None |
+| Who can I pay | Aztec accounts; Ethereum addresses in about an hour, 0.5% | Anyone, for a small relayer fee | Anyone on Ethereum, 0.25% plus a fee |
+
+Ethereum's network fee applies to all three and depends on the amount, so the
+place's own page says it, as now.
+
+**With a Tacit account:** ETH adds Starfish, TAC adds Tacit (earns a share of
+the chain's fees). Starfish can be full; a full one says so and is not a tap.
+
+**Earn's other rows stay in Earn.** A Tacit farm and Starfish's wstETH turn
+your token into something else, and Olla stakes AZTEC in public.
+
+## What reading the code changed
+
+- **Receive's facts cannot be reused.** They describe being paid, not moving
+  in: Aztec is "about 20 seconds" there and 5 to 15 minutes here. The right
+  words are in `AccountsGuide`. One new model holds the table above, and the
+  guide and the chat both read it.
+- **A new person would see no rate.** `PrivateMoneyStore.readYield` asks
+  nothing until you hold private money. The chat must ask with
+  `including: .ethereum`.
+- **The rate is per token.** 2.0% on USDC and 1.2% on ETH (measured
+  2026-11-22), so the answer uses the token picked, never a range.
+- **Today's lines in Send need correcting.** "Pays Aztec accounts" leaves out
+  that Aztec also pays Ethereum addresses.
+
+## Tokens on Base and Robinhood
+
+Most public money is there, so the first question lists it too.
+
+- **First build:** "That USDC is on Base. Private places take it on Ethereum."
+  with one reply, **Swap it to Ethereum**.
+- **Later:** Privacy Pools' one-time address already takes ETH and USDC paid
+  on Base, and ETH and USDG on Robinhood, and carries them in by itself. Your
+  own account could pay it directly, in one step. Not checked yet.
+
+## Decided
+
+1. **The other doors.** Make private on a token's page, its long
+   press and Home's bubble open this thread with the token already answered,
+   and Send goes back to exactly what it was. One comparison, in one place.
+2. **The first answer.** what each place earns, the biggest
+   difference for ETH, USDC and USDT.
+
+## Settled while building
+
+- Privacy Pools charges 0xBow's vetting fee to move in, read from the
+  Entrypoint with the minimum (`PrivateMoneyStore.vettingBps`).
+- Starfish and Tacit quote their fee on their page: the thread says "Quoted
+  first".
+- A place's back returns to the thread, its answers as they stood.
+- No foot act: a place is chosen by tapping its row.
+
+## Done when
+
+- USDC, ETH, LINK and a Base token each walk through on the simulator.
+- VoiceOver reads each answer as place then figure; the largest type wraps.
+- A harness holds the facts table: every place and token has an answer, and an
+  unread figure never prints a number.

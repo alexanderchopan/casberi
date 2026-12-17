@@ -184,15 +184,21 @@ Make private and Bridge live inside those pages.
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
   To is the one search (2026-12-07).
-- **Make private is a door into Send, never a verb (2026-12-17).** People
-  who want "my USDC, private" do not think of Send, so four doors say it:
-  "Make something private" on the Move card, Make private on a token's page
-  and its long press, and a reply under Home's balance when public money
-  arrives on Ethereum. Each opens Send titled Make private: From lists public
-  Ethereum tokens (another network's points to Swap), then To lists only
-  the private places that take that token, one line each on what matters,
-  side by side. Nothing is picked: the tap on a place is the pick. Typing
-  someone in To makes it Send again.
+- **Make private is a thread, never a verb (2026-12-17).** People who want
+  "my USDC, private" do not think of Send, and could not tell the places
+  apart. Four doors open one thread: "Make something private" on the Move
+  card, Make private on a token's page and its long press, and a reply under
+  Home's balance when public money arrives on Ethereum. Casberi asks what you
+  want to make private; your tap on a public token is your answer (the doors
+  that know the token answer it for you); the places that take it answer
+  what each earns, one row each; then How soon?, What does it cost?, Any
+  limits? and Who can I pay? are yours to ask, each answered by the same
+  places in the same order, one figure each. Places stand A–Z, nothing is
+  called best, and a figure not read says "Not read". A tap on a place opens
+  its own page with the token in hand, and its back returns to the thread.
+  A token on Base or Robinhood answers "Swap it to Ethereum". The facts are
+  the move-in ones (`PrivatePlaces`), not Receive's. Send and Earn are
+  unchanged for anyone who already knows where to go.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or

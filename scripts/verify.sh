@@ -1672,6 +1672,9 @@ print -P "%F{green}✓ harness-exists audit%f"
 # the one transaction a link key signs on the phone (home to your account),
 # and the page reaching its two nodes only, serving the source in the repo.
 harness "Claim-links self-test" "claim-links self-test" "scripts/claim-links-selftest.sh" "the claim-links self-test failed — run scripts/claim-links-selftest.sh"
+# Make private's thread (docs/specs/make-private-chat-spec.md): which places
+# take a token and what each answers; an unread figure is never a number.
+harness "Private-places self-test" "private-places self-test" "scripts/private-places-selftest.sh" "the private-places self-test failed — run scripts/private-places-selftest.sh"
 
 # One NFT's approval (2026-12-12): which log is one, whether getApproved still
 # names the spender, the revoke's calldata, the token number drawn.
