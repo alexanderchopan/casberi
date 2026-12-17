@@ -99,6 +99,8 @@ check(R.biggestMover([btc, eth], quotes: [btc.id: .init(price: 1, change: 0.04),
 check(R.biggestMover([btc, eth], quotes: [btc.id: .init(price: 1, change: 2), eth.id: .init(price: 1, change: -2)])?.symbol == "BTC",
       "a tie goes to the earlier on the list")
 check(R.biggestMover([], quotes: q) == nil, "an empty list has no mover")
+let walk: [String: R.Quote] = [btc.id: .init(price: 1, change: 2), eth.id: .init(price: 1, change: nil), aero.id: .init(price: 1, change: -9)]
+check(R.byMove([eth, btc, aero], quotes: walk).map(\.symbol) == [aero, btc, eth].map(\.symbol), "the widget's tokens stand by the day's move, an unread one last")
 
 // Where it lives
 check(R.network(of: aero.id) == "Base", "a contract names its network")

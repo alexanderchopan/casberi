@@ -325,8 +325,8 @@ newest, so it says little).
 not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better").** Nine rules:
 - **The balance is the first message.** Its paper is a told bubble with the
   point at its foot, stopping `HomeSlipPaper.short` from where the rows end.
-  The day's move stands under the figure in grey: the balance is the one
-  green thing on Home. Amends the slip's four round corners.
+  The day's move stands under the figure, quieter: the balance is the one
+  green thing on Home (its card since 2026-12-16). Amends the slip's four round corners.
 - **Sections stand 48pt apart (2026-12-15), and Needs you under the doors.**
 - **Runs.** A section's bubbles stand 4pt apart, shared corners tucked to 12,
   the point on the last alone (`DSThreadRun`). All share the balance's edge.
@@ -658,12 +658,29 @@ Not on paper: Transactions' head (In, Out, the comparison and its line, off the 
 think we want to put holdings on home and then also on a second page, that just
 means we failed at it on home").** Balance, what you hold, Transactions, with
 Needs you starting under them. Accounts, Risks and Apps stay above.
+- **The balance is a green card (owner, same day, canvas "Casberi, pushed
+  further", 8: "ok love it … i want my screen to look like that").**
+  `DS.balanceCard`, one green in both themes, every word and the line on it
+  black (`DS.onBalance`, `onBalanceQuiet`). The one filled colour on Home; green
+  says your money, never that it went up. It holds at $0 and while it reads; the
+  start, with no account yet, keeps the grey. Withdraws the green figure on a
+  grey card.
+- **Transactions is a square, and its places are widgets (owner, same day: "i
+  love this … now its more apparent they are tappable"; retires the one card
+  with three columns in it, whose figure stood on its own places).** The square:
+  the name and its chevron, the figure at `price40`, the day under it, the day's
+  logos on a row of their own at the foot. Two widgets beside it, the rest under
+  it in pairs, an odd one across the whole row (`HomeWidgetShape.rows`), so two,
+  three or four places leave no hole. 12pt apart; each presses whole
+  (`PressSpring`). Watchlist with the whole row names the next movers too, as
+  many as fit; a lone token says its price. Round-ups, Statement, Watchlist, Following, in that order;
+  large text gives each the row. Needs you is a list under them, never a square.
 - **More air between two things than inside one (owner, same day: "i want more
   space between elements on the screen so it doesn't feel jammed").** Cards stand
   20pt apart (`HomeSlipPaper.gap`), the holdings' chips 12pt from the balance and
   from the card, since a pick changes both (`near`), and a card's words 18pt from its top as from its side (`pad`).
   Every gap was 10pt. The three cards still stand whole on one 402×874 screen
-  with four places; Needs you and the feed start under it ("it's just reality
+  with three places; Needs you and the feed start under it ("it's just reality
   that the app feeds have to be below the fold"). Judge it on a real phone's
   Home (three places, no Linked), not the demo's alone.
 - **One even size.** Every token and place is a 30pt mark, a `body17`-and-up
@@ -673,13 +690,12 @@ Needs you starting under them. Accounts, Risks and Apps stay above.
   list takes the room in its own rows (`HoldingsAssets.placePitch`), so a pick
   moves nothing under it. The card stays and its rows change: one list goes
   before the next comes, and a place opens downward, nothing above it moving.
-- **The balance's line** is one plain white 34pt line ending in a dot, drawn
+- **The balance's line** is one plain black 34pt line ending in a dot, drawn
   once a launch. No chart anywhere else on Home.
 - **One chevron, by the word Transactions (owner, 2026-12-16: "someone won't
   realize that … transactions is tappable and where history is").** The card
   shows a day, and nothing else says every move is behind it. Small and grey
-  after the name, as a section's "see all", never at the card's edge; the
-  places under it stand as its contents.
+  after the name, as a section's "see all", never at the card's edge.
 - **No other chevrons (owner, 2026-12-16: "why have any chevrons then", "take all
   chevrons off"; retires the same day's "whatever opens says so").** Everything
   on Home opens, so nothing says it: the doors, the tokens and places, "N more",
@@ -868,7 +884,7 @@ draw through `DSStepRow`/`DSStepMark`.
    medium, grey, Risks amber while a finding is unseen.
    **The balance is the one loud thing (2026-12-09, user: it "doesn't feel
    special. everything around it is white and bold"):** green
-   (`DS.balanceInk`), everything around it quieter. Nothing beside it wears
+   (its whole card since 2026-12-16, `DS.balanceCard`), everything around it quieter. Nothing beside it wears
    green: the Watchlist line's change is grey on Home, its sign saying up or
    down; the Watchlist page keeps green and red.
 4. **Push or sheet (§1321):** on the phone a page pushes and a thing rises as a

@@ -22,3 +22,17 @@ final class HomeDayFacesTests: XCTestCase {
         XCTAssertEqual(picked.map(\.name), ["Corner shop", "Gym"])
     }
 }
+
+/// How Home's places fill in round Transactions' square, with no hole.
+final class HomeWidgetShapeTests: XCTestCase {
+    func testAnOddPlaceTakesItsOwnRow() {
+        let rows = HomeWidgetShape.rows([1, 2, 3])
+        XCTAssertEqual(rows.beside, [1, 2])
+        XCTAssertEqual(rows.under, [[3]])
+    }
+
+    func testFourStandAsPairsAndTwoLeaveNothingUnder() {
+        XCTAssertEqual(HomeWidgetShape.rows([1, 2, 3, 4]).under, [[3, 4]])
+        XCTAssertTrue(HomeWidgetShape.rows([1, 2]).under.isEmpty)
+    }
+}

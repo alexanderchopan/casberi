@@ -2,7 +2,7 @@ import SwiftUI
 
 /// **WHO THE DAY'S MONEY WAS WITH (owner, 2026-12-15: "yes, three logos").**
 /// "−$143 today" never said what it was. The newest three places and people
-/// in that figure stand across from it on Home, as Transactions draws them.
+/// in that figure stand under it on Home, as Transactions draws them.
 /// The figure is the day's, so the marks are only ever that day's, and only
 /// moves that count in it: a swap or a move of your own adds no face.
 ///
@@ -77,38 +77,22 @@ extension FeedScreen {
     }
 }
 
-/// The day's figure with its faces across from it. A long figure keeps two,
-/// then none: one of several would read as the whole sum's.
-struct HomeDayFaces<Figure: View>: View {
+/// The day's faces, in a row of their own at the foot of Transactions' square
+/// (owner, 2026-12-16: "i want the logos to show on transactions"): beside the
+/// figure a long one left no room for them.
+struct HomeDayFaces: View {
     let faces: [HomeDayFace]
-    @ViewBuilder let figure: Figure
     @Environment(\.colorScheme) private var scheme
 
     var body: some View {
-        if faces.isEmpty {
-            figure
-        } else {
-            ViewThatFits(in: .horizontal) {
-                line(faces.count)
-                if faces.count > 2 { line(2) }
-                figure
+        HStack(spacing: DS.Space.s1) {
+            ForEach(faces, id: \.name) {
+                face($0)
+                    // A white logo's disc is lost on a white card.
+                    .background(Circle().fill(scheme == .light ? DSBubble.quiet : .clear).padding(-1))
             }
         }
-    }
-
-    private func line(_ count: Int) -> some View {
-        HStack(spacing: 0) {
-            figure
-            Spacer(minLength: DS.Space.s2)
-            HStack(spacing: DS.Space.s1) {
-                ForEach(faces.prefix(count), id: \.name) {
-                    face($0)
-                        // A white logo's disc is lost on a white card.
-                        .background(Circle().fill(scheme == .light ? DSBubble.quiet : .clear).padding(-1))
-                }
-            }
-            .accessibilityHidden(true)
-        }
+        .accessibilityHidden(true)
     }
 
     @ViewBuilder

@@ -61,7 +61,7 @@ extension FeedScreen {
                                      bottom: homeBare ? DS.Space.s2 : quietFoot ? air + DS.Space.s4 : Self.homeGroupGap,
                                      trailing: (homeBare ? DSRoomChassis.rowInset : HomeSlipPaper.lineTrailing) - DS.Space.s3))
                 // The head of the slip; a first run has no lines to print.
-                .modifier(HomeCardGround(bare: homeBare, whole: quietFoot, air: air))
+                .modifier(HomeCardGround(bare: homeBare, whole: quietFoot, air: air, green: homeOnGreen))
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
                 // §1561): the launch's scope, the recovery check, the ASP.
@@ -122,7 +122,7 @@ extension FeedScreen {
                     .padding(.leading, DSRoomChassis.rowInset)
                     .padding(.trailing, HomeSlipPaper.lineTrailing)
                     .listRowInsets(EdgeInsets())
-                    .homeSlipRow(.foot, air: air)
+                    .homeSlipRow(.foot, air: air, ground: homeOnGreen ? DS.balanceCard : HomeSlipPaper.fill)
                     .listRowSeparator(.hidden)
                 }
                 // **WHAT YOU HOLD IS ON HOME (2026-12-16), second, between
@@ -160,11 +160,18 @@ extension FeedScreen {
                 Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
             }
         }
-        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+        .dsText(.subhead12).foregroundStyle(homeQuietInk)
         .lineLimit(2)
     }
 
     // MARK: - The card
+
+    /// The balance stands on its green card: with a figure to show, at $0,
+    /// and while it reads, so the card never changes colour as money lands.
+    /// The start (no account yet) keeps the grey one, a first run the page.
+    var homeOnGreen: Bool { !homeBare && (homePlated || homeReadingHead || homeEmptyZero) }
+    /// Words about the balance, on the ground it stands on.
+    var homeQuietInk: Color { homeOnGreen ? DS.onBalanceQuiet : DS.textSecondary }
 
     /// Your money on one card: the balance (Holdings' door, §1838), the day
     /// and whose it is, Public · Private, and the band.
@@ -196,6 +203,8 @@ extension FeedScreen {
                 // The figure's own air at its card's top, as at its foot.
                 .padding(.top, homeBare ? 0 : DS.Space.s1 + 2)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                // A press dims on the green: the grey light is a list's.
+                .environment(\.rowPressGlows, !homeOnGreen)
         } else {
             homeMoneyStack
                 .padding(DS.Space.s3)
@@ -268,6 +277,7 @@ extension FeedScreen {
                 let side = homeSideUSD
                 let lens: HoldingsLens = side == nil ? .all : HoldingsFold.shared.lens
                 HomeArrivalBalance(balanceUSD: balance, side: side, lens: lens, mask: mask, sendAt: sending?.at,
+                                   onGreen: homeOnGreen,
                                    line: HomeBalanceLine.points(walletBalanceSamples(lens), now: side ?? balance),
                                    stamp: homeStatus.map { homeStamp($0.asOf, readingNow: $0.reading) },
                                    change: homeChangeWords(shown, side: side, lens: lens, whole: balance, masked: mask != nil))
@@ -280,15 +290,15 @@ extension FeedScreen {
                 // Each opens the card under it, where those rows are.
                 let check = HoldingsCheckStore.shared
                 if shown.positions.contains(where: { check.mismatched($0) }) {
-                    homeBalanceNote(Text("Some of it doesn't match Ethereum"), ink: DS.attentionInk)
+                    homeBalanceNote(Text("Some of it doesn't match Ethereum"), ink: homeOnGreen ? DS.onBalance : DS.attentionInk)
                 } else if shown.positions.contains(where: { check.unchecked($0) }) {
-                    homeBalanceNote(Text("Some of it not checked against Ethereum"), ink: DS.textSecondary)
+                    homeBalanceNote(Text("Some of it not checked against Ethereum"), ink: homeQuietInk)
                 }
                 // With your own node, say whose amounts these are: the token
                 // list is still Zerion's and Alchemy's (`OwnNodeAmounts`).
                 if let names = OwnNodeAmounts.namesFromNode {
                     Text("Amounts on \(names) from your node")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
+                        .dsText(.subhead12).foregroundStyle(homeQuietInk).lineLimit(2)
                 }
             } else if homeZero {
                 homeZeroBalance(mask: mask)
@@ -316,10 +326,10 @@ extension FeedScreen {
                 .hidden()
                 .overlay {
                     HStack(spacing: DS.Space.s2) {
-                        HomeHeadShape.bar(width: 150, height: 30)
+                        HomeHeadShape.bar(width: 150, height: 30, ink: homeOnGreen ? DS.onBalance.opacity(0.16) : DSSkeleton.shape)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: words)
-                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                            .dsText(.subhead12).foregroundStyle(homeQuietInk)
                             .lineLimit(2).multilineTextAlignment(.trailing)
                     }
                 }
@@ -347,7 +357,7 @@ extension FeedScreen {
         return Text(verbatim: mask ?? WalletValue.exactMoney(hidden))
             .dsText(.price104)
             .monospacedDigit()
-            .foregroundStyle(DS.textPrimary)
+            .foregroundStyle(homeOnGreen ? DS.onBalance : DS.textPrimary)
             .lineLimit(1)
             .minimumScaleFactor(0.35)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -423,7 +433,7 @@ extension FeedScreen {
     var homeUncountedLine: some View {
         let names = homeShownPrivatePlaces.filter { $0.usd == nil }.map(\.name)
         if !names.isEmpty {
-            homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: DS.textSecondary, opens: .privately)
+            homeBalanceNote(Text("Not counted: \(names.formatted(.list(type: .and)))"), ink: homeQuietInk, opens: .privately)
         }
     }
 
@@ -608,7 +618,7 @@ extension FeedScreen {
                     Text(verbatim: lit.label).dsText(.body17)
                     Image(systemName: "chevron.down").dsGlyph(.tick, weight: .bold).accessibilityHidden(true)
                 }
-                .foregroundStyle(DS.textSecondary)
+                .foregroundStyle(homeQuietInk)
                 // Drawn at the line's height, targeted at the floor (§717).
                 .dsTapTarget()
             }
@@ -634,11 +644,6 @@ extension FeedScreen {
 
     /// The air under the balance's line, over the card's foot.
     static let homeGroupGap: CGFloat = DS.Space.s1
-    /// **EIGHT LINES, ONE PITCH (2026-12-07, user: "single space", "i don't
-    /// want extra space between accounts and activity either").** Public,
-    /// Private, Linked and the five doors under them stand flush at this
-    /// pitch, one block; a gap between two of them "looks like an error".
-    static let homeSideLinePitch: CGFloat = 34
 
     // MARK: - Activity, the head's third group
 
@@ -649,38 +654,38 @@ extension FeedScreen {
     /// money did, then what you watch: Transactions, Statement, Round-ups
     /// while they are on, Watchlist, Following while you follow a wallet.
     ///
-    /// **OFF THE SLIP (owner, 2026-12-14).** A `body17` name, the figure
-    /// grey: the slip keeps what adds up, and the places read apart from it
-    /// at a glance, in a bubble of their own.
+    /// **EACH IS A WIDGET (owner, 2026-12-16; retires the one card with three
+    /// columns in it: "it's jammed").** Transactions is the square, the day's
+    /// logos at its foot; the places fill in round it (`HomeWidgetShape`).
+    /// Following is there only while you follow a wallet, Round-ups only
+    /// while they are on, so two, three or four stand. Large text gives each
+    /// the whole row: nothing on Home is cut.
     @ViewBuilder
     func homeActivityRows(_ visible: [Thing]) -> some View {
-        // One row, the five in one column, each its own button.
-        VStack(spacing: 0) {
-            homeTransactionsLead(visible)
-            // **SIDE BY SIDE (owner, 2026-12-16: "make the transactions card
-            // like the balance one eg the items horizontal"), then larger
-            // ("need to be bigger somehow"):** three on one line, four as
-            // two pairs, so each is read and pressed at a row's size. Large
-            // text keeps the lines: nothing on Home is cut.
-            let abreast = typeSize <= .xLarge
-            let layout = abreast ? AnyLayout(HomeAbreast()) : AnyLayout(VStackLayout(spacing: 0))
-            layout {
-                homeStatementLine
-                if RoundUps.setting.on { homeRoundUpsLine }
-                homeWatchLine
-                homeFollowingLine
+        let places = homeWidgets
+        VStack(spacing: HomeWidgetShape.gap) {
+            if typeSize <= .xLarge {
+                let rows = HomeWidgetShape.rows(places)
+                HStack(spacing: HomeWidgetShape.gap) {
+                    homeTransactionsLead(visible)
+                    VStack(spacing: HomeWidgetShape.gap) {
+                        ForEach(rows.beside, id: \.self) { homeWidget($0) }
+                    }
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                ForEach(rows.under, id: \.self) { row in
+                    HStack(spacing: HomeWidgetShape.gap) {
+                        ForEach(row, id: \.self) { homeWidget($0) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
+                    .environment(\.homeWidgetWide, row.count == 1)
+                }
+            } else {
+                homeTransactionsLead(visible)
+                ForEach(places, id: \.self) { homeWidget($0) }
+                    .environment(\.homeWidgetWide, true)
             }
-            .environment(\.homeAbreast, abreast)
         }
-        .padding(.horizontal, DS.Space.s4)
-        // The places' lines have air of their own under them.
-        .padding(.top, HomeSlipPaper.pad)
-        .padding(.bottom, HomeSlipPaper.pad - DS.Space.s1)
-        // **FULL WIDTH, AS YOUR MONEY'S OTHER CARDS (owner, 2026-12-16: "the
-        // balance card is full width, so is the holdings card, but the
-        // transactions card is not"):** full-width cards are yours, bubbles
-        // are the feed.
-        .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
         .bubbleArrives(1, from: DSBubble.dealt)
         // A finished move lands Home here (`chrome.feedJump`), where
         // Transactions names it.
@@ -692,81 +697,72 @@ extension FeedScreen {
         .listRowSeparator(.hidden)
     }
 
+    /// The places that stand now, in the order they fill in.
+    private var homeWidgets: [WalletSection] {
+        #if DEBUG
+        // `-homeWidgetsSample "roundUps,spending,watchlist"`: these alone.
+        if let spec = UserDefaults.standard.string(forKey: "homeWidgetsSample") {
+            return spec.split(separator: ",").compactMap { WalletSection(rawValue: String($0)) }
+        }
+        #endif
+        var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
+        out += [.spending, .watchlist]
+        if !FollowedNews.followed.isEmpty { out.append(.following) }
+        return out
+    }
+
+    @ViewBuilder
+    private func homeWidget(_ place: WalletSection) -> some View {
+        switch place {
+        case .roundUps: homeRoundUpsLine
+        case .spending: homeStatementLine
+        case .watchlist: homeWatchLine
+        case .following: homeFollowingLine
+        default: EmptyView()
+        }
+    }
+
     /// One of the places: its name and its figure, no chevron (owner,
     /// 2026-12-16: "take all chevrons off").
-    /// `short` is what it says abreast, under its name; `of`, the grey words
-    /// after it that say what it counts ("Dec", "of $10"), as Transactions
-    /// says "today". `history` is Transactions', with no figure to lead.
+    /// `figure` is what VoiceOver says; `short`, what the widget draws under
+    /// its name; `of`, the grey words after it that say what it counts
+    /// ("Dec", "of $10"), as Transactions says "today". `more` follows the
+    /// figure where the widget has the whole row, as many as fit.
     private func homeActivityLine(_ name: String, flies: (figure: String, words: String)? = nil, figure: Text?,
-                                  short: Text? = nil, of: String? = nil,
-                                  circled: String?? = nil, history: Bool = false, action: @escaping () -> Void) -> some View {
+                                  short: Text? = nil, of: String? = nil, more: [String] = [],
+                                  circled: String?? = nil, action: @escaping () -> Void) -> some View {
         Button {
             DSHaptic.selection()
             ActivitySeen.shared.leavingForPage()
             if let flies { FigureFlight.shared.leave("home." + name, words: flies.words) }
             action()
         } label: {
-            HomeAbreastSwitch {
-                VStack(alignment: .leading, spacing: 2) {
-                    HStack(spacing: DS.Space.s1) {
-                        Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
-                            // A long figure gives way, never a name.
-                            .minimumScaleFactor(0.8)
-                        if history { homeHistoryChevron }
+            HomeWidgetWords(extras: more.count) {
+                Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                    .lineLimit(1).minimumScaleFactor(0.8)
+            } figure: { extras in
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
+                    // The size of every amount on the card over it (owner,
+                    // 2026-12-16: "need to be bigger somehow").
+                    (short ?? figure ?? Text(verbatim: " "))
+                        .dsText(.price20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
+                        .contentTransition(.numericText())
+                        .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
+                        .modifier(HomeSavedCircle(words: circled))
+                    if let of {
+                        Text(verbatim: of).dsText(.fact15).foregroundStyle(DS.textSecondary)
                     }
-                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
-                        // The size of every amount on the card over it (owner,
-                        // 2026-12-16: "need to be bigger somehow").
-                        (short ?? figure ?? Text(verbatim: " "))
-                            .dsText(.price20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
-                            .minimumScaleFactor(0.7)
-                            .contentTransition(.numericText())
-                            .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
-                            .modifier(HomeSavedCircle(words: circled))
-                        if let of {
-                            Text(verbatim: of).dsText(.fact15).foregroundStyle(DS.textSecondary)
-                                .minimumScaleFactor(0.7)
-                        }
+                    ForEach(Array(more.prefix(extras).enumerated()), id: \.offset) { _, words in
+                        Text(verbatim: words).dsText(.price20).fontWeight(.medium).monospacedDigit()
+                            .foregroundStyle(DS.textPrimary).padding(.leading, DS.Space.s4)
                     }
                 }
-                .lineLimit(1)
-                .frame(minHeight: 50)
-                .contentShape(Rectangle())
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(figure.map { Text(verbatim: name + ", ") + $0 } ?? Text(verbatim: name))
-            } lines: {
-            // One line while it fits, as the balance's lines; at
-            // the largest sizes the figure goes under its name (§1553:
-            // nothing on Home is cut).
-            ViewThatFits(in: .horizontal) {
-                HStack(spacing: DS.Space.s2) {
-                    Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-                        .lineLimit(1).fixedSize()
-                    if history { homeHistoryChevron }
-                    Spacer(minLength: DS.Space.s2)
-                    if let figure {
-                        figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
-                            .lineLimit(1).fixedSize()
-                            .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textSecondary)
-                            .modifier(HomeSavedCircle(words: circled))
-                    }
-                }
-                VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    Text(verbatim: name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
-                        .fixedSize(horizontal: false, vertical: true)
-                    if let figure {
-                        figure.dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
-                            .fixedSize(horizontal: false, vertical: true)
-                    }
-                }
-                .padding(.vertical, DS.Space.s1)
-                .frame(minWidth: 0, maxWidth: .infinity, alignment: .leading)
+                .lineLimit(1).minimumScaleFactor(0.7)
             }
-            .modifier(HomeSideLinePitch())
-            .contentShape(Rectangle())
-            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(figure.map { Text(verbatim: name + ", ") + $0 } ?? Text(verbatim: name))
         }
-        .buttonStyle(RowPress())
+        .buttonStyle(PressSpring())
     }
 
     /// One place on Home: a network or a private place, with all it holds.
@@ -1042,7 +1038,17 @@ extension FeedScreen {
                                  ?? Text(verbatim: item.name)
                          } ?? Text("Watch a token").foregroundStyle(DS.pickInk),
                          short: item.map { item in Text(verbatim: [item.name, item.change].compactMap { $0 }.joined(separator: " ")) }
-                             ?? Text("Add").foregroundStyle(DS.pickInk)) {
+                             ?? Text("Add").foregroundStyle(DS.pickInk),
+                         // With the whole row it names the next movers too
+                         // (owner, 2026-12-16: "it's kina weird to have that
+                         // empty space").
+                         // One token alone says its price.
+                         more: tokens.count == 1
+                             ? tokens.compactMap { (quotes[$0.id]?.price).map { PriceCommentary.money($0) } }
+                             : WatchlistRules.byMove(tokens, quotes: quotes).filter { $0.symbol != item?.name }.prefix(3).map { token in
+                                 [token.symbol, (quotes[token.id]?.change).map { WatchlistRules.change($0).words }]
+                                     .compactMap { $0 }.joined(separator: " ")
+                             }) {
             if tokens.isEmpty { feedSheet = .watchToken } else { homeOpen(.watchlist) }
         }
         .task(id: tokens.map(\.id)) { await walletWatchlistRefresh(tokens) }
@@ -1086,43 +1092,49 @@ extension FeedScreen {
     /// lists those same moves, so the line said one of them twice. A day
     /// with no money names the last day that had some.
     ///
-    /// **IT LEADS ITS BUBBLE (owner, 2026-12-15, canvas "Home balance", 5d:
-    /// "lets do it").** Its figure is the one thing in the bubble that is
-    /// news, so it stands large under the name; the other places keep their
-    /// lines. A week with no money has no figure, and it is a line too.
+    /// **IT IS THE SQUARE (owner, 2026-12-16: "transactions i like as the
+    /// square widget").** The one figure here that is news stands large, the
+    /// day under it and its logos at the foot, on a row of their own so a
+    /// long figure never drops one. A day with no marks stands at the foot
+    /// instead of over a hole.
     @ViewBuilder
     func homeTransactionsLead(_ visible: [Thing]) -> some View {
-        let open = { chrome.openWalletActivity(fromActivity: Self.homeWalletName) }
-        if let net = Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible))) {
-            Button {
-                DSHaptic.selection()
-                ActivitySeen.shared.leavingForPage()
-                open()
-            } label: {
-                VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    HStack(spacing: DS.Space.s1) {
-                        Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
-                            .foregroundStyle(DS.textSecondary)
-                        homeHistoryChevron
-                    }
-                    HomeDayFaces(faces: net.faces) {
+        let net = Self.homeDayNet(Self.walletMoves(activityMoneyRows(visible)))
+        Button {
+            DSHaptic.selection()
+            ActivitySeen.shared.leavingForPage()
+            chrome.openWalletActivity(fromActivity: Self.homeWalletName)
+        } label: {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: DS.Space.s1) {
+                    Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
+                        .minimumScaleFactor(0.8).foregroundStyle(DS.textSecondary)
+                    homeHistoryChevron
+                }
+                if let net, !net.faces.isEmpty {
+                    HomeLeadFigure(words: net.words, money: net.money)
+                        .padding(.top, DS.Space.s1)
+                    Spacer(minLength: DS.Space.s3)
+                    HomeDayFaces(faces: net.faces)
+                } else {
+                    Spacer(minLength: DS.Space.s3)
+                    if let net {
                         HomeLeadFigure(words: net.words, money: net.money)
-                            .homeFigureCircle(net.words, air: 0)
+                    } else {
+                        Text("No money moved this week").dsText(.fact15).foregroundStyle(DS.textSecondary)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .contentShape(Rectangle())
             }
-            .buttonStyle(RowPress())
-            // The day, then the places: two things, so a card's air between.
-            .padding(.bottom, HomeSlipPaper.pad)
-            .accessibilityElement(children: .ignore)
-            .accessibilityAddTraits(.isButton)
-            .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, net.words] + net.faces.map(\.name)).joined(separator: ", ")))
-        } else {
-            homeActivityLine(WalletSection.activity.label, figure: nil, history: true, action: open)
-                .padding(.bottom, DS.Space.s2)
+            .padding(.vertical, HomeSlipPaper.pad)
+            .frame(minHeight: typeSize <= .xLarge ? HomeWidgetShape.square : nil)
+            .homeWidget(HomeSlipPaper.corner)
         }
+        .buttonStyle(PressSpring())
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(.isButton)
+        .accessibilityLabel(Text(verbatim: ([WalletSection.activity.label, net?.words ?? String(localized: "No money moved this week")]
+            + (net?.faces.map(\.name) ?? [])).joined(separator: ", ")))
     }
 
     /// Home's one chevron (owner, 2026-12-16): the card shows a day, and
@@ -1369,9 +1381,9 @@ enum HomeHeadShape {
         guard shape != self.figure else { return }
         DefaultsWrite.set(Data(shape.utf8), forKey: figureKey)
     }
-    static func bar(width: CGFloat, height: CGFloat) -> some View {
+    static func bar(width: CGFloat, height: CGFloat, ink: Color = DSSkeleton.shape) -> some View {
         RoundedRectangle(cornerRadius: height / 2, style: .continuous)
-            .fill(DSSkeleton.shape)
+            .fill(ink)
             .frame(width: width, height: height)
     }
 }
@@ -1384,6 +1396,10 @@ struct HomeArrivalBalance: View {
     let mask: String?
     /// The send being checked, when one stands: a new one prints.
     var sendAt: Date? = nil
+    /// It stands on its green card, so every word on it is black; on a
+    /// first run's page it is green itself.
+    var onGreen = false
+    private var quiet: Color { onGreen ? DS.onBalanceQuiet : DS.textSecondary }
     /// The balance over its window, oldest first; none draws no line.
     var line: [WalletStore.ValueSample] = []
     /// When it was read, while it is not live.
@@ -1416,7 +1432,7 @@ struct HomeArrivalBalance: View {
                         .overlay(alignment: .leading) {
                             Self.sized(mask ?? WalletValue.exactMoney(scrubbed?.usd ?? side ?? figure))
                                 .monospacedDigit()
-                                .foregroundStyle(DS.balanceInk)
+                                .foregroundStyle(onGreen ? DS.onBalance : DS.balanceInk)
                                 .contentTransition(.numericText())
                         }
                         // A new print: the old figure leaves upward as this
@@ -1440,17 +1456,16 @@ struct HomeArrivalBalance: View {
                     .dsText(.body17)
                     .fontWeight(.medium)
                     .monospacedDigit()
-                    .foregroundStyle(DS.confirmInk)
+                    .foregroundStyle(onGreen ? DS.onBalance : DS.confirmInk)
                     .transition(.opacity.combined(with: .offset(y: 6)))
             } else if let scrubbed {
                 // The day under the finger, in the change's own place.
                 Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    .dsText(.fact15).foregroundStyle(quiet).lineLimit(1)
             } else if let change {
                 stamped {
-                    // Grey: the balance is the one green thing on Home.
                     Text(verbatim: change)
-                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
+                        .dsText(.fact15).monospacedDigit().foregroundStyle(quiet).lineLimit(2)
                         .contentTransition(.numericText())
                 }
             } else {
@@ -1459,7 +1474,8 @@ struct HomeArrivalBalance: View {
             if line.count > 1 {
                 // Each side's own line: one fades as the next comes, never a
                 // morph between two records.
-                HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil)
+                HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil,
+                                ink: onGreen ? DS.onBalance : DS.textPrimary)
                     .padding(.top, DS.Space.s1)
                     .id(lens)
                     .transition(.homeHoldingRows)
@@ -1472,7 +1488,7 @@ struct HomeArrivalBalance: View {
                     AssetMark(name: first.symbol, size: 20)
                     Text(verbatim: Self.firstWords(first))
                         .dsText(.body17)
-                        .foregroundStyle(DS.textSecondary)
+                        .foregroundStyle(quiet)
                         .lineLimit(1)
                 }
                 .transition(.opacity.combined(with: .offset(y: 8)))
@@ -1526,7 +1542,7 @@ struct HomeArrivalBalance: View {
     @ViewBuilder
     private var stampWords: some View {
         if let stamp {
-            stamp.dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(2).transition(.opacity)
+            stamp.dsText(.fact15).foregroundStyle(quiet).lineLimit(2).transition(.opacity)
         }
     }
 
@@ -1576,46 +1592,26 @@ struct HomeArrivalBalance: View {
     }
 }
 
-/// Money large with the rest of its sentence beside it, in the order the
-/// language says them ("−$143 today", "今日 −$143"). At the largest sizes the
-/// words stand under the money, never cut.
+/// Transactions' figure in its square: the money large, the day under it
+/// ("today", "Tuesday"), whichever side of it the language says the day.
 private struct HomeLeadFigure: View {
     let words: String
     let money: String
 
     var body: some View {
-        let at = words.range(of: money)
-        let before = at.map { words[..<$0.lowerBound].trimmingCharacters(in: .whitespaces) } ?? ""
-        let after = at.map { words[$0.upperBound...].trimmingCharacters(in: .whitespaces) } ?? ""
-        ViewThatFits(in: .horizontal) {
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                small(before)
-                large.fixedSize()
-                small(after)
+        let day = words.replacingOccurrences(of: money, with: "").trimmingCharacters(in: .whitespaces)
+        VStack(alignment: .leading, spacing: 0) {
+            // Semibold, the weight of the places' figures: the balance is the
+            // one heavy number on Home (owner, 2026-12-15).
+            Text(verbatim: money).dsText(.price40).fontWeight(.semibold).monospacedDigit()
+                .foregroundStyle(DS.textPrimary).lineLimit(1).minimumScaleFactor(0.45)
+                // The sign's ink starts 4pt inside its own advance, so "−$477"
+                // stood right of the name over it (2026-12-15).
+                .padding(.leading, "−+".contains(money.prefix(1)) ? -DS.Space.s1 : 0)
+                .homeFigureCircle(words, air: 0)
+            if !day.isEmpty {
+                Text(verbatim: day).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
             }
-            VStack(alignment: .leading, spacing: 0) {
-                small(before)
-                large.minimumScaleFactor(0.45)
-                small(after)
-            }
-        }
-    }
-
-    /// Semibold, the weight of the places' figures: the balance is the one
-    /// heavy number on Home (owner, 2026-12-15).
-    private var large: some View {
-        Text(verbatim: money).dsText(.price40).fontWeight(.semibold).monospacedDigit()
-            .foregroundStyle(DS.textPrimary).lineLimit(1)
-            // The sign's ink starts 4pt inside its own advance, so "−$477"
-            // stood right of the name over it (2026-12-15).
-            .padding(.leading, words.hasPrefix(money) && "−+".contains(money.prefix(1)) ? -DS.Space.s1 : 0)
-    }
-
-    @ViewBuilder
-    private func small(_ part: String) -> some View {
-        if !part.isEmpty {
-            Text(verbatim: part).dsText(.body17).fontWeight(.medium)
-                .foregroundStyle(DS.textSecondary).lineLimit(1)
         }
     }
 }
@@ -1625,83 +1621,86 @@ private struct HomeCardGround: ViewModifier {
     let bare: Bool
     var whole = false
     var air: CGFloat = HomeSlipPaper.gap
+    var green = false
     @ViewBuilder
     func body(content: Content) -> some View {
-        if bare { content.feedRowBackground() } else { content.homeSlipRow(whole ? .whole : .head, air: air) }
+        if bare { content.feedRowBackground() } else { content.homeSlipRow(whole ? .whole : .head, air: air, ground: green ? DS.balanceCard : HomeSlipPaper.fill) }
     }
-}
-
-/// The sides' one pitch, scaled with the lines' own rung (`heading20` is
-/// `.title3`), so at accessibility sizes Private, Public, Linked and the
-/// doors keep the same air instead of touching (design pass D3). Still one
-/// pitch for every line, as 2026-12-07 ruled.
-private struct HomeSideLinePitch: ViewModifier {
-    @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = FeedScreen.homeSideLinePitch
-    func body(content: Content) -> some View { content.frame(minHeight: pitch) }
 }
 
 extension EnvironmentValues {
-    /// Home's places stand side by side, not one under another.
-    @Entry var homeAbreast = false
+    /// A widget that takes the whole row: its name and figure stand across.
+    @Entry var homeWidgetWide = false
 }
 
-/// One of Home's places, drawn for the way they stand.
-private struct HomeAbreastSwitch<Column: View, Lines: View>: View {
-    @Environment(\.homeAbreast) private var abreast
-    @ViewBuilder let column: Column
-    @ViewBuilder let lines: Lines
-    init(@ViewBuilder column: () -> Column, @ViewBuilder lines: () -> Lines) {
-        self.column = column()
-        self.lines = lines()
+/// **HOME'S PLACES ARE WIDGETS (owner, 2026-12-16, canvas "Casberi, pushed
+/// further", 8: "the thing i love about these widgets is that now its more
+/// apparent they are tappable").** Each its own card, pressed whole. Two
+/// stand beside Transactions' square, the rest under it in pairs, and an odd
+/// one takes the row, so a place that is off leaves no hole.
+enum HomeWidgetShape {
+    static let gap: CGFloat = HomeSlipPaper.near
+    static let side: CGFloat = DS.Space.s4
+    static let corner: CGFloat = 24
+    /// The square's floor: two widgets and the air between them.
+    static let square: CGFloat = 176
+    static let wide: CGFloat = 56
+
+    /// Pure: what stands beside the square, then each row under it.
+    static func rows<T>(_ places: [T]) -> (beside: [T], under: [[T]]) {
+        let rest = Array(places.dropFirst(2))
+        return (Array(places.prefix(2)), stride(from: 0, to: rest.count, by: 2).map { Array(rest[$0..<min($0 + 2, rest.count)]) })
     }
-    var body: some View { if abreast { column } else { lines } }
 }
 
-/// Up to three on one line at their own widths, the air shared between them;
-/// four as two pairs, the second column starting half way across.
-private struct HomeAbreast: Layout {
-    private static let least: CGFloat = DS.Space.s2
-    private static let rowGap: CGFloat = DS.Space.s3
-
-    private func widths(_ subviews: Subviews, in width: CGFloat) -> [CGFloat] {
-        if subviews.count > 3 {
-            return Array(repeating: (width - Self.least) / 2, count: subviews.count)
-        }
-        let ideal = subviews.map { $0.sizeThatFits(.unspecified).width }
-        let room = width - Self.least * CGFloat(max(0, subviews.count - 1))
-        let sum = ideal.reduce(0, +)
-        guard sum > room, sum > 0 else { return ideal }
-        return ideal.map { $0 * room / sum }
+extension View {
+    /// A place's card, filling the room it is given.
+    func homeWidget(_ corner: CGFloat = HomeWidgetShape.corner) -> some View {
+        padding(.horizontal, HomeWidgetShape.side)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+            .background(HomeSlipPaper.fill, in: DSBubble.told(corner))
+            .contentShape(DSBubble.told(corner))
     }
+}
 
-    private func rowHeight(_ subviews: Subviews, _ wide: [CGFloat]) -> CGFloat {
-        zip(subviews, wide).map { $0.sizeThatFits(.init(width: $1, height: nil)).height }.max() ?? 0
-    }
+/// A widget's two words: the name over its figure, or across from it where
+/// it has the whole row and they fit.
+private struct HomeWidgetWords<Name: View, Figure: View>: View {
+    @Environment(\.homeWidgetWide) private var wide
+    /// What else the figure can say across a whole row.
+    var extras = 0
+    @ViewBuilder let name: Name
+    @ViewBuilder let figure: (Int) -> Figure
 
-    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
-        let width = proposal.replacingUnspecifiedDimensions(by: CGSize(width: 300, height: 44)).width
-        let wide = widths(subviews, in: width)
-        let rows = subviews.count > 3 ? (subviews.count + 1) / 2 : 1
-        let height = rowHeight(subviews, wide) * CGFloat(rows) + Self.rowGap * CGFloat(rows - 1)
-        return CGSize(width: width, height: height)
-    }
-
-    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
-        let wide = widths(subviews, in: bounds.width)
-        if subviews.count > 3 {
-            let tall = rowHeight(subviews, wide)
-            for (n, view) in subviews.enumerated() {
-                view.place(at: CGPoint(x: n % 2 == 0 ? bounds.minX : bounds.maxX - wide[n],
-                                       y: bounds.minY + CGFloat(n / 2) * (tall + Self.rowGap)),
-                           proposal: .init(width: wide[n], height: tall))
+    var body: some View {
+        Group {
+            if wide {
+                ViewThatFits(in: .horizontal) {
+                    // Spelled out: a `ForEach` here is one candidate.
+                    if extras > 2 { across(3) }
+                    if extras > 1 { across(2) }
+                    if extras > 0 { across(1) }
+                    across(0)
+                    stacked
+                }
+                .padding(.vertical, DS.Space.s2)
+                .frame(minHeight: HomeWidgetShape.wide)
+            } else {
+                stacked.padding(.vertical, DS.Space.s3)
             }
-            return
         }
-        let air = subviews.count > 1 ? (bounds.width - wide.reduce(0, +)) / CGFloat(subviews.count - 1) : 0
-        var x = bounds.minX
-        for (view, width) in zip(subviews, wide) {
-            view.place(at: CGPoint(x: x, y: bounds.minY), proposal: .init(width: width, height: bounds.height))
-            x += width + air
+        .homeWidget()
+    }
+
+    private func across(_ extras: Int) -> some View {
+        HStack(spacing: 0) {
+            name.fixedSize()
+            Spacer(minLength: DS.Space.s3)
+            figure(extras).fixedSize()
         }
+    }
+
+    private var stacked: some View {
+        VStack(alignment: .leading, spacing: 2) { name; figure(0) }
     }
 }

@@ -87,6 +87,20 @@ enum WatchlistRules {
         return best.map { ($0.symbol, change($0.percent)) }
     }
 
+    /// Every watched token, the day's biggest move first; one that has not
+    /// moved or not answered keeps its place after them. The first is
+    /// `biggestMover` whenever there is one.
+    static func byMove(_ tokens: [WatchedToken], quotes: [String: Quote]) -> [WatchedToken] {
+        func size(_ t: WatchedToken) -> Double {
+            guard let p = quotes[t.id]?.change, p.isFinite, change(p).tone != .flat else { return 0 }
+            return abs(p)
+        }
+        return tokens.enumerated().sorted { a, b in
+            let (x, y) = (size(a.element), size(b.element))
+            return x == y ? a.offset < b.offset : x > y
+        }.map(\.element)
+    }
+
     // MARK: - Where a token lives
 
     /// DeFiLlama chain key → the network's name, for a contract's line.

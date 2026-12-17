@@ -1345,6 +1345,34 @@
         }
       }
     },
+    "No money moved this week" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin movimientos esta semana"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "今週はお金の動きなし"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이번 주 돈의 움직임 없음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "本周没有资金变动"
+          }
+        }
+      }
+    },
     "No TAC to pay this Tacit address" : {
       "localizations" : {
         "es" : {

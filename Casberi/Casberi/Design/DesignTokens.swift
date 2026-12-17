@@ -556,6 +556,17 @@ enum DS {
     /// loud thing on Home. Nothing beside it may wear green (the Watchlist
     /// row's change is grey there), or the two read as one fact.
     static var balanceInk: Color { confirmInk }
+    /// **HOME'S BALANCE IS A GREEN CARD (owner, 2026-12-16, canvas "Casberi,
+    /// pushed further", 8: "i want my screen to look like that").** The one
+    /// filled colour on Home, the same in both themes, its words black:
+    /// white on it is 2:1, black 10:1.
+    static let balanceCard = Color.adaptive(dark: "#30d158", light: "#30d158")
+    static let onBalance = Color.adaptive(dark: "#000000", light: "#000000")
+    /// What stands under the figure: 6:1 on the card, full black under
+    /// Increase Contrast.
+    static var onBalanceQuiet: Color {
+        moreContrast ? onBalance : Color.adaptive(dark: "#000000b8", light: "#000000b8")
+    }
 
     // MARK: - Glass & overlays  — liquid glass, brief §8 / shell spec
 

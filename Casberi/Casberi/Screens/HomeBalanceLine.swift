@@ -1,12 +1,13 @@
 import SwiftUI
 
-/// **THE BALANCE'S LINE (2026-12-16).** One plain white line under the
+/// **THE BALANCE'S LINE (2026-12-16).** One plain line under the
 /// balance, ending in a dot at now: press and drag along it and the balance says what you had that day.
 /// It was the Holdings page's; that page is gone.
 struct HomeBalanceLine: View {
     let points: [WalletStore.ValueSample]
     @Binding var scrub: Int?
     let touchable: Bool
+    var ink: Color = DS.textPrimary
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @ScaledMetric(relativeTo: .title3) private var height: CGFloat = 34
     @State private var drawn: CGFloat = Self.drew ? 1 : 0
@@ -29,7 +30,7 @@ struct HomeBalanceLine: View {
 
     var body: some View {
         if let chart = TokenChart.from(samples: points) {
-            TokenChartPlot(chart: chart, accent: DS.textPrimary, height: height, pulses: false,
+            TokenChartPlot(chart: chart, accent: ink, height: height, pulses: false,
                            lineWidth: 2, fillOpacity: 0, endpointDot: true,
                            cursorIndex: scrub,
                            onScrub: touchable ? { at in
