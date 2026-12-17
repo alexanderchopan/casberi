@@ -175,7 +175,7 @@ the card's ink. The Move card never moves: the stack sits on it, a card opens
 upward, and a stack taller than the screen scrolls behind it. Once a launch the
 cards are drawn up from behind it, never under Reduce Motion. The screen rises
 after the page's colour and sinks on ✕, a verb's page rises over it, and the
-Move card is a step lighter (`#252528`) so it never merges with Public. These bubbles and
+Move card keeps a small gap of the page round it so it never merges with Public. These bubbles and
 cards are the written exception to "two pills only" and "no plates"
 (`MoveMenuDeck`, `MoveMenuCard`, `ReceivePlaces`).
 

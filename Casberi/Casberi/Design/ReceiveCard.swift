@@ -616,13 +616,10 @@ enum ReceiveCardTint {
     static let railgun = Color(hex: "#2c2c2e")
     static let tacit = Color(hex: "#f7931a")
     static let account = Color(hex: "#12ff80")
-    /// Private's and Public's title cards: the quiet bubble's grey
+    /// Private's, Public's and Move's cards: the quiet bubble's grey
     /// (`DSBubble.quiet`, `#1c1c1e`), a card on the black page and apart from
     /// Railgun's `#2c2c2e`. `SectionPanel.fill`'s `#111113` read as the page.
     static let title = Color(hex: "#1c1c1e")
-    /// The Move card stands in front, so it is a step lighter: Public's title
-    /// scrolled against it read as one slab with it (2026-12-15).
-    static let move = Color(hex: "#252528")
 }
 
 /// **THE DECK'S ONE MEMORY (spec 2026-12-10 item 11).** The card you last

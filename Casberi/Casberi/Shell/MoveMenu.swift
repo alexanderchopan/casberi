@@ -241,7 +241,11 @@ struct MoveMenuCard: View {
         .padding(.top, DS.Space.s3)
         .padding(.bottom, DS.Space.s2)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(ReceiveCardTint.move, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        .background(ReceiveCardTint.title, in: RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
+        // The same black as Private and Public (owner, 2026-12-16: a step
+        // lighter, it read "washed gray"). A gap of the page keeps it off a
+        // card scrolled against it: without one the two are one slab.
+        .background(DS.page, in: RoundedRectangle(cornerRadius: DS.Radius.widget + DS.Space.s1, style: .continuous).inset(by: -DS.Space.s1))
         .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
         // A pull down on it puts the screen away, as it would a sheet.
