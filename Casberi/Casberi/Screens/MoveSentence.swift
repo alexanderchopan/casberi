@@ -363,6 +363,8 @@ struct MoveSentence: View, Equatable {
     /// kept line tapped to edit takes its own place, not the bottom.
     @State private var slot = 0
     @State private var quote: YourAccountSwap.Quote?
+    /// The `quoteKey` that `quote` answers: the preview goes at once on it.
+    @State private var quotedFor = ""
     @State private var quoteNote: String?
     /// The swap a zk.money tag's payment makes first (prd §1768): what you
     /// send, into USDC, in the same transaction.
@@ -5910,8 +5912,14 @@ struct MoveSentence: View, Equatable {
         guard !key.isEmpty else { return }
         // **A SHORTER BEAT BEFORE IT IS ASKED (prd §2007):** 0.4 s after the
         // last change, down from 0.7: the tap waits on this preview, and on
-        // the phone it is the longest wait before Face ID.
-        try? await Task.sleep(for: .milliseconds(YourAccountDemo.isDemo(account) ? 150 : 400))
+        // the phone it is the longest wait before Face ID. None once a
+        // swap's quote has landed for what is written: `requote` already
+        // waited out the typing. A quote left from the last amount, drawn
+        // for a moment while the new one is asked, still waits.
+        if !(verb == .swap && quote != nil && quotedFor == quoteKey) {
+            try? await Task.sleep(for: .milliseconds(YourAccountDemo.isDemo(account) ? 150 : 400))
+            guard !Task.isCancelled else { return }
+        }
         var first = true
         while !Task.isCancelled {
             if stage != nil {
@@ -11054,6 +11062,7 @@ struct MoveSentence: View, Equatable {
         quoteNote = nil
         quoteFrom = nil
         guard verb == .swap, let with, let buy, YourAccountSwap.supported(network), let units, !over else { staleBack = nil; return }
+        let key = quoteKey
         // 0.3 s after the last key, down from 0.5 (prd §2007).
         try? await Task.sleep(for: .milliseconds(300))
         guard !Task.isCancelled else { return }
@@ -11077,7 +11086,7 @@ struct MoveSentence: View, Equatable {
                 PerfReadings.record("MoveQuote", ms: Date().timeIntervalSince(began) * 1000,
                                     note: "\(network.name) · \(Self.tripWords(log))")
             }
-            withAnimation(DS.Motion.standard) { quote = q; staleBack = nil }
+            withAnimation(DS.Motion.standard) { quote = q; quotedFor = key; staleBack = nil }
             // A pair's first price lands with one tick; a re-price is silent.
             let pair = "\(network.chainId)|\(with.id)|\(buy.id)"
             if !pricedPairs.contains(pair) {
