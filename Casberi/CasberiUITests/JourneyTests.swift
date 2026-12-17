@@ -125,7 +125,7 @@ final class JourneyTests: XCTestCase {
         // row (§1870), then down the page to Track.
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Statement"), "Statement row on Home")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Statement"), "Statement row")
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions charged"), "Subscriptions charged")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Track a subscription"), "Track on Subscriptions")
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Track a subscription"), "Track a subscription")
         w.focus(w.el(.textField, "placeholderValue == %@", "Search, or type any name"), "tray search field")
@@ -308,7 +308,7 @@ final class JourneyTests: XCTestCase {
         // Subscriptions stand whole on Spending's page (f3fbdb83b); each plan
         // is one button named for it first ("Hulu, $15.99, Renews …"), its
         // menu holding Stop tracking.
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions charged"), "Subscriptions charged")
+        w.tap(w.visible(.button, "label BEGINSWITH %@", "Subscriptions"), "Subscriptions")
         w.scrollUntil(w.el(.button, "label BEGINSWITH %@", "Hulu, "), "Hulu on Subscriptions")
         w.hold(w.visible(.button, "label BEGINSWITH %@", "Hulu, "), "hold Hulu")
         w.tap(w.visible(.button, "label == %@", "Stop tracking"), "Stop tracking")
