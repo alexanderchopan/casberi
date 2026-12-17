@@ -256,7 +256,9 @@ Make private and Bridge live inside those pages.
   Opening Tacit never asks for it. The Read row stands only while Starfish is
   unread, three days old, stopped or a move waits on it (2026-12-17: no
   other place keeps a verb row in its list). Add ETH (user, 2026-12-16:
-  "Add Deposit too", ahead of Tacit's audit) is on Starfish ETH's page, a Move page: your co-signer
+  "Add Deposit too", ahead of Tacit's audit) is on Starfish ETH's page and in
+  Send's To under Private, named Starfish (2026-12-17: a first deposit has
+  no Starfish row to start from), a Move page: your co-signer
   signs, Tacit's wallet states its fee, then proves the deposit and hands
   it to Starfish's leader, and your account sends the one transaction after
   Face ID, held to Starfish's landing contract and the amount quoted. ETH

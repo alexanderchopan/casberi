@@ -6983,7 +6983,15 @@ struct MoveSentence: View, Equatable {
             // Grouped as Home and Holdings group money (prd §1985).
             // The first head in the list stands on the list's top (prd §2019):
             // no row above it but Again, the last send whole.
-            let privateShown = poolsHere || railgunHere || aztecHere || takesTacit
+            // **STARFISH, ITS OWN PLACE (user, 2026-12-17: "would any of this
+            // show in the send menu"):** Tacit's second chain takes ETH from
+            // your account, so Send lists it beside Tacit; it was reached only
+            // from a Starfish row, which a first deposit never has.
+            let starfishHere = verb == .send && TacitAccount.shared.connected
+                && (TacitStarfish.shared.shows || !DemoMode.isActive)
+                && (picked == nil || (network == Op.ethereum && picked == "ETH"))
+                && searched("Starfish")
+            let privateShown = poolsHere || railgunHere || aztecHere || takesTacit || starfishHere
             let totals = privateShown ? yourPlaceTotals : [:]
             if privateShown { listHeader(String(localized: "Private"), first: !atRest, quiet: true) }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
@@ -7002,6 +7010,13 @@ struct MoveSentence: View, Equatable {
             if railgunHere {
                 toRow("Railgun", sub: String(localized: "Ethereum"), trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {
                     goRailgun(.deposit, contract: with?.token.contract)
+                }
+            }
+            if starfishHere {
+                let held = TacitStarfish.shared.held.compactMap { TacitStarfish.shared.usd($0) }
+                toRow("Starfish", sub: "Tacit", trailing: placeFigure(held.isEmpty ? nil : held.reduce(0, +)), image: "brand-tacit") {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = true }
                 }
             }
             if takesTacit {
