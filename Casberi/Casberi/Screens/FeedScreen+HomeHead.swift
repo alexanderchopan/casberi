@@ -1539,6 +1539,11 @@ struct HomeArrivalBalance: View {
     @State private var firstLine: MoneyArrival?
     /// One more for each arrival printed: the figure's identity.
     @State private var prints = 0
+    /// Public money that arrived on Ethereum, asked once whether to make
+    /// it private: a door into Send (2026-12-17), gone when tapped or
+    /// when Home is left.
+    @State private var askPrivate: MoneyArrival?
+    @Environment(ShellChrome.self) private var chrome
 
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
@@ -1612,6 +1617,30 @@ struct HomeArrivalBalance: View {
                 }
                 .transition(.opacity.combined(with: .offset(y: 8)))
                 .accessibilityElement(children: .combine)
+            }
+            if let ask = askPrivate {
+                let words = String(localized: "\(ask.symbol) arrived, in public")
+                let act = {
+                    guard let draft = MoveSentence.privateDraft(symbol: ask.symbol, parts: nil,
+                                                               account: YourAccountDemo.shownAddress) else { return }
+                    withAnimation(DS.Motion.standard) { askPrivate = nil }
+                    chrome.moveDraft = draft
+                    chrome.moveTray = true
+                }
+                HStack(spacing: DS.Space.s2) {
+                    AssetMark(name: ask.symbol, size: 20)
+                    Text(verbatim: words)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
+                        .lineLimit(2).fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: DS.Space.s2)
+                    // Its word whole: the line beside it wraps instead.
+                    DSReplyBubble(word: String(localized: "Make private"), action: act).fixedSize()
+                }
+                .padding(.top, DS.Space.s2)
+                .transition(.opacity.combined(with: .offset(y: 8)))
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(Text(verbatim: words))
+                .accessibilityAction(named: Text("Make private"), act)
             }
         }
         // A new balance asks whether money arrived. What was taken waits in
@@ -1704,6 +1733,9 @@ struct HomeArrivalBalance: View {
             prints += 1
             plus = MoneyArrival.plus(a.usd)
             if a.first { firstLine = a }
+            // Ethereum alone: no private place takes a token on another network.
+            if a.network == "Ethereum", MoveSentence.takesPrivately(a.symbol.uppercased()),
+               YourAccountDemo.shownAddress != nil { askPrivate = a }
         }
         try? await Task.sleep(for: .seconds(2))
         withAnimation(DS.Motion.fade) { plus = nil }

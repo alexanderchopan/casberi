@@ -236,6 +236,21 @@ struct MoveMenuCard: View {
             .padding(.top, DS.Space.s3)
             // The bubbles reach nearer the card's edge than its words.
             .padding(.horizontal, -DS.Space.s2)
+            // **NOT A FIFTH VERB (owner, 2026-12-17):** a way to say "make my
+            // USDC private" where people go to move money; it is Send, on
+            // the private places alone (`MoveSentence.makePrivateDraft`).
+            Button {
+                chrome.moveDraft = MoveSentence.makePrivateDraft()
+                MoveMenu.pick(.send, chrome)
+            } label: {
+                Text("Make something private")
+                    .dsText(.body20).fontWeight(.semibold)
+                    .foregroundStyle(DS.moveInk)
+                    .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(RowPress())
+            .padding(.top, DS.Space.s2)
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.top, DS.Space.s3)

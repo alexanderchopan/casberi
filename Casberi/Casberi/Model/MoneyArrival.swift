@@ -136,7 +136,7 @@ enum MoneyArrivalSource {
     }
 
     #if DEBUG
-    /// `-arrivalSample "<usd>:<SYMBOL>[:first]"`: play an arrival on the next
+    /// `-arrivalSample "<usd>:<SYMBOL>[:first][:ethereum]"`: play an arrival on the next
     /// Home, once per launch, whatever the store holds (NSLogs `arrival:`).
     private static var sampled = false
     private static func sample() -> MoneyArrival? {
@@ -145,8 +145,8 @@ enum MoneyArrivalSource {
         let parts = raw.split(separator: ":").map(String.init)
         guard parts.count >= 2, let usd = Double(parts[0]) else { return nil }
         NSLog("[Casberi] arrival: sample %@", raw)
-        return MoneyArrival(symbol: parts[1], usd: usd, newest: Date(), first: parts.count > 2 && parts[2] == "first",
-                            from: "ana.eth", network: "Base")
+        return MoneyArrival(symbol: parts[1], usd: usd, newest: Date(), first: parts.contains("first"),
+                            from: "ana.eth", network: parts.contains("ethereum") ? "Ethereum" : "Base")
     }
     #endif
 }

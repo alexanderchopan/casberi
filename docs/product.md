@@ -184,6 +184,15 @@ Make private and Bridge live inside those pages.
   drawn as a choice. From is a pick, never a search: what you hold, Private's
   places first, then Public's networks (Send, Swap and Buy's Pay with alike);
   To is the one search (2026-12-07).
+- **Make private is a door into Send, never a verb (2026-12-17).** People
+  who want "my USDC, private" do not think of Send, so four doors say it:
+  "Make something private" on the Move card, Make private on a token's page
+  and its long press, and a reply under Home's balance when public money
+  arrives on Ethereum. Each opens Send titled Make private: From lists public
+  Ethereum tokens (another network's points to Swap), then To lists only
+  the private places that take that token, one line each on what matters,
+  side by side. Nothing is picked: the tap on a place is the pick. Typing
+  someone in To makes it Send again.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or

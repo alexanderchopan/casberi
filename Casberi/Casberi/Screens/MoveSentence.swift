@@ -274,6 +274,9 @@ struct MoveSentence: View, Equatable {
     /// The network is a blank too until it is picked (§1438c): the sentence
     /// starts "0 token for token on network." and the network comes first.
     @State private var networkPicked = false
+    /// Opened by Make private: To lists the private places alone while
+    /// nothing is typed (`privateDraft`).
+    @State private var privateOnly = false
     /// Every network has answered once: a choice of one can be told from a read still landing.
     @State private var readWhole = false
     /// A swap's "To" network is picked, by its own menu or by a token
@@ -750,6 +753,9 @@ struct MoveSentence: View, Equatable {
         /// back from Buy kept the amount and dropped what it was for.
         var buyGroup: BitrefillBuy.Group? = nil
         var buyProduct: BitrefillBuy.Product? = nil
+        /// Make private's door (2026-12-17): To lists the private places
+        /// alone until something is typed.
+        var privateOnly = false
     }
 
     /// **PAY A zk.money REQUEST (prd §1745).** The saved row Pay opened Send
@@ -932,6 +938,56 @@ struct MoveSentence: View, Equatable {
         return nil
     }
 
+    /// **MAKE PRIVATE IS A DOOR INTO SEND (owner, 2026-12-17: "i don't want
+    /// to be adding another verb, i want people to still be able to send
+    /// to … private balance").** Send with the token you tapped, on
+    /// Ethereum, To open on the private places alone, the amount empty and
+    /// the place yours to tap: nothing is picked for you (12-07). `parts`
+    /// nil (an arrival) matches the token by its symbol once the holdings
+    /// land. nil where your account holds none of it on Ethereum, or no
+    /// private place takes it.
+    static func privateDraft(symbol: String, parts: [WalletPortfolio.Part]?, account: String?) -> Draft? {
+        guard let account else { return nil }
+        let sym = symbol.uppercased()
+        var withID: String?
+        if let parts {
+            let eth = (Op.appName(Op.ethereum) ?? "").lowercased() + ":"
+            guard let part = parts.first(where: { WalletWatch.sameAddress($0.holder, account) && $0.key.lowercased().hasPrefix(eth) })
+            else { return nil }
+            let tail = String(part.key.split(separator: ":", maxSplits: 1).last ?? "")
+            withID = tail == "native" ? symbol : tail.lowercased()
+        }
+        guard takesPrivately(sym) else { return nil }
+        var d = Draft(verb: .send, network: Op.ethereum, networkPicked: true, amount: "", inDollars: true,
+                      withID: withID, buy: nil, buyOn: nil, to: "", at: Date())
+        if withID == nil { d.symbol = sym }
+        d.opens = .to
+        d.privateOnly = true
+        return d
+    }
+
+    /// **MAKE SOMETHING PRIVATE, FROM MOVE (owner, 2026-12-17: "today they
+    /// go to move to move their money … they may not even think of 'send'
+    /// as how to make something private").** Send on Ethereum, Token open
+    /// first; the token you pick opens To on the private places alone.
+    static func makePrivateDraft() -> Draft {
+        var d = Draft(verb: .send, network: Op.ethereum, networkPicked: true, amount: "", inDollars: true,
+                      withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
+        d.opens = .with
+        d.privateOnly = true
+        return d
+    }
+
+    /// Some private place takes this Ethereum token: Railgun any (prd
+    /// §1976), Privacy Pools ETH, USDC and USDT, Aztec ETH, USDC and WETH,
+    /// Tacit TAC.
+    static func takesPrivately(_ sym: String) -> Bool {
+        RailgunPocket.available
+            || (PrivateMove.available && ["ETH", "USDC", "USDT"].contains(sym))
+            || (AztecProver.isAvailable && ["ETH", "USDC", "WETH"].contains(sym))
+            || (sym == "TAC" && TacitAccount.shared.connected)
+    }
+
     /// **A WATCHED TOKEN, BOUGHT (prd §1968).** Swap with the watched token
     /// as what it buys, on the network it lives on, the token paid with
     /// left open (the token is never chosen for you, §1782). A contract
@@ -1016,6 +1072,7 @@ struct MoveSentence: View, Equatable {
         amount = d.amount
         to = d.to
         payingRequest = d.request
+        privateOnly = d.privateOnly
         if d.verb == .buy, d.buyGroup != nil || d.buyProduct != nil {
             buyGroup = d.buyGroup
             buyProduct = d.buyProduct
@@ -3474,6 +3531,8 @@ struct MoveSentence: View, Equatable {
         // before what).** The new page opens on its first step still to
         // answer (`.task(id: verb)`).
         if v != verb, focus != nil { focus = nil }
+        // Make private was Send's alone: another verb, and Send after it, is whole.
+        if v != .send { privateOnly = false }
         withAnimation(DS.Motion.standard) {
             open = nil
             guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil else { return }
@@ -3599,8 +3658,17 @@ struct MoveSentence: View, Equatable {
         ], disabled: PrivateSendSteps.shared.run?.isRunning == true))
     }
 
+    /// Send, opened by Make private and with nobody typed into To: it lists
+    /// public Ethereum tokens, then the private places that take the one
+    /// picked, and wears the words that were tapped (2026-12-17). Typing
+    /// someone makes it Send again.
+    private var makesPrivate: Bool {
+        privateOnly && verb == .send && to.trimmingCharacters(in: .whitespaces).isEmpty
+    }
+
     private func pageTitle(_ v: Verb) -> String {
         switch v {
+        case .send where makesPrivate: String(localized: "Make private")
         case .buy: title(.deposit)
         case .sweep: kindWord(.sweep)
         default: title(v)
@@ -6547,7 +6615,11 @@ struct MoveSentence: View, Equatable {
         ]
         // **PRIVATE FIRST (user, 2026-12-07):** private is the default, so
         // its places lead and Public follows, one tap away.
-        let places = privatePlaces.sorted { (worthOf[$0.id] ?? -1) > (worthOf[$1.id] ?? -1) } + publicPlaces
+        // Making something private starts from what is public, on the one
+        // network the private places take it from (2026-12-17).
+        let places = makesPrivate ? publicPlaces.filter { $0.id == "public|\(Op.ethereum.chainId)" }
+            : privatePlaces.sorted { (worthOf[$0.id] ?? -1) > (worthOf[$1.id] ?? -1) } + publicPlaces
+        let elsewhere = makesPrivate ? publicPlaces.filter { $0.id != "public|\(Op.ethereum.chainId)" }.compactMap(\.title) : []
         // **EVERY PLACE ARRIVES FOLDED (prd §2016, user, 2026-11-28: "it
         // should show under public Base, Ethereum, Robinhood collapsible like
         // Aztec, Privacy Pools, Railgun and Tacit are").** Public's networks
@@ -6575,12 +6647,20 @@ struct MoveSentence: View, Equatable {
                     readFailedLine([network.chainId])
                 } else {
                     Text(verbatim: !q.isEmpty ? String(localized: "You have no \(search.trimmingCharacters(in: .whitespaces).uppercased())")
+                         : makesPrivate ? String(localized: "Nothing on \(Op.ethereum.name) yet")
                          : lookIn.count == 1 ? String(localized: "Nothing on \(network.name) yet")
                          : String(localized: "Nothing to spend yet"))
                         .dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
                 }
             } else if q.isEmpty {
                 olderReadingStamp
+            }
+            // What you hold on another network has a way in too: Swap.
+            if !elsewhere.isEmpty {
+                listRow(String(localized: "On \(elsewhere.formatted(.list(type: .or)))?"),
+                        sub: String(localized: "Swap it to \(Op.ethereum.name) first"),
+                        symbol: "arrow.left.arrow.right", bareSymbol: true, home: true) { pickVerb(.swap) }
+                    .padding(.top, DS.Space.s2)
             }
         }
     }
@@ -6911,7 +6991,9 @@ struct MoveSentence: View, Equatable {
             // A picked token only on the pool's own network (2026-12-17):
             // USDC on Base offered Privacy Pools, whose page reads Ethereum.
             let poolsHere = PrivateMove.available
-                && (picked == nil || (network.chainId == privateMove.network.chainId
+                // Its shown network, not its chain: the demo shows Ethereum
+                // over a test network's pool.
+                && (picked == nil || (network.name == privateNet
                     && (picked == "ETH" || picked == "USDC" || picked == "USDT")))
                 && (searched("Privacy Pools") || privateNet.lowercased().contains(q))
             let railgunHere = RailgunPocket.available && (with == nil || toRailgun) && searched("Railgun")
@@ -6920,7 +7002,7 @@ struct MoveSentence: View, Equatable {
                 && searched("Aztec")
             // TAC on Ethereum, sent, with a co-signer to open Tacit (prd §1976).
             let takesTacit = verb == .send && TacitAccount.shared.connected
-                && (with == nil || (network == Op.ethereum && with?.token.contract?.lowercased() == TacitPocket.tacToken.lowercased()))
+                && ((with == nil && !makesPrivate) || (network == Op.ethereum && with?.token.contract?.lowercased() == TacitPocket.tacToken.lowercased()))
                 && searched("Tacit")
             // **ONE SCROLL, EVERY SECTION TITLED (prd §1916, user, 2026-11-19:
             // "don't know what 'people' means, are these 'recent'? also they
@@ -6932,7 +7014,9 @@ struct MoveSentence: View, Equatable {
             // icons, so you can see Send pays them; a tap starts from the app.
             // Typed, a $cashtag, an @name, a paypal.me link or a Zelle email
             // or number lists the apps that take it, each with its wait.
-            if verb == .send, items.isEmpty, PeerSend.offered { peerRows(q) }
+            // Make private's door: the private places alone until you type.
+            let onlyPrivate = makesPrivate
+            if verb == .send, items.isEmpty, PeerSend.offered, !onlyPrivate { peerRows(q) }
             // **RECENT FIRST, TITLED (prd §2035, user, 2026-12-01: "it looks
             // weird that the 'again' is above the payment apps … maybe
             // 'again' should be it's own section title or we call it
@@ -6948,17 +7032,17 @@ struct MoveSentence: View, Equatable {
             // row and only where there is no Again; Contacts is two. Typing
             // finds everyone else.
             let atRest = q.isEmpty
-            let againShows = atRest && items.isEmpty && verb == .send && again != nil
-            let stripShown = verb == .send && peerApp == nil && atRest && items.isEmpty && PeerSend.offered
+            let againShows = atRest && !onlyPrivate && items.isEmpty && verb == .send && again != nil
+            let stripShown = verb == .send && peerApp == nil && atRest && !onlyPrivate && items.isEmpty && PeerSend.offered
             // **YOURS FIRST, THEN THE PEOPLE (user, 2026-12-08: "for sends
             // most often a user is sending back and forth to themselves").**
             // Private and Public, then the wallets you follow, then Recent:
             // the last send whole and up to two more, so paying someone you
             // have paid needs no typing for more than the last one.
-            let recentShown = atRest ? Array(recent.prefix(againShows ? 2 : 3)) : recent
+            let recentShown = onlyPrivate ? [] : atRest ? Array(recent.prefix(againShows ? 2 : 3)) : recent
             // **PASTE LEADS, UNDER THE FIELD (Move review, 2026-12-09):** last
             // in the list it read as one more address you follow.
-            if atRest { pasteRow { to = $0; pastedTo = true } }
+            if atRest, !onlyPrivate { pasteRow { to = $0; pastedTo = true } }
             // **A PRIVATE ADDRESS (prd §1877):** a Railgun address pasted in
             // To is someone's private balance: the send stays inside Railgun,
             // and nothing public names either side or the amount.
@@ -6971,7 +7055,7 @@ struct MoveSentence: View, Equatable {
                 }
             }
             // **AGAIN, PRIVATELY (prd §1983):** the last Tacit send, whole.
-            if q.isEmpty, verb == .send, let a = TacitOut.again, TacitOut.isTacitAddress(a.to),
+            if q.isEmpty, !onlyPrivate, verb == .send, let a = TacitOut.again, TacitOut.isTacitAddress(a.to),
                (TacitAccount.shared.reading?.privateTAC ?? 0) >= a.tac {
                 let who = AddressBook.shared.name(for: a.to) ?? AddressTail.short(a.to)
                 toRow(String(localized: "Again: \(TacitAccountRows.amount(a.tac)) TAC to \(who)"),
@@ -7025,22 +7109,23 @@ struct MoveSentence: View, Equatable {
                 && searched("Starfish")
             let privateShown = poolsHere || railgunHere || aztecHere || takesTacit || starfishHere
             let totals = privateShown ? yourPlaceTotals : [:]
-            if privateShown { listHeader(String(localized: "Private"), first: !atRest, quiet: true) }
+            if privateShown { listHeader(String(localized: "Private"), first: !atRest || onlyPrivate, quiet: true) }
             // **A–Z UNDER PRIVATE (prd §1985)**, as From lists them.
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
                 // picked already keeps to what it takes (`aztecHere`).
-                toRow("Aztec", trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
+                toRow("Aztec", sub: onlyPrivate ? String(localized: "Pays Aztec accounts") : nil,
+                      trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
                     goAztec(.deposit)
                 }
             }
             if poolsHere {
-                toRow("Privacy Pools", sub: privateNet, trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
+                toRow("Privacy Pools", sub: onlyPrivate ? String(localized: "Earns · ready in hours") : privateNet, trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
                     goPrivate(.deposit)
                 }
             }
             if railgunHere {
-                toRow("Railgun", sub: String(localized: "Ethereum"), trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {
+                toRow("Railgun", sub: onlyPrivate ? String(localized: "Any token · about an hour") : String(localized: "Ethereum"), trailing: placeFigure(totals["railgun"]), image: "brand-railgun") {
                     goRailgun(.deposit, contract: with?.token.contract)
                 }
             }
@@ -7062,7 +7147,7 @@ struct MoveSentence: View, Equatable {
             // **PUBLIC (user, 2026-12-07):** your own account, under its own
             // head as Receive and From group it, offered while a private place
             // holds money to take back and no public token is picked.
-            let mayTakeBack = verb == .send && with == nil && items.isEmpty && (YourAccountKey.address != nil || DemoMode.isActive)
+            let mayTakeBack = verb == .send && !onlyPrivate && with == nil && items.isEmpty && (YourAccountKey.address != nil || DemoMode.isActive)
             let backTotal = mayTakeBack ? (privateShown ? totals : yourPlaceTotals).values.reduce(0, +) : 0
             let publicShown = mayTakeBack && backTotal >= 0.01
                 && (searched(String(localized: "Public")) || searched(String(localized: "Your public account")))
@@ -7084,7 +7169,7 @@ struct MoveSentence: View, Equatable {
             // private ETH into a link they claim on the web, no address and
             // no app; beside the payment apps, the other way to pay someone
             // without their address.
-            if verb == .send, items.isEmpty, PrivateMove.available, picked == nil || picked == "ETH",
+            if verb == .send, items.isEmpty, !onlyPrivate, PrivateMove.available, picked == nil || picked == "ETH",
                atRest || searched(String(localized: "Anyone, with a link")) || searched("link") {
                 toRow(String(localized: "Anyone, with a link"), sub: String(localized: "Make a link they can claim on the web"),
                       symbol: "link", bareSymbol: true) {
@@ -7094,7 +7179,7 @@ struct MoveSentence: View, Equatable {
             // **THE WALLETS YOU FOLLOW (2026-12-08):** most are your own
             // other wallets, so they stand before the people. At rest two;
             // typed, every one whose name or address matches.
-            let followed = verb == .send && items.isEmpty
+            let followed = verb == .send && items.isEmpty && !onlyPrivate
                 ? WalletStore.shared.addresses.filter { w in
                     !WalletWatch.sameAddress(w.address, account)
                         && !recentShown.contains { WalletWatch.sameAddress($0, w.address) }
@@ -7117,7 +7202,7 @@ struct MoveSentence: View, Equatable {
                 listHeader(String(localized: "Recent"), first: !atRest && !privateShown && !publicShown && followedShown.isEmpty, quiet: true)
             }
             // Again, the last send whole, leads (prd §1904 item 5).
-            if q.isEmpty, items.isEmpty, verb == .send, let a = again,
+            if q.isEmpty, !onlyPrivate, items.isEmpty, verb == .send, let a = again,
                Op.networks.contains(where: { $0.chainId == a.chainId }) {
                 let net = Op.networks.first { $0.chainId == a.chainId }?.name ?? ""
                 let who = a.to == a.address ? AddressTail.short(a.address) : a.to
@@ -7171,7 +7256,7 @@ struct MoveSentence: View, Equatable {
             // they are drawn (prd §2016); a search keeps each list's own cap.
             // Fewer where the rows above already reach the foot
             // (`toRestTrim`, measured), so the last row, Paste, clears it.
-            let cap = atRest ? max(0, Self.toRestContacts - toRestTrim) : Int.max
+            let cap = onlyPrivate ? 0 : atRest ? max(0, Self.toRestContacts - toRestTrim) : Int.max
             if cap > 0, !(book.isEmpty && tags.isEmpty && found.isEmpty && railgunSaved.isEmpty && tacitSaved.isEmpty) {
                 listHeader(String(localized: "Contacts"), first: !stripShown && !privateShown && !publicShown && followedShown.isEmpty && !againShows && recentShown.isEmpty, quiet: true)
             }

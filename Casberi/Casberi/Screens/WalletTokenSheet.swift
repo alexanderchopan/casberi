@@ -147,6 +147,8 @@ struct WalletTokenSheet: View {
         let account = YourAccountDemo.shownAddress
         let send = MoveSentence.holdingDraft(.send, symbol: position.symbol, parts: position.parts, account: account)
         let swap = MoveSentence.holdingDraft(.swap, symbol: position.symbol, parts: position.parts, account: account)
+        // Make private: Send's own page, To on the private places (2026-12-17).
+        let hide = MoveSentence.privateDraft(symbol: position.symbol, parts: position.parts, account: account)
         TokenPage(symbol: position.symbol,
                   title: position.symbol,
                   figure: WalletValue.exactMoney(usd),
@@ -155,7 +157,8 @@ struct WalletTokenSheet: View {
                   route: chartRoute,
                   accounts: Set(position.holders.map { $0.address.lowercased() }),
                   verbs: [send.map { d in .init(word: String(localized: "Send")) { ask(d) } },
-                          swap.map { d in .init(word: String(localized: "Swap")) { ask(d) } }].compactMap { $0 },
+                          swap.map { d in .init(word: String(localized: "Swap")) { ask(d) } },
+                          hide.map { d in .init(word: String(localized: "Make private")) { ask(d) } }].compactMap { $0 },
                   open: open) {
             // In one place, the line above says it.
             if lone == nil {
