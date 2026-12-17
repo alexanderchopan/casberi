@@ -56,7 +56,7 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | Kind | Use | Meaning |
 |---|---|---|
 | Ink | `DS.textPrimary` · `textSecondary` · `textTertiary` | words, by importance |
-| | `DS.pickInk` (your colour; Gray by default, white on black) | the picked state and verbs; words on it take `DS.onPickInk` |
+| | `DS.pickInk` (the page's ink: white on black) | the picked state and verbs; words on it take `DS.onPickInk` |
 | | `DS.moveInk` · `DS.newInk` (pink) | Move, and what is new: the two things pink says |
 | | `DS.brandInk` | a glyph's colour; words stay white (`DS.headInk`) |
 | | `DS.tint` (theme blue) | charts and in-text links only |
@@ -209,13 +209,10 @@ the app tells you; everywhere else shares their corner and a larger voice.
   headings and figures are unchanged, and the paper keeps its own sizes.
 - **C2, told on Home** (superseded the same day, below): each ask in Needs
   you stood in its own `lifted` told bubble on the plate.
-- **D1, your colour:** Settings › App › Color picks the pick's hue (Gray,
-  Pink, Violet, Blue, Teal, Ink; `ThemeStore.pick`). `brandInk`/`pickInk` and
-  Move's main acts (`DS.pickFill`) follow it; the mark stays pink. Gray is the
-  default (2026-12-10, calm), and since 2026-12-15 grey means grey: picks and glyphs are
-  white on black, black on white. **Pink says two things, Move and new**
-  (`DS.moveInk`, `DS.newInk`), and the Reconnect reply. Green, amber and
-  red are not on offer, because they already mean money in, a warning, a loss.
+- **D1, your colour, is gone (owner, 2026-12-16: "remove 'color' as a
+  setting").** One ink: picks and glyphs are white on black, black on white.
+  **Pink says two things, Move and new** (`DS.moveInk`, `DS.newInk`), and the
+  Reconnect reply. Nobody chooses a hue.
 - **One corner:** `DS.Radius.widget` is 22, the bubbles' own, so Receive's
   cards, Account's plates and every tile turn as the bubbles do.
 
@@ -289,7 +286,7 @@ threads on home"; canvas "Home threads polish"; press-to-lift declined: "it
 opens the page when you tap").** (Its times, a stamp at the thread's head and
 one on each label, left on 2026-12-14.) Rows carry no age (§902). An
 ask that is one verb (Reconnect, Finish setup) is answered by a reply bubble
-under it, Move's reply shape in your colour, doing what the row does
+under it, Move's reply shape in the page's ink, doing what the row does
 (`ThreadAsk`, `DSReplyBubble`); a state or a count stays the row's amber
 fact. Money that came in is green inside its bubble. The bubbles land in
 turn on the folder spring in Home's first moments, as Move's pages do

@@ -319,25 +319,20 @@ enum DS {
     static var pickInk: Color { brandInk }
     /// What stands on a `pickInk` fill: the page under a white one.
     static var onPickInk: Color {
-        ["Gray", "Ink"].contains(ThemeStore.shared.pick.name) ? inkGround : .white
+        inkGround
     }
     /// **PINK IS MOVE AND WHAT IS NEW (owner, 2026-12-15).** Everywhere else
-    /// a mark or a verb is the page's ink under Gray, the default. Move's own
-    /// marks, words and cursor take this: pink, or the colour you picked.
+    /// a mark or a verb is the page's ink. Move's own marks, words and cursor
+    /// take this.
     static var moveInk: Color {
-        guard ThemeStore.shared.pick.name == "Gray" else { return brandInk }
         if vividBackground { return textPrimary }
-        let pink = ThemeStore.picks[1]
-        return Color.adaptive(dark: moreContrast ? pink.darkMore : pink.dark,
-                              light: moreContrast ? pink.lightMore : pink.light)
+        return Color.adaptive(dark: moreContrast ? "#ff5c70" : "#fb3a53",
+                              light: moreContrast ? "#b80d28" : "#e0193a")
     }
     /// The dot on what is new.
     static var newInk: Color { moveInk }
-    /// A switch that is on: a grey its white knob reads on, or your colour.
-    static var toggleTint: Color {
-        ["Gray", "Ink"].contains(ThemeStore.shared.pick.name)
-            ? Color.adaptive(dark: "#8e8e93", light: "#3a3a3c") : pickInk
-    }
+    /// A switch that is on: a grey its white knob reads on.
+    static let toggleTint = Color.adaptive(dark: "#8e8e93", light: "#3a3a3c")
     /// **AZTEC IS A DIFFERENT WORLD, AND LOOKS IT (prd §1779; user,
     /// 2026-11-13: "when doing anything aztec it shoudl be clear it's a
     /// different world", then "yes it's own color").** Where a screen is
@@ -475,16 +470,10 @@ enum DS {
     /// argument with the user's own choice is the correct outcome.
     static var brandInk: Color {
         if vividBackground { return textPrimary }
-        // Music's hue (prd §1252) on glyphs: the mark's own value in dark,
-        // lifted under Increase Contrast; the light page takes it a step
-        // darker, as Music's own light tint reads. Neither re-spells `brand`.
-        // Your colour (D1, 2026-12-10): pink unless Settings says otherwise.
-        let pick = ThemeStore.shared.pick
-        let darkInk = Color.fixed(moreContrast ? pick.darkMore : pick.dark)
-        let lightInk = Color.fixed(moreContrast ? pick.lightMore : pick.light)
-        return Color(uiColor: UIColor { traits in
-            UIColor(traits.userInterfaceStyle == .light ? lightInk : darkInk)
-        })
+        // The page's own ink since 2026-12-15: pink is Move and what is new
+        // (`moveInk`). Settings' Color went the next day (owner: "remove
+        // 'color' as a setting"), so there is one ink and nothing to choose.
+        return Color.adaptive(dark: "#ffffff", light: "#000000")
     }
 
     /// **THE INK OF A WORD THAT NAMES A PLACE (prd §1252, user: "white words
@@ -495,16 +484,9 @@ enum DS {
     /// can take the hue back in one line if the ruling turns.
     static var headInk: Color { textPrimary }
 
-    /// The fill of a main act in your colour (Move's Send and Swap), and the
-    /// words on it (D1, 2026-12-10). Pink is the mark's own value.
-    static var pickFill: Color {
-        let pick = ThemeStore.shared.pick
-        return Color.adaptive(dark: pick.fillDark, light: pick.fillLight)
-    }
-    static var onPickFill: Color {
-        let pick = ThemeStore.shared.pick
-        return Color.adaptive(dark: pick.onDark, light: pick.onLight)
-    }
+    /// The fill of a main act (Move's Send and Swap), and the words on it.
+    static let pickFill = Color.adaptive(dark: "#2c2c2e", light: "#dedee3")
+    static var onPickFill: Color { Color.adaptive(dark: "#ffffff", light: "#000000") }
 
     // The swipe's table (`swipeTable`, `swipeTableInk`, prd §898–§898e) is
     // deleted with the dealt card: since prd §1207 item 3 the pages are one
