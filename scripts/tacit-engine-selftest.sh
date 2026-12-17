@@ -203,20 +203,21 @@ hasnt "$M/TacitAccount.swift" "kSecClass" "the account keeps something in the Ke
 # Starfish (2026-12-16): read, and one move, ETH from your account. Tacit's
 # wallet for it is handed no signer: its one transaction is handed back to
 # Casberi (`sendTx` resolves only with the hash Casberi sends it), and it is
-# asked for nothing but balances, one thrown-away proof, its address, an
+# asked for nothing but balances (and `view`, balances with what each earned, 12-17), one thrown-away proof, its address, an
 # ETH deposit, and an exit to a 0x address (Take out, a `send` to 0x only).
 SF="tools/tacit-engine/src/starfish.js"
 has "$SF" ".balances()" "Starfish is no longer read by its balances"
-for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".completeBox(" ".reclaim" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
+for verb in "signTypedData" "signErc2612" "signDigest" "registerAtStart" ".force(" ".register(" ".exodus(" ".newBox(" ".completeBox(" ".reclaim(" ".exitAndCall(" ".freeze(" "'/spend'" "sendChainTx"; do
   hasnt "$SF" "$verb" "Starfish is handed $verb"
 done
-[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(deposit(send(shortAddress(" ]] || fail "Starfish's wallet is asked for something new"
-has "$SF" "wallet.deposit(ETH, BigInt(units)" "a Starfish deposit is not ETH"
-has "$SF" "if (!/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw" "a Starfish take-out is not held to a 0x address"
-has "$SF" "if (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())" "a Starfish take-out is not checked as an exit to your account"
+[[ "$(grep -oE "(\bwallet|forRoot\(rootOf\(root\)\))\.[a-zA-Z]+\(" "$SF" | sed 's/.*\.//' | sort -u | tr -d '\n')" == "address(balances(benchmark(deposit(send(shortAddress(view(" ]] || fail "Starfish's wallet is asked for something new"
+has "$SF" "if (!DEPOSIT_ASSETS.has(Number(asset))) throw" "a Starfish deposit is not held to its tokens"
+has "$SF" "if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw" "a Starfish take-out is not held to a 0x address"
+has "$SF" ": (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {" "a Starfish take-out is not checked as an exit to your account"
+has "$SF" "if (priv ? (info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())" "a Starfish private send is not checked as staying inside, to the address asked"
 has "$SF" "sendTx: async (tx) => { hand(tx); return hash; }" "Starfish's wallet sends its own transaction"
 has "$M/TacitPocket.swift" "digest: TacitIdentity.starfishDigest, signer: coSigner," "the co-signer's Starfish answer is not checked against its message"
-has "$M/TacitStarfish.swift" "guard tx.to.lowercased() == Self.landing, TacitEngineWire.eth(tx.value).map({ \$0 * pow(Decimal(10), 18) }) == wei," "a Starfish deposit is sent without its place and amount checked"
+has "$M/TacitStarfish.swift" "guard to == Self.landing, value == Decimal(units) * pow(Decimal(10), 10) else {" "a Starfish deposit is sent without its place and amount checked"
 has "$M/TacitStarfish.swift" "static let landing = \"0x000000000000001a8f86d612db457d7c0252a282\"" "Starfish's landing contract moved"
 hasnt "$M/TacitStarfish.swift" "TokenVault" "Starfish keeps its root"
 
