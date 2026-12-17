@@ -600,7 +600,7 @@ ok = ok and "if !active, screen.homeHeadShown { HoldingsFold.shared.land()" in c
 # A chip changes the rows in place: its one scroll is under the veil, still.
 ok = ok and chips.count("scrollTo(") == 1 and "withTransaction(instant) { proxy.scrollTo(" in chips
 head = open(d + "/FeedScreen+HomeHead.swift").read()
-order = [head.find(k) for k in ("homeMoneyCard\n", "homeHoldingRows()", "homeActivityRows(visible)")]
+order = [head.find(k) for k in ("homeMoneyWidget()", "homeMoneyCard\n", "homeActivityRows(visible)")]
 ok = ok and all(i >= 0 for i in order) and order == sorted(order)
 sys.exit(0 if ok else 1)
 PY

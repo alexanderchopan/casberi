@@ -110,9 +110,10 @@ and a new rule lands with its check in the same commit.
 
 ### Home
 One scroll and the only root.
-- **The places lead (2026-12-07):** Accounts, Risks and Apps stand where a
-  page's title does, at the title's size, over the balance. No address or
-  copy on Home: Receive has them.
+- **Nothing over the balance (2026-12-17):** your money is one card, the
+  balance, All · Private · Public and what you hold, with Apps and Settings
+  (was Accounts) as two marks after Public; Risks is a widget beside
+  Statement and Watchlist. No address or copy on Home: Receive has them.
 - **A last reading says its age (2026-12-08):** a balance not read just now
   shows "as of 5m ago" under it. After your own send or swap lands, the
   balance is read again at 30 seconds and 150 seconds.

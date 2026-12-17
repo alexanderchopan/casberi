@@ -145,10 +145,11 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
             #endif
         // A statement of the month (2026-12-06, was Spending).
         case .spending:        return String(localized: "Statement")
-        // Plural (user, 2026-11-23: "on home it says Account w/ a chevron,
-        // can you make that plural please"): the page holds yours and the
-        // ones you follow (§1843).
-        case .yourAccount:     return String(localized: "Accounts")
+        // **SETTINGS (owner, 2026-12-17: "we could call accounts settings
+        // instead and that makes it more conceptually familiar"), was
+        // Accounts.** The page always held your accounts, Security, Saving
+        // and the app; on Home it is a mark beside Public.
+        case .yourAccount:     return String(localized: "Settings")
         case .following:       return String(localized: "Following")
         case .needsYou:        return String(localized: "Needs you")
         case .permissions:     return String(localized: "Permissions")
@@ -159,8 +160,8 @@ enum WalletSection: String, CaseIterable, Identifiable, Sendable {
         // The title names the wallet itself (`FeedScreen+RoomTitle`).
         case .followedWallet:  return String(localized: "Account")
         case .positions:       return String(localized: "Positions")
-        // "Linked", never "Accounts": Accounts is the settings door's word,
-        // and Home drew both (user, 2026-12-07). What a bank, an exchange or
+        // "Linked", never "Accounts" (user, 2026-12-07): Home drew both
+        // while Settings was named Accounts. What a bank, an exchange or
         // an app holds for you, linked to Casberi.
         case .apps:            return String(localized: "Linked")
         case .nfts:            return String(localized: "NFTs")

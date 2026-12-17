@@ -88,9 +88,102 @@ extension FeedScreen {
     /// A token's move in a day worth saying on its row.
     static let homeMoveFloor = 0.05
 
-    /// The chips and the card, two rows of Home's list.
+    /// **YOUR MONEY IS ONE CARD (owner, 2026-12-17, canvas "Casberi Home
+    /// alternatives", A5: "ok on a5"; retires "the balance stands on the
+    /// page" and the doors over it, which "crowd the balance").** The
+    /// balance, its day and line, All · Private · Public with Apps and
+    /// Settings as two marks after them, then what you hold. The chips say no
+    /// amount: the balance over them is the picked side's, and a $38,176
+    /// left no room for the marks.
     @ViewBuilder
-    func homeHoldingRows() -> some View {
+    func homeMoneyWidget() -> some View {
+        let lens: HoldingsLens = walletHoldingsLensOn ? HoldingsFold.shared.lens : .all
+        VStack(alignment: .leading, spacing: 0) {
+            homeMoneyStack
+            if let sending = homeSendLine {
+                homeSendText(sending)
+                    .transition(reduceMotion ? .opacity : .push(from: .bottom))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .clipped()
+                    .animation(DS.Motion.slip, value: sending.at)
+                    .padding(.top, DS.Space.s2)
+            }
+            HStack(spacing: DS.Space.s2) {
+                if walletHoldingsLensOn {
+                    homeHoldingChips(lens)
+                } else {
+                    Spacer(minLength: 0)
+                }
+                homeCornerDoors.fixedSize()
+            }
+            .padding(.top, DS.Space.s4)
+            Group {
+                if homePlated { homeHoldingList() } else { homeHoldingsPlaceholder }
+            }
+            // The rows' own air makes up the rest.
+            .padding(.top, HomeSlipPaper.near - (HomeHoldingPitch.line - DS.Mark.row) / 2)
+        }
+        .padding(.horizontal, DS.Space.s4)
+        .padding(.top, HomeSlipPaper.pad)
+        .padding(.bottom, HomeSlipPaper.pad - (HomeHoldingPitch.line - DS.Mark.row) / 2)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
+        // Rows on their way out stay inside the card as it shortens.
+        .clipShape(DSBubble.told(HomeSlipPaper.corner))
+        .bubbleArrives(0, from: DSBubble.dealt)
+    }
+
+    /// **APPS AND SETTINGS, TWO MARKS AFTER PUBLIC (A5).** Apps holds the
+    /// wallet's apps as much as the feed's, so it stands with the money, not
+    /// the feed. Settings was Accounts (owner: "call accounts settings … more
+    /// conceptually familiar"); it takes the attention hue while your
+    /// account's setup waits.
+    private var homeCornerDoors: some View {
+        let yours = YourAccountDemo.shownAddress
+        let pending = homeSetupPending
+        return HStack(spacing: 0) {
+            Button {
+                DSHaptic.selection()
+                ActivitySeen.shared.leavingForPage()
+                route.present(.apps)
+            } label: {
+                homeCornerGlyph(ScopeTileGlyph.apps, ink: DS.textPrimary)
+            }
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text(verbatim: PlaceTab.library.label))
+            Button {
+                if yours == nil {
+                    DSHaptic.selection()
+                    chrome.moveTray = true
+                } else if pending {
+                    DSHaptic.selection()
+                    chrome.moveWalk = true
+                    chrome.moveTray = true
+                } else {
+                    homeOpen(.yourAccount)
+                }
+            } label: {
+                homeCornerGlyph("slider.horizontal.3", ink: pending ? DS.attention : DS.textPrimary)
+            }
+            .buttonStyle(PressSpring())
+            .accessibilityLabel(Text(verbatim: WalletSection.yourAccount.label))
+            .accessibilityValue(pending ? Text("Finish setup") : Text(verbatim: ""))
+        }
+        .background(DS.page, in: DSBubble.reply())
+    }
+
+    private func homeCornerGlyph(_ name: String, ink: Color) -> some View {
+        Image(systemName: name)
+            .dsGlyph(.body)
+            .foregroundStyle(ink)
+            // The chips' height, a finger's width.
+            .frame(width: 46, height: 46)
+            .contentShape(Rectangle())
+    }
+
+    /// What you hold, by the view picked over it.
+    @ViewBuilder
+    private func homeHoldingList() -> some View {
         let fold = HoldingsFold.shared
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         let lensOn = walletHoldingsLensOn
@@ -108,15 +201,7 @@ extension FeedScreen {
         // One height for every view, so a pick moves nothing under the card.
         let lines = max(rows.lines, privately.count, publicly.count)
 
-        if lensOn {
-            homeHoldingChips(lens, mask: mask)
-                .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
-                                     bottom: HomeSlipPaper.near, trailing: HomeSlipPaper.margin))
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
-                .homeHoldingReads(self, lent: lent)
-        }
-        HomeHoldingsCard(lines: lines, view: lens) {
+        let list = HomeHoldingsCard(lines: lines, view: lens, plain: true) {
             switch lens {
             case .all:
                 homeAllRows(assets, opens: listed.opens, tokens: tokens, shown: rows.shown, apps: apps,
@@ -143,34 +228,20 @@ extension FeedScreen {
                 }
             }
         }
-        .bubbleArrives(1, from: DSBubble.dealt)
-        .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
-                             bottom: HomeSlipPaper.gap, trailing: HomeSlipPaper.margin))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
         .task(id: lines) { HomeHeadShape.remember(lines) }
+        if lensOn { list.homeHoldingReads(self, lent: lent) } else { list }
     }
 
     // MARK: - The chips
 
-    /// All, Private and Public with what each comes to, but the one picked:
-    /// its figure is the balance over it. One size with the feed's chips
+    /// All, Private and Public, words alone (A5, 2026-12-17): the balance over
+    /// them says what the picked one comes to. One size with the feed's chips
     /// (2026-12-16): a step larger read as a miss. They wrap before a figure
     /// is cut.
-    private func homeHoldingChips(_ lens: HoldingsLens, mask: String?) -> some View {
+    private func homeHoldingChips(_ lens: HoldingsLens) -> some View {
         let fold = HoldingsFold.shared
-        let sides = homeSides
-        let all = portfolioShown.map { homeBalanceUSD($0) } ?? 0
-        let figure: (HoldingsLens) -> String? = { one in
-            if one == lens { return nil }
-            return switch one {
-            case .all: mask ?? WalletValue.exactMoney(all)
-            case .privately: mask ?? WalletValue.exactMoney(sides.privateUSD)
-            case .publicly: mask ?? WalletValue.exactMoney(sides.publicUSD)
-            }
-        }
         let chip: (HoldingsLens) -> DSBubbleChip = { one in
-            DSBubbleChip(words: one.label, figure: figure(one), on: lens == one, small: true) { fold.pick(one) }
+            DSBubbleChip(words: one.label, on: lens == one, small: true) { fold.pick(one) }
         }
         return ViewThatFits(in: .horizontal) {
             HStack(spacing: DS.Space.s1) { ForEach(HoldingsLens.allCases) { chip($0) } }
@@ -432,7 +503,7 @@ extension FeedScreen {
     /// The card while the first read is out: as many grey rows as stood last
     /// time, so nothing under it moves when the money lands.
     var homeHoldingsPlaceholder: some View {
-        HomeHoldingsCard(lines: HomeHeadShape.lines) {
+        HomeHoldingsCard(lines: HomeHeadShape.lines, plain: true) {
             ForEach(0..<HomeHeadShape.lines, id: \.self) { _ in
                 HomeHoldingLine(name: "", act: nil) { Circle().fill(DSSkeleton.shape) }
                     .overlay(alignment: .leading) {
@@ -442,12 +513,6 @@ extension FeedScreen {
                     .overlay(alignment: .trailing) { HomeHeadShape.bar(width: 48, height: 12) }
             }
         }
-        // The chips' own height over it.
-        .padding(.top, walletHoldingsLensOn ? 46 + HomeSlipPaper.near : 0)
-        .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
-                             bottom: HomeSlipPaper.gap, trailing: HomeSlipPaper.margin))
-        .listRowBackground(Color.clear)
-        .listRowSeparator(.hidden)
         .accessibilityHidden(true)
     }
 }
@@ -509,10 +574,28 @@ extension AnyTransition {
 struct HomeHoldingsCard<Rows: View>: View {
     let lines: Int
     var view: HoldingsLens = .all
+    /// Inside the money card (2026-12-17): the rows alone, on its grey.
+    var plain = false
     @ViewBuilder let rows: () -> Rows
     @ScaledMetric(relativeTo: .title3) private var pitch: CGFloat = HomeHoldingPitch.line
 
+    @ViewBuilder
     var body: some View {
+        if plain { list } else { card }
+    }
+
+    private var card: some View {
+        list
+            .padding(.horizontal, DS.Space.s4)
+            // A row's own air is part of it: the marks end as far from the
+            // card's edge as they start from its side.
+            .padding(.vertical, HomeSlipPaper.pad - (HomeHoldingPitch.line - DS.Mark.row) / 2)
+            .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
+            // Rows on their way out stay inside the card as it shortens.
+            .clipShape(DSBubble.told(HomeSlipPaper.corner))
+    }
+
+    private var list: some View {
         ZStack(alignment: .top) {
             // The card stays and its rows change: one view goes before the
             // next comes, so two lists are never read through each other.
@@ -523,13 +606,6 @@ struct HomeHoldingsCard<Rows: View>: View {
             // From the top: a place opening grows the card under its rows,
             // and nothing above it moves.
             .frame(maxWidth: .infinity, minHeight: pitch * CGFloat(lines), maxHeight: .infinity, alignment: .top)
-            .padding(.horizontal, DS.Space.s4)
-            // A row's own air is part of it: the marks end as far from the
-            // card's edge as they start from its side.
-            .padding(.vertical, HomeSlipPaper.pad - (HomeHoldingPitch.line - DS.Mark.row) / 2)
-            .background(HomeSlipPaper.fill, in: DSBubble.told(HomeSlipPaper.corner))
-            // Rows on their way out stay inside the card as it shortens.
-            .clipShape(DSBubble.told(HomeSlipPaper.corner))
     }
 }
 

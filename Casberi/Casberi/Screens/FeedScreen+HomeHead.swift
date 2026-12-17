@@ -41,7 +41,12 @@ extension FeedScreen {
             // lead the page at the title's rung, over the balance; they stood
             // between the money and the feed, a fourth strip. The address and
             // its copy left Home: Receive has them.
-            if !homeBare || !panel {
+            // **NOTHING STANDS OVER THE BALANCE (owner, 2026-12-17, canvas
+            // "Casberi Home alternatives", A5: "ok on a5").** With money to
+            // show, Apps and Settings are two marks beside Public in the money
+            // card and Risks is a widget; the row of doors is the start's alone.
+            let merged = homeMoneyMerged
+            if !merged, !homeBare || !panel {
                 homeAccountLine(apps: homePlated || !panel, bare: homeBare)
                     // The cards' edge, so their words stand in the rows' column.
                     .listRowInsets(.init(top: 0, leading: HomeSlipPaper.margin,
@@ -49,11 +54,19 @@ extension FeedScreen {
                     .feedRowBackground()
                     .listRowSeparator(.hidden)
             }
-            homeMoneyCard
-                // In the rows' column (§763), the page's own black behind it.
-                .listRowInsets(.init(top: homeBare ? DS.Space.s2 : 0, leading: DSRoomChassis.rowInset - DS.Space.s3,
-                                     bottom: homeBare ? DS.Space.s2 : homeSendLine == nil ? HomeSlipPaper.gap : 0,
-                                     trailing: DSRoomChassis.rowInset - DS.Space.s3))
+            Group {
+                if merged {
+                    homeMoneyWidget()
+                        .listRowInsets(.init(top: DS.Space.s2, leading: HomeSlipPaper.margin,
+                                             bottom: HomeSlipPaper.gap, trailing: HomeSlipPaper.margin))
+                } else {
+                    homeMoneyCard
+                        // In the rows' column (§763), the page's own black behind it.
+                        .listRowInsets(.init(top: homeBare ? DS.Space.s2 : 0, leading: DSRoomChassis.rowInset - DS.Space.s3,
+                                             bottom: homeBare ? DS.Space.s2 : HomeSlipPaper.gap,
+                                             trailing: DSRoomChassis.rowInset - DS.Space.s3))
+                }
+            }
                 .feedRowBackground()
                 .listRowSeparator(.hidden)
                 // What the Wallet's own Home asked for as it stood (§1526,
@@ -93,29 +106,6 @@ extension FeedScreen {
             // private").** Its doors left the feed's panel: the panel is
             // what is new, the head is your money.
             if !homeBare {
-                // Your own send being checked, under the balance's line. A
-                // reading that is behind says so beside the change
-                // (`HomeArrivalBalance.stamp`).
-                if let sending = homeSendLine {
-                    homeSendText(sending)
-                        .transition(reduceMotion ? .opacity : .push(from: .bottom))
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .clipped()
-                        .animation(DS.Motion.slip, value: sending.at)
-                        .listRowInsets(.init(top: DS.Space.s1, leading: DSRoomChassis.rowInset,
-                                             bottom: HomeSlipPaper.gap, trailing: DSRoomChassis.rowInset))
-                        .feedRowBackground()
-                        .listRowSeparator(.hidden)
-                }
-                // **WHAT YOU HOLD IS ON HOME (2026-12-16), second, between
-                // the balance it adds up to and the places that do not.**
-                if homePlated {
-                    homeHoldingRows()
-                } else if homeReadingHead {
-                    // The card holds its place while the first read is out,
-                    // so nothing under it moves when the figures land.
-                    homeHoldingsPlaceholder
-                }
                 // **THE FIVE PLACES LEFT THE SLIP (owner, 2026-12-14, canvas
                 // "Home as a collage", 1: "lets ship 1 … but make the values
                 // gray").** The slip holds what adds up; the places that do
@@ -134,7 +124,7 @@ extension FeedScreen {
         .environment(\.rowPressGlows, true)
     }
 
-    private func homeSendText(_ sending: OwnSendPending.Note) -> some View {
+    func homeSendText(_ sending: OwnSendPending.Note) -> some View {
         Group {
             if sending.feeOnly {
                 Text("After a fee of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
@@ -232,8 +222,13 @@ extension FeedScreen {
         return note
     }
 
+    /// Your money is one card: the balance, Private and Public, what you
+    /// hold, and the two marks (A5, 2026-12-17). The start and a scope with
+    /// nothing to read keep the figure on the page.
+    var homeMoneyMerged: Bool { !homeBare && (homePlated || homeReadingHead) }
+
     @ViewBuilder
-    private var homeMoneyStack: some View {
+    var homeMoneyStack: some View {
         let mask = BalancePrivacy.shared.withheld ? BalancePrivacy.mask : nil
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             if let shown = portfolioShown, shown.totalUSD > 0 {
@@ -675,7 +670,11 @@ extension FeedScreen {
         }
         #endif
         var out: [WalletSection] = RoundUps.setting.on ? [.roundUps] : []
-        out += [.spending, .watchlist]
+        out.append(.spending)
+        // **RISKS IS ALWAYS HERE (prd §1847)**, a widget since the doors
+        // left the balance (2026-12-17), between what you spent and watch.
+        if !walletAccountSlots.allSatisfy(\.id.isEmpty) { out.append(.threats) }
+        out.append(.watchlist)
         if !FollowedNews.followed.isEmpty { out.append(.following) }
         return out
     }
@@ -687,6 +686,7 @@ extension FeedScreen {
         case .spending: homeStatementLine
         case .watchlist: homeWatchLine
         case .following: homeFollowingLine
+        case .threats: homeRisksLine
         default: EmptyView()
         }
     }
@@ -1149,6 +1149,18 @@ extension FeedScreen {
                 homeOpen(.following)
             }
             .task { FollowedNews.shared.refresh(modelContext) }
+        }
+    }
+
+    /// **RISKS (2026-12-17, was the door over the balance):** how many are
+    /// unseen, in the attention ink; none, a grey word.
+    var homeRisksLine: some View {
+        let risks = homeRisksUnseen
+        return homeActivityLine(WalletSection.threats.label,
+                                figure: risks > 0 ? Text("\(risks) new") : Text("Nothing new"),
+                                short: risks > 0 ? Text("\(risks) new").foregroundStyle(DS.attentionInk)
+                                    : Text("Nothing new").foregroundStyle(DS.textSecondary)) {
+            homeOpen(.threats)
         }
     }
 
