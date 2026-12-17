@@ -7114,8 +7114,7 @@ struct MoveSentence: View, Equatable {
             if aztecHere {
                 // Its chain alone, as every place (prd §1985): the token
                 // picked already keeps to what it takes (`aztecHere`).
-                toRow("Aztec", sub: onlyPrivate ? String(localized: "Pays Aztec accounts") : nil,
-                      trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
+                toRow("Aztec", sub: onlyPrivate ? String(localized: "Pays Aztec accounts") : nil, trailing: placeFigure(totals["aztec"]), image: "brand-aztec") {
                     goAztec(.deposit)
                 }
             }
