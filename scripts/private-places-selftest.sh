@@ -53,18 +53,16 @@ check(P.answer(.limits, .pools, symbol: "USDC", read: none) == nil, "an unread m
 check(P.earns(.tacit, symbol: "TAC", read: none).map { !$0.contains("%") } ?? false, "Tacit unread names no figure")
 
 // The figures.
-check(P.earns(.pools, symbol: "USDC", read: read) == "2.0% in Aave", "Privacy Pools earns in Aave at the rate read")
-check(P.earns(.aztec, symbol: "USDC", read: read) == "Nothing", "Aztec earns nothing")
+check(P.earns(.pools, symbol: "USDC", read: read) == "Earns 2.0% in Aave", "Privacy Pools earns in Aave at the rate read")
+check(P.earns(.aztec, symbol: "USDC", read: read) == "Earns nothing", "Aztec says it earns nothing, never a bare Nothing")
+for place in P.Place.allCases {
+    check(P.earns(place, symbol: "ETH", read: read)?.hasPrefix("Earns") == true, "\(place.name)'s line says Earns")
+}
 check(P.answer(.cost, .pools, symbol: "USDC", read: read) == "0.5%", "the vetting fee as a percent")
 check(P.answer(.cost, .pools, symbol: "USDC", read: P.Read(poolsVettingBps: 0)) == "Nothing to move in", "no vetting fee says so")
 check(P.answer(.soon, .aztec, symbol: "USDC", read: read) == "5 to 15 minutes", "Aztec's move in is Shield's, not a send's 20 seconds")
 check(P.answer(.limits, .pools, symbol: "ETH", read: read) == "At least $11 or 0.005 ETH", "the minimum as read")
 check(P.answer(.pays, .aztec, symbol: "USDC", read: read)?.contains("Ethereum") == true, "Aztec also pays Ethereum addresses")
-
-// The pocket before a token: every place this phone has, A–Z.
-check(P.offered(P.Open(aztec: true, pools: true, railgun: true, tacit: true)).map(\.rawValue)
-      == ["aztec", "pools", "railgun", "starfish", "tacit"], "the pocket holds every place, A–Z")
-check(P.offered(P.Open(pools: true)).map(\.rawValue) == ["pools"], "a place this phone cannot move into is not in the pocket")
 
 // Nothing ranks.
 for place in P.Place.allCases {
@@ -93,7 +91,7 @@ mutate() {
 }
 mutate "Privacy Pools takes WETH"           's/poolsTokens: Set<String> = \["ETH", "USDC", "USDT"\]/poolsTokens: Set<String> = ["ETH", "USDC", "USDT", "WETH"]/'
 mutate "a closed place is listed"           's/if open\.railgun \{ out\.append\(\.railgun\) \}/out.append(.railgun)/'
-mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "\\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "\\(percent(read.poolsRate ?? 0.02)) in Aave")/'
+mutate "an unread rate is guessed"          's/return read\.poolsRate\.map \{ String\(localized: "Earns \\\(percent\(\$0\)\) in Aave"\) \}/return String(localized: "Earns \\(percent(read.poolsRate ?? 0.02)) in Aave")/'
 mutate "Aztec moves in at a send's pace"    's/case \(\.soon, \.aztec\): return String\(localized: "5 to 15 minutes"\)/case (.soon, .aztec): return String(localized: "About 20 seconds")/'
 mutate "Starfish leads, not A–Z"            's/(        if open\.aztec, aztecTokens\.contains\(s\) \{ out\.append\(\.aztec\) \}\n)/        if open.tacit, starfishTokens.contains(s) { out.append(.starfish) }\n$1/'
 
@@ -101,7 +99,6 @@ mutate "Starfish leads, not A–Z"            's/(        if open\.aztec, aztecT
 [[ -f "$CHAT" ]] || fail "the thread ($CHAT) is gone"
 grep -q 'PrivatePlaces\.takes(' "$CHAT" || fail "the thread does not ask which places take the token"
 grep -q 'PrivatePlaces\.answer(' "$CHAT" || fail "the thread does not ask the places' answers"
-grep -q 'PrivatePlaces\.offered(' "$CHAT" || fail "the pocket does not hold the places this phone has"
 grep -q 'ReceiveWords\.facts' "$CHAT" && fail "the thread reads Receive's facts, which describe being paid"
 grep -qi '"[^"]*\bbest\b' "$CHAT" && fail "the thread says best"
 print "  ok   the thread reads this model, never Receive's facts"

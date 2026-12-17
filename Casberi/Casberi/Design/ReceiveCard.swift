@@ -361,6 +361,9 @@ struct ReceiveTitleCard: View {
     var act: (word: String, run: () -> Void)? = nil
     /// What just came in from the other pocket (`PocketMove`).
     var news: ReceiveCardNews? = nil
+    /// The pocket shut, with no place in it: the front stands alone, over no
+    /// card's foot, its top corners the pocket's.
+    var alone = false
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -368,8 +371,8 @@ struct ReceiveTitleCard: View {
     @State private var dealt: Bool
 
     init(_ title: String, figure: Double? = nil, deal: Int? = nil, act: (word: String, run: () -> Void)? = nil,
-         news: ReceiveCardNews? = nil) {
-        self.title = title; self.figure = figure; self.deal = deal; self.act = act; self.news = news
+         news: ReceiveCardNews? = nil, alone: Bool = false) {
+        self.title = title; self.figure = figure; self.deal = deal; self.act = act; self.news = news; self.alone = alone
         _dealt = State(initialValue: deal == nil)
     }
 
@@ -402,7 +405,9 @@ struct ReceiveTitleCard: View {
             // The pocket's own front: its width, its grey, its foot's corners.
             .padding(.horizontal, ReceivePocketShape.lip)
             .background {
-                UnevenRoundedRectangle(cornerRadii: .init(bottomLeading: ReceivePocketShape.radius, bottomTrailing: ReceivePocketShape.radius),
+                UnevenRoundedRectangle(cornerRadii: .init(topLeading: alone ? ReceivePocketShape.radius : 0,
+                                                          bottomLeading: ReceivePocketShape.radius, bottomTrailing: ReceivePocketShape.radius,
+                                                          topTrailing: alone ? ReceivePocketShape.radius : 0),
                                        style: .continuous).fill(ReceiveCardTint.title)
             }
             .padding(.horizontal, -ReceivePocketShape.lip)
@@ -413,7 +418,7 @@ struct ReceiveTitleCard: View {
             .gesture(TapGesture())
             .accessibilityRemoveTraits(.isButton)
             // In front of its last place, over that card's foot.
-            .padding(.top, -overlap)
+            .padding(.top, alone ? -ReceivePocketShape.lip : -overlap)
             .offset(y: dealt ? 0 : dealRise)
             .opacity(dealt || dealRise > ReceiveDeck.dealRise ? 1 : 0)
             .onAppear {

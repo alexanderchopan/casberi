@@ -42,16 +42,15 @@ struct MakePrivateChat: View {
     /// What each card's line answers: nil is Earns.
     @State private var topic: PrivatePlaces.Question?
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-
     private var token: Token? { chosen.flatMap { id in tokens.first { $0.id == id } } }
 
-    /// The places in the pocket: every one you have before a token is
-    /// answered, then those that take it. A token off Ethereum, or one no
-    /// place takes, leaves every place standing, none to tap.
-    private var shown: (places: [PrivatePlaces.Place], takes: Bool) {
-        guard let token, token.onEthereum else { return (PrivatePlaces.offered(open), false) }
-        let takes = PrivatePlaces.takes(token.symbol, open: open)
-        return takes.isEmpty ? (PrivatePlaces.offered(open), false) : (takes, true)
+    /// **THE POCKET OPENS WHEN IT HAS SOMETHING TO SAY (owner, 2026-12-17).**
+    /// Shut, it is Private and your total; a token answered raises the
+    /// places that take it, each with its line. Shut too for a token off
+    /// Ethereum or one no place takes: the thread says why.
+    private var shown: [PrivatePlaces.Place] {
+        guard let token, token.onEthereum else { return [] }
+        return PrivatePlaces.takes(token.symbol, open: open)
     }
 
     var body: some View {
@@ -59,8 +58,12 @@ struct MakePrivateChat: View {
             ScrollViewReader { reader in
                 MoveDeckScroll(spacing: DSBubble.gap) {
                     pocket
-                        .padding(.bottom, DS.Space.s3)
+                    // What the cards' lines answer, under the cards they change.
+                    if !shown.isEmpty {
+                        topics.padding(.top, DS.Space.s1)
+                    }
                     told(String(localized: "What do you want to make private?"))
+                        .padding(.top, DS.Space.s3)
                     if let token {
                         yours(token.onEthereum ? token.symbol : String(localized: "\(token.symbol) on \(token.network)")) {
                             withAnimation(DS.Motion.standard) { chosen = nil; topic = nil }
@@ -89,18 +92,19 @@ struct MakePrivateChat: View {
 
     /// Your Private pocket, its front your private total, as Move draws it.
     private var pocket: some View {
-        let (places, takes) = shown
+        let places = shown
         let home = BalancePrivacy.shared.hidden ? nil : MoveMenuFigures.shared.home
         return ReceivePocket {
             ForEach(Array(places.enumerated()), id: \.element) { i, place in
-                let figure = takes ? line(place) : nil
+                let figure = line(place)
                 PrivatePlaceCard(place: place,
-                                 line: takes ? (figure ?? (ratesReading ? String(localized: "Reading") : String(localized: "Not read"))) : nil,
-                                 unread: takes && figure == nil, first: i == 0,
-                                 tap: takes ? { if let token { go(place, token) } } : nil)
-                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .scale(scale: 0.96, anchor: .bottom)))
+                                 line: figure ?? (ratesReading ? String(localized: "Reading") : String(localized: "Not read")),
+                                 unread: figure == nil, first: i == 0,
+                                 tap: { if let token { go(place, token) } })
+                    // Each rises out of the pocket, from behind its front.
+                    .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 48)))
             }
-            ReceiveTitleCard(String(localized: "Private"), figure: home?.privateUSD)
+            ReceiveTitleCard(String(localized: "Private"), figure: home?.privateUSD, alone: places.isEmpty)
         }
     }
 
@@ -135,8 +139,6 @@ struct MakePrivateChat: View {
         } else if PrivatePlaces.takes(token.symbol, open: open).isEmpty {
             told(String(localized: "No private place takes \(token.symbol)."))
             reply(String(localized: "Swap it")) { swap(token) }
-        } else {
-            topics
         }
     }
 
@@ -146,7 +148,7 @@ struct MakePrivateChat: View {
             topicChip(nil, String(localized: "Earns"))
             ForEach(PrivatePlaces.Question.allCases) { q in topicChip(q, q.words) }
         }
-        .frame(maxWidth: .infinity, alignment: .trailing)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .transition(arrives)
     }
 

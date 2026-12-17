@@ -189,16 +189,18 @@ Make private and Bridge live inside those pages.
   tell the places apart. Four doors open one page: Make private on Move's
   Public pocket (the money it acts on), on a token's page and its long press,
   and a reply under Home's balance when public money arrives on Ethereum.
-  The page leads with your Private pocket, its places as Move draws them;
+  The page leads with your Private pocket, shut: its name and total;
   under it Casberi asks what you want to make private, and your tap on a
   public token is your answer (the doors that know the token answer it for
-  you). The places that do not take it leave the pocket, and each one left
-  says under its name what it earns. Choices under the thread (Earns, How
-  soon, Cost, Limits, Who you can pay) change those lines in place, so the
-  page never grows. Places stand A–Z, nothing is called best, and a figure
+  you). The places that take it rise out of the pocket, each saying under
+  its name what it earns ("Earns nothing", "Earns 2.0% in Aave"). Choices
+  right under the cards (Earns, How soon, Cost, Limits, Who you can pay)
+  change those lines in place, so the page never grows. Places stand A–Z, nothing is called best, and a figure
   not read says "Not read". A tap on a place opens its own page with the
   token in hand, and its back returns to the pocket. A token on Base or
-  Robinhood answers "Swap it to Ethereum". The facts are the move-in ones
+  Robinhood answers "Swap it to Ethereum": Swap opens on the same token on
+  Ethereum, and once that swap lands its receipt (or a toast, if the sheet
+  has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
   who already knows where to go.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what

@@ -120,6 +120,18 @@ totals stand where they were, then roll to the new ones as Private says
 and a send out of Private never play. The place it went to is not known
 from the totals, so no card is brought forward.
 
+## Four fixes (2026-12-17, same day)
+
+- The pocket is shut until a token is answered (owner: the five cards said
+  nothing before then and pushed your tokens off the screen). Shut, the
+  front stands alone, its top corners the pocket's (`ReceiveTitleCard.alone`).
+- A Base or Robinhood token's "Swap it to Ethereum" fills Swap's To with the
+  same token on Ethereum, and the plan is kept (`privateAfterSwap`): the
+  landed receipt offers Make private, or a toast does where the sheet has
+  closed (`MoveSentence.offerPrivate`). Another verb drops the plan.
+- Every first line says "Earns": a bare "Nothing" read as nothing of yours.
+- The choices stand right under the cards they change, at the left.
+
 ## Done when
 
 - USDC, ETH, LINK and a Base token each walk through on the simulator.

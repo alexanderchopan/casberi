@@ -279,6 +279,11 @@ struct MoveSentence: View, Equatable {
     @State private var privateOnly = false
     /// The token the thread was answered with, by `chatTokens`' id.
     @State private var chatToken: String?
+    /// **MAKE PRIVATE REMEMBERS ITS SWAP (owner, 2026-12-17).** A token on
+    /// Base or Robinhood went to Swap, filled to the same token on Ethereum,
+    /// and the plan was dropped there; this is the symbol the swap was for,
+    /// so its receipt offers Make private once it lands.
+    @State private var privateAfterSwap: String?
     /// The thread's rates are being asked for.
     @State private var chatRatesReading = false
     /// Every network has answered once: a choice of one can be told from a read still landing.
@@ -642,6 +647,9 @@ struct MoveSentence: View, Equatable {
         var tags: [String] = []
         /// The TAC this swap bought: the receipt offers Make private (prd §2069).
         var tac: String? = nil
+        /// The token a swap Make private started brought to Ethereum: the
+        /// receipt offers Make private again, the token answered (2026-12-17).
+        var makePrivate: String? = nil
         /// Which move this receipt is: two alike sentences are two receipts,
         /// and a watch writes only on its own.
         var id = UUID()
@@ -976,6 +984,22 @@ struct MoveSentence: View, Equatable {
                       withID: nil, buy: nil, buyOn: nil, to: "", at: Date())
         d.privateOnly = true
         return d
+    }
+
+    /// The toast where the sheet closed before the swap landed: Make private,
+    /// the token answered.
+    static func offerPrivate(_ symbol: String, after seconds: Double, account: String, in chrome: ShellChrome) {
+        Task { @MainActor in
+            try? await Task.sleep(for: .seconds(seconds))
+            guard !chrome.moveTray, let draft = privateDraft(symbol: symbol, parts: nil, account: account) else { return }
+            chrome.flash(String(localized: "Your \(symbol) is on Ethereum"),
+                         action: .init(label: String(localized: "Make private")) {
+                             chrome.toast = nil
+                             chrome.toastAction = nil
+                             chrome.moveDraft = draft
+                             chrome.moveTray = true
+                         }, seconds: TacitAfterSwap.stands)
+        }
     }
 
     /// Some private place takes this Ethereum token: Railgun any (prd
@@ -1807,12 +1831,7 @@ struct MoveSentence: View, Equatable {
             if chatShown {
                 MakePrivateChat(tokens: chatTokens, reading: !heldEverywhere, chosen: $chatToken, open: chatOpen,
                                 read: chatRead(chatToken.flatMap { id in chatTokens.first { $0.id == id }?.symbol }),
-                                pick: chatPick, go: chatGo, swap: { t in
-                                    chatPick(t)
-                                    privateOnly = false
-                                    chatToken = nil
-                                    pickVerb(.swap)
-                                }, leave: { withAnimation(DS.Motion.standard) { chatLeave() } },
+                                pick: chatPick, go: chatGo, swap: { t in chatSwap(t) }, leave: { withAnimation(DS.Motion.standard) { chatLeave() } },
                                 ratesReading: chatRatesReading)
                     .transition(.opacity)
                     .task {
@@ -3553,6 +3572,7 @@ struct MoveSentence: View, Equatable {
         if v != verb, focus != nil { focus = nil }
         // Make private's thread is Send's alone: another verb, and Send after it, is whole.
         if v != .send { privateOnly = false; chatToken = nil }
+        if v != .swap { privateAfterSwap = nil }
         withAnimation(DS.Motion.standard) {
             open = nil
             guard v != verb || receipt != nil || privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen || tacitOutOpen || tacitFarm != nil || tacitSwapTo != nil || poolsSwapFrom != nil || peerPick != nil else { return }
@@ -3750,6 +3770,49 @@ struct MoveSentence: View, Equatable {
         let tacit = TacitAccount.shared
         return PrivatePlaces.Read(poolsRate: rate, poolsVettingBps: store.vettingBps(symbol: sym),
                                   poolsLeast: pools.leastWords, tacitRate: tacit.reading.flatMap { tacit.earnRate($0) })
+    }
+
+    /// To Swap from the thread: off Ethereum, the same token on Ethereum
+    /// filled in as what you get, and the plan kept for the receipt. A token
+    /// no place takes opens Swap with only From filled.
+    private func chatSwap(_ t: MakePrivateChat.Token) {
+        chatPick(t)
+        privateOnly = false
+        chatToken = nil
+        pickVerb(.swap)
+        guard !t.onEthereum, let h = with else { privateAfterSwap = nil; return }
+        privateAfterSwap = t.symbol
+        let from = network, on = Op.ethereum
+        buyOn = on
+        buy = equivalent(h.token, from: from, to: on)
+        // Ethereum's list read first where the token is not ETH or dollars.
+        if buy == nil {
+            Task { @MainActor in
+                if listedBy[on.chainId] == nil { listedBy[on.chainId] = await Tokens.list(on) }
+                if buy == nil { buy = equivalent(h.token, from: from, to: on) }
+            }
+        }
+    }
+
+    /// The receipt's Make private: the thread again, its token answered
+    /// with the one now on Ethereum.
+    private func makePrivateAfterSwap(_ symbol: String) {
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) {
+            receipt = nil
+            orderShown = nil
+            verb = .send
+            network = Op.ethereum
+            networkPicked = true
+            amount = ""
+            inDollars = true
+            buy = nil
+            buyOn = nil
+            privateOnly = true
+            let named = (heldBy[Op.ethereum.chainId] ?? []).filter { $0.token.symbol.caseInsensitiveCompare(symbol) == .orderedSame }
+            with = named.count == 1 ? named[0] : nil
+            chatToken = with.map { "\(Op.ethereum.chainId)|\($0.id)" }
+        }
     }
 
     /// Back from the thread: Move's menu, and Send whole after it.
@@ -9184,6 +9247,12 @@ struct MoveSentence: View, Equatable {
                 }
                 .buttonStyle(RowPress())
             }
+            if let symbol = r.makePrivate {
+                Button { makePrivateAfterSwap(symbol) } label: {
+                    MoveReceiptRow(title: String(localized: "Make private"), ink: DS.moveInk) { MoveFactMark(lead: .symbol("eye.slash")) }
+                }
+                .buttonStyle(RowPress())
+            }
             if let tac = r.tac {
                 Button {
                     TacitAfterSwap.opening = tac
@@ -10630,6 +10699,15 @@ struct MoveSentence: View, Equatable {
                 if case .landed = sent.outcome, !sweeping, let tac = TacitAfterSwap.bought(batch, on: net) {
                     made.tac = tac
                     if away.went { TacitAfterSwap.offer(tac, after: MoveStepCapsule.lands + 0.4, in: chrome) }
+                }
+                // The swap Make private sent you on: its token can go private now.
+                if let symbol = privateAfterSwap {
+                    privateAfterSwap = nil
+                    if case .landed = sent.outcome, !sweeping, made.tac == nil,
+                       batch.contains(where: { if case .swap(let x) = $0 { x.buy.symbol.caseInsensitiveCompare(symbol) == .orderedSame } else { false } }) {
+                        made.makePrivate = symbol
+                        if away.went { Self.offerPrivate(symbol, after: MoveStepCapsule.lands + 0.4, account: account, in: chrome) }
+                    }
                 }
                 if let took { made.detail = [made.detail, took].filter { !$0.isEmpty }.joined(separator: " · ") }
                 // A token a swap just bought is spendable now, not when the

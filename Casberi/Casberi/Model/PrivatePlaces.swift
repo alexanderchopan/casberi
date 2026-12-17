@@ -82,18 +82,6 @@ enum PrivatePlaces {
     /// Starfish's own list (`TacitStarfish.assets`); wstETH is Earn's.
     static let starfishTokens: Set<String> = ["ETH", "TAC", "DAI"]
 
-    /// Every place this phone can move into, whatever the token, A–Z.
-    static func offered(_ open: Open) -> [Place] {
-        Place.allCases.filter { p in
-            switch p {
-            case .aztec: open.aztec
-            case .pools: open.pools
-            case .railgun: open.railgun
-            case .starfish, .tacit: open.tacit
-            }
-        }
-    }
-
     /// The places that take `symbol` from your public account on Ethereum,
     /// A–Z. Railgun takes any Ethereum token.
     static func takes(_ symbol: String, open: Open) -> [Place] {
@@ -112,16 +100,18 @@ enum PrivatePlaces {
         (r * 100).formatted(.number.precision(.fractionLength(1))) + "%"
     }
 
-    /// What it earns once in, the thread's first answer; nil unread.
+    /// What it earns once in, the first line on each card; nil unread.
+    /// **EACH SAYS "EARNS" (owner, 2026-12-17):** a bare "Nothing" under a
+    /// place read as nothing of yours being there.
     static func earns(_ place: Place, symbol: String, read: Read) -> String? {
         switch place {
-        case .aztec, .railgun: return String(localized: "Nothing")
-        case .pools: return read.poolsRate.map { String(localized: "\(percent($0)) in Aave") }
+        case .aztec, .railgun: return String(localized: "Earns nothing")
+        case .pools: return read.poolsRate.map { String(localized: "Earns \(percent($0)) in Aave") }
         // Starfish publishes no rate for what it holds (TacitStarfish).
-        case .starfish: return String(localized: "No rate published")
+        case .starfish: return String(localized: "Earns at no published rate")
         case .tacit:
-            return read.tacitRate.map { String(localized: "\(percent($0)) of Tacit's fees") }
-                ?? String(localized: "A share of Tacit's fees")
+            return read.tacitRate.map { String(localized: "Earns \(percent($0)) of Tacit's fees") }
+                ?? String(localized: "Earns a share of Tacit's fees")
         }
     }
 
