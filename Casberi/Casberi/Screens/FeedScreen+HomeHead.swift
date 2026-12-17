@@ -1224,7 +1224,8 @@ extension FeedScreen {
             // **WHO IT WAS WITH RIDES THE CORNER (owner, 2026-12-17, canvas
             // "Tapbacks": "transactions is a candidate for it too b/c we use
             // logos on that widget").**
-            .homeTapback { if let net, !net.faces.isEmpty { HomeDayFaces(faces: net.faces, tapback: true) } }
+            // Always mounted, so a first face lands rather than appears.
+            .homeTapback { HomeDayFaces(faces: net?.faces ?? [], tapback: true) }
         }
         .buttonStyle(PressSpring())
         .accessibilityElement(children: .ignore)

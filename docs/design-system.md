@@ -763,6 +763,9 @@ amounts, and the declined "one card for balance and holdings".
   five, and "Risks ›" at rest. The narrow column starts 24pt lower beside a
   tall Transactions, so no two tops line up. Plus and gear stay in the card,
   never tapbacks: a tapback says whom a bubble is about, those two are verbs.
+  Someone you just paid lands on Transactions' corner as a reaction does: a
+  beat after the figure turns it pops up from the edge (`DS.Motion.stamp`),
+  a fade under Reduce Motion (owner: "2 is good").
   A send of yours still under way stands on your side, pointing right.
   The day stays under Transactions' figure ("today"): without it the figure
   reads as the newest transaction (owner, declining its removal).

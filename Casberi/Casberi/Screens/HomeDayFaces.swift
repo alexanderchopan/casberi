@@ -85,12 +85,18 @@ struct HomeDayFaces: View {
     /// On the bubble's corner (`homeTapback`): overlapping, each ringed.
     var tapback = false
     @Environment(\.colorScheme) private var scheme
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
         HStack(spacing: tapback ? HomeWidgetShape.tapbackOverlap : DS.Space.s1) {
             ForEach(faces, id: \.name) {
                 if tapback {
+                    // **A NEW ONE LANDS AS A REACTION DOES (owner, 2026-12-17:
+                    // "2 is good").** Someone you just paid pops onto the
+                    // corner a beat after the figure turns; Reduce Motion fades.
                     face($0).clipShape(Circle()).homeTapbackRing()
+                        .transition(reduceMotion ? .opacity
+                            : .scale(scale: 0.2, anchor: .bottom).combined(with: .opacity))
                 } else {
                     face($0)
                         // A white logo's disc is lost on a white card.
@@ -98,6 +104,8 @@ struct HomeDayFaces: View {
                 }
             }
         }
+        .animation(tapback ? (reduceMotion ? DS.Motion.fade : DS.Motion.stamp).delay(0.45) : nil,
+                   value: faces.map(\.name))
         .accessibilityHidden(true)
     }
 
