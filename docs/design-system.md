@@ -684,8 +684,8 @@ Not on paper: Transactions' head (In, Out, the comparison and its line, off the 
 The doors over the balance "crowd the balance and make it look like we just
 stuck them up there". One card (`homeMoneyWidget`, `HomeSlipPaper.fill`) holds
 the green balance, its day and "as of", its line, then All · Private · Public
-with **Apps and Settings as two marks after them** in one page-black capsule
-(46pt each, no words; Settings takes the attention hue while setup waits), then
+with **Apps and Settings as two bare marks after them** (46pt each, no words;
+Settings takes the attention hue while setup waits), then
 what you hold. The chips carry **no amounts, for anyone**: the balance over them
 is the picked side's, and the marks need the room. **Accounts is called
 Settings** (owner: "more conceptually familiar"); the page is the same.
@@ -694,6 +694,17 @@ between Statement and Watchlist; no Apps or Settings widget. The start (no
 account, setup pending) keeps its doors row and the figure on the page.
 Supersedes below: the balance in no card, the doors as bubbles, the chips'
 amounts, and the declined "one card for balance and holdings".
+- **The finish (2026-12-17, owner, canvas "One card": "you could build the six
+  now").** The marks stand bare, no capsule: in black they read as two more
+  filters. The last glyph ends on the amounts' edge, so the card has one edge
+  each side. **Apps stays with the money**, not at the head of the feed's
+  chips: those draw only while an app has something new, and Apps also
+  connects the money apps (Tacit, Wise, Coinbase) that land in this card.
+  **A fresh balance is not dated:** "as of" only once the reading is older
+  than the holdings window (ten minutes, `homeDated`). **The line has air**
+  (12pt over it, 20pt under it to the chips). **One app says its name:**
+  Linked held by one app is that app's name over its mark; two or more keep
+  "Linked" and the marks two by two.
 
 **Home is three cards, and Needs you when something waits (2026-12-16, owner: "these are just superb!"; "i don't
 think we want to put holdings on home and then also on a second page, that just

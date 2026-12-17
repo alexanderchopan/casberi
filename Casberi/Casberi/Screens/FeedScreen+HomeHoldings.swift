@@ -116,7 +116,9 @@ extension FeedScreen {
                 }
                 homeCornerDoors.fixedSize()
             }
-            .padding(.top, DS.Space.s4)
+            // The line's own air under it (2026-12-17): it was pressed
+            // between the day and the chips.
+            .padding(.top, DS.Space.s4 + DS.Space.s1)
             Group {
                 if homePlated { homeHoldingList() } else { homeHoldingsPlaceholder }
             }
@@ -138,6 +140,13 @@ extension FeedScreen {
     /// the feed. Settings was Accounts (owner: "call accounts settings … more
     /// conceptually familiar"); it takes the attention hue while your
     /// account's setup waits.
+    /// **BARE, ON THE AMOUNTS' EDGE (owner, 2026-12-17, canvas "One card":
+    /// "you could build the six now").** The black capsule set the two marks
+    /// beside the chips as a fourth and fifth filter; bare, they read as
+    /// doors. The last glyph ends where the amounts under it do: the 46pt
+    /// target keeps its width past the card's column. Apps stays here, not
+    /// at the head of the feed's chips: those draw only while an app has
+    /// something new, so someone with a wallet alone would lose the door.
     private var homeCornerDoors: some View {
         let yours = YourAccountDemo.shownAddress
         let pending = homeSetupPending
@@ -169,8 +178,11 @@ extension FeedScreen {
             .accessibilityLabel(Text(verbatim: WalletSection.yourAccount.label))
             .accessibilityValue(pending ? Text("Finish setup") : Text(verbatim: ""))
         }
-        .background(DS.page, in: DSBubble.reply())
+        .padding(.trailing, -Self.homeCornerInset)
     }
+
+    /// The air inside a corner mark's target, beside its glyph.
+    static let homeCornerInset: CGFloat = DS.Space.s3
 
     private func homeCornerGlyph(_ name: String, ink: Color) -> some View {
         Image(systemName: name)
@@ -278,7 +290,12 @@ extension FeedScreen {
         // What your apps hold leads: the biggest part of most balances, and
         // the one line here that goes to a page.
         if !apps.isEmpty {
-            HomeLinkedLine(apps: walletHolderGroups.apps.sorted { $0.usd > $1.usd }.map(Self.venueMark),
+            let holders = walletHolderGroups.apps.sorted { $0.usd > $1.usd }
+            let marks = holders.map(Self.venueMark)
+            // **ONE APP SAYS ITS NAME (2026-12-17):** "Linked" over Wise's
+            // whole mark read as Wise called Linked. Two or more keep the
+            // word and the marks two by two.
+            HomeLinkedLine(apps: marks, name: Set(marks).count == 1 ? holders.first?.label : nil,
                            figure: mask ?? WalletValue.exactMoney(homeAppsUSD)) { homeOpen(.apps) }
         }
         let rest = Array(assets.dropFirst(shown))
@@ -772,11 +789,13 @@ extension HomeHoldingLine where Mark == Color {
 struct HomeLinkedLine: View {
     /// Each app's mark, most money first.
     let apps: [String]
+    /// The one app's own name, where one app holds it all.
+    var name: String? = nil
     let figure: String
     let act: () -> Void
 
     var body: some View {
-        HomeHoldingLine(name: WalletSection.apps.label, figure: figure, act: act) {
+        HomeHoldingLine(name: name ?? WalletSection.apps.label, figure: figure, act: act) {
             HomeMarkCluster(marks: apps)
         }
     }

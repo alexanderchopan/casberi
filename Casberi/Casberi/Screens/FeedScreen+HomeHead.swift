@@ -364,12 +364,24 @@ extension FeedScreen {
         let stale = homePrivateStale
         if let asOf = shown.asOf {
             let older = stale?.readAt.map { $0 < asOf } ?? false
-            return (older ? stale?.readAt ?? asOf : asOf,
-                    holdingsReads > 0 || (older && stale?.reading == true))
+            return Self.homeDated((older ? stale?.readAt ?? asOf : asOf,
+                                   holdingsReads > 0 || (older && stale?.reading == true)))
         }
-        if let stale, let asOf = stale.readAt { return (asOf, stale.reading) }
+        if let stale, let asOf = stale.readAt { return Self.homeDated((asOf, stale.reading)) }
         return nil
     }
+
+    /// **A FRESH BALANCE SAYS NOTHING (owner, 2026-12-17, canvas "One
+    /// card").** "as of 2m ago" stood beside the day on most opens, since the
+    /// holdings window serves a read up to ten minutes old; a reading inside
+    /// that window is as live as the balance gets, so only an older one is
+    /// dated (§825).
+    static func homeDated(_ status: (asOf: Date, reading: Bool), now: Date = .now) -> (asOf: Date, reading: Bool)? {
+        now.timeIntervalSince(status.asOf) < homeFreshFor ? nil : status
+    }
+
+    /// The holdings window (`HoldingsCache`): a read this young is not dated.
+    static let homeFreshFor: TimeInterval = 600
 
     /// Tor's circuit is still being built.
     static var homeTorStarting: Bool { if case .connecting = TorStatus.shared.state { true } else { false } }
@@ -1435,13 +1447,15 @@ struct HomeArrivalBalance: View {
             if line.count > 1 {
                 // Each side's own line: one fades as the next comes, never a
                 // morph between two records.
+                // Air over the line as under it (2026-12-17): it was pressed
+                // against the day.
                 HomeBalanceLine(points: line, scrub: $scrub, touchable: mask == nil)
-                    .padding(.top, DS.Space.s1)
+                    .padding(.top, DS.Space.s3)
                     .id(lens)
                     .transition(.homeHoldingRows)
             } else if side != nil {
                 // Its room, so a pick moves nothing under the balance.
-                HomeBalanceLine.room.padding(.top, DS.Space.s1)
+                HomeBalanceLine.room.padding(.top, DS.Space.s3)
             }
             if let first = firstLine {
                 HStack(spacing: DS.Space.s2) {
