@@ -2096,9 +2096,10 @@ struct PhotoCell: View {
                     if video { VideoMark(size: 22).padding(DS.Space.s2) }
                 }
             if let caption, !caption.isEmpty {
+                // Never cut (owner, 2026-12-16): a long place wraps.
                 Text(caption)
                     .dsText(.subhead15).foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
+                    .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if reservesCaption {
                 Text(verbatim: " ").dsText(.subhead15).hidden()
@@ -2563,7 +2564,8 @@ struct PostCard: View {
                     Text(line)
                         .dsText(.label15)
                         .foregroundStyle(DS.textTertiary)
-                        .lineLimit(1)
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .padding(.top, 2)

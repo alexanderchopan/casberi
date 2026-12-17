@@ -46,7 +46,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
     /// an attention word) without an `HStack` of siblings that SwiftUI squeezes
     /// one of into a one-word column — `WalletRow.subtitleText`'s lesson (§588).
     var line: Text? = nil
-    var lineLines = 1
+    var lineLines = 2
     /// The lead is a PICTURE of the thing (a screenshot, a photo, an
     /// article's image), not who or where it came from. Under an app header
     /// it moves to the trailing edge as a thumbnail, as a notification
@@ -234,9 +234,10 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
         return (name == opening.name ? "" : HomeMessage.under(opening.name, name)).seamBound
     }
 
-    /// ONE LINE, always (prd §902 — user: "don't wrap them"). A title that
-    /// runs on is cut at its tail; the line beneath says who and where, and
-    /// the sheet has the rest.
+    /// **TWO LINES, NEVER CUT (owner, 2026-12-16: "we CANNOT have
+    /// truncation", then "wrap to two lines").** Rows went to 20pt, and
+    /// §902's one line ("don't wrap them") cut most titles; a title takes a
+    /// second line when it needs one.
     private var title: some View {
         HStack(alignment: .center, spacing: DS.Space.s2) {
             if let groupedSource, let face {
@@ -250,8 +251,8 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
                 .fontWeight(emphasized ? .medium : .regular)
                 .foregroundStyle(done ? DS.textTertiary : thread ? wordsInk : DS.textPrimary)
                 .strikethrough(done, color: DS.textTertiary)
-                .lineLimit(thread ? DSThreadBubble.lines : 1)
-                .fixedSize(horizontal: false, vertical: thread)
+                .lineLimit(thread ? DSThreadBubble.lines : 2)
+                .fixedSize(horizontal: false, vertical: true)
                 .contentTransition(.opacity)
                 .animation(DS.Motion.standard.delay(Double(ripple % 8) * 0.045),
                            value: name)
@@ -264,6 +265,9 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
             .environment(\.dsYourWords, yourWords && !appLine)
             .foregroundStyle(done ? DS.textTertiary : DS.textSecondary)
             .lineLimit(lines ?? lineLines)
+            // A `List` cell measured the line at one line and cut it
+            // ("these should have two lines"): ask its height.
+            .fixedSize(horizontal: false, vertical: true)
     }
 }
 
@@ -345,7 +349,7 @@ enum DSFeed {
 extension DSFeedRow where Below == EmptyView {
     init(name: String, emphasized: Bool = false,
          done: Bool = false, ripple: Int = 0,
-         line: Text? = nil, lineLines: Int = 1,
+         line: Text? = nil, lineLines: Int = 2,
          leadIsPicture: Bool = false,
          face: String? = nil,
          trailingBesideLine: Bool = false,

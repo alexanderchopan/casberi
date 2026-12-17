@@ -169,12 +169,13 @@ extension BandRow {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
                     .dsText(.body20)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 if !line.isEmpty, !titleOnly {
                     Text(verbatim: line)
                         .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
-                        .lineLimit(2)
+                        .lineLimit(3)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -188,7 +189,8 @@ extension BandRow {
                 (Text(verbatim: name).fontWeight(.semibold)
                  + Text(verbatim: context.map { " · " + $0 } ?? "").foregroundStyle(DS.textSecondary))
                     .dsText(.body20)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: words)
                     .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
@@ -201,25 +203,29 @@ extension BandRow {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: who)
                     .dsText(.body20).fontWeight(.semibold)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: what)
                     .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case let .code(title, place, state):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Self.saidOnce(title, state?.word))
                     .dsText(.body20)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 // Activity is titles (prd §1497, §1818): the place stood
                 // under this one row and no other.
                 if !titleOnly {
                     Text(verbatim: place)
                         .dsText(.subhead15).monospaced()
                         .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -227,8 +233,8 @@ extension BandRow {
         case let .file(name, _, size):
             Text(verbatim: name)
                 .dsText(.body20)
-                .lineLimit(1)
-                .truncationMode(.middle)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let size {
                 Text(verbatim: size)
@@ -238,7 +244,8 @@ extension BandRow {
         case let .status(title, status):
             Text(verbatim: Self.saidOnce(title, status.word))
                 .dsText(.body20)
-                .lineLimit(1)
+                .lineLimit(3)
+                .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
             statusWord(status)
         case let .event(title, start, end, allDay, place, cancelled):
@@ -247,23 +254,27 @@ extension BandRow {
                     .dsText(.body20)
                     .foregroundStyle(cancelled ? DS.textTertiary : DS.textPrimary)
                     .strikethrough(cancelled, color: DS.textTertiary)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 eventLine(start: start, end: end, allDay: allDay, place: place, cancelled: cancelled)
                     .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         case let .review(title, by, stars):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
                     .dsText(.body20)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let by {
                     Text(verbatim: by)
                         .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -280,12 +291,14 @@ extension BandRow {
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
                     .dsText(.body20)
-                    .lineLimit(1)
+                    .lineLimit(3)
+                    .fixedSize(horizontal: false, vertical: true)
                 if let line {
                     Text(verbatim: line)
                         .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
-                        .lineLimit(1)
+                        .lineLimit(3)
+                        .fixedSize(horizontal: false, vertical: true)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -338,7 +351,10 @@ extension BandRow {
         Text(verbatim: status.word)
             .dsText(.label15)
             .foregroundStyle(Self.ink(status.tone))
-            .lineLimit(1)
+            // "Subscription cancelled" is wider than its slot: it wraps.
+            .lineLimit(2)
+            .multilineTextAlignment(.trailing)
+            .fixedSize(horizontal: false, vertical: true)
     }
 
     /// **A STATE IS SAID ONCE (prd §1818).** A bridge leads its title with
