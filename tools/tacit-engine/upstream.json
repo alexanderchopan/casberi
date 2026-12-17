@@ -390,14 +390,14 @@
       "sha256": "996e4c06f7843f0bab17e5f559fd0eac851d3aad8f0c60994f93d6ff4bf976bc"
     },
     "vendor/dapp/starfish/wallet/starfish-v2-wallet.js": {
-      "commit": "9514af06de11ade42ef321825e5546301e54e72d",
+      "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
       "from": "dapp/starfish/wallet/starfish-v2-wallet.js",
-      "sha256": "56dfe593c2a75af7be028801b0cee51f42777fa6a894024a8abe9ac4a2f321de"
+      "sha256": "2b782a4d887ed883d851d8362793830d8549ec55a29969003c5dfc5cf9b6de3f"
     },
     "vendor/dapp/starfish/wallet/starfish-v2.js": {
-      "commit": "9514af06de11ade42ef321825e5546301e54e72d",
+      "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
       "from": "dapp/starfish/wallet/starfish-v2.js",
-      "sha256": "2219c6769cf9182a16ec3433c8f87e0e6989aa7960f45562e8129e8a176f8aaa"
+      "sha256": "69db4ba66e731b775c68f3ddc5851783d479af12b38735c9208fd178ad460ebc"
     },
     "vendor/dapp/starfish/wallet/tacit_wallet_v2.js": {
       "commit": "9514af06de11ade42ef321825e5546301e54e72d",
@@ -485,7 +485,17 @@
     "vendor/tacit-evm-pool-wallet.js": {
       "from": "dapp/evm-pool/tacit-evm-pool-wallet.js",
       "sha256": "cf5f4645fe2062051485829b1ebeb23d536f4b5675d37928570a3389118b54d7"
+    },
+    "vendor/dapp/starfish/wallet/move.js": {
+      "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
+      "from": "dapp/starfish/wallet/move.js",
+      "sha256": "e1c583f98894fda795b13e8bc2d7dcfa411cbd97476f070ebb89907d3d00549a"
+    },
+    "vendor/dapp/starfish/wallet/move-guard.js": {
+      "commit": "2d66bb36763508a73da10413fe49ffb1c5af39d0",
+      "from": "dapp/starfish/wallet/move-guard.js",
+      "sha256": "933eedef326a6c3e15906c657d4fd621f2bedffeb49f07d6725a764b2902f81e"
     }
   },
-  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door. The files under vendor/dapp/starfish/wallet/ are Tacit's wallet for Starfish, its second chain, at their own commit 9514af0: src/starfish.js opens it with no owner, signer or sendTx, so it only reads."
+  "note": "Tacit builds this one file from dapp/evm-pool-wallet.js with build/build-evm-pool-wallet.mjs; it carries Poseidon and snarkjs 0.7.6 (in its prove worker, which the read-only engine never starts). build.mjs refuses a vendor file whose hash is not the one above. The files under vendor/dapp/ are Tacit's chain wallet and what it imports, at the same commit, kept at their own relative paths so their imports resolve: the engine uses its key derivation and its note scan only, and calls nothing in it that spends. Fourteen files name their own commit, efd8682, newer than the pin: the chain wallet and client and the DeFi pool's file, taken for their privacy and fee fixes, and what the pool's file now imports. The engine hands the pool its own fetch (`ownFetch`), so Tacit's private route in those files is never asked: every read still leaves through the engine's one door. The files under vendor/dapp/starfish/wallet/ are Tacit's wallet for Starfish, its second chain, at their own commit 9514af0, and starfish-v2.js and starfish-v2-wallet.js at 2d66bb3 (2026-12-17: TAC paid for with ETH, DAI by an exact approval). src/starfish.js hands the wallet Casberi's account as owner and a sendTx that returns each transaction to Swift, which checks and sends it. move.js and move-guard.js (2d66bb3) are Tacit's move of TAC from its first chain into Starfish: src/starfish.js hands them its own reads and fetch (`moveFetch`), so their private-route import is a shim (src/move-route.js) that refuses."
 }

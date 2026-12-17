@@ -291,8 +291,11 @@ final class ShellChrome {
     /// Move raised onto Tacit's Make private: a failed one's capsule (prd
     /// §2005). Cleared when the tray leaves.
     var moveTacitIn = false
-    /// Add ETH to Starfish, Tacit's second chain (2026-12-16).
-    var moveStarfish = false
+    /// Add to Starfish, Tacit's second chain (2026-12-16), by the token
+    /// added: ETH, or TAC, DAI or wstETH bought with ETH (2026-12-17).
+    var moveStarfish: String?
+    /// Move TAC from Tacit's first chain into Starfish (2026-12-17).
+    var moveStarfishMove = false
     /// Take a Starfish token out to your account, by its symbol.
     var moveStarfishOut: String?
     /// Move opens on Lend (prd §1674): a lent row in Holdings takes it back.

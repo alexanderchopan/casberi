@@ -47,6 +47,10 @@ const glueStatic = {
 const siteRoot = {
   name: 'tacit-site-root',
   setup(b) {
+    // Tacit's move asks its site's private route; the engine's is net.js, and
+    // the move is handed it (src/move-route.js).
+    b.onResolve({ filter: /^\/private-route\.js\?cb=[0-9a-f]+$/ }, (args) => (/starfish\/wallet\/move\.js$/.test(args.importer) ? { path: join(here, 'src/move-route.js') } : undefined));
+    b.onResolve({ filter: /^\/vendor\/tacit-deps\.min\.js$/ }, () => ({ path: join(here, 'vendor/dapp/vendor/tacit-deps.min.js') }));
     b.onResolve({ filter: /^\/(starfish\/wallet\/)?[a-z0-9-]+\.js\?cb=[0-9a-f]+$/ }, (args) => ({ path: join(here, 'vendor/dapp', args.path.slice(1).split('?')[0]) }));
   },
 };

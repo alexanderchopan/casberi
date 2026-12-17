@@ -193,7 +193,7 @@ extension FeedScreen {
                 }
                 for coin in TacitStarfish.shared.held {
                     let usd = TacitStarfish.shared.usd(coin)
-                    add(Entry(symbol: coin.symbol, place: place.name, fact: TacitStarfish.shared.fact,
+                    add(Entry(symbol: coin.symbol, place: place.name, fact: TacitStarfish.shared.fact(coin),
                               amount: coin.amount, usd: usd ?? 0, counted: usd != nil),
                         opens: { walletOpenHolding(walletStarfishHolding(coin, mask: mask)) })
                 }

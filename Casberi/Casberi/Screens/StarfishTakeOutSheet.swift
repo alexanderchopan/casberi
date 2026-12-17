@@ -8,6 +8,10 @@ import SwiftUI
 /// Starfish's signature and reads Tacit's fee; Hold to take out proves the
 /// exit here and hands it to Starfish's leader, and the block that takes it
 /// pays your account. Your account sends nothing, so there is no Face ID.
+///
+/// **OR TO SOMEONE ELSE'S STARFISH (2026-12-17):** To also takes a pasted
+/// `tacit2:` address or a .wei name; then it is a private send that never
+/// leaves Starfish, and the page is Send.
 struct StarfishTakeOutSheet: View {
     let symbol: String
     @Bindable var starfish = TacitStarfish.shared
@@ -20,7 +24,10 @@ struct StarfishTakeOutSheet: View {
     @State private var inDollars = false
     @State private var dollars = ""
     @State private var open: Open? = .amount
-    private enum Open { case amount }
+    private enum Open { case to, amount }
+    /// A Starfish account to pay privately; nil is your public account.
+    @State private var payee: String?
+    @State private var pasteWords: String?
 
     private var coSigner: String? { YourAccountFacts.coSigners.first }
     private var typed: Double? { Double(amount.replacingOccurrences(of: ",", with: ".")) }
@@ -31,7 +38,7 @@ struct StarfishTakeOutSheet: View {
     private var most: Double { held }
 
     var body: some View {
-        MoveReceiptDeck(title: String(localized: "Take out"), inTray: true, backDisabled: starfish.takeOutBusy,
+        MoveReceiptDeck(title: payee == nil ? String(localized: "Take out") : String(localized: "Send"), inTray: true, backDisabled: starfish.takeOutBusy,
                         paper: open == nil, back: {
             withAnimation(DS.Motion.standard) {
                 if let moveBack { moveBack() } else if let leave { leave() } else { dismiss() }
@@ -40,7 +47,9 @@ struct StarfishTakeOutSheet: View {
             MoveReceiptSteps(steps: deckSteps, disabled: starfish.takeOutBusy)
         }, content: {
             Group {
-                if open == .amount, !starfish.takeOutBusy {
+                if open == .to, !starfish.takeOutBusy {
+                    MoveDeckScroll { toList }.padding(.horizontal, MovePad.inset)
+                } else if open == .amount, !starfish.takeOutBusy {
                     MoveDeckKeys {
                         MoveQuickKeys(keys: MoveQuickKeys.shares.map { p in
                             let text = TacitShieldSheet.maxText(most * Double(p) / 100)
@@ -61,6 +70,8 @@ struct StarfishTakeOutSheet: View {
         // Opens whole, as every private send: its deck clips in the short sheet.
         .onAppear { chrome.moveTall = true }
         .onChange(of: amount) { starfish.dropQuotes() }
+        .onChange(of: payee) { starfish.dropQuotes() }
+        .task { await starfish.readTerms() }
         #if DEBUG
         .task {
             // `-starfishAmount 0.05`: filled and quoted on the demo, for a reel.
@@ -79,8 +90,15 @@ struct StarfishTakeOutSheet: View {
             MoveDeckStep(id: "from", word: String(localized: "From"), answered: true, value: "Starfish", glyph: "lock.fill") {
                 if let leave { leave() }
             },
-            MoveDeckStep(id: "to", word: String(localized: "To"), answered: true,
-                         value: String(localized: "Your public account"), fixed: true, face: YourAccountDemo.shownAddress) {},
+            payee.map { p in
+                MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
+                             value: AddressBook.shared.name(for: p) ?? (p.hasSuffix(".wei") ? p : "Starfish · " + AddressTail.short(p)), glyph: "lock.fill") {
+                    toggle(.to)
+                }
+            } ?? MoveDeckStep(id: "to", word: String(localized: "To"), on: open == .to, answered: true,
+                              value: String(localized: "Your public account"), face: YourAccountDemo.shownAddress) {
+                toggle(.to)
+            },
             MoveDeckStep(id: "token", word: String(localized: "Token"), answered: true,
                          value: "\(symbol) · Ethereum", mark: MoveRowMark(token: symbol), fixed: true) {},
             MoveDeckStep(id: "amount", word: String(localized: "Amount"), on: open == .amount, answered: !amount.isEmpty,
@@ -99,10 +117,61 @@ struct StarfishTakeOutSheet: View {
         ]
     }
 
+    private func toggle(_ o: Open) {
+        DSHaptic.selection()
+        withAnimation(DS.Motion.standard) { open = open == o ? nil : o }
+    }
+
+    /// Your public account, or a Starfish account pasted: a `tacit2:`
+    /// address or a .wei name.
+    @ViewBuilder private var toList: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                DSHaptic.selection()
+                withAnimation(DS.Motion.standard) { payee = nil; pasteWords = nil; open = .amount }
+            } label: {
+                toRow(String(localized: "Your public account"), sub: String(localized: "Back to public"), glyph: "person.crop.circle")
+            }
+            .buttonStyle(RowPress())
+            Button {
+                DSHaptic.selection()
+                let text = (UIPasteboard.general.string ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
+                if TacitStarfish.isStarfishAddress(text) {
+                    withAnimation(DS.Motion.standard) { payee = text.lowercased(); pasteWords = nil; open = .amount }
+                } else {
+                    pasteWords = String(localized: "Copy a tacit2: address or a .wei name first")
+                }
+            } label: {
+                toRow(String(localized: "Paste a Starfish address"), sub: String(localized: "A tacit2: address or a .wei name, privately"), glyph: "doc.on.clipboard")
+            }
+            .buttonStyle(RowPress())
+            if let pasteWords {
+                Text(verbatim: pasteWords).dsText(.label15).foregroundStyle(DS.attentionInk)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, DS.Space.s2)
+            }
+        }
+    }
+
+    private func toRow(_ name: String, sub: String, glyph: String) -> some View {
+        HStack(spacing: DSRoomChassis.headGap) {
+            Image(systemName: glyph).dsGlyph(.body, weight: .regular).foregroundStyle(DS.textSecondary)
+                .frame(width: DSRoomChassis.headGlyph)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textPrimary)
+                Text(verbatim: sub).dsText(.label15).foregroundStyle(DS.textSecondary)
+            }
+            Spacer(minLength: 0)
+        }
+        .frame(minHeight: 56)
+        .contentShape(Rectangle())
+    }
+
     @ViewBuilder private var receipt: some View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             MoveDeckFacts(title: String(localized: "This send"), facts: quotedFacts + [
-                MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: String(localized: "In about 5 minutes"), lead: .symbol("clock.fill")),
+                MoveDeckFacts.Fact(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
             ])
             if case .failed(let why) = starfish.takeOut {
                 Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
@@ -112,7 +181,7 @@ struct StarfishTakeOutSheet: View {
     }
 
     private var quotedFacts: [MoveDeckFacts.Fact] {
-        guard case .quoted(let arrives, let fee) = starfish.takeOut else { return [] }
+        guard case .quoted(let arrives, let fee, _) = starfish.takeOut else { return [] }
         return [
             MoveDeckFacts.Fact(name: String(localized: "You get"), value: text(arrives), lead: .token(symbol)),
             MoveDeckFacts.Fact(name: String(localized: "Fee"), value: text(fee), lead: .symbol("dollarsign")),
@@ -133,17 +202,17 @@ struct StarfishTakeOutSheet: View {
             } else if let typed, typed > 0, let coSigner {
                 MoveFootWord(word: String(localized: "Review")) {
                     withAnimation(DS.Motion.standard) { open = nil }
-                    Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, coSigner: coSigner) }
+                    Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, coSigner: coSigner) }
                 }
             } else {
                 MoveFootWord(word: String(localized: "Type an amount"), ink: DS.textSecondary)
             }
         case .signing:
-            MoveFootWord(word: String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
+            MoveFootWord(word: starfish.holdsKey ? String(localized: "Reading the fee…") : String(localized: "Waiting on your co-signer"), ink: DS.textSecondary)
         case .quoting:
             MoveFootWord(word: String(localized: "Reading the fee…"), ink: DS.textSecondary)
         case .quoted:
-            MoveHoldWord(word: String(localized: "Hold to take out"), enabled: true) {
+            MoveHoldWord(word: payee == nil ? String(localized: "Hold to take out") : String(localized: "Hold to send"), enabled: true) {
                 Task { await starfish.sendTakeOut(symbol: symbol) }
             }
         case .proving, .sending:
@@ -160,13 +229,13 @@ struct StarfishTakeOutSheet: View {
                 amount = TacitShieldSheet.maxText(fits)
                 Task {
                     try? await Task.sleep(for: .milliseconds(300))
-                    await starfish.quoteTakeOut(symbol: symbol, amount: fits, coSigner: coSigner)
+                    await starfish.quoteTakeOut(symbol: symbol, amount: fits, to: payee, coSigner: coSigner)
                 }
             }
         case .failed:
             MoveFootWord(word: String(localized: "Try again")) {
                 guard let typed, let coSigner else { return }
-                Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, coSigner: coSigner) }
+                Task { await starfish.quoteTakeOut(symbol: symbol, amount: typed, to: payee, coSigner: coSigner) }
             }
         }
     }

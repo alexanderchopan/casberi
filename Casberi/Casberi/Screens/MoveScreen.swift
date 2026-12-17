@@ -81,7 +81,7 @@ struct MoveTrayPresenter: ViewModifier {
                               YourAccountFirstOpen.walked(yours)
                               chrome.walkClosed += 1
                           }
-                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = false; chrome.moveStarfishOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
+                          chrome.movePrivately = nil; chrome.moveAztec = nil; chrome.moveRailgun = nil; chrome.moveTacitOut = false; chrome.moveTacitIn = false; chrome.moveStarfish = nil; chrome.moveStarfishMove = false; chrome.moveStarfishOut = nil; chrome.moveTacitFarm = nil; chrome.movePoolsSwap = nil; chrome.moveLend = nil; chrome.moveTall = false; chrome.moveWalk = false; chrome.moveArrived = false; chrome.moveAsk = nil }) {
             MoveTray()
                 .environment(chrome)
                 .environment(route)
@@ -112,10 +112,14 @@ struct MoveTrayPresenter: ViewModifier {
             // `-openMoveVerb <verb>`: open on that verb's page (the sweep's Receive).
             else if let v = UserDefaults.standard.string(forKey: "openMoveVerb"), !v.isEmpty { chrome.moveAsk = v }
             #if DEBUG
-            // `-starfishOpen add|ETH|TAC|DAI`: Add ETH to Starfish, or Take
-            // out of it, with `-tacitSample starfish` (nothing sent on the demo).
+            // `-starfishOpen add|add:wstETH|move|ETH|TAC|DAI`: Add to Starfish,
+            // move TAC into it, or Take out of it, with `-tacitSample starfish`
+            // (nothing sent on the demo).
             if let sf = UserDefaults.standard.string(forKey: "starfishOpen"), !sf.isEmpty {
-                if sf == "add" { chrome.moveStarfish = true } else { chrome.moveStarfishOut = sf }
+                if sf == "add" { chrome.moveStarfish = "ETH" }
+                else if sf.hasPrefix("add:") { chrome.moveStarfish = String(sf.dropFirst(4)) }
+                else if sf == "move" { chrome.moveStarfishMove = true }
+                else { chrome.moveStarfishOut = sf }
             }
             #endif
             chrome.moveTray = true
@@ -356,9 +360,13 @@ struct MoveScreen: View, Equatable {
                 // Take a Starfish token out to your account.
                 StarfishTakeOutSheet(symbol: symbol, leave: { chrome.moveTray = false })
                     .transition(.opacity)
-            } else if address != nil, chrome.moveStarfish {
-                // Add ETH to Starfish, from Starfish's rows under Tacit.
-                StarfishDepositSheet(leave: { chrome.moveTray = false })
+            } else if address != nil, let symbol = chrome.moveStarfish {
+                // Add to Starfish: from its rows, Send's To, or Earn.
+                StarfishDepositSheet(symbol: symbol, leave: { chrome.moveTray = false })
+                    .transition(.opacity)
+            } else if address != nil, chrome.moveStarfishMove {
+                // TAC from Tacit's first chain into Starfish.
+                StarfishMoveSheet(leave: { chrome.moveTray = false })
                     .transition(.opacity)
             } else if let address {
                 // The account exists: the page is the sentence (prd §1438),

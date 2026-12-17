@@ -252,21 +252,33 @@ Make private and Bridge live inside those pages.
 - **Starfish:** Tacit's second chain (2026-12-16). Read Starfish, the last
   row of Tacit's list on Home (Tacit has no page), asks your co-signer for
   Starfish's own signature, and its ETH, TAC, DAI and wstETH stand under
-  Tacit named "Starfish"; its `tacit2:` address joins Tacit's on Receive.
-  Opening Tacit never asks for it. The Read row stands only while Starfish is
-  unread, three days old, stopped or a move waits on it (2026-12-17: no
-  other place keeps a verb row in its list). Add ETH (user, 2026-12-16:
-  "Add Deposit too", ahead of Tacit's audit) is on Starfish ETH's page and in
-  Send's To under Private, named Starfish (2026-12-17: a first deposit has
-  no Starfish row to start from), a Move page: your co-signer
-  signs, Tacit's wallet states its fee, then proves the deposit and hands
-  it to Starfish's leader, and your account sends the one transaction after
-  Face ID, held to Starfish's landing contract and the amount quoted. ETH
-  only: TAC and DAI need a permit a Safe cannot sign.
-  Take out (user: "so we have a full loop") is on every Starfish token's
-  page: an exit to your public account, proved here and handed to
-  Starfish's leader; the block that takes it pays your account, so nothing
-  is signed with Face ID. Tacit's fee leaves on top of the amount.
+  Tacit named "Starfish", each with what it earned from Starfish's rate
+  (Tacit's own `view`); its `tacit2:` address joins Tacit's on Receive.
+  Opening Tacit never asks for it. **One signature a sitting (2026-12-17):**
+  the key stays in memory for a quarter of an hour at most and goes when the
+  app is backgrounded; never written. The Read row stands only while
+  Starfish is unread, three days old or stopped.
+  **Add** (Send's To under Private, every Starfish token's page, Earn): ETH
+  as it is, or TAC, DAI or wstETH bought with your ETH in the same
+  transaction (Tacit's `eth-swap`; a Safe signs no token permit). Starfish's
+  room and fee are read with no key when the page opens, so a full pool or
+  an amount over your ETH stops before your co-signer is asked. The
+  transaction is held to its contract and to the ETH quoted (or at most the
+  ETH a token may cost). **Earn** lists Starfish for wstETH only (Lido's
+  rate, privately); plain ETH has no published rate, so it stays in Send.
+  **Take out** (every Starfish token's page, and Send's From): an exit to
+  your public account, or a private send to a pasted `tacit2:` address or
+  .wei name; proved here, no Face ID; Tacit's fee leaves on top.
+  **Moves land on their own:** each add, take-out and send is kept with its
+  id at Starfish's leader for two days, asked after every wallet pass with
+  no key, moves the balance and notifies when it lands, and says "Waiting
+  on Starfish's next block" when slow. A deposit Starfish refused stays,
+  amber, with Get it back (the landing contract's `reclaim`, Face ID).
+  **TAC from Tacit's first chain** (Tacit opened it 2026-12-17; "Move to
+  Starfish" on Tacit TAC's page) is Tacit's own two-step move: Tacit's
+  ordinary private send to a deposit box of your Starfish keys (Tacit's Send
+  page, To named Starfish), then Finish once the box holds it, proved here
+  and paid to Tacit's relay from the box; your account sends nothing.
 - **Tacit sends:** a send back to public or to another Tacit account
   merges your notes first when the amount needs more than two of them, as
   Tacit's own app does (2026-12-10): each merge is a pay to yourself, its

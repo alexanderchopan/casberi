@@ -308,22 +308,29 @@ extension FeedScreen {
             // fact, dated once it no longer counts (2026-12-16).
             let starfish = TacitStarfish.shared
             ForEach(starfish.held) { coin in
-                walletTacitLine(coin.symbol, held: WalletValue.held(coin.amount), fact: starfish.fact,
+                walletTacitLine(coin.symbol, held: WalletValue.held(coin.amount), fact: starfish.fact(coin),
                                 figure: starfish.usd(coin).map { mask ?? WalletValue.exactMoney($0) },
                                 holding: walletStarfishHolding(coin, mask: mask))
             }
             if !DemoMode.isActive || TacitStarfish.shared.shows {
-                // A deposit sent: on its way until a read shows it.
-                if let sent = starfish.sent {
-                    walletTacitWaitingRow(OnItsWay.tacitIn(id: "starfish", title: "\(TacitAccountRows.amount(sent.eth)) ETH", usd: nil),
-                                          line: String(localized: "On its way to Starfish"),
-                                          figure: "\(TacitAccountRows.amount(sent.eth)) ETH", symbol: "ETH")
+                // **A MOVE LANDS ON ITS OWN (2026-12-17):** each add, take-out
+                // and send stands until Starfish's leader says it landed, with
+                // no read; one Starfish refused offers its way back, and TAC in
+                // a box from Tacit offers Finish.
+                ForEach(starfish.moves.filter(starfish.shown)) { m in
+                    let figure = m.amount > 0 ? "\(TacitAccountRows.amount(m.amount)) \(m.symbol)" : nil
+                    let item = m.kind == .add || m.kind == .tacIn
+                        ? OnItsWay.tacitIn(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil)
+                        : OnItsWay.tacitOut(id: "starfish:" + m.id, title: figure ?? m.symbol, usd: nil, collecting: false, paid: m.kind == .send)
+                    walletTacitWaitingRow(item, line: starfish.reclaiming == m.id ? String(localized: "Getting it back…") : starfish.line(m),
+                                          figure: figure, symbol: m.symbol,
+                                          action: m.refused && m.reclaim != nil ? { Task { await starfish.reclaim(m) } }
+                                              : m.kind == .tacIn && m.ready != nil ? { chrome.moveStarfishMove = true; chrome.moveTray = true } : nil)
                 }
-                if let out = starfish.leaving {
-                    walletTacitWaitingRow(OnItsWay.tacitOut(id: "starfish-out", title: "\(TacitAccountRows.amount(out.amount)) \(out.symbol)", usd: nil,
-                                                            collecting: false, paid: false),
-                                          line: String(localized: "On its way back"),
-                                          figure: "\(TacitAccountRows.amount(out.amount)) \(out.symbol)", symbol: out.symbol)
+                if let words = starfish.reclaimWords {
+                    Text(verbatim: words).dsText(.label15).foregroundStyle(DS.attentionInk)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .walletListRow()
                 }
                 // **ONLY WHEN THERE IS SOMETHING TO READ (user, 2026-12-17: "we
                 // have 'add eth to starfish' but we don't have 'add tac' … are we
@@ -375,7 +382,7 @@ extension FeedScreen {
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? held,
                              usd: mask == nil ? usd : nil, amount: held, line: "Starfish · Tacit",
                              verbs: YourAccountKey.address != nil || TacitStarfish.shared.shows
-                                 ? (coin.symbol == "ETH" ? [.starfishAdd] : []) + (TacitStarfish.assets[coin.symbol] != nil ? [.starfishTakeOut(symbol: coin.symbol)] : [])
+                                 ? (TacitStarfish.assets[coin.symbol] != nil ? [.starfishAdd(symbol: coin.symbol), .starfishTakeOut(symbol: coin.symbol)] : [])
                                  : [])
     }
 
@@ -410,7 +417,10 @@ extension FeedScreen {
                              figure: usd.map { mask ?? WalletValue.exactMoney($0) } ?? "\(TacitAccountRows.amount(tac)) TAC",
                              usd: mask == nil ? usd : nil,
                              amount: "\(TacitAccountRows.amount(tac)) TAC",
-                             line: String(localized: "Tacit chain · Tacit"), verbs: [.tacitSend])
+                             line: String(localized: "Tacit chain · Tacit"),
+                             // Tacit's own move into Starfish (2026-12-17), offered
+                             // to an account that can sign for it.
+                             verbs: [.tacitSend] + (YourAccountKey.address != nil || TacitStarfish.shared.shows ? [.starfishMove] : []))
     }
 
     /// **EVERY TACIT ROW OPENS (2026-12-05 walk: its ETH row pressed and
@@ -538,10 +548,11 @@ extension FeedScreen {
         .walletListRow()
     }
 
-    private func walletTacitWaitingRow(_ item: OnItsWay.Item, line: String, figure: String?, symbol: String = "TAC") -> some View {
+    private func walletTacitWaitingRow(_ item: OnItsWay.Item, line: String, figure: String?, symbol: String = "TAC",
+                                       action: (() -> Void)? = nil) -> some View {
         Button {
             DSHaptic.selection()
-            feedSheet = .onItsWay(item)
+            if let action { action() } else { feedSheet = .onItsWay(item) }
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
                 walletRowMark(symbol, waiting: true)

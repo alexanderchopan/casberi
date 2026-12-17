@@ -24,6 +24,7 @@ enum TacitEngineWire {
         case starfishRead, starfishTime, starfishAddress
         case starfishDepositStart, starfishDepositGo, starfishDepositSent, starfishDepositCancel
         case starfishExitStart, starfishExitGo
+        case starfishTerms, starfishReclaimCall, starfishMoveState, starfishMoveComplete, starfishBox
     }
 
     typealias Failure = PrivacyEngineWire.Failure
@@ -98,6 +99,76 @@ enum TacitEngineWire {
         let nodes: [String]
         let owner: String
         let units: String
+        /// 1 ETH; 2 TAC, 3 DAI, 4 wstETH are bought with ETH in the same
+        /// transaction (Tacit's `eth-swap`).
+        let asset: Int
+    }
+
+    /// What a deposit no block took in needs to come back (the landing
+    /// contract's `reclaim`): public, as the deposit's transaction was.
+    struct StarfishReclaim: Codable, Equatable {
+        let asset: String
+        let shares: String
+        let amount: String
+        let body: String
+        let refund: String
+    }
+
+    struct StarfishReclaimAsk: Encodable { let reclaim: StarfishReclaim }
+
+    /// One call for your account to send: to, data.
+    struct StarfishCall: Decodable, Equatable {
+        let to: String
+        let data: String
+    }
+
+    /// What Starfish takes in now, read with no key: each token's room under
+    /// its cap and its deposit fee, 1e-8 of the token, 0x-hex.
+    struct StarfishTerms: Decodable, Equatable {
+        struct Asset: Decodable, Equatable {
+            let asset: Int
+            let room: String
+            let fee: String
+            let spendFee: String
+        }
+        let seconds: Int
+        let assets: [Asset]
+    }
+
+    /// TAC from Tacit's first chain: the next box, the boxes holding TAC to
+    /// finish (TAC's base units, 1e-18, 0x-hex), Starfish's TAC room (1e-8)
+    /// and the relay's tip (1e-18), nil when the relay is not answering.
+    struct StarfishMoveState: Decodable, Equatable {
+        struct Box: Decodable, Equatable {
+            let n: Int
+            let address: String
+            var held: String? = nil
+        }
+        let next: Box
+        let waiting: [Box]
+        let room: String
+        let tip: String?
+    }
+
+    struct StarfishMoveAsk: Encodable {
+        let root: String
+        let nodes: [String]
+        let n: Int
+        let maxTip: String
+        let maxFee: String?
+    }
+
+    struct StarfishMoved: Decodable, Equatable { let hash: String }
+
+    struct StarfishBoxAsk: Encodable {
+        let nodes: [String]
+        let address: String
+    }
+
+    /// What a box holds, TAC's base units, and whether it is worth finishing.
+    struct StarfishBox: Decodable, Equatable {
+        let held: String
+        let ready: Bool
     }
 
     /// The deposit's hash once your account sent it, or why it did not go.
@@ -112,6 +183,8 @@ enum TacitEngineWire {
     struct StarfishQuote: Decodable, Equatable {
         let amount: String
         let fee: String
+        /// Paying with ETH for another token: the most it may cost, wei.
+        var payMax: String? = nil
     }
 
     /// The one transaction a deposit needs: wei, 0x-hex.
@@ -119,6 +192,9 @@ enum TacitEngineWire {
         let to: String
         let data: String
         let value: String
+        /// The spend's id at Starfish's leader, and what a reclaim needs.
+        var id: String? = nil
+        var reclaim: StarfishReclaim? = nil
     }
 
     /// The account's whole `tacit2:` address and its short form.
@@ -129,7 +205,7 @@ enum TacitEngineWire {
 
     /// What a Starfish account holds, each asset in 1e-8 of a token.
     struct StarfishReading: Decodable, Equatable {
-        struct Coin: Decodable, Equatable { let symbol: String; let units: String }
+        struct Coin: Decodable, Equatable { let symbol: String; let units: String; var earned: String? = nil }
         let held: [Coin]
         let ms: Int
     }

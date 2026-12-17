@@ -10,8 +10,10 @@
 // this file never sends. It hands it to Casberi, which checks it, runs it
 // against Ethereum and asks for Face ID.
 import { configureV2Wallet, v2WalletFactory } from '../vendor/dapp/starfish/wallet/starfish-v2-wallet.js';
-import { V2_ASSETS } from '../vendor/dapp/starfish/wallet/starfish-v2.js';
+import { V2_ASSETS, V2_CONTRACTS, readV2Fee } from '../vendor/dapp/starfish/wallet/starfish-v2.js';
 import { keccak_256 } from '../vendor/dapp/vendor/tacit-deps.min.js';
+import { scanBoxes, boxState, relayQuote, completeMove, DUST, MOVE_BASE, TAC as MOVE_TAC } from '../vendor/dapp/starfish/wallet/move.js';
+import { tacRoom } from '../vendor/dapp/starfish/wallet/move-guard.js';
 
 // The block the beta's landing contract was deployed in (Tacit's
 // `dapp/starfish/wallet/page.js`), and the span one node answers for logs.
@@ -51,21 +53,22 @@ function configure(nodes, extra = {}) {
   const call = (to, data) => [{ to, data }, 'latest'];
   // Every request leaves through the engine's one door (net.js).
   (globalThis.__tacitV2 ||= {}).routeFetch = (url, init) => fetch(url, init);
+  const getLogs = async (filter) => {
+    const head = BigInt(await first('eth_blockNumber', []));
+    const asks = [];
+    for (let a = BORN; a <= head; a += SPAN) {
+      const b = a + SPAN - 1n;
+      asks.push(first('eth_getLogs', [{ ...filter, fromBlock: '0x' + a.toString(16), toBlock: b < head ? '0x' + b.toString(16) : 'latest' }]));
+    }
+    return (await Promise.all(asks)).flat();
+  };
   configureV2Wallet({
     chainId: 1,
     read: (to, data) => first('eth_call', call(to, data)),
     readEach: all.length > 1
       ? async (to, data) => (await Promise.allSettled(all.map((r) => r('eth_call', call(to, data))))).map((r) => (r.status === 'fulfilled' ? r.value : null))
       : undefined,
-    getLogs: async (filter) => {
-      const head = BigInt(await first('eth_blockNumber', []));
-      const asks = [];
-      for (let a = BORN; a <= head; a += SPAN) {
-        const b = a + SPAN - 1n;
-        asks.push(first('eth_getLogs', [{ ...filter, fromBlock: '0x' + a.toString(16), toBlock: b < head ? '0x' + b.toString(16) : 'latest' }]));
-      }
-      return (await Promise.all(asks)).flat();
-    },
+    getLogs,
     // Tacit's wallet checks an exit's address against Starfish's own
     // contracts and writes it EIP-55, both by keccak.
     keccak: keccak_256,
@@ -73,6 +76,7 @@ function configure(nodes, extra = {}) {
     sendTx: undefined,
     ...extra,
   });
+  return { rpc: first, read: (to, data) => first('eth_call', call(to, data)), getLogs };
 }
 
 const rootOf = (hex) => {
@@ -88,11 +92,42 @@ const wallets = v2WalletFactory();
 export async function starfishRead({ root, nodes }) {
   const t = performance.now();
   configure(nodes);
-  const held = await wallets.forRoot(rootOf(root)).balances();
+  // Tacit's own `view`: the balances and what each has earned from the
+  // pool's rate since it came in, from one scan.
+  const v = await wallets.forRoot(rootOf(root)).view();
+  const hexOf = (x) => '0x' + BigInt(x ?? 0).toString(16);
   return {
-    held: V2_ASSETS.map((a) => ({ symbol: a.symbol, units: '0x' + BigInt(held[a.id] ?? 0).toString(16) })),
+    held: V2_ASSETS.map((a) => ({ symbol: a.symbol, units: hexOf(v.balances?.[a.id]), earned: v.earned?.[a.id] != null ? hexOf(v.earned[a.id]) : null })),
     ms: Math.round(performance.now() - t),
   };
+}
+
+// What Starfish takes in now, asked of its leader with no key: each
+// token's room under its cap and its deposit fee, in 1e-8 of the token,
+// and how long a block takes. Nothing about the person is sent.
+export async function starfishTerms() {
+  (globalThis.__tacitV2 ||= {}).routeFetch = (url, init) => fetch(url, init);
+  const f = await readV2Fee();
+  const hexOf = (x) => '0x' + (x < 0n ? 0n : x).toString(16);
+  return {
+    seconds: Number.isSafeInteger(f.estimateSeconds) ? f.estimateSeconds : 300,
+    assets: (f.assets || []).map((a) => {
+      const pool = BigInt(a.pool), shares = BigInt(a.shares), worth = (x) => (shares > 0n ? BigInt(x) * pool / shares : BigInt(x));
+      return { asset: Number(a.asset), room: hexOf(BigInt(a.cap) - pool), fee: hexOf(worth(a.depositFee ?? a.fee ?? 0)), spendFee: hexOf(worth(a.fee ?? 0)) };
+    }),
+  };
+}
+
+// A deposit no block took in, back to the account that paid it: the
+// landing contract's `reclaim`, built from the record its deposit kept
+// (Tacit's `reclaim`, whose record lives in a page that is gone by then).
+export function starfishReclaimCall({ reclaim: r }) {
+  const strip = (x) => String(x).replace(/^0x/, '').toLowerCase();
+  const w = (x) => BigInt(x).toString(16).padStart(64, '0');
+  if (!/^[0-9a-f]{64}$/.test(strip(r.asset)) || !/^[0-9a-f]+$/.test(strip(r.body)) || !/^[0-9a-f]{40}$/.test(strip(r.refund))) {
+    throw Object.assign(new Error('the deposit record is not whole'), { name: 'BadReply' });
+  }
+  return { to: V2_CONTRACTS.chain.toLowerCase(), data: `0x1daa57fb${strip(r.asset)}${w(r.shares)}${w(r.amount)}${strip(r.body)}${strip(r.refund).padStart(64, '0')}` };
 }
 
 // How long this device takes to prove one Starfish spend: Tacit's own
@@ -111,13 +146,15 @@ export async function starfishTime({ root, nodes }) {
 // need a permit their owner signs, and your account is a Safe.
 let flow = null;
 const ETH = 1;
+const DEPOSIT_ASSETS = new Set([1, 2, 3, 4]);
 
 const gate = () => { let open; const p = new Promise((r) => { open = r; }); return [p, open]; };
 const first = (p, run) => Promise.race([p, run.then(() => { throw new Error('the deposit ended before it was sent'); })]);
 
-export async function starfishDepositStart({ root, nodes, owner, units }) {
+export async function starfishDepositStart({ root, nodes, owner, units, asset = ETH }) {
   if (flow) flow.go(false);
   if (!/^0x[0-9a-f]{40}$/i.test(String(owner || ''))) throw Object.assign(new Error('no account to pay from'), { name: 'BadAddress' });
+  if (!DEPOSIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
   const [quoted, quote] = gate(), [decided, go] = gate(), [handed, hand] = gate();
   let sent;
   const hash = new Promise((ok, no) => { sent = { ok, no }; });
@@ -129,11 +166,31 @@ export async function starfishDepositStart({ root, nodes, owner, units }) {
   const wallet = wallets.forRoot(rootOf(root));
   // Read first: the wallet skips a deposit number already landed.
   await wallet.balances();
-  const run = wallet.deposit(ETH, BigInt(units), { confirm: async (info) => { quote(info); return decided; } });
+  const f = { go, handed, sent, pending: null };
+  // TAC, DAI and wstETH are bought with ETH in the same transaction
+  // (Tacit's `eth-swap`, 2026-12-17): your account is a Safe, which signs
+  // no token permit.
+  const kind = Number(asset) === ETH ? undefined : 'eth-swap';
+  const run = wallet.deposit(Number(asset), BigInt(units), {
+    kind,
+    confirm: async (info) => { quote(info); return decided; },
+    // The spend's id and what a reclaim would need, before the transaction.
+    onStage: (stage, info) => { if (stage === 'wallet' && info?.id) f.pending = info; },
+  });
   run.catch(() => {});
-  flow = { go, handed, sent, run };
+  f.run = run;
+  flow = f;
   const info = await first(quoted, run);
-  return { amount: '0x' + BigInt(info.amount).toString(16), fee: '0x' + BigInt(info.fee).toString(16) };
+  // Paying with ETH, the most it may cost is in Tacit's own note; a note
+  // that does not say it is not a quote.
+  let payMax = null;
+  if (kind) {
+    const m = /You pay at most ([0-9]+(?:\.[0-9]+)?) ETH/.exec(String(info.note || ''));
+    if (!m) { f.go(false); flow = null; throw Object.assign(new Error('the price could not be read'), { name: 'BadReply' }); }
+    const [w, fr = ''] = m[1].split('.');
+    payMax = '0x' + (BigInt(w) * 10n ** 18n + BigInt((fr + '0'.repeat(18)).slice(0, 18))).toString(16);
+  }
+  return { amount: '0x' + BigInt(info.amount).toString(16), fee: '0x' + BigInt(info.fee).toString(16), payMax };
 }
 
 // Go: proved, handed to the leader, and the transaction to send.
@@ -141,7 +198,12 @@ export async function starfishDepositGo() {
   if (!flow) throw new Error('no deposit is waiting');
   flow.go(true);
   const tx = await first(flow.handed, flow.run);
-  return { to: String(tx.to).toLowerCase(), data: String(tx.data), value: '0x' + BigInt(tx.value).toString(16) };
+  const p = flow.pending;
+  return {
+    to: String(tx.to).toLowerCase(), data: String(tx.data), value: '0x' + BigInt(tx.value).toString(16),
+    id: p?.id ? String(p.id) : null,
+    reclaim: p?.reclaim ? { asset: String(p.reclaim.asset), shares: String(p.reclaim.shares), amount: String(p.reclaim.amount), body: String(p.reclaim.body), refund: String(p.reclaim.refund) } : null,
+  };
 }
 
 // Sent (its hash) or not (why): a deposit not sent is dropped at once.
@@ -167,7 +229,8 @@ export async function starfishDepositCancel() {
 const EXIT_ASSETS = new Set([1, 2, 3, 4]);
 export async function starfishExitStart({ root, nodes, asset, units, to }) {
   if (flow) flow.go(false);
-  if (!/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw Object.assign(new Error('not an Ethereum address'), { name: 'BadAddress' });
+  const priv = /^tacit2:[0-9a-f]{64}$/i.test(String(to || '')) || /^[a-z0-9-]+(\.[a-z0-9-]+)*\.wei$/.test(String(to || ''));
+  if (!priv && !/^0x[0-9a-f]{40}$/i.test(String(to || ''))) throw Object.assign(new Error('not an Ethereum address'), { name: 'BadAddress' });
   if (!EXIT_ASSETS.has(Number(asset))) throw Object.assign(new Error('not a Starfish token'), { name: 'BadAsset' });
   const [quoted, quote] = gate(), [decided, go] = gate();
   configure(nodes);
@@ -178,7 +241,8 @@ export async function starfishExitStart({ root, nodes, asset, units, to }) {
   run.catch(() => {});
   flow = { go, run };
   const info = await first(quoted, run);
-  if (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase()) {
+  // A take-out pays exactly the address asked; a private send stays inside.
+  if (priv ? info.exit : (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {
     flow.go(false); flow = null;
     throw Object.assign(new Error('the exit is not to your account'), { name: 'BadAddress' });
   }
@@ -205,4 +269,55 @@ export async function starfishAddress({ root, nodes }) {
   configure(nodes);
   const wallet = wallets.forRoot(rootOf(root));
   return { address: String(await wallet.address()), short: String(await wallet.shortAddress()) };
+}
+
+// ── TAC from Tacit's first chain into Starfish (2026-12-17) ──────────────
+// Tacit's own move (vendor/.../move.js): the TAC leaves the first chain by
+// an ordinary private take-out to a deposit box of these Starfish keys, and
+// a relay completes the box into a Starfish deposit, paid from the box.
+// Your account sends nothing on Ethereum for it. Its reads and the relay go
+// through the engine's one door (`moveFetch`, net.js).
+function moveEnv(nodes) {
+  const env = configure(nodes);
+  globalThis.__tacitV2.moveFetch = (url, init) => fetch(url, init);
+  return env;
+}
+
+// The next box to send to, the boxes already holding TAC to complete, the
+// room under Starfish's TAC cap, and the relay's tip. Amounts: TAC's base
+// units (1e-18) for what a box holds and the tip; 1e-8 for the room.
+export async function starfishMoveState({ root, nodes }) {
+  const env = moveEnv(nodes);
+  const w = wallets.forRoot(rootOf(root));
+  const [{ used, next }, room, quote] = await Promise.all([scanBoxes(env, w), tacRoom(env.read), relayQuote().catch(() => null)]);
+  const hexOf = (x) => '0x' + BigInt(x).toString(16);
+  return {
+    next: { n: next.n, address: next.address },
+    waiting: used.filter((b) => b.held > DUST).map((b) => ({ n: b.n, address: b.address, held: hexOf(b.held) })),
+    room: hexOf(room.room),
+    tip: quote ? hexOf(quote.tip) : null,
+  };
+}
+
+// Complete box `n`: proved here, handed to the relay, which sends it to
+// Ethereum and takes `maxTip` at most. Nothing is asked twice: a tip or a
+// Starfish fee above what was shown stops it, the TAC staying in the box.
+export async function starfishMoveComplete({ root, nodes, n, maxTip, maxFee }) {
+  const env = moveEnv(nodes);
+  const w = wallets.forRoot(rootOf(root));
+  if (!Number.isSafeInteger(n) || n < 0) throw Object.assign(new Error('not a box'), { name: 'BadAsset' });
+  const address = String(await w.boxAt(MOVE_BASE + n, MOVE_TAC)).toLowerCase();
+  const tx = await completeMove(env, w, { n, address }, {
+    maxTip: BigInt(maxTip), maxFee: maxFee != null ? BigInt(maxFee) : null, confirm: () => false,
+  });
+  return { hash: String(tx || '') };
+}
+
+// What one box holds now, TAC's base units, with no key: read through the
+// engine's door, so no node sees this phone ask about it in the open.
+export async function starfishBox({ nodes, address }) {
+  if (!/^0x[0-9a-f]{40}$/i.test(String(address || ''))) throw Object.assign(new Error('not a box'), { name: 'BadAddress' });
+  const env = moveEnv(nodes);
+  const b = await boxState(env, String(address).toLowerCase());
+  return { held: '0x' + b.held.toString(16), ready: b.held > DUST };
 }

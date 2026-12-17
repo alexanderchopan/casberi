@@ -6525,6 +6525,11 @@ struct MoveSentence: View, Equatable {
             // the Tacit chain, sent back to public by Tacit's other Send.
             MoveTokenPlace(id: "tacit", title: "Tacit", group: String(localized: "Private"), choices: tacitFromChoices,
                            mark: "brand-tacit", word: nil, total: sum(FeedScreen.homeTacitPlace)),
+            // **STARFISH IN FROM TOO (2026-12-17):** leaving is where adding
+            // is; a token opens its Take out, or Send to another Starfish.
+            MoveTokenPlace(id: "starfish", title: "Starfish", group: String(localized: "Private"), choices: starfishFromChoices,
+                           mark: "brand-tacit", word: "Tacit",
+                           total: TacitStarfish.shared.countedUSD.map { $0 < 0.01 ? "$0" : WalletValue.exactMoney($0) }),
         ]
         // **PRIVATE BY WORTH, AS PUBLIC (prd §2016, user, 2026-11-28: "private
         // should be ordered by amount just like public is"):** richest first,
@@ -6532,6 +6537,7 @@ struct MoveSentence: View, Equatable {
         let worthOf: [String: Double] = [
             "aztec": (held[FeedScreen.homeAztecPlace] ?? nil) ?? -1, "pools": (held[FeedScreen.homePoolsPlace] ?? nil) ?? -1,
             "railgun": (held[FeedScreen.homeRailgunPlace] ?? nil) ?? -1, "tacit": (held[FeedScreen.homeTacitPlace] ?? nil) ?? -1,
+            "starfish": TacitStarfish.shared.countedUSD ?? -1,
         ]
         // **PRIVATE FIRST (user, 2026-12-07):** private is the default, so
         // its places lead and Public follows, one tap away.
@@ -6575,6 +6581,23 @@ struct MoveSentence: View, Equatable {
 
     /// Your private TAC on the Tacit chain, a From on Send only, while the
     /// last reading holds some (prd §1977).
+    /// Starfish's tokens as From lists them; each opens Take out on it.
+    private var starfishFromChoices: [MoveTokenChoice] {
+        let starfish = TacitStarfish.shared
+        guard verb == .send, YourAccountKey.address != nil || starfish.shows else { return [] }
+        let q = search.trimmingCharacters(in: .whitespaces).lowercased()
+        return starfish.held.filter { TacitStarfish.assets[$0.symbol] != nil }
+            .filter { q.isEmpty || $0.symbol.lowercased().contains(q) || "starfish".contains(q) }
+            .map { coin in
+                MoveTokenChoice(id: "starfish|" + coin.symbol, symbol: coin.symbol, network: "Starfish", badge: "brand-tacit",
+                                sub: starfish.usd(coin).map { Self.money($0, whole: true) } ?? TacitStarfish.amountText(coin.amount, coin.symbol),
+                                line: TacitAccountRows.amount(coin.amount)) {
+                    DSHaptic.selection()
+                    withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfishOut = coin.symbol }
+                }
+            }
+    }
+
     private var tacitFromChoices: [MoveTokenChoice] {
         // Only while Tacit can pay To (prd §1988): an address read, or a Tacit one.
         guard verb == .send, YourAccountKey.address != nil || DemoMode.isActive, sendsFromTacit,
@@ -7018,7 +7041,7 @@ struct MoveSentence: View, Equatable {
             if starfishHere {
                 toRow("Starfish", sub: "Tacit", trailing: placeFigure(starfishUSD), image: "brand-tacit") {
                     DSHaptic.selection()
-                    withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = true }
+                    withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = picked ?? "ETH" }
                 }
             }
             if takesTacit {

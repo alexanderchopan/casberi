@@ -46,6 +46,8 @@ enum ProtocolMark {
         ("Relay", "relay"),
         ("Aztec", "aztec"),
         ("Peer", "peer"),
+        // Tacit's second chain wears Tacit's mark (2026-12-17).
+        ("Starfish", "tacit"),
     ]
 
     /// The mark for one venue name, or nil.

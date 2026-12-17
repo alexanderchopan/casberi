@@ -683,7 +683,7 @@ struct MoveLendSentence<Head: View>: View {
     /// trails what you have for it, or the way to get some (prd §2000).
     private var placeRows: some View {
         // **PRIVATE FIRST, IN EVERY LIST (user, 2026-12-08).**
-        var places = [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: aavePrivateChoice + tacitChoice)]
+        var places = [MoveTokenPlace(id: "tacit", group: String(localized: "Private"), choices: aavePrivateChoice + tacitChoice + starfishChoice)]
         places += farmPlace
         places.append(MoveTokenPlace(id: "places", group: String(localized: "Public"), choices: publicPlaces))
         return MoveTokenGrid(places: places)
@@ -837,6 +837,23 @@ struct MoveLendSentence<Head: View>: View {
     /// "for the main tacit it should say the earn rate"), none under a day
     /// of them. Shown while a Tacit account is connected, dimmed when empty
     /// (§1984).
+    /// **STARFISH IN EARN (user, 2026-12-17: "should part of tacit go in
+    /// Earn?"):** wstETH, bought with your ETH, earns Lido's staking rate
+    /// privately, plus Starfish's own fees. Plain ETH stays in Send: Starfish
+    /// publishes no rate for it. Deposit only; taking out is Starfish's own.
+    private var starfishChoice: [MoveTokenChoice] {
+        let starfish = TacitStarfish.shared
+        guard move.mode == .lend, TacitAccount.shared.connected, YourAccountKey.address != nil || starfish.shows else { return [] }
+        let held = starfish.held("wstETH")
+        let usd = starfish.usd(TacitStarfish.Coin(symbol: "wstETH", amount: held))
+        return [MoveTokenChoice(id: "starfish|wstETH", symbol: "wstETH", network: "Ethereum",
+                                sub: held > 0 ? usd.map { MoveSentence.money($0, whole: true) } : nil,
+                                line: String(localized: "Starfish · Lido's rate, privately")) {
+            DSHaptic.selection()
+            chrome.moveStarfish = "wstETH"
+        }]
+    }
+
     private var tacitChoice: [MoveTokenChoice] {
         guard let tacit, TacitAccount.shared.connected, let r = TacitAccount.shared.reading else { return [] }
         let held = move.mode == .lend ? (r.accountTAC ?? 0) + (r.publicTAC ?? 0) : (r.privateTAC ?? 0)
@@ -985,7 +1002,7 @@ struct MoveLendSentence<Head: View>: View {
     /// Where more could earn: Aave and Olla, Tacit, and Tacit's farms as one
     /// row that opens To's list on them.
     private var moreRows: [MoveTokenChoice] {
-        var rows = publicPlaces + tacitChoice
+        var rows = publicPlaces + tacitChoice + starfishChoice
         if self.tacit != nil, TacitAccount.shared.connected, let farms = TacitAccount.shared.farms, !farms.pools.isEmpty {
             let rates = farms.pools.compactMap { TacitFarms.rate($0, in: farms) }
             let day = farms.endsAt.formatted(.dateTime.month(.abbreviated).day())

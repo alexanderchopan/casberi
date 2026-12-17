@@ -362,10 +362,10 @@ final class TacitEngine: NSObject {
     }
 
     /// A deposit, stopped at its fee: nothing is proved or handed yet.
-    func starfishDepositStart(root: [UInt8], owner: String, units: UInt64) async throws -> Wire.StarfishQuote {
+    func starfishDepositStart(root: [UInt8], owner: String, units: UInt64, asset: Int = 1) async throws -> Wire.StarfishQuote {
         let ask = try starfishAsk(root)
         return try await call(.starfishDepositStart, Wire.StarfishDeposit(root: ask.root, nodes: ask.nodes, owner: owner,
-                                                                           units: "0x" + String(units, radix: 16)),
+                                                                           units: "0x" + String(units, radix: 16), asset: asset),
                               as: Wire.StarfishQuote.self)
     }
 
@@ -395,6 +395,39 @@ final class TacitEngine: NSObject {
 
     func starfishDepositCancel() async {
         _ = try? await call(.starfishDepositCancel, Wire.Empty(), as: Wire.Empty.self)
+    }
+
+    /// Starfish's room and fees, read from its leader with no key.
+    func starfishTerms() async throws -> Wire.StarfishTerms {
+        try await call(.starfishTerms, Wire.Empty(), as: Wire.StarfishTerms.self)
+    }
+
+    /// A spend's standing at Starfish's leader: landed, refused, or waiting.
+    func starfishStatus(id: String) async throws -> Wire.ShieldStatus {
+        try await call(.shieldStatus, Wire.ShieldStatusAsk(leader: TacitStarfish.leader, id: id), as: Wire.ShieldStatus.self)
+    }
+
+    /// The landing contract's `reclaim` for a deposit no block took in.
+    func starfishReclaimCall(_ reclaim: Wire.StarfishReclaim) async throws -> Wire.StarfishCall {
+        try await call(.starfishReclaimCall, Wire.StarfishReclaimAsk(reclaim: reclaim), as: Wire.StarfishCall.self)
+    }
+
+    /// TAC from Tacit's first chain: the boxes these Starfish keys use.
+    func starfishMoveState(root: [UInt8]) async throws -> Wire.StarfishMoveState {
+        try await call(.starfishMoveState, starfishAsk(root), as: Wire.StarfishMoveState.self)
+    }
+
+    /// Box `n` completed into Starfish by Tacit's relay, at most `maxTip`.
+    func starfishMoveComplete(root: [UInt8], n: Int, maxTip: String, maxFee: String?) async throws -> Wire.StarfishMoved {
+        let ask = try starfishAsk(root)
+        return try await call(.starfishMoveComplete, Wire.StarfishMoveAsk(root: ask.root, nodes: ask.nodes, n: n, maxTip: maxTip, maxFee: maxFee),
+                              as: Wire.StarfishMoved.self)
+    }
+
+    /// What one TAC box holds, read through the engine with no key.
+    func starfishBox(address: String) async throws -> Wire.StarfishBox {
+        let nodes = OwnNodeStore.settings.address(for: 1).map { [$0] } ?? [TacitNetwork.ethereum.rpcUrl, "https://ethereum-rpc.publicnode.com"]
+        return try await call(.starfishBox, Wire.StarfishBoxAsk(nodes: nodes, address: address), as: Wire.StarfishBox.self)
     }
 
     /// How long this phone takes to prove a Starfish spend; nothing is sent.
