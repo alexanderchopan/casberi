@@ -81,7 +81,7 @@ final class JourneyTests: XCTestCase {
         w.tap(w.visible(.button, "label BEGINSWITH %@", "Life"), "Life folder")
         w.tap(w.visible(.button, "label == %@", "Your notes"), "Your notes")
         // Tap, never hold: a hold records a voice note instead.
-        w.tap(w.visible(.button, "label BEGINSWITH %@", "New, "), "New")
+        w.tap(w.visible(.button, "label == %@", "New note"), "New note")
         w.see(w.el(.textField, "label == %@ OR placeholderValue == %@", "Title", "Title"), "note page")
         w.type("Buy film", "type title")   // the title is focused on open
         w.tap(w.el(.button, "label == %@", "Done"), "Done")

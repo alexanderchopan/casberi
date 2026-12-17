@@ -404,7 +404,7 @@
      "tap": "button:~£120 → €141"
     }
    ],
-   "anchor": "button:=Wise, Wise"
+   "anchor": "button:=Open in Wise"
   },
   {
    "id": "thing-by-link",
@@ -562,7 +562,7 @@
      "wait": 2
     },
     {
-     "tap": "button:=Accounts"
+     "tap": "button:=Settings"
     },
     {
      "swipeUp": 3
@@ -710,13 +710,13 @@
      ]
     },
     {
-     "tap": "button:^Replying to you"
+     "tap": "button:^You said:"
     }
    ],
    "anchor": "button:=@you",
    "afterSwipe": "button:=Move",
    "control": "button:=Back",
-   "afterControl": "button:^Replying to you"
+   "afterControl": "button:^You said:"
   },
   {
    "id": "thing-photo",
@@ -937,13 +937,13 @@
      ]
     },
     {
-     "tap": "button:^Follow, Follow"
+     "tap": "button:=Follow"
     }
    ],
    "anchor": "field:?A site's address",
    "afterSwipe": "button:=Move",
    "control": "button:=Back",
-   "afterControl": "button:^Follow, Follow"
+   "afterControl": "button:=Follow"
   },
   {
    "id": "wallet-subscription",
@@ -1007,6 +1007,9 @@
    "steps": [
     {
      "wait": 8
+    },
+    {
+     "swipeUp": 1
     },
     {
      "tap": "button:^Shield"
@@ -1128,10 +1131,6 @@
    ],
    "launch": [
     "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "holdings",
     "-holdingsLens",
     "private"
    ],
@@ -1140,7 +1139,10 @@
      "wait": 8
     },
     {
-     "swipeUp": 2
+     "tap": "button:^Aztec, "
+    },
+    {
+     "swipeUp": 1
     },
     {
      "tap": "button:^Fee Juice"
@@ -1154,21 +1156,17 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#walletHolding"
    ],
    "launch": [
-    "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "holdings"
+    "demo"
    ],
    "steps": [
     {
      "wait": 8
     },
     {
-     "maybe": "button:=All"
+     "tap": "button:^DAI, "
     },
     {
-     "tap": "button:^DAI"
+     "tap": "button:^Railgun"
     }
    ],
    "anchor": "button:=Send DAI"
@@ -1180,16 +1178,15 @@
    ],
    "launch": [
     "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "holdings",
     "-holdingsLens",
     "private"
    ],
    "steps": [
     {
      "wait": 8
+    },
+    {
+     "tap": "button:^Railgun, "
     },
     {
      "swipeUp": 1
@@ -1206,11 +1203,7 @@
     "Screens/FeedScreen+Sheets.swift:feedSheet#walletToken"
    ],
    "launch": [
-    "demo",
-    "-openRoom",
-    "Wallet",
-    "-openSection",
-    "holdings"
+    "demo"
    ],
    "steps": [
     {
@@ -1220,7 +1213,7 @@
      "tap": "button:^ETH, "
     },
     {
-     "tap": "button:^Base, $"
+     "tap": "button:^Base. $"
     }
    ],
    "anchor": "text:=Networks"
@@ -1238,7 +1231,7 @@
      "wait": 2
     },
     {
-     "tap": "button:=Accounts"
+     "tap": "button:=Settings"
     },
     {
      "swipeUp": 1
@@ -1295,7 +1288,7 @@
      "tap": "button:=Delete note"
     },
     {
-     "tap": "button:^Folders, What you filed"
+     "tap": "button:=Folders"
     },
     {
      "tap": "button:^Recently deleted"
@@ -1315,12 +1308,15 @@
    ],
    "steps": [
     {
-     "tap": "button:^New, Write"
+     "tap": "button:=New note"
+    },
+    {
+     "type": "Buy film"
     }
    ],
    "anchor": "button:=Format",
    "swipe": false,
-   "control": "button:=All notes"
+   "control": "button:=Done"
   },
   {
    "id": "note-link",
@@ -1334,7 +1330,7 @@
    ],
    "steps": [
     {
-     "tap": "button:^New, Write"
+     "tap": "button:=New note"
     },
     {
      "tap": "button:=Link something"
@@ -1378,7 +1374,7 @@
      "wait": 2
     },
     {
-     "tap": "button:=Accounts"
+     "tap": "button:=Settings"
     }
    ],
    "anchor": "text:=Require co-signer",
