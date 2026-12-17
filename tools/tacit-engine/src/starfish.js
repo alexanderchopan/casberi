@@ -241,8 +241,11 @@ export async function starfishExitStart({ root, nodes, asset, units, to }) {
   run.catch(() => {});
   flow = { go, run };
   const info = await first(quoted, run);
-  // A take-out pays exactly the address asked; a private send stays inside.
-  if (priv ? info.exit : (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {
+  // A take-out pays exactly the address asked; a private send stays inside
+  // and names exactly the Starfish address or .wei name asked (Tacit's
+  // wallet checks a short address against the whole one its node returns).
+  if (priv ? (info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())
+    : (!info.exit || String(info.recipient).toLowerCase() !== String(to).toLowerCase())) {
     flow.go(false); flow = null;
     throw Object.assign(new Error('the exit is not to your account'), { name: 'BadAddress' });
   }
@@ -300,7 +303,9 @@ export async function starfishMoveState({ root, nodes }) {
 }
 
 // Complete box `n`: proved here, handed to the relay, which sends it to
-// Ethereum and takes `maxTip` at most. Nothing is asked twice: a tip or a
+// Ethereum and takes half again the quoted `maxTip` at most (gas moves
+// between the quote and the hold; Tacit's own resume allows the same).
+// The page shows that ceiling. Nothing is asked twice: a tip or a
 // Starfish fee above what was shown stops it, the TAC staying in the box.
 export async function starfishMoveComplete({ root, nodes, n, maxTip, maxFee }) {
   const env = moveEnv(nodes);
@@ -308,7 +313,7 @@ export async function starfishMoveComplete({ root, nodes, n, maxTip, maxFee }) {
   if (!Number.isSafeInteger(n) || n < 0) throw Object.assign(new Error('not a box'), { name: 'BadAsset' });
   const address = String(await w.boxAt(MOVE_BASE + n, MOVE_TAC)).toLowerCase();
   const tx = await completeMove(env, w, { n, address }, {
-    maxTip: BigInt(maxTip), maxFee: maxFee != null ? BigInt(maxFee) : null, confirm: () => false,
+    maxTip: BigInt(maxTip) * 3n / 2n, maxFee: maxFee != null ? BigInt(maxFee) : null, confirm: () => false,
   });
   return { hash: String(tx || '') };
 }

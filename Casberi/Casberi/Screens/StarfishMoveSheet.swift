@@ -63,8 +63,8 @@ struct StarfishMoveSheet: View {
             switch starfish.moving {
             case .finish(let moves, let tip, let fee):
                 MoveDeckFacts(title: String(localized: "This move"), facts: [
-                    .init(name: String(localized: "You get"), value: TacitStarfish.amountText(moves, "TAC"), lead: .token("TAC")),
-                    .init(name: String(localized: "Tacit's relay"), value: TacitStarfish.amountText(tip, "TAC"), lead: .symbol("bolt.fill")),
+                    .init(name: String(localized: "At least"), value: TacitStarfish.amountText(moves, "TAC"), lead: .token("TAC")),
+                    .init(name: String(localized: "Tacit's relay"), value: String(localized: "Up to \(TacitStarfish.amountText(tip, "TAC"))"), lead: .symbol("bolt.fill")),
                     .init(name: String(localized: "Fee"), value: TacitStarfish.amountText(fee, "TAC"), lead: .symbol("dollarsign")),
                     .init(name: String(localized: "Arrives"), value: starfish.arrives, lead: .symbol("clock.fill")),
                 ])
@@ -110,7 +110,7 @@ struct StarfishMoveSheet: View {
             MoveFootWord(word: String(localized: "Reading…"), ink: DS.textSecondary)
         case .finish:
             MoveHoldWord(word: String(localized: "Hold to finish"), enabled: !DemoMode.isActive) {
-                Task { await starfish.finishMove() }
+                if let coSigner { Task { await starfish.finishMove(coSigner: coSigner) } }
             }
         case .finishing:
             MoveFootWord(word: String(localized: "Proving…"), ink: DS.textSecondary)

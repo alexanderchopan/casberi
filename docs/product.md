@@ -278,7 +278,10 @@ Make private and Bridge live inside those pages.
   Starfish" on Tacit TAC's page) is Tacit's own two-step move: Tacit's
   ordinary private send to a deposit box of your Starfish keys (Tacit's Send
   page, To named Starfish), then Finish once the box holds it, proved here
-  and paid to Tacit's relay from the box; your account sends nothing.
+  and paid to Tacit's relay from the box (its tip shown as "Up to" half
+  again the quote, so a gas tick never fails the hold); your account sends
+  nothing. A deposit with no id at the leader or no reclaim record is not
+  sent.
 - **Tacit sends:** a send back to public or to another Tacit account
   merges your notes first when the amount needs more than two of them, as
   Tacit's own app does (2026-12-10): each merge is a pay to yourself, its

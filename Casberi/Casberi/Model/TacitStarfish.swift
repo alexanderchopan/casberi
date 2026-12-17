@@ -339,14 +339,16 @@ final class TacitStarfish {
         moves.removeAll { $0.id == move.id }
         moves.append(move)
         keepMoves()
-        Task { watch(move) }
+        // A TAC box is asked after only once Tacit's take-out to it is
+        // under way; one opened and left is not read for two days.
+        if move.kind != .tacIn || shown(move) { Task { watch(move) } }
     }
 
     /// Every wallet pass (`WalletIngest`, beside Tacit's own): each move
     /// not yet landed is asked after, with no key.
     func resume() {
         guard !DemoMode.isActive else { return }
-        for m in moves where !m.landed && !m.refused { watch(m) }
+        for m in moves where !m.landed && !m.refused && (m.kind != .tacIn || shown(m)) { watch(m) }
     }
 
     /// The words under a move's row.
@@ -463,7 +465,10 @@ final class TacitStarfish {
             keepMoves()
         } catch is CancellationError {
         } catch {
-            reclaimWords = String(localized: "Not yet: Starfish lets a deposit come back a week after it was sent")
+            // The week only while it has not passed; otherwise what went wrong.
+            reclaimWords = Date.now.timeIntervalSince(m.at) < 7 * 86_400
+                ? String(localized: "Not yet: Starfish lets a deposit come back a week after it was sent")
+                : Self.depositWords(error)
             NSLog("tacitEngine| starfish | reclaim: %@", String(describing: error))
         }
         stopEngineIfIdle()
@@ -583,6 +588,11 @@ final class TacitStarfish {
                     throw TacitEngineWire.Failure(name: "Unchecked", message: "the deposit is not the one quoted")
                 }
             }
+            // Without its id at the leader and its reclaim record, a refused
+            // deposit could never be seen or got back: not sent.
+            guard tx.id?.isEmpty == false, tx.reclaim != nil else {
+                throw TacitEngineWire.Failure(name: "Unchecked", message: "the deposit has no record to follow")
+            }
             deposit = .sending
             let result = try await YourAccountChain.privateCalls(
                 [(to: tx.to, data: tx.data, value: NSDecimalNumber(decimal: value).stringValue)],
@@ -595,7 +605,7 @@ final class TacitStarfish {
             case .pending:
                 await TacitEngine.shared.starfishDepositSent(hash: "sent", error: nil)
             }
-            add(Move(id: tx.id ?? "local:" + UUID().uuidString, kind: .add, symbol: symbol, amount: arrives, at: .now, reclaim: tx.reclaim))
+            add(Move(id: tx.id ?? "", kind: .add, symbol: symbol, amount: arrives, at: .now, reclaim: tx.reclaim))
             deposit = .sent
         } catch {
             if handed { await TacitEngine.shared.starfishDepositSent(hash: nil, error: String(describing: error)) }
@@ -823,7 +833,11 @@ final class TacitStarfish {
                 return
             }
             let fee = terms?.fee["TAC"] ?? 0
-            let moves = NSDecimalNumber(decimal: held - tip).doubleValue - fee
+            // The relay may take up to half again its quote by the hold
+            // (`starfishMoveComplete`): the page shows that ceiling, and
+            // what lands at least.
+            let tipMost = NSDecimalNumber(decimal: tip).doubleValue * 1.5
+            let moves = NSDecimalNumber(decimal: held).doubleValue - tipMost - fee
             guard moves > 0 else {
                 moving = .failed(String(localized: "Too little TAC in the box to pay the relay"))
                 return
@@ -835,7 +849,7 @@ final class TacitStarfish {
             // The fee may rise a quarter while it proves; past that it stops.
             let feeUnits = UInt64((fee * 1e8 * 1.25).rounded(.up))
             finishBox = (b.n, tipHex, fee > 0 ? "0x" + String(feeUnits, radix: 16) : nil)
-            moving = .finish(moves: moves, tip: NSDecimalNumber(decimal: tip).doubleValue, fee: fee)
+            moving = .finish(moves: moves, tip: tipMost, fee: fee)
         } catch is CancellationError {
             moving = .idle
         } catch {
@@ -845,10 +859,13 @@ final class TacitStarfish {
 
     /// Hold to finish: proved here, handed to Tacit's relay, which sends it
     /// to Ethereum and is paid from the box. Your account sends nothing.
-    func finishMove() async {
-        guard case .finish(let amount, _, _) = moving, let box = finishBox, !root.isEmpty else { return }
-        moving = .finishing
+    func finishMove(coSigner: String) async {
+        guard case .finish(let amount, _, _) = moving, let box = finishBox else { return }
         do {
+            // The key may have gone with the app's last trip to the
+            // background: asked again, never a hold that does nothing.
+            let root = try await key(coSigner) { moving = .signing }
+            moving = .finishing
             _ = try await TacitEngine.shared.starfishMoveComplete(root: root, n: box.n, maxTip: box.tip, maxFee: box.fee)
             moves.removeAll { $0.id == "box:\(box.n)" }
             keepMoves()
@@ -866,6 +883,8 @@ final class TacitStarfish {
     }
 
     func endMove() {
+        // A box Tacit's take-out just paid is asked after from here on.
+        resume()
         if moveBusy { return }
         moving = .idle
         finishBox = nil
