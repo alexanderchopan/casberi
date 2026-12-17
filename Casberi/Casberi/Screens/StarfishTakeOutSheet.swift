@@ -164,7 +164,7 @@ struct StarfishTakeOutSheet: View {
             }
             Spacer(minLength: 0)
         }
-        .frame(minHeight: 56)
+        .frame(minHeight: DSFeed.headHeight)
         .contentShape(Rectangle())
     }
 
