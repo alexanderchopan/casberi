@@ -122,8 +122,11 @@ extension FeedScreen {
                     // scrolled (2026-12-05: the version sat under it).
                     .padding(.bottom, DS.Space.s6)
                     .walletStackRow()
+                    // The Settings door lands here, by its foot (#648): in a
+                    // List a Section's id names one row, so on the Section a
+                    // centred landing left the version under the band.
+                    .id(ShellChrome.settingsAnchor)
             }
-            .id(ShellChrome.settingsAnchor)
             .environment(\.feedSectionPanelFilled, false)
         }
     }
