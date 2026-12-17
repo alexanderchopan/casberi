@@ -150,8 +150,17 @@ private struct MoveGrowCanvas: UIViewRepresentable {
         /// Back from a page, before the shrink plays: the black stands full.
         private var holding = false
 
-        /// The bubble's grey on the page's black, as the row draws it.
-        private static let grey = UIColor(white: 0.12, alpha: 1)
+        /// The page as the theme draws it: a chosen photo is dark too.
+        private static var light: Bool { ThemeStore.shared.isLight && ThemeStore.shared.backgroundPhoto == nil }
+        private static var page: UIColor { UIColor(DS.page) }
+        /// The bubble's fill (the words' ink at 12%) on the page, as the row draws it.
+        private static var grey: UIColor {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            page.getRed(&r, green: &g, blue: &b, alpha: &a)
+            let ink: CGFloat = light ? 0 : 1
+            return UIColor(red: r + (ink - r) * 0.12, green: g + (ink - g) * 0.12, blue: b + (ink - b) * 0.12, alpha: 1)
+        }
+        private var drawnLight: Bool?
 
         override init(frame: CGRect) {
             super.init(frame: frame)
@@ -173,8 +182,9 @@ private struct MoveGrowCanvas: UIViewRepresentable {
                 showing = nil
                 return
             }
-            if showing != verb {
+            if showing != verb || drawnLight != Self.light {
                 showing = verb
+                drawnLight = Self.light
                 word.image = Self.image(verb.label)
                 word.bounds = CGRect(origin: .zero, size: word.image?.size ?? .zero)
             }
@@ -215,7 +225,7 @@ private struct MoveGrowCanvas: UIViewRepresentable {
             let title = g.title.map { convert($0, from: nil) }
                 .flatMap { $0.minY > 0 && $0.maxY < bounds.height / 2 ? $0 : nil }
             shape.frame = grown ? bounds : bubble
-            shape.backgroundColor = grown ? .black : Self.grey
+            shape.backgroundColor = grown ? Self.page : Self.grey
             let start = CGPoint(x: bubble.midX, y: bubble.midY)
             word.center = grown ? (title.map { CGPoint(x: $0.midX, y: $0.midY) } ?? start) : start
             word.transform = grown ? .identity : CGAffineTransform(scaleX: 24 / 34, y: 24 / 34)
@@ -228,10 +238,10 @@ private struct MoveGrowCanvas: UIViewRepresentable {
             let renderer = ImageRenderer(content:
                 Text(verbatim: text)
                     .dsText(.heading34)
-                    .foregroundStyle(.white)
+                    .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                     .fixedSize()
-                    .environment(\.colorScheme, .dark))
+                    .environment(\.colorScheme, light ? .light : .dark))
             renderer.scale = UITraitCollection.current.displayScale
             return renderer.uiImage
         }

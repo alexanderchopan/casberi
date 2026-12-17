@@ -132,6 +132,19 @@ from the totals, so no card is brought forward.
 - Every first line says "Earns": a bare "Nothing" read as nothing of yours.
 - The choices stand right under the cards they change, at the left.
 
+## It is Send (2026-12-17, owner: "it literally IS send the user is sending from")
+
+- The token answers are `MoveTokenGrid`, Send's list, by network; no bubble
+  of a token is drawn by hand. The answered token is its own row, alone; a
+  tap on it brings the list back.
+- A place's card ends in your balance there (`held`), the figure Send's To
+  prints beside the same place.
+- Send's Privacy Pools row says what it earns once a token is picked, in
+  `PrivatePlaces.earns`' words.
+- Its Back slides home; only a verb's page shrinks into a bubble.
+- Move's screen follows the theme: it was held dark, and on the light page
+  its title and verbs were white on white.
+
 ## Done when
 
 - USDC, ETH, LINK and a Base token each walk through on the simulator.

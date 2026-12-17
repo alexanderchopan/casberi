@@ -1829,7 +1829,7 @@ struct MoveSentence: View, Equatable {
                     .transition(.opacity)
             }
             if chatShown {
-                MakePrivateChat(tokens: chatTokens, reading: !heldEverywhere, chosen: $chatToken, open: chatOpen,
+                MakePrivateChat(tokens: chatTokens, places: chatPlaces, held: chatHeldFigures, reading: !heldEverywhere, chosen: $chatToken, open: chatOpen,
                                 read: chatRead(chatToken.flatMap { id in chatTokens.first { $0.id == id }?.symbol }),
                                 pick: chatPick, go: chatGo, swap: { t in chatSwap(t) }, leave: { withAnimation(DS.Motion.standard) { chatLeave() } },
                                 ratesReading: chatRatesReading)
@@ -3719,6 +3719,45 @@ struct MoveSentence: View, Equatable {
         }
     }
 
+    /// The same tokens as Send's list draws them: by network, the richest
+    /// network first, each row its mark, its dollars and its amount.
+    private var chatPlaces: [MoveTokenPlace] {
+        let tokens = chatTokens
+        let byNet = Dictionary(grouping: tokens.compactMap { t in chatHeld(t.id).map { (t, $0.0, $0.1) } }, by: { $0.2.chainId })
+        return byNet.values
+            .map { rows in (rows, rows.reduce(0.0) { $0 + ($1.1.usd ?? 0) }) }
+            .sorted { $0.1 > $1.1 }
+            .compactMap { rows, _ -> MoveTokenPlace? in
+                guard let net = rows.first?.2 else { return nil }
+                return MoveTokenPlace(id: "chat|\(net.chainId)", title: net.name, choices: rows.map { t, h, n in
+                    MoveTokenChoice(id: t.id, symbol: h.token.symbol, network: n.name, badge: Self.networkMark(n),
+                                    sub: t.figure, line: h.usd == nil ? nil : Op.spoken(left(h), decimals: h.token.decimals),
+                                    picked: chatToken == t.id) {
+                        DSHaptic.selection()
+                        // The answered row, tapped again, asks again.
+                        if chatToken == t.id {
+                            withAnimation(DS.Motion.standard) { chatToken = nil }
+                        } else {
+                            chatToken = t.id
+                            chatPick(t)
+                        }
+                    }
+                })
+            }
+    }
+
+    /// Each private place's balance, the figure Send's To prints beside it.
+    private var chatHeldFigures: [PrivatePlaces.Place: String] {
+        guard !BalancePrivacy.shared.hidden else { return [:] }
+        let totals = yourPlaceTotals
+        let starfish = TacitStarfish.shared.held.compactMap { TacitStarfish.shared.usd($0) }.reduce(0, +)
+        let usd: [PrivatePlaces.Place: Double?] = [
+            .aztec: totals["aztec"], .pools: totals["pools"], .railgun: totals["railgun"],
+            .tacit: totals["tacit"].map { max(0, $0 - starfish) }, .starfish: starfish,
+        ]
+        return usd.compactMapValues { placeFigure($0) }
+    }
+
     /// The held token and its network behind a thread token's id.
     private func chatHeld(_ id: String) -> (Tokens.Held, Op.Network)? {
         let parts = id.split(separator: "|", maxSplits: 1)
@@ -3819,7 +3858,8 @@ struct MoveSentence: View, Equatable {
     private func chatLeave() {
         privateOnly = false
         chatToken = nil
-        backToMenu()
+        // It rose from its own door, not from Send's bubble: no shrink.
+        backToMenu(shrinks: false)
     }
 
     private func pageTitle(_ v: Verb) -> String {
@@ -3900,7 +3940,7 @@ struct MoveSentence: View, Equatable {
 
     /// Back goes to the menu over the page, where the phone's menu is (prd
     /// §1852); elsewhere the menu is the tray's own first page.
-    private func backToMenu() {
+    private func backToMenu(shrinks: Bool = true) {
         // A place opened from Make private's thread goes back to the thread,
         // its answers as they stood.
         if privateOnly, privateMode != nil || aztecMode != nil || railgunOpen || tacitOpen {
@@ -3915,7 +3955,7 @@ struct MoveSentence: View, Equatable {
             // its way back is the page it rose over (2026-12-08).
             guard verb != .receive else { chrome.moveTray = false; return }
             // The page shrinks back into its bubble (2026-12-17).
-            if let v = MoveGrow.menuVerb("\(Self.page(verb))"),
+            if shrinks, let v = MoveGrow.menuVerb("\(Self.page(verb))"),
                MoveGrow.shared.close(v, chrome, reduceMotion: reduceMotion) { return }
             chrome.moveTray = false
             withAnimation(DS.Motion.standard) { chrome.moveMenu = true }
@@ -7270,7 +7310,12 @@ struct MoveSentence: View, Equatable {
                 }
             }
             if poolsHere {
-                toRow("Privacy Pools", sub: privateNet, trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
+                // What it earns today, as Make private's card and Earn's row
+                // say it, once a token is picked and its rate is read.
+                let earns = picked.flatMap { s in
+                    chatRead(s).poolsRate.flatMap { $0 > 0 ? PrivatePlaces.earns(.pools, symbol: s, read: chatRead(s)) : nil }
+                }
+                toRow("Privacy Pools", sub: [privateNet, earns].compactMap { $0 }.joined(separator: " · "), trailing: placeFigure(totals["pools"]), image: "brand-privacy-pools") {
                     goPrivate(.deposit)
                 }
             }

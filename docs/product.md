@@ -203,6 +203,11 @@ Make private and Bridge live inside those pages.
   has closed) offers Make private with the token answered. The facts are the move-in ones
   (`PrivatePlaces`), not Receive's. Send and Earn are unchanged for anyone
   who already knows where to go.
+  **Make private is Send, so it is built from Send (2026-12-17):** your
+  tokens are Send's own list (network, mark, amount, dollars), your answer
+  is the row you tapped, each place's card ends in what you hold there as
+  Send's To prints it, and Send's Privacy Pools row says the same "Earns
+  2.0% in Aave" once a token is picked.
 - **Buy:** tokens, or a gift card: Category first, then Merchant and what
   pays; once ready the receipt says the amount and the merchant, nothing else.
 - **Send:** to an address, a name, a contact or a zk.money tag; publicly or

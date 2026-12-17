@@ -24,6 +24,15 @@ struct MakePrivateChat: View {
     }
 
     let tokens: [Token]
+    /// **THE ANSWERS ARE SEND'S OWN LIST (owner, 2026-12-17: "why not have
+    /// this look exactly like their list of tokens look in send", "or why not
+    /// show token icons").** The same tokens as `tokens`, by network, each
+    /// row Home's token row with its mark (`MoveTokenGrid`, prd §1910's one
+    /// list). A row's act answers the thread.
+    let places: [MoveTokenPlace]
+    /// What you hold in each private place, as Send's To prints it beside
+    /// the same place; none where nothing is held or balances are hidden.
+    var held: [PrivatePlaces.Place: String] = [:]
     /// Holdings are still being read: the question waits with a typing bubble.
     let reading: Bool
     /// The token answered, by id; nil asks.
@@ -65,9 +74,13 @@ struct MakePrivateChat: View {
                     told(String(localized: "What do you want to make private?"))
                         .padding(.top, DS.Space.s3)
                     if let token {
-                        yours(token.onEthereum ? token.symbol : String(localized: "\(token.symbol) on \(token.network)")) {
-                            withAnimation(DS.Motion.standard) { chosen = nil; topic = nil }
-                        }
+                        // Your answer is the row you tapped, alone: Send's
+                        // own row, and a tap on it brings the list back.
+                        MoveTokenGrid(places: places.compactMap { p in
+                            let mine = p.choices.filter { $0.id == token.id }
+                            return mine.isEmpty ? nil : MoveTokenPlace(id: p.id, title: p.title, choices: mine)
+                        })
+                        .padding(.top, DS.Space.s2)
                         .accessibilityHint(Text("Choose another token"))
                         after(token)
                     } else if reading && tokens.isEmpty {
@@ -79,7 +92,9 @@ struct MakePrivateChat: View {
                     }
                     Color.clear.frame(height: 1).id("end")
                 }
-                .onChange(of: chosen) { _, _ in
+                .onChange(of: chosen) { _, now in
+                    // A new answer asks the cards' first question again.
+                    if now != nil { topic = nil }
                     withAnimation(reduceMotion ? nil : DS.Motion.standard) { reader.scrollTo("end", anchor: .bottom) }
                 }
             }
@@ -99,7 +114,7 @@ struct MakePrivateChat: View {
                 let figure = line(place)
                 PrivatePlaceCard(place: place,
                                  line: figure ?? (ratesReading ? String(localized: "Reading") : String(localized: "Not read")),
-                                 unread: figure == nil, first: i == 0,
+                                 unread: figure == nil, held: held[place], first: i == 0,
                                  tap: { if let token { go(place, token) } })
                     // Each rises out of the pocket, from behind its front.
                     .transition(reduceMotion ? .opacity : .opacity.combined(with: .offset(y: 48)))
@@ -116,20 +131,11 @@ struct MakePrivateChat: View {
 
     // MARK: - The thread
 
-    /// Your public tokens as answers, largest first, each on your side.
+    /// Your public tokens as answers: Send's list, network first.
     private var tokenReplies: some View {
-        VStack(alignment: .trailing, spacing: DS.Space.s2) {
-            ForEach(tokens) { t in
-                DSBubbleChip(words: t.onEthereum ? t.symbol : String(localized: "\(t.symbol) on \(t.network)"),
-                             figure: t.figure, on: false) {
-                    chosen = t.id
-                    topic = nil
-                    pick(t)
-                }
-            }
-        }
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .transition(arrives)
+        MoveTokenGrid(places: places)
+            .padding(.top, DS.Space.s2)
+            .transition(arrives)
     }
 
     @ViewBuilder private func after(_ token: Token) -> some View {
@@ -173,22 +179,6 @@ struct MakePrivateChat: View {
             .transition(arrives)
     }
 
-    /// What you said, on your side. A tap on your token takes it back.
-    private func yours(_ words: String, act: @escaping () -> Void) -> some View {
-        Button(action: act) {
-            Text(verbatim: words)
-                .dsText(.body20)
-                .foregroundStyle(DS.textPrimary)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, DSThreadBubble.padH)
-                .padding(.vertical, DSThreadBubble.padV)
-                .background(DSBubble.lifted, in: DSBubble.reply(DSThreadBubble.radius))
-        }
-        .buttonStyle(PressSpring())
-        .frame(maxWidth: .infinity, alignment: .trailing)
-        .transition(arrives)
-    }
-
     /// A verb you can answer with, in Move's pink.
     private func reply(_ word: String, act: @escaping () -> Void) -> some View {
         DSReplyBubble(word: word, action: act)
@@ -214,6 +204,8 @@ private struct PrivatePlaceCard: View {
     let place: PrivatePlaces.Place
     let line: String?
     let unread: Bool
+    /// What you hold there, at the row's end as Send's To has it.
+    var held: String? = nil
     let first: Bool
     let tap: (() -> Void)?
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
@@ -264,7 +256,14 @@ private struct PrivatePlaceCard: View {
                         .transition(.opacity)
                 }
             }
-            Spacer(minLength: 0)
+            Spacer(minLength: DS.Space.s2)
+            if let held {
+                Text(verbatim: held)
+                    .dsText(.label15).monospacedDigit()
+                    .foregroundStyle(DS.textSecondary)
+                    .lineLimit(1)
+                    .accessibilityLabel(Text("You have \(held)"))
+            }
         }
         .frame(minHeight: headHeight)
         .padding(.horizontal, DS.Space.s4)

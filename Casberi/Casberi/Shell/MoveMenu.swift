@@ -263,10 +263,10 @@ struct MoveMenuCard: View {
         .padding(.horizontal, ReceivePocketShape.lip)
         .padding(.top, DS.Space.s3)
         .frame(maxWidth: .infinity, alignment: .leading)
-        // The page's own black: a card scrolled behind it is hidden, never
-        // a slab against it.
+        // The page's own ground: a card scrolled behind it is hidden, never
+        // a slab against it. In the page's theme: held dark, its words and
+        // bubbles were white on the light page (2026-12-17).
         .background(DS.page)
-        .environment(\.colorScheme, .dark)
         .contentShape(Rectangle())
         // A pull down on it puts the screen away, as it would a sheet.
         .simultaneousGesture(DragGesture(minimumDistance: 24).onEnded { drag in
