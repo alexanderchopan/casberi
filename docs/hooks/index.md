@@ -268,6 +268,7 @@ All read via UserDefaults in `Shell/RootShell.swift` unless noted. **The flag st
 - `-homeJumpWidgets YES` — 4s after mount, scroll Home to its places (the money card's widgets), as a finished move lands there
 - `-homeFeedless YES` — Home as someone with only a wallet has it: no feed, its three latest transactions large (`homeFeedless`)
 - `-figureCircleSample YES` — circle Home's Transactions figure 3s after it appears, every time, whatever was last seen (`HomeFigureCircle`; NSLogs `figureCircle:`)
+- `-pocketMoveSample <usd>` — Move's next pockets play that much moving from Public into Private: both totals roll and Private says "+$120 · just now" (`PocketMove`, `pocket-move-selftest.sh`; NSLogs `pocketMove:`)
 - `-arrivalSample "<usd>:<SYMBOL>[:first][:ethereum]"` — play money arriving on the next Home, once per launch (`MoneyArrival`; NSLogs `arrival:`); `:ethereum` lands it on Ethereum, so Home asks Make private
 - `-awayReceiptSample send|swap|private` — a move behind its sheet with nothing sent, landing ~10s after mount, so its slip prints, stamps and tears (`MoveSlip`, `MoveStepCapsule`; NSLogs `awayReceipt:`)
 

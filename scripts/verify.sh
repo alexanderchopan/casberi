@@ -1675,6 +1675,7 @@ harness "Claim-links self-test" "claim-links self-test" "scripts/claim-links-sel
 # Make private's thread (docs/specs/make-private-chat-spec.md): which places
 # take a token and what each answers; an unread figure is never a number.
 harness "Private-places self-test" "private-places self-test" "scripts/private-places-selftest.sh" "the private-places self-test failed — run scripts/private-places-selftest.sh"
+harness "Pocket-move self-test" "pocket-move self-test" "scripts/pocket-move-selftest.sh" "the pocket-move self-test failed — run scripts/pocket-move-selftest.sh"
 
 # One NFT's approval (2026-12-12): which log is one, whether getApproved still
 # names the spender, the revoke's calldata, the token number drawn.

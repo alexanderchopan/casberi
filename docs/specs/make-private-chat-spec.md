@@ -111,9 +111,14 @@ answers. Make private moved from Move's card to Public's pocket, and Move's
 card lost its grey and its total. Starfish has no colour of its own: its
 card is a step deeper than Tacit's orange.
 
-Not built yet: showing a move land (the token leaving Public and arriving in
-its place). Receive's arrivals watch money paid to you, not your own moves,
-so each place's move needs to say when it finished.
+A move lands in the pockets (`PocketMove`): your own move finishes in one of
+four engines, and Privacy Pools' only once vetted, so Move's pockets watch
+the result instead. When Private grew and Public shrank by about the same
+(within a quarter, a dollar at least) since Move last showed them, both
+totals stand where they were, then roll to the new ones as Private says
+"+$120 · just now", grey after 8 s. Money paid to you, prices moving both
+and a send out of Private never play. The place it went to is not known
+from the totals, so no card is brought forward.
 
 ## Done when
 

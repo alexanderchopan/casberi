@@ -27,6 +27,12 @@ struct ReceivePlaces: View {
     /// screen, owner 2026-12-17). Nil draws none.
     var makePrivate: (() -> Void)? = nil
 
+    /// The pockets' totals as last shown, while a move between them rolls
+    /// to the new ones, and what Private says came in (`PocketMove`).
+    @State private var pocketFrom: PocketMove.Figures?
+    @State private var pocketIn: Double?
+    @State private var pocketSettled = false
+
     @Environment(ShellChrome.self) private var chrome
     @Environment(\.modelContext) private var context
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -137,7 +143,12 @@ struct ReceivePlaces: View {
                     ReceiveTacitPlace(addresses: lines, copiedPlace: copied, copy: copyTacit)
                 }
             }
-            ReceiveTitleCard(String(localized: "Private"), figure: home?.privateUSD, deal: deal("private"))
+            ReceiveTitleCard(String(localized: "Private"), figure: pocketFrom?.privateUSD ?? home?.privateUSD, deal: deal("private"),
+                             news: pocketIn.map { usd in
+                                 let figure = String(MoneyArrival.plus(usd))
+                                 return pocketSettled ? ReceiveCardNews(words: figure, ink: DS.textSecondary)
+                                     : ReceiveCardNews(words: figure + " · " + String(localized: "just now"), ink: DS.confirmInk)
+                             })
             } }
             let nowhere = networks.isEmpty
             ReceivePocket {
@@ -155,7 +166,7 @@ struct ReceivePlaces: View {
                         cardShaped: !behindMove) {
                 if !nowhere { ReceivePlace(facts: facts(.public)) }
             }
-            ReceiveTitleCard(String(localized: "Public"), figure: home?.publicUSD, deal: deal("publicTitle"),
+            ReceiveTitleCard(String(localized: "Public"), figure: pocketFrom?.publicUSD ?? home?.publicUSD, deal: deal("publicTitle"),
                              act: makePrivate.map { (String(localized: "Make private"), $0) })
             }
             .padding(.top, privateShown ? DS.Space.s3 : 0)
@@ -180,6 +191,7 @@ struct ReceivePlaces: View {
         }
         // Money that lands while the deck shows brings its card up (spec item 5).
         .task { await watchArrivals() }
+        .task(id: MoveMenuFigures.shared.home) { await playPocketMove(MoveMenuFigures.shared.home) }
     }
 
     /// On Move's screen most visits are a tap on a verb: nothing is asked of
@@ -238,6 +250,31 @@ struct ReceivePlaces: View {
     }
 
     // MARK: - Money arriving
+
+    /// **A MOVE LANDS IN THE POCKETS (owner, 2026-12-17).** Move's screen
+    /// only: when Private grew and Public shrank by about the same since the
+    /// pockets last showed, both totals stand where they were, then roll to
+    /// the new ones as Private says "+$120 · just now", settling to grey 8 s
+    /// later. Hidden balances play nothing.
+    private func playPocketMove(_ home: WidgetWalletHome?) async {
+        guard behindMove, let home, !home.hidden, !BalancePrivacy.shared.hidden,
+              let pub = home.publicUSD, let priv = home.privateUSD,
+              let move = PocketMoveSeen.take(.init(publicUSD: pub, privateUSD: priv)) else { return }
+        pocketFrom = move.from
+        pocketIn = nil
+        pocketSettled = false
+        // Once the deal has laid the pockets down, so the roll is seen.
+        try? await Task.sleep(for: .seconds(2))
+        guard !Task.isCancelled else { pocketFrom = nil; return }
+        withAnimation(reduceMotion ? nil : .smooth(duration: 0.8)) {
+            pocketFrom = nil
+            pocketIn = move.usd
+        }
+        DSHaptic.success()
+        AccessibilityNotification.Announcement(String(localized: "\(MoneyArrival.plus(move.usd)) moved to Private")).post()
+        try? await Task.sleep(for: .seconds(8))
+        withAnimation(DS.Motion.standard) { pocketSettled = true }
+    }
 
     /// Every 10 s while the deck shows: money that landed brings its card to
     /// the front, says "Received $120 · just now" with one success, and

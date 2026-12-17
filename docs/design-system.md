@@ -1213,7 +1213,9 @@ draw through `DSStepRow`/`DSStepMark`.
    last place's foot (`ReceivePocket`, 2026-12-17, over 12-10's title cards
    that headed them: as words the last place read as a capsule, as a front
    card Private read as Tacit's), a gap between the two pockets,
-   and on Move's screen the Move card stands apart from Public's. Each place's
+   and on Move's screen the Move card stands apart from Public's. A move
+   from Public into Private rolls both totals once, Private saying "+$120 ·
+   just now" in the confirm ink, grey after 8 s (`PocketMove`). Each place's
    lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `label15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each

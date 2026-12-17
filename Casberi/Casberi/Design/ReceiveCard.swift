@@ -335,6 +335,8 @@ struct ReceiveTitleLine: View {
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
+                    // A move between the pockets rolls it (`PocketMove`).
+                    .contentTransition(.numericText(value: figure))
             }
         }
         .accessibilityElement(children: .combine)
@@ -357,20 +359,31 @@ struct ReceiveTitleCard: View {
     var deal: Int? = nil
     /// A verb on the pocket's front, under its name, pink as Move's own.
     var act: (word: String, run: () -> Void)? = nil
+    /// What just came in from the other pocket (`PocketMove`).
+    var news: ReceiveCardNews? = nil
     @ScaledMetric(relativeTo: .body) private var scaledOverlap: CGFloat = ReceiveDeck.minOverlap
     private var overlap: CGFloat { max(scaledOverlap, ReceiveDeck.minOverlap) }
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.receiveDealRise) private var dealRise
     @State private var dealt: Bool
 
-    init(_ title: String, figure: Double? = nil, deal: Int? = nil, act: (word: String, run: () -> Void)? = nil) {
-        self.title = title; self.figure = figure; self.deal = deal; self.act = act
+    init(_ title: String, figure: Double? = nil, deal: Int? = nil, act: (word: String, run: () -> Void)? = nil,
+         news: ReceiveCardNews? = nil) {
+        self.title = title; self.figure = figure; self.deal = deal; self.act = act; self.news = news
         _dealt = State(initialValue: deal == nil)
     }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             ReceiveTitleLine(title: title, figure: figure)
+            if let news {
+                Text(verbatim: news.words)
+                    .dsText(.label15).monospacedDigit()
+                    .foregroundStyle(news.ink)
+                    .frame(maxWidth: .infinity, alignment: .trailing)
+                    .contentTransition(.opacity)
+                    .transition(.opacity)
+            }
             if let act {
                 Button(action: act.run) {
                     Text(verbatim: act.word)
