@@ -61,6 +61,16 @@ struct StarfishTakeOutSheet: View {
         // Opens whole, as every private send: its deck clips in the short sheet.
         .onAppear { chrome.moveTall = true }
         .onChange(of: amount) { starfish.dropQuotes() }
+        #if DEBUG
+        .task {
+            // `-starfishAmount 0.05`: filled and quoted on the demo, for a reel.
+            guard DemoMode.isActive, let v = UserDefaults.standard.string(forKey: "starfishAmount"), let n = Double(v) else { return }
+            amount = v
+            open = nil
+            try? await Task.sleep(for: .milliseconds(400))
+            starfish.sampleQuote(takeOut: symbol, amount: n)
+        }
+        #endif
         .onDisappear { starfish.endTakeOut() }
     }
 

@@ -302737,34 +302737,6 @@
         }
       }
     },
-    "On its way to your account" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "En camino a tu cuenta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたのアカウントへ移動中"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 계정으로 가는 중"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "正在转入你的账户"
-          }
-        }
-      }
-    },
     "Leave room for the %@ fee" : {
       "localizations" : {
         "es" : {
@@ -302845,6 +302817,34 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在合并你的票据 %1$@/%2$@ · 等待 Tacit 区块"
+          }
+        }
+      }
+    },
+    "On its way back" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "De vuelta en camino"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "戻る途中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "돌아오는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在返回"
           }
         }
       }

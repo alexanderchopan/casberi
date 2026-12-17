@@ -412,6 +412,23 @@ final class TacitStarfish {
         shows = true
         kept = Reading(coSigner: coSigner, held: [Coin(symbol: "ETH", amount: 0.05), Coin(symbol: "TAC", amount: 12.5),
                                                  Coin(symbol: "DAI", amount: 40)], asOf: .now)
+        // `-starfishSent "in:0.05,out:ETH:0.02"`: the On its way rows.
+        for part in (UserDefaults.standard.string(forKey: "starfishSent") ?? "").split(separator: ",") {
+            let f = part.split(separator: ":").map(String.init)
+            if f.first == "in", f.count == 2, let v = Double(f[1]) { sent = (v, .now) }
+            if f.first == "out", f.count == 3, let v = Double(f[2]) { leaving = (v, f[1], .now) }
+        }
+    }
+
+    /// `-starfishAmount`: a page drawn quoted on the demo, at the measured
+    /// fees (0.01 ETH in quoted 0.0002 ETH; out, 0.00016 on top).
+    func sampleQuote(takeOut symbol: String?, amount: Double) {
+        if let symbol {
+            let fee = symbol == "ETH" ? 0.00016 : symbol == "TAC" ? 0.4 : 0.6
+            takeOut = .quoted(arrives: amount * 0.999, fee: fee)
+        } else {
+            deposit = .quoted(arrives: amount - 0.0002, fee: 0.0002)
+        }
     }
     #endif
 }

@@ -62,6 +62,16 @@ struct StarfishDepositSheet: View {
         .onAppear { chrome.moveTall = true }
         // A new amount drops the quote: it is asked again on Review.
         .onChange(of: amount) { starfish.dropQuotes() }
+        #if DEBUG
+        .task {
+            // `-starfishAmount 0.05`: filled and quoted on the demo, for a reel.
+            guard DemoMode.isActive, let v = UserDefaults.standard.string(forKey: "starfishAmount"), let n = Double(v) else { return }
+            amount = v
+            open = nil
+            try? await Task.sleep(for: .milliseconds(400))
+            starfish.sampleQuote(takeOut: nil, amount: n)
+        }
+        #endif
         .onDisappear { starfish.endDeposit() }
         .task {
             guard let me = YourAccountKey.address else { return }

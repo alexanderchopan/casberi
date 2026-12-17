@@ -237,6 +237,9 @@ KNOWN_PROPER: set[str] = {
     "AZTEC", "Shield", "Human", "Passport",
     # Nymis, the privacy scanner whose reading Threats shows (prd §1701).
     "Nymis",
+    # Starfish, Tacit's next version by its own name (tacit.finance/starfish,
+    # 2026-12-16): Read, Add ETH to and Take out of it.
+    "Starfish",
     # Olla, the AZTEC lending protocol Earn deposits to and claims from
     # (prd §1970), and TAC, Tacit's token by its contract's symbol (prd §1971).
     "Olla", "TAC",

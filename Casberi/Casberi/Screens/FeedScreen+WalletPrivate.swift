@@ -298,11 +298,14 @@ extension FeedScreen {
                 // A deposit sent: on its way until a read shows it.
                 if let sent = starfish.sent {
                     walletTacitWaitingRow(OnItsWay.tacitIn(id: "starfish", title: "\(TacitAccountRows.amount(sent.eth)) ETH", usd: nil),
-                                          line: String(localized: "On its way to Starfish"), figure: nil)
+                                          line: String(localized: "On its way to Starfish"),
+                                          figure: "\(TacitAccountRows.amount(sent.eth)) ETH", symbol: "ETH")
                 }
                 if let out = starfish.leaving {
-                    walletTacitWaitingRow(OnItsWay.tacitIn(id: "starfish-out", title: "\(TacitAccountRows.amount(out.amount)) \(out.symbol)", usd: nil),
-                                          line: String(localized: "On its way to your account"), figure: nil)
+                    walletTacitWaitingRow(OnItsWay.tacitOut(id: "starfish-out", title: "\(TacitAccountRows.amount(out.amount)) \(out.symbol)", usd: nil,
+                                                            collecting: false, paid: false),
+                                          line: String(localized: "On its way back"),
+                                          figure: "\(TacitAccountRows.amount(out.amount)) \(out.symbol)", symbol: out.symbol)
                 }
                 walletStarfishReadRow(coSigner: reading.coSigner)
                 // Add ETH from your account, once Starfish has been read.
@@ -515,17 +518,17 @@ extension FeedScreen {
         }
     }
 
-    private func walletTacitWaitingRow(_ item: OnItsWay.Item, line: String, figure: String?) -> some View {
+    private func walletTacitWaitingRow(_ item: OnItsWay.Item, line: String, figure: String?, symbol: String = "TAC") -> some View {
         Button {
             DSHaptic.selection()
             feedSheet = .onItsWay(item)
         } label: {
             HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                walletRowMark("TAC", waiting: true)
+                walletRowMark(symbol, waiting: true)
                     .frame(width: DSRoomChassis.headGlyph)
                     .accessibilityHidden(true)
                 HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
-                    walletLedgerWords("TAC", fact: line)
+                    walletLedgerWords(symbol, fact: line)
                     Spacer(minLength: DS.Space.s2)
                     if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
                 }
