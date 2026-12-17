@@ -1312,6 +1312,11 @@ enum WalletIngest {
         // (`TacitChain.blocks`, the engine's `POOL`).
         "0x00000000000a9147ffd8d41d152d730ca5f84e6c": "Tacit",
         "0x000000c2a20657ce25f2ba99737933d031afbee9": "Tacit",
+        // Starfish, Tacit's second chain (2026-12-16): its chain contract,
+        // which takes ETH deposits and pays exits, and its zap, from Tacit's
+        // own beta config (`TacitStarfish.landing`).
+        "0x000000000000001a8f86d612db457d7c0252a282": "Starfish",
+        "0x0000000000005d6d505cda49ff6c6b2fa23c3632": "Starfish",
         // Aztec mainnet's contracts on Ethereum (prd §1277): the Rollup, GSE,
         // Governance and Fee Juice portal as Aztec's own mainnet node lists
         // them (`node_getNodeInfo`), the two earlier Rollups and the
