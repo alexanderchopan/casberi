@@ -114,7 +114,7 @@ struct WalletbeatReportCard: View {
 		} else {
 			parts.append(String(localized: "Software wallet"))
 		}
-		if let stage = card?.stage ?? entry?.stage { parts.append(stage) }
+		if let stage = WalletbeatCopy.stage(card?.stage ?? entry?.stage) { parts.append(stage) }
 		if let updated = card?.lastUpdated ?? entry?.updated {
 			parts.append(String(localized: "Walletbeat reviewed \(updated)"))
 		}

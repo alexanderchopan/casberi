@@ -120,7 +120,8 @@ struct WalletbeatDirectoryScreen: View {
 				Text(entry.name)
 					.dsText(.body20)
 					.foregroundStyle(DS.textPrimary)
-					.lineLimit(1)
+					.lineLimit(2)
+					.fixedSize(horizontal: false, vertical: true)
 				// ITS OWN LINE, deliberately. It could be squeezed into the fact line
 				// below, but that line's order is §422's ruling — an unresolved incident
 				// leads it because it outranks coverage — and this is not a finding at
@@ -132,28 +133,25 @@ struct WalletbeatDirectoryScreen: View {
 						.dsText(.label15)
 						.foregroundStyle(DS.pickInk)
 				}
-				HStack(spacing: DS.Space.s2) {
-					// FIRST, and in words. It outranks coverage because coverage
-					// describes how much Walletbeat has looked, and this
-					// describes what they found and have not seen fixed.
-					if openIncidents.contains(entry.id) {
-						Text(String(localized: "Unresolved incident"))
-							.dsText(.label15)
-							.foregroundStyle(DS.attentionInk)
-					}
-					Text(WalletbeatCopy.coverage(counts))
+				// FIRST, and in words. It outranks coverage because coverage
+				// describes how much Walletbeat has looked, and this describes
+				// what they found and have not seen fixed.
+				if openIncidents.contains(entry.id) {
+					Text(String(localized: "Unresolved incident"))
 						.dsText(.label15)
-						.foregroundStyle(DS.textTertiary)
-					// Walletbeat's own maturity stage, where they publish one. Hardware
-					// wallets have none in their schema, so this is absent rather than
-					// showing a dash — an empty slot on two-thirds of the list.
-					if let stage = entry.stage {
-						Text(stage)
-							.dsText(.label15)
-							.foregroundStyle(DS.textSecondary)
-					}
+						.foregroundStyle(DS.attentionInk)
 				}
+				// Coverage, then Walletbeat's own maturity stage where they publish
+				// one, as ONE line that wraps between words (side by side, the
+				// two squeezed until words broke mid-letter). Hardware wallets have
+				// no stage in their schema, so it is absent rather than a dash.
+				Text(verbatim: [WalletbeatCopy.coverage(counts), WalletbeatCopy.stage(entry.stage)]
+					.compactMap { $0 }.joined(separator: " · "))
+					.dsText(.label15)
+					.foregroundStyle(DS.textTertiary)
+					.fixedSize(horizontal: false, vertical: true)
 			}
+			.layoutPriority(1)
 			Spacer(minLength: DS.Space.s2)
 			WalletbeatShape(counts: counts)
 			// Watch is the verb on every row; a wallet already watched says so instead of

@@ -557,7 +557,7 @@ struct CalendarSubscribeSheet: View {
     var body: some View {
         DSTray(title: String(localized: "Subscribe to a calendar"), height: 300) {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
-                DSSlabField(placeholder: String(localized: "webcal:// or https:// link"),
+                DSSlabField(placeholder: String(localized: "Calendar link"),
                             text: $link, actionLabel: String(localized: "Subscribe"),
                             focus: $focused, glyph: "calendar", clearable: true,
                             size: .slab, submitLabel: .go,

@@ -177,25 +177,22 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
     @State private var shownColumn: Scope.ID?
 
     var body: some View {
-        if scrollsColumns, sections.count > 1 {
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: DS.Space.s2) {
-                    // A–Z after Home here too (§995): this branch skipped the sort.
-                    ForEach(Self.alphabetical(sections, verbs: verbs)) { section in
-                        tile(section)
-                            .containerRelativeFrame(.horizontal, count: Self.columns, spacing: DS.Space.s2)
-                    }
-                }
-                .scrollTargetLayout()
+        if !strip, sections.count > 1 || (!sections.isEmpty && sections.allSatisfy { verbs.contains($0) }) {
+            // **EVERY ROOM'S TILES ARE BUBBLES (owner, 2026-12-17: "elsewhere
+            // aren't these buttons in bubbles", "yes ofc").** Home's filter
+            // chips' own shape (`DSBubbleChip`): the word in a lifted grey
+            // bubble, the pick filled in the page's ink, one row that scrolls
+            // when it is longer than the page. A verb (New) stands last. The
+            // glyph-over-word grid (prd §1336) is retired; the strip below
+            // keeps the dock's look.
+            ViewThatFits(in: .horizontal) {
+                bubbleRow
+                ScrollView(.horizontal) { bubbleRow }
+                    .scrollIndicators(.hidden)
+                    .scrollClipDisabled()
             }
-            .scrollClipDisabled()
-            // A row of four or fewer fits: it stands still under the finger.
-            .scrollBounceBehavior(.basedOnSize, axes: .horizontal)
-            // **THE PICK IS ON SCREEN (prd §1468):** a tile past the fourth
-            // (the Wallet's Spending) landed hidden off the edge when a door
-            // opened it; the row rolls to show it, clamped at the end.
-            .scrollPosition(id: $shownColumn, anchor: .leading)
-            .onChange(of: active.id, initial: true) { _, id in shownColumn = id }
+            .frame(maxWidth: .infinity, alignment: centered ? .center : .leading)
+            .accessibilityElement(children: .contain)
         } else if strip, !sections.isEmpty, sections.allSatisfy({ verbs.contains($0) }) {
             // VERBS ALONE (prd §1138): Sources' Add · Search and Apps' Search,
             // whose filters are the counts in the box. Nothing scrolls.
@@ -241,29 +238,13 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                     }
                 }
             }
-        } else if sections.count > 1 || (!sections.isEmpty && sections.allSatisfy { verbs.contains($0) }) {
-            // One VERB still draws (a sheet whose only act is Share, prd §1186);
-            // one view alone is no choice, and draws nothing.
-            // A full row needs no centring, and sized against the scroll
-            // view's width it overflowed its inset and the sheet never
-            // settled (a mail's four tiles, 2026-10-17).
-            if centered, sections.count < Self.columns {
-                HStack(spacing: DS.Space.s2) {
-                    ForEach(Self.alphabetical(sections, verbs: verbs)) { section in
-                        tile(section)
-                            .containerRelativeFrame(.horizontal, count: Self.columns, spacing: DS.Space.s2)
-                    }
-                }
-                .frame(maxWidth: .infinity)
-            } else {
-                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: DS.Space.s2),
-                                         count: Self.columns),
-                          alignment: .leading,
-                          spacing: DS.Space.s2) {
-                    ForEach(Self.alphabetical(sections, verbs: verbs)) { section in
-                        tile(section)
-                    }
-                }
+        }
+    }
+
+    private var bubbleRow: some View {
+        HStack(spacing: DS.Space.s1) {
+            ForEach(Self.alphabetical(sections, verbs: verbs)) { section in
+                tile(section).fixedSize()
             }
         }
     }
@@ -322,6 +303,7 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             }
             onPick(section)
         } label: {
+            if strip {
             VStack(spacing: 2) {
                 // The dock's glyph, bouncing once when its tile becomes the
                 // pick — in the strip only, the one place these tiles ARE the
@@ -365,6 +347,9 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
             // finger instead of snapping it on release.
             .animation(DS.Motion.standard, value: isOn)
             .contentShape(shape)
+            } else {
+                bubble(section, on: isOn, inert: isInert, wants: wants)
+            }
         }
         .buttonStyle(PressSpring())
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
@@ -417,5 +402,24 @@ struct DSScopeTiles<Scope: DSTileScope>: View {
                             : Text("\(section.label), \(section.summary)"))
         .accessibilityAddTraits(isOn ? [.isSelected] : [])
         .dsTooltip(section.summary)
+    }
+
+    /// One room tile as a bubble: Home's filter chip, word only. The pick is
+    /// filled in the page's ink; a section that wants you says so in its
+    /// word's tone (§1004); an inert one is dimmed and disabled (§83).
+    private func bubble(_ section: Scope, on: Bool, inert: Bool, wants: Bool) -> some View {
+        Text(section.label)
+            .dsText(.label15)
+            .lineLimit(1)
+            .fixedSize()
+            .foregroundStyle(on ? DS.page
+                             : inert ? DS.textTertiary.opacity(0.6)
+                             : wants ? DS.attentionInk
+                             : DS.textPrimary)
+            .padding(.horizontal, DS.Space.s2 + 2)
+            .padding(.vertical, DS.Space.s3)
+            .background(on ? DS.textPrimary : DSBubble.lifted, in: DSBubble.reply())
+            .animation(DS.Motion.standard, value: on)
+            .contentShape(DSBubble.reply())
     }
 }

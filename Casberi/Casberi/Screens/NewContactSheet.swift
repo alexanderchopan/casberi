@@ -22,7 +22,7 @@ struct NewContactSheet: View {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 DSSlabField(placeholder: String(localized: "Name"), text: $name, actionLabel: "",
                             focus: $nameFocused, autocapitalization: .words, action: {})
-                DSSlabField(placeholder: String(localized: "Email or account address"), text: $reach,
+                DSSlabField(placeholder: String(localized: "Email or address"), text: $reach,
                             actionLabel: String(localized: "Save"), keyboard: .emailAddress,
                             isArmed: !name.trimmingCharacters(in: .whitespaces).isEmpty
                                 && NewContact.reach(reach) != nil,

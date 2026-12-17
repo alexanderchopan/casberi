@@ -246,8 +246,11 @@ struct L2beatDirectoryScreen: View {
 				Text(project.name)
 					.dsText(.body20)
 					.foregroundStyle(DS.textPrimary)
-					.lineLimit(1)
-				HStack(spacing: DS.Space.s2) {
+					.lineLimit(2)
+					.fixedSize(horizontal: false, vertical: true)
+				// Side by side, but a fact that does not fit drops to the next line
+				// whole: squeezed in one row they read "Not stag… State vali…".
+				FlowLayout(spacing: DS.Space.s2, lineSpacing: 2, fitsWide: true) {
 					// FIRST, and in words. It outranks the strip because the strip describes
 					// what L2BEAT thinks of the design and this describes what has happened —
 					// and it carries its YEAR once it is outside the room head's own recency
@@ -271,10 +274,10 @@ struct L2beatDirectoryScreen: View {
 						Text(project.lead.shortLabel)
 							.dsText(.label15)
 							.foregroundStyle(DS.textTertiary)
-							.lineLimit(1)
 					}
 				}
 			}
+			.layoutPriority(1)
 			Spacer(minLength: DS.Space.s2)
 			L2beatStrip(risks: project.orderedRisks)
 				.frame(width: 62)

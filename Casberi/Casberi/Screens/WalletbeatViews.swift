@@ -192,6 +192,18 @@ enum WalletbeatCopy {
 		String(localized: "\(counts.judged) of \(counts.applicable) checks rated by Walletbeat")
 	}
 
+	/// Walletbeat's stage in words. Its schema spells two of them as codes
+	/// (`QUALIFIED_FOR_NO_STAGES`, `UNRATED`); a code is never drawn. Unrated says
+	/// nothing the coverage line does not, so it draws no stage at all.
+	static func stage(_ raw: String?) -> String? {
+		guard let raw, !raw.isEmpty else { return nil }
+		switch raw.uppercased() {
+		case "QUALIFIED_FOR_NO_STAGES": return String(localized: "No stage yet")
+		case "UNRATED", "NOT_APPLICABLE": return nil
+		default: return raw.contains("_") ? nil : raw
+		}
+	}
+
 	/// The short form for a list row with no room for a sentence.
 	static func unratedShort(_ counts: WalletbeatCounts) -> String {
 		counts.judged == 0

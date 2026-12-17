@@ -145,7 +145,7 @@ through at half under its edge is the system's, not a defect (measured
 |---|---|
 | A choice | `Chip`; a time range is `DSRangeChips` |
 | A fact as a pill | `DSStamp` |
-| A room's scopes | `DSScopeTiles` |
+| A room's scopes | `DSScopeTiles`: one row of bubbles, Home's filter chips' shape (the word in a lifted grey bubble, the pick filled in the page's ink, a verb such as New last; 2026-12-17, owner: "elsewhere aren't these buttons in bubbles"). The glyph-over-word grid is retired; only the dock-style category strip (`strip: true`) keeps glyph over word |
 | Working | `DSSpinner` |
 | Empty | `DSEmptyState` (draws what would fill it); `DSSkeleton` while loading |
 | The one explaining sentence | `DSFootnote` |
@@ -678,6 +678,22 @@ a transaction's sheet, the slip a move prints, the toast, and
 Home's money.
 Not on paper: Transactions' head (In, Out, the comparison and its line, off the slip since
 2026-12-11), Statement (its slip until 2026-12-15), Places, Fees, Round-ups, Watchlist, Following, Linked.
+
+**Your money is one card, and nothing stands over it (2026-12-17, owner, canvas
+"Casberi Home alternatives", A5: "ok on a5"; amends "Home is three cards").**
+The doors over the balance "crowd the balance and make it look like we just
+stuck them up there". One card (`homeMoneyWidget`, `HomeSlipPaper.fill`) holds
+the green balance, its day and "as of", its line, then All · Private · Public
+with **Apps and Settings as two marks after them** in one page-black capsule
+(46pt each, no words; Settings takes the attention hue while setup waits), then
+what you hold. The chips carry **no amounts, for anyone**: the balance over them
+is the picked side's, and the marks need the room. **Accounts is called
+Settings** (owner: "more conceptually familiar"); the page is the same.
+**Risks is a widget** (amber "N new" while unseen, "Nothing new" otherwise)
+between Statement and Watchlist; no Apps or Settings widget. The start (no
+account, setup pending) keeps its doors row and the figure on the page.
+Supersedes below: the balance in no card, the doors as bubbles, the chips'
+amounts, and the declined "one card for balance and holdings".
 
 **Home is three cards, and Needs you when something waits (2026-12-16, owner: "these are just superb!"; "i don't
 think we want to put holdings on home and then also on a second page, that just

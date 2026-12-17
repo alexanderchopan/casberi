@@ -62,7 +62,7 @@ struct MoneyHistoryRows: View {
                                     // The thing alone (§915's seam): under "More from
                                     // Boards of Canada" a row never says the artist again.
                                     Text(verbatim: TitleSeam.split(thing.title).name)
-                                        .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                        .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2).fixedSize(horizontal: false, vertical: true)
                                     // The one day word (prd §1359).
                                     Text(verbatim: FeedScreen.dayWord(thing.capturedAt))
                                         .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
