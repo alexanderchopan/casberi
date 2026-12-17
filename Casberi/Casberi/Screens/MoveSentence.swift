@@ -7012,15 +7012,17 @@ struct MoveSentence: View, Equatable {
                     goRailgun(.deposit, contract: with?.token.contract)
                 }
             }
+            // Starfish's money, apart: Tacit's row is Tacit's first chain alone,
+            // so the two rows never count the same dollars (user, 2026-12-17).
+            let starfishUSD = TacitStarfish.shared.held.compactMap { TacitStarfish.shared.usd($0) }.reduce(0, +)
             if starfishHere {
-                let held = TacitStarfish.shared.held.compactMap { TacitStarfish.shared.usd($0) }
-                toRow("Starfish", sub: "Tacit", trailing: placeFigure(held.isEmpty ? nil : held.reduce(0, +)), image: "brand-tacit") {
+                toRow("Starfish", sub: "Tacit", trailing: placeFigure(starfishUSD), image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; chrome.moveStarfish = true }
                 }
             }
             if takesTacit {
-                toRow("Tacit", trailing: placeFigure(totals["tacit"]), image: "brand-tacit") {
+                toRow("Tacit", trailing: placeFigure(totals["tacit"].map { max(0, $0 - starfishUSD) }), image: "brand-tacit") {
                     DSHaptic.selection()
                     withAnimation(DS.Motion.standard) { open = nil; tacitOpen = true }
                 }
