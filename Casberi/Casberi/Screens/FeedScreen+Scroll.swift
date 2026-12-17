@@ -359,7 +359,9 @@ extension FeedScreen {
             SectionPanelGroup(anchor: Self.scrollAnchor(name), lit: landedSection == name) {
                 // Picked with a chip, the white chip is its name.
                 if alone {
-                    Color.clear.frame(height: DS.Space.s2).accessibilityHidden(true)
+                    // Under the chips held at the top, which reach past the
+                    // air their row leaves.
+                    Color.clear.frame(height: DS.Space.s2 + HomeChipsPlace.shared.overRest).accessibilityHidden(true)
                         .listRowInsets(EdgeInsets()).listRowSeparator(.hidden)
                 } else {
                     ActivityWord(name: name, open: open, news: fades ? told.filter { !keeps.contains($0) } : [],
@@ -2202,8 +2204,8 @@ struct ActivityWord: View {
     /// A section there is a run of loose bubbles, so the 36 it had read as
     /// part of the run above; with the bubbles' own air this draws 48.
     static let sectionAir: CGFloat = DS.Space.s6 + 12
-    /// The first section under the filter chips, which belong to it.
-    static let underChips: CGFloat = DS.Space.s4
+    /// The first section, under the air the chips' row leaves.
+    static let underChips: CGFloat = DS.Space.s1
     @Environment(\.feedSectionClose) private var close
     /// In a thread the name is who is speaking: a small label over the
     /// bubbles, at their leading edge (canvas "Home: bubbles, not cards", A).
@@ -2247,18 +2249,22 @@ struct ActivityWord: View {
         if thread, threadInside, close { titled } else { leading }
     }
 
+    /// **A CATEGORY IS A LINE IN THE THREAD (owner, 2026-12-17, idea 1:
+    /// "do it").** Centred, grey, what is new white beside it, as December's
+    /// line stands over your money: the thread runs on from the wallet into
+    /// the feed. No chevron: a category has no page.
     private var titled: some View {
         let fresh = news.filter { ActivitySeen.shared.isNew($0) }.count
         return HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            Text(verbatim: name).dsText(.heading24).foregroundStyle(DS.headInk)
+            Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textSecondary)
             if let more, !more.isEmpty {
-                Text(verbatim: more).dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
+                Text(verbatim: more).dsText(.body20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
             } else if fresh > 0 {
-                Text("\(fresh) new").dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
+                Text("\(fresh) new").dsText(.body20).fontWeight(.medium).monospacedDigit().foregroundStyle(DS.textPrimary)
             }
         }
         .lineLimit(1)
-        .frame(maxWidth: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, alignment: .center)
         .padding(.horizontal, DSRoomChassis.rowInset)
         .padding(.top, air)
         .padding(.bottom, DS.Space.s1)

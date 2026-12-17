@@ -16,17 +16,17 @@ extension FeedScreen {
     @ViewBuilder
     func homeChips(_ names: [String]) -> some View {
         if homeHeadShown, names.count > 1 {
-            // Its own row, so the chips come to rest at the top exactly where
-            // their copy stands.
-            Color.clear.frame(height: ActivityWord.sectionAir - DS.Space.s4)
-                .listRowInsets(EdgeInsets())
-                .listRowBackground(Color.clear)
-                .listRowSeparator(.hidden)
+            // **THE CHIPS ARE NOT IN THE PAGE (owner, 2026-12-17, idea 1:
+            // "do it").** The thread runs on from your money into the feed;
+            // the chips drop in under the clock as the feed reaches it
+            // (`HomePinnedChips`). Where their row stood is air over the
+            // first section, and the mark the pinned copy and a pick measure
+            // from, taken as the chips' own height.
+            Color.clear
+                .frame(height: HomeChipRow.restAir)
                 .accessibilityHidden(true)
-            HomeChipRow(names: names, picked: homePicked(names), pick: homePick)
-                .padding(.vertical, HomeChipRow.air)
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
-                    HomeChipsPlace.shared.stands(at: frame.minY, height: frame.height)
+                    HomeChipsPlace.shared.stands(at: frame.minY, height: HomeChipsPlace.shared.tall)
                 }
                 .onAppear { HomeChipsPlace.shared.names = names }
                 .onChange(of: names) { _, now in HomeChipsPlace.shared.names = now }
@@ -155,6 +155,8 @@ struct HomeChipRow: View {
     let pick: (String?) -> Void
     /// The air over and under the chips, at rest and at the top alike.
     static let air: CGFloat = DS.Space.s2
+    /// The air their row leaves in the page, under your money.
+    static let restAir: CGFloat = DS.Space.s8 - DS.Space.s1
 
     /// The chip pressed, lit before its rows have come.
     private var lit: String? {
@@ -210,6 +212,11 @@ final class HomeChipsPlace {
     private(set) var pressed = false
     /// How far a picked category's rows run under the chips' top.
     private(set) var span: CGFloat = 0
+    /// The pinned chips' height, air included, measured where they stand.
+    @ObservationIgnored var tall: CGFloat = 62
+    /// How far the pinned chips reach past the air their row leaves: what a
+    /// picked category's rows start under.
+    var overRest: CGFloat { max(0, tall - HomeChipRow.restAir) }
     @ObservationIgnored private(set) var y: CGFloat = .infinity
     @ObservationIgnored private(set) var height: CGFloat = 0
     @ObservationIgnored private(set) var foot: CGFloat = 0
@@ -326,12 +333,24 @@ private struct HomePinnedChips: View {
     let top: CGFloat
     let pick: (String?) -> Void
 
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
     var body: some View {
         let place = HomeChipsPlace.shared
-        if place.pinned, place.names.count > 1 {
+        ZStack(alignment: .top) {
+            if place.pinned, place.names.count > 1 { chips(place) }
+        }
+        .frame(maxWidth: .infinity, alignment: .top)
+        // They drop in as the feed reaches the clock, and rise away when you
+        // go back up to your money; Reduce Motion fades them.
+        .animation(reduceMotion ? DS.Motion.fade : DS.Motion.glide, value: place.pinned)
+    }
+
+    private func chips(_ place: HomeChipsPlace) -> some View {
             HomeChipRow(names: place.names, picked: picked, pick: pick)
                 .padding(.horizontal, HomeSlipPaper.margin)
                 .padding(.vertical, HomeChipRow.air)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { place.tall = $0 }
                 .padding(.top, top)
                 .background {
                     // The page's own ground, up under the clock, fading out
@@ -344,10 +363,7 @@ private struct HomePinnedChips: View {
                     .padding(.bottom, -DS.Space.s3)
                 }
                 .ignoresSafeArea(edges: .top)
-                // It stands exactly over the row it copies: a fade would draw
-                // the two apart.
-                .transition(.identity)
-        }
+                .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
     }
 }
 

@@ -353,8 +353,11 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   asks, the page's one pink bubble (`DSReplyBubble`), and end its run: grey,
   they would read as one more message on that side. (Not on the phone's Home
   since 2026-12-16: Needs you is a card there, its rows open.)
-- **A section's name is large and leads** (`heading24`, over "names are
-  centred"), how many are new in grey beside it. Needs you is a card above them.
+- **A category is a line in the thread (2026-12-17, owner, idea 1: "do it";
+  over "a section's name is large and leads").** Centred, grey, how many are
+  new in white beside it, as December's line stands over your money, so the
+  thread runs on from the wallet into the feed (`ActivityWord.titled`). No
+  chevron: a category has no page. Needs you is a card above them.
 - **One row shape (2026-12-15, over "one line, not two").** Who, small and
   grey, then the words below (`DSThreadName`), for every app, person, sale
   and picture; an ask's small line is what it asks, in amber. Two shapes side
@@ -370,7 +373,10 @@ not like a chat"; canvas "Home as a chat", E, then H and I: "i think its better"
   stand until the new ones are built, then fade off them, never through a blank
   page, and neither the chips nor the page moves (`HomeChipsSwap`; owner,
   2026-12-16: "it jerks around a bit not smoothly", "the screen bounces around").
-  Scrolled past, they stay under the clock (`HomePinnedChips`), picked or not.
+  **They are not in the page (2026-12-17, idea 1):** where their row stood is
+  a section's air under your money; as the feed reaches the clock they drop in
+  under it (`HomePinnedChips`, `DS.Motion.glide`; a fade under Reduce Motion)
+  and stay, picked or not, rising away when you go back up to your money.
   They retired the section pill, so the bar is Move alone. The first is "Feed",
   never "All": your money's chips lead with All (owner, 2026-12-16).
 - **Bubbles are dealt.** In the page's first moments
