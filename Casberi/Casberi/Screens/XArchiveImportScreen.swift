@@ -67,7 +67,7 @@ struct XArchiveImportScreen: View {
                         .dsGlyph(.body, weight: .medium)
                         .foregroundStyle(DS.brandInk)
                     Text("Live — notifications arrive as they happen")
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }

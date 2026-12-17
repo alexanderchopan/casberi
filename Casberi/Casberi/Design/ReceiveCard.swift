@@ -234,7 +234,7 @@ struct ReceiveCard<Content: View>: View {
                 if !said.isEmpty {
                     // At the largest sizes the line wraps rather than cutting (spec item 7).
                     Text(verbatim: said)
-                        .dsText(.fact15).monospacedDigit()
+                        .dsText(.label15).monospacedDigit()
                         .foregroundStyle(!open && copy != nil ? news?.ink ?? DS.textSecondary : DS.textSecondary)
                         .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
                         .minimumScaleFactor(0.75)
@@ -263,7 +263,7 @@ struct ReceiveCard<Content: View>: View {
     /// one set. It takes the card's own ink: no green reads on every colour.
     private var copyWord: some View {
         (copied ? Text("Copied") : Text("Copy"))
-            .dsText(.body17)
+            .dsText(.body20)
             .fontWeight(.semibold)
             .foregroundStyle(DS.textPrimary)
             .contentTransition(.opacity)

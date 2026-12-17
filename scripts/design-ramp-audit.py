@@ -43,14 +43,21 @@ Two checks, both static, neither needing a build:
 
   4. **A weight override actually overrides something.**  `.dsText(.x)` then
      `.fontWeight(.y)` is the app's own idiom and correct — size from the ramp,
-     weight as emphasis (`heading17`'s doc rules it, and 250-odd call sites use
+     weight as emphasis (`heading20`'s doc rules it, and 250-odd call sites use
      it). What is not correct is restating the rung's OWN weight:
-     `.dsText(.price17).fontWeight(.bold)` when `price17` is already bold. It
+     `.dsText(.price20).fontWeight(.bold)` when `price20` is already bold. It
      renders identically, so nothing can see it, and each one is an author who
      did not know what the rung carried — the exact reading-drift a named ramp
      exists to prevent. The rung→weight table is parsed out of
      `Shared/Typography.swift` at run time, so this check can never disagree
      with the ramp it guards.
+
+  6. **The ramp holds its sizes (2026-12-16).**  The ramp said "five sizes"
+     in its header while it grew to fourteen, one sensible page at a time, and
+     the same token read at 20 on Home and 17 on Move. Every non-widget rung's
+     size must be one `RAMP_SIZES` lists: a row is 20 over 15, and nothing
+     stands at 17 or 12 beside it. A new size is a change to this list, made
+     on purpose, in the same commit as the design-system.md line that says why.
 
 Four deliberate NON-checks, so this can't become a lint that cries wolf:
 
@@ -181,6 +188,31 @@ def widget_rung_findings(path=TYPOGRAPHY):
                 f"does not declare `macScales: false` — a WidgetKit tile is the "
                 f"same size on Mac and iOS, so its text must not take the Mac "
                 f"point scale (prd §631)")
+    return findings
+
+
+# Check 6: the app's point sizes. Rows are 20 over 15 (owner, 2026-12-16);
+# 10 is the dock tile's caption, 12 a fallback avatar's initial inside its disc.
+RAMP_SIZES = {10, 12, 15, 20, 22, 24, 28, 32, 34, 40, 52, 64, 104}
+RAMP_SIZE = re.compile(r"static let (\w+)\s*=\s*DSTextStyle\(size: (\d+(?:\.\d+)?)")
+
+
+def ramp_size_findings(path=TYPOGRAPHY):
+    """CHECK 6 — every app rung stands at a size the ramp lists."""
+    try:
+        text = path.read_text(errors="replace")
+    except OSError:
+        return ["the type ramp could not be read at all"]
+    findings = []
+    for m in RAMP_SIZE.finditer(text):
+        name, size = m.group(1), float(m.group(2))
+        if name.startswith("widget"):
+            continue
+        if size not in RAMP_SIZES:
+            findings.append(
+                f"Shared/Typography.swift: `{name}` is {size:g}pt, a size the "
+                f"ramp does not hold (rows are 20 over 15; RAMP_SIZES in "
+                f"design-ramp-audit.py lists the rest)")
     return findings
 
 
@@ -394,7 +426,7 @@ DIRTY_WEIGHT_INLINE = """
 import SwiftUI
 struct A: View {
     var body: some View {
-        Text("Hi").dsText(.price17).fontWeight(.bold)
+        Text("Hi").dsText(.price20).fontWeight(.bold)
     }
 }
 """
@@ -404,7 +436,7 @@ import SwiftUI
 struct A: View {
     var body: some View {
         Text("Hi")
-            .dsText(.label12)
+            .dsText(.label15)
             .fontWeight(.medium)
             .foregroundStyle(DS.textPrimary)
     }
@@ -417,7 +449,7 @@ struct A: View {
     // A glyph used to read .font(.system(size: 13, weight: .semibold)) here,
     // the mark used to be BridgeIcon(name: n, size: 38), the colophon used to
     // be .font(.system(size: 17, weight: .semibold)) over .font(.footnote),
-    // and this line used to read .dsText(.price17).fontWeight(.bold).
+    // and this line used to read .dsText(.price20).fontWeight(.bold).
     var body: some View {
         HStack {
             Image(systemName: "chevron.right").dsGlyph(.caption)
@@ -425,14 +457,14 @@ struct A: View {
             /* BridgeIcon(name: "Stripe", size: 38) — the old spelling. */
             BridgeIcon(name: "Stripe", size: markSize)
             Image(systemName: "x").font(.system(size: size * 0.5, weight: .bold))
-            Text("Hi").dsText(.price17)
-            Text("Emphasis").dsText(.label12).fontWeight(.semibold)
-            Text("Conditional").dsText(.price17).fontWeight(on ? .bold : .regular)
+            Text("Hi").dsText(.price20)
+            Text("Emphasis").dsText(.label15).fontWeight(.semibold)
+            Text("Conditional").dsText(.price20).fontWeight(on ? .bold : .regular)
             Text("Derived").font(.system(size: side * 0.4, weight: .bold))
-            Text("Ramp").font(DSTextStyle.body17.scaledFont)
+            Text("Ramp").font(DSTextStyle.body20.scaledFont)
         }
         VStack {
-            Text("Chain ended").dsText(.price17)
+            Text("Chain ended").dsText(.price20)
         }
         .fontWeight(.bold)
     }
@@ -505,8 +537,8 @@ def _self_test():
     # that silently passes everything — the failure mode this repo calls a false
     # green. So the parse is asserted against the real ramp, not trusted.
     w = ramp_weights()
-    for rung, weight in (("price17", "bold"), ("label12", "medium"),
-                         ("body17", "regular"), ("heading17", "semibold")):
+    for rung, weight in (("price20", "bold"), ("label15", "medium"),
+                         ("body20", "regular"), ("heading20", "semibold")):
         got = w.get(rung)
         mark = "✓" if got == weight else "✗"
         if got != weight:
@@ -538,6 +570,25 @@ def _self_test():
             ok = False
         print(f"  {mark} caught: a widget rung that forgot `macScales: false` "
               f"(expected 1, got {got})")
+
+    # Check 6: the live ramp holds its sizes, and a rung at 17 is a finding.
+    live = ramp_size_findings()
+    mark = "✓" if not live else "✗"
+    if live:
+        ok = False
+    print(f"  {mark} the shipped ramp stands at its listed sizes "
+          f"(expected 0, got {len(live)})")
+    with tempfile.TemporaryDirectory() as tmp:
+        broken = pathlib.Path(tmp) / "Typography.swift"
+        broken.write_text(
+            TYPOGRAPHY.read_text(errors="replace")
+            .replace("static let body20 = DSTextStyle(size: 20,",
+                     "static let body20 = DSTextStyle(size: 17,", 1))
+        got = len(ramp_size_findings(broken))
+        mark = "✓" if got == 1 else "✗"
+        if got != 1:
+            ok = False
+        print(f"  {mark} caught: a row rung back at 17 (expected 1, got {got})")
     return ok
 
 
@@ -550,7 +601,7 @@ def main():
         print("  clean")
         return 0
 
-    findings = audit(SOURCES) + widget_rung_findings()
+    findings = audit(SOURCES) + widget_rung_findings() + ramp_size_findings()
     if findings:
         print(f"design-ramp-audit: {len(findings)} finding(s)\n")
         for f in findings:
@@ -560,7 +611,7 @@ def main():
         return 1
     print("design-ramp-audit: OK — every glyph scales, every brand mark is on "
           "the DS.Mark ramp, every label is on the type ramp, and no weight "
-          "override restates its own rung.")
+          "override restates its own rung, and the ramp holds its sizes.")
     return 0
 
 

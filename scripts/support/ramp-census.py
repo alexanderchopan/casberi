@@ -3,7 +3,7 @@
 
 The house style is TWO TIERS: one thing enormous, everything else quiet. The
 ramp today is three — 29 sites at the head rungs, ~114 in the middle
-(`heading24`/`price17`), ~1,300 small — and the middle is where the
+(`heading24`/`price20`), ~1,300 small — and the middle is where the
 style stops being itself.
 
 This is the CHEAP INSTRUMENT, not a fix and not a gate. It prints every
@@ -18,7 +18,7 @@ apart from the sites nobody ever ruled on.
 Usage:
     scripts/support/ramp-census.py            # the whole census, grouped
     scripts/support/ramp-census.py --summary  # counts per rung per file kind
-    scripts/support/ramp-census.py --flat     # surfaces with NO rung above body17
+    scripts/support/ramp-census.py --flat     # surfaces with NO rung above body20
 
 **`--flat` is the mode that found something.** The middle tier turned out to be
 mostly SETTLED — 26 of the 114 are a room head card's lead at `heading24`,
@@ -26,7 +26,7 @@ which §451 ruled deliberately — so "delete the middle tier" would have revers
 rulings rather than found faults. What is a real fault is a surface with no
 crown AT ALL: everything in the bottom two tiers, so nothing on it is the
 subject. `NetworkReachScreen` was the sharpest case (prd §564) — the app's
-central privacy claim set at `subhead12`, above a list of sixty services each
+central privacy claim set at `subhead15`, above a list of sixty services each
 of whose NAME was drawn larger than the claim.
 
 Most flat surfaces are correctly flat and the tool does not pretend otherwise:
@@ -38,7 +38,7 @@ import sys
 import pathlib
 import collections
 
-MIDDLE = ("heading24", "price17")
+MIDDLE = ("heading24", "price20")
 HEAD = ("price64", "price40", "heading40")
 SOURCES = ["Casberi/Casberi/Screens", "Casberi/Casberi/Design",
            "Casberi/Casberi/Shell", "Casberi/CasberiWidgets"]
@@ -92,14 +92,14 @@ def census(root):
 
 
 ORDER = ["price64", "heading40", "price40", "heading24",
-         "reading17", "price17", "body17", "subhead12",
-         "label12"]
+         "reading20", "price20", "body20", "subhead15",
+         "label15"]
 RANK = {r: i for i, r in enumerate(ORDER)}
 BIG = set(HEAD) | set(MIDDLE)
 
 
 def flat(root, floor=4):
-    """Surfaces with `floor`+ text sites and nothing above `body17`."""
+    """Surfaces with `floor`+ text sites and nothing above `body20`."""
     out = []
     for src in SOURCES:
         base = root / src
@@ -122,7 +122,7 @@ def main():
     root = pathlib.Path(__file__).resolve().parent.parent.parent
     if "--flat" in sys.argv:
         rows = flat(root)
-        print(f"{len(rows)} surfaces with 4+ text sites and NO rung above body17.")
+        print(f"{len(rows)} surfaces with 4+ text sites and NO rung above body20.")
         print("A row, a connect slab and a directory are CORRECTLY flat — read, do not sweep.\n")
         for n, biggest, name, kind in rows:
             print(f"  {n:>3} sites  biggest={biggest:<11} {name:<36} {kind}")

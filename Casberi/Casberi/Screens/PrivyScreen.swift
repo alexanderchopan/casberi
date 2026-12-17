@@ -69,7 +69,7 @@ struct PrivyScreen: View {
                 .dsGlyph(.body, weight: .medium)
                 .foregroundStyle(DS.brandInk)
             Text(signedInLine)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: 0)
         }

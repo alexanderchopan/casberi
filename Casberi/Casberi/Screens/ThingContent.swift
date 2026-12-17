@@ -464,7 +464,7 @@ struct ThingContentView: View {
             // art exist, doing the work of not leaving the sheet blank).
             if let price = Self.productPrice(thing) {
                 Text(price)
-                    .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                    .dsText(.heading20).foregroundStyle(DS.textPrimary)
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.bottom, DS.Space.s3)
             } else if url == nil, (art ?? "").isEmpty, !thing.content.isEmpty {
@@ -472,7 +472,7 @@ struct ThingContentView: View {
                 // here at all. The record's own words are the honest fallback,
                 // same as every other kind's default case.
                 Text(ProseLinks.rendered(thing.content))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .lineLimit(6)
                     .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.bottom, DS.Space.s3)
@@ -563,7 +563,7 @@ struct ThingContentView: View {
                 // In the room's frame the title names the file and the box
                 // says its words (the sweep's P7): only words beyond them.
                 if case let rest = SheetRepeat.dropping(thing.content, heads: heads), !rest.isEmpty {
-                    NoteProse(text: rest, markdown: false, tier: .body17, ink: DS.textSecondary)
+                    NoteProse(text: rest, markdown: false, tier: .body20, ink: DS.textSecondary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                         .padding(.horizontal, DS.Space.s4)
                         .padding(.bottom, DS.Space.s3)
@@ -611,7 +611,7 @@ struct ThingContentView: View {
                 // with none set) — the same bare-text fallback every kind
                 // without a dedicated anatomy gets.
                 Text(ProseLinks.rendered(words))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .lineLimit(12)
                     .padding(.horizontal, DSRoomChassis.leadInset)
                     .padding(.bottom, DS.Space.s3)
@@ -637,7 +637,7 @@ struct ThingContentView: View {
                let cover = thing.enrichedText?.trimmingCharacters(in: .whitespacesAndNewlines),
                !cover.isEmpty {
                 Text(cover)
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, DSRoomChassis.leadInset)
@@ -660,7 +660,7 @@ struct ThingContentView: View {
                let body = thing.enrichedText?.trimmingCharacters(in: .whitespacesAndNewlines),
                !body.isEmpty {
                 Text(ProseLinks.rendered(body))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, DSRoomChassis.leadInset)
@@ -691,7 +691,7 @@ struct ThingContentView: View {
                 // case §366 carved the note sources OUT of.
                 NoteProse(text: words,
                           markdown: false,
-                          tier: .body17,
+                          tier: .body20,
                           ink: DS.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, DSRoomChassis.leadInset)
@@ -734,7 +734,7 @@ private struct ScreenshotContent: View {
                                 .dsGlyph(.title, weight: .regular)
                                 .foregroundStyle(DS.textTertiary)
                             Text(Self.absenceLine())
-                                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                                 .multilineTextAlignment(.center)
                                 .padding(.horizontal, DS.Space.s3)
                         }
@@ -1020,12 +1020,12 @@ private struct LinkPreviewCard: View {
                 VStack(alignment: .leading, spacing: 2) {
                     if let title {
                         Text(title)
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                     }
                     Text(url.host() ?? url.absoluteString)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
             }
@@ -1203,7 +1203,7 @@ private struct TelegramVideoContent: View {
             .padding(.bottom, DS.Space.s3)
             if let line = line {
                 Text(line)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.bottom, DS.Space.s3)
             }
@@ -1286,7 +1286,7 @@ struct ThingSummaryText: View {
 
     var body: some View {
         Text(ProseLinks.rendered(text))
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(DS.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1396,10 +1396,10 @@ struct ChatBubbles: View {
                 VStack(alignment: mine ? .trailing : .leading, spacing: DS.Space.s1) {
                     if let name = said.name {
                         Text(verbatim: name)
-                            .dsText(.label12).foregroundStyle(DS.textTertiary)
+                            .dsText(.label15).foregroundStyle(DS.textTertiary)
                     }
                     Text(ProseLinks.rendered(said.words))
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .multilineTextAlignment(mine ? .trailing : .leading)
                 }
                 .frame(maxWidth: .infinity, alignment: mine ? .trailing : .leading)
@@ -1409,7 +1409,7 @@ struct ChatBubbles: View {
                     withAnimation(DS.Motion.standard) { expanded = true }
                 } label: {
                     Text("Show \(hiddenCount) more")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 .buttonStyle(RowPress())
                 .dsHover()
@@ -1594,7 +1594,7 @@ struct PersonChatBubbles: View {
                     withAnimation(DS.Motion.standard) { expanded = true }
                 } label: {
                     Text("Show \(hiddenCount) earlier")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 .buttonStyle(RowPress())
                 .dsHover()
@@ -1613,7 +1613,7 @@ struct PersonChatBubbles: View {
                 }
                 if named, let name = message.name, opens {
                     Text(verbatim: name)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .padding(.leading, DS.Space.s3)
                         .padding(.top, index == start || stamped.contains(index) ? 0 : DS.Space.s2)
                 }
@@ -1653,13 +1653,13 @@ struct PersonChatBubbles: View {
     private func stamp(_ at: Date?, new: Int?) -> some View {
         HStack(spacing: DS.Space.s1) {
             if let new {
-                Text("\(new) new").dsText(.label12).foregroundStyle(DS.pickInk)
-                if at != nil { Text(verbatim: "·").dsText(.label12).foregroundStyle(DS.pickInk) }
+                Text("\(new) new").dsText(.label15).foregroundStyle(DS.pickInk)
+                if at != nil { Text(verbatim: "·").dsText(.label15).foregroundStyle(DS.pickInk) }
             }
             if let at {
-                Text(FeedScreen.dayWord(at)).dsText(.label12).foregroundStyle(DS.headInk)
+                Text(FeedScreen.dayWord(at)).dsText(.label15).foregroundStyle(DS.headInk)
                 Text(verbatim: at.formatted(date: .omitted, time: .shortened))
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             }
         }
         .frame(maxWidth: .infinity)
@@ -1778,7 +1778,7 @@ private struct VoiceContent: View {
                     // eight-line cut dropped the end of anything past a
                     // minute, and a voice note's words are its only text.
                     Text(ProseLinks.rendered(transcript))
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             }
         }
@@ -1864,7 +1864,7 @@ private struct VoiceContent: View {
     private var clock: some View {
         Text(verbatim: started ? VoiceLength.label(position, rounding: .down)
                                : VoiceLength.label(length ?? 0))
-            .dsText(.subhead12)
+            .dsText(.subhead15)
             .monospacedDigit()
             .foregroundStyle(DS.textSecondary)
             .contentTransition(.numericText())
@@ -1880,7 +1880,7 @@ private struct VoiceContent: View {
             DSHaptic.selection()
         } label: {
             Text(verbatim: VoiceLength.rateLabel(rate))
-                .dsText(.label12)
+                .dsText(.label15)
                 .monospacedDigit()
                 .foregroundStyle(rate == 1 ? DS.textSecondary : DS.pickInk)
                 .contentTransition(.numericText())
@@ -2009,7 +2009,7 @@ private struct TimedTranscript: View {
 
     var body: some View {
         Text(attributed)
-            .dsText(.body17)
+            .dsText(.body20)
             .environment(\.openURL, OpenURLAction { url in
                 guard url.scheme == Self.scheme,
                       let i = Int(url.host() ?? ""), timeline.words.indices.contains(i)
@@ -2100,7 +2100,7 @@ private struct FileVideoContent: View {
 
             if let line {
                 Text(line)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.bottom, DS.Space.s3)
             }
@@ -2193,7 +2193,7 @@ private struct FileAudioContent: View {
             }
             if let line {
                 Text(line)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.bottom, DS.Space.s3)
             }
@@ -2267,7 +2267,7 @@ private struct FileChip: View {
                 }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(name)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1).truncationMode(.middle)
                     // Under a picture the note is the quiet metadata line
                     // (size, folder) rather than the payload, so it sits with
@@ -2278,7 +2278,7 @@ private struct FileChip: View {
                     // exact stutter this chip moved under the picture to stop.
                     if compact, let metadata {
                         Text(metadata)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .lineLimit(1).truncationMode(.middle)
                     }
                 }
@@ -2289,7 +2289,7 @@ private struct FileChip: View {
             }
             if !compact, !note.isEmpty {
                 Text(ProseLinks.rendered(note))
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .lineLimit(3)
             }
         }
@@ -2342,14 +2342,14 @@ private struct MailContentView: View {
                     SenderInitial(sender: sender, size: 38)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(SenderInitial.displayName(of: sender))
-                            .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                            .dsText(.heading20).foregroundStyle(DS.textPrimary)
                             .lineLimit(1)
                         // The address itself, under the display name, when the
                         // two really differ — the name is what you recognize,
                         // the address is what tells you it's really them.
                         if sender != SenderInitial.displayName(of: sender) {
                             Text(sender)
-                                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                                 .lineLimit(1).truncationMode(.middle)
                         }
                     }
@@ -2358,11 +2358,11 @@ private struct MailContentView: View {
             }
             if !isFromLine, !thing.content.isEmpty {
                 if let keepPassage {
-                    KeepableText(text: thing.content, tier: .body17, ink: DS.textPrimary,
+                    KeepableText(text: thing.content, tier: .body20, ink: DS.textPrimary,
                                  onKeep: keepPassage)
                 } else {
                     Text(ProseLinks.rendered(thing.content))
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(10)
                 }
             }
@@ -2391,7 +2391,7 @@ private struct CommandCard: View {
 
     var body: some View {
         Text(text)
-            .dsText(.mono17)
+            .dsText(.mono20)
             .foregroundStyle(DS.textPrimary)
             .lineLimit(6)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2497,7 +2497,7 @@ private struct MomentStub: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Text(relativeLine)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(overdue ? DS.destructiveInk : DS.textSecondary)
                     .lineLimit(1)
             }
@@ -2510,13 +2510,13 @@ private struct MomentStub: View {
     private var dayBlock: some View {
         VStack(spacing: 0) {
             Text(start.formatted(.dateTime.weekday(.abbreviated)))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(overdue ? DS.destructiveInk : DS.pickInk)
             Text(start.formatted(.dateTime.day()))
                 .dsText(.heading24)
                 .foregroundStyle(overdue ? DS.destructiveInk : DS.textPrimary)
             Text(start.formatted(.dateTime.month(.abbreviated)))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
         }
         .frame(width: 56)
@@ -2618,7 +2618,7 @@ private struct MetricBand: View {
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
                     Text(metric.label)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }
@@ -2697,7 +2697,7 @@ private struct PersonCard: View {
             }
             if !headDrawn, let subtitle {
                 Text(subtitle)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .multilineTextAlignment(.center)
             }
@@ -2745,10 +2745,10 @@ private struct AccessoryCard: View {
                         .frame(width: 10, height: 10)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(state.value)
-                            .dsText(.heading17)
+                            .dsText(.heading20)
                             .foregroundStyle(DS.textPrimary)
                         Text(state.label)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textTertiary)
                     }
                     Spacer(minLength: 0)
@@ -2963,17 +2963,17 @@ private struct TokenChartContent: View {
 
     /// One anatomy for every stat — the value in the rounded money voice, its
     /// caption under it, on no plate (prd §782). Lead wears heading24; the rest
-    /// demote to price17 in the same seat.
+    /// demote to price20 in the same seat.
     private func statCard(label: String, value: Double, lead: Bool) -> some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(TokenStats.compact(value))
-                .dsText(lead ? .heading24 : .price17)
+                .dsText(lead ? .heading24 : .price20)
                 .foregroundStyle(DS.textPrimary)
                 .monospacedDigit()
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
             Text(LocalizedStringKey(label))
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -3300,7 +3300,7 @@ private struct PostHogMetricContent: View {
             }
             if let tappedMark {
                 Text(tappedMark)
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             }
             milestoneLine
         }
@@ -3314,7 +3314,7 @@ private struct PostHogMetricContent: View {
                 .dsText(.heading24).monospacedDigit()
                 .foregroundStyle(DS.textPrimary)
             Text("\(event) · last 7 days")
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
     }
 
@@ -3330,10 +3330,10 @@ private struct PostHogMetricContent: View {
                            change: chart?.change, size: 34)
                 VStack(alignment: .leading, spacing: 2) {
                     CountUpText(text: PostHogIngest.formatted(reading.total))
-                        .dsText(.body17).monospacedDigit()
+                        .dsText(.body20).monospacedDigit()
                         .foregroundStyle(DS.textPrimary)
                     Text("all time · next \(PostHogIngest.formatted(next))")
-                        .dsText(.label12).foregroundStyle(DS.textTertiary)
+                        .dsText(.label15).foregroundStyle(DS.textTertiary)
                 }
                 Spacer(minLength: 0)
             }
@@ -3413,7 +3413,7 @@ struct GitHubStarContent: View {
                         Circle().fill(Self.languageColor(language))
                             .frame(width: 9, height: 9)
                         Text(language)
-                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -3427,18 +3427,18 @@ struct GitHubStarContent: View {
             HStack(spacing: 5) {
                 Image(systemName: "star.fill")
                     .accessibilityHidden(true)
-                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                    .dsText(.label15).foregroundStyle(DS.textTertiary)
                 if let now = currentStars, now != since.stars {
                     let delta = now - since.stars
                     Text("\(Self.compact(since.stars)) → \(Self.compact(now))")
-                        .dsText(.subhead12).foregroundStyle(DS.textPrimary).monospacedDigit()
+                        .dsText(.subhead15).foregroundStyle(DS.textPrimary).monospacedDigit()
                     Text(delta > 0 ? "+\(Self.compact(delta)) since you starred"
                                    : "since you starred")
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(delta > 0 ? DS.confirmInk : DS.textTertiary)
                 } else {
                     Text("\(Self.compact(since.stars)) when you starred")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary).monospacedDigit()
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).monospacedDigit()
                 }
             }
         }
@@ -3505,7 +3505,7 @@ private struct GitHubReleaseContent: View {
             }
             if let notes {
                 Text(ProseLinks.rendered(notes))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .lineLimit(10)
                     .fixedSize(horizontal: false, vertical: true)
             }

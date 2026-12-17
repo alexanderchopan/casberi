@@ -31,7 +31,7 @@ struct AcrossCrossingRow: View {
             // cut the title (prd §1550's rule: a row never runs off).
             if let crossing, state != .refunded {
                 Text(verbatim: YourAccountAcross.figure(crossing))
-                    .dsText(.price17)
+                    .dsText(.price20)
                     .monospacedDigit()
                     .foregroundStyle(state == .filled ? DS.textPrimary : DS.textSecondary)
                     .lineLimit(1)

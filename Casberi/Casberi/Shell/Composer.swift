@@ -757,7 +757,7 @@ struct Composer: View {
             if isRecording { recordingBand }
             if voice.phase == .denied {
                 Text("No mic access — allow Casberi in \(DS.settingsAppName)")
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .padding(.horizontal, DS.Space.s4)
                     .padding(.top, DS.Space.s2)
             }
@@ -1153,7 +1153,7 @@ struct Composer: View {
                     browsing = index - 1
                 }
                 Text("\(index + 1) of \(turns.count)")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .monospacedDigit()
                     .contentTransition(.numericText())
@@ -1330,7 +1330,7 @@ struct Composer: View {
             // never disagree about whose account Bankr uses.
             TimelineView(.periodic(from: .now, by: 1)) { tick in
                 Text(destinationLine(now: tick.date))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
                     .monospacedDigit()
@@ -2029,7 +2029,7 @@ struct Composer: View {
             Text(words)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .dsText(.label12)
+        .dsText(.label15)
         // A failed signature is the one thing this line can say that is not a
         // detail. It keeps the tertiary ramp everywhere else — the badge is
         // furniture — and takes the warning ink only when a check actually RAN
@@ -2433,7 +2433,7 @@ struct Composer: View {
                 // the greeting having stepped down to the body rung in the
                 // same pass for exactly that reason.
                 //
-                // It drops back to `body17` THE MOMENT THE FIELD IS FOCUSED,
+                // It drops back to `body20` THE MOMENT THE FIELD IS FOCUSED,
                 // not when a draft exists: the caret and the typed text are
                 // body-sized, and a 40pt invitation standing beside a 17pt
                 // caret reads as the field failing to match its own
@@ -2442,7 +2442,7 @@ struct Composer: View {
                 // subject the instant you are.
                 // THE WORDS TAKE THE HEAD RUNG ON THE BLUE (prd §577), and
                 // that AMENDS §575's ruling rather than reversing it. That one
-                // dropped the invitation to `body17` on focus, and its stated
+                // dropped the invitation to `body20` on focus, and its stated
                 // reason was a mismatch: "a 40pt invitation standing beside a
                 // 17pt caret reads as the field failing to match its own
                 // placeholder." The premise was that the TYPED TEXT is
@@ -2472,13 +2472,13 @@ struct Composer: View {
                     let answered = answering || !turns.isEmpty
                     Text(answered ? String(localized: "Ask about this…")
                                   : AskSubject.invitation(ground: askGround))
-                        .dsText(answered ? .heading24 : (embedded ? .price64 : .body17))
+                        .dsText(answered ? .heading24 : (embedded ? .price64 : .body20))
                         .foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.45)
                         .contentTransition(.opacity)
                 }
-                .dsText(embedded ? .heading24 : .body17)
+                .dsText(embedded ? .heading24 : .body20)
                 .foregroundStyle(DS.textPrimary)
                 .tint(DS.pickInk)
                 .focused($fieldFocused)

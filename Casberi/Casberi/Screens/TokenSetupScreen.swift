@@ -453,7 +453,7 @@ struct TokenSetupScreen: View {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner(size: .regular)
                     Text("Asking GitHub for a code…")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             case .waiting(let code):
                 // The code is the whole moment — big, spaced by GitHub's
@@ -472,7 +472,7 @@ struct TokenSetupScreen: View {
                 // A row under the well, not a capsule inside it (prd §746).
                 DSCopyRow(value: code.userCode)
                 DSProse.text("Approval lands the token here by itself.")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Verb over address, the 2026-08-14 anatomy.
                 // In-app (§653) — the code to type sits on the page behind,
@@ -484,10 +484,10 @@ struct TokenSetupScreen: View {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner(size: .regular)
                     Text("Waiting for your approval…")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     Spacer()
                     Button("Cancel") { cancelDeviceFlow() }
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .buttonStyle(RowPress())
                 }
             }
@@ -584,7 +584,7 @@ struct TokenSetupScreen: View {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 Text("Prefer a token by hand?")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                 Image(systemName: "chevron.down")
                     .dsGlyph(.caption)
                     .foregroundStyle(DS.textTertiary)

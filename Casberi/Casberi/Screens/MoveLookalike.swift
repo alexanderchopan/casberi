@@ -29,9 +29,9 @@ struct MoveLookalikePair: View {
 
     private func block(_ label: String, _ address: String, against other: String, ink: Color, mark: Color) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: label).dsText(.body20).foregroundStyle(DS.textSecondary)
             Self.marked(address, against: other, ink: ink, mark: mark)
-                .dsText(.body17)
+                .dsText(.body20)
                 .monospaced()
                 .fixedSize(horizontal: false, vertical: true)
                 .accessibilityLabel(Text(verbatim: "\(label), \(address)"))

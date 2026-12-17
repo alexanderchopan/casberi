@@ -74,7 +74,7 @@ struct OwnNodeTray: View {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 if let mark = line.mark { MoveRowMark(network: mark) }
-                Text(verbatim: line.name).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: line.name).dsText(.body20).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
                 Text(verbatim: address.map(Self.host) ?? OwnNode.publicWord)
                     .dsText(.heading20)
@@ -98,9 +98,9 @@ struct OwnNodeTray: View {
     @ViewBuilder private var verification: some View {
         if ChainVerifyStore.available, let said = ChainVerify.words(ChainVerifyModel.shared.state) {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text(verbatim: said.label).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: said.label).dsText(.body20).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
-                Text(verbatim: said.text).dsText(.body17)
+                Text(verbatim: said.text).dsText(.body20)
                     .foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
                     .multilineTextAlignment(.trailing)
             }
@@ -114,7 +114,7 @@ struct OwnNodeTray: View {
             TextField(line.prompt,
                       text: Binding(get: { model.typed[line.id] ?? "" },
                                     set: { model.type($0, key: line.id, check: line.check) }))
-                .dsText(.mono17)
+                .dsText(.mono20)
                 .foregroundStyle(DS.textPrimary)
                 .tint(DS.pickInk)
                 .keyboardType(.URL)
@@ -127,22 +127,22 @@ struct OwnNodeTray: View {
             if model.checking.contains(line.id) {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
-                    Text("Asking it").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text("Asking it").dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             } else if let v = model.verdicts[line.id] {
                 let said = line.words?(v) ?? OwnNode.words(v, network: line.name, expected: line.id)
-                Text(verbatim: said.text).dsText(.body17)
+                Text(verbatim: said.text).dsText(.body20)
                     .foregroundStyle(said.ok ? DS.confirmInk : DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if !(model.typed[line.id] ?? "").isEmpty || model.settings.nodes[String(line.id)] != nil {
                 HStack(spacing: DS.Space.s6) {
                     Button { Task { await line.check() } } label: {
-                        Text("Check").dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                        Text("Check").dsText(.body20).foregroundStyle(DS.pickInk).frame(minHeight: 44)
                     }
                     .buttonStyle(RowPress())
                     Button { line.useList(); withAnimation(DS.Motion.standard) { editing = nil } } label: {
-                        Text(OwnNode.usePublic).dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                        Text(OwnNode.usePublic).dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
                     }
                     .buttonStyle(RowPress())
                 }

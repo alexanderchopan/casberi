@@ -42,7 +42,7 @@ struct XPersonCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(String(localized: "X"))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(Self.mark)
 
             Text(XPerson.headline(person, handle: SocialThread.shortHandle(handle)))
@@ -52,7 +52,7 @@ struct XPersonCard: View {
                 .padding(.top, DS.Space.s2)
 
             Text(XPerson.note(person))
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s1)
 
@@ -109,7 +109,7 @@ struct XPersonCard: View {
                     Spacer(minLength: DS.Space.s2)
                     Text(verbatim: XPerson.plainYear(last.year))
                 }
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
             }
         }
@@ -123,12 +123,12 @@ struct XPersonCard: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 Text(label)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 Spacer(minLength: DS.Space.s2)
                 Text(count.formatted())
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .monospacedDigit()
             }

@@ -180,7 +180,7 @@ struct MoveLendSentence<Head: View>: View {
                     if !hasAny {
                         Text(move.mode == .lend ? String(localized: "No \(market.symbol) on \(market.network) to earn with")
                              : String(localized: "Nothing earning on \(market.network)"))
-                            .dsText(.body17).foregroundStyle(DS.textTertiary)
+                            .dsText(.body20).foregroundStyle(DS.textTertiary)
                     } else if move.mode == .lend {
                         // **THE AUDIT GAP, SAID ONCE (prd §1970):** Olla's own docs
                         // say its live StakingManager carries an unaudited change;
@@ -196,16 +196,16 @@ struct MoveLendSentence<Head: View>: View {
             // A failure the rows carry is said once, on its step.
             if stepsRun == nil {
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
-                    Text(verbatim: words).dsText(.body17).foregroundStyle(DS.attentionInk)
+                    Text(verbatim: words).dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
         case .done(let hash):
             if hash.isEmpty {
-                Text("On its way to \(move.network?.name ?? "")").dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text("On its way to \(move.network?.name ?? "")").dsText(.body20).foregroundStyle(DS.textSecondary)
             } else if let link = explorer(hash) {
                 Button { openURL(link.url) } label: {
-                    Text("View on \(link.name)").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
+                    Text("View on \(link.name)").dsText(.body20).foregroundStyle(DS.moveInk).frame(minHeight: 44)
                 }
                 .buttonStyle(RowPress())
             }
@@ -644,7 +644,7 @@ struct MoveLendSentence<Head: View>: View {
         let lent = publicPositions
         if mine.isEmpty && lent.isEmpty && farms.allSatisfy(\.choices.isEmpty) {
             Text("Nothing earning yet")
-                .dsText(.body17).foregroundStyle(DS.textTertiary)
+                .dsText(.body20).foregroundStyle(DS.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.leading, DSBubble.markEdge)
         } else {
@@ -1067,7 +1067,7 @@ struct MoveLendSentence<Head: View>: View {
     private func kindWord(_ word: String, on: Bool, pick: @escaping () -> Void) -> some View {
         Button(action: pick) {
             Text(verbatim: word)
-                .dsText(.body17)
+                .dsText(.body20)
                 .fontWeight(on ? .semibold : .regular)
                 .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
                 .frame(minHeight: DS.Hit.min)

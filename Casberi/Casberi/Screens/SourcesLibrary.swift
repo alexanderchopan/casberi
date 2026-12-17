@@ -221,7 +221,7 @@ struct SourcesQuickRow: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(verbatim: title)
-                .dsText(.label12).foregroundStyle(DS.textSecondary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             HStack(alignment: .top, spacing: 0) {
                 ForEach(Array(shown.enumerated()), id: \.element) { index, name in
@@ -238,7 +238,7 @@ struct SourcesQuickRow: View {
                                 .sourcesAddBadge(adds)
                             if named {
                                 Text(verbatim: name.replacingOccurrences(of: " ", with: "\n"))
-                                    .dsText(.label12).foregroundStyle(DS.textSecondary)
+                                    .dsText(.label15).foregroundStyle(DS.textSecondary)
                                     .accessibilityLabel(Text(verbatim: name))
                                     // Its own width, centred under the icon,
                                     // so a long name never widens the row; two
@@ -362,7 +362,7 @@ struct SourcesCategoryRow: View {
         } label: {
             HStack(spacing: DS.Space.s3) {
                 Text(verbatim: title ?? name ?? folder.category)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                     // At large text sizes the name gives a little rather
@@ -385,17 +385,17 @@ struct SourcesCategoryRow: View {
                     // the page; an amber word takes the room it needs.
                     if fact.needsYou {
                         Text(verbatim: fact.text)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.attentionInk)
                             .lineLimit(1)
                             .fixedSize()
                     } else {
                         Text(verbatim: "00 of 00")
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .hidden()
                             .overlay(alignment: .trailing) {
                                 Text(verbatim: fact.text)
-                                    .dsText(.body17)
+                                    .dsText(.body20)
                                     .foregroundStyle(DS.textSecondary)
                                     .lineLimit(1)
                                     .fixedSize()
@@ -478,7 +478,7 @@ struct SourcesOpenFolder: View {
     private func group<Cells: View>(_ title: String, @ViewBuilder cells: () -> Cells) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(verbatim: title)
-                .dsText(.label12).foregroundStyle(DS.textSecondary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
                 .accessibilityAddTraits(.isHeader)
             LazyVGrid(columns: columns, alignment: .center, spacing: DS.Space.s4) {
                 cells()
@@ -503,7 +503,7 @@ struct SourcesOpenFolder: View {
                     Spacer(minLength: DS.Space.s2)
                     if folder.have > 0 {
                         Text("\(folder.have) of \(folder.apps.count)")
-                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
                     }
                 }
                 // The whole folder when it fits; a long one (the Wallet's)
@@ -542,7 +542,7 @@ private struct SourcesFolderNotesPage: View {
             VStack(spacing: DS.Space.s1) {
                 BridgeIcon(name: Pinboard.room, size: DS.Face.seat + 12, symbol: ScopeTileGlyph.notes)
                 Text("Your notes")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(2)
                     .minimumScaleFactor(0.7)
@@ -576,7 +576,7 @@ private struct SourcesFolderApp: View {
                     .sourcesState(yours: true, needsYou: yours && needsYou, size: 14, ring: DS.surfaceRaised)
                     .sourcesAddBadge(!yours)
                 Text(verbatim: name)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textPrimary)
                     // Two lines between words, never inside one: a single
                     // long word ("CardPointers") shrinks to one line instead.

@@ -95,7 +95,7 @@ struct L2beatStripKey: View {
 				.fill(L2beatCopy.color(sentiment))
 				.frame(height: Self.cellHeight)
 			Text(axis.shortLabel)
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(focused == axis ? DS.textPrimary : DS.textTertiary)
 				.lineLimit(1)
 				.minimumScaleFactor(0.75)
@@ -134,7 +134,7 @@ struct L2beatStageChip: View {
 
 	var body: some View {
 		Text(stage?.label ?? String(localized: "Not staged"))
-			.dsText(compact ? .label12 : .label12)
+			.dsText(compact ? .label15 : .label15)
 			.foregroundStyle(L2beatCopy.stageInk(stage))
 			.lineLimit(1)
 			.accessibilityLabel(Text(L2beatCopy.stageReadout(stage)))
@@ -155,7 +155,7 @@ struct L2beatSentimentTag: View {
 				.fill(L2beatCopy.color(sentiment))
 				.frame(width: 7, height: 7)
 			Text(L2beatCopy.label(sentiment))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(sentiment == .unknown ? DS.textTertiary : DS.textSecondary)
 		}
 		.accessibilityElement()

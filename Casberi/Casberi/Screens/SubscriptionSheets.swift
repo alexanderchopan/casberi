@@ -324,7 +324,7 @@ struct SubscriptionAddTray: View {
             SubscriptionRow(name: s.name, line: Text(verbatim: line)) {
                 HStack(spacing: DS.Space.s3) {
                     Text(verbatim: mask ?? CardSpendRoom.money(s.amount, code: s.currency))
-                        .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                        .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
                     Image(systemName: "plus").dsGlyph(.body).foregroundStyle(DS.pickInk)
                 }
             }
@@ -396,7 +396,7 @@ struct SubscriptionAddTray: View {
                             .fixedSize()
                     }
                     Text(yearly ? String(localized: "a year") : String(localized: "a month"))
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
                     // A plan you hold for nothing is still a plan (prd §1164).
                     Button {
@@ -430,14 +430,14 @@ struct SubscriptionAddTray: View {
                         } label: {
                             HStack(spacing: DS.Space.s1) {
                                 Text(paysWith ?? String(localized: "Not set"))
-                                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                                 Image(systemName: "chevron.up.chevron.down")
                                     .dsGlyph(.caption).foregroundStyle(DS.textTertiary)
                             }
                         }
                     }
                     TextField(String(localized: "Website, for the billing page"), text: $site)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .keyboardType(.URL)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
@@ -600,7 +600,7 @@ struct SubscriptionAddTray: View {
 
     private func row<Trailing: View>(_ label: String, @ViewBuilder trailing: () -> Trailing) -> some View {
         HStack(spacing: DS.Space.s3) {
-            Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(verbatim: label).dsText(.body20).foregroundStyle(DS.textPrimary)
             Spacer(minLength: DS.Space.s2)
             trailing()
         }

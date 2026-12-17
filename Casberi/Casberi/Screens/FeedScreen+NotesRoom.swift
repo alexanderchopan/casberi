@@ -84,7 +84,7 @@ extension FeedScreen {
         } else if empty {
             Section {
                 Text(emptyLine)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .feedRowBackground()

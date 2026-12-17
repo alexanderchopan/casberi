@@ -4,7 +4,7 @@ import SwiftUI
 /// own logo, when you last used it, and what its wallet holds.
 ///
 /// ONE ANATOMY (prd §744): the logo is the 26pt lead, the money trails the
-/// title at `price17` (§764), and the line says what the lead cannot. The app's
+/// title at `price20` (§764), and the line says what the lead cannot. The app's
 /// facts come from `PrivyHomeStore` by the row's ref — a dictionary lookup,
 /// never a walk (§626). An app not read yet trails its time instead of a
 /// figure it does not have (§83).
@@ -35,7 +35,7 @@ struct PrivyAppRow: View {
         } trailing: {
             if let usd, usd >= PrivyHomeFeed.fundedFloor {
                 Text(verbatim: mask ?? PrivyHomeFeed.usd(usd))
-                    .dsText(.price17)
+                    .dsText(.price20)
                     .monospacedDigit()
                     .foregroundStyle(DS.textPrimary)
             }

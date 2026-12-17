@@ -83,7 +83,7 @@ struct VoiceRecordingActivity: Widget {
                 DynamicIslandExpandedRegion(.trailing) {
                     Text(timerInterval: context.state.startedAt...Date(
                         timeInterval: 60 * 60, since: context.state.startedAt))
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .monospacedDigit()
                         .frame(maxWidth: 60)
                 }

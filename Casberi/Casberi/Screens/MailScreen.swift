@@ -57,7 +57,7 @@ struct MailScreen: View {
             HStack(spacing: DS.Space.s3) {
                 BridgeIcon(name: provider.source, size: DS.Mark.list, circular: false)
                 Text(provider.address)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
             }

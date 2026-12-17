@@ -55,11 +55,11 @@ struct WalletbeatReportCard: View {
 					}
 				} else if loading {
 					Text(String(localized: "Reading Walletbeat…"))
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textTertiary)
 				} else if failed {
 					DSProse.text("Couldn't reach Walletbeat. These counts came with the app.")
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textTertiary)
 						.fixedSize(horizontal: false, vertical: true)
 				}
@@ -84,7 +84,7 @@ struct WalletbeatReportCard: View {
 						.dsText(.heading24)
 						.foregroundStyle(DS.textPrimary)
 					Text(subtitleLine)
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 				}
 				Spacer(minLength: DS.Space.s2)
@@ -100,7 +100,7 @@ struct WalletbeatReportCard: View {
 			Text(watching
 				? String(localized: "Following — tap to stop")
 				: String(localized: "Follow this wallet"))
-				.dsText(.subhead12)
+				.dsText(.subhead15)
 				.foregroundStyle(watching ? DS.textTertiary : DS.pickInk)
 		}
 		.buttonStyle(RowPress())
@@ -126,7 +126,7 @@ struct WalletbeatReportCard: View {
 	private func dimensionSummary(proxy: ScrollViewProxy) -> some View {
 		VStack(alignment: .leading, spacing: DS.Space.s3) {
 			Text(WalletbeatCopy.coverage(counts))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textSecondary)
 
 			ForEach(dimensions, id: \.self) { dimension in
@@ -139,12 +139,12 @@ struct WalletbeatReportCard: View {
 				} label: {
 					HStack(spacing: DS.Space.s2) {
 						Text(dimension.label)
-							.dsText(.subhead12)
+							.dsText(.subhead15)
 							.foregroundStyle(DS.textSecondary)
 							.frame(width: 112, alignment: .leading)
 						WalletbeatBar(counts: counts)
 						Text("\(counts.judged)/\(counts.applicable)")
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textTertiary)
 							.monospacedDigit()
 							.frame(width: 40, alignment: .trailing)
@@ -193,7 +193,7 @@ struct WalletbeatReportCard: View {
 	private var incidentCrossLink: some View {
 		VStack(alignment: .leading, spacing: DS.Space.s2) {
 			Text(String(localized: "On record"))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 			ForEach(incidents) { row in
 				if let thing = row.live {
@@ -204,7 +204,7 @@ struct WalletbeatReportCard: View {
 							.frame(width: 8, height: 8)
 							.padding(.top, 6)
 						Text(thing.title)
-							.dsText(.subhead12)
+							.dsText(.subhead15)
 							.foregroundStyle(DS.textSecondary)
 							.lineLimit(2)
 							.fixedSize(horizontal: false, vertical: true)
@@ -231,7 +231,7 @@ struct WalletbeatReportCard: View {
 		if !attributes.isEmpty {
 			VStack(alignment: .leading, spacing: DS.Space.s3) {
 				Text(dimension.label)
-					.dsText(.heading17)
+					.dsText(.heading20)
 					.foregroundStyle(DS.textPrimary)
 				VStack(alignment: .leading, spacing: DS.Space.s4) {
 					ForEach(attributes) { attribute in
@@ -277,12 +277,12 @@ struct WalletbeatReportCard: View {
 			if let url = entry?.pageURL ?? URL(string: "https://\(WalletbeatHost.site)/\(walletID)/") {
 				Link(destination: url) {
 					Text(String(localized: "Full review on Walletbeat"))
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textSecondary)
 				}
 			}
 			Text(WalletbeatCopy.attribution)
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 				.fixedSize(horizontal: false, vertical: true)
 		}
@@ -346,7 +346,7 @@ struct WalletbeatAttributeRow: View {
 		VStack(alignment: .leading, spacing: DS.Space.s1 + 2) {
 			HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
 				Text(attribute.name)
-					.dsText(.body17)
+					.dsText(.body20)
 					.foregroundStyle(DS.textPrimary)
 					.fixedSize(horizontal: false, vertical: true)
 				Spacer(minLength: DS.Space.s2)
@@ -357,12 +357,12 @@ struct WalletbeatAttributeRow: View {
 			// says what was being asked rather than going blank.
 			if !attribute.explanation.isEmpty {
 				Text(attribute.explanation)
-					.dsText(.subhead12)
+					.dsText(.subhead15)
 					.foregroundStyle(DS.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)
 			} else if !attribute.question.isEmpty {
 				Text(attribute.question)
-					.dsText(.subhead12)
+					.dsText(.subhead15)
 					.foregroundStyle(DS.textTertiary)
 					.fixedSize(horizontal: false, vertical: true)
 			}
@@ -377,7 +377,7 @@ struct WalletbeatAttributeRow: View {
 			// that would be a different moment's verdict wearing this one's date.
 			if let revision {
 				Text(Self.revisedLine(revision))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 					.fixedSize(horizontal: false, vertical: true)
 					.padding(.top, DS.Space.s1)
@@ -389,7 +389,7 @@ struct WalletbeatAttributeRow: View {
 					// than printed with its own punctuation showing — §399's ruling, one
 					// room over. An unparseable string falls back to itself.
 					Text(WalletbeatProse.attributed(why))
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textSecondary)
 						.fixedSize(horizontal: false, vertical: true)
 						.padding(.top, DS.Space.s1)
@@ -400,7 +400,7 @@ struct WalletbeatAttributeRow: View {
 						// Says HOW MUCH, never a bare "more" — the disclosure convention
 						// this app already keeps for a folded note.
 						Text(String(localized: "Why this matters — \(WalletbeatProse.words(why)) words"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textSecondary)
 					}
 					.buttonStyle(RowPress())

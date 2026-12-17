@@ -11,10 +11,10 @@ now, at the left edge, hanging left of the rows' words.
 
 THE CHECK. An `Image(systemName:)` inside an `HStack`, followed within its
 first six lines by a `.dsGlyph(.body…)` and, within thirty, by a `Text` in a
-heading rung (`heading20` and up), is a section name wearing a glyph again:
+heading rung (`heading24` and up), is a section name wearing a glyph again:
 a finding. `ALLOW` lists the files where that shape is something else, each
-with its reason. A warning callout (`heading17`, a `.subhead` glyph) is not a
-section name.
+with its reason. `heading20` is a row's emphasis since rows went to 20/15
+(2026-12-16), so a glyph before it is a row or a callout, not a section name.
 
 THE SECOND CHECK (prd §1496, kept). The chassis still defines the lead
 column as the row's (`DS.Mark.row`) and its gap as the row's (`DS.Space.s3`):
@@ -30,7 +30,7 @@ import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "Casberi" / "Casberi"
-HEADING = re.compile(r"dsText\(\.heading(2\d|3\d)\)")
+HEADING = re.compile(r"dsText\(\.heading(2[4-9]|3\d)\)")
 
 
 # The same shape, not a section name.
@@ -40,7 +40,7 @@ ALLOW = {
                                               "a Move row's lead on its disc, never a section name (prd §1892)",
     "Casberi/Casberi/Design/DSSeenStamp.swift": "Risks' state line (\"N new\", \"All seen\"): its shield is the "
                                                 "stamp the user picked, a fact over the findings, not a section name (prd §1919)",
-    "Casberi/Casberi/Screens/TacitAccountRows.swift": "`actionRow`, a verb row (Make private, Buy TAC) at `body17` "
+    "Casberi/Casberi/Screens/TacitAccountRows.swift": "`actionRow`, a verb row (Make private, Buy TAC) at `body20` "
                                                       "with its glyph in the rows' lead column; the window reached "
                                                       "`head`, the next function, whose section name draws no glyph (prd §1971)",
 }
@@ -94,7 +94,7 @@ struct Callout: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .dsGlyph(.subhead)
             Text("Another address looks just like this one")
-                .dsText(.heading17)
+                .dsText(.heading20)
         }
     }
 }
@@ -121,8 +121,10 @@ def self_test():
     assert led != SELF_TEST
     case("a bare section name with a door's chevron is clean", SELF_TEST, 0)
     case("a section name led by a glyph is flagged (prd §1814)", led, 1)
-    case("a glyph before a name on the title's rung is flagged too",
-         led.replace(".dsText(.heading24)", ".dsText(.heading20)", 1), 1)
+    case("a glyph before a name on a larger heading is flagged too",
+         led.replace(".dsText(.heading24)", ".dsText(.heading28)", 1), 1)
+    case("a glyph before a row's emphasis (`heading20`) is a row, not a section",
+         led.replace(".dsText(.heading24)", ".dsText(.heading20)", 1), 0)
     case("a COMMENTED glyph is not one",
          led.replace('            Image(systemName: "clock")', '            // Image(systemName: "clock")', 1), 0)
     case("an allowed file's glyph is left alone", led, 0, path=next(iter(ALLOW)))

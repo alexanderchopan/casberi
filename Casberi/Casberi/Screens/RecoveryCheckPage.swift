@@ -130,13 +130,13 @@ struct RecoveryCheckFigure: View {
                     .foregroundStyle(said.works ? DS.confirmInk : DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
                 Text(verbatim: String(localized: "In iCloud Keychain. Checked \(last.at.formatted(.relative(presentation: .named))) with Face ID."))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(state.running ? "Checking your recovery key" : "Check your recovery key")
                     .dsText(.heading24).foregroundStyle(DS.textPrimary)
                 Text("Face ID unlocks it, it signs a test message on this device, and each network says whether it still accepts it. No fee, nothing sent.")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -154,9 +154,9 @@ struct RecoveryCheckRows: View {
             if let last = state.last {
                 ForEach(last.networks, id: \.chainId) { net in
                     HStack(alignment: .firstTextBaseline) {
-                        Text(verbatim: net.name).dsText(.body17).foregroundStyle(DS.textPrimary)
+                        Text(verbatim: net.name).dsText(.body20).foregroundStyle(DS.textPrimary)
                         Spacer(minLength: DS.Space.s2)
-                        Text(verbatim: net.standing.words).dsText(.body17)
+                        Text(verbatim: net.standing.words).dsText(.body20)
                             .foregroundStyle(net.standing == .notOwner ? DS.destructiveInk : DS.textSecondary)
                     }
                     .walletRowPitch()

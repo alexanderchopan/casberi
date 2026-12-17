@@ -58,7 +58,7 @@ struct WalletConnectPickerSheet: View {
         DSTray(title: mode == .watch ? String(localized: "Choose what to follow")
                                      : String(localized: "Choose what to save"), height: 660) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
-                Text(blurb).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(blurb).dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 // Above the list, never below it, and never silent: the cap is
                 // the fact this whole sheet exists to stop swallowing.
@@ -110,7 +110,7 @@ struct WalletConnectPickerSheet: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).dsText(.body17).foregroundStyle(DS.textTertiary)
+        Text(text).dsText(.body20).foregroundStyle(DS.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -130,7 +130,7 @@ struct WalletConnectPickerSheet: View {
                 // not the same as finding nothing.
                 if !foundRows.isEmpty || lookupHasNews {
                     Text("Also found")
-                        .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                        .dsText(.heading20).foregroundStyle(DS.textPrimary)
                         .padding(.top, DS.Space.s3)
                     ForEach(foundRows) { row(_: $0, plan: plan) }
                 }
@@ -165,18 +165,18 @@ struct WalletConnectPickerSheet: View {
             HStack(spacing: DS.Space.s3) {
                 WalletFace(address: row.address, size: DS.Face.list, circular: true)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(title(for: row)).dsText(.heading17)
+                    Text(title(for: row)).dsText(.heading20)
                         .foregroundStyle(DS.textPrimary).lineLimit(1)
                     Text(subtitle(for: row))
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if row.alreadyWatching {
                     Text(mode == .watch ? String(localized: "Following")
                                         : String(localized: "In your book"))
-                        .dsText(.label12).foregroundStyle(DS.textTertiary)
+                        .dsText(.label15).foregroundStyle(DS.textTertiary)
                 } else if blocked {
-                    Text("No room").dsText(.label12).foregroundStyle(DS.textTertiary)
+                    Text("No room").dsText(.label15).foregroundStyle(DS.textTertiary)
                 } else {
                     Image(systemName: "checkmark")
                         .dsGlyph(.subhead, weight: .bold)

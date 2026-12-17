@@ -268,7 +268,7 @@ grep -q 'case .poster: .heading34' "$TMP/lede.nocomment" \
   || { echo "✗ the fit's statement rung is not the three-rung switch on the tier (prd §905, §762, §1006, §1734)"; exit 1; }
 grep -q 'tier == .regular ? 1 : 2' "$TMP/lede.nocomment" \
   || { echo "✗ the shelf's rows are not the tier's — mid and large both grow it (prd §905a)"; exit 1; }
-# `heading28` (was `heading40` until prd §1006) is the LADDER's rung and lives only in the tier switch. `body17`
+# `heading28` (was `heading40` until prd §1006) is the LADDER's rung and lives only in the tier switch. `body20`
 # is the app's body rung and the §907 faces draw it on their own terms (a
 # cast's caption, the media scrim's line), so it is not fenced here.
 # Outside the switch exactly ONE line spells it: WORK B's state word (prd §908),

@@ -60,7 +60,7 @@ struct FollowImportSheet: View {
     var body: some View {
         DSTray(title: "Who they follow", height: 660) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
-                Text(blurb).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(blurb).dsText(.body20).foregroundStyle(DS.textSecondary)
                 if rows == nil {
                     loading
                 } else if !reachable {
@@ -98,7 +98,7 @@ struct FollowImportSheet: View {
     }
 
     private func note(_ text: String) -> some View {
-        Text(text).dsText(.body17).foregroundStyle(DS.textTertiary)
+        Text(text).dsText(.body20).foregroundStyle(DS.textTertiary)
             .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -109,7 +109,7 @@ struct FollowImportSheet: View {
             DSSpinner()
             Text(read == 0 ? String(localized: "Reading the follow list…")
                            : String(localized: "Reading the follow list… \(read) so far"))
-                .dsText(.body17).foregroundStyle(DS.textTertiary)
+                .dsText(.body20).foregroundStyle(DS.textTertiary)
                 // Tabular, because it rolls — see `LiveTimeText` (prd §586).
                 .monospacedDigit()
                 .contentTransition(.numericText())
@@ -162,17 +162,17 @@ struct FollowImportSheet: View {
                     BridgeIcon(name: source, size: DS.Face.list, circular: true)
                 }
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(person.hit.displayName).dsText(.heading17)
+                    Text(person.hit.displayName).dsText(.heading20)
                         .foregroundStyle(DS.textPrimary).lineLimit(1)
                     Text("@\(SocialThread.shortHandle(person.hit.handle))")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 if person.watched {
                     // Already watched: the row states it and does nothing.
                     // No checkbox to tap that would mean nothing (no dead
                     // controls) — picking them again isn't a second connect.
-                    Text("Following").dsText(.label12).foregroundStyle(DS.textTertiary)
+                    Text("Following").dsText(.label15).foregroundStyle(DS.textTertiary)
                 } else {
                     Image(systemName: "checkmark")
                         .dsGlyph(.subhead, weight: .bold)

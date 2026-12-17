@@ -76,7 +76,7 @@ extension FeedScreen {
                         .animation(DS.Motion.standard, value: figure)
                 } else if let word {
                     Text(verbatim: word)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(wordTone)
                         .lineLimit(1)
                 }
@@ -103,7 +103,7 @@ extension FeedScreen {
     }
 
     /// A Wallet row's figure: Activity's money rung, tabular, one line.
-    func walletRowFigure(_ figure: String, tone: Color = DS.textPrimary, style: DSTextStyle = .price17) -> some View {
+    func walletRowFigure(_ figure: String, tone: Color = DS.textPrimary, style: DSTextStyle = .price20) -> some View {
         Text(verbatim: figure)
             .dsText(style)
             .monospacedDigit()

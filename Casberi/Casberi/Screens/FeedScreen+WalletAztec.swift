@@ -293,9 +293,9 @@ extension FeedScreen {
                         .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: AztecGrantsShape.appName(host: grant.host))
-                                .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                             Text(verbatim: AztecGrantsShape.line(grant))
-                                .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                                .dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
                         }
                         Spacer(minLength: DS.Space.s2)
                         aztecTakeBackWord(grant)
@@ -324,7 +324,7 @@ extension FeedScreen {
             }
         } label: {
             Text(verbatim: inFlight ? String(localized: "Revoking…") : String(localized: "Revoke"))
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(store.takingBack == nil ? DS.pickInk : DS.textTertiary)
                 .lineLimit(1)
                 .fixedSize()

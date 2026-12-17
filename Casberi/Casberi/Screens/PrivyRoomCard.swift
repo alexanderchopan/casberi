@@ -45,7 +45,7 @@ struct PrivyRoomCard: View {
                         } trailing: {
                             if let usd = entry.usd, usd >= PrivyHomeFeed.fundedFloor {
                                 Text(verbatim: mask ?? PrivyHomeFeed.usd(usd))
-                                    .dsText(.price17)
+                                    .dsText(.price20)
                                     .monospacedDigit()
                                     .foregroundStyle(DS.textPrimary)
                             }

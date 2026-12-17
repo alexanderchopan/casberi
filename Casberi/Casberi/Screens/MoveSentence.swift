@@ -575,7 +575,7 @@ struct MoveSentence: View, Equatable {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 if let from = h.from { Self.mark(of: from) }
                 Text(verbatim: h.text)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(h.failure ? DS.attentionInk : DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -1145,7 +1145,7 @@ struct MoveSentence: View, Equatable {
             DSHaptic.selection()
             Task { await readHoldings() }
         } label: {
-            Text(verbatim: readFailedWords(ids)).dsText(.body17).foregroundStyle(DS.attentionInk)
+            Text(verbatim: readFailedWords(ids)).dsText(.body20).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(minHeight: 44, alignment: .leading)
         }
@@ -1158,7 +1158,7 @@ struct MoveSentence: View, Equatable {
     private var readingLine: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             DSSpinner()
-            Text("Reading…").dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text("Reading…").dsText(.body20).foregroundStyle(DS.textSecondary)
         }
         .frame(minHeight: 44, alignment: .leading)
     }
@@ -1171,7 +1171,7 @@ struct MoveSentence: View, Equatable {
            !networkPicked || olderNetworks.contains(network.chainId) {
             (olderReading ? Text("as of \(AccountPageShape.ago(at)) · reading now")
                           : Text("as of \(AccountPageShape.ago(at))"))
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -2194,7 +2194,7 @@ struct MoveSentence: View, Equatable {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             if let glue {
                 Text(verbatim: glue)
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(ink)
             }
             value()
@@ -2568,18 +2568,18 @@ struct MoveSentence: View, Equatable {
         if !networkPicked {
             EmptyView()
         } else if !YourAccountSwap.supported(network) {
-            Text("Swaps are not on \(network.name)").dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text("Swaps are not on \(network.name)").dsText(.body20).foregroundStyle(DS.textSecondary)
         } else if let plan = sweepPlan {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
                 if plan.rows.isEmpty {
                     Text("No tokens under \(Text(verbatim: "$\(sweepUnder)"))")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
                 // What is swept is the receipt's first rows, in the deck (prd
                 // §1916): under the sentence it ran under the deck's edge.
                 ledger(door: offersDetails)
                 if let note = failNote ?? shownPreview?.refusal ?? sweepFeeNote {
-                    Text(verbatim: note).dsText(.body17).foregroundStyle(DS.attentionInk)
+                    Text(verbatim: note).dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -2838,9 +2838,9 @@ struct MoveSentence: View, Equatable {
         // so a row is its words, as on Home.
         HStack(alignment: .center, spacing: MoveDeck.leadGap) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: name).dsText(.heading17).foregroundStyle(nameInk).lineLimit(1)
+                Text(verbatim: name).dsText(.heading20).foregroundStyle(nameInk).lineLimit(1)
                 ForEach(lines, id: \.self) { line in
-                    Text(verbatim: line).dsText(.fact15).foregroundStyle(lineInk).lineLimit(1).minimumScaleFactor(0.85)
+                    Text(verbatim: line).dsText(.label15).foregroundStyle(lineInk).lineLimit(1).minimumScaleFactor(0.85)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -2939,9 +2939,9 @@ struct MoveSentence: View, Equatable {
     static var glueInk: Color { DS.textSecondary }
     static let rung: DSTextStyle = .sentence32
     /// A choice is the Wallet's own row (prd §1731, retiring §1681's
-    /// heading24): the name at `body17` over its line at `subhead12`, the
-    /// figure at `price17`, so a token reads here as it does in Holdings.
-    static let choiceRung: DSTextStyle = .heading17
+    /// heading24): the name at `body20` over its line at `subhead15`, the
+    /// figure at `price20`, so a token reads here as it does in Holdings.
+    static let choiceRung: DSTextStyle = .heading20
     /// A choice's mark: the Wallet's list size (prd §1681, was 44).
     static let listMark: CGFloat = MoveDeck.lead
     /// How many of your book To lists before you type (prd §2016): the list
@@ -3635,7 +3635,7 @@ struct MoveSentence: View, Equatable {
                         // Swap Sweep"); at the reading size, the pick in
                         // weight, they are the title's two kinds.
                         Text(verbatim: kindWord(v))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .fontWeight(v == verb ? .semibold : .regular)
                             .foregroundStyle(v == verb ? DS.textPrimary : DS.textSecondary)
                             .frame(minHeight: DS.Hit.min)
@@ -3766,7 +3766,7 @@ struct MoveSentence: View, Equatable {
 
     /// The figure line's centre sits above the row's by half the caption
     /// line under it (`MoveChoiceRowLabel`'s typing layout).
-    private static var captionLift: CGFloat { (DSTextStyle.fact15.lineHeight + MoveChoiceRowLabel.lineGap) / 2 }
+    private static var captionLift: CGFloat { (DSTextStyle.label15.lineHeight + MoveChoiceRowLabel.lineGap) / 2 }
 
     /// There is another unit to type in: the token has a dollar price.
     private var flips: Bool { verb != .receive && verb != .deposit && with?.price != nil }
@@ -4599,7 +4599,7 @@ struct MoveSentence: View, Equatable {
                                 .foregroundStyle(DS.textSecondary)
                                 .frame(width: MoveChoiceRowLabel.markSize)
                                 .accessibilityHidden(true)
-                            Text("Add another").dsText(.body17).foregroundStyle(DS.textSecondary)
+                            Text("Add another").dsText(.body20).foregroundStyle(DS.textSecondary)
                             Spacer(minLength: DS.Space.s2)
                         }
                         .frame(minHeight: Self.listRowHeight)
@@ -4624,7 +4624,7 @@ struct MoveSentence: View, Equatable {
     /// on the rows it heads. One shape for "From", "To" and "Pay with".
     private func sideHead(_ name: String) -> some View {
         Text(verbatim: name)
-            .dsText(.fact15)
+            .dsText(.label15)
             .foregroundStyle(DS.textSecondary)
             .frame(minHeight: Self.sideHeadHeight, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
@@ -4800,7 +4800,7 @@ struct MoveSentence: View, Equatable {
     private var pasteLinkRow: some View {
         Button { pasteLink() } label: {
             Text("Paste link")
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.moveInk)
                 .frame(minHeight: MoveDeck.rowHeight, alignment: .leading)
         }
@@ -5127,7 +5127,7 @@ struct MoveSentence: View, Equatable {
                             // In the door rows' column, with "Private" and
                             // "From another wallet" (prd §1616 item 7).
                             Text("Any token on \(network.name).")
-                                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                                .dsText(.body20).foregroundStyle(DS.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                                 .padding(.leading, DSDoorRowLabel.textColumn)
                         }
@@ -5137,12 +5137,12 @@ struct MoveSentence: View, Equatable {
                             Text(reach.isEmpty
                                  ? "Not on any network from this \(ThisDevice.name) yet."
                                  : "Send to it only on \(reach.map(\.name).formatted(.list(type: .or))).")
-                                .dsText(.body17).foregroundStyle(DS.attentionInk)
+                                .dsText(.body20).foregroundStyle(DS.attentionInk)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                         if fresh, arrived, emptyEverywhere {
                             Text("Nothing in it yet.")
-                                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                                .dsText(.body20).foregroundStyle(DS.textSecondary)
                                 .transition(.opacity)
                         }
                     }
@@ -5169,7 +5169,7 @@ struct MoveSentence: View, Equatable {
                     pair.padding(.bottom, DS.Space.s3)
                 } else if !saidInItsRow(warning), !readyListed {
                     Text(verbatim: warningLine(warning))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(warning.red ? DS.destructiveInk : DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)
@@ -5179,7 +5179,7 @@ struct MoveSentence: View, Equatable {
                 // the account could not pay.
                 if failNote == nil, let note = lineNote {
                     Text(verbatim: note)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)
@@ -5192,7 +5192,7 @@ struct MoveSentence: View, Equatable {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     if note == quoteNote, let quoteFrom { Self.mark(of: quoteFrom) }
-                    Text(verbatim: note).dsText(.body17).foregroundStyle(DS.attentionInk)
+                    Text(verbatim: note).dsText(.body20).foregroundStyle(DS.attentionInk)
                 }
                 getETHDoor
                 ledger(door: false)
@@ -5204,7 +5204,7 @@ struct MoveSentence: View, Equatable {
             VStack(alignment: .leading, spacing: DS.Space.s6) {
                 if verb == .send, let lookup { lookupLine(lookup) }
                 if let words = requestFeeWarning {
-                    Text(verbatim: words).dsText(.body17).foregroundStyle(DS.attentionInk)
+                    Text(verbatim: words).dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // **MORE THAN YOU HAVE, WITH THE FIX (prd §1586):** the amount's
@@ -5222,7 +5222,7 @@ struct MoveSentence: View, Equatable {
                             DSHaptic.snap()
                         } label: {
                             Text("Max \(Op.spoken(left(with), decimals: with.token.decimals)) \(with.token.symbol)")
-                                .dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
+                                .dsText(.body20).foregroundStyle(DS.moveInk).frame(minHeight: 44)
                         }
                         .buttonStyle(RowPress())
                         .disabled(stage != nil)
@@ -5236,7 +5236,7 @@ struct MoveSentence: View, Equatable {
                 ledger(door: offersDetails)
                 // A test network says so wherever it is picked (prd §1439).
                 if network.isTest {
-                    Text("test tokens").dsText(.body17).foregroundStyle(DS.attentionInk)
+                    Text("test tokens").dsText(.body20).foregroundStyle(DS.attentionInk)
                 }
                 olderReadingStamp
             }
@@ -5248,7 +5248,7 @@ struct MoveSentence: View, Equatable {
         } else if held.isEmpty, unread.contains(network.chainId) {
             readFailedLine([network.chainId])
         } else if held.isEmpty {
-            Text("Nothing on \(network.name) yet").dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text("Nothing on \(network.name) yet").dsText(.body20).foregroundStyle(DS.textSecondary)
         }
     }
 
@@ -5259,16 +5259,16 @@ struct MoveSentence: View, Equatable {
         case .looking(let name):
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 DSSpinner()
-                Text("Looking up \(name)").dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text("Looking up \(name)").dsText(.body20).foregroundStyle(DS.textSecondary)
             }
         case .missing(let name):
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                Text("No address for \(name)").dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text("No address for \(name)").dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
                 pasteRow { to = $0 }
             }
         case .refused(let words):
-            Text(verbatim: words).dsText(.body17).foregroundStyle(DS.attentionInk)
+            Text(verbatim: words).dsText(.body20).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -5317,7 +5317,7 @@ struct MoveSentence: View, Equatable {
     /// **ONE LEDGER UNDER THE SENTENCE (prd §1754, user: "the part that
     /// worries me is where we have smaller font and what the text says that
     /// it is too wordy").** Every small fact about the move is a row in one
-    /// shape at one size, `body17`: When, what you get, Round-ups, the fee,
+    /// shape at one size, `body20`: When, what you get, Round-ups, the fee,
     /// the exchange, the total. The pool's fee is in the price and is
     /// Details' to say; the foot keeps the acts alone.
     private var ledgerRows: [LedgerRow] {
@@ -5472,7 +5472,7 @@ struct MoveSentence: View, Equatable {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             if r.value.isEmpty { ForEach(r.marks, id: \.self) { Self.mark(of: $0).accessibilityHidden(true) } }
             Text(verbatim: r.name)
-                .dsText(r.strong ? .heading17 : .body17)
+                .dsText(r.strong ? .heading20 : .body20)
                 .foregroundStyle(r.ink ?? (r.strong ? DS.textPrimary : DS.textSecondary))
                 .fixedSize(horizontal: false, vertical: true)
             // The chevron follows the name, so every figure stands on the
@@ -5487,7 +5487,7 @@ struct MoveSentence: View, Equatable {
             if !r.value.isEmpty {
                 ForEach(r.marks, id: \.self) { Self.mark(of: $0).accessibilityHidden(true) }
                 Text(verbatim: r.value)
-                    .dsText(r.strong ? .heading17 : .body17)
+                    .dsText(r.strong ? .heading20 : .body20)
                     // **FACTS ARE QUIETER THAN CHOICES (prd §1797).** A
                     // line under the rows is grey, name and figure; what
                     // comes back is the one figure in white.
@@ -6135,7 +6135,7 @@ struct MoveSentence: View, Equatable {
                 }.moveListLead() }
                 // The name and its line on one line where they fit (a tail,
                 // a network); a long line, a private place's rule, under it.
-                let name = Text(verbatim: title).dsText(home ? .heading17 : rung)
+                let name = Text(verbatim: title).dsText(home ? .heading20 : rung)
                     .foregroundStyle(picked ? DS.moveInk : titleInk)
                 let subInk = subInk ?? DS.textSecondary
                 // **ONE SHAPE PER ROW (prd §2019, the polish pass: Household
@@ -6145,7 +6145,7 @@ struct MoveSentence: View, Equatable {
                 VStack(alignment: .leading, spacing: 2) {
                     name.lineLimit(2).fixedSize(horizontal: false, vertical: true)
                     if let sub {
-                        Text(verbatim: sub).dsText(.fact15).foregroundStyle(subInk)
+                        Text(verbatim: sub).dsText(.label15).foregroundStyle(subInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -6154,7 +6154,7 @@ struct MoveSentence: View, Equatable {
                 if let trailing {
                     // One line, always: a long name shrinks instead. A balance
                     // or a price, in one column (prd §1899 item 1).
-                    Text(verbatim: trailing).dsText(.heading17).foregroundStyle(DS.textPrimary).monospacedDigit()
+                    Text(verbatim: trailing).dsText(.heading20).foregroundStyle(DS.textPrimary).monospacedDigit()
                         .lineLimit(1).fixedSize()
                 }
             }
@@ -6199,7 +6199,7 @@ struct MoveSentence: View, Equatable {
                         MoveRowMark(brand: app.name, size: MovePad.pillMark)
                         // Two lines before a cut: on an iPhone SE "Cash App"
                         // read "Cash A…" (the page pass, 2026-12-09).
-                        Text(verbatim: app.name).dsText(.label12).foregroundStyle(DS.textPrimary)
+                        Text(verbatim: app.name).dsText(.label15).foregroundStyle(DS.textPrimary)
                             .lineLimit(2).minimumScaleFactor(0.92)
                             .multilineTextAlignment(.center)
                     }
@@ -6565,7 +6565,7 @@ struct MoveSentence: View, Equatable {
                     Text(verbatim: !q.isEmpty ? String(localized: "You have no \(search.trimmingCharacters(in: .whitespaces).uppercased())")
                          : lookIn.count == 1 ? String(localized: "Nothing on \(network.name) yet")
                          : String(localized: "Nothing to spend yet"))
-                        .dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
                 }
             } else if q.isEmpty {
                 olderReadingStamp
@@ -6825,7 +6825,7 @@ struct MoveSentence: View, Equatable {
             // The network you are selling on opens; typing opens them all.
             MoveTokenGrid(places: buyPlaces, folds: true, allOpen: typed)
             if networkPicked, !YourAccountSwap.supported(network) {
-                Text("Swaps are not on \(network.name)").dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                Text("Swaps are not on \(network.name)").dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
             }
         }
         // The lists of the networks it can arrive on, read once (prd §1566).
@@ -7433,7 +7433,7 @@ struct MoveSentence: View, Equatable {
             ForEach(Array(keptLines.filter(showsKept).enumerated()), id: \.element.id) { n, line in
                 row("\(n + 1)", ink: DS.textTertiary) {
                     Text(verbatim: line.words)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: DS.Space.s2)
@@ -7668,7 +7668,7 @@ struct MoveSentence: View, Equatable {
             // Over what you have: the foot says it (prd §2068).
             // One line, two words in it that act: the pink figure and Until.
             Text(limitLineText)
-                .dsText(.body17)
+                .dsText(.body20)
                 .tint(DS.moveInk)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -8513,7 +8513,7 @@ struct MoveSentence: View, Equatable {
         } else if on, let which, which == .amount {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(verbatim: word)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .padding(.leading, MovePad.inset)
                     .accessibilityHidden(true)
@@ -8707,7 +8707,7 @@ struct MoveSentence: View, Equatable {
             DSHaptic.selection()
         } label: {
             Text(verbatim: priceNegative ? "−" : "+")
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .foregroundStyle(DS.textPrimary)
                 .frame(width: 30, height: 30)
                 .background(DS.fillFaint, in: Circle())
@@ -8803,8 +8803,8 @@ struct MoveSentence: View, Equatable {
     /// The open chip's field: a name, an ENS name or an address for To; a
     /// token's name or a pasted contract for the others.
     /// `rung` is the answer's size where the field stands: a pad pill's
-    /// heading20, a chip's heading17, so Search reads as Choose does.
-    @ViewBuilder private func chipField(for which: Blank, rung: DSTextStyle = .heading17) -> some View {
+    /// heading20, a chip's heading20, so Search reads as Choose does.
+    @ViewBuilder private func chipField(for which: Blank, rung: DSTextStyle = .heading20) -> some View {
         if which == .to {
             HStack(spacing: DS.Space.s2) {
             // An app tapped in To's row (prd §2034 item 4): its mark leads the
@@ -9024,7 +9024,7 @@ struct MoveSentence: View, Equatable {
                          onPrinted: { withAnimation(DS.Motion.standard) { receiptPrinted = true } }) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: head)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
                 // The two ends, and the room the stamp stands in.
@@ -9059,7 +9059,7 @@ struct MoveSentence: View, Equatable {
                 }
                 if let sub {
                     Text(verbatim: sub)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -9088,7 +9088,7 @@ struct MoveSentence: View, Equatable {
                         Button { openURL(link) } label: {
                             HStack(spacing: DS.Space.s1) {
                                 Text(verbatim: r.linkTitle ?? String(localized: "View on \(name)"))
-                                    .dsText(.heading17)
+                                    .dsText(.heading20)
                                 Image(systemName: "arrow.up.right")
                                     .dsGlyph(.caption, weight: .semibold)
                                     .accessibilityHidden(true)
@@ -9144,7 +9144,7 @@ struct MoveSentence: View, Equatable {
     private func shareWord(_ r: Receipt) -> some View {
         ShareLink(item: Self.receiptWords(r)) {
             Text("Share")
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .foregroundStyle(DS.textSecondary)
                 .frame(minHeight: DS.Hit.min)
                 .contentShape(Rectangle())
@@ -9675,9 +9675,9 @@ struct MoveSentence: View, Equatable {
                     DSHaptic.selection()
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                        Text(verbatim: parts.name).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                        Text(verbatim: parts.name).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                         Spacer(minLength: DS.Space.s2)
-                        Text(verbatim: parts.value).dsText(.body17).foregroundStyle(DS.textPrimary).monospacedDigit().lineLimit(1)
+                        Text(verbatim: parts.value).dsText(.body20).foregroundStyle(DS.textPrimary).monospacedDigit().lineLimit(1)
                     }
                     .frame(minHeight: Self.factHeight)
                     .contentShape(Rectangle())
@@ -9718,7 +9718,7 @@ struct MoveSentence: View, Equatable {
         if receipt != nil, let order = orderShown, order.state == .open {
             Button { cancelOrder(order) } label: {
                 Text(verbatim: stage == nil ? String(localized: "Cancel order") : footVerb)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(stage == nil ? DS.destructiveInk : DS.textSecondary)
                     .frame(minHeight: DS.Hit.min, alignment: .leading)
             }
@@ -11554,7 +11554,7 @@ struct MoveSentence: View, Equatable {
                     if buyReading { DSSpinner() }
                     Text(verbatim: buyReading ? String(localized: "Asking Bitrefill")
                          : buyFailure ?? (q.isEmpty ? String(localized: "Nothing here yet") : String(localized: "Nothing named \(q)")))
-                        .dsText(.body17).foregroundStyle(buyFailure != nil && !buyReading ? DS.attentionInk : DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(buyFailure != nil && !buyReading ? DS.attentionInk : DS.textSecondary)
                 }
                 .frame(minHeight: DSFeed.headHeight)
                 if buyFailure != nil, !buyReading {
@@ -11570,7 +11570,7 @@ struct MoveSentence: View, Equatable {
     /// your private balance, white at the row's size.
     private func placeHeader(_ text: String, ink: Color = DS.textPrimary) -> some View {
         Text(verbatim: text)
-            .dsText(.heading17)
+            .dsText(.heading20)
             .foregroundStyle(ink)
             .frame(minHeight: 36, alignment: .bottomLeading)
             .accessibilityAddTraits(.isHeader)
@@ -12687,7 +12687,7 @@ struct AddressLine: View {
 
     var body: some View {
         let long = address.count > 42
-        Text(verbatim: address).dsText(.mono17).foregroundStyle(DS.textSecondary)
+        Text(verbatim: address).dsText(.mono20).foregroundStyle(DS.textSecondary)
             .lineLimit(long ? 2 : 1)
             .minimumScaleFactor(long ? 0.7 : 0.6)
             .fixedSize(horizontal: false, vertical: true)

@@ -70,7 +70,12 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | Motion | `DS.Motion.standard` (almost everything) · `glide` (an indicator that names a position) · `press` · `folder` · `turn` · `slip` (paper feeding a line) · `stamp` · `fade` (a highlight letting go) | never a literal curve: one that repeats a token's numbers fails `design-motion-audit.py` |
 | Press | `RowPress` (a row or a word) · `PressSpring` (a disc, chip, face, tile) | never `.plain` |
 
-**The type ramp.** Six headings (§2083), the price sizes apart, and the body:
+**The type ramp.** One row size, app-wide: a row is **20 over 15** (owner,
+2026-12-16, "20/15"). It was 17/12 on most pages and 20/15 on Home and the
+Wallet's pages, so a token read at two sizes a page apart; the ramp had said
+"five sizes" while it grew to fourteen. `design-ramp-audit.py` check 6 fails
+a rung at a size `RAMP_SIZES` does not list, so a new size is a decision,
+not a drift.
 
 | Rung | For |
 |---|---|
@@ -78,14 +83,15 @@ written in a screen is a bug unless it is a drawing (a chart, a waveform).
 | `heading34` | a screen's name |
 | `heading28` | a lead's large tier |
 | `heading24` | a section, a card, and the figure beside it |
-| `heading20` | a day |
-| `heading17` | a switcher, a sheet's title |
+| `heading20` | a day, a switcher, a sheet's title, emphasis in a row |
 | `sentence32` | Move's sentence (words, regular weight) |
-| `price17` · `price20` · `price28` · `price40` · `price52` · `price64` | money, by size; Transactions sizes a row by its share on 20 and 28, bold so a bigger row never weighs less, the half-or-more row at `heading34` for both name and figure |
-| `body17` · `reading17` · `reading22` | a row's title, body text, reading |
-| `fact15` · `tile15` | a fact, a tile's word |
-| `subhead12` · `label12` | a row's second line, small labels |
-| `mono12` · `mono17` · `mono24` · `monoCode40` | addresses and codes |
+| `price20` · `price28` · `price40` · `price52` · `price64` · `price104` | money, by size; a row's figure is `price20`; Transactions sizes a row by its share on 20 and 28, the half-or-more row at `heading34` for both name and figure |
+| `body20` · `reading20` · `reading22` | a row's title, body text, reading |
+| `subhead15` · `label15` · `tile15` | a row's second line; a fact, label or chip; a tile's word |
+| `mono15` · `mono20` · `mono24` · `monoCode40` | addresses and codes |
+| `dockCaption10` · `badgeInitial12` | the dock tile's caption; a fallback avatar's initial |
+
+Widgets keep their own `widget*` rungs: a tile sizes its text.
 
 ## Components
 
@@ -155,7 +161,7 @@ Out "−"; Statement's month bars are pour ink, this month a step brighter
 multiplies onto `fillLine`; Home draws no category strip for one category.
 
 **Move and Account's calls (2026-12-10):** a verb with two kinds keeps one
-title, its kinds a `heading17` switch under it (`MoveDeckKinds`); a door word
+title, its kinds a `heading20` switch under it (`MoveDeckKinds`); a door word
 in a money column is a verb in `DS.pickInk`, and a count goes on the line;
 Earn's head is `DSTypedHead`; every shut Receive card shows its tail where its
 address is known (Tacit's none: its three stand on its lines), and a pale card stands a shade darker on a light page, never
@@ -204,9 +210,9 @@ the app tells you; everywhere else shares their corner and a larger voice.
 - **A1, the paper's shoulders:** every paper (Move's slip, Ready's paper,
   Transactions' and Statement's heads, the toast) has `DSBubble.radius` top
   corners (`MoveReceiptTornEdge.shoulders`); the torn end stays square.
-- **B1, larger rows:** every Wallet page but Home sets `dsLargerRows`, and
-  `dsText` takes the next rung for a row's sizes (12→15, 15→17, 17→20);
-  headings and figures are unchanged, and the paper keeps its own sizes.
+- **B1, larger rows:** every Wallet page but Home stands at the airier row
+  pitch (`dsAiryRows`). Its words took a rung up (12→15, 17→20) until
+  2026-12-16, when every row in the app went to 20/15 and the bump went.
 - **C2, told on Home** (superseded the same day, below): each ask in Needs
   you stood in its own `lifted` told bubble on the plate.
 - **D1, your colour, is gone (owner, 2026-12-16: "remove 'color' as a
@@ -239,7 +245,7 @@ No bubble or card is lighter than `#2c2c2e`. Where it sits takes the darker two,
 answer: Positions on what you put in and what you borrowed, two facts and
 never a net worth; NFTs on its count over the pieces. A borrow near its line
 is amber on Home and on its row, and its row says "Borrowed". A list's
-money is `price17`, every digit, never "$5K", and stands on the name's line,
+money is `price20`, every digit, never "$5K", and stands on the name's line,
 never centred on the row (2026-12-15). A two-line row is 52pt on every page. A balance is whole dollars
 (`MoneyClause.whole`); cents are a payment's or a charge's. One section gap under an opening too:
 a page whose first list is named takes the head's own foot away. Apps' lists and Account's plates reach
@@ -308,7 +314,7 @@ improvements", C: "putting the icon inside the chat bubble ... makes it
 read more like a notification and actually is an easier way to read
 it").** On Home the speaker stands inside its bubble, as Send's fields hold
 their mark: the app's mark at the bubble's leading edge, its name in grey
-`label12` over the words, the words still two lines at most
+`label15` over the words, the words still two lines at most
 (`DSThreadSpeaking`, `dsThreadInside`, `dsThreadSpeaker`). The mark is 36pt, the bubble's padding around it even (`DSThreadBubble.markPad`). Each bubble opens
 on its own colour and name, so the thread no longer reads as one grey
 column beside a column of marks. A row whose words already name the app
@@ -692,7 +698,7 @@ Needs you starting under them. Accounts, Risks and Apps stay above.
   with three places; Needs you and the feed start under it ("it's just reality
   that the app feeds have to be below the fold"). Judge it on a real phone's
   Home (three places, no Linked), not the demo's alone.
-- **One even size.** Every token and place is a 30pt mark, a `body17`-and-up
+- **One even size.** Every token and place is a 30pt mark, a `body20`-and-up
   medium name and its amount at one pitch (40pt); order says which is bigger,
   never type size (retires §2055's size-is-worth here).
 - **One height.** All, Private and Public draw the same card height: a shorter
@@ -734,7 +740,7 @@ Needs you starting under them. Accounts, Risks and Apps stay above.
 - **Linked leads All:** it is most people's largest line, its four apps' marks
   two by two in the mark column.
 - **The places stand side by side** (owner, same day: "make the transactions
-  card like the balance one eg the items horizontal", then "need to be bigger somehow"): a `fact15` grey name
+  card like the balance one eg the items horizontal", then "need to be bigger somehow"): a `label15` grey name
   over a `price20` figure, the size of the holdings' amounts, three on one line, four as two pairs
   (`HomeAbreast`); none is "$0". A figure says what it counts in small grey
   words after it, as Transactions says "today": Statement "$1,252 Dec",
@@ -760,7 +766,7 @@ charts or sorting on the rows.
 **Home's five places were an index (2026-12-14 to 2026-12-16, owner, canvas "Home as a
 collage", 1: "lets ship 1 … but make the values gray").** Transactions,
 Statement, Round-ups, Watchlist and Following stand under the balance, above
-the category icons: a `body17` medium name, the figure grey.
+the category icons: a `body20` medium name, the figure grey.
 Later that day they moved into a reply bubble and the dots went ("Home is a
 chat"). One line while it fits; at the largest sizes the
 figure goes under its name. Declined the same day, each built or drawn: the
@@ -875,7 +881,7 @@ draw through `DSStepRow`/`DSStepMark`.
 
 1. **Row size (§2081):** a row is a 30pt lead in a 32pt head; 46pt is a page
    head's lead and the faces.
-2. **Type ramp (§2083):** six headings; `heading52`, `heading44` and `stat24`
+2. **Type ramp (§2083, 2026-12-16):** rows are 20/15 everywhere; six headings; `heading52`, `heading44` and `stat24`
    are deleted.
 3. **Plates:** two exceptions, Account's lines and Receive's cards (2026-12-09); `MoneyPlateRows` is deleted.
    Receipt paper is not a plate: Move's receipts and slips. A Wallet page's
@@ -890,7 +896,7 @@ draw through `DSStepRow`/`DSStepMark`.
    it; none is drawn by hand.
    **Home's eight lines (2026-12-07):** Public, Private, Linked and the five
    doors are one flush block, `heading20` medium at `homeSideLinePitch`
-   (34pt); a balance's figure is medium white, a door's `body17` grey. The
+   (34pt); a balance's figure is medium white, a door's `body20` grey. The
    places row over the balance is `DSHomeDoor`, a bubble each since 2026-12-16.
    **The balance is the one loud thing (2026-12-09, user: it "doesn't feel
    special. everything around it is white and bold"):** green
@@ -901,7 +907,7 @@ draw through `DSStepRow`/`DSStepMark`.
    sheet.
 5. **Lists and lines in Move (2026-12-05):** every row in a Move token list is
    one row (2026-12-08): a 30pt mark, the name, its grey word on the same
-   line, dollars trailing in white at `price17`; a place (a network, a
+   line, dollars trailing in white at `price20`; a place (a network, a
    private place) wears it as its tokens do, starts open and never dims, and
    a tap folds it away. Private stands before Public in every list that has
    both. **Each place is its own bubble** (2026-12-12), pointed as a told
@@ -927,7 +933,7 @@ draw through `DSStepRow`/`DSStepMark`.
    stands without a lead: a fact with no token, network or app mark takes its
    glyph (`MoveFactLead.glyph(forFact:)`: This iPhone signs, the route, the
    time, the cost), and Shield wears its own mark (`brand-shield`). Every receipt
-   row is one size (`heading17`): none leads larger. A receipt row's mark stands centred
+   row is one size (`heading20`): none leads larger. A receipt row's mark stands centred
    under the pad's marks, and a side's open list stands in its pill's edges
    (`chipInset` either side): its marks under From's word, its figures under
    the pills' marks. Search types at the pill's answer size (`heading20`).
@@ -1029,7 +1035,7 @@ draw through `DSStepRow`/`DSStepMark`.
    (user, 2026-12-06, of pad D: "D for sure").** 66pt rows (a choice alone 56, so the keys keep their room), 40pt marks,
    `heading24` answers; the open row's magnifier stands where the mark
    does. The list under it speaks the pad's language: a group's word
-   ("Public", "Private") is grey `fact15` as From and To are, a place is its
+   ("Public", "Private") is grey `label15` as From and To are, a place is its
    40pt mark, its name (`heading20`) over its grey word, its total plain at
    the right.
    **The amount is a row of the pad, as When is (user, 2026-12-06: "like
@@ -1046,7 +1052,7 @@ draw through `DSStepRow`/`DSStepMark`.
    open search's magnifier), the amount's unit small in its disc. Only the
    open row takes a fill, `fillFaint`, rounded whole. The arrow stands
    between From's and To's marks. Each row's fact is at its end
-   (`MovePadFact`: a grey `fact15` word over a `heading24` figure, amber when
+   (`MovePadFact`: a grey `label15` word over a `heading24` figure, amber when
    it stops the move): "You have" on From, "You get" on a swap's To, and on
    the amount the figure in the other unit, a tap flipping to it (retiring
    the $ | token switch on Send and Swap, and since 2026-12-08 on Buy, the
@@ -1094,7 +1100,7 @@ draw through `DSStepRow`/`DSStepMark`.
    play (the notifier's own rule). The first money an account ever gets
    leaves "Your first money, $120 from ana.eth" under the balance.
    Receive reads as Home's balances: groups as title cards in the deck, each place's
-   lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `fact15`,
+   lines at Home's place pitch (`FeedScreen.homePlacePitch`, 26pt), `label15`,
    the word grey at the leading edge and its value at the trailing.
    **Receive is a wallet of cards (user, 2026-12-09: "A! i LOVE IT"):** each
    place is a `ReceiveCard` in its brand's own colour (`ReceiveCardTint`: Aztec's

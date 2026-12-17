@@ -197,7 +197,7 @@ struct WatchlistCompareChart<Head: View>: View {
                 } label: {
                     Text(verbatim: line.token.symbol).foregroundStyle(line.name)
                         .lineLimit(1).minimumScaleFactor(0.7)
-                        .dsText(.label12)
+                        .dsText(.label15)
                     .frame(width: geo.size.width, alignment: .leading)
                     .contentShape(Rectangle())
                 }

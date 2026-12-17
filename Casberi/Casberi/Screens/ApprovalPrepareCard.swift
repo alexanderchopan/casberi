@@ -27,7 +27,7 @@ struct ApprovalPrepareCard: View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             if check.active {
                 Text(verbatim: statusLine)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let fee = check.feeLine {
                     feeRow(fee)
@@ -54,7 +54,7 @@ struct ApprovalPrepareCard: View {
                         .dsGlyph(.subhead, weight: .regular)
                         .foregroundStyle(DS.confirm)
                     Text("This approval has been revoked.")
-                        .dsText(.body17).foregroundStyle(DS.confirmInk)
+                        .dsText(.body20).foregroundStyle(DS.confirmInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -92,10 +92,10 @@ struct ApprovalPrepareCard: View {
     private func feeRow(_ fee: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text("Fee to revoke")
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .frame(width: 110, alignment: .leading)
             Text(verbatim: fee)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
             Spacer(minLength: 0)
         }
     }

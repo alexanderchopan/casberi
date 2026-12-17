@@ -564,7 +564,7 @@ struct CalendarSubscribeSheet: View {
                             // A link is copied, never typed (prd §1588).
                             paste: { link = $0 }) { subscribe() }
                 if let refused {
-                    Text(refused).dsText(.label12).foregroundStyle(DS.attentionInk)
+                    Text(refused).dsText(.label15).foregroundStyle(DS.attentionInk)
                 }
                 DSFootnote(Text("Its events show in Coming up and Day, not your Calendar app."))
             }

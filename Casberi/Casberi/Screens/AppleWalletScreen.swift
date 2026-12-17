@@ -62,7 +62,7 @@ struct AppleWalletScreen: View {
                 }
                 if let result {
                     Text(result)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(resultIsError ? DS.textPrimary : DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -112,7 +112,7 @@ struct AppleWalletScreen: View {
     /// rule (§83).
     @ViewBuilder private var unavailableBlock: some View {
         DSProse.text("Needs iOS 17.4 in the US or iOS 18.4 in the UK.")
-            .dsText(.subhead12)
+            .dsText(.subhead15)
             .foregroundStyle(DS.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -128,11 +128,11 @@ struct AppleWalletScreen: View {
         ForEach(balances.keys.sorted(), id: \.self) { name in
             HStack {
                 Text(name)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                 Spacer()
                 Text(balances[name] ?? "")
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .monospacedDigit()
             }

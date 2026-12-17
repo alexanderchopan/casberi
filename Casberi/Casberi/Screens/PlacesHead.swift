@@ -110,7 +110,7 @@ struct PlacesHead: View {
     /// The rung a place's name takes: the ramp's own steps, by the square
     /// root of its dollars against the largest, so area reads as money.
     static func rung(_ usd: Double, largest: Double) -> DSTextStyle {
-        guard largest > 0 else { return .heading17 }
+        guard largest > 0 else { return .heading20 }
         let t = (usd / largest).squareRoot()
         switch t {
         case 0.9...: return .heading40
@@ -118,7 +118,7 @@ struct PlacesHead: View {
         case 0.55..<0.7: return .heading28
         case 0.42..<0.55: return .heading24
         case 0.3..<0.42: return .heading20
-        default: return .heading17
+        default: return .heading20
         }
     }
 
@@ -135,7 +135,7 @@ struct PlacesHead: View {
                             .foregroundStyle(quiet ? DS.textSecondary : DS.textPrimary)
                             .lineLimit(1)
                         Text(verbatim: MoveSentence.money(place.usd, whole: true))
-                            .dsText(.label12).monospacedDigit()
+                            .dsText(.label15).monospacedDigit()
                             .foregroundStyle(DS.textSecondary)
                     }
                     .contentShape(Rectangle())
@@ -170,10 +170,10 @@ struct PlacesHead: View {
                     HStack(spacing: DS.Space.s3) {
                         PlaceFace(place: place)
                         Text(verbatim: place.name)
-                            .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: FeedScreen.statementTransactions(place.count))
-                            .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                            .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                     }
                     // Linked's one-line rows' height: one list, one rhythm.
                     .frame(minHeight: DSFeed.headHeight + 2 * FeedScreen.rowAir)

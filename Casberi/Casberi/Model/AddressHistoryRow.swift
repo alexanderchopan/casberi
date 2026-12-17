@@ -35,7 +35,7 @@ import Foundation
 /// **3. THE AMOUNT IS UNSIGNED, and any sign already stamped on it is
 /// stripped (2026-08-22, prd §446).** This reverses the sign this type shipped
 /// with, and the reason is a fact about the surface: `lead` is the verb, set at
-/// `heading17` and sitting to the LEFT of the amount on the same row, so a `−`
+/// `heading20` and sitting to the LEFT of the amount on the same row, so a `−`
 /// beside it states direction a second time eight points away — and it states
 /// it in the weaker of the two voices, since a glyph is read as arithmetic
 /// where "Sent" is read as English. Stripping a stamped sign is what makes

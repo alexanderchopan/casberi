@@ -216,7 +216,7 @@ struct Fine: View {
     var body: some View {
         DSSlabButton(title: "Connect", systemImage: "link") { go() }
         Button { chip() } label: {
-            Text("Max").dsText(.label12).foregroundStyle(.white)
+            Text("Max").dsText(.label15).foregroundStyle(.white)
                 .padding(.horizontal, 8)
                 .background(DS.tint, in: Capsule())
         }
@@ -229,7 +229,7 @@ struct Bad: View {
     var body: some View {
         Button { go() } label: {
             Text("Shield 0.10 ETH")
-                .dsText(.body17).fontWeight(.bold)
+                .dsText(.body20).fontWeight(.bold)
                 .foregroundStyle(.white)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
@@ -244,7 +244,7 @@ struct Bad2: View {
     var body: some View {
         Button { go() } label: {
             Text("Reconnect")
-                .dsText(.body17).foregroundStyle(.white)
+                .dsText(.body20).foregroundStyle(.white)
                 .frame(maxWidth: .infinity).frame(minHeight: 44)
                 .dsGlassProminent(tint: DS.tint, cornerRadius: DS.Radius.pill)
         }
@@ -259,7 +259,7 @@ struct Floating: View {
             .safeAreaInset(edge: .bottom) {
                 Button { enterDemo() } label: {
                     Text("Try a demo")
-                        .dsText(.body17).foregroundStyle(.white)
+                        .dsText(.body20).foregroundStyle(.white)
                         .frame(maxWidth: .infinity).frame(minHeight: 48)
                         .dsGlassProminent(tint: DS.tint, cornerRadius: DS.Radius.pill)
                 }

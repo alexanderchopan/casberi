@@ -51,7 +51,7 @@ struct RoomLedeView: View {
                     .foregroundStyle(DS.textPrimary)
                 if let unit = lede.unit {
                     Text(verbatim: unit)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -60,7 +60,7 @@ struct RoomLedeView: View {
                 // The quiet tier, and it stays quiet. §584 measured what
                 // happens when this is promoted: in an extreme-proportion
                 // system most text SHOULD whisper, or nothing shouts.
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }

@@ -108,7 +108,7 @@ private struct DialFigure: View {
                 ForEach([0, 6, 12, 18], id: \.self) { h in
                     let a = Self.angle(Double(h))
                     Text(Self.hourLabel(h))
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textTertiary)
                         .opacity(ring)
                         .position(x: cx + cos(a) * (rMax + 10),

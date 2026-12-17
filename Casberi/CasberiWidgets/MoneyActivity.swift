@@ -41,7 +41,7 @@ struct MoneyActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Text(context.state.stamp)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                 }
                 DynamicIslandExpandedRegion(.center) {
                     Text(context.attributes.title)

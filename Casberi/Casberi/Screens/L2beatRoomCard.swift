@@ -65,7 +65,7 @@ struct L2beatRoomCard: View {
 				// this slot read as "assessed, and all unknown", which is the exact wrong
 				// reading of a chain nothing has been read for yet.
 				Text(String(localized: "Not read"))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 					.frame(width: 74, alignment: .trailing)
 			} else {

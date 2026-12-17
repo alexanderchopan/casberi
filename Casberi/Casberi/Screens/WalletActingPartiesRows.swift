@@ -80,13 +80,13 @@ struct WalletActingPartiesRows: View {
             AssetMark(name: holder.name, size: DS.Face.list)
             VStack(alignment: .leading, spacing: 2) {
                 Text(holder.name)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 (Text(holder.power.short)
                     .foregroundStyle(holder.power.isUnbounded ? DS.attentionInk : DS.textTertiary)
                  + Text(" · \(detail(holder))").foregroundStyle(DS.textTertiary))
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .lineLimit(1)
             }
             Spacer(minLength: 0)

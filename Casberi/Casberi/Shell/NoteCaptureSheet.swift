@@ -531,7 +531,7 @@ struct NoteCaptureSheet: View {
                             .transition(.scale(scale: 0.6, anchor: .leading).combined(with: .opacity))
                     } else {
                         Text(dateLine)
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                             .transition(.opacity)
@@ -575,7 +575,7 @@ struct NoteCaptureSheet: View {
                 chrome.sourceRequest = Pinboard.room
             } label: {
                 Text("All notes")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .frame(height: 44)
                     .contentShape(Rectangle())

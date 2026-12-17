@@ -45,7 +45,7 @@ struct L2beatMilestoneHead: View {
 
 			if let summary = thing.summary, !summary.isEmpty {
 				Text(summary)
-					.dsText(.reading17)
+					.dsText(.reading20)
 					.foregroundStyle(DS.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)
 					.textSelection(.enabled)
@@ -71,8 +71,8 @@ struct L2beatMilestoneHead: View {
 		HStack(spacing: DS.Space.s2) {
 			if let facts {
 				// THE SHARED STAMP (prd §560, 2026-09-01). This was a
-				// hand-rolled `Capsule` at `label12`/bold, 0.13 wash, 10/4
-				// padding — against `DSStamp`'s `label12`, 0.16 wash, `s2` and
+				// hand-rolled `Capsule` at `label15`/bold, 0.13 wash, 10/4
+				// padding — against `DSStamp`'s `label15`, 0.16 wash, `s2` and
 				// a 24pt floor. That component's own doc records this exact
 				// drift class being fixed once already for `MoneyReceiptCard`
 				// vs `DSSheetHead` ("same word, two weights and two heights,
@@ -85,7 +85,7 @@ struct L2beatMilestoneHead: View {
 				DSStamp(word: facts.kind.label, weight: isIncident ? .urgent : .quiet)
 				if let name = facts.projectName {
 					Text(name)
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 				}
 			}
@@ -125,7 +125,7 @@ struct L2beatMilestoneHead: View {
 	private func source(_ url: String) -> some View {
 		VStack(alignment: .leading, spacing: DS.Space.s2) {
 			Text(String(localized: "Source"))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 			Button {
 				DSHaptic.tap()
@@ -133,7 +133,7 @@ struct L2beatMilestoneHead: View {
 			} label: {
 				HStack(alignment: .top, spacing: DS.Space.s3) {
 					Text(L2beatSheetCopy.host(of: url))
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textPrimary)
 						.multilineTextAlignment(.leading)
 						.fixedSize(horizontal: false, vertical: true)
@@ -157,7 +157,7 @@ struct L2beatMilestoneHead: View {
 		// `L2beatCopy.day` rather than a formatter of this file's own: the risk card lists
 		// these same milestones under "On record" and two formatters spell one day two ways.
 		Text(String(localized: "Recorded \(L2beatCopy.day(thing.capturedAt)) · From ETHBEAT, an open registry of layer-2 risk"))
-			.dsText(.label12)
+			.dsText(.label15)
 			.foregroundStyle(DS.textTertiary)
 			.fixedSize(horizontal: false, vertical: true)
 	}
@@ -185,14 +185,14 @@ struct L2beatRevisionHead: View {
 				Text(revision.isStageMove
 					? String(localized: "ETHBEAT moved this chain's stage")
 					: String(localized: "ETHBEAT revised its assessment"))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.brandHue(for: "ethbeat") ?? DS.brandInk)
 				Text(headline)
 					.dsText(.heading40)
 					.foregroundStyle(DS.textPrimary)
 					.fixedSize(horizontal: false, vertical: true)
 				Text(name)
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 			}
 			}
@@ -208,7 +208,7 @@ struct L2beatRevisionHead: View {
 				}
 				if let risk {
 					Text(risk.value)
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textSecondary)
 				}
 				Spacer(minLength: 0)
@@ -218,7 +218,7 @@ struct L2beatRevisionHead: View {
 
 			if let summary = thing.summary, !summary.isEmpty {
 				Text(summary)
-					.dsText(.reading17)
+					.dsText(.reading20)
 					.foregroundStyle(DS.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)
 					.textSelection(.enabled)
@@ -231,7 +231,7 @@ struct L2beatRevisionHead: View {
 			Text(revision.day.map {
 				String(localized: "Noticed \($0) · ETHBEAT's reading, not ours")
 			} ?? String(localized: "ETHBEAT's own reading, not ours"))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 				.fixedSize(horizontal: false, vertical: true)
 		}

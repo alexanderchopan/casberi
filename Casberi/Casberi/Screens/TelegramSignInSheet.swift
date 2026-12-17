@@ -25,7 +25,7 @@ struct TelegramSignInSheet: View {
                 } footer: {
                     VStack(alignment: .leading, spacing: DS.Space.s2) {
                         if let refusal {
-                            Text(refusal).dsText(.body17).foregroundStyle(DS.destructiveInk)
+                            Text(refusal).dsText(.body20).foregroundStyle(DS.destructiveInk)
                         }
                         DSFootnote(footnote, scale: .page)
                     }
@@ -69,7 +69,7 @@ struct TelegramSignInSheet: View {
             SecureField(String(localized: "Password"), text: $entry)
                 .textContentType(.password)
                 .focused($focused)
-                .dsText(.body17)
+                .dsText(.body20)
                 .onSubmit { Task { await submit() } }
         case .email:
             TextField(String(localized: "Email"), text: $entry)
@@ -77,14 +77,14 @@ struct TelegramSignInSheet: View {
                 .textContentType(.emailAddress)
                 .textInputAutocapitalization(.never)
                 .focused($focused)
-                .dsText(.body17)
+                .dsText(.body20)
                 .onSubmit { Task { await submit() } }
         default:
             TextField(placeholder, text: $entry)
                 .keyboardType(step == .phone ? .phonePad : .numberPad)
                 .textContentType(step == .phone ? .telephoneNumber : .oneTimeCode)
                 .focused($focused)
-                .dsText(.body17)
+                .dsText(.body20)
                 .disabled(!(step == .phone || isCode))
         }
     }

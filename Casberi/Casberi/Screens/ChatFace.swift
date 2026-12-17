@@ -262,7 +262,7 @@ struct ChatPhotoBubble: View {
             .clipped()
             if let words = namesSender ? photo.words : photo.caption {
                 Text(words)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(photo.mine ? Color.white : DS.textPrimary)
                     .lineLimit(onTextEdge ? 2 : nil)
                     .fixedSize(horizontal: false, vertical: true)
@@ -294,7 +294,7 @@ struct ChatReplyPill: View {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 Image(systemName: "paperplane").dsGlyph(.subhead)
-                Text("Reply in \(network)").dsText(.heading17)
+                Text("Reply in \(network)").dsText(.heading20)
             }
             .foregroundStyle(DS.textPrimary)
             .padding(.horizontal, DS.Space.s6)

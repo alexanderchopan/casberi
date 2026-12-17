@@ -209,7 +209,7 @@ struct MoveReceiptLine<Content: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: 0) {
             Text(verbatim: label)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(lit ? DS.textPrimary : labelInk)
                 .lineLimit(1)
                 .minimumScaleFactor(0.75)
@@ -262,7 +262,7 @@ struct MoveReceiptRow<Lead: View>: View {
     let title: String
     var sub: String?
     var ink: Color = DS.textPrimary
-    var rung: DSTextStyle = .heading17
+    var rung: DSTextStyle = .heading20
     /// It opens a page.
     var door = false
     /// On the paper its lead still stands before its words: a step's tick.
@@ -304,7 +304,7 @@ struct MoveReceiptRow<Lead: View>: View {
                 }
             } else {
                 Text(verbatim: title)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(ink)
                     .fixedSize(horizontal: false, vertical: true)
                     // A line that wraps keeps the lines' air: a two-line
@@ -326,13 +326,13 @@ struct MoveReceiptRow<Lead: View>: View {
 
     private func printedName(_ sub: String) -> some View {
         Text(verbatim: sub.replacingOccurrences(of: "\n", with: ", "))
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
     }
 
     private var printedAnswer: some View {
         Text(verbatim: title)
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(ink)
             .monospacedDigit()
             .contentTransition(.numericText())
@@ -360,7 +360,7 @@ struct MoveReceiptRow<Lead: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let sub {
                     Text(verbatim: sub)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -476,7 +476,7 @@ struct MoveStatusLine: View {
     var body: some View {
         MoveReceiptLine(label: String(localized: "Status"), height: MoveReceipt.factHeight) {
             Text(verbatim: word)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(ink)
                 .contentTransition(.interpolate)
                 .padding(.leading, 16)
@@ -515,7 +515,7 @@ struct MoveChipLabel: View {
                 Image(systemName: glyph).dsGlyph(.caption, weight: .semibold).accessibilityHidden(true)
             }
             Text(verbatim: text)
-                .dsText(compact ? .fact15 : .heading17)
+                .dsText(compact ? .label15 : .heading20)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
                 .monospacedDigit()
@@ -585,7 +585,7 @@ struct MoveReceiptFact: View {
             HStack(spacing: DS.Space.s2) {
                 if let marks { marks }
                 Text(verbatim: value)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(ink)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
@@ -672,7 +672,7 @@ struct MoveField: View {
                         .padding(.leading, 2)
                     if let unit = parts.unit {
                         Text(verbatim: unit)
-                            .dsText(.heading17)
+                            .dsText(.heading20)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                             .padding(.leading, 6)
@@ -732,7 +732,7 @@ struct MoveFieldNote: View {
         // It belongs to the field over it: half the line's height, and the
         // gap between them taken back, so it reads as the field's caption.
         Text(verbatim: text)
-            .dsText(.fact15)
+            .dsText(.label15)
             .foregroundStyle(ink)
             .monospacedDigit()
             // Wraps rather than cut off (2026-11-27, user: "don't have the
@@ -828,7 +828,7 @@ struct MoveQuickKeys: View {
                     DSHaptic.selection()
                 } label: {
                     Text(verbatim: k.word)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .monospacedDigit()
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
@@ -912,7 +912,7 @@ struct MoveUnitSwitch: View {
             DSHaptic.selection()
         } label: {
             Text(verbatim: word)
-                .dsText(.fact15)
+                .dsText(.label15)
                 .lineLimit(1)
                 .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
                 .padding(.horizontal, 10)

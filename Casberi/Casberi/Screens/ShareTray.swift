@@ -49,7 +49,7 @@ struct ShareTray: View {
                     .ignoresSafeArea()
             } else if nothingToDraw {
                 Text("Nothing to draw yet.")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textTertiary)
             } else {
                 DSSpinner()

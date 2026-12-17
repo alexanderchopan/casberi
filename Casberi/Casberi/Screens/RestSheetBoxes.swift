@@ -18,7 +18,7 @@ struct AgentChatBox: View {
                 HStack(spacing: DS.Space.s2) {
                     BridgeIcon(name: thing.source, size: DS.Face.row, circular: true)
                     Text(verbatim: metaLine)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -33,10 +33,10 @@ struct AgentChatBox: View {
                 if let answer {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: answer.name)
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
                         Text(verbatim: answer.text)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(3)
                     }
@@ -95,7 +95,7 @@ struct JournalEntryBox: View {
             HStack(alignment: .top, spacing: DS.Space.s3) {
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     Text(verbatim: thing.source)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                     Text(verbatim: dayWords)
                         .dsText(.heading28)
@@ -103,7 +103,7 @@ struct JournalEntryBox: View {
                         .lineLimit(2)
                         .minimumScaleFactor(0.8)
                     Text(verbatim: whenLine)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(2)
                     Spacer(minLength: 0)
@@ -377,7 +377,7 @@ struct ThingSheetBox: View {
                 HStack(spacing: DS.Space.s2) {
                     BridgeIcon(name: thing.source, size: DS.Face.badge, circular: true)
                     Text(verbatim: thing.source)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                 }
                 Text(verbatim: kindWord)
@@ -386,18 +386,18 @@ struct ThingSheetBox: View {
                     .padding(.top, DS.Space.s2)
                 if let pages = thing.factList.first(where: { $0.label == FileFirstPage.pagesLabel })?.value {
                     Text(Int(pages) == 1 ? String(localized: "1 page") : String(localized: "\(pages) pages"))
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                 }
                 if let folder {
                     Text(String(localized: "In \(folder)"))
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)
                 Text(verbatim: FeedScreen.dayWord(thing.capturedAt))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -440,7 +440,7 @@ struct ThingSheetBox: View {
             if !headed {
                 Spacer(minLength: 0)
                 Text(verbatim: "\(thing.source) · \(FeedScreen.dayWord(thing.capturedAt))")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             }
@@ -483,7 +483,7 @@ struct ThingSheetBox: View {
                 Text(verbatim: words)
                     // Under the head these are the sheet's words, not a
                     // caption in a box: the body rung (prd §1740).
-                    .dsText(headed || (statement == nil && !pictured) ? .body17 : .subhead12)
+                    .dsText(headed || (statement == nil && !pictured) ? .body20 : .subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(statement == nil ? 4 : 2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -495,7 +495,7 @@ struct ThingSheetBox: View {
                 // The title row names the app when the box carries the title.
                 Text(verbatim: carries ? FeedScreen.dayWord(thing.capturedAt)
                                        : "\(thing.source) · \(FeedScreen.dayWord(thing.capturedAt))")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             }
@@ -569,12 +569,12 @@ struct ReviewNewsBox: View {
                         .accessibilityHidden(true)
                 }
                 Text(verbatim: label)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .fontWeight(.semibold)
                     .foregroundStyle(urgent ? DS.attentionInk : DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
                 Text(verbatim: meta)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             }

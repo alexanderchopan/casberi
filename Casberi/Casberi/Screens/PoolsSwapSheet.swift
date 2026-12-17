@@ -151,7 +151,7 @@ struct PoolsSwapSheet: View {
         VStack(alignment: .leading, spacing: MoveReceipt.gap) {
             MoveDeckFacts(title: String(localized: "This swap"), facts: facts)
             if let why = failure ?? quote?.refused {
-                Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

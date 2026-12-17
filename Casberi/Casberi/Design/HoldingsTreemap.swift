@@ -393,7 +393,7 @@ struct HoldingsTreemap: View {
                     // A column too narrow for the word keeps the money.
                     ViewThatFits(in: .horizontal) {
                         Text("Other")
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                         Color.clear.frame(width: 0, height: 0)
@@ -406,7 +406,7 @@ struct HoldingsTreemap: View {
                 // and the money shares the tile's foot.
                 if showsShares, (!small || worth(tile) == nil) && showsShare, !isOther {
                     Text(verbatim: spoken)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -419,7 +419,7 @@ struct HoldingsTreemap: View {
                         // cut figure; pressed, the box's reading names it.
                         ViewThatFits(in: .horizontal) {
                             Text(verbatim: worth)
-                                .dsText(.price17)
+                                .dsText(.price20)
                                 .monospacedDigit()
                                 .foregroundStyle(DS.textPrimary)
                                 .lineLimit(1)
@@ -428,7 +428,7 @@ struct HoldingsTreemap: View {
                             // what it is (prd §1731: no tile stands blank;
                             // its name since §1808, where its share stood).
                             Text(verbatim: spoken)
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .foregroundStyle(DS.textSecondary)
                                 .lineLimit(1)
                                 .fixedSize()

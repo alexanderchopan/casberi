@@ -36,12 +36,12 @@ struct EventDaySlice: View {
                     .lineLimit(1).minimumScaleFactor(0.7)
                 Spacer(minLength: DS.Space.s2)
                 Text(verbatim: FeedScreen.dayWord(start))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.headInk)
             }
             if allDay {
                 Text("All day")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
             } else {
                 grid
@@ -79,12 +79,12 @@ struct EventDaySlice: View {
                     if bottom > top {
                         HStack(spacing: DS.Space.s2) {
                             Text(verbatim: block.title)
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .fontWeight(block.isThis ? .bold : .regular)
                                 .lineLimit(1)
                             if block.isThis, let place = block.place {
                                 Text(verbatim: place)
-                                    .dsText(.label12)
+                                    .dsText(.label15)
                                     .lineLimit(1)
                                     .opacity(0.8)
                             }

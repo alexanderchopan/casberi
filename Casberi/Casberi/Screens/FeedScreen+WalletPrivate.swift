@@ -12,7 +12,7 @@ extension FeedScreen {
     var walletRestoringRow: some View {
         if PrivateMoneyStore.shared.restoring {
             Text("Restoring Privacy Pools")
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.leading, DSRoomChassis.headGlyph + DSRoomChassis.headGap)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -991,7 +991,7 @@ extension WalletPortfolio {
 extension FeedScreen {
     /// A Holdings row's words (`WalletLedgerWords`).
     func walletLedgerWords(_ name: String, fact: String?, factInk: Color = DS.textSecondary,
-                           nameInk: Color = DS.textPrimary, style: DSTextStyle = .body17) -> some View {
+                           nameInk: Color = DS.textPrimary, style: DSTextStyle = .body20) -> some View {
         WalletLedgerWords(name: name, fact: fact, factInk: factInk, nameInk: nameInk, style: style)
     }
 
@@ -1013,7 +1013,7 @@ struct WalletLedgerWords: View {
     let fact: String?
     var factInk: Color = DS.textSecondary
     var nameInk: Color = DS.textPrimary
-    var style: DSTextStyle = .body17
+    var style: DSTextStyle = .body20
     @Environment(\.walletNested) private var nested
     @Environment(\.dynamicTypeSize) private var typeSize
 
@@ -1050,6 +1050,6 @@ struct WalletLedgerWords: View {
     }
 
     private func factText(_ fact: String) -> some View {
-        Text(verbatim: fact).dsText(.fact15).foregroundStyle(factInk)
+        Text(verbatim: fact).dsText(.label15).foregroundStyle(factInk)
     }
 }

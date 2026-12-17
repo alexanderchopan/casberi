@@ -29,7 +29,7 @@ struct DSTypedHead: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             if let caption {
                 Text(verbatim: caption)
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
             }
             Text(verbatim: figure)
                 .dsText(.price40).monospacedDigit().foregroundStyle(ink)
@@ -39,7 +39,7 @@ struct DSTypedHead: View {
                 .figurePlace(Self.place, figure: inOpening ? figure : nil, ink: ink)
             if let line {
                 Text(verbatim: line)
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
                     // Large text takes a second line before it is cut.
                     .lineLimit(typeSize.isAccessibilitySize ? 2 : 1).minimumScaleFactor(0.8)
                     .fixedSize(horizontal: false, vertical: true)

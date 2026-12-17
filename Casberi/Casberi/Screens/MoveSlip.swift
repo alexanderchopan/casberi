@@ -54,7 +54,7 @@ struct MoveSlip: View {
                         .minimumScaleFactor(0.6)
                     if let line = head.line {
                         Text(verbatim: line)
-                            .dsText(.fact15)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
@@ -89,13 +89,13 @@ struct MoveSlip: View {
                     // Landed: when it began, and the door to its receipt.
                     HStack(spacing: DS.Space.s1) {
                         Text(verbatim: started.formatted(date: .abbreviated, time: .shortened))
-                            .dsText(.fact15)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.75)
                         Spacer(minLength: DS.Space.s2)
-                        Text("Details").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
+                        Text("Details").dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.textPrimary)
                         Image(systemName: "chevron.right")
                             .dsGlyph(.caption, weight: .semibold)
                             .foregroundStyle(DS.textPrimary)
@@ -209,7 +209,7 @@ private struct MoveSlipLine: View {
                     .frame(width: 14)
                     .accessibilityHidden(true)
                 Text(verbatim: line.words)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .fontWeight(line.tone == .now ? .semibold : .regular)
                     .foregroundStyle(ink)
                     .lineLimit(line.tone == .failed ? nil : 1)
@@ -219,7 +219,7 @@ private struct MoveSlipLine: View {
                 if let trailing = line.trailing {
                     // Fixed digits, so the line never changes width.
                     Text(verbatim: trailing)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -228,7 +228,7 @@ private struct MoveSlipLine: View {
             }
             if line.tone == .failed {
                 // A verb is a word (prd §746): the slip is the button.
-                Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
+                Text("Try again").dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
                     .padding(.leading, 14 + DS.Space.s2)
             }
         }

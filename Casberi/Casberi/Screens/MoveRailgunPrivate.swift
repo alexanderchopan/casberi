@@ -1337,7 +1337,7 @@ struct MoveRailgunSentence<Head: View>: View {
     @ViewBuilder private var line: some View {
         switch move.stage {
         case .ready where move.amountProblem != nil:
-            Text(verbatim: problemLine).dsText(.body17).foregroundStyle(DS.attentionInk)
+            Text(verbatim: problemLine).dsText(.body20).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
         case .ready, .quoting:
             // The amount in dollars, the floor beside it, and three choices
@@ -1348,7 +1348,7 @@ struct MoveRailgunSentence<Head: View>: View {
         case .working(let words):
             // The steps stand in the foot; the sentence stands alone.
             if stepsRun == nil {
-                Text(verbatim: words).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: words).dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .nothing where move.mode == .deposit && move.underFloor != nil:
@@ -1362,12 +1362,12 @@ struct MoveRailgunSentence<Head: View>: View {
         case .failed(let words):
             // A failure the rows carry is said once, on its step.
             if stepsRun == nil {
-                Text(verbatim: words).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: words).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .needsFees:
             Text("A broadcaster takes its fee in WETH or USDC, and Railgun holds neither. Add about $10 of ETH for fees first.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .done(let words):
             VStack(alignment: .leading, spacing: DS.Space.s1) {
@@ -1380,7 +1380,7 @@ struct MoveRailgunSentence<Head: View>: View {
                         saving = address
                     } label: {
                         HStack(spacing: DS.Space.s2) {
-                            Text("Save \(AddressTail.short(address))").dsText(.heading17)
+                            Text("Save \(AddressTail.short(address))").dsText(.heading20)
                                 .foregroundStyle(DS.moveInk)
                             Spacer(minLength: DS.Space.s2)
                         }
@@ -1413,7 +1413,7 @@ struct MoveRailgunSentence<Head: View>: View {
             } else {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner(size: .small)
-                    Text("Finding a broadcaster…").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text("Finding a broadcaster…").dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -1585,7 +1585,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 }
             }
             if costRow == nil, move.stage == .ready, move.amountOK {
-                Text(verbatim: readyLine).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: readyLine).dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -1597,7 +1597,7 @@ struct MoveRailgunSentence<Head: View>: View {
         TextField(text: $move.note, prompt: Text("Optional").foregroundStyle(DS.textTertiary)) { Text("Note") }
             .focused($writing)
             .onAppear { writing = true }
-            .dsText(.body17)
+            .dsText(.body20)
             .multilineTextAlignment(.trailing)
             .foregroundStyle(DS.textPrimary)
             .tint(DS.moveInk)
@@ -1618,7 +1618,7 @@ struct MoveRailgunSentence<Head: View>: View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             TextField(String(localized: "Search"), text: $buySearch,
                       prompt: Text("Search").foregroundStyle(DS.textTertiary))
-                .dsText(.body17)
+                .dsText(.body20)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .submitLabel(.done)
@@ -1913,7 +1913,7 @@ struct MoveRailgunSentence<Head: View>: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: e.name).dsText(MoveSentence.choiceRung).foregroundStyle(DS.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.5)
-                    Text(verbatim: "Railgun · " + AddressTail.short(e.address)).dsText(.body17).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    Text(verbatim: "Railgun · " + AddressTail.short(e.address)).dsText(.body20).foregroundStyle(DS.textSecondary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, minHeight: MoveDeck.rowHeight, alignment: .leading)
                 .contentShape(Rectangle())
@@ -1921,11 +1921,11 @@ struct MoveRailgunSentence<Head: View>: View {
             .buttonStyle(RowPress())
         }
         if nextRefused {
-            Text("That isn't a Railgun address").dsText(.body17).foregroundStyle(DS.attentionInk)
+            Text("That isn't a Railgun address").dsText(.body20).foregroundStyle(DS.attentionInk)
                 .padding(.top, DS.Space.s2)
         }
         TextField(text: $typedNext, prompt: Text(verbatim: "0zk…").foregroundStyle(DS.textTertiary)) { Text("Address") }
-            .dsText(.body17)
+            .dsText(.body20)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .moveFieldBar()

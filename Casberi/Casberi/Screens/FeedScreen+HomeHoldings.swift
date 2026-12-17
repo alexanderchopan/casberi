@@ -657,16 +657,16 @@ struct HomeHoldingLine<Mark: View>: View {
 
     private var title: some View {
         // A grey line is a step quieter than what it stands under.
-        Text(verbatim: name).dsText(quiet ? .body17 : .heading20).fontWeight(.medium).foregroundStyle(nameInk)
+        Text(verbatim: name).dsText(quiet ? .body20 : .heading20).fontWeight(.medium).foregroundStyle(nameInk)
     }
 
     @ViewBuilder private var said: some View {
-        if let fact { Text(verbatim: fact).dsText(.fact15).foregroundStyle(factInk) }
+        if let fact { Text(verbatim: fact).dsText(.label15).foregroundStyle(factInk) }
     }
 
     @ViewBuilder private var money: some View {
         if let figure {
-            Text(verbatim: figure).dsText(quiet ? .body17 : .price20)
+            Text(verbatim: figure).dsText(quiet ? .body20 : .price20)
                 .fontWeight(quiet ? .medium : .semibold)
                 .monospacedDigit().foregroundStyle(figureInk)
                 .contentTransition(.numericText())

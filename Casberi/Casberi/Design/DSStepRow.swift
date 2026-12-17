@@ -48,13 +48,13 @@ struct DSStepRow: View {
             mark.mark
                 .frame(width: DSStepMark.column)
             Text(verbatim: title)
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .foregroundStyle(ink)
                 .lineLimit(lineLimit)
                 .fixedSize(horizontal: false, vertical: lineLimit > 1)
             Spacer(minLength: DS.Space.s2)
             if let fact {
-                Text(verbatim: fact).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: fact).dsText(.body20).foregroundStyle(DS.textSecondary)
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.8)
             }
         }

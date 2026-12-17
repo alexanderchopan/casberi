@@ -142,7 +142,7 @@ extension FeedScreen {
                 Text("After your send of \(Text(verbatim: WalletValue.payment(sending.usd))) · checking")
             }
         }
-        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
         .lineLimit(2)
     }
 
@@ -269,7 +269,7 @@ extension FeedScreen {
                 // list is still Zerion's and Alchemy's (`OwnNodeAmounts`).
                 if let names = OwnNodeAmounts.namesFromNode {
                     Text("Amounts on \(names) from your node")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(2)
                 }
             } else if homeZero {
                 homeZeroBalance(mask: mask)
@@ -300,7 +300,7 @@ extension FeedScreen {
                         HomeHeadShape.bar(width: 150, height: 30)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: words)
-                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                             .lineLimit(2).multilineTextAlignment(.trailing)
                     }
                 }
@@ -417,7 +417,7 @@ extension FeedScreen {
                 if lens == .all { HoldingsFold.shared.openAll() } else { HoldingsFold.shared.pick(lens) }
             }
         } label: {
-            words.dsText(.subhead12).foregroundStyle(ink).lineLimit(2)
+            words.dsText(.subhead15).foregroundStyle(ink).lineLimit(2)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .contentShape(Rectangle())
         }
@@ -586,7 +586,7 @@ extension FeedScreen {
                 }
             } label: {
                 HStack(spacing: DS.Space.s1) {
-                    Text(verbatim: lit.label).dsText(.body17)
+                    Text(verbatim: lit.label).dsText(.body20)
                     Image(systemName: "chevron.down").dsGlyph(.tick, weight: .bold).accessibilityHidden(true)
                 }
                 .foregroundStyle(DS.textSecondary)
@@ -707,7 +707,7 @@ extension FeedScreen {
             action()
         } label: {
             HomeWidgetWords(extras: more.count) {
-                Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                Text(verbatim: name).dsText(.label15).foregroundStyle(DS.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
             } figure: { extras in
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
@@ -719,7 +719,7 @@ extension FeedScreen {
                         .figurePlace("home." + name, figure: flies?.figure, words: flies?.words, ink: DS.textPrimary)
                         .modifier(HomeSavedCircle(words: circled))
                     if let of {
-                        Text(verbatim: of).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        Text(verbatim: of).dsText(.label15).foregroundStyle(DS.textSecondary)
                     }
                     ForEach(Array(more.prefix(extras).enumerated()), id: \.offset) { _, words in
                         Text(verbatim: words).dsText(.price20).fontWeight(.medium).monospacedDigit()
@@ -1075,7 +1075,7 @@ extension FeedScreen {
             chrome.openWalletActivity(fromActivity: Self.homeWalletName)
         } label: {
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: WalletSection.activity.label).dsText(.fact15).lineLimit(1)
+                Text(verbatim: WalletSection.activity.label).dsText(.label15).lineLimit(1)
                     .minimumScaleFactor(0.8).foregroundStyle(DS.textSecondary)
                 if let net, !net.faces.isEmpty {
                     HomeLeadFigure(words: net.words, money: net.money)
@@ -1087,7 +1087,7 @@ extension FeedScreen {
                     if let net {
                         HomeLeadFigure(words: net.words, money: net.money)
                     } else {
-                        Text("No money moved this week").dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        Text("No money moved this week").dsText(.label15).foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -1402,7 +1402,7 @@ struct HomeArrivalBalance: View {
             }
             if let plus {
                 Text(verbatim: plus)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .fontWeight(.medium)
                     .monospacedDigit()
                     .foregroundStyle(DS.confirmInk)
@@ -1410,11 +1410,11 @@ struct HomeArrivalBalance: View {
             } else if let scrubbed {
                 // The day under the finger, in the change's own place.
                 Text(verbatim: scrubbed.at.formatted(.dateTime.weekday(.wide).month(.abbreviated).day()))
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
             } else if let change {
                 stamped {
                     Text(verbatim: change)
-                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
+                        .dsText(.label15).monospacedDigit().foregroundStyle(DS.textSecondary).lineLimit(2)
                         .contentTransition(.numericText())
                 }
             } else {
@@ -1435,7 +1435,7 @@ struct HomeArrivalBalance: View {
                 HStack(spacing: DS.Space.s2) {
                     AssetMark(name: first.symbol, size: 20)
                     Text(verbatim: Self.firstWords(first))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -1490,7 +1490,7 @@ struct HomeArrivalBalance: View {
     @ViewBuilder
     private var stampWords: some View {
         if let stamp {
-            stamp.dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(2).transition(.opacity)
+            stamp.dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(2).transition(.opacity)
         }
     }
 
@@ -1558,7 +1558,7 @@ private struct HomeLeadFigure: View {
                 .padding(.leading, "−+".contains(money.prefix(1)) ? -DS.Space.s1 : 0)
                 .homeFigureCircle(words, air: 0)
             if !day.isEmpty {
-                Text(verbatim: day).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                Text(verbatim: day).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
             }
         }
     }

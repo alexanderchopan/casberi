@@ -32,13 +32,13 @@ struct AgentModelRow: View {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 HStack(spacing: DS.Space.s2) {
                     Text(task == .librarian ? "Model for organizing" : "Model")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
                     // The id, not a prettied label: the id is what actually
                     // goes on the wire, and it is what a provider's own
                     // pricing page is keyed by.
                     Text(provider.model(for: task))
-                        .dsText(.body17).monospaced()
+                        .dsText(.body20).monospaced()
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1).truncationMode(.middle)
                 }
@@ -48,11 +48,11 @@ struct AgentModelRow: View {
                     HStack(spacing: DS.Space.s2) {
                         DSSpinner()
                         Text("Asking \(provider.company) what it offers…")
-                            .dsText(.body17).foregroundStyle(DS.textTertiary)
+                            .dsText(.body20).foregroundStyle(DS.textTertiary)
                     }
                 } else if readable == false {
                     DSProse.text("Couldn't read \(provider.company)'s model list — keeping \(provider.defaultModel).")
-                        .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                        .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 } else if models.isEmpty {
                     // A verb, so a row (prd §746).
@@ -178,18 +178,18 @@ struct AgentSpendRow: View {
                     // Counted as requests, never "asks" (prd §718).
                     Text(entry.requests == 1 ? String(localized: "1 request")
                          : String(localized: "\(entry.requests) requests"))
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                 }
                 if let tokens = entry.tokenLine {
                     Text(tokens)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     // Only when there is a hit to report. A "0 served from
                     // cache" would read as a thing that went wrong, when for a
                     // short exchange it just means the prompt never reached the
                     // model's minimum cacheable length.
                     if let cache = entry.cacheLine {
                         Text(cache)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
@@ -206,12 +206,12 @@ struct AgentSpendRow: View {
                 // number for other apps.
                 if let line = entry.appCostLine {
                     Text(line)
-                        .dsText(.subhead12).foregroundStyle(DS.textPrimary)
+                        .dsText(.subhead15).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let usd = entry.reportedUSD {
                     Text("\(provider.company) reports \(String(format: "$%.2f", usd)) on this key, all uses.")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // `DS.device`, not "this iPhone" — this line is a claim about
@@ -315,7 +315,7 @@ struct AgentLibrarianRow: View {
                         HStack(spacing: DS.Space.s2) {
                             DSSpinner()
                             Text("Working through the backlog…")
-                                .dsText(.body17).foregroundStyle(DS.textTertiary)
+                                .dsText(.body20).foregroundStyle(DS.textTertiary)
                         }
                     } else {
                         DSDoorRow(icon: "wand.and.stars", label: "Catch up now") {
@@ -325,7 +325,7 @@ struct AgentLibrarianRow: View {
                     }
                     if let result {
                         Text(result)
-                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .settleIn()
                     }
@@ -378,7 +378,7 @@ struct AgentBudgetControl: View {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 HStack(spacing: DS.Space.s2) {
                     Text("Monthly limit")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
                     Menu {
                         Button {
@@ -408,7 +408,7 @@ struct AgentBudgetControl: View {
                 }
                 if let line = AgentBudget.line(for: AgentBudget.measurableProvider) {
                     Text(line)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Only where it is true. A ceiling governs spend, and a free

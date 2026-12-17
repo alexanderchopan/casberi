@@ -108,7 +108,7 @@ struct WalletWatchField: View {
                         .dsGlyph(.caption)
                         .foregroundStyle(resultIsError ? DS.destructive : DS.confirm)
                     Text(result)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
                 }
@@ -178,7 +178,7 @@ struct WalletWatchField: View {
     private var formsLine: some View {
         HStack(spacing: 0) {
             Text("0x address, or a .eth, .sol or .wei name")
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             Spacer(minLength: 0)
         }
         .padding(.horizontal, DS.Space.s1)
@@ -201,7 +201,7 @@ struct WalletWatchField: View {
                 .dsGlyph(.caption)
                 .foregroundStyle(tone)
             Text(text)
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 0)
         }
@@ -218,11 +218,11 @@ struct WalletWatchField: View {
                     WalletFace(address: address, size: DS.Face.list, circular: true)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(known?.name ?? worldAppName ?? draft)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                             .lineLimit(1)
                         Text(previewFact(address: address, known: known))
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }
                     Spacer(minLength: 0)
@@ -235,7 +235,7 @@ struct WalletWatchField: View {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner(size: .mini)
                     Text("Looking up \(draft)…")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     Spacer(minLength: 0)
                 }
                 .padding(.horizontal, DS.Space.s1)

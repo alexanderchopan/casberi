@@ -12,7 +12,7 @@ where every other row ended 27. Two earlier passes fixed the rows they looked
 at; nothing held the rest to them, so the next row written drifted again.
 
 THE RULE (prd §1482): every list row on every Wallet page stands in one
-anatomy — title `body17` over its line `subhead12`, 2pt apart; a head no
+anatomy — title `body20` over its line `subhead15`, 2pt apart; a head no
 shorter than `DSFeed.headHeight` (44); `FeedScreen.rowAir` (4) above and
 below; `DSRoomChassis.rowInset` both sides. Spelled once: a row of its own is
 `.walletListRow()`, a stack of rows in one list row is `.walletStackRow()`
@@ -26,7 +26,7 @@ SIX CHECKS, static, no build, over the Wallet's row files (`FILES`):
   B. No `.frame(minHeight: <literal>)` but 44 — the 60 and 52 that Your
      account and its menu rows wore. 44 is `DS.Hit.min`, a verb's height
      inside a row, and stays.
-  C. No `.padding(.vertical, s1|s2)` on a view that draws a `body17` title in
+  C. No `.padding(.vertical, s1|s2)` on a view that draws a `body20` title in
      the lines above it — a row's air is `walletRowPitch()` or the list's.
   D. No title stack at a 1pt gap: `VStack(alignment: .leading, spacing: 1)`.
   E. `DSPushRowLabel` keeps the 44pt head and the 2pt gap — the template half
@@ -145,7 +145,7 @@ def check(root: Path) -> list:
         for m in ROW_AIR.finditer(text):
             ln = line_of(text, m.start())
             above = "\n".join(lines[max(0, ln - 24):ln])
-            if ".dsText(.body17)" in above:
+            if ".dsText(.body20)" in above:
                 problems.append(f"{rel}:{ln}: C a row padded by hand — its air is walletRowPitch() or the list's")
         for m in ONE_PT.finditer(text):
             problems.append(f"{rel}:{line_of(text, m.start())}: D a title stack at a 1pt gap — the gap is 2")

@@ -141,7 +141,7 @@ struct SafeQueueCard: View {
             Text(check.conflicts == 1
                  ? "Another transaction is queued at the same position — only one of the two can execute."
                  : "\(check.conflicts) other transactions are queued at the same position — only one of them can execute.")
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -154,7 +154,7 @@ struct SafeQueueCard: View {
                 .dsGlyph(.subhead, weight: .regular)
                 .foregroundStyle(tone)
             Text(text)
-                .dsText(.body17).foregroundStyle(tone)
+                .dsText(.body20).foregroundStyle(tone)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -263,7 +263,7 @@ struct SafeSignBlock: View {
                 if let sentence = sentence(for: refusal) {
                     VStack(alignment: .leading, spacing: DS.Space.s2) {
                         Text(verbatim: sentence)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .fixedSize(horizontal: false, vertical: true)
                         // The one refusal that is the NETWORK's, not the
                         // transaction's — a mismatch, a missing owner or a
@@ -279,14 +279,14 @@ struct SafeSignBlock: View {
                 }
             case .keyDestroyed:
                 DSProse.text("Re-enrolling Face ID erased this key. Make a new one in Safe.")
-                    .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
+                    .dsText(.subhead15).foregroundStyle(DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
             case .done:
                 HStack(spacing: DS.Space.s2) {
                     Image(systemName: "checkmark.circle.fill").dsGlyph(.subhead)
                         .foregroundStyle(DS.confirm)
                     Text("Signed from this phone.")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 .settleIn()
             }
@@ -318,7 +318,7 @@ struct SafeSignBlock: View {
             // simulation of the Safe's own call — or a line saying why not.
             if let simulation { simulationBlock(simulation) }
             Text(verbatim: reading(ready))
-                .dsText(.body17).foregroundStyle(Self.ink(for: ready.reading))
+                .dsText(.body20).foregroundStyle(Self.ink(for: ready.reading))
                 .fixedSize(horizontal: false, vertical: true)
             // A LONE CALL IN ITS PROTOCOL'S WORDS (prd §834): every value the
             // descriptor shows, then who wrote the words — they are the
@@ -346,7 +346,7 @@ struct SafeSignBlock: View {
                 Text(verbatim: ready.addsASpareOwner
                      ? String(localized: "This is the fix — the Safe gets an owner to spare.")
                      : String(localized: "This Safe needs every owner it has. If this phone goes, it can't be signed for again — or repaired."))
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(ready.addsASpareOwner ? DS.confirmInk : DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -424,10 +424,10 @@ struct SafeSignBlock: View {
             ForEach(Array(described.lines.prefix(Self.batchDrawCap).enumerated()), id: \.offset) { _, line in
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: line.label)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     Spacer(minLength: DS.Space.s2)
                     Text(verbatim: line.value)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .multilineTextAlignment(.trailing)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -437,7 +437,7 @@ struct SafeSignBlock: View {
             if described.lines.count > Self.batchDrawCap {
                 let hidden = described.lines.count - Self.batchDrawCap
                 DSProse.text("\(hidden) more aren't shown. Open your Safe app before signing.")
-                    .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -466,7 +466,7 @@ struct SafeSignBlock: View {
                     Text(verbatim: hidden == 1
                          ? String(localized: "1 more call isn't shown here. Open it in your Safe app before signing.")
                          : String(localized: "\(hidden) more calls aren't shown here. Open them in your Safe app before signing."))
-                        .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                        .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -482,7 +482,7 @@ struct SafeSignBlock: View {
                                        ready: SafeSigner.Ready) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: "\(index + 1)")
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .frame(minWidth: 16, alignment: .trailing)
             VStack(alignment: .leading, spacing: 2) {
                 if call.runsForeignCode {
@@ -493,12 +493,12 @@ struct SafeSignBlock: View {
                     // nested batch, the ordinary shape, and is not this
                     // warning (prd §1249).
                     Text("Runs code as the Safe itself — it can change the owners.")
-                        .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
+                        .dsText(.subhead15).foregroundStyle(DS.destructiveInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Text(verbatim: sentence(for: call.reading, to: call.to,
                                         value: call.value, hash: ready.safeTxHash))
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(Self.rowInk(for: call.reading))
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -613,11 +613,11 @@ struct SafeSignBlock: View {
             case .simulated(.changes(let lines)):
                 if lines.isEmpty {
                     Text(verbatim: String(localized: "No balance of this Safe changes."))
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 } else {
                     ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
                         Text(verbatim: Self.changeText(line))
-                            .dsText(.body17).monospacedDigit()
+                            .dsText(.body20).monospacedDigit()
                             .foregroundStyle(Self.changeInk(line))
                             .lineLimit(1)
                     }
@@ -625,11 +625,11 @@ struct SafeSignBlock: View {
             case .simulated(.reverted(let reason)):
                 Text(verbatim: reason.map { String(localized: "The simulation reverted: \($0)") }
                      ?? String(localized: "The simulation reverted."))
-                    .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             case .notSimulated(let why):
                 Text(verbatim: Self.notSimulatedLine(why))
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

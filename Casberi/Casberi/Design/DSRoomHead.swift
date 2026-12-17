@@ -13,7 +13,7 @@ import SwiftUI
 /// sentence (or a §585 lede), a secondary line under it, a drawing, a few rows,
 /// and tertiary footnotes, inside the same widget surface. The gaps between
 /// those five pieces were `s1`, `s2`, `s3` or `s4` depending on the file, the
-/// footnotes were `label12` in one room and `label12` in the next, the whole
+/// footnotes were `label15` in one room and `label15` in the next, the whole
 /// card was a tap target in eleven rooms and a dead face in the rest, and the
 /// row a ranked room draws existed as ten copies.
 ///
@@ -111,10 +111,10 @@ extension DSRoomChassis {
     /// One line of words under the lead or under the blocks.
     struct Line {
         enum Tone {
-            /// The lead's second sentence — `subhead12`, secondary ink.
+            /// The lead's second sentence — `subhead15`, secondary ink.
             case note
             /// Small print: coverage, staleness, what a cap left off —
-            /// `label12`, tertiary ink.
+            /// `label15`, tertiary ink.
             case quiet
             /// The one register a head may raise its voice in: a fact that can
             /// cost somebody money without their signature (a Safe module).
@@ -391,7 +391,7 @@ extension DSRoomChassis {
 
         private var words: some View {
             Text(verbatim: DSProse.unorphaned(line.text))
-                .dsText(line.tone == .quiet ? .label12 : .subhead12)
+                .dsText(line.tone == .quiet ? .label15 : .subhead15)
                 .foregroundStyle(ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -461,7 +461,7 @@ extension DSRoomChassis {
                           lead: { DSGlyphLead(glyph: glyph) },
                           trailing: {
                               Text(verbatim: line)
-                                  .dsText(.subhead12)
+                                  .dsText(.subhead15)
                                   .foregroundStyle(DS.textSecondary)
                                   .lineLimit(1)
                           },
@@ -506,7 +506,7 @@ extension DSRoomChassis {
                           lead: { DSGlyphLead(glyph: "clock") },
                           trailing: {
                               Text(verbatim: value)
-                                  .dsText(.price17)
+                                  .dsText(.price20)
                                   .foregroundStyle(overdue ? DS.textPrimary : DS.textSecondary)
                                   .monospacedDigit()
                           },
@@ -514,14 +514,14 @@ extension DSRoomChassis {
                               HStack(spacing: DS.Space.s1 + 2) {
                                   if let stamp {
                                       Text(verbatim: stamp)
-                                          .dsText(.label12)
+                                          .dsText(.label15)
                                           .foregroundStyle(Color.fixed("#ffffff"))
                                           .padding(.horizontal, 5)
                                           .padding(.vertical, 1)
                                           .background(fill, in: RoundedRectangle(cornerRadius: 3, style: .continuous))
                                   }
                                   Text(verbatim: kind)
-                                      .dsText(.subhead12)
+                                      .dsText(.subhead15)
                                       .foregroundStyle(DS.textSecondary)
                                       .lineLimit(1)
                               }
@@ -576,7 +576,7 @@ extension DSRoomChassis {
                           HStack(spacing: DS.Space.s2) {
                               if let flag {
                                   Text(verbatim: flag)
-                                      .dsText(.label12)
+                                      .dsText(.label15)
                                       .foregroundStyle(DS.attentionInk)
                               }
                               trailing
@@ -606,7 +606,7 @@ extension DSRoomChassis {
             } label: {
                 HStack(spacing: DS.Space.s1) {
                     Text(verbatim: title)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                     if external {
                         Image(systemName: "arrow.up.right")
                             .dsGlyph(.caption, weight: .semibold)
@@ -669,7 +669,7 @@ extension DSRoomChassis {
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: last)
                     }
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                 }
             }

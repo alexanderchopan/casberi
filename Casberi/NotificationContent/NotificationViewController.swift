@@ -100,16 +100,16 @@ private struct DigestRow: View {
                 // when the card holds several, so one app is not repeated
                 // down every row.
                 Text(verbatim: label)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(.secondary)
                 Spacer(minLength: 8)
                 Text(verbatim: row.at.formatted(.relative(presentation: .named, unitsStyle: .abbreviated)))
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(.secondary)
                     .monospacedDigit()
             }
             Text(verbatim: row.line)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(.primary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -132,7 +132,7 @@ private struct DigestRow: View {
                 .clipShape(shape)
         } else {
             Text(verbatim: String((row.who ?? row.app).prefix(1)).uppercased())
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(.secondary)
                 .frame(width: 26, height: 26)
                 .background(Color.secondary.opacity(0.18), in: shape)

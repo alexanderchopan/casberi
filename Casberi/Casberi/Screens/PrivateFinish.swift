@@ -57,11 +57,11 @@ struct PrivateFinishLines: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(verbatim: headline)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if let note {
                 Text(verbatim: note)
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

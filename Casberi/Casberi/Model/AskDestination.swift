@@ -20,7 +20,7 @@ enum AskDestination {
     /// How many AGENT segments fit beside the device one.
     ///
     /// Two, measured rather than chosen: at the shipped chip metrics
-    /// (`.label12` + a `DS.Face.badge` mark + 10pt side padding) the device
+    /// (`.label15` + a `DS.Face.badge` mark + 10pt side padding) the device
     /// pill plus two named agents fills the row a 390pt phone leaves after
     /// the lower and mic buttons. Seven providers are configurable, so the
     /// rest have to go somewhere, and `split` is where that is decided.

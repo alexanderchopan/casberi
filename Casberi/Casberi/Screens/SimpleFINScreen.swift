@@ -91,17 +91,17 @@ struct SimpleFINScreen: View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             if standing.accounts.isEmpty {
                 Text("Reading your accounts…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             } else {
                 ForEach(standing.accounts, id: \.id) { account in
                     HStack(spacing: DS.Space.s3) {
                         BankMark(connID: account.connID, size: DS.Face.row)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(account.name)
-                                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                                .dsText(.body20).foregroundStyle(DS.textPrimary)
                             if let institution = account.institution {
                                 Text(institution)
-                                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                             }
                         }
                     }
@@ -112,7 +112,7 @@ struct SimpleFINScreen: View {
             // sign-in again is one).
             ForEach(standing.messages, id: \.self) { message in
                 Text(message)
-                    .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    .dsText(.subhead15).foregroundStyle(DS.attentionInk)
             }
             BridgeSyncStatusRows(syncing: syncing,
                                  syncingLine: String(localized: "Reading SimpleFIN…"),

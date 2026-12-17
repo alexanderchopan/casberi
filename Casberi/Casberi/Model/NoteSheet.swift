@@ -13,7 +13,7 @@ import Foundation
 ///   shared notes never did. The app will index a 900-word journal entry,
 ///   answer questions about it and surface it in search — then refuse to show
 ///   you more than a dozen lines of it, with no "more" and nothing to scroll.
-/// - **Prose is set as a caption.** Every body here draws at `body17` in
+/// - **Prose is set as a caption.** Every body here draws at `body20` in
 ///   `textSecondary`, the tier the design system uses for footnotes UNDER a
 ///   fact. On these sources the body is not an annotation of the thing, it IS
 ///   the thing, and it was the quietest text on the screen.
@@ -432,7 +432,7 @@ enum NoteSheet {
     }
 
     /// Past this many characters the body folds. Roughly a screenful at
-    /// `reading17` on a phone: short enough that a fold is rare on an ordinary
+    /// `reading20` on a phone: short enough that a fold is rare on an ordinary
     /// entry, long enough that the fold means something when it happens.
     static let foldLength = 900
 

@@ -57,7 +57,7 @@ struct CardPointersScreen: View {
             // to survive that trip.
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 Text("Your code")
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 // `monoCode40` is the ramp's own device-flow rung, and the
                 // explicit Copy button is a lesson already paid for twice:
                 // GitHub's identical step shipped as bare tap-to-copy and
@@ -75,7 +75,7 @@ struct CardPointersScreen: View {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
                     Text("Waiting for you to approve…")
-                        .dsText(.body17).foregroundStyle(DS.textTertiary)
+                        .dsText(.body20).foregroundStyle(DS.textTertiary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

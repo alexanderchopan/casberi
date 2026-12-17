@@ -47,7 +47,7 @@ struct SafeKeyTray: View {
             VStack(alignment: .leading, spacing: 0) {
                 if erased {
                     DSProse.text("Re-enrolling Face ID erased this key. Have an owner swap it out.")
-                        .dsText(.body17).foregroundStyle(DS.destructiveInk)
+                        .dsText(.body20).foregroundStyle(DS.destructiveInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, DS.Space.s2)
                     AccountLine(label: key.title, end: .acts(String(localized: "Make a new key"))) {
@@ -57,7 +57,7 @@ struct SafeKeyTray: View {
                 } else {
                     lines
                     Text(how)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s4)
                     if needsASafe, let url = URL(string: "https://app.safe.global/new-safe/create") {
@@ -114,7 +114,7 @@ struct SafeKeyTray: View {
                     Image(systemName: "exclamationmark.triangle.fill").dsGlyph(.body)
                         .foregroundStyle(DS.destructive)
                     DSProse.text("\(AddressTail.short(safe.safeAddress)) needs all \(safe.ownerCount) owners. Add one more as a spare.")
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .frame(minHeight: AccountLines.pitch)

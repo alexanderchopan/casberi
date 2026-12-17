@@ -13,10 +13,10 @@ struct ReceivePlace<Extra: View>: View {
 
     /// **HOME'S PITCH (user, 2026-12-05: "on receive, i think we can
     /// collapse the line height so they are like the balances are on the
-    /// home screen"):** every line at Home's place row's 26pt, fact15, the
+    /// home screen"):** every line at Home's place row's 26pt, label15, the
     /// word grey at the leading edge and its value at the trailing.
     static var lineHeight: CGFloat { FeedScreen.homePlacePitch }
-    /// A card's name: `heading20`, a rung over the lines' `heading17`
+    /// A card's name: `heading20`, a rung over the lines' `heading20`
     /// (owner, 2026-12-10), under the deck's Private and Public.
     static var nameRung: DSTextStyle { .heading20 }
 
@@ -69,12 +69,12 @@ struct ReceiveFactLine<Trailing: View>: View {
     var body: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: label)
-                .dsText(.fact15)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
                 .fixedSize()
             Text(verbatim: value)
-                .dsText(.fact15)
+                .dsText(.label15)
                 .foregroundStyle(ink)
                 .multilineTextAlignment(.trailing)
                 .fixedSize(horizontal: false, vertical: true)
@@ -235,7 +235,7 @@ struct ReceivePoolsPlace: View {
             act()
         } label: {
             Text(verbatim: word)
-                .dsText(.fact15)
+                .dsText(.label15)
                 .fontWeight(onCard ? .semibold : nil)
                 .foregroundStyle(onCard ? DS.textPrimary : DS.moveInk)
                 .fixedSize()
@@ -438,17 +438,17 @@ struct ReceiveTacitPlace: View {
                     HStack(spacing: DS.Space.s2) {
                         VStack(alignment: .leading, spacing: 0) {
                             Text(verbatim: ReceiveWords.name(item.place))
-                                .dsText(.fact15).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                .dsText(.label15).foregroundStyle(DS.textPrimary).lineLimit(1)
                             Text(verbatim: item.line)
-                                .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                                .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                                 .minimumScaleFactor(0.8)
                         }
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: AddressTail.short(item.address))
-                            .dsText(.fact15).monospacedDigit()
+                            .dsText(.label15).monospacedDigit()
                             .foregroundStyle(copiedPlace == item.id ? DS.textPrimary : DS.textSecondary).lineLimit(1)
                         (copiedPlace == item.id ? Text("Copied") : Text("Copy"))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .fontWeight(onCard ? .semibold : nil)
                             .foregroundStyle(copiedPlace == item.id && !onCard ? DS.confirmInk : onCard ? DS.textPrimary : DS.moveInk)
                             .contentTransition(.opacity)
@@ -484,14 +484,14 @@ struct ReceiveTacitPlace: View {
         let link = TacitPayLink.link(to: whole, tac: amount)
         return HStack(spacing: DS.Space.s2) {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Request").dsText(.fact15).foregroundStyle(DS.textPrimary).lineLimit(1)
-                Text("A link anyone pays on Tacit").dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                Text("Request").dsText(.label15).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text("A link anyone pays on Tacit").dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                     .minimumScaleFactor(0.8)
             }
             Spacer(minLength: DS.Space.s2)
             TextField(String(localized: "Amount"), text: $requestTAC)
                 .keyboardType(.decimalPad)
-                .dsText(.fact15).monospacedDigit()
+                .dsText(.label15).monospacedDigit()
                 .multilineTextAlignment(.trailing)
                 .foregroundStyle(requestTAC.isEmpty || amount != nil ? DS.textPrimary : DS.attentionInk)
                 .tint(DS.moveInk)
@@ -499,12 +499,12 @@ struct ReceiveTacitPlace: View {
                 .focused($amountFocused)
                 .accessibilityLabel(Text("TAC to request"))
             if !requestTAC.isEmpty {
-                Text(verbatim: "TAC").dsText(.fact15).foregroundStyle(DS.textSecondary)
+                Text(verbatim: "TAC").dsText(.label15).foregroundStyle(DS.textSecondary)
             }
             if let link {
                 ShareLink(item: link,
                           message: Text(amount.map { String(localized: "Pay \($0) TAC") } ?? String(localized: "Pay me in TAC"))) {
-                    Text("Share").dsText(.body17).fontWeight(onCard ? .semibold : nil)
+                    Text("Share").dsText(.body20).fontWeight(onCard ? .semibold : nil)
                         .foregroundStyle(onCard ? DS.textPrimary : DS.moveInk)
                 }
                 .buttonStyle(RowPress())

@@ -59,7 +59,7 @@ struct PhotoViewer: View {
                         .accessibilityHidden(true)
                         .dsGlyph(.feature, weight: .regular)
                     Text("This photo isn't in your library anymore")
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                 }
                 .foregroundStyle(.white.opacity(0.6))
                 .padding(.horizontal, DS.Space.s6)

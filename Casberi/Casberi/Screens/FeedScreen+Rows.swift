@@ -548,7 +548,7 @@ extension FeedScreen {
                 } trailing: {
                     if let due = thing.dueAt {
                         Text(FeedLedeFace.dueLine(due))
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(FeedLedeFace.isOverdue(due)
                                              ? DS.attentionInk : DS.textTertiary)
                     }

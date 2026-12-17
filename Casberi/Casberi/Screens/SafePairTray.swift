@@ -87,7 +87,7 @@ private struct SafePasteField: View {
 
     var body: some View {
         TextField(prompt, text: $text, axis: .vertical)
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(DS.textPrimary)
             .tint(DS.pickInk)
             .keyboardType(.asciiCapable)

@@ -154,7 +154,7 @@ struct BridgeStepLines: View {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                     if numbered {
                         Text("\(i + startingAt)")
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textTertiary)
                             .frame(width: 13, alignment: .trailing)
                     }
@@ -163,7 +163,7 @@ struct BridgeStepLines: View {
                     // three steps out-weighed the rows they explained; the
                     // answer to that was fewer words, not smaller ones.
                     DSProse.text(resolving: text)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     Spacer(minLength: 0)
@@ -233,11 +233,11 @@ struct AgentActiveStatusRow: View {
                     Image(systemName: "checkmark.circle.fill")
                         .foregroundStyle(DS.confirm)
                     DSProse.text("\(provider.agent) is your default agent.")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                 } else {
                     Text(active.map { "\($0.agent) is your default agent." }
                          ?? "\(provider.agent) is saved but not your default.")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
                     // The row's trailing verb, not a capsule (prd §746).
                     Button {
@@ -296,7 +296,7 @@ struct BridgeSyncStatusRows: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner()
                 Text(DSProse.unorphaned(syncingLine))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textTertiary)
             }
             .padding(.leading, accountAct ? actInset : 0)
@@ -319,7 +319,7 @@ struct BridgeSyncStatusRows: View {
                         CountUpText(text: proof.line)
                     }
                 }
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(failed ? DS.attentionInk : DS.confirmInk)
             }
             .padding(.leading, accountAct ? actInset : 0)
@@ -384,9 +384,9 @@ struct BridgeSearchResultRow: View {
             HStack(spacing: DS.Space.s3) {
                 BridgeLogo(imageURL: imageURL, fallbackIcon: fallbackIcon)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(title).dsText(.body17).foregroundStyle(DS.textPrimary)
+                    Text(title).dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
-                    Text(subtitle).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    Text(subtitle).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }
                 Spacer()

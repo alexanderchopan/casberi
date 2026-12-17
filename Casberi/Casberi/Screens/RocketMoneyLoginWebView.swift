@@ -62,14 +62,14 @@ struct RocketMoneyLoginWebView: View {
                 if let failure {
                     stateBlock {
                         Text(failure)
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary)
                             .multilineTextAlignment(.center)
                         Button("Reload Rocket Money's sign-in") {
                             self.failure = nil
                             loading = true
                             reloadCount += 1
                         }
-                        .dsText(.body17).foregroundStyle(DS.pickInk)
+                        .dsText(.body20).foregroundStyle(DS.pickInk)
                         .padding(.horizontal, DS.Space.s4)
                         .dsTapTarget(Capsule(style: .continuous))
                     }
@@ -77,7 +77,7 @@ struct RocketMoneyLoginWebView: View {
                     stateBlock {
                         DSSpinner(size: .regular)
                         Text("Opening Rocket Money's sign-in…")
-                            .dsText(.body17).foregroundStyle(DS.textTertiary)
+                            .dsText(.body20).foregroundStyle(DS.textTertiary)
                     }
                 }
             }
@@ -88,7 +88,7 @@ struct RocketMoneyLoginWebView: View {
                     HStack(spacing: DS.Space.s2) {
                         DSSpinner()
                         Text("Setting up your account…")
-                            .dsText(.body17).foregroundStyle(DS.textTertiary)
+                            .dsText(.body20).foregroundStyle(DS.textTertiary)
                     }
                     .padding(DS.Space.s3)
                     .frame(maxWidth: .infinity)

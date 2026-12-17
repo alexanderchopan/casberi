@@ -180,7 +180,7 @@ struct MoveReadyReceipt: View {
             DSHaptic.selection()
         } label: {
             HStack(spacing: DS.Space.s2) {
-                Text("Details").dsText(.body17)
+                Text("Details").dsText(.body20)
                 Image(systemName: open ? "chevron.up" : "chevron.down").dsGlyph(.caption, weight: .semibold)
                     .dsSymbolSwap(open)
                     .accessibilityHidden(true)
@@ -232,7 +232,7 @@ struct MoveListHeader: View {
 
     var body: some View {
         Text(verbatim: text)
-            .dsText(quiet ? .fact15 : .heading17)
+            .dsText(quiet ? .label15 : .heading20)
             .fontWeight(quiet ? .medium : .bold)
             .foregroundStyle(quiet ? DS.textSecondary : DS.textPrimary)
             // The list's first head stands on its top: the deck's own gap

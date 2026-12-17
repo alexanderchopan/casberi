@@ -36,7 +36,7 @@ struct WalletDelegationSheet: View {
                     .settleIn(delay: 0.08)
                 if delegation.isUnknown {
                     Text("If you didn’t sign this, move your money to a new account.")
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.destructiveInk)
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
@@ -46,9 +46,9 @@ struct WalletDelegationSheet: View {
                 SheetCard(name: String(localized: "Details")) {
                     ForEach(facts, id: \.label) { fact in
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-                            Text(verbatim: fact.label).dsText(.body17).foregroundStyle(DS.textPrimary)
+                            Text(verbatim: fact.label).dsText(.body20).foregroundStyle(DS.textPrimary)
                             Spacer(minLength: DS.Space.s2)
-                            Text(verbatim: fact.value).dsText(.body17).foregroundStyle(DS.textSecondary)
+                            Text(verbatim: fact.value).dsText(.body20).foregroundStyle(DS.textSecondary)
                                 .multilineTextAlignment(.trailing)
                         }
                         .padding(.vertical, DS.Space.s2)
@@ -75,7 +75,7 @@ struct WalletDelegationSheet: View {
             VStack(spacing: DS.Space.s3) {
                 AssetMark(name: delegation.name ?? "", size: DS.Face.sheet)
                 Text(verbatim: delegation.name ?? AddressTail.short(delegation.delegate))
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(2)
                     .multilineTextAlignment(.center)
@@ -86,13 +86,13 @@ struct WalletDelegationSheet: View {
                 .lineLimit(1).minimumScaleFactor(0.5)
                 .padding(.top, DS.Space.s2)
             Text(verbatim: networks)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
                 .padding(.top, DS.Space.s1)
             if delegation.isUnknown {
                 Text("Unknown")
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(DS.destructiveInk)
                     .padding(.top, DS.Space.s2)
             }

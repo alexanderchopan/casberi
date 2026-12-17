@@ -39,7 +39,7 @@ struct PriceObjectCard<Evidence: View>: View {
             VStack(alignment: .leading, spacing: 0) {
                 if !headDrawn, let name = object.name, !name.isEmpty {
                     Text(verbatim: name)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
                 if !headDrawn {
@@ -62,7 +62,7 @@ struct PriceObjectCard<Evidence: View>: View {
 
                 if let sentence = object.sentence {
                     Text(verbatim: sentence)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s4)
                 }
@@ -139,7 +139,7 @@ struct PriceObjectCard<Evidence: View>: View {
         // A FACT, so a word and not a pill (prd §746). The ink carries the
         // direction, and a number takes no weight (prd §782).
         return Text(verbatim: "\(PriceObject.percent(move.change)) · \(move.window)")
-            .dsText(.subhead12)
+            .dsText(.subhead15)
             .monospacedDigit()
             .foregroundStyle(ink)
     }

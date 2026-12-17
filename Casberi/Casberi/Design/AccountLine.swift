@@ -97,7 +97,7 @@ struct AccountLine<Trailing: View>: View {
 
     private var labelText: some View {
         Text(verbatim: label)
-            .dsText(.body17)
+            .dsText(.body20)
             .fontWeight(strong ? .semibold : nil)
             .foregroundStyle(labelInk)
     }
@@ -120,7 +120,7 @@ struct AccountLine<Trailing: View>: View {
                 Text(verbatim: useShort ? (short ?? value) : value)
                 .lineLimit(aligned ? 1 : nil)
                 .fixedSize(horizontal: aligned, vertical: !aligned)
-                .dsText(.body17)
+                .dsText(.body20)
                 .fontWeight(strong ? .semibold : nil)
                 .foregroundStyle(ink)
                 .layoutPriority(1)
@@ -150,7 +150,7 @@ struct AccountLine<Trailing: View>: View {
                 .accessibilityHidden(true)
         case .acts(let word, let busy):
             Text(verbatim: word)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(busy ? DS.textTertiary : DS.pickInk)
                 .lineLimit(1)
                 .fixedSize()
@@ -177,7 +177,7 @@ struct AccountSubhead: View {
 
     var body: some View {
         Text(verbatim: text)
-            .dsText(.heading17)
+            .dsText(.heading20)
             .fontWeight(.bold)
             .foregroundStyle(DS.textPrimary)
             .frame(minHeight: 32, alignment: .bottomLeading)
@@ -262,7 +262,7 @@ struct AccountSwitch: View {
             DSHaptic.selection()
         } label: {
             Text(verbatim: word)
-                .dsText(.fact15)
+                .dsText(.label15)
                 .lineLimit(1)
                 .foregroundStyle(lit ? DS.textPrimary : DS.textSecondary)
                 .padding(.horizontal, 10)
@@ -314,13 +314,13 @@ struct AccountCopyRow: View {
                 HStack(spacing: DS.Space.s2) {
                     if let mark { ReceiveMark(image: mark) }
                     Text(verbatim: name)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(ink)
                         .lineLimit(1)
                 }
                 if let line {
                     Text(verbatim: line)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(ink == DS.textPrimary ? DS.textSecondary : ink)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.leading, mark == nil ? 0 : ReceiveMark.side + DS.Space.s2)

@@ -198,7 +198,7 @@ struct DSLeadCast: View {
     /// among portraits would read as the loudest member of the cast.
     private func counter(_ rest: Int) -> some View {
         Text(verbatim: "+\(rest)")
-            .dsText(.label12)
+            .dsText(.label15)
             .foregroundStyle(DS.textSecondary)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
@@ -269,7 +269,7 @@ struct DSLeadQuote: View {
                 }
                 // `verbatim:` — a handle is data, never a string to localize.
                 Text(verbatim: "@\(SocialThread.shortHandle(card.handle))")
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
@@ -280,7 +280,7 @@ struct DSLeadQuote: View {
             // as a failed fetch.
             if !card.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                 Text(card.text)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(lines)
                     .multilineTextAlignment(.leading)
@@ -328,11 +328,11 @@ struct DSLeadFacts: View {
             ForEach(Array(Self.ranked(facts).prefix(limit).enumerated()), id: \.offset) { _, fact in
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: fact.label)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                     Text(verbatim: fact.value)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                         .truncationMode(.tail)

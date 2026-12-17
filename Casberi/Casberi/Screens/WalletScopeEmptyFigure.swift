@@ -56,7 +56,7 @@ struct WalletScopeEmptyFigure: View {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 DSSkeletonFigure(figure: section.skeleton)
                 Text(verbatim: words)
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(2)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .modifier(WaitingBubble(on: padded))

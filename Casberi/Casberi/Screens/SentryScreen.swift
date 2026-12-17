@@ -136,7 +136,7 @@ struct SentryScreen: View {
     @ViewBuilder private var orgBlock: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text("Which organization should I read?")
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
             ForEach(orgs, id: \.slug) { org in
                 BridgeSearchResultRow(
                     imageURL: nil, fallbackIcon: "Sentry",
@@ -157,10 +157,10 @@ struct SentryScreen: View {
                 BridgeIcon(name: "Sentry", size: DS.Mark.list, circular: false)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(SentryAccount.orgName.isEmpty ? org : SentryAccount.orgName)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Text("\(SentryAccount.host)/\(org)")
-                        .dsText(.label12).foregroundStyle(DS.textTertiary)
+                        .dsText(.label15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: 0)

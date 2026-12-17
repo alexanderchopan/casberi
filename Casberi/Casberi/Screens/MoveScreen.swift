@@ -454,7 +454,7 @@ struct MoveScreen: View, Equatable {
                 VStack(alignment: .leading, spacing: DS.Space.s3) {
                     if let recoverable {
                         Text(verbatim: recoverable.address)
-                            .dsText(.mono12)
+                            .dsText(.mono15)
                             .foregroundStyle(DS.textSecondary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
@@ -463,7 +463,7 @@ struct MoveScreen: View, Equatable {
                         (arriving
                          ? Text("Found in your iCloud Keychain. It replaces the new, empty account here, and your other \(ThisDevice.name) stops sending from it.")
                          : Text("Found in your iCloud Keychain. Your other \(ThisDevice.name) stops sending from it."))
-                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     } else {
                         // The one fact that decides the tap (§1442j); the rest
@@ -472,7 +472,7 @@ struct MoveScreen: View, Equatable {
                         // move is the app's — swap, send, buy, a key or a
                         // limit changed (prd §1500).
                         Text("Face ID approves every move.")
-                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
                         // What Create makes, drawn before it exists (prd
                         // §1731, §769): each network at the picker's row.
                         VStack(alignment: .leading, spacing: 0) {
@@ -498,7 +498,7 @@ struct MoveScreen: View, Equatable {
                     }
                     if let note {
                         Text(verbatim: note.text)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(note.failure ? DS.attentionInk : DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -528,7 +528,7 @@ struct MoveScreen: View, Equatable {
                     }
                 } label: {
                     (arriving ? Text("Not this one") : Text("New account"))
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                         .fixedSize()

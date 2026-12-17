@@ -137,8 +137,8 @@ struct WalletHistoryScreen: View {
         .listSectionSpacing(.compact)
         .scrollContentBackground(.hidden)
         .dsAdaptiveContentWidth()
-        // A Wallet page reads a step larger (B1, 2026-12-10).
-        .environment(\.dsLargerRows, true)
+        // A Wallet page stands at the airier pitch (B1, 2026-12-10).
+        .environment(\.dsAiryRows, true)
         .dsPageBackground()
         .dsSoftScrollEdges()
         .dsScreenTitle(title)
@@ -200,12 +200,12 @@ private struct WalletHistoryRow: View {
                 if let money = moneyAmount {
                     // `BandRow`'s rung since §1818: one size at a row's right.
                     Text(money.text)
-                        .dsText(.fact15).fontWeight(.semibold)
+                        .dsText(.label15).fontWeight(.semibold)
                         .foregroundStyle(money.received ? DS.confirmInk : DS.textPrimary)
                         .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
                 }
                 Text(shortTime(thing.capturedAt))
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .monospacedDigit()
             }
         }

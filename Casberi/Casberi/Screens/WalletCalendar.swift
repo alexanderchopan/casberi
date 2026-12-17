@@ -63,7 +63,7 @@ struct WalletCalendar: View {
             HStack(spacing: 0) {
                 ForEach(Array(Self.weekdayLetters(cal).enumerated()), id: \.offset) { _, letter in
                     Text(verbatim: letter)
-                        .dsText(.label12).foregroundStyle(DS.textTertiary)
+                        .dsText(.label15).foregroundStyle(DS.textTertiary)
                         .frame(maxWidth: .infinity)
                 }
             }
@@ -136,7 +136,7 @@ struct WalletCalendar: View {
                 }
             } else {
                 Text(verbatim: label)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .monospacedDigit()
                     .lineLimit(1)
                     .foregroundStyle(isToday ? DS.onPickInk : (isPast ? DS.textTertiary : DS.textSecondary))

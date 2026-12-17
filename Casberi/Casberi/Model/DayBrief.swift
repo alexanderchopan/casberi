@@ -146,7 +146,7 @@ enum DayBrief {
         String(localized: "What's going on")
     }
 
-    /// Roughly what fits the capsule's detail line at `subhead12` on the
+    /// Roughly what fits the capsule's detail line at `subhead15` on the
     /// narrowest phone — a character budget, not a measurement, which is why
     /// the clamp leaves margin rather than filling to the pixel. Bigger than
     /// the one-line version's was: naming the brief moved the weekday out of

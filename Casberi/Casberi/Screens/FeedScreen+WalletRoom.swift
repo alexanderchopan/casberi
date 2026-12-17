@@ -841,7 +841,7 @@ extension FeedScreen {
     /// "What you hold" and "Today" are peers because they ARE peers (both are
     /// top-level blocks of one room); and a second, smaller tier would mean
     /// inventing a rung the ramp doesn't carry between `heading24` and
-    /// `label12`, for one screen.
+    /// `label15`, for one screen.
     ///
     /// **Never rendered over nothing.** Every card here self-gates, so a
     /// header emitted unconditionally would promise content on the wallets
@@ -1048,7 +1048,7 @@ extension FeedScreen {
                         let names = Set(open.map(\.spender)).count
                         Text(verbatim: names == 1 ? String(localized: "\(first.spender) has no limit")
                                                   : String(localized: "\(names) have no limit"))
-                            .dsText(.fact15).foregroundStyle(DS.attentionInk)
+                            .dsText(.label15).foregroundStyle(DS.attentionInk)
                             .lineLimit(1).minimumScaleFactor(0.8)
                     }
                 }
@@ -1755,7 +1755,7 @@ extension FeedScreen {
     func walletFreshLine(_ count: Int) -> some View {
         Text(count == 1 ? String(localized: "1 new since you last looked")
                         : String(localized: "\(count) new since you last looked"))
-            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             .lineLimit(1)
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, DSRoomChassis.rowInset)
@@ -1905,7 +1905,7 @@ extension FeedScreen {
                             // delight", 10):** each day's bubble carries the
                             // page's own fact; out stays grey.
                             Text(verbatim: words)
-                                .dsText(.fact15)
+                                .dsText(.label15)
                                 .foregroundStyle((nets[label] ?? 0) >= 0.005 ? DS.confirmInk : DS.textSecondary)
                                 .monospacedDigit()
                                 .lineLimit(1)
@@ -1963,7 +1963,7 @@ extension FeedScreen {
                                     // The heading says it waits on you (prd §1378).
                                     .environment(\.dsUnderNeedsYou, label == Self.needsYouGroup)
                                     // Holdings' 15pt line, as every move row here (prd §2024).
-                                    .environment(\.dsFeedLine, .fact15)
+                                    .environment(\.dsFeedLine, .label15)
                             }
                         }
                     default:
@@ -2007,10 +2007,10 @@ extension FeedScreen {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 Text(verbatim: WalletDust.words(count: count))
-                    .dsText(steady ? .fact15 : .body17).lineLimit(1)
+                    .dsText(steady ? .label15 : .body20).lineLimit(1)
                 if !steady {
                     Spacer(minLength: DS.Space.s2)
-                    Text(verbatim: figure).dsText(.fact15).monospacedDigit().lineLimit(1)
+                    Text(verbatim: figure).dsText(.label15).monospacedDigit().lineLimit(1)
                 }
                 Image(systemName: "chevron.right")
                     .dsGlyph(.caption, weight: .semibold)
@@ -2451,6 +2451,9 @@ extension FeedScreen {
     /// mark, the name, the money; a grey line only where it says something
     /// the mark and the sign do not, and the row is centred without one. Money
     /// in is green. A fold's head opens its members in place, not a sheet.
+    /// A steady row's height, a line or none (2026-12-15).
+    static let steadyRowPitch: CGFloat = DS.Face.ledger + DS.Space.s3
+
     func walletSteadyRow(_ s: WalletSteady, thing: Thing, index: Int, fold: String? = nil) -> some View {
         let open = fold.map { walletDustOpen.contains($0) } ?? false
         let inGreen = s.ink == .into
@@ -2468,11 +2471,11 @@ extension FeedScreen {
                 walletSteadyLead(s.lead, name: s.name, thing: thing)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: s.name)
-                        .dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if !s.line.isEmpty {
                         Text(verbatim: s.line)
-                            .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                            .dsText(.label15).foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                     }
                 }
@@ -2480,14 +2483,14 @@ extension FeedScreen {
                 VStack(alignment: .trailing, spacing: 2) {
                     if let money = s.money {
                         Text(verbatim: money)
-                            .dsText(.price17).fontWeight(inGreen ? .semibold : .medium)
+                            .dsText(.price20).fontWeight(inGreen ? .semibold : .medium)
                             .foregroundStyle(inGreen ? DS.confirmInk : DS.textPrimary)
                             .monospacedDigit()
                             .lineLimit(1)
                     }
                     if let gave = s.gave {
                         Text(verbatim: gave)
-                            .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                            .dsText(.label15).foregroundStyle(DS.textSecondary)
                             .monospacedDigit()
                             .lineLimit(1)
                     }
@@ -2495,7 +2498,7 @@ extension FeedScreen {
                 .layoutPriority(1)
             }
             // One height with a line or without: 60 from row to row.
-            .frame(minHeight: DS.Face.ledger + DS.Space.s3)
+            .frame(minHeight: Self.steadyRowPitch)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
@@ -2518,10 +2521,10 @@ extension FeedScreen {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 Text(verbatim: left)
-                    .dsText(.fact15).monospacedDigit().lineLimit(1)
+                    .dsText(.label15).monospacedDigit().lineLimit(1)
                 Spacer(minLength: DS.Space.s2)
                 if !right.isEmpty {
-                    Text(verbatim: right).dsText(.fact15).monospacedDigit().lineLimit(1)
+                    Text(verbatim: right).dsText(.label15).monospacedDigit().lineLimit(1)
                 }
             }
             .foregroundStyle(DS.textSecondary)
@@ -2567,18 +2570,18 @@ extension FeedScreen {
                     // The pair is the name, the verb and the quantity the
                     // line (prd §2025), as the ingest's own "Moved" row reads.
                     Text(route)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     // A bank's amount is the dollars on the right already.
                     Text(bankMove ? (bank.map { String(localized: "Moved · \($0)") } ?? String(localized: "Moved"))
                          : amount.isEmpty ? String(localized: "Moved") : String(localized: "Moved · \(amount)"))
-                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
                 Spacer(minLength: DS.Space.s2)
                 if let money {
                     Text(money)
-                        .dsText(.price17).foregroundStyle(DS.textSecondary)
+                        .dsText(.price20).foregroundStyle(DS.textSecondary)
                         .monospacedDigit()
                         .lineLimit(1)
                 }
@@ -2768,7 +2771,7 @@ extension FeedScreen {
                 let large = typeSize.isAccessibilitySize
                 let lines: Int? = large ? nil : DSThreadBubble.lines
                 let toldFigure = Text(trailing)
-                    .dsText(.price17)
+                    .dsText(.price20)
                     .foregroundStyle(stays ? DS.textSecondary
                                      : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
                                      : DS.textPrimary)
@@ -2784,12 +2787,12 @@ extension FeedScreen {
                         mark
                         VStack(alignment: .leading, spacing: 2) {
                             Text(who)
-                                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                                .dsText(.body20).foregroundStyle(DS.textPrimary)
                                 .lineLimit(lines)
                                 .fixedSize(horizontal: false, vertical: true)
                             if !line.isEmpty {
                                 Self.walletStateLine(line, waiting: true)
-                                    .dsText(.fact15)
+                                    .dsText(.label15)
                                     .lineLimit(lines)
                                     .fixedSize(horizontal: false, vertical: true)
                             }
@@ -2814,7 +2817,7 @@ extension FeedScreen {
                 mark
                 VStack(alignment: .leading, spacing: 2) {
                     Text(who)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if !line.isEmpty {
                         // 15 in secondary ink, Holdings' line (prd §2024); a
@@ -2822,7 +2825,7 @@ extension FeedScreen {
                         // Only the state WORD takes it (§1004, design pass
                         // D10): "Sending" amber, "· €141 arrives" grey.
                         Self.walletStateLine(line, waiting: acted?.waits == true || Self.walletIsUnderWay(thing))
-                            .dsText(.fact15)
+                            .dsText(.label15)
                             .lineLimit(1)
                     }
                 }
@@ -2830,7 +2833,7 @@ extension FeedScreen {
                 // − out in the primary ink, + in green, what stayed yours grey
                 // (prd §2025); a look-alike token never wears the green.
                 Text(trailing)
-                    .dsText(.price17)
+                    .dsText(.price20)
                     .foregroundStyle(stays ? DS.textSecondary
                                      : trailing.hasPrefix("+") && !thing.hasSecurityFlag("symbol") ? DS.confirmInk
                                      : amount.known || acted?.figure != nil ? DS.textPrimary : DS.textTertiary)
@@ -3145,7 +3148,7 @@ struct WalletSeatLatestLead: View {
                 Text(verbatim: "·")
                 LiveTimeText(date: thing.capturedAt)
             }
-            .dsText(.subhead12)
+            .dsText(.subhead15)
             .foregroundStyle(DS.textTertiary)
             Text(thing.title)
                 .dsText(.heading28)
@@ -3154,7 +3157,7 @@ struct WalletSeatLatestLead: View {
             // A link is no line to read (prd §1070's rule, kept here too).
             if !thing.content.isEmpty, !FeedLedeCard.isBareLink(thing.content) {
                 Text(thing.content)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(3)
             }

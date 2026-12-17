@@ -79,7 +79,7 @@ struct SignerRequestSheet: View {
     @ViewBuilder private var kept: some View {
         Text(signer.map { String(localized: "Approve in the wallet holding \(AddressTail.short($0, wholeUpTo: 4)).") }
              ?? String(localized: "Approve in your wallet."))
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(DS.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
         // Opened, never asked `canOpenURL` first: a wallet's own scheme is
@@ -95,7 +95,7 @@ struct SignerRequestSheet: View {
                         ?? String(localized: "Approve twice in the wallet you want: connect, then sign."))
                      : (signer.map { String(localized: "Scan with \(AddressTail.short($0, wholeUpTo: 4)) in its wallet, then approve.") }
                         ?? String(localized: "Scan with the wallet you want, then approve twice: connect, then sign.")))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if !onPhone, let code = Self.code(url.absoluteString) {
@@ -110,10 +110,10 @@ struct SignerRequestSheet: View {
                         codeImage(code, side: 96)
                         VStack(alignment: .leading, spacing: DS.Space.s1) {
                             Text("Wallet on another phone?")
-                                .dsText(.heading17)
+                                .dsText(.heading20)
                                 .foregroundStyle(DS.textPrimary)
                             Text("Scan this with its camera.")
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(DS.textSecondary)
                         }
                         .fixedSize(horizontal: false, vertical: true)
@@ -139,7 +139,7 @@ struct SignerRequestSheet: View {
             DSSpinner()
             Text(ask.reads && ask.link == nil ? String(localized: "Getting a link")
                  : signer == nil ? String(localized: "Waiting for your wallet") : String(localized: "Waiting for your Signer"))
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
         }
     }
@@ -170,7 +170,7 @@ struct SignerRequestSheet: View {
         }
         if copiedInstead {
             Text("No wallet here opens it: the link is copied, paste it in yours.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         DSCopyRow(value: url.absoluteString, label: "Copy link", sensitive: true)
@@ -187,7 +187,7 @@ struct SignerRequestSheet: View {
                     .frame(width: DS.Mark.row, height: DS.Mark.row)
                     .clipShape(RoundedRectangle(cornerRadius: DS.Radius.appIcon(DS.Mark.row), style: .continuous))
                     .accessibilityHidden(true)
-                Text(verbatim: wallet.name).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                Text(verbatim: wallet.name).dsText(.heading20).foregroundStyle(DS.textPrimary)
                 Spacer(minLength: 0)
             }
             .frame(minHeight: DSFeed.headHeight)

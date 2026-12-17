@@ -101,7 +101,7 @@ struct TikTokImportScreen: View {
                         .foregroundStyle(DS.brandInk)
                     Text(TikTokLiveAuth.username.map { "Live — signed in as @\($0)" }
                          ?? String(localized: "Live — your own account, signed in"))
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }

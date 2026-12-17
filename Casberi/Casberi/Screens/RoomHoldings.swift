@@ -96,7 +96,7 @@ struct RoomHoldingsRows: View {
                       title: cell.name,
                       subtitleText: nil) {
                 Text(cell.amount)
-                    .dsText(.price17)
+                    .dsText(.price20)
                     .foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
                     .lineLimit(1)

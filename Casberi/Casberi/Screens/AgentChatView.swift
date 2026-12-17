@@ -108,7 +108,7 @@ struct AgentChatThread: View {
                         turns = []
                     } label: {
                         Text("Start a new conversation")
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.pickInk)
                     }
                     .buttonStyle(RowPress())
@@ -119,7 +119,7 @@ struct AgentChatThread: View {
                         HStack(spacing: DS.Space.s2) {
                             DSSpinner()
                             Text("Asking \(source)…")
-                                .dsText(.subhead12)
+                                .dsText(.subhead15)
                                 .foregroundStyle(DS.textSecondary)
                         }
                     }
@@ -170,7 +170,7 @@ struct AgentChatEntry: View {
     var body: some View {
         HStack(alignment: .bottom, spacing: DS.Space.s2) {
             TextField(String(localized: "Ask \(source)"), text: $draft, axis: .vertical)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .tint(DS.pickInk)
                 .lineLimit(1...6)

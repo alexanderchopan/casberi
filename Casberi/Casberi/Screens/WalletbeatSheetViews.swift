@@ -45,7 +45,7 @@ struct WalletbeatIncidentHead: View {
 
 			if let summary = thing.summary, !summary.isEmpty {
 				Text(summary)
-					.dsText(.reading17)
+					.dsText(.reading20)
 					.foregroundStyle(DS.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)
 					.textSelection(.enabled)
@@ -86,7 +86,7 @@ struct WalletbeatIncidentHead: View {
 					// "Walletbeat rates it …", never a bare severity word: the judgment is
 					// theirs and every surface in this feature says so.
 					Text(String(localized: "Walletbeat rates it \(severity.label)"))
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 				}
 			}
@@ -161,7 +161,7 @@ struct WalletbeatIncidentHead: View {
 	private func sources(_ sources: [WalletbeatSource]) -> some View {
 		VStack(alignment: .leading, spacing: DS.Space.s2) {
 			Text(String(localized: "Sources"))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 			ForEach(sources, id: \.url) { source in
 				Button {
@@ -171,12 +171,12 @@ struct WalletbeatIncidentHead: View {
 					HStack(alignment: .top, spacing: DS.Space.s3) {
 						VStack(alignment: .leading, spacing: 2) {
 							Text(source.label)
-								.dsText(.subhead12)
+								.dsText(.subhead15)
 								.foregroundStyle(DS.textPrimary)
 								.multilineTextAlignment(.leading)
 								.fixedSize(horizontal: false, vertical: true)
 							Text(WalletbeatNewsParse.host(of: source.url))
-								.dsText(.label12)
+								.dsText(.label15)
 								.foregroundStyle(DS.textTertiary)
 						}
 						Spacer(minLength: DS.Space.s2)
@@ -198,7 +198,7 @@ struct WalletbeatIncidentHead: View {
 	@ViewBuilder
 	private func stamp(_ facts: WalletbeatIncidentFacts?) -> some View {
 		Text(String(localized: "Published \(Self.day.string(from: facts?.publishedAt ?? thing.capturedAt)) · From Walletbeat, an open registry of wallet practices"))
-			.dsText(.label12)
+			.dsText(.label15)
 			.foregroundStyle(DS.textTertiary)
 			.fixedSize(horizontal: false, vertical: true)
 	}
@@ -230,14 +230,14 @@ struct WalletbeatRevisionHead: View {
 			if !inFrame {
 			VStack(alignment: .leading, spacing: DS.Space.s2) {
 				Text(String(localized: "Walletbeat revised its review"))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.brandHue(for: "walletbeat") ?? DS.brandInk)
 				Text(attribute?.name ?? thing.title)
 					.dsText(.heading40)
 					.foregroundStyle(DS.textPrimary)
 					.fixedSize(horizontal: false, vertical: true)
 				Text(String(localized: "\(name) · \(revision.after.isJudged ? String(localized: "now rated") : String(localized: "no longer rated"))"))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 			}
 			}
@@ -272,7 +272,7 @@ struct WalletbeatRevisionHead: View {
 
 			if let summary = thing.summary, !summary.isEmpty {
 				Text(summary)
-					.dsText(.reading17)
+					.dsText(.reading20)
 					.foregroundStyle(DS.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)
 					.textSelection(.enabled)
@@ -281,7 +281,7 @@ struct WalletbeatRevisionHead: View {
 			Text(revision.day.map {
 				String(localized: "Revised \($0) · their judgment, not ours")
 			} ?? String(localized: "Their judgment, not ours"))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 				.fixedSize(horizontal: false, vertical: true)
 		}

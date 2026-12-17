@@ -456,7 +456,7 @@ check("caption with no grant date",
       AddressSpine.standingCaption([("Manages all Doodles", nil, true)],
                                    now: now, calendar: cal),
       "Manages all Doodles.")
-// Past the cap it counts rather than writing a paragraph at body17.
+// Past the cap it counts rather than writing a paragraph at body20.
 // The overflow clause is asserted INFLECTED (2026-09-15). It was asserted as
 // raw `^[…](inflect: true)` markup, reasoning that no catalog was present to
 // resolve it — but the markup came back raw in the APP too, because

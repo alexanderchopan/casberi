@@ -96,7 +96,7 @@ struct OnItsWaySheet: View {
             .frame(width: 24)
             .accessibilityHidden(true)
             Text(verbatim: waits ? (item.needs ?? item.steps[n]) : item.steps[n])
-                .dsText(phase == .now ? .heading17 : .body17)
+                .dsText(phase == .now ? .heading20 : .body20)
                 .foregroundStyle(waits ? DS.attentionInk : phase == .now ? DS.textPrimary : phase == .done ? DS.textSecondary : DS.textTertiary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)

@@ -121,16 +121,16 @@ struct AWSScreen: View {
         VStack(alignment: .leading, spacing: 2) {
             if let standing {
                 Text(AWSRoom.headline(standing))
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                 if let resources = AWSRoom.resourceLine(standing) {
                     Text(resources)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 Text(standing.region)
-                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                    .dsText(.label15).foregroundStyle(DS.textTertiary)
             } else {
                 Text("Reading your account…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
             BridgeSyncStatusRows(syncing: syncing,
                                  syncingLine: String(localized: "Reading AWS…"),

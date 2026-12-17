@@ -64,7 +64,7 @@ struct PlaceRail: View {
                 mark(tab, on: on, taps: taps[tab] ?? 0)
                     .frame(height: 26)
                 Text(verbatim: tab.label)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(on ? DS.brandInk : DS.textPrimary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -99,14 +99,14 @@ struct PlaceRail: View {
         if DSDemoMark.inWindowTitle, DSDemoMark.marking {
             VStack(spacing: 2) {
                 Text("Demo")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                 Button {
                     DSHaptic.tap()
                     chrome.demoExitRequest += 1
                 } label: {
                     Text("Exit")
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.pickInk)
                         .frame(width: Self.tileWidth, height: 28)
                         // DRAWN 28, TARGETED 44.

@@ -40,7 +40,7 @@ struct ImportActivity: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     Text(count(context.state))
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .monospacedDigit()
                 }
                 DynamicIslandExpandedRegion(.center) {

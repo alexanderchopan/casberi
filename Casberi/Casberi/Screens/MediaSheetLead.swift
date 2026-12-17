@@ -91,7 +91,7 @@ struct MediaSheetLead: View {
                 BridgeIcon(name: thing.source, size: DS.Face.badge * 1.8, circular: true)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: channel ?? thing.source)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     whenLine(lead: channel == nil ? nil : thing.source)
@@ -111,7 +111,7 @@ struct MediaSheetLead: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: channel ?? thing.source)
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(2)
                 whenLine(lead: nil)
@@ -146,7 +146,7 @@ struct MediaSheetLead: View {
             Text(verbatim: thing.capturedAt.formatted(date: .omitted, time: .shortened))
                 .foregroundStyle(DS.textSecondary)
         }
-        .dsText(.body17)
+        .dsText(.body20)
         .lineLimit(1)
     }
 
@@ -161,12 +161,12 @@ struct MediaSheetLead: View {
                 } label: {
                     HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                         Text(verbatim: chapter.stamp)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .monospacedDigit()
                             .foregroundStyle(DS.pickInk)
                             .frame(minWidth: 48, alignment: .leading)
                         Text(verbatim: chapter.label)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                             .lineLimit(2)
                         Spacer(minLength: 0)
@@ -335,10 +335,10 @@ private struct MediaVerticalFrame: View {
                         VStack(alignment: .leading, spacing: DS.Space.s2) {
                             if let handle {
                                 Text(verbatim: handle)
-                                    .dsText(.heading17)
+                                    .dsText(.heading20)
                             }
                             Text(verbatim: caption)
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .lineLimit(4)
                                 .multilineTextAlignment(.leading)
                         }
@@ -376,7 +376,7 @@ private struct MediaWords: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(verbatim: text)
-                .dsText(.reading17)
+                .dsText(.reading20)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(open ? nil : 3)
                 .fixedSize(horizontal: false, vertical: true)
@@ -385,7 +385,7 @@ private struct MediaWords: View {
                 Button {
                     withAnimation(DS.Motion.standard) { open = true }
                 } label: {
-                    Text("More").dsText(.body17).foregroundStyle(DS.pickInk)
+                    Text("More").dsText(.body20).foregroundStyle(DS.pickInk)
                 }
                 .buttonStyle(RowPress())
             }
@@ -523,7 +523,7 @@ private struct EpisodePlayerView: View {
                 Spacer()
                 Text(verbatim: player.duration > 0 ? Self.clock(player.duration) : "")
             }
-            .dsText(.label12)
+            .dsText(.label15)
             .monospacedDigit()
             .foregroundStyle(DS.textSecondary)
             HStack(spacing: DS.Space.s8) {
@@ -633,7 +633,7 @@ struct ShotSheetHead: View {
             // The title's second half (§915) on its own line, whole.
             if let line = TitleSeam.split(thing.title).line, !line.isEmpty {
                 Text(verbatim: line)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(2)
             }
@@ -646,7 +646,7 @@ struct ShotSheetHead: View {
                 Text(verbatim: thing.capturedAt.formatted(date: .omitted, time: .shortened))
                     .foregroundStyle(DS.textSecondary)
             }
-            .dsText(.body17)
+            .dsText(.body20)
             .lineLimit(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)

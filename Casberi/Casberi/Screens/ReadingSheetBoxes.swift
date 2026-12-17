@@ -113,7 +113,7 @@ struct ArticleSheetBox: View {
                 if !headed {
                     Spacer(minLength: 0)
                     Text(verbatim: metaLine)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }

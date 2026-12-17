@@ -123,7 +123,7 @@ struct PrivateCostNote: View {
 
     var body: some View {
         if let words {
-            Text(verbatim: words).dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: words).dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.vertical, DS.Space.s2)
@@ -156,12 +156,12 @@ struct PrivateWarmingRow: View {
                             ?? String(localized: "Setting up Privacy Pools · \(seconds) s"))
                          : railgun ? String(localized: "Updating Railgun · \(seconds) s")
                          : String(localized: "Getting Privacy Pools ready · \(seconds) s"))
-                        .dsText(.body17).foregroundStyle(DS.textSecondary).monospacedDigit()
+                        .dsText(.body20).foregroundStyle(DS.textSecondary).monospacedDigit()
                     Spacer(minLength: 0)
                 }
                 if firstTime {
                     Text("Only once. Close this, not Casberi.")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             }
             .frame(minHeight: DS.Hit.min)

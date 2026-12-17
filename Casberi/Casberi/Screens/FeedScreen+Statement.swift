@@ -51,7 +51,7 @@ extension FeedScreen {
                             figure: mask ?? Self.statementMoney(spent), line: charted ? nil : words.against)
                 if reading.cameIn > 0 {
                     Text(verbatim: String(localized: "Came in") + " " + (mask ?? Self.statementMoney(reading.cameIn)))
-                        .dsText(.fact15).monospacedDigit().foregroundStyle(DS.textSecondary)
+                        .dsText(.label15).monospacedDigit().foregroundStyle(DS.textSecondary)
                 }
                 if charted {
                     StatementMonthBars(months: months, mask: mask) { month in
@@ -179,7 +179,7 @@ extension FeedScreen {
                 PlaceFace(place: face)
             } trailing: {
                 Text(verbatim: mask ?? AppleWalletRoom.money(charge.usd, "USD"))
-                    .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                    .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
             }
             .contentShape(Rectangle())
         }
@@ -215,7 +215,7 @@ extension FeedScreen {
             if mask == nil, let earlier = page.earlierFees, earlier > 0 {
                 Text(verbatim: Self.spendingAgainst(page.feesTotal, earlier: earlier, window: reading.window,
                                                     now: now, point: false))
-                    .dsText(.fact15).fontWeight(.semibold)
+                    .dsText(.label15).fontWeight(.semibold)
                     .foregroundStyle(page.feesTotal < earlier ? DS.confirmInk : DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -313,7 +313,7 @@ extension FeedScreen {
             // Under a cent is "<1¢", never "$0.00" (§83).
             Text(verbatim: mask ?? (network.usd < 0.01 ? Self.spendingFeeEach(network.usd)
                                                        : AppleWalletRoom.money(network.usd, "USD")))
-                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .accessibilityElement(children: .combine)
         .walletListRow()
@@ -341,7 +341,7 @@ extension FeedScreen {
                             // A month of one send says its sum on the row alone.
                             if group.entries.count > 1 {
                                 Text(verbatim: mask ?? "+" + AppleWalletRoom.money(group.total, "USD"))
-                                    .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                                    .dsText(.label15).foregroundStyle(DS.textSecondary)
                                     .monospacedDigit().lineLimit(1)
                             }
                         }
@@ -464,7 +464,7 @@ extension FeedScreen {
             Text(verbatim: (RoundUpsPot.stayed.map { String(localized: "Round-ups did not move. \($0). It tries again with your next transaction.") }
                 ?? RoundUpsFirstMove.shared.words
                 ?? Self.roundUpsWaitingWords(waiting, target: target, mask: mask)) + owes)
-                .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .dsOpeningEdge()
@@ -505,7 +505,7 @@ struct StatementMonthBars: View {
                             Spacer(minLength: 0)
                             if mask == nil, !typeSize.isAccessibilitySize {
                                 Text(verbatim: FeedScreen.statementMoney(month.usd))
-                                    .dsText(.fact15).monospacedDigit()
+                                    .dsText(.label15).monospacedDigit()
                                     .foregroundStyle(last ? DS.textPrimary : DS.textSecondary)
                                     .lineLimit(1).minimumScaleFactor(0.6)
                                     .frame(height: Self.sum)
@@ -524,7 +524,7 @@ struct StatementMonthBars: View {
                     // "so far", and "So far" under "Earlier" read as a
                     // contradiction (the 2026-12-08 walk).
                     Text(verbatim: month.start.formatted(.dateTime.month(.abbreviated)))
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(last ? DS.textPrimary : DS.textSecondary)
                 }
                 .frame(maxWidth: .infinity)
@@ -599,7 +599,7 @@ struct RoundUpsSavedFigure: View {
         let show = RoundUpsSavedShow.shared
         HStack(alignment: .bottom, spacing: DS.Space.s3) {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text(verbatim: show.saved == nil ? Self.caption : String(localized: "Now private")).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+            Text(verbatim: show.saved == nil ? Self.caption : String(localized: "Now private")).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
             Text(verbatim: mask ?? AppleWalletRoom.money(show.saved ?? month, "USD"))
                 .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
                 .contentTransition(reduceMotion ? .identity : .numericText(value: show.saved ?? month))

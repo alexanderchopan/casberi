@@ -344,7 +344,7 @@ struct FaceScopeRail: View {
             onMore?()
         } label: {
             Text(verbatim: "+\(more)")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -451,7 +451,7 @@ struct FaceScopeRail: View {
         } label: {
             VStack(spacing: DS.Space.s1) {
                 Text("All")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(isOn ? DS.textPrimary : DS.textSecondary)
                     .frame(width: faceSize, height: faceSize)
                     // Embedded, the SLOT behind this circle carries the tint
@@ -531,13 +531,13 @@ struct FaceScopeRail: View {
                     )
                 if drawsCaption {
                     Text(item.caption)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(isOn ? DS.textPrimary : DS.textSecondary)
                         .lineLimit(1)
                 }
             }
             // `minHeight`: `slotHeight` reserves a hardcoded 16pt for the
-            // caption, which is a `label12` and so needs roughly 43 at the
+            // caption, which is a `label15` and so needs roughly 43 at the
             // largest accessibility size. Pinned, the name under every face
             // was cut off; a floor keeps the rail's rhythm at every ordinary
             // size and lets it grow rather than clip at the extremes.
@@ -596,7 +596,7 @@ struct FaceScopeRail: View {
             // Inset 5pt a side (prd §784), so four characters never reach the
             // circle's edge or the pick ring around it.
             Text(characters)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

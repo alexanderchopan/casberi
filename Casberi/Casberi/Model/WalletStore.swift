@@ -101,7 +101,7 @@ final class WalletStore {
     /// gave, which is §83 in the quietest possible voice.
     ///
     /// The width argument that motivated dropping it does not survive
-    /// measurement: `…9a0b` at `label12` is about 34pt inside the rail's 66pt
+    /// measurement: `…9a0b` at `label15` is about 34pt inside the rail's 66pt
     /// caption slot.
     ///
     /// **What survives from that ruling is the half that was never about the

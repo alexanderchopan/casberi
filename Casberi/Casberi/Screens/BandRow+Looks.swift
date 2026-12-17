@@ -153,7 +153,7 @@ extension BandRow {
     private func threadLine(_ text: Text) -> some View {
         text
             .lineSpacing(DSThreadBubble.leading)
-            .dsText(.body17)
+            .dsText(.body20)
             .lineLimit(DSThreadBubble.lines)
             .fixedSize(horizontal: false, vertical: true)
     }
@@ -168,11 +168,11 @@ extension BandRow {
         case let .session(title, line, state):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                 if !line.isEmpty, !titleOnly {
                     Text(verbatim: line)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -187,10 +187,10 @@ extension BandRow {
             VStack(alignment: .leading, spacing: 2) {
                 (Text(verbatim: name).fontWeight(.semibold)
                  + Text(verbatim: context.map { " · " + $0 } ?? "").foregroundStyle(DS.textSecondary))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                 Text(verbatim: words)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)
@@ -200,10 +200,10 @@ extension BandRow {
             // A publication over its headline is mail's look (prd §1648).
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: who)
-                    .dsText(.body17).fontWeight(.semibold)
+                    .dsText(.body20).fontWeight(.semibold)
                     .lineLimit(1)
                 Text(verbatim: what)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             }
@@ -211,13 +211,13 @@ extension BandRow {
         case let .code(title, place, state):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: Self.saidOnce(title, state?.word))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                 // Activity is titles (prd §1497, §1818): the place stood
                 // under this one row and no other.
                 if !titleOnly {
                     Text(verbatim: place)
-                        .dsText(.subhead12).monospaced()
+                        .dsText(.subhead15).monospaced()
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -226,30 +226,30 @@ extension BandRow {
             if let state { statusWord(state) }
         case let .file(name, _, size):
             Text(verbatim: name)
-                .dsText(.body17)
+                .dsText(.body20)
                 .lineLimit(1)
                 .truncationMode(.middle)
                 .frame(maxWidth: .infinity, alignment: .leading)
             if let size {
                 Text(verbatim: size)
-                    .dsText(.subhead12).monospacedDigit()
+                    .dsText(.subhead15).monospacedDigit()
                     .foregroundStyle(DS.textSecondary)
             }
         case let .status(title, status):
             Text(verbatim: Self.saidOnce(title, status.word))
-                .dsText(.body17)
+                .dsText(.body20)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             statusWord(status)
         case let .event(title, start, end, allDay, place, cancelled):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(cancelled ? DS.textTertiary : DS.textPrimary)
                     .strikethrough(cancelled, color: DS.textTertiary)
                     .lineLimit(1)
                 eventLine(start: start, end: end, allDay: allDay, place: place, cancelled: cancelled)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             }
@@ -257,11 +257,11 @@ extension BandRow {
         case let .review(title, by, stars):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                 if let by {
                     Text(verbatim: by)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -279,11 +279,11 @@ extension BandRow {
         case let .figure(title, line, figure, style):
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: title)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                 if let line {
                     Text(verbatim: line)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -313,20 +313,20 @@ extension BandRow {
         switch style {
         case .bold:
             Text(verbatim: figure)
-                .dsText(.body17).fontWeight(.semibold).monospacedDigit()
+                .dsText(.body20).fontWeight(.semibold).monospacedDigit()
                 .lineLimit(1)
         case .code:
             Text(verbatim: figure)
-                .dsText(.body17).monospaced()
+                .dsText(.body20).monospaced()
                 .lineLimit(1)
         case .quiet:
             Text(verbatim: figure)
-                .dsText(.subhead12).monospacedDigit()
+                .dsText(.subhead15).monospacedDigit()
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
         case .attention:
             Text(verbatim: figure)
-                .dsText(.subhead12).fontWeight(.semibold).monospacedDigit()
+                .dsText(.subhead15).fontWeight(.semibold).monospacedDigit()
                 .foregroundStyle(DS.attentionInk)
                 .lineLimit(1)
         }
@@ -336,7 +336,7 @@ extension BandRow {
     /// green landed, a word with no verdict stays grey.
     private func statusWord(_ status: FeedLook.Status) -> some View {
         Text(verbatim: status.word)
-            .dsText(.fact15)
+            .dsText(.label15)
             .foregroundStyle(Self.ink(status.tone))
             .lineLimit(1)
     }

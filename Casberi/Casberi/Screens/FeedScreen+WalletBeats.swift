@@ -52,11 +52,11 @@ extension FeedScreen {
                 switch state {
                 case .done(let reading), .failed(.some(let reading)):
                     Text(verbatim: FeedScreen.dayWord(reading.oldest))
-                        .dsText(.label12).foregroundStyle(DS.textSecondary)
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
                 case .scanning:
                     DSSpinner()
                 case .none, .failed(nil):
-                    Text("Scan").dsText(.body17).foregroundStyle(DS.pickInk)
+                    Text("Scan").dsText(.body20).foregroundStyle(DS.pickInk)
                 }
             }
             .contentShape(Rectangle())

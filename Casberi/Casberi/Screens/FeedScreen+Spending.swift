@@ -118,7 +118,7 @@ extension FeedScreen {
         SubscriptionRow(name: network.name,
                         line: Text(verbatim: Self.spendingFeeLine(network, window: window, mask: mask))) {
             Text(verbatim: mask ?? AppleWalletRoom.money(network.usd, "USD"))
-                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .walletListRow()
     }
@@ -151,7 +151,7 @@ extension FeedScreen {
         SubscriptionRow(name: buy.bought.symbol,
                         line: Text(verbatim: Self.spendingRoundUpLine(buy, from: SpendingReading.shared.page.roundUpsFrom))) {
             Text(verbatim: mask ?? AppleWalletRoom.money(buy.usd, "USD"))
-                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .walletListRow()
     }
@@ -169,7 +169,7 @@ extension FeedScreen {
     func spendingSubscriptionRow(_ plan: Spending.Place, mask: String?) -> some View {
         SubscriptionRow(name: plan.name, line: Text(verbatim: Self.spendingSubscriptionLine(plan))) {
             Text(verbatim: mask ?? AppleWalletRoom.money(plan.usd, "USD"))
-                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .walletListRow()
     }

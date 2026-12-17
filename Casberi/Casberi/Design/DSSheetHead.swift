@@ -134,7 +134,7 @@ struct DSSheetHead<Disc: View>: View {
                 if let lead {
                     Text(lead)
                         // Whose sheet this is — a caption, not a sentence.
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textTertiary)
                 }
                 Text(title)
@@ -150,14 +150,14 @@ struct DSSheetHead<Disc: View>: View {
             .padding(.top, DS.Space.s3)
             if let secondary {
                 Text(DSProse.unorphaned(secondary))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 2)
             }
             if let sentence {
                 Text(DSProse.unorphaned(sentence))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, DS.Space.s4)

@@ -479,19 +479,19 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             // a name left from a disconnected key would describe nothing here.
             if state.connected, let identity {
                 Text(verbatim: identity)
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.middle)
             }
             // Words alone: the tone carries the state, and a dot beside
             // them was a second mark saying the same thing (user, 2026-09-24).
             Text(AccountPageShape.stateLine(state, lands: lands))
-                .dsText(.subhead12).fontWeight(.medium)
+                .dsText(.subhead15).fontWeight(.medium)
                 .foregroundStyle(stateTone)
                 .lineLimit(1)
             if let detail = cardDetail {
                 Text(detail)
-                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                    .dsText(.label15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
         }
@@ -776,7 +776,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             AccountFactRow.disc("note.text")
                 .frame(height: AccountFactRow.height)
             TextField(String(localized: "Add a note"), text: $note, axis: .vertical)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .tint(DS.pickInk)
                 .lineLimit(1...10)
@@ -817,7 +817,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             // so; a count that shrank to the window would hide the 282.
             Text(searching ? AccountPageShape.yoursLabel(shown.count)
                            : AccountPageShape.watchingLabel(rows.filter(\.watched).count))
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 .padding(.top, DS.Space.s3)
                 .plainAccountRow()
             ForEach(drawnActive) { row in rosterRow(row) }
@@ -825,7 +825,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 if !active.isEmpty || tiered {
                     Text(tiered ? AccountPageShape.namedLabel(quiet.count)
                                 : AccountPageShape.quietLabel(quiet.count))
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .padding(.top, DS.Space.s2)
                         .plainAccountRow()
                 }
@@ -850,7 +850,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
             withTransaction(plain) { windowSteps += 1 }
         } label: {
             Text("Show more")
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, DS.Space.s4)
@@ -916,7 +916,7 @@ struct AccountPage<Act: View, More: View, KeySheet: View>: View {
                 Text(seat?.status == .paused
                      ? String(localized: "Resume reading")
                      : String(localized: "Pause reading · keeps everything"))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .frame(minHeight: AccountFactRow.height)
                     .contentShape(Rectangle())
@@ -1081,7 +1081,7 @@ extension View {
 }
 
 
-/// disc glyph · body17 title over its subhead12 fact (`DSPushRowLabel`) ·
+/// disc glyph · body20 title over its subhead15 fact (`DSPushRowLabel`) ·
 /// chevron only if it opens a screen. Every list's pitch, 52 (prd §1496;
 /// it was 56), no background. A row with no action is a READ,
 /// drawn without a button so nothing on it can be mistaken for a control.
@@ -1161,7 +1161,7 @@ struct AccountRosterRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: DS.Space.s2) {
                     Text(row.title)
-                        .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                        .dsText(.heading20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if row.isYou {
                         // A fact beside a name (prd §746) — the stamp, not an
@@ -1171,7 +1171,7 @@ struct AccountRosterRow: View {
                 }
                 if !subline.isEmpty {
                     Text(subline)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }
             }

@@ -66,13 +66,13 @@ struct MoveChoiceRowLabel: View {
                 if typing {
                     // The figure's slot: the caller's field draws over it.
                     Text(verbatim: "0").dsText(Self.figureRung).hidden().accessibilityHidden(true)
-                    Text(verbatim: caption ?? name).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    Text(verbatim: caption ?? name).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                 } else if asks {
                     Text(verbatim: name).dsText(.heading20).foregroundStyle(ink).lineLimit(1)
                 } else {
                     HStack(spacing: DS.Space.s2) {
                         if let note {
-                            Text(verbatim: note).dsText(.heading17).foregroundStyle(DS.attentionInk).lineLimit(1)
+                            Text(verbatim: note).dsText(.heading20).foregroundStyle(DS.attentionInk).lineLimit(1)
                         }
                         Text(verbatim: value)
                             .dsText(.heading20)
@@ -80,7 +80,7 @@ struct MoveChoiceRowLabel: View {
                             .lineLimit(2)
                             .fixedSize(horizontal: false, vertical: true)
                     }
-                    Text(verbatim: name).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    Text(verbatim: name).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                 }
             }
             Spacer(minLength: DS.Space.s2)
@@ -113,7 +113,7 @@ struct MoveChoiceRowLabel: View {
     static func figureSlot<Field: View>(name: String, @ViewBuilder field: @escaping () -> Field) -> some View {
         VStack(alignment: .leading, spacing: lineGap) {
             MoveFigureFit(content: field)
-            Text(verbatim: name).dsText(.fact15).lineLimit(1).hidden().accessibilityHidden(true)
+            Text(verbatim: name).dsText(.label15).lineLimit(1).hidden().accessibilityHidden(true)
         }
         .padding(.leading, leadColumn)
     }
@@ -169,9 +169,9 @@ struct MoveFactRow: View {
                 ViewThatFits(in: .horizontal) {
                     line
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(verbatim: name).dsText(.body17).foregroundStyle(nameInk)
+                        Text(verbatim: name).dsText(.body20).foregroundStyle(nameInk)
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(verbatim: value).dsText(.body17).foregroundStyle(valueInk)
+                        Text(verbatim: value).dsText(.body20).foregroundStyle(valueInk)
                             .monospacedDigit()
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -189,10 +189,10 @@ struct MoveFactRow: View {
 
     private var line: some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            Text(verbatim: name).dsText(.body17).foregroundStyle(nameInk)
+            Text(verbatim: name).dsText(.body20).foregroundStyle(nameInk)
                 .fixedSize(horizontal: false, vertical: true)
             if let value, act != nil {
-                Text(verbatim: value).dsText(.body17).foregroundStyle(nameInk).monospacedDigit().lineLimit(1)
+                Text(verbatim: value).dsText(.body20).foregroundStyle(nameInk).monospacedDigit().lineLimit(1)
             }
             Spacer(minLength: DS.Space.s2)
             if let act {
@@ -200,13 +200,13 @@ struct MoveFactRow: View {
                     act.run()
                     DSHaptic.snap()
                 } label: {
-                    Text(verbatim: act.word).dsText(.heading17).foregroundStyle(DS.moveInk)
+                    Text(verbatim: act.word).dsText(.heading20).foregroundStyle(DS.moveInk)
                         .frame(minHeight: DS.Hit.min)
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(PressSpring())
             } else if let value {
-                Text(verbatim: value).dsText(.body17).foregroundStyle(valueInk)
+                Text(verbatim: value).dsText(.body20).foregroundStyle(valueInk)
                     .monospacedDigit()
                     .lineLimit(1)
                     .layoutPriority(1)

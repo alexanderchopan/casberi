@@ -56,12 +56,12 @@ struct WalletTokenRowLabel: View {
             VStack(alignment: .leading, spacing: 2) {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(position.symbol)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .layoutPriority(1)
                     if let amount = position.amount {
                         Text(verbatim: WalletValue.held(amount))
-                            .dsText(.fact15).foregroundStyle(DS.textTertiary)
+                            .dsText(.label15).foregroundStyle(DS.textTertiary)
                             .monospacedDigit()
                             .lineLimit(1)
                     }
@@ -70,16 +70,16 @@ struct WalletTokenRowLabel: View {
                 // Ethereum disagreeing (§1825) takes the line in amber.
                 if HoldingsCheckStore.shared.mismatched(position) {
                     Text("Doesn't match Ethereum")
-                        .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                        .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                         .lineLimit(1)
                 } else if HoldingsCheckStore.shared.unchecked(position) {
                     // The check could not run: said, in grey (2026-12-08).
                     Text("Not checked against Ethereum")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 } else if let networks = position.networksLine {
                     Text(verbatim: networks)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
             }
@@ -89,7 +89,7 @@ struct WalletTokenRowLabel: View {
             // 2026-09-26: "the dollar values should be aligned").
             VStack(alignment: .trailing, spacing: 2) {
                 Text(WalletValue.exactMoney(position.usd))
-                    .dsText(.price17).foregroundStyle(DS.textPrimary)
+                    .dsText(.price20).foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
                 // The day's move, where a read has one (prd §1090).
                 // A move that rounds to nothing says nothing (§83, prd
@@ -97,7 +97,7 @@ struct WalletTokenRowLabel: View {
                 if let move {
                     if !TokenChartStyle.isFlat(move) {
                         Text(TokenChartStyle.changeText(move))
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(move > 0 ? DS.confirmInk : DS.destructiveInk)
                             .monospacedDigit()
                     }
@@ -105,7 +105,7 @@ struct WalletTokenRowLabel: View {
                     let pct = Int((position.usd / total * 100).rounded())
                     if pct >= 1 {
                         Text("\(pct)%")
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .monospacedDigit()
                     }
                 }
@@ -126,7 +126,7 @@ struct WalletTokenFoldRow: View {
             ZStack {
                 Circle().fill(DS.fillFaint)
                 Text(verbatim: "+\(fold.rest.count)")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .monospacedDigit()
             }
@@ -134,15 +134,15 @@ struct WalletTokenFoldRow: View {
             .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(fold.rest.count) more tokens")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 Text(names)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
             Spacer(minLength: DS.Space.s2)
             Text(WalletValue.money(fold.restUSD))
-                .dsText(.price17).foregroundStyle(DS.textPrimary)
+                .dsText(.price20).foregroundStyle(DS.textPrimary)
                 .monospacedDigit()
         }
     }
@@ -285,9 +285,9 @@ struct WalletTokensSheet: View {
                     .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(String(localized: "Hidden · \(hidden.count)"))
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                     Text(String(localized: "\(WalletValue.money(hidden.reduce(0) { $0 + $1.usd })), not in the total"))
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
                 Spacer(minLength: DS.Space.s2)
             }
@@ -309,7 +309,7 @@ struct WalletTokensSheet: View {
                 ZStack {
                     Circle().fill(DS.fillFaint)
                     Text(verbatim: "+\(dust.count)")
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .monospacedDigit()
                 }
@@ -317,14 +317,14 @@ struct WalletTokensSheet: View {
                 .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Under $1")
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                     Text(dust.count == 1 ? String(localized: "1 token")
                                          : String(localized: "\(dust.count) tokens"))
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
                 Spacer(minLength: DS.Space.s2)
                 Text(WalletValue.money(dust.reduce(0) { $0 + $1.usd }))
-                    .dsText(.price17).foregroundStyle(DS.textPrimary)
+                    .dsText(.price20).foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
             }
             .walletRowPitch()

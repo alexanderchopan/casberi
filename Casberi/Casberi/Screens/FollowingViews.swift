@@ -88,7 +88,7 @@ struct FollowingFigure: View {
             if !line.isEmpty {
                 Text(verbatim: line)
                     .foregroundStyle(DS.textTertiary)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .lineLimit(1)
             }
             Spacer(minLength: DS.Space.s1)
@@ -142,7 +142,7 @@ struct FollowingRow: View {
         SubscriptionRow(name: item.name, line: Text(verbatim: Self.line(room, item)), face: item.avatar) {
             if let figure = room.figure(item.lastMonth) {
                 Text(verbatim: figure)
-                    .dsText(.price17).monospacedDigit()
+                    .dsText(.price20).monospacedDigit()
                     .foregroundStyle(item.lastMonth > 0 ? DS.textPrimary : DS.textTertiary)
             }
         }

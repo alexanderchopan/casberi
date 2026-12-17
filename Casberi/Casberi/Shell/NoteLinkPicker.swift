@@ -61,7 +61,7 @@ struct NoteLinkPicker: View {
                                 HStack(spacing: DS.Space.s3) {
                                     BridgeIcon(name: row.source, size: DS.Face.row, circular: true)
                                     Text(row.title)
-                                        .dsText(.body17)
+                                        .dsText(.body20)
                                         .foregroundStyle(DS.textPrimary)
                                         .lineLimit(1)
                                     Spacer(minLength: 0)

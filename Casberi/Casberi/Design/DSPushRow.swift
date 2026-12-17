@@ -76,7 +76,7 @@ struct DSPushRowLabel<Leading: View>: View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             title
                 .lineSpacing(DSThreadBubble.leading)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(tint == DS.textPrimary ? wordsInk : tint)
                 .lineLimit(DSThreadBubble.lines)
                 .fixedSize(horizontal: false, vertical: true)
@@ -90,12 +90,12 @@ struct DSPushRowLabel<Leading: View>: View {
             leading()
             VStack(alignment: .leading, spacing: 2) {
                 title
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(tint)
                     .lineLimit(titleOnly ? 1 : 2)
                 if let subtitle {
                     subtitle
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(subtitleTone)
                         // One line under a one-line name (Activity's app
                         // rows, prd §1840).
@@ -153,7 +153,7 @@ struct DSPushRowTrail: View {
         HStack(spacing: DS.Space.s3) {
             if let fact {
                 fact
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(factTone)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -257,7 +257,7 @@ struct DSMoreLink: View {
         } label: {
             HStack(spacing: 3) {
                 title
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .monospacedDigit()
                     .lineLimit(1)
                 if opens {

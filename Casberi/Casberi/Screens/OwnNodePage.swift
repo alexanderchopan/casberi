@@ -158,9 +158,9 @@ struct OwnNodeRows: View {
         if key == ChainVerify.chainId, ChainVerifyStore.available,
            let said = ChainVerify.words(ChainVerifyModel.shared.state) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: said.label).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: said.label).dsText(.body20).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
-                Text(verbatim: said.text).dsText(.body17).foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
+                Text(verbatim: said.text).dsText(.body20).foregroundStyle(said.ok ? DS.confirmInk : DS.attentionInk)
                     .multilineTextAlignment(.trailing)
             }
         }
@@ -172,10 +172,10 @@ struct OwnNodeRows: View {
                                     check: @escaping () async -> Void,
                                     useList: @escaping () -> Void) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            Text(verbatim: name).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textPrimary)
             TextField(prompt,
                       text: Binding(get: { model.typed[key] ?? "" }, set: { model.type($0, key: key, check: check) }))
-                .dsText(.mono17)
+                .dsText(.mono20)
                 .foregroundStyle(DS.textPrimary)
                 .tint(DS.pickInk)
                 .keyboardType(.URL)
@@ -187,16 +187,16 @@ struct OwnNodeRows: View {
             if model.checking.contains(key) {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
-                    Text("Asking it").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text("Asking it").dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             } else if let v = model.verdicts[key] {
                 let said = words?(v) ?? OwnNode.words(v, network: name, expected: key)
                 HStack(alignment: .firstTextBaseline) {
                     if !said.ok {
-                        Text("Not used").dsText(.body17).foregroundStyle(DS.textSecondary)
+                        Text("Not used").dsText(.body20).foregroundStyle(DS.textSecondary)
                         Spacer(minLength: DS.Space.s2)
                     }
-                    Text(verbatim: said.text).dsText(.body17).foregroundStyle(said.ok ? DS.confirmInk : DS.destructiveInk)
+                    Text(verbatim: said.text).dsText(.body20).foregroundStyle(said.ok ? DS.confirmInk : DS.destructiveInk)
                         .multilineTextAlignment(.trailing)
                 }
             }
@@ -204,11 +204,11 @@ struct OwnNodeRows: View {
             if !(model.typed[key] ?? "").isEmpty || model.settings.nodes[String(key)] != nil {
                 HStack(spacing: DS.Space.s6) {
                     Button { Task { await check() } } label: {
-                        Text("Check").dsText(.body17).foregroundStyle(DS.pickInk).frame(minHeight: 44)
+                        Text("Check").dsText(.body20).foregroundStyle(DS.pickInk).frame(minHeight: 44)
                     }
                     .buttonStyle(RowPress())
                     Button { useList() } label: {
-                        Text(OwnNode.usePublic).dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                        Text(OwnNode.usePublic).dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
                     }
                     .buttonStyle(RowPress())
                 }

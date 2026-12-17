@@ -58,7 +58,7 @@ struct BridgeDisconnectSection: View {
                 if landedAnything() { confirm = true } else { disconnect(purge: false) }
             } label: {
                 Text("Disconnect \(name)")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .frame(maxWidth: .infinity, alignment: plain ? .leading : .center)
                     .contentShape(Rectangle())
             }

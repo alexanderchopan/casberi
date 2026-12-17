@@ -26,7 +26,7 @@ extension EnvironmentValues {
 /// page — Home's doors, Your account's keys, Following's accounts, a threat,
 /// a grant, a position, a token, a place — stands in one anatomy:
 ///
-///     title     `body17`, its line `subhead12`, 2pt apart
+///     title     `body20`, its line `subhead15`, 2pt apart
 ///     head      `DSFeed.headHeight` (44) at least, the lead centred in it
 ///     air       `FeedScreen.rowAir` (4) above and below — a 52pt pitch
 ///     insets    `DSRoomChassis.rowInset` both sides
@@ -115,7 +115,7 @@ extension View {
 /// 2026-12-10: "make the rows in transactions larger too more airy … look
 /// how it is on home").
 struct WalletRowPitch: ViewModifier {
-    @Environment(\.dsLargerRows) private var larger
+    @Environment(\.dsAiryRows) private var larger
     func body(content: Content) -> some View {
         // **ONE PITCH, ONE LINE OR TWO (owner, 2026-12-10: "apply the
         // spacing rhythm to every wallet page").** The larger air was padded
@@ -543,11 +543,11 @@ struct WalletBalanceHeadline: View {
     /// Type.
     private var captionText: Text {
         let name = Text(caption)
-            .font((inOpening ? DSTextStyle.fact15 : .label12).scaledFont)
+            .font((inOpening ? DSTextStyle.label15 : .label15).scaledFont)
             .foregroundStyle(captionAddress == nil && !inOpening ? DS.textTertiary : DS.textSecondary)
         guard let captionDetail else { return name }
         return name + Text(verbatim: " · \(captionDetail)")
-            .font(DSTextStyle.label12.scaledFont)
+            .font(DSTextStyle.label15.scaledFont)
             .foregroundStyle(DS.textTertiary)
     }
 
@@ -567,7 +567,7 @@ struct WalletBalanceHeadline: View {
                         }
                         // In an opening it is every head's caption, same rung.
                         if inOpening, captionDetail == nil {
-                            Text(verbatim: caption).dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                            Text(verbatim: caption).dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                         } else {
                             captionText.lineLimit(1)
                         }
@@ -639,14 +639,14 @@ struct WalletBalanceHeadline: View {
                         // WHY it moved, in the quietest ink on the screen: the
                         // headline states the reading, this states its cause.
                         Text(mover)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }
                     if let note {
                         // The one thing the crown owes a reader whose money is
                         // not all here: which place it could not reach.
                         Text(note)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .lineLimit(2)
                     }
                     if let asOf {
@@ -658,7 +658,7 @@ struct WalletBalanceHeadline: View {
                         // subline has used since 2026-07-17, so one dated
                         // number reads the same way wherever it is drawn.
                         Text("as of \(AccountPageShape.ago(asOf))")
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }
                 }
@@ -763,7 +763,7 @@ struct WalletBalanceHeadline: View {
         let signed = ((ratioless ? delta : change) >= 0 ? "+" : "\u{2212}") + spell(abs(delta))
         HStack(spacing: 5) {
             Text(flat ? String(localized: "Unchanged") : signed)
-                .dsText(inOpening ? .fact15 : .body17)
+                .dsText(inOpening ? .label15 : .body20)
                 // Under the green balance the move is said, not coloured: the
                 // sign and the line's own ink carry the direction.
                 .foregroundStyle(inOpening && yours ? DS.textSecondary : ink)
@@ -771,11 +771,11 @@ struct WalletBalanceHeadline: View {
             // A finger on the line dates what it points at.
             if let day = end.flatMap({ dates.indices.contains($0) ? dates[$0] : nil }) {
                 Text(verbatim: "· " + day.formatted(.dateTime.month(.abbreviated).day()))
-                    .dsText(inOpening ? .fact15 : .body17)
+                    .dsText(inOpening ? .label15 : .body20)
                     .foregroundStyle(DS.textSecondary)
             } else if let window {
                 Text(verbatim: "· \(window)")
-                    .dsText(inOpening ? .fact15 : .body17)
+                    .dsText(inOpening ? .label15 : .body20)
                     .foregroundStyle(inOpening ? DS.textSecondary : DS.textTertiary)
             }
             Spacer(minLength: 0)
@@ -925,19 +925,19 @@ struct WalletFaceChips: View {
         HStack(spacing: 6) {
             if let venue = entry.venueLabel {
                 Text(venue)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             } else {
                 WalletFace(address: entry.id, size: DS.Face.badge, circular: true)
             }
             Text(WalletValue.money(entry.value))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textPrimary)
                 .monospacedDigit()
             if let change = entry.change {
                 Text(TokenChartStyle.changeText(change))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(TokenChartStyle.accent(change: change, scheme: scheme))
                     .monospacedDigit()
             }

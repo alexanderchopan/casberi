@@ -60,7 +60,7 @@ struct AgentTurnsView: View {
                     withAnimation(DS.Motion.standard) { expanded = true }
                 } label: {
                     Text("Show all \(turns.count) turns")
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                 }
                 .buttonStyle(RowPress())
@@ -90,7 +90,7 @@ struct AgentTurnsView: View {
             // and it reads correctly at any Dynamic Type size where an
             // alignment cue alone would not.
             Text(verbatim: turn.name)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
             // THE AGENT'S SIDE IS MARKDOWN, YOURS IS NOT (2026-08-20).
             //
@@ -114,7 +114,7 @@ struct AgentTurnsView: View {
             NoteProse(text: turn.text,
                       foldable: false,
                       markdown: turn.voice == .assistant,
-                      tier: .body17)
+                      tier: .body20)
                 .fixedSize(horizontal: false, vertical: true)
                 .multilineTextAlignment(.leading)
                 // A turn is capped, or the two voices stop being two
@@ -137,7 +137,7 @@ struct AgentTurnsView: View {
 
     private func clause(_ text: String) -> some View {
         Text(verbatim: text)
-            .dsText(.label12)
+            .dsText(.label15)
             .foregroundStyle(DS.textTertiary)
             .fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -164,7 +164,7 @@ struct AgentReceiptCard: View {
                                 .foregroundStyle(DS.textPrimary)
                                 .monospacedDigit()
                             Text(verbatim: r.noun)
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .foregroundStyle(DS.textTertiary)
                         }
                         .accessibilityElement(children: .combine)
@@ -174,7 +174,7 @@ struct AgentReceiptCard: View {
             }
             if let provenance = reading.provenance {
                 Text(verbatim: provenance)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }

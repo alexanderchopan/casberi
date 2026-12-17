@@ -215,7 +215,7 @@ extension FeedScreen {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 HStack(spacing: DS.Space.s1) {
                     Text("\(count) under $10")
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                     // It opens where it stands, as Home's "7 more" does.

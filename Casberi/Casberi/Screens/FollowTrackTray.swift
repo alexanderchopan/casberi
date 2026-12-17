@@ -165,7 +165,7 @@ struct FollowTrackTray: View {
     private func hitRow(_ hit: UserSearch.Hit) -> some View {
         HStack(spacing: DS.Space.s3) {
             WatchFace(url: hit.avatarURL, lettered: hit.displayName)
-            Text(verbatim: hit.displayName).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+            Text(verbatim: hit.displayName).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
             Spacer(minLength: DS.Space.s2)
             Button {
                 Task { await track(hit: hit) }

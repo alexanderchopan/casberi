@@ -32,7 +32,7 @@ struct SavingsGoalTray: View {
                 DSFootnote("A target for your private balance. Round-ups and sends fill it.")
                     .padding(.bottom, DS.Space.s3)
                 HStack(spacing: DS.Space.s2) {
-                    Text("Goal").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text("Goal").dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
                     Text(verbatim: "$").dsText(.heading20).foregroundStyle(typed.isEmpty ? DS.textSecondary : DS.textPrimary)
                     TextField(String(localized: "0"), text: $typed)
@@ -51,7 +51,7 @@ struct SavingsGoalTray: View {
                     .frame(minHeight: 48)
                 if dated {
                     HStack(spacing: DS.Space.s2) {
-                        Text("Date").dsText(.body17).foregroundStyle(DS.textSecondary)
+                        Text("Date").dsText(.body20).foregroundStyle(DS.textSecondary)
                         Spacer(minLength: DS.Space.s2)
                         DatePicker("", selection: $by, in: Date.now..., displayedComponents: .date)
                             .labelsHidden()
@@ -90,9 +90,9 @@ struct SavingsGoalTray: View {
 
     private func fact(_ name: String, _ value: String, ink: Color) -> some View {
         HStack(spacing: DS.Space.s2) {
-            Text(verbatim: name).dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: name).dsText(.body20).foregroundStyle(DS.textSecondary)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: value).dsText(.body17).monospacedDigit().foregroundStyle(ink).lineLimit(1)
+            Text(verbatim: value).dsText(.body20).monospacedDigit().foregroundStyle(ink).lineLimit(1)
         }
         .frame(minHeight: 30)
     }

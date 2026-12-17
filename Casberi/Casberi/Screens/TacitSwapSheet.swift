@@ -126,7 +126,7 @@ struct TacitSwapSheet: View {
                     HStack(spacing: DS.Space.s2) {
                         Text(quote?.checked == true ? String(localized: "I accept giving up \(cost)%")
                                                     : String(localized: "I accept a price no one checked"))
-                            .dsText(.body17).foregroundStyle(ticked ? DS.moveInk : DS.textPrimary)
+                            .dsText(.body20).foregroundStyle(ticked ? DS.moveInk : DS.textPrimary)
                         Spacer(minLength: DS.Space.s2)
                         if ticked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.moveInk) }
                     }
@@ -137,7 +137,7 @@ struct TacitSwapSheet: View {
                 .accessibilityAddTraits(ticked ? [.isSelected] : [])
             }
             if case .failed(let why) = swap.step {
-                Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

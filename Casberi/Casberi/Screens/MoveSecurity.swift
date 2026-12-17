@@ -149,7 +149,7 @@ struct MoveSecurity: View {
             // app does not know.
             if !elsewhere.isEmpty {
                 Text("\(names(elsewhere)) \(elsewhere.count == 1 ? "opens" : "open") from the device this account was created on.")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.vertical, DS.Space.s2)
             }
@@ -430,7 +430,7 @@ struct MoveSecurity: View {
                 // Off with money in it: where it is, and the way out.
                 if !roundUps.on, DustSweep.isPositive(RoundUpsPot.shownPot) {
                     Text("\(BalancePrivacy.shared.value(RoundUpsPot.figure(RoundUpsPot.shownPot))) is still in Aave on Base. Withdraw it in Earn.")
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s4)
                 }
@@ -443,7 +443,7 @@ struct MoveSecurity: View {
                     step: roundUps.step == 5 ? 5 : 1, baseRate: roundUpsBaseRate,
                     privateRate: DemoMode.isActive ? 0.0379 : PrivateMoneyStore.shared.yieldRate(symbol: "USDC"),
                     privateFee: DemoMode.isActive ? "20" : PrivateMoneyStore.shared.yieldFeePercent(symbol: "USDC")))
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, DS.Space.s4)
                 Spacer(minLength: 0)
@@ -515,7 +515,7 @@ struct MoveSecurity: View {
                                 .foregroundStyle(picked == step ? DS.moveInk : DS.textPrimary)
                             Spacer(minLength: DS.Space.s2)
                             Text(verbatim: Self.saves(step))
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(picked == step ? DS.textPrimary : DS.textSecondary)
                             Image(systemName: "checkmark")
                                 .dsGlyph(.caption, weight: .semibold)
@@ -916,15 +916,15 @@ struct MoveSecurity: View {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 Text(on ? String(localized: "Every send and swap will need approval in \(who), on each network.")
                         : String(localized: "Face ID alone will send and swap again, on each network."))
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: 0) {
                     ForEach(targets) { s in
                         HStack {
-                            Text(verbatim: s.network.name).dsText(.body17).foregroundStyle(DS.textPrimary)
+                            Text(verbatim: s.network.name).dsText(.body20).foregroundStyle(DS.textPrimary)
                             Spacer(minLength: DS.Space.s2)
                             let (word, ink) = coSignerStepWord(s, on: on)
-                            Text(verbatim: word).dsText(.body17).foregroundStyle(ink).lineLimit(1)
+                            Text(verbatim: word).dsText(.body20).foregroundStyle(ink).lineLimit(1)
                         }
                         .frame(minHeight: DSFeed.headHeight)
                     }
@@ -932,7 +932,7 @@ struct MoveSecurity: View {
                 if approvals > 0, !finished {
                     Text(approvals == 1 ? String(localized: "You'll approve once in \(who).")
                                         : String(localized: "You'll approve \(approvals) times in \(who), once for each network."))
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 Spacer(minLength: 0)
@@ -1120,19 +1120,19 @@ struct MoveSecurity: View {
                 }
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .disabled(working != nil)
             if outsideCandidate == nil, outsideText.trimmingCharacters(in: .whitespacesAndNewlines).count >= 40 {
                 Text("Check the address")
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.attentionInk)
             }
             DSFootnote("Alone, this key moves everything. Never an exchange address.")
             HStack {
                 Button { addOutside() } label: {
                     Text("Add as a key")
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(outsideCandidate == nil || working != nil ? DS.textTertiary : DS.moveInk)
                         .frame(minHeight: 44)
                 }
@@ -1140,7 +1140,7 @@ struct MoveSecurity: View {
                 .disabled(outsideCandidate == nil || working != nil)
                 Spacer()
                 Button { withAnimation(DS.Motion.standard) { addingOutside = false; outsideText = "" } } label: {
-                    Text("Cancel").dsText(.body17).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
+                    Text("Cancel").dsText(.body20).foregroundStyle(DS.textSecondary).frame(minHeight: 44)
                 }
                 .buttonStyle(RowPress())
                 .disabled(working != nil)

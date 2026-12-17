@@ -92,14 +92,14 @@ struct WiseScreen: View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             if let balances = WiseShape.balanceLine(standing) {
                 Text(balances)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
             } else {
                 Text("Reading your account…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
             if let name = standing.profileName {
                 Text(name)
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             }
             BridgeSyncStatusRows(syncing: syncing,
                                  syncingLine: String(localized: "Reading Wise…"),

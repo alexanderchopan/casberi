@@ -191,9 +191,9 @@ struct TacitShieldSheet: View {
             withAnimation(DS.Motion.standard) { open = .amount }
         } label: {
             HStack(spacing: DS.Space.s2) {
-                Text(verbatim: name).dsText(.body17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
+                Text(verbatim: name).dsText(.body20).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
-                Text(verbatim: detail).dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                Text(verbatim: detail).dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
                 if picked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.moveInk) }
             }
             .frame(minHeight: MoveDeck.rowHeight)
@@ -216,7 +216,7 @@ struct TacitShieldSheet: View {
             ].compactMap { $0 } + earnFacts)
             if case .failed(let why) = shield.step {
                 // A failure in the attention ink, as every private send's.
-                Text(verbatim: PrivateSendSteps.shared.shown(why)).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: PrivateSendSteps.shared.shown(why)).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

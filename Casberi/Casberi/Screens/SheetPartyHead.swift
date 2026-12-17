@@ -67,15 +67,15 @@ struct SheetPartyHead<Face: View>: View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
             if let line, !line.isEmpty {
                 Text(verbatim: day == nil ? line : line + " ·")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
             }
             if let day {
                 Text(FeedScreen.dayWord(day))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.headInk)
                 if clock {
                     Text(verbatim: day.formatted(date: .omitted, time: .shortened))
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             }
         }
@@ -93,7 +93,7 @@ struct SheetPartyHead<Face: View>: View {
             faceDoor
             VStack(spacing: DS.Space.s1) {
             Text(verbatim: name)
-                .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                .dsText(.heading20).foregroundStyle(DS.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
             if line?.isEmpty == false || day != nil {
@@ -194,14 +194,14 @@ struct MomentSheetBlock: View {
                                 .dsText(.heading24).foregroundStyle(DS.textPrimary)
                                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                             Text(metric.label)
-                                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                                .dsText(.label15).foregroundStyle(DS.textTertiary)
                                 .lineLimit(1)
                         }
                     }
                 }
                 .padding(.horizontal, inset)
                 Text(clockLine)
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .padding(.horizontal, inset)
                     .padding(.top, DS.Space.s3)
             } else if isReminder {
@@ -216,7 +216,7 @@ struct MomentSheetBlock: View {
                     .monospacedDigit().lineLimit(1).minimumScaleFactor(0.6)
                     .padding(.horizontal, inset)
                 Text(relativeLine)
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .padding(.horizontal, inset)
                     .padding(.top, DS.Space.s1)
             }

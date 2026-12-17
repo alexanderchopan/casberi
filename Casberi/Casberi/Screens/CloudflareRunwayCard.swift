@@ -79,7 +79,7 @@ struct CloudflareRunwayCard: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                 Text(words.note)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, DS.Space.s1)
@@ -105,7 +105,7 @@ struct CloudflareRunwayCard: View {
                 if let note = CloudflareRunway.coverageNote(uncovered: runway.uncovered,
                                                             zonesSeen: runway.zonesSeen) {
                     Text(note)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s3)
@@ -181,7 +181,7 @@ struct CloudflareRunwayCard: View {
                       lead: { DSGlyphLead(glyph: "clock") },
                       trailing: {
                           Text(CloudflareRunway.value(days: item.days))
-                              .dsText(.price17)
+                              .dsText(.price20)
                               .foregroundStyle(CloudflareRunway.isQuiet(item) ? DS.textTertiary : DS.textPrimary)
                               .monospacedDigit()
                       },
@@ -197,7 +197,7 @@ struct CloudflareRunwayCard: View {
         HStack(spacing: DS.Space.s1 + 2) {
             if let chip = CloudflareRunway.chip(item) {
                 Text(chip)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(Color.fixed("#000000"))
                     .padding(.horizontal, 5)
                     .padding(.vertical, 1)
@@ -205,7 +205,7 @@ struct CloudflareRunwayCard: View {
             }
             if let kind = CloudflareRunway.kindLine(item) {
                 Text(kind)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             }

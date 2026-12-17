@@ -103,7 +103,7 @@ struct ReadingFindSheet: View {
                             Image(systemName: "clock.arrow.circlepath")
                                 .dsGlyph(.subhead).foregroundStyle(DS.brandInk)
                                 .frame(width: DS.Face.rowCircle)
-                            Text(verbatim: recent).dsText(.body17).foregroundStyle(DS.textPrimary)
+                            Text(verbatim: recent).dsText(.body20).foregroundStyle(DS.textPrimary)
                             Spacer(minLength: 0)
                         }
                         .frame(minHeight: DSFeed.headHeight)
@@ -148,10 +148,10 @@ struct ReadingFindSheet: View {
         return HStack(spacing: DS.Space.s3) {
             WatchFace(url: nil, lettered: host)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: host).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text(verbatim: host).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                 if on || !line.isEmpty {
                     Text(verbatim: on ? String(localized: "Following") : line)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
             }
             Spacer(minLength: DS.Space.s2)

@@ -214,7 +214,7 @@ grep -q '        .frame(minHeight: Self.factHeight)$' "$MS" \
   && grep -q '.frame(minHeight: Self.sideHeadHeight, alignment: .bottomLeading)' "$MS" \
   && [ "$(grep -c '.frame(minHeight: MoveChoiceRowLabel.height, alignment: .leading)' "$MS")" -ge 1 ] \
   || { echo "✗ a fact, the Cost row or a side's name is off its pitch again (prd §1872, §1892)"; exit 1; }
-grep -q 'Text(verbatim: fact).dsText(.body17).foregroundStyle(factInk).lineLimit(1).minimumScaleFactor' "$MS" \
+grep -q 'Text(verbatim: fact).dsText(.body20).foregroundStyle(factInk).lineLimit(1).minimumScaleFactor' "$MS" \
   && { echo "✗ a place's line on Receive shrinks again (prd §1872)"; exit 1; }
 # The relayer's quote is a 201 (measured 2026-11-18).
 grep -q 'guard (200..<300).contains(http.statusCode),' Casberi/Casberi/Model/PrivateMove.swift \

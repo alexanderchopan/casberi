@@ -20,7 +20,7 @@ struct DSMoreRow: View {
         } label: {
             HStack(spacing: DS.Space.s1) {
                 title
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .monospacedDigit()
                     .lineLimit(1)
                 if opens {

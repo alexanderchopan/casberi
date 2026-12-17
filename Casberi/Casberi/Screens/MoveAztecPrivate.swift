@@ -1255,11 +1255,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 EmptyView()
             } else if move.stage == .ready, !move.pays.isEmpty, move.recipient != nil, !move.toAztec {
                 // Several payments are Aztec to Aztec only (prd §1952).
-                Text("Several payments go to Aztec accounts only").dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text("Several payments go to Aztec accounts only").dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             } else if move.stage == .ready, let problem = move.amountProblem {
                 VStack(alignment: .leading, spacing: DS.Space.s1) {
-                    Text(verbatim: problemLine(problem)).dsText(.body17).foregroundStyle(DS.attentionInk)
+                    Text(verbatim: problemLine(problem)).dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                     // Where the score is named, its door (prd §1962).
                     if case .overDailyCap = problem { HumanPassportDoor { passport = true } }
@@ -1270,12 +1270,12 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                 // What you have and Half · All are the amount's menu (prd §1802).
                 EmptyView()
             } else {
-                Text(verbatim: readyLine).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: readyLine).dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .needsFunds:
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                Text(verbatim: fundsLine).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: fundsLine).dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 checkAgain
             }
@@ -1300,7 +1300,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             // A failure the rows carry is said once, on its step.
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 if stepsRun == nil {
-                    Text(verbatim: words).dsText(.body17).foregroundStyle(DS.attentionInk)
+                    Text(verbatim: words).dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Shield's score named, on the rows or here: its door (prd §1962).
@@ -1318,7 +1318,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                         saving = address
                     } label: {
                         HStack(spacing: DS.Space.s2) {
-                            Text("Save \(AddressTail.short(address))").dsText(.heading17)
+                            Text("Save \(AddressTail.short(address))").dsText(.heading20)
                                 .foregroundStyle(DS.aztecInk)
                             Spacer(minLength: DS.Space.s2)
                         }
@@ -1451,7 +1451,7 @@ struct MoveAztecPrivateSentence<Head: View>: View {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: s.name).dsText(MoveSentence.choiceRung).foregroundStyle(DS.textPrimary)
                             .lineLimit(1).minimumScaleFactor(0.5)
-                        Text(verbatim: s.line).dsText(.body17).foregroundStyle(DS.textSecondary).lineLimit(1)
+                        Text(verbatim: s.line).dsText(.body20).foregroundStyle(DS.textSecondary).lineLimit(1)
                     }
                     Spacer(minLength: DS.Space.s2)
                 }
@@ -1461,11 +1461,11 @@ struct MoveAztecPrivateSentence<Head: View>: View {
             .buttonStyle(RowPress())
         }
         if notAnAddress {
-            Text("That isn't an Aztec or Ethereum address").dsText(.body17).foregroundStyle(DS.attentionInk)
+            Text("That isn't an Aztec or Ethereum address").dsText(.body20).foregroundStyle(DS.attentionInk)
                 .padding(.top, DS.Space.s2)
         }
         TextField(text: $typed, prompt: Text("0x…").foregroundStyle(DS.textTertiary)) { Text("Address") }
-            .dsText(.body17)
+            .dsText(.body20)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .moveFieldBar()

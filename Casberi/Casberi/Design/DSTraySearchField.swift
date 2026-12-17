@@ -26,7 +26,7 @@ struct DSTraySearchField<Idle: View>: View {
                 .dsGlyph(.subhead)
                 .foregroundStyle(DS.textSecondary)
             TextField(placeholder, text: $text)
-                .dsText(.body17)
+                .dsText(.body20)
                 .textInputAutocapitalization(capitalization)
                 .autocorrectionDisabled()
                 .keyboardType(keyboard)
@@ -88,7 +88,7 @@ extension DSTraySearchField where Idle == EmptyView {
 /// **A FIND TRAY'S GROUP IS THE FEED'S CARD (prd §1266, user: "yes do
 /// it").** The panel's fill, a pink glyph and the group's name in the head
 /// ink ("From your cards", "Recent"), an optional control trailing, the rows
-/// inside — which bring their own column. It was a grey `label12` over loose
+/// inside — which bring their own column. It was a grey `label15` over loose
 /// rows (`DSTrayHead`, deleted with it).
 struct DSTrayGroup<Content: View, Trailing: View>: View {
     let title: String

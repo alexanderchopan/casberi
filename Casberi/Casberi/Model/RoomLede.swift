@@ -34,7 +34,7 @@ struct RoomLede: Equatable {
     /// re-formatting it double-groups the digits).
     var figure: String
     /// The unit beside the figure — a currency code, "days", "posts". A rung
-    /// DOWN at `label12`, so the number reads first.
+    /// DOWN at `label15`, so the number reads first.
     var unit: String?
     /// The sentence under it. This is where the app's voice lives — "days
     /// straight in 2023" rather than "streak: 14" — and it is the reason the

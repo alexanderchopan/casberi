@@ -33,7 +33,7 @@ struct WalletbeatWalletRow: View {
 		} trailing: {
 			if let stage = card?.stage ?? entry?.stage {
 				Text(stage)
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textSecondary)
 			}
 		} below: {
@@ -43,7 +43,7 @@ struct WalletbeatWalletRow: View {
 				}
 				if let summary = thing.summary, !summary.isEmpty {
 					Text(summary)
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textSecondary)
 						.fixedSize(horizontal: false, vertical: true)
 				}
@@ -62,12 +62,12 @@ struct WalletbeatWalletRow: View {
 				let counts = card?.counts(in: dimension) ?? entry?.counts[dimension] ?? .zero
 				HStack(spacing: DS.Space.s2) {
 					Text(dimension.label)
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 						.frame(width: 96, alignment: .leading)
 					WalletbeatBar(counts: counts, height: 6)
 					Text("\(counts.judged)/\(counts.applicable)")
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 						.monospacedDigit()
 						.frame(width: 38, alignment: .trailing)
@@ -134,17 +134,17 @@ struct WalletbeatNewsRow: View {
 				HStack(spacing: DS.Space.s2) {
 					if mine {
 						Text(String(localized: "You use this"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.pickInk)
 					}
 					if open {
 						Text(String(localized: "Unresolved"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.attentionInk)
 					}
 					ForEach(tags, id: \.self) { tag in
 						Text(tag)
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textTertiary)
 					}
 				}

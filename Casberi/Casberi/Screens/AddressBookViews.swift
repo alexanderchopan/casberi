@@ -203,7 +203,7 @@ struct AddressBookRow: View {
             VStack(alignment: .leading, spacing: 1) {
                 HStack(spacing: DS.Space.s1) {
                     Text(shownName)
-                        .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                        .dsText(.heading20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         // The name reveal (2026-08-01), the list's quieter
                         // form: a bare-added row renamed by reverse ENS
@@ -224,7 +224,7 @@ struct AddressBookRow: View {
                 HStack(spacing: 5) {
                     if let line = entry.subline(activity: activity, standingIn: standingIn) {
                         Text(line)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }
                     // A NOTE YOU WROTE (prd §498). The note itself stays off
@@ -285,7 +285,7 @@ struct AddressBookRow: View {
                 // no history keeps an empty edge rather than a dash: an em-dash
                 // there is a reading of nothing (§83).
                 Text(when)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
         }
@@ -475,7 +475,7 @@ struct CopyAddressButton: View {
                 switch style {
                 case .inline:
                     Text(copied ? "Copied" : "Copy")
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(copied ? DS.confirmInk : tint)
                         // A bare word is as tall as its text — floored.
                         .dsTapTarget()
@@ -758,7 +758,7 @@ struct AddressCard: View {
             .toolbar {
                 ToolbarItem(placement: .principal) {
                     Text(shownName)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .opacity(titleReveal)
@@ -886,7 +886,7 @@ struct AddressCard: View {
                 Spacer(minLength: 0)
                 if let stamp = identityStamp {
                     // A WORD, NOT A CAPSULE (prd §583). This is a hand-rolled
-                    // `DSStamp` — same slot, same `label12`, a wash at 0.14
+                    // `DSStamp` — same slot, same `label15`, a wash at 0.14
                     // against that component's 0.16 — which is why the §583
                     // sweep of `DSStamp` did not reach it, and why it would
                     // have been left as the app's only remaining pill in a
@@ -895,7 +895,7 @@ struct AddressCard: View {
                     // this head is partly a control and composes its own
                     // parts. It still follows the component's rulings.
                     Text(stamp)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .frame(minHeight: 24)
                         // IT LEAVES WHEN THE STATE DOES (prd §599). "Not kept"
@@ -926,10 +926,10 @@ struct AddressCard: View {
                 .padding(.top, DS.Space.s3)
             // The quiet tier (prd §569). With the name at the head rung this
             // is the fact BENEATH it — what kind of thing this is and its
-            // short form — and at `body17` the head read as three tiers of
+            // short form — and at `body20` the head read as three tiers of
             // text under a face rather than a name with a caption.
             Text(kindLine)
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.top, 2)
             bitcoinVintageLine
@@ -1344,14 +1344,14 @@ struct AddressCard: View {
                                 .frame(width: 38, height: 38)
                             VStack(alignment: .leading, spacing: 1) {
                                 Text(line.label)
-                                    .dsText(.subhead12)
+                                    .dsText(.subhead15)
                                     .foregroundStyle(DS.textTertiary)
                                     .lineLimit(1)
                                 // The value at READING size, in the rung's own
                                 // weight (§764) — this is the fact the row
                                 // exists for.
                                 Text(line.value)
-                                    .dsText(line.monospaced ? .mono17 : .body17)
+                                    .dsText(line.monospaced ? .mono20 : .body20)
                                     .foregroundStyle(DS.textPrimary)
                                     .textSelection(.enabled)
                                     .lineLimit(2)
@@ -1560,7 +1560,7 @@ struct AddressCard: View {
                 .dsGlyph(.title, weight: .regular)
                 .foregroundStyle(DS.brandInk)
             Text(title)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
         }
@@ -1574,7 +1574,7 @@ struct AddressCard: View {
         return AddressChunkFlow(columnSpacing: DS.Space.s2, rowSpacing: 1) {
             ForEach(Array(chunks.enumerated()), id: \.offset) { index, chunk in
                 Text(verbatim: chunk)
-                    .dsText(.mono17)
+                    .dsText(.mono20)
                     .foregroundStyle(index == 0 || index == chunks.count - 1
                                      ? DS.textSecondary : DS.textTertiary)
                     // Ends first, middle after — `AddressEndsFirst`'s reading,
@@ -1653,12 +1653,12 @@ struct AddressCard: View {
             let amount = BalancePrivacy.shared.value(BitcoinBridge.formatAmount(sats: sats))
             if let since = BitcoinBridge.vintage(for: current.address) {
                 Text("\(amount) · oldest piece from \(since.formatted(.dateTime.month(.wide).year()))")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, DS.Space.s4)
             } else {
                 Text(verbatim: amount)
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             }
         }
     }
@@ -1679,13 +1679,13 @@ struct AddressCard: View {
         switch worldStatus {
         case .verified(let until):
             Text("Verified human · World ID until \(until.formatted(.dateTime.month(.wide).year()))")
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, DS.Space.s4)
                 .transition(.opacity)
         case .lapsed(let at):
             Text("World ID verification lapsed \(at.formatted(.dateTime.month(.wide).year()))")
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, DS.Space.s4)
                 .transition(.opacity)
@@ -1790,11 +1790,11 @@ struct AddressCard: View {
                         .dsGlyph(.subhead)
                         .foregroundStyle(DS.destructive)
                     Text("Another address looks just like this one")
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(DS.destructiveInk)
                 }
                 Text(partingLine(mine, twins: twins.count))
-                    .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
+                    .dsText(.subhead15).foregroundStyle(DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     diffRow(String(localized: "This one"), current.address, mine)
@@ -1824,12 +1824,12 @@ struct AddressCard: View {
                          _ comparison: AddressDiff.Comparison) -> some View {
         VStack(alignment: .leading, spacing: 1) {
             Text(label)
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
             AddressDiff.segments(of: address, comparison: comparison)
                 .reduce(Text(verbatim: "")) { acc, segment in
                     acc + inked(segment)
                 }
-                .dsText(.mono17)
+                .dsText(.mono20)
                 .fixedSize(horizontal: false, vertical: true)
                 // The whole address, read out as one string. Splitting it into
                 // runs for VoiceOver would read the marker as a pause in the
@@ -2057,7 +2057,7 @@ struct AddressCard: View {
     private func standingContent(_ standing: AddressSpine.Standing) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("Standing · now")
-                .dsText(.label12).foregroundStyle(DS.attentionInk)
+                .dsText(.label15).foregroundStyle(DS.attentionInk)
             if let figure = standing.figure {
                 Text(figure)
                     .dsText(.heading24).foregroundStyle(DS.textPrimary)
@@ -2065,7 +2065,7 @@ struct AddressCard: View {
                     .padding(.top, DS.Space.s1)
             }
             Text(standing.caption)
-                .dsText(.body17).foregroundStyle(DS.textTertiary)
+                .dsText(.body20).foregroundStyle(DS.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, DS.Space.s1)
         }
@@ -2082,7 +2082,7 @@ struct AddressCard: View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             VStack(alignment: .leading, spacing: 0) {
                 Text(transfer.lead)
-                    .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                    .dsText(.heading20).foregroundStyle(DS.textPrimary)
                     .lineLimit(2)
                     // The rename cascade (see `rename(to:)`) — each event picks
                     // up the new name a beat after the one above it.
@@ -2090,12 +2090,12 @@ struct AddressCard: View {
                     .animation(DS.Motion.standard.delay(Double(transfer.cascadeStep) * 0.06),
                                value: renameCascade)
                 Text(AddressSpine.meta(transfer.date, walletName: transfer.walletName))
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
             }
             Spacer(minLength: DS.Space.s2)
             if let amount = transfer.amount {
                 Text(amount)
-                    .dsText(.mono17).foregroundStyle(DS.textPrimary)
+                    .dsText(.mono20).foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
                     .lineLimit(1)
             }
@@ -2107,13 +2107,13 @@ struct AddressCard: View {
     private func foldContent(line: String, total: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(line)
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
             Spacer(minLength: DS.Space.s2)
             NavigationLink {
                 AddressHistoryScreen(entry: current)
             } label: {
                 Text("See all \(total)")
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .contentShape(Rectangle())
                     .dsTapTarget()
@@ -2127,9 +2127,9 @@ struct AddressCard: View {
     private func rootContent(eyebrow: String, sentence: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(eyebrow)
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
             Text(sentence)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .accessibilityElement(children: .combine)
@@ -2252,7 +2252,7 @@ struct AddressCard: View {
         if unnamed, !editingName {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Give them a name")
-                    .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                    .dsText(.heading20).foregroundStyle(DS.textPrimary)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(DS.Space.s4)
@@ -2312,7 +2312,7 @@ struct AddressCard: View {
                             noteFocused = true
                         } label: {
                             Text("Edit")
-                                .dsText(.subhead12)
+                                .dsText(.subhead15)
                                 .foregroundStyle(DS.pickInk)
                         }
                         .buttonStyle(RowPress())
@@ -2320,7 +2320,7 @@ struct AddressCard: View {
                     }
                 }
                 TextField("Add a note…", text: $noteDraft, axis: .vertical)
-                    .dsText(.reading17)
+                    .dsText(.reading20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1...8)
                     .focused($noteFocused)
@@ -2561,7 +2561,7 @@ struct AddressHistoryScreen: View {
                     // `listRowInsets` below already governs this row, so the column is
                     // unchanged.
                     Text(month.key.formatted(.dateTime.month(.wide).year()))
-                        .dsText(.label12).foregroundStyle(DS.textSecondary)
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
                         .textCase(nil)
                         .listRowSeparator(.hidden)
                         .listRowBackground(Color.clear)
@@ -2584,11 +2584,11 @@ struct AddressHistoryScreen: View {
                                 // all — unlike the card, this screen is not
                                 // itself the counterparty, and it is where
                                 // §441's rename cascade keeps a stage.
-                                Text(WalletValue.title(thing)).dsText(.subhead12)
+                                Text(WalletValue.title(thing)).dsText(.subhead15)
                                     .foregroundStyle(DS.textPrimary).lineLimit(2)
                                 Spacer(minLength: DS.Space.s2)
                                 Text(thing.capturedAt.formatted(.dateTime.month(.abbreviated).day()))
-                                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                                    .dsText(.label15).foregroundStyle(DS.textTertiary)
                             }
                         }
                     }

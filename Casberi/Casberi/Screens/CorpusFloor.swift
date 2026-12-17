@@ -59,7 +59,7 @@ struct CorpusFloor: View {
             .accessibilityHidden(true)
 
             Text("This is where it starts · \(oldest.formatted(.dateTime.month(.abbreviated).day()))")
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textTertiary)
                 .accessibilityLabel("The oldest thing you kept is from \(oldest.formatted(.dateTime.month(.wide).day().year()))")
         }

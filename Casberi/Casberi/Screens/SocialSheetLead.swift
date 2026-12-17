@@ -2,7 +2,7 @@ import SwiftUI
 
 /// A POST'S WORDS TAKE THE SIZE THEIR LENGTH EARNS (prd §1651): a short post
 /// — a line or two, no break — is set at `heading28` in the semibold, the way
-/// the post reads on its own; anything longer stays at `reading17`, the
+/// the post reads on its own; anything longer stays at `reading20`, the
 /// reading rung. One threshold, so the ladder never guesses.
 enum PostWords {
     static let displayLimit = 100
@@ -58,12 +58,12 @@ struct PersonSheetHead: View {
                         Text(FeedScreen.dayWord(thing.capturedAt))
                             .foregroundStyle(DS.headInk)
                     }
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                 }
                 if let bio {
                     Text(ProseLinks.rendered(bio))
-                        .dsText(.reading17)
+                        .dsText(.reading20)
                         .foregroundStyle(DS.textPrimary)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)

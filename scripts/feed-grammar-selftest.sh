@@ -137,7 +137,7 @@ guards() {
     || echo "an alarm-class arrival no longer keeps its age in red (prd §902)"
   grep -q -- 'timeInk(' <<< "$R" \
     && echo "a time ink ladder is back — the age left every ordinary row in prd §902"
-  grep -q -- 'Text(countdown).dsText(.label12).foregroundStyle(DS.tint)' <<< "$R" \
+  grep -q -- 'Text(countdown).dsText(.label15).foregroundStyle(DS.tint)' <<< "$R" \
     && echo "the countdown wears the tint again"
   grep -qE -- 'labelHue|legibleInk\(for: thing\.source\) \?\? DS\.textSecondary' <<< "$R" \
     && echo "the line's project clause wears the source's hue again"

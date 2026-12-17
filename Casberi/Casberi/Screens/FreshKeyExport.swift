@@ -80,7 +80,7 @@ struct FreshKeyPage: View {
         DSTray(title: String(localized: "Private key"), height: 560, detents: [.large]) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 Text(verbatim: "\(FreshExport.networkName(entry.network)) · \(AddressTail.short(entry.address))")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 well
                 Button {
                     DSPasteboard.copySensitive(key.hex)
@@ -96,7 +96,7 @@ struct FreshKeyPage: View {
                             .contentTransition(.symbolEffect(.replace))
                             .frame(width: 36, height: 36)
                         Text(verbatim: copied ? String(localized: "Copied") : String(localized: "Copy"))
-                            .dsText(.subhead12).foregroundStyle(DS.textPrimary)
+                            .dsText(.subhead15).foregroundStyle(DS.textPrimary)
                     }
                     .frame(minWidth: 64, minHeight: DS.Hit.min)
                 }
@@ -111,7 +111,7 @@ struct FreshKeyPage: View {
     private var well: some View {
         ZStack {
             Text(verbatim: key.grouped)
-                .dsText(.mono17)
+                .dsText(.mono20)
                 .foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
                 .blur(radius: revealed ? 0 : 12)
@@ -119,8 +119,8 @@ struct FreshKeyPage: View {
             if !revealed {
                 VStack(spacing: DS.Space.s1) {
                     Image(systemName: "eye").dsGlyph(.title).foregroundStyle(DS.textPrimary)
-                    Text("Hold to show").dsText(.heading17).foregroundStyle(DS.textPrimary)
-                    Text("Nobody nearby?").dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    Text("Hold to show").dsText(.heading20).foregroundStyle(DS.textPrimary)
+                    Text("Nobody nearby?").dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 .transition(.opacity)
             }

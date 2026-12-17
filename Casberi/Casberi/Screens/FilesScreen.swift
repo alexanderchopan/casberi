@@ -52,15 +52,15 @@ struct FilesScreen: View {
                     .foregroundStyle(DS.brandInk)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(files.folderName.isEmpty ? "Folder" : files.folderName)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                     // NOT "Connected —": the state line under the name says
                     // that once, in the page's own voice (§639).
                     Text("Files sync when you visit or open the app.")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 Spacer()
                 Button("Change") { picking = true }
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.pickInk)
                     .buttonStyle(RowPress())
             }

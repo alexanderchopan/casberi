@@ -40,10 +40,10 @@ struct MoneyHistoryRows: View {
                         HStack(spacing: DS.Space.s3) {
                             if let amount {
                                 Text(verbatim: FeedScreen.dayWord(thing.capturedAt))
-                                    .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                    .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                                 Spacer(minLength: DS.Space.s2)
                                 Text(verbatim: amount(thing) ?? "")
-                                    .dsText(.body17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                                    .dsText(.body20).monospacedDigit().foregroundStyle(DS.textPrimary)
                             } else if let trade = SwapStage(thing) {
                                 swapRow(trade, at: thing.capturedAt)
                             } else if let figure = Self.figure(thing) {
@@ -62,10 +62,10 @@ struct MoneyHistoryRows: View {
                                     // The thing alone (§915's seam): under "More from
                                     // Boards of Canada" a row never says the artist again.
                                     Text(verbatim: TitleSeam.split(thing.title).name)
-                                        .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                        .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                                     // The one day word (prd §1359).
                                     Text(verbatim: FeedScreen.dayWord(thing.capturedAt))
-                                        .dsText(.label12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                                        .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                                 }
                                 Spacer(minLength: DS.Space.s2)
                             }
@@ -106,13 +106,13 @@ struct MoneyHistoryRows: View {
     private func ledgerLine(_ words: String, day: Date, figure: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: words)
-                .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                 .layoutPriority(1)
             Text(verbatim: FeedScreen.dayWord(day))
-                .dsText(.fact15).foregroundStyle(DS.textSecondary).lineLimit(1)
+                .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
             Spacer(minLength: DS.Space.s2)
             Text(verbatim: figure)
-                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
                 .lineLimit(1).minimumScaleFactor(0.6)
         }
     }

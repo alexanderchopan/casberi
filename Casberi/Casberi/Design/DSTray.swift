@@ -147,7 +147,7 @@ struct DSTray<Content: View>: View {
                         Spacer(minLength: 0)
                         Button(String(localized: "Done")) { dismiss() }
                             .buttonStyle(RowPress())
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.pickInk)
                     }
                 }
@@ -179,7 +179,7 @@ struct DSTray<Content: View>: View {
                     Spacer(minLength: DS.Space.s3)
                     Button(String(localized: "Done")) { dismiss() }
                         .buttonStyle(RowPress())
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.pickInk)
                 }
                 #endif

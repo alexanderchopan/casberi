@@ -194,7 +194,7 @@ struct DSCountTile: View {
                                     .foregroundStyle(isOn ? DS.pickInk : DS.brandInk)
                             }
                         Text(label)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .foregroundStyle(isOn ? DS.pickInk : wants ? DS.attentionInk : DS.textPrimary)
@@ -207,14 +207,14 @@ struct DSCountTile: View {
                         // counts and pluses end at one edge. The figure that
                         // led in bold read as a report card.
                         Text(label)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
                             .foregroundStyle(tone == .none ? (isOn ? DS.pickInk : wants ? DS.attentionInk : DS.textPrimary) : wordInk)
                             .layoutPriority(1)
                         Spacer(minLength: DS.Space.s1)
                         Text((count ?? 0).formatted())
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .fontWeight(.semibold)
                             .monospacedDigit()
                             // Never squeezed by the name beside it.
@@ -269,7 +269,7 @@ struct DSCountTile: View {
                         .foregroundStyle(figureInk(zero: zero))
                 }
                 Text(label)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                     .foregroundStyle(wordInk)

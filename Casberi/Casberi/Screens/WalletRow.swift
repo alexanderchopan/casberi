@@ -69,7 +69,7 @@ enum WalletRowMark {
 /// in CLAUDE.md, paid three times).
 ///
 /// ONE FONT, per prd §190 — the title's weight is what says "tappable", not a
-/// second typeface. See `DSTextStyle.heading17` for why the rounded face the
+/// second typeface. See `DSTextStyle.heading20` for why the rounded face the
 /// Cash App borrow wanted here was the one part of it that got refused. (That
 /// reasoning arrived on a wallet-only `rowTitle17` rung; it folded into the
 /// app's shared row-title rung on 2026-08-03 — same size, same weight, same
@@ -114,16 +114,16 @@ struct WalletRow<Trailing: View>: View {
             HStack(alignment: .firstTextBaseline, spacing: 0) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(titleWraps ? nil : 1)
                     .fixedSize(horizontal: false, vertical: titleWraps)
                 if let subtitleText {
                     subtitleText
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 } else if let subtitle {
                     Text(subtitle)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }
             }
@@ -225,13 +225,13 @@ struct WalletRowValue: View {
     var body: some View {
         VStack(alignment: .trailing, spacing: 1) {
             Text(value)
-                .dsText(.price17).foregroundStyle(DS.textPrimary)
+                .dsText(.price20).foregroundStyle(DS.textPrimary)
                 .monospacedDigit()
                 .contentTransition(.numericText())
                 .lineLimit(1)
             if let caption {
                 Text(caption)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(change.map { TokenChartStyle.accent(change: $0, scheme: scheme) }
                                      ?? DS.textTertiary)
                     .monospacedDigit()

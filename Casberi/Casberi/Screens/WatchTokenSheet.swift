@@ -123,10 +123,10 @@ struct WatchTokenSheet: View {
         HStack(spacing: DS.Space.s3) {
             AssetMark(name: symbol, size: DS.Face.list)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: symbol).dsText(.body17)
+                Text(verbatim: symbol).dsText(.body20)
                     .foregroundStyle(DS.textPrimary).lineLimit(1)
                 Text(verbatim: on ? String(localized: "Watching") : line)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
             }
             Spacer(minLength: DS.Space.s2)
             Button {

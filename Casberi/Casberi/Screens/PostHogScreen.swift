@@ -188,7 +188,7 @@ struct PostHogScreen: View {
     @ViewBuilder private var projectBlock: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text("Which project should I read?")
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
             ForEach(projects) { project in
                 BridgeSearchResultRow(
                     imageURL: nil, fallbackIcon: "PostHog",

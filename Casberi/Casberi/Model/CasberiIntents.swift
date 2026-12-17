@@ -65,7 +65,7 @@ struct SaveThingIntent: AppIntent {
 /// (Typography.swift) — so the app's own answer rendered a point denser in
 /// Siri than in the composer, and none of it scaled with Dynamic Type. Exactly
 /// the "frozen while its neighbours grew" drift that ramp's own comments name.
-/// The row is the feed's own idiom (`body17` title over `subhead12` meta), so
+/// The row is the feed's own idiom (`body20` title over `subhead15` meta), so
 /// what Siri shows and what the feed shows are now one shape.
 struct IntentRowsSnippet: View {
     struct Row: Identifiable {
@@ -97,10 +97,10 @@ struct IntentRowsSnippet: View {
                         .frame(width: 18)
                     VStack(alignment: .leading, spacing: 1) {
                         Text(row.title)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .lineLimit(1)
                         Text(row.subtitle)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(.secondary)
                             .lineLimit(1)
                     }

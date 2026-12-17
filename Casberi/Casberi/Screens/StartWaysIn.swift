@@ -92,10 +92,10 @@ struct StartWaysIn: View {
                     .frame(width: DS.Hit.min / 1.5)
                 // Scale a little before cutting a word (prd §1469: the
                 // Wallet's slot is narrower than Library's box).
-                Text(label).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text(label).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                     .minimumScaleFactor(0.85)
                 Spacer(minLength: DS.Space.s2)
-                Text(value).dsText(.body17).foregroundStyle(DS.textSecondary).lineLimit(1)
+                Text(value).dsText(.body20).foregroundStyle(DS.textSecondary).lineLimit(1)
                     .minimumScaleFactor(0.85)
                 Image(systemName: "plus")
                     .dsGlyph(.body, weight: .regular)

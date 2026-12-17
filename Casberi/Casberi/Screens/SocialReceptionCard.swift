@@ -14,7 +14,7 @@ import SwiftUI
 ///   approvals card's ruling (§292: "no hue on the amounts, and no green/red
 ///   anywhere") applies for the identical reason one room over.
 /// - **No glyphs on the numbers.** The old engagement line led each count with
-///   a heart / arrows / bubble at `label12`, which is a hairline's worth of
+///   a heart / arrows / bubble at `label15`, which is a hairline's worth of
 ///   ink doing a word's job; here the noun is written out under the number,
 ///   where it also reads correctly at any Dynamic Type size.
 /// - **No bars, no trend, no delta.** A reading, never news (§223). The
@@ -38,7 +38,7 @@ struct SocialReceptionCard: View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             if inline, !reception.readings.isEmpty {
                 Text(verbatim: reception.readings.map { "\($0.text) \($0.noun)" }.joined(separator: " · "))
-                    .dsText(.fact15).foregroundStyle(DS.textSecondary).monospacedDigit()
+                    .dsText(.label15).foregroundStyle(DS.textSecondary).monospacedDigit()
             } else if !reception.readings.isEmpty {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s6) {
                     ForEach(reception.readings, id: \.noun) { reading in
@@ -48,7 +48,7 @@ struct SocialReceptionCard: View {
                                 .foregroundStyle(DS.textPrimary)
                                 .monospacedDigit()
                             Text(reading.noun)
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .foregroundStyle(DS.textTertiary)
                         }
                         // The number and its noun are one fact; read apart
@@ -63,13 +63,13 @@ struct SocialReceptionCard: View {
             // the counts are ABOUT.
             if let likers = reception.likers {
                 Text(likers)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let ceiling = reception.ceiling {
                 Text(ceiling)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -77,13 +77,13 @@ struct SocialReceptionCard: View {
             // labels used — they are the footnote, not the reading.
             if let provenance = reception.provenance {
                 Text(provenance)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if let recorded = reception.recorded {
                 Text(recorded)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -135,12 +135,12 @@ struct ReplyingToCard: View {
                                         fallback: source, circular: true)
                         }
                         Text("Replying to @\(SocialThread.shortHandle(parent.handle))")
-                            .dsText(.label12).foregroundStyle(DS.textTertiary)
+                            .dsText(.label15).foregroundStyle(DS.textTertiary)
                         Spacer(minLength: 0)
                     }
                     if !words.isEmpty {
                         Text(words)
-                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
                             .lineLimit(2)
                             .multilineTextAlignment(.leading)
                             .fixedSize(horizontal: false, vertical: true)
@@ -166,7 +166,7 @@ struct YourWordsReply: View {
     var body: some View {
         Button(action: onOpen) {
             Text(verbatim: words.trimmingCharacters(in: .whitespacesAndNewlines))
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(3)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, DS.Space.s4)

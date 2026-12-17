@@ -144,7 +144,7 @@ struct ToastPill: View {
                 BridgeIcon(name: mark, size: DS.Face.badge, circular: true)
             }
             Text(DSProse.unorphaned(text))
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(chrome.toastTone == .failure ? DS.attentionInk : DS.textPrimary)
             if let action = chrome.toastAction {
                 // The one action is a word in the pick's ink, as the slip's
@@ -155,7 +155,7 @@ struct ToastPill: View {
                     if UIAccessibility.isVoiceOverRunning, chrome.toast == text { chrome.dismissToast() }
                 } label: {
                     Text(action.label)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .fontWeight(.semibold)
                         .foregroundStyle(DS.pickInk)
                         .padding(.leading, DS.Space.s2)

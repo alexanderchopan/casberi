@@ -27,7 +27,7 @@ struct SafeSignDetails: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             ForEach(unlimited, id: \.self) { line in
-                Text(verbatim: line).dsText(.body17).foregroundStyle(DS.destructiveInk)
+                Text(verbatim: line).dsText(.body20).foregroundStyle(DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
@@ -35,7 +35,7 @@ struct SafeSignDetails: View {
                 DSHaptic.selection()
             } label: {
                 (Text("Details") + Text(verbatim: " ") + Text(Image(systemName: open ? "chevron.up" : "chevron.down")))
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .frame(minHeight: 44, alignment: .leading)
                     .contentShape(Rectangle())
             }
@@ -71,11 +71,11 @@ struct SafeSignDetails: View {
     private func fact(_ label: String, _ value: String, sub: String? = nil, mono: Bool = true) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline) {
-                Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textSecondary)
-                if let sub { Text(verbatim: sub).dsText(.subhead12).foregroundStyle(DS.textTertiary) }
+                Text(verbatim: label).dsText(.body20).foregroundStyle(DS.textSecondary)
+                if let sub { Text(verbatim: sub).dsText(.subhead15).foregroundStyle(DS.textTertiary) }
             }
             Text(verbatim: value)
-                .dsText(mono ? .mono12 : .body17).foregroundStyle(DS.textPrimary)
+                .dsText(mono ? .mono15 : .body20).foregroundStyle(DS.textPrimary)
                 .textSelection(.enabled)
                 .fixedSize(horizontal: false, vertical: true)
         }

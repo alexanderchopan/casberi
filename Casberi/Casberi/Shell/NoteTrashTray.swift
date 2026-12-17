@@ -46,21 +46,21 @@ struct NoteTrashTray: View {
                 BridgeIcon(name: entry.source, size: DS.Mark.row, symbol: kind.symbol)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(entry.title)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if let line = NotePreview.line(title: entry.title, content: entry.content,
                                                    isVoice: kind == .voice,
                                                    isLocked: entry.sourceRef == NoteLock.refMark) {
                         Text(verbatim: line)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                     }
                 }
                 Spacer(minLength: 0)
                 Text(left == 1 ? String(localized: "1 day") : String(localized: "\(left) days"))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
             }
             .frame(minHeight: DSFeed.headHeight)

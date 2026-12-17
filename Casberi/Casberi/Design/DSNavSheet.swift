@@ -91,7 +91,7 @@ private struct DSSheetDismiss: ViewModifier {
                     // in this app that should read as the system's, because it
                     // sits in the system's own bar beside the system's own
                     // title — three call sites had three different type
-                    // treatments here (`body17`, `body17`, untouched) and
+                    // treatments here (`body20`, `body20`, untouched) and
                     // all three were answering a question nobody had asked.
                     Button(String(localized: "Done"), action: dismiss)
                         .tint(DS.pickInk)

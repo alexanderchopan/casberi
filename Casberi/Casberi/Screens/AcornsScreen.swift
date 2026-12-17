@@ -65,7 +65,7 @@ struct AcornsScreen: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner()
                 Text("Reading your Acorns…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
             .padding(.vertical, DS.Space.s1)
         } else {
@@ -75,7 +75,7 @@ struct AcornsScreen: View {
                                    harvestedThisCover = false; showLogin = true })
             if cancelled {
                 Text("Sign-in cancelled — nothing was connected.")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -90,7 +90,7 @@ struct AcornsScreen: View {
                 .dsGlyph(.body, weight: .medium)
                 .foregroundStyle(DS.brandInk)
             Text("Signed in")
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
             Spacer(minLength: 0)
         }
         BridgeSyncStatusRows(syncing: syncing || connecting,
@@ -109,10 +109,10 @@ struct AcornsScreen: View {
         if !reading.unreadable.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Couldn't read Acorns' answer.")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                 ForEach(reading.unreadable.keys.sorted(), id: \.self) { path in
                     Text("\(path) — \((reading.unreadable[path] ?? []).joined(separator: ", "))")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

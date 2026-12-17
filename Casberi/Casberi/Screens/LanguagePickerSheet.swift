@@ -37,8 +37,8 @@ struct LanguagePickerSheet: View {
                     // The endonym leads — it IS the visual, no flag needed. Real
                     // endonyms/glosses aren't catalog keys so they fall through
                     // verbatim; only "System" / "Match your device" localize.
-                    Text(LocalizedStringKey(endonym)).dsText(.heading17).foregroundStyle(DS.textPrimary)
-                    Text(LocalizedStringKey(gloss)).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    Text(LocalizedStringKey(endonym)).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                    Text(LocalizedStringKey(gloss)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
                 Spacer(minLength: 0)
                 Image(systemName: "checkmark")

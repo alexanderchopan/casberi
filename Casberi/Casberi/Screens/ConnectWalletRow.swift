@@ -78,11 +78,11 @@ struct ConnectWalletRow: View {
     private func manualPairingCard(_ uri: URL) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text("Not listed? Paste this link into your wallet's scanner.")
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: DS.Space.s2) {
                 Text(uri.absoluteString)
-                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                    .dsText(.label15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1).truncationMode(.middle)
                 Spacer(minLength: 0)
                 CopyAddressButton(address: uri.absoluteString, style: .inline)

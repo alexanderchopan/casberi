@@ -11,9 +11,9 @@ import SwiftData
 /// here is what let that page stop looking like a settings page.
 ///
 /// **ON THE ACCOUNT PAGE'S GRAMMAR SINCE §639c (2026-09-06)** — plain rows on
-/// the page's own ground, a `subhead12` tertiary caption, the same ink top.
+/// the page's own ground, a `subhead15` tertiary caption, the same ink top.
 /// It is one tap below a catalogue page and was the last thing in that journey
-/// still drawn as `insetGrouped` cards with `label12` headers, which is the
+/// still drawn as `insetGrouped` cards with `label15` headers, which is the
 /// settings-page look the ruling above says this door exists to avoid.
 ///
 /// **AND ITS DISCONNECT IS GONE, which is a fix rather than a trim.** §639b
@@ -35,7 +35,7 @@ struct WalletConnectionScreen: View {
     var body: some View {
         List {
             Text("Chains")
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 .padding(.top, DS.Space.s3)
                 .plainAccountRow()
             ForEach(WalletChainStore.selectable, id: \.id) { chain in
@@ -44,7 +44,7 @@ struct WalletConnectionScreen: View {
                 } label: {
                     HStack(spacing: DS.Space.s3) {
                         Text(chain.name)
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary)
                         Spacer()
                         if chainStore.isSelected(chain.id) {
                             Image(systemName: "checkmark")
@@ -69,10 +69,10 @@ struct WalletConnectionScreen: View {
             // disappoint; the trailing words carry the condition.
             HStack(spacing: DS.Space.s3) {
                 Text("Bitcoin")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                 Spacer()
                 Text("When you follow one")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
             }
             .frame(minHeight: AccountFactRow.height)
             .plainAccountRow()

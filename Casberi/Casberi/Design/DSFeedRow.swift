@@ -245,7 +245,7 @@ struct DSFeedRow<Lead: View, Trailing: View, Below: View>: View {
             }
             Text(verbatim: shownName)
                 .lineSpacing(thread ? DSThreadBubble.leading : 0)
-                .dsText(.body17)
+                .dsText(.body20)
                 .environment(\.dsYourWords, yourWords)
                 .fontWeight(emphasized ? .medium : .regular)
                 .foregroundStyle(done ? DS.textTertiary : thread ? wordsInk : DS.textPrimary)
@@ -306,7 +306,7 @@ extension EnvironmentValues {
     /// the title (the Feed, prd §1497).
     @Entry var dsTitleOnly = false
     /// The line under a row's name: the Feed's 12, Activity's 15 (prd §2024).
-    @Entry var dsFeedLine: DSTextStyle = .subhead12
+    @Entry var dsFeedLine: DSTextStyle = .subhead15
 }
 
 /// The feed row's plain helpers, outside the generic so a call site names no
@@ -320,7 +320,7 @@ enum DSFeed {
     /// app").** Every row in the app is the ledger's (§1954): a one-line row
     /// stands 32pt with the list's 4pt air above and below, a 40pt pitch. It
     /// is a MINIMUM: a row with a line under its name is already 44pt of
-    /// words (body17 25 + 2 + subhead12 17), so it keeps its 52 by itself.
+    /// words (body20 28 + 2 + subhead15 20), so it stands taller by itself.
     /// The 30pt mark still fits (§1071).
     static let headHeight: CGFloat = 32
 
@@ -367,7 +367,7 @@ struct DSFeedLive: View {
     var body: some View {
         // The word alone (prd §784): a green dot beside a green "Live" said
         // it twice.
-        Text("Live").dsText(.label12).foregroundStyle(DS.confirmInk)
+        Text("Live").dsText(.label15).foregroundStyle(DS.confirmInk)
     }
 }
 

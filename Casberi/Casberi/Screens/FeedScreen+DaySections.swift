@@ -833,7 +833,7 @@ extension FeedScreen {
     /// item, never a second item. §1103 drew it at the row's own size and
     /// ink, one weight up, and the column still blended (user: "the source
     /// title is same color or weght ir whatever as the item in it"). So it is
-    /// the badge mark and the name at `label12` in the secondary ink — the
+    /// the badge mark and the name at `label15` in the secondary ink — the
     /// Notification Center order: app, then the thing, louder. The row under
     /// it draws no lead and starts flush with the mark. The tap lands in the
     /// app's room, as a fold's did (§377).
@@ -924,12 +924,12 @@ extension FeedScreen {
             ? date.formatted(date: .omitted, time: .shortened) : Self.dayWord(date)
         return HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(name)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text(when)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
         }
@@ -1109,7 +1109,7 @@ extension FeedScreen {
                     // category in the 24pt head, and the day under it stood as
                     // a second heading, "Yesterday" in bold under every one.
                     Text(label)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .textCase(nil)
                         .padding(.leading, DSRoomChassis.rowInset)
@@ -1200,7 +1200,7 @@ extension FeedScreen {
     func caughtUpFooter(_ rows: [Thing]) -> some View {
         if reachedFetchCeiling {
             Text("Most recent only — open a source for older")
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textTertiary)
                 .frame(maxWidth: .infinity)
                 .padding(.top, DS.Space.s6)

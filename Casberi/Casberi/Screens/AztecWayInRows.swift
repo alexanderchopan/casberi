@@ -65,7 +65,7 @@ struct PassportScoreBand: View {
     var body: some View {
         VStack(spacing: DS.Space.s3) {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text("Your co-signer's score").dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text("Your co-signer's score").dsText(.body20).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: DS.Space.s2)
                 if let score {
                     Text(verbatim: AztecWayIn.progress(score, of: threshold))

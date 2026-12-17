@@ -60,7 +60,7 @@ struct TelegramForwardLine: View {
                 .foregroundStyle(DS.textSecondary)
                 .accessibilityHidden(true)
             Text("Forwarded from \(Text(verbatim: name).foregroundStyle(DS.textPrimary))")
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
         }
@@ -78,7 +78,7 @@ struct TelegramViewsLine: View {
                 .dsGlyph(.caption)
                 .accessibilityHidden(true)
             Text("\(views) views")
-                .dsText(.subhead12)
+                .dsText(.subhead15)
         }
         .foregroundStyle(DS.textSecondary)
         .frame(maxWidth: .infinity, alignment: .leading)

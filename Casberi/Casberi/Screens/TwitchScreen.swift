@@ -88,7 +88,7 @@ struct TwitchScreen: View {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
                     Text("Waiting for your approval…")
-                        .dsText(.body17).foregroundStyle(DS.textTertiary)
+                        .dsText(.body20).foregroundStyle(DS.textTertiary)
                 }
             }
             .padding(.vertical, DS.Space.s2)
@@ -96,7 +96,7 @@ struct TwitchScreen: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner()
                 Text("Getting your code…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
             .padding(.vertical, DS.Space.s1)
         } else {

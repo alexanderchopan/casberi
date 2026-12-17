@@ -5,8 +5,8 @@ import SwiftUI
 ///
 /// **It was hand-rolled three times at three label widths.**
 /// `ThingSheetView.specRow` sized its column 80, `ThingContent`'s fact row 72
-/// and `VibenetKeySheet.factRow` 84 — the same anatomy (`label12` tertiary,
-/// `body17` primary, optional trailing glyph) in three sheets a person
+/// and `VibenetKeySheet.factRow` 84 — the same anatomy (`label15` tertiary,
+/// `body20` primary, optional trailing glyph) in three sheets a person
 /// moves between in two taps. `ThingSheetView` spelled the layout a further
 /// two times INSIDE itself, in `fromRow` and `counterpartyRow`, only to add a
 /// trailing mark its own `specRow` had no parameter for.
@@ -75,7 +75,7 @@ struct DSSpecRow: View {
             // the body rung, 44pt tall, as Apple's detail rows read. A 12pt
             // label beside a 17pt value read as fine print.
             label
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
                 .frame(minHeight: DSFeed.headHeight)
@@ -87,9 +87,9 @@ struct DSSpecRow: View {
                 // still gives a tappable row its whole width.
                 Spacer(minLength: 0)
                 value
-                    .dsText(.body17)
+                    .dsText(.body20)
                     // Applied only when a caller really wants a DIFFERENT
-                    // weight — `weight ?? .regular` would restate `body17`'s
+                    // weight — `weight ?? .regular` would restate `body20`'s
                     // own rung, which `design-ramp-audit` fails the build on.
                     .fontWeight(weight)
                     .foregroundStyle(tint)

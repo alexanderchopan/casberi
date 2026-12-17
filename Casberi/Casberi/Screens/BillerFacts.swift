@@ -53,9 +53,9 @@ struct BillerFacts: View {
 
     private func fact(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-            Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(verbatim: label).dsText(.body20).foregroundStyle(DS.textPrimary)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: value).dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: value).dsText(.body20).foregroundStyle(DS.textSecondary)
                 .multilineTextAlignment(.trailing)
         }
         .padding(.vertical, DS.Space.s2)

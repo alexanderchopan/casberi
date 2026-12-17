@@ -64,7 +64,7 @@ struct PrivyAppSheet<Tiles: View>: View {
                     .frame(width: DS.Face.seat, height: DS.Face.seat)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: madeLine)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                     if let usd {
                         Text(verbatim: mask ?? PrivyHomeFeed.usd(usd))
@@ -84,11 +84,11 @@ struct PrivyAppSheet<Tiles: View>: View {
             ForEach(holdings.prefix(2), id: \.key) { symbol, value in
                 HStack(spacing: DS.Space.s3) {
                     Text(verbatim: symbol)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                     Spacer(minLength: DS.Space.s2)
                     Text(verbatim: mask ?? PrivyHomeFeed.usd(value))
-                        .dsText(.price17)
+                        .dsText(.price20)
                         .monospacedDigit()
                         .foregroundStyle(DS.textPrimary)
                 }
@@ -122,7 +122,7 @@ struct PrivyAppSheet<Tiles: View>: View {
                 } trailing: {
                     if let usd = line.usd {
                         Text(verbatim: (mask ?? PrivyHomeFeed.usd(usd)))
-                            .dsText(.price17)
+                            .dsText(.price20)
                             .monospacedDigit()
                             .foregroundStyle(line.received ? DS.confirmInk : DS.textPrimary)
                     }

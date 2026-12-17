@@ -398,14 +398,14 @@ extension FeedScreen {
                     AssetMark(name: taken.grant.spender, size: DS.Face.list)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: taken.grant.spender)
-                            .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                         (Text(verbatim: "\(taken.grant.symbol) · ").foregroundStyle(DS.textTertiary)
                             + Text("Revoked").foregroundStyle(DS.confirmInk))
-                            .dsText(.subhead12).lineLimit(1)
+                            .dsText(.subhead15).lineLimit(1)
                     }
                     Spacer(minLength: DS.Space.s2)
                     Text(taken.at, style: .time)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
                 .walletRowPitch()
                 .accessibilityElement(children: .combine)

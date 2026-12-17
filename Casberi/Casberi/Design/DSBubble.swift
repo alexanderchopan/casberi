@@ -360,7 +360,7 @@ struct DSThreadBubble: ViewModifier {
     /// bubble grow into a wall. Ledgers keep one line (§902).
     static let lines = 2
     /// **A WRAPPED LINE STANDS AT 22 (owner, 2026-12-15, canvas "Home feed,
-    /// more native").** The ramp's `body17` opens its lines to 25 for reading;
+    /// more native").** The ramp's `body20` opens its lines to 25 for reading;
     /// in a bubble two lines that far apart read as two things. 22 is a
     /// message's own leading. Set on the words before `dsText`, whose own
     /// spacing would win from outside.
@@ -592,7 +592,7 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                 if named, let speaker {
                     HStack(spacing: DS.Space.s1) {
                         Text(verbatim: speaker)
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(opening?.asks == true || (asks && figure != nil) ? DS.attentionInk : DS.textSecondary)
                             .lineLimit(1)
                         if new { DSNewDot() }
@@ -601,7 +601,7 @@ struct DSThreadSpeaking<Mark: View, Words: View>: View {
                 if let figure {
                     Text(verbatim: figure)
                         // One heavy number on Home, the balance (2026-12-15).
-                        .dsText(largeFigure ? .heading28 : .body17)
+                        .dsText(largeFigure ? .heading28 : .body20)
                         .monospacedDigit()
                         // Money is money: the amber is on the small line that says
                         // what it asks, as every other ask's is (2026-12-15).
@@ -655,7 +655,7 @@ struct DSReplyBubble: View {
     var body: some View {
         Button(action: action) {
             Text(verbatim: word)
-                .dsText(.body17)
+                .dsText(.body20)
                 .fontWeight(.semibold)
                 .foregroundStyle(.white)
                 .lineLimit(1)

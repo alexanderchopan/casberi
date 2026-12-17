@@ -157,7 +157,7 @@ struct SocialThreadRest: View {
         SheetCard(name: String(localized: "The rest of the thread · \(total) posts")) {
             ForEach(Array(parts.enumerated()), id: \.offset) { _, part in
                 Text(ProseLinks.rendered(part))
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -298,12 +298,12 @@ struct SocialQuoteCard: View {
     @ViewBuilder private var cardWords: some View {
         if full {
             Text(ProseLinks.rendered(card.text))
-                .dsText(.reading17).foregroundStyle(DS.textPrimary)
+                .dsText(.reading20).foregroundStyle(DS.textPrimary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         } else {
             Text(card.text)
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 // A quote is context, not the point — it shows enough to
                 // know what's being answered and stops. The tap has the rest.
                 .lineLimit(6)
@@ -317,7 +317,7 @@ struct SocialQuoteCard: View {
             HStack(spacing: DS.Space.s2) {
                 cardFace
                 Text("@\(SocialThread.shortHandle(card.handle))")
-                    .dsText(full ? .heading17 : .subhead12)
+                    .dsText(full ? .heading20 : .subhead15)
                     .foregroundStyle(full ? DS.textPrimary : DS.textTertiary)
                 Spacer(minLength: 0)
             }
@@ -452,13 +452,13 @@ struct SocialPostThread: View {
                 }
                 if !post.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                     Text(post.text)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 if let url = post.url.flatMap(URL.init) {
                     Button { openURL(url) } label: {
                         Text("Open on \(source)")
-                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
                     }
                     .buttonStyle(RowPress())
                 }
@@ -497,7 +497,7 @@ struct SocialPostThread: View {
                 BridgeIcon(name: source, size: DS.Face.row, circular: true)
             }
             Text("@\(SocialThread.shortHandle(post.handle))")
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
             Spacer(minLength: 0)
         }
         .contentShape(Rectangle())
@@ -586,9 +586,9 @@ struct SocialRepliesSection: View {
     private func words(_ reply: SocialReply) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text("@\(SocialThread.shortHandle(reply.handle))")
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
             Text(reply.text)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -663,7 +663,7 @@ struct SocialProfileCard: View {
                 header
                 if let bio = shown.bio, !bio.isEmpty {
                     Text(bio)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 watchRow
@@ -697,7 +697,7 @@ struct SocialProfileCard: View {
                 }
                 if let footer = bridge?.watchFooter {
                     Text(LocalizedStringKey(footer))
-                        .dsText(.label12).foregroundStyle(DS.textTertiary)
+                        .dsText(.label15).foregroundStyle(DS.textTertiary)
                         // WRAPS (2026-08-28, user: the Mine sentence "runs off
                         // the screen"). It was truncating to one line with an
                         // ellipsis, and the cause is vertical, not horizontal:
@@ -759,9 +759,9 @@ struct SocialProfileCard: View {
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("@\(shown.shortHandle)")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                 Text(shown.source)
-                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                    .dsText(.label15).foregroundStyle(DS.textTertiary)
             }
             Spacer(minLength: 0)
         }
@@ -780,7 +780,7 @@ struct SocialProfileCard: View {
                     .frame(width: 18, alignment: .center)
                     .accessibilityHidden(true)
                 Text("Following")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: 0)
             }
             .frame(minHeight: DS.Hit.min)
@@ -797,7 +797,7 @@ struct SocialProfileCard: View {
             // **THE ONE ACT, AT THE HEAD RUNG (prd §569).** This card exists
             // to answer "who is this, and do I want their posts" — everything
             // above is information and this is the point, which is §559's own
-            // definition of the case. It was a `body17` row in a well,
+            // definition of the case. It was a `body20` row in a well,
             // quieter than the bio above it.
             //
             // The verb is "Watch", not "Watch @handle": at 40pt the handle is

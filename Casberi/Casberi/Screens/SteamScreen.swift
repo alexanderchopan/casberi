@@ -73,7 +73,7 @@ struct SteamScreen: View {
             HStack(spacing: DS.Space.s3) {
                 BridgeIcon(name: "Steam", size: DS.Mark.list, circular: false)
                 Text(SteamBridge.profile)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
             }
@@ -139,7 +139,7 @@ struct SteamScreen: View {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 Text("Prefer a key by hand?")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                 Image(systemName: "chevron.down")
                     .dsGlyph(.caption)
                     .foregroundStyle(DS.textTertiary)

@@ -74,7 +74,7 @@ struct WalletNFTCollectionRows: View {
             if !demo {
                 Button(action: onEdit) {
                     Text(String(localized: "Choose collections"))
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.pickInk)
                         .walletRowPitch()
                         .contentShape(Rectangle())
@@ -107,7 +107,7 @@ struct WalletNFTCollectionRows: View {
                 .clipShape(Circle())
                 .accessibilityHidden(true)
             Text(collection.name)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
             Spacer(minLength: 0)
         }

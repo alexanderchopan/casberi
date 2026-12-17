@@ -100,7 +100,7 @@ struct OwnModelSetupScreen: View {
             if let refusal = address.refusal {
                 // The field's own refusal, said before anything is sent.
                 DSProse.text(resolving: refusal)
-                    .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             } else if let url = address.url, OwnModel.isPlainHTTP(url) {
                 // The one explaining sentence this page gets (prd §748): a

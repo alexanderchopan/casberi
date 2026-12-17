@@ -142,7 +142,7 @@ extension FeedScreen {
                 } label: {
                     HStack(spacing: DS.Space.s2) {
                         Text(standing.line)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)

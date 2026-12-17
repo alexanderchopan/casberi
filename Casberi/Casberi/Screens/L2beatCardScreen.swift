@@ -55,11 +55,11 @@ struct L2beatRiskCard: View {
 				riskSection(project)
 			} else if loading {
 				Text(String(localized: "Reading ETHBEAT…"))
-					.dsText(.subhead12)
+					.dsText(.subhead15)
 					.foregroundStyle(DS.textTertiary)
 			} else if failed {
 				DSProse.text("Couldn't reach ETHBEAT, and this chain isn't bundled.")
-					.dsText(.subhead12)
+					.dsText(.subhead15)
 					.foregroundStyle(DS.textTertiary)
 					.fixedSize(horizontal: false, vertical: true)
 			}
@@ -79,7 +79,7 @@ struct L2beatRiskCard: View {
 						.dsText(.heading24)
 						.foregroundStyle(DS.textPrimary)
 					Text(subtitleLine)
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 				}
 				Spacer(minLength: DS.Space.s2)
@@ -95,7 +95,7 @@ struct L2beatRiskCard: View {
 			Text(watching
 				? String(localized: "Following — tap to stop")
 				: String(localized: "Follow this chain"))
-				.dsText(.subhead12)
+				.dsText(.subhead15)
 				.foregroundStyle(watching ? DS.textTertiary : DS.pickInk)
 		}
 		.buttonStyle(RowPress())
@@ -128,19 +128,19 @@ struct L2beatRiskCard: View {
 				L2beatStageChip(stage: project.stage)
 				if project.underReview {
 					Text(String(localized: "Under review"))
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.attentionInk)
 				}
 				Spacer(minLength: 0)
 			}
 			Text(project.stage?.meaning
 				?? String(localized: "ETHBEAT does not place this chain on its stage ladder."))
-				.dsText(.body17)
+				.dsText(.body20)
 				.foregroundStyle(DS.textPrimary)
 				.fixedSize(horizontal: false, vertical: true)
 			if project.underReview {
 				DSProse.text("ETHBEAT is re-examining this chain, so these readings may change.")
-					.dsText(.subhead12)
+					.dsText(.subhead15)
 					.foregroundStyle(DS.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)
 			}
@@ -191,7 +191,7 @@ struct L2beatRiskCard: View {
 	private var milestoneCrossLink: some View {
 		VStack(alignment: .leading, spacing: DS.Space.s2) {
 			Text(String(localized: "On record"))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 			ForEach(milestones) { row in
 				if let thing = row.live {
@@ -203,12 +203,12 @@ struct L2beatRiskCard: View {
 							.padding(.top, 6)
 						VStack(alignment: .leading, spacing: 1) {
 							Text(thing.title)
-								.dsText(.subhead12)
+								.dsText(.subhead15)
 								.foregroundStyle(DS.textSecondary)
 								.lineLimit(2)
 								.fixedSize(horizontal: false, vertical: true)
 							Text(L2beatCopy.day(thing.capturedAt))
-								.dsText(.label12)
+								.dsText(.label15)
 								.foregroundStyle(DS.textTertiary)
 						}
 						Spacer(minLength: 0)
@@ -238,7 +238,7 @@ struct L2beatRiskCard: View {
 			VStack(alignment: .leading, spacing: DS.Space.s3) {
 				HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
 					Text(String(localized: "What ETHBEAT checks"))
-						.dsText(.heading17)
+						.dsText(.heading20)
 						.foregroundStyle(DS.textPrimary)
 					Spacer(minLength: DS.Space.s2)
 					Button {
@@ -248,7 +248,7 @@ struct L2beatRiskCard: View {
 						Text(showsAsks
 							? String(localized: "Hide what these ask")
 							: String(localized: "What these ask"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textSecondary)
 					}
 					.buttonStyle(RowPress())
@@ -279,12 +279,12 @@ struct L2beatRiskCard: View {
 			if let url = project?.pageURL {
 				Link(destination: url) {
 					Text(String(localized: "Full assessment on ETHBEAT"))
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textSecondary)
 				}
 			}
 			Text(freshnessLine)
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textTertiary)
 				.fixedSize(horizontal: false, vertical: true)
 		}
@@ -365,7 +365,7 @@ struct L2beatRiskRow: View {
 		VStack(alignment: .leading, spacing: DS.Space.s1 + 2) {
 			HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
 				Text(risk.axis.label)
-					.dsText(.body17)
+					.dsText(.body20)
 					.foregroundStyle(DS.textPrimary)
 					.fixedSize(horizontal: false, vertical: true)
 				Spacer(minLength: DS.Space.s2)
@@ -376,12 +376,12 @@ struct L2beatRiskRow: View {
 			// It leads the sentence because it is the answer, and the sentence is the
 			// reasoning behind it.
 			Text(risk.value)
-				.dsText(.subhead12)
+				.dsText(.subhead15)
 				.foregroundStyle(DS.textSecondary)
 
 			if !risk.explanation.isEmpty {
 				Text(risk.explanation)
-					.dsText(.subhead12)
+					.dsText(.subhead15)
 					.foregroundStyle(DS.textSecondary)
 					.fixedSize(horizontal: false, vertical: true)
 			}
@@ -398,11 +398,11 @@ struct L2beatRiskRow: View {
 						.padding(.top, 6)
 					VStack(alignment: .leading, spacing: 1) {
 						Text(second.value)
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textSecondary)
 						if let text = second.explanation, !text.isEmpty {
 							Text(text)
-								.dsText(.label12)
+								.dsText(.label15)
 								.foregroundStyle(DS.textTertiary)
 								.fixedSize(horizontal: false, vertical: true)
 						}
@@ -416,7 +416,7 @@ struct L2beatRiskRow: View {
 			// toggle rather than by a link repeated five times down the card.
 			if showsAsks {
 				Text(risk.axis.asks)
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 					.fixedSize(horizontal: false, vertical: true)
 					.padding(.top, DS.Space.s1)

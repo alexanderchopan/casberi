@@ -56,7 +56,7 @@ struct DSHomeCard<Lead: View>: View {
                     Spacer(minLength: DS.Space.s2)
                     if let figure {
                         Text(verbatim: figure)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .monospacedDigit()
                             .foregroundStyle(figureTone)
                             .lineLimit(1)

@@ -305,7 +305,7 @@ struct ImportUpkeepSection: View {
                 Text(removing
                      ? String(localized: "Removing…")
                      : String(localized: "Remove all \(held) imported things"))
-                    .dsText(.body17)
+                    .dsText(.body20)
             }
             .frame(maxWidth: .infinity, alignment: plain ? .leading : .center)
             .frame(minHeight: plain ? 56 : nil)

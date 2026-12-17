@@ -52,7 +52,7 @@ struct MediaSheetBox: View {
                     HStack {
                         Text(verbatim: ([who, statement, FeedScreen.dayWord(thing.capturedAt)] as [String?])
                                 .compactMap { $0 }.joined(separator: " · "))
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .fontWeight(.semibold)
                             .foregroundStyle(Color.white)
                             .lineLimit(1)
@@ -77,7 +77,7 @@ struct MediaSheetBox: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: thing.source)
-                    .dsText(.label12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary).lineLimit(1)
                 if let artist {
                     Text(verbatim: artist)
                         .dsText(.heading20).foregroundStyle(DS.textPrimary)
@@ -86,13 +86,13 @@ struct MediaSheetBox: View {
                 }
                 if let statement {
                     Text(verbatim: statement)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .lineLimit(2).minimumScaleFactor(0.8)
                 }
                 Spacer(minLength: DS.Space.s2)
                 // The one day word (prd §1359) and the clock.
                 Text(verbatim: "\(FeedScreen.dayWord(thing.capturedAt)), \(thing.capturedAt.formatted(date: .omitted, time: .shortened))")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
             .frame(maxWidth: .infinity, maxHeight: 176, alignment: .leading)

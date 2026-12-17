@@ -77,7 +77,7 @@ struct TokenPage<Places: View>: View {
                         .padding(.top, DS.Space.s3)
                     if !line.isEmpty {
                         Text(verbatim: line)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary) // never a place's colour (prd §1973 item 3)
                             .fixedSize(horizontal: false, vertical: true)
                     }

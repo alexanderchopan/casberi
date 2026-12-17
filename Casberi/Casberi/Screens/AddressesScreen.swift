@@ -253,9 +253,9 @@ struct AddressesSection: View {
                 PairFace(a: a, b: b)
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Same person?")
-                        .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                     Text("\(Self.where(a, link)) · \(Self.where(b, link))")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
                 Spacer(minLength: DS.Space.s2)
                 DSPushRowTrail()
@@ -394,9 +394,9 @@ struct AddressesSection: View {
             HStack(spacing: DS.Space.s3) {
                 ContactFace(contact: hit.contact, size: DS.Face.list)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(hit.name).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    Text(hit.name).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                     if let line = Self.line(of: hit.contact) {
-                        Text(line).dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                        Text(line).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                     }
                 }
                 Spacer(minLength: DS.Space.s2)
@@ -421,15 +421,15 @@ struct AddressesSection: View {
                 DSDoorRow(icon: "person.crop.circle.badge.plus", label: "Add to Addresses") { add(hit) }
             }
             if !resolvedWithYou.isEmpty {
-                Text("With you").dsText(.heading17).foregroundStyle(DS.textPrimary)
+                Text("With you").dsText(.heading20).foregroundStyle(DS.textPrimary)
                     .padding(.top, DS.Space.s3)
                 ForEach(resolvedWithYou) { row in
                     HStack(spacing: DS.Space.s3) {
                         BridgeIcon(name: row.source, size: DS.Face.row, circular: true)
-                        Text(row.title).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                        Text(row.title).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                         Spacer(minLength: DS.Space.s2)
                         Text(row.when.formatted(date: .abbreviated, time: .omitted))
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
                     .frame(minHeight: DSFeed.headHeight)
                     .dsListRow()
@@ -748,12 +748,12 @@ struct AddressesSection: View {
                 // brought it, which is the one fact worth naming it for.
                 VStack(alignment: .leading, spacing: 1) {
                     Text(contact.name)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(contact.isUnnamed ? DS.textSecondary : DS.textPrimary)
                         .lineLimit(1)
                     if let line = matched ?? extras[contact.id]?.line {
                         Text(line)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }
@@ -767,7 +767,7 @@ struct AddressesSection: View {
                         name(address)
                     } label: {
                         Text("Name")
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.pickInk)
                             .frame(minHeight: DS.Hit.min)
                             .contentShape(Rectangle())
@@ -816,7 +816,7 @@ extension AddressesSection {
     }
 }
 
-/// A group's head in the Addresses list: a word in `label12`, PINNED while
+/// A group's head in the Addresses list: a word in `label15`, PINNED while
 /// its rows scroll under it (Apple's own book), on the page's own ground so
 /// the rows slide beneath it — the page, not a plate (§782).
 ///
@@ -916,10 +916,10 @@ private struct SamePersonSheet: View {
                 // Each side says WHERE it is ("Nils on Bluesky and Nils on
                 // Farcaster"): two bare names were the same word twice.
                 Text("\(whereA) and \(whereB)")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let verdict {
-                    Text(verdict).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    Text(verdict).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -1250,7 +1250,7 @@ struct ContactSheet: View {
                                             .dsSymbolSwap(copied == disc.label ? "checkmark" : disc.icon)
                                             .frame(width: 52, height: 36)
                                         Text(disc.label)
-                                            .dsText(.label12)
+                                            .dsText(.label15)
                                             .foregroundStyle(DS.textPrimary)
                                     }
                                 }
@@ -1604,9 +1604,9 @@ struct ContactSheet: View {
             HStack(spacing: DS.Space.s3) {
                 BridgeIcon(name: row.source, size: DS.Face.list, circular: true)
                 VStack(alignment: .leading, spacing: 2) {
-                    Text(row.title).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    Text(row.title).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                     Text(row.when.formatted(date: .abbreviated, time: .omitted))
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
                 Spacer(minLength: DS.Space.s2)
                 DSPushRowTrail()

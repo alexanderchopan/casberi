@@ -152,10 +152,10 @@ struct StepCardLabel: View {
             if expanded {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: subject.name)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Text(verbatim: line)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(failed ? DS.attentionInk : waiting != nil ? DS.moveInk : DS.textSecondary)
                         // Never cut off with "…": a step shrinks first (the
                         // review of 2026-11-27), a reason wraps to say it all.
@@ -166,7 +166,7 @@ struct StepCardLabel: View {
                         // Under the reason, never beside it: a column of its
                         // own squeezed the reason to a word a line and cut it
                         // at four (2026-11-30).
-                        Text("Try again").dsText(.fact15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
+                        Text("Try again").dsText(.label15).fontWeight(.semibold).foregroundStyle(DS.moveInk)
                             .padding(.top, DS.Space.s1)
                     }
                 }
@@ -175,14 +175,14 @@ struct StepCardLabel: View {
             VStack(alignment: .trailing, spacing: 2) {
                 if expanded, let amount = subject.amount {
                     Text(verbatim: amount)
-                        .dsText(.price17).foregroundStyle(DS.textPrimary)
+                        .dsText(.price20).foregroundStyle(DS.textPrimary)
                         .monospacedDigit().lineLimit(1)
                 }
                 if !failed, waiting == nil || !expanded {
                     // The seconds stand apart in fixed digits, so the line
                     // never changes width as they tick.
                     Text(verbatim: PrivateStepRows.seconds(run.started, run.ended ?? now))
-                        .dsText(.fact15).foregroundStyle(DS.textSecondary).monospacedDigit()
+                        .dsText(.label15).foregroundStyle(DS.textSecondary).monospacedDigit()
                 }
             }
         }

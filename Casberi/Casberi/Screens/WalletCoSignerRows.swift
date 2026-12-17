@@ -86,12 +86,12 @@ struct WalletCoSignerRows: View {
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text(verbatim: name ?? tail)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if name != nil {
                         Text(verbatim: tail)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }

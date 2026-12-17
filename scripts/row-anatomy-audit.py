@@ -14,7 +14,7 @@ Addresses, and every app's account page.
 
 THE RULE. A row is a 17pt title over a 12pt line. Recognised by its anatomy,
 not by its file: a `VStack(alignment: .leading, spacing: …)` whose next six
-lines draw `.dsText(.body17)` and then `.dsText(.subhead12)` or `.label12`.
+lines draw `.dsText(.body20)` and then `.dsText(.subhead15)` or `.label15`.
   A. Its spacing is 2 — the gap `DSFeedRow`, `DSPushRow` and `WalletRow` draw.
   B. In the 32 lines after it, a `.frame(minHeight:)` names the row's head
      (`DSFeed.headHeight`, `DS.Hit.min`, 44) or `.walletRowPitch()` stands —
@@ -43,7 +43,10 @@ STACK = re.compile(r"VStack\(alignment: \.leading, spacing: ([^)]+)\)\s*\{")
 HEAD = re.compile(r"\.frame\((?:maxWidth: \.infinity, )?minHeight: ([0-9A-Za-z.]+)")
 # The two named pitches are good heads only because check C holds their value.
 GOOD_HEADS = {"44", "DSFeed.headHeight", "DS.Hit.min", "Self.rowPitch",
-              "AddressesSection.rowPitch", "AccountFactRow.height", "Self.height"}
+              "AddressesSection.rowPitch", "AccountFactRow.height", "Self.height",
+              # Home's steady rows, one height with a line or without
+              # (2026-12-15); seen once `fact15` folded into `label15`.
+              "Self.steadyRowPitch"}
 
 # file stem → why its title-over-line stack is not a list row
 ALLOWED = {
@@ -79,8 +82,8 @@ def findings(files):
             if not m:
                 continue
             body = "\n".join(lines[i + 1:i + 7])
-            a = body.find(".dsText(.body17)")
-            b = max(body.find(".dsText(.subhead12)"), body.find(".dsText(.label12)"))
+            a = body.find(".dsText(.body20)")
+            b = max(body.find(".dsText(.subhead15)"), body.find(".dsText(.label15)"))
             if a == -1 or b == -1 or b < a or allowed(rel, lines, i):
                 continue
             if m.group(1).strip() != "2":
@@ -113,9 +116,9 @@ struct R: View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
                 Text("Title")
-                    .dsText(.body17)
+                    .dsText(.body20)
                 Text("Line")
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
             }
         }
         .frame(minHeight: DSFeed.headHeight)
@@ -143,7 +146,7 @@ def self_test() -> bool:
     tray = SELF_TEST.replace("        HStack {", "        DSTray(title: \"T\", height: 420) {").replace("spacing: 2", "spacing: DS.Space.s3")
     case("a tray's own body is allowed", findings([("R.swift", tray)]), False)
     case("a row INSIDE a tray's body is still flagged",
-         findings([("R.swift", tray.replace("spacing: DS.Space.s3) {", "spacing: DS.Space.s3) {\n            VStack(alignment: .leading, spacing: 1) {\n                Text(\"A\").dsText(.body17)\n                Text(\"B\").dsText(.subhead12)\n            }", 1))]), True)
+         findings([("R.swift", tray.replace("spacing: DS.Space.s3) {", "spacing: DS.Space.s3) {\n            VStack(alignment: .leading, spacing: 1) {\n                Text(\"A\").dsText(.body20)\n                Text(\"B\").dsText(.subhead15)\n            }", 1))]), True)
     good = ("static let rowPitch: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir",
             "static let height: CGFloat = DSFeed.headHeight + 2 * FeedScreen.rowAir")
     case("the two named pitches on the template's are clean", pitch_findings(*good), False)

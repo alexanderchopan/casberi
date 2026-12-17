@@ -35,7 +35,7 @@ struct AccountsGuideTray: View {
                         .foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text(verbatim: AccountsGuide.lede)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -96,7 +96,7 @@ struct AccountsGuideTray: View {
                         .foregroundStyle(account.aztec ? DS.aztecInk : DS.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                     Text(verbatim: AccountsGuide.kindWord(account.kind))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                     Image(systemName: "chevron.down")
                         .dsGlyph(.caption, weight: .semibold)
@@ -132,7 +132,7 @@ struct AccountsGuideTray: View {
     private func partView(_ part: AccountsGuide.Part) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(verbatim: part.title)
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .fontWeight(.bold)
                 .foregroundStyle(DS.textPrimary)
                 .accessibilityAddTraits(.isHeader)
@@ -140,7 +140,7 @@ struct AccountsGuideTray: View {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 ForEach(part.paragraphs, id: \.self) { words in
                     Text(verbatim: words)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -164,11 +164,11 @@ struct AccountsGuideTray: View {
             VStack(alignment: .leading, spacing: 0) {
                 if let label {
                     Text(verbatim: label)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(DS.textPrimary)
                 }
                 Text(verbatim: note)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -192,7 +192,7 @@ private struct TacitDoor: View {
             act()
         } label: {
             HStack(spacing: DS.Space.s2) {
-                Text("Get a Tacit account").dsText(.heading17).foregroundStyle(DS.textPrimary)
+                Text("Get a Tacit account").dsText(.heading20).foregroundStyle(DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
                 Image(systemName: "chevron.right").dsGlyph(.caption, weight: .semibold)
                     .foregroundStyle(DS.textSecondary)

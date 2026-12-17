@@ -181,7 +181,7 @@ struct MovePadSide: View {
                 .frame(width: MovePad.leadColumn, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(tone == .open ? DS.moveInk : DS.textSecondary)
                         .lineLimit(1)
                     // **ONE RUNG, OPEN OR SHUT (Fable's Move review,
@@ -198,7 +198,7 @@ struct MovePadSide: View {
                     // the answer it explains.
                     if let fact, typeSize.isAccessibilitySize {
                         Text(verbatim: "\(fact.word) \(fact.value)")
-                            .dsText(.fact15).monospacedDigit()
+                            .dsText(.label15).monospacedDigit()
                             .foregroundStyle(fact.warn ? DS.attentionInk : DS.textSecondary)
                     }
                 }
@@ -276,7 +276,7 @@ struct MovePadFieldRow<Field: View>: View {
                     DSHaptic.selection()
                 } label: {
                     Text(verbatim: placeName.map { "\(word) · \($0)" } ?? word)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(DS.moveInk)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -327,7 +327,7 @@ struct MovePadFact: View {
             // The row's own two rungs, so both ends share their baselines
             // (review item 6); the figure grey, under the answer's weight.
             Text(verbatim: word)
-                .dsText(.fact15)
+                .dsText(.label15)
                 .foregroundStyle(warn ? DS.attentionInk : DS.textSecondary)
                 .lineLimit(1)
             HStack(spacing: DS.Space.s1) {
@@ -431,7 +431,7 @@ struct MovePadAmount: View {
                 }
                 VStack(alignment: .leading, spacing: 0) {
                     Text("Amount")
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(typing ? DS.moveInk : DS.textSecondary)
                         .lineLimit(1)
                     HStack(alignment: .firstTextBaseline, spacing: 0) {
@@ -492,7 +492,7 @@ struct MovePadAmount: View {
             .bubbleArrives(seat.order)
             if let note {
                 Text(verbatim: note.text)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .foregroundStyle(note.ink)
                     .monospacedDigit()
                     .lineLimit(1...3)
@@ -574,7 +574,7 @@ struct MovePadSides: View {
                 .frame(width: MovePad.leadColumn, alignment: .leading)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: s.line)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)

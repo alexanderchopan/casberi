@@ -38,7 +38,7 @@ struct AddToContactTray: View {
                 LazyVStack(alignment: .leading, spacing: 0) {
                     if let imitated {
                         Text("Looks like \(imitated)'s address. It is a different one.")
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.attentionInk)
                             .padding(.bottom, DS.Space.s3)
                     }
@@ -74,12 +74,12 @@ struct AddToContactTray: View {
                 ContactFace(contact: person, size: DS.Face.list)
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: person.name)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     if let line = AddressesSection.line(of: person) {
                         Text(verbatim: line)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                     }

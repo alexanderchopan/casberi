@@ -172,7 +172,7 @@ extension FeedScreen {
         homeChips(drawn)
         if quietActivity, homeHeadShown, !categories.isEmpty, drawn.isEmpty {
             Text("Nothing new in your apps")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .walletRowPitch()
                 .walletListRow()
@@ -1134,7 +1134,7 @@ extension FeedScreen {
                 HStack(spacing: DS.Space.s1) {
                     Circle().fill(DS.newInk).frame(width: 7, height: 7)
                     Text("\(fresh) new")
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .monospacedDigit()
                         .contentTransition(.numericText(value: Double(fresh)))
@@ -1580,14 +1580,14 @@ struct GlanceShell<Top: View, Mark: View, Words: View>: View {
                     HStack(spacing: DS.Space.s2) {
                         mark
                         Text(verbatim: category)
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .fontWeight(.semibold)
                             .foregroundStyle(DS.headInk)
                             .lineLimit(1)
                         Spacer(minLength: 0)
                         if let when {
                             Text(verbatim: when)
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .foregroundStyle(DS.textTertiary)
                                 .lineLimit(1)
                         }
@@ -1599,7 +1599,7 @@ struct GlanceShell<Top: View, Mark: View, Words: View>: View {
                 Spacer(minLength: 0)
                 if fresh > 0 {
                     Text("\(fresh) new")
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .fontWeight(.semibold)
                         .foregroundStyle(DS.textSecondary)
                         .padding(.horizontal, DS.Space.s3)
@@ -2077,13 +2077,13 @@ struct SheetCard<Content: View>: View {
             // their own 44pt and stand with no air between them.
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 Text(verbatim: name)
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 if let trailing {
                     Spacer(minLength: DS.Space.s2)
                     Text(verbatim: trailing)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .monospacedDigit()
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
@@ -2252,9 +2252,9 @@ struct ActivityWord: View {
         return HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             Text(verbatim: name).dsText(.heading24).foregroundStyle(DS.headInk)
             if let more, !more.isEmpty {
-                Text(verbatim: more).dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                Text(verbatim: more).dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
             } else if fresh > 0 {
-                Text("\(fresh) new").dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                Text("\(fresh) new").dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
             }
         }
         .lineLimit(1)
@@ -2271,7 +2271,7 @@ struct ActivityWord: View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
             HStack(alignment: .center, spacing: DS.Space.s1) {
                 Text(verbatim: name)
-                    .dsText(thread ? .fact15 : .heading24)
+                    .dsText(thread ? .label15 : .heading24)
                     .fontWeight(thread ? .semibold : nil)
                     .foregroundStyle(thread ? (more == nil ? DS.textSecondary : DS.attentionInk) : DS.headInk)
                     .lineLimit(1)
@@ -2286,7 +2286,7 @@ struct ActivityWord: View {
                 Spacer(minLength: 0)
                 // The rows' own fact rung, so it reads as the facts under it.
                 Text(verbatim: more)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.attentionInk)
                     .lineLimit(1)
                     .fixedSize()

@@ -79,7 +79,7 @@ struct ExchangeSetupScreen: View {
             AccountFactRow.disc("checkmark.shield")
             VStack(alignment: .leading, spacing: 1) {
                 Text("Read-only key")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                 DSFootnote("Confirmed by \(venue.display).")
             }
             Spacer(minLength: 0)

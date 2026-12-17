@@ -72,7 +72,7 @@ struct RocketMoneyScreen: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner()
                 Text("Reading your Rocket Money…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
             .padding(.vertical, DS.Space.s1)
         } else {
@@ -82,7 +82,7 @@ struct RocketMoneyScreen: View {
                                    harvestedThisCover = false; showLogin = true })
             if cancelled {
                 Text("Sign-in cancelled — nothing was connected.")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -97,7 +97,7 @@ struct RocketMoneyScreen: View {
                 .dsGlyph(.body, weight: .medium)
                 .foregroundStyle(DS.brandInk)
             Text("Signed in")
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
             Spacer(minLength: 0)
         }
 
@@ -119,10 +119,10 @@ struct RocketMoneyScreen: View {
         if !reading.unreadable.isEmpty {
             VStack(alignment: .leading, spacing: 2) {
                 DSProse.text("Couldn't read Rocket Money's answer.")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                 ForEach(reading.unreadable.keys.sorted(), id: \.self) { op in
                     Text("\(op) — \((reading.unreadable[op] ?? []).joined(separator: ", "))")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)

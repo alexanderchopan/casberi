@@ -193,7 +193,7 @@ struct WalletSubscriptionRow: View {
         // ("Netflix.com" is Netflix, §1113's rule), else the merchant's.
         let name = FeedScreen.shownName(item.name)
         SubscriptionRow(name: name, line: Self.line(item, mask: mask, soon: soon)) {
-            figure(mask: mask, style: .price17)
+            figure(mask: mask, style: .price20)
         }
     }
 
@@ -201,13 +201,13 @@ struct WalletSubscriptionRow: View {
     private func figure(mask: String?, style: DSTextStyle) -> some View {
         if item.amount == 0 {
             Text(verbatim: SubscriptionWords.free)
-                .dsText(.price17).foregroundStyle(DS.textSecondary)
+                .dsText(.price20).foregroundStyle(DS.textSecondary)
         } else if let monthly = item.monthly {
             Text(verbatim: mask ?? CardSpendRoom.money(monthly, code: item.currency))
                 .dsText(style).monospacedDigit().foregroundStyle(DS.textPrimary)
         } else if let amount = item.amount {
             Text(verbatim: mask ?? CardSpendRoom.money(amount, code: item.currency))
-                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textTertiary)
+                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textTertiary)
         }
     }
 

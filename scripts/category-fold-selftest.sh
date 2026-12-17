@@ -231,7 +231,7 @@ if "CategoryFold.glyph(for: label)" not in tile:
     sys.exit("✗ the category tile no longer takes its glyph from CategoryFold.glyph(for:) — the\n"
              "  user's own symbol choices (prd §662) are not what would draw.")
 if ".dsText(.dockCaption10)" not in tile:
-    sys.exit("✗ the tile's word is off dockCaption10 — at label12 \"Shopping\" is 56pt, the whole\n"
+    sys.exit("✗ the tile's word is off dockCaption10 — at label15 \"Shopping\" is 56pt, the whole\n"
              "  tile, and the strip is back to shrinking words independently (prd §351).")
 if "Self.tileWidth" not in tile:
     sys.exit("✗ the tile's width is no longer the fixed tileWidth — the strip's pitch is set by\n"
@@ -851,7 +851,7 @@ grep -q 'dsTooltip' "$TMP/rail.nc" \
 # count of the prose above the thing being checked (this guard failed on its own
 # first run for exactly that reason).
 # **§450 WAS OVERTURNED BY USE (prd §495).** It ruled the wallet rail must NOT
-# caption its faces — a 66pt slot at label12 fits about nine characters, so
+# caption its faces — a 66pt slot at label15 fits about nine characters, so
 # `accountless.eth` read `accountle…` while the crown card below had room for
 # the whole name. §483 gave the rail captions anyway, and the user has since
 # refined their FORMAT rather than questioning their existence ("if it is an

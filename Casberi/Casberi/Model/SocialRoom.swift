@@ -380,7 +380,7 @@ enum SocialRoom {
         return words
     }
 
-    /// What fits a row's one name line at `body17` on a phone, with the lead.
+    /// What fits a row's one name line at `body20` on a phone, with the lead.
     /// Measured on an iPhone 17 Pro, 2026-11-23: 72 cut "New post
     /// notifications for mia and 6…" (43) at the tail; ~40 is the line.
     static let rowSentenceCap = 40

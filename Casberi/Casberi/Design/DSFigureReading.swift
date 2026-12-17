@@ -7,7 +7,7 @@ import SwiftUI
 /// your 5", "Yours · quiet ones nothing reaches"). The user's read of it:
 /// *"sometimes i feel it looks vibecoded"*. Apple's Health and Stocks put one
 /// number over one small caption and let the drawing say the rest, so that is
-/// the grammar now: `number` at `price40`, `caption` at `body17`. `alarm` is
+/// the grammar now: `number` at `price40`, `caption` at `body20`. `alarm` is
 /// the one fact that needs you, appended in the alarm ink — never a second
 /// colour for decoration.
 ///
@@ -28,7 +28,7 @@ struct DSFigureReading: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
             // A number takes `price40` (prd §766's rung for a number in a
-            // lead); `heading24` beside a `body17` caption read as the same size.
+            // lead); `heading24` beside a `body20` caption read as the same size.
             Text(number)
                 .dsText(.price40)
                 .foregroundStyle(numberInk)
@@ -39,13 +39,13 @@ struct DSFigureReading: View {
                 .animation(reduceMotion ? nil : ChartEntrance.roll, value: number)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
-            // The caption at the move line's rung (`body17`, secondary), so
+            // The caption at the move line's rung (`body20`, secondary), so
             // every tile's second line matches the Home crown's.
             // No caption draws no line (user, 2026-09-26: "$26K" alone —
             // the list under the crown says what it is made of).
             if !caption.isEmpty || !(alarm ?? "").isEmpty {
                 captionText
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
             }

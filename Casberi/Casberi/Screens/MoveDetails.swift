@@ -44,7 +44,7 @@ struct MoveDetails: View {
             } else {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
-                    Text(verbatim: Self.waitingWords(network)).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: Self.waitingWords(network)).dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
                 .walletRowPitch()
             }
@@ -170,9 +170,9 @@ struct MoveDetails: View {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 if !warnings.isEmpty {
                     VStack(alignment: .leading, spacing: DS.Space.s1) {
-                        Text("Found").dsText(.body17).foregroundStyle(DS.textSecondary)
+                        Text("Found").dsText(.body20).foregroundStyle(DS.textSecondary)
                         ForEach(Array(warnings.enumerated()), id: \.offset) { _, w in
-                            Text(verbatim: w.text).dsText(.body17)
+                            Text(verbatim: w.text).dsText(.body20)
                                 .foregroundStyle(w.red ? DS.destructiveInk : DS.attentionInk)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -180,9 +180,9 @@ struct MoveDetails: View {
                 }
                 if !checkedWith.isEmpty {
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("Checked with").dsText(.body17).foregroundStyle(DS.textSecondary)
+                        Text("Checked with").dsText(.body20).foregroundStyle(DS.textSecondary)
                         ForEach(checkedWith, id: \.self) { line in
-                            Text(verbatim: line).dsText(.body17).foregroundStyle(DS.textSecondary)
+                            Text(verbatim: line).dsText(.body20).foregroundStyle(DS.textSecondary)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
                     }
@@ -202,9 +202,9 @@ struct MoveDetails: View {
     private func row(_ label: String, _ value: String,
                          ink: Color = DS.textPrimary) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s4) {
-            Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: label).dsText(.body20).foregroundStyle(DS.textSecondary)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: value).dsText(.body17).foregroundStyle(ink)
+            Text(verbatim: value).dsText(.body20).foregroundStyle(ink)
                 .multilineTextAlignment(.trailing)
             .fixedSize(horizontal: false, vertical: true)
         }
@@ -270,7 +270,7 @@ struct MoveRawPage: View {
                 ForEach(to, id: \.self) { address in
                     section(String(localized: "To")) {
                         Text(verbatim: EIP55.checksum(address))
-                            .dsText(.mono17)
+                            .dsText(.mono20)
                             .foregroundStyle(DS.textPrimary)
                             .textSelection(.enabled)
                             .fixedSize(horizontal: false, vertical: true)
@@ -280,21 +280,21 @@ struct MoveRawPage: View {
                 if from != nil || p.nonce != nil {
                     section(String(localized: "From")) {
                         if let from {
-                            Text("Your account \(YourAccount.short(from))").dsText(.body17).foregroundStyle(DS.textPrimary)
+                            Text("Your account \(YourAccount.short(from))").dsText(.body20).foregroundStyle(DS.textPrimary)
                         }
                         if let nonce = p.nonce {
-                            Text("Nonce \(nonce)").dsText(.body17).foregroundStyle(DS.textSecondary)
+                            Text("Nonce \(nonce)").dsText(.body20).foregroundStyle(DS.textSecondary)
                         }
                     }
                 }
                 section(String(localized: "What it does")) {
                     ForEach(Array(p.words.enumerated()), id: \.offset) { n, step in
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-                            Text(verbatim: "\(n + 1)").dsText(.body17).foregroundStyle(DS.textTertiary).monospacedDigit()
+                            Text(verbatim: "\(n + 1)").dsText(.body20).foregroundStyle(DS.textTertiary).monospacedDigit()
                             VStack(alignment: .leading, spacing: 2) {
-                                Text(verbatim: step.words).dsText(.body17).foregroundStyle(DS.textPrimary)
+                                Text(verbatim: step.words).dsText(.body20).foregroundStyle(DS.textPrimary)
                                 if let detail = step.detail {
-                                    Text(verbatim: detail).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                                    Text(verbatim: detail).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                                 }
                             }
                             .fixedSize(horizontal: false, vertical: true)
@@ -305,7 +305,7 @@ struct MoveRawPage: View {
                 let hex = YourAccountPreview.hex(hash)
                 section(p.hashKind.label) {
                     Text(verbatim: hex)
-                        .dsText(.mono17)
+                        .dsText(.mono20)
                         .foregroundStyle(DS.textPrimary)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
@@ -316,7 +316,7 @@ struct MoveRawPage: View {
                     // The bytes clipped to a few lines, scrolling inside.
                     ScrollView {
                         Text(verbatim: data)
-                            .dsText(.mono12)
+                            .dsText(.mono15)
                             .foregroundStyle(DS.textSecondary)
                             .textSelection(.enabled)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -324,22 +324,22 @@ struct MoveRawPage: View {
                     .scrollBounceBehavior(.basedOnSize)
                     .frame(height: 112)
                     .scrollIndicators(.visible)
-                    Text("Calldata Digest").dsText(.label12).foregroundStyle(DS.textSecondary)
+                    Text("Calldata Digest").dsText(.label15).foregroundStyle(DS.textSecondary)
                         .padding(.top, DS.Space.s2)
                     Text(verbatim: YourAccountPreview.hex(YourAccountPreview.calldataDigest(p.callData)))
-                        .dsText(.mono12)
+                        .dsText(.mono15)
                         .foregroundStyle(DS.textPrimary)
                         .textSelection(.enabled)
                         .fixedSize(horizontal: false, vertical: true)
                     DSCopyRow(value: data, label: "Copy calldata", sensitive: false)
                 }
             } else if let refusal {
-                Text(verbatim: refusal).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: refusal).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 HStack(spacing: DS.Space.s2) {
                     DSSpinner()
-                    Text(verbatim: MoveDetails.waitingWords(nil)).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: MoveDetails.waitingWords(nil)).dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             }
         }
@@ -348,7 +348,7 @@ struct MoveRawPage: View {
 
     private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
-            Text(verbatim: title).dsText(.label12).foregroundStyle(DS.textSecondary)
+            Text(verbatim: title).dsText(.label15).foregroundStyle(DS.textSecondary)
             content()
         }
     }

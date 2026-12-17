@@ -51,21 +51,21 @@ struct DemoBanner: View {
         DSDemoPill {
             HStack(spacing: DS.Space.s2) {
                 Text("Demo")
-                    .dsText(.body17)
+                    .dsText(.body20)
                 Text(verbatim: "·")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .accessibilityHidden(true)
                 // `None of it is yours.` wrapped at the row's rung (measured).
                 // Three words say the same fact (§813's reason: "Demo" alone
                 // reads as a mode somebody turned on; naming the things
                 // removes that).
                 Text("Not your things")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .fixedSize(horizontal: false, vertical: true)
                 // Weight carries the verb (§764): the fact is regular, the
                 // door is the heavier rung.
                 Text("Exit")
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .padding(.leading, DS.Space.s2)
                 Image(systemName: "rectangle.portrait.and.arrow.right")
                     .dsGlyph(.caption, weight: .semibold)
@@ -128,7 +128,7 @@ struct DemoTag: View {
         DSDemoPill(height: height) {
             HStack(spacing: DS.Space.s2) {
                 Text("Exit demo")
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .lineLimit(1)
                     .fixedSize()
                 Image(systemName: "rectangle.portrait.and.arrow.right")

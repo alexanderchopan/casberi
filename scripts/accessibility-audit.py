@@ -897,23 +897,23 @@ struct F: View {
                 .dsCardLead(Text("Opens this rail")) { open() }
 
             Text(Room.note(room))
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s1)
             Text(Room.second(room))
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s1)
             Text(Room.third(room))
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s1)
             Text(Room.fourth(room))
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s1)
             Text(Room.fifth(room))
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s1)
             rows
@@ -1069,7 +1069,7 @@ DIRTY_SMALL_WORD_BUTTON = """
 struct O: View {
     var body: some View {
         Button { onApprove() } label: {
-            Text("Approve").dsText(.label12)
+            Text("Approve").dsText(.label15)
                 .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
                 .background(DS.confirm, in: Capsule(style: .continuous))
         }
@@ -1108,7 +1108,7 @@ CLEAN_WORD_BUTTON_TARGETED = """
 struct R: View {
     var body: some View {
         Button(action: onApprove) {
-            Text("Approve").dsText(.label12)
+            Text("Approve").dsText(.label15)
                 .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
                 .background(DS.confirm, in: Capsule(style: .continuous))
                 .dsTapTarget(Capsule(style: .continuous))
@@ -1139,7 +1139,7 @@ struct X: View {
 CLEAN_DECORATIVE_CAPSULE = """
 struct S: View {
     var body: some View {
-        Text("Soon").dsText(.label12)
+        Text("Soon").dsText(.label15)
             .padding(.horizontal, DS.Space.s3)
             .frame(minHeight: 24)
             .background(DS.fillFaint, in: Capsule(style: .continuous))
@@ -1169,7 +1169,7 @@ DIRTY_SMALL_CHIP_COMPONENT = """
 struct MiniChip: View {
     let text: String
     var body: some View {
-        Text(text).dsText(.label12)
+        Text(text).dsText(.label15)
             .padding(.horizontal, DS.Space.s3)
             .frame(minHeight: 28)
             .background(DS.gray100, in: Capsule(style: .continuous))
@@ -1209,7 +1209,7 @@ struct MiniChip: View {
     let text: String
     var interactive = true
     var body: some View {
-        Text(text).dsText(.label12)
+        Text(text).dsText(.label15)
             .frame(minHeight: 28)
             .background(DS.gray100, in: Capsule(style: .continuous))
             .dsTapTarget(Capsule(style: .continuous), size: interactive ? DS.Hit.min : 0)

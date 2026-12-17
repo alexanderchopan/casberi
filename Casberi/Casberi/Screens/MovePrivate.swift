@@ -342,14 +342,14 @@ struct MovePrivateSentence<Head: View>: View {
             // pool's smallest step, and the ETH kept for the network fee.
             if let words = fundsLine {
                 Text(verbatim: words)
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Button {
                 Task { await move.read() }
                 DSHaptic.selection()
             } label: {
-                Text("Check again").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
+                Text("Check again").dsText(.body20).foregroundStyle(DS.moveInk).frame(minHeight: 44)
             }
             .buttonStyle(RowPress())
         case .nothingPrivate:
@@ -357,11 +357,11 @@ struct MovePrivateSentence<Head: View>: View {
                 DSHaptic.selection()
                 move.mode = .deposit
             } label: {
-                Text("Send to Privacy Pools first").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
+                Text("Send to Privacy Pools first").dsText(.body20).foregroundStyle(DS.moveInk).frame(minHeight: 44)
             }
             .buttonStyle(RowPress())
         case .failed(let words):
-            Text(verbatim: words).dsText(.body17).foregroundStyle(DS.attentionInk)
+            Text(verbatim: words).dsText(.body20).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
         case .done(let hash):
             VStack(alignment: .leading, spacing: DS.Space.s2) {
@@ -375,14 +375,14 @@ struct MovePrivateSentence<Head: View>: View {
                 }
                 if move.mode == .deposit {
                     Text(verbatim: approval)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(note?.status == .approved ? DS.confirmInk
                                          : note?.status == .rejected ? DS.destructiveInk : DS.attentionInk)
                 }
                 if !hash.isEmpty, let link = URL(string: PrivateMoney.explorerTx(hash, chainId: move.network.chainId)) {
                     let explorer = "Etherscan"
                     Button { openURL(link) } label: {
-                        Text("View on \(explorer)").dsText(.body17).foregroundStyle(DS.moveInk).frame(minHeight: 44)
+                        Text("View on \(explorer)").dsText(.body20).foregroundStyle(DS.moveInk).frame(minHeight: 44)
                     }
                     .buttonStyle(RowPress())
                 }
@@ -417,7 +417,7 @@ struct MovePrivateSentence<Head: View>: View {
     /// amounts and in the receipt.
     private func usdcShortLine(_ words: String) -> some View {
         Text(verbatim: words)
-            .dsText(.body17).foregroundStyle(DS.attentionInk)
+            .dsText(.body20).foregroundStyle(DS.attentionInk)
             .fixedSize(horizontal: false, vertical: true)
     }
 
@@ -876,11 +876,11 @@ struct MovePrivateSentence<Head: View>: View {
             .dsTapTarget()
         }
         if notAnAddress {
-            Text("That isn't an address or a name").dsText(.body17).foregroundStyle(DS.attentionInk)
+            Text("That isn't an address or a name").dsText(.body20).foregroundStyle(DS.attentionInk)
                 .padding(.top, DS.Space.s2)
         }
         TextField(text: $typed, prompt: Text("Name, ENS or address").foregroundStyle(DS.textTertiary)) { Text("Address") }
-            .dsText(.body17)
+            .dsText(.body20)
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             .moveFieldBar()
@@ -1090,11 +1090,11 @@ struct MovePrivateSentence<Head: View>: View {
     private func hiddenLine(_ hidden: HiddenWords) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(verbatim: hidden.text)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(hidden.soon ? DS.attentionInk : DS.textSecondary)
             if hidden.soon {
                 Text("Your newest deposit is under a day old, so a send is easy to tie to it.")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
             }
         }

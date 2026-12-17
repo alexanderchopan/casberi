@@ -84,7 +84,7 @@ struct WorkStageView: View {
         // together — that duration is the most specific true thing this
         // row knows and it earns the slot outright.
         Text(verbatim: detail ?? reading.statusWord ?? "")
-            .dsText(.body17)
+            .dsText(.body20)
             .fontWeight(.medium)
             .foregroundStyle(ink)
             .fixedSize(horizontal: false, vertical: true)
@@ -147,7 +147,7 @@ struct WorkStageView: View {
     /// the category.
     private var codeHeadline: some View {
         Text(verbatim: reading.subject)
-            .dsText(.heading17)
+            .dsText(.heading20)
             .monospaced()
             .foregroundStyle(DS.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
@@ -198,7 +198,7 @@ struct WorkStageView: View {
 
     private func projectLine(_ project: String) -> some View {
         Text(verbatim: project)
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(DS.textSecondary)
             .lineLimit(1)
             .truncationMode(.middle)
@@ -208,7 +208,7 @@ struct WorkStageView: View {
 
     private func deadlineLine(_ due: Date) -> some View {
         Text(verbatim: dueSentence(due))
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(DS.attentionInk)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.leading, Self.hang)

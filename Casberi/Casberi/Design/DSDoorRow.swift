@@ -99,7 +99,7 @@ struct DSDoorRowLabel: View {
                 .frame(width: Self.glyphColumn, alignment: .center)
                 .accessibilityHidden(true)
             title
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(ink)
             Spacer(minLength: 0)
         }

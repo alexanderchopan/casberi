@@ -119,18 +119,18 @@ struct MoveExportKey: View {
         // Only the Safe's key is made new and gone once the page closes.
         if which == .safe {
             Text("You'll see it once.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
         }
         Text(verbatim: where_)
-            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
         if stage == .creating, let adding {
             Text(verbatim: adding)
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .contentTransition(.opacity)
         }
         if case let .refused(words) = stage {
             Text(verbatim: words)
-                .dsText(.body17).foregroundStyle(DS.attentionInk)
+                .dsText(.body20).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -148,15 +148,15 @@ struct MoveExportKey: View {
 
     @ViewBuilder private func reveal(_ key: YourAccountExport.Key, on: [String], failed: [String]) -> some View {
         Text(verbatim: String(localized: "On \(on.formatted(.list(type: .and)))"))
-            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
         if !failed.isEmpty {
             Text(verbatim: failed.joined(separator: " · "))
-                .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
         if let adding {
             Text(verbatim: adding)
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .contentTransition(.opacity)
         }
         keyWell(key)
@@ -179,10 +179,10 @@ struct MoveExportKey: View {
 
     /// The Aztec account's keys, once: held to show, copied together.
     @ViewBuilder private func revealAztec(_ keys: AztecKeys) -> some View {
-        Text("Aztec").dsText(.subhead12).foregroundStyle(DS.textSecondary)
+        Text("Aztec").dsText(.subhead15).foregroundStyle(DS.textSecondary)
         hiddenWell(label: String(localized: "Your Aztec keys, hidden")) {
             Text(verbatim: keys.text)
-                .dsText(.mono12)
+                .dsText(.mono15)
                 .foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -204,7 +204,7 @@ struct MoveExportKey: View {
         Text(verbatim: phrases.count > 1
              ? String(localized: "Ethereum") + " · " + String(localized: "\(phraseAt + 1) of \(phrases.count)")
              : String(localized: "Ethereum"))
-            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
         hiddenWell(label: String(localized: "Your recovery phrase, hidden")) {
             let third = (words.count + 2) / 3
             HStack(alignment: .top, spacing: DS.Space.s2) {
@@ -238,10 +238,10 @@ struct MoveExportKey: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             ForEach(Array(range), id: \.self) { i in
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
-                    Text(verbatim: "\(i + 1)").dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: "\(i + 1)").dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .monospacedDigit()
                         .frame(width: 18, alignment: .leading)
-                    Text(verbatim: words[i]).dsText(.fact15).foregroundStyle(DS.textPrimary)
+                    Text(verbatim: words[i]).dsText(.label15).foregroundStyle(DS.textPrimary)
                         .lineLimit(1).minimumScaleFactor(0.8)
                 }
             }
@@ -260,7 +260,7 @@ struct MoveExportKey: View {
                     .background(Color.white, in: RoundedRectangle(cornerRadius: DS.Radius.widget))
             } else {
                 Text(verbatim: key.grouped)
-                    .dsText(.mono17)
+                    .dsText(.mono20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -277,8 +277,8 @@ struct MoveExportKey: View {
             if !revealed {
                 VStack(spacing: DS.Space.s1) {
                     Image(systemName: "eye").dsGlyph(.title).foregroundStyle(DS.textPrimary)
-                    Text("Hold to show").dsText(.heading17).foregroundStyle(DS.textPrimary)
-                    Text("Nobody nearby?").dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    Text("Hold to show").dsText(.heading20).foregroundStyle(DS.textPrimary)
+                    Text("Nobody nearby?").dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 .transition(.opacity)
             }
@@ -301,7 +301,7 @@ struct MoveExportKey: View {
                 Image(systemName: glyph).dsGlyph(.title).foregroundStyle(DS.moveInk)
                     .contentTransition(.symbolEffect(.replace))
                     .frame(width: 36, height: 36)
-                Text(verbatim: word).dsText(.subhead12).foregroundStyle(DS.textPrimary)
+                Text(verbatim: word).dsText(.subhead15).foregroundStyle(DS.textPrimary)
             }
             .frame(minWidth: 64, minHeight: DS.Hit.min)
         }
@@ -310,12 +310,12 @@ struct MoveExportKey: View {
 
     private func step(_ n: Int, _ title: String, _ line: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-            Text(verbatim: "\(n)").dsText(.heading17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: "\(n)").dsText(.heading20).foregroundStyle(DS.textSecondary)
                 .monospacedDigit()
                 .frame(width: 16, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).dsText(.body17).foregroundStyle(DS.textPrimary)
-                Text(verbatim: line).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                Text(verbatim: title).dsText(.body20).foregroundStyle(DS.textPrimary)
+                Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -334,7 +334,7 @@ struct MoveExportKey: View {
             } else if case let .shown(key, on, _) = stage {
                 Button { remove(key, from: on) } label: {
                     Text(removing ? String(localized: "Removing…") : String(localized: "Remove the key"))
-                        .dsText(.heading17).foregroundStyle(DS.textSecondary).frame(minHeight: 48)
+                        .dsText(.heading20).foregroundStyle(DS.textSecondary).frame(minHeight: 48)
                 }
                 .buttonStyle(RowPress())
                 // Not while the key is still going on the networks after.

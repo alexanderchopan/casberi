@@ -81,7 +81,7 @@ struct MoneyMoveReceipt: View {
             head
             if let whenWords {
                 Text(verbatim: whenWords)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .padding(.top, DS.Space.s1)
             }
@@ -165,7 +165,7 @@ struct MoneyMoveReceipt: View {
                 Spacer(minLength: 0)
                 if let status {
                     Text(verbatim: status.word)
-                        .dsText(.price17)
+                        .dsText(.price20)
                         .foregroundStyle(status.ink)
                         .lineLimit(1)
                         .fixedSize()
@@ -174,7 +174,7 @@ struct MoneyMoveReceipt: View {
             .padding(.trailing, stamp == nil ? 0 : Self.stampRoom)
             if let worth {
                 Text(verbatim: worth)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .monospacedDigit()
                     .lineLimit(1)

@@ -367,7 +367,7 @@ struct DSSlabField: View {
                     // turns "you@gmail.com" into a pink mail link that a tap
                     // follows out of the app instead of focusing the field.
                     Text(String(localized: String.LocalizationValue(placeholder)))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textTertiary)
                         .lineLimit(nil)
                         .fixedSize(horizontal: false, vertical: true)
@@ -452,7 +452,7 @@ struct DSSlabField: View {
             if !actionLabel.isEmpty {
                 Button(action: action) {
                     Text(actionLabel)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(armed ? DS.pickInk : DS.textTertiary)
                         .animation(DS.Motion.standard, value: armed)
                 }
@@ -569,7 +569,7 @@ struct DSSlabField: View {
                 TextField(title, text: $text)
             }
         }
-        .dsText(.body17)
+        .dsText(.body20)
         .foregroundStyle(DS.textPrimary)
         .tint(DS.pickInk)
         .keyboardType(keyboard)
@@ -691,7 +691,7 @@ struct DSSlabButton: View {
                     DSActRow.disc(systemImage, tinted: enabled && !busy)
                 }
                 Text(LocalizedStringKey(title))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(enabled && !busy ? DS.pickInk : DS.textTertiary)
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
@@ -699,7 +699,7 @@ struct DSSlabButton: View {
                 if busy { ProgressView().controlSize(.small) }
                 if !detail.isEmpty {
                     Text(detail)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                         .truncationMode(.middle)
                 }
@@ -720,10 +720,10 @@ struct DSSlabButton: View {
     /// in `detail`.
     private var verb: some View {
         Text(LocalizedStringKey(title))
-            // `heading17` IS 17-semibold, which is what this spelled by hand as
-            // `body17` + an override. Same pixels, and now the rung the ramp
+            // `heading20` IS 17-semibold, which is what this spelled by hand as
+            // `body20` + an override. Same pixels, and now the rung the ramp
             // names for "says tappable by WEIGHT" carries it (§613).
-            .dsText(.heading17)
+            .dsText(.heading20)
             .lineLimit(1)
             .minimumScaleFactor(0.8)
     }
@@ -794,13 +794,13 @@ struct DSSlabDoor: View {
                 if let systemImage { DSActRow.disc(systemImage) }
                 VStack(alignment: .leading, spacing: 1) {
                     Text(LocalizedStringKey(title))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
                     if !detail.isEmpty {
                         Text(detail)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                             .truncationMode(.middle)
                     }
@@ -851,11 +851,11 @@ struct DSSlabSwitch: View {
         Toggle(isOn: $isOn) {
             VStack(alignment: .leading, spacing: 1) {
                 Text(LocalizedStringKey(title))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                 if !detail.isEmpty {
                     Text(detail)
-                        .dsText(.label12).foregroundStyle(DS.textTertiary)
+                        .dsText(.label15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }
             }
@@ -916,7 +916,7 @@ struct DSSlabNote: View {
 struct DSCheckList: View {
     let lines: [String]
     /// Quieter and inset inside an act (prd §640): the claim is the same, but
-    /// at `body17` secondary a six-line list out-weighs every row it sits
+    /// at `body20` secondary a six-line list out-weighs every row it sits
     /// between.
     @Environment(\.accountAct) private var accountAct
     @Environment(\.accountActInset) private var actInset
@@ -939,7 +939,7 @@ struct DSCheckList: View {
                             .foregroundStyle(tint ?? DS.confirm)
                     }
                     DSProse.text(resolving: line)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

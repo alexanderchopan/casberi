@@ -38,7 +38,7 @@ struct ENSRenewCard: View {
     @ViewBuilder private var liveBody: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             Text(verbatim: standingLine)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
 
             termPicker
@@ -52,7 +52,7 @@ struct ENSRenewCard: View {
             // after signing.
             if let note = ENSRenew.ownershipNote(isYours: isYours) {
                 Text(note)
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
@@ -98,7 +98,7 @@ struct ENSRenewCard: View {
                     onPickTerm(option)
                 } label: {
                     Text(option.label)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(option == term ? DS.textPrimary : DS.textSecondary)
                         .padding(.horizontal, DS.Space.s3)
                         .padding(.vertical, DS.Space.s2)

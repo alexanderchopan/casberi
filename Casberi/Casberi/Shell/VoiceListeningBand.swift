@@ -31,19 +31,19 @@ struct VoiceListeningBand: View {
                 Circle().fill(DS.destructive).frame(width: 8, height: 8)
                     .breathing()
                 Text(String(format: "%d:%02d", Int(voice.elapsed) / 60, Int(voice.elapsed) % 60))
-                    .dsText(.label12).foregroundStyle(DS.textSecondary)
+                    .dsText(.label15).foregroundStyle(DS.textSecondary)
                     // Tabular, because it rolls — see `LiveTimeText` (prd §586).
                     .monospacedDigit()
                     .contentTransition(reduceMotion ? .identity : .numericText())
                     .animation(reduceMotion ? nil : DS.Motion.standard, value: Int(voice.elapsed))
                 Text(word)
-                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                    .dsText(.label15).foregroundStyle(DS.textTertiary)
                 Spacer(minLength: DS.Space.s2)
                 levelStrip
             }
             if !voice.transcript.isEmpty {
                 Text(voice.transcript)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(4)
             }
         }

@@ -53,14 +53,14 @@ struct AcornsLoginWebView: View {
                 if let failure {
                     stateBlock {
                         Text(failure)
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary)
                             .multilineTextAlignment(.center)
                         Button("Reload Acorns' sign-in") {
                             self.failure = nil
                             loading = true
                             reloadCount += 1
                         }
-                        .dsText(.body17).foregroundStyle(DS.pickInk)
+                        .dsText(.body20).foregroundStyle(DS.pickInk)
                         .padding(.horizontal, DS.Space.s4)
                         .dsTapTarget(Capsule(style: .continuous))
                     }
@@ -68,7 +68,7 @@ struct AcornsLoginWebView: View {
                     stateBlock {
                         DSSpinner(size: .regular)
                         Text("Opening Acorns' sign-in…")
-                            .dsText(.body17).foregroundStyle(DS.textTertiary)
+                            .dsText(.body20).foregroundStyle(DS.textTertiary)
                     }
                 }
             }

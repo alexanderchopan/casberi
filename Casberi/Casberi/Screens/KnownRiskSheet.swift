@@ -15,7 +15,7 @@ struct KnownRiskSheet: View {
         DSTray(title: risk.name, height: height) {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
                 Text(verbatim: risk.detail)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 DSDoorRow(icon: "safari", title: Text(verbatim: risk.kind.page.host() ?? "")) { reading = true }
             }

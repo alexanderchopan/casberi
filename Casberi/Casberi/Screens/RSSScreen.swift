@@ -132,14 +132,14 @@ struct RSSScreen: View {
                 importingOPML = true
             } label: {
                 Text("Import an OPML file")
-                    .dsText(.subhead12).foregroundStyle(DS.pickInk)
+                    .dsText(.subhead15).foregroundStyle(DS.pickInk)
             }
             .buttonStyle(RowPress())
             if !rss.feeds.isEmpty, let exportURL {
-                Text("·").dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                Text("·").dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 ShareLink(item: exportURL) {
                     Text("Export as OPML")
-                        .dsText(.subhead12).foregroundStyle(DS.pickInk)
+                        .dsText(.subhead15).foregroundStyle(DS.pickInk)
                 }
                 // **`.plain`, OR THIS LINK EATS THE WHOLE ROW (prd §693).**
                 // A `ShareLink` is a Button, and a Button left on the
@@ -185,7 +185,7 @@ struct RSSScreen: View {
                 opmlParsed = nil
             } label: {
                 Text("Cancel")
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(RowPress())

@@ -27,22 +27,22 @@ struct PostSheetHead: View {
             face
             VStack(alignment: .leading, spacing: 2) {
                 Text(verbatim: name)
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
                     if !handle.isEmpty, handle != name {
                         Text(verbatim: "@\(handle) ·")
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                             .layoutPriority(-1)
                     }
                     Text(FeedScreen.dayWord(thing.capturedAt))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.headInk)
                     Text(verbatim: thing.capturedAt.formatted(date: .omitted, time: .shortened))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                 }
                 .lineLimit(1)

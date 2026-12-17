@@ -602,7 +602,7 @@ private struct AztecBrowserBand: View {
                     DSSpinner(size: .small).transition(.opacity)
                 }
                 Text(verbatim: model.host)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
                     .truncationMode(.head)
@@ -659,10 +659,10 @@ struct AztecBrowserView: View {
                 AztecPage(view: model.page)
             }
             if let sending = model.sending {
-                Text(verbatim: sending).dsText(.subhead12).foregroundStyle(DS.textSecondary).padding()
+                Text(verbatim: sending).dsText(.subhead15).foregroundStyle(DS.textSecondary).padding()
             }
             if let failed = model.failed {
-                Text(verbatim: failed).dsText(.subhead12).foregroundStyle(DS.destructiveInk).padding()
+                Text(verbatim: failed).dsText(.subhead15).foregroundStyle(DS.destructiveInk).padding()
             }
             if let above { above }
             band
@@ -781,49 +781,49 @@ struct AztecAskSheet: View {
         switch ask {
         case .ethConnect where needsCoSigner:
             DSProse.text("It needs a co-signer wallet to sign in.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .ethConnect where leadsWithCoSigner && reconnecting:
             DSProse.text("It needs your co-signer (\(AddressTail.short(coSigner ?? ""))) to sign in.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .ethConnect where leadsWithCoSigner:
             DSProse.text("Your co-signer (\(AddressTail.short(coSigner ?? ""))) signed in before.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .ethTopUp(_, _, _, _, let holds, let needs):
             DSProse.text("It holds \(YourAccountOp.spoken(holds, decimals: 18)) ETH. This needs \(YourAccountOp.spoken(needs, decimals: 18)).")
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             Text("Casberi tops it up from your account, then asks it to send.")
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         case .ethConnect:
             if sends {
                 DSProse.text("It sees your address and can ask to send.")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 DSProse.text("It sees your address and can ask to sign.")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .ethSend(_, _, let says, let lines, let unread):
-            Text(verbatim: says).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(verbatim: says).dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
-                Text(verbatim: line).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                Text(verbatim: line).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if unread {
                 Text(asCoSigner ? "Casberi cannot read what this call does. Your co-signer's wallet sends it; it runs on Ethereum first, and nothing is sent if it would fail."
                                 : "Casberi cannot read what this call does. It runs on Ethereum first, and nothing is signed if it would fail.")
-                    .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text(asCoSigner ? "Your co-signer's wallet sends it. It runs on Ethereum first, and nothing is sent if it would fail."
                                 : "It runs on Ethereum first, and nothing is signed if it would fail.")
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         case .ethSign(_, let host, let text):
@@ -831,17 +831,17 @@ struct AztecAskSheet: View {
                 // A sign-in in words (prd §1700o): the app's sentence, then
                 // what it signs in as, until when, and what else it reaches.
                 if let statement = s.statement {
-                    Text(verbatim: statement).dsText(.body17).foregroundStyle(DS.textPrimary)
+                    Text(verbatim: statement).dsText(.body20).foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("As \(AddressTail.short(s.address)) on \(Self.chainName(s.chainId))")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     if let expires = s.expires {
-                        Text("Works until \(Self.when(expires))").dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        Text("Works until \(Self.when(expires))").dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     }
                     if !s.resourceHosts.isEmpty {
-                        Text("Also reaches \(s.resourceHosts.joined(separator: ", "))").dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        Text("Also reaches \(s.resourceHosts.joined(separator: ", "))").dsText(.subhead15).foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -849,19 +849,19 @@ struct AztecAskSheet: View {
             } else {
                 if let s = BrowserEthereum.signIn(text), !s.isFor(host: host) {
                     Text("This sign-in names \(s.site), not \(host).")
-                        .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                        .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 // Longer than the sheet, it scrolls.
                 ScrollView {
-                    Text(verbatim: text).dsText(.body17).foregroundStyle(DS.textPrimary)
+                    Text(verbatim: text).dsText(.body20).foregroundStyle(DS.textPrimary)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 .scrollBounceBehavior(.basedOnSize)
             }
             Text(asCoSigner ? "Your co-signer's wallet signs it. It moves nothing."
                             : "Signing proves this is your account. It moves nothing.")
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
         }
     }
 

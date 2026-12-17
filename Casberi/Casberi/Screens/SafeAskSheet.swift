@@ -62,7 +62,7 @@ struct SafeAskSheet: View {
             DSProse.text(paired
                          ? "\(ask.app) asks this phone to sign, as \(WalletStore.shortAddress(ask.address))."
                          : "A pasted request for \(WalletStore.shortAddress(ask.address)).")
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -136,7 +136,7 @@ struct SafeStatementBlock: View {
             case .refused(let refusal):
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     Text(verbatim: sentence(for: refusal))
-                        .dsText(.subhead12).foregroundStyle(refusalTone(refusal))
+                        .dsText(.subhead15).foregroundStyle(refusalTone(refusal))
                         .fixedSize(horizontal: false, vertical: true)
                     if case .messageUnknown = refusal, case .inHand = source {
                         pasteField
@@ -153,7 +153,7 @@ struct SafeStatementBlock: View {
                     Image(systemName: "checkmark.circle.fill").dsGlyph(.subhead)
                         .foregroundStyle(DS.confirm)
                     Text("Signed from this phone.")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 .settleIn()
             }
@@ -193,7 +193,7 @@ struct SafeStatementBlock: View {
     @ViewBuilder private var pasteField: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             TextField(String(localized: "Paste the statement itself"), text: $pastedWords, axis: .vertical)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .tint(DS.pickInk)
                 .keyboardType(.asciiCapable)
@@ -231,11 +231,11 @@ struct SafeStatementBlock: View {
         case .signIn(let siwe):
             VStack(alignment: .leading, spacing: 2) {
                 DSProse.text("Sign in to \(siwe.domain) as your Safe.")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let statement = siwe.statement {
                     Text(verbatim: statement)
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 line(String(localized: "Site"), siwe.uri)
@@ -245,7 +245,7 @@ struct SafeStatementBlock: View {
         case .snapshotVote(let vote):
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 DSProse.text("Vote in \(vote.space) as your Safe.")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 line(String(localized: "Proposal"), vote.proposal)
                 line(String(localized: "Choice"), vote.choice)
@@ -253,16 +253,16 @@ struct SafeStatementBlock: View {
             }
         case .unreadable(let why):
             Text(verbatim: why)
-                .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
 
     private func line(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            Text(verbatim: label).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+            Text(verbatim: label).dsText(.subhead15).foregroundStyle(DS.textTertiary)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: value).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            Text(verbatim: value).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .multilineTextAlignment(.trailing)
                 .lineLimit(3).truncationMode(.middle)
         }
@@ -377,7 +377,7 @@ struct SafeRecoveryBlock: View {
             case .refused(let refusal):
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     Text(verbatim: sentence(for: refusal))
-                        .dsText(.subhead12).foregroundStyle(refusalTone(refusal))
+                        .dsText(.subhead15).foregroundStyle(refusalTone(refusal))
                         .fixedSize(horizontal: false, vertical: true)
                     if case .chainUnreadable = refusal {
                         DSSlabDoor(title: String(localized: "Try again"), systemImage: "arrow.clockwise", opens: false) {
@@ -391,7 +391,7 @@ struct SafeRecoveryBlock: View {
                     Image(systemName: "checkmark.circle.fill").dsGlyph(.subhead)
                         .foregroundStyle(DS.confirm)
                     Text("Approved from this phone.")
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
                 .settleIn()
             }
@@ -408,7 +408,7 @@ struct SafeRecoveryBlock: View {
     @ViewBuilder private func readyBody(_ ready: SafeRecoverySigner.Ready) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             DSProse.text("Replace the owners of \(WalletStore.shortAddress(request.wallet)).")
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if !ready.currentOwners.isEmpty {
                 ownerList(String(localized: "Now"), ready.currentOwners, threshold: ready.currentThreshold)
@@ -418,7 +418,7 @@ struct SafeRecoveryBlock: View {
                      String(localized: "\(ready.guardianThreshold) of \(ready.guardianCount) needed, this phone one of them"))
             if let pending = ready.pending {
                 Text(verbatim: String(localized: "A recovery is already scheduled with \(pending.approvals) approvals, executable \(Date(timeIntervalSince1970: TimeInterval(pending.executableAt)).formatted(.relative(presentation: .named)))."))
-                    .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             SafeSignVerb(verb: String(localized: "Approve"), signing: signing) {
@@ -431,12 +431,12 @@ struct SafeRecoveryBlock: View {
     private func ownerList(_ label: String, _ owners: [String], threshold: Int) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(verbatim: "\(label) · \(threshold) of \(owners.count)")
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
             ForEach(owners, id: \.self) { owner in
                 HStack(spacing: DS.Space.s2) {
                     WalletFace(address: owner, size: DS.Face.row, circular: true)
                     Text(verbatim: WalletIngest.knownLabel(for: owner) ?? WalletStore.shortAddress(owner))
-                        .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 }
             }
         }
@@ -444,9 +444,9 @@ struct SafeRecoveryBlock: View {
 
     private func factLine(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-            Text(verbatim: label).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+            Text(verbatim: label).dsText(.subhead15).foregroundStyle(DS.textTertiary)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: value).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            Text(verbatim: value).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .multilineTextAlignment(.trailing)
         }
     }

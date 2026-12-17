@@ -46,7 +46,7 @@ struct PurchaseStageView: View {
     @ViewBuilder private var receiptBody: some View {
         if !headDrawn, let verb = reading.verb {
             Text(verbatim: verb)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
         }
         // The amount is the hero — money moving is the module doctrine's own
@@ -93,7 +93,7 @@ struct PurchaseStageView: View {
         }
         if let recurrence, let sentence = recurrenceSentence(recurrence) {
             Text(verbatim: sentence)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -159,13 +159,13 @@ struct PurchaseStageView: View {
     private func nutriScore(_ grade: String) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text("Nutri-Score")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
             HStack(spacing: DS.Space.s1) {
                 ForEach(Array("ABCDE"), id: \.self) { letter in
                     let on = String(letter) == grade
                     Text(verbatim: String(letter))
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(on ? Color.black : DS.textTertiary)
                         .frame(maxWidth: .infinity)
                         .frame(minHeight: 38)
@@ -202,11 +202,11 @@ struct PurchaseStageView: View {
         HStack(spacing: DS.Space.s2) {
             BridgeIcon(name: thing.source, size: DS.Face.badge)
             Text(verbatim: party.name)
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
             Text(verbatim: party.role)
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textTertiary)
                 .lineLimit(1)
                 .truncationMode(.tail)
@@ -232,11 +232,11 @@ struct PurchaseStageView: View {
             ForEach(Array(rungs.enumerated()), id: \.offset) { _, rung in
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                     Text(verbatim: rung.key)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textTertiary)
                     Spacer(minLength: DS.Space.s3)
                     Text(verbatim: rung.value)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .monospacedDigit()
                         .foregroundStyle(rung.dim ? DS.textSecondary : DS.textPrimary)
                         .multilineTextAlignment(.trailing)
@@ -250,7 +250,7 @@ struct PurchaseStageView: View {
     @ViewBuilder private var provenanceLine: some View {
         if let sentence = reading.provenance {
             Text(verbatim: sentence)
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)

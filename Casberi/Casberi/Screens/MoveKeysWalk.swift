@@ -94,7 +94,7 @@ struct MoveKeysWalk: View {
                 // One step is not counted ("1 of 1").
                 if step != .created, step != .intro, stepCount > 1 {
                     Text("\(stepNumber) of \(stepCount)")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         // The Round-ups step holds a headline, two rows and
                         // a line: less air, so the line stays in view.
                         .padding(.bottom, step == .roundUps ? DS.Space.s2 : DS.Space.s6)
@@ -104,7 +104,7 @@ struct MoveKeysWalk: View {
                     .transition(.opacity)
                 if let note {
                     Text(verbatim: note)
-                        .dsText(.body17).foregroundStyle(DS.attentionInk)
+                        .dsText(.body20).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.top, DS.Space.s3)
                 }
@@ -178,7 +178,7 @@ struct MoveKeysWalk: View {
             // The word leads in the primary ink; when it lands moved to the
             // next step, where it is required (§1499).
             Text(Self.signerWords)
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.top, DS.Space.s4)
         case .limit:
@@ -236,7 +236,7 @@ struct MoveKeysWalk: View {
             // Private first, as it is the default (spec 2026-12-10 item 43).
             small(String(localized: "Private, with Aztec, Privacy Pools, Railgun."))
             Text(verbatim: String(localized: "Public, on \(networks.map(\.name).sorted().joined(separator: ", "))."))
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
             // Money it will move is said, with the way out (§83).
             if roundedUp {
@@ -263,7 +263,7 @@ struct MoveKeysWalk: View {
 
     private func small(_ words: String) -> some View {
         Text(verbatim: words)
-            .dsText(.body17).foregroundStyle(DS.textSecondary)
+            .dsText(.body20).foregroundStyle(DS.textSecondary)
             .fixedSize(horizontal: false, vertical: true)
             .padding(.top, DS.Space.s4)
     }

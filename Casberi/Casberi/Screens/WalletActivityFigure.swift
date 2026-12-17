@@ -196,7 +196,7 @@ struct WalletActivityFigure: View {
                         style: DSTextStyle) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             Text(verbatim: caption)
-                .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
             Text(verbatim: words)
                 .dsText(style).foregroundStyle(tone)
@@ -290,7 +290,7 @@ struct WalletPaceLines: View {
                         let y = [end.y - 16, end.y + 16, end.y + 30, end.y + 44]
                             .first { $0 >= 8 && !crowded($0) } ?? max(8, end.y - 16)
                         Text(verbatim: beforeName)
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                             .frame(width: end.x, alignment: .trailing)

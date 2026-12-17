@@ -72,7 +72,7 @@ struct OpenRouterSetupScreen: View {
                         HStack(spacing: DS.Space.s2) {
                             DSSpinner()
                             Text("Getting your key from OpenRouter…")
-                                .dsText(.body17).foregroundStyle(DS.textTertiary)
+                                .dsText(.body20).foregroundStyle(DS.textTertiary)
                         }
                     }
                     if !manualPathOpen { BridgeSyncStatusRows(proof: result) }
@@ -146,7 +146,7 @@ struct OpenRouterSetupScreen: View {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 Text("Prefer a key by hand?")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                 Image(systemName: "chevron.down")
                     .dsGlyph(.caption)
                     .foregroundStyle(DS.textTertiary)

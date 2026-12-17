@@ -69,7 +69,7 @@ struct DSEmptyState: View {
                 }
                 if let note {
                     note
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

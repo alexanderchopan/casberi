@@ -40,11 +40,11 @@ struct DSOpeningWaiting: View {
                 if let figure {
                     DSTypedHead(caption: caption, figure: figure, ink: ink)
                 } else {
-                    Text(verbatim: caption).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: caption).dsText(.label15).foregroundStyle(DS.textSecondary)
                     RoundedRectangle(cornerRadius: 8, style: .continuous)
                         .fill(DSSkeleton.shape).frame(width: 148, height: 40)
                 }
-                Text(verbatim: words).dsText(.fact15).foregroundStyle(DS.textSecondary)
+                Text(verbatim: words).dsText(.label15).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: 0)
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
@@ -85,7 +85,7 @@ struct DSReplyActs: View {
 
     /// The rungs from the foot up: type, then air at the sides and over.
     private static let rungs: [(text: DSTextStyle, h: CGFloat, v: CGFloat, r: CGFloat)] = [
-        (.heading17, DS.Space.s4, DS.Space.s3, 22),
+        (.heading20, DS.Space.s4, DS.Space.s3, 22),
         (.heading20, 18, 14, 24),
         (.heading24, 20, DS.Space.s4, 26),
         (.heading28, DS.Space.s6, 18, HomeSlipPaper.corner),
@@ -222,14 +222,14 @@ struct DSReplyDoors: View {
     }
 
     private func name(_ door: Door) -> some View {
-        Text(verbatim: door.name).dsText(.body17).fontWeight(.medium).foregroundStyle(DS.textPrimary)
+        Text(verbatim: door.name).dsText(.body20).fontWeight(.medium).foregroundStyle(DS.textPrimary)
             .lineLimit(1).minimumScaleFactor(0.7)
     }
 
     private func figure(_ door: Door) -> some View {
         HStack(spacing: DS.Space.s2) {
             if let figure = door.figure {
-                Text(verbatim: figure).dsText(.body17).monospacedDigit().foregroundStyle(door.ink)
+                Text(verbatim: figure).dsText(.body20).monospacedDigit().foregroundStyle(door.ink)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
             if door.open != nil {

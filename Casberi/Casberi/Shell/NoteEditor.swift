@@ -667,7 +667,7 @@ final class NoteTextView: UITextView {
     }
 }
 
-/// The rungs the editor draws in, as UIKit wants them: `reading17` for the
+/// The rungs the editor draws in, as UIKit wants them: `reading20` for the
 /// words, `heading24` for a `# ` line — the shipped Figtree face, Dynamic Type
 /// through `UIFontMetrics`, the rung's own leading (`KeepableText`'s recipe).
 struct NoteEditorStyle {
@@ -682,10 +682,10 @@ struct NoteEditorStyle {
             let weight = bold ? DSFont.bolder(tier.weight) : tier.weight
             return UIFont(name: DSFont.name(for: weight), size: size) ?? .systemFont(ofSize: size)
         }
-        font = face(.reading17)
+        font = face(.reading20)
         headingFont = face(.heading24)
         circleFont = UIFont.systemFont(ofSize: font.pointSize * 1.12)
-        lineSpacing = DSTextStyle.reading17.lineSpacing
+        lineSpacing = DSTextStyle.reading20.lineSpacing
     }
 
     /// The same face one weight heavier, at its own size — bold words in a

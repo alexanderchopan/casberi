@@ -69,7 +69,7 @@ struct ArticleSheetHead: View {
                         .textSelection(.enabled)
                     if let line = seam.line {
                         Text(verbatim: line)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .textSelection(.enabled)
@@ -132,12 +132,12 @@ struct ArticleSheetHead: View {
         HStack(spacing: DS.Space.s2) {
             publisherDisc
             Text(verbatim: publication)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
             Spacer(minLength: DS.Space.s2)
             Text(FeedScreen.dayWord(thing.capturedAt))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.headInk)
                 .lineLimit(1)
         }
@@ -188,13 +188,13 @@ struct ArticleSheetHead: View {
                         .background(Circle().fill(DS.fillLine))
                         .accessibilityHidden(true)
                     Text(verbatim: author)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                 }
                 if let minutes {
                     Text("\(minutes) min read")
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }

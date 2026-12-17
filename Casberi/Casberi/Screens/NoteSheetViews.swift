@@ -16,13 +16,13 @@ import SwiftUI
 
 /// A note's own words, at the tier writing is read in.
 ///
-/// Every body in this category drew at `body17` in `textSecondary` — the
+/// Every body in this category drew at `body20` in `textSecondary` — the
 /// tier the design system uses for a footnote UNDER a fact — and four of six
 /// sources clamped it at twelve lines with no "more" and nothing to scroll.
 /// On these sources the body is not an annotation of the thing, it IS the
 /// thing.
 ///
-/// So: `reading17`, primary ink, and **no line limit at all past the fold**.
+/// So: `reading20`, primary ink, and **no line limit at all past the fold**.
 /// The clamp is replaced by a real disclosure — a long entry shows its opening
 /// and says how much more there is, which is a promise the twelve-line cut
 /// never made and never kept.
@@ -58,24 +58,24 @@ struct NoteProse: View {
     var onHoldTask: ((Int) -> Void)?
     /// The tier the body is set in (2026-08-20).
     ///
-    /// `reading17` is this view's own ruling and stays the default: on a note
+    /// `reading20` is this view's own ruling and stays the default: on a note
     /// the body is not an annotation of the thing, it IS the thing. An agent
     /// TURN is the exception — it sits inside a bubble beside a speaker label,
     /// where the sheet's hero is the conversation rather than any one message,
-    /// so it is set at `body17` like the bubble it lives in.
+    /// so it is set at `body20` like the bubble it lives in.
     ///
     /// Parameterised rather than forked: the alternative was a second block
     /// renderer beside this one, and two renderers over one splitter is how a
     /// code fence starts drawing correctly in one room and as prose in the
     /// other.
-    var tier: DSTextStyle = .reading17
+    var tier: DSTextStyle = .reading20
     /// Keep a passage out of a paragraph (prd §1020): set by a reading page,
     /// never by a note of yours.
     @Environment(\.keepPassage) private var keepPassage
     /// The ink the prose is set in (2026-08-21).
     ///
     /// `textPrimary` is this view's own ruling and stays the default, for the
-    /// same reason `reading17` is: on a note the body IS the thing. The generic
+    /// same reason `reading20` is: on a note the body IS the thing. The generic
     /// thing sheet is the exception — there the body really is an annotation
     /// under a fact (a reminder's note, a contact's detail), which is why that
     /// branch has always drawn it secondary, and borrowing the fold must not
@@ -110,7 +110,7 @@ struct NoteProse: View {
                     // this replaces was a silent cut, and a disclosure that
                     // won't say what it is hiding repeats it politely.
                     Text("Read the rest — \(NoteSheet.words(in: text).formatted(.number)) words")
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                 }
                 .buttonStyle(RowPress())
@@ -131,7 +131,7 @@ struct NoteProse: View {
 
     /// The four shapes, each at the tier it is read in.
     ///
-    /// A heading is `heading17` at every level rather than a ramp per level:
+    /// A heading is `heading20` at every level rather than a ramp per level:
     /// this is a note inside a sheet, not a document, and six type sizes inside
     /// a body would out-shout the sheet's own hero. The LEVEL still shows, as
     /// the indent — which is what a level means.
@@ -140,7 +140,7 @@ struct NoteProse: View {
         switch block {
         case .heading(let level, let text):
             prose(text)
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .foregroundStyle(DS.textPrimary)
                 .padding(.leading, CGFloat(min(level, 3) - 1) * DS.Space.s3)
         case .bullet(let text):
@@ -187,7 +187,7 @@ struct NoteProse: View {
             VStack(alignment: .leading, spacing: 4) {
                 if let language {
                     Text(verbatim: language)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textTertiary)
                 }
                 // Scrolls in its own container rather than wrapping: a wrapped
@@ -195,7 +195,7 @@ struct NoteProse: View {
                 // the page itself must never scroll sideways.
                 ScrollView(.horizontal, showsIndicators: false) {
                     Text(verbatim: text)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .monospaced()
                         .foregroundStyle(DS.textPrimary)
                         .textSelection(.enabled)
@@ -349,7 +349,7 @@ struct NoteGraphCounts: View {
                 .foregroundStyle(DS.textPrimary)
                 .monospacedDigit()
             Text(noun)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
         }
         .accessibilityElement(children: .combine)
@@ -395,7 +395,7 @@ struct NoteSameDayShelf: View {
                     .clipShape(RoundedRectangle(cornerRadius: DS.Radius.card,
                                                 style: .continuous))
                 Text(thing.title)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .lineLimit(2)
                     .multilineTextAlignment(.leading)
@@ -461,7 +461,7 @@ struct NoteReceptionCard: View {
                                 .foregroundStyle(DS.textPrimary)
                                 .monospacedDigit()
                             Text(reading.noun)
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .foregroundStyle(DS.textTertiary)
                         }
                         // The number and its noun are one fact; read apart
@@ -475,7 +475,7 @@ struct NoteReceptionCard: View {
             // used — it is the footnote, not the reading.
             if let provenance = reception.provenance {
                 Text(provenance)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -562,11 +562,11 @@ struct NoteOtherYearsList: View {
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                             Text(verbatim: String(
                                 Calendar.current.component(.year, from: thing.capturedAt)))
-                                .dsText(.heading17)
+                                .dsText(.heading20)
                                 .foregroundStyle(DS.textPrimary)
                                 .monospacedDigit()
                             Text(thing.title)
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(DS.textSecondary)
                                 .lineLimit(2)
                                 .multilineTextAlignment(.leading)
@@ -630,10 +630,10 @@ struct WalkDoors: View {
                     if !trailing { chevron(systemImage) }
                     VStack(alignment: trailing ? .trailing : .leading, spacing: 1) {
                         Text(thing.capturedAt.formatted(.dateTime.day().month(.abbreviated)))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                         Text(thing.title)
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }
@@ -728,7 +728,7 @@ struct NoteTaskRow: View {
                     Image(systemName: "bell")
                         .dsGlyph(.tick, weight: .regular)
                     Text(verbatim: when)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                 }
                 .foregroundStyle(DS.textTertiary)
                 .lineLimit(1)

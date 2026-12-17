@@ -119,9 +119,9 @@ SELF_TEST = """
 struct Card: View {
     var body: some View {
         VStack {
-            Text("Live").dsText(.label12).foregroundStyle(DS.confirmInk)
+            Text("Live").dsText(.label15).foregroundStyle(DS.confirmInk)
             Text(errorText)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.destructiveInk)
             Image(systemName: "checkmark.circle.fill")
                 .dsGlyph(.subhead)

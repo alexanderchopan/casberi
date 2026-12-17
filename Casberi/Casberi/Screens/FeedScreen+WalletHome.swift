@@ -404,7 +404,7 @@ extension FeedScreen {
         SubscriptionRow(name: place.name,
                         line: Text(verbatim: Self.spendingPlaceLine(place, window: window, mask: mask))) {
             Text(verbatim: mask ?? AppleWalletRoom.money(place.usd, "USD"))
-                .dsText(.price17).monospacedDigit().foregroundStyle(DS.textPrimary)
+                .dsText(.price20).monospacedDigit().foregroundStyle(DS.textPrimary)
         }
         .walletListRow()
     }

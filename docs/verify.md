@@ -275,7 +275,7 @@ this file's subject.
 imports SwiftData and reaches `Thing`, `OEmbed` and `ProductMeta`. Nothing on
 this machine could compile it, so every claim about what the app extracts from
 a web page was a claim. §645 pass 1 put that output on the thing sheet at
-`reading17` rather than merely in the index, and pass 5 moved the two constants
+`reading20` rather than merely in the index, and pass 5 moved the two constants
 that bound it — extracting the parse into its own file was the price of being
 able to check either. **No behaviour moved with it**: `LinkTitle` still owns
 the fetch, the receipts entry and `enrich`.
@@ -1176,7 +1176,7 @@ Owner: "is there a way for you to test all sheets and trays to make sure they op
 
 ## Wallet row audit (`scripts/wallet-row-audit.py`, 2026-10-23) → prd §1482
 
-**What it catches.** A Wallet list row standing off the one pitch: a hand-written `listRowInsets` naming an air, a mark inset or a trailing `s4`; a `frame(minHeight:)` literal other than 44; a row padded by hand (`padding(.vertical, s1|s2)` under a `body17` title); a title stack at a 1pt gap; `DSPushRowLabel` without its 44pt head or 2pt gap; `WalletCardStyle.rowInsets`/`stackInsets` off their numbers.
+**What it catches.** A Wallet list row standing off the one pitch: a hand-written `listRowInsets` naming an air, a mark inset or a trailing `s4`; a `frame(minHeight:)` literal other than 44; a row padded by hand (`padding(.vertical, s1|s2)` under a `body20` title); a title stack at a 1pt gap; `DSPushRowLabel` without its 44pt head or 2pt gap; `WalletCardStyle.rowInsets`/`stackInsets` off their numbers.
 
 **Why it exists.** The user reported the Wallet's spacing three times ("the spacing of text is different on each screen in wallet … we have tried this more than once to fix"). Measured on 2026-10-23 the pages drew four pitches (30/47, 52, 55, 68), two trailing edges (15 and 27) and two gaps (1 and 2), because each pass fixed the rows it looked at and nothing held the rest. A screenshot sweep cannot see 55 beside 52; a check that names the numbers can.
 

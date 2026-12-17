@@ -235,7 +235,7 @@ struct GitHubWatchTray: View {
                                         DSHaptic.tap()
                                     }))
                     Text("Feeds")
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .padding(.top, DS.Space.s3)
                     ForEach(GitHubFeed.allCases) { feed in
                         DSSlabSwitch(title: feed.title, detail: feed.blurb,
@@ -328,7 +328,7 @@ struct GitHubSearchResults: View {
             if searched, hits.isEmpty, GitHubWatchAdd.isSearch(query) {
                 // A state, not an explanation: drawn as a row's words.
                 Text("Nothing on GitHub matches “\(query)”.")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
                     .frame(minHeight: DSFeed.headHeight)
                     .padding(.horizontal, inset)
             }
@@ -362,7 +362,7 @@ struct GitHubSearchResults: View {
             } label: {
                 HStack(spacing: DS.Space.s3) {
                     WatchFace(url: choice.avatarURL, lettered: choice.title)
-                    Text(verbatim: choice.title).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                    Text(verbatim: choice.title).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                     Spacer(minLength: DS.Space.s2)
                     DSPushRowTrail()
                 }
@@ -374,7 +374,7 @@ struct GitHubSearchResults: View {
         } else {
             HStack(spacing: DS.Space.s3) {
                 WatchFace(url: choice.avatarURL, lettered: choice.title)
-                Text(verbatim: choice.title).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text(verbatim: choice.title).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                 Spacer(minLength: DS.Space.s2)
                 Button { follow(choice) } label: { DSFollowMark(on: false) }
                     .buttonStyle(PressSpring())

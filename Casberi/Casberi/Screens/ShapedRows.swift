@@ -875,7 +875,7 @@ struct BandRow: View {
                     // else in the primary ink: what left you, a move between
                     // your own accounts (§1550), a card's spend (§1810).
                     Text(figure)
-                        .dsText(.fact15).fontWeight(.semibold)
+                        .dsText(.label15).fontWeight(.semibold)
                         .monospacedDigit()
                         // What stayed yours (a swap, a buy, a move) is grey
                         // and unsigned (prd §2025).
@@ -885,7 +885,7 @@ struct BandRow: View {
                         .lineLimit(1)
                 } else if let money = moneyAmount {
                     Text(money.text)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .fontWeight(.semibold)
                         .monospacedDigit()
                         .foregroundStyle(money.received && !thing.hasSecurityFlag("symbol")
@@ -893,7 +893,7 @@ struct BandRow: View {
                         .lineLimit(1)
                 } else if let figure = titleFigure {
                     Text(figure)
-                        .dsText(.fact15).fontWeight(.semibold)
+                        .dsText(.label15).fontWeight(.semibold)
                         .monospacedDigit()
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
@@ -901,10 +901,10 @@ struct BandRow: View {
                 if live {
                     DSFeedLive()
                 } else if let countdown {
-                    // Primary ink at `label12`'s medium weight (prd §900):
+                    // Primary ink at `label15`'s medium weight (prd §900):
                     // blue is for what you can tap, and this is a clock
                     // still ahead of you — the one time a row keeps (§902).
-                    Text(countdown).dsText(.fact15).foregroundStyle(DS.textPrimary)
+                    Text(countdown).dsText(.label15).foregroundStyle(DS.textPrimary)
                 } else if isAlarm {
                     // THE AGE IS GONE (prd §902 — user: "do we even need the
                     // time stamps? … who cares if it already says today").
@@ -924,7 +924,7 @@ struct BandRow: View {
                     // the column, under the title. The trailing slot is where
                     // §902 keeps a clock, in the line's ink and size.
                     Text(eventClock)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .monospacedDigit()
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
@@ -1138,7 +1138,7 @@ struct LiveTimeText: View {
         // "2h" → "3h" rolls its digit (the Clock app's grammar) instead
         // of swapping — the change is the moment (motion pass 2026-07-11).
         Text(label)
-            .dsText(.subhead12)
+            .dsText(.subhead15)
             .foregroundStyle(color)
             // TABULAR, because it ROLLS (prd §586). `.numericText()` morphs
             // one digit into the next, and on proportional digits each frame
@@ -1278,7 +1278,7 @@ struct TokenRow: View {
         } trailing: {
             VStack(alignment: .trailing, spacing: 1) {
                 Text(TokenChartStyle.priceText(pulse.price))
-                    .dsText(.price17)
+                    .dsText(.price20)
                     .foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -1970,26 +1970,26 @@ struct ApprovalCard: View {
     @ViewBuilder private var liveBody: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(eyebrow)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
             Text(thing.title)
-                .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                .dsText(.heading20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if !thing.content.isEmpty {
                 Text(thing.content)
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .lineLimit(2)
             }
             HStack(spacing: DS.Space.s2) {
                 Button(action: onApprove) {
-                    Text("Approve").dsText(.label12).foregroundStyle(.black)
+                    Text("Approve").dsText(.label15).foregroundStyle(.black)
                         .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
                         .background(DS.confirm, in: Capsule(style: .continuous))
                         .dsTapTarget(Capsule(style: .continuous))
                 }
                 .buttonStyle(PressSpring())
                 Button(action: onDeny) {
-                    Text("Deny").dsText(.label12).foregroundStyle(DS.textPrimary)
+                    Text("Deny").dsText(.label15).foregroundStyle(DS.textPrimary)
                         .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
                         .background(DS.fillFaint, in: Capsule(style: .continuous))
                         .dsTapTarget(Capsule(style: .continuous))
@@ -2020,7 +2020,7 @@ struct ApprovalCard: View {
 /// was a third pill next to `Chip` and `DSStamp` (§746), carrying a fact the
 /// day header now carries; and the scrim put text over the one row you read
 /// by looking. The day pill is gone with the grid's own days (the tiles stand
-/// under the rows' header now), and the caption is `subhead12` under the
+/// under the rows' header now), and the caption is `subhead15` under the
 /// picture, the way the Files app draws a name.
 struct PhotoCell: View {
     /// The room's cell shape: the picture the room holds decides it, not the
@@ -2097,11 +2097,11 @@ struct PhotoCell: View {
                 }
             if let caption, !caption.isEmpty {
                 Text(caption)
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
                     .frame(maxWidth: .infinity, alignment: .leading)
             } else if reservesCaption {
-                Text(verbatim: " ").dsText(.subhead12).hidden()
+                Text(verbatim: " ").dsText(.subhead15).hidden()
             }
         }
         // The picture notices the cursor (Mac delight, 2026-08-03) — LAST in
@@ -2513,12 +2513,12 @@ struct PostCard: View {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 if let why = SocialThread.contextLabel(for: thing) {
                     Text(why)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.legibleInk(for: thing.source) ?? DS.textTertiary)
                         .lineLimit(1)
                 }
                 if thing.mark == .doing {
-                    Text("Doing").dsText(.label12).foregroundStyle(DS.pickInk)
+                    Text("Doing").dsText(.label15).foregroundStyle(DS.pickInk)
                 }
             }
             if let trails {
@@ -2532,7 +2532,7 @@ struct PostCard: View {
                 }
                 if sentence == nil, !wordlessPicture {
                     Text(words)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(clamp)
                         .fixedSize(horizontal: false, vertical: true)
                 }
@@ -2561,7 +2561,7 @@ struct PostCard: View {
                 }
                 if let line = SocialLikers.shared.roll(for: thing.sourceRef)?.line {
                     Text(line)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                 }
@@ -2601,9 +2601,9 @@ struct ReplyingToRow: View {
         HStack(spacing: DS.Space.s1) {
             Image(systemName: "arrowshape.turn.up.left")
                 .accessibilityHidden(true)
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
             Text("Replying to @\(SocialThread.shortHandle(parent.handle))")
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
             Spacer(minLength: 0)
         }
         // Context, not a control: the row's own tap owns the whole card, and
@@ -2643,7 +2643,7 @@ struct PostImageGrid: View {
                                         RoundedRectangle(cornerRadius: DS.Radius.card, style: .continuous)
                                             .fill(.black.opacity(0.45))
                                         Text("+\(overflow)")
-                                            .dsText(.heading17)
+                                            .dsText(.heading20)
                                             .foregroundStyle(.white)
                                     }
                                 }
@@ -2712,7 +2712,7 @@ struct SocialThreadCard: View {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 if let why = SocialThread.contextLabel(for: head) {
                     Text(why)
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.legibleInk(for: head.source) ?? DS.textTertiary)
                         .lineLimit(1)
                 }
@@ -2724,14 +2724,14 @@ struct SocialThreadCard: View {
                 }
                 let headWords = words(head)
                 Text(headWords)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(clamp(headWords))
                     .fixedSize(horizontal: false, vertical: true)
                 ForEach(replies.keyed) { item in
                     if item.thing.isLive {
                         let part = words(item.thing)
                         Text(part)
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary)
                             .lineLimit(clamp(part))
                             .fixedSize(horizontal: false, vertical: true)
                     }
@@ -2984,7 +2984,7 @@ struct AppReviewRow: View {
         } below: {
             if let handle = thing.authorHandle, !handle.isEmpty {
                 Text(handle)
-                    .dsText(.label12).foregroundStyle(DS.textTertiary)
+                    .dsText(.label15).foregroundStyle(DS.textTertiary)
             }
         }
     }
@@ -3053,12 +3053,12 @@ struct RowPeek: View {
                 BridgeIcon(name: thing.source, size: DS.Mark.badge,
                            symbol: BridgeIcon.noteSymbol(for: thing))
                 Text(thing.source)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
                 Spacer(minLength: 0)
                 Text(thing.capturedAt.formatted(.relative(presentation: .named)))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
@@ -3068,7 +3068,7 @@ struct RowPeek: View {
             // title and the excerpt below is saying the same thing twice.
             if !thing.title.isEmpty {
                 Text(thing.title)
-                    .dsText(.reading17)
+                    .dsText(.reading20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineLimit(4)
@@ -3082,7 +3082,7 @@ struct RowPeek: View {
             // retrieval-only by the 2026-07-15 ruling and draws on no screen.
             if let excerpt {
                 Text(excerpt)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .lineLimit(4)
@@ -3160,12 +3160,12 @@ struct CompanyRow: View {
         } trailing: {
             if company.listing == .unlisted {
                 Text(verbatim: "n/a")
-                    .dsText(.price17)
+                    .dsText(.price20)
                     .foregroundStyle(DS.textTertiary)
             } else if let quote {
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(TokenChartStyle.priceText(quote.price))
-                        .dsText(.price17)
+                        .dsText(.price20)
                         .foregroundStyle(DS.textPrimary)
                         .monospacedDigit()
                         .lineLimit(1)

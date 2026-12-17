@@ -185,9 +185,9 @@ def self_test() -> bool:
     good_tokens = 'static let brand = Color.fixed("#FA2D48")'
     good_mark = "static let pink = DS.brand"
     good_head = """
-    Text(verbatim: publication).dsText(.label12).foregroundStyle(DS.textSecondary)
+    Text(verbatim: publication).dsText(.label15).foregroundStyle(DS.textSecondary)
     Text(FeedScreen.dayWord(thing.capturedAt))
-        .dsText(.label12)
+        .dsText(.label15)
         .foregroundStyle(DS.headInk)
     """
 

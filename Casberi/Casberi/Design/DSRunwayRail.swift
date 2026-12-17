@@ -136,7 +136,7 @@ struct DSRunwayRail: View {
 
     private func tick(_ text: String) -> some View {
         Text(text)
-            .dsText(.label12)
+            .dsText(.label15)
             .foregroundStyle(DS.textTertiary)
             .monospacedDigit()
             .offset(y: Self.tickRoom)

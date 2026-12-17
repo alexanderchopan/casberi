@@ -73,7 +73,7 @@ extension FeedScreen {
                 .foregroundStyle(DS.textPrimary)
                 .settleIn()
             Text(words.detail)
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s2)
                 .settleIn(delay: 0.05)
             if words.offersDoor, let seat = quietSeat {
@@ -90,7 +90,7 @@ extension FeedScreen {
     /// The one act an empty room offers, at the head rung (prd §563).
     ///
     /// **Both empty states shared one shape: a control set SMALLER than the
-    /// prose above it** — `heading40`, then `body17`, then a `body17`
+    /// prose above it** — `heading40`, then `body20`, then a `body20`
     /// capsule — so the only thing a person could DO on the screen was the
     /// quietest thing on it. §559 made a verb at `price40` the house treatment
     /// for a surface that exists to do one thing, and an empty room is exactly
@@ -143,7 +143,7 @@ extension FeedScreen {
                 KindGlyph(kind: kind, size: 44)
             }
             Text(emptyLine)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
                 .multilineTextAlignment(.center)
             // The one way back, as a row sized to its words (prd §746).

@@ -217,16 +217,16 @@ struct WalletbeatScreen: View {
 	private var suggestionRows: some View {
 		if !suggested.isEmpty {
 			Text(WalletbeatCopy.connectedOffer(suggested.count))
-				.dsText(.label12)
+				.dsText(.label15)
 				.foregroundStyle(DS.textSecondary)
 			ForEach(suggested) { entry in
 				Button(action: { watch(entry) }) {
 					HStack(spacing: DS.Space.s3) {
 						WalletbeatMark(name: entry.name, walletID: entry.id)
 						VStack(alignment: .leading, spacing: 2) {
-							Text(entry.name).dsText(.body17)
+							Text(entry.name).dsText(.body20)
 								.foregroundStyle(DS.textPrimary).lineLimit(1)
-							Text(subtitle(entry)).dsText(.subhead12)
+							Text(subtitle(entry)).dsText(.subhead15)
 								.foregroundStyle(DS.textTertiary).lineLimit(1)
 						}
 						Spacer()
@@ -236,7 +236,7 @@ struct WalletbeatScreen: View {
 						// spelled two ways across two screens is the drift `WalletbeatCopy`
 						// exists to stop.
 						Text(String(localized: "Follow"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.pickInk)
 					}
 					.frame(minHeight: AccountFactRow.height)

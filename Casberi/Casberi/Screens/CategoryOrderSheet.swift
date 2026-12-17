@@ -56,7 +56,7 @@ struct CategoryOrderSheet: View {
             } footer: {
                 if CategoryOrder.isCustom {
                     Button("Reset order") { reset() }
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.pickInk)
                         .frame(minHeight: 44)
                 }
@@ -90,7 +90,7 @@ struct CategoryOrderSheet: View {
                 .frame(width: DS.Mark.row)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 1) {
-                Text(name).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                Text(name).dsText(.heading20).foregroundStyle(DS.textPrimary)
             }
             Spacer(minLength: 0)
         }

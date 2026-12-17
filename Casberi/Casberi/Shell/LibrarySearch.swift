@@ -320,7 +320,7 @@ struct LibrarySearch: View {
                 .layoutPriority(1)
             }
             TextField(tokens.isEmpty ? String(localized: "Search") : "", text: $query)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .focused($searching)
                 .submitLabel(.search)
@@ -1064,7 +1064,7 @@ struct LibrarySearch: View {
                 if !group.title.isEmpty {
                 // A group's word alone (prd §1733): the glyph beside it was
                 // a second mark over rows that each wear their own.
-                Text(verbatim: group.title).dsText(.label12)
+                Text(verbatim: group.title).dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .padding(.top, DS.Space.s3)
                 .accessibilityAddTraits(.isHeader)
@@ -1083,7 +1083,7 @@ struct LibrarySearch: View {
             // look-up row to hand the words on.
             if results.isEmpty, resultsFor == words {
                 Text("Nothing you have is called “\(words)”.")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .padding(.top, DS.Space.s3)
             }
@@ -1096,7 +1096,7 @@ struct LibrarySearch: View {
                 HStack(spacing: DS.Space.s3) {
                     roundIcon("magnifyingglass", ink: DS.textPrimary, fill: DS.surfaceRaised, bounces: false)
                     Text("Search your things for “\(words)”")
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(2)
                     Spacer(minLength: 0)
@@ -1120,7 +1120,7 @@ struct LibrarySearch: View {
                         }
                     } label: {
                         Text(verbatim: token.label)
-                            .dsText(.heading17)
+                            .dsText(.heading20)
                             .foregroundStyle(DS.textPrimary)
                             .padding(.horizontal, DS.Space.s3)
                             .padding(.vertical, DS.Space.s3)
@@ -1152,7 +1152,7 @@ struct LibrarySearch: View {
         }
         if !recentSearches.isEmpty {
             HStack {
-                Text("Recent searches").dsText(.label12).foregroundStyle(DS.textSecondary)
+                Text("Recent searches").dsText(.label15).foregroundStyle(DS.textSecondary)
                 Spacer(minLength: 0)
                 Button {
                     DSHaptic.selection()
@@ -1161,7 +1161,7 @@ struct LibrarySearch: View {
                 } label: {
                     // Its words end on the rows' trailing column (design pass
                     // D48): a centred 44pt target left them ~7pt short.
-                    Text("Clear").dsText(.label12).foregroundStyle(DS.pickInk)
+                    Text("Clear").dsText(.label15).foregroundStyle(DS.pickInk)
                         .frame(minWidth: DS.Hit.min, minHeight: DS.Hit.min, alignment: .trailing)
                         .contentShape(Rectangle())
                 }
@@ -1180,7 +1180,7 @@ struct LibrarySearch: View {
             }
         }
         if !tries.isEmpty {
-            Text("Try").dsText(.label12).foregroundStyle(DS.textSecondary)
+            Text("Try").dsText(.label15).foregroundStyle(DS.textSecondary)
                 .padding(.top, recentSearches.isEmpty ? 0 : DS.Space.s3)
                 .padding(.bottom, DS.Space.s2)
                 .accessibilityAddTraits(.isHeader)
@@ -1321,12 +1321,12 @@ struct LibrarySearch: View {
     private func hitWords(_ hit: Hit, line: String, words: String) -> some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(Self.marked(hit.name, words))
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
             if !line.isEmpty {
                 Text(Self.marked(line, words))
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
             }
@@ -1343,13 +1343,13 @@ struct LibrarySearch: View {
             DSPushRowTrail(fact: Text(verbatim: word), factTone: DS.pickInk, opens: false)
         case .money(let figure):
             Text(verbatim: figure)
-                .dsText(.price17)
+                .dsText(.price20)
                 .monospacedDigit()
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
         case .returns:
             HStack(spacing: DS.Space.s1) {
-                Text("Return").dsText(.subhead12)
+                Text("Return").dsText(.subhead15)
                 Image(systemName: "return").dsGlyph(.caption)
             }
             .foregroundStyle(DS.textTertiary)

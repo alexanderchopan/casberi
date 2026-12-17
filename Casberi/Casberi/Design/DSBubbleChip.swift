@@ -24,11 +24,11 @@ struct DSBubbleChip: View {
         } label: {
             HStack(spacing: DS.Space.s2) {
                 if let mark { DSPlaceMark(mark: mark) }
-                Text(verbatim: words).dsText(small ? .fact15 : .heading17)
+                Text(verbatim: words).dsText(small ? .label15 : .heading20)
                     .foregroundStyle(on ? DS.page : DS.textPrimary)
                     .lineLimit(1)
                 if let figure {
-                    Text(verbatim: figure).dsText(small ? .fact15 : .body17).monospacedDigit()
+                    Text(verbatim: figure).dsText(small ? .label15 : .body20).monospacedDigit()
                         .foregroundStyle(on ? DS.page.opacity(0.65) : DS.textSecondary)
                         .lineLimit(1)
                         .contentTransition(.numericText())

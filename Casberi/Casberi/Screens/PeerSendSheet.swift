@@ -119,13 +119,13 @@ struct PeerSendSheet: View {
                 .init(name: String(localized: "Through"), value: "Peer", lead: .brand("Peer")),
             ])
             if case .failed(let why) = move.step {
-                Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if move.step == .paid || move.step == .waiting, let sale = move.sent {
                 Text(verbatim: move.step == .paid ? String(localized: "\(shown) was paid") :
                         String(localized: "Waiting for a buyer to pay \(shown). It's in Activity."))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .onAppear { if sale.stage == .waiting { chrome.rain(sources: ["Wallet"]) } }
             }

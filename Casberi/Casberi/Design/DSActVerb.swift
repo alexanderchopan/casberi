@@ -30,7 +30,7 @@ import SwiftUI
 /// `DevnetCreatePanel` shape — the verb is the object and does not wobble.
 struct DSActVerb: View {
     let title: String
-    /// A unit set at `price17` on the verb's own baseline, for a tile whose
+    /// A unit set at `price20` on the verb's own baseline, for a tile whose
     /// verb carries a FIGURE ("Send 1.1" · "test ETH"). Nil everywhere else.
     ///
     /// It is a second parameter rather than part of `title` for the reason
@@ -80,7 +80,7 @@ struct DSActVerb: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let unit {
                         Text(unit)
-                            .dsText(.price17)
+                            .dsText(.price20)
                             .foregroundStyle(disabled ? DS.textTertiary
                                                       : ink.opacity(0.78))
                             .lineLimit(1)

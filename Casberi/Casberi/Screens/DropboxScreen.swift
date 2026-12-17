@@ -64,7 +64,7 @@ struct DropboxScreen: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner()
                 Text("Waiting for Dropbox…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
             .padding(.vertical, DS.Space.s1)
         } else {
@@ -76,7 +76,7 @@ struct DropboxScreen: View {
                          action: connect)
             if cancelled {
                 Text("Sign-in cancelled — nothing was connected.")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }
@@ -92,7 +92,7 @@ struct DropboxScreen: View {
                 .dsGlyph(.body, weight: .medium)
                 .foregroundStyle(DS.brandInk)
             Text(folderIdentity)
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(1).truncationMode(.middle)
             Spacer(minLength: 0)
         }

@@ -39,7 +39,7 @@ struct FileverseDocPage: View {
                         .foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                     Text("Fileverse · \(thing.capturedAt, format: .relative(presentation: .named))")
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                         .padding(.bottom, DS.Space.s2)
                     ForEach(Array(MarkdownBlocks.parse(thing.enrichedText ?? "").enumerated()), id: \.offset) { _, block in
@@ -60,7 +60,7 @@ struct FileverseDocPage: View {
                 onCancel()
             } label: {
                 Label("Done", systemImage: "chevron.down")
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .padding(.horizontal, DS.Space.s4)
                     .frame(height: 52)
@@ -75,7 +75,7 @@ struct FileverseDocPage: View {
                     webDoor = WebDoor(url: url)
                 } label: {
                     Label("Open in Fileverse", systemImage: "arrow.up.right")
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .padding(.horizontal, DS.Space.s4)
                         .frame(height: 52)
@@ -212,7 +212,7 @@ private struct MarkdownBlockView: View {
         switch block {
         case .heading(let level, let text):
             Text(MarkdownBlocks.inline(text))
-                .dsText(level <= 1 ? .heading28 : level == 2 ? .heading24 : level == 3 ? .heading20 : .heading17)
+                .dsText(level <= 1 ? .heading28 : level == 2 ? .heading24 : level == 3 ? .heading20 : .heading20)
                 .foregroundStyle(DS.textPrimary)
                 .padding(.top, DS.Space.s2)
                 .fixedSize(horizontal: false, vertical: true)
@@ -222,9 +222,9 @@ private struct MarkdownBlockView: View {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                 switch marker {
                 case .bullet:
-                    Text("•").dsText(.reading17).foregroundStyle(DS.textSecondary)
+                    Text("•").dsText(.reading20).foregroundStyle(DS.textSecondary)
                 case .number(let n):
-                    Text("\(n).").dsText(.reading17).foregroundStyle(DS.textSecondary).monospacedDigit()
+                    Text("\(n).").dsText(.reading20).foregroundStyle(DS.textSecondary).monospacedDigit()
                 case .task(let done):
                     Image(systemName: done ? "checkmark.circle.fill" : "circle")
                         .dsGlyph(.body, weight: .regular)
@@ -238,7 +238,7 @@ private struct MarkdownBlockView: View {
                 .padding(.leading, DS.Space.s3)
         case .code(let text):
             ScrollView(.horizontal, showsIndicators: false) {
-                Text(text).dsText(.mono12).foregroundStyle(DS.textPrimary)
+                Text(text).dsText(.mono15).foregroundStyle(DS.textPrimary)
             }
         case .divider:
             Spacer().frame(height: DS.Space.s3)
@@ -249,7 +249,7 @@ private struct MarkdownBlockView: View {
                         GridRow {
                             ForEach(Array(row.enumerated()), id: \.offset) { _, cell in
                                 Text(MarkdownBlocks.inline(cell))
-                                    .dsText(i == 0 ? .heading17 : .body17)
+                                    .dsText(i == 0 ? .heading20 : .body20)
                                     .foregroundStyle(i == 0 ? DS.textPrimary : DS.textSecondary)
                                     .frame(maxWidth: 220, alignment: .leading)
                             }
@@ -267,7 +267,7 @@ private struct MarkdownBlockView: View {
                 .clipShape(RoundedRectangle(cornerRadius: DS.Radius.widget, style: .continuous))
             } else {
                 Label(alt.isEmpty ? String(localized: "Picture") : alt, systemImage: "photo")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
             }
         }
@@ -275,7 +275,7 @@ private struct MarkdownBlockView: View {
 
     private func prose(_ text: String, ink: Color = DS.textPrimary) -> some View {
         Text(MarkdownBlocks.inline(text))
-            .dsText(.reading17)
+            .dsText(.reading20)
             .foregroundStyle(ink)
             .tint(DS.tint)
             .fixedSize(horizontal: false, vertical: true)

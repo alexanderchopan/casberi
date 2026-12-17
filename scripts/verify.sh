@@ -1241,7 +1241,7 @@ print -P "%F{green}✓ wallet perf audit%f"
 # carried everywhere. Static, no build. Asked to sweep the app, 52 rows drawn
 # by hand outside the templates were found, 33 off the 2pt title gap and
 # several at 48–64pt heads (Move's choices, Markets, the follow trays,
-# Addresses, every account page). It finds a row by its anatomy — a body17
+# Addresses, every account page). It finds a row by its anatomy — a body20
 # title over a 12pt line — in any file, so a new screen is held without
 # being listed.
 step "Row anatomy audit"
@@ -2128,7 +2128,7 @@ harness "Answer-figure self-test" "answer-figure self-test" "scripts/answer-figu
 # Whether the All feed's source tint is READABLE (2026-08-14). A `BandRow`'s
 # trailing label wears its source's own brand hue, and this is the second time
 # that slot has been colored: the first ink was pulled on 2026-07-30 having
-# measured ~3.4:1 at `label12`, under the 4.5:1 bar `DS.textTertiary` was raised
+# measured ~3.4:1 at `label15`, under the 4.5:1 bar `DS.textTertiary` was raised
 # to meet. Nothing caught it, because nothing here CAN — a contrast failure
 # compiles, launches, screenshots and ships looking exactly like a success, and
 # the type ramp's own audits check size, not legibility. So the arithmetic is
@@ -2398,7 +2398,7 @@ harness "Reading-draw self-test" "reading-draw self-test" "scripts/reading-draw-
 # `private` inside `LinkTitle.swift` — a file that imports SwiftData and
 # reaches `Thing`, `OEmbed` and `ProductMeta` — so NOTHING could compile it and
 # every claim about what the app extracts from a page was a claim. Since pass 1
-# its output is drawn on the sheet at `reading17` rather than merely indexed,
+# its output is drawn on the sheet at `reading20` rather than merely indexed,
 # and pass 5 moved the two constants that bound it. What this catches renders
 # as an ordinary sheet holding the wrong words: the cap back at a lede's
 # length, so every article ends mid-sentence in an ellipsis; the paragraph
@@ -3339,7 +3339,7 @@ python3 "$ROOT/scripts/design-ramp-audit.py" >/dev/null \
 print -P "%F{green}✓ design-ramp audit%f"
 
 # The feed's own grammar (prd §586). The five feed rows already agreed on a
-# skeleton — mark, title at body17, one supporting line, the time in the same
+# skeleton — mark, title at body20, one supporting line, the time in the same
 # corner, one vertical rhythm — and NOTHING enforced it: they were written
 # months apart and arrived there independently, which is the shape of every
 # drift this repo keeps a ledger entry for. The same check covers the rolling

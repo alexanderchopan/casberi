@@ -302,7 +302,7 @@ struct X: View {
             VStack {
                 Button(action: { browsing = true }) {
                     Text(String(localized: "Browse all 105"))
-                        .dsText(.subhead12).foregroundStyle(DS.tint)
+                        .dsText(.subhead15).foregroundStyle(DS.tint)
                 }
                 .buttonStyle(.plain)
             }
@@ -327,7 +327,7 @@ struct X: View {
         Section {
             Button(action: expand) {
                 Text("Show all 12 turns")
-                    .dsText(.subhead12).foregroundStyle(DS.tint)
+                    .dsText(.subhead15).foregroundStyle(DS.tint)
             }
             .buttonStyle(.plain)
         }

@@ -74,11 +74,11 @@ struct SubscriptionPage<Tail: View>: View {
                             Text(verbatim: statement.figure)
                                 .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
                             if let word = statement.word {
-                                Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
+                                Text(verbatim: word).dsText(.body20).foregroundStyle(DS.textSecondary)
                             }
                         }
                         if let note = statement.note {
-                            note.dsText(.heading17).foregroundStyle(DS.attentionInk)
+                            note.dsText(.heading20).foregroundStyle(DS.attentionInk)
                         }
                     }
                 }
@@ -91,9 +91,9 @@ struct SubscriptionPage<Tail: View>: View {
                 SheetCard(name: String(localized: "Details")) {
                     ForEach(facts) { fact in
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-                            Text(verbatim: fact.label).dsText(.body17).foregroundStyle(DS.textPrimary)
+                            Text(verbatim: fact.label).dsText(.body20).foregroundStyle(DS.textPrimary)
                             Spacer(minLength: DS.Space.s2)
-                            Text(verbatim: fact.value).dsText(.body17).foregroundStyle(DS.textSecondary)
+                            Text(verbatim: fact.value).dsText(.body20).foregroundStyle(DS.textSecondary)
                                 .multilineTextAlignment(.trailing)
                         }
                         .padding(.vertical, DS.Space.s2)

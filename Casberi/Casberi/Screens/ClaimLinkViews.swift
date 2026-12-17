@@ -40,7 +40,7 @@ struct ClaimLinkSheet: View {
         DSTray(title: String(localized: "Link · \(Self.figure(l))"), height: 360) {
             VStack(alignment: .leading, spacing: DS.Space.s2) {
                 Text(verbatim: stateWords(l))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(ClaimLink.nudges(l, now: .now) || failed != nil ? DS.attentionInk : DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 if l.state == .waiting {

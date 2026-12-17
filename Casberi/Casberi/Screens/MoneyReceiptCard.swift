@@ -133,11 +133,11 @@ struct MoneyCommentaryCard: View {
             // and a subline over the ladder said it a third and fourth time.
             if !isLadder {
                 Text(verbatim: commentary.headline)
-                    .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                    .dsText(.heading20).foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                 if let sub = subline {
                     Text(verbatim: sub)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -416,11 +416,11 @@ struct ReceiptLadder: View {
                     .frame(width: 20)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(verbatim: step.1)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(mark == 0 ? DS.textTertiary : DS.textPrimary)
                         if let detail = step.2 {
                             Text(verbatim: detail)
-                                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         }
                     }
                     .padding(.bottom, index < steps.count - 1 ? DS.Space.s3 : 0)
@@ -547,7 +547,7 @@ struct MoneySheetHead: View {
                 steps.padding(.top, DS.Space.s3)
             } else if let note, !lineSaysState {
                 Text(verbatim: note.word)
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(note.ink)
                     .lineLimit(1)
                     .padding(.top, DS.Space.s2)
@@ -565,7 +565,7 @@ struct MoneySheetHead: View {
         let stack = VStack(spacing: DS.Space.s3) {
             face
             Text(verbatim: partyName)
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .foregroundStyle(unnamed && transfer == nil ? DS.pickInk : DS.textPrimary)
                 .multilineTextAlignment(.center)
                 .lineLimit(2)
@@ -752,7 +752,7 @@ struct MoneySheetHead: View {
         VStack(spacing: DS.Space.s1) {
             if sentence, let lead {
                 Text(verbatim: lead)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .monospacedDigit()
                     .foregroundStyle(lineInk)
                     .multilineTextAlignment(.center)
@@ -762,16 +762,16 @@ struct MoneySheetHead: View {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s1) {
                 if !sentence, let lead {
                     Text(verbatim: lead + (hidesDay ? "" : " ·"))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .monospacedDigit()
                         .foregroundStyle(lineInk)
                 }
                 if !hidesDay {
                     Text(FeedScreen.dayWord(landed))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.headInk)
                     Text(verbatim: landed.formatted(date: .omitted, time: .shortened))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                 }
             }
@@ -845,7 +845,7 @@ struct MoneySheetHead: View {
 
     private func figureUnit(_ unit: String) -> some View {
         Text(verbatim: unit)
-            .dsText(.heading17)
+            .dsText(.heading20)
             .foregroundStyle(DS.textSecondary)
             .lineLimit(1).minimumScaleFactor(0.6)
     }
@@ -930,7 +930,7 @@ struct MoneySheetHead: View {
                 Spacer()
                 Text(verbatim: words[2]).foregroundStyle(DS.textTertiary)
             }
-            .dsText(.label12)
+            .dsText(.label15)
         }
     }
 

@@ -53,7 +53,7 @@ struct DSStamp: View {
             }
             Text(verbatim: word)
         }
-            .dsText(.label12)
+            .dsText(.label15)
             .foregroundStyle(ink)
             // THE TURN (2026-09-05). A stamp whose fact changes under you —
             // "Pending" becoming "Done", waiting ink becoming confirm green —

@@ -142,7 +142,7 @@ enum DS {
     /// Tertiary text — row metadata (timestamps, source names), placeholders,
     /// disabled glyphs. Contrast pass 2026-07-21: raised HARD, dark 30% → 49%
     /// and light 30% → 74%. At 30% this measured 2.3:1 dark and 1.7:1 light —
-    /// the worst failure in the app, and it was reading `subhead12` metadata in
+    /// the worst failure in the app, and it was reading `subhead15` metadata in
     /// every feed row, so it was informational text wearing a hint's tone.
     /// The tier stays visibly quieter than secondary; it is no longer unreadable.
     static var textTertiary: Color {
@@ -698,7 +698,7 @@ enum DS {
     /// cohesive"), the answer is no for one concrete reason — see `shelf`.
     ///
     /// **Cohesion comes from a small shared ramp, not from one value.** This is
-    /// the type ramp's own method (`label12`/`subhead12` are not one size
+    /// the type ramp's own method (`label15`/`subhead15` are not one size
     /// either), applied to the other thing this app draws constantly.
     ///
     /// Deliberately NOT in this ramp: the source strip's chip metrics

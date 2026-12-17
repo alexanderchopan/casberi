@@ -413,7 +413,7 @@ struct MovePasteRow: View {
                     .moveListLead()
                     .accessibilityHidden(true)
                 Text("Paste an address")
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(ink)
                 Spacer(minLength: 0)
             }
@@ -566,7 +566,7 @@ struct MoveDeckSteps: View {
                     DSHaptic.selection()
                 } label: {
                     Text(verbatim: s.word)
-                        .dsText(.heading17)
+                        .dsText(.heading20)
                         .foregroundStyle(ink(s))
                         .lineLimit(1)
                         .minimumScaleFactor(0.8)
@@ -622,7 +622,7 @@ struct MoveStageTrack: View {
                     if s.state == .done {
                         Image(systemName: "checkmark").dsGlyph(.caption, weight: .bold).accessibilityHidden(true)
                     }
-                    Text(verbatim: s.word).dsText(.heading17).lineLimit(1).minimumScaleFactor(0.8)
+                    Text(verbatim: s.word).dsText(.heading20).lineLimit(1).minimumScaleFactor(0.8)
                 }
                 .foregroundStyle(s.state == .next ? DS.textSecondary : DS.textPrimary)
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -648,7 +648,7 @@ struct MoveStageTrack: View {
 /// **ONE TITLE, ITS KINDS UNDER IT (design pass D22, owner, 2026-12-10;
 /// amends prd §1934 for Buy):** "Gift cards  Tokens" at the title's size
 /// stood in the title's place and read as the page's name. The verb's name
-/// is the title; its two kinds are a `heading17` switch under it at the left
+/// is the title; its two kinds are a `heading20` switch under it at the left
 /// edge, the one you are on white, the other grey, a tap away.
 struct MoveDeckKinds: View {
     let title: String
@@ -671,7 +671,7 @@ struct MoveDeckKinds: View {
                         DSHaptic.selection()
                     } label: {
                         Text(verbatim: k.word)
-                            .dsText(.heading17)
+                            .dsText(.heading20)
                             .foregroundStyle(k.on ? DS.textPrimary : DS.textSecondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.8)
@@ -709,16 +709,16 @@ struct MoveDeckRowLabel<Lead: View>: View {
             lead()
                 .frame(width: MoveDeck.lead, height: MoveDeck.lead)
             VStack(alignment: .leading, spacing: 0) {
-                Text(verbatim: name).dsText(.heading17).foregroundStyle(picked ? DS.moveInk : nameInk)
+                Text(verbatim: name).dsText(.heading20).foregroundStyle(picked ? DS.moveInk : nameInk)
                     .lineLimit(1)
                 if let sub {
-                    Text(verbatim: sub).dsText(.body17).foregroundStyle(subInk)
+                    Text(verbatim: sub).dsText(.body20).foregroundStyle(subInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
             Spacer(minLength: DS.Space.s2)
             if let trailing {
-                Text(verbatim: trailing).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                Text(verbatim: trailing).dsText(.heading20).foregroundStyle(DS.textPrimary)
                     .monospacedDigit()
                     .lineLimit(1)
             }
@@ -1122,7 +1122,7 @@ struct MoveAddAnotherWord: View {
         Button(action: action) {
             if compact {
                 // **THE "+" ALONE IS THE BACK CHEVRON'S SIZE (design pass
-                // D18):** a heading17 "+" stood a third of the chevron
+                // D18):** a heading20 "+" stood a third of the chevron
                 // beside it; a glyph at the same rung, in a whole hit square.
                 Image(systemName: "plus")
                     .dsGlyph(.title, weight: .bold)
@@ -1131,7 +1131,7 @@ struct MoveAddAnotherWord: View {
                     .contentShape(Rectangle())
             } else {
                 Text("+ Add another")
-                    .dsText(.heading17)
+                    .dsText(.heading20)
                     .foregroundStyle(DS.textSecondary)
                     // One line: it broke over two beside Hold to send (2026-12-05 walk).
                     .lineLimit(1)
@@ -1212,7 +1212,7 @@ struct MoveDeckTile<Face: View>: View {
                 // 2026-11-21): it takes one line and shrinks a step to fit.
                 let oneWord = !title.contains(" ")
                 Text(verbatim: title)
-                    .dsText(.fact15)
+                    .dsText(.label15)
                     .foregroundStyle(picked ? DS.moveInk : titleInk)
                     .lineLimit(oneWord ? 1 : 2)
                     .minimumScaleFactor(oneWord ? 0.75 : 1)
@@ -1222,7 +1222,7 @@ struct MoveDeckTile<Face: View>: View {
                     .fixedSize(horizontal: false, vertical: true)
                 if let sub {
                     Text(verbatim: sub)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         .foregroundStyle(subInk)
                         .lineLimit(1)
                         .minimumScaleFactor(0.9)
@@ -1369,7 +1369,7 @@ struct MoveTokenGrid: View {
                     // 2026-12-06: "the pad and the list below it don't
                     // seem to go together"); a place's own title keeps its ink.
                     Text(verbatim: head.0)
-                        .dsText(grouped ? .fact15 : .heading17)
+                        .dsText(grouped ? .label15 : .heading20)
                         .fontWeight(grouped ? .medium : .bold)
                         .foregroundStyle(grouped ? DS.textSecondary : head.1)
                         .padding(.bottom, grouped ? 0 : MoveDeck.headGap)
@@ -1401,7 +1401,7 @@ struct MoveTokenGrid: View {
                     // The group head's rung: one kind of head in a list
                     // (the "One Move row" canvas, 2026-12-08).
                     Text(verbatim: title)
-                        .dsText(.fact15)
+                        .dsText(.label15)
                         // The place's own ink, as it always drew: the old
                         // test against `DS.textPrimary` never matched (an
                         // adaptive `Color` equals no other).
@@ -1415,7 +1415,7 @@ struct MoveTokenGrid: View {
                         .containerValue(\.bubbleHead, true)
                 }
                 if isOpen, let rule = place.rule {
-                    Text(verbatim: rule).dsText(.body17).foregroundStyle(place.ink.opacity(0.75))
+                    Text(verbatim: rule).dsText(.body20).foregroundStyle(place.ink.opacity(0.75))
                 }
                 let lone = folding && place.title != nil && place.choices.count == 1 && place.rule == nil && place.more == nil
                 ForEach(isOpen && !lone ? place.choices : []) { c in
@@ -1427,7 +1427,7 @@ struct MoveTokenGrid: View {
                         withAnimation(DS.Motion.standard) { more.act() }
                         DSHaptic.selection()
                     } label: {
-                        Text(verbatim: more.words).dsText(.body17).foregroundStyle(DS.textSecondary)
+                        Text(verbatim: more.words).dsText(.body20).foregroundStyle(DS.textSecondary)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.leading, MoveReceipt.listColumn)
                             .walletRowPitch()
@@ -1500,21 +1500,30 @@ struct MoveTokenGrid: View {
                 }
                 .moveListLead()
                 .accessibilityHidden(true)
-                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                    Text(verbatim: title).dsText(.heading17).foregroundStyle(DS.textPrimary)
-                    if let word, !(place.wordCounts && open) {
-                        Text(verbatim: word).dsText(.body17).foregroundStyle(DS.textSecondary)
+                // **NOTHING IS CUT (owner, 2026-12-16: "we CANNOT have
+                // truncation").** The name and its grey word on one line
+                // when they fit; else the word under the name, at the line
+                // size, as every row's second line stands.
+                let shown = (place.wordCounts && open) ? nil : word
+                ViewThatFits(in: .horizontal) {
+                    HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                        Text(verbatim: title).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                        if let shown { Text(verbatim: shown).dsText(.body20).foregroundStyle(DS.textSecondary) }
                     }
+                    .fixedSize()
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(verbatim: title).dsText(.heading20).foregroundStyle(DS.textPrimary)
+                        if let shown { Text(verbatim: shown).dsText(.subhead15).foregroundStyle(DS.textSecondary) }
+                    }
+                    .fixedSize(horizontal: false, vertical: true)
                 }
-                .lineLimit(1)
-                .minimumScaleFactor(0.8)
                 .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if let total {
                     // Open, its tokens carry the figures: the place's sum
                     // goes grey, so the column never reads as sums counted
                     // twice (Fable's review); folded, it is the figure.
-                    Text(verbatim: total).dsText(.price17).monospacedDigit().foregroundStyle(open ? DS.textSecondary : DS.textPrimary)
+                    Text(verbatim: total).dsText(.price20).monospacedDigit().foregroundStyle(open ? DS.textSecondary : DS.textPrimary)
                         .lineLimit(1).fixedSize().layoutPriority(2)
                 }
             }

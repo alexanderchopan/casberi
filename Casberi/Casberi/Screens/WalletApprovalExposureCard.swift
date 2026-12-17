@@ -121,17 +121,17 @@ struct WalletApprovalExposureCard: View {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(grant.spender)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     line(grant)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .lineLimit(1)
                 }
                 Spacer(minLength: DS.Space.s2)
                 if let usd = grant.usd {
                     Text(WalletValue.exactMoney(usd))
-                        .dsText(.price17)
+                        .dsText(.price20)
                         .foregroundStyle(DS.textPrimary)
                         .monospacedDigit()
                 }
@@ -156,7 +156,7 @@ struct WalletApprovalExposureCard: View {
             revoke(grant)
         } label: {
             Text(verbatim: inFlight ? revoking?.word ?? "" : String(localized: "Revoke"))
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(revoking == nil ? DS.pickInk : DS.textTertiary)
                 .lineLimit(1)
                 .fixedSize()

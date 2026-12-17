@@ -23,7 +23,7 @@ struct WalletSpendingFigure: View {
                 .animation(reduceMotion ? nil : DS.Motion.standard, value: reading.total)
             if let compare = FeedScreen.spendingCompare(reading, window: window, mask: mask) {
                 Text(verbatim: compare)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
             // **THE THREE ROWS ARE DOORS NOW (prd §1480 item 5):**
@@ -66,14 +66,14 @@ struct WalletSpendingFigure: View {
                 // grey line's end.
                 if let pace = FeedScreen.spendingPace(reading, window: window, mask: mask) {
                     Text(verbatim: pace)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                         .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             } else if let pace = FeedScreen.spendingPace(reading, window: window, mask: mask) {
                 // No line to label: the last window keeps its sentence.
                 Text(verbatim: pace)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
             HStack(spacing: DS.Space.s4) {

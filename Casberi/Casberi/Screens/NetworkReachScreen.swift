@@ -153,7 +153,7 @@ struct NetworkReachScreen: View {
                 DSOpening(spacing: DS.Space.s1) {
                     DSTypedHead(caption: String(localized: "Can see your IP"), figure: seeing.formatted())
                     Text(lede)
-                        .dsText(.fact15).foregroundStyle(DS.textSecondary)
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
                 .dsOpeningEdge()
@@ -206,10 +206,10 @@ struct NetworkReachScreen: View {
             Section {
                 if total > 0 {
                     HStack {
-                        Text("Requests this week").dsText(.body17).foregroundStyle(DS.textPrimary)
+                        Text("Requests this week").dsText(.body20).foregroundStyle(DS.textPrimary)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: total.formatted())
-                            .dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
                     }
                     .padding(.top, DS.Space.s6)
                     .reachRow()
@@ -219,7 +219,7 @@ struct NetworkReachScreen: View {
                         confirmForget = true
                     } label: {
                         Text("Forget these receipts")
-                            .dsText(.body17).foregroundStyle(DS.destructiveInk)
+                            .dsText(.body20).foregroundStyle(DS.destructiveInk)
                     }
                     .buttonStyle(RowPress())
                     .reachRow()
@@ -304,7 +304,7 @@ struct NetworkReachScreen: View {
             Text(verbatim: name).dsText(.heading24).foregroundStyle(DS.textPrimary)
             Spacer(minLength: DS.Space.s2)
             Text(verbatim: count.formatted())
-                .dsText(.body17).monospacedDigit().foregroundStyle(DS.textSecondary)
+                .dsText(.body20).monospacedDigit().foregroundStyle(DS.textSecondary)
             if let group {
                 Image(systemName: "chevron.down")
                     .dsGlyph(.caption, weight: .semibold)
@@ -367,13 +367,13 @@ struct NetworkReachScreen: View {
             HStack(spacing: DS.Space.s3) {
                 ReachMark(brand: lead, glyph: glyph)
                 Text(verbatim: name)
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                     .layoutPriority(1)
                 Spacer(minLength: DS.Space.s2)
                 if let learns {
                     Text(verbatim: learns)
-                        .dsText(.fact15).monospacedDigit().foregroundStyle(ink)
+                        .dsText(.label15).monospacedDigit().foregroundStyle(ink)
                         .lineLimit(1)
                         .truncationMode(.tail)
                 }
@@ -392,10 +392,10 @@ struct NetworkReachScreen: View {
                 .foregroundStyle(DS.attention)
                 .frame(width: DS.Mark.list, height: DS.Mark.list)
             Text(receipt.entry.host)
-                .dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                .dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
             Spacer(minLength: DS.Space.s2)
             Text(verbatim: receipt.entry.count.formatted())
-                .dsText(.fact15).monospacedDigit().foregroundStyle(DS.attentionInk)
+                .dsText(.label15).monospacedDigit().foregroundStyle(DS.attentionInk)
         }
         .frame(minHeight: DSFeed.headHeight)
     }
@@ -435,15 +435,15 @@ private struct ReachDetail: View {
                     Text(verbatim: name).dsText(.heading34).foregroundStyle(DS.textPrimary)
                     if let status {
                         Text(verbatim: status.words)
-                            .dsText(.body17).foregroundStyle(status.attention ? DS.attentionInk : DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(status.attention ? DS.attentionInk : DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
                 ForEach(lines, id: \.label) { line in
                     VStack(alignment: .leading, spacing: 3) {
-                        Text(verbatim: line.label).dsText(.label12).foregroundStyle(DS.textSecondary)
+                        Text(verbatim: line.label).dsText(.label15).foregroundStyle(DS.textSecondary)
                         Text(verbatim: line.value)
-                            .dsText(line.long ? .subhead12 : .body17)
+                            .dsText(line.long ? .subhead15 : .body20)
                             .foregroundStyle(line.long ? DS.textSecondary : DS.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                             .textSelection(.enabled)

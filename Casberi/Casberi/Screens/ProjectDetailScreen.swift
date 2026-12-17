@@ -105,9 +105,9 @@ struct ProjectDetailScreen: View {
             Text(projectName)
                 .dsText(.heading40).foregroundStyle(DS.textPrimary)
             Text(kindLine(members))
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
             Text("\(members.count) things · \(sourceCount(members)) apps")
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(DS.Space.s4)

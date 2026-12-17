@@ -163,15 +163,15 @@ struct WalletTokenSheet: View {
                     VStack(alignment: .leading, spacing: 0) {
                         // Named only where two kinds would mix (prd §1670).
                         if groups.count > 1 {
-                            Text(verbatim: kind.title).dsText(.heading17).foregroundStyle(DS.textPrimary)
+                            Text(verbatim: kind.title).dsText(.heading20).foregroundStyle(DS.textPrimary)
                                 .frame(minHeight: MoveReceipt.factHeight)
                                 .accessibilityAddTraits(.isHeader)
                         }
                         ForEach(rows) { place in
                             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                                Text(verbatim: place.name).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                                Text(verbatim: place.name).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                                 Spacer(minLength: DS.Space.s2)
-                                Text(verbatim: WalletValue.exactMoney(place.usd)).dsText(.price17)
+                                Text(verbatim: WalletValue.exactMoney(place.usd)).dsText(.price20)
                                     .foregroundStyle(DS.textPrimary).monospacedDigit()
                             }
                             .frame(minHeight: MoveReceipt.factHeight)

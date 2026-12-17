@@ -57,15 +57,15 @@ struct ShareCardView: View {
             if let author = model.author {
                 face(for: author)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(author).dsText(.label12).foregroundStyle(ink.primary).lineLimit(1)
+                    Text(author).dsText(.label15).foregroundStyle(ink.primary).lineLimit(1)
                     Text("\(model.sourceName) · \(model.day)")
-                        .dsText(.subhead12).foregroundStyle(ink.tertiary).lineLimit(1)
+                        .dsText(.subhead15).foregroundStyle(ink.tertiary).lineLimit(1)
                 }
             } else {
                 BridgeIcon(name: model.source, size: DS.Face.row, circular: true, symbol: model.symbol)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(model.sourceName).dsText(.label12).foregroundStyle(ink.primary).lineLimit(1)
-                    Text(model.day).dsText(.subhead12).foregroundStyle(ink.tertiary).lineLimit(1)
+                    Text(model.sourceName).dsText(.label15).foregroundStyle(ink.primary).lineLimit(1)
+                    Text(model.day).dsText(.subhead15).foregroundStyle(ink.tertiary).lineLimit(1)
                 }
             }
         }
@@ -85,7 +85,7 @@ struct ShareCardView: View {
                 .frame(width: DS.Face.row, height: DS.Face.row)
                 .overlay {
                     Text(String(author.drop(while: { $0 == "@" }).prefix(1)).uppercased())
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(ink.secondary)
                 }
         }
@@ -111,7 +111,7 @@ struct ShareCardView: View {
                     .lineLimit(hasPicture ? 2 : model.quote ? 9 : 3)
                 if !model.words.isEmpty {
                     Text(model.words)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(ink.secondary)
                         .lineLimit(hasPicture ? 3 : 7)
                 }
@@ -129,7 +129,7 @@ struct ShareCardView: View {
                 HStack(spacing: 10) {
                     BridgeIcon(name: row.source, size: DS.Face.row, circular: true, symbol: row.symbol)
                     Text(verbatim: row.title)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(ink.primary)
                         .lineLimit(1)
                 }
@@ -148,10 +148,10 @@ struct ShareCardView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             if let caption = model.caption {
-                Text(verbatim: caption).dsText(.body17).foregroundStyle(ink.secondary)
+                Text(verbatim: caption).dsText(.body20).foregroundStyle(ink.secondary)
             }
             if !model.words.isEmpty {
-                Text(model.words).dsText(.subhead12).foregroundStyle(ink.tertiary).padding(.top, 4)
+                Text(model.words).dsText(.subhead15).foregroundStyle(ink.tertiary).padding(.top, 4)
             }
         }
     }
@@ -166,7 +166,7 @@ struct ShareCardView: View {
                     // yields size before it yields a digit.
                     Text(verbatim: stat.0).dsText(.price40).foregroundStyle(ink.primary)
                         .lineLimit(1).minimumScaleFactor(0.6)
-                    Text(verbatim: stat.1).dsText(.subhead12).foregroundStyle(ink.tertiary)
+                    Text(verbatim: stat.1).dsText(.subhead15).foregroundStyle(ink.tertiary)
                 }
             }
         }
@@ -205,7 +205,7 @@ struct ShareCardView: View {
             }
             .frame(height: 22)
             if let length = model.length {
-                Text(verbatim: length).dsText(.subhead12).foregroundStyle(ink.tertiary)
+                Text(verbatim: length).dsText(.subhead15).foregroundStyle(ink.tertiary)
             }
         }
         .padding(.bottom, 10)
@@ -220,11 +220,11 @@ struct ShareCardView: View {
         HStack(spacing: 8) {
             CasberiAppIcon(size: 24)
             Text(verbatim: "Casberi")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(ink.brand)
             Spacer(minLength: 0)
             Text(verbatim: ShareCard.home)
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(ink.tertiary)
         }
     }

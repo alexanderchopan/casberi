@@ -54,7 +54,7 @@ struct SlackScreen: View {
                 HStack(spacing: DS.Space.s3) {
                     BridgeIcon(name: "Slack", size: DS.Mark.list, circular: false)
                     Text(team)
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }
@@ -63,7 +63,7 @@ struct SlackScreen: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner()
                 Text("Waiting for Slack…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
             .padding(.vertical, DS.Space.s1)
         } else {
@@ -75,7 +75,7 @@ struct SlackScreen: View {
                          action: connect)
             if cancelled {
                 Text("Sign-in cancelled — nothing was connected.")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
         }

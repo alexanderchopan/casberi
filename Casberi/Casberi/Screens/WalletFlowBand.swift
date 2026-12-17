@@ -102,13 +102,13 @@ struct WalletFlowBand: View {
     /// `visualSlot`, and a literal here is a second copy of that number that
     /// cannot know when the box moves — prd 588 grew it, and the literal left
     /// ~97pt of dead air under a top-aligned, clipped drawing. 39 is this
-    /// view's own chrome above the band: the `label12` caption (15), the `s3`
+    /// view's own chrome above the band: the `label15` caption (15), the `s3`
     /// top inset (14), the `s2` below it (10). At the old 210 box this is 171,
     /// which the 164 measured above was already within 7pt of.
     private var bandHeight: CGFloat { DSRoomChassis.visualSlot - 39 }
     private let laneGap: CGFloat = 2
     private let spineWidth: CGFloat = 12
-    /// One line of `label12` fits a 14pt slab; the floor keeps every lane
+    /// One line of `label15` fits a 14pt slab; the floor keeps every lane
     /// nameable (the v1 lesson, measured: at a 6pt floor a real $340 outflow
     /// drew 17pt and fell under every label threshold, so the card showed one
     /// named bar and two anonymous ones).
@@ -144,7 +144,7 @@ struct WalletFlowBand: View {
             // have to do the subtraction themselves.
             HStack(spacing: DS.Space.s2) {
                 Text(pickedLine ?? summary)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(picked == nil ? DS.textTertiary : DS.textPrimary)
                     .lineLimit(1)
                 netLine
@@ -220,11 +220,11 @@ struct WalletFlowBand: View {
         if abs(net) >= 1 {
             if net > 0 {
                 Text("Kept +\(WalletValue.money(net))")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.confirmInk)
             } else {
                 Text("Down −\(WalletValue.money(-net))")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
             }
         }
@@ -477,12 +477,12 @@ struct WalletFlowBand: View {
         // mirrored they zig-zag.
         HStack(alignment: .firstTextBaseline, spacing: 0) {
             Text(seg.lane.name)
-                .dsText(.subhead12).foregroundStyle(DS.textPrimary)
+                .dsText(.subhead15).foregroundStyle(DS.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
             Spacer(minLength: DS.Space.s2)
             Text(WalletValue.money(seg.lane.usd))
-                .dsText(.label12).foregroundStyle(DS.textSecondary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
                 .monospacedDigit()
                 .fixedSize()
         }
@@ -661,23 +661,23 @@ struct WalletFlowBand: View {
         // width for the number rather than spending it on a hex string.
         if lane.name.isEmpty {
             Text(valueText(lane))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(primary)
                 .lineLimit(1).minimumScaleFactor(0.8)
         } else if twoLine {
             VStack(alignment: incoming ? .leading : .trailing, spacing: 1) {
                 Text(lane.name)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(primary)
                     .lineLimit(1).minimumScaleFactor(0.8)
                 Text(valueText(lane))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(secondary)
                     .lineLimit(1).minimumScaleFactor(0.8)
             }
         } else {
             Text("\(lane.name) · \(WalletValue.money(lane.usd))")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(primary)
                 .lineLimit(1).minimumScaleFactor(0.75)
         }

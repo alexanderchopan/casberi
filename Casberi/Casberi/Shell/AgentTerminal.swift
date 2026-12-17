@@ -320,7 +320,7 @@ struct AgentAskedCaption: View {
         HStack {
             Spacer(minLength: DS.Space.s6)
             Text(question)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
                 .multilineTextAlignment(.leading)
                 .fixedSize(horizontal: false, vertical: true)
@@ -371,7 +371,7 @@ struct AgentProseAnswer: View {
                 }
                 if !parts.rest.isEmpty {
                     Text(parts.rest)
-                        .dsText(.reading17)
+                        .dsText(.reading20)
                         .foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }

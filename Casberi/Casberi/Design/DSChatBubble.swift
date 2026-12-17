@@ -92,7 +92,7 @@ struct DSChatBubble: View {
 
     private var words: some View {
         Text(text)
-            .dsText(.body17)
+            .dsText(.body20)
             .foregroundStyle(fromSelf ? Color.white : DS.textPrimary)
             .fixedSize(horizontal: false, vertical: true)
     }

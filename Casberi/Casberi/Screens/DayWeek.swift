@@ -53,7 +53,7 @@ struct DayWeek: View {
                         .dsText(.dockCaption10)
                         .foregroundStyle(DS.textTertiary)
                     Text(verbatim: "\(cal.component(.day, from: day))")
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .fontWeight(day == today ? .semibold : .regular)
                         .monospacedDigit()
                         .foregroundStyle(day == today ? DS.onPickInk : (day < today ? DS.textTertiary : DS.textPrimary))

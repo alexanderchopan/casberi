@@ -97,7 +97,7 @@ struct TacitFarmOutSheet: View {
             MoveDeckFacts(title: String(localized: "This withdrawal"), facts: facts)
                 .padding(.top, MoveDeck.sectionAir)
             if case .failed(let why) = out.step, out.lpAsset == lpAsset {
-                Text(verbatim: why).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: why).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }

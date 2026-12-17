@@ -31,7 +31,7 @@ struct NoteRemindTray: View {
                detents: [.height(height), .large]) {
             VStack(alignment: .leading, spacing: DS.Space.s3) {
                 Text(verbatim: NoteChecklist.plain(item))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(2)
                 VStack(spacing: 0) {
@@ -84,11 +84,11 @@ struct NoteRemindTray: View {
                     .foregroundStyle(DS.brandInk)
                     .frame(width: DS.Mark.row, height: DS.Mark.row)
                 Text(verbatim: name)
-                    .dsText(.body17)
+                    .dsText(.body20)
                 Spacer(minLength: 0)
                 if let fact {
                     Text(verbatim: fact)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textTertiary)
                 } else {
                     Image(systemName: picking ? "chevron.up" : "chevron.right")

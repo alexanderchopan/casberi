@@ -15,7 +15,7 @@ skeleton, and nothing enforced it:
 
     HStack(alignment: .top, spacing: DS.Space.s3)
       mark            BridgeIcon at DS.Mark.row, or a thumb standing in for it
-      VStack          title at body17, supporting line at subhead12/label12
+      VStack          title at body20, supporting line at subhead15/label15
       trailing        money, a clock ahead of you, or Live — never an age (§902)
     .padding(.vertical, DS.Space.s2)
 
@@ -152,15 +152,15 @@ def check_template(src: str) -> list[str]:
     b = strip_comments(src)
     bad = []
     for needle, why in [
-        (".dsText(.body17)", "the name is not at body17 — the feed's own reading rung"),
+        (".dsText(.body20)", "the name is not at body20 — the feed's own reading rung"),
         ("DS.Space.s2", "no vertical rhythm (DS.Space.s2) — rows would sit at two heights"),
         ("DS.Mark.row", "the lead is not the 26pt row mark — the column loses its one edge"),
         (".frame(width: Self.leadSize, height: Self.leadSize)",
          "the lead is not framed — a 28pt face or a 38pt mark would push the column right"),
         # The line is 12 by default; Activity alone sets 15 through
         # `dsFeedLine` (prd §2024), so its DEFAULT must be 12 and the line read it.
-        ((".dsText(.subhead12)", "@Entry var dsFeedLine: DSTextStyle = .subhead12"),
-         "the line is not at subhead12 — every row's second line is 12 (prd §764)"),
+        ((".dsText(.subhead15)", "@Entry var dsFeedLine: DSTextStyle = .subhead15"),
+         "the line is not at subhead15 — every row's second line is 12 (prd §764)"),
     ]:
         if isinstance(needle, tuple):
             ok = needle[0] in b or (needle[1] in b and ".dsText(lineStyle)" in b)
@@ -214,13 +214,13 @@ def check_money(files: "dict[str, str]") -> "list[str]":
     """ONE RUNG FOR A SIGNED AMOUNT IN A ROW (prd §587).
 
     Measured when this landed: four activity surfaces drew the same fact three
-    ways — `price17` in the Wallet room, `subhead12` on a devnet, `body17` on
+    ways — `price20` in the Wallet room, `subhead15` on a devnet, `body20` on
     Frames, and buried INSIDE the title sentence on Wallet's own pushed history
     screen. A reader crossing from a room to its "See activity" screen met the
     same transaction in a different grammar.
 
-    `price17` is the app's row-money rung and the one the most-drawn surface
-    already used, so the others came to it. Since §1818 that rung is `fact15`
+    `price20` is the app's row-money rung and the one the most-drawn surface
+    already used, so the others came to it. Since §1818 that rung is `label15`
     (semibold): one size at a row's right, money, state and clock alike.
     """
     bad = []
@@ -235,8 +235,8 @@ def check_money(files: "dict[str, str]") -> "list[str]":
             bad.append(f"{name}: not found in {path} — the money-row list is stale")
             continue
         b = strip_comments(b)
-        if ".dsText(.fact15)" not in b:
-            bad.append(f"{name}: a signed amount is not at fact15 — four activity "
+        if ".dsText(.label15)" not in b:
+            bad.append(f"{name}: a signed amount is not at label15 — four activity "
                        f"surfaces state this fact and they share one rung")
         if "monospacedDigit" not in b:
             bad.append(f"{name}: the amount is not tabular")
@@ -293,17 +293,17 @@ def self_test() -> None:
         if failed != should_fail:
             print(f"  ✗ self-test: {label}"); sys.exit(1)
         print(f"  ok   {label}")
-    tmpl = ("struct DSFeedRow { .dsText(.body17) DS.Space.s2 DS.Mark.row "
-            ".frame(width: Self.leadSize, height: Self.leadSize) .dsText(.subhead12) }")
+    tmpl = ("struct DSFeedRow { .dsText(.body20) DS.Space.s2 DS.Mark.row "
+            ".frame(width: Self.leadSize, height: Self.leadSize) .dsText(.subhead15) }")
     for label, src, should_fail in [
         ("the template's facts pass", tmpl, False),
         ("a line read from dsFeedLine, defaulting to 12, passes",
-         tmpl.replace(".dsText(.subhead12)", "@Entry var dsFeedLine: DSTextStyle = .subhead12 .dsText(lineStyle)"), False),
+         tmpl.replace(".dsText(.subhead15)", "@Entry var dsFeedLine: DSTextStyle = .subhead15 .dsText(lineStyle)"), False),
         ("a dsFeedLine defaulting to 15 is flagged",
-         tmpl.replace(".dsText(.subhead12)", "@Entry var dsFeedLine: DSTextStyle = .fact15 .dsText(lineStyle)"), True),
+         tmpl.replace(".dsText(.subhead15)", "@Entry var dsFeedLine: DSTextStyle = .label15 .dsText(lineStyle)"), True),
         ("a template whose lead is unframed is flagged",
          tmpl.replace(".frame(width: Self.leadSize, height: Self.leadSize)", ""), True),
-        ("a template off the reading rung is flagged", tmpl.replace("body17", "heading24"), True),
+        ("a template off the reading rung is flagged", tmpl.replace("body20", "heading24"), True),
         ("a template erasing through AnyView is flagged", tmpl + " AnyView(", True),
     ]:
         if bool(check_template(src)) != should_fail:
@@ -329,7 +329,7 @@ def self_test() -> None:
         ("a COMMENTED tabular modifier does not satisfy it",
          "Text(n)\n// .monospacedDigit()\n.contentTransition(.numericText())", True),
         ("a plain figure that never rolls is left alone",
-         "Text(n).dsText(.body17)", False),
+         "Text(n).dsText(.body20)", False),
     ]
     for label, src, should_fail in rolls:
         if bool(check_rolls([("t.swift", src)])) != should_fail:
@@ -338,15 +338,15 @@ def self_test() -> None:
     import tempfile, os
     money = [
         ("a signed amount at the shared rung passes",
-         "struct BandRow: View {\n .dsText(.fact15)\n .monospacedDigit()\n}\n", False),
+         "struct BandRow: View {\n .dsText(.label15)\n .monospacedDigit()\n}\n", False),
         ("an amount off the shared rung is flagged",
-         "struct BandRow: View {\n .dsText(.subhead12)\n .monospacedDigit()\n}\n", True),
+         "struct BandRow: View {\n .dsText(.subhead15)\n .monospacedDigit()\n}\n", True),
         ("a non-tabular amount is flagged",
-         "struct BandRow: View {\n .dsText(.fact15)\n}\n", True),
+         "struct BandRow: View {\n .dsText(.label15)\n}\n", True),
         ("a COMMENTED rung does not satisfy it",
-         "struct BandRow: View {\n // .dsText(.fact15)\n .monospacedDigit()\n}\n", True),
+         "struct BandRow: View {\n // .dsText(.label15)\n .monospacedDigit()\n}\n", True),
         ("a renamed money row is flagged, not skipped",
-         "struct BandRowX: View {\n .dsText(.fact15)\n .monospacedDigit()\n}\n", True),
+         "struct BandRowX: View {\n .dsText(.label15)\n .monospacedDigit()\n}\n", True),
     ]
     with tempfile.TemporaryDirectory() as td:
         for label, src, should_fail in money:

@@ -315,7 +315,7 @@ private struct WatchlistPriceFigure: View {
 
     var body: some View {
         Text(verbatim: price.map { PriceCommentary.money($0) } ?? "—")
-            .dsText(.price17)
+            .dsText(.price20)
             .monospacedDigit()
             .foregroundStyle(flash ?? (price == nil ? DS.textTertiary : DS.textPrimary))
             .lineLimit(1)

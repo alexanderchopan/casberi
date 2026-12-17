@@ -349,11 +349,11 @@ enum DSRoomChassis {
     /// chassis's reserved row. This is that chrome, spelled with its terms so
     /// the sum can be re-checked rather than re-guessed:
     ///
-    ///     reading      caption `label12` 16 + `s1` 4 + `heading24` 30  = 50
+    ///     reading      caption `label15` 20 + `s1` 4 + `heading24` 30  = 54
     ///     stack gap    `s1`                                         =  4
     ///     chart inset  the plot's own `.padding(.top, s1)`          =  4
     ///     stack gap    `s1`                                         =  4
-    ///     range chips  `label12` 16 + 5pt padding each side         = 26
+    ///     range chips  `label15` 20 + 5pt padding each side         = 30
     ///     card padding `.padding(.vertical, s2)`, iOS `s2` being 10 = 20
     ///
     /// Spelled against the iOS rung deliberately: `s2` is 8 on Catalyst, so a
@@ -364,7 +364,7 @@ enum DSRoomChassis {
     /// few points generous costs a band of dead air and being a few points
     /// mean costs the bottom of the drawing — and §588's whole complaint was
     /// air. Which direction to be wrong in is therefore settled: generous.
-    static let crownChrome: CGFloat = 108
+    static let crownChrome: CGFloat = 116
 
     /// **AND THE RANGE CHIPS, WHICH `crownChrome` DOES NOT COVER (prd §688,
     /// user: "looks like the rail is touching the ranges" / "the silhouettes
@@ -377,12 +377,12 @@ enum DSRoomChassis {
     /// nothing added their height to the budget, so the crown overflowed its
     /// box and pushed the chips down onto the rail.
     ///
-    /// 5pt vertical padding each side of a `label12` segment, the 3pt track
+    /// 5pt vertical padding each side of a `label15` segment, the 3pt track
     /// inset twice, and `s2` above the track — `DSRangeChips`' own numbers,
     /// added up rather than guessed, and generous for the same reason
     /// `crownChrome` is: the box clips, so a few points of air beats a few
     /// points off the bottom of the line.
-    static let crownRangeChips: CGFloat = 42
+    static let crownRangeChips: CGFloat = 46
 
     /// **WHAT IS LEFT OF THE BOX FOR A CROWN'S LINE — chips included (prd §688
     /// amendment, 2026-09-14, user: "7d and watched is clipping").**

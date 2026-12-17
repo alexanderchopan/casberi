@@ -37,7 +37,7 @@ struct L2beatChainRow: View {
 				}
 				if let summary = thing.summary, !summary.isEmpty {
 					Text(summary)
-						.dsText(.subhead12)
+						.dsText(.subhead15)
 						.foregroundStyle(DS.textSecondary)
 						.fixedSize(horizontal: false, vertical: true)
 				}
@@ -65,11 +65,11 @@ struct L2beatChainRow: View {
 			ForEach(project.orderedRisks) { risk in
 				HStack(spacing: DS.Space.s2) {
 					Text(risk.axis.label)
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 						.frame(width: 104, alignment: .leading)
 					Text(risk.value)
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textSecondary)
 						.lineLimit(1)
 					Spacer(minLength: DS.Space.s2)
@@ -135,17 +135,17 @@ struct L2beatNewsRow: View {
 				HStack(spacing: DS.Space.s2) {
 					if mine {
 						Text(String(localized: "You follow this"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.pickInk)
 					}
 					if isIncident {
 						Text(String(localized: "Incident"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.attentionInk)
 					}
 					ForEach(tags, id: \.self) { tag in
 						Text(tag)
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textTertiary)
 					}
 				}

@@ -1,6 +1,12 @@
 import SwiftUI
 
-/// The type ramp — **FIVE SIZES, ONE FAMILY** (prd §532, 2026-08-29).
+/// The type ramp — **ONE FAMILY, AND A ROW IS 20 OVER 15** (2026-12-16).
+///
+/// What follows is the 2026-08-29 history (prd §532). The five sizes it
+/// names did not hold: the ramp grew back to fourteen, one page at a time,
+/// until the same token read at 17 on Move and 20 on Home. Rows are 20/15
+/// everywhere now, and `design-ramp-audit.py` check 6 holds the sizes to a
+/// list, so the next size is a decision rather than a drift.
 ///
 /// ## What changed and why
 ///
@@ -74,21 +80,6 @@ import SwiftUI
 /// weight up a step when the setting is on. Without that mapping the setting
 /// silently does nothing, which is the dead-control class §83 bans.
 struct DSTextStyle {
-    /// One step up for a row's own sizes (`dsLargerRows`): 12→15, 15→17,
-    /// 17→20. Headings and figures are left as they are.
-    var larger: DSTextStyle {
-        func up(_ size: CGFloat, _ lineHeight: CGFloat, _ relative: UIFont.TextStyle) -> DSTextStyle {
-            DSTextStyle(size: size, weight: weight, tracking: tracking, lineHeight: lineHeight,
-                        relative: relative, monospaced: monospaced, macScales: macScales)
-        }
-        switch size {
-        case 12: return up(15, 20, .subheadline)
-        case 15: return up(17, 22, .body)
-        case 17: return up(20, 25, .title3)
-        default: return self
-        }
-    }
-
     let size: CGFloat
     let weight: Font.Weight
     let tracking: CGFloat
@@ -298,7 +289,7 @@ extension DSTextStyle {
     static let heading28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
     /// Money at the lead's size: a Holdings row worth a tenth of its view
     /// (prd §2055). Bold, as every price under 40 is, so a figure never
-    /// weighs less than the `price17` rows under it.
+    /// weighs less than the `price20` rows under it.
     static let price28 = DSTextStyle(size: 28, weight: .bold, tracking: 0, lineHeight: 34, relative: .title1)
 
     // ============================================================= 24 · TITLE
@@ -306,65 +297,48 @@ extension DSTextStyle {
     /// number and a name are peers (`stat24` was this rung under a second name, folded in by §2083).
     static let heading24 = DSTextStyle(size: 24, weight: .bold, tracking: 0, lineHeight: 28, relative: .title2)
 
-    // ============================================================== 20 · DAY
-    /// The day over a run of rows, in the brand ink (prd §740, §1006). It was
-    /// `heading24`, a card's name, so a day over one row outweighed the row;
-    /// Apple sets a section over a list a step under the list's title rung.
-    /// Every day header, the Calendar room's month title (§999) and the
-    /// folded tail's lighter weight (§254) ride it.
-    static let heading20 = DSTextStyle(size: 20, weight: .semibold, tracking: 0, lineHeight: 25, relative: .title3)
-    /// Money at the day's size: a Holdings row worth a twentieth of its view
-    /// (prd §2055). Bold, where `heading20` is semibold: the dollars of a
-    /// bigger row never read lighter than a plain row's `price17`.
-    static let price20 = DSTextStyle(size: 20, weight: .bold, tracking: 0, lineHeight: 25, relative: .title3)
+    // ============================================================== 20 · ROW
+    /// **ONE ROW SIZE, APP-WIDE (2026-12-16, owner: "20/15").** A row's title,
+    /// its figure and running text are 20; its second line, a fact and a label
+    /// are 15. It was 17/12 on most pages and 20/15 on Home and the Wallet's
+    /// pages (B1's old `dsLargerRows`, which drew a `body17` at 20 and left the
+    /// names lying), so the same token read at two sizes a page apart. The
+    /// rungs are named for what they draw again, and `design-ramp-audit.py`
+    /// check 6 fails a size the ramp does not list.
 
-    // ============================================================== 17 · BODY
-    /// Emphasis at the body size — a heading inside running text, a sheet's
-    /// field name. NOT a row's title: every row title is `body17` regular
-    /// (prd §764), so the one heavy thing in a row is its money (`price17`).
-    static let heading17 = DSTextStyle(size: 17, weight: .semibold, tracking: 0, lineHeight: 24, relative: .headline)
-    /// Running text. `callout15` was this rung under a second name (it had
-    /// been 16, two points under body, which read as inconsistency rather
-    /// than rank) until prd §762 folded the name in.
-    static let body17 = DSTextStyle(size: 17, weight: .regular, tracking: 0, lineHeight: 25, relative: .body)
+    /// Emphasis at the row size: a day over its rows (prd §740), a heading
+    /// inside running text, a sheet's field name, a switcher. `heading17` was
+    /// this rung's job at 17 and folded in.
+    static let heading20 = DSTextStyle(size: 20, weight: .semibold, tracking: 0, lineHeight: 25, relative: .title3)
+    /// A row's title and running text. Regular weight: the one heavy thing in
+    /// a row is its money (`price20`).
+    static let body20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 28, relative: .body)
     /// Long-form prose that is the whole point of its surface — a note body, a
-    /// post's own words, a sheet's lead summary. Regular weight with the band's
-    /// most open leading; what separates it from `body17` is air and ink, not a
-    /// size nobody could see.
-    static let reading17 = DSTextStyle(size: 17, weight: .regular, tracking: 0, lineHeight: 27, relative: .body)
-    /// A short thing's words in the box's poster tier (prd §1734): the one
-    /// regular rung above 17, so a two-line note fills the lead it stands in.
+    /// post's own words, a sheet's lead summary. What separates it from
+    /// `body20` is air, not size.
+    static let reading20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 30, relative: .body)
+    /// A short thing's words in the box's poster tier (prd §1734).
     static let reading22 = DSTextStyle(size: 22, weight: .regular, tracking: 0, lineHeight: 30, relative: .title2)
-    /// A row's figure. Bold at the body size — the face and the weight carry
-    /// it, so a row is TWO sizes rather than four. Anchored to `.body` like
-    /// every other 17 (prd §762): on `.callout` it grew slower than the title
-    /// beside it at accessibility sizes, so a row became three sizes there.
-    static let price17 = DSTextStyle(size: 17, weight: .bold, tracking: 0, lineHeight: 22, relative: .body)
+    /// A row's figure, bold at the row size, so a row is two sizes, not four.
+    static let price20 = DSTextStyle(size: 20, weight: .bold, tracking: 0, lineHeight: 25, relative: .body)
     /// Monospaced body — command cards, diagnostic log lines.
-    static let mono17 = DSTextStyle(size: 17, weight: .regular, tracking: 0, lineHeight: 24, relative: .body, monospaced: true)
+    static let mono20 = DSTextStyle(size: 20, weight: .regular, tracking: 0, lineHeight: 27, relative: .body, monospaced: true)
     /// A deposit address read against another wallet's, in groups of four
     /// (prd §1928): the plate's one subject.
     static let mono24 = DSTextStyle(size: 24, weight: .regular, tracking: 0, lineHeight: 34, relative: .title2, monospaced: true)
 
-    // =========================================================== 12 · CAPTION
-    /// Running metadata — a sentence that is not the subject of its surface.
-    /// The streaming "still writing" dot takes it too (was `indicator9`).
-    static let subhead12 = DSTextStyle(size: 12, weight: .regular, tracking: 0, lineHeight: 17, relative: .caption1)
-    /// A label, chip, tag or stamp — medium, because a caption that is a NAME
-    /// rather than a sentence needs the weight to hold at this size. A row's
-    /// second line, its time and its count are `subhead12` (prd §764).
-    /// `label11` and `tab10` were this rung under two more names, anchored to
-    /// `.caption2` — identical at the default size and LARGER than `label12`
-    /// at accessibility sizes, so a row drew two caption sizes exactly where
-    /// the tier exists to prevent it (prd §762).
-    static let label12 = DSTextStyle(size: 12, weight: .medium, tracking: 0, lineHeight: 16, relative: .caption1)
-    /// A row tile's word (prd §1336): the section titles' weight at a tile's
-    /// width, so a row speaks at the page's volume, not a caption's.
-    /// A row's trailing fact (prd §1818): money, a state word and a clock
-    /// share the slot, and drew at 17pt bold, 12pt and 12pt. One size for
-    /// the slot, under the title's and over a caption's.
-    static let fact15 = DSTextStyle(size: 15, weight: .medium, tracking: 0, lineHeight: 20, relative: .subheadline)
+    // ============================================================= 15 · LINE
+    /// A row's second line, its time and its count; running metadata.
+    static let subhead15 = DSTextStyle(size: 15, weight: .regular, tracking: 0, lineHeight: 20, relative: .subheadline)
+    /// A label, chip, tag, stamp or a row's trailing fact (prd §1818) — medium,
+    /// because a caption that is a NAME needs the weight. `label12` and
+    /// `fact15` folded in.
+    static let label15 = DSTextStyle(size: 15, weight: .medium, tracking: 0, lineHeight: 20, relative: .subheadline)
+    /// A row tile's word (prd §1336), bold at the line size.
     static let tile15 = DSTextStyle(size: 15, weight: .bold, tracking: 0, lineHeight: 19, relative: .subheadline)
+    /// Monospaced line — an address or a code under a row's title.
+    static let mono15 = DSTextStyle(size: 15, weight: .regular, tracking: 0, lineHeight: 20, relative: .subheadline, monospaced: true)
+
     /// The dock tile's caption — the ONE rung under the 12pt caption tier
     /// (prd §662, 2026-09-09), and it is sized by the tile, not the reader.
     /// A category chip is a fixed 56pt tile with a glyph over its word, the
@@ -377,8 +351,6 @@ extension DSTextStyle {
     /// `caption2`-relative so it still grows with the text setting; the tile
     /// bounds it with a floor (`SourceChips.categoryTile`).
     static let dockCaption10 = DSTextStyle(size: 10, weight: .semibold, tracking: 0, lineHeight: 12, relative: .caption2)
-    /// Monospaced caption.
-    static let mono12 = DSTextStyle(size: 12, weight: .regular, tracking: 0, lineHeight: 16, relative: .caption1, monospaced: true)
     /// A token's fallback avatar initial when no logo art exists (GenRenderer).
     static let badgeInitial12 = DSTextStyle(size: 12, weight: .bold, tracking: 0, lineHeight: 16, relative: .caption1)
 
@@ -417,6 +389,9 @@ extension DSTextStyle {
     static let widgetSubline11 = DSTextStyle(size: 11, weight: .regular, tracking: 0, lineHeight: 15, relative: .caption2, macScales: false)
     /// The default-family hero widget's title line.
     static let widgetTitle17   = DSTextStyle(size: 17, weight: .bold, tracking: 0, lineHeight: 22, relative: .callout, macScales: false)
+    /// A Live Activity's or a widget's semibold title (was `heading17`, kept
+    /// at 17 when rows went to 20: a tile sizes its own text).
+    static let widgetHeading17 = DSTextStyle(size: 17, weight: .semibold, tracking: 0, lineHeight: 24, relative: .headline, macScales: false)
     /// The default-family hero widget's subline.
     static let widgetSubline12 = DSTextStyle(size: 12, weight: .regular, tracking: 0, lineHeight: 16, relative: .caption1, macScales: false)
     /// A medium widget's semibold 12 — the treemap cell terms (semibold so a
@@ -437,10 +412,8 @@ private struct DSTextModifier: ViewModifier {
     // …and the Bold Text setting, which a custom family has to answer itself.
     @Environment(\.legibilityWeight) private var legibilityWeight
     @Environment(\.dsYourWords) private var yourWords
-    @Environment(\.dsLargerRows) private var largerRows
 
     func body(content: Content) -> some View {
-        let style = largerRows ? self.style.larger : self.style
         // Scaled for THIS view's size, so `.dynamicTypeSize(_:)` holds: read
         // off the app's setting it ignored every override (the share card's,
         // and the coins on Round-ups at the largest text, 2026-12-09).
@@ -460,13 +433,10 @@ extension EnvironmentValues {
     /// Text in this subtree is words the person wrote (a note of yours), so
     /// `dsText` draws it in New York instead of Figtree.
     @Entry var dsYourWords = false
-    /// **THE WALLET'S PAGES READ ONE STEP LARGER (user, 2026-12-10, canvas
-    /// "The chat look, across the app", B1).** Move's bubbles speak at 24 and
-    /// the lists beside them stood at 17; on every Wallet page but Home a
-    /// row's words take the next rung up (`DSTextStyle.larger`), set once on
-    /// the page, so Transactions, Statement, Fees, Subscriptions and every
-    /// list behind a door change together and a new list cannot miss it.
-    @Entry var dsLargerRows = false
+    /// A Wallet page's rows stand at the airier pitch (owner, 2026-12-10,
+    /// B1: "make the rows in transactions larger too more airy"). Air only:
+    /// the words are one size everywhere since 2026-12-16 (`body20`/`subhead15`).
+    @Entry var dsAiryRows = false
 }
 
 extension View {

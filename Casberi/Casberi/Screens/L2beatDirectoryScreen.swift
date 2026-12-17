@@ -117,7 +117,7 @@ struct L2beatDirectoryScreen: View {
 							ForEach(Order.allCases) { option in
 								Button(action: { DSHaptic.tap(); order = option }) {
 									Text(option.label)
-										.dsText(.subhead12)
+										.dsText(.subhead15)
 										.foregroundStyle(order == option ? DS.textPrimary : DS.textTertiary)
 								}
 								.buttonStyle(RowPress())
@@ -216,7 +216,7 @@ struct L2beatDirectoryScreen: View {
 				Text(head.count == 1
 					? String(localized: "1 chain")
 					: String(localized: "\(head.count) chains"))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 				Spacer(minLength: 0)
 			}
@@ -226,7 +226,7 @@ struct L2beatDirectoryScreen: View {
 			// comparing them.
 			Text(head.stage?.meaning
 				?? String(localized: "ETHBEAT doesn't place these chains on its stage ladder."))
-				.dsText(.subhead12)
+				.dsText(.subhead15)
 				.foregroundStyle(DS.textSecondary)
 				.fixedSize(horizontal: false, vertical: true)
 		}
@@ -244,7 +244,7 @@ struct L2beatDirectoryScreen: View {
 			L2beatMark(name: project.name, chainID: project.id)
 			VStack(alignment: .leading, spacing: 2) {
 				Text(project.name)
-					.dsText(.body17)
+					.dsText(.body20)
 					.foregroundStyle(DS.textPrimary)
 					.lineLimit(1)
 				HStack(spacing: DS.Space.s2) {
@@ -254,12 +254,12 @@ struct L2beatDirectoryScreen: View {
 					// window, because an event with no date is half an event.
 					if let incident {
 						Text(incident.text)
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(incident.recent ? DS.attentionInk : DS.textTertiary)
 					}
 					if project.underReview {
 						Text(String(localized: "Under review"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.attentionInk)
 					}
 					L2beatStageChip(stage: project.stage, compact: true)
@@ -269,7 +269,7 @@ struct L2beatDirectoryScreen: View {
 					// the same word and L2BEAT is telling you not to lean on the readings.
 					if !project.underReview {
 						Text(project.lead.shortLabel)
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textTertiary)
 							.lineLimit(1)
 					}
@@ -282,13 +282,13 @@ struct L2beatDirectoryScreen: View {
 			// offering a control that would do nothing.
 			if watching {
 				Text(String(localized: "Following"))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 					.frame(width: 58, alignment: .trailing)
 			} else {
 				Button(action: { watch(project) }) {
 					Text(String(localized: "Follow"))
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.pickInk)
 						.frame(width: 58, alignment: .trailing)
 				}

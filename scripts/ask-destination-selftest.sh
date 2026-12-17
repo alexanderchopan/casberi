@@ -505,7 +505,7 @@ guard "the question's bubble trails" "$WORK/terminal.nc" \
 guard "the lead leads inside the bubble" "$WORK/terminal.nc" \
       'dsText\(.heading24\)'
 guard "the rest steps down beneath it" "$WORK/terminal.nc" \
-      'dsText\(.reading17\)'
+      'dsText\(.reading20\)'
 # A DOCUMENT KEEPS ITS ROWS. `AgentReply.prose` recognises one shape and
 # returns nil for everything else; a false positive would delete content.
 guard "a document still renders through GenRender" "$WORK/composer.nc" \

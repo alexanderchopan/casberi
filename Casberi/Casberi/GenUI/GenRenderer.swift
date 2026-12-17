@@ -443,7 +443,7 @@ private struct GenHero: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(el.str(0))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
             Text(el.str(1))
                 .dsText(.heading40)
@@ -452,7 +452,7 @@ private struct GenHero: View {
                 .padding(.top, DS.Space.s2)
                 .padding(.bottom, DS.Space.s1)
             Text(el.str(2))
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -506,7 +506,7 @@ private struct GenInsight: View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             if let eyebrow {
                 Text(eyebrow)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
             }
             if streaming {
@@ -517,15 +517,15 @@ private struct GenInsight: View {
                     let phase = (sin(t * 2 * .pi) + 1) / 2
                     (Text(el.str(0))
                      + Text(" ●")
-                        .font(DSTextStyle.subhead12.scaledFont)
+                        .font(DSTextStyle.subhead15.scaledFont)
                         .foregroundStyle(DS.tint.opacity(0.3 + 0.7 * phase)))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else if inAgentAnswer {
                 Text(el.str(0))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
                     // Press the claim, see the evidence (prd §384): inside an
@@ -552,7 +552,7 @@ private struct GenInsight: View {
                     }
             } else {
                 Text(el.str(0))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -617,11 +617,11 @@ private struct GenWidget: View {
                 // it supports and the question that was asked. Everywhere
                 // else (Home board, store previews) it stays a card title.
                 Text(LocalizedStringKey(el.str(0)))
-                    .dsText(inAgentAnswer ? .subhead12 : .heading24)
+                    .dsText(inAgentAnswer ? .subhead15 : .heading24)
                     .foregroundStyle(inAgentAnswer ? DS.textSecondary : DS.textPrimary)
                 if !el.str(1).isEmpty {
                     Text(el.str(1))
-                        .dsText(inAgentAnswer ? .subhead12 : .body17)
+                        .dsText(inAgentAnswer ? .subhead15 : .body20)
                         .foregroundStyle(DS.textTertiary)
                         // Tabular, because it rolls — see `LiveTimeText` (prd §586).
                         .monospacedDigit()
@@ -737,11 +737,11 @@ private struct SoloRowTile: View {
             }
             Spacer(minLength: 0)
             Text(el.str(0))
-                .dsText(.body17).foregroundStyle(DS.textPrimary)
+                .dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(3)
                 .fixedSize(horizontal: false, vertical: true)
             if !sub.isEmpty {
-                Text(sub).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                Text(sub).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1).minimumScaleFactor(0.7)
             }
         }
@@ -766,14 +766,14 @@ private struct SoloMailTile: View {
                 Spacer(minLength: 0)
             }
             Spacer(minLength: 0)
-            Text(el.str(0)).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(el.str(0)).dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             if !el.str(1).isEmpty {
-                Text(el.str(1)).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                Text(el.str(1)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(2).fixedSize(horizontal: false, vertical: true)
             }
             if !el.str(2).isEmpty {
-                Text(el.str(2)).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
             }
         }
         .soloTileChrome()
@@ -796,12 +796,12 @@ private struct SoloPostTile: View {
             HStack(spacing: 7) {
                 RemoteThumb(urlString: el.str(2), size: 26, fallback: el.str(0), circular: true)
                 if !el.str(0).isEmpty {
-                    Text(el.str(0)).dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    Text(el.str(0)).dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
                 }
                 Spacer(minLength: 0)
             }
             Spacer(minLength: 0)
-            Text(el.str(1)).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(el.str(1)).dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(4).fixedSize(horizontal: false, vertical: true)
         }
         .soloTileChrome()
@@ -833,7 +833,7 @@ private struct SoloTokenTile: View {
     var body: some View {
         let content = VStack(alignment: .leading, spacing: DS.Space.s1) {
             HStack(alignment: .top, spacing: DS.Space.s2) {
-                Text(symbol).dsText(.body17).foregroundStyle(DS.textPrimary)
+                Text(symbol).dsText(.body20).foregroundStyle(DS.textPrimary)
                     .lineLimit(1).minimumScaleFactor(0.8)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -842,7 +842,7 @@ private struct SoloTokenTile: View {
             if let chart {
                 HStack(spacing: DS.Space.s2) {
                     Text(TokenChartStyle.priceText(chart.price))
-                        .dsText(.subhead12).foregroundStyle(DS.textPrimary)
+                        .dsText(.subhead15).foregroundStyle(DS.textPrimary)
                         // Tabular, because it rolls — see `LiveTimeText` (prd §586).
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -1123,7 +1123,7 @@ private struct InsightHeader: View {
             }
             Text(subtitle)
         }
-        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
         .lineLimit(1)
     }
 }
@@ -1192,7 +1192,7 @@ struct OnThisDayHero: View {
                                                     style: .continuous))
                         .allowsHitTesting(false)
                     Text(echo.label)
-                        .dsText(.body17).foregroundStyle(.white)
+                        .dsText(.body20).foregroundStyle(.white)
                         .padding(DS.Space.s3)
                 }
                 .contentShape(RoundedRectangle(cornerRadius: DS.Radius.widget,
@@ -1224,7 +1224,7 @@ struct OnThisDayHero: View {
         } label: {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(echo.label)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.legibleCardFill(for: echo.thing.source))
                 Text(echo.thing.title)
                     .dsText(.heading24)
@@ -1234,7 +1234,7 @@ struct OnThisDayHero: View {
                 if let body = IngestSupport.bodyBelowTitle(echo.thing.content,
                                                            title: echo.thing.title) {
                     Text(body)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(5)
                         .multilineTextAlignment(.leading)
@@ -1361,7 +1361,7 @@ struct CalendarHeatmapHero: View {
                         graph(window: window)
                         if window < available {
                             Text(String(localized: "Last \(window) weeks"))
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .foregroundStyle(DS.textTertiary)
                         }
                     }
@@ -1394,12 +1394,12 @@ struct DistributionHero: View {
                     VStack(alignment: .leading, spacing: DS.Space.s1) {
                         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                             Text(seg.label)
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(DS.textPrimary)
                                 .lineLimit(1)
                             Spacer(minLength: DS.Space.s2)
                             Text("\(seg.count)")
-                                .dsText(.subhead12)
+                                .dsText(.subhead15)
                                 .foregroundStyle(DS.textSecondary)
                                 .monospacedDigit()
                         }
@@ -1468,11 +1468,11 @@ struct TopicMapHero: View {
                     let cell = cells[i]
                     VStack(alignment: .leading, spacing: 2) {
                         Text(cell.label)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                             .lineLimit(2).minimumScaleFactor(0.82)
                         Text("\(cell.count)")
-                            .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                            .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                             .monospacedDigit()
                         Spacer(minLength: 0)
                     }
@@ -1572,7 +1572,7 @@ struct LiveStreamHero: View {
                         // never claim liveness the card doesn't have.
                         Circle().fill(DS.confirm).frame(width: 7, height: 7)
                             .breathing()
-                        Text("Live").dsText(.label12).foregroundStyle(DS.confirmInk)
+                        Text("Live").dsText(.label15).foregroundStyle(DS.confirmInk)
                     }
                     // The streamer is the object, the game the qualifier
                     // (`TitleSeam`): the name at size, the game on the line.
@@ -1582,7 +1582,7 @@ struct LiveStreamHero: View {
                         .lineLimit(1)
                     if let line = seam.line {
                         Text(verbatim: line)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                     }
@@ -1639,14 +1639,14 @@ private struct GenMediaShelf: View {
                 // the type ramp carries the hierarchy — a bigger, primary-ink
                 // header so cards read as separate objects, not one soft field.
                 Text(el.str(0))
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
             }
             .padding(.horizontal, DS.Space.s4)
             .padding(.bottom, el.str(1).isEmpty ? DS.Space.s3 : 0)
             if !el.str(1).isEmpty {
                 Text(el.str(1))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .padding(.leading, DS.Space.s4)
                     .padding(.top, DS.Space.s1)
                     .padding(.bottom, DS.Space.s3)
@@ -1681,7 +1681,7 @@ private struct GenMediaCompactTile: View {
         // picture in this file uses — no pill behind the word (prd §782).
         .overlay(alignment: .bottomLeading) {
             Text(eyebrow)
-                .dsText(.label12).foregroundStyle(.white)
+                .dsText(.label15).foregroundStyle(.white)
                 .padding(DS.Space.s3)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .background(
@@ -1800,9 +1800,9 @@ private struct GenMediaTile: View {
             if overlayTitle {
                 let parts = heroParts
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(parts.title).dsText(.heading17).foregroundStyle(.white).lineLimit(1)
+                    Text(parts.title).dsText(.heading20).foregroundStyle(.white).lineLimit(1)
                     if let artist = parts.artist {
-                        Text(artist).dsText(.subhead12).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
+                        Text(artist).dsText(.subhead15).foregroundStyle(.white.opacity(0.85)).lineLimit(1)
                     }
                 }
                 .padding(DS.Space.s3)
@@ -1922,19 +1922,19 @@ private struct GenRow: View {
             TagGlyph(tag: el.str(1), size: 24)
             VStack(alignment: .leading, spacing: 2) {
                 Text(el.str(0))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 if !snippet.isEmpty {
                     Text(snippet)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(2)
                         .multilineTextAlignment(.leading)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
-            Text(el.str(3)).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+            Text(el.str(3)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s3)
@@ -2032,13 +2032,13 @@ private struct GenTokenChip: View {
 
     var body: some View {
         let row = HStack(spacing: DS.Space.s3) {
-            Text(symbol).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(symbol).dsText(.body20).foregroundStyle(DS.textPrimary)
                 .lineLimit(1).frame(maxWidth: .infinity, alignment: .leading)
             plot.frame(width: 60, height: 26)
             if let chart {
                 VStack(alignment: .trailing, spacing: 1) {
                     Text(TokenChartStyle.priceText(chart.price))
-                        .dsText(.subhead12).foregroundStyle(DS.textPrimary)
+                        .dsText(.subhead15).foregroundStyle(DS.textPrimary)
                         // Tabular, because it rolls — see `LiveTimeText` (prd §586).
                         .monospacedDigit()
                         .contentTransition(.numericText())
@@ -2081,10 +2081,10 @@ private struct GenSuggest: View {
     var body: some View {
         HStack(spacing: DS.Space.s3) {
             Text("2 tasks found in mail")
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
             Text("Review")
-                .dsText(.label12).foregroundStyle(DS.tint)
+                .dsText(.label15).foregroundStyle(DS.tint)
                 .padding(.horizontal, DS.Space.s3)
                 .padding(.vertical, DS.Space.s1)
                 .background(DS.tintDim, in: Capsule(style: .continuous))
@@ -2102,7 +2102,7 @@ private struct GenChip: View {
     var body: some View {
         HStack(spacing: DS.Space.s2) {
             TagGlyph(tag: el.str(0), size: 20)
-            Text(el.str(1)).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            Text(el.str(1)).dsText(.subhead15).foregroundStyle(DS.textSecondary)
         }
         .padding(.vertical, DS.Space.s2)
     }
@@ -2115,8 +2115,8 @@ private struct GenTile: View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             TagGlyph(tag: el.str(1), size: 24)
             Spacer(minLength: 0)
-            Text(el.str(2)).dsText(.heading17).foregroundStyle(DS.textPrimary).lineLimit(1)
-            Text(el.str(3)).dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+            Text(el.str(2)).dsText(.heading20).foregroundStyle(DS.textPrimary).lineLimit(1)
+            Text(el.str(3)).dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
         }
         .padding(DS.Space.s4)
         .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
@@ -2140,10 +2140,10 @@ private struct GenProjectTile: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
             if !count.isEmpty {
-                Text(count).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                Text(count).dsText(.subhead15).foregroundStyle(DS.textTertiary)
             }
             Spacer(minLength: 0)
-            Text(el.str(1)).dsText(.heading17).foregroundStyle(DS.textPrimary)
+            Text(el.str(1)).dsText(.heading20).foregroundStyle(DS.textPrimary)
                 .lineLimit(2).minimumScaleFactor(0.6)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -2172,8 +2172,8 @@ private struct GenPhotoTile: View {
                         .aspectRatio(1, contentMode: .fit)
                 }
             }
-            Text(el.str(1)).dsText(.heading17).foregroundStyle(DS.textPrimary)
-            Text(el.str(2)).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            Text(el.str(1)).dsText(.heading20).foregroundStyle(DS.textPrimary)
+            Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textSecondary)
         }
         .padding(DS.Space.s4)
         .frame(maxWidth: .infinity, alignment: .topLeading)
@@ -2196,8 +2196,8 @@ private struct GenVoiceTile: View {
             }
             .frame(height: 24)
             Spacer(minLength: 0)
-            Text(el.str(1)).dsText(.heading17).foregroundStyle(DS.textPrimary)
-            Text(el.str(2)).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+            Text(el.str(1)).dsText(.heading20).foregroundStyle(DS.textPrimary)
+            Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textSecondary)
         }
         .padding(DS.Space.s4)
         .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
@@ -2494,7 +2494,7 @@ private struct GenTagMap: View {
                     // A real, readable card title (ruling 2026-07-12): bigger,
                     // primary ink, so the type ramp carries the separation.
                     Text(eyebrow)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                     Spacer()
                 }
@@ -2507,7 +2507,7 @@ private struct GenTagMap: View {
             // no room, and the eyebrow already names the wallet.
             if !el.str(1).isEmpty, span != .small, !(fillsRoomSlot && Self.roomReading(el.str(1)) != nil) {
                 Text(el.str(1))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .padding(.leading, DS.Space.s4)
                     .padding(.top, DS.Space.s1)
                     .padding(.bottom, DS.Space.s3)
@@ -2666,7 +2666,7 @@ private struct GenTagMap: View {
                     HStack(spacing: DS.Space.s2) {
                         TokenIcon(symbol: item.tag, size: 20)
                         Text(item.tag == HoldingsTreemapLayout.otherID ? String(localized: "Other") : item.tag)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(preview ? DS.textTertiary : DS.textPrimary)
                             .lineLimit(1)
                             // See the note on the smaller cell below — 0.4
@@ -2677,7 +2677,7 @@ private struct GenTagMap: View {
                     Spacer(minLength: 0)
                     if !preview, let value = item.value {
                         Text(value)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textPrimary)
                             .monospacedDigit()
                             .lineLimit(1)
@@ -2688,7 +2688,7 @@ private struct GenTagMap: View {
                 HStack(spacing: DS.Space.s2) {
                     TokenIcon(symbol: item.tag, size: 16)
                     Text(item.tag == HoldingsTreemapLayout.otherID ? String(localized: "Other") : item.tag)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(preview ? DS.textTertiary : DS.textPrimary)
                         .lineLimit(1)
                         // See the note on the 4-unit cell above — 0.4 floored
@@ -2698,7 +2698,7 @@ private struct GenTagMap: View {
                     if !preview, f.2 >= 2, let value = item.value {
                         Spacer(minLength: 0)
                         Text(value)
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textSecondary)
                             .monospacedDigit()
                             .lineLimit(1)
@@ -2712,7 +2712,7 @@ private struct GenTagMap: View {
                     BridgeIcon(name: item.tag, size: DS.Mark.badge)
                 }
                 Text(item.tag)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     // Plain primary ink, exactly like a Settings tile's
                     // title (2026-07-10, user) — colored label inks were
                     // tried the same day and read as noise.
@@ -2738,7 +2738,7 @@ private struct GenTagMap: View {
                 // still arrives on the ref; it just sizes the cell now.
                 if !preview, f.3 >= 2, iconMode != "plain" {
                     Text(item.n == 1 ? "1 thing" : "\(item.n) things")
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -2940,13 +2940,13 @@ private struct GenTxRow: View {
         HStack(spacing: DS.Space.s3) {
             tokenMark
             Text(el.str(0))
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(el.str(0) == "Received" ? DS.confirmInk : DS.textSecondary)
                 .frame(width: 70, alignment: .leading)
             VStack(alignment: .leading, spacing: 2) {
-                Text(el.str(1)).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text(el.str(1)).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                 if !el.str(2).isEmpty {
-                    Text(el.str(2)).dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
             }
             Spacer()
@@ -2963,7 +2963,7 @@ private struct GenAgendaRow: View {
         let next = el.str(3) == "next"
         HStack(spacing: DS.Space.s3) {
             Text(el.str(0))
-                .dsText(.subhead12).monospacedDigit()
+                .dsText(.subhead15).monospacedDigit()
                 .fontWeight(next ? .medium : .regular)
                 .foregroundStyle(DS.textPrimary)
                 .frame(width: 58, alignment: .trailing)
@@ -2972,10 +2972,10 @@ private struct GenAgendaRow: View {
                 .frame(width: 3, height: next ? 34 : 26)
             VStack(alignment: .leading, spacing: 2) {
                 Text(el.str(1))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary).lineLimit(1)
                 if !el.str(2).isEmpty {
-                    Text(el.str(2)).dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
             }
             Spacer()
@@ -2998,13 +2998,13 @@ private struct GenMailRow: View {
         let row = HStack(spacing: DS.Space.s3) {
             KindGlyph(kind: .mail, size: 28)
             VStack(alignment: .leading, spacing: 2) {
-                Text(el.str(0)).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text(el.str(0)).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                 if !el.str(1).isEmpty {
-                    Text(el.str(1)).dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    Text(el.str(1)).dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
             }
             Spacer()
-            Text(el.str(2)).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+            Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
         .padding(.horizontal, DS.Space.s4)
         .padding(.vertical, DS.Space.s1)
@@ -3027,9 +3027,9 @@ private struct GenPostRow: View {
             RemoteThumb(urlString: el.str(2), size: 28, fallback: el.str(0), circular: true)
             VStack(alignment: .leading, spacing: 2) {
                 if !el.str(0).isEmpty {
-                    Text(el.str(0)).dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(1)
+                    Text(el.str(0)).dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(1)
                 }
-                Text(el.str(1)).dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(2)
+                Text(el.str(1)).dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(2)
             }
             Spacer(minLength: 0)
         }
@@ -3046,13 +3046,13 @@ private struct GenTakeawayCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(el.str(0))
-                .dsText(.label12).foregroundStyle(DS.textSecondary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
             Text(el.str(1))
-                .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                .dsText(.heading20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if !el.str(2).isEmpty {
                 Text(el.str(2))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -3110,12 +3110,12 @@ private struct GenFaces: View {
                 VStack(alignment: .leading, spacing: DS.Space.s3) {
                     if !el.str(0).isEmpty {
                         Text(el.str(0))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                     }
                     if !el.str(1).isEmpty {
                         Text(el.str(1))
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
                     // A horizontal roster rather than a wrapping cluster: the
                     // faces are different SIZES, and a wrap packs unequal
@@ -3145,7 +3145,7 @@ private struct GenFaces: View {
                                                 .fill(ProjectHue.color(for: p.handle))
                                                 .overlay(
                                                     Text(String(p.handle.prefix(1)).uppercased())
-                                                        .dsText(.heading17)
+                                                        .dsText(.heading20)
                                                         .foregroundStyle(.white)
                                                 )
                                                 .frame(width: size(i), height: size(i))
@@ -3156,7 +3156,7 @@ private struct GenFaces: View {
                                                         circular: true)
                                         }
                                         Text(p.handle)
-                                            .dsText(.label12)
+                                            .dsText(.label15)
                                             .foregroundStyle(DS.textTertiary)
                                             .lineLimit(1)
                                             .frame(maxWidth: size(i) + 16)
@@ -3221,12 +3221,12 @@ private struct GenContactSheet: View {
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     if !el.str(0).isEmpty {
                         Text(el.str(0))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                     }
                     if !el.str(1).isEmpty {
                         Text(el.str(1))
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
                     LazyVGrid(columns: columns, spacing: 6) {
                         ForEach(Array(shots.enumerated()), id: \.offset) { i, shot in
@@ -3344,7 +3344,7 @@ private struct GenRunway: View {
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     if !el.str(0).isEmpty {
                         Text(el.str(0))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                     }
                     GeometryReader { geo in
@@ -3416,11 +3416,11 @@ private struct GenRunway: View {
                         overdue: dots.filter { $0.at < now }.count)))
                     HStack {
                         Text(el.str(3).isEmpty ? "now" : el.str(3))
-                            .dsText(.label12).foregroundStyle(DS.textTertiary)
+                            .dsText(.label15).foregroundStyle(DS.textTertiary)
                         Spacer(minLength: 0)
                         if !el.str(4).isEmpty {
                             Text(el.str(4))
-                                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                                .dsText(.label15).foregroundStyle(DS.textTertiary)
                         }
                     }
                 }
@@ -3439,18 +3439,18 @@ private struct GenApprovalCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(el.str(0))
-                .dsText(.label12).foregroundStyle(DS.textSecondary)
+                .dsText(.label15).foregroundStyle(DS.textSecondary)
             Text(el.str(1))
-                .dsText(.heading17).foregroundStyle(DS.textPrimary)
+                .dsText(.heading20).foregroundStyle(DS.textPrimary)
                 .fixedSize(horizontal: false, vertical: true)
             if !el.str(2).isEmpty {
-                Text(el.str(2)).dsText(.subhead12).foregroundStyle(DS.textSecondary).lineLimit(2)
+                Text(el.str(2)).dsText(.subhead15).foregroundStyle(DS.textSecondary).lineLimit(2)
             }
             HStack(spacing: DS.Space.s2) {
-                Text("Approve").dsText(.label12).foregroundStyle(.black)
+                Text("Approve").dsText(.label15).foregroundStyle(.black)
                     .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
                     .background(DS.confirm, in: Capsule(style: .continuous))
-                Text("Deny").dsText(.label12).foregroundStyle(DS.textPrimary)
+                Text("Deny").dsText(.label15).foregroundStyle(DS.textPrimary)
                     .padding(.horizontal, DS.Space.s4).frame(minHeight: 32)
                     .background(DS.fillFaint, in: Capsule(style: .continuous))
             }
@@ -3503,14 +3503,14 @@ private struct GenValueSpark: View {
                 let chart = TokenChart(closes: series, price: series.last ?? 0, change: change)
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     HStack(spacing: DS.Space.s2) {
-                        Text(el.str(0)).dsText(.body17)
+                        Text(el.str(0)).dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                         Spacer(minLength: DS.Space.s2)
                         if let scrubIndex, series.indices.contains(scrubIndex) {
                             // One claim at a time: mid-scrub the slot states
                             // the sample, not the range's delta.
                             Text(TokenChartStyle.priceText(series[scrubIndex]))
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(DS.textPrimary)
                                 // Tabular, because it rolls — see `LiveTimeText` (prd §586).
                                 .monospacedDigit()
@@ -3530,7 +3530,7 @@ private struct GenValueSpark: View {
                             }
                         }
                     if !el.str(1).isEmpty {
-                        Text(el.str(1)).dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        Text(el.str(1)).dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -3585,11 +3585,11 @@ private struct GenBars: View {
                 let order = risingOrder
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     if !el.str(0).isEmpty {
-                        Text(el.str(0)).dsText(.body17)
+                        Text(el.str(0)).dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                     }
                     if !el.str(1).isEmpty {
-                        Text(el.str(1)).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                        Text(el.str(1)).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     }
                     HStack(alignment: .bottom, spacing: DS.Space.s2) {
                         ForEach(Array(counts.enumerated()), id: \.offset) { i, c in
@@ -3619,7 +3619,7 @@ private struct GenBars: View {
                                                    value: risen)
                                 }
                                 if i < labels.count {
-                                    Text(labels[i]).dsText(.label12)
+                                    Text(labels[i]).dsText(.label15)
                                         .foregroundStyle(last ? DS.textSecondary : DS.textTertiary)
                                         .lineLimit(1)
                                 }
@@ -3659,12 +3659,12 @@ private struct GenChartCard: View {
     var body: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             if !el.str(0).isEmpty {
-                Text(el.str(0)).dsText(.body17)
+                Text(el.str(0)).dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
             }
             TokenChartView(chain: el.str(1), address: el.str(2)) {
                 Text("Couldn't load this chart.")
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -3696,7 +3696,7 @@ private struct GenStatRow: View {
                         VStack(alignment: .leading, spacing: DS.Space.s1) {
                             Text(t.value).dsText(.heading24).foregroundStyle(DS.textPrimary)
                                 .monospacedDigit().lineLimit(1).minimumScaleFactor(0.7)
-                            Text(t.label).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                            Text(t.label).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                                 .lineLimit(1)
                         }
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -3733,7 +3733,7 @@ private struct GenAllocBar: View {
             if segs.count >= 2, total > 0 {
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     if !el.str(0).isEmpty {
-                        Text(el.str(0)).dsText(.body17)
+                        Text(el.str(0)).dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                     }
                     GeometryReader { geo in
@@ -3752,7 +3752,7 @@ private struct GenAllocBar: View {
                     .chartWipe(reduceMotion: reduceMotion)
                     Text(segs.map { "\($0.label) \(Int(($0.usd / total * 100).rounded()))%" }
                         .joined(separator: " · "))
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(DS.Space.s4)
@@ -3805,7 +3805,7 @@ private struct GenDial: View {
             if !figure.isEmpty {
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     if !el.str(0).isEmpty {
-                        Text(el.str(0)).dsText(.body17)
+                        Text(el.str(0)).dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                     }
                     FigureView(figure: figure, reduceMotion: reduceMotion)
@@ -3863,14 +3863,14 @@ private struct GenSourceMix: View {
                 VStack(alignment: .leading, spacing: DS.Space.s2) {
                     if !el.str(0).isEmpty {
                         Text(el.str(0))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textPrimary)
                     }
                     pack
                         .frame(height: mapHeight)
                     if !el.str(1).isEmpty {
                         Text(el.str(1))
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textTertiary)
                     }
                 }

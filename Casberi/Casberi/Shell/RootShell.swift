@@ -4892,7 +4892,7 @@ private struct CaptureFlight: View {
             HStack(spacing: DS.Space.s2) {
                 KindGlyph(kind: flight.kind, size: 24)
                 Text(flight.title)
-                    .dsText(.subhead12).foregroundStyle(DS.textPrimary)
+                    .dsText(.subhead15).foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
             }
             .padding(.horizontal, DS.Space.s3)

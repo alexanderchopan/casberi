@@ -35,7 +35,7 @@ struct NymisReadingSheet: View {
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
                 Text(verbatim: String(localized: "Read by Nymis \(reading.scannedAt.formatted(.dateTime.month(.abbreviated).day().hour().minute()))"))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
             }
             .frame(maxWidth: .infinity)
             .padding(.top, DS.Space.s4)
@@ -48,7 +48,7 @@ struct NymisReadingSheet: View {
                     : [reading.overview, reading.financial].compactMap { $0 }
                 ForEach(paragraphs, id: \.self) { text in
                     Text(verbatim: text)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.bottom, DS.Space.s3)
                 }
@@ -77,7 +77,7 @@ struct NymisReadingSheet: View {
                             Text("Nymis couldn't read all of this address's activity, so some links may be missing.")
                         }
                     }
-                    .dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    .dsText(.subhead15).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, DS.Space.s2)
                 }
@@ -99,11 +99,11 @@ struct NymisReadingSheet: View {
     /// One label/value row; a related address stands in from the label.
     private func factRow(_ label: String, _ value: String?, inset: Bool = false) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
-            Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(verbatim: label).dsText(.body20).foregroundStyle(DS.textPrimary)
                 .padding(.leading, inset ? DS.Space.s4 : 0)
             Spacer(minLength: DS.Space.s2)
             if let value {
-                Text(verbatim: value).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: value).dsText(.body20).foregroundStyle(DS.textSecondary)
                     .multilineTextAlignment(.trailing)
             }
         }
@@ -128,15 +128,15 @@ struct NymisReadingSheet: View {
         if reading.findings.isEmpty, (reading.facts ?? []).isEmpty {
             // Nymis: an empty list does not prove no exposure.
             Text("Nymis found nothing that gives this address away, which doesn't prove nothing does.")
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.vertical, DS.Space.s2)
         }
         ForEach(reading.findings, id: \.self) { finding in
             VStack(alignment: .leading, spacing: DS.Space.s1) {
-                Text(verbatim: finding.title).dsText(.body17).foregroundStyle(DS.textPrimary)
+                Text(verbatim: finding.title).dsText(.body20).foregroundStyle(DS.textPrimary)
                 if !finding.explanation.isEmpty {
-                    Text(verbatim: finding.explanation).dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: finding.explanation).dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             }
             .fixedSize(horizontal: false, vertical: true)

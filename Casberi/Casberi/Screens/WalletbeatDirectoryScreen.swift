@@ -74,7 +74,7 @@ struct WalletbeatDirectoryScreen: View {
 						ForEach(Order.allCases) { option in
 							Button(action: { DSHaptic.tap(); order = option }) {
 								Text(option.label)
-									.dsText(.subhead12)
+									.dsText(.subhead15)
 									.foregroundStyle(order == option ? DS.textPrimary : DS.textTertiary)
 							}
 							.buttonStyle(RowPress())
@@ -118,7 +118,7 @@ struct WalletbeatDirectoryScreen: View {
 			WalletbeatMark(name: entry.name, walletID: entry.id)
 			VStack(alignment: .leading, spacing: 2) {
 				Text(entry.name)
-					.dsText(.body17)
+					.dsText(.body20)
 					.foregroundStyle(DS.textPrimary)
 					.lineLimit(1)
 				// ITS OWN LINE, deliberately. It could be squeezed into the fact line
@@ -129,7 +129,7 @@ struct WalletbeatDirectoryScreen: View {
 				// ruling below is left exactly as it was.
 				if connected.contains(entry.id) {
 					Text(WalletbeatCopy.connectedMarker)
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.pickInk)
 				}
 				HStack(spacing: DS.Space.s2) {
@@ -138,18 +138,18 @@ struct WalletbeatDirectoryScreen: View {
 					// describes what they found and have not seen fixed.
 					if openIncidents.contains(entry.id) {
 						Text(String(localized: "Unresolved incident"))
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.attentionInk)
 					}
 					Text(WalletbeatCopy.coverage(counts))
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.textTertiary)
 					// Walletbeat's own maturity stage, where they publish one. Hardware
 					// wallets have none in their schema, so this is absent rather than
 					// showing a dash — an empty slot on two-thirds of the list.
 					if let stage = entry.stage {
 						Text(stage)
-							.dsText(.label12)
+							.dsText(.label15)
 							.foregroundStyle(DS.textSecondary)
 					}
 				}
@@ -160,13 +160,13 @@ struct WalletbeatDirectoryScreen: View {
 			// offering a control that would do nothing.
 			if watching {
 				Text(String(localized: "Following"))
-					.dsText(.label12)
+					.dsText(.label15)
 					.foregroundStyle(DS.textTertiary)
 					.frame(width: 58, alignment: .trailing)
 			} else {
 				Button(action: { watch(entry) }) {
 					Text(String(localized: "Follow"))
-						.dsText(.label12)
+						.dsText(.label15)
 						.foregroundStyle(DS.pickInk)
 						.frame(width: 58, alignment: .trailing)
 				}

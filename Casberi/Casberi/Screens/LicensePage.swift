@@ -81,7 +81,7 @@ struct LicensePage: View {
             VStack(alignment: .leading, spacing: DS.Space.s4) {
                 ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
                     Text(text)
-                        .dsText(.reading17)
+                        .dsText(.reading20)
                         .foregroundStyle(DS.textSecondary)
                         .textSelection(.enabled)
                 }

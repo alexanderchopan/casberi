@@ -32,7 +32,7 @@ struct DSHomeDoor: View {
                 Text(verbatim: "\(count)").monospacedDigit()
             }
         }
-        .dsText(.body17)
+        .dsText(.body20)
         .fontWeight(.medium)
         .foregroundStyle(tone == .attention ? DS.attentionInk : DS.textPrimary)
         .lineLimit(1)
@@ -97,7 +97,7 @@ struct DSHomeFactRow: View {
             if items.count > 1 { line(Array(items.prefix(1)), whole: true) }
             line(Array(items.prefix(1)), whole: false)
         }
-        .dsText(.fact15)
+        .dsText(.label15)
         .lineLimit(1)
         // Home's rows are the ledger's (prd §1955).
         .frame(maxWidth: .infinity, minHeight: DSFeed.headHeight, alignment: .leading)

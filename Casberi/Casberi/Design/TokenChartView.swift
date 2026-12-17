@@ -169,7 +169,7 @@ struct TokenDeltaPill: View {
             ? "\(TokenChartStyle.directionGlyph(up: change > 0)) \(number)" : number
         let text = label.isEmpty ? value : "\(value) · \(label)"
         Text(text)
-            .dsText(compact ? .label12 : .subhead12)
+            .dsText(compact ? .label15 : .subhead15)
             .monospacedDigit()
             // A delta that updates ROLLS its digits instead of blinking
             // (2026-08-04, the microanimation pass) — the crown's own
@@ -880,7 +880,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                         .frame(maxWidth: .infinity)
                     if let note {
                         Text(note)
-                            .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                            .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     }
                 }
             }
@@ -901,7 +901,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                 sinceWatchedLine(chart)
                 if let note {
                     Text(note)
-                        .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                        .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 }
             }
         } else {
@@ -935,7 +935,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                 TokenDeltaPill(change: change,
                                label: "since \(since.date.formatted(.dateTime.month(.abbreviated).day()))")
                 Text("you followed at \(TokenChartStyle.priceText(since.price))")
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
             // Hero centers everything — a left-hung line under a centered
@@ -1017,7 +1017,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
     @ViewBuilder private func chipsOrCoarseLabel(_ chart: TokenChart) -> some View {
         if chart.coarse {
             Text("24h")
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
         } else {
             rangeChips
         }
@@ -1194,7 +1194,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                     .position(x: plot.minX + x, y: plot.minY + y)
                 if let ago = range.agoLabel(indexFromEnd: closes.count - 1 - i) {
                     Text(ago)
-                        .dsText(.label12).foregroundStyle(DS.textSecondary)
+                        .dsText(.label15).foregroundStyle(DS.textSecondary)
                         .monospacedDigit()
                         .position(x: min(max(plot.minX + x, plot.minX + 28), plot.maxX - 28),
                                   y: plot.minY - 9)
@@ -1216,7 +1216,7 @@ struct TokenChartView<R: PriceRange, Fallback: View>: View {
                 .frame(width: 2.5, height: 2.5)
                 .position(x: x, y: dotY)
             Text(text)
-                .dsText(.label12).foregroundStyle(DS.textTertiary)
+                .dsText(.label15).foregroundStyle(DS.textTertiary)
                 .monospacedDigit()
                 .position(x: min(max(x, plot.minX + 28), plot.maxX - 28), y: labelY)
         }

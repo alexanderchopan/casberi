@@ -288,7 +288,7 @@ struct FeedLedeCard: View {
                 bodyBlock(face.takesLadder ? rungs : [], fit: fit)
                 if let note {
                     Text(note)
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(2)
                         .fixedSize(horizontal: false, vertical: true)
@@ -400,7 +400,7 @@ struct FeedLedeCard: View {
                         .minimumScaleFactor(0.7)
                     if let unit = amount.unit {
                         Text(verbatim: unit)
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                     }
@@ -417,13 +417,13 @@ struct FeedLedeCard: View {
             // row is FOR (`FeedLedeFace`'s own words for why money beats a
             // picture), and this says who it was with.
             Text(receipt.map { partyLine($0) } ?? thing.title)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             if let sentence = receipt?.sentence, !sentence.isEmpty {
                 Text(sentence)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(2)
                     .fixedSize(horizontal: false, vertical: true)
@@ -455,13 +455,13 @@ struct FeedLedeCard: View {
                     .minimumScaleFactor(0.7)
             }
             Text(thing.title)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
             if let when = dueDetail {
                 Text(when)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(1)
             }
@@ -580,7 +580,7 @@ struct FeedLedeCard: View {
                            restsOnMark: discIsMark(castFace: castFace))
             if let label {
                 Text(verbatim: label)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
             }
@@ -598,12 +598,12 @@ struct FeedLedeCard: View {
                 words: words, author: SocialRoomSource.author(of: thing),
                 notice: !SocialRoomSource.hasOwnWords(thing)) {
                 Text(verbatim: SocialRoomSource.author(of: thing))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
             }
             Text(thing.source)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
                 .lineLimit(1)
             if !ageless { LiveTimeText(date: thing.capturedAt) }
@@ -687,19 +687,19 @@ struct FeedLedeCard: View {
                 LiveTimeText(date: thing.capturedAt)
             }
         }
-        .dsText(.subhead12)
+        .dsText(.subhead15)
         .foregroundStyle(DS.textSecondary)
         .lineLimit(1)
     }
 
     /// SOCIAL C: the cast is the picture — every face on two rows at `shelf`
-    /// — and the sentence is its caption at `body17`, three lines. The roll is
+    /// — and the sentence is its caption at `body20`, three lines. The roll is
     /// the ladder's own cast rung, read once in `liveBody`; this face draws
     /// it itself and passes the ladder nothing, so the shelf is never drawn
     /// twice.
     ///
     /// The sentence takes the FIT's rung and lines (prd §905), not a fixed
-    /// `body17` × 3: every spelling of this face was identical, so the ladder
+    /// `body20` × 3: every spelling of this face was identical, so the ladder
     /// had nothing to choose between and a short sentence stood over half a
     /// well of air (user, 2026-09-24).
     @ViewBuilder private func castBlock(_ rungs: [BodyRung], fit: Fit) -> some View {
@@ -731,7 +731,7 @@ struct FeedLedeCard: View {
     }
 
     /// LIFE B: the date tile beside the title — the day at `heading24`, the
-    /// month at `label12`, on the faint fill — and the moment's line under
+    /// month at `label15`, on the faint fill — and the moment's line under
     /// the title: the time (or the day, further out) and how far off it is.
     /// The place and the tags are the ladder's (`facts`, `tags`), so nothing
     /// here says them twice.
@@ -743,7 +743,7 @@ struct FeedLedeCard: View {
                         .dsText(.heading24)
                         .foregroundStyle(DS.textPrimary)
                     Text(verbatim: when.formatted(.dateTime.month(.abbreviated)).uppercased())
-                        .dsText(.label12)
+                        .dsText(.label15)
                         .foregroundStyle(DS.textSecondary)
                 }
                 .frame(width: Self.dateTileSide, height: Self.dateTileSide)
@@ -757,12 +757,12 @@ struct FeedLedeCard: View {
                         .fixedSize(horizontal: false, vertical: true)
                     if let qualifier {
                         Text(verbatim: qualifier)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                     }
                     Text(verbatim: "\(momentClock(when)) · \(FeedLedeFace.dueLine(when))")
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -803,23 +803,23 @@ struct FeedLedeCard: View {
         }
     }
 
-    /// NOTES B: the note reads. Its title small (`heading17`), its first
-    /// lines as prose at `body17`, as many as the box holds under the eyebrow
+    /// NOTES B: the note reads. Its title small (`heading20`), its first
+    /// lines as prose at `body20`, as many as the box holds under the eyebrow
     /// and above the foot. The body is `NoteSheetSource.body(for:)` — the
     /// sheet's own words, never a model's (§645) — read once in `liveBody`.
     ///
     /// **A SHORT NOTE CLIMBS THE LADDER (prd §1472, amending §908's "no
-    /// ladder").** At seven lines of `body17` under a `heading17` title, a
+    /// ladder").** At seven lines of `body20` under a `heading20` title, a
     /// two-line note left most of the box black. The large and mid tiers draw
     /// the title at the ladder's statement rung (28, 24) and the whole note
-    /// at `body17` with no cut, so a note that does not fit at those sizes
+    /// at `body20` with no cut, so a note that does not fit at those sizes
     /// falls through to the regular tier, which is Notes B as it was: a cover
     /// keeps its content before its growth (§905).
     private func proseBlock(_ prose: String, fit: Fit) -> some View {
         let grown = fit.tier != .regular
         return VStack(alignment: .leading, spacing: DS.Space.s2) {
             Text(words)
-                .dsText(grown ? fit.statementRung : .heading17)
+                .dsText(grown ? fit.statementRung : .heading20)
                 .foregroundStyle(DS.textPrimary)
                 .lineLimit(grown ? 2 : 1)
                 .fixedSize(horizontal: false, vertical: grown)
@@ -827,7 +827,7 @@ struct FeedLedeCard: View {
                 tickableProse(prose, fit: fit)
             } else {
                 Text(verbatim: prose)
-                    .dsText(fit.tier == .poster ? .reading22 : .body17)
+                    .dsText(fit.tier == .poster ? .reading22 : .body20)
                     .foregroundStyle(DS.textPrimary)
                     .multilineTextAlignment(.leading)
                     .lineLimit(grown ? nil : Self.proseLines(fit))
@@ -855,7 +855,7 @@ struct FeedLedeCard: View {
         let offset = max(0, (NoteChecklist.progress(thing.content)?.total ?? 0) - shownItems)
         // The rung's own leading between lines (prd §1099), as the prose
         // beside it draws them.
-        VStack(alignment: .leading, spacing: DSTextStyle.body17.lineSpacing) {
+        VStack(alignment: .leading, spacing: DSTextStyle.body20.lineSpacing) {
             ForEach(Array(lines.enumerated()), id: \.offset) { index, line in
                 if Self.isItemLine(line) {
                     let ordinal = offset + lines[..<index].filter(Self.isItemLine).count
@@ -877,7 +877,7 @@ struct FeedLedeCard: View {
                         .accessibilityLabel(Text(verbatim: String(line.dropFirst(NoteChecklist.editorMark.count))))
                         .accessibilityValue(done ? Text("Done") : Text("Not done"))
                         Text(verbatim: String(line.dropFirst(NoteChecklist.editorMark.count)))
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(done ? DS.textTertiary : DS.textPrimary)
                             .lineLimit(1)
                             // Drawn across, not stamped on (prd §1199).
@@ -885,7 +885,7 @@ struct FeedLedeCard: View {
                     }
                 } else {
                     Text(verbatim: line)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                 }
@@ -956,7 +956,7 @@ struct FeedLedeCard: View {
                     .lineLimit(1)
                 if let line = mediaLine {
                     Text(verbatim: line)
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                 }
@@ -967,7 +967,7 @@ struct FeedLedeCard: View {
                         LiveTimeText(date: thing.capturedAt)
                     }
                 }
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textTertiary)
             }
             .padding(.horizontal, DS.Space.s4)
@@ -1048,7 +1048,7 @@ struct FeedLedeCard: View {
         return ["http", "https", "at"].contains(scheme)
     }
 
-    /// More than the largest spelling's six `body17` lines can draw.
+    /// More than the largest spelling's six `body20` lines can draw.
     private static let excerptCeiling = 600
 
     // MARK: - The body ladder (prd §772)
@@ -1081,13 +1081,13 @@ struct FeedLedeCard: View {
         /// note is set larger where a second thing would have filled the
         /// air. 34, the screen name's own rung and no larger (§1006).
         case poster
-        /// `heading28` words, `body17` lede, two face rows. It was
+        /// `heading28` words, `body20` lede, two face rows. It was
         /// `heading40` until prd §1006: 40 heavy under a 34pt screen name
         /// made the card, not the screen, the largest words on the page.
         case large
-        /// `heading24` words, `body17` lede, two face rows.
+        /// `heading24` words, `body20` lede, two face rows.
         case mid
-        /// What §772 drew: `heading24`, `subhead12`, one row.
+        /// What §772 drew: `heading24`, `subhead15`, one row.
         case regular
     }
 
@@ -1108,8 +1108,8 @@ struct FeedLedeCard: View {
         var ledeRung: DSTextStyle {
             switch tier {
             case .poster: .reading22
-            case .large, .mid: .body17
-            case .regular: .subhead12
+            case .large, .mid: .body20
+            case .regular: .subhead15
             }
         }
         /// How many rows of faces the cast shelf may take.

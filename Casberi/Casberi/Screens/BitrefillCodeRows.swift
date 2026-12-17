@@ -34,14 +34,14 @@ struct BitrefillCodeRows: View {
                     }
                     if let text = r.instructions {
                         Text(verbatim: text)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                             .fixedSize(horizontal: false, vertical: true)
                             .padding(.top, DS.Space.s2)
                     }
                     if r.isEmpty, r.instructions == nil {
                         Text("Bitrefill is still delivering it")
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                     }
                 } else {
@@ -52,7 +52,7 @@ struct BitrefillCodeRows: View {
                     .disabled(reading)
                     if let note {
                         Text(verbatim: note)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.attentionInk)
                             .fixedSize(horizontal: false, vertical: true)
                     }

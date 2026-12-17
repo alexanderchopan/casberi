@@ -345,7 +345,7 @@ struct SafeScreen: View {
                         Image(systemName: "exclamationmark.triangle.fill").dsGlyph(.body)
                             .foregroundStyle(DS.destructive)
                         DSProse.text("\(AddressTail.short(safe.safeAddress)) needs all \(safe.ownerCount) owners. Add one more as a spare.")
-                            .dsText(.body17).foregroundStyle(DS.textPrimary)
+                            .dsText(.body20).foregroundStyle(DS.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                     .frame(minHeight: AccountLines.pitch)
@@ -353,7 +353,7 @@ struct SafeScreen: View {
             }
             if let signerError {
                 Text(verbatim: signerError)
-                    .dsText(.body17).foregroundStyle(DS.destructiveInk)
+                    .dsText(.body20).foregroundStyle(DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .settleIn()
             }
@@ -485,11 +485,11 @@ struct SafeScreen: View {
         return VStack(alignment: .leading, spacing: DS.Space.s3) {
             VStack(alignment: .leading, spacing: DS.Space.s1) {
                 Text(verbatim: SafeSignChecks.host(check.url) ?? check.url)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 Text("Pair as a co-signer").dsText(.heading24).foregroundStyle(DS.textPrimary)
             }
             if let line = SafeSignChecks.line(check.verdict) {
-                Text(verbatim: line).dsText(.body17).foregroundStyle(ink)
+                Text(verbatim: line).dsText(.body20).foregroundStyle(ink)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if case .scam(_, let says, let really) = check.verdict {
@@ -499,7 +499,7 @@ struct SafeScreen: View {
             Button {
                 Task { await SafePeer.answer(pair: true) }
             } label: {
-                Text("Pair anyway").dsText(.body17).foregroundStyle(ink).frame(minHeight: 44)
+                Text("Pair anyway").dsText(.body20).foregroundStyle(ink).frame(minHeight: 44)
             }
             .buttonStyle(RowPress())
             DSSlabDoor(title: String(localized: "Don't pair"), systemImage: "xmark", opens: false) {
@@ -513,9 +513,9 @@ struct SafeScreen: View {
 
     private func pairFact(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
-            Text(verbatim: label).dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: label).dsText(.body20).foregroundStyle(DS.textSecondary)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: value).dsText(.body17).foregroundStyle(DS.textPrimary)
+            Text(verbatim: value).dsText(.body20).foregroundStyle(DS.textPrimary)
         }
         .frame(minHeight: DSFeed.headHeight)
     }
@@ -533,7 +533,7 @@ struct SafeScreen: View {
                                      gasToken: "0x0000000000000000000000000000000000000000",
                                      refundReceiver: "0x0000000000000000000000000000000000000000", nonce: 42)
             VStack(alignment: .leading, spacing: DS.Space.s2) {
-                Text(verbatim: "Approve USDC").dsText(.body17).foregroundStyle(DS.textPrimary)
+                Text(verbatim: "Approve USDC").dsText(.body20).foregroundStyle(DS.textPrimary)
                 SafeSignDetails(chainId: 1, safe: "0x5A1E7C93b0d24F86a1C3E5b7d9f0A2C4E6B8d203", tx: tx,
                                 calls: [(tx.to, tx.data)], words: ["Approve USDC"], opened: true)
             }

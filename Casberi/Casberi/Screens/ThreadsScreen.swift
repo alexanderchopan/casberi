@@ -55,7 +55,7 @@ struct ThreadsScreen: View {
                         .foregroundStyle(DS.brandInk)
                     Text(ThreadsLiveAuth.username.map { String(localized: "Signed in as @\($0)") }
                          ?? String(localized: "Signed in"))
-                        .dsText(.body17).foregroundStyle(DS.textPrimary)
+                        .dsText(.body20).foregroundStyle(DS.textPrimary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
                 }

@@ -47,11 +47,11 @@ struct NerdWalletScreen: View {
         } label: {
             HStack(spacing: DS.Space.s3) {
                 Text("Follow NerdWallet")
-                    .dsText(.body17).foregroundStyle(DS.textPrimary)
+                    .dsText(.body20).foregroundStyle(DS.textPrimary)
                 Spacer()
                 if following {
                     Image(systemName: "checkmark")
-                        .dsText(.body17).foregroundStyle(DS.pickInk)
+                        .dsText(.body20).foregroundStyle(DS.pickInk)
                 }
             }
             .frame(minHeight: AccountFactRow.height)
@@ -63,11 +63,11 @@ struct NerdWalletScreen: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner()
                 Text("Reading NerdWallet…")
-                    .dsText(.body17).foregroundStyle(DS.textTertiary)
+                    .dsText(.body20).foregroundStyle(DS.textTertiary)
             }
         } else if let lastResult {
             Text(lastResult)
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
         }
         // The one sentence this page is allowed (§748), and it earns its place
         // by saying the thing the switch cannot: what this seat is NOT. The

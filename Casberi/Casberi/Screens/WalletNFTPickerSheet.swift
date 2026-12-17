@@ -83,7 +83,7 @@ struct WalletNFTPickerSheet: View {
         HStack(spacing: DS.Space.s2) {
             DSSpinner(size: .regular)
             Text(String(localized: "Reading \(label)…"))
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, DS.Space.s4)
@@ -173,13 +173,13 @@ struct WalletNFTPickerSheet: View {
             .animation(reduceMotion ? nil : DS.Motion.standard, value: on)
 
             Text(collection.name)
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(on ? DS.textPrimary : DS.textSecondary)
                 .lineLimit(1)
             Text(collection.count == 1
                  ? String(localized: "1 piece")
                  : String(localized: "\(collection.count) pieces"))
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
                 .lineLimit(1)
         }

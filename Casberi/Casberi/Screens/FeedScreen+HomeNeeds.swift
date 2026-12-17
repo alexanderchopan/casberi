@@ -33,7 +33,7 @@ extension FeedScreen {
             let shown = folds && !fold.asksOpen ? Array(asks.prefix(Self.homeAsksShown)) : asks
             VStack(alignment: .leading, spacing: 0) {
                 Text(verbatim: WalletSection.needsYou.label)
-                    .dsText(.fact15).foregroundStyle(DS.attentionInk)
+                    .dsText(.label15).foregroundStyle(DS.attentionInk)
                     .padding(.bottom, DS.Space.s1)
                     .accessibilityAddTraits(.isHeader)
                 ForEach(shown) { ask in
@@ -79,7 +79,7 @@ extension FeedScreen {
                 VStack(alignment: .leading, spacing: 0) {
                     Text(verbatim: ask.title).dsText(.heading20).fontWeight(.medium)
                         .foregroundStyle(DS.textPrimary).lineLimit(2)
-                    Text(verbatim: ask.line).dsText(.fact15)
+                    Text(verbatim: ask.line).dsText(.label15)
                         .foregroundStyle(DS.textSecondary).lineLimit(typeSize.isAccessibilitySize ? 3 : 1)
                 }
                 .multilineTextAlignment(.leading)

@@ -38,10 +38,10 @@ struct BeatReadingSheet: View {
                     .dsText(.heading24).foregroundStyle(DS.textPrimary)
                     .multilineTextAlignment(.center)
                 Text(verbatim: String(localized: "Read from \(kind.source) \(reading.scannedAt.formatted(.dateTime.month(.abbreviated).day().hour().minute()))"))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                 if let asOf = reading.networksAsOf {
                     Text("Networks as of \(asOf.formatted(.dateTime.month(.abbreviated).day()))")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -51,7 +51,7 @@ struct BeatReadingSheet: View {
                 SheetCard(name: reading.since.map { String(localized: "Since \($0.formatted(.dateTime.month(.abbreviated).day()))") }
                           ?? String(localized: "Since your last scan")) {
                     ForEach(reading.changes, id: \.self) { change in
-                        Text(verbatim: change).dsText(.body17).foregroundStyle(DS.textPrimary)
+                        Text(verbatim: change).dsText(.body20).foregroundStyle(DS.textPrimary)
                             .fixedSize(horizontal: false, vertical: true)
                             .frame(maxWidth: .infinity, alignment: .leading)
                             .padding(.vertical, DS.Space.s2)
@@ -69,7 +69,7 @@ struct BeatReadingSheet: View {
                             withAnimation(DS.Motion.standard) { _ = opened.insert(place.id) }
                         } label: {
                             Text("\(place.findings.count - shown.count) more from \(kind.source)")
-                                .dsText(.body17).foregroundStyle(DS.pickInk)
+                                .dsText(.body20).foregroundStyle(DS.pickInk)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                                 .padding(.vertical, DS.Space.s2)
                                 .contentShape(Rectangle())
@@ -119,10 +119,10 @@ struct BeatReadingSheet: View {
 
     private func findingView(_ finding: BeatScan.Finding) -> some View {
         VStack(alignment: .leading, spacing: DS.Space.s1) {
-            Text(verbatim: finding.title).dsText(.body17)
+            Text(verbatim: finding.title).dsText(.body20)
                 .foregroundStyle(finding.tone == .flagged ? DS.attentionInk : DS.textPrimary)
             if !finding.detail.isEmpty {
-                Text(verbatim: finding.detail).dsText(.body17).foregroundStyle(DS.textSecondary)
+                Text(verbatim: finding.detail).dsText(.body20).foregroundStyle(DS.textSecondary)
             }
         }
         .fixedSize(horizontal: false, vertical: true)
@@ -137,15 +137,15 @@ struct BeatReadingSheet: View {
         HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
             Text(verbatim: [place.role, place.stage, amounts[place.id].map(WalletValue.money)]
                 .compactMap { $0 }.joined(separator: " · "))
-                .dsText(.body17).foregroundStyle(DS.textSecondary)
+                .dsText(.body20).foregroundStyle(DS.textSecondary)
             Spacer(minLength: DS.Space.s2)
-            Text(verbatim: place.tone.word).dsText(.body17)
+            Text(verbatim: place.tone.word).dsText(.body20)
                 .foregroundStyle(place.tone == .flagged ? DS.attentionInk : DS.textSecondary)
         }
         .padding(.vertical, DS.Space.s2)
         .accessibilityElement(children: .combine)
         if place.findings.isEmpty {
-            Text(verbatim: place.line).dsText(.body17).foregroundStyle(DS.textSecondary)
+            Text(verbatim: place.line).dsText(.body20).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.bottom, DS.Space.s2)
         }

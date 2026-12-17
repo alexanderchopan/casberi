@@ -38,12 +38,12 @@ struct AssetRosterSlot<Mark: View>: View {
                 .frame(width: Self.markSize, height: Self.markSize)
             VStack(spacing: 2) {
                 Text(label)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 if let price {
                     Text(TokenChartStyle.priceText(price))
-                        .dsText(.label12).foregroundStyle(DS.textTertiary)
+                        .dsText(.label15).foregroundStyle(DS.textTertiary)
                         .monospacedDigit()
                         .lineLimit(1)
                 }

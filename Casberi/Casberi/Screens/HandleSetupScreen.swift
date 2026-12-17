@@ -617,7 +617,7 @@ struct HandleSetupScreen: View {
         }
         if !omniHits.isEmpty {
             Text(AccountPageShape.onLabel(bridge.rawValue))
-                .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                 .padding(.top, DS.Space.s2)
         }
         ForEach(omniHits) { hit in
@@ -652,7 +652,7 @@ struct HandleSetupScreen: View {
         if let exportURL {
             ShareLink(item: exportURL) {
                 Text("Export as OPML")
-                    .dsText(.subhead12).foregroundStyle(DS.pickInk)
+                    .dsText(.subhead15).foregroundStyle(DS.pickInk)
                     .frame(maxWidth: .infinity)
             }
             .buttonStyle(.plain)

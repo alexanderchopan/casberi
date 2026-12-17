@@ -32,7 +32,7 @@ struct PrivateStepsPreview: View {
                     Text(verbatim: sentence(mode)).dsText(.heading34).foregroundStyle(DS.textPrimary)
                     if let total = steps.run?.total, steps.run?.ok == true {
                         Text(verbatim: String(localized: "Sent privately · \(total) s"))
-                            .dsText(.body17).foregroundStyle(DS.textSecondary)
+                            .dsText(.body20).foregroundStyle(DS.textSecondary)
                     }
                     Spacer()
                     if let run = steps.run {

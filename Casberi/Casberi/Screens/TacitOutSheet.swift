@@ -225,7 +225,7 @@ struct TacitOutSheet: View {
             withAnimation(DS.Motion.standard) { open = .amount }
         } label: {
             HStack(spacing: DS.Space.s2) {
-                Text(verbatim: name).dsText(.body17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
+                Text(verbatim: name).dsText(.body20).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
                 if picked { Image(systemName: "checkmark").dsGlyph(.body, weight: .semibold).foregroundStyle(DS.moveInk) }
             }
@@ -272,12 +272,12 @@ struct TacitOutSheet: View {
             // crowd this send's note is one of. It advises, never blocks.
             if let notes = account.reading?.chainNotes {
                 Text("Hidden among \(notes.formatted()) notes on the Tacit chain")
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             if case .failed(let why) = out.step {
                 // A failure in the attention ink, as every private send's.
-                Text(verbatim: PrivateSendSteps.shared.shown(why)).dsText(.body17).foregroundStyle(DS.attentionInk)
+                Text(verbatim: PrivateSendSteps.shared.shown(why)).dsText(.body20).foregroundStyle(DS.attentionInk)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
@@ -348,7 +348,7 @@ struct TacitOutSheet: View {
                         saving = payTo
                     } label: {
                         HStack(spacing: DS.Space.s2) {
-                            Text("Save \(AddressTail.short(payTo))").dsText(.heading17).foregroundStyle(DS.moveInk)
+                            Text("Save \(AddressTail.short(payTo))").dsText(.heading20).foregroundStyle(DS.moveInk)
                             Spacer(minLength: DS.Space.s2)
                         }
                         .frame(minHeight: DSFeed.headHeight)

@@ -27,21 +27,21 @@ struct AztecGasTray: View {
                 HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
                     Text(verbatim: FeedScreen.gasFigure(held))
                         .dsText(.price40).monospacedDigit().foregroundStyle(DS.textPrimary)
-                    Text(verbatim: "AZTEC").dsText(.body17).foregroundStyle(DS.textSecondary)
+                    Text(verbatim: "AZTEC").dsText(.body20).foregroundStyle(DS.textSecondary)
                     Spacer(minLength: DS.Space.s2)
                     if let word = Self.word(state) {
-                        Text(verbatim: word.words).dsText(.body17)
+                        Text(verbatim: word.words).dsText(.body20)
                             .foregroundStyle(word.attention ? DS.attentionInk : DS.textSecondary)
                     }
                 }
                 Text(verbatim: price.map { String(localized: "30 AZTEC, about \((30 * $0).formatted(.currency(code: "USD").precision(.fractionLength(2)))), plus Ethereum gas") }
                      ?? String(localized: "30 AZTEC, plus Ethereum gas"))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                 DSSlabButton(title: String(localized: "Add private gas"), systemImage: "fuelpump", busy: adding,
                              enabled: !adding && state != .arriving && !DemoMode.isActive) { add() }
                 if let failed {
-                    Text(verbatim: failed).dsText(.subhead12).foregroundStyle(DS.attentionInk)
+                    Text(verbatim: failed).dsText(.subhead15).foregroundStyle(DS.attentionInk)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }

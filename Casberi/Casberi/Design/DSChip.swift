@@ -50,11 +50,11 @@ struct Chip: View {
             // (2026-07-21: a squeezed row wrapped "Try with your key" into
             // "Try with / your key" inside a 28pt capsule).
             Text(text)
-                .dsText(.label12)
+                .dsText(.label15)
                 .lineLimit(1)
             if let count {
                 Text(verbatim: "\(count)")
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .monospacedDigit()
                     .opacity(0.7)
             }
@@ -143,7 +143,7 @@ struct DSRangeChips<Option: Hashable>: View {
                         onPick(r)
                     } label: {
                         Text(label(r))
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .fontWeight(r == range ? .semibold : .regular)
                             .foregroundStyle(r == range ? DS.textPrimary : DS.textTertiary)
                             // The pick crossfades (prd §966); the weight snaps,

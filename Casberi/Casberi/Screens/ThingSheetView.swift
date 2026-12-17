@@ -1037,8 +1037,8 @@ struct ThingSheetView: View {
                 //
                 // A note draws NOTHING here (prd §366) and that is the point:
                 // the generic content view is where a journal entry's prose was
-                // set at `body17` in `textSecondary` and cut at twelve
-                // lines. `noteHead` above sets the same words at `reading17` in
+                // set at `body20` in `textSecondary` and cut at twelve
+                // lines. `noteHead` above sets the same words at `reading20` in
                 // primary ink with a real disclosure, so leaving this on would
                 // print every entry twice, the second time worse.
                 //
@@ -1689,7 +1689,7 @@ struct ThingSheetView: View {
     /// THREE steps since 2026-08-02, not two. A one-liner gets the full
     /// display size and the drama that comes with it; a tweet-length post gets
     /// the pull-quote rung; and past `readingLength` the words leave the
-    /// display tier altogether for `reading17` — SF Pro Text, REGULAR weight,
+    /// display tier altogether for `reading20` — SF Pro Text, REGULAR weight,
     /// open leading.
     ///
     /// That third step is the fix. `heading24` had no upper bound, so a
@@ -1728,7 +1728,7 @@ struct ThingSheetView: View {
             .textSelection(.enabled)
             if !isSocialPost, let line = seam.line {
                 Text(verbatim: line)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
                     .textSelection(.enabled)
@@ -1759,7 +1759,7 @@ struct ThingSheetView: View {
             switch self {
             case .head: return .heading40
             case .title: return .heading24
-            case .reading: return .reading17
+            case .reading: return .reading20
             }
         }
     }
@@ -1772,7 +1772,7 @@ struct ThingSheetView: View {
     }
 
     /// Past this many characters a post is a paragraph, not a statement, and
-    /// is set in `reading17` instead of the display tier. 280 is deliberate:
+    /// is set in `reading20` instead of the display tier. 280 is deliberate:
     /// it's the same length `init` uses to decide the sheet opens full-height,
     /// so a post tall enough to need the whole sheet is exactly the post that
     /// gets read-type — one threshold, two consequences that agree.
@@ -1859,7 +1859,7 @@ struct ThingSheetView: View {
                 // liked cast, a channel cast, and your own post used to read
                 // identically (2026-07-16).
                 Text(eyebrowLine)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textTertiary)
             } else {
                 // The source's own mark names the wash above it — the 6px dot
@@ -1961,7 +1961,7 @@ struct ThingSheetView: View {
             Text(thing.sourceRef?.hasPrefix(PrivyHomeFeed.refPrefix) == true
                  ? "App account · made \(shortTime(thing.capturedAt)) ago"
                  : "\(thing.kind.typeTag) · \(shortTime(thing.capturedAt)) ago")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
         }
     }
@@ -2555,7 +2555,7 @@ struct ThingSheetView: View {
                         .dsGlyph(.caption, weight: .regular)
                     Text(current.map { String(localized: "in \($0)") }
                          ?? String(localized: "Add to a folder"))
-                        .dsText(.body17)
+                        .dsText(.body20)
                     Image(systemName: "chevron.right")
                         .dsGlyph(.tick, weight: .semibold)
                 }
@@ -2628,7 +2628,7 @@ struct ThingSheetView: View {
                 Image(systemName: "text.quote")
                     .dsGlyph(.caption, weight: .regular)
                 Text(String(localized: "from \(TitleSeam.split(origin.title).name)"))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .lineLimit(1)
                 Image(systemName: "chevron.right")
                     .dsGlyph(.tick, weight: .semibold)
@@ -3095,7 +3095,7 @@ struct ThingSheetView: View {
                 .dsGlyph(.subhead)
                 .foregroundStyle(DS.destructive)
             Text(text)
-                .dsText(.body17).foregroundStyle(DS.destructiveInk)
+                .dsText(.body20).foregroundStyle(DS.destructiveInk)
                 .fixedSize(horizontal: false, vertical: true)
         }
     }
@@ -4481,7 +4481,7 @@ struct ThingSheetView: View {
         if !words.isEmpty {
             // A short post at the size it reads at on its own (prd §1651).
             Text(ProseLinks.rendered(words))
-                .dsText(PostWords.isDisplay(words) ? .heading28 : .reading17)
+                .dsText(PostWords.isDisplay(words) ? .heading28 : .reading20)
                 .fontWeight(PostWords.isDisplay(words) ? .semibold : .regular)
                 .foregroundStyle(DS.textPrimary)
                 .textSelection(.enabled)
@@ -5067,7 +5067,7 @@ struct ThingSheetView: View {
     @ViewBuilder private var verbOutcome: some View {
         if let verbResult {
             Text(verbResult)
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(verbResultIsError ? DS.attentionInk : DS.confirmInk)
                 // The line ARRIVES rather than blinking into place. The `.id`
                 // is what makes that true for the second one as well: without
@@ -5188,11 +5188,11 @@ struct ThingSheetView: View {
                             .foregroundStyle(DS.textTertiary)
                         VStack(alignment: .leading, spacing: 2) {
                             Text(tie.title)
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(DS.textPrimary)
                                 .lineLimit(1)
                             Text(tie.detail)
-                                .dsText(.label12)
+                                .dsText(.label15)
                                 .foregroundStyle(DS.textTertiary)
                                 .lineLimit(1)
                         }
@@ -5235,7 +5235,7 @@ struct ThingSheetView: View {
                                 .dsGlyph(.caption)
                                 .foregroundStyle(DS.textTertiary)
                             Text(linked.title)
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(DS.textPrimary)
                                 .lineLimit(1)
                             Spacer(minLength: 0)
@@ -5304,7 +5304,7 @@ struct ThingSheetView: View {
                     // the clipboard into Calendar; only the screen stops
                     // waiting for it. No year: a fact is within the next one.
                     Text(verbatim: String(localized: "\(FeedScreen.dayWord(fact.date)) at \(fact.date.formatted(date: .omitted, time: .shortened))"))
-                        .dsText(.body17)
+                        .dsText(.body20)
                         .foregroundStyle(DS.textSecondary)
                         .lineLimit(1)
                     Spacer(minLength: 0)
@@ -5369,12 +5369,12 @@ struct ThingSheetView: View {
                             .dsGlyph(.caption)
                             .foregroundStyle(DS.textTertiary)
                         Text(reading ? other.source : other.title)
-                            .dsText(.body17)
+                            .dsText(.body20)
                             .foregroundStyle(DS.textSecondary)
                             .lineLimit(1)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: FeedScreen.dayWord(other.capturedAt))
-                            .dsText(.subhead12)
+                            .dsText(.subhead15)
                             .foregroundStyle(DS.textTertiary)
                             .lineLimit(1)
                     }

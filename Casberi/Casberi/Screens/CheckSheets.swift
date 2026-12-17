@@ -48,7 +48,7 @@ struct L2beatChainSheet<Tiles: View>: View {
     private var box: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             Text(verbatim: "ETHBEAT")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
             CheckLadder(lit: project?.stage?.rung)
             Text(verbatim: project?.stage?.meaning ?? L2beatStage.notApplicable.meaning)
@@ -116,7 +116,7 @@ struct L2beatChainSheet<Tiles: View>: View {
                 }
             }
             Text(verbatim: freshness)
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
                 .fixedSize(horizontal: false, vertical: true)
         }
@@ -201,7 +201,7 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
     private var box: some View {
         VStack(alignment: .leading, spacing: DS.Space.s3) {
             Text(verbatim: "Walletbeat")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textSecondary)
             HStack(spacing: DS.Space.s4) {
                 CheckRing(counts: counts)
@@ -211,11 +211,11 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
                             CheckVerdictGlyph(verdict: attribute.verdict)
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(verbatim: attribute.name)
-                                    .dsText(.body17)
+                                    .dsText(.body20)
                                     .foregroundStyle(DS.textPrimary)
                                     .lineLimit(2)
                                 Text(verbatim: WalletbeatCopy.label(attribute.verdict))
-                                    .dsText(.subhead12)
+                                    .dsText(.subhead15)
                                     .foregroundStyle(DS.textSecondary)
                             }
                         }
@@ -227,7 +227,7 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
             // What the ring cannot say on its own: how much is rated at all.
             if counts.judged < counts.applicable {
                 Text(verbatim: WalletbeatCopy.coverage(counts))
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
             }
         }
@@ -264,7 +264,7 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
                         HStack(spacing: DS.Space.s2) {
                             CheckVerdictGlyph(verdict: .pass)
                             Text(verbatim: attribute.name)
-                                .dsText(.body17)
+                                .dsText(.body20)
                                 .foregroundStyle(DS.textPrimary)
                                 .lineLimit(1)
                             Spacer(minLength: 0)
@@ -274,7 +274,7 @@ struct WalletbeatWalletSheet<Tiles: View>: View {
                 }
             }
             Text(verbatim: WalletbeatCopy.attribution + ".")
-                .dsText(.label12)
+                .dsText(.label15)
                 .foregroundStyle(DS.textTertiary)
         }
         .padding(.horizontal, DSRoomChassis.leadInset)
@@ -313,7 +313,7 @@ struct CheckLadder: View {
         HStack(spacing: DS.Space.s2) {
             ForEach(0..<3, id: \.self) { rung in
                 Text(verbatim: L2beatStage.allCases[rung].label)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .fontWeight(.semibold)
                     .foregroundStyle(rung == lit ? DS.inkGround : DS.textSecondary)
                     .frame(maxWidth: .infinity, minHeight: 32)
@@ -337,7 +337,7 @@ struct CheckTally: View {
                 .dsGlyph(.caption, weight: .semibold)
                 .foregroundStyle(pass == of ? DS.confirm : DS.attention)
             Text(verbatim: words)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(DS.textPrimary)
         }
     }
@@ -374,7 +374,7 @@ struct CheckRing: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(counts.judged == 0 ? "" : String(localized: "pass"))
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
             }
             .padding(.horizontal, Self.line + 4)
@@ -460,18 +460,18 @@ struct CheckReadingRow: View {
         VStack(alignment: .leading, spacing: 2) {
             HStack(alignment: .firstTextBaseline, spacing: DS.Space.s3) {
                 Text(verbatim: name)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                 Spacer(minLength: DS.Space.s2)
                 Text(verbatim: reading)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(ink)
                     .multilineTextAlignment(.trailing)
                     .lineLimit(2)
             }
             if let explanation, !explanation.isEmpty {
                 Text(verbatim: explanation)
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(3)
                     .fixedSize(horizontal: false, vertical: true)

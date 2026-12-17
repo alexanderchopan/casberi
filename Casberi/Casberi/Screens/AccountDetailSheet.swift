@@ -230,12 +230,12 @@ struct AccountDetailSheet: View {
             Group {
                 if let importResult {
                     Text(importResult)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .settleIn()
                 }
                 if let deleteResult {
                     Text(deleteResult)
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .settleIn()
                 }
             }
@@ -321,7 +321,7 @@ struct AccountDetailSheet: View {
     /// librarian is on — and a four-way ternary is where a tray quietly starts
     /// clipping its last row.
     ///
-    /// Each addend is one wrapped `subhead12` paragraph at this width plus the
+    /// Each addend is one wrapped `subhead15` paragraph at this width plus the
     /// stack's own gap, measured against the two paragraphs already here (the
     /// ADP nudge is the same shape and cost 60 when it landed).
     private var privacyHeight: CGFloat {
@@ -380,7 +380,7 @@ struct AccountDetailSheet: View {
                     Text("Casberi is free software")
                         .dsText(.heading28).foregroundStyle(DS.textPrimary)
                     Text("GNU GPL, version 3 or later, with a permission to link Reown's SDK.")
-                        .dsText(.body17).foregroundStyle(DS.textSecondary)
+                        .dsText(.body20).foregroundStyle(DS.textSecondary)
                         .fixedSize(horizontal: false, vertical: true)
                     VStack(alignment: .leading, spacing: 0) {
                         DSDoorRow(icon: "chevron.left.forwardslash.chevron.right", label: "The source") {
@@ -397,7 +397,7 @@ struct AccountDetailSheet: View {
                         Text("Built with").dsText(.heading24).foregroundStyle(DS.textPrimary)
                         Spacer(minLength: DS.Space.s2)
                         Text(verbatim: "\(libraries.count)")
-                            .dsText(.body17).monospacedDigit().foregroundStyle(DS.textTertiary)
+                            .dsText(.body20).monospacedDigit().foregroundStyle(DS.textTertiary)
                     }
                     ForEach(libraries, id: \.self) { name in
                         DSPushRow(title: Text(verbatim: name),
@@ -460,14 +460,14 @@ struct AccountDetailSheet: View {
                     .lineLimit(1).minimumScaleFactor(0.6)
                 (Text("things · ")
                     + Text(storeSize))
-                    .dsText(.body17).foregroundStyle(DS.textSecondary)
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
                 // Where they are (prd §1611): the copy iCloud holds only once
                 // the mirror is engaged, so a fresh flip still reads "only".
                 // `DS.device` carries its own "this".
                 Text(icloudSync && SharedStore.cloudSyncActive
                      ? String(localized: "On \(DS.device) and in iCloud")
                      : String(localized: "On \(DS.device) only"))
-                    .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                    .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .padding(.top, DS.Space.s1)
             }
             // The whole on-device story, worn as one quiet capsule — the
@@ -509,7 +509,7 @@ struct AccountDetailSheet: View {
                     route.push(.reach)
                 } label: {
                     reachProof
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .multilineTextAlignment(.leading)
                         .fixedSize(horizontal: false, vertical: true)
                         // The finger's height below the words, never air
@@ -572,13 +572,13 @@ struct AccountDetailSheet: View {
             // the toggle's own POSITION, which is the first thing read here.
             if !icloudSync, SharedStore.syncDisabledByGuard {
                 Text(CloudSyncReading.guardNotice(deviceName: DS.device))
-                    .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
+                    .dsText(.subhead15).foregroundStyle(DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, Self.textColumn)
             }
             if icloudSync, syncHasLiveError, let detail = CloudSyncStatus.lastError {
                 Text(detail)
-                    .dsText(.subhead12).foregroundStyle(DS.destructiveInk)
+                    .dsText(.subhead15).foregroundStyle(DS.destructiveInk)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.leading, Self.textColumn)
             }
@@ -671,7 +671,7 @@ struct AccountDetailSheet: View {
             // (2026-08-10, was DS.tint).
             // The sheet says "Notifications"; the card's first line is the state.
             if !notifyStatusLine.isEmpty {
-                Text(notifyStatusLine).dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                Text(notifyStatusLine).dsText(.subhead15).foregroundStyle(DS.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
             // **WALLET AND FEED, AS THINGS ARRIVE (prd §1237).** Two switches,

@@ -161,7 +161,7 @@ struct WalletFollowSheet: View {
             HStack(spacing: DS.Space.s2) {
                 DSSpinner(size: .mini)
                 Text("Looking up \(trimmed)…")
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
             }
             .padding(.horizontal, DS.Space.s4)
@@ -181,7 +181,7 @@ struct WalletFollowSheet: View {
                 .dsGlyph(.caption)
                 .foregroundStyle(DS.destructive)
             Text(text)
-                .dsText(.subhead12).foregroundStyle(DS.textSecondary)
+                .dsText(.subhead15).foregroundStyle(DS.textSecondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.horizontal, DS.Space.s4)
@@ -195,10 +195,10 @@ struct WalletFollowSheet: View {
         return HStack(spacing: DS.Space.s3) {
             WalletFace(address: address, size: DS.Face.list, circular: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: title).dsText(.body17)
+                Text(verbatim: title).dsText(.body20)
                     .foregroundStyle(DS.textPrimary).lineLimit(1)
                 Text(verbatim: on ? String(localized: "Following") : line)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
             }
             Spacer(minLength: DS.Space.s2)
             Button {

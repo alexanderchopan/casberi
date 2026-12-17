@@ -492,7 +492,7 @@ def self_test() -> int:
         '  Button(role: .destructive, action: act) { Text("b") }\n'
         '      .buttonStyle(.plain)\n'                                              # 7
         '  Button("c") { go() }\n'
-        '      .dsText(.body17)\n'
+        '      .dsText(.body20)\n'
         '      .foregroundStyle(DS.tint)\n'
         '      .buttonStyle(.plain)\n'                                              # 11
         '  if let act { Button(action: act) { row } .buttonStyle( .plain ) }\n'      # 12

@@ -59,9 +59,8 @@ struct MoveReceiptPaper<Content: View>: View {
 
     var body: some View {
         content
-            // The paper keeps its own sizes on a larger page (B1): its
-            // lines are set to fit a strip, name left and answer right.
-            .environment(\.dsLargerRows, false)
+            // The paper keeps its own pitch on an airier page (B1).
+            .environment(\.dsAiryRows, false)
             .padding(.horizontal, MoveReceiptPaperMetrics.inset)
             .padding(.top, MoveReceiptPaperMetrics.inset)
             .padding(.bottom, MoveReceiptPaperMetrics.inset + MoveReceiptTornEdge.depth)
@@ -112,7 +111,7 @@ struct MoveReceiptPaper<Content: View>: View {
 enum MoveReceiptPaperMetrics {
     /// The paper's own margin.
     static let inset: CGFloat = DS.Space.s4
-    /// A fact line's height: a line of `body17` and a little air, since
+    /// A fact line's height: a line of `body20` and a little air, since
     /// nothing on the paper's lines is a door.
     static let lineHeight: CGFloat = 30
     /// Torn off by hand: a degree off straight.
@@ -198,14 +197,14 @@ struct MoveReceiptPaperLine<Mark: View>: View {
     var body: some View {
         HStack(alignment: .center, spacing: DS.Space.s2) {
             Text(verbatim: name)
-                .dsText(.body17)
+                .dsText(.body20)
                 .foregroundStyle(value == nil ? ink : DS.textSecondary)
                 .lineLimit(value == nil ? 2 : 1)
             if let value {
                 Spacer(minLength: DS.Space.s2)
                 mark()
                 Text(verbatim: value)
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(ink)
                     .monospacedDigit()
                     .lineLimit(1)

@@ -116,9 +116,9 @@ struct SocialFollowSheet: View {
         return HStack(spacing: DS.Space.s3) {
             BridgeIcon(name: "Telegram", size: DS.Face.rowCircle, circular: true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: "@\(handle)").dsText(.body17).foregroundStyle(DS.textPrimary).lineLimit(1)
+                Text(verbatim: "@\(handle)").dsText(.body20).foregroundStyle(DS.textPrimary).lineLimit(1)
                 Text(on ? "Following" : "Public channel")
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
             }
             Spacer(minLength: DS.Space.s2)
             if channelBusy {
@@ -177,10 +177,10 @@ struct SocialFollowSheet: View {
         return HStack(spacing: DS.Space.s3) {
             WatchFace(url: person.avatarURL, lettered: person.name ?? person.handle)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: person.name ?? "@\(person.handle)").dsText(.body17)
+                Text(verbatim: person.name ?? "@\(person.handle)").dsText(.body20)
                     .foregroundStyle(DS.textPrimary).lineLimit(1)
                 Text(verbatim: on ? String(localized: "Following") : person.line)
-                    .dsText(.subhead12).foregroundStyle(DS.textTertiary).lineLimit(1)
+                    .dsText(.subhead15).foregroundStyle(DS.textTertiary).lineLimit(1)
             }
             Spacer(minLength: DS.Space.s2)
             Button {

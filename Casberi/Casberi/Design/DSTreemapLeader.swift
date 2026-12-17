@@ -10,7 +10,7 @@ import SwiftUI
 ///
 /// This is §559's grammar rotated onto a figure: the mark top-left where it
 /// earns a place, the number at `price40` hard against the bottom-left, its
-/// name dropped to `label12` beside the baseline. **Slot 0 only, and the tail
+/// name dropped to `label15` beside the baseline. **Slot 0 only, and the tail
 /// of the map is untouched** — same slots, same ramp, same 12pt names — so the
 /// change is one cell and the tiling `unit-treemap-selftest.sh` guards never moves.
 ///
@@ -65,7 +65,7 @@ struct DSTreemapLeader<Mark: View>: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
                 Text(name)
-                    .dsText(.label12)
+                    .dsText(.label15)
                     .foregroundStyle(DS.textSecondary)
                     .lineLimit(2)
             }

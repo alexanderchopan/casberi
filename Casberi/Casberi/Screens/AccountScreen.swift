@@ -407,11 +407,11 @@ struct SettingsRows: View {
             CasberiAppIcon(size: DS.Mark.tile)
                 .accessibilityHidden(true)
             Text(verbatim: "Casberi")
-                .dsText(.heading17)
+                .dsText(.heading20)
                 .foregroundStyle(DS.textPrimary)
                 .accessibilityHidden(true)
             Text(buildLine)
-                .dsText(.subhead12)
+                .dsText(.subhead15)
                 .foregroundStyle(DS.textTertiary)
                 // One label, so VoiceOver reads a signature instead of three orphans.
                 .accessibilityElement(children: .ignore)
@@ -423,7 +423,7 @@ struct SettingsRows: View {
                     openURL(StoreVersion.storeURL)
                 } label: {
                     Text("Update to \(newer)")
-                        .dsText(.subhead12)
+                        .dsText(.subhead15)
                         .fontWeight(.semibold)
                         .foregroundStyle(CasberiMark.pink)
                 }
@@ -481,7 +481,7 @@ struct SettingsRows: View {
                             .background(DS.fillFaint, in: RoundedRectangle(cornerRadius: DS.Radius.appIcon(side),
                                                                            style: .continuous))
                         Text(LocalizedStringKey(row.title))
-                            .dsText(.label12)
+                            .dsText(.label15)
                             .foregroundStyle(DS.textPrimary)
                             // Two lines between words, never inside one.
                             .lineLimit(row.title.contains(" ") ? 2 : 1)
@@ -592,7 +592,7 @@ struct AccountRow: View {
                 // The title doubles as its own catalog key — localized at
                 // render so the stored English still drives sort/id.
                 Text(LocalizedStringKey(title))
-                    .dsText(.body17)
+                    .dsText(.body20)
                     .foregroundStyle(DS.textPrimary)
                     .lineLimit(1)
                 if !value.isEmpty {
@@ -602,7 +602,7 @@ struct AccountRow: View {
                         if countsUp, !reduceMotion { CountUpText(text: value) }
                         else { Text(value) }
                     }
-                    .dsText(.subhead12)
+                    .dsText(.subhead15)
                     .foregroundStyle(DS.textTertiary)
                     .lineLimit(1)
                 }

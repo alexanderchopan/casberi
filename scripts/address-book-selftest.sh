@@ -257,7 +257,7 @@ grep -q 'onToggleWatch' "$TMP/screen-bare.swift" "$TMP/unwatch-bare.swift" \
 # ── §448: ONE ROW ANATOMY, ONE FACE PER ADDRESS ─────────────────────────────
 #
 # The shelf drew every watched wallet twice on one screen — a 56pt face in a
-# 64pt slot with its name captioned in `label12` (about nine characters, so
+# 64pt slot with its name captioned in `label15` (about nine characters, so
 # "Cold storage" clipped), while the same wallet's own book row sat lower down
 # with the whole name, a subline and a filled star. Every guard here defends a
 # failure that renders as a perfectly ordinary list.

@@ -39,20 +39,26 @@ struct TokenRowLabel: View {
                 .moveFlight(flightKey, in: flight)
                 .moveListLead()
                 .accessibilityHidden(true)
-            HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
-                Text(verbatim: symbol).dsText(.heading17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
-                if let line, !line.isEmpty {
-                    Text(verbatim: line).dsText(.body17).foregroundStyle(lineInk)
+            // Nothing is cut (owner, 2026-12-16): the symbol and its line
+            // side by side when they fit, else the line under the symbol.
+            ViewThatFits(in: .horizontal) {
+                HStack(alignment: .firstTextBaseline, spacing: DS.Space.s2) {
+                    Text(verbatim: symbol).dsText(.heading20).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
+                    if let line, !line.isEmpty { Text(verbatim: line).dsText(.body20).foregroundStyle(lineInk) }
                 }
+                .fixedSize()
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(verbatim: symbol).dsText(.heading20).foregroundStyle(picked ? DS.moveInk : DS.textPrimary)
+                    if let line, !line.isEmpty { Text(verbatim: line).dsText(.subhead15).foregroundStyle(lineInk) }
+                }
+                .fixedSize(horizontal: false, vertical: true)
             }
-            .lineLimit(1)
-            .minimumScaleFactor(0.8)
             .layoutPriority(1)
             Spacer(minLength: DS.Space.s2)
             if let figure {
                 // The figure is never cut (user, 2026-11-28: "never use ..."):
                 // it keeps its width and the line beside it gives way.
-                Text(verbatim: figure).dsText(.price17).monospacedDigit().foregroundStyle(figureInk).lineLimit(1)
+                Text(verbatim: figure).dsText(.price20).monospacedDigit().foregroundStyle(figureInk).lineLimit(1)
                     .fixedSize().layoutPriority(2)
             }
         }
@@ -66,18 +72,18 @@ struct TokenRowLabel: View {
                 .frame(width: DSRoomChassis.headGlyph)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Text(verbatim: symbol).dsText(.body17).foregroundStyle(picked ? DS.moveInk : DS.textPrimary).lineLimit(1)
+                Text(verbatim: symbol).dsText(.body20).foregroundStyle(picked ? DS.moveInk : DS.textPrimary).lineLimit(1)
                 if let line, !line.isEmpty {
-                    Text(verbatim: line).dsText(.subhead12).foregroundStyle(lineInk).lineLimit(1)
+                    Text(verbatim: line).dsText(.subhead15).foregroundStyle(lineInk).lineLimit(1)
                 }
             }
             Spacer(minLength: DS.Space.s2)
             VStack(alignment: .trailing, spacing: 2) {
                 if let figure {
-                    Text(verbatim: figure).dsText(.price17).monospacedDigit().foregroundStyle(figureInk).lineLimit(1)
+                    Text(verbatim: figure).dsText(.price20).monospacedDigit().foregroundStyle(figureInk).lineLimit(1)
                 }
                 if let under {
-                    Text(verbatim: under).dsText(.subhead12).monospacedDigit().foregroundStyle(underInk).lineLimit(1)
+                    Text(verbatim: under).dsText(.subhead15).monospacedDigit().foregroundStyle(underInk).lineLimit(1)
                 }
             }
         }
