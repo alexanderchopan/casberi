@@ -252,8 +252,10 @@ Make private and Bridge live inside those pages.
   row of Tacit's list on Home (Tacit has no page), asks your co-signer for
   Starfish's own signature, and its ETH, TAC, DAI and wstETH stand under
   Tacit named "Starfish"; its `tacit2:` address joins Tacit's on Receive.
-  Opening Tacit never asks for it. Add ETH to Starfish (user, the same day:
-  "Add Deposit too", ahead of Tacit's audit) is a Move page: your co-signer
+  Opening Tacit never asks for it. The Read row stands only while Starfish is
+  unread, three days old, stopped or a move waits on it (2026-12-17: no
+  other place keeps a verb row in its list). Add ETH (user, 2026-12-16:
+  "Add Deposit too", ahead of Tacit's audit) is on Starfish ETH's page, a Move page: your co-signer
   signs, Tacit's wallet states its fee, then proves the deposit and hands
   it to Starfish's leader, and your account sends the one transaction after
   Face ID, held to Starfish's landing contract and the amount quoted. ETH
@@ -266,7 +268,13 @@ Make private and Bridge live inside those pages.
   merges your notes first when the amount needs more than two of them, as
   Tacit's own app does (2026-12-10): each merge is a pay to yourself, its
   fee is in the Fee line before the hold, and Max is the most that can go
-  after those fees, not the whole balance.
+  after those fees, not the whole balance. A send handed to Tacit is written
+  down and taken up on every wallet pass for two days (2026-12-17: Tacit's
+  chain can sit half an hour between blocks, and a closed app lost it):
+  Holdings says "Waiting for Tacit's next block" past five minutes, then
+  "Tacit is paying it out", and "Ready to claim" if Tacit left it owed,
+  whose tap opens Send with Claim. The slip states one fact a line, the
+  amount to four figures as Home does.
 - **Round-ups:** every buy, send and swap rounds up to the next $1 or $5, as
   picked; the change is saved, earns, and moves into your private balance at
   about $10. On Base the send or USDC swap that reaches it moves it, its own

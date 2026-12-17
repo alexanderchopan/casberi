@@ -108,7 +108,124 @@ final class TacitOut {
     /// "public again" until it is.
     private(set) var paidPending = false
 
-    private init() {}
+    /// **A TAKE-OUT OUTLIVES THE APP (user, 2026-12-17: "it said tacit was
+    /// taking it … but it never took it").** Its watch was a task that died
+    /// with Casberi, and Tacit's chain can sit between blocks for half an
+    /// hour: reopened, nothing said where the TAC was. Each one handed is
+    /// written down here, taken up at every wallet pass for two days, as a
+    /// deposit is (`TacitShield.resume`), and drawn on its way until it lands.
+    struct Leaving: Codable, Equatable, Identifiable {
+        let id: String
+        let tac: Double
+        /// The Ethereum address, or for a private send the Tacit one.
+        let to: String
+        let at: Date
+        /// A private send to another Tacit account: done once a block takes it.
+        let pay: Bool
+        /// Back to your account or co-signer: yours to claim if Tacit does not pay it.
+        let yours: Bool
+        /// Taken by Tacit's chain, owed and not yet paid out.
+        var landed = false
+    }
+    private(set) var leaving: [Leaving] = []
+    private static let leavingKey = "tacit.out.leaving.v1"
+    /// How long one is followed: two days, as a deposit.
+    private static let follows: TimeInterval = 48 * 3600
+    /// The send under way's ticket, so a pass never watches it twice.
+    @ObservationIgnored private var currentID: String?
+    @ObservationIgnored private var watching: Set<String> = []
+
+    private init() {
+        if let data = UserDefaults.standard.data(forKey: Self.leavingKey),
+           let kept = try? JSONDecoder().decode([Leaving].self, from: data) {
+            leaving = kept.filter { Date.now.timeIntervalSince($0.at) < Self.follows }
+        }
+    }
+
+    private func keepLeaving() {
+        if let data = try? JSONEncoder().encode(leaving) { UserDefaults.standard.set(data, forKey: Self.leavingKey) }
+    }
+
+    private func forgetLeaving(_ id: String?) {
+        guard let id else { return }
+        leaving.removeAll { $0.id == id }
+        keepLeaving()
+    }
+
+    /// Handed, and the block that takes it has not come in this long: the
+    /// words say Tacit's chain is the wait, not Casberi.
+    static let slowBlock: TimeInterval = 5 * 60
+    /// When the send under way was handed to Tacit.
+    private(set) var handedAt: Date?
+    var waitsOnBlock: Bool {
+        guard step == .landing, let handedAt else { return false }
+        return Date().timeIntervalSince(handedAt) > Self.slowBlock
+    }
+
+    /// Ones handed before and not under way now, for Holdings.
+    var leftBehind: [Leaving] { leaving.filter { $0.id != currentID || !inFlight } }
+
+    /// **EVERY WALLET PASS TAKES THEM UP.** Lands, then for yours waits for
+    /// Tacit to pay it out; past `payLimit` it is left owed, and Holdings
+    /// says Ready to claim, where Send's foot is Claim.
+    func resume() {
+        guard !DemoMode.isActive else { return }
+        for l in leaving where !watching.contains(l.id) && !(l.id == currentID && inFlight) {
+            Task { await watch(l) }
+        }
+    }
+
+    private func watch(_ l: Leaving) async {
+        guard watching.insert(l.id).inserted else { return }
+        defer { watching.remove(l.id) }
+        var landed = l.landed
+        let began = Date()
+        while !landed, Date().timeIntervalSince(began) < 30 * 60 {
+            if let s = try? await TacitEngine.shared.shieldStatus(id: l.id) {
+                if s.ok, s.status == "landed" { landed = true; break }
+                if s.status == "refused" {
+                    forgetLeaving(l.id)
+                    notifyFailed(Stop.refused.words)
+                    return
+                }
+            }
+            // The leader may have forgotten the ticket: owed says it landed.
+            if l.yours, let owed = await Self.owed(l.to), owed > 0 { landed = true; break }
+            try? await Task.sleep(for: .seconds(10))
+        }
+        guard landed else { return }
+        if let i = leaving.firstIndex(where: { $0.id == l.id }), !leaving[i].landed { leaving[i].landed = true; keepLeaving() }
+        if l.pay || !l.yours {
+            forgetLeaving(l.id)
+            await Notifications.outcome(.moveSent, id: "tacit:out:" + l.id, place: TacitAccount.name,
+                                        body: String(localized: "\(TacitAccountRows.amount(l.tac)) TAC sent"), mark: TacitAccount.name)
+            return
+        }
+        // Yours: Tacit's leader pays it out within minutes, as a rule.
+        var wasOwed = false
+        let paying = Date()
+        while Date().timeIntervalSince(paying) < Self.payLimit {
+            if let owed = await Self.owed(l.to) {
+                if owed > 0 { wasOwed = true } else if wasOwed { break }
+            }
+            try? await Task.sleep(for: .seconds(10))
+        }
+        let owed = await Self.owed(l.to)
+        if let owed, owed <= 0 {
+            forgetLeaving(l.id)
+            await Notifications.outcome(.readyToUse, id: "tacit:out:" + l.id, place: TacitAccount.name,
+                                        body: String(localized: "\(TacitAccountRows.amount(l.tac)) TAC is public again"), mark: TacitAccount.name)
+            await TacitAccount.shared.readPublic()
+        } else if let owed, owed > 0 {
+            owedWei = owed
+            owedTo = l.to
+            await Notifications.outcome(.readyToUse, id: "tacit:claim:" + l.id, place: TacitAccount.name,
+                                        body: String(localized: "\(TacitAccountRows.amount(l.tac)) TAC is ready to claim"), mark: TacitAccount.name)
+        }
+    }
+
+    /// Ready to claim: landed, owed to your address, not paid out.
+    func claimable(_ l: Leaving) -> Bool { l.yours && l.landed && !watching.contains(l.id) }
 
     /// Another Tacit account, when this is a private send rather than back
     /// to public (prd §1982): its `tc1…` or `tacit1…` address. Nothing to
@@ -237,12 +354,18 @@ final class TacitOut {
             step = .handing
             let ticket = try await TacitEngine.shared.outHand()
             handed = true
+            currentID = ticket.id
+            handedAt = .now
+            leaving.append(Leaving(id: ticket.id, tac: Double(units) / 1e8, to: payTo ?? to, at: .now,
+                                   pay: payTo != nil, yours: payTo == nil && elseTo == nil))
+            keepLeaving()
             step = .landing
             try await land(ticket.id)
             if payTo != nil {
                 // A pay has nothing to collect: theirs once the block took it.
                 paidTAC = Double(units) / 1e8
                 handed = false
+                forgetLeaving(ticket.id)
                 step = .done
                 Self.keepAgain(Again(to: payTo ?? "", tac: Double(units) / 1e8))
                 let sent = TacitAccountRows.amount(Double(units) / 1e8)
@@ -253,6 +376,7 @@ final class TacitOut {
                 }
                 return
             }
+            if let i = leaving.firstIndex(where: { $0.id == ticket.id }) { leaving[i].landed = true; keepLeaving() }
             step = .collecting
             if await paidOut(to: to, before: before) { await finishOut(tac: Double(units) / 1e8) }
             else if elseTo != nil { waitOnLeader(to: to) }
@@ -341,6 +465,7 @@ final class TacitOut {
     /// Landed on Tacit's chain and not yet paid to someone else's address:
     /// on its way, and watched until Tacit pays it. Never claimed from here.
     private func waitOnLeader(to: String) {
+        forgetLeaving(currentID)
         paidTAC = Double(units) / 1e8
         paidPending = true
         handed = false
@@ -358,6 +483,7 @@ final class TacitOut {
 
     /// Back in your account: said, and the balances read again.
     private func finishOut(tac: Double) async {
+        forgetLeaving(currentID)
         paidTAC = tac
         paidPending = false
         owedWei = 0
@@ -396,6 +522,9 @@ final class TacitOut {
         if case .dryRun = sent.outcome { throw Stop.nothingOwed }
         paidTAC = NSDecimalNumber(decimal: owedWei / pow(Decimal(10), 18)).doubleValue
         paidAt = .now
+        // One claim pays everything owed to the address.
+        leaving.removeAll { $0.yours && $0.to.lowercased() == to.lowercased() }
+        keepLeaving()
         owedWei = 0
         handed = false
         if case .pending = sent.outcome { paidPending = true } else { paidPending = false }
@@ -447,7 +576,7 @@ final class TacitOut {
             guard let s = try? await TacitEngine.shared.shieldStatus(id: id) else { continue }
             if s.ok, s.status == "landed" { return }
             // Not taken, so nothing is owed: Try again, never Claim.
-            if s.status == "refused" { handed = false; throw Stop.refused }
+            if s.status == "refused" { handed = false; forgetLeaving(id); throw Stop.refused }
         }
         throw elseTo == nil ? Stop.slow : Stop.slowElse
     }

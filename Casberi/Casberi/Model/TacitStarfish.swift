@@ -104,6 +104,13 @@ final class TacitStarfish {
             .compactMap { $0 }.joined(separator: " · "), false)
     }
 
+    /// The read row stands: never read, old, stopped, under way, or a move
+    /// that a read would show landed.
+    var needsReading: Bool {
+        if case .failed = phase { return true }
+        return reading == nil || !isCurrent || isBusy || sent != nil || leaving != nil
+    }
+
     var isBusy: Bool {
         switch phase {
         case .connecting, .signing, .reading: true

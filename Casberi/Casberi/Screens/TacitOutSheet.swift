@@ -84,6 +84,7 @@ struct TacitOutSheet: View {
                     // under them.
                     MoveDeckStatus(linesStand: out.inFlight, sentence: { MovePhrase(sentenceWords) }) {
                         if let run = stepsRun { PrivateStepRows(run: run).transition(.opacity) }
+                        slowBlock
                         finish
                     }
                 } else {
@@ -331,6 +332,21 @@ struct TacitOutSheet: View {
         if steps.awayFrom == .tacitOut, let behind = steps.away { return behind }
         guard let run = steps.run, run.kind == .move, run.plan == Self.plan(collects: payTo == nil) else { return nil }
         return run
+    }
+
+    /// **THE WAIT IS TACIT'S (user, 2026-12-17: "it never took it"):** past
+    /// five minutes on one block, said so, and that closing Casberi loses
+    /// nothing: the take-out is written down and taken up again (`resume`).
+    private var slowBlock: some View {
+        TimelineView(.periodic(from: .now, by: 20)) { _ in
+            if out.waitsOnBlock {
+                Text("Tacit's chain is between blocks. Casberi keeps watching if you close it.")
+                    .dsText(.body20).foregroundStyle(DS.textSecondary)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, DS.Space.s4)
+            }
+        }
     }
 
     @ViewBuilder private var finish: some View {

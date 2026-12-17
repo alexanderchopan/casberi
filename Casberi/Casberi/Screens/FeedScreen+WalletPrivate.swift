@@ -253,9 +253,27 @@ extension FeedScreen {
                 let usd = tacit.tacPrice.map { tac * $0 }
                 walletTacitWaitingRow(OnItsWay.tacitOut(id: "now", title: "\(TacitAccountRows.amount(tac)) TAC", usd: usd,
                                                         collecting: out.step == .collecting, paid: out.payTo != nil),
-                                      line: out.payTo == nil ? String(localized: "Going back to public")
+                                      line: out.waitsOnBlock ? String(localized: "Waiting for Tacit's next block")
+                                          : out.payTo == nil ? String(localized: "Going back to public")
                                           : String(localized: "Being sent privately"),
                                       figure: usd.map { mask ?? WalletValue.exactMoney($0) })
+            }
+            // **HANDED BEFORE, STILL ON ITS WAY (2026-12-17):** a take-out the
+            // app was closed over, until it lands and is paid out; one Tacit
+            // left owed says so, and its tap opens Send, whose foot is Claim.
+            ForEach(out.leftBehind) { l in
+                let usd = tacit.tacPrice.map { l.tac * $0 }
+                let figure = usd.map { mask ?? WalletValue.exactMoney($0) }
+                if out.claimable(l) {
+                    walletTacitClaimRow(l, figure: figure)
+                } else {
+                    walletTacitWaitingRow(OnItsWay.tacitOut(id: l.id, title: "\(TacitAccountRows.amount(l.tac)) TAC", usd: usd,
+                                                            collecting: l.landed, paid: !l.yours),
+                                          line: l.landed ? String(localized: "Tacit is paying it out")
+                                              : Date.now.timeIntervalSince(l.at) > TacitOut.slowBlock ? String(localized: "Waiting for Tacit's next block")
+                                              : l.yours ? String(localized: "Going back to public") : String(localized: "Being sent privately"),
+                                          figure: figure)
+                }
             }
             if let tac = reading.privateTACAll, tac > 0 {
                 // What the chain's fees added since the first reading that knew
@@ -307,11 +325,12 @@ extension FeedScreen {
                                           line: String(localized: "On its way back"),
                                           figure: "\(TacitAccountRows.amount(out.amount)) \(out.symbol)", symbol: out.symbol)
                 }
-                walletStarfishReadRow(coSigner: reading.coSigner)
-                // Add ETH from your account, once Starfish has been read.
-                if starfish.reading != nil, YourAccountKey.address != nil || starfish.shows {
-                    walletStarfishAddRow()
-                }
+                // **ONLY WHEN THERE IS SOMETHING TO READ (user, 2026-12-17: "we
+                // have 'add eth to starfish' but we don't have 'add tac' … are we
+                // being consistent?").** No other place keeps a verb row in its
+                // list: adding is on Starfish ETH's own page and in Move. Read
+                // stays while Starfish is unread, old, stopped or a move waits.
+                if starfish.needsReading { walletStarfishReadRow(coSigner: reading.coSigner) }
             }
         }
     }
@@ -345,27 +364,6 @@ extension FeedScreen {
         .accessibilityElement(children: .ignore)
         .accessibilityAddTraits(.isButton)
         .accessibilityLabel(Text(verbatim: [row.name, row.fact].compactMap { $0 }.joined(separator: ". ")))
-        .walletListRow()
-    }
-
-    /// Add ETH to Starfish: a grey row, as Read Starfish's, into Move.
-    func walletStarfishAddRow() -> some View {
-        Button { walletDo(.starfishAdd) } label: {
-            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
-                Image(systemName: "plus")
-                    .dsGlyph(.body, weight: .regular)
-                    .foregroundStyle(DS.textSecondary)
-                    .frame(width: DSRoomChassis.headGlyph)
-                    .accessibilityHidden(true)
-                walletLedgerWords(String(localized: "Add ETH to Starfish"), fact: String(localized: "From your account"), nameInk: DS.textSecondary)
-                Spacer(minLength: DS.Space.s2)
-            }
-            .frame(minHeight: WalletCardStyle.ledgerHead)
-            .contentShape(Rectangle())
-        }
-        .buttonStyle(RowPress())
-        .dsHover()
-        .accessibilityElement(children: .combine)
         .walletListRow()
     }
 
@@ -516,6 +514,28 @@ extension FeedScreen {
             .accessibilityLabel(Text(verbatim: [ClaimLinkSheet.figure(link), line, figure].compactMap { $0 }.joined(separator: ". ")))
             .walletListRow()
         }
+    }
+
+    /// Landed and owed to your address, not paid out: Send's foot is Claim.
+    private func walletTacitClaimRow(_ l: TacitOut.Leaving, figure: String?) -> some View {
+        Button { walletDo(.tacitSend) } label: {
+            HStack(alignment: .center, spacing: DSRoomChassis.headGap) {
+                walletRowMark("TAC", waiting: true)
+                    .frame(width: DSRoomChassis.headGlyph)
+                    .accessibilityHidden(true)
+                HStack(alignment: .firstTextBaseline, spacing: DSRoomChassis.headGap) {
+                    walletLedgerWords("TAC", fact: String(localized: "Ready to claim"))
+                    Spacer(minLength: DS.Space.s2)
+                    if let figure { walletRowFigure(figure, tone: DS.textSecondary) }
+                }
+            }
+            .frame(minHeight: WalletCardStyle.ledgerHead)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(RowPress())
+        .dsHover()
+        .accessibilityElement(children: .combine)
+        .walletListRow()
     }
 
     private func walletTacitWaitingRow(_ item: OnItsWay.Item, line: String, figure: String?, symbol: String = "TAC") -> some View {

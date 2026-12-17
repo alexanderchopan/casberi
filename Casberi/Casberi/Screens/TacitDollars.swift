@@ -18,6 +18,11 @@ enum TacitDollars {
     /// The Amount line's figure: dollars while typing in them, else TAC.
     static func value(amount: String, dollars: String, inDollars: Bool, typing: Bool) -> String? {
         if typing, inDollars { return "$" + (dollars.isEmpty ? "0" : MoveSentence.grouped(dollars)) }
+        // **THE SLIP READS AS HOME DOES (user, 2026-12-17: "98.42673356"):**
+        // typed, every digit; set down, four figures. The send is exact.
+        if !typing, let tac = Double(amount.replacingOccurrences(of: ",", with: ".")), tac > 0 {
+            return "\(TacitAccountRows.amount(tac)) TAC"
+        }
         return amount.isEmpty ? (typing ? "0 TAC" : nil) : "\(amount) TAC"
     }
 

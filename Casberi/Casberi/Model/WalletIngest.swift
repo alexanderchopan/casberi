@@ -425,6 +425,8 @@ enum WalletIngest {
         Task { @MainActor in await ZkMoneyArrivals.shared.read() }
         // Tacit deposits handed and not yet landed (2026-12-15).
         Task { @MainActor in TacitShield.shared.resume() }
+        // Tacit take-outs handed and not yet landed or paid out (2026-12-17).
+        Task { @MainActor in TacitOut.shared.resume() }
         // Public sends taken and not yet seen, and Activity rows a save lost (improve spec 2026-12-10, items 1, 7).
         Task { @MainActor in await PublicPending.shared.settle(); PrivateActivity.retryUnsaved(context: context) }
 

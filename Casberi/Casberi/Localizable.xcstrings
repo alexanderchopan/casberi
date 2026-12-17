@@ -29,6 +29,62 @@
         }
       }
     },
+    "%@ TAC is ready to claim" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ TAC listos para reclamar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ TACを受け取れます"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ TAC를 받을 수 있어요"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ TAC 可以领取"
+          }
+        }
+      }
+    },
+    "%@ TAC sent" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ TAC enviados"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ TACを送りました"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ TAC 보냄"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已发送 %@ TAC"
+          }
+        }
+      }
+    },
     "Hidden among" : {
       "localizations" : {
         "es" : {
@@ -81,6 +137,62 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "近 %lld 天"
+          }
+        }
+      }
+    },
+    "Tacit is paying it out" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit lo está pagando"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitが支払い中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit이 지급하는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 正在支付"
+          }
+        }
+      }
+    },
+    "Tacit's chain is between blocks. Casberi keeps watching if you close it." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La cadena de Tacit está entre bloques. Casberi sigue atento aunque lo cierres."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitのチェーンは次のブロック待ちです。Casberiを閉じても見守り続けます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 체인이 다음 블록을 기다리고 있어요. Casberi를 닫아도 계속 지켜봅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit 链正在等待下一个区块。即使关闭 Casberi，它也会继续关注。"
           }
         }
       }
@@ -1649,6 +1761,34 @@
           "stringUnit" : {
             "state" : "needs_review",
             "value" : "金额太小：中继费占比过高"
+          }
+        }
+      }
+    },
+    "Waiting for Tacit's next block" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Esperando el próximo bloque de Tacit"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacitの次のブロックを待っています"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tacit의 다음 블록을 기다리는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "等待 Tacit 的下一个区块"
           }
         }
       }
@@ -302537,62 +302677,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法核对这笔存入，因此没有发送任何内容"
-          }
-        }
-      }
-    },
-    "Add ETH to Starfish" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Añadir ETH a Starfish"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "StarfishにETHを追加"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Starfish에 ETH 추가"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "向 Starfish 添加 ETH"
-          }
-        }
-      }
-    },
-    "From your account" : {
-      "localizations" : {
-        "es" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Desde tu cuenta"
-          }
-        },
-        "ja" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "あなたのアカウントから"
-          }
-        },
-        "ko" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "내 계정에서"
-          }
-        },
-        "zh-Hans" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "从你的账户"
           }
         }
       }
