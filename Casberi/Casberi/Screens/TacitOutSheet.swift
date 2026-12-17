@@ -246,13 +246,24 @@ struct TacitOutSheet: View {
             let usd = account.tacPrice.map { LendMove.usd(earned * $0) }
             let day = since.formatted(.dateTime.month(.abbreviated).day())
             let tac = "\(TacitAccountRows.amount(earned)) TAC"
-            out.append(.init(name: String(localized: "Earned"),
-                             value: usd.map { String(localized: "\(tac) (\($0)) since \(day)") } ?? String(localized: "\(tac) since \(day)"), lead: .token("TAC")))
+            // **ONE LINE A FACT (user, 2026-12-17: "the earned status is mis
+            // aligned"):** the day joins the word, the value is one figure.
+            out.append(.init(name: String(localized: "Earned since \(day)"), value: usd ?? tac, lead: .token("TAC")))
         }
         if let rate = account.earnRateOver(r), let pct = AaveLend.rateOnly(rate.apy) {
-            out.append(.init(name: String(localized: "Earns"), value: String(localized: "\(pct) a year · last \(rate.days) days"), lead: .none))
+            out.append(.init(name: String(localized: "Last \(rate.days) days"), value: String(localized: "\(pct) a year"),
+                             lead: .symbol("chart.line.uptrend.xyaxis")))
         }
         return out
+    }
+
+    /// **HOW HIDDEN, WHERE YOU SEND (prd §1983, as Privacy Pools' §1738):**
+    /// the notes on the Tacit chain at the last reading, the crowd this
+    /// send's note is one of. A row of the receipt, never a loose grey line
+    /// under it (user, 2026-12-17: "the hidden amount also looks like an error").
+    private var hiddenFact: [MoveDeckFacts.Fact] {
+        guard let notes = account.reading?.chainNotes else { return [] }
+        return [.init(name: String(localized: "Hidden among"), value: String(localized: "\(notes.formatted()) notes"), lead: .symbol("eye.slash"))]
     }
 
     /// The receipt under the lines: Tacit's fee and when it lands, as every
@@ -266,15 +277,7 @@ struct TacitOutSheet: View {
             ]) + (feeWords.map { [MoveDeckFacts.Fact(name: String(localized: "Fee"), value: $0, lead: .symbol("dollarsign"))] } ?? []) + [
                 MoveDeckFacts.Fact(name: elseTo == nil ? String(localized: "Arrives") : String(localized: "Takes"),
                                    value: elseTo != nil ? String(localized: "a few minutes") : payTo == nil ? String(localized: "In a few minutes") : String(localized: "In about a minute"), lead: .symbol("clock.fill")),
-            ] + (payTo == nil && elseTo == nil ? earnFacts : []))
-            // **HOW HIDDEN, WHERE YOU SEND (prd §1983, as Privacy Pools'
-            // §1738):** the notes on the Tacit chain at the last reading, the
-            // crowd this send's note is one of. It advises, never blocks.
-            if let notes = account.reading?.chainNotes {
-                Text("Hidden among \(notes.formatted()) notes on the Tacit chain")
-                    .dsText(.body20).foregroundStyle(DS.textSecondary)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
+            ] + (payTo == nil && elseTo == nil ? earnFacts : []) + hiddenFact)
             if case .failed(let why) = out.step {
                 // A failure in the attention ink, as every private send's.
                 Text(verbatim: PrivateSendSteps.shared.shown(why)).dsText(.body20).foregroundStyle(DS.attentionInk)
