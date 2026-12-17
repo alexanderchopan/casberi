@@ -1684,7 +1684,7 @@ extension View {
         let shape = yours ? DSBubble.reply(corner) : DSBubble.told(corner)
         return padding(.horizontal, HomeWidgetShape.side)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-            .background(HomeSlipPaper.fill, in: shape)
+            .background(yours ? DSBubble.step : HomeSlipPaper.fill, in: shape)
             .contentShape(shape)
     }
 }

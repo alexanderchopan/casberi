@@ -726,7 +726,10 @@ amounts, and the declined "one card for balance and holdings".
   on the right side on one or two of them").** Round-ups, Statement and
   Following are what you did or chose and point right, as your words do;
   Transactions, Risks and Watchlist are told to you and point left. By what it
-  is, never by its column (`homeWidgetYours`).
+  is, never by its column (`homeWidgetYours`). Yours also stand a step
+  lighter (`DSBubble.step`), as your words do in a thread: white against grey
+  in light, two greys in dark (owner: "consider if they should be slightly
+  different grays like we do elsewhere", "its your call").
 - **Needs you is a run of bubbles (2026-12-17, owner: "needs you items
   should come in like chat bubbles spanning length of content not width of
   screen"; retires 2026-12-16's one full-width card).** The amber label, then
