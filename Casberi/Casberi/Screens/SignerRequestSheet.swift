@@ -190,7 +190,8 @@ struct SignerRequestSheet: View {
                 Text(verbatim: wallet.name).dsText(.heading17).foregroundStyle(DS.textPrimary)
                 Spacer(minLength: 0)
             }
-            .frame(minHeight: DS.Hit.min)
+            .frame(minHeight: DSFeed.headHeight)
+            .padding(.vertical, DS.Space.s2)
             .contentShape(Rectangle())
         }
         .buttonStyle(RowPress())
