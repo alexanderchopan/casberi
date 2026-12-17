@@ -301834,6 +301834,348 @@
           }
         }
       }
+    },
+    "%@ expired %@ — Renew by %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ expired %2$@ — Renew by %3$@"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ caducó el %2$@ — Renueva antes del %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@は%2$@に期限切れ — %3$@までに更新"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@이(가) %2$@에 만료됨 — %3$@까지 갱신"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%1$@ 已于 %2$@ 过期 — 请在 %3$@ 前续期"
+          }
+        }
+      }
+    },
+    "Can block Aztec moves" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Puede bloquear movimientos en Aztec"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aztecの移動を止められる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aztec 이동을 막을 수 있음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "可阻止 Aztec 转移"
+          }
+        }
+      }
+    },
+    "Getting a link" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Obteniendo un enlace"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "リンクを取得中"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "링크 가져오는 중"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "正在获取链接"
+          }
+        }
+      }
+    },
+    "Its page refuses Tor, so opening it would show it your IP address." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Su página rechaza Tor, así que abrirla le mostraría tu dirección IP."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "このページはTorを拒否するため、開くとIPアドレスが知られます。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "이 페이지는 Tor를 거부하므로 열면 IP 주소가 보입니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "其页面拒绝 Tor，因此打开它会让它看到你的 IP 地址。"
+          }
+        }
+      }
+    },
+    "Not checked in a month" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Sin comprobar desde hace un mes"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1か月確認していません"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "한 달 동안 확인하지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "已有一个月未检查"
+          }
+        }
+      }
+    },
+    "Proof curve unsafe" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Curva de pruebas insegura"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "証明の曲線が安全でない"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "증명 곡선이 안전하지 않음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "证明曲线不安全"
+          }
+        }
+      }
+    },
+    "Reads your private TAC" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Lee tu TAC privado"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "非公開のTACを読み取る"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "비공개 TAC를 읽음"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "可读取你的私密 TAC"
+          }
+        }
+      }
+    },
+    "Shield signs every move into and out of Aztec. If it stops, your money stays in Aztec until it's back." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield firma cada movimiento de entrada y salida de Aztec. Si se detiene, tu dinero se queda en Aztec hasta que vuelva."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "ShieldはAztecへの入出金すべてに署名します。停止すると、復旧するまでお金はAztecに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield는 Aztec으로 들어오고 나가는 모든 이동에 서명합니다. 멈추면 복구될 때까지 돈이 Aztec에 남습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Shield 为每笔进出 Aztec 的转移签名。如果它停止运行，你的资金会留在 Aztec，直到它恢复。"
+          }
+        }
+      }
+    },
+    "Tacit's servers read your private TAC. If they stop, Casberi can't show or move it. Money in Tacit's Ethereum pool stays there." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Los servidores de Tacit leen tu TAC privado. Si se detienen, Casberi no puede mostrarlo ni moverlo. El dinero en el pool de Ethereum de Tacit se queda ahí."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacitのサーバーは非公開のTACを読み取ります。停止すると、Casberiは表示も移動もできません。TacitのEthereumプールにあるお金はそこに残ります。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 서버는 비공개 TAC를 읽습니다. 멈추면 Casberi는 이를 표시하거나 옮길 수 없습니다. Tacit의 Ethereum 풀에 있는 돈은 그대로 남습니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tacit 的服务器会读取你的私密 TAC。如果它们停止运行，Casberi 将无法显示或转移它。Tacit 以太坊池中的资金会留在那里。"
+          }
+        }
+      }
+    },
+    "The Ethereum Foundation now calls BN254, the curve behind their proofs, unsafe." : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La Ethereum Foundation ahora considera insegura BN254, la curva en la que se basan sus pruebas."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum Foundationは、これらの証明に使われる曲線BN254を安全でないとしています。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ethereum Foundation은 이들의 증명에 쓰이는 곡선 BN254를 이제 안전하지 않다고 봅니다."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "以太坊基金会现在称其证明所用的曲线 BN254 不安全。"
+          }
+        }
+      }
+    },
+    "To look at" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Por revisar"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "要確認"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "확인할 항목"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "待查看"
+          }
+        }
+      }
+    },
+    "Would see your IP" : {
+      "localizations" : {
+        "es" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Vería tu IP"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "IPアドレスが知られる"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "IP를 보게 됨"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "会看到你的 IP"
+          }
+        }
+      }
     }
   },
   "version" : "1.0"
